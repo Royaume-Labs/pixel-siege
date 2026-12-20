@@ -817,7 +817,7 @@ describe('World', () => {
       expect(world.colliderCount).toBe(2)
     })
 
-    it('deactivates destroyed structure colliders without dropping them from the collection', () => {
+    it('keeps a destroyed structure in the world and drops its colliders', () => {
       const { world, prop } = createWorldWithStructures()
       const [collider] = prop.colliders
 
@@ -825,8 +825,33 @@ describe('World', () => {
 
       expect(collider.alive).toBe(false)
       expect(collider.solid).toBe(false)
-      expect(world.colliders).toContain(collider)
-      expect(world.colliderCount).toBe(2)
+      expect(world.colliders).not.toContain(collider)
+      expect(world.colliderCount).toBe(1)
+
+      // Destroyed is not disposed: the ruin stays in the world.
+      expect(prop.isDestroyed).toBe(true)
+      expect(prop.isDisposed).toBe(false)
+      expect(world.structures).toContain(prop)
+      expect(world.props).toContain(prop)
+      expect(world.getStructure(prop.id)).toBe(prop)
+      expect(world.getEnvironment('barrels')).toEqual([prop])
+
+      // Its colliders left the collection and the world is no longer wired to it.
+      expect(world.removeStructure(prop)).toBe(true)
+      expect(world.getStructure(prop.id)).toBeNull()
+      expect(world.colliderCount).toBe(1)
+    })
+
+    it('never lets a destroyed structure touch the collider collection again', () => {
+      const { world, prop } = createWorldWithStructures()
+      prop.destroy()
+
+      expect(world.colliderCount).toBe(1)
+      expect(() => prop.addCollider({ kind: 'debris' })).toThrow(
+        /destroyed structure/,
+      )
+      expect(() => prop.replaceColliders([])).toThrow(/destroyed structure/)
+      expect(world.colliderCount).toBe(1)
     })
 
     it('detaches and disposes the structures it removes', () => {

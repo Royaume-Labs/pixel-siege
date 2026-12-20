@@ -245,10 +245,14 @@ export class Structure {
   }
 
   /**
-   * Mark the structure as destroyed and deactivate its owned colliders
-   * (`alive` and `solid` set to false). Idempotent: a destroyed structure is
-   * never destroyed twice. The structure stays owned by its world until it is
-   * removed or the world is regenerated.
+   * Mark the structure as destroyed: every owned collider is deactivated
+   * (`alive` and `solid` set to false) and dropped from the attached collider
+   * owner (the world collection), then the owner is detached. Idempotent: a
+   * destroyed structure is never destroyed twice.
+   *
+   * Destruction is not disposal: the instance stays owned by its world (a
+   * ruin still holds its state) until it is removed or the world is
+   * regenerated, but it no longer registers any collider anywhere.
    *
    * @returns {boolean} True when the structure was alive and is now destroyed.
    */
@@ -257,7 +261,7 @@ export class Structure {
     if (this.#destroyed) return false
     this.#destroyed = true
     this.#alive = false
-    this.#deactivateColliders()
+    this.#releaseColliders()
     return true
   }
 
@@ -275,6 +279,23 @@ export class Structure {
   }
 
   /**
+   * Deactivate every owned collider, drop it from the attached collider owner
+   * (the world) and detach the owner. Used by `destroy()`: a destroyed
+   * structure keeps its collider descriptors for inspection but no longer
+   * owns a registered collider.
+   */
+  #releaseColliders() {
+    for (const collider of this.#colliders) {
+      collider.alive = false
+      collider.solid = false
+      if (this.#colliderOwner !== null) {
+        this.#colliderOwner.removeCollider(collider)
+      }
+    }
+    this.#colliderOwner = null
+  }
+
+  /**
    * Add a collider to the instance at runtime. Ownership of the collider
    * object is transferred to the structure; the attached collider owner (the
    * world) is notified so its flat collection stays in sync.
@@ -284,6 +305,7 @@ export class Structure {
    */
   addCollider(collider) {
     this.#assertNotDisposed()
+    this.#assertNotDestroyed('add colliders to')
     assertColliderObject(collider, 'Collider')
     if (this.#colliders.includes(collider)) return false
 
@@ -326,6 +348,7 @@ export class Structure {
    */
   replaceColliders(colliders) {
     this.#assertNotDisposed()
+    this.#assertNotDestroyed('replace the colliders of')
     if (!Array.isArray(colliders)) {
       throw new TypeError('Replacement colliders must be an array')
     }
@@ -368,6 +391,7 @@ export class Structure {
    */
   attachColliderOwner(owner) {
     this.#assertNotDisposed()
+    this.#assertNotDestroyed('attach a collider owner to')
     if (
       owner === null ||
       typeof owner !== 'object' ||
@@ -428,6 +452,12 @@ export class Structure {
   #assertNotDisposed() {
     if (this.#disposed) {
       throw new Error('Cannot use a disposed structure')
+    }
+  }
+
+  #assertNotDestroyed(action) {
+    if (this.#destroyed) {
+      throw new Error(`Cannot ${action} a destroyed structure`)
     }
   }
 }
