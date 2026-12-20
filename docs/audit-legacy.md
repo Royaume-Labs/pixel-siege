@@ -1,108 +1,125 @@
-# Audit technique — Pixel Siege 3D (legacy)
+# Technical audit — Pixel Siege 3D (legacy)
 
-Source analysée : `legacy/pixel-siege-3d.html` (v5), 3 117 lignes, 812 Ko.
-Aucun code modifié. Ce document décrit uniquement ce qui existe.
+Source analysed: `legacy/pixel-siege-3d.html` (v5), 3 117 lines, 812 KB.
+No code was modified. This document only describes what exists.
 
-## 1. Vue d'ensemble du fichier
+## 1. File overview
 
-| Bloc                 | Lignes   | Poids   | Contenu                                                               |
-| -------------------- | -------- | ------- | --------------------------------------------------------------------- |
-| `<head>` + `<style>` | 1-103    | ~5 Ko   | CSS unique (menus, HUD, overlays), polices système, palette violet/or |
-| HTML                 | 105-193  | ~4 Ko   | `canvas#gl`, `#hud`, `#menu`, `#pause`, `#mods`, `#end` (5 écrans)    |
-| `<script>` Three.js  | 195-202  | ~670 Ko | build global `THREE.*` embarqué (r150+, déprécié par Three.js)        |
-| `<script>` jeu       | 203-3115 | ~131 Ko | une seule IIFE `'use strict'`, 2 913 lignes                           |
+| Block                | Lines    | Weight  | Content                                                                    |
+| -------------------- | -------- | ------- | -------------------------------------------------------------------------- |
+| `<head>` + `<style>` | 1-103    | ~5 KB   | Single CSS block (menus, HUD, overlays), system fonts, purple/gold palette |
+| HTML                 | 105-193  | ~4 KB   | `canvas#gl`, `#hud`, `#menu`, `#pause`, `#mods`, `#end` (5 screens)        |
+| `<script>` Three.js  | 195-202  | ~670 KB | Global `THREE.*` build (r150+, deprecated by Three.js)                     |
+| `<script>` game      | 203-3115 | ~131 KB | One IIFE `'use strict'`, 2 913 lines                                       |
 
-Le script de jeu ne contient ni module, ni classe, ni import : **146 fonctions** de premier niveau, **75 déclarations `const`/`let` globales**, **22 `addEventListener`**, **46 ids DOM** lus via un helper `$()`.
+The game script contains no module, no class and no import: **146 top-level
+functions**, **75 global `const`/`let` declarations**, **22 `addEventListener`
+calls**, **46 DOM ids** read through a `$()` helper.
 
-Tout passe par un contexte partagé unique :
+Everything goes through one shared context:
 
-- `G` : état de partie (state, diff, theme, seed, wave, kills, score, time, view, mods, shake, flash, event…)
-- `P` : état du joueur (pos, feetY, vy, yaw/pitch, hp, shield, dash, armes, timers…)
-- `WORLD` : monde (group, colliders[], seed, theme, rng, spawn, chestSpots, barrelList, crateList, structures, occ…)
-- `AU` : audio ; `keys` : entrées ; `camera`, `scene`, `renderer`, `MATCACHE`
-- tableaux globaux : `ENEMIES`, `ORBS`, `ROCKETS`, `PICKUPS`, `CHESTS`, `METEORS`, `CORPSES`, `BEAMS`, `parts`, `wData`
+- `G`: run state (state, diff, theme, seed, wave, kills, score, time, view, mods, shake, flash, event…)
+- `P`: player state (pos, feetY, vy, yaw/pitch, hp, shield, dash, weapons, timers…)
+- `WORLD`: world (group, colliders[], seed, theme, rng, spawn, chestSpots, barrelList, crateList, structures, occ…)
+- `AU`: audio; `keys`: inputs; `camera`, `scene`, `renderer`, `MATCACHE`
+- global arrays: `ENEMIES`, `ORBS`, `ROCKETS`, `PICKUPS`, `CHESTS`, `METEORS`, `CORPSES`, `BEAMS`, `parts`, `wData`
 
-L'état logique et le graphe Three.js sont mélangés (le collider porte `mesh`, le mesh porte `userData.col`, le joueur porte son mesh dans une variable externe `playerMesh`).
+Logical state and the Three.js graph are mixed together (the collider carries
+`mesh`, the mesh carries `userData.col`, the player keeps its mesh in an
+external `playerMesh` variable).
 
-## 2. Systèmes réellement présents
+## 2. Systems actually present
 
-1. **Utilitaires et aléatoire** — `clamp/lerp/rnd`, `hashSeed` (FNV-1a), `mulberry32`, `makeRng` (générateur graine avec `int/pick/chance/range/shuffle`). `makeNoise` est défini mais jamais appelé.
-2. **Audio** — synthèse WebAudio pure (`AU`, `initAudio`, `tone`, `SFX`), aucun fichier son. Un `SFX` par famille d'arme + événements (explosion, dégâts, coffre, vague, saut, slam…). Coupure son via `M`.
-3. **Thèmes** — 5 entrées `THEMES` (ruines, désert, néon, boréal, toxique) avec ciel, brouillard, soleil, sol, murs, accents, météo. `themeFor(seed)` = `seed % 5`.
-4. **Difficultés** — 4 entrées `DIFFS` (count, hp, dmg, speed, scoreMul, loot, armes de départ, munitions de départ). `extraHeal` n'est jamais lu.
-5. **Rendu et matériaux** — `BOXG` partagé, cache `MATCACHE` via `MAT(hex, opts)` et `EMIT(hex)`, `shadeHex`. `WebGLRenderer` (pixelRatio ≤ 1.5), caméra perspective, `HemisphereLight`, `DirectionalLight`, `FogExp2`, resize.
-6. **Texture de sol** — canvas 64×64 généré à partir de la seed (`makeGroundTexture`), en `NearestFilter`/`RepeatWrapping`.
-7. **Particules** — pool de 1 400 points (`BufferGeometry`, positions + couleurs), `spawnParticle`, `burst`, `updateParticles` (gravité, rebond au sol, drag).
-8. **Météo** — 600 points autour de la caméra (`setWeather`, `updateWeatherVisual`), 5 variantes (rain, dust, embers, snow, spores), pilotée par le thème.
-9. **Génération procédurale du monde** — grille d'occupation 64×64 tuiles de 2,5 (160×160 unités), `worldBox` (mesh + AABB collider), `clearWorld`, `buildWallSide` (murs segmentés autour d'ouvertures), `sideOpenings` (portes/fenêtres/trous), `buildingFloor`, 6 constructeurs de bâtiments (`buildHouse`, `buildWarehouse`, `buildLab`, `buildBunker`, `buildRuin`, `buildTower`), 7 accessoires (`propBarrel`, `propCrate`, `propContainer`, `propRock`, `propTree`, `propLamp`, `propPalisade`), `genWorld` (routes en croix, place centrale, murs de bord, placement 9-12 bâtiments, accessoires sur tuiles libres via `takeSpot(minR)`, pré-rendu minimap). Retourne `{seed, seedStr, theme}`.
-10. **Collisions et raycasts** — maison, sans moteur physique : `collideCircle` (cercle vs AABB, résolution + hauteur de support), `rayAABB`, `rayWorld` (décor + sol y=0), `rayEnemies` (cylindres verticaux), `isFreeSpot`, `randomFreeSpot`.
-11. **Armes (données)** — 12 définitions `WEAPONS` (pistol, smg, shotgun, rifle, sniper, railgun, minigun, rocket, flamer, tesla, axe, duals) avec cadence, chargeur, spread, pellets, perforation, recul, zoom, modificateur de vitesse, sous-objets `rocket/flamer/tesla/melee`. 5 raretés `RARITIES` (multiplicateur de dégâts). `rarityFor` défini mais jamais appelé.
-12. **Modèles 3D procéduraux** — `buildWeaponModel` (12 armes, renvoie `{group, muzzle, muzzle2}`), `buildPlayerModel` (boîtes, pivots jambes/bras, `gunAnchor`, ombre), `buildEnemyModel` (humanoïde par taille, drone à rotors, barre de vie billboard), `buildChestModel`, `buildPickupModel`. Helpers `vb`/`vc`.
-13. **Joueur** — état `P`, modèle 3e personne `playerMesh`, arme 1re personne `fpGun` montée sur la caméra, `muzzleWorldPos`.
-14. **Inventaire et mods** — `makeWeaponInstance`, `curWeapon`, `weaponDmg`, `giveWeapon` (fusion/amélioration + bascule auto), `switchWeapon`, `cycleWeapon`, 12 `MODS` et leurs multiplicateurs (`hasMod`, `moveMul`, `dmgMul`, `spreadMul`, `reloadMul`, `fireRateMul`, `shieldDur`, `shieldCD`, `dashCD`, `lootMul`).
-15. **Combat** — `tryFire` (dispatch par type d'arme), `beginReload`/`finishReload`, `castShot` (rayon + perforation multi-cibles, 6 itérations max), `pelletsFalloff`, `handleWorldHit` (décor, barils, mod explosif), `doMelee` (arc + knockback), `doFlamer` (3 rayons + flammes), `doTesla` (cible dans un cône + chaîne), `spawnBeam`/`updateBeams` (traceurs, 90 max).
-16. **Ennemis** — 5 définitions `ENEMY_DEFS` (grunt, runner, spitter, brute, drone), `spawnEnemy` (PV/vitesse/dégâts mis à l'échelle par difficulté et vague), `damageEnemy` (protection au spawn), `killEnemy` (score, butin, cadavre), `updateEnemies` (orientation, knockback, strafe, ligne de vue, tir ou mêlée, vol, séparation, contournement d'obstacle, collision, clamp aux bords, animation, barre de vie), cadavres.
-17. **Projectiles** — orbes ennemis (`fireOrb`, `updateOrbs`, gravité, collision joueur/décor) et roquettes joueur (`spawnRocket`, `updateRockets`, raycast décor/ennemis → explosion).
-18. **Explosions et destruction** — `damageCollider`, `destroyCollider` (butin des caisses), `explode(x,y,z,radius,dmgE,dmgP,dmgW)` (ennemis, joueur, décor). Barils explosifs en chaîne.
-19. **Pickups** — `spawnPickup`, `collectPickup` (health, apple, ammo, shield, weapon), `updatePickups` (physique, aimant, durée 35 s, 60 max).
-20. **Coffres** — `buildChests` (5-6 selon difficulté), `addSupplyChest` (chute), `rollChestContent` (weapon/ammo/health/shield/points/maxhp), `grantChest`, `updateChests` (ouverture, balise, surbrillance de proximité).
-21. **Événements** — 5 types (meteor, shower, supply, storm, quake), planifiés pendant une vague (`startEvent`, `updateEvents`), météores télégraphiés (`addMeteor`, `updateMeteors`), tempête = brouillard ×3, séisme = secousse + dégâts de zone.
-22. **HUD et écrans** — `updateHUD`, `updateHUDWeapons`, `refreshWeaponHUD`, `toast`, `banner`, `eventBanner`, `showHitmark`, minimap canvas 128×128 (`prerenderMinimap`, `drawMinimap` throttlé à 10 Hz), écran de pause, écran de fin (record `localStorage` clé `ps3d_best_<diffId>`), menu (seed, difficulté, records), `backToMenu`, caméra d'aperçu orbitale derrière le menu.
-23. **Entrées** — `keys`, clavier (`keydown/keyup/blur`), souris (`mousedown/mouseup/contextmenu/mousemove` + pointer lock), molette, `pointerlockchange` (pause auto), `doDash`, `toggleView`.
-24. **Physique du joueur** — `updatePlayer` : timers, déplacement relatif au yaw, dash, super-saut (impulsion `P.velF`), écrasement/slam, collision, gravité, tir auto, animation modèle, arme 1re personne (bob, recul, rechargement), flash.
-25. **Caméra** — `updateCamera` : zoom FOV (sniper), secousse, vue 1re personne, vue 3e épaule avec collision caméra (`rayWorld`).
-26. **Déroulé de partie** — `startGame`, `startWave` (10 vagues, `WAVES_TOTAL`), `updateWaves` (file d'apparition, points avec ligne de vue, fin de vague → `offerMods` ou `endGame(true)`), `offerMods`, `applyMod`, `endGame`, `openPause/closePause/togglePause`, `cleanupRunObjects`, `frame(now)` (machine d'états `menu/playing/paused/mods/end`, `dt` borné à 0.05).
-27. **API de debug** — `window.__PS3D` expose `G`, `P`, `WORLD`, tableaux, fonctions de spawn/dégâts/événements (utilisée par les tests automatiques).
+1. **Utilities and randomness** — `clamp/lerp/rnd`, `hashSeed` (FNV-1a), `mulberry32`, `makeRng` (seeded generator with `int/pick/chance/range/shuffle`). `makeNoise` is defined but never called.
+2. **Audio** — pure WebAudio synthesis (`AU`, `initAudio`, `tone`, `SFX`), no sound files. One `SFX` per weapon family plus events (explosion, damage, chest, wave, jump, slam…). Sound mute via `M`.
+3. **Themes** — 5 `THEMES` entries (ruins, desert, neon, boreal, toxic) with sky, fog, sun, ground, walls, accents and weather. `themeFor(seed)` = `seed % 5`.
+4. **Difficulties** — 4 `DIFFS` entries (count, hp, dmg, speed, scoreMul, loot, starting weapons, starting ammo). `extraHeal` is never read.
+5. **Rendering and materials** — shared `BOXG`, `MATCACHE` via `MAT(hex, opts)` and `EMIT(hex)`, `shadeHex`. `WebGLRenderer` (pixelRatio ≤ 1.5), perspective camera, `HemisphereLight`, `DirectionalLight`, `FogExp2`, resize.
+6. **Ground texture** — 64×64 canvas generated from the seed (`makeGroundTexture`), with `NearestFilter`/`RepeatWrapping`.
+7. **Particles** — pool of 1 400 points (`BufferGeometry`, positions + colours), `spawnParticle`, `burst`, `updateParticles` (gravity, floor bounce, drag).
+8. **Weather** — 600 points around the camera (`setWeather`, `updateWeatherVisual`), 5 variants (rain, dust, embers, snow, spores), driven by the theme.
+9. **Procedural world generation** — 64×64 occupancy grid of 2.5-unit tiles (160×160 units), `worldBox` (mesh + AABB collider), `clearWorld`, `buildWallSide` (segmented walls around openings), `sideOpenings` (doors/windows/holes), `buildingFloor`, 6 building builders (`buildHouse`, `buildWarehouse`, `buildLab`, `buildBunker`, `buildRuin`, `buildTower`), 7 props (`propBarrel`, `propCrate`, `propContainer`, `propRock`, `propTree`, `propLamp`, `propPalisade`), `genWorld` (cross-shaped roads, central plaza, border walls, 9-12 buildings, props on free tiles via `takeSpot(minR)`, minimap pre-render). Returns `{seed, seedStr, theme}`.
+10. **Collisions and raycasts** — home-made, no physics engine: `collideCircle` (circle vs AABB, resolution + support height), `rayAABB`, `rayWorld` (decor + ground y=0), `rayEnemies` (vertical cylinders), `isFreeSpot`, `randomFreeSpot`.
+11. **Weapons (data)** — 12 `WEAPONS` definitions (pistol, smg, shotgun, rifle, sniper, railgun, minigun, rocket, flamer, tesla, axe, duals) with fire rate, magazine, spread, pellets, penetration, recoil, zoom, movement modifier, `rocket/flamer/tesla/melee` sub-objects. 5 `RARITIES` (damage multiplier). `rarityFor` is defined but never called.
+12. **Procedural 3D models** — `buildWeaponModel` (12 weapons, returns `{group, muzzle, muzzle2}`), `buildPlayerModel` (boxes, leg/arm pivots, `gunAnchor`, shadow), `buildEnemyModel` (humanoid by size, drone with rotors, billboard health bar), `buildChestModel`, `buildPickupModel`. Helpers `vb`/`vc`.
+13. **Player** — state `P`, third-person `playerMesh`, first-person `fpGun` mounted on the camera, `muzzleWorldPos`.
+14. **Inventory and mods** — `makeWeaponInstance`, `curWeapon`, `weaponDmg`, `giveWeapon` (merge/upgrade + auto switch), `switchWeapon`, `cycleWeapon`, 12 `MODS` and their multipliers (`hasMod`, `moveMul`, `dmgMul`, `spreadMul`, `reloadMul`, `fireRateMul`, `shieldDur`, `shieldCD`, `dashCD`, `lootMul`).
+15. **Combat** — `tryFire` (dispatch by weapon type), `beginReload`/`finishReload`, `castShot` (ray + multi-target penetration, 6 iterations max), `pelletsFalloff`, `handleWorldHit` (decor, barrels, explosive mod), `doMelee` (arc + knockback), `doFlamer` (3 rays + flames), `doTesla` (target in a cone + chain), `spawnBeam`/`updateBeams` (tracers, 90 max).
+16. **Enemies** — 5 `ENEMY_DEFS` (grunt, runner, spitter, brute, drone), `spawnEnemy` (HP/speed/damage scaled by difficulty and wave), `damageEnemy` (spawn protection), `killEnemy` (score, loot, corpse), `updateEnemies` (facing, knockback, strafe, line of sight, shoot or melee, flying, separation, obstacle avoidance, collision, edge clamp, animation, health bar), corpses.
+17. **Projectiles** — enemy orbs (`fireOrb`, `updateOrbs`, gravity, player/decor collision) and player rockets (`spawnRocket`, `updateRockets`, decor/enemy raycast → explosion).
+18. **Explosions and destruction** — `damageCollider`, `destroyCollider` (crate loot), `explode(x,y,z,radius,dmgE,dmgP,dmgW)` (enemies, player, decor). Chain-exploding barrels.
+19. **Pickups** — `spawnPickup`, `collectPickup` (health, apple, ammo, shield, weapon), `updatePickups` (physics, magnet, 35 s lifetime, 60 max).
+20. **Chests** — `buildChests` (5-6 depending on difficulty), `addSupplyChest` (drop), `rollChestContent` (weapon/ammo/health/shield/points/maxhp), `grantChest`, `updateChests` (opening, beacon, proximity highlight).
+21. **Events** — 5 types (meteor, shower, supply, storm, quake), scheduled during a wave (`startEvent`, `updateEvents`), telegraphed meteors (`addMeteor`, `updateMeteors`), storm = fog ×3, quake = shake + area damage.
+22. **HUD and screens** — `updateHUD`, `updateHUDWeapons`, `refreshWeaponHUD`, `toast`, `banner`, `eventBanner`, `showHitmark`, 128×128 minimap canvas (`prerenderMinimap`, `drawMinimap` throttled to 10 Hz), pause screen, end screen (best score in `localStorage` key `ps3d_best_<diffId>`), menu (seed, difficulty, records), `backToMenu`, orbital preview camera behind the menu.
+23. **Input** — `keys`, keyboard (`keydown/keyup/blur`), mouse (`mousedown/mouseup/contextmenu/mousemove` + pointer lock), wheel, `pointerlockchange` (auto pause), `doDash`, `toggleView`.
+24. **Player physics** — `updatePlayer`: timers, yaw-relative movement, dash, super-jump (impulse `P.velF`), slam, collision, gravity, auto-fire, model animation, first-person weapon (bob, recoil, reload), flash.
+25. **Camera** — `updateCamera`: FOV zoom (sniper), shake, first-person view, third-person shoulder view with camera collision (`rayWorld`).
+26. **Run flow** — `startGame`, `startWave` (10 waves, `WAVES_TOTAL`), `updateWaves` (spawn queue, line-of-sight points, wave end → `offerMods` or `endGame(true)`), `offerMods`, `applyMod`, `endGame`, `openPause/closePause/togglePause`, `cleanupRunObjects`, `frame(now)` (state machine `menu/playing/paused/mods/end`, dt clamped to 0.05).
+27. **Debug API** — `window.__PS3D` exposes `G`, `P`, `WORLD`, arrays and spawn/damage/event functions (used by automated tests).
 
-### Ce qui n'existe pas (à ne pas inventer)
+### What does not exist (do not invent it)
 
-Pas de serveur ni de réseau, pas de sauvegarde de progression (uniquement le meilleur score par difficulté), pas de fichiers d'assets (modèles, textures et sons générés), pas de moteur physique (AABB + raycasts maison), pas de pathfinding (steering + glissement le long des murs), pas de contrôle tactile/manette, pas de post-traitement, pas de ciel/ombres projetées, pas de collision physique poussée par les ennemis (ils s'arrêtent à portée et infligent des dégâts), une seule arène de 10 vagues.
+No server or network, no progression save (only best score per difficulty),
+no asset files (models, textures and sounds are generated), no physics engine
+(AABB + home-made raycasts), no pathfinding (steering + wall sliding), no
+touch/gamepad controls, no post-processing, no sky/projected shadows, no
+physical push collision by enemies (they stop at range and deal damage), a
+single arena with 10 waves.
 
-### Points de friction relevés
+### Points of friction observed
 
-- **Entités non typées** : joueur, ennemis, projectiles, pickups, coffres, météores sont des objets littéraux sans contrat commun. Le joueur n'est pas une entité comme les autres (pas de `radius`/`height`/`mesh` dans `P`).
-- **Dégâts éclatés** : `damageEnemy`, `hurtPlayer`, `damageCollider`, `explode` sont quatre points d'entrée différents, aucun `isAttacked` unifié.
-- **Comportements dans des `if`** : `tryFire` branche sur `w.def.melee/rocket/flamer/tesla` ; `updateEnemies` sur `D.ranged/heavy/flying` ; `grantChest` sur `ct.type`.
-- **Logique couplée au rendu et au DOM** : `explode` déclenche son, secousse et particules ; `updateHUD` réécrit le DOM à chaque frame ; `giveWeapon`/`grantChest` appellent `updateHUDWeapons`/`toast`.
-- **État partagé mutable** : `RARITIES[i].idx` est écrit à la création d'une arme ; `applyMod('bigmag')` et `refreshWeaponHUD` recalculent/écrasent `magSize` (risque de double application) ; `P.velF` n'est pas initialisé dans `P` ; `fogMul` est écrit mais jamais lu ; branche `pickup.kind==='weapon'` jamais alimentée (`defId`/`rarity` absents).
-- **Nettoyage manuel** : `cleanupRunObjects` énumère chaque tableau ; tout nouvel objet ajouté et oublié fuit dans la scène.
-- **Duplication** : `mkLeg`/`mkArm` copiés entre joueur et ennemis, liste d'armes réécrite dans `updateHUDWeapons` et `updateHUD`, ids DOM codés en dur à 46 endroits, dégâts/score/butin dispersés dans plusieurs fonctions.
-- **Perf** : `rayWorld` et `collideCircle` parcourent tout `WORLD.colliders` à chaque appel (plusieurs centaines d'AABB), `rayEnemies` scanne `ENEMIES` à chaque rayon ; acceptable aujourd'hui, à surveiller.
+- **Untyped entities**: player, enemies, projectiles, pickups, chests and meteors are plain object literals without a shared contract. The player is not an entity like the others (no `radius`/`height`/`mesh` in `P`).
+- **Scattered damage**: `damageEnemy`, `hurtPlayer`, `damageCollider` and `explode` are four different entry points, with no unified `isAttacked`.
+- **Behaviour in `if` branches**: `tryFire` branches on `w.def.melee/rocket/flamer/tesla`; `updateEnemies` on `D.ranged/heavy/flying`; `grantChest` on `ct.type`.
+- **Logic coupled to rendering and the DOM**: `explode` triggers sound, shake and particles; `updateHUD` rewrites the DOM every frame; `giveWeapon`/`grantChest` call `updateHUDWeapons`/`toast`.
+- **Mutable shared state**: `RARITIES[i].idx` is written when a weapon is created; `applyMod('bigmag')` and `refreshWeaponHUD` recompute/overwrite `magSize` (risk of double application); `P.velF` is not initialised in `P`; `fogMul` is written but never read; the `pickup.kind==='weapon'` branch is never populated (`defId`/`rarity` absent).
+- **Manual cleanup**: `cleanupRunObjects` enumerates every array; any new object added and forgotten leaks into the scene.
+- **Duplication**: `mkLeg`/`mkArm` copied between player and enemies, weapon list rewritten in `updateHUDWeapons` and `updateHUD`, DOM ids hardcoded in 46 places, damage/score/loot scattered across several functions.
+- **Performance**: `rayWorld` and `collideCircle` iterate over all `WORLD.colliders` on every call (several hundred AABBs), `rayEnemies` scans `ENEMIES` on every ray; acceptable today, worth watching.
 
-## 3. Analyse des entités
+## 3. Entity analysis
 
-|                 | Joueur                                                                                                                                                                                              | PNJ                 | Monstre                                                                                                                                                             |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Existe en v5    | oui                                                                                                                                                                                                 | **non** (aucun PNJ) | oui                                                                                                                                                                 |
-| Représentation  | `P` (état) + `playerMesh` (modèle externe) + `fpGun`                                                                                                                                                | —                   | objet dans `ENEMIES[]` + `mesh` dans `mesh.userData`                                                                                                                |
-| Propriétés clés | pos, feetY, vy, onGround, yaw, pitch, hp, maxhp, shieldT/Cd, dashT/Cd, danse des sauts (`jumps`, `superUsed`, `slamming`), armes, `curW`, timers (reload, fireCd, swap, hurt, invuln, recoil, zoom) | —                   | kind, def, pos, hp, maxhp, speed, dmg, radius, height, score, dead, mesh, spawnT, attackCd, fireCd, hitFlash, walk, yaw, knock, strafe, strafeT, avoidT/Dir, stuckT |
-| Déplacement     | clavier + yaw, dash, impulsion de super-saut, gravité 25, collision cercle r=0.4 h=1.78, support de terrain                                                                                         | —                   | steering vers le joueur (ou fuite/strafe si portée), knockback, séparation, contournement, gravité impliquée pour les drones, collision `radius*0.82`               |
-| Interactions    | tire, recharge, change d'arme, ouvre les coffres (`F`), ramasse les pickups, écrase les ennemis, subit `hurtPlayer`                                                                                 | —                   | mêlée au contact (cooldown), tir d'orbes (LOS + portée), dégâts via `damageEnemy`, push du joueur au corps à corps                                                  |
-| Animations      | jambes/bras procéduraux (marche, saut, repos), gunAnchor, arme 1re personne (bob, recul, reload, swing)                                                                                             | —                   | jambes/bras alternés, rotors de drone, flash de touche (scale), chute du cadavre                                                                                    |
-| Dépendances     | entrées, caméra, HUD, inv, sons, monde/collisions, mods                                                                                                                                             | —                   | `WORLD.colliders`, `P`, `G.diff/G.wave`, `castShot`/`rayEnemies`, butin (`spawnPickup`), sons, caméra (billboard des PV)                                            |
+|                | Player                                                                                                                                                                                           | NPC              | Monster                                                                                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Exists in v5   | yes                                                                                                                                                                                              | **no** (no NPCs) | yes                                                                                                                                                                 |
+| Representation | `P` (state) + `playerMesh` (external model) + `fpGun`                                                                                                                                            | —                | object in `ENEMIES[]` + `mesh` in `mesh.userData`                                                                                                                   |
+| Key state      | pos, feetY, vy, onGround, yaw, pitch, hp, maxhp, shieldT/Cd, dashT/Cd, jump state (`jumps`, `superUsed`, `slamming`), weapons, `curW`, timers (reload, fireCd, swap, hurt, invuln, recoil, zoom) | —                | kind, def, pos, hp, maxhp, speed, dmg, radius, height, score, dead, mesh, spawnT, attackCd, fireCd, hitFlash, walk, yaw, knock, strafe, strafeT, avoidT/Dir, stuckT |
+| Movement       | keyboard + yaw, dash, super-jump impulse, gravity 25, circle collision r=0.4 h=1.78, terrain support                                                                                             | —                | steering toward the player (or flee/strafe when in range), knockback, separation, obstacle avoidance, gravity for drones, collision `radius*0.82`                   |
+| Interactions   | fires, reloads, switches weapon, opens chests (`F`), collects pickups, stomps enemies, suffers `hurtPlayer`                                                                                      | —                | contact melee (cooldown), orb shots (LOS + range), damage through `damageEnemy`, pushes the player in melee                                                         |
+| Animations     | procedural legs/arms (walk, jump, idle), gunAnchor, first-person weapon (bob, recoil, reload, swing)                                                                                             | —                | alternating legs/arms, drone rotors, hit flash (scale), corpse fall                                                                                                 |
+| Dependencies   | input, camera, HUD, inventory, sounds, world/collisions, mods                                                                                                                                    | —                | `WORLD.colliders`, `P`, `G.diff/G.wave`, `castShot`/`rayEnemies`, loot (`spawnPickup`), sounds, camera (HP billboard)                                               |
 
-**Responsabilités partageables (joueur / futurs PNJ / monstres)** : transformation et taille (rayon, hauteur), corps physique et déplacement avec collision, santé (`hp`, `maxHp`, `isAttacked(damage, source)`, mort), modèle 3D + ombre + barre de vie, flash de touche, knockback, clamp aux limites du monde.
+**Shared responsibilities (player / future NPCs / monsters)**: transform and
+size (radius, height), physical body and movement with collision, health
+(`hp`, `maxHp`, `isAttacked(damage, source)`, death), 3D model + shadow +
+health bar, hit flash, knockback, clamp to world bounds.
 
-**Responsabilités à garder indépendantes** : entrées clavier/souris, caméra, armes et inventaire, bouclier/dash/sauts pour le joueur ; ligne de vue, portée, strafe, vol, protection au spawn, butin et mise à l'échelle des vagues pour les monstres.
+**Responsibilities to keep separate**: keyboard/mouse input, camera, weapons
+and inventory, shield/dash/jumps for the player; line of sight, range,
+strafing, flying, spawn protection, loot and wave scaling for monsters.
 
-## 4. Architecture cible proposée
+## 4. Proposed target architecture
 
-Principes : modules ES, une classe par concept réel, composition plutôt qu'héritage profond, aucune dépendance à React dans la boucle de jeu, Three.js importé en module npm (fin du build global embarqué). Pas d'ECS générique, pas de framework : chaque système reste une classe courte avec `update(dt)`.
+Principles: ES modules, one class per real concept, composition rather than
+deep inheritance, no React dependency in the game loop, Three.js imported as an
+npm module (end of the embedded global build). No generic ECS, no framework:
+every system remains a short class with `update(dt)`.
 
-Distinction des couches :
+Layer distinction:
 
-- **Core** : infrastructure sans règle de jeu (`Game`, boucle, bus d'événements, RNG, constantes).
-- **Data** : tables pures et gelées (thèmes, difficultés, armes, raretés, mods, ennemis, événements).
-- **Entités** : état et identité (`Entity` → `Actor` → `Player`/`Enemy` ; `Projectile`, `Pickup`, `Chest`, `Meteor`).
-- **Composants** : petits blocs possédés par une entité, réutilisables (`Health`, `Weaponry`, `AiProfile`, `Rig`), pas des systèmes.
-- **Systèmes** : comportement transverse appliqué à chaque frame (combat, IA, projectiles, explosions, pickups, coffres, vagues, événements, FX, caméra, audio).
-- **Managers** : proprient et font tourner un domaine (`WorldManager`/`World`, `WaveSystem`, `AudioSystem`, `RenderSystem`).
-- **Rendu** : `Renderer` (scène, lumières, brouillard, resize) et `ModelFactory` (tous les modèles procéduraux).
-- **UI** : React uniquement pour l'affichage et les entrées de menu ; elle lit un instantané de l'état via le bus d'événements, elle ne porte aucune règle de jeu.
+- **Core**: infrastructure without game rules (`Game`, loop, event bus, RNG, constants).
+- **Data**: pure frozen tables (themes, difficulties, weapons, rarities, mods, enemies, events).
+- **Entities**: state and identity (`Entity` → `Actor` → `Player`/`Enemy`; `Projectile`, `Pickup`, `Chest`, `Meteor`).
+- **Components**: small reusable blocks owned by an entity (`Health`, `Weaponry`, `AiProfile`, `Rig`), not systems.
+- **Systems**: cross-entity behaviour applied every frame (combat, AI, projectiles, explosions, pickups, chests, waves, events, FX, camera, audio).
+- **Managers**: own and run one domain (`WorldManager`/`World`, `WaveSystem`, `AudioSystem`, `RenderSystem`).
+- **Rendering**: `Renderer` (scene, lights, fog, resize) and `ModelFactory` (all procedural models).
+- **UI**: React for display and menu inputs only; it reads a state snapshot through the event bus and carries no game rule.
 
-Arborescence recommandée (kebab-case, code en anglais, textes UI en français) :
+Recommended tree (kebab-case, English code, French UI text):
 
-```
+```text
 src/
   main.jsx
   App.jsx
@@ -116,53 +133,53 @@ src/
       enemies.js
       events.js
     core/
-      game.js            # Game : machine d'états, démarrage, orchestration
-      game-loop.js       # GameLoop : requestAnimationFrame, dt borné
-      event-bus.js       # EventBus minimal (on/emit/off)
+      game.js            # Game: state machine, startup, orchestration
+      game-loop.js       # GameLoop: requestAnimationFrame, clamped dt
+      event-bus.js       # minimal EventBus (on/emit/off)
       rng.js             # hashSeed, SeededRandom (mulberry32)
       constants.js       # TILE, MAP_SIZE, WORLD_HALF, WAVES_TOTAL
     render/
-      renderer.js        # scène, caméra, lumières, brouillard, resize
-      model-factory.js   # armes, joueur, ennemis, coffres, pickups
-      particle-pool.js   # particules (points)
-      weather.js         # météo en points
+      renderer.js        # scene, camera, lights, fog, resize
+      model-factory.js   # weapons, player, enemies, chests, pickups
+      particle-pool.js   # particles (points)
+      weather.js         # weather as points
     world/
-      world.js           # World : groupe racine, thème, spawn, registre des colliders
-      world-generator.js # génération déterministe (seed)
-      collider.js        # Collider (AABB + métadonnées)
+      world.js           # World: root group, theme, spawn, collider registry
+      world-generator.js # deterministic generation (seed)
+      collider.js        # Collider (AABB + metadata)
       buildings.js       # house, warehouse, lab, bunker, ruin, tower
       props.js           # barrel, crate, container, rock, tree, lamp, palisade
-      collision.js       # requêtes : circleVsColliders, rayVsColliders, rayVsActors
+      collision.js       # queries: circleVsColliders, rayVsColliders, rayVsActors
       minimap-renderer.js
     entities/
-      entity.js          # Entity : id, position, alive
-      actor.js           # Actor extends Entity : hp, isAttacked(), die()
+      entity.js          # Entity: id, position, alive
+      actor.js           # Actor extends Entity: hp, isAttacked(), die()
       player.js          # Player extends Actor
       enemy.js           # Enemy extends Actor
-      projectile.js      # Projectile (orbes et roquettes)
+      projectile.js      # Projectile (orbs and rockets)
       pickup.js
       chest.js
       meteor.js
     components/
       health.js
-      weaponry.js        # inventaire, arme courante, munitions, rechargement
-      ai-profile.js      # paramètres de comportement (melee/ranged/flying/heavy)
-      rig.js             # références au modèle (jambes, bras, torse, ancre)
+      weaponry.js        # inventory, current weapon, ammo, reload
+      ai-profile.js      # behaviour parameters (melee/ranged/flying/heavy)
+      rig.js             # model references (legs, arms, torso, anchor)
     systems/
       input-system.js
       player-movement-system.js
       enemy-ai-system.js
-      combat-system.js   # hitscan, mêlée, lance-flammes, tesla, roquettes
+      combat-system.js   # hitscan, melee, flamethrower, tesla, rockets
       projectile-system.js
       explosion-system.js
       pickup-system.js
       chest-system.js
       wave-system.js
       event-system.js
-      fx-system.js       # traceurs, secousses, flash
+      fx-system.js       # tracers, shake, flash
       camera-controller.js
-      audio-system.js    # synthèse WebAudio + SFX
-      hud-bridge.js      # publie un instantané HUD à ~10 Hz vers React
+      audio-system.js    # WebAudio synthesis + SFX
+      hud-bridge.js      # publishes a HUD snapshot at ~10 Hz to React
   ui/
     hud.jsx
     menu-screen.jsx
@@ -172,45 +189,54 @@ src/
   assets/
 ```
 
-Règles de dépendance : `data` ne dépend de rien ; `entities` et `components` dépendent de `data` et de `core` ; `systems` dépendent des entités/managers mais jamais de `ui` ; `ui` ne dépend que de `hud-bridge` et du bus ; `game.js` est le seul à connaître tout le monde.
+Dependency rules: `data` depends on nothing; `entities` and `components`
+depend on `data` and `core`; `systems` depend on entities/managers but never
+on `ui`; `ui` only depends on `hud-bridge` and the bus; `game.js` is the only
+one that knows everything.
 
-Point clé demandé : **`Actor.isAttacked(damage, source)` est l'unique point d'entrée des dégâts**. Les rayons, explosions, mêlées, orbes et roquettes appellent tous cette méthode ; les systèmes concernés écoutent le bus (`actor-hit`, `actor-killed`, `collider-destroyed`) pour produire score, butin, effects et sons.
+Key requirement: **`Actor.isAttacked(damage, source)` is the single damage
+entry point**. Rays, explosions, melee, orbs and rockets all call this method;
+the relevant systems listen to the bus (`actor-hit`, `actor-killed`,
+`collider-destroyed`) to produce score, loot, effects and sounds.
 
-## 5. Plan de migration
+## 5. Migration plan
 
-Chaque étape est jouable ou vérifiable, se termine sur une branche et ne touche pas `legacy/`.
+Every step is playable or verifiable, ends on a branch and never touches
+`legacy/`.
 
-0. **Préparation** — installer `three` (version ≥ r150 conforme au build embarqué) et vérifier l'import ES module dans Vite ; conserver `legacy/` tel quel comme référence.
-1. **Socle** — `Renderer`, `GameLoop`, `EventBus`, `rng`, `constants`, `Game` avec machine d'états vide et une scène (sol temporaire, lumières, resize). Objectif : build + lint OK, écran menu React minimal branché sur `G.state`.
-2. **Données et rendu** — extraire `data/*`, `ModelFactory`, `ParticlePool`, `Weather`, `AudioSystem`. Vérification : une scène de test qui affiche les 12 armes, le joueur, les 5 ennemis, un coffre et un pickup (aucune logique).
-3. **Monde et collisions** — `Collider`, `World`, `WorldGenerator`, `buildings`, `props`, `collision`, `MinimapRenderer`. Vérification : même seed → mêmes colliders et même minimap que la v5.
-4. **Entités et joueur** — `Entity`, `Actor` (`isAttacked`), `Player`, `InputSystem`, vue 1re/3e, déplacement, dash, saut/super-saut/slam, caméra. Première étape jouable : on déambule dans l'arène.
-5. **Armes et combat** — `Weaponry`, `CombatSystem` (hitscan, mêlée, flamer, tesla, roquette), `ProjectileSystem`, `ExplosionSystem`, destruction du décor. Vérification : tir, rechargement, changement d'arme, barils en chaîne.
-6. **Ennemis et vagues** — `Enemy`, `AiProfile`, `EnemyAiSystem`, `WaveSystem`. Vérification : 10 vagues, compositions et mises à l'échelle, butin, cadavres, victoire/défaite.
-7. **Progression et interactifs** — mods, coffres, cargaisons, pickups, événements, records `localStorage`.
-8. **UI React complète** — HUD (PV, bouclier, munitions, vagues, score, bannière, prompt), menu (seed, difficulté, records), pause, choix de mod, fin de partie, minimap.
-9. **Bascule et nettoyage** — `App.jsx` monte le jeu, suppression de `legacy/` et des restes du template Vite une fois la parité validée.
+0. **Preparation** — install `three` (version ≥ r150 matching the embedded build) and check the ES module import in Vite; keep `legacy/` as-is as the reference.
+1. **Foundation** — `Renderer`, `GameLoop`, `EventBus`, `rng`, `constants`, `Game` with an empty state machine and a scene (temporary ground, lights, resize). Goal: build + lint OK, minimal React menu screen wired to `G.state`.
+2. **Data and rendering** — extract `data/*`, `ModelFactory`, `ParticlePool`, `Weather`, `AudioSystem`. Check: a test scene showing the 12 weapons, the player, the 5 enemies, a chest and a pickup (no logic).
+3. **World and collisions** — `Collider`, `World`, `WorldGenerator`, `buildings`, `props`, `collision`, `MinimapRenderer`. Check: same seed → same colliders and same minimap as v5.
+4. **Entities and player** — `Entity`, `Actor` (`isAttacked`), `Player`, `InputSystem`, first/third-person view, movement, dash, jump/super-jump/slam, camera. First playable step: walking around the arena.
+5. **Weapons and combat** — `Weaponry`, `CombatSystem` (hitscan, melee, flamer, tesla, rocket), `ProjectileSystem`, `ExplosionSystem`, decor destruction. Check: firing, reloading, weapon switching, chain barrels.
+6. **Enemies and waves** — `Enemy`, `AiProfile`, `EnemyAiSystem`, `WaveSystem`. Check: 10 waves, compositions and scaling, loot, corpses, victory/defeat.
+7. **Progression and interactives** — mods, chests, supply drops, pickups, events, `localStorage` records.
+8. **Full React UI** — HUD (HP, shield, ammo, waves, score, banner, prompt), menu (seed, difficulty, records), pause, mod picker, end screen, minimap.
+9. **Switchover and cleanup** — `App.jsx` mounts the game, removal of `legacy/` and Vite template leftovers once parity is validated.
 
-**Dépendances à préserver**
+**Dependencies to preserve**
 
-- Ordre de la boucle : joueur → ennemis → orbes → roquettes → pickups → coffres → traceurs → vagues → événements → caméra → HUD.
-- Déterminisme : `hashSeed` (FNV-1a), `mulberry32` et **l'ordre exact des tirages** dans `genWorld` (bâtiments, accessoires, coffres) si on veut que les seeds existantes redonnent le même monde.
-- Valeurs et formules : multiplicateurs difficulté × vague, rareté × mod, cadence, recul, portée, seuils d'apparition par vague.
-- Détails de visée : rayon lancé depuis la caméra en 1re personne, depuis le canon en 3e ; recul appliqué avant le spread ; perforation avec pas de 0.15 ; 6 itérations max.
-- Physique : rayon 0.4 / hauteur 1.78, tolérances de support (±0.45/0.35), gravité 25, clamp `dt` 0.05, clamp du monde à ±(HALF−2).
-- Spawn : distance 15-34, protection 0.25/0.55 s, séparation entre ennemis, détection de blocage.
-- Caméra 3e avec occlusion, zoom FOV sniper, pause automatique à la perte du pointer lock.
-- Textes français, clés `localStorage` `ps3d_best_<diffId>`, et un équivalent dev de `window.__PS3D` si les tests automatiques en dépendent.
+- Loop order: player → enemies → orbs → rockets → pickups → chests → beams → waves → events → camera → HUD.
+- Determinism: `hashSeed` (FNV-1a), `mulberry32` and the **exact draw order** inside `genWorld` (buildings, props, chests) so existing seeds produce the same world.
+- Values and formulas: difficulty × wave multipliers, rarity × mod, fire rate, recoil, range, per-wave spawn thresholds.
+- Aiming details: ray cast from the camera in first person, from the barrel in third person; recoil applied before spread; penetration step 0.15; 6 iterations max.
+- Physics: radius 0.4 / height 1.78, support tolerances (±0.45/0.35), gravity 25, `dt` clamp 0.05, world clamp at ±(HALF−2).
+- Spawns: distance 15-34, protection 0.25/0.55 s, enemy separation, stuck detection.
+- Third-person camera with occlusion, sniper FOV zoom, automatic pause on pointer lock loss.
+- French texts, `localStorage` keys `ps3d_best_<diffId>`, and a dev equivalent of `window.__PS3D` if automated tests depend on it.
 
-**Code legacy supprimable à terme**
+**Legacy code that can eventually be removed**
 
-`makeNoise`, `rarityFor`, `extraHeal`, `fogMul`, `hudAcc`, `dashTrailT`, la branche `pickup.kind === 'weapon'`, l'écriture de `RARITIES[].idx`, le build global Three.js embarqué, tout le HTML/CSS statique (remplacé par React).
+`makeNoise`, `rarityFor`, `extraHeal`, `fogMul`, `hudAcc`, `dashTrailT`, the
+`pickup.kind === 'weapon'` branch, the write to `RARITIES[].idx`, the embedded
+global Three.js build, all static HTML/CSS (replaced by React).
 
-**Risques de régression principaux**
+**Main regression risks**
 
-- Seeds différentes si l'ordre des tirages change (monde non reproductible par rapport à la v5).
-- Double application du mod `bigmag` (déjà fragile dans le legacy).
-- Dégâts des armes : oublier le facteur de rareté, le falloff pellets ou les multiplicateurs de difficulté.
-- Physique : montée sur les caisses, écrasement/slam, collisions dans les portes et fenêtres.
-- Visée : `rayEnemies` calcule l'intersection en 2D (X, Z) puis vérifie la hauteur au point trouvé, ce qui approxime la pente des rayons ; à conserver tel quel ou à corriger consciemment.
-- Pointer lock et focus clavier (perte de lock = pause), boucle qui continue en pause (rendu conservé).
+- Different seeds if the draw order changes (world not reproducible compared to v5).
+- Double application of the `bigmag` mod (already fragile in legacy).
+- Weapon damage: forgetting the rarity factor, pellet falloff or difficulty multipliers.
+- Physics: climbing on crates, stomp/slam, collisions in doors and windows.
+- Aiming: `rayEnemies` computes the intersection in 2D (X, Z) then checks the height at the found point, which approximates ray slope; keep it as-is or fix it consciously.
+- Pointer lock and keyboard focus (lock loss = pause), loop still running while paused (rendering preserved).
