@@ -2,13 +2,15 @@ import {
   assertNonEmptyString,
   assertPlainObject,
 } from './structures/structure-config.js'
+import { verifyDefinitionVersion } from './structures/structure-definition.js'
+import { drawPoolFor } from './world-generator.js'
 
 /**
  * Format number of a world save. Bump it only when the shape of the saved
  * record itself changes, never for a definition change (the definition
  * versions already catch that).
  */
-export const WORLD_SAVE_FORMAT = 1
+export const WORLD_SAVE_FORMAT = 2
 
 /** Fields a save record may carry. */
 const SAVE_FIELDS = Object.freeze([
@@ -16,20 +18,38 @@ const SAVE_FIELDS = Object.freeze([
   'seedStr',
   'themeId',
   'definitionVersions',
+  'definitionPool',
 ])
+
+/** Fields a saved pool entry may carry. */
+const POOL_ENTRY_FIELDS = Object.freeze(['id', 'version'])
 
 /**
  * A save is only the description of the generated world, not its runtime
- * state: generation is deterministic, so the seed, the theme and the exact
- * versions of the definitions used to build the world are enough to rebuild
- * the same world (same structures, same ids, same colliders). Runtime state
- * (destroyed structures, collected chests) is not persisted yet.
+ * state: generation is deterministic, so the seed, the theme, the exact
+ * versions of the definitions used to build the world and the pool the
+ * generator drew from are enough to rebuild the same world (same structures,
+ * same ids, same colliders). Runtime state (destroyed structures, collected
+ * chests) is not persisted yet.
  *
- * A world save is plain JSON-safe data: `format`, `seedStr`, `themeId` and
- * `definitionVersions`, the `{ [definitionId]: version }` snapshot of the
- * definitions the world actually uses (the `definitionId` of its structures).
- * A definition the world never instantiated is not stored, so changing it
- * cannot refuse a save that does not depend on it.
+ * A world save is plain JSON-safe data: `format`, `seedStr`, `themeId`,
+ * `definitionVersions` and `definitionPool`.
+ *
+ * - `definitionVersions` is the `{ [definitionId]: version }` snapshot of the
+ *   definitions the world actually uses (the `definitionId` of its structures).
+ *   A definition the world never instantiated is not stored, so changing it
+ *   cannot refuse a save that does not depend on it.
+ * - `definitionPool` is the ordered draw pool of the saved theme: the
+ *   `[{ id, version }]` list of every definition the generator could pick for
+ *   that theme, in registration (draw) order (`drawPoolFor()`). The weighted
+ *   pick walks that pool in order, so an eligible definition added, removed,
+ *   reordered or modified changes the structures a seed produces even when the
+ *   saved world never instantiated it. The pool is therefore recorded and
+ *   verified as a whole, not just the used definitions.
+ *
+ * The same rule applies to props: when prop definitions join the generator's
+ * draw pool, they are listed in the pool (registration order, theme-eligible,
+ * positive weight) and verified like the buildings.
  *
  * Not wired into a game save flow yet: the game has no persistence layer
  * (no storage backend, and `Game` does not own a `World` yet). This module is
@@ -71,6 +91,34 @@ function readSavedVersions(value) {
 }
 
 /**
+ * Validate the saved draw pool: an ordered list of `{ id, version }` entries
+ * with no duplicate id.
+ */
+function readSavedPool(value) {
+  if (!Array.isArray(value)) {
+    throw new TypeError('World save definitionPool must be an array')
+  }
+  const seen = new Set()
+  const entries = value.map((entry, index) => {
+    const label = `World save definitionPool[${index}]`
+    assertPlainObject(entry, label)
+    for (const key of Object.keys(entry)) {
+      if (!POOL_ENTRY_FIELDS.includes(key)) {
+        throw new TypeError(`${label} has an unknown field "${key}"`)
+      }
+    }
+    const id = assertNonEmptyString(entry.id, `${label} id`)
+    const version = assertNonEmptyString(entry.version, `${label} version`)
+    if (seen.has(id)) {
+      throw new Error(`World save definitionPool lists "${id}" twice`)
+    }
+    seen.add(id)
+    return Object.freeze({ id, version })
+  })
+  return Object.freeze(entries)
+}
+
+/**
  * Collect the definition ids the world actually uses, in order of first
  * appearance among its structures.
  */
@@ -105,10 +153,24 @@ function collectUsedVersions(world, registry) {
 }
 
 /**
+ * Snapshot the draw pool of a theme: id + version of every definition the
+ * generator can pick, in registration (draw) order.
+ */
+function collectPoolVersions(registry, themeId) {
+  return Object.freeze(
+    drawPoolFor(registry, themeId).map((definition) =>
+      Object.freeze({ id: definition.id, version: definition.version }),
+    ),
+  )
+}
+
+/**
  * Write the save of a generated world: its normalized seed, the id of its
- * theme and the version of the definitions the world actually uses. Storing
- * those versions is what lets a load detect that a definition the world
- * depends on drifted or vanished since the save was written.
+ * theme, the version of the definitions the world actually uses and the
+ * ordered draw pool of the theme. Those versions are what lets a load detect
+ * that a definition the world depends on drifted or vanished since the save
+ * was written, and the pool what lets it detect that an eligible definition
+ * was added, removed or reordered.
  *
  * @param {import('./world.js').World} world Generated world to save.
  * @param {import('./structures/structure-registry.js').StructureRegistry} registry
@@ -133,24 +195,74 @@ export function createWorldSave(world, registry) {
     seedStr: world.seedStr,
     themeId: world.theme.id,
     definitionVersions: collectUsedVersions(world, registry),
+    definitionPool: collectPoolVersions(registry, world.theme.id),
   })
 }
 
 /**
+ * Verify the draw pool recorded by a save against the pool the registry
+ * offers for the saved theme today. The generator walks that pool in
+ * registration order, so the save is refused as soon as an eligible definition
+ * was added, removed (or lost its weight), reordered or modified: any of those
+ * changes what a seed produces.
+ */
+function verifyPool(savedPool, registry, themeId) {
+  const current = drawPoolFor(registry, themeId)
+  const currentById = new Map(
+    current.map((definition) => [definition.id, definition]),
+  )
+  const savedIds = savedPool.map((entry) => entry.id)
+  const savedSet = new Set(savedIds)
+
+  for (const entry of savedPool) {
+    if (currentById.has(entry.id)) continue
+    if (registry.get(entry.id) === null) {
+      throw new RangeError(
+        `Saved pool definition "${entry.id}" is not registered`,
+      )
+    }
+    throw new Error(
+      `Definition "${entry.id}" is no longer eligible for theme "${themeId}"`,
+    )
+  }
+
+  for (const definition of current) {
+    if (savedSet.has(definition.id)) continue
+    throw new Error(
+      `Definition "${definition.id}" is eligible for theme "${themeId}" and was not in the saved pool`,
+    )
+  }
+
+  const currentIds = current.map((definition) => definition.id)
+  if (savedIds.some((id, index) => id !== currentIds[index])) {
+    throw new Error(
+      `World save pool order changed: save expects [${savedIds.join(', ')}], registry has [${currentIds.join(', ')}]`,
+    )
+  }
+
+  for (const entry of savedPool) {
+    verifyDefinitionVersion(currentById.get(entry.id), entry.version)
+  }
+  return true
+}
+
+/**
  * Read and validate a save against a registry: the format, the seed, the
- * theme id and every saved definition version are checked. The load is
- * refused as soon as a definition the saved world used changed or is not
- * registered anymore, so a world is never regenerated with drifted content.
- * Definitions the saved world never used are not recorded and therefore
- * never checked.
+ * theme id, the saved definition versions and the saved draw pool are
+ * checked. The load is refused as soon as a definition the saved world used
+ * changed or is not registered anymore, or as soon as the theme's draw pool
+ * differs from the saved one (eligible definition added, removed, reordered or
+ * modified), so a world is never regenerated with drifted content or a
+ * different draw sequence. Definitions outside the theme's pool are not
+ * recorded and therefore never checked.
  *
  * @param {unknown} save Save record produced by `createWorldSave()`.
  * @param {import('./structures/structure-registry.js').StructureRegistry} registry
  *   Registry the world will be regenerated with.
- * @returns {Readonly<{seedStr: string, themeId: string, definitionVersions: Readonly<Record<string, string>>}>}
+ * @returns {Readonly<{seedStr: string, themeId: string, definitionVersions: Readonly<Record<string, string>>, definitionPool: readonly {id: string, version: string}[]}>}
  *   Frozen descriptor ready for `world.regenerate()`.
- * @throws {RangeError} On an unsupported format or a definition not registered anymore.
- * @throws {Error} When a definition changed since the save.
+ * @throws {RangeError} On an unsupported format, an unknown theme or a definition not registered anymore.
+ * @throws {Error} When a definition changed, or the theme's draw pool changed.
  */
 export function readWorldSave(save, registry) {
   assertPlainObject(save, 'World save')
@@ -165,10 +277,17 @@ export function readWorldSave(save, registry) {
   const seedStr = assertNonEmptyString(save.seedStr, 'World save seedStr')
   const themeId = assertNonEmptyString(save.themeId, 'World save themeId')
   const definitionVersions = readSavedVersions(save.definitionVersions)
+  const definitionPool = readSavedPool(save.definitionPool)
 
   registry.verifyVersions(definitionVersions)
+  verifyPool(definitionPool, registry, themeId)
 
-  return Object.freeze({ seedStr, themeId, definitionVersions })
+  return Object.freeze({
+    seedStr,
+    themeId,
+    definitionVersions,
+    definitionPool,
+  })
 }
 
 /**
@@ -192,12 +311,12 @@ function assertWorldRegistry(world, registry) {
 }
 
 /**
- * Load a save into a world: validate it and check the definition versions
- * against the registry, then regenerate the world from the saved seed and
- * theme. The registry must be the one the world's generator was built with,
- * so the definitions verified are the ones used to rebuild the world. A
- * refused save leaves the world untouched, because nothing is regenerated
- * before the versions passed.
+ * Load a save into a world: validate it and check the definition versions and
+ * the theme's draw pool against the registry, then regenerate the world from
+ * the saved seed and theme. The registry must be the one the world's generator
+ * was built with, so the definitions verified are the ones used to rebuild
+ * the world. A refused save leaves the world untouched, because nothing is
+ * regenerated before the checks passed.
  *
  * @param {unknown} save Save record produced by `createWorldSave()`.
  * @param {import('./structures/structure-registry.js').StructureRegistry} registry

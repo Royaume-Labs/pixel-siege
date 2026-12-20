@@ -18,6 +18,7 @@ import { World } from './world.js'
 import {
   WORLD_KEY_LOCATIONS,
   WorldGenerator,
+  drawPoolFor,
   themeForSeed,
 } from './world-generator.js'
 
@@ -905,6 +906,43 @@ describe('WorldGenerator', () => {
         expect(definition).toBe(definitions[index])
         expect(Object.isFrozen(definition)).toBe(true)
       })
+    })
+  })
+
+  describe('draw pool', () => {
+    it('lists the theme-eligible definitions with a positive weight in draw order', () => {
+      const registry = createRegistry(
+        customDefinition('alpha', { weight: 2 }),
+        customDefinition('ghost', { weight: 0 }),
+        customDefinition('oasis', { themes: ['desert'] }),
+        customDefinition('beta', { themes: ['ruins', 'desert'] }),
+        customDefinition('gamma', { themes: ['neon'] }),
+      )
+
+      const pool = drawPoolFor(registry, 'ruins')
+
+      expect(pool.map((definition) => definition.id)).toEqual(['alpha', 'beta'])
+      expect(Object.isFrozen(pool)).toBe(true)
+    })
+
+    it('matches the legacy building pool of a theme', () => {
+      const registry = createLegacyStructureRegistry()
+
+      expect(drawPoolFor(registry, 'ruins').map((entry) => entry.id)).toEqual([
+        'house',
+        'warehouse',
+        'lab',
+        'bunker',
+        'ruin',
+        'tower',
+      ])
+    })
+
+    it('rejects an unknown theme', () => {
+      const registry = createLegacyStructureRegistry()
+
+      expect(() => drawPoolFor(registry, 'nowhere')).toThrow(RangeError)
+      expect(() => drawPoolFor(registry, '')).toThrow(TypeError)
     })
   })
 
