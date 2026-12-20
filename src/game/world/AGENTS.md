@@ -15,7 +15,7 @@ The world is the generated environment of a run: its seed, its theme, its struct
 
 - The concrete `World` API is the only door into the generated environment: read-only getters (`seed`, `seedStr`, `theme`, `structures`, `buildings`, `props`, `spawn`, `enemySpawnCandidates`, `chestSpots`, `keyLocations`, `environmentKinds`, `occupancy`, `colliders`), lookups (`getStructure`, `getStructuresByDefinition`, `getEnvironment`, `getKeyLocation`) and lifecycle mutations (`regenerate`, `addCollider`, `removeCollider`, `removeStructure`, `dispose`).
 - `World` delegates generation to the generator injected in its constructor: `regenerate(seedInput, options)` calls `generator.generate(seedInput, options)`, validates the `WorldGeneration` contract (seed, theme, structures, colliders, spawn data, environment, occupancy) and only then swaps the world. A generator error or an invalid result leaves the previous world untouched.
-- Collections exposed by the world are frozen and the flat collider collection is a live read-only view mutated only by the world's own methods. The world holds no player, enemy or other gameplay entity and no rendering object.
+- Collections exposed by the world are frozen read-only values: `colliders` is a frozen snapshot rebuilt whenever the collection changes, and `occupancy` is a defensive copy. Both are mutated only by the world's own methods. The world holds no player, enemy or other gameplay entity and no rendering object.
 
 ## Deterministic generation
 
@@ -39,6 +39,12 @@ The world is the generated environment of a run: its seed, its theme, its struct
 - Runtime instances are independent: two structures created from the same definition never share a mutable object. Runtime state is created per instance from the definition, and nested definition data (footprint, colliders, modules, metadata) is frozen and read-only.
 - Instances expose intent-level methods for future gameplay (`damage`-style hooks, access-point state changes, collider refresh) instead of letting external systems mutate their fields. Gameplay systems will say what happened to a structure; the structure keeps its own state consistent.
 - Structure mutations that change physical presence go through the structure, which asks the world collider owner to update or remove its colliders.
+- The structure classes live in `structures/`: `structure.js` (abstract `Structure`), `building.js` (`Building`), `prop.js` (`Prop`) and `structure-config.js` (shared config validation and cloning). Tests sit next to them.
+- `Structure` owns `id`, `definitionId` (readable as `type`), `category`, frozen `position`, `rotation`, `dimensions`, `footprint`, `metadata`, optional `assetId`, its owned `colliders` and the shared runtime state (`state`, `isAlive`, `isDestroyed`, `isDisposed`, `damageTaken`). Collider ownership changes only through `addCollider`, `removeCollider` and `replaceColliders`; `applyDamage` → `consumeDamage` → `destroy` and `refreshColliders` are the damage and destruction hooks.
+- `Building` adds `wallThickness`, `modules`, `openings`, derived `entrances` (one access point per door opening, state changed through `setEntranceState`) and read-only `structural`, `interior` and `exterior` data.
+- `Prop` adds `collision`, `interaction`, `destructibility`, `explosive`, `explosion`, `environmentKind` and the per-instance integrity (`hp`, `maxHp`).
+- Every nested config value is cloned per instance; read-only data is deep-frozen and runtime state lives in private fields. A config object is never mutated or frozen.
+- `World` attaches itself as `colliderOwner` (`addCollider` / `removeCollider`) to every structure it adopts and detaches it before disposing a structure, so runtime collider changes stay in sync with the flat collection.
 
 ## Definition registration
 

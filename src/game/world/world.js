@@ -374,6 +374,7 @@ export class World {
   #environment = new Map()
   #environmentKinds = EMPTY_LIST
   #colliders = []
+  #collidersView = null
   #spawn = Object.freeze({ x: DEFAULT_SPAWN.x, z: DEFAULT_SPAWN.z })
   #enemySpawnCandidates = EMPTY_LIST
   #chestSpots = EMPTY_LIST
@@ -436,12 +437,16 @@ export class World {
   }
 
   /**
-   * Live flat collider collection used by collision queries. It is a read-only
-   * view: colliders are registered and removed through `addCollider()`,
+   * Flat collider collection used by collision queries, as a frozen read-only
+   * snapshot. Colliders are registered and removed through `addCollider()`,
    * `removeCollider()` or `removeStructure()`, never by mutating this array.
+   * The snapshot identity is stable until the collection changes.
    */
   get colliders() {
-    return this.#colliders
+    if (this.#collidersView === null) {
+      this.#collidersView = Object.freeze(this.#colliders.slice())
+    }
+    return this.#collidersView
   }
 
   /** Number of registered colliders. */
@@ -474,9 +479,12 @@ export class World {
     return this.#environmentKinds
   }
 
-  /** `MAP_SIZE * MAP_SIZE` occupancy grid, or null when not generated. */
+  /**
+   * Defensive copy of the `MAP_SIZE * MAP_SIZE` occupancy grid, or null when
+   * not generated. Mutating the returned grid never affects the world.
+   */
   get occupancy() {
-    return this.#occupancy
+    return this.#occupancy === null ? null : this.#occupancy.slice()
   }
 
   /**
@@ -574,6 +582,7 @@ export class World {
     }
     if (this.#colliders.includes(collider)) return false
     this.#colliders.push(collider)
+    this.#collidersView = null
     return true
   }
 
@@ -605,6 +614,7 @@ export class World {
     if (this.#structuresById.get(structure.id) !== structure) return false
 
     this.#removeColliders(structure.colliders)
+    structure.detachColliderOwner?.()
     structure.dispose()
 
     this.#structures = Object.freeze(
@@ -661,13 +671,19 @@ export class World {
     this.#environment = next.environment
     this.#environmentKinds = next.environmentKinds
     this.#colliders = next.colliders
+    this.#collidersView = null
     this.#spawn = next.spawn
     this.#enemySpawnCandidates = next.enemySpawnCandidates
     this.#chestSpots = next.chestSpots
     this.#keyLocations = next.keyLocations
     this.#keyLocationsById = next.keyLocationsById
-    this.#occupancy = next.occupancy
+    this.#occupancy =
+      next.occupancy === null ? null : Int8Array.from(next.occupancy)
     this.#generated = true
+
+    for (const structure of next.structures) {
+      structure.attachColliderOwner?.(this)
+    }
   }
 
   #disposeContent() {
@@ -680,6 +696,7 @@ export class World {
     this.#environment = new Map()
     this.#environmentKinds = EMPTY_LIST
     this.#colliders = []
+    this.#collidersView = null
     this.#spawn = Object.freeze({ x: DEFAULT_SPAWN.x, z: DEFAULT_SPAWN.z })
     this.#enemySpawnCandidates = EMPTY_LIST
     this.#chestSpots = EMPTY_LIST
@@ -692,6 +709,7 @@ export class World {
     this.#generated = false
 
     for (const structure of previous) {
+      structure.detachColliderOwner?.()
       structure.dispose()
     }
   }
@@ -704,6 +722,7 @@ export class World {
       this.#colliders.splice(index, 1)
       removed += 1
     }
+    if (removed > 0) this.#collidersView = null
     return removed
   }
 
