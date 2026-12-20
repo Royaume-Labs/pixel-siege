@@ -527,6 +527,27 @@ function readCount(value, label) {
 }
 
 /**
+ * Instance id of a generated structure: definition, seed, theme and tile
+ * position of its footprint origin. The placement counter, the weights and the
+ * registry content are deliberately left out, so adding a definition or
+ * rebalancing weights can never slide an id onto another structure, and a
+ * forced theme never shares an id with the seed's default theme.
+ *
+ * Two buildings can never share the same footprint origin (occupancy marks the
+ * whole footprint and its clearance), so the id stays unique per world.
+ *
+ * @param {string} definitionId
+ * @param {string} seedHex
+ * @param {string} themeId
+ * @param {number} i0
+ * @param {number} j0
+ * @returns {string}
+ */
+function createInstanceId(definitionId, seedHex, themeId, i0, j0) {
+  return `${definitionId}-${seedHex}-${themeId}-${i0}-${j0}`
+}
+
+/**
  * Pure, deterministic producer of generated worlds.
  *
  * The generator is driven by the `StructureRegistry` it receives: it lists the
@@ -537,7 +558,11 @@ function readCount(value, label) {
  *
  * All randomness goes through one `SeededRandom` created from the normalized
  * seed. Same seed + same theme + same registry = same world, instance ids and
- * colliders included. The draw order is:
+ * colliders included. Instance ids are derived from the definition, the seed,
+ * the theme and the footprint origin tile (`createInstanceId`), never from a
+ * placement counter, so registry changes cannot slide an id onto another
+ * structure and a forced theme never reuses another theme's ids.
+ * The draw order is:
  * 1. building target (`rng.int(0, buildingCountSpread)`),
  * 2. per attempt: weighted definition pick (one `rng.next()`), tile width,
  *    tile depth, `i0`, `j0`, then — only when the footprint fits — the height
@@ -680,7 +705,7 @@ export class WorldGenerator {
 
       markArea(occupancy, i0, j0, widthTiles, depthTiles)
 
-      const id = `${definition.id}-${seedHex}-${placed}`
+      const id = createInstanceId(definition.id, seedHex, theme.id, i0, j0)
       const bounds = { id, x, z, width, height, depth }
       const structureColliders = createBuildingColliders(
         definition,

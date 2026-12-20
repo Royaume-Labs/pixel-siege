@@ -332,14 +332,15 @@ describe('WorldGenerator', () => {
       }
     })
 
-    it('derives instance ids from the seed and the placement order', () => {
+    it('derives instance ids from the seed, the theme and the tile position', () => {
       const generator = createLegacyGenerator()
       const generation = generator.generate('ROYAUME')
       const seedHex = generation.seed.toString(16).padStart(8, '0')
 
-      const ids = generation.structures.map((structure, index) => {
+      const ids = generation.structures.map((structure) => {
+        const { i0, j0 } = tileRect(structure)
         expect(structure.id).toBe(
-          `${structure.definitionId}-${seedHex}-${index}`,
+          `${structure.definitionId}-${seedHex}-${generation.theme.id}-${i0}-${j0}`,
         )
         return structure.id
       })
@@ -352,6 +353,58 @@ describe('WorldGenerator', () => {
       const otherHex = other.seed.toString(16).padStart(8, '0')
       expect(otherHex).not.toBe(seedHex)
       expect(other.structures.map((entry) => entry.id)).not.toEqual(ids)
+    })
+
+    it('puts the forced theme in the instance ids', () => {
+      const generator = createLegacyGenerator()
+      const base = generator.generate('ROYAUME')
+      const forced = generator.generate('ROYAUME', { theme: 'neon' })
+
+      expect(base.theme.id).not.toBe('neon')
+      expect(forced.theme.id).toBe('neon')
+      expect(forced.structures.length).toBeGreaterThan(0)
+      expect(
+        forced.structures.every((entry) => entry.id.includes('-neon-')),
+      ).toBe(true)
+
+      const baseIds = new Set(base.structures.map((entry) => entry.id))
+      expect(forced.structures.some((entry) => baseIds.has(entry.id))).toBe(
+        false,
+      )
+    })
+
+    it('keeps the same ids when a definition that is never picked is registered', () => {
+      const baseIds = createLegacyGenerator()
+        .generate('ROYAUME')
+        .structures.map((entry) => entry.id)
+      const registry = createLegacyStructureRegistry()
+      registry.register(customDefinition('shed', { weight: 0 }))
+      const generation = new WorldGenerator({ registry }).generate('ROYAUME')
+
+      expect(generation.structures.map((entry) => entry.id)).toEqual(baseIds)
+    })
+
+    it('never reuses an id for a structure shifted by a registry change', () => {
+      const base = createLegacyGenerator().generate('ROYAUME')
+      const registry = createLegacyStructureRegistry()
+      registry.register(customDefinition('shed', { weight: 2 }))
+      const shifted = new WorldGenerator({ registry }).generate('ROYAUME')
+
+      expect(
+        shifted.structures.some((entry) => entry.definitionId === 'shed'),
+      ).toBe(true)
+      const baseById = new Map(
+        base.structures.map((entry) => [entry.id, entry]),
+      )
+      let reused = 0
+      for (const structure of shifted.structures) {
+        const previous = baseById.get(structure.id)
+        if (previous === undefined) continue
+        reused += 1
+        expect(structure.definitionId).toBe(previous.definitionId)
+        expect(structure.position).toEqual(previous.position)
+      }
+      expect(reused).toBeGreaterThan(0)
     })
 
     it('builds wall and roof colliders from the definition values', () => {
