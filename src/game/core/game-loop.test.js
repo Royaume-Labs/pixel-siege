@@ -187,4 +187,60 @@ describe('GameLoop', () => {
     expect(harness.game.render).toHaveBeenCalledTimes(2)
     expect(harness.pendingFrames.size).toBe(1)
   })
+
+  it('skips render and next frame when stopped during update()', () => {
+    const harness = createLoopHarness()
+    harness.game.update.mockImplementation(() => {
+      harness.loop.stop()
+    })
+
+    harness.loop.start()
+    harness.runFrame(16)
+
+    expect(harness.game.update).toHaveBeenCalledTimes(1)
+    expect(harness.game.render).not.toHaveBeenCalled()
+    expect(harness.pendingFrames.size).toBe(0)
+    expect(harness.loop.running).toBe(false)
+  })
+
+  it('does not schedule another frame when stopped during render()', () => {
+    const harness = createLoopHarness()
+    harness.game.render.mockImplementation(() => {
+      harness.loop.stop()
+    })
+
+    harness.loop.start()
+    harness.runFrame(16)
+
+    expect(harness.game.update).toHaveBeenCalledTimes(1)
+    expect(harness.game.render).toHaveBeenCalledTimes(1)
+    expect(harness.pendingFrames.size).toBe(0)
+    expect(harness.loop.running).toBe(false)
+  })
+
+  it('does not leave a pending frame when update() throws', () => {
+    const harness = createLoopHarness()
+    harness.game.update.mockImplementation(() => {
+      throw new Error('boom')
+    })
+
+    harness.loop.start()
+    expect(() => harness.runFrame(16)).toThrow('boom')
+    expect(harness.pendingFrames.size).toBe(0)
+  })
+
+  it('ignores non-finite timestamps without poisoning lastTime', () => {
+    const harness = createLoopHarness()
+    harness.loop.start()
+
+    harness.runFrame(16)
+    harness.runFrame(Number.NaN)
+    harness.runFrame(46)
+
+    expect(harness.game.update.mock.calls).toEqual([
+      [0.016],
+      [DEFAULT_DELTA_TIME],
+      [0.03],
+    ])
+  })
 })
