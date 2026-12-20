@@ -1044,10 +1044,10 @@ function rayWorld(ox,oy,oz,dx,dy,dz,maxT,skipCol){
     if(!c.alive) continue;
     if(c===skipCol) continue;
     const t=rayAABB(ox,oy,oz,dx,dy,dz,c);
-    if(t>=0&&t<best){ best=t; best=c; }
+    if(t>=0&&t<bestT){ bestT=t; best=c; }
   }
-  if(dy<0){ const tg=(0-oy)/dy; if(tg>0&&tg<best){ best=tg; best=null; bestT=tg; return {t:tg,col:null,ground:true}; } }
-  return best!==null?{t:best,col:best}:null;
+  if(dy<0){ const tg=(0-oy)/dy; if(tg>0&&tg<bestT){ return {t:tg,col:null,ground:true}; } }
+  return best!==null?{t:bestT,col:best}:null;
 }
 // rayon contre les ennemis (cylindres verticaux) -> {t, e}
 function rayEnemies(ox,oy,oz,dx,dy,dz,maxT,ignore){
@@ -1057,7 +1057,7 @@ function rayEnemies(ox,oy,oz,dx,dy,dz,maxT,ignore){
     if(ignore&&ignore.indexOf(e)>=0) continue;
     const ex=e.pos.x-ox, ez=e.pos.z-oz;
     const a=dx*dx+dz*dz; if(a<1e-8) continue;
-    const b=2*(ex*dx+ez*dz), c=ex*ex+ez*ez-e.radius*e.radius;
+    const b=-2*(ex*dx+ez*dz), c=ex*ex+ez*ez-e.radius*e.radius;
     const disc=b*b-4*a*c; if(disc<0) continue;
     const sq=Math.sqrt(disc);
     let t1=(-b-sq)/(2*a), t2=(-b+sq)/(2*a);
