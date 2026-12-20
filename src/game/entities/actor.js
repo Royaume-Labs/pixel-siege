@@ -62,13 +62,16 @@ export class Actor extends Entity {
     if (!Number.isFinite(damage) || damage < 0) {
       throw new RangeError('Damage must be a non-negative finite number')
     }
-    if (!this.alive || damage === 0 || this.isImmune()) return 0
+    if (!this.alive || this.hp === 0 || damage === 0 || this.isImmune()) {
+      return 0
+    }
 
     const applied = Math.min(damage, this.hp)
     this.hp -= applied
+    const lethal = this.hp === 0
     this.events.emit(ACTOR_EVENTS.HIT, { actor: this, damage: applied, source })
 
-    if (this.hp === 0) {
+    if (lethal && this.alive) {
       this.events.emit(ACTOR_EVENTS.KILLED, { actor: this, source })
       this.die()
     }
@@ -86,7 +89,7 @@ export class Actor extends Entity {
     if (!Number.isFinite(amount) || amount < 0) {
       throw new RangeError('Heal amount must be a non-negative finite number')
     }
-    if (!this.alive) return 0
+    if (!this.alive || this.hp === 0) return 0
 
     const restored = Math.min(amount, this.maxHp - this.hp)
     this.hp += restored
