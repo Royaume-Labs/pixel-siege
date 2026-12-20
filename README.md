@@ -1,31 +1,37 @@
 # Pixel Siege 3D
 
-Arena shooter 3D en pixel art, réécrit en React + Vite + Three.js.
+3D pixel-art arena shooter, rewritten in React + Vite + Three.js.
 
-La version legacy (`legacy/pixel-siege-3d.html`) reste la référence de comportement pendant la migration. L'audit technique et le plan de migration sont dans [`docs/audit-legacy.md`](docs/audit-legacy.md) ; la couche de données statiques (`src/game/data/`) est décrite dans [`docs/data-layer.md`](docs/data-layer.md). Les règles de développement sont dans [`AGENTS.md`](AGENTS.md) et dans les fichiers `AGENTS.md` des sous-dossiers.
+The legacy version (`legacy/pixel-siege-3d.html`) remains the behavioural
+reference during the migration. The technical audit and migration plan are in
+[`docs/audit-legacy.md`](docs/audit-legacy.md), the static data layer
+(`src/game/data/`) is described in [`docs/data-layer.md`](docs/data-layer.md),
+and the rendering foundation and external asset pipeline are documented in
+[`docs/asset-pipeline.md`](docs/asset-pipeline.md). Development rules live in
+[`AGENTS.md`](AGENTS.md) and in the `AGENTS.md` files of each subdirectory.
 
-## Développement
+## Development
 
 ```bash
 npm install
-npm run dev          # serveur de développement
-npm run build        # build de production dans dist/
-npm run preview      # sert le build de production
+npm run dev          # development server
+npm run build        # production build in dist/
+npm run preview      # serve the production build
 npm run lint         # oxlint
-npm run format       # formatage Prettier
-npm run format:check # vérifie le formatage sans écrire
-npm test             # tests Vitest
+npm run format       # format with Prettier
+npm run format:check # check formatting without writing
+npm test             # run Vitest once
 ```
 
 ## Structure
 
-| Chemin                        | Rôle                                                                                                                 |
+| Path                          | Role                                                                                                                 |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `src/main.jsx`, `src/app.jsx` | point d'entrée et composant racine React                                                                             |
-| `src/game/`                   | moteur du jeu, modules ES sans React : `core/`, `data/`, `entities/`, `components/`, `systems/`, `world/`, `render/` |
-| `src/ui/`                     | interface React : `components/`, `screens/`, `hooks/`, `styles/`                                                     |
-| `src/shared/`                 | constantes et utilitaires partagés                                                                                   |
-| `legacy/`                     | ancienne version HTML autonome, référence en lecture seule, temporaire                                               |
-| `docs/`                       | audit technique de la version legacy et documentation de la couche de données                                        |
+| `src/main.jsx`, `src/app.jsx` | entry point and root React component                                                                                 |
+| `src/game/`                   | game engine, ES modules without React: `core/`, `data/`, `entities/`, `components/`, `systems/`, `world/`, `render/` |
+| `src/ui/`                     | React interface: `components/`, `screens/`, `hooks/`, `styles/`                                                      |
+| `src/shared/`                 | shared constants and utilities                                                                                       |
+| `legacy/`                     | self-contained old HTML build, read-only reference, temporary                                                        |
+| `docs/`                       | technical audit of the legacy version, data layer and asset pipeline documentation                                   |
 
-Le détail des responsabilités de chaque dossier est dans les `AGENTS.md` correspondants.
+Detailed responsibilities of each folder are in the matching `AGENTS.md` files.
