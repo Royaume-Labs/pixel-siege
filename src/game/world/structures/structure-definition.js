@@ -1,4 +1,5 @@
 import { deepFreeze } from '../../../shared/utils/deep-freeze.js'
+import { hashSeed } from '../../core/rng.js'
 import { STRUCTURE_CATEGORIES } from '../world-constants.js'
 import { readBuildingFields } from './building.js'
 import { readPropFields } from './prop.js'
@@ -18,6 +19,12 @@ const KNOWN_CATEGORIES = new Set(Object.values(STRUCTURE_CATEGORIES))
 /** Placement constraints applied when the definition is picked by a generator. */
 const DEFAULT_PLACEMENT = Object.freeze({})
 
+/**
+ * Prefix of the derived definition version. Bump it only when the
+ * canonicalization itself changes, never to force a mismatch.
+ */
+const DEFINITION_VERSION_PREFIX = 'v1-'
+
 /** Fields shared by every definition. */
 export const COMMON_DEFINITION_FIELDS = Object.freeze([
   'id',
@@ -29,6 +36,7 @@ export const COMMON_DEFINITION_FIELDS = Object.freeze([
   'metadata',
   'colliders',
   'generation',
+  'version',
 ])
 
 /** Building-only fields of a definition. */
@@ -50,6 +58,63 @@ export const PROP_DEFINITION_FIELDS = Object.freeze([
   'explosion',
   'environmentKind',
 ])
+
+/**
+ * Canonical JSON of plain definition data: object keys sorted recursively,
+ * arrays kept in order, `undefined` entries dropped like `JSON.stringify`.
+ * Two definitions with the same data always serialize to the same string.
+ */
+function canonicalize(value) {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value)
+  if (Array.isArray(value)) {
+    return `[${value.map((entry) => (entry === undefined ? 'null' : canonicalize(entry))).join(',')}]`
+  }
+  const keys = Object.keys(value)
+    .filter((key) => value[key] !== undefined)
+    .sort()
+  return `{${keys.map((key) => `${JSON.stringify(key)}:${canonicalize(value[key])}`).join(',')}}`
+}
+
+/**
+ * Derive the version of a definition from its normalized content: a stable
+ * FNV-1a hash of its canonical JSON. Any change to the data of a definition,
+ * placement rules included, changes its version, so a save that recorded the
+ * version of the definitions it was generated with can refuse to load against
+ * a registry whose definitions drifted.
+ *
+ * @param {object} definition Normalized definition data (without `version`).
+ * @returns {string} `v1-<hex>` version string.
+ */
+export function computeDefinitionVersion(definition) {
+  const { version: _ignored, ...rest } = definition
+  return `${DEFINITION_VERSION_PREFIX}${hashSeed(canonicalize(rest)).toString(16).padStart(8, '0')}`
+}
+
+/**
+ * Verify that a definition still matches the version a save recorded.
+ *
+ * @param {object} definition Frozen definition from a registry.
+ * @param {string} expectedVersion Version stored by the save.
+ * @returns {object} The definition when the versions match.
+ * @throws {Error} When the definition drifted since the save was written.
+ */
+export function verifyDefinitionVersion(definition, expectedVersion) {
+  assertPlainObject(definition, 'Structure definition')
+  const id = assertNonEmptyString(definition.id, 'Structure definition id')
+  const expected = assertNonEmptyString(
+    expectedVersion,
+    `Saved version of definition "${id}"`,
+  )
+  if (typeof definition.version !== 'string') {
+    throw new TypeError(`Definition "${id}" has no derived version`)
+  }
+  if (definition.version !== expected) {
+    throw new Error(
+      `Definition "${id}" version mismatch: save expects ${expected}, registry has ${definition.version}`,
+    )
+  }
+  return definition
+}
 
 /**
  * Read the generation selection data of a definition: relative weight, the
@@ -151,7 +216,7 @@ export function createStructureDefinition(input) {
       ? readBuildingFields(input, label)
       : readPropFields(input, label)
 
-  return deepFreeze({
+  const normalized = {
     id,
     name,
     category,
@@ -162,5 +227,14 @@ export function createStructureDefinition(input) {
     colliders: readConfigColliders(input.colliders, `${label} colliders`),
     generation: readGeneration(input.generation, `${label} generation`),
     ...fields,
-  })
+  }
+
+  const version = computeDefinitionVersion(normalized)
+  if (input.version !== undefined && input.version !== version) {
+    throw new Error(
+      `${label} version is derived from its content: expected ${version}, got ${String(input.version)}`,
+    )
+  }
+
+  return deepFreeze({ ...normalized, version })
 }

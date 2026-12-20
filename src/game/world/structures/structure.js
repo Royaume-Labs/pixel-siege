@@ -15,6 +15,11 @@ import {
 
 const KNOWN_CATEGORIES = new Set(Object.values(STRUCTURE_CATEGORIES))
 
+function readDefinitionVersion(value, label) {
+  if (value === undefined || value === null) return null
+  return assertNonEmptyString(value, label)
+}
+
 /**
  * Base class of every structure placed in the world: buildings and props
  * share it, and nothing building-specific or prop-specific belongs here.
@@ -33,6 +38,7 @@ export class Structure {
 
   #id
   #definitionId
+  #definitionVersion
   #category
   #position
   #rotation
@@ -83,6 +89,10 @@ export class Structure {
       config.definitionId,
       `Structure "${this.#id}" definitionId`,
     )
+    this.#definitionVersion = readDefinitionVersion(
+      config.definitionVersion,
+      `Structure "${this.#id}" definitionVersion`,
+    )
     this.#position = readPosition(
       config.position,
       `Structure "${this.#id}" position`,
@@ -122,6 +132,14 @@ export class Structure {
   /** Id of the definition the instance was built from. */
   get definitionId() {
     return this.#definitionId
+  }
+
+  /**
+   * Version of the definition the instance was built from, or null when the
+   * instance was not created from a registry definition.
+   */
+  get definitionVersion() {
+    return this.#definitionVersion
   }
 
   /** Readable alias of `definitionId`. */

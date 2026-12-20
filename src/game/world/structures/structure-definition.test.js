@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
 import { STRUCTURE_CATEGORIES } from '../world-constants.js'
-import { createStructureDefinition } from './structure-definition.js'
+import {
+  computeDefinitionVersion,
+  createStructureDefinition,
+  verifyDefinitionVersion,
+} from './structure-definition.js'
 
 function createBuildingDefinition(overrides = {}) {
   return {
@@ -86,7 +90,9 @@ describe('createStructureDefinition', () => {
         structural: {},
         interior: null,
         exterior: null,
+        version: definition.version,
       })
+      expect(definition.version).toMatch(/^v1-[0-9a-f]{8}$/)
     })
 
     it('fills the prop defaults of a minimal definition', () => {
@@ -112,7 +118,9 @@ describe('createStructureDefinition', () => {
         explosive: false,
         explosion: null,
         environmentKind: null,
+        version: definition.version,
       })
+      expect(definition.version).toMatch(/^v1-[0-9a-f]{8}$/)
     })
 
     it('keeps the building fields of the input', () => {
@@ -364,6 +372,42 @@ describe('createStructureDefinition', () => {
       expect(definition.colliders[0].kind).toBe('wall')
       expect(definition.metadata.family).toBe('civilian')
       expect(definition.dimensions.width).toBe(10)
+    })
+
+    it('derives a stable version from the definition content, placement included', () => {
+      const reference = createStructureDefinition(createBuildingDefinition())
+      const same = createStructureDefinition(createBuildingDefinition())
+      const moved = createStructureDefinition({
+        ...createBuildingDefinition(),
+        generation: {
+          weight: 1,
+          themes: null,
+          placement: { tiles: { width: { min: 4, max: 6 } } },
+        },
+      })
+
+      expect(reference.version).toBe(same.version)
+      expect(moved.version).not.toBe(reference.version)
+      expect(computeDefinitionVersion(reference)).toBe(reference.version)
+    })
+
+    it('refuses a version that does not match the definition content', () => {
+      const definition = createStructureDefinition(createBuildingDefinition())
+
+      expect(() =>
+        createStructureDefinition({ ...definition, version: 'v1-00000000' }),
+      ).toThrow(/version is derived from its content/)
+    })
+
+    it('verifies a saved version against the current definition', () => {
+      const definition = createStructureDefinition(createBuildingDefinition())
+
+      expect(verifyDefinitionVersion(definition, definition.version)).toBe(
+        definition,
+      )
+      expect(() => verifyDefinitionVersion(definition, 'v1-00000000')).toThrow(
+        /version mismatch/,
+      )
     })
 
     it('re-validates an already normalized definition into an equivalent frozen one', () => {
