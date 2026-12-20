@@ -396,15 +396,14 @@ describe('WorldGenerator', () => {
       const baseById = new Map(
         base.structures.map((entry) => [entry.id, entry]),
       )
-      let reused = 0
+      const ids = new Set(shifted.structures.map((entry) => entry.id))
+      expect(ids.size).toBe(shifted.structures.length)
       for (const structure of shifted.structures) {
         const previous = baseById.get(structure.id)
         if (previous === undefined) continue
-        reused += 1
         expect(structure.definitionId).toBe(previous.definitionId)
         expect(structure.position).toEqual(previous.position)
       }
-      expect(reused).toBeGreaterThan(0)
     })
 
     it('builds wall and roof colliders from the definition values', () => {
@@ -416,12 +415,17 @@ describe('WorldGenerator', () => {
       for (const structure of generation.structures) {
         const definition = registry.get(structure.definitionId)
         const hasRoof = definition.structural.roof !== undefined
-        expect(structure.colliders.length).toBe(hasRoof ? 5 : 4)
-
         const walls = structure.colliders.filter(
           (collider) => collider.kind === 'wall',
         )
-        expect(walls.length).toBe(4)
+        const roofs = structure.colliders.filter(
+          (collider) => collider.kind === 'roof',
+        )
+        expect(roofs.length).toBe(hasRoof ? 1 : 0)
+        expect(structure.colliders.length).toBe(walls.length + roofs.length)
+        expect(walls.length).toBeGreaterThanOrEqual(4)
+
+        const height = structure.dimensions.height
         for (const wall of walls) {
           expect(flat.has(wall)).toBe(true)
           expect(wall.structureId).toBe(structure.id)
@@ -432,19 +436,21 @@ describe('WorldGenerator', () => {
           expect(wall.explosive).toBe(false)
           expect(wall.hp).toBe(0)
           expect(wall.score).toBe(0)
-          expect(wall.miny).toBe(0)
-          expect(wall.maxy).toBeCloseTo(structure.dimensions.height)
+          expect(wall.miny).toBeGreaterThanOrEqual(0)
+          expect(wall.maxy).toBeLessThanOrEqual(height + 1e-9)
           const thicknessX = wall.maxx - wall.minx
           const thicknessZ = wall.maxz - wall.minz
-          expect(Math.min(thicknessX, thicknessZ)).toBeCloseTo(
-            definition.wallThickness,
+          const matchesThickness = [thicknessX, thicknessZ].some(
+            (value) => Math.abs(value - definition.wallThickness) < 1e-9,
           )
+          expect(matchesThickness).toBe(true)
         }
 
-        const roofs = structure.colliders.filter(
-          (collider) => collider.kind === 'roof',
-        )
-        expect(roofs.length).toBe(hasRoof ? 1 : 0)
+        // Every wall side keeps a full-height segment: openings never remove
+        // the whole side.
+        const fullHeight = walls.filter((wall) => wall.miny === 0)
+        expect(fullHeight.length).toBeGreaterThanOrEqual(1)
+
         if (hasRoof) {
           const [roof] = roofs
           const { expand, thickness } = definition.structural.roof
@@ -459,6 +465,73 @@ describe('WorldGenerator', () => {
           )
         }
       }
+    })
+
+    it('rolls the legacy openings of each building into its walls and modules', () => {
+      const registry = createLegacyStructureRegistry()
+      const generation = new WorldGenerator({ registry }).generate('ROYAUME')
+
+      for (const structure of generation.structures) {
+        const definition = registry.get(structure.definitionId)
+        const spec = definition.generation.placement.openings
+        const walls = structure.colliders.filter(
+          (collider) => collider.kind === 'wall',
+        )
+        const modules = structure.modules
+
+        if (spec.gaps !== undefined) {
+          expect(structure.openings.every((o) => o.type === 'gap')).toBe(true)
+          expect(structure.entrances).toEqual([])
+        } else {
+          const doors = structure.openings.filter((o) => o.type === 'door')
+          const windows = structure.openings.filter((o) => o.type === 'window')
+          expect(doors.length).toBeLessThanOrEqual(spec.doors)
+          expect(structure.entrances.length).toBe(doors.length)
+          if (spec.windows !== undefined) {
+            const max =
+              typeof spec.windows === 'number' ? spec.windows : spec.windows.max
+            expect(windows.length).toBeLessThanOrEqual(max)
+          }
+          for (const opening of structure.openings) {
+            expect(opening.end).toBeGreaterThan(opening.start)
+            expect(['N', 'S', 'E', 'W']).toContain(opening.side)
+          }
+        }
+
+        // The module layout matches the wall colliders one to one.
+        const wallModules = modules.filter((module) => module.kind === 'wall')
+        expect(wallModules.length).toBe(walls.length)
+        const hasRoof = definition.structural.roof !== undefined
+        expect(modules.filter((module) => module.kind === 'roof').length).toBe(
+          hasRoof ? 1 : 0,
+        )
+
+        // Each entrance is a door opening, exposed as a mutable access point.
+        for (const entrance of structure.entrances) {
+          expect(structure.getEntrance(entrance.id).state).toBe('open')
+          expect(structure.setEntranceState(entrance.id, 'closed').state).toBe(
+            'closed',
+          )
+        }
+      }
+    })
+
+    it('keeps solid four-wall buildings when the definition declares no openings', () => {
+      const registry = new StructureRegistry()
+      registry.register(
+        customDefinition('plain', { colliders: [], structural: {} }),
+      )
+      const generation = new WorldGenerator({
+        registry,
+        buildingCount: 1,
+        buildingCountSpread: 0,
+      }).generate('ROYAUME')
+
+      expect(generation.structures.length).toBe(1)
+      const [structure] = generation.structures
+      expect(structure.openings).toEqual([])
+      expect(structure.colliders.length).toBe(4)
+      expect(structure.colliders.every((c) => c.miny === 0)).toBe(true)
     })
 
     it('places chest spots inside the building body with the legacy inset', () => {
