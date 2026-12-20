@@ -1,3 +1,17 @@
+function freeze(value, seen) {
+  if (value === null || typeof value !== 'object' || seen.has(value)) {
+    return value
+  }
+
+  seen.add(value)
+
+  for (const key of Object.keys(value)) {
+    freeze(value[key], seen)
+  }
+
+  return Object.freeze(value)
+}
+
 /**
  * Recursively freezes an object or array and returns it.
  * Plain objects and arrays are frozen in place, nested values first, so a
@@ -8,9 +22,5 @@ export function deepFreeze(value) {
     return value
   }
 
-  for (const key of Object.keys(value)) {
-    deepFreeze(value[key])
-  }
-
-  return Object.freeze(value)
+  return freeze(value, new WeakSet())
 }
