@@ -571,6 +571,19 @@ export class WorldGenerator {
     return this.#registry
   }
 
+  /** Base number of buildings placed; exposed read-only for world saves. */
+  get buildingCount() {
+    return this.#buildingCount
+  }
+
+  /**
+   * Upper bound of the extra buildings rolled with `rng.int(0, spread)`;
+   * exposed read-only for world saves.
+   */
+  get buildingCountSpread() {
+    return this.#buildingCountSpread
+  }
+
   /**
    * Generate a world from a seed and an optional theme.
    *
