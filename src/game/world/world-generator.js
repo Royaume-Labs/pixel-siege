@@ -259,20 +259,69 @@ export function themeForSeed(seed) {
   return THEMES[seed % THEMES.length]
 }
 
+/**
+ * Resolve a forced theme id against the theme table.
+ *
+ * @param {string} themeId Theme id from `data/themes.js`.
+ * @returns {object} Frozen theme from `data/themes.js`.
+ * @throws {TypeError} When the theme id is not a non-empty string.
+ * @throws {RangeError} When the theme id is unknown.
+ */
+export function resolveThemeId(themeId) {
+  if (typeof themeId !== 'string' || themeId.length === 0) {
+    throw new TypeError('World generator theme must be a non-empty theme id')
+  }
+  const theme = THEMES.find((entry) => entry.id === themeId)
+  if (theme === undefined) {
+    throw new RangeError(
+      `Unknown world theme "${themeId}"; expected one of ${THEMES.map((entry) => entry.id).join(', ')}`,
+    )
+  }
+  return theme
+}
+
 function resolveTheme(seed, requestedTheme) {
   if (requestedTheme === undefined || requestedTheme === null) {
     return themeForSeed(seed)
   }
-  if (typeof requestedTheme !== 'string' || requestedTheme.length === 0) {
-    throw new TypeError('World generator theme must be a non-empty theme id')
+  return resolveThemeId(requestedTheme)
+}
+
+/**
+ * Definitions the generator draws from for a theme, as `{ definition, weight }`
+ * entries in registry (registration) order: every theme-eligible building
+ * definition with a positive weight. Weight-0 definitions and definitions
+ * restricted to other themes never take part in a pick, so they are not part
+ * of the pool.
+ */
+function listPoolEntries(registry, themeId) {
+  const theme = resolveThemeId(themeId)
+  const entries = []
+  for (const definition of registry.list({
+    category: STRUCTURE_CATEGORIES.BUILDING,
+    theme: theme.id,
+  })) {
+    const weight = readWeight(definition)
+    if (weight > 0) entries.push({ definition, weight })
   }
-  const theme = THEMES.find((entry) => entry.id === requestedTheme)
-  if (theme === undefined) {
-    throw new RangeError(
-      `Unknown world theme "${requestedTheme}"; expected one of ${THEMES.map((entry) => entry.id).join(', ')}`,
-    )
-  }
-  return theme
+  return entries
+}
+
+/**
+ * The draw pool of a theme: the exact definitions `generate()` picks from, in
+ * the order it picks them. Returning the list (not a copy of the definitions)
+ * lets a world save record the pool a world was generated with: the pool order
+ * and the version of every definition in it are part of what determines the
+ * generated structures.
+ *
+ * @param {import('./structures/structure-registry.js').StructureRegistry} registry
+ * @param {string} themeId Theme id from `data/themes.js`.
+ * @returns {readonly object[]} Frozen list of frozen definitions, in draw order.
+ */
+export function drawPoolFor(registry, themeId) {
+  return Object.freeze(
+    listPoolEntries(registry, themeId).map((entry) => entry.definition),
+  )
 }
 
 const cellIndex = (i, j) => j * MAP_SIZE + i
@@ -540,15 +589,14 @@ export class WorldGenerator {
     const rng = new SeededRandom(seed)
     const theme = resolveTheme(seed, options.theme)
 
-    const entries = this.#registry
-      .list({ category: STRUCTURE_CATEGORIES.BUILDING, theme: theme.id })
-      .map((definition) => ({
+    const entries = listPoolEntries(this.#registry, theme.id).map(
+      ({ definition, weight }) => ({
         definition,
-        weight: readWeight(definition),
+        weight,
         placement: readPlacement(definition),
         roof: readRoof(definition),
-      }))
-      .filter((entry) => entry.weight > 0)
+      }),
+    )
 
     const occupancy = createOccupancyGrid()
     const structures = []
