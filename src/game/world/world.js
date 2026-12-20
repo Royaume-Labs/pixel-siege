@@ -1,0 +1,715 @@
+import {
+  DEFAULT_SPAWN,
+  MAP_SIZE,
+  STRUCTURE_CATEGORIES,
+} from './world-constants.js'
+
+/** Shared empty list returned when a lookup finds nothing. */
+const EMPTY_LIST = Object.freeze([])
+
+/**
+ * @typedef {object} WorldPoint
+ * @property {number} x
+ * @property {number} z
+ */
+
+/**
+ * @typedef {object} WorldChestSpot
+ * @property {number} x
+ * @property {number} z
+ * @property {boolean} inside
+ */
+
+/**
+ * @typedef {object} WorldLocation
+ * @property {string} id
+ * @property {number} x
+ * @property {number} z
+ */
+
+/**
+ * A structure instance produced by the generator. `World` only relies on the
+ * common `Structure` contract (`id`, `definitionId`, `category`, `colliders`,
+ * `dispose()`); the concrete `Building` and `Prop` classes live in
+ * `structures/`.
+ *
+ * @typedef {object} StructureInstance
+ * @property {string} id Unique runtime instance id, unique within a world.
+ * @property {string} definitionId Id of the definition the instance was built from.
+ * @property {'building'|'prop'} category Category of the instance.
+ * @property {object[]} colliders Colliders owned by the instance.
+ * @property {() => void} dispose Releases the instance resources.
+ */
+
+/**
+ * Output contract of a world generator. `World` adopts it as-is: it never
+ * generates anything itself and never mutates the generated objects.
+ *
+ * @typedef {object} WorldGeneration
+ * @property {string} seedStr Normalized seed string.
+ * @property {number} seed Numeric seed (hash of `seedStr`).
+ * @property {{ id: string }} theme Selected theme.
+ * @property {StructureInstance[]} structures Every generated structure instance.
+ * @property {object[]} colliders Flat collider collection of the world.
+ * @property {WorldPoint} spawn Player spawn point.
+ * @property {WorldPoint[]} [enemySpawnCandidates] Candidate enemy spawn points.
+ * @property {WorldChestSpot[]} [chestSpots] Chest positions.
+ * @property {WorldLocation[]} [keyLocations] Named important locations.
+ * @property {Record<string, StructureInstance[]>} [environment] Tracked environment objects grouped by kind.
+ * @property {Int8Array|null} [occupancy] `MAP_SIZE * MAP_SIZE` occupancy grid.
+ */
+
+/**
+ * A pure producer of generated worlds. `WorldGenerator` implements this
+ * contract; tests may inject any object exposing `generate`.
+ *
+ * @typedef {object} WorldGeneratorLike
+ * @property {(seedInput: unknown, options: object) => WorldGeneration} generate
+ */
+
+function assertNonEmptyString(value, label) {
+  if (typeof value !== 'string' || value.length === 0) {
+    throw new TypeError(`${label} must be a non-empty string`)
+  }
+}
+
+function assertPoint(value, label) {
+  if (
+    value === null ||
+    typeof value !== 'object' ||
+    !Number.isFinite(value.x) ||
+    !Number.isFinite(value.z)
+  ) {
+    throw new TypeError(`${label} must expose finite x and z coordinates`)
+  }
+}
+
+function assertStructure(structure, colliderSet) {
+  if (structure === null || typeof structure !== 'object') {
+    throw new TypeError('Generated structures must be objects')
+  }
+  assertNonEmptyString(structure.id, 'Structure id')
+  assertNonEmptyString(structure.definitionId, 'Structure definitionId')
+  if (
+    structure.category !== STRUCTURE_CATEGORIES.BUILDING &&
+    structure.category !== STRUCTURE_CATEGORIES.PROP
+  ) {
+    throw new TypeError(
+      `Structure "${structure.id}" has an unknown category: ${String(structure.category)}`,
+    )
+  }
+  if (!Array.isArray(structure.colliders)) {
+    throw new TypeError(
+      `Structure "${structure.id}" must expose a colliders array`,
+    )
+  }
+  for (const collider of structure.colliders) {
+    if (!colliderSet.has(collider)) {
+      throw new Error(
+        `Structure "${structure.id}" owns a collider missing from the flat collider collection`,
+      )
+    }
+  }
+  if (typeof structure.dispose !== 'function') {
+    throw new TypeError(`Structure "${structure.id}" must expose dispose()`)
+  }
+}
+
+function collectColliders(colliders) {
+  if (!Array.isArray(colliders)) {
+    throw new TypeError('Generated colliders must be an array')
+  }
+  const colliderSet = new Set()
+  for (const collider of colliders) {
+    if (collider === null || typeof collider !== 'object') {
+      throw new TypeError('Generated colliders must be objects')
+    }
+    if (colliderSet.has(collider)) {
+      throw new Error('Generated colliders must not contain duplicates')
+    }
+    colliderSet.add(collider)
+  }
+  return colliderSet
+}
+
+function collectStructures(structures, colliderSet) {
+  if (!Array.isArray(structures)) {
+    throw new TypeError('Generated structures must be an array')
+  }
+
+  const structuresById = new Map()
+  const buildings = []
+  const props = []
+  const structuresByDefinition = new Map()
+
+  for (const structure of structures) {
+    assertStructure(structure, colliderSet)
+    if (structuresById.has(structure.id)) {
+      throw new Error(`Duplicate structure instance id: "${structure.id}"`)
+    }
+    structuresById.set(structure.id, structure)
+    if (structure.category === STRUCTURE_CATEGORIES.BUILDING) {
+      buildings.push(structure)
+    } else {
+      props.push(structure)
+    }
+    const sameDefinition = structuresByDefinition.get(structure.definitionId)
+    if (sameDefinition) {
+      sameDefinition.push(structure)
+    } else {
+      structuresByDefinition.set(structure.definitionId, [structure])
+    }
+  }
+
+  for (const [definitionId, list] of structuresByDefinition) {
+    structuresByDefinition.set(definitionId, Object.freeze(list))
+  }
+
+  return {
+    structuresById,
+    structures: Object.freeze(structures.slice()),
+    buildings: Object.freeze(buildings),
+    props: Object.freeze(props),
+    structuresByDefinition,
+  }
+}
+
+function collectEnvironment(environment, structuresById) {
+  const byKind = new Map()
+  const kinds = []
+
+  if (environment === undefined || environment === null) {
+    return { byKind, kinds: Object.freeze(kinds) }
+  }
+  if (typeof environment !== 'object' || Array.isArray(environment)) {
+    throw new TypeError(
+      'Generated environment must map a kind to its structure instances',
+    )
+  }
+
+  for (const [kind, list] of Object.entries(environment)) {
+    assertNonEmptyString(kind, 'Environment kind')
+    if (!Array.isArray(list)) {
+      throw new TypeError(
+        `Environment "${kind}" must be an array of structures`,
+      )
+    }
+    for (const structure of list) {
+      if (
+        structure === null ||
+        typeof structure !== 'object' ||
+        structuresById.get(structure.id) !== structure
+      ) {
+        throw new Error(
+          `Environment "${kind}" references a structure unknown to the world`,
+        )
+      }
+    }
+    byKind.set(kind, Object.freeze(list.slice()))
+    kinds.push(kind)
+  }
+
+  return { byKind, kinds: Object.freeze(kinds) }
+}
+
+function collectChestSpots(chestSpots) {
+  if (chestSpots === undefined || chestSpots === null) return EMPTY_LIST
+  if (!Array.isArray(chestSpots)) {
+    throw new TypeError('Generated chestSpots must be an array')
+  }
+  return Object.freeze(
+    chestSpots.map((spot, index) => {
+      assertPoint(spot, `Generated chest spot #${index}`)
+      if (spot.inside !== undefined && typeof spot.inside !== 'boolean') {
+        throw new TypeError(
+          `Generated chest spot #${index} has a non-boolean inside flag`,
+        )
+      }
+      return Object.freeze({
+        x: spot.x,
+        z: spot.z,
+        inside: spot.inside === true,
+      })
+    }),
+  )
+}
+
+function collectPoints(points, label) {
+  if (points === undefined || points === null) return EMPTY_LIST
+  if (!Array.isArray(points)) {
+    throw new TypeError(`Generated ${label} must be an array`)
+  }
+  return Object.freeze(
+    points.map((point, index) => {
+      assertPoint(point, `Generated ${label} #${index}`)
+      return Object.freeze({ x: point.x, z: point.z })
+    }),
+  )
+}
+
+function collectKeyLocations(keyLocations) {
+  if (keyLocations === undefined || keyLocations === null) {
+    return { list: EMPTY_LIST, byId: new Map() }
+  }
+  if (!Array.isArray(keyLocations)) {
+    throw new TypeError('Generated keyLocations must be an array')
+  }
+  const byId = new Map()
+  const list = keyLocations.map((location, index) => {
+    if (location === null || typeof location !== 'object') {
+      throw new TypeError(`Generated key location #${index} must be an object`)
+    }
+    assertNonEmptyString(location.id, `Generated key location #${index} id`)
+    assertPoint(location, `Generated key location "${location.id}"`)
+    if (byId.has(location.id)) {
+      throw new Error(`Duplicate key location id: "${location.id}"`)
+    }
+    const entry = Object.freeze({
+      id: location.id,
+      x: location.x,
+      z: location.z,
+    })
+    byId.set(entry.id, entry)
+    return entry
+  })
+  return { list: Object.freeze(list), byId }
+}
+
+/**
+ * Validate a generation output and normalize it into the immutable state a
+ * `World` adopts. Throws on any invalid or inconsistent entry so a broken
+ * generation never replaces a valid world.
+ *
+ * @param {WorldGeneration} generation
+ * @returns {object} Normalized world state.
+ */
+function normalizeGeneration(generation) {
+  if (generation === null || typeof generation !== 'object') {
+    throw new TypeError('World generation must return an object')
+  }
+  assertNonEmptyString(generation.seedStr, 'Generated seedStr')
+  if (
+    !Number.isInteger(generation.seed) ||
+    generation.seed < 0 ||
+    generation.seed > 0xffffffff
+  ) {
+    throw new TypeError('Generated seed must be an unsigned 32-bit integer')
+  }
+  if (
+    generation.theme === null ||
+    typeof generation.theme !== 'object' ||
+    typeof generation.theme.id !== 'string' ||
+    generation.theme.id.length === 0
+  ) {
+    throw new TypeError('Generated theme must be an object with a non-empty id')
+  }
+
+  const colliderSet = collectColliders(generation.colliders)
+  const structureState = collectStructures(generation.structures, colliderSet)
+  const environmentState = collectEnvironment(
+    generation.environment,
+    structureState.structuresById,
+  )
+  const keyLocationState = collectKeyLocations(generation.keyLocations)
+  assertPoint(generation.spawn, 'Generated spawn')
+
+  let occupancy = null
+  if (generation.occupancy !== undefined && generation.occupancy !== null) {
+    if (
+      !(generation.occupancy instanceof Int8Array) ||
+      generation.occupancy.length !== MAP_SIZE * MAP_SIZE
+    ) {
+      throw new TypeError(
+        `Generated occupancy must be an Int8Array of ${MAP_SIZE * MAP_SIZE} cells`,
+      )
+    }
+    occupancy = generation.occupancy
+  }
+
+  return {
+    seedStr: generation.seedStr,
+    seed: generation.seed,
+    theme: generation.theme,
+    structures: structureState.structures,
+    buildings: structureState.buildings,
+    props: structureState.props,
+    structuresById: structureState.structuresById,
+    structuresByDefinition: structureState.structuresByDefinition,
+    colliders: generation.colliders.slice(),
+    spawn: Object.freeze({ x: generation.spawn.x, z: generation.spawn.z }),
+    enemySpawnCandidates: collectPoints(
+      generation.enemySpawnCandidates,
+      'enemySpawnCandidates',
+    ),
+    chestSpots: collectChestSpots(generation.chestSpots),
+    keyLocations: keyLocationState.list,
+    keyLocationsById: keyLocationState.byId,
+    environment: environmentState.byKind,
+    environmentKinds: environmentState.kinds,
+    occupancy,
+  }
+}
+
+/**
+ * Central owner of the generated environment of a run.
+ *
+ * The world stores the seed, the theme, the structure instances, the flat
+ * collider collection, the spawn data and the minimap data. It never owns the
+ * player, enemies or any other gameplay entity, and it never renders anything.
+ * Generation itself belongs to an injected generator (`WorldGenerator`), so
+ * the runtime state stays separated from the generation logic.
+ */
+export class World {
+  #generator
+  #disposed = false
+  #generated = false
+  #seedStr = ''
+  #seed = 0
+  #theme = null
+  #structures = EMPTY_LIST
+  #buildings = EMPTY_LIST
+  #props = EMPTY_LIST
+  #structuresById = new Map()
+  #structuresByDefinition = new Map()
+  #environment = new Map()
+  #environmentKinds = EMPTY_LIST
+  #colliders = []
+  #spawn = Object.freeze({ x: DEFAULT_SPAWN.x, z: DEFAULT_SPAWN.z })
+  #enemySpawnCandidates = EMPTY_LIST
+  #chestSpots = EMPTY_LIST
+  #keyLocations = EMPTY_LIST
+  #keyLocationsById = new Map()
+  #occupancy = null
+
+  /**
+   * @param {object} [options]
+   * @param {WorldGeneratorLike|null} [options.generator] Producer used by
+   *   `regenerate()`. Without one the world stays empty and cannot regenerate.
+   */
+  constructor({ generator = null } = {}) {
+    if (generator !== null && typeof generator.generate !== 'function') {
+      throw new TypeError(
+        'World generator must expose a generate(seedInput, options) method',
+      )
+    }
+    this.#generator = generator
+  }
+
+  /** True once a generation has been adopted and not disposed since. */
+  get isGenerated() {
+    return this.#generated
+  }
+
+  /** True once `dispose()` has run. */
+  get isDisposed() {
+    return this.#disposed
+  }
+
+  /** Normalized seed string of the current generation, empty before one. */
+  get seedStr() {
+    return this.#seedStr
+  }
+
+  /** Numeric seed of the current generation, zero before one. */
+  get seed() {
+    return this.#seed
+  }
+
+  /** Selected theme of the current generation, null before one. */
+  get theme() {
+    return this.#theme
+  }
+
+  /** Read-only view of every structure instance of the world. */
+  get structures() {
+    return this.#structures
+  }
+
+  /** Read-only view of the building instances of the world. */
+  get buildings() {
+    return this.#buildings
+  }
+
+  /** Read-only view of the prop instances of the world. */
+  get props() {
+    return this.#props
+  }
+
+  /**
+   * Live flat collider collection used by collision queries. It is a read-only
+   * view: colliders are registered and removed through `addCollider()`,
+   * `removeCollider()` or `removeStructure()`, never by mutating this array.
+   */
+  get colliders() {
+    return this.#colliders
+  }
+
+  /** Number of registered colliders. */
+  get colliderCount() {
+    return this.#colliders.length
+  }
+
+  /** Player spawn point of the current generation. */
+  get spawn() {
+    return this.#spawn
+  }
+
+  /** Candidate enemy spawn points exposed to future spawn systems. */
+  get enemySpawnCandidates() {
+    return this.#enemySpawnCandidates
+  }
+
+  /** Chest positions of the current generation. */
+  get chestSpots() {
+    return this.#chestSpots
+  }
+
+  /** Named important world locations. */
+  get keyLocations() {
+    return this.#keyLocations
+  }
+
+  /** Kind identifiers of the tracked environment objects. */
+  get environmentKinds() {
+    return this.#environmentKinds
+  }
+
+  /** `MAP_SIZE * MAP_SIZE` occupancy grid, or null when not generated. */
+  get occupancy() {
+    return this.#occupancy
+  }
+
+  /**
+   * Regenerate the whole world from `seedInput` through the injected
+   * generator.
+   *
+   * The generation is only applied once it has been validated: if the
+   * generator throws or returns an invalid result, the previous world stays
+   * untouched. On success every previous structure is disposed and every
+   * previous collider, spawn point and lookup is replaced, so no stale object
+   * survives. `options` is forwarded untouched to the generator.
+   *
+   * @param {unknown} seedInput Raw seed submitted by the player.
+   * @param {object} [options] Generator options.
+   * @returns {World} This world, for chaining.
+   */
+  regenerate(seedInput, options = {}) {
+    this.#assertNotDisposed()
+    if (this.#generator === null) {
+      throw new Error(
+        'World regeneration requires a generator; pass one to the World constructor',
+      )
+    }
+
+    const next = normalizeGeneration(
+      this.#generator.generate(seedInput, options),
+    )
+
+    this.#disposeContent()
+    this.#adopt(next)
+    return this
+  }
+
+  /**
+   * Release everything the world owns: every structure is disposed, every
+   * collider is dropped and every generated value is cleared. Idempotent; a
+   * disposed world is inert and every query returns an empty result.
+   */
+  dispose() {
+    if (this.#disposed) return
+    this.#disposed = true
+    this.#disposeContent()
+  }
+
+  /**
+   * Look up a structure instance by its runtime id.
+   *
+   * @param {string} instanceId
+   * @returns {StructureInstance|null}
+   */
+  getStructure(instanceId) {
+    return this.#structuresById.get(instanceId) ?? null
+  }
+
+  /**
+   * List every instance built from a definition, in generation order.
+   *
+   * @param {string} definitionId
+   * @returns {readonly StructureInstance[]}
+   */
+  getStructuresByDefinition(definitionId) {
+    return this.#structuresByDefinition.get(definitionId) ?? EMPTY_LIST
+  }
+
+  /**
+   * List the tracked environment objects of one kind (barrels, crates, lamps…).
+   *
+   * @param {string} kind
+   * @returns {readonly StructureInstance[]}
+   */
+  getEnvironment(kind) {
+    return this.#environment.get(kind) ?? EMPTY_LIST
+  }
+
+  /**
+   * Look up a named world location.
+   *
+   * @param {string} id
+   * @returns {WorldLocation|null}
+   */
+  getKeyLocation(id) {
+    return this.#keyLocationsById.get(id) ?? null
+  }
+
+  /**
+   * Register a collider created at runtime. Duplicate registration is ignored.
+   *
+   * @param {object} collider
+   * @returns {boolean} True when the collider was added.
+   */
+  addCollider(collider) {
+    if (this.#disposed) return false
+    if (collider === null || typeof collider !== 'object') {
+      throw new TypeError('Collider must be an object')
+    }
+    if (this.#colliders.includes(collider)) return false
+    this.#colliders.push(collider)
+    return true
+  }
+
+  /**
+   * Remove one collider from the world collection.
+   *
+   * @param {object} collider
+   * @returns {boolean} True when the collider was registered and removed.
+   */
+  removeCollider(collider) {
+    if (this.#disposed) return false
+    if (collider === null || typeof collider !== 'object') return false
+    return this.#removeColliders([collider]) > 0
+  }
+
+  /**
+   * Remove a structure from the world: its colliders leave the collider
+   * collection in the same operation, the instance is disposed and every
+   * lookup and collection stops referencing it. Future destruction systems go
+   * through this method instead of mutating the world collections directly.
+   *
+   * @param {StructureInstance} structure
+   * @returns {boolean} True when the structure belonged to the world.
+   */
+  removeStructure(structure) {
+    if (this.#disposed || structure === null || typeof structure !== 'object') {
+      return false
+    }
+    if (this.#structuresById.get(structure.id) !== structure) return false
+
+    this.#removeColliders(structure.colliders)
+    structure.dispose()
+
+    this.#structures = Object.freeze(
+      this.#structures.filter((entry) => entry !== structure),
+    )
+    this.#buildings = Object.freeze(
+      this.#buildings.filter((entry) => entry !== structure),
+    )
+    this.#props = Object.freeze(
+      this.#props.filter((entry) => entry !== structure),
+    )
+    this.#structuresById.delete(structure.id)
+
+    const sameDefinition = this.#structuresByDefinition.get(
+      structure.definitionId,
+    )
+    if (sameDefinition) {
+      const remaining = sameDefinition.filter((entry) => entry !== structure)
+      if (remaining.length === 0) {
+        this.#structuresByDefinition.delete(structure.definitionId)
+      } else {
+        this.#structuresByDefinition.set(
+          structure.definitionId,
+          Object.freeze(remaining),
+        )
+      }
+    }
+
+    for (const [kind, list] of this.#environment) {
+      if (!list.includes(structure)) continue
+      const remaining = list.filter((entry) => entry !== structure)
+      if (remaining.length === 0) {
+        this.#environment.delete(kind)
+        this.#environmentKinds = Object.freeze(
+          this.#environmentKinds.filter((entry) => entry !== kind),
+        )
+      } else {
+        this.#environment.set(kind, Object.freeze(remaining))
+      }
+    }
+
+    return true
+  }
+
+  #adopt(next) {
+    this.#seedStr = next.seedStr
+    this.#seed = next.seed
+    this.#theme = next.theme
+    this.#structures = next.structures
+    this.#buildings = next.buildings
+    this.#props = next.props
+    this.#structuresById = next.structuresById
+    this.#structuresByDefinition = next.structuresByDefinition
+    this.#environment = next.environment
+    this.#environmentKinds = next.environmentKinds
+    this.#colliders = next.colliders
+    this.#spawn = next.spawn
+    this.#enemySpawnCandidates = next.enemySpawnCandidates
+    this.#chestSpots = next.chestSpots
+    this.#keyLocations = next.keyLocations
+    this.#keyLocationsById = next.keyLocationsById
+    this.#occupancy = next.occupancy
+    this.#generated = true
+  }
+
+  #disposeContent() {
+    const previous = this.#structures
+    this.#structures = EMPTY_LIST
+    this.#buildings = EMPTY_LIST
+    this.#props = EMPTY_LIST
+    this.#structuresById = new Map()
+    this.#structuresByDefinition = new Map()
+    this.#environment = new Map()
+    this.#environmentKinds = EMPTY_LIST
+    this.#colliders = []
+    this.#spawn = Object.freeze({ x: DEFAULT_SPAWN.x, z: DEFAULT_SPAWN.z })
+    this.#enemySpawnCandidates = EMPTY_LIST
+    this.#chestSpots = EMPTY_LIST
+    this.#keyLocations = EMPTY_LIST
+    this.#keyLocationsById = new Map()
+    this.#occupancy = null
+    this.#seedStr = ''
+    this.#seed = 0
+    this.#theme = null
+    this.#generated = false
+
+    for (const structure of previous) {
+      structure.dispose()
+    }
+  }
+
+  #removeColliders(colliders) {
+    let removed = 0
+    for (const collider of colliders) {
+      const index = this.#colliders.indexOf(collider)
+      if (index === -1) continue
+      this.#colliders.splice(index, 1)
+      removed += 1
+    }
+    return removed
+  }
+
+  #assertNotDisposed() {
+    if (this.#disposed) {
+      throw new Error('Cannot use a disposed world')
+    }
+  }
+}
