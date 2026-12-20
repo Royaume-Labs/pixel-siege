@@ -35,6 +35,17 @@ const MAX_PLACEMENT_ATTEMPTS = 600
 const DEFAULT_BUILDING_COUNT = 9
 const DEFAULT_BUILDING_COUNT_SPREAD = 3
 
+/**
+ * Version of the generation algorithm itself. The seed, the theme, the draw
+ * pool and the generator settings decide what a world looks like only as long
+ * as the algorithm stays the same: a change to the draw order, the placement
+ * loop, the occupancy rules or the id derivation changes worlds for existing
+ * seeds. Bump this constant on every such change so a world save written by an
+ * older algorithm is refused instead of being silently rebuilt into another
+ * world.
+ */
+export const WORLD_GENERATOR_VERSION = 1
+
 /** Fields accepted inside a definition's `generation.placement` record. */
 const PLACEMENT_FIELDS = Object.freeze([
   'tiles',
