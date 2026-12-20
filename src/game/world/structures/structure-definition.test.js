@@ -328,6 +328,31 @@ describe('createStructureDefinition', () => {
       ).toThrow(/placement must be a plain object/)
     })
 
+    it('validates the opening spec at definition time', () => {
+      const withOpenings = (openings) =>
+        createBuildingDefinition({
+          generation: { placement: { openings } },
+        })
+
+      expect(() =>
+        createStructureDefinition(
+          withOpenings({ windows: 1, sill: 2, head: 1 }),
+        ),
+      ).toThrow(/head must be greater than sill/)
+      expect(() =>
+        createStructureDefinition(withOpenings({ windows: 1, sill: 2.5 })),
+      ).toThrow(/sill 2.5, head 2.2/)
+      expect(() =>
+        createStructureDefinition(withOpenings({ windows: 1, head: 0.8 })),
+      ).toThrow(/sill 1, head 0.8/)
+      expect(() =>
+        createStructureDefinition(withOpenings({ windows: 1, sill: 1.05 })),
+      ).not.toThrow()
+      expect(() =>
+        createStructureDefinition(withOpenings({ windows: 1, head: 1.1 })),
+      ).not.toThrow()
+    })
+
     it('rejects duplicate and non-object collider descriptors', () => {
       const collider = { kind: 'wall', alive: true, solid: true }
 

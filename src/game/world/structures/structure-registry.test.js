@@ -147,6 +147,25 @@ describe('StructureRegistry', () => {
     })
   })
 
+  describe('definition validation', () => {
+    it('refuses a definition whose opening spec has head below sill', () => {
+      const registry = new StructureRegistry()
+
+      expect(() =>
+        registry.register(
+          createHouseDefinition({
+            generation: {
+              weight: 3,
+              themes: ['rotting-city'],
+              placement: { openings: { doors: 1, windows: 2, sill: 2.6 } },
+            },
+          }),
+        ),
+      ).toThrow(/head must be greater than sill/)
+      expect(registry.size).toBe(0)
+    })
+  })
+
   describe('listing', () => {
     function createFilledRegistry() {
       const registry = new StructureRegistry()

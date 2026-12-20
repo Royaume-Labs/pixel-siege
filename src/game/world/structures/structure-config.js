@@ -34,6 +34,15 @@ export function assertPlainObject(value, label) {
   return value
 }
 
+/** Refuse any key of `value` that is not part of the allowed field list. */
+export function assertKnownFields(value, allowed, label) {
+  for (const key of Object.keys(value)) {
+    if (!allowed.includes(key)) {
+      throw new TypeError(`${label} has an unknown field "${key}"`)
+    }
+  }
+}
+
 /** Validate a finite number and return it. */
 export function assertFiniteNumber(value, label) {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
@@ -56,6 +65,30 @@ export function assertNonNegativeNumber(value, label) {
   assertFiniteNumber(value, label)
   if (value < 0) {
     throw new RangeError(`${label} must be greater than or equal to 0`)
+  }
+  return value
+}
+
+/**
+ * Validate a bounded finite number: integer-only and optional bounds, the
+ * lower bound being inclusive unless `exclusiveMinimum` is set.
+ */
+export function readBoundedNumber(
+  value,
+  label,
+  { integer = false, minimum = 0, exclusiveMinimum = false } = {},
+) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new TypeError(`${label} must be a finite number`)
+  }
+  if (integer && !Number.isInteger(value)) {
+    throw new TypeError(`${label} must be an integer`)
+  }
+  const tooSmall = exclusiveMinimum ? value <= minimum : value < minimum
+  if (tooSmall) {
+    throw new RangeError(
+      `${label} must be ${exclusiveMinimum ? 'greater than' : 'at least'} ${minimum}`,
+    )
   }
   return value
 }

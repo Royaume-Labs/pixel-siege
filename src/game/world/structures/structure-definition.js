@@ -1,5 +1,6 @@
 import { deepFreeze } from '../../../shared/utils/deep-freeze.js'
 import { hashSeed } from '../../core/rng.js'
+import { readOpeningSpec } from '../opening-spec.js'
 import { STRUCTURE_CATEGORIES } from '../world-constants.js'
 import { readBuildingFields } from './building.js'
 import { readPropFields } from './prop.js'
@@ -148,10 +149,16 @@ function readGeneration(value, label) {
     })
   }
 
+  const placement = readRecord(value.placement, `${label} placement`)
+  // The opening spec is validated when the definition is registered, so an
+  // inconsistent spec (e.g. `head <= sill`) is refused before any world using
+  // the definition is generated.
+  readOpeningSpec(placement.openings, `${label} placement openings`)
+
   return deepFreeze({
     weight,
     themes,
-    placement: readRecord(value.placement, `${label} placement`),
+    placement,
   })
 }
 
