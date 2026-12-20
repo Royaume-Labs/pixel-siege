@@ -43,6 +43,17 @@ describe('Renderer', () => {
     expect(renderer.scene).toBeInstanceOf(THREE.Scene)
   })
 
+  it('lets Three.js create the canvas when none is provided', () => {
+    const { createWebGLRenderer } = createRenderer()
+
+    const options = createWebGLRenderer.mock.calls[0][0]
+    expect(options).toEqual({
+      antialias: false,
+      powerPreference: 'high-performance',
+    })
+    expect(options).not.toHaveProperty('canvas')
+  })
+
   it('clamps pixel ratios to the legacy maximum of 1.5', () => {
     expect(clampPixelRatio(2)).toBe(1.5)
     expect(clampPixelRatio(1.25)).toBe(1.25)

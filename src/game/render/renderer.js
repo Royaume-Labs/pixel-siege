@@ -72,7 +72,9 @@ export class Renderer {
     this.sceneManager = sceneManager ?? new SceneManager()
     this.scene = this.sceneManager.scene
 
-    this.webgl = createWebGLRenderer({ canvas, ...WEBGL_OPTIONS })
+    this.webgl = createWebGLRenderer(
+      canvas ? { canvas, ...WEBGL_OPTIONS } : { ...WEBGL_OPTIONS },
+    )
     this.webgl.setPixelRatio(clampPixelRatio(pixelRatio))
     this.webgl.setSize(width, height, false)
     this.webgl.outputColorSpace = THREE.SRGBColorSpace
