@@ -92,6 +92,9 @@ describe('WeatherRenderer', () => {
     expect(weather.material.color.getHex()).toBe(0xffffff)
     expect(weather.material.opacity).toBe(0.4)
     expect(weather.material.size).toBe(0.14)
+
+    weather.setWeather('toString')
+    expect(weather.config).toBe(DEFAULT_WEATHER)
   })
 
   it('selects the weather of a theme', () => {

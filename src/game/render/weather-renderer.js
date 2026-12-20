@@ -142,7 +142,9 @@ export class WeatherRenderer {
    */
   setWeather(kind) {
     this.#assertNotDisposed()
-    const config = WEATHER_VARIANTS[kind] ?? DEFAULT_WEATHER
+    const config = Object.hasOwn(WEATHER_VARIANTS, kind)
+      ? WEATHER_VARIANTS[kind]
+      : DEFAULT_WEATHER
     this.kind = kind
     this.config = config
     this.material.color.setHex(config.color)
