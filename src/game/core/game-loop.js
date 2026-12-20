@@ -74,16 +74,22 @@ export class GameLoop {
   frame = (timestamp) => {
     if (!this.running) return
 
-    this.frameId = this.requestFrame(this.frame)
-
+    this.frameId = null
     const dt = this.#computeDelta(timestamp)
     this.game.update(dt)
+    if (!this.running) return
+
     this.game.render()
+    if (!this.running || this.frameId !== null) return
+
+    this.frameId = this.requestFrame(this.frame)
   }
 
   #computeDelta(timestamp) {
     let dt = (timestamp - this.lastTime) / MILLISECONDS_PER_SECOND
-    this.lastTime = timestamp
+    if (Number.isFinite(timestamp)) {
+      this.lastTime = timestamp
+    }
 
     // Legacy `frame()` behaviour: non-positive or invalid deltas fall back to
     // a default frame, then every delta is clamped to MAX_DELTA_TIME.
