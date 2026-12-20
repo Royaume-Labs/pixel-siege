@@ -783,13 +783,18 @@ export class WorldGenerator {
         placement.openings === null
           ? []
           : rollOpenings(placement.openings, rng, { width, depth })
+      const decor = createBuildingDecor(definition, rng, bounds)
       const structureColliders = createBuildingColliders(
         definition,
         roof,
         bounds,
         openings,
+        decor,
       )
-      const modules = createBuildingModules(definition, bounds, openings, roof)
+      const modules = [
+        ...createBuildingModules(definition, bounds, openings, roof),
+        ...decor.modules,
+      ]
       const spots = createChestSpots(
         definition,
         placement.chestSpots,
