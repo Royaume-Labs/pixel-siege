@@ -270,11 +270,14 @@ export class AssetManager {
     }
 
     try {
-      if (typeof loader.load === 'function') {
-        return await loader.load(entry.path)
-      }
+      // `loadAsync` first: Three.js loaders expose a callback-based `load`
+      // that returns synchronously, so calling it without `onLoad` would
+      // resolve with an unfinished resource.
       if (typeof loader.loadAsync === 'function') {
         return await loader.loadAsync(entry.path)
+      }
+      if (typeof loader.load === 'function') {
+        return await loader.load(entry.path)
       }
       throw new Error(
         `Loader for asset type "${entry.type}" has no load method`,
@@ -296,7 +299,27 @@ export class AssetManager {
 }
 
 function disposeResource(asset) {
-  if (asset && typeof asset.dispose === 'function') {
+  if (!asset || typeof asset !== 'object') return
+  if (typeof asset.dispose === 'function') {
     asset.dispose()
+    return
+  }
+  // A loaded glTF resource is a plain `{ scene, animations }` object: release
+  // the geometries, materials and textures it owns, once every instance that
+  // shares them is gone.
+  if (typeof asset.scene?.traverse !== 'function') return
+  const materials = new Set()
+  asset.scene.traverse((node) => {
+    node.geometry?.dispose()
+    const material = node.material
+    if (Array.isArray(material))
+      material.forEach((entry) => materials.add(entry))
+    else if (material) materials.add(material)
+  })
+  for (const material of materials) {
+    for (const value of Object.values(material)) {
+      if (value?.isTexture) value.dispose()
+    }
+    material.dispose()
   }
 }

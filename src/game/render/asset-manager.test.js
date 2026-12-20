@@ -1,3 +1,4 @@
+import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
 import {
   ASSET_IDS,
@@ -150,6 +151,43 @@ describe('AssetManager', () => {
       'asset:/assets/b.png',
     ])
     expect(loader.loadAsync).toHaveBeenCalledTimes(2)
+  })
+
+  it('prefers loadAsync when a Three.js loader exposes both entry points', async () => {
+    const gltf = { scene: new THREE.Group() }
+    const loader = {
+      load: vi.fn((url, onLoad) => onLoad(gltf)),
+      loadAsync: vi.fn(async () => gltf),
+    }
+    const manager = new AssetManager({ loaders: { model: loader } })
+    manager.register(ASSET_IDS.PLAYER_MODEL, 'models/player.glb')
+
+    await expect(manager.load(ASSET_IDS.PLAYER_MODEL)).resolves.toBe(gltf)
+    expect(loader.loadAsync).toHaveBeenCalledWith('/assets/models/player.glb')
+    expect(loader.load).not.toHaveBeenCalled()
+  })
+
+  it('releases the geometry, materials and textures of a glTF source', async () => {
+    const texture = new THREE.DataTexture(new Uint8Array(4), 1, 1)
+    const geometry = new THREE.BoxGeometry()
+    const material = new THREE.MeshLambertMaterial({ map: texture })
+    const scene = new THREE.Group()
+    scene.add(new THREE.Mesh(geometry, material))
+    const gltf = { scene, animations: [] }
+    const manager = new AssetManager({
+      loaders: { model: { loadAsync: vi.fn(async () => gltf) } },
+    })
+    manager.register(ASSET_IDS.ENEMY_GRUNT, 'models/grunt.glb')
+    await manager.load(ASSET_IDS.ENEMY_GRUNT)
+
+    const geometryDispose = vi.spyOn(geometry, 'dispose')
+    const materialDispose = vi.spyOn(material, 'dispose')
+    const textureDispose = vi.spyOn(texture, 'dispose')
+
+    expect(manager.unload(ASSET_IDS.ENEMY_GRUNT)).toBe(true)
+    expect(geometryDispose).toHaveBeenCalledTimes(1)
+    expect(materialDispose).toHaveBeenCalledTimes(1)
+    expect(textureDispose).toHaveBeenCalledTimes(1)
   })
 
   it('unloads cached resources and can unregister identifiers', async () => {
