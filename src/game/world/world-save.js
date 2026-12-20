@@ -26,8 +26,10 @@ const SAVE_FIELDS = Object.freeze([
  * (destroyed structures, collected chests) is not persisted yet.
  *
  * A world save is plain JSON-safe data: `format`, `seedStr`, `themeId` and
- * `definitionVersions`, the `{ [definitionId]: version }` snapshot returned by
- * `registry.versions()` at write time.
+ * `definitionVersions`, the `{ [definitionId]: version }` snapshot of the
+ * definitions the world actually uses (the `definitionId` of its structures).
+ * A definition the world never instantiated is not stored, so changing it
+ * cannot refuse a save that does not depend on it.
  */
 function assertSaveRegistry(registry, label) {
   if (
@@ -65,10 +67,44 @@ function readSavedVersions(value) {
 }
 
 /**
+ * Collect the definition ids the world actually uses, in order of first
+ * appearance among its structures.
+ */
+function collectUsedDefinitionIds(world) {
+  const used = []
+  const seen = new Set()
+  for (const structure of world.structures) {
+    if (seen.has(structure.definitionId)) continue
+    seen.add(structure.definitionId)
+    used.push(structure.definitionId)
+  }
+  return used
+}
+
+/**
+ * Snapshot the version of every definition the world used. A definition the
+ * world contains but the registry does not know is a programming error: the
+ * world and the registry passed to the save must be the same pair.
+ */
+function collectUsedVersions(world, registry) {
+  const versions = registry.versions()
+  const usedVersions = {}
+  for (const definitionId of collectUsedDefinitionIds(world)) {
+    if (!Object.hasOwn(versions, definitionId)) {
+      throw new RangeError(
+        `World structure definition "${definitionId}" is not registered`,
+      )
+    }
+    usedVersions[definitionId] = versions[definitionId]
+  }
+  return Object.freeze(usedVersions)
+}
+
+/**
  * Write the save of a generated world: its normalized seed, the id of its
- * theme and the snapshot of every registered definition version. Storing the
- * versions is what lets a load detect that a definition drifted or vanished
- * since the save was written.
+ * theme and the version of the definitions the world actually uses. Storing
+ * those versions is what lets a load detect that a definition the world
+ * depends on drifted or vanished since the save was written.
  *
  * @param {import('./world.js').World} world Generated world to save.
  * @param {import('./structures/structure-registry.js').StructureRegistry} registry
@@ -92,15 +128,17 @@ export function createWorldSave(world, registry) {
     format: WORLD_SAVE_FORMAT,
     seedStr: world.seedStr,
     themeId: world.theme.id,
-    definitionVersions: registry.versions(),
+    definitionVersions: collectUsedVersions(world, registry),
   })
 }
 
 /**
  * Read and validate a save against a registry: the format, the seed, the
  * theme id and every saved definition version are checked. The load is
- * refused as soon as a recorded definition changed or is not registered
- * anymore, so a world is never regenerated with drifted content.
+ * refused as soon as a definition the saved world used changed or is not
+ * registered anymore, so a world is never regenerated with drifted content.
+ * Definitions the saved world never used are not recorded and therefore
+ * never checked.
  *
  * @param {unknown} save Save record produced by `createWorldSave()`.
  * @param {import('./structures/structure-registry.js').StructureRegistry} registry
