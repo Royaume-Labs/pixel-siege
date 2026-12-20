@@ -398,12 +398,15 @@ describe('WorldGenerator', () => {
       )
       const ids = new Set(shifted.structures.map((entry) => entry.id))
       expect(ids.size).toBe(shifted.structures.length)
+      let reused = 0
       for (const structure of shifted.structures) {
         const previous = baseById.get(structure.id)
         if (previous === undefined) continue
+        reused += 1
         expect(structure.definitionId).toBe(previous.definitionId)
         expect(structure.position).toEqual(previous.position)
       }
+      expect(reused).toBeGreaterThan(0)
     })
 
     it('builds wall and roof colliders from the definition values', () => {
