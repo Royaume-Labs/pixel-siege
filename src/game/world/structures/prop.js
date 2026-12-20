@@ -1,0 +1,203 @@
+import { STRUCTURE_CATEGORIES } from '../world-constants.js'
+import { Structure } from './structure.js'
+import {
+  assertNonEmptyString,
+  assertNonNegativeNumber,
+  assertPlainObject,
+  assertPositiveNumber,
+  readRecord,
+} from './structure-config.js'
+
+const DEFAULT_COLLISION = Object.freeze({ solid: true, kind: 'prop' })
+const DEFAULT_DESTRUCTIBILITY = Object.freeze({
+  destructible: false,
+  maxHp: 0,
+  score: 0,
+})
+
+function readCollision(value, label) {
+  if (value === undefined || value === null) return DEFAULT_COLLISION
+  assertPlainObject(value, label)
+  const solid = value.solid === undefined ? true : value.solid
+  if (typeof solid !== 'boolean') {
+    throw new TypeError(`${label} solid must be a boolean`)
+  }
+  const kind =
+    value.kind === undefined
+      ? DEFAULT_COLLISION.kind
+      : assertNonEmptyString(value.kind, `${label} kind`)
+  return Object.freeze({ solid, kind })
+}
+
+function readDestructibility(value, label) {
+  if (value === undefined || value === null) return DEFAULT_DESTRUCTIBILITY
+  assertPlainObject(value, label)
+  const destructible =
+    value.destructible === undefined ? false : value.destructible
+  if (typeof destructible !== 'boolean') {
+    throw new TypeError(`${label} destructible must be a boolean`)
+  }
+  const maxHp =
+    value.maxHp === undefined
+      ? 0
+      : assertNonNegativeNumber(value.maxHp, `${label} maxHp`)
+  const score =
+    value.score === undefined
+      ? 0
+      : assertNonNegativeNumber(value.score, `${label} score`)
+  if (destructible && maxHp <= 0) {
+    throw new TypeError(
+      `${label} destructible props must define a positive maxHp`,
+    )
+  }
+  return Object.freeze({ destructible, maxHp, score })
+}
+
+function readExplosive(value, label) {
+  if (value === undefined || value === null) return false
+  if (typeof value !== 'boolean') {
+    throw new TypeError(`${label} must be a boolean`)
+  }
+  return value
+}
+
+function readExplosion(value, label, explosive) {
+  if (value === undefined || value === null) return null
+  assertPlainObject(value, label)
+  if (!explosive) {
+    throw new TypeError(
+      `${label} cannot be defined when the prop is not explosive`,
+    )
+  }
+  const readDamage = (entry, key) =>
+    entry[key] === undefined
+      ? 0
+      : assertNonNegativeNumber(entry[key], `${label} ${key}`)
+  return Object.freeze({
+    radius: assertPositiveNumber(value.radius, `${label} radius`),
+    enemyDamage: readDamage(value, 'enemyDamage'),
+    playerDamage: readDamage(value, 'playerDamage'),
+    structureDamage: readDamage(value, 'structureDamage'),
+  })
+}
+
+function readEnvironmentKind(value, label) {
+  if (value === undefined || value === null) return null
+  return assertNonEmptyString(value, label)
+}
+
+/**
+ * A prop placed in the world: a `Structure` that also exposes its collision
+ * properties, interaction metadata, destructibility metadata, explosive
+ * metadata and its optional environment category.
+ *
+ * A barrel, a crate, a rock or a fence is a `Prop` instance built from its own
+ * config or definition; integrity is runtime state owned by the instance.
+ */
+export class Prop extends Structure {
+  static category = STRUCTURE_CATEGORIES.PROP
+
+  #collision
+  #interaction
+  #destructibility
+  #explosive
+  #explosion
+  #environmentKind
+  #hp
+
+  /**
+   * @param {object} config Common structure config plus the prop fields.
+   * @param {{ solid?: boolean, kind?: string }} [config.collision] Collision
+   *   properties: `solid` defaults to true, `kind` (the legacy collider kind,
+   *   e.g. `barrel`, `crate`, `prop`, `weak`) defaults to `prop`.
+   * @param {object} [config.interaction] Read-only interaction metadata.
+   * @param {{ destructible?: boolean, maxHp?: number, score?: number }} [config.destructibility]
+   *   Destructibility metadata; a destructible prop requires a positive `maxHp`.
+   * @param {boolean} [config.explosive] Whether the prop is an explosive object.
+   * @param {{ radius: number, enemyDamage?: number, playerDamage?: number, structureDamage?: number }} [config.explosion]
+   *   Explosive metadata, only allowed on an explosive prop.
+   * @param {string|null} [config.environmentKind] Environment category the prop
+   *   is tracked under (e.g. `barrel`, `crate`, `lamp`).
+   */
+  constructor(config) {
+    super(config)
+    const label = `Prop "${this.id}"`
+
+    this.#collision = readCollision(config.collision, `${label} collision`)
+    this.#interaction = readRecord(config.interaction, `${label} interaction`)
+    this.#destructibility = readDestructibility(
+      config.destructibility,
+      `${label} destructibility`,
+    )
+    this.#explosive = readExplosive(config.explosive, `${label} explosive`)
+    this.#explosion = readExplosion(
+      config.explosion,
+      `${label} explosion`,
+      this.#explosive,
+    )
+    this.#environmentKind = readEnvironmentKind(
+      config.environmentKind,
+      `${label} environmentKind`,
+    )
+    this.#hp = this.#destructibility.maxHp
+  }
+
+  /** Read-only collision properties of the prop. */
+  get collision() {
+    return this.#collision
+  }
+
+  /** Read-only interaction metadata of the prop. */
+  get interaction() {
+    return this.#interaction
+  }
+
+  /** Read-only destructibility metadata of the prop. */
+  get destructibility() {
+    return this.#destructibility
+  }
+
+  /** True when the prop is an explosive object. */
+  get explosive() {
+    return this.#explosive
+  }
+
+  /** Read-only explosive metadata of the prop, or null. */
+  get explosion() {
+    return this.#explosion
+  }
+
+  /** Environment category the prop is tracked under, or null. */
+  get environmentKind() {
+    return this.#environmentKind
+  }
+
+  /** Remaining integrity of the prop instance; 0 for indestructible props. */
+  get hp() {
+    return this.#hp
+  }
+
+  /** Maximum integrity of the prop instance; 0 for indestructible props. */
+  get maxHp() {
+    return this.#destructibility.maxHp
+  }
+
+  /** Prop runtime state: the shared structure state plus remaining integrity. */
+  get state() {
+    return Object.freeze({ ...super.state, hp: this.#hp })
+  }
+
+  /**
+   * Consume integrity when the prop is destructible. Indestructible props
+   * ignore damage, like the legacy colliders.
+   *
+   * @protected
+   * @param {number} amount Already validated damage amount.
+   * @returns {boolean} True when the integrity reached zero.
+   */
+  consumeDamage(amount) {
+    if (!this.#destructibility.destructible) return false
+    this.#hp = Math.max(0, this.#hp - amount)
+    return this.#hp === 0
+  }
+}

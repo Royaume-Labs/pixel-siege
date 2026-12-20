@@ -42,3 +42,19 @@ export const STRUCTURE_CATEGORIES = Object.freeze({
   BUILDING: 'building',
   PROP: 'prop',
 })
+
+/** Building wall sides, in the legacy opening order (`N`, `S`, `E`, `W`). */
+export const OPENING_SIDES = Object.freeze(['N', 'S', 'E', 'W'])
+
+/** Opening types cut into a building wall (legacy `sideOpenings`). */
+export const OPENING_TYPES = Object.freeze({
+  DOOR: 'door',
+  WINDOW: 'window',
+  GAP: 'gap',
+})
+
+/** Runtime states of a building access point (entrance). */
+export const ENTRANCE_STATES = Object.freeze({
+  OPEN: 'open',
+  CLOSED: 'closed',
+})
