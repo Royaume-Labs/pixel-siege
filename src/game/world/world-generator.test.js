@@ -1,0 +1,887 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+
+import { hashSeed } from '../core/rng.js'
+import { THEMES } from '../data/themes.js'
+import { Building } from './structures/building.js'
+import { createLegacyStructureRegistry } from './structures/legacy-buildings.js'
+import { StructureRegistry } from './structures/structure-registry.js'
+import {
+  MAP_SIZE,
+  OCCUPANCY,
+  STRUCTURE_CATEGORIES,
+  TILE_SIZE,
+  WORLD_HALF_EXTENT,
+} from './world-constants.js'
+import { World } from './world.js'
+import {
+  WORLD_KEY_LOCATIONS,
+  WorldGenerator,
+  themeForSeed,
+} from './world-generator.js'
+
+const LEGACY_IDS = new Set([
+  'house',
+  'warehouse',
+  'lab',
+  'bunker',
+  'ruin',
+  'tower',
+])
+
+const SEEDS = [
+  'ROYAUME',
+  'PIXEL',
+  'SIEGE',
+  'ALPHA',
+  'BETA',
+  'GAMMA',
+  'DELTA',
+  'OMEGA',
+  'NEON',
+  'BOREAL',
+  'TOXIC',
+  'DESERT',
+  'SEED-0',
+  'SEED-1',
+  'SEED-2',
+  'SEED-3',
+  'SEED-4',
+  'SEED-5',
+  'SEED-6',
+  'SEED-7',
+]
+
+const cellIndex = (i, j) => j * MAP_SIZE + i
+
+function tileRect(structure) {
+  const { position, footprint } = structure
+  const width = Math.round(footprint.width / TILE_SIZE)
+  const depth = Math.round(footprint.depth / TILE_SIZE)
+  const i0 = Math.round(
+    (position.x - footprint.width / 2) / TILE_SIZE + MAP_SIZE / 2,
+  )
+  const j0 = Math.round(
+    (position.z - footprint.depth / 2) / TILE_SIZE + MAP_SIZE / 2,
+  )
+  return { i0, j0, width, depth }
+}
+
+function snapshot(generation) {
+  return {
+    seedStr: generation.seedStr,
+    seed: generation.seed,
+    themeId: generation.theme.id,
+    spawn: generation.spawn,
+    keyLocations: generation.keyLocations,
+    chestSpots: generation.chestSpots,
+    colliders: generation.colliders,
+    occupancy: Array.from(generation.occupancy),
+    structures: generation.structures.map((structure) => ({
+      id: structure.id,
+      definitionId: structure.definitionId,
+      category: structure.category,
+      position: structure.position,
+      dimensions: structure.dimensions,
+      footprint: structure.footprint,
+      colliders: structure.colliders,
+    })),
+  }
+}
+
+function createLegacyGenerator() {
+  return new WorldGenerator({
+    registry: createLegacyStructureRegistry(),
+  })
+}
+
+function customDefinition(
+  id,
+  { placement = {}, weight = 1, themes = null, roof = null } = {},
+) {
+  const definition = {
+    id,
+    category: STRUCTURE_CATEGORIES.BUILDING,
+    dimensions: { width: 8, height: 3, depth: 8 },
+    footprint: { width: 10, depth: 10 },
+    wallThickness: 0.5,
+    generation: {
+      weight,
+      themes,
+      placement: {
+        tiles: { width: { min: 4, max: 4 }, depth: { min: 4, max: 4 } },
+        height: { min: 3, max: 3 },
+        inset: 0,
+        clearance: 1,
+        margin: 2,
+        ...placement,
+      },
+    },
+  }
+  if (roof !== null) definition.structural = { roof }
+  return definition
+}
+
+function createRegistry(...definitions) {
+  const registry = new StructureRegistry()
+  for (const definition of definitions) registry.register(definition)
+  return registry
+}
+
+function expectValidLegacyPlacement(generation) {
+  const { structures, occupancy } = generation
+  const rects = structures.map((structure) => ({
+    structure,
+    rect: tileRect(structure),
+  }))
+
+  let structureCells = 0
+  for (const { structure, rect } of rects) {
+    const { i0, j0, width, depth } = rect
+    expect(structure.footprint.width).toBe(width * TILE_SIZE)
+    expect(structure.footprint.depth).toBe(depth * TILE_SIZE)
+
+    // Legacy border margin: two tiles stay free on every side.
+    expect(i0).toBeGreaterThanOrEqual(2)
+    expect(j0).toBeGreaterThanOrEqual(2)
+    expect(i0 + width).toBeLessThanOrEqual(MAP_SIZE - 2)
+    expect(j0 + depth).toBeLessThanOrEqual(MAP_SIZE - 2)
+
+    for (let j = j0; j < j0 + depth; j++) {
+      for (let i = i0; i < i0 + width; i++) {
+        expect(occupancy[cellIndex(i, j)]).toBe(OCCUPANCY.STRUCTURE)
+        structureCells += 1
+      }
+    }
+
+    // Legacy `clearance: 1`: the one-tile halo must stay free.
+    for (let j = j0 - 1; j <= j0 + depth; j++) {
+      for (let i = i0 - 1; i <= i0 + width; i++) {
+        if (i >= i0 && i < i0 + width && j >= j0 && j < j0 + depth) continue
+        expect(occupancy[cellIndex(i, j)]).toBe(OCCUPANCY.FREE)
+      }
+    }
+  }
+
+  // No two footprints overlap, not even on the same tile.
+  for (let a = 0; a < rects.length; a++) {
+    for (let b = a + 1; b < rects.length; b++) {
+      const first = rects[a].rect
+      const second = rects[b].rect
+      const overlap =
+        first.i0 < second.i0 + second.width &&
+        second.i0 < first.i0 + first.width &&
+        first.j0 < second.j0 + second.depth &&
+        second.j0 < first.j0 + first.depth
+      expect(overlap).toBe(false)
+    }
+  }
+
+  // Every structure cell belongs to exactly one structure footprint.
+  let markedCells = 0
+  for (const cell of occupancy) {
+    if (cell === OCCUPANCY.STRUCTURE) markedCells += 1
+  }
+  expect(markedCells).toBe(structureCells)
+
+  // The road cross and the central plaza stay untouched road tiles.
+  const centre = MAP_SIZE / 2
+  for (let j = 0; j < MAP_SIZE; j++) {
+    for (let i = 0; i < MAP_SIZE; i++) {
+      const onRoad = Math.abs(i - centre) <= 3 || Math.abs(j - centre) <= 3
+      const onPlaza = Math.abs(i - centre) <= 4 && Math.abs(j - centre) <= 4
+      if (onRoad || onPlaza) {
+        expect(occupancy[cellIndex(i, j)]).toBe(OCCUPANCY.ROAD)
+      } else {
+        expect(occupancy[cellIndex(i, j)]).not.toBe(OCCUPANCY.ROAD)
+      }
+    }
+  }
+
+  // Spawn and key locations are outside every footprint.
+  const spawn = generation.spawn
+  const keyLocations = generation.keyLocations
+  expect(spawn).toEqual({ x: 0, z: 0 })
+  expect(keyLocations).toEqual(WORLD_KEY_LOCATIONS)
+  for (const structure of structures) {
+    const { position, footprint } = structure
+    for (const point of [spawn, ...keyLocations]) {
+      const inside =
+        point.x > position.x - footprint.width / 2 &&
+        point.x < position.x + footprint.width / 2 &&
+        point.z > position.z - footprint.depth / 2 &&
+        point.z < position.z + footprint.depth / 2
+      expect(inside).toBe(false)
+    }
+  }
+  for (const { rect } of rects) {
+    expect(rect.i0 <= 32 && 32 < rect.i0 + rect.width).toBe(false)
+    expect(rect.j0 <= 32 && 32 < rect.j0 + rect.depth).toBe(false)
+  }
+}
+
+describe('WorldGenerator', () => {
+  describe('determinism', () => {
+    it('produces the exact same world for the same seed, ids and colliders included', () => {
+      const generator = createLegacyGenerator()
+
+      const first = generator.generate('ROYAUME')
+      const second = generator.generate('ROYAUME')
+
+      expect(snapshot(first)).toEqual(snapshot(second))
+      expect(first.structures.length).toBeGreaterThan(0)
+      expect(first.structures[0]).not.toBe(second.structures[0])
+      expect(first.structures[0].colliders[0]).not.toBe(
+        second.structures[0].colliders[0],
+      )
+    })
+
+    it('produces different worlds for different seeds', () => {
+      const generator = createLegacyGenerator()
+
+      const first = snapshot(generator.generate('ROYAUME'))
+      const second = snapshot(generator.generate('PIXEL'))
+
+      expect(second).not.toEqual(first)
+      expect(second.structures.map((entry) => entry.id)).not.toEqual(
+        first.structures.map((entry) => entry.id),
+      )
+    })
+
+    it('normalizes the seed like the legacy implementation', () => {
+      const generator = createLegacyGenerator()
+
+      expect(generator.generate('royaume').seedStr).toBe('ROYAUME')
+      expect(generator.generate('  ').seedStr).toBe('  ')
+      expect(generator.generate('').seedStr).toBe('ROYAUME')
+      expect(generator.generate(undefined).seedStr).toBe('ROYAUME')
+      expect(generator.generate(null).seedStr).toBe('ROYAUME')
+      expect(generator.generate('abcdefghijklmnopqrstuvwxyz').seedStr).toBe(
+        'ABCDEFGHIJKLMNOP',
+      )
+
+      expect(snapshot(generator.generate('royaume'))).toEqual(
+        snapshot(generator.generate('ROYAUME')),
+      )
+    })
+
+    it('selects the legacy theme with themeForSeed when none is forced', () => {
+      const generator = createLegacyGenerator()
+      const seed = hashSeed('ROYAUME')
+      const generation = generator.generate('ROYAUME')
+
+      expect(themeForSeed(seed)).toBe(THEMES[seed % THEMES.length])
+      expect(generation.theme).toBe(themeForSeed(seed))
+      expect(generation.seed).toBe(seed)
+    })
+
+    it('accepts a forced theme id', () => {
+      const generator = createLegacyGenerator()
+      const base = generator.generate('ROYAUME')
+      const forced = generator.generate('ROYAUME', { theme: 'neon' })
+
+      expect(forced.theme).toBe(THEMES.find((theme) => theme.id === 'neon'))
+      expect(forced.seed).toBe(base.seed)
+      expect(forced.seedStr).toBe(base.seedStr)
+    })
+
+    it('rejects an unknown or malformed theme', () => {
+      const generator = createLegacyGenerator()
+
+      expect(() => generator.generate('ROYAUME', { theme: 'nowhere' })).toThrow(
+        RangeError,
+      )
+      expect(() => generator.generate('ROYAUME', { theme: 42 })).toThrow(
+        TypeError,
+      )
+      expect(() => generator.generate('ROYAUME', { theme: '' })).toThrow(
+        TypeError,
+      )
+      expect(() => generator.generate('ROYAUME', { gravity: 1 })).toThrow(
+        /unknown field "gravity"/,
+      )
+    })
+
+    it('never calls Math.random or Date.now in its source', () => {
+      const source = readFileSync(
+        fileURLToPath(new URL('./world-generator.js', import.meta.url)),
+        'utf8',
+      )
+      expect(source).not.toContain('Math.random')
+      expect(source).not.toContain('Date.now')
+    })
+  })
+
+  describe('legacy building pool', () => {
+    it('places 9 to 12 legacy buildings and nothing but legacy buildings', () => {
+      const generator = createLegacyGenerator()
+
+      for (const seed of SEEDS) {
+        const generation = generator.generate(seed)
+        expect(generation.structures.length).toBeGreaterThanOrEqual(9)
+        expect(generation.structures.length).toBeLessThanOrEqual(12)
+        expect(
+          generation.structures.every((entry) => entry instanceof Building),
+        ).toBe(true)
+        expect(
+          generation.structures.every((entry) =>
+            LEGACY_IDS.has(entry.definitionId),
+          ),
+        ).toBe(true)
+      }
+    })
+
+    it('derives instance ids from the seed and the placement order', () => {
+      const generator = createLegacyGenerator()
+      const generation = generator.generate('ROYAUME')
+      const seedHex = generation.seed.toString(16).padStart(8, '0')
+
+      const ids = generation.structures.map((structure, index) => {
+        expect(structure.id).toBe(
+          `${structure.definitionId}-${seedHex}-${index}`,
+        )
+        return structure.id
+      })
+      expect(new Set(ids).size).toBe(ids.length)
+
+      const again = generator.generate('ROYAUME')
+      expect(again.structures.map((entry) => entry.id)).toEqual(ids)
+
+      const other = generator.generate('PIXEL')
+      const otherHex = other.seed.toString(16).padStart(8, '0')
+      expect(otherHex).not.toBe(seedHex)
+      expect(other.structures.map((entry) => entry.id)).not.toEqual(ids)
+    })
+
+    it('builds wall and roof colliders from the definition values', () => {
+      const generator = createLegacyGenerator()
+      const registry = createLegacyStructureRegistry()
+      const generation = generator.generate('ROYAUME')
+      const flat = new Set(generation.colliders)
+
+      for (const structure of generation.structures) {
+        const definition = registry.get(structure.definitionId)
+        const hasRoof = definition.structural.roof !== undefined
+        expect(structure.colliders.length).toBe(hasRoof ? 5 : 4)
+
+        const walls = structure.colliders.filter(
+          (collider) => collider.kind === 'wall',
+        )
+        expect(walls.length).toBe(4)
+        for (const wall of walls) {
+          expect(flat.has(wall)).toBe(true)
+          expect(wall.structureId).toBe(structure.id)
+          expect(wall.alive).toBe(true)
+          expect(wall.solid).toBe(true)
+          expect(wall.map).toBe(true)
+          expect(wall.destructible).toBe(false)
+          expect(wall.explosive).toBe(false)
+          expect(wall.hp).toBe(0)
+          expect(wall.score).toBe(0)
+          expect(wall.miny).toBe(0)
+          expect(wall.maxy).toBeCloseTo(structure.dimensions.height)
+          const thicknessX = wall.maxx - wall.minx
+          const thicknessZ = wall.maxz - wall.minz
+          expect(Math.min(thicknessX, thicknessZ)).toBeCloseTo(
+            definition.wallThickness,
+          )
+        }
+
+        const roofs = structure.colliders.filter(
+          (collider) => collider.kind === 'roof',
+        )
+        expect(roofs.length).toBe(hasRoof ? 1 : 0)
+        if (hasRoof) {
+          const [roof] = roofs
+          const { expand, thickness } = definition.structural.roof
+          expect(roof.map).toBe(false)
+          expect(roof.miny).toBeCloseTo(structure.dimensions.height)
+          expect(roof.maxy).toBeCloseTo(structure.dimensions.height + thickness)
+          expect(roof.maxx - roof.minx).toBeCloseTo(
+            structure.dimensions.width + expand.width,
+          )
+          expect(roof.maxz - roof.minz).toBeCloseTo(
+            structure.dimensions.depth + expand.depth,
+          )
+        }
+      }
+    })
+
+    it('places chest spots inside the building body with the legacy inset', () => {
+      const generator = createLegacyGenerator()
+      const registry = createLegacyStructureRegistry()
+      const generation = generator.generate('ROYAUME')
+
+      expect(generation.chestSpots.length).toBeGreaterThan(0)
+      const used = generation.structures.map(() => 0)
+
+      for (const spot of generation.chestSpots) {
+        expect(spot.inside).toBe(true)
+        const index = generation.structures.findIndex((structure) => {
+          const { inset } = registry.get(structure.definitionId).generation
+            .placement.chestSpots
+          const { position, dimensions } = structure
+          return (
+            spot.x >= position.x - dimensions.width / 2 + inset &&
+            spot.x <= position.x + dimensions.width / 2 - inset &&
+            spot.z >= position.z - dimensions.depth / 2 + inset &&
+            spot.z <= position.z + dimensions.depth / 2 - inset
+          )
+        })
+        expect(index).toBeGreaterThanOrEqual(0)
+        used[index] += 1
+      }
+
+      for (const [index, structure] of generation.structures.entries()) {
+        const { chestSpots } = registry.get(structure.definitionId).generation
+          .placement
+        expect(used[index]).toBeGreaterThanOrEqual(chestSpots.min)
+        expect(used[index]).toBeLessThanOrEqual(chestSpots.max)
+      }
+    })
+  })
+
+  describe('placement on the occupancy grid', () => {
+    it('never overlaps footprints, keeps the halo free and leaves spawn and plaza clear', () => {
+      const generator = createLegacyGenerator()
+
+      for (const seed of SEEDS) {
+        expectValidLegacyPlacement(generator.generate(seed))
+      }
+    })
+
+    it('keeps every structure inside the world bounds', () => {
+      const generator = createLegacyGenerator()
+
+      for (const seed of SEEDS) {
+        for (const structure of generator.generate(seed).structures) {
+          const { position, dimensions } = structure
+          const halfWidth = dimensions.width / 2
+          const halfDepth = dimensions.depth / 2
+          expect(Math.abs(position.x) + halfWidth).toBeLessThan(
+            WORLD_HALF_EXTENT,
+          )
+          expect(Math.abs(position.z) + halfDepth).toBeLessThan(
+            WORLD_HALF_EXTENT,
+          )
+        }
+      }
+    })
+  })
+
+  describe('definition-driven generation', () => {
+    it('generates from whatever the registry holds, with no hardcoded type', () => {
+      const registry = createRegistry(
+        customDefinition('observatory', {
+          placement: {
+            tiles: { width: { min: 3, max: 3 }, depth: { min: 3, max: 3 } },
+            height: { min: 7, max: 7 },
+          },
+        }),
+        customDefinition('generator', {
+          placement: {
+            tiles: { width: { min: 2, max: 2 }, depth: { min: 2, max: 2 } },
+            height: { min: 1.4, max: 1.4 },
+          },
+        }),
+      )
+      const generator = new WorldGenerator({
+        registry,
+        buildingCount: 4,
+        buildingCountSpread: 0,
+      })
+
+      const generation = generator.generate('ROYAUME')
+      expect(generation.structures.length).toBe(4)
+      expect(
+        generation.structures.every((entry) =>
+          ['observatory', 'generator'].includes(entry.definitionId),
+        ),
+      ).toBe(true)
+      expectValidLegacyPlacement({
+        ...generation,
+        keyLocations: WORLD_KEY_LOCATIONS,
+      })
+    })
+
+    it('generates an empty but valid world when the registry has no eligible building', () => {
+      const generator = new WorldGenerator({ registry: createRegistry() })
+      const generation = generator.generate('ROYAUME')
+
+      expect(generation.structures).toEqual([])
+      expect(generation.colliders).toEqual([])
+      expect(generation.chestSpots).toEqual([])
+      expect(generation.spawn).toEqual({ x: 0, z: 0 })
+      expect(generation.occupancy).toHaveLength(MAP_SIZE * MAP_SIZE)
+
+      const world = new World({ generator })
+      world.regenerate('ROYAUME')
+      expect(world.isGenerated).toBe(true)
+      expect(world.structures).toEqual([])
+      expect(world.colliderCount).toBe(0)
+    })
+
+    it('never picks a definition with a zero weight', () => {
+      const registry = createRegistry(
+        customDefinition('ghost', { weight: 0 }),
+        customDefinition('visible', { weight: 1 }),
+      )
+      const generator = new WorldGenerator({
+        registry,
+        buildingCount: 3,
+        buildingCountSpread: 0,
+      })
+
+      for (const seed of SEEDS) {
+        const generation = generator.generate(seed)
+        expect(generation.structures.length).toBe(3)
+        expect(
+          generation.structures.every(
+            (entry) => entry.definitionId === 'visible',
+          ),
+        ).toBe(true)
+      }
+    })
+
+    it('honours the definition weights', () => {
+      const registry = createRegistry(
+        customDefinition('heavy', { weight: 9 }),
+        customDefinition('light', { weight: 1 }),
+      )
+      const generator = new WorldGenerator({
+        registry,
+        buildingCount: 3,
+        buildingCountSpread: 0,
+      })
+
+      let heavy = 0
+      let light = 0
+      for (let index = 0; index < 40; index++) {
+        for (const structure of generator.generate(`WEIGHT-${index}`)
+          .structures) {
+          if (structure.definitionId === 'heavy') heavy += 1
+          else light += 1
+        }
+      }
+
+      expect(heavy + light).toBe(120)
+      expect(heavy).toBeGreaterThan(90)
+      expect(light).toBeGreaterThan(0)
+    })
+
+    it('honours the themes filter of a definition', () => {
+      const registry = createRegistry(
+        customDefinition('neon-only', {
+          weight: 100,
+          themes: ['neon'],
+        }),
+      )
+      const generator = new WorldGenerator({
+        registry,
+        buildingCount: 2,
+        buildingCountSpread: 0,
+      })
+
+      const neon = generator.generate('ROYAUME', { theme: 'neon' })
+      expect(neon.structures.length).toBe(2)
+      expect(
+        neon.structures.every((entry) => entry.definitionId === 'neon-only'),
+      ).toBe(true)
+
+      const ruins = generator.generate('ROYAUME', { theme: 'ruins' })
+      expect(ruins.structures).toEqual([])
+    })
+
+    it('honours the placement constraints of a definition', () => {
+      const registry = createRegistry(
+        customDefinition('outpost', {
+          placement: {
+            tiles: { width: { min: 4, max: 4 }, depth: { min: 3, max: 3 } },
+            height: { min: 4, max: 4 },
+            inset: 1,
+            clearance: 2,
+            margin: 5,
+            minRadius: 45,
+            chestSpots: { min: 2, max: 2, inset: 1 },
+          },
+          roof: { expand: { width: 0.4, depth: 0.2 }, thickness: 0.25 },
+        }),
+      )
+      const generator = new WorldGenerator({
+        registry,
+        buildingCount: 6,
+        buildingCountSpread: 0,
+      })
+      const generation = generator.generate('CONSTRAINTS')
+      const { occupancy } = generation
+
+      expect(generation.structures.length).toBeGreaterThan(0)
+      expect(generation.chestSpots.length).toBe(
+        generation.structures.length * 2,
+      )
+      for (const structure of generation.structures) {
+        const rect = tileRect(structure)
+        expect(rect.width).toBe(4)
+        expect(rect.depth).toBe(3)
+        expect(structure.dimensions.height).toBe(4)
+        expect(structure.dimensions.width).toBe(4 * TILE_SIZE - 1)
+        expect(structure.dimensions.depth).toBe(3 * TILE_SIZE - 1)
+        expect(structure.position.y).toBe(0)
+        expect(
+          Math.hypot(structure.position.x, structure.position.z),
+        ).toBeGreaterThanOrEqual(45)
+
+        // margin: 5 keeps the footprint five tiles away from the border.
+        expect(rect.i0).toBeGreaterThanOrEqual(5)
+        expect(rect.j0).toBeGreaterThanOrEqual(5)
+        expect(rect.i0 + rect.width).toBeLessThanOrEqual(MAP_SIZE - 5)
+        expect(rect.j0 + rect.depth).toBeLessThanOrEqual(MAP_SIZE - 5)
+
+        // clearance: 2 keeps a two-tile halo free around the footprint.
+        for (let j = rect.j0 - 2; j < rect.j0 + rect.depth + 2; j++) {
+          for (let i = rect.i0 - 2; i < rect.i0 + rect.width + 2; i++) {
+            const inside =
+              i >= rect.i0 &&
+              i < rect.i0 + rect.width &&
+              j >= rect.j0 &&
+              j < rect.j0 + rect.depth
+            if (inside) continue
+            expect(occupancy[cellIndex(i, j)]).toBe(OCCUPANCY.FREE)
+          }
+        }
+
+        const [roof] = structure.colliders.filter(
+          (collider) => collider.kind === 'roof',
+        )
+        expect(roof.maxx - roof.minx).toBeCloseTo(
+          structure.dimensions.width + 0.4,
+        )
+        expect(roof.maxz - roof.minz).toBeCloseTo(
+          structure.dimensions.depth + 0.2,
+        )
+      }
+    })
+
+    it('fails loudly on malformed placement or roof data', () => {
+      const generateWith = (definition) =>
+        new WorldGenerator({
+          registry: createRegistry(definition),
+          buildingCount: 1,
+          buildingCountSpread: 0,
+        }).generate('ROYAUME')
+
+      expect(() =>
+        generateWith(customDefinition('bad-a', { placement: { gravity: 1 } })),
+      ).toThrow(/unknown field "gravity"/)
+      expect(() =>
+        generateWith(
+          customDefinition('bad-b', {
+            placement: {
+              tiles: {
+                width: { min: 5, max: 3 },
+                depth: { min: 3, max: 3 },
+              },
+            },
+          }),
+        ),
+      ).toThrow(/max must be greater than or equal to min/)
+      expect(() =>
+        generateWith(
+          customDefinition('bad-c', {
+            placement: {
+              tiles: { width: { min: 2, max: 2 }, depth: { min: 2, max: 2 } },
+              inset: 5,
+            },
+          }),
+        ),
+      ).toThrow(/inset leaves no room/)
+      expect(() =>
+        generateWith(
+          customDefinition('bad-d', {
+            placement: { chestSpots: { min: 1, max: 1, inset: 6 } },
+          }),
+        ),
+      ).toThrow(/chestSpots inset leaves no room/)
+      expect(() =>
+        generateWith(
+          customDefinition('bad-e', {
+            placement: {
+              tiles: { width: { min: 1, max: 70 }, depth: { min: 1, max: 3 } },
+            },
+          }),
+        ),
+      ).toThrow(/must fit inside/)
+      expect(() =>
+        generateWith(customDefinition('bad-f', { roof: { thickness: 0 } })),
+      ).toThrow(/greater than 0/)
+      expect(() =>
+        generateWith(
+          customDefinition('bad-g', { roof: { thickness: 1, slope: 2 } }),
+        ),
+      ).toThrow(/unknown field "slope"/)
+    })
+
+    it('never mutates the registry or its definitions', () => {
+      const registry = createLegacyStructureRegistry()
+      const definitions = registry.definitions
+      const generator = new WorldGenerator({ registry })
+
+      generator.generate('ROYAUME')
+      generator.generate('PIXEL', { theme: 'toxic' })
+
+      expect(registry.definitions).toEqual(definitions)
+      registry.definitions.forEach((definition, index) => {
+        expect(definition).toBe(definitions[index])
+        expect(Object.isFrozen(definition)).toBe(true)
+      })
+    })
+  })
+
+  describe('construction', () => {
+    it('requires a registry exposing list() and create()', () => {
+      expect(() => new WorldGenerator()).toThrow(TypeError)
+      expect(() => new WorldGenerator({ registry: {} })).toThrow(TypeError)
+      expect(() => new WorldGenerator({ registry: null })).toThrow(TypeError)
+    })
+
+    it('validates the building count options', () => {
+      const registry = createRegistry()
+      expect(() => new WorldGenerator({ registry, buildingCount: -1 })).toThrow(
+        RangeError,
+      )
+      expect(
+        () => new WorldGenerator({ registry, buildingCountSpread: 1.5 }),
+      ).toThrow(TypeError)
+    })
+  })
+})
+
+describe('World with WorldGenerator', () => {
+  function createWorld() {
+    const registry = createLegacyStructureRegistry()
+    const generator = new WorldGenerator({ registry })
+    return { registry, generator, world: new World({ generator }) }
+  }
+
+  it('adopts a generated world through regenerate()', () => {
+    const { world, registry } = createWorld()
+
+    world.regenerate('ROYAUME')
+
+    expect(world.isGenerated).toBe(true)
+    expect(world.seedStr).toBe('ROYAUME')
+    expect(world.seed).toBe(hashSeed('ROYAUME'))
+    expect(world.theme).toBe(themeForSeed(world.seed))
+    expect(world.structures.length).toBeGreaterThanOrEqual(9)
+    expect(world.structures.length).toBeLessThanOrEqual(12)
+    expect(world.buildings).toEqual(world.structures)
+    expect(world.props).toEqual([])
+    expect(world.colliderCount).toBe(
+      world.structures.reduce(
+        (total, structure) => total + structure.colliders.length,
+        0,
+      ),
+    )
+    expect(world.colliders).toHaveLength(world.colliderCount)
+    expect(world.spawn).toEqual({ x: 0, z: 0 })
+    expect(world.getKeyLocation('plaza')).toEqual({
+      id: 'plaza',
+      x: 0,
+      z: 0,
+    })
+    expect(world.chestSpots.length).toBeGreaterThan(0)
+    expect(world.occupancy).toHaveLength(MAP_SIZE * MAP_SIZE)
+    for (const structure of world.structures) {
+      expect(structure.definitionId).toBe(
+        registry.get(structure.definitionId).id,
+      )
+    }
+  })
+
+  it('forwards the generator options through regenerate()', () => {
+    const { world } = createWorld()
+
+    world.regenerate('ROYAUME', { theme: 'boreal' })
+
+    expect(world.theme.id).toBe('boreal')
+  })
+
+  it('regenerating the same seed yields the same ids with fresh instances', () => {
+    const { world } = createWorld()
+
+    world.regenerate('ROYAUME')
+    const first = world.structures
+    const firstIds = first.map((structure) => structure.id)
+    const firstColliders = world.colliders
+    const firstOccupancy = world.occupancy
+
+    world.regenerate('ROYAUME')
+    const second = world.structures
+
+    expect(second.map((structure) => structure.id)).toEqual(firstIds)
+    expect(second).not.toBe(first)
+    expect(first.every((structure) => structure.isDisposed)).toBe(true)
+    expect(first.every((structure) => structure.colliderCount === 0)).toBe(true)
+    expect(second.every((structure) => !structure.isDisposed)).toBe(true)
+    for (const structure of first) {
+      expect(world.getStructure(structure.id)).not.toBe(structure)
+    }
+    for (const collider of firstColliders) {
+      expect(world.colliders.includes(collider)).toBe(false)
+    }
+    expect(world.occupancy).toEqual(firstOccupancy)
+    expect(world.occupancy).not.toBe(firstOccupancy)
+  })
+
+  it('drops the colliders of a generated structure removed from the world', () => {
+    const { world } = createWorld()
+    world.regenerate('ROYAUME')
+
+    const [structure] = world.structures
+    const before = world.colliderCount
+    const owned = structure.colliders.length
+
+    expect(world.removeStructure(structure)).toBe(true)
+    expect(world.colliderCount).toBe(before - owned)
+    expect(world.getStructure(structure.id)).toBeNull()
+
+    // Destroying keeps the ruin and drops its colliders (destroy != dispose).
+    const victim = world.structures[0]
+    const count = world.colliderCount
+    victim.destroy()
+    expect(world.colliderCount).toBe(count - victim.colliders.length)
+    expect(world.getStructure(victim.id)).toBe(victim)
+    expect(victim.isDestroyed).toBe(true)
+    expect(victim.isDisposed).toBe(false)
+  })
+
+  it('refuses two structures sharing an id, even from two registries', () => {
+    const first = createLegacyStructureRegistry()
+    const second = createLegacyStructureRegistry()
+    const left = first.create('house')
+    const right = second.create('house')
+
+    // Both registries hand out the same auto id: the world must refuse it.
+    expect(left.id).toBe('house-1')
+    expect(right.id).toBe('house-1')
+
+    const generator = {
+      generate: () => ({
+        seedStr: 'ROYAUME',
+        seed: 123,
+        theme: THEMES[0],
+        structures: [left, right],
+        colliders: [...left.colliders, ...right.colliders],
+        spawn: { x: 0, z: 0 },
+      }),
+    }
+    const world = new World({ generator })
+
+    expect(() => world.regenerate('ROYAUME')).toThrow(
+      /Duplicate structure instance id: "house-1"/,
+    )
+    expect(world.isGenerated).toBe(false)
+    expect(world.structures).toEqual([])
+  })
+})
