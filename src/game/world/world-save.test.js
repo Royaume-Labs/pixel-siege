@@ -19,7 +19,7 @@ function createWorld(registry = createLegacyStructureRegistry()) {
 
 describe('world save', () => {
   describe('writing', () => {
-    it('stores the seed, the theme and the version of every definition', () => {
+    it('stores the seed, the theme and the version of every used definition', () => {
       const registry = createLegacyStructureRegistry()
       const world = createWorld(registry)
 
@@ -33,6 +33,40 @@ describe('world save', () => {
       expect(() => {
         save.seedStr = 'HACKED'
       }).toThrow(TypeError)
+    })
+
+    it('only records the definitions the world actually used', () => {
+      const registry = createLegacyStructureRegistry()
+      const world = createWorld(registry)
+      const used = [...new Set(world.structures.map((s) => s.definitionId))]
+
+      const save = createWorldSave(world, registry)
+
+      expect(Object.keys(save.definitionVersions).sort()).toEqual(
+        used.slice().sort(),
+      )
+      // The ROYAUME world has no `lab`, so a definition it never used is
+      // accepted as an extra registered definition without being recorded.
+      const withUnused = addUnusedTower(registry)
+      const saveWithUnused = createWorldSave(world, withUnused)
+      expect(saveWithUnused.definitionVersions).toEqual(save.definitionVersions)
+      expect(saveWithUnused.definitionVersions).not.toHaveProperty(
+        'unused-tower',
+      )
+    })
+
+    it('refuses a world whose structures come from an unknown definition', () => {
+      const registry = createLegacyStructureRegistry()
+      const world = createWorld(registry)
+      const partial = new StructureRegistry()
+      for (const definition of registry.list()) {
+        if (definition.id === 'tower') continue
+        partial.register(definition)
+      }
+
+      expect(() => createWorldSave(world, partial)).toThrow(
+        'World structure definition "tower" is not registered',
+      )
     })
 
     it('is plain JSON data and survives a round trip', () => {
@@ -89,6 +123,18 @@ describe('world save', () => {
       })
 
       expect(() => readWorldSave(save, drifted)).toThrow('version mismatch')
+    })
+
+    it('ignores a definition the saved world never used', () => {
+      const registry = createLegacyStructureRegistry()
+      const world = createWorld(registry)
+      const save = createWorldSave(world, addUnusedTower(registry))
+      const driftedUnused = addUnusedTower(createLegacyStructureRegistry(), {
+        dimensions: { width: 9, height: 9, depth: 9 },
+      })
+
+      expect(() => readWorldSave(save, driftedUnused)).not.toThrow()
+      expect(readWorldSave(save, driftedUnused).seedStr).toBe(save.seedStr)
     })
 
     it('refuses a save when a definition disappeared', () => {
@@ -159,6 +205,23 @@ describe('world save', () => {
     })
   })
 })
+
+/**
+ * Copy of a legacy registry with an extra `unused-tower` definition that is
+ * never picked (weight 0), optionally drifting it.
+ */
+function addUnusedTower(registry, changes = {}) {
+  const extended = new StructureRegistry()
+  for (const definition of registry.list()) extended.register(definition)
+  const { version: _version, ...tower } = registry.get('tower')
+  extended.register({
+    ...tower,
+    ...changes,
+    id: 'unused-tower',
+    generation: { ...tower.generation, weight: 0 },
+  })
+  return extended
+}
 
 /** A legacy registry where one definition carries different content. */
 function createDriftedRegistry(changedId, changes) {
