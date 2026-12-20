@@ -2,7 +2,7 @@
 
 Arena shooter 3D en pixel art, réécrit en React + Vite + Three.js.
 
-La version legacy (`legacy/pixel-siege-3d.html`) reste la référence de comportement pendant la migration. L'audit technique et le plan de migration sont dans [`docs/audit-legacy.md`](docs/audit-legacy.md). Les règles de développement sont dans [`AGENTS.md`](AGENTS.md) et dans les fichiers `AGENTS.md` des sous-dossiers.
+La version legacy (`legacy/pixel-siege-3d.html`) reste la référence de comportement pendant la migration. L'audit technique et le plan de migration sont dans [`docs/audit-legacy.md`](docs/audit-legacy.md) ; la couche de données statiques (`src/game/data/`) est décrite dans [`docs/data-layer.md`](docs/data-layer.md). Les règles de développement sont dans [`AGENTS.md`](AGENTS.md) et dans les fichiers `AGENTS.md` des sous-dossiers.
 
 ## Développement
 
@@ -26,6 +26,6 @@ npm test             # tests Vitest
 | `src/ui/`                     | interface React : `components/`, `screens/`, `hooks/`, `styles/`                                                     |
 | `src/shared/`                 | constantes et utilitaires partagés                                                                                   |
 | `legacy/`                     | ancienne version HTML autonome, référence en lecture seule, temporaire                                               |
-| `docs/`                       | audit technique de la version legacy                                                                                 |
+| `docs/`                       | audit technique de la version legacy et documentation de la couche de données                                        |
 
 Le détail des responsabilités de chaque dossier est dans les `AGENTS.md` correspondants.
