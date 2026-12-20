@@ -36,4 +36,12 @@ describe('deepFreeze', () => {
       value.nested.list.push(2)
     }).toThrow(TypeError)
   })
+
+  it('handles circular references without overflowing the stack', () => {
+    const value = { name: 'cycle' }
+    value.self = value
+
+    expect(deepFreeze(value)).toBe(value)
+    expect(Object.isFrozen(value)).toBe(true)
+  })
 })
