@@ -406,6 +406,34 @@ describe('Structure', () => {
       )
     })
 
+    it('drops its colliders from the owner and detaches on destroy', () => {
+      const structure = createStructure()
+      const owner = createOwner()
+      const [collider] = structure.colliders
+      structure.attachColliderOwner(owner)
+
+      expect(structure.destroy()).toBe(true)
+
+      expect(owner.added).toEqual([])
+      expect(owner.removed).toEqual([collider])
+      expect(collider.alive).toBe(false)
+      expect(collider.solid).toBe(false)
+      expect(structure.isDestroyed).toBe(true)
+      expect(structure.isDisposed).toBe(false)
+
+      expect(structure.removeCollider(collider)).toBe(true)
+      expect(owner.removed).toEqual([collider])
+      expect(() => structure.addCollider(createCollider())).toThrow(
+        /destroyed structure/,
+      )
+      expect(() => structure.replaceColliders([])).toThrow(
+        /destroyed structure/,
+      )
+      expect(() => structure.attachColliderOwner(createOwner())).toThrow(
+        /destroyed structure/,
+      )
+    })
+
     it('stops notifying the owner once detached', () => {
       const structure = createStructure()
       const owner = createOwner()
@@ -486,7 +514,7 @@ describe('Structure', () => {
 
       first.applyDamage(30)
       first.destroy()
-      first.addCollider(createCollider())
+      first.removeCollider(first.colliders[0])
 
       expect(second.damageTaken).toBe(0)
       expect(second.isDestroyed).toBe(false)
