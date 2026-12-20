@@ -1,24 +1,20 @@
 # Pixel Siege 3D
 
-Arena shooter 3D en pixel art, un seul fichier HTML (Three.js embarqué), jouable hors ligne.
+Arena shooter 3D en pixel art, réécrit en React + Vite.
 
-![icone](pixel-siege-3d-icone.png)
+## Développement
 
-## Lancer le jeu
+```bash
+npm install
+npm run dev      # serveur de développement
+npm run build    # build de production dans dist/
+npm run lint     # oxlint
+```
 
-- **Version HTML** : ouvrir `pixel-siege-3d.html` dans un navigateur (double-clic).
+## Structure
 
-## Contenu
-
-- Vagues d'ennemis en 3D, boss, armes variées, mods entre les vagues
-- Événements (météore, pluie de météores, cargaison, tempête, séisme)
-- Vues 1re/3e personne, coffres, pommes, barils explosifs en chaîne
-- Murs et caisses destructibles, saut / super saut avec écrasement des ennemis
-- Bouclier, boost, seed reproductible, 10 vagues
-
-## Fichiers
-
-| Fichier | Rôle |
+| Chemin | Rôle |
 | --- | --- |
-| `pixel-siege-3d.html` | jeu complet (v5), autonome |
-| `pixel-siege-3d-icone.png` | icône du jeu |
+| `src/` | code de l'application React |
+| `public/` | assets servis tels quels |
+| `legacy/` | ancienne version (HTML autonome), temporaire, à supprimer |
