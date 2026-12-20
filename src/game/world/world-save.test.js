@@ -376,6 +376,47 @@ describe('world save', () => {
       expect(loaded.structures.map((entry) => entry.id)).toEqual(
         saved.structures.map((entry) => entry.id),
       )
+      expect(
+        loaded.structures.map((entry) => ({
+          id: entry.id,
+          definitionId: entry.definitionId,
+          x: entry.position.x,
+          z: entry.position.z,
+        })),
+      ).toEqual(
+        saved.structures.map((entry) => ({
+          id: entry.id,
+          definitionId: entry.definitionId,
+          x: entry.position.x,
+          z: entry.position.z,
+        })),
+      )
+      expect(loaded.colliders.length).toBe(saved.colliders.length)
+    })
+
+    it('regenerates the exact same structures from a save read back from JSON', () => {
+      const registry = createLegacyStructureRegistry()
+      const saved = createWorld(registry, 'SIEGE')
+      const save = JSON.parse(JSON.stringify(createWorldSave(saved, registry)))
+      const loaded = new World({
+        generator: new WorldGenerator({ registry }),
+      })
+
+      restoreWorldFromSave(save, registry, loaded)
+
+      const signature = (world) =>
+        world.structures.map((entry) => ({
+          id: entry.id,
+          definitionId: entry.definitionId,
+          x: entry.position.x,
+          y: entry.position.y,
+          z: entry.position.z,
+          width: entry.dimensions.width,
+          height: entry.dimensions.height,
+          depth: entry.dimensions.depth,
+        }))
+      expect(signature(loaded)).toEqual(signature(saved))
+      expect(loaded.chestSpots).toEqual(saved.chestSpots)
       expect(loaded.colliders.length).toBe(saved.colliders.length)
     })
 
