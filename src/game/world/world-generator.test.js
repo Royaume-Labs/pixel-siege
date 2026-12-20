@@ -851,6 +851,30 @@ describe('WorldGenerator', () => {
       ).toThrow(/unknown field "slope"/)
     })
 
+    it('requires the window head to sit above the sill', () => {
+      const generateWith = (openings) =>
+        new WorldGenerator({
+          registry: createRegistry(
+            customDefinition('glazed', {
+              placement: { openings },
+            }),
+          ),
+          buildingCount: 1,
+          buildingCountSpread: 0,
+        }).generate('ROYAUME')
+
+      expect(() => generateWith({ windows: 1, sill: 1.4, head: 1.4 })).toThrow(
+        /head must be greater than sill/,
+      )
+      expect(() => generateWith({ windows: 1, sill: 2, head: 1 })).toThrow(
+        RangeError,
+      )
+      expect(() =>
+        generateWith({ windows: 1, sill: 1.1, head: 2.1 }),
+      ).not.toThrow()
+      expect(() => generateWith({ windows: 1 })).not.toThrow()
+    })
+
     it('never mutates the registry or its definitions', () => {
       const registry = createLegacyStructureRegistry()
       const definitions = registry.definitions
