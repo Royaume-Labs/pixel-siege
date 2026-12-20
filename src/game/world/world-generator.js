@@ -284,23 +284,33 @@ function readOpenings(raw, label) {
     value === undefined
       ? null
       : readBoundedNumber(value, `${label} ${name}`, options)
+  const doorWidth = optional(raw.doorWidth, 'doorWidth', {
+    minimum: 0,
+    exclusiveMinimum: true,
+  })
+  const doorHeight = optional(raw.doorHeight, 'doorHeight', {
+    minimum: 0,
+    exclusiveMinimum: true,
+  })
+  const windowWidth = optional(raw.windowWidth, 'windowWidth', {
+    minimum: 0,
+    exclusiveMinimum: true,
+  })
+  const sill = optional(raw.sill, 'sill', { minimum: 0 })
+  const head = optional(raw.head, 'head', { minimum: 0 })
+  if (sill !== null && head !== null && head <= sill) {
+    throw new RangeError(
+      `${label} head must be greater than sill (sill ${sill}, head ${head})`,
+    )
+  }
   return Object.freeze({
     doors,
-    doorWidth: optional(raw.doorWidth, 'doorWidth', {
-      minimum: 0,
-      exclusiveMinimum: true,
-    }),
-    doorHeight: optional(raw.doorHeight, 'doorHeight', {
-      minimum: 0,
-      exclusiveMinimum: true,
-    }),
+    doorWidth,
+    doorHeight,
     windows,
-    windowWidth: optional(raw.windowWidth, 'windowWidth', {
-      minimum: 0,
-      exclusiveMinimum: true,
-    }),
-    sill: optional(raw.sill, 'sill', { minimum: 0 }),
-    head: optional(raw.head, 'head', { minimum: 0 }),
+    windowWidth,
+    sill,
+    head,
     gaps: null,
   })
 }
