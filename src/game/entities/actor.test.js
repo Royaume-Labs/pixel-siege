@@ -81,6 +81,41 @@ describe('Actor', () => {
       expect(actor.alive).toBe(false)
     })
 
+    it('ignores re-entrant damage in lethal hit and kill listeners', () => {
+      const { actor, events, hits, kills } = createActor({ maxHp: 10 })
+      const source = createActor({ id: 3 }).actor
+      let reentrantFromHit = null
+      let reentrantFromKill = null
+
+      events.on(ACTOR_EVENTS.HIT, () => {
+        reentrantFromHit = actor.isAttacked(5, source)
+      })
+      events.on(ACTOR_EVENTS.KILLED, () => {
+        reentrantFromKill = actor.isAttacked(5, source)
+      })
+
+      expect(actor.isAttacked(10, source)).toBe(10)
+      expect(reentrantFromHit).toBe(0)
+      expect(reentrantFromKill).toBe(0)
+      expect(hits).toHaveLength(1)
+      expect(kills).toHaveLength(1)
+      expect(actor.alive).toBe(false)
+    })
+
+    it('emits actor-killed once on re-entrant lethal hit', () => {
+      const { actor, events, kills } = createActor({ maxHp: 50 })
+      const firstSource = createActor({ id: 2 }).actor
+      const secondSource = createActor({ id: 3 }).actor
+
+      events.once(ACTOR_EVENTS.HIT, () => {
+        actor.isAttacked(30, secondSource)
+      })
+
+      expect(actor.isAttacked(20, firstSource)).toBe(20)
+      expect(kills).toEqual([{ actor, source: secondSource }])
+      expect(actor.alive).toBe(false)
+    })
+
     it('ignores damage on a dead actor', () => {
       const { actor, hits } = createActor()
       actor.die()
@@ -143,6 +178,27 @@ describe('Actor', () => {
       actor.isAttacked(10)
 
       expect(actor.heal(10)).toBe(0)
+      expect(actor.hp).toBe(0)
+      expect(actor.alive).toBe(false)
+    })
+
+    it('never revives an actor during lethal hit or kill listeners', () => {
+      const { actor, events, kills } = createActor({ maxHp: 10 })
+      let healedOnHit = null
+      let healedOnKill = null
+
+      events.on(ACTOR_EVENTS.HIT, () => {
+        healedOnHit = actor.heal(10)
+      })
+      events.on(ACTOR_EVENTS.KILLED, () => {
+        healedOnKill = actor.heal(10)
+      })
+
+      actor.isAttacked(10)
+
+      expect(healedOnHit).toBe(0)
+      expect(healedOnKill).toBe(0)
+      expect(kills).toHaveLength(1)
       expect(actor.hp).toBe(0)
       expect(actor.alive).toBe(false)
     })
