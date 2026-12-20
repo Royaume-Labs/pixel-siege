@@ -87,6 +87,33 @@ function readEnvironmentKind(value, label) {
 }
 
 /**
+ * Read and validate the prop-specific fields of a config or definition.
+ * Shared by the `Prop` constructor and the definition normalization so both
+ * accept exactly the same prop data.
+ *
+ * @param {object} config
+ * @param {string} label
+ * @returns {object} Frozen normalized prop fields.
+ */
+export function readPropFields(config, label) {
+  const explosive = readExplosive(config.explosive, `${label} explosive`)
+  return Object.freeze({
+    collision: readCollision(config.collision, `${label} collision`),
+    interaction: readRecord(config.interaction, `${label} interaction`),
+    destructibility: readDestructibility(
+      config.destructibility,
+      `${label} destructibility`,
+    ),
+    explosive,
+    explosion: readExplosion(config.explosion, `${label} explosion`, explosive),
+    environmentKind: readEnvironmentKind(
+      config.environmentKind,
+      `${label} environmentKind`,
+    ),
+  })
+}
+
+/**
  * A prop placed in the world: a `Structure` that also exposes its collision
  * properties, interaction metadata, destructibility metadata, explosive
  * metadata and its optional environment category.
@@ -121,24 +148,14 @@ export class Prop extends Structure {
    */
   constructor(config) {
     super(config)
-    const label = `Prop "${this.id}"`
+    const fields = readPropFields(config, `Prop "${this.id}"`)
 
-    this.#collision = readCollision(config.collision, `${label} collision`)
-    this.#interaction = readRecord(config.interaction, `${label} interaction`)
-    this.#destructibility = readDestructibility(
-      config.destructibility,
-      `${label} destructibility`,
-    )
-    this.#explosive = readExplosive(config.explosive, `${label} explosive`)
-    this.#explosion = readExplosion(
-      config.explosion,
-      `${label} explosion`,
-      this.#explosive,
-    )
-    this.#environmentKind = readEnvironmentKind(
-      config.environmentKind,
-      `${label} environmentKind`,
-    )
+    this.#collision = fields.collision
+    this.#interaction = fields.interaction
+    this.#destructibility = fields.destructibility
+    this.#explosive = fields.explosive
+    this.#explosion = fields.explosion
+    this.#environmentKind = fields.environmentKind
     this.#hp = this.#destructibility.maxHp
   }
 

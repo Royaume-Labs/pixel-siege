@@ -109,6 +109,26 @@ function readOpenings(value, label) {
 }
 
 /**
+ * Read and validate the building-specific fields of a config or definition.
+ * Shared by the `Building` constructor and the definition normalization so
+ * both accept exactly the same building data.
+ *
+ * @param {object} config
+ * @param {string} label
+ * @returns {object} Frozen normalized building fields.
+ */
+export function readBuildingFields(config, label) {
+  return Object.freeze({
+    wallThickness: readWallThickness(config.wallThickness, label),
+    modules: readModules(config.modules, label),
+    openings: readOpenings(config.openings, label),
+    structural: readRecord(config.structural, `${label} structural`),
+    interior: readOptionalRecord(config.interior, `${label} interior`),
+    exterior: readOptionalRecord(config.exterior, `${label} exterior`),
+  })
+}
+
+/**
  * Entrances are the runtime access points derived from the door openings of
  * the building. Each one starts open, like the legacy wall openings.
  */
@@ -165,14 +185,14 @@ export class Building extends Structure {
    */
   constructor(config) {
     super(config)
-    const label = `Building "${this.id}"`
+    const fields = readBuildingFields(config, `Building "${this.id}"`)
 
-    this.#wallThickness = readWallThickness(config.wallThickness, label)
-    this.#modules = readModules(config.modules, label)
-    this.#openings = readOpenings(config.openings, label)
-    this.#structural = readRecord(config.structural, `${label} structural`)
-    this.#interior = readOptionalRecord(config.interior, `${label} interior`)
-    this.#exterior = readOptionalRecord(config.exterior, `${label} exterior`)
+    this.#wallThickness = fields.wallThickness
+    this.#modules = fields.modules
+    this.#openings = fields.openings
+    this.#structural = fields.structural
+    this.#interior = fields.interior
+    this.#exterior = fields.exterior
     this.#entrances = buildEntrances(this.#openings)
     this.#entrancesById = new Map(
       this.#entrances.map((entrance) => [entrance.id, entrance]),
