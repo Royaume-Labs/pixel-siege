@@ -353,3 +353,302 @@ export function createBuildingModules(definition, bounds, openings, roof) {
   }
   return modules
 }
+
+/** Box collider descriptor shared by every solid module (legacy `worldBox`). */
+function boxCollider(kind, map, structureId, box) {
+  return {
+    kind,
+    map,
+    structureId,
+    minx: box.x - box.width / 2,
+    maxx: box.x + box.width / 2,
+    miny: box.bottom,
+    maxy: box.bottom + box.height,
+    minz: box.z - box.depth / 2,
+    maxz: box.z + box.depth / 2,
+    alive: true,
+    solid: true,
+    destructible: false,
+    explosive: false,
+    hp: 0,
+    maxhp: 0,
+    score: 0,
+  }
+}
+
+function readDecorNumber(module, key, label) {
+  const value = module[key]
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new TypeError(`${label} ${key} must be a finite number`)
+  }
+  return value
+}
+
+/**
+ * Roll the decorative and interior modules declared by a definition and turn
+ * them into colliders and module descriptors, in the exact legacy draw order.
+ *
+ * Supported module kinds, transcribed from the legacy builders:
+ * - `parapet`: four solid roof boxes standing on the roof edge (house);
+ * - `chimney`: one roof box at a random spot inside `spread` of the centre;
+ * - `pillar`: four interior wall pillars (warehouse);
+ * - `partition`: an interior wall along X with a door opening (lab);
+ * - `roof-plot`: four solid boxes on the roof corners (bunker, tower);
+ * - `rubble`: destructible-looking rubble boxes on the floor (ruin);
+ * - `column`: one remaining wall column (ruin).
+ *
+ * @param {object} definition Frozen building definition.
+ * @param {import('../core/rng.js').SeededRandom} rng
+ * @param {{ x: number, z: number, width: number, depth: number, height: number, id: string }} bounds
+ * @returns {{ colliders: object[], modules: object[] }}
+ */
+export function createBuildingDecor(definition, rng, bounds) {
+  const { id, x, z, width, height, depth } = bounds
+  const colliders = []
+  const modules = []
+  if (!Array.isArray(definition.modules)) return { colliders, modules }
+
+  for (const module of definition.modules) {
+    const label = `Definition "${definition.id}" module "${module.kind}"`
+    switch (module.kind) {
+      case 'parapet': {
+        const parapetHeight = readDecorNumber(module, 'height', label)
+        const thickness = readDecorNumber(module, 'thickness', label)
+        const offset = readDecorNumber(module, 'offset', label)
+        const boxes = [
+          {
+            x,
+            z: z - depth / 2 - offset,
+            width: width + 2 * offset,
+            depth: thickness,
+          },
+          {
+            x,
+            z: z + depth / 2 + offset,
+            width: width + 2 * offset,
+            depth: thickness,
+          },
+          {
+            x: x - width / 2 - offset,
+            z,
+            width: thickness,
+            depth: depth + 2 * offset,
+          },
+          {
+            x: x + width / 2 + offset,
+            z,
+            width: thickness,
+            depth: depth + 2 * offset,
+          },
+        ]
+        for (const box of boxes) {
+          colliders.push(
+            boxCollider('roof', false, id, {
+              ...box,
+              bottom: height,
+              height: parapetHeight,
+            }),
+          )
+        }
+        modules.push({
+          kind: 'roof-parapet',
+          height: parapetHeight,
+          thickness,
+          offset,
+        })
+        break
+      }
+      case 'chimney': {
+        const chance = readDecorNumber(module, 'chance', label)
+        if (!rng.chance(chance)) break
+        const spread = readDecorNumber(module, 'spread', label)
+        const chimneyWidth = readDecorNumber(module, 'width', label)
+        const chimneyDepth = readDecorNumber(module, 'depth', label)
+        const chimneyHeight = readDecorNumber(module, 'height', label)
+        const cx = x + rng.range(-width * spread, width * spread)
+        const cz = z + rng.range(-depth * spread, depth * spread)
+        colliders.push(
+          boxCollider('roof', false, id, {
+            x: cx,
+            z: cz,
+            width: chimneyWidth,
+            depth: chimneyDepth,
+            bottom: height,
+            height: chimneyHeight,
+          }),
+        )
+        modules.push({
+          kind: 'roof-chimney',
+          x: cx,
+          z: cz,
+          width: chimneyWidth,
+          height: chimneyHeight,
+        })
+        break
+      }
+      case 'pillar': {
+        const size = readDecorNumber(module, 'size', label)
+        const offset = readDecorNumber(module, 'offset', label)
+        for (const ix of [-1, 1]) {
+          for (const iz of [-1, 1]) {
+            const px = x + ix * width * offset
+            const pz = z + iz * depth * offset
+            colliders.push(
+              boxCollider('wall', true, id, {
+                x: px,
+                z: pz,
+                width: size,
+                depth: size,
+                bottom: 0,
+                height,
+              }),
+            )
+            modules.push({ kind: 'pillar', x: px, z: pz, size })
+          }
+        }
+        break
+      }
+      case 'partition': {
+        const thickness = readDecorNumber(module, 'thickness', label)
+        const doorWidth = readDecorNumber(module, 'doorWidth', label)
+        const doorHeight = readDecorNumber(module, 'doorHeight', label)
+        const door = module.door === undefined ? null : module.door
+        const startX = x - width / 2 + thickness / 2
+        const endX = x + width / 2 - thickness / 2
+        const length = endX - startX
+        const openings = []
+        if (door !== null) {
+          const doorStart = rng.range(
+            readDecorNumber(door, 'min', label),
+            length - readDecorNumber(door, 'margin', label) - doorWidth,
+          )
+          openings.push({
+            side: 'N',
+            start: doorStart,
+            end: doorStart + doorWidth,
+            type: OPENING_TYPES.DOOR,
+            height: doorHeight,
+            sill: null,
+            head: null,
+          })
+        }
+        const segments = segmentWall({ side: 'N', length, height }, openings)
+        for (const segment of segments) {
+          const segmentLength = segment.end - segment.start
+          const middle = startX + (segment.start + segment.end) / 2
+          colliders.push({
+            kind: 'wall',
+            map: true,
+            structureId: id,
+            minx: middle - segmentLength / 2,
+            maxx: middle + segmentLength / 2,
+            miny: segment.bottom,
+            maxy: segment.top,
+            minz: z - thickness / 2,
+            maxz: z + thickness / 2,
+            alive: true,
+            solid: true,
+            destructible: false,
+            explosive: false,
+            hp: 0,
+            maxhp: 0,
+            score: 0,
+          })
+          modules.push({
+            kind: 'partition',
+            start: segment.start,
+            end: segment.end,
+            bottom: segment.bottom,
+            top: segment.top,
+          })
+        }
+        break
+      }
+      case 'roof-plot': {
+        const size = readDecorNumber(module, 'size', label)
+        const plotHeight = readDecorNumber(module, 'height', label)
+        const inset = readDecorNumber(module, 'inset', label)
+        for (const ix of [-1, 1]) {
+          for (const iz of [-1, 1]) {
+            const px = x + ix * (width / 2 - inset)
+            const pz = z + iz * (depth / 2 - inset)
+            colliders.push(
+              boxCollider('roof', false, id, {
+                x: px,
+                z: pz,
+                width: size,
+                depth: size,
+                bottom: height,
+                height: plotHeight,
+              }),
+            )
+            modules.push({ kind: 'roof-plot', x: px, z: pz, size })
+          }
+        }
+        break
+      }
+      case 'rubble': {
+        const count = module.count
+        const roll =
+          count.min === count.max ? count.min : rng.int(count.min, count.max)
+        const lengthMin = readDecorNumber(module, 'lengthMin', label)
+        const lengthMax = readDecorNumber(module, 'lengthMax', label)
+        const heightMin = readDecorNumber(module, 'heightMin', label)
+        const heightMax = readDecorNumber(module, 'heightMax', label)
+        const depthMin = readDecorNumber(module, 'depthMin', label)
+        const depthMax = readDecorNumber(module, 'depthMax', label)
+        const inset = readDecorNumber(module, 'inset', label)
+        for (let index = 0; index < roll; index++) {
+          const sx = rng.range(lengthMin, lengthMax)
+          const sy = rng.range(heightMin, heightMax)
+          const sz = rng.range(depthMin, depthMax)
+          const px = x + rng.range(-width / 2 + inset, width / 2 - inset)
+          const pz = z + rng.range(-depth / 2 + inset, depth / 2 - inset)
+          colliders.push(
+            boxCollider('prop', true, id, {
+              x: px,
+              z: pz,
+              width: sx,
+              depth: sz,
+              bottom: 0,
+              height: sy,
+            }),
+          )
+          modules.push({
+            kind: 'rubble',
+            x: px,
+            z: pz,
+            width: sx,
+            height: sy,
+            depth: sz,
+          })
+        }
+        break
+      }
+      case 'column': {
+        const chance = readDecorNumber(module, 'chance', label)
+        if (!rng.chance(chance)) break
+        const spread = readDecorNumber(module, 'spread', label)
+        const size = readDecorNumber(module, 'size', label)
+        const extraHeight = readDecorNumber(module, 'extraHeight', label)
+        const px = x + rng.range(-width * spread, width * spread)
+        const pz = z + rng.range(-depth * spread, depth * spread)
+        colliders.push(
+          boxCollider('wall', true, id, {
+            x: px,
+            z: pz,
+            width: size,
+            depth: size,
+            bottom: 0,
+            height: height + extraHeight,
+          }),
+        )
+        modules.push({ kind: 'column', x: px, z: pz, size })
+        break
+      }
+      default:
+        throw new TypeError(`${label} is unknown`)
+    }
+  }
+  return { colliders, modules }
+}
