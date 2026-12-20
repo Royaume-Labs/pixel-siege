@@ -1247,6 +1247,7 @@ function buildWeaponModel(id){
 /* ============================================================
    JOUEUR — modèle 3D
    ============================================================ */
+const ARM_R=1.32, ARM_L=1.30;
 function buildPlayerModel(){
   const g=new THREE.Group();
   const suit=0x2f6fb8, suitD=0x1f4a80, skin=0xe0b48a, acc=0x44d3ff;
@@ -1274,9 +1275,11 @@ function buildPlayerModel(){
     g.add(piv); return piv;
   };
   const armL=mkArm(-1), armR=mkArm(1);
-  // bras droit tendu vers l'avant pour tenir l'arme
-  armR.rotation.x=-1.42; armL.rotation.x=-1.1; armL.rotation.z=0.3;
-  const gunAnchor=new THREE.Object3D(); gunAnchor.position.set(0.22,1.0,-0.52); g.add(gunAnchor);
+  // le perso regarde vers -Z : une rotation X positive amène les bras vers l'avant
+  // (le bras droit tient l'arme, le gauche la soutient par le bas)
+  armR.rotation.set(ARM_R,0,-0.28);
+  armL.rotation.set(ARM_L,0,0.55);
+  const gunAnchor=new THREE.Object3D(); gunAnchor.position.set(0.22,1.26,-0.5); g.add(gunAnchor);
   const muzzlePoint=new THREE.Object3D(); muzzlePoint.position.set(0.22,1.05,-1.15); g.add(muzzlePoint);
   // ombre au sol
   const sh=new THREE.Mesh(new THREE.CircleGeometry(0.5,14),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.32,depthWrite:false}));
@@ -1342,7 +1345,7 @@ function buildEnemyModel(kind){
     const piv=new THREE.Object3D(); piv.position.set(sx*0.38*S,1.36*S,0);
     const arm=new THREE.Mesh(BOXG,MAT(c1)); arm.scale.set(0.16*S,0.56*S,0.18*S); arm.position.y=-0.26*S; piv.add(arm);
     const claw=new THREE.Mesh(BOXG,MAT(0xd9d0b0)); claw.scale.set(0.18*S,0.14*S,0.22*S); claw.position.y=-0.58*S; piv.add(claw);
-    piv.rotation.x=-1.1; g.add(piv); return piv;
+    piv.rotation.x=1.1; g.add(piv); return piv;
   };
   const armL=mkArm(-1), armR=mkArm(1);
   // ombre
@@ -1960,7 +1963,7 @@ function updateEnemies(dt){
     const u=e.mesh.userData;
     if(u.legs){ }
     const sw=Math.sin(e.walk);
-    if(u.legL){ u.legL.rotation.x=sw*0.7; u.legR.rotation.x=-sw*0.7; u.armL.rotation.x=-1.1+sw*0.25; u.armR.rotation.x=-1.1-sw*0.25; }
+    if(u.legL){ u.legL.rotation.x=sw*0.7; u.legR.rotation.x=-sw*0.7; u.armL.rotation.x=1.1+sw*0.25; u.armR.rotation.x=1.1-sw*0.25; }
     if(u.rotors){ for(const r of u.rotors) r.rotation.y+=dt*30; u.core.rotation.y+=dt*1.4; }
     e.mesh.position.copy(e.pos);
     e.mesh.rotation.y=e.yaw;
@@ -2897,12 +2900,19 @@ function updatePlayer(dt){
     playerMesh.rotation.y=P.yaw;
     const u=playerMesh.userData;
     const sw=Math.sin(P.walkPhase)*0.8;
-    if(P.onGround&&moving){ u.legL.rotation.x=sw; u.legR.rotation.x=-sw; u.armL.rotation.x=-1.1-sw*0.3; }
-    else if(!P.onGround){ u.legL.rotation.x=-0.5; u.legR.rotation.x=0.4; }
-    else { u.legL.rotation.x*=0.8; u.legR.rotation.x*=0.8; }
+    if(P.onGround&&moving){
+      u.legL.rotation.x=sw; u.legR.rotation.x=-sw;
+      u.armL.rotation.x=ARM_L-sw*0.12; u.armR.rotation.x=ARM_R+sw*0.05;
+    }
+    else if(!P.onGround){ u.legL.rotation.x=-0.5; u.legR.rotation.x=0.4; u.armL.rotation.x=ARM_L-0.12; u.armR.rotation.x=ARM_R; }
+    else {
+      u.legL.rotation.x*=0.8; u.legR.rotation.x*=0.8;
+      u.armL.rotation.x=lerp(u.armL.rotation.x,ARM_L,Math.min(1,dt*8));
+      u.armR.rotation.x=lerp(u.armR.rotation.x,ARM_R,Math.min(1,dt*8));
+    }
     const anc=u.gunAnchor;
-    anc.position.y=1.0+P.recoil*0.04;
-    anc.position.z=-0.52+P.recoil*0.16;
+    anc.position.y=1.26+P.recoil*0.04;
+    anc.position.z=-0.5+P.recoil*0.16;
   }
   // vue subjective : arme
   if(fpGun){
