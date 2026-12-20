@@ -384,6 +384,79 @@ describe('StructureRegistry', () => {
     })
   })
 
+  describe('definition versions', () => {
+    it('snapshots the version of every definition in registration order', () => {
+      const registry = createRegistry()
+
+      const versions = registry.versions()
+
+      expect(Object.keys(versions)).toEqual(['house', 'barrel'])
+      expect(versions.house).toBe(registry.get('house').version)
+      expect(versions.barrel).toBe(registry.get('barrel').version)
+      expect(Object.isFrozen(versions)).toBe(true)
+    })
+
+    it('returns an independent snapshot per call', () => {
+      const registry = createRegistry()
+      const first = registry.versions()
+
+      registry.register(createBarrelDefinition({ id: 'crate' }))
+
+      expect(Object.keys(first)).toEqual(['house', 'barrel'])
+      expect(Object.keys(registry.versions())).toEqual([
+        'house',
+        'barrel',
+        'crate',
+      ])
+    })
+
+    it('accepts a save whose versions match the registered definitions', () => {
+      const registry = createRegistry()
+
+      expect(registry.verifyVersions(registry.versions())).toBe(true)
+      expect(
+        registry.verifyVersions({ house: registry.get('house').version }),
+      ).toBe(true)
+      expect(registry.verifyVersions({})).toBe(true)
+    })
+
+    it('refuses a save when a definition changed', () => {
+      const saved = createRegistry().versions()
+      const drifted = new StructureRegistry()
+      drifted.register(
+        createHouseDefinition({
+          dimensions: { width: 12, height: 3.8, depth: 8 },
+        }),
+      )
+
+      expect(() => drifted.verifyVersions(saved)).toThrow('version mismatch')
+    })
+
+    it('refuses a save when a definition is not registered anymore', () => {
+      const registry = createRegistry()
+      const saved = {
+        ...registry.versions(),
+        tower: 'v1-00000000',
+      }
+
+      expect(() => registry.verifyVersions(saved)).toThrow(RangeError)
+      expect(() => registry.verifyVersions(saved)).toThrow(
+        'Saved structure definition "tower" is not registered',
+      )
+    })
+
+    it('rejects invalid version records', () => {
+      const registry = createRegistry()
+
+      expect(() => registry.verifyVersions(null)).toThrow(TypeError)
+      expect(() => registry.verifyVersions([])).toThrow(TypeError)
+      expect(() => registry.verifyVersions({ house: 42 })).toThrow(
+        'Saved version of definition "house"',
+      )
+      expect(() => registry.verifyVersions({ house: '' })).toThrow(TypeError)
+    })
+  })
+
   describe('instance isolation', () => {
     it('never shares mutable state between two instances of the same definition', () => {
       const registry = createRegistry()
