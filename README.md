@@ -1,26 +1,31 @@
 # Pixel Siege 3D
 
-Arena shooter 3D en pixel art, un seul fichier HTML (Three.js embarqué), jouable hors ligne.
+Arena shooter 3D en pixel art, réécrit en React + Vite + Three.js.
 
-![icone](pixel-siege-3d-icone.png)
+La version legacy (`legacy/pixel-siege-3d.html`) reste la référence de comportement pendant la migration. L'audit technique et le plan de migration sont dans [`docs/audit-legacy.md`](docs/audit-legacy.md). Les règles de développement sont dans [`AGENTS.md`](AGENTS.md) et dans les fichiers `AGENTS.md` des sous-dossiers.
 
-## Lancer le jeu
+## Développement
 
-- **Version HTML** : ouvrir `pixel-siege-3d.html` dans un navigateur (double-clic).
-- **Version Windows** : lancer `PixelSiege3D.exe` (lanceur natif 64 bits, extrait le jeu dans `%LOCALAPPDATA%\LeRoyaume\PixelSiege3D\` et l'ouvre dans une fenêtre dédiée via Chrome/Edge ; `PixelSiege3D.exe --fullscreen` pour le plein écran, F11 en jeu).
+```bash
+npm install
+npm run dev          # serveur de développement
+npm run build        # build de production dans dist/
+npm run preview      # sert le build de production
+npm run lint         # oxlint
+npm run format       # formatage Prettier
+npm run format:check # vérifie le formatage sans écrire
+npm test             # tests Vitest
+```
 
-## Contenu
+## Structure
 
-- Vagues d'ennemis en 3D, boss, armes variées, mods entre les vagues
-- Événements (météore, pluie de météores, cargaison, tempête, séisme)
-- Vues 1re/3e personne, coffres, pommes, barils explosifs en chaîne
-- Murs et caisses destructibles, saut / super saut avec écrasement des ennemis
-- Bouclier, boost, seed reproductible, 10 vagues
+| Chemin                        | Rôle                                                                                                                 |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `src/main.jsx`, `src/app.jsx` | point d'entrée et composant racine React                                                                             |
+| `src/game/`                   | moteur du jeu, modules ES sans React : `core/`, `data/`, `entities/`, `components/`, `systems/`, `world/`, `render/` |
+| `src/ui/`                     | interface React : `components/`, `screens/`, `hooks/`, `styles/`                                                     |
+| `src/shared/`                 | constantes et utilitaires partagés                                                                                   |
+| `legacy/`                     | ancienne version HTML autonome, référence en lecture seule, temporaire                                               |
+| `docs/`                       | audit technique de la version legacy                                                                                 |
 
-## Fichiers
-
-| Fichier | Rôle |
-| --- | --- |
-| `pixel-siege-3d.html` | jeu complet (v5), autonome |
-| `PixelSiege3D.exe` | lanceur Windows du jeu |
-| `pixel-siege-3d-icone.png` | icône du jeu |
+Le détail des responsabilités de chaque dossier est dans les `AGENTS.md` correspondants.
