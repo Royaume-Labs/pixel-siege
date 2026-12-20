@@ -396,6 +396,14 @@ export class World {
     this.#generator = generator
   }
 
+  /**
+   * Generator injected in the constructor, or null when the world was built
+   * without one. Read-only: the generator is never swapped after creation.
+   */
+  get generator() {
+    return this.#generator
+  }
+
   /** True once a generation has been adopted and not disposed since. */
   get isGenerated() {
     return this.#generated

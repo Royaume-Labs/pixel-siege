@@ -193,7 +193,7 @@ describe('world save', () => {
       const registry = createLegacyStructureRegistry()
       const save = createWorldSave(createWorld(registry), registry)
       const drifted = createDriftedRegistry('bunker', { wallThickness: 0.9 })
-      const world = createWorld(registry)
+      const world = createWorld(drifted)
       world.regenerate('PIXEL')
       const before = world.structures.map((entry) => entry.id)
 
@@ -202,6 +202,37 @@ describe('world save', () => {
       )
       expect(world.seedStr).toBe('PIXEL')
       expect(world.structures.map((entry) => entry.id)).toEqual(before)
+    })
+
+    it('refuses a registry that is not the one the world generator uses', () => {
+      const registry = createLegacyStructureRegistry()
+      const save = createWorldSave(createWorld(registry), registry)
+      const other = createLegacyStructureRegistry()
+      const world = createWorld(registry)
+      world.regenerate('PIXEL')
+      const before = world.structures.map((entry) => entry.id)
+
+      expect(() => restoreWorldFromSave(save, other, world)).toThrow(
+        'the registry the world generator was built with',
+      )
+      expect(world.seedStr).toBe('PIXEL')
+      expect(world.structures.map((entry) => entry.id)).toEqual(before)
+    })
+
+    it('refuses a world whose generator carries no registry', () => {
+      const registry = createLegacyStructureRegistry()
+      const save = createWorldSave(createWorld(registry), registry)
+      const withoutGenerator = new World()
+      const customGenerator = new World({
+        generator: { generate: () => ({}) },
+      })
+
+      expect(() =>
+        restoreWorldFromSave(save, registry, withoutGenerator),
+      ).toThrow('the registry the world generator was built with')
+      expect(() =>
+        restoreWorldFromSave(save, registry, customGenerator),
+      ).toThrow('the registry the world generator was built with')
     })
   })
 })

@@ -691,6 +691,15 @@ export class WorldGenerator {
   }
 
   /**
+   * Registry the generator reads definitions from and creates instances in.
+   * Exposed read-only so a caller (e.g. world save restore) can check it is
+   * still the registry a world is regenerated with.
+   */
+  get registry() {
+    return this.#registry
+  }
+
+  /**
    * Generate a world from a seed and an optional theme.
    *
    * @param {unknown} seedInput Raw seed submitted by the player.
