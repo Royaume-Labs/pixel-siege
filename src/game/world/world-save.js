@@ -168,10 +168,32 @@ export function readWorldSave(save, registry) {
 }
 
 /**
+ * The registry passed to a restore is the one the versions are verified
+ * against, while the regenerated world is built by the world's own generator.
+ * Both have to be the same registry: otherwise a save would be validated with
+ * one set of definitions and the world rebuilt with another.
+ */
+function assertWorldRegistry(world, registry) {
+  const generator = world.generator
+  if (
+    generator === null ||
+    generator === undefined ||
+    typeof generator !== 'object' ||
+    generator.registry !== registry
+  ) {
+    throw new Error(
+      'World save restore requires the registry the world generator was built with',
+    )
+  }
+}
+
+/**
  * Load a save into a world: validate it and check the definition versions
  * against the registry, then regenerate the world from the saved seed and
- * theme. A refused save leaves the world untouched, because nothing is
- * regenerated before the versions passed.
+ * theme. The registry must be the one the world's generator was built with,
+ * so the definitions verified are the ones used to rebuild the world. A
+ * refused save leaves the world untouched, because nothing is regenerated
+ * before the versions passed.
  *
  * @param {unknown} save Save record produced by `createWorldSave()`.
  * @param {import('./structures/structure-registry.js').StructureRegistry} registry
@@ -183,6 +205,7 @@ export function restoreWorldFromSave(save, registry, world) {
   if (world === null || typeof world !== 'object') {
     throw new TypeError('World save restore requires a World instance')
   }
+  assertWorldRegistry(world, registry)
   const { seedStr, themeId } = readWorldSave(save, registry)
   return world.regenerate(seedStr, { theme: themeId })
 }

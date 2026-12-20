@@ -875,6 +875,13 @@ describe('WorldGenerator', () => {
       expect(() => generateWith({ windows: 1 })).not.toThrow()
     })
 
+    it('exposes the registry it reads definitions from', () => {
+      const registry = createLegacyStructureRegistry()
+      const generator = new WorldGenerator({ registry })
+
+      expect(generator.registry).toBe(registry)
+    })
+
     it('never mutates the registry or its definitions', () => {
       const registry = createLegacyStructureRegistry()
       const definitions = registry.definitions
