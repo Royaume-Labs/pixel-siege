@@ -6,6 +6,7 @@ import {
   BUILDING_DEFINITION_FIELDS,
   PROP_DEFINITION_FIELDS,
   createStructureDefinition,
+  verifyDefinitionVersion,
 } from './structure-definition.js'
 
 const KNOWN_CATEGORIES = new Set(Object.values(STRUCTURE_CATEGORIES))
@@ -23,7 +24,11 @@ const COMMON_OVERRIDE_FIELDS = Object.freeze([
 ])
 
 /** Definition identity fields an override may never change. */
-const LOCKED_OVERRIDE_FIELDS = Object.freeze(['definitionId', 'category'])
+const LOCKED_OVERRIDE_FIELDS = Object.freeze([
+  'definitionId',
+  'category',
+  'definitionVersion',
+])
 
 /** Filter keys accepted by `list()`. */
 const LIST_FILTER_FIELDS = Object.freeze(['category', 'theme'])
@@ -71,6 +76,7 @@ function buildInstanceConfig(definition, overrides, generateId) {
   const config = {
     id: overrides.id === undefined ? generateId() : overrides.id,
     definitionId: definition.id,
+    definitionVersion: definition.version,
     position: { x: 0, y: 0, z: 0 },
     dimensions: definition.dimensions,
     footprint: definition.footprint,
@@ -182,6 +188,44 @@ export class StructureRegistry {
       matches.push(definition)
     }
     return Object.freeze(matches)
+  }
+
+  /**
+   * Verify the definition versions recorded by a save against this registry.
+   * A save stores the version of every definition it was generated with; a
+   * load refuses to continue as soon as one definition drifted or vanished.
+   *
+   * @param {object} versions Plain object `{ [definitionId]: version }`.
+   * @returns {true} When every recorded definition still matches.
+   * @throws {RangeError} When a saved definition is not registered anymore.
+   * @throws {Error} When a definition changed since the save.
+   */
+  verifyVersions(versions) {
+    assertPlainObject(versions, 'Saved definition versions')
+    for (const [definitionId, expectedVersion] of Object.entries(versions)) {
+      const definition = this.#definitions.get(definitionId)
+      if (definition === undefined) {
+        throw new RangeError(
+          `Saved structure definition "${definitionId}" is not registered`,
+        )
+      }
+      verifyDefinitionVersion(definition, expectedVersion)
+    }
+    return true
+  }
+
+  /**
+   * Snapshot of the definition versions of this registry, in registration
+   * order, ready to be stored in a save.
+   *
+   * @returns {Readonly<Record<string, string>>} Frozen `{ id: version }` map.
+   */
+  versions() {
+    const versions = {}
+    for (const definition of this.#definitions.values()) {
+      versions[definition.id] = definition.version
+    }
+    return Object.freeze(versions)
   }
 
   /**
