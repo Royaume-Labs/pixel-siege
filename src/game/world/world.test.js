@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import { THEMES } from '../data/themes.js'
+import { Building } from './structures/building.js'
+import { Prop } from './structures/prop.js'
 import { MAP_SIZE, STRUCTURE_CATEGORIES } from './world-constants.js'
 import { World } from './world.js'
 
@@ -681,6 +683,209 @@ describe('World', () => {
       expect(first.world.removeStructure(null)).toBe(false)
       expect(foreign.disposeCalls).toBe(0)
       expect(second.world.structures[0]).toBe(foreign)
+    })
+  })
+
+  describe('read-only exposure', () => {
+    it('exposes colliders as a frozen snapshot instead of the internal array', () => {
+      const { world } = createGeneratedWorld()
+      const view = world.colliders
+
+      expect(Object.isFrozen(view)).toBe(true)
+      expect(world.colliders).toBe(view)
+      expect(() => view.push({})).toThrow(TypeError)
+
+      const collider = createCollider('runtime')
+      world.addCollider(collider)
+
+      expect(world.colliders).not.toBe(view)
+      expect(world.colliders).toContain(collider)
+    })
+
+    it('rebuilds the collider snapshot after a removal', () => {
+      const { world } = createGeneratedWorld()
+      const view = world.colliders
+      const collider = world.colliders[0]
+
+      world.removeCollider(collider)
+
+      expect(world.colliders).not.toBe(view)
+      expect(world.colliders).not.toContain(collider)
+      expect(Object.isFrozen(world.colliders)).toBe(true)
+    })
+
+    it('returns a defensive copy of the occupancy grid', () => {
+      const { world } = createGeneratedWorld()
+      const occupancy = world.occupancy
+      const cell = MAP_SIZE * 10 + 10
+
+      expect(occupancy).toBeInstanceOf(Int8Array)
+      expect(world.occupancy).not.toBe(occupancy)
+
+      occupancy[cell] = 3
+
+      expect(world.occupancy[cell]).toBe(1)
+    })
+
+    it('copies the generated occupancy grid so later generator writes do not leak', () => {
+      const occupancy = new Int8Array(MAP_SIZE * MAP_SIZE)
+      occupancy[MAP_SIZE * 10 + 10] = 1
+      const generator = createGenerator(() => createGeneration({ occupancy }))
+      const world = new World({ generator })
+      world.regenerate('ROYAUME')
+
+      occupancy[MAP_SIZE * 10 + 10] = 2
+
+      expect(world.occupancy[MAP_SIZE * 10 + 10]).toBe(1)
+    })
+  })
+
+  describe('structure collider owner wiring', () => {
+    function createBuildingConfig(overrides = {}) {
+      return {
+        id: 'building-1',
+        definitionId: 'house',
+        position: { x: -8, z: 6 },
+        dimensions: { width: 10, height: 3.8, depth: 8 },
+        colliders: [{ kind: 'wall', alive: true, solid: true }],
+        openings: [
+          { side: 'S', start: 2, end: 4.3, type: 'door', height: 2.45 },
+        ],
+        ...overrides,
+      }
+    }
+
+    function createPropConfig(overrides = {}) {
+      return {
+        id: 'prop-1',
+        definitionId: 'barrel',
+        position: { x: 2, z: 3 },
+        dimensions: { width: 1, height: 1.4, depth: 1 },
+        colliders: [{ kind: 'barrel', alive: true, solid: true }],
+        collision: { solid: true, kind: 'barrel' },
+        destructibility: { destructible: true, maxHp: 26, score: 15 },
+        explosive: true,
+        explosion: {
+          radius: 4.2,
+          enemyDamage: 100,
+          playerDamage: 34,
+          structureDamage: 75,
+        },
+        environmentKind: 'barrel',
+        ...overrides,
+      }
+    }
+
+    function createWorldWithStructures() {
+      const building = new Building(createBuildingConfig())
+      const prop = new Prop(createPropConfig())
+      const structures = [building, prop]
+      const generator = createGenerator(() =>
+        createGeneration({
+          structures,
+          colliders: structures.flatMap((entry) => entry.colliders),
+          environment: { barrels: [prop] },
+        }),
+      )
+      const world = new World({ generator })
+      world.regenerate('ROYAUME')
+      return { world, building, prop }
+    }
+
+    it('attaches the world as collider owner of every adopted structure', () => {
+      const { world, prop } = createWorldWithStructures()
+
+      const added = { kind: 'debris', alive: true, solid: true }
+      expect(prop.addCollider(added)).toBe(true)
+      expect(world.colliders).toContain(added)
+      expect(world.colliderCount).toBe(3)
+
+      expect(prop.removeCollider(added)).toBe(true)
+      expect(world.colliders).not.toContain(added)
+      expect(world.colliderCount).toBe(2)
+    })
+
+    it('keeps the flat collection in sync when a structure replaces its colliders', () => {
+      const { world, prop } = createWorldWithStructures()
+      const [previous] = prop.colliders
+      const replacement = { kind: 'barrel', alive: true, solid: true }
+
+      prop.replaceColliders([replacement])
+
+      expect(world.colliders).toContain(replacement)
+      expect(world.colliders).not.toContain(previous)
+      expect(world.colliderCount).toBe(2)
+    })
+
+    it('deactivates destroyed structure colliders without dropping them from the collection', () => {
+      const { world, prop } = createWorldWithStructures()
+      const [collider] = prop.colliders
+
+      expect(prop.applyDamage(26)).toBe(true)
+
+      expect(collider.alive).toBe(false)
+      expect(collider.solid).toBe(false)
+      expect(world.colliders).toContain(collider)
+      expect(world.colliderCount).toBe(2)
+    })
+
+    it('detaches and disposes the structures it removes', () => {
+      const { world, prop } = createWorldWithStructures()
+      const [collider] = prop.colliders
+
+      expect(world.removeStructure(prop)).toBe(true)
+
+      expect(prop.isDisposed).toBe(true)
+      expect(prop.colliders).toEqual([])
+      expect(world.colliders).not.toContain(collider)
+      expect(world.colliderCount).toBe(1)
+      expect(() => prop.addCollider({ alive: true, solid: true })).toThrow(
+        /disposed structure/,
+      )
+    })
+
+    it('disposes previous structures and their colliders on regeneration', () => {
+      let generation = 0
+      const generations = []
+      const generator = createGenerator(() => {
+        generation += 1
+        const building = new Building(
+          createBuildingConfig({ id: `building-${generation}` }),
+        )
+        const prop = new Prop(createPropConfig({ id: `prop-${generation}` }))
+        const structures = [building, prop]
+        generations.push(structures)
+        return createGeneration({
+          seedStr: `SEED-${generation}`,
+          seed: 1000 + generation,
+          structures,
+          colliders: structures.flatMap((entry) => entry.colliders),
+          environment: {},
+        })
+      })
+      const world = new World({ generator })
+      world.regenerate('FIRST')
+      const [firstBuilding, firstProp] = generations[0]
+
+      world.regenerate('SECOND')
+
+      expect(firstBuilding.isDisposed).toBe(true)
+      expect(firstProp.isDisposed).toBe(true)
+      expect(firstProp.colliders).toEqual([])
+      expect(world.colliders).toHaveLength(2)
+      expect(generations[1].every((entry) => !entry.isDisposed)).toBe(true)
+      expect(generations[1].every((entry) => entry.isAlive)).toBe(true)
+    })
+
+    it('disposes and detaches every structure when the world is disposed', () => {
+      const { world, building, prop } = createWorldWithStructures()
+
+      world.dispose()
+
+      expect(building.isDisposed).toBe(true)
+      expect(prop.isDisposed).toBe(true)
+      expect(prop.colliders).toEqual([])
+      expect(world.colliders).toEqual([])
     })
   })
 
