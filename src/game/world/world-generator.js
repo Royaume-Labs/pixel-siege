@@ -1,6 +1,7 @@
 import { THEMES } from '../data/themes.js'
 import { SeededRandom, hashSeed } from '../core/rng.js'
 import {
+  createBuildingDecor,
   createBuildingModules,
   createWallColliders,
   rollOpenings,
