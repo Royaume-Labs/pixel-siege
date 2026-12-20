@@ -4,9 +4,12 @@ import { readLegacySource } from '../data/legacy-source.test-helper.js'
 import {
   DEFAULT_SEED,
   DEFAULT_SPAWN,
+  ENTRANCE_STATES,
   MAP_SIZE,
   MAX_SEED_LENGTH,
   OCCUPANCY,
+  OPENING_SIDES,
+  OPENING_TYPES,
   STRUCTURE_CATEGORIES,
   TILE_SIZE,
   WORLD_HALF_EXTENT,
@@ -53,5 +56,23 @@ describe('world constants', () => {
       BUILDING: 'building',
       PROP: 'prop',
     })
+  })
+
+  it('keeps the legacy wall sides and opening types', () => {
+    expect(legacySource).toContain("const sides=['N','S','E','W'];")
+    expect(legacySource).toContain("type:'door'")
+    expect(legacySource).toContain("type:'window'")
+    expect(legacySource).toContain("type:'gap'")
+    expect(OPENING_SIDES).toEqual(['N', 'S', 'E', 'W'])
+    expect(OPENING_TYPES).toEqual({
+      DOOR: 'door',
+      WINDOW: 'window',
+      GAP: 'gap',
+    })
+  })
+
+  it('defines the access point runtime states', () => {
+    expect(ENTRANCE_STATES).toEqual({ OPEN: 'open', CLOSED: 'closed' })
+    expect(Object.isFrozen(ENTRANCE_STATES)).toBe(true)
   })
 })
