@@ -13,6 +13,10 @@ The world is the generated environment of a run: its seed, its theme, its struct
 - `dispose()` releases everything the world owns and is idempotent. A disposed world is inert: queries return empty results instead of throwing on half-cleared data.
 - Generation (turning seed + theme into structures) is separated from runtime state (what gameplay later does to those structures). `WorldGenerator` is a pure producer: same input, same output, no side effect on the world or on the renderer.
 
+- The concrete `World` API is the only door into the generated environment: read-only getters (`seed`, `seedStr`, `theme`, `structures`, `buildings`, `props`, `spawn`, `enemySpawnCandidates`, `chestSpots`, `keyLocations`, `environmentKinds`, `occupancy`, `colliders`), lookups (`getStructure`, `getStructuresByDefinition`, `getEnvironment`, `getKeyLocation`) and lifecycle mutations (`regenerate`, `addCollider`, `removeCollider`, `removeStructure`, `dispose`).
+- `World` delegates generation to the generator injected in its constructor: `regenerate(seedInput, options)` calls `generator.generate(seedInput, options)`, validates the `WorldGeneration` contract (seed, theme, structures, colliders, spawn data, environment, occupancy) and only then swaps the world. A generator error or an invalid result leaves the previous world untouched.
+- Collections exposed by the world are frozen and the flat collider collection is a live read-only view mutated only by the world's own methods. The world holds no player, enemy or other gameplay entity and no rendering object.
+
 ## Deterministic generation
 
 - World generation is the behavioural reference of the legacy `genWorld`: grid `64 × 64` (`MAP_SIZE`), tile size from the legacy `T`, world half-extent from `HALF`, building placement, accessory placement, prop placement, occupancy rules, spawn and chest positions, theme-specific rules.
