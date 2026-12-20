@@ -1,0 +1,203 @@
+import { STRUCTURE_CATEGORIES } from '../world-constants.js'
+import { StructureRegistry } from './structure-registry.js'
+
+/**
+ * Legacy building definitions, transcribed from the six builders of
+ * `legacy/pixel-siege-3d.html` (`buildHouse`, `buildWarehouse`, `buildLab`,
+ * `buildBunker`, `buildRuin`, `buildTower`) and from the `kinds` pool of the
+ * legacy `genWorld` (`['house','house','house','warehouse','warehouse','lab',
+ * 'bunker','ruin','ruin','tower']`, hence the `weight` values below).
+ *
+ * Every value is plain data checked against the legacy builder:
+ * - `generation.placement.tiles` is the tile footprint rolled by the legacy
+ *   loop (`rng.int(min, max)` per axis; the tower is fixed at 3 × 3);
+ * - `generation.placement.height` is the legacy wall height roll (`H`);
+ * - `generation.placement.inset` is the legacy `wT * T - 1.2` body inset;
+ * - `wallThickness` is the legacy wall thickness (`th`);
+ * - `structural.roof` is the legacy solid roof slab (`kind: 'roof'`,
+ *   `map: false`, `expand` over the body and `thickness` in world units) ; the
+ *   ruin has no roof;
+ * - `generation.placement.chestSpots` is the legacy chest spot roll (`inside:
+ *   true`, `inset` from the body edge);
+ * - `dimensions` / `footprint` are the nominal size of the middle of the
+ *   legacy roll range, used when a definition is instantiated outside the
+ *   generator.
+ *
+ * None of the legacy buildings is destructible or explosive: their wall and
+ * roof colliders are plain solid boxes (`hp: 0`, `destructible: false`).
+ */
+
+const LEGACY_BODY_INSET = 1.2
+
+function bodyDimensions(widthTiles, depthTiles, height) {
+  return {
+    width: widthTiles * 2.5 - LEGACY_BODY_INSET,
+    height,
+    depth: depthTiles * 2.5 - LEGACY_BODY_INSET,
+  }
+}
+
+function tileFootprint(widthTiles, depthTiles) {
+  return { width: widthTiles * 2.5, depth: depthTiles * 2.5 }
+}
+
+function roof(expand, thickness) {
+  return {
+    expand: { width: expand, depth: expand },
+    thickness,
+  }
+}
+
+/**
+ * Raw legacy building definitions, in legacy pool order. Kept as plain data:
+ * `createLegacyStructureRegistry()` registers them in a fresh registry.
+ */
+export const LEGACY_BUILDING_DEFINITIONS = Object.freeze([
+  {
+    id: 'house',
+    name: 'Maison',
+    category: STRUCTURE_CATEGORIES.BUILDING,
+    dimensions: bodyDimensions(6, 6, 3.8),
+    footprint: tileFootprint(6, 6),
+    wallThickness: 0.55,
+    structural: { roof: roof(0.6, 0.35) },
+    metadata: { legacyKind: 'house' },
+    generation: {
+      weight: 3,
+      themes: null,
+      placement: {
+        tiles: { width: { min: 5, max: 7 }, depth: { min: 5, max: 7 } },
+        height: { min: 3.3, max: 4.3 },
+        inset: LEGACY_BODY_INSET,
+        clearance: 1,
+        margin: 2,
+        chestSpots: { min: 1, max: 2, inset: 2.2 },
+      },
+    },
+  },
+  {
+    id: 'warehouse',
+    name: 'Entrepôt',
+    category: STRUCTURE_CATEGORIES.BUILDING,
+    dimensions: bodyDimensions(9, 8, 5),
+    footprint: tileFootprint(9, 8),
+    wallThickness: 0.55,
+    structural: { roof: roof(0.6, 0.3) },
+    metadata: { legacyKind: 'warehouse' },
+    generation: {
+      weight: 2,
+      themes: null,
+      placement: {
+        tiles: { width: { min: 8, max: 10 }, depth: { min: 7, max: 9 } },
+        height: { min: 5, max: 5 },
+        inset: LEGACY_BODY_INSET,
+        clearance: 1,
+        margin: 2,
+        chestSpots: { min: 2, max: 3, inset: 2.4 },
+      },
+    },
+  },
+  {
+    id: 'lab',
+    name: 'Laboratoire',
+    category: STRUCTURE_CATEGORIES.BUILDING,
+    dimensions: bodyDimensions(8, 7, 3.75),
+    footprint: tileFootprint(8, 7),
+    wallThickness: 0.5,
+    structural: { roof: roof(0.6, 0.32) },
+    metadata: { legacyKind: 'lab' },
+    generation: {
+      weight: 1,
+      themes: null,
+      placement: {
+        tiles: { width: { min: 7, max: 9 }, depth: { min: 6, max: 8 } },
+        height: { min: 3.5, max: 4 },
+        inset: LEGACY_BODY_INSET,
+        clearance: 1,
+        margin: 2,
+        chestSpots: { min: 2, max: 2, inset: 2.2 },
+      },
+    },
+  },
+  {
+    id: 'bunker',
+    name: 'Bunker',
+    category: STRUCTURE_CATEGORIES.BUILDING,
+    dimensions: bodyDimensions(6, 5, 2.7),
+    footprint: tileFootprint(6, 5),
+    wallThickness: 1,
+    structural: { roof: roof(0.8, 0.6) },
+    metadata: { legacyKind: 'bunker' },
+    generation: {
+      weight: 1,
+      themes: null,
+      placement: {
+        tiles: { width: { min: 5, max: 7 }, depth: { min: 5, max: 6 } },
+        height: { min: 2.7, max: 2.7 },
+        inset: LEGACY_BODY_INSET,
+        clearance: 1,
+        margin: 2,
+        chestSpots: { min: 1, max: 1, inset: 2.4 },
+      },
+    },
+  },
+  {
+    id: 'ruin',
+    name: 'Ruine',
+    category: STRUCTURE_CATEGORIES.BUILDING,
+    dimensions: bodyDimensions(7, 6, 3.1),
+    footprint: tileFootprint(7, 6),
+    wallThickness: 0.55,
+    structural: {},
+    metadata: { legacyKind: 'ruin' },
+    generation: {
+      weight: 2,
+      themes: null,
+      placement: {
+        tiles: { width: { min: 6, max: 8 }, depth: { min: 5, max: 7 } },
+        height: { min: 2.6, max: 3.6 },
+        inset: LEGACY_BODY_INSET,
+        clearance: 1,
+        margin: 2,
+        chestSpots: { min: 1, max: 1, inset: 2.2 },
+      },
+    },
+  },
+  {
+    id: 'tower',
+    name: 'Tour',
+    category: STRUCTURE_CATEGORIES.BUILDING,
+    dimensions: bodyDimensions(3, 3, 7.35),
+    footprint: tileFootprint(3, 3),
+    wallThickness: 0.65,
+    structural: { roof: roof(0.9, 0.4) },
+    metadata: { legacyKind: 'tower' },
+    generation: {
+      weight: 1,
+      themes: null,
+      placement: {
+        tiles: { width: { min: 3, max: 3 }, depth: { min: 3, max: 3 } },
+        height: { min: 6.5, max: 8.2 },
+        inset: LEGACY_BODY_INSET,
+        clearance: 1,
+        margin: 2,
+        chestSpots: { min: 1, max: 1, inset: 2 },
+      },
+    },
+  },
+])
+
+/**
+ * Create a fresh registry holding the six legacy building definitions. Every
+ * call returns an independent `StructureRegistry`; the definitions are frozen
+ * copies, so callers never share a registry or a mutable definition.
+ *
+ * @returns {StructureRegistry}
+ */
+export function createLegacyStructureRegistry() {
+  const registry = new StructureRegistry()
+  for (const definition of LEGACY_BUILDING_DEFINITIONS) {
+    registry.register(definition)
+  }
+  return registry
+}
