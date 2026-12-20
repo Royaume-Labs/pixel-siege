@@ -893,6 +893,29 @@ describe('WorldGenerator', () => {
       expect(generator.registry).toBe(registry)
     })
 
+    it('exposes the building target settings read-only', () => {
+      const registry = createRegistry()
+      const generator = new WorldGenerator({ registry })
+      const custom = new WorldGenerator({
+        registry,
+        buildingCount: 4,
+        buildingCountSpread: 1,
+      })
+
+      expect(generator.buildingCount).toBe(9)
+      expect(generator.buildingCountSpread).toBe(3)
+      expect(custom.buildingCount).toBe(4)
+      expect(custom.buildingCountSpread).toBe(1)
+      expect(() => {
+        generator.buildingCount = 99
+      }).toThrow(TypeError)
+      expect(() => {
+        custom.buildingCountSpread = 99
+      }).toThrow(TypeError)
+      expect(custom.buildingCount).toBe(4)
+      expect(custom.buildingCountSpread).toBe(1)
+    })
+
     it('never mutates the registry or its definitions', () => {
       const registry = createLegacyStructureRegistry()
       const definitions = registry.definitions

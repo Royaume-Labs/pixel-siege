@@ -1,6 +1,7 @@
 import {
   assertNonEmptyString,
   assertPlainObject,
+  readBoundedNumber,
 } from './structures/structure-config.js'
 import { verifyDefinitionVersion } from './structures/structure-definition.js'
 import { drawPoolFor } from './world-generator.js'
@@ -10,13 +11,15 @@ import { drawPoolFor } from './world-generator.js'
  * record itself changes, never for a definition change (the definition
  * versions already catch that).
  */
-export const WORLD_SAVE_FORMAT = 2
+export const WORLD_SAVE_FORMAT = 3
 
 /** Fields a save record may carry. */
 const SAVE_FIELDS = Object.freeze([
   'format',
   'seedStr',
   'themeId',
+  'buildingCount',
+  'buildingCountSpread',
   'definitionVersions',
   'definitionPool',
 ])
@@ -26,14 +29,14 @@ const POOL_ENTRY_FIELDS = Object.freeze(['id', 'version'])
 
 /**
  * A save is only the description of the generated world, not its runtime
- * state: generation is deterministic, so the seed, the theme, the exact
- * versions of the definitions used to build the world and the pool the
- * generator drew from are enough to rebuild the same world (same structures,
- * same ids, same colliders). Runtime state (destroyed structures, collected
- * chests) is not persisted yet.
+ * state: generation is deterministic, so the seed, the theme, the generator
+ * settings, the exact versions of the definitions used to build the world and
+ * the pool the generator drew from are enough to rebuild the same world (same structures, same ids, same colliders). Runtime state
+ * (destroyed structures, collected chests) is not persisted yet.
  *
  * A world save is plain JSON-safe data: `format`, `seedStr`, `themeId`,
- * `definitionVersions` and `definitionPool`.
+ * `buildingCount`, `buildingCountSpread`, `definitionVersions` and
+ * `definitionPool`.
  *
  * - `definitionVersions` is the `{ [definitionId]: version }` snapshot of the
  *   definitions the world actually uses (the `definitionId` of its structures).
@@ -46,6 +49,9 @@ const POOL_ENTRY_FIELDS = Object.freeze(['id', 'version'])
  *   reordered or modified changes the structures a seed produces even when the
  *   saved world never instantiated it. The pool is therefore recorded and
  *   verified as a whole, not just the used definitions.
+ * - `buildingCount` and `buildingCountSpread` are the generator settings that
+ *   drive the building target (`WorldGenerator.buildingCount` and
+ *   `buildingCountSpread`); a world is only rebuilt with the same settings.
  *
  * The same rule applies to props: when prop definitions join the generator's
  * draw pool, they are listed in the pool (registration order, theme-eligible,
@@ -67,6 +73,28 @@ function assertSaveRegistry(registry, label) {
     )
   }
   return registry
+}
+
+/**
+ * Generator settings recorded by a save. Only a `WorldGenerator` exposes them,
+ * and they are part of what determines the generated structures.
+ */
+function readGeneratorSettings(generator) {
+  if (
+    generator === null ||
+    generator === undefined ||
+    typeof generator !== 'object' ||
+    typeof generator.buildingCount !== 'number' ||
+    typeof generator.buildingCountSpread !== 'number'
+  ) {
+    throw new TypeError(
+      'World save requires a world generator exposing buildingCount and buildingCountSpread',
+    )
+  }
+  return Object.freeze({
+    buildingCount: generator.buildingCount,
+    buildingCountSpread: generator.buildingCountSpread,
+  })
 }
 
 function assertKnownSaveFields(save) {
@@ -189,11 +217,14 @@ export function createWorldSave(world, registry) {
     throw new Error('Cannot save a world that was never generated')
   }
   assertSaveRegistry(registry, 'World save')
+  const settings = readGeneratorSettings(world.generator)
 
   return Object.freeze({
     format: WORLD_SAVE_FORMAT,
     seedStr: world.seedStr,
     themeId: world.theme.id,
+    buildingCount: settings.buildingCount,
+    buildingCountSpread: settings.buildingCountSpread,
     definitionVersions: collectUsedVersions(world, registry),
     definitionPool: collectPoolVersions(registry, world.theme.id),
   })
@@ -276,6 +307,16 @@ export function readWorldSave(save, registry) {
   }
   const seedStr = assertNonEmptyString(save.seedStr, 'World save seedStr')
   const themeId = assertNonEmptyString(save.themeId, 'World save themeId')
+  const buildingCount = readBoundedNumber(
+    save.buildingCount,
+    'World save buildingCount',
+    { integer: true, minimum: 0 },
+  )
+  const buildingCountSpread = readBoundedNumber(
+    save.buildingCountSpread,
+    'World save buildingCountSpread',
+    { integer: true, minimum: 0 },
+  )
   const definitionVersions = readSavedVersions(save.definitionVersions)
   const definitionPool = readSavedPool(save.definitionPool)
 
@@ -285,6 +326,8 @@ export function readWorldSave(save, registry) {
   return Object.freeze({
     seedStr,
     themeId,
+    buildingCount,
+    buildingCountSpread,
     definitionVersions,
     definitionPool,
   })
@@ -311,12 +354,31 @@ function assertWorldRegistry(world, registry) {
 }
 
 /**
- * Load a save into a world: validate it and check the definition versions and
- * the theme's draw pool against the registry, then regenerate the world from
- * the saved seed and theme. The registry must be the one the world's generator
- * was built with, so the definitions verified are the ones used to rebuild
- * the world. A refused save leaves the world untouched, because nothing is
- * regenerated before the checks passed.
+ * The saved building target settings must match the world generator's own:
+ * `buildingCount` and `buildingCountSpread` change the number of buildings a
+ * seed produces, so a world is never rebuilt with other settings.
+ */
+function verifyGeneratorSettings(descriptor, generator) {
+  const settings = readGeneratorSettings(generator)
+  if (
+    descriptor.buildingCount !== settings.buildingCount ||
+    descriptor.buildingCountSpread !== settings.buildingCountSpread
+  ) {
+    throw new Error(
+      `World save generator settings changed: save expects buildingCount ${descriptor.buildingCount} / buildingCountSpread ${descriptor.buildingCountSpread}, world generator has buildingCount ${settings.buildingCount} / buildingCountSpread ${settings.buildingCountSpread}`,
+    )
+  }
+  return true
+}
+
+/**
+ * Load a save into a world: validate it and check the definition versions, the
+ * theme's draw pool and the generator settings against the registry and the
+ * world's generator, then regenerate the world from the saved seed and theme.
+ * The registry must be the one the world's generator was built with, so the
+ * definitions verified are the ones used to rebuild the world. A refused save
+ * leaves the world untouched, because nothing is regenerated before the checks
+ * passed.
  *
  * @param {unknown} save Save record produced by `createWorldSave()`.
  * @param {import('./structures/structure-registry.js').StructureRegistry} registry
@@ -329,6 +391,7 @@ export function restoreWorldFromSave(save, registry, world) {
     throw new TypeError('World save restore requires a World instance')
   }
   assertWorldRegistry(world, registry)
-  const { seedStr, themeId } = readWorldSave(save, registry)
-  return world.regenerate(seedStr, { theme: themeId })
+  const descriptor = readWorldSave(save, registry)
+  verifyGeneratorSettings(descriptor, world.generator)
+  return world.regenerate(descriptor.seedStr, { theme: descriptor.themeId })
 }
