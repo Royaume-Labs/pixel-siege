@@ -30,6 +30,10 @@ const SAVE_FIELDS = Object.freeze([
  * definitions the world actually uses (the `definitionId` of its structures).
  * A definition the world never instantiated is not stored, so changing it
  * cannot refuse a save that does not depend on it.
+ *
+ * Not wired into a game save flow yet: the game has no persistence layer
+ * (no storage backend, and `Game` does not own a `World` yet). This module is
+ * the save bridge exposed for the persistence task that will plug it in.
  */
 function assertSaveRegistry(registry, label) {
   if (
