@@ -1,0 +1,173 @@
+import { describe, expect, it } from 'vitest'
+
+import { createLegacyStructureRegistry } from './structures/legacy-buildings.js'
+import { StructureRegistry } from './structures/structure-registry.js'
+import { World } from './world.js'
+import { WorldGenerator } from './world-generator.js'
+import {
+  WORLD_SAVE_FORMAT,
+  createWorldSave,
+  readWorldSave,
+  restoreWorldFromSave,
+} from './world-save.js'
+
+function createWorld(registry = createLegacyStructureRegistry()) {
+  const world = new World({ generator: new WorldGenerator({ registry }) })
+  world.regenerate('ROYAUME')
+  return world
+}
+
+describe('world save', () => {
+  describe('writing', () => {
+    it('stores the seed, the theme and the version of every definition', () => {
+      const registry = createLegacyStructureRegistry()
+      const world = createWorld(registry)
+
+      const save = createWorldSave(world, registry)
+
+      expect(save.format).toBe(WORLD_SAVE_FORMAT)
+      expect(save.seedStr).toBe(world.seedStr)
+      expect(save.themeId).toBe(world.theme.id)
+      expect(save.definitionVersions).toEqual(registry.versions())
+      expect(Object.isFrozen(save)).toBe(true)
+      expect(() => {
+        save.seedStr = 'HACKED'
+      }).toThrow(TypeError)
+    })
+
+    it('is plain JSON data and survives a round trip', () => {
+      const registry = createLegacyStructureRegistry()
+      const save = createWorldSave(createWorld(registry), registry)
+
+      const serialized = JSON.parse(JSON.stringify(save))
+
+      expect(serialized).toEqual(save)
+      expect(readWorldSave(serialized, registry).seedStr).toBe(save.seedStr)
+    })
+
+    it('refuses a world that was never generated or was disposed', () => {
+      const registry = createLegacyStructureRegistry()
+      const fresh = new World({
+        generator: new WorldGenerator({ registry }),
+      })
+      const disposed = createWorld(registry)
+      disposed.dispose()
+
+      expect(() => createWorldSave(fresh, registry)).toThrow('never generated')
+      expect(() => createWorldSave(disposed, registry)).toThrow('disposed')
+    })
+
+    it('requires a registry exposing versions() and verifyVersions()', () => {
+      const registry = createLegacyStructureRegistry()
+      const world = createWorld(registry)
+
+      expect(() => createWorldSave(world, {})).toThrow(TypeError)
+      expect(() =>
+        createWorldSave(world, { versions: registry.versions.bind(registry) }),
+      ).toThrow(TypeError)
+    })
+  })
+
+  describe('loading', () => {
+    it('accepts a save whose definitions did not change', () => {
+      const registry = createLegacyStructureRegistry()
+      const save = createWorldSave(createWorld(registry), registry)
+
+      const descriptor = readWorldSave(save, registry)
+
+      expect(descriptor.seedStr).toBe(save.seedStr)
+      expect(descriptor.themeId).toBe(save.themeId)
+      expect(descriptor.definitionVersions).toEqual(save.definitionVersions)
+      expect(Object.isFrozen(descriptor)).toBe(true)
+    })
+
+    it('refuses a save when a definition changed', () => {
+      const registry = createLegacyStructureRegistry()
+      const save = createWorldSave(createWorld(registry), registry)
+      const drifted = createDriftedRegistry('house', {
+        dimensions: { width: 12, height: 3.8, depth: 8 },
+      })
+
+      expect(() => readWorldSave(save, drifted)).toThrow('version mismatch')
+    })
+
+    it('refuses a save when a definition disappeared', () => {
+      const registry = createLegacyStructureRegistry()
+      const save = createWorldSave(createWorld(registry), registry)
+      const partial = new StructureRegistry()
+      for (const definition of registry.list()) {
+        if (definition.id === 'tower') continue
+        partial.register(definition)
+      }
+
+      expect(() => readWorldSave(save, partial)).toThrow(
+        'Saved structure definition "tower" is not registered',
+      )
+    })
+
+    it('rejects a save of an unknown format or with a broken shape', () => {
+      const registry = createLegacyStructureRegistry()
+      const save = createWorldSave(createWorld(registry), registry)
+
+      expect(() => readWorldSave({ ...save, format: 99 }, registry)).toThrow(
+        RangeError,
+      )
+      expect(() => readWorldSave({ ...save, extra: true }, registry)).toThrow(
+        'unknown field',
+      )
+      expect(() => readWorldSave({ ...save, seedStr: '' }, registry)).toThrow(
+        TypeError,
+      )
+      expect(() =>
+        readWorldSave({ ...save, definitionVersions: { house: 3 } }, registry),
+      ).toThrow(TypeError)
+    })
+  })
+
+  describe('restoring', () => {
+    it('rebuilds the exact same world from the save', () => {
+      const registry = createLegacyStructureRegistry()
+      const saved = createWorld(registry)
+      const save = createWorldSave(saved, registry)
+      const loaded = new World({
+        generator: new WorldGenerator({ registry }),
+      })
+
+      restoreWorldFromSave(save, registry, loaded)
+
+      expect(loaded.seedStr).toBe(saved.seedStr)
+      expect(loaded.theme.id).toBe(saved.theme.id)
+      expect(loaded.structures.map((entry) => entry.id)).toEqual(
+        saved.structures.map((entry) => entry.id),
+      )
+      expect(loaded.colliders.length).toBe(saved.colliders.length)
+    })
+
+    it('leaves the world untouched when a definition drifted', () => {
+      const registry = createLegacyStructureRegistry()
+      const save = createWorldSave(createWorld(registry), registry)
+      const drifted = createDriftedRegistry('bunker', { wallThickness: 0.9 })
+      const world = createWorld(registry)
+      world.regenerate('PIXEL')
+      const before = world.structures.map((entry) => entry.id)
+
+      expect(() => restoreWorldFromSave(save, drifted, world)).toThrow(
+        'version mismatch',
+      )
+      expect(world.seedStr).toBe('PIXEL')
+      expect(world.structures.map((entry) => entry.id)).toEqual(before)
+    })
+  })
+})
+
+/** A legacy registry where one definition carries different content. */
+function createDriftedRegistry(changedId, changes) {
+  const registry = new StructureRegistry()
+  for (const definition of createLegacyStructureRegistry().list()) {
+    const { version: _version, ...data } = definition
+    registry.register(
+      definition.id === changedId ? { ...data, ...changes } : data,
+    )
+  }
+  return registry
+}
