@@ -873,6 +873,16 @@ describe('WorldGenerator', () => {
         generateWith({ windows: 1, sill: 1.1, head: 2.1 }),
       ).not.toThrow()
       expect(() => generateWith({ windows: 1 })).not.toThrow()
+      // A missing bound is compared against the default the roll uses
+      // (sill 1.0, head 2.2).
+      expect(() => generateWith({ windows: 1, sill: 2.5 })).toThrow(
+        /sill 2.5, head 2.2/,
+      )
+      expect(() => generateWith({ windows: 1, head: 0.8 })).toThrow(
+        /sill 1, head 0.8/,
+      )
+      expect(() => generateWith({ windows: 1, sill: 1.05 })).not.toThrow()
+      expect(() => generateWith({ windows: 1, head: 1.1 })).not.toThrow()
     })
 
     it('exposes the registry it reads definitions from', () => {

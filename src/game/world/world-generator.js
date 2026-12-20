@@ -6,6 +6,12 @@ import {
   createWallColliders,
   rollOpenings,
 } from './building-modules.js'
+import { readOpeningSpec } from './opening-spec.js'
+import {
+  assertKnownFields,
+  assertPlainObject,
+  readBoundedNumber,
+} from './structures/structure-config.js'
 import {
   DEFAULT_SEED,
   DEFAULT_SPAWN,
@@ -44,25 +50,6 @@ const PLACEMENT_FIELDS = Object.freeze([
 const TILES_FIELDS = Object.freeze(['width', 'depth'])
 const RANGE_FIELDS = Object.freeze(['min', 'max'])
 const CHEST_SPOT_FIELDS = Object.freeze(['min', 'max', 'inset'])
-const OPENINGS_FIELDS = Object.freeze([
-  'doors',
-  'doorWidth',
-  'doorHeight',
-  'windows',
-  'windowWidth',
-  'sill',
-  'head',
-  'gaps',
-])
-const GAPS_FIELDS = Object.freeze([
-  'chance',
-  'start',
-  'length',
-  'spacing',
-  'edge',
-  'stop',
-])
-const WINDOW_COUNT_FIELDS = Object.freeze(['min', 'max'])
 const ROOF_FIELDS = Object.freeze(['expand', 'thickness'])
 const EXPAND_FIELDS = Object.freeze(['width', 'depth'])
 
@@ -76,41 +63,6 @@ const GENERATE_OPTIONS = Object.freeze(['theme'])
 export const WORLD_KEY_LOCATIONS = Object.freeze([
   Object.freeze({ id: 'plaza', x: DEFAULT_SPAWN.x, z: DEFAULT_SPAWN.z }),
 ])
-
-function assertPlainObject(value, label) {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-    throw new TypeError(`${label} must be an object`)
-  }
-  return value
-}
-
-function assertKnownFields(value, allowed, label) {
-  for (const key of Object.keys(value)) {
-    if (!allowed.includes(key)) {
-      throw new TypeError(`${label} has an unknown field "${key}"`)
-    }
-  }
-}
-
-function readBoundedNumber(
-  value,
-  label,
-  { integer = false, minimum = 0, exclusiveMinimum = false } = {},
-) {
-  if (typeof value !== 'number' || !Number.isFinite(value)) {
-    throw new TypeError(`${label} must be a finite number`)
-  }
-  if (integer && !Number.isInteger(value)) {
-    throw new TypeError(`${label} must be an integer`)
-  }
-  const tooSmall = exclusiveMinimum ? value <= minimum : value < minimum
-  if (tooSmall) {
-    throw new RangeError(
-      `${label} must be ${exclusiveMinimum ? 'greater than' : 'at least'} ${minimum}`,
-    )
-  }
-  return value
-}
 
 function readRange(value, label, options = {}) {
   assertPlainObject(value, label)
@@ -186,135 +138,6 @@ function readChestSpots(raw, label) {
   return Object.freeze({ min, max, inset })
 }
 
-function readWindowCount(raw, label) {
-  if (raw === undefined || raw === null) return null
-  if (typeof raw === 'number') {
-    return Object.freeze({
-      min: readBoundedNumber(raw, label, { integer: true, minimum: 0 }),
-      max: readBoundedNumber(raw, label, { integer: true, minimum: 0 }),
-    })
-  }
-  assertPlainObject(raw, label)
-  assertKnownFields(raw, WINDOW_COUNT_FIELDS, label)
-  if (raw.min === undefined || raw.max === undefined) {
-    throw new TypeError(`${label} must define min and max`)
-  }
-  const min = readBoundedNumber(raw.min, `${label} min`, {
-    integer: true,
-    minimum: 0,
-  })
-  const max = readBoundedNumber(raw.max, `${label} max`, {
-    integer: true,
-    minimum: 0,
-  })
-  if (max < min) {
-    throw new RangeError(`${label} max must be greater than or equal to min`)
-  }
-  return Object.freeze({ min, max })
-}
-
-function readGaps(raw, label) {
-  if (raw === undefined || raw === null) return null
-  assertPlainObject(raw, label)
-  assertKnownFields(raw, GAPS_FIELDS, label)
-  const chance =
-    raw.chance === undefined
-      ? 0.5
-      : readBoundedNumber(raw.chance, `${label} chance`, { minimum: 0 })
-  if (chance > 1) {
-    throw new RangeError(`${label} chance must be between 0 and 1`)
-  }
-  const range = (value, name, fallback, options = { minimum: 0 }) =>
-    value === undefined
-      ? Object.freeze({ min: fallback, max: fallback })
-      : readRange(value, `${label} ${name}`, options)
-  return Object.freeze({
-    chance,
-    start: range(raw.start, 'start', 0.3),
-    length: range(raw.length, 'length', 1.6),
-    spacing: range(raw.spacing, 'spacing', 0.5),
-    edge:
-      raw.edge === undefined
-        ? 0.2
-        : readBoundedNumber(raw.edge, `${label} edge`, { minimum: 0 }),
-    stop:
-      raw.stop === undefined
-        ? 1.2
-        : readBoundedNumber(raw.stop, `${label} stop`, { minimum: 0 }),
-  })
-}
-
-/**
- * Read the opening spec of a definition: the doors, windows and gaps cut into
- * the walls of an instance. `null` means solid walls with no opening.
- */
-function readOpenings(raw, label) {
-  if (raw === undefined || raw === null) return null
-  assertPlainObject(raw, label)
-  assertKnownFields(raw, OPENINGS_FIELDS, label)
-
-  const gaps = readGaps(raw.gaps, `${label} gaps`)
-  const windows = readWindowCount(raw.windows, `${label} windows`)
-  if (gaps !== null && (windows !== null || raw.doors !== undefined)) {
-    throw new TypeError(`${label} cannot combine gaps with doors or windows`)
-  }
-  if (gaps !== null) {
-    return Object.freeze({
-      doors: 0,
-      doorWidth: 0,
-      doorHeight: null,
-      windows: null,
-      windowWidth: null,
-      sill: null,
-      head: null,
-      gaps,
-    })
-  }
-  const doors =
-    raw.doors === undefined
-      ? 0
-      : readBoundedNumber(raw.doors, `${label} doors`, {
-          integer: true,
-          minimum: 0,
-        })
-  if (doors > 4) {
-    throw new RangeError(`${label} doors must be at most 4`)
-  }
-  const optional = (value, name, options) =>
-    value === undefined
-      ? null
-      : readBoundedNumber(value, `${label} ${name}`, options)
-  const doorWidth = optional(raw.doorWidth, 'doorWidth', {
-    minimum: 0,
-    exclusiveMinimum: true,
-  })
-  const doorHeight = optional(raw.doorHeight, 'doorHeight', {
-    minimum: 0,
-    exclusiveMinimum: true,
-  })
-  const windowWidth = optional(raw.windowWidth, 'windowWidth', {
-    minimum: 0,
-    exclusiveMinimum: true,
-  })
-  const sill = optional(raw.sill, 'sill', { minimum: 0 })
-  const head = optional(raw.head, 'head', { minimum: 0 })
-  if (sill !== null && head !== null && head <= sill) {
-    throw new RangeError(
-      `${label} head must be greater than sill (sill ${sill}, head ${head})`,
-    )
-  }
-  return Object.freeze({
-    doors,
-    doorWidth,
-    doorHeight,
-    windows,
-    windowWidth,
-    sill,
-    head,
-    gaps: null,
-  })
-}
-
 /**
  * Read and validate the placement constraints of a definition. Unknown fields
  * throw so a typo in a definition fails loudly instead of being ignored.
@@ -359,7 +182,7 @@ function readPlacement(definition) {
       ? 0
       : readBoundedNumber(raw.minRadius, `${label} minRadius`, { minimum: 0 })
   const chestSpots = readChestSpots(raw.chestSpots, `${label} chestSpots`)
-  const openings = readOpenings(raw.openings, `${label} openings`)
+  const openings = readOpeningSpec(raw.openings, `${label} openings`)
 
   return Object.freeze({
     tiles,

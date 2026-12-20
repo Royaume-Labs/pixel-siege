@@ -1,3 +1,10 @@
+import {
+  DEFAULT_DOOR_HEIGHT,
+  DEFAULT_DOOR_WIDTH,
+  DEFAULT_HEAD,
+  DEFAULT_SILL,
+  DEFAULT_WINDOW_WIDTH,
+} from './opening-spec.js'
 import { OPENING_SIDES, OPENING_TYPES } from './world-constants.js'
 
 /**
@@ -10,13 +17,6 @@ import { OPENING_SIDES, OPENING_TYPES } from './world-constants.js'
  */
 
 const SIDES = OPENING_SIDES
-
-/** Legacy `sideOpenings` defaults. */
-const DEFAULT_DOOR_WIDTH = 2.2
-const DEFAULT_DOOR_HEIGHT = 2.5
-const DEFAULT_WINDOW_WIDTH = 1.7
-const DEFAULT_SILL = 1.0
-const DEFAULT_HEAD = 2.2
 
 /** Legacy `buildWallSide` defaults and tolerances. */
 const SEGMENT_TOLERANCE = 0.04
