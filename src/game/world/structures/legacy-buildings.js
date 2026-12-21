@@ -42,10 +42,11 @@ function tileFootprint(widthTiles, depthTiles) {
   return { width: widthTiles * 2.5, depth: depthTiles * 2.5 }
 }
 
-function roof(expand, thickness) {
+function roof(expand, thickness, { beforeDecor = false } = {}) {
   return {
     expand: { width: expand, depth: expand },
     thickness,
+    beforeDecor,
   }
 }
 
@@ -72,7 +73,8 @@ export const LEGACY_BUILDING_DEFINITIONS = Object.freeze([
       },
     ],
     wallThickness: 0.55,
-    structural: { roof: roof(0.6, 0.35) },
+    // Legacy `buildHouse` emits the roof slab before the parapets and chimney.
+    structural: { roof: roof(0.6, 0.35, { beforeDecor: true }) },
     metadata: { legacyKind: 'house' },
     generation: {
       weight: 3,
@@ -99,14 +101,29 @@ export const LEGACY_BUILDING_DEFINITIONS = Object.freeze([
     category: STRUCTURE_CATEGORIES.BUILDING,
     dimensions: bodyDimensions(9, 8, 5),
     footprint: tileFootprint(9, 8),
-    modules: [{ kind: 'pillar', size: 0.7, offset: 0.24 }],
+    modules: [
+      { kind: 'pillar', size: 0.7, offset: 0.24 },
+      // Legacy `pendingCrates`: two decorative crates queued by the warehouse
+      // builder and instantiated as crate props after the accessory pass.
+      {
+        kind: 'crate-spot',
+        count: 2,
+        chance: 0.5,
+        insetX: 2.2,
+        offsetZ: 2,
+        size: 1.4,
+      },
+    ],
     wallThickness: 0.55,
     structural: {
-      // Legacy skylight bands: three strips instead of one roof slab.
+      // Legacy skylight bands: three strips instead of one roof slab. Legacy
+      // `buildWarehouse` emits the roof after its pillars, so `beforeDecor`
+      // stays false.
       roof: {
         expand: { width: 0.6 },
         thickness: 0.3,
         bands: { strip: 1.9, middle: 1.2, overhang: 0.25 },
+        beforeDecor: false,
       },
     },
     metadata: { legacyKind: 'warehouse' },
@@ -169,7 +186,7 @@ export const LEGACY_BUILDING_DEFINITIONS = Object.freeze([
         inset: LEGACY_BODY_INSET,
         clearance: 1,
         margin: 2,
-        chestSpots: { min: 2, max: 2, inset: 2.2 },
+        chestSpots: { min: 2, max: 2, inset: 2.2, centerGap: 2.4 },
         openings: {
           doors: 2,
           doorWidth: 2.1,
@@ -187,7 +204,8 @@ export const LEGACY_BUILDING_DEFINITIONS = Object.freeze([
     footprint: tileFootprint(6, 5),
     modules: [{ kind: 'roof-plot', size: 1.1, height: 0.7, inset: 0.8 }],
     wallThickness: 1,
-    structural: { roof: roof(0.8, 0.6) },
+    // Legacy `buildBunker` emits the roof slab before the roof plots.
+    structural: { roof: roof(0.8, 0.6, { beforeDecor: true }) },
     metadata: { legacyKind: 'bunker' },
     generation: {
       weight: 1,
@@ -268,9 +286,11 @@ export const LEGACY_BUILDING_DEFINITIONS = Object.freeze([
     category: STRUCTURE_CATEGORIES.BUILDING,
     dimensions: bodyDimensions(3, 3, 7.35),
     footprint: tileFootprint(3, 3),
-    modules: [{ kind: 'roof-plot', size: 0.5, height: 0.8, inset: 0.25 }],
+    // Legacy tower plots sit outside the body (`w / 2 + 0.25`): negative inset.
+    modules: [{ kind: 'roof-plot', size: 0.5, height: 0.8, inset: -0.25 }],
     wallThickness: 0.65,
-    structural: { roof: roof(0.9, 0.4) },
+    // Legacy `buildTower` emits the roof slab before the roof plots.
+    structural: { roof: roof(0.9, 0.4, { beforeDecor: true }) },
     metadata: { legacyKind: 'tower' },
     generation: {
       weight: 1,

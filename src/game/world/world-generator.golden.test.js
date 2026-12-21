@@ -308,6 +308,110 @@ const GOLDEN_SNAPSHOT_V1 = Object.freeze({
   }),
 })
 
+const GOLDEN_SNAPSHOT_V4 = Object.freeze({
+  'theme:ruins': Object.freeze({
+    themeId: 'ruins',
+    structures: Object.freeze([
+      'golden-silo-a079f804-ruins-12-17|golden-silo|-46.25,0,-33.75|7.1,5,7.1',
+      'golden-house-a079f804-ruins-51-49|golden-house|53.75,0,47.5|11.9,3.1503194700926542,9.4',
+      'golden-house-a079f804-ruins-54-14|golden-house|61.25,0,-40|11.9,3.355443584360182,9.4',
+      'golden-house-a079f804-ruins-39-46|golden-house|22.5,0,41.25|9.4,3.082885468751192,11.9',
+      'golden-house-a079f804-ruins-18-57|golden-house|-28.75,0,67.5|11.9,3.25308619402349,9.4',
+      'golden-den-a079f804-ruins-22-23|golden-den|-17.5,0,-18.75|14.5,2.6606194067746403,7',
+      'golden-house-a079f804-ruins-9-55|golden-house|-51.25,0,62.5|11.9,3.386117785423994,9.4',
+      'golden-silo-a079f804-ruins-58-45|golden-silo|68.75,0,36.25|7.1,5,7.1',
+      'golden-house-a079f804-ruins-2-38|golden-house|-70,0,20|9.4,3.254190204665065,9.4',
+      'golden-house-a079f804-ruins-38-12|golden-house|20,0,-45|9.4,3.063210857100785,9.4',
+      'golden-house-a079f804-ruins-45-15|golden-house|38.75,0,-37.5|11.9,3.177082229591906,9.4',
+    ]),
+  }),
+  'theme:desert': Object.freeze({
+    themeId: 'desert',
+    structures: Object.freeze([
+      'golden-silo-a079f804-desert-12-17|golden-silo|-46.25,0,-33.75|7.1,5,7.1',
+      'golden-house-a079f804-desert-51-49|golden-house|53.75,0,47.5|11.9,3.1503194700926542,9.4',
+      'golden-house-a079f804-desert-54-14|golden-house|61.25,0,-40|11.9,3.355443584360182,9.4',
+      'golden-house-a079f804-desert-39-46|golden-house|22.5,0,41.25|9.4,3.082885468751192,11.9',
+      'golden-house-a079f804-desert-18-57|golden-house|-28.75,0,67.5|11.9,3.25308619402349,9.4',
+      'golden-den-a079f804-desert-22-23|golden-den|-17.5,0,-18.75|14.5,2.6606194067746403,7',
+      'golden-house-a079f804-desert-9-55|golden-house|-51.25,0,62.5|11.9,3.386117785423994,9.4',
+      'golden-silo-a079f804-desert-58-45|golden-silo|68.75,0,36.25|7.1,5,7.1',
+      'golden-house-a079f804-desert-2-38|golden-house|-70,0,20|9.4,3.254190204665065,9.4',
+      'golden-house-a079f804-desert-38-12|golden-house|20,0,-45|9.4,3.063210857100785,9.4',
+      'golden-house-a079f804-desert-45-15|golden-house|38.75,0,-37.5|11.9,3.177082229591906,9.4',
+    ]),
+  }),
+  'theme:neon': Object.freeze({
+    themeId: 'neon',
+    structures: Object.freeze([
+      'golden-silo-a079f804-neon-12-17|golden-silo|-46.25,0,-33.75|7.1,5,7.1',
+      'golden-house-a079f804-neon-51-49|golden-house|53.75,0,47.5|11.9,3.1503194700926542,9.4',
+      'golden-house-a079f804-neon-54-14|golden-house|61.25,0,-40|11.9,3.355443584360182,9.4',
+      'golden-house-a079f804-neon-39-46|golden-house|22.5,0,41.25|9.4,3.082885468751192,11.9',
+      'golden-house-a079f804-neon-18-57|golden-house|-28.75,0,67.5|11.9,3.25308619402349,9.4',
+      'golden-den-a079f804-neon-22-23|golden-den|-17.5,0,-18.75|14.5,2.6606194067746403,7',
+      'golden-house-a079f804-neon-9-55|golden-house|-51.25,0,62.5|11.9,3.386117785423994,9.4',
+      'golden-silo-a079f804-neon-58-45|golden-silo|68.75,0,36.25|7.1,5,7.1',
+      'golden-house-a079f804-neon-2-38|golden-house|-70,0,20|9.4,3.254190204665065,9.4',
+      'golden-house-a079f804-neon-38-12|golden-house|20,0,-45|9.4,3.063210857100785,9.4',
+      'golden-house-a079f804-neon-45-15|golden-house|38.75,0,-37.5|11.9,3.177082229591906,9.4',
+    ]),
+  }),
+  'theme:boreal': Object.freeze({
+    themeId: 'boreal',
+    structures: Object.freeze([
+      'golden-silo-a079f804-boreal-12-17|golden-silo|-46.25,0,-33.75|7.1,5,7.1',
+      'golden-house-a079f804-boreal-51-49|golden-house|53.75,0,47.5|11.9,3.1503194700926542,9.4',
+      'golden-house-a079f804-boreal-54-14|golden-house|61.25,0,-40|11.9,3.355443584360182,9.4',
+      'golden-house-a079f804-boreal-39-46|golden-house|22.5,0,41.25|9.4,3.082885468751192,11.9',
+      'golden-house-a079f804-boreal-18-57|golden-house|-28.75,0,67.5|11.9,3.25308619402349,9.4',
+      'golden-den-a079f804-boreal-22-23|golden-den|-17.5,0,-18.75|14.5,2.6606194067746403,7',
+      'golden-house-a079f804-boreal-9-55|golden-house|-51.25,0,62.5|11.9,3.386117785423994,9.4',
+      'golden-silo-a079f804-boreal-58-45|golden-silo|68.75,0,36.25|7.1,5,7.1',
+      'golden-house-a079f804-boreal-2-38|golden-house|-70,0,20|9.4,3.254190204665065,9.4',
+      'golden-house-a079f804-boreal-38-12|golden-house|20,0,-45|9.4,3.063210857100785,9.4',
+      'golden-house-a079f804-boreal-45-15|golden-house|38.75,0,-37.5|11.9,3.177082229591906,9.4',
+    ]),
+  }),
+  'theme:toxic': Object.freeze({
+    themeId: 'toxic',
+    structures: Object.freeze([
+      'golden-silo-a079f804-toxic-12-17|golden-silo|-46.25,0,-33.75|7.1,5,7.1',
+      'golden-house-a079f804-toxic-51-49|golden-house|53.75,0,47.5|11.9,3.1503194700926542,9.4',
+      'golden-house-a079f804-toxic-54-14|golden-house|61.25,0,-40|11.9,3.355443584360182,9.4',
+      'golden-house-a079f804-toxic-39-46|golden-house|22.5,0,41.25|9.4,3.082885468751192,11.9',
+      'golden-house-a079f804-toxic-18-57|golden-house|-28.75,0,67.5|11.9,3.25308619402349,9.4',
+      'golden-den-a079f804-toxic-22-23|golden-den|-17.5,0,-18.75|14.5,2.6606194067746403,7',
+      'golden-house-a079f804-toxic-9-55|golden-house|-51.25,0,62.5|11.9,3.386117785423994,9.4',
+      'golden-silo-a079f804-toxic-58-45|golden-silo|68.75,0,36.25|7.1,5,7.1',
+      'golden-house-a079f804-toxic-2-38|golden-house|-70,0,20|9.4,3.254190204665065,9.4',
+      'golden-house-a079f804-toxic-38-12|golden-house|20,0,-45|9.4,3.063210857100785,9.4',
+      'golden-house-a079f804-toxic-45-15|golden-house|38.75,0,-37.5|11.9,3.177082229591906,9.4',
+    ]),
+  }),
+  'settings:count=4,spread=0': Object.freeze({
+    themeId: 'boreal',
+    structures: Object.freeze([
+      'golden-house-a079f804-boreal-37-57|golden-house|17.5,0,67.5|9.4,2.8783948918804523,9.4',
+      'golden-house-a079f804-boreal-54-14|golden-house|61.25,0,-40|11.9,3.355443584360182,9.4',
+      'golden-house-a079f804-boreal-39-46|golden-house|22.5,0,41.25|9.4,3.082885468751192,11.9',
+      'golden-house-a079f804-boreal-18-57|golden-house|-28.75,0,67.5|11.9,3.25308619402349,9.4',
+    ]),
+  }),
+  'settings:count=6,spread=4,theme=neon': Object.freeze({
+    themeId: 'neon',
+    structures: Object.freeze([
+      'golden-den-955f3b0c-neon-10-40|golden-den|-47.5,0,23.75|14.5,3.15411787070334,7',
+      'golden-house-955f3b0c-neon-13-44|golden-house|-41.25,0,36.25|11.9,3.329022045619786,11.9',
+      'golden-house-955f3b0c-neon-12-5|golden-house|-45,0,-61.25|9.4,3.5870003951713443,11.9',
+      'golden-house-955f3b0c-neon-47-8|golden-house|42.5,0,-55|9.4,2.804796323738992,9.4',
+      'golden-house-955f3b0c-neon-53-39|golden-house|58.75,0,23.75|11.9,3.2443557888269425,11.9',
+      'golden-house-955f3b0c-neon-5-46|golden-house|-61.25,0,40|11.9,2.8681045204401014,9.4',
+      'golden-silo-955f3b0c-neon-49-16|golden-silo|46.25,0,-36.25|7.1,5,7.1',
+    ]),
+  }),
+})
+
 const GOLDEN_SNAPSHOTS = Object.freeze({
   [1]: GOLDEN_SNAPSHOT_V1,
   // Version 2 only adds what the generator used to drop: the decor colliders
@@ -320,11 +424,13 @@ const GOLDEN_SNAPSHOTS = Object.freeze({
   // placed, sized or named differently, so the fingerprint is still the
   // version 1 one.
   [3]: GOLDEN_SNAPSHOT_V1,
-  // Version 4 adds the deterministic enemy spawn candidates. They come from
-  // their own SeededRandom stream derived from the seed, after every building
-  // draw, so no structure is placed, sized or named differently: the
-  // fingerprint is still the version 1 one.
-  [4]: GOLDEN_SNAPSHOT_V1,
+  // Version 4 fixes the draw order so the building stream matches the legacy
+  // `genWorld` draw for draw (chest spot count re-rolled on every iteration of
+  // the legacy loop condition, ruin gap sides rolled N,S,W,E, rubble count
+  // re-rolled per iteration, lab chest spots alternating around the centre
+  // gap, warehouse crate spots). Placement now follows the legacy draws, so
+  // several structures move to the tiles the legacy game placed them on.
+  [4]: GOLDEN_SNAPSHOT_V4,
 })
 
 describe('world generator golden snapshot', () => {

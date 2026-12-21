@@ -19,6 +19,15 @@ import { OPENING_SIDES, OPENING_TYPES } from './world-constants.js'
 
 const SIDES = OPENING_SIDES
 
+/**
+ * Side order of the legacy ruin gap rolls: `buildRuin` calls `mkOps` for the
+ * north wall, the south wall, then the west and the east walls (legacy order
+ * `N`, `S`, `W`, `E`), while `sideOpenings` shuffles and picks door and
+ * window sides in `N`, `S`, `E`, `W` order. The draw order is part of the
+ * contract, so gaps use their own order.
+ */
+const GAP_SIDES = Object.freeze(['N', 'S', 'W', 'E'])
+
 /** Roof shapes a building definition can declare. */
 export const ROOF_KINDS = Object.freeze({ SLAB: 'slab', BANDS: 'bands' })
 
@@ -70,7 +79,7 @@ export function rollOpenings(spec, rng, body) {
   const openings = []
 
   if (spec.gaps !== null) {
-    for (const side of SIDES) {
+    for (const side of GAP_SIDES) {
       const length = body[SIDE_LENGTHS[side]]
       for (const gap of rollGaps(spec.gaps, rng, length)) {
         openings.push({ side, ...gap })
@@ -424,13 +433,18 @@ function readDecorNumber(module, key, label) {
  * - `rubble`: destructible-looking rubble boxes on the floor (ruin);
  * - `column`: one remaining wall column (ruin).
  *
+ * The boxes standing on the roof (parapets, chimney, roof plots) sit on top of
+ * the roof slab, at `height + roof.thickness` like their legacy builders.
+ *
  * @param {object} definition Frozen building definition.
  * @param {import('../core/rng.js').SeededRandom} rng
  * @param {{ x: number, z: number, width: number, depth: number, height: number, id: string }} bounds
+ * @param {{ thickness: number }|null} [roof] Normalized roof spec, or null.
  * @returns {{ colliders: object[], modules: object[] }}
  */
-export function createBuildingDecor(definition, rng, bounds) {
+export function createBuildingDecor(definition, rng, bounds, roof = null) {
   const { id, x, z, width, height, depth } = bounds
+  const roofTop = height + (roof === null ? 0 : roof.thickness)
   const colliders = []
   const modules = []
   if (!Array.isArray(definition.modules)) return { colliders, modules }
@@ -446,33 +460,33 @@ export function createBuildingDecor(definition, rng, bounds) {
           {
             x,
             z: z - depth / 2 - offset,
-            width: width + 2 * offset,
+            width: width + 2 * thickness,
             depth: thickness,
           },
           {
             x,
             z: z + depth / 2 + offset,
-            width: width + 2 * offset,
+            width: width + 2 * thickness,
             depth: thickness,
           },
           {
             x: x - width / 2 - offset,
             z,
             width: thickness,
-            depth: depth + 2 * offset,
+            depth: depth + 2 * thickness,
           },
           {
             x: x + width / 2 + offset,
             z,
             width: thickness,
-            depth: depth + 2 * offset,
+            depth: depth + 2 * thickness,
           },
         ]
         for (const box of boxes) {
           colliders.push(
             boxCollider('roof', false, id, {
               ...box,
-              bottom: height,
+              bottom: roofTop,
               height: parapetHeight,
             }),
           )
@@ -500,7 +514,7 @@ export function createBuildingDecor(definition, rng, bounds) {
             z: cz,
             width: chimneyWidth,
             depth: chimneyDepth,
-            bottom: height,
+            bottom: roofTop,
             height: chimneyHeight,
           }),
         )
@@ -540,8 +554,11 @@ export function createBuildingDecor(definition, rng, bounds) {
         const doorWidth = readDecorNumber(module, 'doorWidth', label)
         const doorHeight = readDecorNumber(module, 'doorHeight', label)
         const door = module.door === undefined ? null : module.door
-        const startX = x - width / 2 + thickness / 2
-        const endX = x + width / 2 - thickness / 2
+        // Legacy `buildLab`: the partition runs from the inner face of the
+        // outer walls (`th / 2`, the building wall thickness) even though the
+        // partition itself is thinner (`th * 0.7`).
+        const startX = x - width / 2 + definition.wallThickness / 2
+        const endX = x + width / 2 - definition.wallThickness / 2
         const length = endX - startX
         const openings = []
         if (door !== null) {
@@ -651,6 +668,8 @@ export function createBuildingDecor(definition, rng, bounds) {
         break
       }
       case 'roof-plot': {
+        // `inset` is subtracted from the body half extents; a negative inset
+        // pushes the plots past the body edge (legacy tower: `w / 2 + 0.25`).
         const size = readDecorNumber(module, 'size', label)
         const plotHeight = readDecorNumber(module, 'height', label)
         const inset = readDecorNumber(module, 'inset', label)
@@ -664,7 +683,7 @@ export function createBuildingDecor(definition, rng, bounds) {
                 z: pz,
                 width: size,
                 depth: size,
-                bottom: height,
+                bottom: roofTop,
                 height: plotHeight,
               }),
             )
@@ -675,8 +694,6 @@ export function createBuildingDecor(definition, rng, bounds) {
       }
       case 'rubble': {
         const count = module.count
-        const roll =
-          count.min === count.max ? count.min : rng.int(count.min, count.max)
         const lengthMin = readDecorNumber(module, 'lengthMin', label)
         const lengthMax = readDecorNumber(module, 'lengthMax', label)
         const heightMin = readDecorNumber(module, 'heightMin', label)
@@ -684,7 +701,15 @@ export function createBuildingDecor(definition, rng, bounds) {
         const depthMin = readDecorNumber(module, 'depthMin', label)
         const depthMax = readDecorNumber(module, 'depthMax', label)
         const inset = readDecorNumber(module, 'inset', label)
-        for (let index = 0; index < roll; index++) {
+        // Legacy `for (let i = 0; i < rng.int(3, 5); i++)`: the loop condition
+        // re-rolls the rubble count on every iteration, so the roll happens
+        // before each box and stops as soon as the rolled count is not greater
+        // than the number of boxes already placed. Preserved as-is (§8).
+        for (
+          let index = 0;
+          index < drawInt(rng, count.min, count.max);
+          index++
+        ) {
           const sx = rng.range(lengthMin, lengthMax)
           const sy = rng.range(heightMin, heightMax)
           const sz = rng.range(depthMin, depthMax)
@@ -730,6 +755,20 @@ export function createBuildingDecor(definition, rng, bounds) {
           }),
         )
         modules.push({ kind: 'column', x: px, z: pz, size })
+        break
+      }
+      case 'crate-spot': {
+        const count = readDecorNumber(module, 'count', label)
+        const chance = readDecorNumber(module, 'chance', label)
+        const insetX = readDecorNumber(module, 'insetX', label)
+        const offsetZ = readDecorNumber(module, 'offsetZ', label)
+        const size = readDecorNumber(module, 'size', label)
+        for (let index = 0; index < count; index++) {
+          const crateX = x + rng.range(-width / 2 + insetX, width / 2 - insetX)
+          const crateZ =
+            z + (rng.chance(chance) ? 1 : -1) * (depth / 2 - offsetZ)
+          modules.push({ kind: 'crate-spot', x: crateX, z: crateZ, size })
+        }
         break
       }
       default:

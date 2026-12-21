@@ -881,43 +881,46 @@ describe('WorldGenerator', () => {
 
     it('consumes no random draw: structures, chest spots and occupancy are unchanged', () => {
       const generator = createLegacyGenerator()
-      // Fingerprints recorded on the generator version 2 output: adding the
-      // border colliders must not move a single existing draw.
+      // Fingerprints recorded on the generator version 4 output (the legacy
+      // parity draw order): the border colliders are pure data appended ahead
+      // of the building colliders and must not move a single draw. The version
+      // 2 values they replaced moved with the version 4 draw-order fixes, not
+      // with the border colliders.
       const expected = {
         ROYAUME: {
           themeId: 'ruins',
-          structures: 2488572264,
-          chestSpots: 2970997366,
-          occupancy: 331247448,
-          structureColliders: 201,
+          structures: 1304456977,
+          chestSpots: 1216328658,
+          occupancy: 509961354,
+          structureColliders: 206,
         },
         PIXEL: {
           themeId: 'desert',
-          structures: 2888681895,
-          chestSpots: 1492207073,
-          occupancy: 2999608437,
-          structureColliders: 178,
+          structures: 1000438402,
+          chestSpots: 3738121229,
+          occupancy: 675752136,
+          structureColliders: 191,
         },
         BOREAL: {
           themeId: 'neon',
-          structures: 2389062458,
-          chestSpots: 1880178858,
-          occupancy: 3529547291,
-          structureColliders: 141,
+          structures: 671826923,
+          chestSpots: 2847371986,
+          occupancy: 3731339129,
+          structureColliders: 181,
         },
         DESERT: {
           themeId: 'boreal',
-          structures: 744344873,
-          chestSpots: 1544290034,
-          occupancy: 994769699,
-          structureColliders: 204,
+          structures: 3909983101,
+          chestSpots: 2631510052,
+          occupancy: 3625387767,
+          structureColliders: 192,
         },
         'TOXIC-3': {
           themeId: 'toxic',
-          structures: 1037154455,
-          chestSpots: 869883715,
-          occupancy: 2789520732,
-          structureColliders: 220,
+          structures: 3368978119,
+          chestSpots: 2026845557,
+          occupancy: 3207202307,
+          structureColliders: 208,
         },
       }
 

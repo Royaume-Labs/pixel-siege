@@ -16,8 +16,9 @@ const EXPECTED = {
     wallThickness: 0.55,
     tiles: { width: [5, 7], depth: [5, 7] },
     height: [3.3, 4.3],
-    roof: { expand: 0.6, thickness: 0.35 },
+    roof: { expand: 0.6, thickness: 0.35, beforeDecor: true },
     chests: [1, 2, 2.2],
+    centerGap: 0,
     nominalTiles: [6, 6],
   },
   warehouse: {
@@ -29,8 +30,10 @@ const EXPECTED = {
       expand: 0.6,
       thickness: 0.3,
       bands: { strip: 1.9, middle: 1.2, overhang: 0.25 },
+      beforeDecor: false,
     },
     chests: [2, 3, 2.4],
+    centerGap: 0,
     nominalTiles: [9, 8],
   },
   lab: {
@@ -38,8 +41,10 @@ const EXPECTED = {
     wallThickness: 0.5,
     tiles: { width: [7, 9], depth: [6, 8] },
     height: [3.5, 4],
-    roof: { expand: 0.6, thickness: 0.32 },
+    roof: { expand: 0.6, thickness: 0.32, beforeDecor: false },
+    // Legacy `buildLab` rolls the two chest spots on one side of the centre.
     chests: [2, 2, 2.2],
+    centerGap: 2.4,
     nominalTiles: [8, 7],
   },
   bunker: {
@@ -47,8 +52,9 @@ const EXPECTED = {
     wallThickness: 1,
     tiles: { width: [5, 7], depth: [5, 6] },
     height: [2.7, 2.7],
-    roof: { expand: 0.8, thickness: 0.6 },
+    roof: { expand: 0.8, thickness: 0.6, beforeDecor: true },
     chests: [1, 1, 2.4],
+    centerGap: 0,
     nominalTiles: [6, 5],
   },
   ruin: {
@@ -58,6 +64,7 @@ const EXPECTED = {
     height: [2.6, 3.6],
     roof: null,
     chests: [1, 1, 2.2],
+    centerGap: 0,
     nominalTiles: [7, 6],
   },
   tower: {
@@ -65,8 +72,9 @@ const EXPECTED = {
     wallThickness: 0.65,
     tiles: { width: [3, 3], depth: [3, 3] },
     height: [6.5, 8.2],
-    roof: { expand: 0.9, thickness: 0.4 },
+    roof: { expand: 0.9, thickness: 0.4, beforeDecor: true },
     chests: [1, 1, 2],
+    centerGap: 0,
     nominalTiles: [3, 3],
   },
 }
@@ -133,6 +141,7 @@ describe('legacy building definitions', () => {
         min: expected.chests[0],
         max: expected.chests[1],
         inset: expected.chests[2],
+        ...(expected.centerGap === 0 ? {} : { centerGap: expected.centerGap }),
       })
 
       const [nominalWidthTiles, nominalDepthTiles] = expected.nominalTiles
@@ -154,6 +163,7 @@ describe('legacy building definitions', () => {
         expect(definition.structural.roof).toEqual({
           expand: { width: expected.roof.expand, depth: expected.roof.expand },
           thickness: expected.roof.thickness,
+          beforeDecor: expected.roof.beforeDecor,
         })
       } else {
         // Warehouse skylight bands: the expand only grows the width, the band
@@ -162,6 +172,7 @@ describe('legacy building definitions', () => {
           expand: { width: expected.roof.expand },
           thickness: expected.roof.thickness,
           bands: expected.roof.bands,
+          beforeDecor: expected.roof.beforeDecor,
         })
       }
     }
