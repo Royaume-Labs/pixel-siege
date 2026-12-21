@@ -1,0 +1,48 @@
+# TASK 13 — FINAL INTEGRATION, LEGACY CLEANUP & POLISH
+
+## Objective
+Stabilize and validate the complete modular game by integrating the systems from Tasks 01–12, removing obsolete legacy paths safely, and addressing cross-system defects and performance issues.
+
+## Prerequisites and workflow
+- Inspect the full repository history, open PR stack and actual merged/available implementations.
+- Create branch `feat/final-integration` from `feat/world-destruction`; target the PR at `feat/world-destruction`.
+- Do not merge any PR or rewrite the established branch history.
+- If the task stack differs from these assumptions, inspect it and report the correct dependency chain before making changes.
+
+## Integration audit
+Verify end-to-end behavior and contracts across:
+- Application/game lifecycle, engine loop, event bus and deterministic RNG.
+- Rendering, camera, asset loading and cleanup.
+- World generation, structures, collision and navigation.
+- Player input, movement, physics and camera modes.
+- Weapon SDK, combat, projectiles, damage and effects.
+- Enemy AI and spawning.
+- Waves, progression, pickups, rewards and run state.
+- UI, menus, HUD, pause/resume and end-of-run flow.
+- Reactive/destructible environment.
+
+Identify duplicated systems, circular dependencies, invalid ownership, memory/resource leaks, stale event listeners, race conditions and inconsistent state transitions.
+
+## Legacy removal
+Compare the new implementation against `legacy/pixel-siege-3d.html`.
+Remove or archive legacy code only when its replacement is complete and verified. Preserve the legacy file as a reference if project conventions require it. Do not delete source behavior or data merely to make the migration appear complete.
+
+## Quality and performance
+- Fix integration regressions and critical defects.
+- Validate deterministic behavior where expected.
+- Check resource disposal and repeated start/stop/restart flows.
+- Profile representative gameplay and address measurable bottlenecks.
+- Review loading failures and missing optional assets.
+- Verify responsive behavior and French player-facing text.
+- Ensure error handling provides useful diagnostics without hiding failures.
+
+Do not perform speculative rewrites or add new gameplay content during stabilization.
+
+## Testing and documentation
+Run the full relevant test suite, type checks, lint, build and any existing browser/gameplay smoke tests. Add integration tests for critical cross-system flows. Document the final architecture, startup/development workflow, known limitations and any deferred work.
+
+## Strict content boundary
+Do not add, select or invent weapons, enemies, models, textures, maps, modes or other content. The project owner will provide content and asset lists separately. This task is integration and stabilization only.
+
+## Completion criteria
+The modular game builds and runs, all critical systems work together, legacy behavior is accounted for, tests and checks pass, and remaining limitations are explicitly documented. Provide exact commands/results and a prioritized list of any unresolved issues. Do not merge the PR.
