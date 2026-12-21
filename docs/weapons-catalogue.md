@@ -289,7 +289,7 @@ the detailed checklist of the weapon in a collapsible block.
 ## A. Assault rifles and battle rifles
 
 - [ ] **1. Assault rifle** — `assault-rifle` — Modular 30-round assault rifle, the baseline automatic primary
-  - PR: #118 (open) — branch `agent/feat/weapons`; model, textures and 11 clips delivered, but the clips are weapon-only: to be redone with the character rig (see « Character-based animations »), nothing verified in Blockbench or in game yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; character-rig retarget in progress: the rigged export pipeline (`tools/weapons/export-weapon-rigged-glb.mjs`) is in place and a first rigged `assault-rifle` glb (character-base rigVersion 1, arms/hands region meshes, 24 `fp_*`/`tp_*` IK clips) is sent for validation, previews/tests/docs still pending
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created
