@@ -812,3 +812,45 @@ Technical maps are not required for every texture: produce them only if the rend
     or below the interior neighbour difference on both axes (checked after
     rolling the pattern to the best matching cut), and every exported pixel
     compared with the painted pattern (0 mismatch on the 24 files).
+
+- Session 10 (2026-12-21): 24 textures produced, 123 remaining. Next catalogue
+  item: Fibreglass (`08-industrial/fibreglass.png`).
+  - Soft textiles completed (15): Desert camouflage, Urban camouflage, Snow
+    camouflage, Nylon, Leather, Worn leather, Rubber, Rigid plastic, Matte
+    plastic, Glossy plastic, Military tarp, Industrial tarp, Torn fabric, Dusty
+    fabric, Wet fabric. Industrial started (9): Industrial plastic, Industrial
+    rubber, Thermal insulation, Anti-slip coating, Industrial paint, Flaking
+    paint, Military paint, Safety paint, Galvanised coating.
+  - Method: same Blockbench MCP pipeline (`https://blockbench-mcp-bloop.gaetanhus.fr/mcp`,
+    streamable HTTP, Blockbench 5.2.4, MCP server 0.5.0): `create_texture` at
+    128x128 px, `paint_texture` with run-length rectangle operations (2.5k-11k
+    rects per texture, sent in chunks), `get_texture` read-back to export the
+    PNG, then the temporary texture removed with `execute_script`. No PNG is
+    imported into Blockbench.
+  - Recipes: Desert / Urban / Snow camouflage = three-tone fbm camouflage blobs
+    with a fourth patch colour from a second fbm field. Nylon = fine diagonal
+    twill over tonal fbm. Leather and Worn leather = 18x18 / 16x16 jittered
+    Worley grain cells with per-cell tone and dark creases, worn leather adds a
+    pale scuff field. Rubber and Matte plastic = fine multi-frequency fbm with a
+    per-pixel grain. Rigid plastic = olive plastic with staggered moulded
+    stipple dots. Glossy plastic = diagonal sheen bands (integer frequency, so
+    they tile) with sharp highlight crests. Military tarp and Industrial tarp =
+    olive / blue-grey tarp cloth: twill weave, folds from an fbm ridge mask and
+    large stains or scuffs. Torn fabric = khaki twill with dark ragged holes and
+    a pale frayed rim. Dusty fabric = olive-khaki cloth under a low-frequency
+    sand-dust gradient. Wet fabric = dark saturated cloth with wet patches and
+    sparse sheen highlights. Industrial plastic = grey-blue mottled plastic.
+    Industrial rubber = conveyor rubber with a 16 px rib profile, grain and
+    grooves. Thermal insulation = 5x5 Worley foil facets with bright crease
+    lines between the cells. Anti-slip coating = charcoal grit from 22x22
+    Worley granules with sparse ochre grit specks. Industrial paint = blue-grey
+    roller-stippled paint with a few primer chips. Flaking paint = olive-grey
+    paint around rust patches (fbm mask) with lifted pale flake rims. Military
+    paint = olive drab with scuffs. Safety paint = ochre/charcoal hazard
+    stripes (32 px diagonal period, wobbled) with worn metal chips. Galvanised
+    coating = 9x9 zinc spangle facets with bright spangle edges and fine grain.
+  - Verification: 128x128 px, opaque RGBA PNG, 7 colours each, wrap-around seam
+    difference at or below the interior neighbour difference on both axes
+    (index maps rolled to the best matching cut, light neighbour dither where
+    needed), and every exported pixel compared with the painted pattern (0
+    mismatch on the 24 files).
