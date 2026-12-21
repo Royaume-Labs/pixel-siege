@@ -32,6 +32,10 @@ public/
 Nothing is required to exist yet. Register an identifier only once its file is
 present so the registry never contains broken references.
 
+The `public/assets/textures/` sub-directories are reserved by the draft texture
+catalogue (`docs/textures-catalogue.md`, on hold): they stay empty until the
+texture production rules are provided by the project owner.
+
 ## 2. Asset naming conventions
 
 Identifiers are stable names exposed by `src/game/render/asset-registry.js`,
