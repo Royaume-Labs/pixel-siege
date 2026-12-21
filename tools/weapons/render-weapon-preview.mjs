@@ -380,6 +380,13 @@ function collectTriangles(glb, texture) {
     const matrix = multiply(parentMatrix, localMatrix(node))
     if (node.mesh !== undefined) {
       const mesh = glb.json.meshes[node.mesh]
+      // A character-rigged weapon glb embeds the character's arm and hand
+      // region meshes (`character-base-arms`, `character-base-hands`): the
+      // preview shows the weapon alone, like every other weapon preview.
+      if (mesh.name?.startsWith('character-base-')) {
+        for (const child of node.children ?? []) visit(child, matrix)
+        return
+      }
       for (const primitive of mesh.primitives) {
         if (primitive.mode !== undefined && primitive.mode !== 4) continue
         const positions = readAccessor(glb, primitive.attributes.POSITION)
