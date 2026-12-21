@@ -54,6 +54,19 @@ its own animations only.
   in the same folder with a `<material>-<variant>.png` file and is declared as
   a variant entry pointing to the same model, never a duplicated geometry.
 
+## Previews
+
+- Every produced character asset ships a 256x256 px transparent PNG preview at
+  `public/assets/models/character/previews/<slug>.png`, rendered from its
+  exported `.glb` with a fixed orthographic three-quarter front view and
+  nearest-neighbour texture sampling (same convention as the environmental
+  previews).
+- Render or refresh the previews with `npm run character:previews` (every
+  `.glb` in the character models folder) or
+  `node tools/character/render-character-previews.mjs <slug>` for one asset.
+- The preview is part of the deliverable: a completed entry shows its preview
+  in the Preview column of its tracking issue. Untouched entries keep a dash.
+
 ## Source of truth and directory layout
 
 - `docs/character-catalogue.md` is the canonical checklist of assets and

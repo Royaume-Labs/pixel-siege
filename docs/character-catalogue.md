@@ -16,6 +16,9 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 > weapon grips, and 7 hand pose clips. `PlayerCharacterView` builds the FPS and
 > TPS rigs from the same GLB and drives them from the player state; `Game`
 > loads the model through `AssetManager`/`ModelFactory` at run start.
+> Previews: `public/assets/models/character/previews/<slug>.png` (256x256,
+> rendered from the exported `.glb` with `npm run character:previews`);
+> `character-base.png` exists.
 > Still open: silhouette validation at gameplay distance, in-browser
 > verification, `character-tps` for other players and animation clips,
 > equipment assets, texture variants, customization system and the remaining
