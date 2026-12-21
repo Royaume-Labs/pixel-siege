@@ -12,6 +12,7 @@ import {
   OCCUPANCY,
   STRUCTURE_CATEGORIES,
   TILE_SIZE,
+  WORLD_BORDER,
   WORLD_HALF_EXTENT,
 } from './world-constants.js'
 import { World } from './world.js'
@@ -721,6 +722,214 @@ describe('WorldGenerator', () => {
     })
   })
 
+  describe('legacy world border colliders', () => {
+    // One seed per theme of `data/themes.js`, plus the default seed.
+    const BORDER_SEEDS = ['ROYAUME', 'PIXEL', 'BOREAL', 'DESERT', 'TOXIC-3']
+
+    // Same arithmetic as the legacy `genWorld` worldBox calls (L851-856).
+    function expectedBorderBounds() {
+      const { offset, thickness, height, length } = WORLD_BORDER
+      const boxes = [
+        {
+          x: -WORLD_HALF_EXTENT - offset,
+          z: 0,
+          width: thickness,
+          depth: length,
+        },
+        {
+          x: WORLD_HALF_EXTENT + offset,
+          z: 0,
+          width: thickness,
+          depth: length,
+        },
+        {
+          x: 0,
+          z: -WORLD_HALF_EXTENT - offset,
+          width: length,
+          depth: thickness,
+        },
+        {
+          x: 0,
+          z: WORLD_HALF_EXTENT + offset,
+          width: length,
+          depth: thickness,
+        },
+      ]
+      return boxes.map((box) => ({
+        minx: box.x - box.width / 2,
+        maxx: box.x + box.width / 2,
+        miny: 0,
+        maxy: height,
+        minz: box.z - box.depth / 2,
+        maxz: box.z + box.depth / 2,
+      }))
+    }
+
+    function fnv1a(text) {
+      let hash = 2166136261 >>> 0
+      for (let index = 0; index < text.length; index++) {
+        hash ^= text.charCodeAt(index)
+        hash = Math.imul(hash, 16777619)
+      }
+      return hash >>> 0
+    }
+
+    function generationFingerprint(generation) {
+      let occupancyHash = 2166136261 >>> 0
+      for (const cell of generation.occupancy) {
+        occupancyHash ^= cell
+        occupancyHash = Math.imul(occupancyHash, 16777619) >>> 0
+      }
+      return {
+        themeId: generation.theme.id,
+        structures: fnv1a(
+          generation.structures
+            .map(
+              (structure) =>
+                `${structure.id}|${structure.definitionId}|${structure.position.x},${structure.position.y},${structure.position.z}|${structure.dimensions.width},${structure.dimensions.height},${structure.dimensions.depth}`,
+            )
+            .join(';'),
+        ),
+        chestSpots: fnv1a(
+          generation.chestSpots.map((spot) => `${spot.x},${spot.z}`).join(';'),
+        ),
+        occupancy: occupancyHash,
+        structureColliders: generation.structures.reduce(
+          (total, structure) => total + structure.colliders.length,
+          0,
+        ),
+      }
+    }
+
+    it('covers every theme with the fixed seed set', () => {
+      const generator = createLegacyGenerator()
+      const themes = BORDER_SEEDS.map(
+        (seed) => generator.generate(seed).theme.id,
+      )
+      expect(new Set(themes)).toEqual(new Set(THEMES.map((theme) => theme.id)))
+    })
+
+    it('emits the four legacy border colliders first, with the legacy bounds', () => {
+      const generator = createLegacyGenerator()
+      const expected = expectedBorderBounds()
+
+      for (const seed of BORDER_SEEDS) {
+        const generation = generator.generate(seed)
+        const borders = generation.colliders.slice(0, 4)
+
+        expect(generation.colliders.length).toBeGreaterThan(4)
+        expect(
+          generation.colliders.filter((collider) => collider.kind === 'border'),
+        ).toEqual(borders)
+
+        for (const [index, collider] of borders.entries()) {
+          expect(collider.kind).toBe('border')
+          expect(collider.structureId).toBeNull()
+          expect(collider.map).toBe(true)
+          expect(collider.solid).toBe(true)
+          expect(collider.alive).toBe(true)
+          expect(collider.hp).toBe(0)
+          expect(collider.maxhp).toBe(0)
+          expect(collider.destructible).toBe(false)
+          expect(collider.explosive).toBe(false)
+          expect(collider.score).toBe(0)
+          expect(Object.hasOwn(collider, 'mesh')).toBe(false)
+          // Exact legacy arithmetic, not rounded literals.
+          expect(collider.minx).toBe(expected[index].minx)
+          expect(collider.maxx).toBe(expected[index].maxx)
+          expect(collider.miny).toBe(expected[index].miny)
+          expect(collider.maxy).toBe(expected[index].maxy)
+          expect(collider.minz).toBe(expected[index].minz)
+          expect(collider.maxz).toBe(expected[index].maxz)
+        }
+      }
+    })
+
+    it('keeps the border colliders out of every structure and adds no buttress collider', () => {
+      const generator = createLegacyGenerator()
+
+      for (const seed of BORDER_SEEDS) {
+        const generation = generator.generate(seed)
+        const borders = generation.colliders.slice(0, 4)
+        const borderSet = new Set(borders)
+        const owned = new Set()
+
+        for (const structure of generation.structures) {
+          for (const collider of structure.colliders) {
+            expect(borderSet.has(collider)).toBe(false)
+            expect(collider.structureId).toBe(structure.id)
+            owned.add(collider)
+          }
+        }
+
+        // Every collider after the four borders belongs to a structure: the
+        // decorative buttresses of the legacy stay out of the logical world.
+        expect(generation.colliders).toHaveLength(borders.length + owned.size)
+        expect(
+          generation.colliders
+            .slice(borders.length)
+            .every((collider) => owned.has(collider)),
+        ).toBe(true)
+        expect(
+          generation.colliders.every(
+            (collider) => collider.solid === true && collider.alive === true,
+          ),
+        ).toBe(true)
+      }
+    })
+
+    it('consumes no random draw: structures, chest spots and occupancy are unchanged', () => {
+      const generator = createLegacyGenerator()
+      // Fingerprints recorded on the generator version 2 output: adding the
+      // border colliders must not move a single existing draw.
+      const expected = {
+        ROYAUME: {
+          themeId: 'ruins',
+          structures: 2488572264,
+          chestSpots: 2970997366,
+          occupancy: 331247448,
+          structureColliders: 201,
+        },
+        PIXEL: {
+          themeId: 'desert',
+          structures: 2888681895,
+          chestSpots: 1492207073,
+          occupancy: 2999608437,
+          structureColliders: 178,
+        },
+        BOREAL: {
+          themeId: 'neon',
+          structures: 2389062458,
+          chestSpots: 1880178858,
+          occupancy: 3529547291,
+          structureColliders: 141,
+        },
+        DESERT: {
+          themeId: 'boreal',
+          structures: 744344873,
+          chestSpots: 1544290034,
+          occupancy: 994769699,
+          structureColliders: 204,
+        },
+        'TOXIC-3': {
+          themeId: 'toxic',
+          structures: 1037154455,
+          chestSpots: 869883715,
+          occupancy: 2789520732,
+          structureColliders: 220,
+        },
+      }
+
+      for (const seed of BORDER_SEEDS) {
+        const generation = generator.generate(seed)
+        expect(generationFingerprint(generation)).toEqual(expected[seed])
+        expect(generation.colliders).toHaveLength(
+          expected[seed].structureColliders + 4,
+        )
+      }
+    })
+  })
+
   describe('definition-driven generation', () => {
     it('generates from whatever the registry holds, with no hardcoded type', () => {
       const registry = createRegistry(
@@ -761,7 +970,11 @@ describe('WorldGenerator', () => {
       const generation = generator.generate('ROYAUME')
 
       expect(generation.structures).toEqual([])
-      expect(generation.colliders).toEqual([])
+      // An empty world still keeps its four world-owned border colliders.
+      expect(generation.colliders).toHaveLength(4)
+      expect(
+        generation.colliders.every((collider) => collider.kind === 'border'),
+      ).toBe(true)
       expect(generation.chestSpots).toEqual([])
       expect(generation.spawn).toEqual({ x: 0, z: 0 })
       expect(generation.occupancy).toHaveLength(MAP_SIZE * MAP_SIZE)
@@ -770,7 +983,7 @@ describe('WorldGenerator', () => {
       world.regenerate('ROYAUME')
       expect(world.isGenerated).toBe(true)
       expect(world.structures).toEqual([])
-      expect(world.colliderCount).toBe(0)
+      expect(world.colliderCount).toBe(4)
     })
 
     it('never picks a definition with a zero weight', () => {
@@ -1129,11 +1342,16 @@ describe('World with WorldGenerator', () => {
     expect(world.structures.length).toBeLessThanOrEqual(12)
     expect(world.buildings).toEqual(world.structures)
     expect(world.props).toEqual([])
+    const borderColliders = world.colliders.filter(
+      (collider) => collider.kind === 'border',
+    )
+    expect(borderColliders).toHaveLength(4)
     expect(world.colliderCount).toBe(
-      world.structures.reduce(
-        (total, structure) => total + structure.colliders.length,
-        0,
-      ),
+      borderColliders.length +
+        world.structures.reduce(
+          (total, structure) => total + structure.colliders.length,
+          0,
+        ),
     )
     expect(world.colliders).toHaveLength(world.colliderCount)
     expect(world.spawn).toEqual({ x: 0, z: 0 })
@@ -1206,6 +1424,36 @@ describe('World with WorldGenerator', () => {
     expect(world.getStructure(victim.id)).toBe(victim)
     expect(victim.isDestroyed).toBe(true)
     expect(victim.isDisposed).toBe(false)
+  })
+
+  it('replaces the border colliders on regenerate, clears them on dispose and spares them on removeStructure', () => {
+    const { world } = createWorld()
+    world.regenerate('ROYAUME')
+    const firstBorders = world.colliders.filter(
+      (collider) => collider.kind === 'border',
+    )
+    expect(firstBorders).toHaveLength(4)
+
+    world.regenerate('PIXEL')
+    const secondBorders = world.colliders.filter(
+      (collider) => collider.kind === 'border',
+    )
+    expect(secondBorders).toHaveLength(4)
+    for (const collider of firstBorders) {
+      expect(world.colliders.includes(collider)).toBe(false)
+      expect(secondBorders.includes(collider)).toBe(false)
+    }
+
+    const [structure] = world.structures
+    expect(world.removeStructure(structure)).toBe(true)
+    expect(world.colliders).toEqual(expect.arrayContaining(secondBorders))
+    expect(
+      world.colliders.filter((collider) => collider.kind === 'border'),
+    ).toEqual(secondBorders)
+
+    world.dispose()
+    expect(world.colliderCount).toBe(0)
+    expect(world.colliders).toEqual([])
   })
 
   it('refuses two structures sharing an id, even from two registries', () => {
