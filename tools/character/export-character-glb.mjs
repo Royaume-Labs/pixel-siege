@@ -14,6 +14,13 @@ import { readFileSync, writeFileSync } from 'node:fs'
 
 const MODEL_ID = 'character-base'
 
+/**
+ * Version of the exported rig contract: bone names, hierarchy and pivots of
+ * `character-base`. Bump it only when one of those changes; weapon and
+ * equipment assets target this value through `asset.extras.rigVersion`.
+ */
+const RIG_VERSION = 1
+
 /** Body region of a rig bone. Region meshes let equipment hide or replace parts. */
 function regionOfBone(name) {
   if (/^(shoulder_|arm_upper_|arm_lower_)/.test(name)) return 'arms'
@@ -692,9 +699,16 @@ function buildModel(model) {
     asset: {
       version: '2.0',
       generator: 'pixel-siege character pipeline (Blockbench .bbmodel)',
+      extras: { rigVersion: RIG_VERSION },
     },
     scene: 0,
-    scenes: [{ name: MODEL_ID, nodes: [meshRenderRoot] }],
+    scenes: [
+      {
+        name: MODEL_ID,
+        nodes: [meshRenderRoot],
+        extras: { rigVersion: RIG_VERSION },
+      },
+    ],
     nodes,
     meshes,
     skins,
@@ -757,6 +771,7 @@ function main() {
     JSON.stringify(
       {
         output: outputPath,
+        rigVersion: RIG_VERSION,
         bytes: glb.byteLength,
         nodes: gltf.nodes.length,
         bones: gltf.skins[0].joints.length,

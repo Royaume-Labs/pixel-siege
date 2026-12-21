@@ -15,6 +15,14 @@ export const CHARACTER_REGION_MESHES = Object.freeze({
   feet: 'character-base-feet',
 })
 
+/**
+ * Version of the exported rig contract: bone names, hierarchy and pivots of
+ * `character-base`. Mirrors `asset.extras.rigVersion` in
+ * `character-base.glb` and must be bumped together with the exporter when
+ * the skeleton contract changes.
+ */
+export const CHARACTER_RIG_VERSION = 1
+
 export const CHARACTER_REGIONS = Object.freeze({
   TORSO: 'torso',
   HEAD: 'head',

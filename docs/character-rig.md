@@ -15,6 +15,19 @@ source when the rig changes: the `.bbmodel` is the source of truth.
 - glTF structure: root node `character-base` → skeleton root bone + 6 skinned region meshes,
   1 skin with 78 joints, 6 materials/textures, 7 clips.
 
+## Rig version
+
+The exported `.glb` carries `rigVersion: 1` in `asset.extras` and in the scene
+`extras` (`CHARACTER_RIG_VERSION` in `src/game/render/character-rig.js`). That number is
+the contract for every asset that targets the skeleton: bone names, hierarchy and pivots
+of `root`, `hips`, `spine`, `chest`, `neck`, `head`, the `shoulder_*` / `arm_upper_*` /
+`arm_lower_*` / `hand_*` / finger chains and the mounts `weapon_grip_left`,
+`weapon_grip_right`, `weapon_trigger_right`. It stays at 1 as long as those do not change;
+it is bumped only when a bone is renamed, added, removed in a chain or moved, together with
+the exporter and this document. The exporter (`tools/character/export-character-glb.mjs`)
+writes it, `character-rig-version.test.js` checks the committed `.glb` against the runtime
+constant.
+
 ## Skeleton (78 bones)
 
 `root` → `hips` → `spine` → `chest` → `neck` → `head`, arms `shoulder_*` → `arm_upper_*` →
