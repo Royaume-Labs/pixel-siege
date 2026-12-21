@@ -24,7 +24,7 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 | TERRAIN            | 30   | 30    |
 | CONCRETE MASONRY   | 27   | 27    |
 | WOOD               | 18   | 18    |
-| METALS             | 0    | 24    |
+| METALS             | 24   | 24    |
 | ROADS URBAN        | 0    | 21    |
 | VEGETATION         | 0    | 21    |
 | SOFT TEXTILES      | 0    | 21    |
@@ -123,30 +123,30 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 
 ## METALS
 
-- [ ] Raw steel — `04-metals/raw-steel.png`
-- [ ] Brushed steel — `04-metals/brushed-steel.png`
-- [ ] Polished steel — `04-metals/polished-steel.png`
-- [ ] Dark steel — `04-metals/dark-steel.png`
-- [ ] Industrial steel — `04-metals/industrial-steel.png`
-- [ ] Rusted steel — `04-metals/rusted-steel.png`
-- [ ] Painted steel — `04-metals/painted-steel.png`
-- [ ] Scratched steel — `04-metals/scratched-steel.png`
-- [ ] Aluminium — `04-metals/aluminium.png`
-- [ ] Brushed aluminium — `04-metals/brushed-aluminium.png`
-- [ ] Iron — `04-metals/iron.png`
-- [ ] Oxidised iron — `04-metals/oxidised-iron.png`
-- [ ] Copper — `04-metals/copper.png`
-- [ ] Oxidised copper — `04-metals/oxidised-copper.png`
-- [ ] Brass — `04-metals/brass.png`
-- [ ] Zinc — `04-metals/zinc.png`
-- [ ] Sheet metal — `04-metals/sheet-metal.png`
-- [ ] Corrugated sheet — `04-metals/corrugated-sheet.png`
-- [ ] Rusted sheet — `04-metals/rusted-sheet.png`
-- [ ] Perforated metal — `04-metals/perforated-metal.png`
-- [ ] Wire mesh — `04-metals/wire-mesh.png`
-- [ ] Anti-slip plate — `04-metals/anti-slip-plate.png`
-- [ ] Burnt metal — `04-metals/burnt-metal.png`
-- [ ] Dented metal — `04-metals/dented-metal.png`
+- [x] Raw steel — `04-metals/raw-steel.png`
+- [x] Brushed steel — `04-metals/brushed-steel.png`
+- [x] Polished steel — `04-metals/polished-steel.png`
+- [x] Dark steel — `04-metals/dark-steel.png`
+- [x] Industrial steel — `04-metals/industrial-steel.png`
+- [x] Rusted steel — `04-metals/rusted-steel.png`
+- [x] Painted steel — `04-metals/painted-steel.png`
+- [x] Scratched steel — `04-metals/scratched-steel.png`
+- [x] Aluminium — `04-metals/aluminium.png`
+- [x] Brushed aluminium — `04-metals/brushed-aluminium.png`
+- [x] Iron — `04-metals/iron.png`
+- [x] Oxidised iron — `04-metals/oxidised-iron.png`
+- [x] Copper — `04-metals/copper.png`
+- [x] Oxidised copper — `04-metals/oxidised-copper.png`
+- [x] Brass — `04-metals/brass.png`
+- [x] Zinc — `04-metals/zinc.png`
+- [x] Sheet metal — `04-metals/sheet-metal.png`
+- [x] Corrugated sheet — `04-metals/corrugated-sheet.png`
+- [x] Rusted sheet — `04-metals/rusted-sheet.png`
+- [x] Perforated metal — `04-metals/perforated-metal.png`
+- [x] Wire mesh — `04-metals/wire-mesh.png`
+- [x] Anti-slip plate — `04-metals/anti-slip-plate.png`
+- [x] Burnt metal — `04-metals/burnt-metal.png`
+- [x] Dented metal — `04-metals/dented-metal.png`
 
 ## ROADS URBAN
 
@@ -631,3 +631,55 @@ Technical maps are not required for every texture: produce them only if the rend
     seam difference at or below the interior neighbour difference on both
     axes, and every exported pixel compared with the painted pattern
     (0 mismatch).
+
+- Session 10 (2026-12-21): 24 textures produced, 187 remaining. METALS 24/24
+  complete, METALS now closed; next catalogue item: Fresh asphalt
+  (`05-roads-urban/fresh-asphalt.png`).
+  - Raw steel, Brushed steel, Polished steel, Dark steel, Industrial steel,
+    Rusted steel, Painted steel, Scratched steel, Aluminium, Brushed
+    aluminium, Iron, Oxidised iron, Copper, Oxidised copper, Brass, Zinc,
+    Sheet metal, Corrugated sheet, Rusted sheet, Perforated metal, Wire mesh,
+    Anti-slip plate, Burnt metal, Dented metal - all 24 METALS entries, in
+    catalogue order.
+  - Method: same pipeline as Session 3-9 through the Blockbench MCP server
+    (`https://blockbench-mcp-bloop.gaetanhus.fr/mcp`, streamable HTTP,
+    Blockbench 5.2.4, MCP server 0.5.0): `new_project` in the session's own
+    Blockbench instance, `create_texture` at 128x128 px, `paint_texture` with
+    absolute pixel operations (run-length rectangles), then `get_texture` to
+    read the canvas back and export its PNG. No PNG is imported into
+    Blockbench; the rearing canvases live in the session instance that is
+    released at the end of the session.
+  - Recipes: Raw steel = hot-rolled blue-grey fbm with mill-scale patches,
+    rolling streaks, pits and flecks. Brushed steel = per-row tone bands with
+    fine horizontal brush streaks, bright/dark hairlines and light drags.
+    Polished steel = broad diagonal sheen bands, faint mottling, sparse hair
+    scratches and specks. Dark steel = charcoal fbm with blued patches, rolled
+    specks and pits. Industrial steel = dark plate with crossed panel seams at
+    64 px, rivets along both seams and scuffs. Rusted steel = dark steel body
+    under fbm rust patches in four tones with dark oxide rims and pits.
+    Painted steel = olive paint field with sparse chips revealing bare steel
+    (dark rim, light core). Scratched steel = brushed grey body with 110 light
+    diagonal scratches (+shadow pair) and five deep two-pixel gouges. Aluminium
+    = bright matte silver with soft sheen, rolled streaks and sparse specks.
+    Brushed aluminium = bright horizontal brushed rows with hairlines. Iron =
+    rough dark cast iron from high-frequency grain, pitting and carbon flecks.
+    Oxidised iron = dark iron under rust blooms plus flaking scale chips with
+    bright centres. Copper = warm reddish fbm with sheen, rolled streaks and
+    glints. Oxidised copper = copper body under verdigris patches and vertical
+    drips. Brass = yellow-olive fbm with sheen bands, tarnish specks and rolled
+    streaks. Zinc = wrapped Voronoi spangle crystals with per-cell tones, dark
+    borders and glints. Sheet metal = light grey fbm with two faint horizontal
+    creases and soft dings. Corrugated sheet = 16 px cosine corrugation shaded
+    in seven bands with along-ridge wear. Rusted sheet = corrugated sheet under
+    rust tones with corroded flakes revealing pale steel. Perforated metal =
+    grey plate with a staggered 16 px lattice of punched holes and bevel rims.
+    Wire mesh = plain weave of 16 px square wires (over/under alternation)
+    over dark gaps. Anti-slip plate = grey plate with staggered raised lozenges
+    in alternating diagonal directions and dark bevel rims. Burnt metal = soot
+    body with blued and violet/warm oxide heat-tint zones, charred cracks and
+    ash flecks. Dented metal = steel sheet with ten shaded dents (concave
+    profile), scratches and dings.
+  - Verification: 128x128 px, opaque RGBA PNG, 7 colours each, wrap-around
+    seam difference at or below the interior neighbour difference on both
+    axes (checked on the exported files), and every exported pixel compared
+    with the painted pattern (0 mismatch on the 24 files).
