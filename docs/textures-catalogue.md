@@ -34,10 +34,10 @@ Every entry ends with a short use case saying what the texture is for and where 
 | INTERIOR           | 19   | 19    |
 | MILITARY           | 16   | 16    |
 | SIGNAGE DECORATION | 20   | 20    |
-| WATER LIQUIDS      | 2    | 13    |
-| WEAR DAMAGE DECALS | 0    | 22    |
-| EMISSIVE EFFECTS   | 0    | 18    |
-| TECHNICAL MAPS     | 0    | 8     |
+| WATER LIQUIDS      | 13   | 13    |
+| WEAR DAMAGE DECALS | 22   | 22    |
+| EMISSIVE EFFECTS   | 18   | 18    |
+| TECHNICAL MAPS     | 8    | 8     |
 
 ## TERRAIN
 
@@ -309,74 +309,74 @@ Every entry ends with a short use case saying what the texture is for and where 
 
 - [x] Clear water — `12-water-liquids/clear-water.png` — Ponds, rivers and clean water
 - [x] Dark water — `12-water-liquids/dark-water.png` — Deep water and shaded pools
-- [ ] Cloudy water — `12-water-liquids/cloudy-water.png` — Silty rivers and stirred water
-- [ ] Muddy water — `12-water-liquids/muddy-water.png` — Flooded trenches and marshes
-- [ ] Stagnant water — `12-water-liquids/stagnant-water.png` — Swamps and standing puddles
-- [ ] Polluted water — `12-water-liquids/polluted-water.png` — Drainage zones around factories
-- [ ] Seawater — `12-water-liquids/seawater.png` — Coasts, harbours and seawalls
-- [ ] Puddle — `12-water-liquids/puddle.png` — Potholes and post-rain streets
-- [ ] Wet surface — `12-water-liquids/wet-surface.png` — Damp ground and road sheen
-- [ ] Oil — `12-water-liquids/oil.png` — Leaks, workshops and fuel spills
-- [ ] Petrol — `12-water-liquids/petrol.png` — Fuel spills around vehicles
-- [ ] Industrial liquid — `12-water-liquids/industrial-liquid.png` — Tanks, vats and chemical leaks
-- [ ] Liquid stains on the ground — `12-water-liquids/liquid-stains-on-the-ground.png` — Spills and soaked patches on ground
+- [x] Cloudy water — `12-water-liquids/cloudy-water.png` — Silty rivers and stirred water
+- [x] Muddy water — `12-water-liquids/muddy-water.png` — Flooded trenches and marshes
+- [x] Stagnant water — `12-water-liquids/stagnant-water.png` — Swamps and standing puddles
+- [x] Polluted water — `12-water-liquids/polluted-water.png` — Drainage zones around factories
+- [x] Seawater — `12-water-liquids/seawater.png` — Coasts, harbours and seawalls
+- [x] Puddle — `12-water-liquids/puddle.png` — Potholes and post-rain streets
+- [x] Wet surface — `12-water-liquids/wet-surface.png` — Damp ground and road sheen
+- [x] Oil — `12-water-liquids/oil.png` — Leaks, workshops and fuel spills
+- [x] Petrol — `12-water-liquids/petrol.png` — Fuel spills around vehicles
+- [x] Industrial liquid — `12-water-liquids/industrial-liquid.png` — Tanks, vats and chemical leaks
+- [x] Liquid stains on the ground — `12-water-liquids/liquid-stains-on-the-ground.png` — Spills and soaked patches on ground
 
 ## WEAR DAMAGE DECALS
 
-- [ ] Fine cracks — `13-wear-damage-decals/fine-cracks.png` — Walls, glass and plaster surfaces
-- [ ] Deep cracks — `13-wear-damage-decals/deep-cracks.png` — Damaged roads, concrete and rocks
-- [ ] Light scratches — `13-wear-damage-decals/light-scratches.png` — Glass, furniture and paintwork
-- [ ] Deep scratches — `13-wear-damage-decals/deep-scratches.png` — Vehicle panels and worn floors
-- [ ] Bullet impacts — `13-wear-damage-decals/bullet-impacts.png` — Walls, vehicles and cover surfaces
-- [ ] Concrete chips — `13-wear-damage-decals/concrete-chips.png` — Damaged wall corners and slabs
-- [ ] Paint chips — `13-wear-damage-decals/paint-chips.png` — Old doors, crates and vehicles
-- [ ] Light rust — `13-wear-damage-decals/light-rust.png` — Ageing pipes, fences and tools
-- [ ] Advanced rust — `13-wear-damage-decals/advanced-rust.png` — Wrecks, hulls and abandoned metal
-- [ ] Damp stains — `13-wear-damage-decals/damp-stains.png` — Walls, ceilings and concrete seams
-- [ ] Oil stains — `13-wear-damage-decals/oil-stains.png` — Garages, workshops and roadsides
-- [ ] Burn marks — `13-wear-damage-decals/burn-marks.png` — Scorched walls and vehicle panels
-- [ ] Soot — `13-wear-damage-decals/soot.png` — Chimneys, fires and blast areas
-- [ ] Dust — `13-wear-damage-decals/dust.png` — Windows, furniture and stored gear
-- [ ] Dried mud — `13-wear-damage-decals/dried-mud.png` — Lower walls, tyres and boots
-- [ ] Scuff marks — `13-wear-damage-decals/scuff-marks.png` — Floors, doors and high-traffic walls
-- [ ] Dirt smudges — `13-wear-damage-decals/dirt-smudges.png` — Handled surfaces and lower walls
-- [ ] Mould — `13-wear-damage-decals/mould.png` — Damp corners and neglected rooms
-- [ ] Metal chips — `13-wear-damage-decals/metal-chips.png` — Machining debris in workshops
-- [ ] Broken glass — `13-wear-damage-decals/broken-glass.png` — Windows, streets and battle debris
-- [ ] Explosion marks — `13-wear-damage-decals/explosion-marks.png` — Ground and walls after blasts
-- [ ] Blood stains — `13-wear-damage-decals/blood-stains.png` — Medical areas and combat scenes
+- [x] Fine cracks — `13-wear-damage-decals/fine-cracks.png` — Walls, glass and plaster surfaces
+- [x] Deep cracks — `13-wear-damage-decals/deep-cracks.png` — Damaged roads, concrete and rocks
+- [x] Light scratches — `13-wear-damage-decals/light-scratches.png` — Glass, furniture and paintwork
+- [x] Deep scratches — `13-wear-damage-decals/deep-scratches.png` — Vehicle panels and worn floors
+- [x] Bullet impacts — `13-wear-damage-decals/bullet-impacts.png` — Walls, vehicles and cover surfaces
+- [x] Concrete chips — `13-wear-damage-decals/concrete-chips.png` — Damaged wall corners and slabs
+- [x] Paint chips — `13-wear-damage-decals/paint-chips.png` — Old doors, crates and vehicles
+- [x] Light rust — `13-wear-damage-decals/light-rust.png` — Ageing pipes, fences and tools
+- [x] Advanced rust — `13-wear-damage-decals/advanced-rust.png` — Wrecks, hulls and abandoned metal
+- [x] Damp stains — `13-wear-damage-decals/damp-stains.png` — Walls, ceilings and concrete seams
+- [x] Oil stains — `13-wear-damage-decals/oil-stains.png` — Garages, workshops and roadsides
+- [x] Burn marks — `13-wear-damage-decals/burn-marks.png` — Scorched walls and vehicle panels
+- [x] Soot — `13-wear-damage-decals/soot.png` — Chimneys, fires and blast areas
+- [x] Dust — `13-wear-damage-decals/dust.png` — Windows, furniture and stored gear
+- [x] Dried mud — `13-wear-damage-decals/dried-mud.png` — Lower walls, tyres and boots
+- [x] Scuff marks — `13-wear-damage-decals/scuff-marks.png` — Floors, doors and high-traffic walls
+- [x] Dirt smudges — `13-wear-damage-decals/dirt-smudges.png` — Handled surfaces and lower walls
+- [x] Mould — `13-wear-damage-decals/mould.png` — Damp corners and neglected rooms
+- [x] Metal chips — `13-wear-damage-decals/metal-chips.png` — Machining debris in workshops
+- [x] Broken glass — `13-wear-damage-decals/broken-glass.png` — Windows, streets and battle debris
+- [x] Explosion marks — `13-wear-damage-decals/explosion-marks.png` — Ground and walls after blasts
+- [x] Blood stains — `13-wear-damage-decals/blood-stains.png` — Medical areas and combat scenes
 
 ## EMISSIVE EFFECTS
 
-- [ ] White emissive — `14-emissive-effects/white-emissive.png` — Ceiling lamps, bulbs and headlights
-- [ ] Red emissive — `14-emissive-effects/red-emissive.png` — Warning lamps and alarm lights
-- [ ] Green emissive — `14-emissive-effects/green-emissive.png` — Status indicators and exit lights
-- [ ] Blue emissive — `14-emissive-effects/blue-emissive.png` — Screens, signs and dash lights
-- [ ] Neon lights — `14-emissive-effects/neon-lights.png` — Signs, bars and shop fronts
-- [ ] Glowing screens — `14-emissive-effects/glowing-screens.png` — Monitors, terminals and radar screens
-- [ ] Industrial indicators — `14-emissive-effects/industrial-indicators.png` — Panels, control boards and machinery
-- [ ] Illuminated signs — `14-emissive-effects/illuminated-signs.png` — Night-time signs and billboards
-- [ ] Traffic lights — `14-emissive-effects/traffic-lights.png` — Intersections and road signals
-- [ ] Flames — `14-emissive-effects/flames.png` — Fires, barrels and burning wrecks
-- [ ] Smoke — `14-emissive-effects/smoke.png` — Fires, exhausts and battle haze
-- [ ] Embers — `14-emissive-effects/embers.png` — Fires and smouldering debris
-- [ ] Sparks — `14-emissive-effects/sparks.png` — Sparks from metal, wires and impacts
-- [ ] Dust particles — `14-emissive-effects/dust-particles.png` — Rubble, tracks and blasts
-- [ ] Fog — `14-emissive-effects/fog.png` — Weather and low-visibility patches
-- [ ] Steam — `14-emissive-effects/steam.png` — Vents, kettles and leaking pipes
-- [ ] Gas — `14-emissive-effects/gas.png` — Toxic zones and leaking canisters
-- [ ] Heat effects — `14-emissive-effects/heat-effects.png` — Haze over fires and hot machinery
+- [x] White emissive — `14-emissive-effects/white-emissive.png` — Ceiling lamps, bulbs and headlights
+- [x] Red emissive — `14-emissive-effects/red-emissive.png` — Warning lamps and alarm lights
+- [x] Green emissive — `14-emissive-effects/green-emissive.png` — Status indicators and exit lights
+- [x] Blue emissive — `14-emissive-effects/blue-emissive.png` — Screens, signs and dash lights
+- [x] Neon lights — `14-emissive-effects/neon-lights.png` — Signs, bars and shop fronts
+- [x] Glowing screens — `14-emissive-effects/glowing-screens.png` — Monitors, terminals and radar screens
+- [x] Industrial indicators — `14-emissive-effects/industrial-indicators.png` — Panels, control boards and machinery
+- [x] Illuminated signs — `14-emissive-effects/illuminated-signs.png` — Night-time signs and billboards
+- [x] Traffic lights — `14-emissive-effects/traffic-lights.png` — Intersections and road signals
+- [x] Flames — `14-emissive-effects/flames.png` — Fires, barrels and burning wrecks
+- [x] Smoke — `14-emissive-effects/smoke.png` — Fires, exhausts and battle haze
+- [x] Embers — `14-emissive-effects/embers.png` — Fires and smouldering debris
+- [x] Sparks — `14-emissive-effects/sparks.png` — Sparks from metal, wires and impacts
+- [x] Dust particles — `14-emissive-effects/dust-particles.png` — Rubble, tracks and blasts
+- [x] Fog — `14-emissive-effects/fog.png` — Weather and low-visibility patches
+- [x] Steam — `14-emissive-effects/steam.png` — Vents, kettles and leaking pipes
+- [x] Gas — `14-emissive-effects/gas.png` — Toxic zones and leaking canisters
+- [x] Heat effects — `14-emissive-effects/heat-effects.png` — Haze over fires and hot machinery
 
 ## TECHNICAL MAPS
 
-- [ ] Base Colour / Albedo — `technical-maps/base-colour-albedo.png` — Surface colour map used as the base layer
-- [ ] Normal Map — `technical-maps/normal-map.png` — Surface direction detail for lighting
-- [ ] Roughness Map — `technical-maps/roughness-map.png` — Controls wet, dry and gloss response
-- [ ] Metallic Map — `technical-maps/metallic-map.png` — Marks conductive metal areas
-- [ ] Ambient Occlusion — `technical-maps/ambient-occlusion.png` — Darkens crevices and contact areas
-- [ ] Emissive Map — `technical-maps/emissive-map.png` — Glow mask for lights and screens
-- [ ] Height Map — `technical-maps/height-map.png` — Surface relief for parallax or depth
-- [ ] Opacity Map — `technical-maps/opacity-map.png` — Alpha cut-out masks for decals and glass
+- [x] Base Colour / Albedo — `technical-maps/base-colour-albedo.png` — Surface colour map used as the base layer
+- [x] Normal Map — `technical-maps/normal-map.png` — Surface direction detail for lighting
+- [x] Roughness Map — `technical-maps/roughness-map.png` — Controls wet, dry and gloss response
+- [x] Metallic Map — `technical-maps/metallic-map.png` — Marks conductive metal areas
+- [x] Ambient Occlusion — `technical-maps/ambient-occlusion.png` — Darkens crevices and contact areas
+- [x] Emissive Map — `technical-maps/emissive-map.png` — Glow mask for lights and screens
+- [x] Height Map — `technical-maps/height-map.png` — Surface relief for parallax or depth
+- [x] Opacity Map — `technical-maps/opacity-map.png` — Alpha cut-out masks for decals and glass
 
 Technical maps are not required for every texture: produce them only if the rendering pipeline supports them and they bring a real benefit.
 
