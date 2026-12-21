@@ -73,24 +73,58 @@ function faceCorners(face, [x0, y0, z0], [x1, y1, z1]) {
         [x1, y1, z1],
         [x0, y1, z1],
       ]
-    default:
+    case 'down':
       return [
-        [x0, y0, z0],
         [x1, y0, z0],
-        [x1, y0, z1],
+        [x0, y0, z0],
         [x0, y0, z1],
+        [x1, y0, z1],
       ]
+    default:
+      throw new Error(`Unknown face direction "${face}"`)
   }
 }
 
-/** UV corners matching `faceCorners` order, from a Blockbench pixel rect. */
+/**
+ * UV corners matching `faceCorners` order, from a Blockbench pixel rect.
+ * `faceCorners` returns TL, TR, BR, BL seen from outside the face, and the
+ * Blockbench rect stores the same top-left origin as glTF: u grows to the
+ * right, v grows downwards.
+ */
 function uvCorners([u0, v0, u1, v1]) {
   return [
-    [u1, v1],
-    [u0, v1],
     [u0, v0],
     [u1, v0],
+    [u1, v1],
+    [u0, v1],
   ]
+}
+
+function cross(a, b) {
+  return [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ]
+}
+
+/**
+ * Same contract as the character exporter: corners are CCW seen from outside
+ * the cube, so `TL, BL, BR` cross product points along the face normal.
+ */
+function windingDot(corners, normal) {
+  const a = [
+    corners[3][0] - corners[0][0],
+    corners[3][1] - corners[0][1],
+    corners[3][2] - corners[0][2],
+  ]
+  const b = [
+    corners[2][0] - corners[0][0],
+    corners[2][1] - corners[0][1],
+    corners[2][2] - corners[0][2],
+  ]
+  const c = cross(a, b)
+  return c[0] * normal[0] + c[1] * normal[1] + c[2] * normal[2]
 }
 
 /** Euler degrees in Blockbench bone order (ZYX) to a glTF quaternion [x, y, z, w]. */
@@ -222,6 +256,8 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
           const data = cube.faces?.[face.id]
           if (!data || data.texture == null || !data.uv) continue
           const corners = faceCorners(face.id, cube.from, cube.to)
+          if (windingDot(corners, face.normal) <= 0)
+            throw new Error(`Bad winding on ${cube.name}/${face.id}`)
           const uvc = uvCorners(data.uv)
           const base = positions.length / 3
           for (let i = 0; i < 4; i += 1) {
@@ -233,7 +269,8 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
             normals.push(...face.normal)
             uvs.push(round(uvc[i][0] / width, 6), round(uvc[i][1] / height, 6))
           }
-          indices.push(base, base + 1, base + 2, base, base + 2, base + 3)
+          // CCW order seen from outside: TL, BL, BR, TR.
+          indices.push(base, base + 3, base + 2, base, base + 2, base + 1)
         }
       }
       if (positions.length === 0) continue
