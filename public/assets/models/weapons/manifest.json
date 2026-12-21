@@ -163,12 +163,12 @@
       "slug": "battle-rifle",
       "section": "A",
       "role": "Full-power semi-automatic rifle for accurate long-range shots",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/battle-rifle.glb",
       "source": "public/assets/models/weapons/sources/battle-rifle.bbmodel",
       "textures": "public/assets/textures/weapons/battle-rifle/battle-rifle.png",
       "preview": "public/assets/models/weapons/previews/battle-rifle.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10

@@ -360,7 +360,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Detachable magazine animation (remove, grab, insert) verified
 - [ ] **4. Battle rifle** — `battle-rifle` — Full-power semi-automatic rifle for accurate long-range shots
-  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (112 cubes), 5 atlases, materials, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips) and 256 preview delivered, nothing verified in Blockbench or in game yet, rigged bbmodel companion/tests/dashboard regeneration pending
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (112 cubes), 5 atlases, materials, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips), rigged bbmodel companion, 256 preview, asset id and tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created
