@@ -1,0 +1,1057 @@
+# Arsenal weapons catalogue — Pixel Siege 3D
+
+> **Active tracking list.** This file is the canonical checklist of the 56
+> weapons of the Pixel Siege 3D arsenal, driven by the production rules in
+> [`weapons-production-rules.md`](weapons-production-rules.md) and the
+> production prompt supplied by the project owner. Produce the weapons one at a
+> time, in catalogue order, and tick an item only once the deliverable exists
+> and has been verified in Blockbench and in the game. The GitHub tracking
+> issue (#105) is generated from this catalogue and from the files in
+> `public/assets/models/weapons/` and `public/assets/textures/weapons/` by
+> `npm run weapons:issue`; do not edit the issue by hand.
+>
+> Every weapon entry carries its number, its name, its stable slug and a
+> one-line role, followed by its `PR:` line, an optional `Status:` line and its
+> checklist items:
+>
+> ```text
+> - [ ] **1. Assault rifle** — `assault-rifle` — Modular 30-round assault rifle
+>   - PR: #113 (open) — branch `agent/feat/weapon-assault-rifle`
+>   - [ ] Blockbench model created and editable source saved
+> ```
+>
+> Statuses: `[ ]` to do · `[x]` done and verified. A non-applicable item is
+> marked explicitly `N/A` with a justification instead of being ticked.
+
+- Art direction: Semi-realistic pixel
+- Scope: 56 individual weapons — model, textures, animations in first and third
+  person, integration and in-game verification
+- Export format: GLB (`.glb`), source format: Blockbench (`.bbmodel`)
+- Preview format: PNG, 256×256 px, rendered from the exported model by
+  `node tools/weapons/render-weapon-preview.mjs <slug>`
+- Target directories: `public/assets/models/weapons/` and
+  `public/assets/textures/weapons/`
+
+## Objective
+
+Produce the complete arsenal of Pixel Siege 3D: **56 individual weapons**, each
+with its own 3D model, textures, materials, first-person and third-person
+animations, configuration, integration in the render pipeline and in-game
+verification. Every weapon is a full, standalone asset delivered in Blockbench
+and exported to the format accepted by the project.
+
+This issue is the single production tracker of the arsenal. Structure, rules
+and tracking method follow the texture production issue #27, adapted to 3D
+weapon assets.
+
+## Reference documents
+
+- `AGENTS.md` and the scoped `AGENTS.md` files: language rules (GitHub, code
+  and assets in English; player text in French), naming, validation commands,
+  git workflow, `legacy/` remains untouched.
+- [docs/asset-pipeline.md](asset-pipeline.md):
+  asset directories, `.glb` loading, `AssetManager`, `ModelLoader`,
+  `ModelFactory`, `MaterialManager`, animation integration.
+- [docs/texture-production-rules.md](texture-production-rules.md):
+  art direction, Blockbench-native production, Blockbench MCP access.
+- [docs/textures-catalogue.md](textures-catalogue.md):
+  texture library the weapons reuse or mirror for their materials.
+- Issue #27: texture production tracker, structural reference of this issue.
+- `src/game/data/weapons.js`, `src/game/data/rarities.js`,
+  `src/game/render/`: gameplay weapon definitions (12 legacy weapons) and the
+  rendering layer the arsenal plugs into.
+
+## Art direction
+
+- **Semi-realistic pixel**: stylised realism with a pixel-art rendering
+  language, inspired by the visual approach of Call of Duty / Modern Warfare /
+  Black Ops and adapted to the graphic language of the game.
+- Credible shapes, proportions and details; materials that read as metal,
+  polymer, wood, rubber, fabric, paper or liquid; crisp pixel textures
+  consistent with the existing texture library; readable volumes and an
+  identifiable silhouette.
+- No toy or cartoon style: no inflatable weapons, childish proportions,
+  exaggerated round shapes, toy colours by default or simplistic plastic.
+- Humorous weapons keep an absurd concept but follow the same modelling,
+  material and texturing quality as conventional weapons. The humour comes
+  from the concept and behaviour, not from a lower-quality look.
+- The Blockbench screenshots supplied as a workflow test are **not** an art
+  reference. The visual reference is the assets and textures already in the
+  repository.
+- Same artistic family across the whole arsenal: same proportions philosophy,
+  same geometry and finish logic, same quality level, same texture treatment,
+  same presentation lighting in previews. No copying of proprietary designs.
+
+## Deliverables for every weapon
+
+1. Individual Blockbench model with its editable source (`.bbmodel`), its
+   components and its pivots (magazine, bolt, pump, lever, cylinder, trigger,
+   sight elements, projectile parts, specific components).
+2. Export in the format accepted by the project (`.glb`, see
+   `docs/asset-pipeline.md`) and integration into the asset pipeline.
+3. Individual textures (no generic reused texture) respecting the resolution
+   and pixel conventions of the project, clean UVs, verified on the model.
+4. Materials applied and verified, distinguishing clearly metal, polymer,
+   rubber, wood, fabric, paper, liquid, glass and emissive parts.
+5. First-person animations (idle, equip, unequip, fire/use, reload, inspect,
+   weapon switch, specific ones) with a readable framing and no clipping.
+6. Third-person animations of the same asset attached to the character rig,
+   visible by other players, without crossing the body, arms or hands.
+7. Credible hand and component interactions: the magazine, cartridge, cylinder,
+   pump, lever, paper roll or liquid tank is a real manipulable component; no
+   disappearing component without visual consistency.
+8. Integration and in-game verification: loading, instantiation, rendering,
+   materials, scale, orientation, collisions, special behaviour of the weapon,
+   no errors in relevant logs.
+9. Rarity and visual variants where applicable, without duplicating the whole
+   model.
+
+## First person and third person
+
+Every weapon is usable and animated in both perspectives. It is the same asset:
+adapt rigs, attachment points and animations, never two visually different
+weapons. Animations must be triggerable by gameplay, with documented states
+and clean transitions between idle, fire, reload and weapon switch. Key events
+(fire start, magazine inserted, projectile released, reload end) must be
+synchronisable with gameplay events. Where the game systems for animating a
+weapon in the hands do not exist yet, document the dependency precisely and
+prepare the attachment points; a weapon is not marked integrated until it is
+verified in the game.
+
+## Character-based animations (rule since 21/12/2026)
+
+Weapon animations are no longer produced on the weapon alone. Every weapon is
+animated **with the character rig**, so that the weapon is held, carried,
+handled and manipulated by the character's arms and hands.
+
+- Character: `public/assets/models/character/character-base.glb` (78 bones,
+  6 regional meshes, 9 primitives, 6 materials, 7 `pose_hand_*` clips), rig
+  documented in `docs/character-rig.md`, shoulder height 0.61 m in
+  `docs/character-base.md`.
+- Bone chain to animate: `shoulder_*` -> `arm_upper_*` -> `arm_lower_*` ->
+  `hand_*` -> finger chains (`f_index_1/2/3_*`, `f_middle_*`, `f_ring_*`,
+  `f_pinky_*`, `thumb_1/2/3_*`), using the attachment points
+  `weapon_grip_right`, `weapon_grip_left`, `weapon_trigger_right` and the hand
+  poses `pose_hand_rest`, `pose_hand_open`, `pose_hand_fist_right`,
+  `pose_hand_trigger_grip_right`, `pose_hand_point_right`,
+  `pose_hand_handguard_grip_left`, `pose_hand_vertical_foregrip_left`.
+- Every animation clip moves the character's arms and hands together with the
+  weapon; a clip that only transforms the weapon does not count. Example:
+  reload = the left hand grabs the magazine, pulls it out, grabs a fresh one,
+  inserts it, then returns to the handguard, synchronised with the recoil and
+  the bolt.
+- Two versions of every state: first person (`fp_*`) and third person (`tp_*`),
+  both driven by the character rig.
+- Every character state tied to the weapon must be covered: idle, run/sprint,
+  crouch, aim down sights, reload, fire, equip/unequip, jump/fall, plus any
+  other posture state listed in `docs/character-rig.md` /
+  `docs/character-catalogue.md`.
+- Check the skeleton/weapon fit: hand on the grip, index finger on the
+  trigger, stock against the shoulder when aiming, no hand/weapon
+  interpenetration and no finger clipping through the model.
+- The special handling item of each weapon (magazine, cartridge, cylinder,
+  pump, lever, paper roll, liquid tank...) keeps its own checklist line, now
+  performed by the character's hands.
+- If the Blockbench MCP is unavailable (busy instances, expired session,
+  hanging `execute_script`), the model and the clips are generated by script
+  (like `tools/weapons/export-weapon-glb.mjs`) rather than left aside, and the
+  production note records that `check_model` / `analyze_animation` could not
+  be run. The MCP is retried at the start of each run.
+
+The clips already delivered for the assault rifle (PR #113) are weapon-only
+animations and do not satisfy this rule: they are to be redone with the
+character rig.
+
+## Rarity and visual variants
+
+Rarities follow the existing system in `src/game/data/rarities.js`: common
+(commun), uncommon (peu commun), rare, epic (épique), legendary (légendaire).
+Rarity changes materials, colours, patterns, finishes and possibly visual
+effects, never the 3D model duplication, never a flat tint on the whole weapon
+and never gameplay stats. If the game data does not distinguish rarities on an
+asset yet, the variant support is prepared without inventing balance changes.
+
+## Special cases
+
+- **Toilet paper launcher**: roll projectile that unrolls in flight, unrolling
+  animation, wrap effect on collision, paper variants applied to the roll, the
+  projectile, the unrolled paper and the wrap; paper resources shared with the
+  toilet paper roller.
+- **Toilet paper roller**: separate weapon with its own model, roll, winding
+  mechanism and winding animation; paper strips visible on the target;
+  materials shared with the launcher. Paper variants: common white, uncommon
+  pink, rare and epic distinct finishes, legendary gold.
+- **Sauce launcher**: single weapon model, configurable sauce selection
+  (cheese, ketchup, mayonnaise, mustard, barbecue, hot sauce, green sauce and
+  any future sauce) driving projectile colour, material, impact appearance and
+  effects; extensible without redoing the model. Each sauce carries its own
+  on-hit effect: hot sauce applies burn damage over time (heat/chilli) to hit
+  enemies; green sauce makes monsters passive for 2s (single-player only, no
+  effect on players until multiplayer exists); cheese sauce slows enemies
+  (sticky slow, similar to a cobweb); ketchup splashes over a small area and
+  also hits close neighbours; mustard slows less strongly but for longer;
+  mayonnaise makes the target slip (reduced accuracy); barbecue releases a
+  small smoke cloud that hinders aiming.
+- **Ketchup launcher**: own weapon model, may reuse technical liquid, projectile,
+  impact and particle resources of the sauce launcher, never confused with it.
+- **Duck launcher**: independent duck model, launch animation, coherent
+  trajectory and rotation, collision reaction, duck stays visible on the
+  ground for a configurable lifetime, simultaneous count limit and clean
+  removal when lifetime ends or the limit is exceeded.
+- **Magazine-fed, belted, pump, bolt, cylinder and launcher weapons**: dedicated
+  handling animation checkout in each checklist entry.
+
+## Production workflow: strictly one weapon at a time
+
+Order: preparation, modelling, textures and materials, animations, integration,
+verification, validation. Never produce several weapons in parallel, never
+produce spritesheets or weapon grids, never group several weapons in one model
+or one image, never replace a weapon by an icon or a plane.
+
+A weapon is ticked as complete only when every applicable checklist item is
+ticked and verified. A non-applicable sub-item is marked explicitly `N/A` with
+a justification, never ticked as if the deliverable existed. Never tick on
+the mere existence of a file.
+
+## Pull request tracking
+
+One weapon = one branch `agent/feat/weapon-<slug>` = one pull request to `main`.
+Every weapon entry below carries a `PR:` line right under its title: the line
+stays `none yet` until a pull request is opened for that weapon, then it is
+updated with the pull request link and its state (`open`, `merged`, `closed`),
+together with the branch name. A weapon worked on outside the hourly run
+records its branch on the same line while no pull request is opened yet. The
+`PR:` line is updated in the same run that opens or updates the pull request,
+never left stale. A weapon paused at the owner's request carries a
+`Status: **paused**` line under its `PR:` line and is not resumed by any run
+until the owner asks for it.
+
+## Completion criteria for a weapon
+
+Every applicable point: individual model created and Blockbench source kept;
+export produced; silhouette and proportions in line with the art direction;
+textures created; materials applied and verified; UVs and textures checked;
+moving parts and pivots configured; applicable animations created; first
+person verified; third person verified; hand and component interactions
+verified; transitions and animation events verified; visual variants working
+according to the weapon scope; in-game loading and integration verified; no
+undocumented blocking problem; issue and catalogue updated.
+
+## Global completion criteria
+
+All 56 weapons present; every weapon has its model, textures and applicable
+animations; every weapon tested in first and third person; art conventions
+respected across the arsenal; rarity variants and configurable materials
+working; toilet paper, sauce and duck special cases implemented; resources
+integrated in the render pipeline; the catalogue and this issue reflect the
+real production state; no asset declared complete on the mere basis of its
+presence on disk.
+
+## Asset layout
+
+Following `docs/asset-pipeline.md` and `docs/weapons-production-rules.md`, the
+layout of every weapon is:
+
+- export: `public/assets/models/weapons/<slug>.glb`
+- Blockbench source: `public/assets/models/weapons/sources/<slug>.bbmodel`
+- weapon textures: `public/assets/textures/weapons/<slug>/<slug>.png`, plus one
+  atlas per rarity variant (`<slug>-<rarity>.png`) when the weapon carries
+  variant materials
+- preview: `public/assets/models/weapons/previews/<slug>.png`, 256×256 px PNG
+  rendered from the exported `.glb` with
+  `node tools/weapons/render-weapon-preview.mjs <slug>`
+- generated metadata: `public/assets/models/weapons/manifest.json`
+- naming: English, kebab-case, ASCII, stable slug shown in each entry below
+
+The tracking issue shows one row per weapon with its preview, its name and
+slug, its status, its role, its pull request and its checklist progress, then
+the detailed checklist of the weapon in a collapsible block.
+
+## Progress
+
+| Section                             | Done | Weapons | Checklist | Progress |
+| ----------------------------------- | ---- | ------- | --------- | -------- |
+| A. Assault rifles and battle rifles | 0/5  | 5       | 0 / 50    | 0.0%     |
+| B. Compact machine guns             | 0/3  | 3       | 0 / 30    | 0.0%     |
+| C. Shotguns                         | 0/4  | 4       | 0 / 40    | 0.0%     |
+| D. Sniper rifles                    | 0/4  | 4       | 0 / 40    | 0.0%     |
+| E. Machine guns                     | 0/3  | 3       | 0 / 30    | 0.0%     |
+| F. Pistols and revolvers            | 0/5  | 5       | 0 / 50    | 0.0%     |
+| G. Heavy weapons                    | 0/5  | 5       | 0 / 50    | 0.0%     |
+| H. Melee weapons                    | 0/2  | 2       | 0 / 18    | 0.0%     |
+| I. Explosives and projectiles       | 0/7  | 7       | 0 / 70    | 0.0%     |
+| J. Humorous and special weapons     | 0/18 | 18      | 4 / 193   | 0.0%     |
+
+## A. Assault rifles and battle rifles
+
+- [ ] **1. Assault rifle** — `assault-rifle` — Modular 30-round assault rifle, the baseline automatic primary
+  - PR: #113 (open) — branch `agent/feat/weapon-assault-rifle`; model, textures and 11 clips delivered, but the clips are weapon-only: to be redone with the character rig (see « Character-based animations »), nothing verified in Blockbench or in game yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Detachable magazine animation (remove, grab, insert) verified
+- [ ] **2. Heavy assault rifle** — `heavy-assault-rifle` — Heavier assault rifle with a larger magazine, more recoil and slower handling
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Detachable magazine animation (remove, grab, insert) verified
+- [ ] **3. Burst rifle** — `burst-rifle` — Assault rifle firing controlled bursts
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Detachable magazine animation (remove, grab, insert) verified
+- [ ] **4. Battle rifle** — `battle-rifle` — Full-power semi-automatic rifle for accurate long-range shots
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Detachable magazine animation (remove, grab, insert) verified
+- [ ] **5. Tactical carbine** — `tactical-carbine` — Short, light carbine with quick handling for close quarters
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Detachable magazine animation (remove, grab, insert) verified
+
+## B. Compact machine guns
+
+- [ ] **6. Compact machine gun** — `compact-machine-gun` — Light machine gun with a high fire rate and a small magazine
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Detachable magazine animation (remove, grab, insert) verified
+- [ ] **7. High-capacity machine gun** — `high-capacity-machine-gun` — Machine gun built around an oversized magazine for sustained fire
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Detachable magazine animation (remove, grab, insert) verified
+- [ ] **8. Suppressed machine gun** — `suppressed-machine-gun` — Machine gun whose suppressor keeps shots quiet and the muzzle flash small
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Detachable magazine animation (remove, grab, insert) verified
+
+## C. Shotguns
+
+- [ ] **9. Shotgun** — `shotgun` — Pump-action shotgun firing a spread of pellets
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Pump action and shell loading animation verified
+- [ ] **10. Double-barrel shotgun** — `double-barrel-shotgun` — Break-open two-shot shotgun: heavy close-range burst, slow reload
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Break-open reload animation verified
+- [ ] **11. Semi-automatic shotgun** — `semi-automatic-shotgun` — Magazine-fed shotgun firing as fast as the trigger is pulled
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Shell-by-shell loading animation verified
+- [ ] **12. Automatic shotgun** — `automatic-shotgun` — Full-auto shotgun fed by a drum magazine
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Detachable magazine animation (remove, grab, insert) verified
+
+## D. Sniper rifles
+
+- [ ] **13. Semi-automatic sniper rifle** — `semi-automatic-sniper-rifle` — Scoped semi-automatic sniper rifle for mid and long range
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Detachable magazine animation (remove, grab, insert) verified
+- [ ] **14. Bolt-action rifle** — `bolt-action-rifle` — Bolt-action rifle with high single-shot damage and a slow bolt cycle
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Bolt cycle animation verified
+- [ ] **15. Anti-materiel rifle** — `anti-materiel-rifle` — Heavy anti-materiel rifle with a scope and a bipod
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Detachable magazine animation (remove, grab, insert) verified
+- [ ] **16. Heavy sniper rifle** — `heavy-sniper-rifle` — Heavy scoped sniper rifle: maximum precision damage, very slow to handle
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Detachable magazine animation (remove, grab, insert) verified
+
+## E. Machine guns
+
+- [ ] **17. High-rate machine gun** — `high-rate-machine-gun` — Machine gun built for volume of fire, wider spread
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Detachable magazine animation (remove, grab, insert) verified
+- [ ] **18. Belt-fed machine gun** — `belt-fed-machine-gun` — Belt-fed machine gun with a long ammo belt and a long reload
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Ammo belt or ammo box feed animation verified
+- [ ] **19. Heavy machine gun** — `heavy-machine-gun` — Heavy machine gun on a bipod: high damage, heavy movement penalty
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Ammo belt or ammo box feed animation verified
+
+## F. Pistols and revolvers
+
+- [ ] **20. Pistol** — `pistol` — Standard semi-automatic sidearm
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Detachable magazine animation (remove, grab, insert) verified
+- [ ] **21. Semi-automatic pistol** — `semi-automatic-pistol` — Faster-cycling semi-automatic sidearm
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Detachable magazine animation (remove, grab, insert) verified
+- [ ] **22. Magnum revolver** — `magnum-revolver` — Six-shot revolver: heavy damage per round, slow reload
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Cylinder handling animation (open, extract, load, close) verified
+- [ ] **23. Double pistol** — `double-pistol` — Pair of pistols fired in alternating shots
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Detachable magazine animation (remove, grab, insert) verified
+- [ ] **24. Compact pistol** — `compact-pistol` — Small, fast-handling backup pistol
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Detachable magazine animation (remove, grab, insert) verified
+
+## G. Heavy weapons
+
+- [ ] **25. Rocket launcher** — `rocket-launcher` — Shoulder rocket launcher with explosive splash damage
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Rocket reload animation verified
+- [ ] **26. Rotary grenade launcher** — `rotary-grenade-launcher` — Revolving drum grenade launcher, one grenade per chamber
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Drum handling animation verified
+- [ ] **27. Flamethrower** — `flamethrower` — Fuel-tank sprayer projecting a short-range flame stream
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Fuel tank handling and refuel animation verified
+- [ ] **28. Energy weapon** — `energy-weapon` — Energy weapon powered by rechargeable energy cells
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Energy cell handling and recharge animation verified
+- [ ] **29. Minigun** — `minigun` — Spinning multi-barrel minigun with a very high fire rate
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Ammo belt or ammo box feed animation verified
+
+## H. Melee weapons
+
+- [ ] **30. Knife** — `knife` — Melee knife: fast swing, short reach
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+- [ ] **31. Baseball bat** — `baseball-bat` — Melee baseball bat: slower swing, wider knockback
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+
+## I. Explosives and projectiles
+
+- [ ] **32. Explosive grenade launcher** — `explosive-grenade-launcher` — Single-shot grenade launcher with a larger blast
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Breech loading animation verified
+- [ ] **33. Smoke grenade** — `smoke-grenade` — Thrown smoke grenade that conceals an area
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] World behaviour (fuse, smoke, flash, fire, stick) verified
+- [ ] **34. Flashbang** — `flashbang` — Thrown flashbang that blinds enemies near the impact
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] World behaviour (fuse, smoke, flash, fire, stick) verified
+- [ ] **35. Molotov cocktail** — `molotov-cocktail` — Thrown bottle that ignites a fire area on impact
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] World behaviour (fuse, smoke, flash, fire, stick) verified
+- [ ] **36. Sticky bomb** — `sticky-bomb` — Thrown bomb that sticks to what it touches, then explodes
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] World behaviour (fuse, smoke, flash, fire, stick) verified
+- [ ] **37. Remote explosive** — `remote-explosive` — Placed explosive detonated remotely
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Remote detonation behaviour verified
+- [ ] **38. Shuriken** — `shuriken` — Thrown shuriken: fast and silent
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Throw animation and flight behaviour verified
+
+## J. Humorous and special weapons
+
+- [ ] **39. Toilet paper launcher** — `toilet-paper-launcher` — Launcher firing a paper roll that unrolls in flight and wraps the target
+  - PR: none yet — WIP on branch `agent/feat/weapon-toilet-paper-launcher` (commit cc6d4e7: model rebuilt clean on 85 cubes / 15 groups with a 128x128 atlas, 5 rarity paper atlases, 11 clips `idle/equip/unequip/fire/reload/inspect` + `tp_*` in source and `.glb`, roll projectile source + `.glb` with `spin/unroll/wrap` clips and its 5 rarity atlases, `ASSET_IDS.WEAPON_TOILET_PAPER_LAUNCHER` / `WEAPON_TOILET_PAPER_ROLL` registered, `docs/weapons-production-rules.md`; tests, lint and format green. Not verified in Blockbench/game yet, no gameplay animation system to drive the clips)
+  - [x] Blockbench model created and editable source saved
+  - [x] Model exported and integrated
+  - [x] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [x] Toilet paper roll projectile model created
+  - [ ] Roll unrolling animation in flight verified
+  - [ ] Roll paper variant system (common to legendary) applied to the roll, the projectile, the unrolled paper and the wrap effect
+  - [ ] Collision and wrapping effect verified
+- [ ] **40. Toilet paper roller** — `toilet-paper-roller` — Winding roller that wraps paper strips around the target
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Roll and winding mechanism verified
+  - [ ] Winding animation verified
+  - [ ] Paper strips visible on the target verified
+  - [ ] Paper variant materials shared with the toilet paper launcher
+- [ ] **41. Fly swatter** — `fly-swatter` — Melee fly swatter with a comedic swing
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+- [ ] **42. Plunger launcher** — `plunger-launcher` — Launcher firing plungers that stick to what they hit
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Plunger projectile and sticking behaviour verified
+- [ ] **43. Water balloon launcher** — `water-balloon-launcher` — Launcher firing water balloons that splash on impact
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Balloon projectile and splash behaviour verified
+- [ ] **44. Magic wand** — `magic-wand` — Wand with a sparkling magic effect on use
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Wand use animation and magic effect verified
+- [ ] **45. Banana launcher** — `banana-launcher` — Launcher firing bananas that leave a peel behind
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Banana projectile and peel behaviour verified
+- [ ] **46. Drain unclogger cannon** — `drain-unclogger-cannon` — Unclogger cannon firing a plunger-like projectile
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Projectile and impact behaviour verified
+- [ ] **47. Sauce launcher** — `sauce-launcher` — Sauce launcher with selectable sauces, each with its own on-hit effect
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Sauce system implemented (cheese, ketchup, mayonnaise, mustard, barbecue, hot sauce, green sauce)
+  - [ ] Sauce effects implemented: hot sauce burn damage over time on hit enemies, green sauce makes monsters passive for 2s (single-player only), cheese sauce slows enemies (sticky slow), ketchup small splash area that also hits close neighbours, mustard weaker slow with longer duration, mayonnaise slip effect (reduced accuracy), barbecue smoke cloud that hinders aiming
+  - [ ] Sauce liquid materials, projectile colours and impacts verified
+  - [ ] System extensible to new sauces without redoing the weapon model
+- [ ] **48. Ketchup launcher** — `ketchup-launcher` — Ketchup launcher with its own model, sharing the sauce liquid and impact resources
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Own weapon model, distinct from the sauce launcher
+  - [ ] Liquid, projectile, impact and particle resources shared with the sauce launcher
+- [ ] **49. Snowball launcher** — `snowball-launcher` — Launcher firing snowballs
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Balloon projectile and splash behaviour verified
+- [ ] **50. Confetti cannon** — `confetti-cannon` — Cannon firing a burst of confetti
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Projectile and impact behaviour verified
+- [ ] **51. Fart cannon** — `fart-cannon` — Cannon firing gas projectiles
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Projectile and impact behaviour verified
+- [ ] **52. Duck launcher** — `duck-launcher` — Launcher firing rubber ducks that bounce, land and stay on the ground
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Independent duck model created
+  - [ ] Launch animation, trajectory and rotation verified
+  - [ ] Collision reaction and presence on the ground after impact verified
+  - [ ] Configurable lifetime and simultaneous duck limit verified
+  - [ ] Clean removal at end of life or over limit verified
+- [ ] **53. Shrink ray cannon** — `shrink-ray-cannon` — Ray cannon that shrinks what it hits
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Projectile and impact behaviour verified
+- [ ] **54. Propulsion cannon** — `propulsion-cannon` — Cannon whose blast propels the player or the targets
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Projectile and impact behaviour verified
+- [ ] **55. Disco ray** — `disco-ray` — Ray weapon with a dancing disco effect
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Projectile and impact behaviour verified
+- [ ] **56. Bubble gun** — `bubble-gun` — Gun firing floating bubble projectiles
+  - PR: none yet
+  - [ ] Blockbench model created and editable source saved
+  - [ ] Model exported and integrated
+  - [ ] Textures created
+  - [ ] Materials applied and verified
+  - [ ] First-person animations created and verified
+  - [ ] Third-person animations created and verified
+  - [ ] Hand and component interactions verified
+  - [ ] In-game loading and tests validated
+  - [ ] Visual variants and rarities configured if applicable
+  - [ ] Bubble projectiles verified
+
+## Catalogue correspondence (owner's French list → English slug)
+
+| #   | Owner catalogue                     | Slug                          |
+| --- | ----------------------------------- | ----------------------------- |
+| 1   | Fusil d'assaut classique            | `assault-rifle`               |
+| 2   | Fusil d'assaut lourd                | `heavy-assault-rifle`         |
+| 3   | Fusil à rafale                      | `burst-rifle`                 |
+| 4   | Fusil de combat                     | `battle-rifle`                |
+| 5   | Carabine tactique                   | `tactical-carbine`            |
+| 6   | Mitrailleuse classique              | `compact-machine-gun`         |
+| 7   | Mitrailleuse grande capacité        | `high-capacity-machine-gun`   |
+| 8   | Mitrailleuse silencieuse            | `suppressed-machine-gun`      |
+| 9   | Fusil à pompe                       | `shotgun`                     |
+| 10  | Fusil à double canon                | `double-barrel-shotgun`       |
+| 11  | Fusil semi-automatique              | `semi-automatic-shotgun`      |
+| 12  | Fusil automatique                   | `automatic-shotgun`           |
+| 13  | Fusil de précision semi-automatique | `semi-automatic-sniper-rifle` |
+| 14  | Fusil à verrou                      | `bolt-action-rifle`           |
+| 15  | Fusil anti-matériel                 | `anti-materiel-rifle`         |
+| 16  | Fusil de précision lourd            | `heavy-sniper-rifle`          |
+| 17  | Mitrailleuse haute cadence          | `high-rate-machine-gun`       |
+| 18  | Mitrailleuse à bande                | `belt-fed-machine-gun`        |
+| 19  | Mitrailleuse lourde                 | `heavy-machine-gun`           |
+| 20  | Pistolet classique                  | `pistol`                      |
+| 21  | Pistolet semi-automatique           | `semi-automatic-pistol`       |
+| 22  | Revolver Magnum                     | `magnum-revolver`             |
+| 23  | Pistolet double                     | `double-pistol`               |
+| 24  | Pistolet compact                    | `compact-pistol`              |
+| 25  | Lance-roquettes                     | `rocket-launcher`             |
+| 26  | Lance-grenades rotatif              | `rotary-grenade-launcher`     |
+| 27  | Lance-flammes                       | `flamethrower`                |
+| 28  | Arme énergétique                    | `energy-weapon`               |
+| 29  | Minigun                             | `minigun`                     |
+| 30  | Couteau                             | `knife`                       |
+| 31  | Batte de baseball                   | `baseball-bat`                |
+| 32  | Lance-grenade explosive             | `explosive-grenade-launcher`  |
+| 33  | Grenade fumigène                    | `smoke-grenade`               |
+| 34  | Grenade aveuglante                  | `flashbang`                   |
+| 35  | Cocktail incendiaire                | `molotov-cocktail`            |
+| 36  | Bombe adhésive                      | `sticky-bomb`                 |
+| 37  | Explosif à distance                 | `remote-explosive`            |
+| 38  | Shuriken                            | `shuriken`                    |
+| 39  | Lanceur de PQ                       | `toilet-paper-launcher`       |
+| 40  | Enrouleur de PQ                     | `toilet-paper-roller`         |
+| 41  | Tapette à mouche                    | `fly-swatter`                 |
+| 42  | Lance-ventouse                      | `plunger-launcher`            |
+| 43  | Lance-ballon d'eau                  | `water-balloon-launcher`      |
+| 44  | Baguette                            | `magic-wand`                  |
+| 45  | Lance-banane                        | `banana-launcher`             |
+| 46  | Canon déboucheur                    | `drain-unclogger-cannon`      |
+| 47  | Lance-sauce                         | `sauce-launcher`              |
+| 48  | Lance-ketchup                       | `ketchup-launcher`            |
+| 49  | Lance-boule de neige                | `snowball-launcher`           |
+| 50  | Canon à confettis                   | `confetti-cannon`             |
+| 51  | Canon à pets                        | `fart-cannon`                 |
+| 52  | Lance-canard                        | `duck-launcher`               |
+| 53  | Canon rétrécissant                  | `shrink-ray-cannon`           |
+| 54  | Canon à propulsion                  | `propulsion-cannon`           |
+| 55  | Rayon disco                         | `disco-ray`                   |
+| 56  | Pistolet à bulles                   | `bubble-gun`                  |
