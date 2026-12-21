@@ -64,9 +64,14 @@ const PLACEMENT_FIELDS = Object.freeze([
 
 const TILES_FIELDS = Object.freeze(['width', 'depth'])
 const RANGE_FIELDS = Object.freeze(['min', 'max'])
-const CHEST_SPOT_FIELDS = Object.freeze(['min', 'max', 'inset'])
-const ROOF_FIELDS = Object.freeze(['expand', 'thickness'])
-const BAND_ROOF_FIELDS = Object.freeze(['expand', 'thickness', 'bands'])
+const CHEST_SPOT_FIELDS = Object.freeze(['min', 'max', 'inset', 'centerGap'])
+const ROOF_FIELDS = Object.freeze(['expand', 'thickness', 'beforeDecor'])
+const BAND_ROOF_FIELDS = Object.freeze([
+  'expand',
+  'thickness',
+  'bands',
+  'beforeDecor',
+])
 const BAND_FIELDS = Object.freeze(['strip', 'middle', 'overhang'])
 const EXPAND_FIELDS = Object.freeze(['width', 'depth'])
 
@@ -152,7 +157,14 @@ function readChestSpots(raw, label) {
     raw.inset === undefined
       ? 0
       : readBoundedNumber(raw.inset, `${label} inset`, { minimum: 0 })
-  return Object.freeze({ min, max, inset })
+  // Legacy `buildLab` chest spots: the Z offset is not drawn around the
+  // centre but on one side of it, alternating by spot index (`-1` for the
+  // first, `+1` for the second) between `centerGap` and the body edge inset.
+  const centerGap =
+    raw.centerGap === undefined
+      ? 0
+      : readBoundedNumber(raw.centerGap, `${label} centerGap`, { minimum: 0 })
+  return Object.freeze({ min, max, inset, centerGap })
 }
 
 /**
@@ -235,6 +247,13 @@ function readRoofExpand(raw, label) {
   })
 }
 
+function readRoofFlag(value, label) {
+  if (typeof value !== 'boolean') {
+    throw new TypeError(`${label} beforeDecor must be a boolean`)
+  }
+  return value
+}
+
 /**
  * Read the optional roof of a building definition: either the legacy single
  * slab (`{ expand, thickness }`, `kind: 'slab'`) grown by `expand` over the
@@ -242,6 +261,12 @@ function readRoofExpand(raw, label) {
  * `kind: 'bands'`) — the skylight strips of `buildWarehouse` (`strip`, the
  * narrower `middle` strip, and the `overhang` past the body edge). A definition
  * without roof (the ruin) returns null.
+ *
+ * `beforeDecor` places the roof colliders right after the wall colliders and
+ * before the decor colliders, the emission order of the legacy house, bunker
+ * and tower builders (roof slab first, then parapets / chimney / roof plots).
+ * Without it the roof comes after the decor, like the legacy warehouse
+ * (pillars, then skylight bands) and lab (partitions, then roof).
  */
 function readRoof(definition) {
   const raw = definition.structural.roof
@@ -256,8 +281,15 @@ function readRoof(definition) {
     minimum: 0,
     exclusiveMinimum: true,
   })
+  const beforeDecor =
+    raw.beforeDecor === undefined ? false : readRoofFlag(raw.beforeDecor, label)
   if (!banded) {
-    return Object.freeze({ kind: ROOF_KINDS.SLAB, expand, thickness })
+    return Object.freeze({
+      kind: ROOF_KINDS.SLAB,
+      expand,
+      thickness,
+      beforeDecor,
+    })
   }
 
   assertPlainObject(raw.bands, `${label} bands`)
@@ -266,6 +298,7 @@ function readRoof(definition) {
     kind: ROOF_KINDS.BANDS,
     expand,
     thickness,
+    beforeDecor,
     strip: readBoundedNumber(raw.bands.strip, `${label} bands strip`, {
       minimum: 0,
       exclusiveMinimum: true,
@@ -535,14 +568,21 @@ function createRoofColliders(roof, bounds) {
 }
 
 /**
- * Colliders of a building instance: the wall segments cut around the rolled
- * openings, the decor boxes rolled by the building modules, then the optional
- * solid roof from `structural.roof`.
+ * Colliders of a building instance, in the legacy emission order: the wall
+ * segments cut around the rolled openings, the optional solid roof from
+ * `structural.roof` (before or after the decor depending on `beforeDecor`),
+ * and the decor boxes rolled by the building modules.
  */
 function createBuildingColliders(definition, roof, bounds, openings, decor) {
   const colliders = createWallColliders(definition, bounds, openings)
+  const roofFirst = roof !== null && roof.beforeDecor
+  if (roofFirst) {
+    for (const collider of createRoofColliders(roof, bounds)) {
+      colliders.push(collider)
+    }
+  }
   for (const collider of decor.colliders) colliders.push(collider)
-  if (roof !== null) {
+  if (roof !== null && !roofFirst) {
     for (const collider of createRoofColliders(roof, bounds)) {
       colliders.push(collider)
     }
@@ -574,11 +614,14 @@ function createChestSpots(definition, chestSpots, rng, bounds) {
     index < drawInt(rng, chestSpots.min, chestSpots.max);
     index++
   ) {
-    spots.push({
-      x: bounds.x + rng.range(-spanX, spanX),
-      z: bounds.z + rng.range(-spanZ, spanZ),
-      inside: true,
-    })
+    const x = bounds.x + rng.range(-spanX, spanX)
+    const z =
+      chestSpots.centerGap > 0
+        ? bounds.z +
+          (index % 2 === 0 ? -1 : 1) *
+            rng.range(chestSpots.centerGap, spanZ)
+        : bounds.z + rng.range(-spanZ, spanZ)
+    spots.push({ x, z, inside: true })
   }
   return spots
 }
@@ -793,7 +836,7 @@ export class WorldGenerator {
         placement.openings === null
           ? []
           : rollOpenings(placement.openings, rng, { width, depth })
-      const decor = createBuildingDecor(definition, rng, bounds)
+      const decor = createBuildingDecor(definition, rng, bounds, roof)
       const structureColliders = createBuildingColliders(
         definition,
         roof,

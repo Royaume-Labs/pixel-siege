@@ -1,321 +1,374 @@
-#!/usr/bin/env node
 /**
- * Dev script (never shipped): regenerates the legacy world parity fixtures.
+ * Dev script (not shipped): regenerate the legacy world-parity fixtures.
  *
- * It reads `legacy/pixel-siege-3d.html` without modifying it, extracts the real
- * world-generation code (`hashSeed`, `makeRng`, `shadeHex`, `THEMES`,
- * `themeFor`, `worldBox`, `clearWorld`, `buildWallSide`, `buildingFloor`,
- * `sideOpenings`, the six `build*` builders, the seven `prop*` builders,
- * `genWorld` and `tileRoad`) and runs `genWorld(seedInput)` in a `node:vm`
- * context with a minimal THREE / DOM stub. The stub only fakes meshes,
- * materials, groups and the visual-only helpers (`applyTheme`,
- * `makeGroundTexture`, `prerenderMinimap`): it never changes arithmetic and
- * never touches the seeded draw stream.
+ *   npm run fixtures:legacy-world
  *
- * Two controlled patches are injected in the extracted sources:
- * - the body of `makeRng`'s generator reports every drawn float to a recorder
- *   (draw count and sequence hash, the draw-order check of §21);
- * - `genWorld` calls a hook right after the building loop (`const free=[];`)
- *   so the fixtures snapshot the world as it is once the buildings exist, the
- *   only part of generation migrated so far (props belong to #9, border
- *   colliders to #14).
- * `Math.random` is replaced inside the vm only (it only feeds colours and
- * prop visuals) so fixtures are reproducible.
+ * It reads `legacy/pixel-siege-3d.html` without modifying it, extracts the
+ * world-generation code of the legacy game (seed, theme, the `WORLD` section
+ * from `const T=2.5, MAP=64` to `tileRoad`) and evaluates it in a `node:vm`
+ * context with a minimal THREE / DOM stub, so the real legacy `genWorld()` is
+ * what produces the fixtures under `src/game/world/__fixtures__/legacy-worlds/`.
  *
- * Usage: `npm run fixtures:legacy-world`
+ * The stub never changes arithmetic or a seeded draw:
+ * - `THREE` / `MAT` / `EMIT` / `BOXG` / `scene` only record nothing visible;
+ * - `applyTheme`, `makeGroundTexture` and `prerenderMinimap` are no-ops;
+ * - `Math.random` is replaced inside the vm only with a fixed function, since
+ *   the legacy uses it for colours only (`shadeHex` in `buildWallSide`,
+ *   `MOC_rngWood`), never through the seeded stream;
+ * - `makeRng` is wrapped to count the seeded draws and hash the drawn
+ *   sequence (FNV-1a over the 64-bit float representation of every draw).
+ *
+ * The one hook added to the legacy source is a snapshot call placed right
+ * after the building loop and before the accessory pass (`__onBuildingsDone`):
+ * it records where the building colliders end and the occupancy grid the
+ * generator has to reproduce today (the accessories from #9 and the border
+ * colliders from #14 are not migrated yet).
+ *
+ * Fixture layout (one JSON file per input):
+ * - `input`: raw seed input submitted to `genWorld`;
+ * - `seedStr`, `seed`, `theme`: what the legacy normalized and derived;
+ * - `builtKinds`, `structures`: legacy building pool order and `WORLD.structures`;
+ * - `spawn`, `chestSpots`;
+ * - `occupancy`: final grid (`64 × 64` row-major, one digit per tile);
+ * - `occupancyAfterBuildings`: grid right after the building loop;
+ * - `sections`: collider index ranges (`border`, `buildings`, `props`);
+ * - `colliders`: legacy colliders in emission order, compact 15-element rows
+ *   `[kind, minx, maxx, miny, maxy, minz, maxz, alive, solid, hp, maxhp,
+ *   destructible, explosive, score, map]`;
+ * - `props`: the legacy prop lists (`barrels`, `crates`, `lamps`);
+ * - `rng`: seeded draw count and sequence hash after `genWorld` returned.
  */
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 
-import { THEMES } from '../src/game/data/themes.js'
-import {
-  compactOccupancy,
-  createDrawRecorder,
-  snapshotColliders,
-} from '../src/game/world/legacy-parity.test-helper.js'
+import { Color } from 'three'
 
-const LEGACY_URL = new URL('../legacy/pixel-siege-3d.html', import.meta.url)
-const FIXTURES_DIR = new URL(
-  '../src/game/world/__fixtures__/legacy-worlds/',
-  import.meta.url,
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+export const LEGACY_PATH = join(ROOT, 'legacy', 'pixel-siege-3d.html')
+const OUTPUT_DIR = join(
+  ROOT,
+  'src',
+  'game',
+  'world',
+  '__fixtures__',
+  'legacy-worlds',
 )
 
-/** Fixed seed set of the parity fixtures (one entry per committed file). */
-export const FIXTURE_CASES = Object.freeze([
-  { id: 'royaume', input: 'ROYAUME' },
-  // Empty input: legacy normalization falls back to the default seed.
-  { id: 'default-empty', input: '' },
-  // Lowercase and longer than 16 characters: `royaume-extra-long-seed`
-  // normalizes to `ROYAUME-EXTRA-LO`.
-  { id: 'lowercase-long', input: 'royaume-extra-long-seed' },
-  // One seed per non-default theme, picked with `themeFor(seed)`.
-  { id: 'theme-neon', input: 'ALPHA' },
-  { id: 'theme-boreal', input: 'DELTA' },
-  { id: 'theme-toxic', input: 'BRAVO' },
-  // Extra plain seeds to widen the snapshot coverage.
-  { id: 'extra-papa', input: 'PAPA' },
-  { id: 'extra-sierra', input: 'SIERRA' },
+/**
+ * Fixed seeds of the parity fixtures: the default seed, the empty input, a
+ * lowercase input longer than 16 characters (normalization), and one seed per
+ * theme of the legacy `THEMES` table (`theme-ruins` is not `ROYAUME`).
+ */
+const FIXTURE_SEEDS = Object.freeze([
+  { name: 'royaume', input: 'ROYAUME' },
+  { name: 'empty-input', input: '' },
+  { name: 'lowercase-long', input: 'royaume-des-ombres-99' },
+  { name: 'theme-ruins', input: 'TEMPETE' },
+  { name: 'theme-desert', input: 'FORTERESSE' },
+  { name: 'theme-neon', input: 'CITADELLE' },
+  { name: 'theme-boreal', input: 'BASTION' },
+  { name: 'theme-toxic', input: 'LANCE' },
 ])
 
-function readLegacySource() {
-  return readFileSync(fileURLToPath(LEGACY_URL), 'utf8')
-}
+/** Markers of the legacy slices the harness extracts. */
+const SLICES = Object.freeze([
+  ['const TAU=Math.PI*2;', 'const $=id=>document.getElementById(id);'],
+  ['function mulberry32(a)', 'function makeNoise(rng)'],
+  ['const THEMES=[', '/* ================= DIFFICULTÉ'],
+  [
+    'const T=2.5, MAP=64, HALF=MAP*T/2;',
+    'function tileRoad(i){ return (i+0.5-MAP/2)*T; }',
+    true,
+  ],
+])
 
-function extractBetween(source, startMarker, endMarker) {
+/** Legacy anchor of the accessory pass, where the building snapshot is taken. */
+const BUILDINGS_DONE_ANCHOR = '  // accessoires sur cases libres (occupation 0)'
+
+function sliceLegacy(source, startMarker, endMarker, includeEnd = false) {
   const start = source.indexOf(startMarker)
   if (start === -1) throw new Error(`Legacy marker not found: ${startMarker}`)
   const end = source.indexOf(endMarker, start)
   if (end === -1) throw new Error(`Legacy marker not found: ${endMarker}`)
-  return source.slice(start, end + endMarker.length)
+  const stop = includeEnd ? end + endMarker.length : end
+  return source.slice(start, stop)
 }
 
-/** Extract a function declaration, matching braces outside strings/comments. */
-function extractFunction(source, signature) {
-  const start = source.indexOf(signature)
-  if (start === -1) throw new Error(`Legacy function not found: ${signature}`)
-  let depth = 0
-  let quote = null
-  for (let index = start; index < source.length; index += 1) {
-    const char = source[index]
-    if (quote) {
-      if (char === '\\') index += 1
-      else if (char === quote) quote = null
-      continue
-    }
-    if (char === "'" || char === '"' || char === '`') quote = char
-    else if (char === '{') depth += 1
-    else if (char === '}') {
-      depth -= 1
-      if (depth === 0) return source.slice(start, index + 1)
-    }
+/** Minimal THREE stub: meshes only need position / scale / rotation / userData. */
+class Vector3Stub {
+  constructor(x = 0, y = 0, z = 0) {
+    this.x = x
+    this.y = y
+    this.z = z
   }
-  throw new Error(`Unterminated legacy function: ${signature}`)
-}
 
-function replaceOnce(source, marker, replacement) {
-  const parts = source.split(marker)
-  if (parts.length !== 2) {
-    throw new Error(`Legacy marker expected once: ${marker}`)
+  set(x, y, z) {
+    this.x = x
+    this.y = y
+    this.z = z
+    return this
   }
-  return parts[0] + replacement + parts[1]
 }
 
-/** Build the vm script from the legacy source, with the recorder patches. */
-function buildLegacyScript() {
-  const source = readLegacySource()
+class Object3DStub {
+  constructor() {
+    this.position = new Vector3Stub()
+    this.scale = new Vector3Stub(1, 1, 1)
+    this.rotation = new Vector3Stub()
+    this.userData = {}
+    this.children = []
+  }
 
-  let makeRng = extractFunction(source, 'function makeRng(seed){')
-  makeRng = replaceOnce(
-    makeRng,
-    'return ((t^(t>>>14))>>>0)/4294967296;};',
-    'const __draw=((t^(t>>>14))>>>0)/4294967296;__recordDraw(__draw);return __draw;};',
-  )
+  add(child) {
+    this.children.push(child)
+    return this
+  }
 
-  let world = extractBetween(
-    source,
-    'const T=2.5, MAP=64, HALF=MAP*T/2;',
-    'function tileRoad(i){ return (i+0.5-MAP/2)*T; }',
-  )
-  world = replaceOnce(
-    world,
-    'const free=[];',
-    [
-      'if(typeof __onAfterBuildings==="function"){',
-      '  __onAfterBuildings({',
-      '    colliders: WORLD.colliders.slice(),',
-      '    chestSpots: WORLD.chestSpots.slice(),',
-      '    builtKinds: builtKinds.slice(),',
-      '    structures: WORLD.structures.map(function(s){ return {kind:s.kind,cx:s.cx,cz:s.cz,w:s.w,d:s.d}; }),',
-      '    occupancy: WORLD.occ,',
-      '  });',
-      '}',
-      'const free=[];',
-    ].join('\n  '),
-  )
-
-  return [
-    "'use strict';",
-    'const BOXG=new THREE.BoxGeometry(1,1,1);',
-    'const MATCACHE={};',
-    extractFunction(source, 'function MAT(hex,opts){'),
-    extractFunction(source, 'function EMIT(hex){'),
-    extractBetween(
-      source,
-      'const TAU=Math.PI*2;',
-      'const $=id=>document.getElementById(id);',
-    ),
-    extractBetween(source, 'function hashSeed(str){', 'return h>>>0;}'),
-    makeRng,
-    extractFunction(source, 'function shadeHex(hex,f){'),
-    extractBetween(
-      source,
-      'const THEMES=[',
-      'function themeFor(seed){ return THEMES[seed%THEMES.length]; }',
-    ),
-    'let fogMul=1;',
-    world,
-    ';globalThis.__genWorld = genWorld;',
-  ].join('\n')
+  remove(child) {
+    this.children = this.children.filter((entry) => entry !== child)
+    return this
+  }
 }
 
-const LEGACY_SCRIPT = buildLegacyScript()
-
-/** Minimal THREE stub: meshes, geometries, materials and groups only. */
-const THREE_STUB = {
-  BoxGeometry: class {},
-  PlaneGeometry: class {},
-  CylinderGeometry: class {},
-  DodecahedronGeometry: class {},
-  MeshLambertMaterial: class {},
-  MeshBasicMaterial: class {},
-  Group: class {
-    constructor() {
-      this.position = { set() {} }
-      this.rotation = { x: 0, y: 0, z: 0 }
-      this.userData = {}
-    }
-    add() {}
-    remove() {}
-  },
-  Mesh: class {
-    constructor() {
-      this.position = { set() {} }
-      this.scale = { set() {} }
-      this.rotation = { x: 0, y: 0, z: 0 }
-      this.userData = {}
-    }
-  },
-  Color: class {
-    constructor(hex) {
-      this.hex = hex
-    }
-    multiplyScalar() {
-      return this
-    }
-    getHex() {
-      return this.hex
-    }
-  },
+class MeshStub extends Object3DStub {
+  constructor(geometry, material) {
+    super()
+    this.geometry = geometry
+    this.material = material
+  }
 }
 
-/**
- * Run the real legacy `genWorld(seedInput)` in an isolated vm context.
- *
- * @param {string} seedInput Raw seed submitted to the legacy generator.
- * @returns {{ afterBuildings: object, afterProps: object }}
- */
-export function runLegacyWorld(seedInput) {
-  const recorder = createDrawRecorder()
-  let snapshot = null
+class GeometryStub {
+  constructor(...args) {
+    this.args = args
+  }
+}
 
-  const sandbox = {
+const THREE_STUB = Object.freeze({
+  Color,
+  Group: Object3DStub,
+  Mesh: MeshStub,
+  BoxGeometry: GeometryStub,
+  PlaneGeometry: GeometryStub,
+  CylinderGeometry: GeometryStub,
+  DodecahedronGeometry: GeometryStub,
+  MeshLambertMaterial: GeometryStub,
+  MeshBasicMaterial: GeometryStub,
+})
+
+const PRELUDE = `
+Math.random = () => 0.25;
+var __track = { count: 0, hash: 2166136261 >>> 0 };
+var __float = new Float64Array(1);
+var __bits = new Uint32Array(__float.buffer);
+var __buildingSnapshot = null;
+function __record(value) {
+  __track.count += 1;
+  __float[0] = value;
+  var hash = Math.imul(__track.hash ^ __bits[0], 16777619);
+  __track.hash = Math.imul(hash ^ __bits[1], 16777619) >>> 0;
+}
+function __resetTrack() {
+  __track.count = 0;
+  __track.hash = 2166136261 >>> 0;
+  __buildingSnapshot = null;
+}
+function __onBuildingsDone(colliderCount, occ) {
+  __buildingSnapshot = { colliderCount: colliderCount, occ: Array.from(occ) };
+}
+var __legacyMakeRng = null;
+function __makeTrackedRng(seed) {
+  var base = __legacyMakeRng(seed);
+  var rng = function () {
+    var value = base();
+    __record(value);
+    return value;
+  };
+  rng.int = function (a, b) { return Math.floor(rng() * (b - a + 1)) + a; };
+  rng.pick = function (arr) { return arr[Math.floor(rng() * arr.length)]; };
+  rng.chance = function (p) { return rng() < p; };
+  rng.range = function (a, b) { return a + rng() * (b - a); };
+  rng.shuffle = function (arr) {
+    var copy = arr.slice();
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var current = copy[i];
+      copy[i] = copy[j];
+      copy[j] = current;
+    }
+    return copy;
+  };
+  return rng;
+}
+`
+
+/** Builds the vm context holding the extracted legacy world generation. */
+export function createLegacyContext(legacySource) {
+  let code = SLICES.map(([start, end, includeEnd]) =>
+    sliceLegacy(legacySource, start, end, includeEnd),
+  ).join('\n')
+
+  const anchor = code.indexOf(BUILDINGS_DONE_ANCHOR)
+  if (anchor === -1) {
+    throw new Error('Legacy accessory-pass anchor not found in the slice')
+  }
+  code =
+    code.slice(0, anchor) +
+    '__onBuildingsDone(WORLD.colliders.length, WORLD.occ);\n' +
+    code.slice(anchor)
+
+  const context = vm.createContext({
     THREE: THREE_STUB,
-    scene: { add() {}, remove() {} },
-    window: {},
-    document: { getElementById: () => ({}) },
-    applyTheme() {},
-    makeGroundTexture() {
-      return null
+    scene: new Object3DStub(),
+    MAT: () => new GeometryStub(),
+    EMIT: () => new GeometryStub(),
+    BOXG: new GeometryStub(),
+    shadeHex: (hex, factor) => {
+      const color = new Color(hex)
+      color.multiplyScalar(factor)
+      return color.getHex()
     },
-    prerenderMinimap() {},
-    __recordDraw(value) {
-      recorder.record(value)
-    },
-    __onAfterBuildings(state) {
-      snapshot = {
-        colliders: snapshotColliders(state.colliders),
-        chestSpots: state.chestSpots.map((spot) => ({ ...spot })),
-        builtKinds: [...state.builtKinds],
-        structures: state.structures.map((structure) => ({ ...structure })),
-        occupancy: compactOccupancy(state.occupancy),
-        rng: recorder.snapshot(),
-      }
-    },
-  }
-
-  const context = vm.createContext(sandbox)
-  // Visual-only calls (`shadeHex` variance, wood colours, prop jitter); the
-  // seeded stream never goes through `Math.random`.
-  vm.runInContext('Math.random = () => 0.5', context)
-  vm.runInContext(LEGACY_SCRIPT, context, {
-    filename: 'legacy-pixel-siege-world.mjs',
+    applyTheme: () => {},
+    makeGroundTexture: () => null,
+    prerenderMinimap: () => {},
+    console,
   })
-  const returned = vm.runInContext(
-    `JSON.stringify(__genWorld(${JSON.stringify(seedInput)}))`,
+
+  vm.runInContext(PRELUDE, context)
+  vm.runInContext(code, context)
+  vm.runInContext(
+    'var __legacyMakeRng = makeRng; makeRng = __makeTrackedRng;',
     context,
-    { filename: 'legacy-gen-world.mjs' },
   )
+  return context
+}
 
-  if (snapshot === null) {
-    throw new Error('Legacy genWorld never reached the after-buildings hook')
-  }
+const COLLIDER_FIELDS = Object.freeze([
+  'kind',
+  'minx',
+  'maxx',
+  'miny',
+  'maxy',
+  'minz',
+  'maxz',
+  'alive',
+  'solid',
+  'hp',
+  'maxhp',
+  'destructible',
+  'explosive',
+  'score',
+  'map',
+])
 
-  const world = vm.runInContext('WORLD', context)
-  const result = JSON.parse(returned)
+function encodeCollider(collider) {
+  return COLLIDER_FIELDS.map((field) => collider[field])
+}
+
+function encodeOccupancy(occupancy) {
+  return Array.from(occupancy).join('')
+}
+
+function propList(colliders, kind) {
+  return colliders
+    .filter((collider) => collider.kind === kind)
+    .map((collider) => ({
+      x: (collider.minx + collider.maxx) / 2,
+      z: (collider.minz + collider.maxz) / 2,
+    }))
+}
+
+function readLegacyWorld(context, input) {
+  vm.runInContext('__resetTrack()', context)
+  vm.runInContext(`genWorld(${JSON.stringify(input)})`, context)
+
+  const state = vm.runInContext(
+    '({ world: WORLD, snapshot: __buildingSnapshot, track: __track })',
+    context,
+  )
+  const { world, snapshot, track } = state
+  const colliders = Array.from(world.colliders)
+  const builtKinds = Array.from(world.builtKinds)
+  const structures = Array.from(world.structures)
+  const chestSpots = Array.from(world.chestSpots)
+  const spawn = { x: world.spawn.x, z: world.spawn.z }
+
   return {
-    result: { seed: result.seed, seedStr: result.seedStr, theme: result.theme.id },
-    afterBuildings: snapshot,
-    afterProps: {
-      spawn: { ...world.spawn },
-      props: {
-        barrels: snapshotColliders(world.barrelList),
-        crates: snapshotColliders(world.crateList),
-        lamps: world.lampPos.map((lamp) => ({ x: lamp.x, z: lamp.z })),
-      },
-      rng: recorder.snapshot(),
+    input,
+    seedStr: world.seedStr,
+    seed: world.seed,
+    theme: world.theme.id,
+    builtKinds,
+    structures: structures.map((structure) => ({ ...structure })),
+    spawn,
+    chestSpots: chestSpots.map((spot) => ({ ...spot })),
+    occupancy: encodeOccupancy(world.occ),
+    occupancyAfterBuildings: encodeOccupancy(snapshot.occ),
+    sections: {
+      border: [0, 4],
+      buildings: [4, snapshot.colliderCount],
+      props: [snapshot.colliderCount, colliders.length],
+    },
+    colliders: colliders.map(encodeCollider),
+    props: {
+      barrels: propList(colliders, 'barrel'),
+      crates: propList(colliders, 'crate'),
+      lamps: Array.from(world.lampPos, (lamp) => ({
+        x: lamp.x,
+        z: lamp.z,
+      })),
+    },
+    rng: {
+      drawCount: track.count,
+      sequenceHash: track.hash.toString(16).padStart(8, '0'),
     },
   }
 }
 
-function writeFixtures() {
-  const fixtures = []
-  for (const fixtureCase of FIXTURE_CASES) {
-    const { afterBuildings, afterProps, result } = runLegacyWorld(
-      fixtureCase.input,
-    )
-    fixtures.push({
-      id: fixtureCase.id,
-      input: fixtureCase.input,
-      seedStr: result.seedStr,
-      seed: result.seed,
-      theme: result.theme,
-      colliders: afterBuildings.colliders,
-      chestSpots: afterBuildings.chestSpots,
-      occupancy: afterBuildings.occupancy,
-      builtKinds: afterBuildings.builtKinds,
-      structures: afterBuildings.structures,
-      spawn: afterProps.spawn,
-      rng: afterBuildings.rng,
-      rngAfterProps: afterProps.rng,
-      props: afterProps.props,
-    })
-  }
-  return fixtures
+/** One collider per line: readable diff, compact file. */
+function serializeFixture(fixture) {
+  const rows = Object.entries(fixture).map(([key, value]) => {
+    if (key !== 'colliders') {
+      return `  ${JSON.stringify(key)}: ${JSON.stringify(value)}`
+    }
+    const lines = value.map((row) => `    ${JSON.stringify(row)}`)
+    return `  "colliders": [\n${lines.join(',\n')}\n  ]`
+  })
+  return `{\n${rows.join(',\n')}\n}\n`
 }
 
-function main() {
-  const fixtures = writeFixtures()
-  const themeIds = new Set(THEMES.map((theme) => theme.id))
-  const coveredThemes = new Set(fixtures.map((fixture) => fixture.theme))
-  for (const themeId of themeIds) {
-    if (!coveredThemes.has(themeId)) {
-      throw new Error(`No legacy fixture covers the theme "${themeId}"`)
-    }
-  }
-  const dir = fileURLToPath(FIXTURES_DIR)
-  mkdirSync(dir, { recursive: true })
-  for (const fixture of fixtures) {
-    const file = `${dir}/${fixture.id}.json`
-    writeFileSync(file, `${JSON.stringify(fixture, null, 2)}\n`, 'utf8')
-    console.log(
-      `${fixture.id}: seed ${fixture.seedStr} (${fixture.theme}), ` +
-        `${fixture.colliders.length} colliders, ` +
-        `${fixture.rng.draws} draws @ after-buildings`,
+export function main() {
+  const legacySource = readFileSync(LEGACY_PATH, 'utf8')
+  const context = createLegacyContext(legacySource)
+
+  rmSync(OUTPUT_DIR, { recursive: true, force: true })
+  mkdirSync(OUTPUT_DIR, { recursive: true })
+
+  for (const { name, input } of FIXTURE_SEEDS) {
+    const fixture = readLegacyWorld(context, input)
+    writeFileSync(
+      join(OUTPUT_DIR, `${name}.json`),
+      serializeFixture(fixture),
+      'utf8',
+    )
+    process.stdout.write(
+      `${name}: seed ${fixture.seed} (${fixture.seedStr}) theme ${fixture.theme}, ` +
+        `${fixture.colliders.length} colliders, ${fixture.rng.drawCount} draws\n`,
     )
   }
-  console.log(`Wrote ${fixtures.length} legacy world fixtures to ${dir}`)
+
+  process.stdout.write(
+    `${readdirSync(OUTPUT_DIR).length} fixtures written to ${OUTPUT_DIR}\n`,
+  )
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
