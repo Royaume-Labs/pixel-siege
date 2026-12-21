@@ -916,3 +916,75 @@ Technical maps are not required for every texture: produce them only if the rend
     for every tiling material (index maps rolled to the best matching cut,
     boundary rows blended or duplicated where needed), and every exported pixel
     compared with the painted pattern (0 mismatch on the 64 files).
+
+- Session 12 (2026-12-21): 59 textures produced, 0 remaining (catalogue
+  complete, 294 / 294). The batch covers every item still unchecked.
+  - Water and liquids completed (11): Cloudy water, Muddy water, Stagnant
+    water, Polluted water, Seawater, Puddle, Wet surface, Oil, Petrol,
+    Industrial liquid, Liquid stains on the ground. Wear, damage and decals
+    completed (22): Fine cracks, Deep cracks, Light scratches, Deep scratches,
+    Bullet impacts, Concrete chips, Paint chips, Light rust, Advanced rust,
+    Damp stains, Oil stains, Burn marks, Soot, Dust, Dried mud, Scuff marks,
+    Dirt smudges, Mould, Metal chips, Broken glass, Explosion marks, Blood
+    stains. Emissive and effects completed (18): White, Red, Green and Blue
+    emissive, Neon lights, Glowing screens, Industrial indicators,
+    Illuminated signs, Traffic lights, Flames, Smoke, Embers, Sparks, Dust
+    particles, Fog, Steam, Gas, Heat effects. Technical maps completed (8):
+    Base colour / Albedo, Normal map, Roughness map, Metallic map, Ambient
+    occlusion, Emissive map, Height map, Opacity map.
+  - Method: same Blockbench MCP pipeline (`https://blockbench-mcp-bloop.gaetanhus.fr/mcp`,
+    streamable HTTP, Blockbench 5.2.4, MCP server 0.5.0), one MCP session for
+    the 59 textures in a fresh `free` project: `create_texture` at 128x128 px,
+    `paint_texture` with run-length rectangle operations (300-6.2k rects per
+    texture, sent in chunks of 2000), `get_texture` read-back to export the
+    PNG, then the temporary texture removed with `execute_script`. No PNG is
+    imported into Blockbench.
+  - Recipes: tiling liquids are quantised from periodic ripple waves plus
+    fbm. Cloudy water = silty blue-grey ripple; muddy water = ochre-brown
+    silt; stagnant water = dark green water with a pale scum film in fbm
+    blobs; polluted water = grey-violet water with chemical film patches;
+    seawater = teal ripple with bright foam crests; puddle = asphalt with
+    shallow sky-toned water patches; wet surface = dark ground with glossy
+    sheen; oil = near-black with blue-grey iridescent sheen; petrol = navy
+    with violet sheen; industrial liquid = toxic green with bright bubbles;
+    liquid stains = ground with dark soaked blobs and spatter.
+  - Decals: every wear texture starts from a concrete, plaster, painted or
+    glass base and paints its damage on top. Fine cracks = hairline random
+    walks with a pale rim; deep cracks = wide dark cracks with chipped light
+    lips; scratches = sparse streaks on dark panels (light: hairlines, deep:
+    wide bright gouges with a dark side); bullet impacts = dark holes with
+    light spalled rims; concrete chips = pale broken patches with a bevel
+    edge; paint chips = olive paint broken to bare grey metal and rust; light
+    rust = rims around fbm rust blooms; advanced rust = full orange-brown
+    scale with dark pits; damp stains = dark blobs with a tide-mark rim; oil
+    stains = black blotches on grey ground; burn marks = graduated charcoal
+    halo; soot = charcoal smudge clouds; dust = pale film patches; dried mud =
+    Worley cell polygons with dark cracks between plates; scuff marks =
+    bright streaks with a dark shadow line; dirt smudges = brown blotches;
+    mould = dark colonies with dense spores; metal chips = pale swarf
+    streaks; broken glass = radial shards around an off-centre impact hole;
+    explosion marks = charred centre with radial streaks; blood stains = dark
+    red pools with spatter droplets.
+  - Emissive and effects: the four emissive tints share one lamp-glow field
+    (bright Worley cores fading to the corners) in white, red, green and
+    blue; neon lights = magenta and cyan tubes with halos on a dark wall;
+    glowing screens = monitors with scanline text blocks; industrial
+    indicators = 4x4 LED cells (green, amber, red, off); illuminated signs =
+    lit boxes with glyph blocks; traffic lights = housing with red lit, amber
+    and green dimmed; flames = vertically stretched fbm tongues with bright
+    ember streaks; smoke, fog, steam, gas and heat effects = fbm clouds
+    (steam stretched vertically, heat effects domain-warped); embers = dark
+    ash with glowing specks; sparks = bright streaks with hot cores; dust
+    particles = tan cloud with specks.
+  - Technical maps: base colour = neutral grey albedo; normal map = bumpy
+    height field gradient quantised to 7 canonical normals around
+    #8080ff; roughness = greyscale roughness patches; metallic = bright metal
+    blobs on a dark dielectric field; ambient occlusion = darkness in Worley
+    crevices; emissive map = black with soft glow blobs; height map =
+    greyscale fbm heightfield; opacity map = white with black cut-out holes
+    and grey anti-aliased edges.
+  - Verification: 128x128 px, opaque RGBA PNG, 6 or 7 colours each, wrap-around
+    seam difference at or below the interior neighbour difference on both
+    axes for every tiling material (index maps rolled to the best matching
+    cut, boundary pixels blended where needed), and every exported pixel
+    compared with the painted pattern (0 mismatch on the 59 files).
