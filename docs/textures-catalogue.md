@@ -30,11 +30,11 @@ Every entry ends with a short use case saying what the texture is for and where 
 | ROADS URBAN        | 21   | 21    |
 | VEGETATION         | 21   | 21    |
 | SOFT TEXTILES      | 21   | 21    |
-| INDUSTRIAL         | 9    | 16    |
-| INTERIOR           | 0    | 19    |
-| MILITARY           | 0    | 16    |
-| SIGNAGE DECORATION | 0    | 20    |
-| WATER LIQUIDS      | 0    | 13    |
+| INDUSTRIAL         | 16   | 16    |
+| INTERIOR           | 19   | 19    |
+| MILITARY           | 16   | 16    |
+| SIGNAGE DECORATION | 20   | 20    |
+| WATER LIQUIDS      | 2    | 13    |
 | WEAR DAMAGE DECALS | 0    | 22    |
 | EMISSIVE EFFECTS   | 0    | 18    |
 | TECHNICAL MAPS     | 0    | 8     |
@@ -233,82 +233,82 @@ Every entry ends with a short use case saying what the texture is for and where 
 - [x] Military paint — `08-industrial/military-paint.png` — Vehicle hulls, crates and equipment
 - [x] Safety paint — `08-industrial/safety-paint.png` — Marked machinery, railings and posts
 - [x] Galvanised coating — `08-industrial/galvanised-coating.png` — Fences, railings and ducting
-- [ ] Fibreglass — `08-industrial/fibreglass.png` — Boats, tanks and lightweight panels
-- [ ] Composite material — `08-industrial/composite-material.png` — Armour panels and modern vehicle parts
-- [ ] Carbon fibre — `08-industrial/carbon-fibre.png` — Racing parts and lightweight armour
-- [ ] Industrial ceramic — `08-industrial/industrial-ceramic.png` — Kilns, insulators and hard-wearing plates
-- [ ] Fireproof coating — `08-industrial/fireproof-coating.png` — Fire doors, bulkheads and ducts
-- [ ] Painted pipework — `08-industrial/painted-pipework.png` — Factory, refinery and bunker pipe runs
-- [ ] Pipe insulation — `08-industrial/pipe-insulation.png` — Exposed pipes in coolers and plants
+- [x] Fibreglass — `08-industrial/fibreglass.png` — Boats, tanks and lightweight panels
+- [x] Composite material — `08-industrial/composite-material.png` — Armour panels and modern vehicle parts
+- [x] Carbon fibre — `08-industrial/carbon-fibre.png` — Racing parts and lightweight armour
+- [x] Industrial ceramic — `08-industrial/industrial-ceramic.png` — Kilns, insulators and hard-wearing plates
+- [x] Fireproof coating — `08-industrial/fireproof-coating.png` — Fire doors, bulkheads and ducts
+- [x] Painted pipework — `08-industrial/painted-pipework.png` — Factory, refinery and bunker pipe runs
+- [x] Pipe insulation — `08-industrial/pipe-insulation.png` — Exposed pipes in coolers and plants
 
 ## INTERIOR
 
-- [ ] White wall paint — `09-interior/white-wall-paint.png` — Clean rooms, corridors and offices
-- [ ] Grey wall paint — `09-interior/grey-wall-paint.png` — Utility rooms and industrial interiors
-- [ ] Beige wall paint — `09-interior/beige-wall-paint.png` — Living quarters and field offices
-- [ ] Green wall paint — `09-interior/green-wall-paint.png` — Garrisons, wards and older buildings
-- [ ] Wallpaper — `09-interior/wallpaper.png` — Apartments, halls and old rooms
-- [ ] Interior plaster — `09-interior/interior-plaster.png` — Worn interior walls and patched rooms
-- [ ] White tile — `09-interior/white-tile.png` — Bathrooms, kitchens and medical rooms
-- [ ] Grey tile — `09-interior/grey-tile.png` — Utility areas and shower rooms
-- [ ] Industrial tile — `09-interior/industrial-tile.png` — Factories, kitchens and clean areas
-- [ ] Light parquet — `09-interior/light-parquet.png` — Living rooms, halls and offices
-- [ ] Dark parquet — `09-interior/dark-parquet.png` — Studies, lounges and headquarters
-- [ ] Laminate flooring — `09-interior/laminate-flooring.png` — Offices, houses and corridors
-- [ ] Carpet — `09-interior/carpet.png` — Offices, lounges and HQ interiors
-- [ ] Linoleum — `09-interior/linoleum.png` — Kitchens, corridors and labs
-- [ ] PVC flooring — `09-interior/pvc-flooring.png` — Wards, labs and utility rooms
-- [ ] Industrial flooring — `09-interior/industrial-flooring.png` — Workshops and factory interiors
-- [ ] Acoustic ceiling — `09-interior/acoustic-ceiling.png` — Offices, classrooms and corridors
-- [ ] Concrete ceiling — `09-interior/concrete-ceiling.png` — Bunkers, basements and warehouses
-- [ ] Metal wall cladding — `09-interior/metal-wall-cladding.png` — Hangars, workshops and clean rooms
+- [x] White wall paint — `09-interior/white-wall-paint.png` — Clean rooms, corridors and offices
+- [x] Grey wall paint — `09-interior/grey-wall-paint.png` — Utility rooms and industrial interiors
+- [x] Beige wall paint — `09-interior/beige-wall-paint.png` — Living quarters and field offices
+- [x] Green wall paint — `09-interior/green-wall-paint.png` — Garrisons, wards and older buildings
+- [x] Wallpaper — `09-interior/wallpaper.png` — Apartments, halls and old rooms
+- [x] Interior plaster — `09-interior/interior-plaster.png` — Worn interior walls and patched rooms
+- [x] White tile — `09-interior/white-tile.png` — Bathrooms, kitchens and medical rooms
+- [x] Grey tile — `09-interior/grey-tile.png` — Utility areas and shower rooms
+- [x] Industrial tile — `09-interior/industrial-tile.png` — Factories, kitchens and clean areas
+- [x] Light parquet — `09-interior/light-parquet.png` — Living rooms, halls and offices
+- [x] Dark parquet — `09-interior/dark-parquet.png` — Studies, lounges and headquarters
+- [x] Laminate flooring — `09-interior/laminate-flooring.png` — Offices, houses and corridors
+- [x] Carpet — `09-interior/carpet.png` — Offices, lounges and HQ interiors
+- [x] Linoleum — `09-interior/linoleum.png` — Kitchens, corridors and labs
+- [x] PVC flooring — `09-interior/pvc-flooring.png` — Wards, labs and utility rooms
+- [x] Industrial flooring — `09-interior/industrial-flooring.png` — Workshops and factory interiors
+- [x] Acoustic ceiling — `09-interior/acoustic-ceiling.png` — Offices, classrooms and corridors
+- [x] Concrete ceiling — `09-interior/concrete-ceiling.png` — Bunkers, basements and warehouses
+- [x] Metal wall cladding — `09-interior/metal-wall-cladding.png` — Hangars, workshops and clean rooms
 
 ## MILITARY
 
-- [ ] Woodland camouflage — `10-military/woodland-camouflage.png` — Vehicles and crates in temperate forests
-- [ ] Desert camouflage — `10-military/desert-camouflage.png` — Vehicles and gear in arid zones
-- [ ] Urban camouflage — `10-military/urban-camouflage.png` — City vehicles and street cover
-- [ ] Snow camouflage — `10-military/snow-camouflage.png` — Winter vehicles and equipment
-- [ ] Olive green paint — `10-military/olive-green-paint.png` — Military vehicles, crates and weapons
-- [ ] Matte military paint — `10-military/matte-military-paint.png` — Low-glare vehicle hulls and gear
-- [ ] Worn military paint — `10-military/worn-military-paint.png` — Old vehicles and used crates
-- [ ] Military markings — `10-military/military-markings.png` — Vehicle sides, crates and structures
-- [ ] Vehicle markings — `10-military/vehicle-markings.png` — Stencils on tanks, trucks and jeeps
-- [ ] Tactical numbers — `10-military/tactical-numbers.png` — Unit numbering on gear and vehicles
-- [ ] Military insignia — `10-military/military-insignia.png` — Uniform, crate and vehicle markings
-- [ ] Base signage — `10-military/base-signage.png` — Base gates, buildings and directions
-- [ ] Crate markings — `10-military/crate-markings.png` — Stencils on military crates and boxes
-- [ ] Container markings — `10-military/container-markings.png` — Shipping containers and supply pods
-- [ ] Hazard markings — `10-military/hazard-markings.png` — Danger zones, tanks and weapon lockers
-- [ ] Safety stripes — `10-military/safety-stripes.png` — Railings, edges and hazard areas
+- [x] Woodland camouflage — `10-military/woodland-camouflage.png` — Vehicles and crates in temperate forests
+- [x] Desert camouflage — `10-military/desert-camouflage.png` — Vehicles and gear in arid zones
+- [x] Urban camouflage — `10-military/urban-camouflage.png` — City vehicles and street cover
+- [x] Snow camouflage — `10-military/snow-camouflage.png` — Winter vehicles and equipment
+- [x] Olive green paint — `10-military/olive-green-paint.png` — Military vehicles, crates and weapons
+- [x] Matte military paint — `10-military/matte-military-paint.png` — Low-glare vehicle hulls and gear
+- [x] Worn military paint — `10-military/worn-military-paint.png` — Old vehicles and used crates
+- [x] Military markings — `10-military/military-markings.png` — Vehicle sides, crates and structures
+- [x] Vehicle markings — `10-military/vehicle-markings.png` — Stencils on tanks, trucks and jeeps
+- [x] Tactical numbers — `10-military/tactical-numbers.png` — Unit numbering on gear and vehicles
+- [x] Military insignia — `10-military/military-insignia.png` — Uniform, crate and vehicle markings
+- [x] Base signage — `10-military/base-signage.png` — Base gates, buildings and directions
+- [x] Crate markings — `10-military/crate-markings.png` — Stencils on military crates and boxes
+- [x] Container markings — `10-military/container-markings.png` — Shipping containers and supply pods
+- [x] Hazard markings — `10-military/hazard-markings.png` — Danger zones, tanks and weapon lockers
+- [x] Safety stripes — `10-military/safety-stripes.png` — Railings, edges and hazard areas
 
 ## SIGNAGE DECORATION
 
-- [ ] Road signs — `11-signage-decoration/road-signs.png` — Speed limits, stop and warning signs
-- [ ] Directional signs — `11-signage-decoration/directional-signs.png` — Street directions and wayfinding
-- [ ] Hazard signs — `11-signage-decoration/hazard-signs.png` — Danger warnings on doors and tanks
-- [ ] Prohibition signs — `11-signage-decoration/prohibition-signs.png` — Restricted and no-entry notices
-- [ ] Military signage — `11-signage-decoration/military-signage.png` — Checkpoints, gates and barracks
-- [ ] Industrial signage — `11-signage-decoration/industrial-signage.png` — Factory zones, rules and warnings
-- [ ] Advertising posters — `11-signage-decoration/advertising-posters.png` — Shop windows and city walls
-- [ ] Torn posters — `11-signage-decoration/torn-posters.png` — Peeling billboards and war-torn walls
-- [ ] Graffiti — `11-signage-decoration/graffiti.png` — Alley walls and abandoned buildings
-- [ ] Stickers — `11-signage-decoration/stickers.png` — Fridges, lockers and vehicle panels
-- [ ] Labels — `11-signage-decoration/labels.png` — Crates, bottles and equipment tags
-- [ ] Barcodes — `11-signage-decoration/barcodes.png` — Packages, crates and inventory tags
-- [ ] Documents — `11-signage-decoration/documents.png` — Desks, noticeboards and dossiers
-- [ ] Newspapers — `11-signage-decoration/newspapers.png` — Tables, benches and floors
-- [ ] Maps — `11-signage-decoration/maps.png` — Planning walls, briefings and rooms
-- [ ] Blueprints — `11-signage-decoration/blueprints.png` — Workshops, offices and planning tables
-- [ ] Information displays — `11-signage-decoration/information-displays.png` — Terminals, boards and transit points
-- [ ] Floor markings — `11-signage-decoration/floor-markings.png` — Workshops, warehouses and parking
-- [ ] Fictional logos — `11-signage-decoration/fictional-logos.png` — In-world brands and company murals
-- [ ] Numbering — `11-signage-decoration/numbering.png` — Doors, containers and lot numbers
+- [x] Road signs — `11-signage-decoration/road-signs.png` — Speed limits, stop and warning signs
+- [x] Directional signs — `11-signage-decoration/directional-signs.png` — Street directions and wayfinding
+- [x] Hazard signs — `11-signage-decoration/hazard-signs.png` — Danger warnings on doors and tanks
+- [x] Prohibition signs — `11-signage-decoration/prohibition-signs.png` — Restricted and no-entry notices
+- [x] Military signage — `11-signage-decoration/military-signage.png` — Checkpoints, gates and barracks
+- [x] Industrial signage — `11-signage-decoration/industrial-signage.png` — Factory zones, rules and warnings
+- [x] Advertising posters — `11-signage-decoration/advertising-posters.png` — Shop windows and city walls
+- [x] Torn posters — `11-signage-decoration/torn-posters.png` — Peeling billboards and war-torn walls
+- [x] Graffiti — `11-signage-decoration/graffiti.png` — Alley walls and abandoned buildings
+- [x] Stickers — `11-signage-decoration/stickers.png` — Fridges, lockers and vehicle panels
+- [x] Labels — `11-signage-decoration/labels.png` — Crates, bottles and equipment tags
+- [x] Barcodes — `11-signage-decoration/barcodes.png` — Packages, crates and inventory tags
+- [x] Documents — `11-signage-decoration/documents.png` — Desks, noticeboards and dossiers
+- [x] Newspapers — `11-signage-decoration/newspapers.png` — Tables, benches and floors
+- [x] Maps — `11-signage-decoration/maps.png` — Planning walls, briefings and rooms
+- [x] Blueprints — `11-signage-decoration/blueprints.png` — Workshops, offices and planning tables
+- [x] Information displays — `11-signage-decoration/information-displays.png` — Terminals, boards and transit points
+- [x] Floor markings — `11-signage-decoration/floor-markings.png` — Workshops, warehouses and parking
+- [x] Fictional logos — `11-signage-decoration/fictional-logos.png` — In-world brands and company murals
+- [x] Numbering — `11-signage-decoration/numbering.png` — Doors, containers and lot numbers
 
 ## WATER LIQUIDS
 
-- [ ] Clear water — `12-water-liquids/clear-water.png` — Ponds, rivers and clean water
-- [ ] Dark water — `12-water-liquids/dark-water.png` — Deep water and shaded pools
+- [x] Clear water — `12-water-liquids/clear-water.png` — Ponds, rivers and clean water
+- [x] Dark water — `12-water-liquids/dark-water.png` — Deep water and shaded pools
 - [ ] Cloudy water — `12-water-liquids/cloudy-water.png` — Silty rivers and stirred water
 - [ ] Muddy water — `12-water-liquids/muddy-water.png` — Flooded trenches and marshes
 - [ ] Stagnant water — `12-water-liquids/stagnant-water.png` — Swamps and standing puddles
