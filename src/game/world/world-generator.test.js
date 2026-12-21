@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { hashSeed } from '../core/rng.js'
 import { THEMES } from '../data/themes.js'
 import { Building } from './structures/building.js'
+import { Prop } from './structures/prop.js'
 import { createLegacyStructureRegistry } from './structures/legacy-buildings.js'
 import { StructureRegistry } from './structures/structure-registry.js'
 import {
@@ -31,6 +32,24 @@ const LEGACY_IDS = new Set([
   'ruin',
   'tower',
 ])
+
+const LEGACY_PROP_IDS = new Set([
+  'container',
+  'rock',
+  'tree',
+  'palisade',
+  'barrel',
+  'crate',
+  'lamp',
+])
+
+/** Buildings of a generation (the legacy accessory props are excluded). */
+const buildingsOf = (generation) =>
+  generation.structures.filter((structure) => structure instanceof Building)
+
+/** Legacy accessory props of a generation. */
+const propsOf = (generation) =>
+  generation.structures.filter((structure) => structure instanceof Prop)
 
 const SEEDS = [
   'ROYAUME',
@@ -132,7 +151,8 @@ function createRegistry(...definitions) {
 }
 
 function expectValidLegacyPlacement(generation) {
-  const { structures, occupancy } = generation
+  const { occupancy } = generation
+  const structures = buildingsOf(generation)
   const rects = structures.map((structure) => ({
     structure,
     rect: tileRect(structure),
@@ -157,11 +177,15 @@ function expectValidLegacyPlacement(generation) {
       }
     }
 
-    // Legacy `clearance: 1`: the one-tile halo must stay free.
+    // Legacy `clearance: 1`: the one-tile halo holds no building. Accessory
+    // props take the free tiles left around the buildings, so a halo tile is
+    // either still free or consumed by a prop.
     for (let j = j0 - 1; j <= j0 + depth; j++) {
       for (let i = i0 - 1; i <= i0 + width; i++) {
         if (i >= i0 && i < i0 + width && j >= j0 && j < j0 + depth) continue
-        expect(occupancy[cellIndex(i, j)]).toBe(OCCUPANCY.FREE)
+        expect([OCCUPANCY.FREE, OCCUPANCY.ACCESSORY]).toContain(
+          occupancy[cellIndex(i, j)],
+        )
       }
     }
   }
@@ -206,7 +230,7 @@ function expectValidLegacyPlacement(generation) {
   const keyLocations = generation.keyLocations
   expect(spawn).toEqual({ x: 0, z: 0 })
   expect(keyLocations).toEqual(WORLD_KEY_LOCATIONS)
-  for (const structure of structures) {
+  for (const structure of generation.structures) {
     const { position, footprint } = structure
     for (const point of [spawn, ...keyLocations]) {
       const inside =
@@ -321,14 +345,19 @@ describe('WorldGenerator', () => {
 
       for (const seed of SEEDS) {
         const generation = generator.generate(seed)
-        expect(generation.structures.length).toBeGreaterThanOrEqual(9)
-        expect(generation.structures.length).toBeLessThanOrEqual(12)
+        const buildings = buildingsOf(generation)
+        expect(buildings.length).toBeGreaterThanOrEqual(9)
+        expect(buildings.length).toBeLessThanOrEqual(12)
         expect(
-          generation.structures.every((entry) => entry instanceof Building),
+          buildings.every((entry) => LEGACY_IDS.has(entry.definitionId)),
         ).toBe(true)
+        // Every other structure of the world is a legacy accessory prop.
+        expect(buildings.length + propsOf(generation).length).toBe(
+          generation.structures.length,
+        )
         expect(
-          generation.structures.every((entry) =>
-            LEGACY_IDS.has(entry.definitionId),
+          propsOf(generation).every((entry) =>
+            LEGACY_PROP_IDS.has(entry.definitionId),
           ),
         ).toBe(true)
       }
@@ -339,7 +368,7 @@ describe('WorldGenerator', () => {
       const generation = generator.generate('ROYAUME')
       const seedHex = generation.seed.toString(16).padStart(8, '0')
 
-      const ids = generation.structures.map((structure) => {
+      const ids = buildingsOf(generation).map((structure) => {
         const { i0, j0 } = tileRect(structure)
         expect(structure.id).toBe(
           `${structure.definitionId}-${seedHex}-${generation.theme.id}-${i0}-${j0}`,
@@ -349,12 +378,12 @@ describe('WorldGenerator', () => {
       expect(new Set(ids).size).toBe(ids.length)
 
       const again = generator.generate('ROYAUME')
-      expect(again.structures.map((entry) => entry.id)).toEqual(ids)
+      expect(buildingsOf(again).map((entry) => entry.id)).toEqual(ids)
 
       const other = generator.generate('PIXEL')
       const otherHex = other.seed.toString(16).padStart(8, '0')
       expect(otherHex).not.toBe(seedHex)
-      expect(other.structures.map((entry) => entry.id)).not.toEqual(ids)
+      expect(buildingsOf(other).map((entry) => entry.id)).not.toEqual(ids)
     })
 
     it('puts the forced theme in the instance ids', () => {
@@ -434,7 +463,7 @@ describe('WorldGenerator', () => {
       const generation = generator.generate('ROYAUME')
       const flat = new Set(generation.colliders)
 
-      for (const structure of generation.structures) {
+      for (const structure of buildingsOf(generation)) {
         const definition = registry.get(structure.definitionId)
         const roofSpec = definition.structural.roof
         const walls = structure.colliders.filter(
@@ -529,7 +558,7 @@ describe('WorldGenerator', () => {
       const registry = createLegacyStructureRegistry()
       const generation = new WorldGenerator({ registry }).generate('ROYAUME')
 
-      for (const structure of generation.structures) {
+      for (const structure of buildingsOf(generation)) {
         const definition = registry.get(structure.definitionId)
         const spec = definition.generation.placement.openings
         const walls = structure.colliders.filter(
@@ -610,7 +639,7 @@ describe('WorldGenerator', () => {
         'RUINS',
       ]) {
         const generation = generator.generate(seed)
-        for (const structure of generation.structures) {
+        for (const structure of buildingsOf(generation)) {
           const definition = registry.get(structure.definitionId)
           const wallModules = structure.modules.filter(
             (module) => module.kind === 'wall',
@@ -666,11 +695,12 @@ describe('WorldGenerator', () => {
       const generation = generator.generate('ROYAUME')
 
       expect(generation.chestSpots.length).toBeGreaterThan(0)
-      const used = generation.structures.map(() => 0)
+      const buildings = buildingsOf(generation)
+      const used = buildings.map(() => 0)
 
       for (const spot of generation.chestSpots) {
         expect(spot.inside).toBe(true)
-        const index = generation.structures.findIndex((structure) => {
+        const index = buildings.findIndex((structure) => {
           const { inset } = registry.get(structure.definitionId).generation
             .placement.chestSpots
           const { position, dimensions } = structure
@@ -685,7 +715,7 @@ describe('WorldGenerator', () => {
         used[index] += 1
       }
 
-      for (const [index, structure] of generation.structures.entries()) {
+      for (const [index, structure] of buildings.entries()) {
         const { chestSpots } = registry.get(structure.definitionId).generation
           .placement
         expect(used[index]).toBeGreaterThanOrEqual(chestSpots.min)
@@ -707,7 +737,9 @@ describe('WorldGenerator', () => {
       const generator = createLegacyGenerator()
 
       for (const seed of SEEDS) {
-        for (const structure of generator.generate(seed).structures) {
+        // Legacy road lamps stand up to ±143.75, far past the world half
+        // extent: only the buildings are bounded like the legacy loop.
+        for (const structure of buildingsOf(generator.generate(seed))) {
           const { position, dimensions } = structure
           const halfWidth = dimensions.width / 2
           const halfDepth = dimensions.depth / 2
@@ -880,43 +912,44 @@ describe('WorldGenerator', () => {
 
     it('consumes no random draw: structures, chest spots and occupancy are unchanged', () => {
       const generator = createLegacyGenerator()
-      // Fingerprints recorded on the generator version 2 output: adding the
-      // border colliders must not move a single existing draw.
+      // Fingerprints recorded on the generator version 4 output (legacy
+      // accessory props included): adding the border colliders must not move
+      // a single existing draw.
       const expected = {
         ROYAUME: {
           themeId: 'ruins',
-          structures: 2488572264,
-          chestSpots: 2970997366,
-          occupancy: 331247448,
-          structureColliders: 201,
+          structures: 2707635282,
+          chestSpots: 2399768963,
+          occupancy: 4100709092,
+          structureColliders: 297,
         },
         PIXEL: {
           themeId: 'desert',
-          structures: 2888681895,
-          chestSpots: 1492207073,
-          occupancy: 2999608437,
-          structureColliders: 178,
+          structures: 2696814980,
+          chestSpots: 3633043545,
+          occupancy: 4264811939,
+          structureColliders: 271,
         },
         BOREAL: {
           themeId: 'neon',
-          structures: 2389062458,
+          structures: 3951140665,
           chestSpots: 1880178858,
-          occupancy: 3529547291,
-          structureColliders: 141,
+          occupancy: 1719422609,
+          structureColliders: 226,
         },
         DESERT: {
           themeId: 'boreal',
-          structures: 744344873,
-          chestSpots: 1544290034,
-          occupancy: 994769699,
-          structureColliders: 204,
+          structures: 2770716207,
+          chestSpots: 2220383979,
+          occupancy: 2820024639,
+          structureColliders: 297,
         },
         'TOXIC-3': {
           themeId: 'toxic',
-          structures: 1037154455,
-          chestSpots: 869883715,
-          occupancy: 2789520732,
-          structureColliders: 220,
+          structures: 978692637,
+          chestSpots: 2238329745,
+          occupancy: 1954417871,
+          structureColliders: 304,
         },
       }
 
@@ -1292,6 +1325,13 @@ describe('WorldGenerator', () => {
         'bunker',
         'ruin',
         'tower',
+        'container',
+        'rock',
+        'tree',
+        'palisade',
+        'barrel',
+        'crate',
+        'lamp',
       ])
     })
 
@@ -1338,10 +1378,16 @@ describe('World with WorldGenerator', () => {
     expect(world.seedStr).toBe('ROYAUME')
     expect(world.seed).toBe(hashSeed('ROYAUME'))
     expect(world.theme).toBe(themeForSeed(world.seed))
-    expect(world.structures.length).toBeGreaterThanOrEqual(9)
-    expect(world.structures.length).toBeLessThanOrEqual(12)
-    expect(world.buildings).toEqual(world.structures)
-    expect(world.props).toEqual([])
+    expect(world.buildings.length).toBeGreaterThanOrEqual(9)
+    expect(world.buildings.length).toBeLessThanOrEqual(12)
+    expect(world.props.length).toBeGreaterThan(0)
+    expect(world.structures).toEqual([...world.buildings, ...world.props])
+    expect(
+      world.buildings.every((structure) => structure instanceof Building),
+    ).toBe(true)
+    expect(world.props.every((structure) => structure instanceof Prop)).toBe(
+      true,
+    )
     const borderColliders = world.colliders.filter(
       (collider) => collider.kind === 'border',
     )

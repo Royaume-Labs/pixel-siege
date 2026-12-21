@@ -10,7 +10,11 @@ import {
 } from './structure-config.js'
 
 const COLLISION_FIELDS = Object.freeze(['solid', 'kind', 'map'])
-const DEFAULT_COLLISION = Object.freeze({ solid: true, kind: 'prop', map: true })
+const DEFAULT_COLLISION = Object.freeze({
+  solid: true,
+  kind: 'prop',
+  map: true,
+})
 const DEFAULT_DESTRUCTIBILITY = Object.freeze({
   destructible: false,
   maxHp: 0,

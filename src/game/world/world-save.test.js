@@ -38,7 +38,11 @@ describe('world save', () => {
       expect(save.format).toBe(WORLD_SAVE_FORMAT)
       expect(save.seedStr).toBe(world.seedStr)
       expect(save.themeId).toBe(world.theme.id)
-      expect(save.definitionVersions).toEqual(registry.versions())
+      const used = [...new Set(world.structures.map((s) => s.definitionId))]
+      expect(used.length).toBeGreaterThan(0)
+      expect(save.definitionVersions).toEqual(
+        Object.fromEntries(used.map((id) => [id, registry.get(id).version])),
+      )
       expect(save.definitionPool).toEqual(
         drawPoolFor(registry, world.theme.id).map((definition) => ({
           id: definition.id,
@@ -117,6 +121,13 @@ describe('world save', () => {
         'bunker',
         'ruin',
         'tower',
+        'container',
+        'rock',
+        'tree',
+        'palisade',
+        'barrel',
+        'crate',
+        'lamp',
       ])
       for (const entry of save.definitionPool) {
         expect(entry.version).toBe(registry.get(entry.id).version)
@@ -376,7 +387,11 @@ describe('world save', () => {
       const save = createWorldSave(createWorld(registry), registry)
       const definitions = registry.list()
       const reordered = new StructureRegistry()
-      for (const definition of [definitions[5], ...definitions.slice(0, 5)]) {
+      for (const definition of [
+        definitions[5],
+        ...definitions.slice(0, 5),
+        ...definitions.slice(6),
+      ]) {
         reordered.register(definition)
       }
 

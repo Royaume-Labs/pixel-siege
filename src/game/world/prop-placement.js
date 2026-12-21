@@ -40,6 +40,7 @@ const FREE_SPOT_FIELDS = Object.freeze([
   'scale',
   'size',
   'companion',
+  'rerollCount',
 ])
 const COMPANION_FIELDS = Object.freeze([
   'chance',
@@ -97,6 +98,14 @@ function readProbability(value, label) {
   return probability
 }
 
+function readRerollCount(value, label) {
+  if (value === undefined) return false
+  if (typeof value !== 'boolean') {
+    throw new TypeError(`${label} must be a boolean`)
+  }
+  return value
+}
+
 function readCompanion(raw, label) {
   assertPlainObject(raw, label)
   assertKnownFields(raw, COMPANION_FIELDS, label)
@@ -132,10 +141,7 @@ function readCoordinate(raw, label) {
 function readStep(raw, index, label) {
   assertPlainObject(raw, `${label} step ${index}`)
   const stepLabel = `${label} step ${index}`
-  const pattern = assertNonEmptyString(
-    raw.pattern,
-    `${stepLabel} pattern`,
-  )
+  const pattern = assertNonEmptyString(raw.pattern, `${stepLabel} pattern`)
   const base = {
     order: readBoundedNumber(raw.order, `${stepLabel} order`, {
       minimum: -Infinity,
@@ -181,6 +187,10 @@ function readStep(raw, index, label) {
           raw.companion === undefined
             ? undefined
             : readCompanion(raw.companion, `${stepLabel} companion`),
+        rerollCount: readRerollCount(
+          raw.rerollCount,
+          `${stepLabel} rerollCount`,
+        ),
       })
     }
     case 'rows': {
@@ -230,9 +240,7 @@ function readStep(raw, index, label) {
         throw new RangeError(`${stepLabel} line to must be >= from`)
       }
       if (!Array.isArray(raw.placements) || raw.placements.length === 0) {
-        throw new TypeError(
-          `${stepLabel} placements must be a non-empty array`,
-        )
+        throw new TypeError(`${stepLabel} placements must be a non-empty array`)
       }
       const placements = raw.placements.map((point, pointIndex) => {
         const pointLabel = `${stepLabel} placements[${pointIndex}]`
@@ -243,7 +251,11 @@ function readStep(raw, index, label) {
           z: readCoordinate(point.z, `${pointLabel} z`),
         })
       })
-      return Object.freeze({ ...base, line, placements: Object.freeze(placements) })
+      return Object.freeze({
+        ...base,
+        line,
+        placements: Object.freeze(placements),
+      })
     }
     case 'ring': {
       assertKnownFields(raw, RING_FIELDS, stepLabel)
@@ -262,11 +274,9 @@ function readStep(raw, index, label) {
           `${stepLabel} startAngle`,
           { minimum: -Infinity },
         ),
-        angleStep: readBoundedNumber(
-          raw.angleStep,
-          `${stepLabel} angleStep`,
-          { minimum: -Infinity },
-        ),
+        angleStep: readBoundedNumber(raw.angleStep, `${stepLabel} angleStep`, {
+          minimum: -Infinity,
+        }),
       })
     }
     case 'attached': {
@@ -332,8 +342,16 @@ function resolveDimensions(definition, { scale, size }) {
   }
 }
 
+const INDESTRUCTIBLE = Object.freeze({
+  destructible: false,
+  maxHp: 0,
+  score: 0,
+})
+
 function createPropColliders(definition, id, dimensions, x, z) {
-  const { collision, destructibility, explosive } = definition
+  const { collision } = definition
+  const explosive = definition.explosive === true
+  const destructibility = definition.destructibility ?? INDESTRUCTIBLE
   const { maxHp } = destructibility
   return [
     {
@@ -482,29 +500,49 @@ export class PropPlacer {
 
   #placeFreeSpots(definition, step, props) {
     const rng = this.#rng
+    if (step.rerollCount) {
+      // Legacy `for(i=0;i<rng.int(min,max);i++)`: the count expression is
+      // re-evaluated on every loop test, so the range is drawn once per
+      // iteration (and once more on the failing test).
+      for (let index = 0; index < drawCount(rng, step.count); index++) {
+        this.#placeFreeSpot(definition, step, props)
+      }
+      return
+    }
     const count = drawCount(rng, step.count)
     for (let index = 0; index < count; index++) {
-      const spot = this.takeSpot(step.minRadius)
-      if (spot === null) continue
-      const alongX =
-        step.alongXChance === undefined
-          ? undefined
-          : rng.chance(step.alongXChance)
-      let variant
-      if (step.variant !== undefined) {
-        const variants = Array.from({ length: step.variant }, (_, i) => i)
-        variant = rng.pick(variants)
-      }
-      const scale =
-        step.scale === undefined ? undefined : drawRange(rng, step.scale)
-      const size =
-        step.size === undefined ? undefined : drawRange(rng, step.size)
-      props.push(
-        this.#create(definition, { x: spot.x, z: spot.z, alongX, variant, scale, size }),
-      )
-      if (step.companion !== undefined) {
-        this.#placeCompanion(definition, step.companion, spot, props)
-      }
+      this.#placeFreeSpot(definition, step, props)
+    }
+  }
+
+  #placeFreeSpot(definition, step, props) {
+    const rng = this.#rng
+    const spot = this.takeSpot(step.minRadius)
+    if (spot === null) return
+    const alongX =
+      step.alongXChance === undefined
+        ? undefined
+        : rng.chance(step.alongXChance)
+    let variant
+    if (step.variant !== undefined) {
+      const variants = Array.from({ length: step.variant }, (_, i) => i)
+      variant = rng.pick(variants)
+    }
+    const scale =
+      step.scale === undefined ? undefined : drawRange(rng, step.scale)
+    const size = step.size === undefined ? undefined : drawRange(rng, step.size)
+    props.push(
+      this.#create(definition, {
+        x: spot.x,
+        z: spot.z,
+        alongX,
+        variant,
+        scale,
+        size,
+      }),
+    )
+    if (step.companion !== undefined) {
+      this.#placeCompanion(definition, step.companion, spot, props)
     }
   }
 

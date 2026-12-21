@@ -160,7 +160,11 @@ describe('createStructureDefinition', () => {
     it('keeps the prop fields of the input', () => {
       const definition = createStructureDefinition(createPropDefinition())
 
-      expect(definition.collision).toEqual({ solid: true, kind: 'barrel', map: true })
+      expect(definition.collision).toEqual({
+        solid: true,
+        kind: 'barrel',
+        map: true,
+      })
       expect(definition.interaction).toEqual({ usable: false })
       expect(definition.destructibility).toEqual({
         destructible: true,

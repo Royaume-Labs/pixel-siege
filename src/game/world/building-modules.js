@@ -763,7 +763,8 @@ export function createBuildingDecor(definition, rng, bounds) {
         const size = readDecorNumber(module, 'size', label)
         for (let index = 0; index < count; index++) {
           const px = x + rng.range(-width / 2 + inset, width / 2 - inset)
-          const pz = z + (rng.chance(sideChance) ? 1 : -1) * (depth / 2 - edgeInset)
+          const pz =
+            z + (rng.chance(sideChance) ? 1 : -1) * (depth / 2 - edgeInset)
           pendingProps.push({
             source: 'prop-stash',
             definitionId: prop,

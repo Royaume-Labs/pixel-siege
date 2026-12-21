@@ -320,6 +320,11 @@ const GOLDEN_SNAPSHOTS = Object.freeze({
   // placed, sized or named differently, so the fingerprint is still the
   // version 1 one.
   [3]: GOLDEN_SNAPSHOT_V1,
+  // Version 4 appends the legacy accessory props (placed after the building
+  // loop by `PropPlacer`). The golden registry holds buildings only, so the
+  // prop placer has no step to run and consumes no random draw: the building
+  // fingerprint is still the version 1 one.
+  [4]: GOLDEN_SNAPSHOT_V1,
 })
 
 describe('world generator golden snapshot', () => {
