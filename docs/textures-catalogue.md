@@ -854,3 +854,65 @@ Technical maps are not required for every texture: produce them only if the rend
     (index maps rolled to the best matching cut, light neighbour dither where
     needed), and every exported pixel compared with the painted pattern (0
     mismatch on the 24 files).
+
+- Session 11 (2026-12-21): 64 textures produced, 59 remaining. Next catalogue
+  item: Cloudy water (`12-water-liquids/cloudy-water.png`).
+  - Industrial completed (7): Fibreglass, Composite material, Carbon fibre,
+    Industrial ceramic, Fireproof coating, Painted pipework, Pipe insulation.
+    Interior completed (19): White, Grey, Beige and Green wall paint,
+    Wallpaper, Interior plaster, White, Grey and Industrial tile, Light and
+    Dark parquet, Laminate flooring, Carpet, Linoleum, PVC flooring, Industrial
+    flooring, Acoustic ceiling, Concrete ceiling, Metal wall cladding. Military
+    completed (16): Woodland, Desert, Urban and Snow camouflage, Olive green
+    paint, Matte military paint, Worn military paint, Military markings,
+    Vehicle markings, Tactical numbers, Military insignia, Base signage, Crate
+    markings, Container markings, Hazard markings, Safety stripes. Signage and
+    decoration completed (20): Road signs, Directional signs, Hazard signs,
+    Prohibition signs, Military signage, Industrial signage, Advertising
+    posters, Torn posters, Graffiti, Stickers, Labels, Barcodes, Documents,
+    Newspapers, Maps, Blueprints, Information displays, Floor markings,
+    Fictional logos, Numbering. Water and liquids started (2): Clear water,
+    Dark water.
+  - Method: same Blockbench MCP pipeline (`https://blockbench-mcp-bloop.gaetanhus.fr/mcp`,
+    streamable HTTP, Blockbench 5.2.4, MCP server 0.5.0) in a fresh `free`
+    project, one MCP session for the 64 textures: `create_texture` at 128x128
+    px, `paint_texture` with run-length rectangle operations (1.6k-12.8k rects
+    per texture, sent in chunks of 1800), `get_texture` read-back to export
+    the PNG, then the temporary texture removed with `execute_script`. No PNG
+    is imported into Blockbench.
+  - Recipes: surface materials are quantised from periodic noise fields (fbm,
+    anisotropic fbm, periodic Worley) into a 7-tone palette. Fibreglass =
+    diagonal glass strands over a pale mat. Composite material = mottled
+    laminate with faint panel alternation. Carbon fibre = 2x2 twill weave with
+    per-cell strand direction and tone. Industrial ceramic = glazed cream
+    plates with Worley crackle lines. Fireproof coating = coarse chalky
+    stucco bumps. Painted pipework = olive-grey paint with vertical streaks and
+    bolted flange bands every 64 px. Pipe insulation = brushed aluminium
+    jacketing with wrap joints every 32 px. Wall paints = roller stipple and
+    tonal drift (white, grey, beige, institutional green). Wallpaper = 16 px
+    vertical stripes with a staggered diamond damask motif. Interior plaster =
+    lumpy trowel texture with re-plastered patches. Tiles = 32 px (white,
+    grey) and 16 px (industrial) grids with per-tile tone and grout lines.
+    Parquet and laminate = staggered plank rows with anisotropic grain and
+    joint lines. Carpet = 44-cell Worley looped pile; linoleum = marbled fbm
+    with chips; PVC flooring = soft mottle with weld seams; industrial
+    flooring = dark concrete with aggregate specks and expansion joints.
+    Acoustic ceiling = perforated 32 px panels with 4 px pin holes. Concrete
+    ceiling = raw board-marked concrete. Metal cladding = 16 px vertical rib
+    profile with panel seams. Camouflage = large fbm blobs (5 camo tones) plus
+    dust and scratch accents. Olive green, matte and worn military paint =
+    olive tone fields, worn paint adding rust patches and bare-metal
+    scratches. Safety stripes = 8 px diagonal yellow/charcoal hazard stripes
+    with worn patches. Clear water and dark water = integer-frequency ripple
+    waves plus fbm. Markings, signs, posters, documents, maps and displays are
+    painted directly: stencil lettering (3x5 pixel font), chevrons, hazard
+    bands, warning triangles, round signs, frames, torn-poster mask, brick
+    wall with spray strokes, sticker and label sheets, generated barcode
+    columns, newspaper columns with a photo block, contour-line map with river
+    and road, blueprint grid with plan outlines, terminal rows, floor lane
+    paint and emblem badges.
+  - Verification: 128x128 px, opaque RGBA PNG, 6 or 7 colours each, wrap-around
+    seam difference at or below the interior neighbour difference on both axes
+    for every tiling material (index maps rolled to the best matching cut,
+    boundary rows blended or duplicated where needed), and every exported pixel
+    compared with the painted pattern (0 mismatch on the 64 files).
