@@ -21,7 +21,7 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 
 | Category           | Done | Total |
 | ------------------ | ---- | ----- |
-| TERRAIN            | 6    | 30    |
+| TERRAIN            | 12   | 30    |
 | CONCRETE MASONRY   | 0    | 27    |
 | WOOD               | 0    | 18    |
 | METALS             | 0    | 24    |
@@ -45,12 +45,12 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 - [x] Natural soil — `01-terrain/natural-soil.png`
 - [x] Dry soil — `01-terrain/dry-soil.png`
 - [x] Wet soil — `01-terrain/wet-soil.png`
-- [ ] Cracked soil — `01-terrain/cracked-soil.png`
-- [ ] Mud — `01-terrain/mud.png`
-- [ ] Light sand — `01-terrain/light-sand.png`
-- [ ] Dark sand — `01-terrain/dark-sand.png`
-- [ ] Wet sand — `01-terrain/wet-sand.png`
-- [ ] Fine gravel — `01-terrain/fine-gravel.png`
+- [x] Cracked soil — `01-terrain/cracked-soil.png`
+- [x] Mud — `01-terrain/mud.png`
+- [x] Light sand — `01-terrain/light-sand.png`
+- [x] Dark sand — `01-terrain/dark-sand.png`
+- [x] Wet sand — `01-terrain/wet-sand.png`
+- [x] Fine gravel — `01-terrain/fine-gravel.png`
 - [ ] Coarse gravel — `01-terrain/coarse-gravel.png`
 - [ ] Grey rock — `01-terrain/grey-rock.png`
 - [ ] Dark rock — `01-terrain/dark-rock.png`
@@ -392,3 +392,13 @@ Technical maps are not required for every texture: produce them only if the rend
   - Verification: 128×128 px opaque PNG, 6–7 colour palette, pixels compared
     with the painted pattern, wrap-around seam compared with interior
     neighbours (no visible edge).
+- Session 2 (2026-12-21): 6 textures produced, 274 remaining. Next catalogue
+  item: Coarse gravel (`01-terrain/coarse-gravel.png`).
+  - Cracked soil, Mud, Light sand, Dark sand, Wet sand, Fine gravel.
+  - Method: deterministic procedural generation script run in the sandbox VM
+    (Python + Pillow), written straight to PNG. Limitation: the Blockbench MCP
+    server was not available in this session, so the native Blockbench painting
+    step of session 1 could not be repeated; the palette, pixel scale,
+    128×128 px size and seamless tiling convention match session 1.
+  - Verification: 128×128 px opaque PNG, 6–8 colour palette, wrap-around seam
+    difference compared with the average neighbouring-pixel difference.
