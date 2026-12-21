@@ -1,7 +1,7 @@
 {
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
-  "total": 729,
+  "total": 730,
   "completed": 15,
   "categories": [
     {
@@ -58,7 +58,7 @@
       "name": "ANIMALS & BIRDS",
       "directory": "08-animals-birds",
       "done": 0,
-      "total": 38
+      "total": 39
     },
     {
       "code": "09",
@@ -4259,6 +4259,18 @@
       "source": "08-animals-birds/sources/butterfly.bbmodel",
       "preview": "previews/08-animals-birds/butterfly.png",
       "useCase": "Ambient butterfly for flower patches"
+    },
+    {
+      "id": "08-animals-birds/dinosaur-fossil-skeleton",
+      "name": "Dinosaur fossil skeleton",
+      "category": "ANIMALS & BIRDS",
+      "categoryCode": "08",
+      "subcategory": "Fossil skeletons",
+      "status": "todo",
+      "model": "08-animals-birds/dinosaur-fossil-skeleton.glb",
+      "source": "08-animals-birds/sources/dinosaur-fossil-skeleton.bbmodel",
+      "preview": "previews/08-animals-birds/dinosaur-fossil-skeleton.png",
+      "useCase": "Colossal fossilised theropod skeleton landmark on a museum mount"
     },
     {
       "id": "09-vehicles-military/main-battle-tank",

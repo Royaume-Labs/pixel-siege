@@ -14,7 +14,7 @@
 - Scope: environmental 3D assets only — no weapons, no character models
 - Export format: GLB (`.glb`), source format: Blockbench (`.bbmodel`)
 - Preview format: PNG, 256×256 px
-- Entries: 729 environmental models in 18 categories
+- Entries: 730 environmental models in 18 categories
 - Target directory: `public/assets/models/environment/` (see
   `docs/asset-pipeline.md`)
 - File naming:
@@ -41,7 +41,7 @@ the tracking issue shows it next to the preview, the name and the status.
 | 05. VEGETATION — TREES & SHRUBS        | 0    | 38    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS | 0    | 32    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES           | 1    | 37    | 2.7%     |
-| 08. ANIMALS & BIRDS                    | 0    | 38    | 0.0%     |
+| 08. ANIMALS & BIRDS                    | 0    | 39    | 0.0%     |
 | 09. VEHICLES — MILITARY                | 0    | 26    | 0.0%     |
 | 10. VEHICLES — CIVILIAN                | 0    | 45    | 0.0%     |
 | 11. INFRASTRUCTURE                     | 0    | 50    | 0.0%     |
@@ -506,6 +506,10 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Fish — `08-animals-birds/fish.glb` — Simple fish for water bodies
 - [ ] Crab — `08-animals-birds/crab.glb` — Shore crab for beaches
 - [ ] Butterfly — `08-animals-birds/butterfly.glb` — Ambient butterfly for flower patches
+
+### Fossil skeletons
+
+- [ ] Dinosaur fossil skeleton — `08-animals-birds/dinosaur-fossil-skeleton.glb` — Colossal fossilised theropod skeleton landmark on a museum mount
 
 ## 09. VEHICLES — MILITARY
 
