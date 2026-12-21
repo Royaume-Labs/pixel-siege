@@ -2,13 +2,13 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 729,
-  "completed": 14,
+  "completed": 15,
   "categories": [
     {
       "code": "01",
       "name": "MODULAR ARCHITECTURE",
       "directory": "01-modular-architecture",
-      "done": 13,
+      "done": 14,
       "total": 63
     },
     {
@@ -294,7 +294,7 @@
       "category": "MODULAR ARCHITECTURE",
       "categoryCode": "01",
       "subcategory": "Walls and openings",
-      "status": "todo",
+      "status": "done",
       "model": "01-modular-architecture/wooden-wall-segment.glb",
       "source": "01-modular-architecture/sources/wooden-wall-segment.bbmodel",
       "preview": "previews/01-modular-architecture/wooden-wall-segment.png",
