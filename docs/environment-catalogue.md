@@ -34,7 +34,7 @@ the tracking issue shows it next to the preview, the name and the status.
 
 | Category                               | Done | Total | Progress |
 | -------------------------------------- | ---- | ----- | -------- |
-| 01. MODULAR ARCHITECTURE               | 15   | 63    | 23.8%    |
+| 01. MODULAR ARCHITECTURE               | 16   | 63    | 25.4%    |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 48    | 0.0%     |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 48    | 0.0%     |
 | 04. INTERIORS                          | 0    | 40    | 0.0%     |
@@ -82,7 +82,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [x] Plaster wall segment — `01-modular-architecture/plaster-wall-segment.glb` — Painted plaster wall segment for urban buildings
 - [x] Wooden wall segment — `01-modular-architecture/wooden-wall-segment.glb` — Timber plank wall segment for cabins and sheds
 - [x] Corrugated metal wall segment — `01-modular-architecture/corrugated-metal-wall-segment.glb` — Sheet-metal wall segment for sheds and warehouses
-- [ ] Stone block wall segment — `01-modular-architecture/stone-block-wall-segment.glb` — Heavy stone wall segment for forts and old buildings
+- [x] Stone block wall segment — `01-modular-architecture/stone-block-wall-segment.glb` — Heavy stone wall segment for forts and old buildings
 - [ ] Half-timbered wall segment — `01-modular-architecture/half-timbered-wall-segment.glb` — Decorative timber-framed wall for old towns
 - [ ] Reinforced bunker wall segment — `01-modular-architecture/reinforced-bunker-wall-segment.glb` — Thick concrete wall segment for bunker kits
 - [ ] Concrete wall with window — `01-modular-architecture/concrete-wall-with-window.glb` — Concrete wall segment with a window opening
