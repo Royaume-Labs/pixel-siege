@@ -2,6 +2,8 @@
 
 Scoped rules for the world domain. They complete `/AGENTS.md` and `src/game/AGENTS.md` and never override them.
 
+The architecture reference for this domain is [`docs/world-architecture.md`](../../docs/world-architecture.md).
+
 The world is the generated environment of a run: its seed, its theme, its structures, its colliders and the positions gameplay systems need (player spawn, enemy spawn candidates, chest spots). It describes _what exists and what blocks movement_; it never renders anything and never owns gameplay entities.
 
 ## World ownership and lifecycle
