@@ -155,13 +155,14 @@ const ADS_HOLDS = {
 }
 
 /**
- * Absolute High Ready hold, used by `idle` when the character stands still:
- * the weapon is pulled back in front of the chest, stock against the right
- * pectoral, muzzle up and towards the support side, both hands on the weapon.
+ * Absolute Low Ready hold, used by `idle` when the character stands still:
+ * the weapon lies diagonally across the chest, stock against the right
+ * pectoral, muzzle down-forward (~36 degrees below the horizon) and swung
+ * ~30 degrees to the support side, both hands on the weapon.
  */
-const HIGH_READY_HOLDS = {
-  tp: { pos: [0.02, 1.48, -0.3087], rot: [44, 32, 10] },
-  fp: { pos: [0.02, 1.48, -0.3087], rot: [44, 32, 10] },
+const LOW_READY_HOLDS = {
+  tp: { pos: [0.12, 1.3, -0.26], rot: [-42, 20, -14] },
+  fp: { pos: [0.12, 1.3, -0.26], rot: [-42, 20, -14] },
 }
 
 /**
@@ -175,7 +176,7 @@ function stateTable({ anchors }) {
     idle: {
       duration: 2,
       loop: true,
-      absolute: HIGH_READY_HOLDS,
+      absolute: LOW_READY_HOLDS,
       sway: { pos: [0, 0.004, 0], rot: [0.7, 0, 0], cycles: 1 },
       left: [{ t: 0, at: () => handguard, fingers: 'handguard' }],
     },
