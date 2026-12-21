@@ -16,7 +16,7 @@
 >
 > ```text
 > - [ ] **1. Assault rifle** — `assault-rifle` — Modular 30-round assault rifle
->   - PR: #113 (open) — branch `agent/feat/weapon-assault-rifle`
+>   - PR: #PRNUM (open) — branch `agent/feat/weapons`
 >   - [ ] Blockbench model created and editable source saved
 > ```
 >
@@ -158,7 +158,7 @@ handled and manipulated by the character's arms and hands.
   production note records that `check_model` / `analyze_animation` could not
   be run. The MCP is retried at the start of each run.
 
-The clips already delivered for the assault rifle (PR #113) are weapon-only
+The clips already delivered for the assault rifle are weapon-only
 animations and do not satisfy this rule: they are to be redone with the
 character rig.
 
@@ -215,16 +215,20 @@ the mere existence of a file.
 
 ## Pull request tracking
 
-One weapon = one branch `agent/feat/weapon-<slug>` = one pull request to `main`.
-Every weapon entry below carries a `PR:` line right under its title: the line
-stays `none yet` until a pull request is opened for that weapon, then it is
-updated with the pull request link and its state (`open`, `merged`, `closed`),
-together with the branch name. A weapon worked on outside the hourly run
-records its branch on the same line while no pull request is opened yet. The
-`PR:` line is updated in the same run that opens or updates the pull request,
-never left stale. A weapon paused at the owner's request carries a
-`Status: **paused**` line under its `PR:` line and is not resumed by any run
-until the owner asks for it.
+All weapons share one single branch `agent/feat/weapons` and one single pull
+request to `main`, reused from run to run: never open a separate branch or pull
+request per weapon, and never push a weapon straight to `main`. A weapon
+produced by the hourly run is committed on `agent/feat/weapons` and
+accumulates in that same pull request, whose title and description are updated
+after every weapon. Every weapon entry below carries a `PR:` line right under
+its title: the line stays `none yet` until the weapon is delivered in the
+shared pull request, then it is updated with the pull request link and its
+state (`open`, `merged`, `closed`) and the shared branch name. A weapon worked
+on outside the hourly run records its own branch on the same line while it is
+not part of the shared pull request. The `PR:` line is updated in the same run
+that pushes the weapon, never left stale. A weapon paused at the owner's
+request carries a `Status: **paused**` line under its `PR:` line and is not
+resumed by any run until the owner asks for it.
 
 ## Completion criteria for a weapon
 
@@ -285,7 +289,7 @@ the detailed checklist of the weapon in a collapsible block.
 ## A. Assault rifles and battle rifles
 
 - [ ] **1. Assault rifle** — `assault-rifle` — Modular 30-round assault rifle, the baseline automatic primary
-  - PR: #113 (open) — branch `agent/feat/weapon-assault-rifle`; model, textures and 11 clips delivered, but the clips are weapon-only: to be redone with the character rig (see « Character-based animations »), nothing verified in Blockbench or in game yet
+  - PR: #PRNUM (open) — branch `agent/feat/weapons`; model, textures and 11 clips delivered, but the clips are weapon-only: to be redone with the character rig (see « Character-based animations »), nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created
@@ -297,7 +301,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Detachable magazine animation (remove, grab, insert) verified
 - [ ] **2. Heavy assault rifle** — `heavy-assault-rifle` — Heavier assault rifle with a larger magazine, more recoil and slower handling
-  - PR: none yet
+  - PR: #PRNUM (open) — branch `agent/feat/weapons`; model, textures, materials and 24 character-rig clips delivered, nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created

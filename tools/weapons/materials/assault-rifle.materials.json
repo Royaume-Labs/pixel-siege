@@ -4,9 +4,7 @@
   "rules": [
     {
       "material": "emissive",
-      "cubes": [
-        "sight_front_tip"
-      ]
+      "cubes": ["sight_front_tip"]
     },
     {
       "material": "rubber",
@@ -136,11 +134,7 @@
     "emissive": {
       "metallic": 0.0,
       "roughness": 0.4,
-      "emissive": [
-        0.35,
-        0.85,
-        0.45
-      ]
+      "emissive": [0.35, 0.85, 0.45]
     }
   }
 }
