@@ -54,6 +54,12 @@ export const CHARACTER_SOURCE_PATH =
  */
 export const BB_UNITS_PER_METER = 16
 
+/**
+ * Clip whose first frame becomes the Blockbench rest pose: `tp_idle` holds the
+ * weapon in High Ready, so opening the project shows the proper stand-by hold.
+ */
+export const REST_POSE_CLIP = 'tp_idle'
+
 const DEG = Math.PI / 180
 const RAD = 180 / Math.PI
 
@@ -142,10 +148,13 @@ function unwrapEuler([rx, ry, rz], previous) {
   ]
 }
 
-/** Pick, keyframe by keyframe, the Euler solution that moves the least. */
-function quatsToEulerTrack(quats) {
+/**
+ * Pick, keyframe by keyframe, the Euler solution that moves the least.
+ * `seed` is the previous rotation to stay close to (the bone rest rotation).
+ */
+function quatsToEulerTrack(quats, seed = null) {
   const out = []
-  let previous = null
+  let previous = seed
   for (const quat of quats) {
     const candidates = quatToEulerCandidates(quat).map((candidate) =>
       unwrapEuler(candidate, previous),
@@ -265,11 +274,14 @@ function thinTrack(entries, same) {
 const sameVector = (a, b) =>
   a.every((value, index) => Math.abs(value - b[index]) < 1e-4)
 
-function rotationKeyframes(times, quats) {
-  const eulers = quatsToEulerTrack(quats)
+function rotationKeyframes(times, quats, rest = [0, 0, 0]) {
+  const eulers = quatsToEulerTrack(quats, rest)
+  // Blockbench adds bone rotation keyframes on top of the bone rest rotation
+  // (`bone.rotation += keyframe` in `BoneAnimator.displayRotation`), so a clip
+  // carrying absolute local rotations has to be rebased on the rest pose.
   const entries = times.map((time, index) => ({
     time: round(time, 4),
-    value: eulers[index],
+    value: eulers[index].map((value, axis) => value - rest[axis]),
   }))
   return thinTrack(entries, sameVector).map(({ time, value }) => ({
     channel: 'rotation',
@@ -304,7 +316,43 @@ function positionKeyframes(times, vectors, units = 1) {
   }))
 }
 
-function buildAnimations({ clips, uuidByName, restLocalByName, units = 1 }) {
+/**
+ * Blockbench rest rotations taken from the first frame of `clip`: every bone
+ * rotated by the clip gets that rotation as its rest pose, so the project
+ * opens directly in the idle hold instead of the bind pose with the arms down.
+ * Of the two Euler solutions, the smallest one is kept so the field stays
+ * readable in Blockbench.
+ */
+function restEulerFromClip(clip) {
+  const rest = new Map()
+  if (!clip) return rest
+  for (const channel of clip.channels) {
+    if (channel.path !== 'rotation') continue
+    const quat = [
+      channel.values[0],
+      channel.values[1],
+      channel.values[2],
+      channel.values[3],
+    ]
+    const [first, second] = quatToEulerCandidates(quat)
+    const cost = (euler) =>
+      Math.abs(euler[0]) + Math.abs(euler[1]) + Math.abs(euler[2])
+    const best = cost(first) <= cost(second) ? first : second
+    rest.set(
+      channel.node,
+      best.map((value) => round(value, 4)),
+    )
+  }
+  return rest
+}
+
+function buildAnimations({
+  clips,
+  uuidByName,
+  restLocalByName,
+  restEulerByName = new Map(),
+  units = 1,
+}) {
   return clips.map((clip) => {
     const animators = {}
     for (const channel of clip.channels) {
@@ -332,7 +380,13 @@ function buildAnimations({ clips, uuidByName, restLocalByName, units = 1 }) {
             channel.values[i + 3],
           ])
         }
-        animator.keyframes.push(...rotationKeyframes(times, quats))
+        animator.keyframes.push(
+          ...rotationKeyframes(
+            times,
+            quats,
+            restEulerByName.get(channel.node) ?? [0, 0, 0],
+          ),
+        )
       } else if (channel.path === 'translation') {
         const rest = restLocalByName.get(channel.node) ?? [0, 0, 0]
         const vectors = []
@@ -518,10 +572,19 @@ export function exportWeaponRiggedBbmodel({
     )
   }
 
+  const restEulerByName = restEulerFromClip(
+    clips.find((clip) => clip.name === REST_POSE_CLIP) ?? clips[0],
+  )
+  for (const group of groups) {
+    const rest = restEulerByName.get(group.name)
+    if (rest) group.rotation = [...rest]
+  }
+
   const animations = buildAnimations({
     clips,
     uuidByName,
     restLocalByName,
+    restEulerByName,
     units,
   })
 

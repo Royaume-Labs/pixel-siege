@@ -151,7 +151,7 @@ describe('weapon rigged bbmodel companion', () => {
     walk(model.outliner)
   })
 
-  it('places the weapon cubes exactly where the rigged glb does', () => {
+  it('places the rest pose weapon cubes where the rigged glb idle hold does', () => {
     const glb = exportWeaponRiggedGlb({
       source: SOURCE,
       materials: MATERIALS,
@@ -163,7 +163,25 @@ describe('weapon rigged bbmodel companion', () => {
     const parsed = readGlbFile(path)
     const { json } = parsed
 
-    // World matrices of the glTF nodes in the rest pose.
+    // The Blockbench project opens in the High Ready hold, so the reference is
+    // the glTF pose of `tp_idle` at t = 0, not the bare bind pose.
+    const idle = json.animations.find(
+      (animation) => animation.name === 'tp_idle',
+    )
+    expect(idle).toBeDefined()
+    const poseOf = new Map()
+    for (const channel of idle.channels) {
+      const sampler = idle.samplers[channel.sampler]
+      const times = readAccessor(parsed, sampler.input)
+      expect(times[0]).toBeCloseTo(0, 6)
+      const values = readAccessor(parsed, sampler.output)
+      const width = channel.target.path === 'rotation' ? 4 : 3
+      const pose = poseOf.get(channel.target.node) ?? {}
+      pose[channel.target.path] = Array.from(values.slice(0, width))
+      poseOf.set(channel.target.node, pose)
+    }
+
+    // World matrices of the glTF nodes posed by `tp_idle` at t = 0.
     const worldOf = new Map()
     const identity = [
       [1, 0, 0, 0],
@@ -178,7 +196,7 @@ describe('weapon rigged bbmodel companion', () => {
         ),
       )
     const visit = (index, parent) => {
-      const node = json.nodes[index]
+      const node = { ...json.nodes[index], ...(poseOf.get(index) ?? {}) }
       const [x, y, z, w] = node.rotation ?? [0, 0, 0, 1]
       const [tx, ty, tz] = node.translation ?? [0, 0, 0]
       const r = [
@@ -255,6 +273,27 @@ describe('weapon rigged bbmodel companion', () => {
       expect(a.min[axis]).toBeCloseTo(b.min[axis], 4)
       expect(a.max[axis]).toBeCloseTo(b.max[axis], 4)
     }
+  })
+
+  it('opens in the High Ready hold and rebases the clips on it', () => {
+    // The rest pose is the first frame of `tp_idle`: arms raised, weapon held
+    // high in front of the chest instead of the arms-down bind pose.
+    for (const name of ['arm_upper_right', 'arm_lower_right', 'hand_right']) {
+      const group = model.groups.find((candidate) => candidate.name === name)
+      expect(group.rotation.some((value) => Math.abs(value) > 1)).toBe(true)
+    }
+    for (const name of ['tp_idle', 'fp_idle']) {
+      const clip = model.animations.find((animation) => animation.name === name)
+      for (const animator of Object.values(clip.animators)) {
+        for (const keyframe of animator.keyframes) {
+          if (keyframe.time !== 0) continue
+          expect(keyframe.data_points[0]).toEqual({ x: '0', y: '0', z: '0' })
+        }
+      }
+    }
+    // The weapon itself stays under `hand_right` with its attachment rotation.
+    const weapon = model.groups.find((group) => group.name === `${SLUG}-weapon`)
+    expect(weapon.rotation).toEqual([-90, 0, 0])
   })
 
   it('writes the 24 fp/tp clips with keyframes', () => {

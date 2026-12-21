@@ -324,7 +324,7 @@ the detailed checklist of the weapon in a collapsible block.
 ## A. Assault rifles and battle rifles
 
 - [ ] **1. Assault rifle** — `assault-rifle` — Modular 30-round assault rifle, the baseline automatic primary
-  - PR: #118 (open) — branch `agent/feat/weapons`; character-rig retarget in progress: the rigged export pipeline (`tools/weapons/export-weapon-rigged-glb.mjs`) is in place and a first rigged `assault-rifle` glb (character-base rigVersion 1, arms/hands region meshes, 24 `fp_*`/`tp_*` IK clips) is sent for validation, previews/tests/docs still pending; firing effects (camera recoil, muzzle flash, tracer, casing, impact) pending: the new game has no combat or weapon runtime yet (TASK 08), only the `fire` clip kick and the `<slug>_muzzle` node are ready
+  - PR: #118 (open) — branch `agent/feat/weapons`; character-rig retarget in progress: the rigged export pipeline (`tools/weapons/export-weapon-rigged-glb.mjs`) is in place and a first rigged `assault-rifle` glb (character-base rigVersion 1, arms/hands region meshes, 24 `fp_*`/`tp_*` IK clips) is sent for validation, previews/tests/docs still pending; firing effects (camera recoil, muzzle flash, tracer, casing, impact) pending: the new game has no combat or weapon runtime yet (TASK 08), only the `fire` clip kick and the `<slug>_muzzle` node are ready; rigged bbmodel rest pose set on the High Ready hold (first frame of `tp_idle`) with all clips rebased on it
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created
