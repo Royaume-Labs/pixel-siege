@@ -26,8 +26,8 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 | WOOD               | 18   | 18    |
 | METALS             | 24   | 24    |
 | ROADS URBAN        | 21   | 21    |
-| VEGETATION         | 3    | 21    |
-| SOFT TEXTILES      | 0    | 21    |
+| VEGETATION         | 21   | 21    |
+| SOFT TEXTILES      | 6    | 21    |
 | INDUSTRIAL         | 0    | 16    |
 | INTERIOR           | 0    | 19    |
 | MILITARY           | 0    | 16    |
@@ -177,33 +177,33 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 - [x] Light green foliage — `06-vegetation/light-green-foliage.png`
 - [x] Dark green foliage — `06-vegetation/dark-green-foliage.png`
 - [x] Autumn foliage — `06-vegetation/autumn-foliage.png`
-- [ ] Dry foliage — `06-vegetation/dry-foliage.png`
-- [ ] Tropical foliage — `06-vegetation/tropical-foliage.png`
-- [ ] Dead foliage — `06-vegetation/dead-foliage.png`
-- [ ] Short grass — `06-vegetation/short-grass.png`
-- [ ] Tall grass — `06-vegetation/tall-grass.png`
-- [ ] Fern — `06-vegetation/fern.png`
-- [ ] Moss — `06-vegetation/moss.png`
-- [ ] Lichen — `06-vegetation/lichen.png`
-- [ ] Light bark — `06-vegetation/light-bark.png`
-- [ ] Dark bark — `06-vegetation/dark-bark.png`
-- [ ] Roots — `06-vegetation/roots.png`
-- [ ] Dead leaves — `06-vegetation/dead-leaves.png`
-- [ ] Pine needles — `06-vegetation/pine-needles.png`
-- [ ] Wildflowers — `06-vegetation/wildflowers.png`
-- [ ] Petals — `06-vegetation/petals.png`
-- [ ] Mushrooms — `06-vegetation/mushrooms.png`
-- [ ] Reeds — `06-vegetation/reeds.png`
-- [ ] Algae — `06-vegetation/algae.png`
+- [x] Dry foliage — `06-vegetation/dry-foliage.png`
+- [x] Tropical foliage — `06-vegetation/tropical-foliage.png`
+- [x] Dead foliage — `06-vegetation/dead-foliage.png`
+- [x] Short grass — `06-vegetation/short-grass.png`
+- [x] Tall grass — `06-vegetation/tall-grass.png`
+- [x] Fern — `06-vegetation/fern.png`
+- [x] Moss — `06-vegetation/moss.png`
+- [x] Lichen — `06-vegetation/lichen.png`
+- [x] Light bark — `06-vegetation/light-bark.png`
+- [x] Dark bark — `06-vegetation/dark-bark.png`
+- [x] Roots — `06-vegetation/roots.png`
+- [x] Dead leaves — `06-vegetation/dead-leaves.png`
+- [x] Pine needles — `06-vegetation/pine-needles.png`
+- [x] Wildflowers — `06-vegetation/wildflowers.png`
+- [x] Petals — `06-vegetation/petals.png`
+- [x] Mushrooms — `06-vegetation/mushrooms.png`
+- [x] Reeds — `06-vegetation/reeds.png`
+- [x] Algae — `06-vegetation/algae.png`
 
 ## SOFT TEXTILES
 
-- [ ] Military canvas — `07-soft-textiles/military-canvas.png`
-- [ ] Tent canvas — `07-soft-textiles/tent-canvas.png`
-- [ ] Khaki fabric — `07-soft-textiles/khaki-fabric.png`
-- [ ] Beige fabric — `07-soft-textiles/beige-fabric.png`
-- [ ] Black fabric — `07-soft-textiles/black-fabric.png`
-- [ ] Forest camouflage — `07-soft-textiles/forest-camouflage.png`
+- [x] Military canvas — `07-soft-textiles/military-canvas.png`
+- [x] Tent canvas — `07-soft-textiles/tent-canvas.png`
+- [x] Khaki fabric — `07-soft-textiles/khaki-fabric.png`
+- [x] Beige fabric — `07-soft-textiles/beige-fabric.png`
+- [x] Black fabric — `07-soft-textiles/black-fabric.png`
+- [x] Forest camouflage — `07-soft-textiles/forest-camouflage.png`
 - [ ] Desert camouflage — `07-soft-textiles/desert-camouflage.png`
 - [ ] Urban camouflage — `07-soft-textiles/urban-camouflage.png`
 - [ ] Snow camouflage — `07-soft-textiles/snow-camouflage.png`
@@ -766,8 +766,8 @@ Technical maps are not required for every texture: produce them only if the rend
     compared with the painted pattern (0 mismatch on the 12 files).
 
 - Session 13 (2026-12-21): 24 textures produced, 147 remaining. VEGETATION
-  complete (21/21), SOFT TEXTILES 6/21; next catalogue item: Urban camouflage
-  (`07-soft-textiles/urban-camouflage.png`).
+  complete (21/21), SOFT TEXTILES 6/21; next catalogue item: Desert camouflage
+  (`07-soft-textiles/desert-camouflage.png`).
   - Dry foliage, Tropical foliage, Dead foliage, Short grass, Tall grass, Fern,
     Moss, Lichen, Light bark, Dark bark, Roots, Dead leaves, Pine needles,
     Wildflowers, Petals, Mushrooms, Reeds, Algae, Military canvas, Tent canvas,
