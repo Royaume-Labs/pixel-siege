@@ -146,12 +146,12 @@
       "slug": "burst-rifle",
       "section": "A",
       "role": "Assault rifle firing controlled bursts",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/burst-rifle.glb",
       "source": "public/assets/models/weapons/sources/burst-rifle.bbmodel",
       "textures": "public/assets/textures/weapons/burst-rifle/burst-rifle.png",
       "preview": "public/assets/models/weapons/previews/burst-rifle.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
