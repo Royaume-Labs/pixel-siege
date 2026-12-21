@@ -743,6 +743,20 @@ export function createBuildingDecor(definition, rng, bounds) {
         modules.push({ kind: 'column', x: px, z: pz, size })
         break
       }
+      case 'crate-spot': {
+        const count = readDecorNumber(module, 'count', label)
+        const chance = readDecorNumber(module, 'chance', label)
+        const insetX = readDecorNumber(module, 'insetX', label)
+        const offsetZ = readDecorNumber(module, 'offsetZ', label)
+        const size = readDecorNumber(module, 'size', label)
+        for (let index = 0; index < count; index++) {
+          const crateX = x + rng.range(-width / 2 + insetX, width / 2 - insetX)
+          const crateZ =
+            z + (rng.chance(chance) ? 1 : -1) * (depth / 2 - offsetZ)
+          modules.push({ kind: 'crate-spot', x: crateX, z: crateZ, size })
+        }
+        break
+      }
       default:
         throw new TypeError(`${label} is unknown`)
     }

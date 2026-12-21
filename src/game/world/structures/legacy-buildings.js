@@ -99,7 +99,19 @@ export const LEGACY_BUILDING_DEFINITIONS = Object.freeze([
     category: STRUCTURE_CATEGORIES.BUILDING,
     dimensions: bodyDimensions(9, 8, 5),
     footprint: tileFootprint(9, 8),
-    modules: [{ kind: 'pillar', size: 0.7, offset: 0.24 }],
+    modules: [
+      { kind: 'pillar', size: 0.7, offset: 0.24 },
+      // Legacy `pendingCrates`: two decorative crates queued by the warehouse
+      // builder and instantiated as crate props after the accessory pass.
+      {
+        kind: 'crate-spot',
+        count: 2,
+        chance: 0.5,
+        insetX: 2.2,
+        offsetZ: 2,
+        size: 1.4,
+      },
+    ],
     wallThickness: 0.55,
     structural: {
       // Legacy skylight bands: three strips instead of one roof slab.

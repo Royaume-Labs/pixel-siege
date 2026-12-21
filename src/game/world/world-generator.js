@@ -550,10 +550,15 @@ function createBuildingColliders(definition, roof, bounds, openings, decor) {
   return colliders
 }
 
+/**
+ * Chest spots of a building instance (legacy `for (let i = 0; i < rng.int(min,
+ * max); i++)`): the legacy loop condition re-rolls the count on every
+ * iteration, so the roll happens before each spot and stops as soon as the
+ * rolled count is not greater than the number of spots already placed. The
+ * quirk is part of the draw-order contract and is preserved as-is (§8).
+ */
 function createChestSpots(definition, chestSpots, rng, bounds) {
   if (chestSpots === null || chestSpots.max === 0) return []
-  const count = drawInt(rng, chestSpots.min, chestSpots.max)
-  if (count === 0) return []
 
   const spanX = bounds.width / 2 - chestSpots.inset
   const spanZ = bounds.depth / 2 - chestSpots.inset
@@ -564,7 +569,11 @@ function createChestSpots(definition, chestSpots, rng, bounds) {
   }
 
   const spots = []
-  for (let index = 0; index < count; index++) {
+  for (
+    let index = 0;
+    index < drawInt(rng, chestSpots.min, chestSpots.max);
+    index++
+  ) {
     spots.push({
       x: bounds.x + rng.range(-spanX, spanX),
       z: bounds.z + rng.range(-spanZ, spanZ),
