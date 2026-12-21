@@ -1,0 +1,188 @@
+import {
+  DEFAULT_SPAWN,
+  TILE_SIZE,
+  WORLD_HALF_EXTENT,
+} from './world-constants.js'
+
+/**
+ * Logical minimap data of a generated world: a frozen, plain-data snapshot
+ * projected exactly like the legacy `prerenderMinimap` canvas (128 × 128 over
+ * `[-HALF, HALF]`). It contains no canvas, no DOM object, no React element,
+ * no Three.js object and no gameplay entity; the future minimap UI and
+ * renderer draw from it.
+ */
+
+/** Side of the legacy minimap canvas, in pixels. */
+export const MINIMAP_SIZE = 128
+
+/** Background colour of the legacy minimap (`prerenderMinimap`). */
+export const MINIMAP_BACKGROUND = '#151226'
+
+/** Legacy road cross width, in tiles (`5 * T` in `prerenderMinimap`). */
+export const MINIMAP_ROAD_TILES = 5
+
+/** Legacy central plaza plane size, in world units (`PlaneGeometry(16, 16)`). */
+export const MINIMAP_PLAZA_SIZE = 16
+
+/** Minimum visible footprint size on the minimap, in pixels (`Math.max(1, …)`). */
+export const MINIMAP_MIN_FOOTPRINT_PX = 1
+
+/** Footprint colour groups and their legacy colours. */
+export const MINIMAP_COLORS = Object.freeze({
+  wall: '#a9a2c9',
+  roof: '#5a5580',
+  prop: '#7d76a0',
+})
+
+/**
+ * Legacy `w2m(v)`: project a world coordinate on X or Z to minimap pixels.
+ *
+ * @param {number} value World coordinate in `[-WORLD_HALF_EXTENT, WORLD_HALF_EXTENT]`.
+ * @returns {number} Pixel coordinate in `[0, MINIMAP_SIZE]`.
+ */
+export function worldToMinimap(value) {
+  return ((value + WORLD_HALF_EXTENT) / (WORLD_HALF_EXTENT * 2)) * MINIMAP_SIZE
+}
+
+/**
+ * Project a world length (collider width, road width) to minimap pixels.
+ *
+ * @param {number} length
+ * @returns {number}
+ */
+export function minimapLength(length) {
+  return (length / (WORLD_HALF_EXTENT * 2)) * MINIMAP_SIZE
+}
+
+function footprintGroup(kind) {
+  if (kind === 'wall') return 'wall'
+  if (kind === 'roof') return 'roof'
+  return 'prop'
+}
+
+function freezePoint(x, z) {
+  return Object.freeze({ x: worldToMinimap(x), y: worldToMinimap(z) })
+}
+
+/**
+ * Build the frozen minimap snapshot of a generated world.
+ *
+ * Visible footprints are every collider that is alive, mapped (`map: true`)
+ * and not a `border`: border colliders, dead colliders and `map: false`
+ * props are excluded, like the legacy `prerenderMinimap`. Each footprint is
+ * projected with `w2m` and clamped to a 1 px minimum on both axes. Markers
+ * (player spawn, key locations, chest spots, enemy spawn candidates) are
+ * projected too and carry no gameplay state.
+ *
+ * @param {object} source
+ * @param {readonly object[]} [source.colliders]
+ * @param {{ road?: string }|null} [source.theme]
+ * @param {{ x: number, z: number }} [source.spawn]
+ * @param {readonly { x: number, z: number }[]} [source.enemySpawnCandidates]
+ * @param {readonly { x: number, z: number, inside?: boolean }[]} [source.chestSpots]
+ * @param {readonly { id: string, x: number, z: number }[]} [source.keyLocations]
+ * @returns {object} Frozen minimap snapshot.
+ */
+export function createMinimapData({
+  colliders = [],
+  theme = null,
+  spawn = DEFAULT_SPAWN,
+  enemySpawnCandidates = [],
+  chestSpots = [],
+  keyLocations = [],
+} = {}) {
+  const roadColor = theme?.road ?? null
+  const roadWidthWorld = MINIMAP_ROAD_TILES * TILE_SIZE
+  const roadWidth = minimapLength(roadWidthWorld)
+  const centre = MINIMAP_SIZE / 2
+  const plazaSize = minimapLength(MINIMAP_PLAZA_SIZE)
+
+  const road = Object.freeze({
+    color: roadColor,
+    tiles: MINIMAP_ROAD_TILES,
+    worldWidth: roadWidthWorld,
+    minimapWidth: roadWidth,
+    segments: Object.freeze([
+      Object.freeze({
+        x: 0,
+        y: centre - roadWidth / 2,
+        width: MINIMAP_SIZE,
+        height: roadWidth,
+      }),
+      Object.freeze({
+        x: centre - roadWidth / 2,
+        y: 0,
+        width: roadWidth,
+        height: MINIMAP_SIZE,
+      }),
+    ]),
+  })
+
+  const plaza = Object.freeze({
+    color: roadColor,
+    worldSize: MINIMAP_PLAZA_SIZE,
+    x: centre - plazaSize / 2,
+    y: centre - plazaSize / 2,
+    width: plazaSize,
+    height: plazaSize,
+  })
+
+  const footprints = []
+  for (const collider of colliders) {
+    if (!collider.alive) continue
+    if (collider.kind === 'border') continue
+    if (!collider.map) continue
+    const x = worldToMinimap(collider.minx)
+    const y = worldToMinimap(collider.minz)
+    const width = Math.max(
+      MINIMAP_MIN_FOOTPRINT_PX,
+      worldToMinimap(collider.maxx) - x,
+    )
+    const height = Math.max(
+      MINIMAP_MIN_FOOTPRINT_PX,
+      worldToMinimap(collider.maxz) - y,
+    )
+    const group = footprintGroup(collider.kind)
+    footprints.push(
+      Object.freeze({
+        kind: collider.kind,
+        group,
+        color: MINIMAP_COLORS[group],
+        structureId: collider.structureId ?? null,
+        x,
+        y,
+        width,
+        height,
+      }),
+    )
+  }
+
+  return Object.freeze({
+    size: MINIMAP_SIZE,
+    halfExtent: WORLD_HALF_EXTENT,
+    background: MINIMAP_BACKGROUND,
+    road,
+    plaza,
+    footprints: Object.freeze(footprints),
+    spawn: freezePoint(spawn.x, spawn.z),
+    keyLocations: Object.freeze(
+      keyLocations.map((location) =>
+        Object.freeze({
+          id: location.id,
+          ...freezePoint(location.x, location.z),
+        }),
+      ),
+    ),
+    chestSpots: Object.freeze(
+      chestSpots.map((spot) =>
+        Object.freeze({
+          ...freezePoint(spot.x, spot.z),
+          inside: spot.inside === true,
+        }),
+      ),
+    ),
+    enemySpawnCandidates: Object.freeze(
+      enemySpawnCandidates.map((point) => freezePoint(point.x, point.z)),
+    ),
+  })
+}
