@@ -764,3 +764,49 @@ Technical maps are not required for every texture: produce them only if the rend
     neighbour difference on both axes (checked on the exported files after
     rolling grid-based maps onto a matching seam), and every exported pixel
     compared with the painted pattern (0 mismatch on the 12 files).
+
+- Session 13 (2026-12-21): 24 textures produced, 147 remaining. VEGETATION
+  complete (21/21), SOFT TEXTILES 6/21; next catalogue item: Urban camouflage
+  (`07-soft-textiles/urban-camouflage.png`).
+  - Dry foliage, Tropical foliage, Dead foliage, Short grass, Tall grass, Fern,
+    Moss, Lichen, Light bark, Dark bark, Roots, Dead leaves, Pine needles,
+    Wildflowers, Petals, Mushrooms, Reeds, Algae, Military canvas, Tent canvas,
+    Khaki fabric, Beige fabric, Black fabric, Forest camouflage - the eighteen
+    remaining VEGETATION entries then the first six SOFT TEXTILES entries, in
+    catalogue order.
+  - Method: same pipeline as Session 3-12 through the Blockbench MCP server
+    (`https://blockbench-mcp-bloop.gaetanhus.fr/mcp`, streamable HTTP,
+    Blockbench 5.2.4, MCP server 0.5.0) in a fresh `free` project: a single
+    MCP session, `create_texture` at 128x128 px, `paint_texture` with absolute
+    pixel operations (run-length rectangles), `get_texture` to read the canvas
+    back and export its PNG, then the temporary canvas removed with
+    `execute_script`.
+  - Recipes: Dry, Tropical and Dead foliage = 9x9 jittered Worley leaf clusters
+    with per-cluster tone, centre highlight and blob fbm, in dry khaki, lush
+    green and weathered grey-brown palettes. Short grass = dense 5-11 px blade
+    strokes over a three-tone ground. Tall grass = fewer 18-38 px blades with
+    bent tips and seed heads. Fern = nine curved fronds with paired tapering
+    leaflets over dark undergrowth. Moss = lumpy multi-octave fbm with
+    per-cell tone, centre lift and bright sporophyte specks. Lichen = irregular
+    pale crusty patches with a dark rim and crust ring on dark bark-like
+    background, lobed interior tones. Light bark and Dark bark = vertical ridge
+    engine (three anisotropic ridge octaves plus tonal fbm), fine fissures and
+    coarse furrows. Roots = 24 wandering wavy strands over dark soil, thick and
+    thin roots with lighter knots. Dead leaves = 34 rotated wrapped leaf
+    ellipses in muted browns and tans on dark soil. Pine needles = 620 short
+    needle strokes in brown and olive tones over dark litter. Wildflowers =
+    grass base with 26 pale cream and ochre flower clusters and dark centres.
+    Petals = 170 small rose and tan petals scattered over dark ground.
+    Mushrooms = 11 clusters of capped mushrooms with stems, shaded caps and
+    pale spots on forest floor. Reeds = 46 tall vertical stalks with nodes and
+    tan seed heads over dark marsh ground. Algae = murky water fbm with
+    floating mats in three green tones and bright flecks. Military canvas, Tent
+    canvas, Khaki fabric, Beige fabric, Black fabric = 2x2 basket-weave threads
+    with per-thread tone, thread-centre highlights and shadows, tonal fbm. Forest
+    camouflage = fbm camouflage blobs (dark green, olive, khaki green, brown)
+    modulated by the same 2x2 weave highlights and shadows.
+  - Verification: 128x128 px, opaque RGBA PNG, 6-8 colours (7 for all but
+    Fern/Roots 6 and Wildflowers/Mushrooms 8), wrap-around seam difference at
+    or below the interior neighbour difference on both axes (checked after
+    rolling the pattern to the best matching cut), and every exported pixel
+    compared with the painted pattern (0 mismatch on the 24 files).
