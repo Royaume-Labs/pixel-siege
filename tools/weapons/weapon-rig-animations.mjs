@@ -166,9 +166,17 @@ const LOW_READY_HOLDS = {
 }
 
 /**
+ * Curl applied to the right index finger when the trigger is pulled: the
+ * trigger-grip pose slerps towards the fist pose by this fraction, so the
+ * fingertip presses the trigger blade without closing the whole hand.
+ */
+const TRIGGER_PULL_CURL = 0.25
+
+/**
  * State table. `delta` is added to the perspective hold, `sway` is a periodic
  * additive motion for loops, `warp` a time-dependent additive motion for
- * transitions, and `left` the left-hand schedule in weapon space.
+ * transitions, `left` the left-hand schedule in weapon space and `trigger` the
+ * right index pull schedule (0 = trigger-grip pose, 1 = pressed).
  */
 function stateTable({ anchors }) {
   const handguard = anchors.handguard
@@ -212,6 +220,12 @@ function stateTable({ anchors }) {
       duration: 0.5,
       loop: false,
       left: [{ t: 0, at: () => handguard, fingers: 'handguard' }],
+      // The index follows the trigger blade: press at 0.02, release by 0.18.
+      trigger: [
+        { t: 0, pull: 0 },
+        { t: 0.02, pull: 1 },
+        { t: 0.18, pull: 0 },
+      ],
     },
     reload: {
       duration: 2.8,
@@ -289,6 +303,13 @@ function stateTable({ anchors }) {
         { t: 2.55, at: () => handguard, fingers: 'handguard' },
         { t: 2.8, at: () => handguard, fingers: 'handguard' },
       ],
+      // The trigger blade turns at 2.42-2.6: the index presses then releases.
+      trigger: [
+        { t: 0, pull: 0 },
+        { t: 2.42, pull: 0 },
+        { t: 2.5, pull: 1 },
+        { t: 2.6, pull: 0 },
+      ],
     },
     inspect: {
       duration: 2.4,
@@ -305,12 +326,86 @@ function stateTable({ anchors }) {
           rot: [10 * k, 22 * k, 26 * k],
         }
       },
-      left: [{ t: 0, at: () => handguard, fingers: 'handguard' }],
+      // The left hand leaves the handguard to rack the charging handle during
+      // the 1.85-2.14 window, then returns to the handguard before the end.
+      left: [
+        { t: 0, at: () => handguard, fingers: 'handguard' },
+        { t: 1.55, at: () => handguard, fingers: 'handguard' },
+        {
+          t: 1.85,
+          at: (ctx) =>
+            v3.add(
+              anchors.chargingHandle,
+              ctx.partDelta(anchors.chargingHandleNode, 1.85),
+            ),
+          fingers: 'fist',
+        },
+        {
+          t: 1.97,
+          at: (ctx) =>
+            v3.add(
+              anchors.chargingHandle,
+              ctx.partDelta(anchors.chargingHandleNode, 1.97),
+            ),
+          fingers: 'fist',
+        },
+        {
+          t: 2.1,
+          at: (ctx) =>
+            v3.add(
+              anchors.chargingHandle,
+              ctx.partDelta(anchors.chargingHandleNode, 2.1),
+            ),
+          fingers: 'fist',
+        },
+        {
+          t: 2.14,
+          at: (ctx) =>
+            v3.add(
+              anchors.chargingHandle,
+              ctx.partDelta(anchors.chargingHandleNode, 2.14),
+            ),
+          fingers: 'fist',
+        },
+        { t: 2.4, at: () => handguard, fingers: 'handguard' },
+      ],
     },
     equip: {
       duration: 0.6,
       loop: false,
-      left: [{ t: 0, at: () => handguard, fingers: 'handguard' }],
+      // The left hand grabs the charging handle at 0.22, pulls it with the
+      // lever to 0.36, follows it back to 0.44 and returns to the handguard.
+      left: [
+        { t: 0, at: () => handguard, fingers: 'handguard' },
+        {
+          t: 0.22,
+          at: (ctx) =>
+            v3.add(
+              anchors.chargingHandle,
+              ctx.partDelta(anchors.chargingHandleNode, 0.22),
+            ),
+          fingers: 'fist',
+        },
+        {
+          t: 0.36,
+          at: (ctx) =>
+            v3.add(
+              anchors.chargingHandle,
+              ctx.partDelta(anchors.chargingHandleNode, 0.36),
+            ),
+          fingers: 'fist',
+        },
+        {
+          t: 0.44,
+          at: (ctx) =>
+            v3.add(
+              anchors.chargingHandle,
+              ctx.partDelta(anchors.chargingHandleNode, 0.44),
+            ),
+          fingers: 'fist',
+        },
+        { t: 0.6, at: () => handguard, fingers: 'handguard' },
+      ],
     },
     unequip: {
       duration: 0.5,
@@ -582,6 +677,22 @@ export function buildWeaponRigClips({
   }
 
   const rightFingers = fingerPose('trigger', 'right', rig.poseClips)
+  const rightFist = {}
+  for (const [bone, quat] of Object.entries(
+    rig.poseClips.pose_hand_fist_right ?? {},
+  )) {
+    if (bone.endsWith('_right')) rightFist[bone] = quat
+  }
+  // Trigger pulled: only the index curls, towards the fist pose.
+  const rightIndexPressed = {}
+  for (const bone of Object.keys(rightFingers)) {
+    if (!bone.startsWith('f_index_') || !rightFist[bone]) continue
+    rightIndexPressed[bone] = q.slerp(
+      rightFingers[bone],
+      rightFist[bone],
+      TRIGGER_PULL_CURL,
+    )
+  }
 
   for (const stateName of WEAPON_RIG_STATES) {
     const state = states[stateName]
@@ -672,6 +783,7 @@ export function buildWeaponRigClips({
         for (const key of track.rotation ?? []) timeSet.add(key.time)
       }
       for (const key of state.left) timeSet.add(key.t)
+      for (const key of state.trigger ?? []) timeSet.add(key.t)
       const times = [...timeSet].sort((a, b) => a - b)
 
       const channels = []
@@ -744,12 +856,45 @@ export function buildWeaponRigClips({
           values: flattened,
         })
       }
+      const triggerKeys = state.trigger ?? null
+      const pullAt = (time) => {
+        if (!triggerKeys) return 0
+        if (time <= triggerKeys[0].t) return triggerKeys[0].pull
+        const lastKey = triggerKeys[triggerKeys.length - 1]
+        if (time >= lastKey.t) return lastKey.pull
+        for (let i = 0; i < triggerKeys.length - 1; i += 1) {
+          const k0 = triggerKeys[i]
+          const k1 = triggerKeys[i + 1]
+          if (time >= k0.t && time <= k1.t) {
+            const k = (time - k0.t) / (k1.t - k0.t || 1)
+            return k0.pull + (k1.pull - k0.pull) * k
+          }
+        }
+        return lastKey.pull
+      }
       for (const [bone, quat] of Object.entries(rightFingers)) {
+        const pressed = rightIndexPressed[bone]
+        if (!triggerKeys || !pressed) {
+          channels.push({
+            node: bone,
+            path: 'rotation',
+            times: new Float32Array([0, duration]),
+            values: new Float32Array([...quat, ...quat]),
+          })
+          continue
+        }
+        const values = []
+        for (const time of times) {
+          const pull = pullAt(time)
+          values.push(pull > 0 ? q.slerp(quat, pressed, pull) : quat)
+        }
+        const flattened = new Float32Array(values.length * 4)
+        values.forEach((value, index) => flattened.set(value, index * 4))
         channels.push({
           node: bone,
           path: 'rotation',
-          times: new Float32Array([0, duration]),
-          values: new Float32Array([...quat, ...quat]),
+          times: timeArray,
+          values: flattened,
         })
       }
       for (const [bone, values] of leftFingerValues) {
