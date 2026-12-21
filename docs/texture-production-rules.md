@@ -1,0 +1,119 @@
+# Texture production rules — Pixel Siege texture library
+
+Production rules supplied by the project owner for the texture library. They
+govern every texture produced for `public/assets/textures/`, whose tracking
+list is `docs/textures-catalogue.md`.
+
+This mission is strictly about textures and texture assets. No 3D model,
+geometry, building, vehicle, animal, weapon or gameplay implementation is part
+of it: model creation and scene assembly belong to a separate later task.
+
+## Art direction: Pixelated Military Realism
+
+- Blend a deliberate pixel-art / voxel visual language with the material
+  fidelity and military atmosphere of Call of Duty: Modern Warfare.
+- Use a military and natural palette: olive greens, forest greens, khaki,
+  earth browns, sand, concrete greys, charcoal, muted metals and restrained
+  accent colours.
+- Aim for high surface detail while keeping individual pixels and pixel
+  clusters intentional and readable.
+- Avoid retro 8-bit visuals, generic Minecraft-like textures, cartoon styling,
+  excessive saturation, smooth photographic gradients, random noise and
+  inconsistent levels of detail.
+- Materials must be immediately recognisable and visually consistent across
+  the library.
+- Standard resolution: 128×128 px for every listed base texture.
+- Delivery format: PNG.
+
+## Source of truth and directory layout
+
+- `docs/textures-catalogue.md` is the canonical checklist. Work through it in
+  its listed order; do not duplicate the catalogue in another file.
+- Target root: `public/assets/textures/`, one sub-directory per catalogue
+  category, following the repository conventions (see `docs/asset-pipeline.md`).
+- Paths, folders, slugs and categories are English, kebab-case and ASCII.
+  Never use French names in paths, `public/` included.
+- Do not create empty speculative folders; create a directory only when a
+  catalogue item needs it. Do not modify `legacy/`.
+
+## Production workflow: one texture at a time
+
+For each catalogue item:
+
+1. Read the exact catalogue entry and determine the intended material or
+   visual purpose.
+2. Create the texture in Blockbench through its MCP operations, using
+   Blockbench's native texture and pixel-editing capabilities.
+3. Set the canvas to exactly 128×128 px.
+4. Paint a coherent, high-detail pixel texture: deliberate pixel clusters,
+   material-specific patterns, believable colour variation and restrained wear
+   where appropriate.
+5. Make repeating surface materials tile seamlessly and verify their edges.
+   Decals, labels, signs and other non-repeating assets are not forced to tile.
+6. Keep transparency only when the asset requires it (for example isolated
+   decals).
+7. Export as PNG to the correct category directory with a descriptive English
+   kebab-case filename.
+8. Verify that the exported file exists, has the expected dimensions and
+   format, and can be reopened or inspected.
+9. Only after successful verification, tick that item in
+   `docs/textures-catalogue.md`, update the progress table and counts, and
+   update the tracking issue.
+
+Never tick an item because a paint or export operation was attempted. If
+Blockbench MCP cannot perform a required operation, report the exact
+limitation instead of claiming success. Do not silently substitute an
+externally generated image for native Blockbench creation: an external
+fallback is allowed only after explicit approval from the project owner.
+
+## Quality and consistency checks
+
+- Keep pixel scale, palette, contrast and material readability consistent
+  across related assets.
+- Keep clean, worn, damaged, wet, burnt or oxidised variants clearly distinct
+  when the catalogue lists them separately.
+- Do not bake directional lighting, cast shadows or ambient occlusion into
+  reusable tiling albedo textures unless the asset specifically requires it.
+- Do not add text, logos, watermarks, borders, mockup frames, perspective
+  views or presentation layouts to material textures.
+- Inspect each texture at native size, and at a representative in-game scale
+  when possible.
+- Keep Normal, Roughness, Metallic, Ambient Occlusion, Emissive, Height and
+  Opacity maps separate from Base Colour. Produce a technical map only when
+  the rendering pipeline supports it and its use is justified; never fabricate
+  technical maps or assume every material needs every map.
+- Record any exception or limitation in English documentation.
+
+## Catalogue management
+
+- Preserve the catalogue category order and item names unless a correction is
+  necessary, and document any correction.
+- Update statuses only after the matching PNG is saved and verified.
+- Keep completed and remaining counts accurate.
+- Never delete completed entries or reset existing progress.
+- If an item already exists and passes the checks, inspect it and tick it
+  rather than producing a duplicate.
+
+## Session boundaries and reporting
+
+Do not rush the whole catalogue in one batch. Produce textures incrementally and
+preserve progress between sessions. At the end of each session, report in
+English:
+
+- Number of textures completed in that session.
+- Total completed and remaining.
+- Files created or updated.
+- Any MCP limitation or verification failure.
+- The next catalogue item to produce.
+
+## Git and validation
+
+- Work on a dedicated branch with English commit messages, following the Git
+  workflow in `AGENTS.md`.
+- If the root or an applicable scoped `AGENTS.md` changes, rebase the branch
+  onto `main`; never rewrite shared history or force-push a shared branch.
+- Do not modify `legacy/`.
+- Before declaring the task complete, run `npm run lint`,
+  `npm run format:check`, `npm test` and `npm run build`, and check that
+  `legacy/` is unchanged with `git status legacy/`.
+- Report any check that could not run, and why.

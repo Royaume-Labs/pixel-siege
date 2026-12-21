@@ -32,9 +32,10 @@ public/
 Nothing is required to exist yet. Register an identifier only once its file is
 present so the registry never contains broken references.
 
-The `public/assets/textures/` sub-directories are reserved by the draft texture
-catalogue (`docs/textures-catalogue.md`, on hold): they stay empty until the
-texture production rules are provided by the project owner.
+The `public/assets/textures/` sub-directories match the categories of the
+texture catalogue (`docs/textures-catalogue.md`) and are produced one file at a
+time following `docs/texture-production-rules.md`. A directory stays empty
+until its first texture is produced; no placeholder file is ever committed.
 
 ## 2. Asset naming conventions
 

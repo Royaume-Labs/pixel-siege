@@ -1,18 +1,19 @@
 # Texture production catalogue — Pixelated Military Realism
 
-> **DRAFT — preparation only, do not produce yet.** This file is the
-> tracking list of every texture to produce. The production rules are still
-> to be supplied by the project owner: until they arrive, no texture file is
-> generated, downloaded or committed, and no code references these paths.
-> Check an entry only once its file exists at the listed path and has been
-> verified.
+> **Active tracking list.** This file is the canonical checklist of every
+> texture to produce, driven by the production rules in
+> [`texture-production-rules.md`](texture-production-rules.md). Produce the
+> textures one at a time, in category order, and tick an entry only once its
+> file exists at the listed path and has been verified (resolution, format,
+> readability). No code references these paths yet.
 
 - Art direction: Pixelated Military Realism
 - Target resolution: 128×128 px
 - Format: PNG
 - Entries: 286 textures + 8 technical maps (to evaluate against the rendering pipeline)
 - Target directory: `public/assets/textures/` (see `docs/asset-pipeline.md`)
-- File naming: `public/assets/textures/<category>/<texture-slug>.png`, kebab-case and ASCII (provisional, may be revised by the production rules)
+- File naming: `public/assets/textures/<category>/<texture-slug>.png`, English kebab-case and ASCII
+- Production tool: Blockbench (native texture and pixel editing), one texture at a time, 128×128 px, seamless when the material repeats
 
 Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are distinct textures. Produce them one by one, in category order.
 
