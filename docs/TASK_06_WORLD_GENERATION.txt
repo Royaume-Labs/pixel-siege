@@ -1,0 +1,774 @@
+# Task 06 — World Generation & Extensible Structure System
+
+## Objective
+
+Implement the world architecture, deterministic procedural generation, collision infrastructure and an extensible structure system for Pixel Siege 3D.
+
+The goal is to migrate the legacy world-generation logic into modular, testable and maintainable classes while preserving exact deterministic behavior.
+
+The architecture must support an unlimited variety of building and prop definitions without requiring modifications to the core engine whenever new content is introduced.
+
+The world must be represented independently from its visual rendering.
+
+The project owner will create and provide custom 3D models and textures separately using Blockbench and other external tools.
+
+The agent must implement world generation, structure management, spatial data and collision queries. It must not generate the actual environment models or textures.
+
+Read all applicable AGENTS.md files, docs/audit-legacy.md, docs/data-layer.md and docs/asset-pipeline.md before starting.
+
+The legacy implementation is strictly read-only.
+
+## 1. Architecture and organization
+
+Use the existing directory:
+
+`src/game/world/`
+
+Organize files by domain and responsibility.
+
+Suggested structure:
+
+```text
+src/game/world/
+├── world.js
+├── world-generator.js
+├── world-constants.js
+│
+├── structures/
+│   ├── structure.js
+│   ├── building.js
+│   ├── prop.js
+│   ├── structure-registry.js
+│   ├── structure-definition.js
+│   ├── building-definition.js
+│   ├── prop-definition.js
+│   ├── building-modules.js
+│   └── definitions/
+│       ├── buildings/
+│       └── props/
+│
+├── collision/
+│   ├── collider.js
+│   ├── collision-system.js
+│   └── collision-queries.js
+│
+├── generation/
+│   ├── building-generator.js
+│   ├── prop-generator.js
+│   └── spawn-manager.js
+│
+└── minimap-data.js
+```
+
+This is a suggested organization, not a requirement to create every file.
+
+Adapt it to the existing repository and avoid unnecessary abstractions.
+
+Related functionality should stay together.
+
+Create `src/game/world/AGENTS.md` containing the architectural rules specific to this domain.
+
+The instructions must cover:
+
+- World ownership and lifecycle.
+- Deterministic generation.
+- Structure hierarchy.
+- Definition registration.
+- Collider ownership.
+- Separation between logical world data and visual rendering.
+- Dynamic environment metadata.
+- Collision query conventions.
+- Resource cleanup.
+
+All developer-facing documentation must be written in English.
+
+## 2. World class
+
+Implement `World` as the central owner of the generated environment.
+
+Responsibilities:
+
+- Store the world seed.
+- Store the selected theme.
+- Own generated world data.
+- Own structure instances.
+- Own collider collections.
+- Expose spawn positions and important world locations.
+- Track environmental objects.
+- Provide controlled access to buildings and props.
+- Manage world lifecycle and cleanup.
+- Support regeneration without retaining stale objects or state.
+
+The world must not own the player, enemies or other gameplay entities.
+
+Keep world generation separate from world runtime state.
+
+## 3. Extensible Structure architecture
+
+This is a major architectural requirement.
+
+The game must not be restricted to a fixed number of building or prop types.
+
+Create a reusable object-oriented structure architecture.
+
+### Structure base class
+
+Implement an abstract `Structure` class.
+
+It represents the common foundation for all world structures.
+
+Responsibilities and properties:
+
+- Unique runtime instance identifier.
+- Structure type identifier.
+- Position.
+- Rotation.
+- Dimensions and footprint.
+- Runtime state.
+- Collider ownership.
+- Metadata.
+- Optional visual asset identifier.
+- Lifecycle and disposal.
+
+The base class must only contain functionality genuinely shared by structures.
+
+Do not put building-specific behavior inside `Structure`.
+
+### Building class
+
+Implement:
+
+`Building extends Structure`
+
+Responsibilities:
+
+- Building-specific configuration.
+- Building footprint.
+- Building modules.
+- Entrances and openings.
+- Structural metadata.
+- Interior and exterior information where applicable.
+- Building-specific runtime state.
+
+Do not create a separate JavaScript class for every building type.
+
+A house, warehouse, bunker or laboratory should normally be represented by a `Building` instance created from a corresponding definition.
+
+### Prop class
+
+Implement:
+
+`Prop extends Structure`
+
+Responsibilities:
+
+- Prop-specific configuration.
+- Collision properties.
+- Interaction metadata.
+- Destructibility metadata.
+- Explosive properties where applicable.
+- Optional environment-specific state.
+
+A barrel, crate, tree or container should normally be represented by a `Prop` instance created from its definition.
+
+### Inheritance and composition
+
+Prefer composition for reusable behavior.
+
+Avoid deep inheritance hierarchies.
+
+Do not introduce artificial classes for every individual structure variant.
+
+The architecture must make it possible to introduce new structure categories in the future without redesigning the base architecture.
+
+## 4. Data-driven Structure Definitions
+
+Implement an extensible definition system.
+
+Definitions describe structure types. Runtime instances represent actual structures placed in the world.
+
+Keep definitions immutable and runtime state independent.
+
+### BuildingDefinition
+
+A building definition should support:
+
+- Unique identifier.
+- Display name.
+- Category.
+- Dimensions.
+- Ground footprint.
+- Placement constraints.
+- Allowed themes.
+- Generation weight.
+- Collision definitions.
+- Destructibility metadata.
+- Entry points and openings.
+- Modular composition metadata.
+- External model asset identifier.
+- Optional configuration for future interactions.
+
+### PropDefinition
+
+A prop definition should support:
+
+- Unique identifier.
+- Display name.
+- Category.
+- Dimensions.
+- Collision configuration.
+- Allowed themes.
+- Generation weight.
+- Destructibility.
+- Explosive behavior metadata.
+- Interaction metadata.
+- External model asset identifier.
+
+Only implement fields that have a meaningful purpose.
+
+Do not add speculative fields simply to make definitions appear more generic.
+
+### StructureRegistry
+
+Implement a registry responsible for:
+
+- Registering definitions.
+- Looking up definitions by identifier.
+- Validating definitions.
+- Preventing duplicate identifiers.
+- Listing definitions by category.
+- Filtering definitions by theme.
+- Exposing immutable definitions.
+
+Adding a new building or prop should primarily require adding a definition and registering it.
+
+It must not require modifying the core generator.
+
+Do not create a global mutable singleton.
+
+Keep registry ownership explicit.
+
+## 5. Unlimited building type extensibility
+
+The generator must not contain a hardcoded limit of six building types.
+
+The six existing legacy building types must remain available as initial definitions:
+
+- house
+- warehouse
+- lab
+- bunker
+- ruin
+- tower
+
+They are initial content, not architectural limits.
+
+The generator must be able to work with any number of registered building definitions.
+
+Support:
+
+- Multiple instances of the same definition.
+- Different building types in the same world.
+- Theme-specific building pools.
+- Configurable generation weights.
+- Configurable generation density.
+- Placement constraints.
+- Footprint collision checks.
+- Rotation where supported.
+- Future addition of definitions without modifying generator internals.
+
+The number of generated instances must be configurable and constrained by available world space and performance.
+
+Do not use a fixed list of building types inside the generation algorithm.
+
+### Definition-driven generation
+
+The generator should:
+
+1. Retrieve eligible building definitions from the registry.
+2. Filter definitions according to the selected theme.
+3. Apply generation weights.
+4. Evaluate available placement locations.
+5. Check footprints and collision constraints.
+6. Instantiate valid structures.
+7. Register their colliders.
+8. Add them to the world.
+
+All random decisions must use the existing seeded RNG.
+
+Adding a new definition must not require modifying the generator.
+
+## 6. Modular building architecture
+
+Prepare the architecture for buildings composed of reusable modules.
+
+Examples:
+
+- Floors.
+- Walls.
+- Windows.
+- Doors.
+- Roofs.
+- Stairs.
+- Interior elements.
+- Structural accessories.
+
+A building definition should be able to describe reusable modules, their positions, rotations and relationships.
+
+The architecture must eventually support multiple building variations using shared construction elements.
+
+For example, several houses could share the same wall and roof modules while having different layouts.
+
+The system must distinguish between:
+
+- Building definition.
+- Building module definition.
+- Building runtime instance.
+- Visual model asset.
+
+Do not implement a complete procedural building editor.
+
+Do not generate procedural meshes.
+
+Establish the data model and extension points required for future modular composition.
+
+## 7. Dynamic Structure Instances
+
+Each generated structure must have its own independent runtime state.
+
+Two instances created from the same definition must never share mutable runtime state.
+
+Prepare support for future operations such as:
+
+- Structure destruction.
+- Partial damage.
+- Door state changes.
+- Opening and closing access points.
+- Environmental modifications.
+- Dynamic collider updates.
+
+Do not implement combat or destruction mechanics in this task.
+
+The architecture must allow future gameplay systems to modify structures without directly manipulating the internal implementation of `World`.
+
+## 8. WorldGenerator
+
+Implement a dedicated `WorldGenerator`.
+
+It must reproduce the existing procedural generation logic from the legacy implementation.
+
+Preserve:
+
+- Grid size: 64 × 64.
+- Tile dimensions.
+- World boundaries.
+- Building placement.
+- Building dimensions.
+- Accessory placement.
+- Occupancy rules.
+- Spawn positions.
+- Chest positions.
+- Prop placement.
+- Theme-specific generation rules.
+- All existing generation constraints.
+
+The legacy implementation remains the source of truth.
+
+### Critical deterministic requirements
+
+- Use the existing `SeededRandom`.
+- Never use `Math.random()`.
+- Preserve exact random draw order.
+- Preserve seed normalization.
+- Preserve random selection algorithms.
+- Do not introduce additional random draws into existing generation paths.
+- Do not move random draws between loops or functions.
+- Do not change generation order.
+- Do not silently correct legacy inconsistencies.
+
+The same seed and theme must produce the same logical world.
+
+Two generations with identical inputs must produce identical:
+
+- Building placements.
+- Building dimensions.
+- Accessory placements.
+- Prop positions.
+- Collider positions and dimensions.
+- Spawn locations.
+- Chest locations.
+- Occupancy data.
+
+The new extensible architecture must preserve legacy generation behavior.
+
+If the extensible selection system requires additional random operations, isolate them from the legacy-compatible generation path.
+
+Do not break existing deterministic fixtures simply to accommodate future content.
+
+## 9. Legacy building definitions
+
+Migrate the six existing building types into the new definition architecture:
+
+- house
+- warehouse
+- lab
+- bunker
+- ruin
+- tower
+
+Preserve:
+
+- Dimensions.
+- Placement constraints.
+- Wall configurations.
+- Accessory positions.
+- Collider definitions.
+- Theme-specific variations.
+- Occupancy behavior.
+
+They must become initial `BuildingDefinition` registrations.
+
+Do not implement them as six unrelated specialized classes.
+
+## 10. Legacy prop definitions
+
+Migrate the seven existing prop types:
+
+- barrel
+- crate
+- container
+- rock
+- tree
+- lamp
+- palisade
+
+Preserve their legacy placement and collision characteristics.
+
+Each prop definition must expose the appropriate logical metadata.
+
+Examples:
+
+- Position-related configuration.
+- Dimensions.
+- Collider configuration.
+- Destructibility.
+- Explosive behavior where applicable.
+- Environment category.
+- Visual asset identifier when an actual asset is registered.
+
+Do not implement explosions, destruction effects or gameplay damage.
+
+## 11. Collider architecture
+
+Implement a dedicated `Collider` class.
+
+Support the legacy AABB collision representation.
+
+A collider should contain:
+
+- Position.
+- Minimum and maximum coordinates.
+- Width, height and depth.
+- Collision category.
+- Associated structure identifier where applicable.
+- Destructibility metadata.
+- Collision state.
+
+Preserve existing collider properties and conventions.
+
+Do not introduce a third-party physics engine.
+
+The game currently uses custom AABB collision and raycast calculations. Preserve that approach.
+
+Collider lifecycle must be explicit.
+
+Support controlled registration, removal and cleanup through the world or appropriate collision owner.
+
+A structure must be able to own multiple colliders where necessary.
+
+## 12. Collision queries
+
+Implement a dedicated collision module.
+
+Migrate the existing collision helpers.
+
+Support:
+
+- Circle versus AABB collision.
+- Actor movement collision queries.
+- Ray versus AABB intersection.
+- Ray versus world colliders.
+- Ground and support detection.
+- World boundary checks.
+- Queries against specific collider categories.
+
+Preserve exact legacy collision behavior and tolerances.
+
+Avoid unnecessary physics abstractions.
+
+### Performance
+
+- Avoid unnecessary allocations during collision queries.
+- Reuse temporary objects and vectors where appropriate.
+- Avoid repeatedly constructing temporary arrays.
+- Use efficient iteration.
+- Keep collision queries independent from Three.js rendering objects.
+
+Prepare an API allowing future systems to query the world without directly manipulating internal collider collections.
+
+## 13. SpawnManager
+
+Implement a dedicated spawn-management responsibility where justified by the legacy generation logic.
+
+Expose:
+
+- Player spawn position.
+- Enemy spawn candidates.
+- Chest spawn positions.
+- Valid placement checks.
+- World boundary constraints.
+
+Preserve all existing spawn rules.
+
+Do not implement enemy spawning or wave scheduling.
+
+Those belong to future gameplay systems.
+
+## 14. Dynamic environment preparation
+
+The environment must not be designed as a permanently static collection of meshes.
+
+Its logical representation must support future state changes.
+
+Distinguish between:
+
+- Static world structures.
+- Static environmental objects.
+- Destructible structures.
+- Explosive objects.
+- Objects affected by future environmental effects.
+
+For example:
+
+- A barrel can be identified as an explosive object.
+- A crate can be identified as destructible.
+- A building can expose structural and access metadata.
+- A structure can eventually expose multiple independently destructible components.
+
+Do not implement the destruction mechanics yet.
+
+Future combat, explosion and environmental systems will own these operations.
+
+## 15. Minimap data
+
+Prepare logical data for the future minimap.
+
+The world should expose information necessary to display:
+
+- World boundaries.
+- Buildings.
+- Important structures.
+- Props.
+- Spawn locations.
+
+Keep minimap data independent from gameplay entities and React.
+
+Do not implement the complete React minimap interface.
+
+## 16. External Asset Integration
+
+The project owner will create and provide actual 3D models and textures separately.
+
+Use the asset pipeline introduced in Task 05 when visual integration is necessary.
+
+Important rules:
+
+- Do not generate building models.
+- Do not generate prop models.
+- Do not generate textures.
+- Do not create procedural mesh substitutes.
+- Do not install Blockbench or Blender.
+- Do not introduce fake asset files.
+- Do not create broken asset references.
+
+Structure definitions may reference external asset identifiers, but only when the corresponding asset is actually registered.
+
+World generation must remain fully functional without external visual assets.
+
+The logical world and collision representation must be testable independently of WebGL.
+
+## 17. Testing
+
+Create comprehensive tests for the world architecture.
+
+### Structure architecture
+
+Test:
+
+- Structure base class behavior.
+- Building and Prop specialization.
+- Definition validation.
+- Registry registration and lookup.
+- Duplicate identifier rejection.
+- Definition immutability.
+- Runtime instance independence.
+- Multiple instances from the same definition.
+- Adding new definitions without changing generator code.
+
+### Deterministic generation
+
+Test:
+
+- Identical seed produces identical world output.
+- Different seeds produce expected different outputs.
+- Identical themes preserve deterministic results.
+- Building placement matches legacy results.
+- Prop placement matches legacy results.
+- Collider positions and dimensions match legacy results.
+- Spawn and chest locations match legacy results.
+- Generation weights remain deterministic.
+- Theme filtering works correctly.
+
+Where practical, compare complete generated world snapshots against fixtures obtained from the legacy implementation.
+
+### Collision tests
+
+Test:
+
+- Circle versus AABB.
+- Ray versus AABB.
+- Boundary checks.
+- Ground detection.
+- Collider registration and removal.
+- Collider filtering.
+- Destructible metadata.
+
+### Lifecycle tests
+
+Test:
+
+- World initialization.
+- World regeneration.
+- Collider cleanup.
+- World disposal.
+- Absence of stale objects after regeneration.
+
+Tests must run in Node without requiring WebGL.
+
+## 18. Documentation
+
+Create `docs/world-architecture.md`.
+
+Write entirely in English.
+
+Document:
+
+- World architecture.
+- Structure inheritance and composition.
+- Building and Prop responsibilities.
+- Definition registry.
+- How to add a new building.
+- How to add a new prop.
+- How to define reusable building modules.
+- WorldGenerator responsibilities.
+- Deterministic generation contract.
+- Collider ownership.
+- Collision query API.
+- Spawn management.
+- Minimap data.
+- Separation between logical structures and visual assets.
+- Future integration with dynamic environment and destruction systems.
+
+Provide practical examples of adding a new building definition without modifying core generator code.
+
+Do not duplicate the complete legacy audit.
+
+## 19. Restrictions
+
+Do not:
+
+- Implement Player or Enemy gameplay behavior.
+- Implement NPCs.
+- Implement combat.
+- Implement explosions.
+- Implement weapon behavior.
+- Implement enemy AI.
+- Implement wave management.
+- Implement destruction effects.
+- Implement React UI.
+- Generate 3D models or textures.
+- Modify existing core infrastructure without a demonstrated requirement.
+- Modify anything inside `legacy/`.
+- Change existing generation balance or formulas.
+- Introduce a third-party physics engine.
+- Introduce arbitrary limits on the number of registered structure definitions.
+
+This task is exclusively about world generation, extensible structure architecture, logical environment representation and collision infrastructure.
+
+## 20. Git Workflow
+
+Create a dedicated feature branch:
+
+`feat/world-generation`
+
+Base it on:
+
+`feat/rendering-foundation`
+
+Create a pull request targeting:
+
+`feat/rendering-foundation`
+
+This preserves the stacked PR workflow.
+
+Do not merge PR #7 or any other existing pull requests.
+
+Use English commit messages and English pull request descriptions.
+
+Keep commits focused and descriptive.
+
+## 21. Validation
+
+Run:
+
+- `npm run lint`
+- `npm run format:check`
+- `npm test`
+- `npm run build`
+
+Additionally:
+
+- Verify deterministic generation against legacy snapshots.
+- Verify random draw order is preserved.
+- Verify no Math.random() exists in new world code.
+- Verify collider behavior against legacy calculations.
+- Verify world regeneration does not leak state.
+- Verify new building definitions can be registered without generator modifications.
+- Verify multiple instances share no mutable runtime state.
+- Verify no procedural visual models or fake textures were introduced.
+- Verify developer-facing documentation is in English.
+- Verify player-facing text remains in French.
+- Verify legacy/ remains unchanged.
+
+## Expected Deliverables
+
+1. World class.
+2. WorldGenerator.
+3. Extensible Structure base class.
+4. Building and Prop classes.
+5. BuildingDefinition and PropDefinition.
+6. StructureRegistry.
+7. Six legacy building definitions.
+8. Seven legacy prop definitions.
+9. Modular building architecture foundation.
+10. Collider class.
+11. Collision query module.
+12. SpawnManager where justified.
+13. Minimap data.
+14. World-specific AGENTS.md.
+15. English world architecture documentation.
+16. Comprehensive unit tests.
+17. Validation results.
+18. Dedicated pull request targeting feat/rendering-foundation.
+
+Do not start Task 07 until Task 06 is completed and validated.
