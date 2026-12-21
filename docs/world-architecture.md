@@ -8,12 +8,12 @@ no React, no DOM, no `three`, no rendering objects. The world describes _what
 exists and what blocks movement_; the render layer decides how it looks.
 
 This document describes the code as it is on the `agent/feat/world-generation`
-branch. Task 06 is landing in several issues: world ownership, structure
-classes, definitions, the registry, the generator, the six legacy buildings and
-world saves, the seven legacy props and their deterministic placement (#9) are
-in place; the collision query API (#10), the spawn manager (#11) and the
-minimap data exposure (#12) are still open. Every section below says
-explicitly what exists today and what is left for those issues.
+branch. Task 06 is delivered in several issues: world ownership, structure
+classes, definitions, the registry, the generator, the six legacy buildings,
+world saves, the seven legacy props and their deterministic placement (#9), the
+collision query API (#10), the spawn manager (#11) and the minimap data
+exposure (#12) are all in place. Every section below describes the delivered
+code and what is kept out of scope for later tasks.
 
 Related documents:
 
@@ -89,24 +89,39 @@ or an invalid result leaves the previous world untouched.
 
 ### State exposed to consumers
 
-| Getter                             | Content                                                                                                                   |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `generator`                        | Injected generator, or `null`.                                                                                            |
-| `isGenerated`, `isDisposed`        | Lifecycle flags.                                                                                                          |
-| `seedStr`, `seed`, `theme`         | Normalized seed string, its numeric hash, the frozen theme from `data/themes.js`.                                         |
-| `structures`, `buildings`, `props` | Frozen arrays of structure instances, in generation order.                                                                |
-| `colliders`, `colliderCount`       | Frozen snapshot of the flat collider collection (stable identity until the collection changes) and its length.            |
-| `spawn`                            | Frozen `{ x, z }` player spawn point.                                                                                     |
-| `enemySpawnCandidates`             | Frozen array of `{ x, z }` candidate enemy spawn points. Empty until the spawn issue (#11) makes the generator emit them. |
-| `chestSpots`                       | Frozen array of `{ x, z, inside }` chest positions.                                                                       |
-| `keyLocations`                     | Frozen array of `{ id, x, z }` (the generator emits `plaza` at the centre).                                               |
-| `environmentKinds`                 | Frozen list of tracked environment kinds. Empty until prop definitions join the generator (#9).                           |
-| `occupancy`                        | Defensive copy of the `64 × 64` `Int8Array` occupancy grid, or `null`; mutating the copy never affects the world.         |
+| Getter                             | Content                                                                                                                  |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `generator`                        | Injected generator, or `null`.                                                                                           |
+| `isGenerated`, `isDisposed`        | Lifecycle flags.                                                                                                         |
+| `seedStr`, `seed`, `theme`         | Normalized seed string, its numeric hash, the frozen theme from `data/themes.js`.                                        |
+| `structures`, `buildings`, `props` | Frozen arrays of structure instances, in generation order.                                                               |
+| `colliders`, `colliderCount`       | Frozen snapshot of the flat collider collection (stable identity until the collection changes) and its length.           |
+| `spawn`                            | Frozen `{ x, z }` player spawn point.                                                                                    |
+| `enemySpawnCandidates`             | Frozen array of `{ x, z }` candidate enemy spawn points, emitted by `WorldGenerator` from their own seed-derived stream. |
+| `chestSpots`                       | Frozen array of `{ x, z, inside }` chest positions.                                                                      |
+| `keyLocations`                     | Frozen array of `{ id, x, z }` (the generator emits `plaza` at the centre).                                              |
+| `environmentKinds`                 | Frozen list of tracked environment kinds (barrels, crates, lamps), populated by the generated props.                     |
+| `occupancy`                        | Defensive copy of the `64 × 64` `Int8Array` occupancy grid, or `null`; mutating the copy never affects the world.        |
 
 All these are read-only values (frozen arrays or copies). `getStructure(id)`,
 `getStructuresByDefinition(definitionId)`, `getEnvironment(kind)` and
 `getKeyLocation(id)` return the instance or a frozen list, or `null` / an empty
 frozen list.
+
+### Collision queries
+
+Gameplay systems query the world instead of iterating `world.colliders`:
+
+| Method                                                             | Role                                                                                                                                        |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `collideCircle(pos, radius, feetY, bodyHeight, doResolve?, out?)`  | Legacy `collideCircle`: circle versus AABB, support detection, optional resolution of `pos` in place, `{ hit, support }`.                   |
+| `rayWorld(ox, oy, oz, dx, dy, dz, maxT, skipCollider?, out?)`      | Legacy `rayWorld`: nearest alive collider hit `{ t, col, ground: false }` or ground hit `{ t, col: null, ground: true }`, `null` on a miss. |
+| `rayEnemies(enemies, ox, oy, oz, dx, dy, dz, maxT, ignore?, out?)` | Legacy `rayEnemies` over caller-provided enemy views; the world never owns enemies.                                                         |
+| `collidersOfKind(kind)`                                            | Frozen snapshot of the colliders of one kind, in collection order.                                                                          |
+
+An ungenerated or disposed world is inert: `collideCircle` returns
+`{ hit: false, support: null }` without moving `pos`, `rayWorld` and
+`rayEnemies` return `null`, and `collidersOfKind` returns an empty frozen list.
 
 ### Lifecycle mutations
 
@@ -119,8 +134,9 @@ frozen list.
 - `dispose()` releases everything the world owns (structures are disposed,
   colliders dropped, collections and spawn data cleared) and is idempotent.
   A disposed world is inert: getters return empty results, `addCollider`,
-  `removeCollider` and `removeStructure` return `false`, and `regenerate()`
-  throws.
+  `removeCollider` and `removeStructure` return `false`, collision queries
+  return their inert result (`{ hit: false, support: null }`, `null` or an
+  empty frozen list), and `regenerate()` throws.
 - `addCollider(collider)` registers a runtime collider (duplicate registration
   is ignored, returns `false`), `removeCollider(collider)` drops one, and
   `removeStructure(structure)` removes a structure instance from the world: its
@@ -634,9 +650,9 @@ generator places them in the legacy order and populates `world.props`,
 `world.environmentKinds` / `world.getEnvironment(kind)` and the `ACCESSORY`
 occupancy.
 
-Still missing from the legacy world: the collision queries (#10, delivered on
-the parent branch), the spawn manager and deterministic enemy spawn candidates
-from free tiles (#11) and the logical minimap data (#12).
+The legacy world is fully covered on this branch: the collision query API
+(#10), the spawn manager and deterministic enemy spawn candidates (#11) and
+the logical minimap data (#12) are delivered.
 
 ## 9. Colliders and collision queries
 
@@ -693,6 +709,11 @@ category-filtered `collidersOfKind` and the boundary check
 filters and push rules mirror the legacy helpers exactly; results can be
 returned in a caller-provided `out` object for an allocation-free hot path.
 The queries stay free of `three` and never mutate colliders or structures.
+
+`World` exposes these queries through `collideCircle`, `rayWorld`,
+`rayEnemies` and `collidersOfKind` (see the query table above), reading the
+live collider collection; an ungenerated or disposed world returns the inert
+result instead of throwing.
 
 ## 10. Spawn management
 
@@ -837,13 +858,15 @@ What is already represented in the world, and what belongs to later tasks:
   are per-instance runtime state. Door blocking/unblocking colliders, door
   systems and interaction belong to later tasks; the default state is `open`.
 - **Environment state**: `Prop.environmentKind`, `world.environmentKinds`,
-  `world.getEnvironment(kind)` and the generator's optional `environment`
-  output are wired through `World` validation and lookups, but nothing emits
-  or mutates them yet; prop and accessory placement (#9) will.
+  `world.getEnvironment(kind)` and the generator's `environment` output are
+  wired through `World` validation and lookups; prop placement (#9) populates
+  them for barrels, crates and lamps, and runtime destruction stays for later
+  gameplay tasks.
 - **Gameplay entities**: player, enemies, projectiles and pickups are never
   owned by the world. The world only exposes positions (`spawn`,
-  `enemySpawnCandidates`, `chestSpots`, `keyLocations`) and blocking geometry
-  (`colliders`) once the collision and spawn issues land.
+  `enemySpawnCandidates`, `chestSpots`, `keyLocations`), blocking geometry
+  (`colliders`) and the collision queries (`collideCircle`, `rayWorld`,
+  `rayEnemies`).
 - **Persistence**: `world-save.js` provides `createWorldSave` /
   `readWorldSave` / `restoreWorldFromSave` (§12), waiting for the game save
   flow that will own a `World` through `Game`.
