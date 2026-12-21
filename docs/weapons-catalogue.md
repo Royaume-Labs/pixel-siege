@@ -105,6 +105,9 @@ weapon assets.
    no errors in relevant logs.
 9. Rarity and visual variants where applicable, without duplicating the whole
    model.
+10. Firing effects, triggered at the projectile-release event of the fire clip:
+    per-shot recoil, muzzle flash, projectile or tracer, ejected casing when the
+    weapon cycles one, impact effect on the surface hit and the shot sound.
 
 ## First person and third person
 
@@ -161,6 +164,38 @@ handled and manipulated by the character's arms and hands.
 The clips already delivered for the assault rifle are weapon-only
 animations and do not satisfy this rule: they are to be redone with the
 character rig.
+
+## Firing effects (rule since 21/12/2026)
+
+A shot is not only an animation clip: every shot must read on screen, both in
+first and third person, and be emitted from the weapon's own attachment points.
+
+- Recoil: the `fire` / `fp_fire` / `tp_fire` clips carry the kick of the weapon
+  and the cycle of the moving parts (bolt, charging handle, trigger), and the
+  character rig follows. The assault rifle source already has it (weapon pulled
+  1.15 unit back and 0.24 unit up at 0.05 s, bolt and charging handle cycling,
+  trigger pressed). The camera also takes the shot: the per-shot `recoil` value
+  of `src/game/data/weapons.js`.
+- Muzzle flash: emitted on the `<slug>_muzzle` node kept in the exported `.glb`
+  (present on the assault rifle), a short emissive flash plus its light.
+- Projectile or tracer: hitscan weapons show a tracer from the muzzle to the
+  impact point, `rocket` and the other projectile weapons use their own
+  projectile asset with its flight clip.
+- Ejected casing where the weapon cycles one, and an impact effect on the
+  surface hit (bullet-impacts and sparks textures of the texture library).
+- Shot sound from the `sfx` family of the weapon definition.
+
+Current state (21/12/2026): none of the firing effects exist yet in the new
+game code (`src/game`). There is no combat or weapon runtime, so nothing emits
+a muzzle flash, a tracer, a casing, an impact effect or a camera recoil:
+`docs/TASK_08_WEAPONS_COMBAT.txt` is still to do. The `recoil` values sit in
+`src/game/data/weapons.js`, `ParticlePool` exists in
+`src/game/render/particle-pool.js` but no gameplay code uses it yet. The legacy
+game (`legacy/pixel-siege-3d.html`) is the only reference: `tryFire` applies
+the camera recoil (`P.recoil`, `P.pitch`), spawns three muzzle particles and a
+gun kick, `spawnBeam` draws the tracers, impacts spark, `SFX.shoot` plays the
+sound; the legacy has no muzzle flash mesh or light and no ejected casing, so
+those two are new work on top of the legacy behaviour.
 
 ## Rarity and visual variants
 
@@ -289,7 +324,7 @@ the detailed checklist of the weapon in a collapsible block.
 ## A. Assault rifles and battle rifles
 
 - [ ] **1. Assault rifle** — `assault-rifle` — Modular 30-round assault rifle, the baseline automatic primary
-  - PR: #118 (open) — branch `agent/feat/weapons`; character-rig retarget in progress: the rigged export pipeline (`tools/weapons/export-weapon-rigged-glb.mjs`) is in place and a first rigged `assault-rifle` glb (character-base rigVersion 1, arms/hands region meshes, 24 `fp_*`/`tp_*` IK clips) is sent for validation, previews/tests/docs still pending
+  - PR: #118 (open) — branch `agent/feat/weapons`; character-rig retarget in progress: the rigged export pipeline (`tools/weapons/export-weapon-rigged-glb.mjs`) is in place and a first rigged `assault-rifle` glb (character-base rigVersion 1, arms/hands region meshes, 24 `fp_*`/`tp_*` IK clips) is sent for validation, previews/tests/docs still pending; firing effects (camera recoil, muzzle flash, tracer, casing, impact) pending: the new game has no combat or weapon runtime yet (TASK 08), only the `fire` clip kick and the `<slug>_muzzle` node are ready
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created
