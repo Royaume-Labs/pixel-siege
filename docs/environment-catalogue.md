@@ -1,0 +1,1027 @@
+# Environmental 3D model catalogue — Pixel Siege environment library
+
+> **Active tracking list.** This file is the canonical checklist of every
+> environmental 3D model to produce, driven by the production rules in
+> [`environment-production-rules.md`](environment-production-rules.md).
+> Produce the models one at a time, in category order, and tick an entry only
+> once its exported model, editable Blockbench source and preview exist at the
+> listed paths and have been verified. The GitHub tracking issue (#111) is
+> generated from this catalogue and from the files in
+> `public/assets/models/environment/` by `npm run environment:issue`; do not
+> edit the issue by hand.
+
+- Art direction: Pixelated Military Realism
+- Scope: environmental 3D assets only — no weapons, no character models
+- Export format: GLB (`.glb`), source format: Blockbench (`.bbmodel`)
+- Preview format: PNG, 256×256 px
+- Entries: 729 environmental models in 18 categories
+- Target directory: `public/assets/models/environment/` (see
+  `docs/asset-pipeline.md`)
+- File naming:
+  `public/assets/models/environment/<category>/<asset-slug>.glb`, English
+  kebab-case and ASCII
+- Production tool: Blockbench through its MCP server, one model at a time
+
+Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
+distinct models. Produce them one by one, in category order.
+
+Every entry ends with a short use case describing what the model is for and
+where it is used in game: `- [ ] Name — \`path\` — short use case`. The sync
+script (`npm run environment:issue`) refuses to run when one is missing, and
+the tracking issue shows it next to the preview, the name and the status.
+
+## Progress
+
+| Category                               | Done | Total | Progress |
+| -------------------------------------- | ---- | ----- | -------- |
+| 01. MODULAR ARCHITECTURE               | 0    | 63    | 0.0%     |
+| 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 48    | 0.0%     |
+| 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 48    | 0.0%     |
+| 04. INTERIORS                          | 0    | 40    | 0.0%     |
+| 05. VEGETATION — TREES & SHRUBS        | 0    | 38    | 0.0%     |
+| 06. VEGETATION — GROUND COVER & PLANTS | 0    | 32    | 0.0%     |
+| 07. ROCKS & TERRAIN FEATURES           | 0    | 37    | 0.0%     |
+| 08. ANIMALS & BIRDS                    | 0    | 38    | 0.0%     |
+| 09. VEHICLES — MILITARY                | 0    | 26    | 0.0%     |
+| 10. VEHICLES — CIVILIAN                | 0    | 45    | 0.0%     |
+| 11. INFRASTRUCTURE                     | 0    | 50    | 0.0%     |
+| 12. STREET FURNITURE & SIGNAGE         | 0    | 29    | 0.0%     |
+| 13. FURNITURE                          | 0    | 55    | 0.0%     |
+| 14. INDUSTRIAL EQUIPMENT               | 0    | 45    | 0.0%     |
+| 15. MILITARY PROPS                     | 0    | 35    | 0.0%     |
+| 16. DESTRUCTION & DEBRIS               | 0    | 39    | 0.0%     |
+| 17. ENVIRONMENT PROPS & CLUTTER        | 0    | 37    | 0.0%     |
+| 18. WATER & COASTAL OBJECTS            | 0    | 24    | 0.0%     |
+
+## Production notes
+
+- Catalogue and tracking infrastructure prepared on
+  `agent/feat/environment-production`. No model produced yet: the directory
+  architecture, production rules and sync script are in place, and every
+  checklist entry below is waiting for its Blockbench production session.
+
+## 01. MODULAR ARCHITECTURE
+
+### Foundations and floors
+
+- [ ] Concrete foundation block — `01-modular-architecture/concrete-foundation-block.glb` — Base block for modular building foundations
+- [ ] Concrete foundation corner — `01-modular-architecture/concrete-foundation-corner.glb` — Corner block closing modular foundations
+- [ ] Brick foundation block — `01-modular-architecture/brick-foundation-block.glb` — Brick plinth block under residential kits
+- [ ] Floor slab tile — `01-modular-architecture/floor-slab-tile.glb` — Standard 4x4 m modular interior floor tile
+- [ ] Floor slab with opening — `01-modular-architecture/floor-slab-with-opening.glb` — Modular floor tile with a stairwell opening
+- [ ] Concrete floor slab — `01-modular-architecture/concrete-floor-slab.glb` — Thick floor tile for industrial and bunker kits
+- [ ] Wooden floor panel — `01-modular-architecture/wooden-floor-panel.glb` — Timber floor panel for houses and cabins
+- [ ] Metal grating floor tile — `01-modular-architecture/metal-grating-floor-tile.glb` — Floor tile for catwalks and industrial walkways
+- [ ] Floor step block — `01-modular-architecture/floor-step-block.glb` — Raised platform block joining floor heights
+- [ ] Floor ramp module — `01-modular-architecture/floor-ramp-module.glb` — Ground ramp tile bridging two floor levels
+
+### Walls and openings
+
+- [ ] Concrete wall segment — `01-modular-architecture/concrete-wall-segment.glb` — Plain concrete wall segment for modular buildings
+- [ ] Brick wall segment — `01-modular-architecture/brick-wall-segment.glb` — Plain brick wall segment for houses and walls
+- [ ] Plaster wall segment — `01-modular-architecture/plaster-wall-segment.glb` — Painted plaster wall segment for urban buildings
+- [ ] Wooden wall segment — `01-modular-architecture/wooden-wall-segment.glb` — Timber plank wall segment for cabins and sheds
+- [ ] Corrugated metal wall segment — `01-modular-architecture/corrugated-metal-wall-segment.glb` — Sheet-metal wall segment for sheds and warehouses
+- [ ] Stone block wall segment — `01-modular-architecture/stone-block-wall-segment.glb` — Heavy stone wall segment for forts and old buildings
+- [ ] Half-timbered wall segment — `01-modular-architecture/half-timbered-wall-segment.glb` — Decorative timber-framed wall for old towns
+- [ ] Reinforced bunker wall segment — `01-modular-architecture/reinforced-bunker-wall-segment.glb` — Thick concrete wall segment for bunker kits
+- [ ] Concrete wall with window — `01-modular-architecture/concrete-wall-with-window.glb` — Concrete wall segment with a window opening
+- [ ] Brick wall with window — `01-modular-architecture/brick-wall-with-window.glb` — Brick wall segment with a window opening
+- [ ] Concrete wall with doorway — `01-modular-architecture/concrete-wall-with-doorway.glb` — Concrete wall segment with a door opening
+- [ ] Brick wall with doorway — `01-modular-architecture/brick-wall-with-doorway.glb` — Brick wall segment with a door opening
+- [ ] Concrete wall with garage opening — `01-modular-architecture/concrete-wall-with-garage-opening.glb` — Wall segment with a wide vehicle opening
+- [ ] Wall corner segment — `01-modular-architecture/wall-corner-segment.glb` — 90-degree corner joining two wall segments
+- [ ] Wall T-junction segment — `01-modular-architecture/wall-t-junction-segment.glb` — Three-way junction piece joining wall segments
+- [ ] Low concrete wall segment — `01-modular-architecture/low-concrete-wall-segment.glb` — Waist-high wall for courtyards and rooftop edges
+- [ ] Interior partition wall segment — `01-modular-architecture/interior-partition-wall-segment.glb` — Thin partition wall for interior layouts
+- [ ] Interior partition with doorway — `01-modular-architecture/interior-partition-with-doorway.glb` — Partition wall segment with an interior door opening
+- [ ] Damaged concrete wall segment — `01-modular-architecture/damaged-concrete-wall-segment.glb` — Cracked wall segment for aged and battle-worn kits
+- [ ] Blast wall segment — `01-modular-architecture/blast-wall-segment.glb` — Reinforced protective wall segment for checkpoints
+
+### Roofs and ceilings
+
+- [ ] Flat concrete roof tile — `01-modular-architecture/flat-concrete-roof-tile.glb` — Flat roof slab tile for modular buildings
+- [ ] Roof parapet segment — `01-modular-architecture/roof-parapet-segment.glb` — Rooftop edge parapet piece
+- [ ] Pitched roof section — `01-modular-architecture/pitched-roof-section.glb` — Mid-slope roof tile for house kits
+- [ ] Pitched roof ridge piece — `01-modular-architecture/pitched-roof-ridge-piece.glb` — Ridge cap joining two roof slopes
+- [ ] Pitched roof eave piece — `01-modular-architecture/pitched-roof-eave-piece.glb` — Lower roof edge piece with gutter line
+- [ ] Pitched roof gable end — `01-modular-architecture/pitched-roof-gable-end.glb` — Triangular gable wall closing a roof end
+- [ ] Corrugated roof panel — `01-modular-architecture/corrugated-roof-panel.glb` — Corrugated metal sheet roof tile
+- [ ] Industrial sawtooth roof — `01-modular-architecture/industrial-sawtooth-roof.glb` — Sawtooth factory roof segment
+- [ ] Skylight roof panel — `01-modular-architecture/skylight-roof-panel.glb` — Roof panel with a glazed skylight
+- [ ] Roof access hatch — `01-modular-architecture/roof-access-hatch.glb` — Hatch giving access to flat rooftops
+- [ ] Suspended ceiling tile — `01-modular-architecture/suspended-ceiling-tile.glb` — Dropped interior ceiling tile
+- [ ] Exposed ceiling beam — `01-modular-architecture/exposed-ceiling-beam.glb` — Structural ceiling beam segment
+- [ ] Wooden roof truss — `01-modular-architecture/wooden-roof-truss.glb` — Timber truss for pitched roof kits
+
+### Stairs and vertical circulation
+
+- [ ] Straight concrete staircase — `01-modular-architecture/straight-concrete-staircase.glb` — Modular straight stair between floor levels
+- [ ] Straight wooden staircase — `01-modular-architecture/straight-wooden-staircase.glb` — Timber stair segment for residential kits
+- [ ] Metal staircase — `01-modular-architecture/metal-staircase.glb` — Industrial metal stair segment
+- [ ] Spiral staircase — `01-modular-architecture/spiral-staircase.glb` — Compact spiral stair for corners and towers
+- [ ] Stair landing — `01-modular-architecture/stair-landing.glb` — Landing platform joining stair flights
+- [ ] Guardrail module — `01-modular-architecture/guardrail-module.glb` — Metal guardrail for landings and mezzanines
+- [ ] Handrail module — `01-modular-architecture/handrail-module.glb` — Wall-mounted handrail for stairways
+- [ ] Fixed ladder module — `01-modular-architecture/fixed-ladder-module.glb` — Fixed metal ladder for roof and catwalk access
+- [ ] Catwalk segment — `01-modular-architecture/catwalk-segment.glb` — Elevated metal walkway segment
+
+### Doors and windows
+
+- [ ] Door frame module — `01-modular-architecture/door-frame-module.glb` — Freestanding door frame module
+- [ ] Interior door leaf — `01-modular-architecture/interior-door-leaf.glb` — Standard interior door panel
+- [ ] Exterior wooden door — `01-modular-architecture/exterior-wooden-door.glb` — Reinforced exterior timber door
+- [ ] Metal door — `01-modular-architecture/metal-door.glb` — Industrial steel door panel
+- [ ] Double door module — `01-modular-architecture/double-door-module.glb` — Paired door leaves for wide openings
+- [ ] Window frame module — `01-modular-architecture/window-frame-module.glb` — Standalone window frame module
+- [ ] Sash window — `01-modular-architecture/sash-window.glb` — Glazed sash window with frame
+- [ ] Window shutter module — `01-modular-architecture/window-shutter-module.glb` — Exterior wooden window shutters
+- [ ] Steel roller shutter — `01-modular-architecture/steel-roller-shutter.glb` — Shopfront and garage roller shutter
+- [ ] Balcony module — `01-modular-architecture/balcony-module.glb` — Small projecting balcony with railing
+- [ ] Awning module — `01-modular-architecture/awning-module.glb` — Fabric awning over doors and shop windows
+
+## 02. BUILDINGS — RESIDENTIAL & CIVIC
+
+### Residential
+
+- [ ] Single-storey house — `02-buildings-residential-civic/single-storey-house.glb` — Small suburban one-floor family house
+- [ ] Two-storey house — `02-buildings-residential-civic/two-storey-house.glb` — Classic two-floor town house
+- [ ] Terraced townhouse — `02-buildings-residential-civic/terraced-townhouse.glb` — Row house module for dense streets
+- [ ] Detached cottage — `02-buildings-residential-civic/detached-cottage.glb` — Small rural cottage with pitched roof
+- [ ] Country farmhouse — `02-buildings-residential-civic/country-farmhouse.glb` — Farmhouse with attached outbuilding footprint
+- [ ] Semi-detached house — `02-buildings-residential-civic/semi-detached-house.glb` — Pair of mirrored suburban homes
+- [ ] Low-rise apartment block — `02-buildings-residential-civic/low-rise-apartment-block.glb` — Three to four floor urban apartment building
+- [ ] High-rise apartment tower — `02-buildings-residential-civic/high-rise-apartment-tower.glb` — Tall apartment block with balconies
+- [ ] Holiday cabin — `02-buildings-residential-civic/holiday-cabin.glb` — Small wooden cabin for forest and lake maps
+- [ ] Garden shed — `02-buildings-residential-civic/garden-shed.glb` — Small timber shed for yards and allotments
+- [ ] Wooden barn — `02-buildings-residential-civic/wooden-barn.glb` — Large timber barn for farms and fields
+- [ ] Detached garage — `02-buildings-residential-civic/detached-garage.glb` — Single-car garage for residential lots
+- [ ] Carport — `02-buildings-residential-civic/carport.glb` — Open-sided shelter for a parked vehicle
+- [ ] Greenhouse — `02-buildings-residential-civic/greenhouse.glb` — Glass greenhouse for gardens and farms
+- [ ] Static caravan — `02-buildings-residential-civic/static-caravan.glb` — Trailer home for campsites and trailer parks
+- [ ] Windmill — `02-buildings-residential-civic/windmill.glb` — Traditional rural windmill landmark
+- [ ] Water mill — `02-buildings-residential-civic/water-mill.glb` — Riverside mill building with wheel
+- [ ] Lighthouse — `02-buildings-residential-civic/lighthouse.glb` — Coastal lighthouse landmark
+- [ ] Ranger hut — `02-buildings-residential-civic/ranger-hut.glb` — Small forest station for park and woodland maps
+- [ ] Hunting lodge — `02-buildings-residential-civic/hunting-lodge.glb` — Remote timber lodge for forest maps
+
+### Civic and commercial
+
+- [ ] Corner shop — `02-buildings-residential-civic/corner-shop.glb` — Small street-corner grocery store
+- [ ] Supermarket — `02-buildings-residential-civic/supermarket.glb` — Single-storey grocery store with large frontage
+- [ ] Bakery — `02-buildings-residential-civic/bakery.glb` — Small shopfront bakery for town streets
+- [ ] Cafe building — `02-buildings-residential-civic/cafe-building.glb` — Small street cafe with terrace frontage
+- [ ] Restaurant building — `02-buildings-residential-civic/restaurant-building.glb` — Medium restaurant with large windows
+- [ ] Bar building — `02-buildings-residential-civic/bar-building.glb` — Street bar with dark frontage
+- [ ] Hotel building — `02-buildings-residential-civic/hotel-building.glb` — Multi-storey hotel for urban maps
+- [ ] Office building — `02-buildings-residential-civic/office-building.glb` — Mid-rise office block with glazed front
+- [ ] Office tower — `02-buildings-residential-civic/office-tower.glb` — High-rise office tower for city skylines
+- [ ] Bank building — `02-buildings-residential-civic/bank-building.glb` — Institutional bank building with columned front
+- [ ] School building — `02-buildings-residential-civic/school-building.glb` — Two-storey school with yard entrance
+- [ ] Hospital building — `02-buildings-residential-civic/hospital-building.glb` — Multi-storey hospital block with emergency entrance
+- [ ] Clinic — `02-buildings-residential-civic/clinic.glb` — Small neighbourhood medical clinic
+- [ ] Church — `02-buildings-residential-civic/church.glb` — Stone church with bell tower
+- [ ] Chapel — `02-buildings-residential-civic/chapel.glb` — Small roadside chapel
+- [ ] Town hall — `02-buildings-residential-civic/town-hall.glb` — Civic town hall with clock tower
+- [ ] Police station — `02-buildings-residential-civic/police-station.glb` — Local police station building
+- [ ] Fire station — `02-buildings-residential-civic/fire-station.glb` — Fire station with engine bay doors
+- [ ] Library — `02-buildings-residential-civic/library.glb` — Public library building for town centres
+- [ ] Post office — `02-buildings-residential-civic/post-office.glb` — Small postal office with service windows
+- [ ] Cinema — `02-buildings-residential-civic/cinema.glb` — Cinema building with marquee front
+- [ ] Museum — `02-buildings-residential-civic/museum.glb` — Neoclassical museum building for plazas
+- [ ] Service station — `02-buildings-residential-civic/service-station.glb` — Roadside fuel station with canopy
+- [ ] Car wash — `02-buildings-residential-civic/car-wash.glb` — Drive-through car wash building
+- [ ] Repair garage — `02-buildings-residential-civic/repair-garage.glb` — Small vehicle repair garage with two bays
+- [ ] Bus depot — `02-buildings-residential-civic/bus-depot.glb` — Bus parking and maintenance depot
+- [ ] Ferry terminal — `02-buildings-residential-civic/ferry-terminal.glb` — Small passenger ferry terminal building
+- [ ] Border post — `02-buildings-residential-civic/border-post.glb` — Roadside border control building
+
+## 03. BUILDINGS — INDUSTRIAL & MILITARY
+
+### Industrial
+
+- [ ] Factory hall — `03-buildings-industrial-military/factory-hall.glb` — Large production hall with sawtooth roof
+- [ ] Assembly hall — `03-buildings-industrial-military/assembly-hall.glb` — Wide assembly building with crane bays
+- [ ] Warehouse building — `03-buildings-industrial-military/warehouse-building.glb` — Storage warehouse with loading bays
+- [ ] Logistics depot — `03-buildings-industrial-military/logistics-depot.glb` — Distribution depot with truck court
+- [ ] Aircraft hangar — `03-buildings-industrial-military/aircraft-hangar.glb` — Large hangar for aircraft and cargo
+- [ ] Vehicle hangar — `03-buildings-industrial-military/vehicle-hangar.glb` — Covered bay for military vehicles
+- [ ] Workshop building — `03-buildings-industrial-military/workshop-building.glb` — General repair workshop building
+- [ ] Machine shop — `03-buildings-industrial-military/machine-shop.glb` — Small machining workshop building
+- [ ] Boiler house — `03-buildings-industrial-military/boiler-house.glb` — Standalone boiler building with chimney
+- [ ] Power substation building — `03-buildings-industrial-military/power-substation-building.glb` — Walled electrical substation enclosure
+- [ ] Power plant hall — `03-buildings-industrial-military/power-plant-hall.glb` — Turbine hall for a power station
+- [ ] Cooling tower — `03-buildings-industrial-military/cooling-tower.glb` — Concrete cooling tower for power plants
+- [ ] Refinery processing unit — `03-buildings-industrial-military/refinery-processing-unit.glb` — Distillation unit with pipework and stacks
+- [ ] Chemical storage building — `03-buildings-industrial-military/chemical-storage-building.glb` — Hazmat storage building with vents
+- [ ] Grain silo — `03-buildings-industrial-military/grain-silo.glb` — Tall cylindrical grain silo
+- [ ] Concrete silo cluster — `03-buildings-industrial-military/concrete-silo-cluster.glb` — Grouped concrete storage silos
+- [ ] Fuel storage tank — `03-buildings-industrial-military/fuel-storage-tank.glb` — Large cylindrical fuel storage tank
+- [ ] Sawmill — `03-buildings-industrial-military/sawmill.glb` — Open-sided timber sawmill building
+- [ ] Quarry crusher house — `03-buildings-industrial-military/quarry-crusher-house.glb` — Crusher and conveyor house for quarries
+- [ ] Mine headframe — `03-buildings-industrial-military/mine-headframe.glb` — Steel mine shaft headframe
+- [ ] Mine entrance portal — `03-buildings-industrial-military/mine-entrance-portal.glb` — Timber-framed mine tunnel entrance
+- [ ] Freight terminal shed — `03-buildings-industrial-military/freight-terminal-shed.glb` — Railway freight shed with platforms
+- [ ] Railway engine shed — `03-buildings-industrial-military/railway-engine-shed.glb` — Roundhouse-style locomotive shed
+- [ ] Loading dock canopy — `03-buildings-industrial-military/loading-dock-canopy.glb` — Covered loading dock for warehouses
+- [ ] Container office — `03-buildings-industrial-military/container-office.glb` — Converted shipping container site office
+- [ ] Factory chimney — `03-buildings-industrial-military/factory-chimney.glb` — Tall brick industrial chimney
+- [ ] Gas holder — `03-buildings-industrial-military/gas-holder.glb` — Cylindrical gas storage holder frame
+- [ ] Water tower — `03-buildings-industrial-military/water-tower.glb` — Elevated steel water tower
+- [ ] Port warehouse — `03-buildings-industrial-military/port-warehouse.glb` — Dockside warehouse with crane apron
+- [ ] Airport control tower — `03-buildings-industrial-military/airport-control-tower.glb` — Civilian airfield control tower
+
+### Military
+
+- [ ] Barracks building — `03-buildings-industrial-military/barracks-building.glb` — Squared military barracks with dormitory windows
+- [ ] Officers' quarters — `03-buildings-industrial-military/officers-quarters.glb` — Smaller military housing building
+- [ ] Prefab barracks — `03-buildings-industrial-military/prefab-barracks.glb` — Prefabricated field barracks hut
+- [ ] Concrete command bunker — `03-buildings-industrial-military/concrete-command-bunker.glb` — Reinforced underground command bunker
+- [ ] Bunker entrance — `03-buildings-industrial-military/bunker-entrance.glb` — Armoured entrance block with blast door
+- [ ] Pillbox — `03-buildings-industrial-military/pillbox.glb` — Small concrete defensive pillbox
+- [ ] Observation watchtower — `03-buildings-industrial-military/observation-watchtower.glb` — Tall wooden or metal guard tower
+- [ ] Guardhouse — `03-buildings-industrial-military/guardhouse.glb` — Small gatehouse for base entrances
+- [ ] Checkpoint gatehouse — `03-buildings-industrial-military/checkpoint-gatehouse.glb` — Checkpoint booth with barrier and windows
+- [ ] Armory building — `03-buildings-industrial-military/armory-building.glb` — Reinforced building storing small arms
+- [ ] Munitions depot — `03-buildings-industrial-military/munitions-depot.glb` — Hardened ammunition storage depot
+- [ ] Motor pool garage — `03-buildings-industrial-military/motor-pool-garage.glb` — Garage shed for military vehicles
+- [ ] Military hospital — `03-buildings-industrial-military/military-hospital.glb` — Field hospital building with marked roof
+- [ ] Radar station — `03-buildings-industrial-military/radar-station.glb` — Radar station building with rotating antenna
+- [ ] Military fuel depot — `03-buildings-industrial-military/military-fuel-depot.glb` — Protected fuel storage and pump station
+- [ ] Field command post — `03-buildings-industrial-military/field-command-post.glb` — Camouflaged command post structure
+- [ ] Airfield hangar — `03-buildings-industrial-military/airfield-hangar.glb` — Military airfield hangar with blast doors
+- [ ] Airfield tower — `03-buildings-industrial-military/airfield-tower.glb` — Military air traffic control tower
+
+## 04. INTERIORS
+
+### Room shells
+
+- [ ] Living room shell — `04-interiors/living-room-shell.glb` — Living room module ready for furniture dressing
+- [ ] Kitchen shell — `04-interiors/kitchen-shell.glb` — Kitchen room module with counter footprint
+- [ ] Bedroom shell — `04-interiors/bedroom-shell.glb` — Standard bedroom room module
+- [ ] Bathroom shell — `04-interiors/bathroom-shell.glb` — Small tiled bathroom room module
+- [ ] Office room shell — `04-interiors/office-room-shell.glb` — Single office room module
+- [ ] Meeting room shell — `04-interiors/meeting-room-shell.glb` — Conference room module
+- [ ] Classroom shell — `04-interiors/classroom-shell.glb` — School classroom module
+- [ ] Hospital room shell — `04-interiors/hospital-room-shell.glb` — Patient room module
+- [ ] Laboratory shell — `04-interiors/laboratory-shell.glb` — Laboratory room module with worktop footprint
+- [ ] Storage room shell — `04-interiors/storage-room-shell.glb` — Small storage room module
+- [ ] Basement shell — `04-interiors/basement-shell.glb` — Concrete basement room module
+- [ ] Attic shell — `04-interiors/attic-shell.glb` — Sloped-roof attic room module
+- [ ] Bunker room shell — `04-interiors/bunker-room-shell.glb` — Reinforced interior bunker room module
+- [ ] Server room shell — `04-interiors/server-room-shell.glb` — Raised-floor server room module
+- [ ] Security room shell — `04-interiors/security-room-shell.glb` — Guard and monitoring room module
+- [ ] Holding cell shell — `04-interiors/holding-cell-shell.glb` — Small barred cell room module
+- [ ] Shop interior shell — `04-interiors/shop-interior-shell.glb` — Retail shop room module with shelving layout
+- [ ] Cafe interior shell — `04-interiors/cafe-interior-shell.glb` — Cafe dining room module
+- [ ] Warehouse interior bay — `04-interiors/warehouse-interior-bay.glb` — Open industrial hall interior bay
+- [ ] Hangar interior bay — `04-interiors/hangar-interior-bay.glb` — Wide aircraft hangar interior bay
+
+### Corridors and circulation
+
+- [ ] Corridor segment — `04-interiors/corridor-segment.glb` — Straight interior corridor module
+- [ ] Corridor corner — `04-interiors/corridor-corner.glb` — L-shaped corridor junction module
+- [ ] Corridor T-junction — `04-interiors/corridor-t-junction.glb` — T-shaped corridor junction module
+- [ ] Stairwell module — `04-interiors/stairwell-module.glb` — Enclosed stairwell interior module
+- [ ] Elevator shaft module — `04-interiors/elevator-shaft-module.glb` — Interior elevator shaft module
+- [ ] Elevator cabin — `04-interiors/elevator-cabin.glb` — Elevator car interior fixture
+- [ ] Exterior stairwell — `04-interiors/exterior-stairwell.glb` — Enclosed emergency stairwell structure
+
+### Interior architecture pieces
+
+- [ ] Interior wall panel — `04-interiors/interior-wall-panel.glb` — Decorative interior wall panel segment
+- [ ] Glass partition — `04-interiors/glass-partition.glb` — Framed glass partition for offices
+- [ ] Sliding glass door — `04-interiors/sliding-glass-door.glb` — Automatic sliding interior glass door
+- [ ] Revolving door — `04-interiors/revolving-door.glb` — Revolving entrance door module
+- [ ] Floor drain — `04-interiors/floor-drain.glb` — Metal floor drain fixture
+- [ ] Wall vent grille — `04-interiors/wall-vent-grille.glb` — Ventilation grille wall fixture
+- [ ] Exposed ductwork segment — `04-interiors/exposed-ductwork-segment.glb` — Ceiling ventilation duct segment
+- [ ] Ceiling fan — `04-interiors/ceiling-fan.glb` — Hanging industrial ceiling fan
+- [ ] Recessed ceiling light — `04-interiors/recessed-ceiling-light.glb` — Flush ceiling light fixture
+- [ ] Wall sconce — `04-interiors/wall-sconce.glb` — Wall-mounted interior light fixture
+- [ ] Skirting board segment — `04-interiors/skirting-board-segment.glb` — Wall base trim segment
+- [ ] Interior door with frame — `04-interiors/interior-door-with-frame.glb` — Door leaf prefitted with frame
+- [ ] Fire door — `04-interiors/fire-door.glb` — Heavy fire-rated interior door
+
+## 05. VEGETATION — TREES & SHRUBS
+
+### Temperate trees
+
+- [ ] Oak tree — `05-vegetation-trees/oak-tree.glb` — Medium broadleaf oak for woodlands and parks
+- [ ] Large oak tree — `05-vegetation-trees/large-oak-tree.glb` — Large landmark oak for map focal points
+- [ ] Birch tree — `05-vegetation-trees/birch-tree.glb` — Slender white-bark birch for mixed forests
+- [ ] Maple tree — `05-vegetation-trees/maple-tree.glb` — Broad maple with autumn-ready crown
+- [ ] Beech tree — `05-vegetation-trees/beech-tree.glb` — Dense-crowned beech for temperate forests
+- [ ] Poplar tree — `05-vegetation-trees/poplar-tree.glb` — Tall narrow poplar for roadsides
+- [ ] Rowan tree — `05-vegetation-trees/rowan-tree.glb` — Small mountain rowan with berry clusters
+- [ ] Willow tree — `05-vegetation-trees/willow-tree.glb` — Drooping willow beside rivers and ponds
+- [ ] Apple tree — `05-vegetation-trees/apple-tree.glb` — Small orchard apple tree
+- [ ] Young tree sapling — `05-vegetation-trees/young-tree-sapling.glb` — Young sapling for regrowth and parks
+
+### Conifer trees
+
+- [ ] Pine tree — `05-vegetation-trees/pine-tree.glb` — Tall pine for forests and hills
+- [ ] Tall pine — `05-vegetation-trees/tall-pine.glb` — Very tall pine silhouette for skyline layers
+- [ ] Spruce tree — `05-vegetation-trees/spruce-tree.glb` — Dense conical spruce for cold maps
+- [ ] Fir tree — `05-vegetation-trees/fir-tree.glb` — Layered fir for mountain forests
+- [ ] Larch tree — `05-vegetation-trees/larch-tree.glb` — Light-needle larch for alpine woods
+- [ ] Conifer sapling — `05-vegetation-trees/conifer-sapling.glb` — Young conifer for forest floors
+
+### Tropical and arid trees
+
+- [ ] Palm tree — `05-vegetation-trees/palm-tree.glb` — Tall coconut palm for coasts and tropical maps
+- [ ] Date palm — `05-vegetation-trees/date-palm.glb` — Shorter date palm for desert oases
+- [ ] Acacia tree — `05-vegetation-trees/acacia-tree.glb` — Flat-topped acacia for savanna and desert
+- [ ] Baobab tree — `05-vegetation-trees/baobab-tree.glb` — Massive baobab trunk for arid maps
+- [ ] Mangrove tree — `05-vegetation-trees/mangrove-tree.glb` — Stilt-rooted mangrove for swamps and coasts
+- [ ] Olive tree — `05-vegetation-trees/olive-tree.glb` — Gnarled olive tree for Mediterranean maps
+
+### Dead and damaged trees
+
+- [ ] Dead tree — `05-vegetation-trees/dead-tree.glb` — Bare dead tree for blighted and winter maps
+- [ ] Burnt tree — `05-vegetation-trees/burnt-tree.glb` — Charred tree trunk for fire-damaged zones
+- [ ] Broken tree — `05-vegetation-trees/broken-tree.glb` — Split tree with hanging limb for storm damage
+- [ ] Fallen tree trunk — `05-vegetation-trees/fallen-tree-trunk.glb` — Fallen trunk blocking paths and providing cover
+- [ ] Tree stump — `05-vegetation-trees/tree-stump.glb` — Cut tree stump for clearings and logging sites
+- [ ] Hollow stump — `05-vegetation-trees/hollow-stump.glb` — Hollow mossy stump for forest detail
+
+### Shrubs
+
+- [ ] Leafy bush — `05-vegetation-trees/leafy-bush.glb` — Rounded green bush for parks and gardens
+- [ ] Dense bush — `05-vegetation-trees/dense-bush.glb` — Thick undergrowth bush for cover
+- [ ] Dry bush — `05-vegetation-trees/dry-bush.glb` — Parched bush for arid and savanna maps
+- [ ] Berry bush — `05-vegetation-trees/berry-bush.glb` — Small berry bush for forest margins
+- [ ] Flowering bush — `05-vegetation-trees/flowering-bush.glb` — Flowering ornamental bush for towns
+- [ ] Bramble patch — `05-vegetation-trees/bramble-patch.glb` — Thorny bramble clump for rough ground
+- [ ] Hedge segment — `05-vegetation-trees/hedge-segment.glb` — Straight garden hedge segment
+- [ ] Hedge corner — `05-vegetation-trees/hedge-corner.glb` — Corner garden hedge piece
+- [ ] Hedge end — `05-vegetation-trees/hedge-end.glb` — Rounded hedge end piece
+- [ ] Overgrown shrub — `05-vegetation-trees/overgrown-shrub.glb` — Wild overgrown shrub for abandoned areas
+
+## 06. VEGETATION — GROUND COVER & PLANTS
+
+### Grasses and flowers
+
+- [ ] Grass clump — `06-vegetation-ground-cover/grass-clump.glb` — Small grass tuft for natural ground detail
+- [ ] Tall grass clump — `06-vegetation-ground-cover/tall-grass-clump.glb` — Tall grass clump for fields and concealment
+- [ ] Dry grass clump — `06-vegetation-ground-cover/dry-grass-clump.glb` — Dry grass tuft for arid ground
+- [ ] Wildflower patch — `06-vegetation-ground-cover/wildflower-patch.glb` — Mixed wildflower patch for meadows
+- [ ] Daisy cluster — `06-vegetation-ground-cover/daisy-cluster.glb` — Small daisy cluster for lawns
+- [ ] Poppy cluster — `06-vegetation-ground-cover/poppy-cluster.glb` — Red poppy cluster for fields and memorials
+- [ ] Sunflower patch — `06-vegetation-ground-cover/sunflower-patch.glb` — Sunflower patch for farm edges
+
+### Ferns, moss and aquatic plants
+
+- [ ] Fern — `06-vegetation-ground-cover/fern.glb` — Single woodland fern
+- [ ] Fern cluster — `06-vegetation-ground-cover/fern-cluster.glb` — Dense fern cluster for shaded forest floors
+- [ ] Reed clump — `06-vegetation-ground-cover/reed-clump.glb` — Reed clump for pond and river edges
+- [ ] Cattail clump — `06-vegetation-ground-cover/cattail-clump.glb` — Cattail clump for marsh edges
+- [ ] Moss patch — `06-vegetation-ground-cover/moss-patch.glb` — Ground moss patch for damp forest floors
+- [ ] Moss clump — `06-vegetation-ground-cover/moss-clump.glb` — Raised moss clump for rocks and logs
+- [ ] Lichen patch — `06-vegetation-ground-cover/lichen-patch.glb` — Lichen patch for old rocks and walls
+- [ ] Ivy patch — `06-vegetation-ground-cover/ivy-patch.glb` — Ground ivy patch spreading over walls
+- [ ] Climbing ivy — `06-vegetation-ground-cover/climbing-ivy.glb` — Climbing ivy covering wall sections
+- [ ] Hanging vines — `06-vegetation-ground-cover/hanging-vines.glb` — Hanging vines for trees and overpasses
+- [ ] Lily pads — `06-vegetation-ground-cover/lily-pads.glb` — Floating lily pads for ponds
+- [ ] Seaweed cluster — `06-vegetation-ground-cover/seaweed-cluster.glb` — Seaweed cluster for shallow water and shores
+- [ ] Kelp cluster — `06-vegetation-ground-cover/kelp-cluster.glb` — Tall kelp cluster for deeper water
+
+### Mushrooms and desert plants
+
+- [ ] Mushroom cluster — `06-vegetation-ground-cover/mushroom-cluster.glb` — Small forest mushroom cluster
+- [ ] Toadstool cluster — `06-vegetation-ground-cover/toadstool-cluster.glb` — Red toadstool cluster for shaded woods
+- [ ] Small cactus — `06-vegetation-ground-cover/small-cactus.glb` — Small round cactus for desert floors
+- [ ] Barrel cactus — `06-vegetation-ground-cover/barrel-cactus.glb` — Barrel cactus for arid maps
+- [ ] Prickly pear — `06-vegetation-ground-cover/prickly-pear.glb` — Prickly pear cactus clump
+- [ ] Desert shrub — `06-vegetation-ground-cover/desert-shrub.glb` — Sparse desert shrub for dry maps
+- [ ] Bamboo clump — `06-vegetation-ground-cover/bamboo-clump.glb` — Bamboo clump for tropical groves
+
+### Farm crops and hay
+
+- [ ] Wheat crop patch — `06-vegetation-ground-cover/wheat-crop-patch.glb` — Wheat crop patch for farm fields
+- [ ] Corn stalk cluster — `06-vegetation-ground-cover/corn-stalk-cluster.glb` — Corn stalk cluster for farm plots
+- [ ] Pumpkin patch — `06-vegetation-ground-cover/pumpkin-patch.glb` — Pumpkin patch for farm and autumn maps
+- [ ] Hay bale — `06-vegetation-ground-cover/hay-bale.glb` — Round hay bale for fields and farms
+- [ ] Straw pile — `06-vegetation-ground-cover/straw-pile.glb` — Loose straw pile for barns and farms
+
+## 07. ROCKS & TERRAIN FEATURES
+
+### Boulders and rock clusters
+
+- [ ] Large boulder — `07-rocks-terrain/large-boulder.glb` — Landmark boulder for cover and blocking
+- [ ] Medium boulder — `07-rocks-terrain/medium-boulder.glb` — Common boulder for scattered cover
+- [ ] Small boulder — `07-rocks-terrain/small-boulder.glb` — Small boulder for ground clutter
+- [ ] Rock cluster — `07-rocks-terrain/rock-cluster.glb` — Grouped rocks for slope detail
+- [ ] Rock spire — `07-rocks-terrain/rock-spire.glb` — Tall rock spire for dramatic terrain
+- [ ] Flat rock slab — `07-rocks-terrain/flat-rock-slab.glb` — Flat slab for paths and low cover
+- [ ] Cracked rock — `07-rocks-terrain/cracked-rock.glb` — Fractured rock with visible cracks
+- [ ] Mossy boulder — `07-rocks-terrain/mossy-boulder.glb` — Boulder covered in moss for damp forests
+- [ ] Snow-capped rock — `07-rocks-terrain/snow-capped-rock.glb` — Rock topped with snow for winter maps
+- [ ] Pebble scatter — `07-rocks-terrain/pebble-scatter.glb` — Scattered pebble patch for ground detail
+- [ ] Stepping stones — `07-rocks-terrain/stepping-stones.glb` — Row of flat stones for shallow water crossings
+
+### Cliffs and mountain shapes
+
+- [ ] Cliff face segment — `07-rocks-terrain/cliff-face-segment.glb` — Modular vertical cliff face segment
+- [ ] Cliff corner — `07-rocks-terrain/cliff-corner.glb` — Corner piece joining cliff faces
+- [ ] Cliff overhang — `07-rocks-terrain/cliff-overhang.glb` — Overhanging cliff piece for ledges
+- [ ] Cliff arch — `07-rocks-terrain/cliff-arch.glb` — Natural rock arch landmark
+- [ ] Mountain peak — `07-rocks-terrain/mountain-peak.glb` — Rocky peak block for distant terrain
+- [ ] Rock ledge — `07-rocks-terrain/rock-ledge.glb` — Narrow ledge piece for climbing routes
+- [ ] Scree slope — `07-rocks-terrain/scree-slope.glb` — Loose stone slope piece for mountain bases
+- [ ] Quarry stone block — `07-rocks-terrain/quarry-stone-block.glb` — Cut stone block for quarries and ruins
+- [ ] Cave entrance — `07-rocks-terrain/cave-entrance.glb` — Rock opening leading into a cave
+- [ ] Stalagmite — `07-rocks-terrain/stalagmite.glb` — Cave floor rock spike
+- [ ] Stalactite — `07-rocks-terrain/stalactite.glb` — Cave ceiling hanging spike
+
+### Volcanic, snow and ice shapes
+
+- [ ] Volcanic rock — `07-rocks-terrain/volcanic-rock.glb` — Dark volcanic rock for lava zones
+- [ ] Lava rock pillar — `07-rocks-terrain/lava-rock-pillar.glb` — Basalt pillar for volcanic terrain
+- [ ] Ice block — `07-rocks-terrain/ice-block.glb` — Solid ice block for frozen rivers
+- [ ] Ice floe — `07-rocks-terrain/ice-floe.glb` — Floating ice floe for cold water
+- [ ] Iceberg — `07-rocks-terrain/iceberg.glb` — Large iceberg for arctic waters
+- [ ] Icicle cluster — `07-rocks-terrain/icicle-cluster.glb` — Hanging icicles for cliffs and eaves
+- [ ] Snow drift — `07-rocks-terrain/snow-drift.glb` — Wind-blown snow mound
+
+### Sand, soil and craters
+
+- [ ] Sand dune — `07-rocks-terrain/sand-dune.glb` — Dune mound for desert terrain
+- [ ] Dirt mound — `07-rocks-terrain/dirt-mound.glb` — Excavated dirt pile
+- [ ] Mud mound — `07-rocks-terrain/mud-mound.glb` — Wet mud heap for trenches
+- [ ] Crater small — `07-rocks-terrain/crater-small.glb` — Small impact crater for terrain scars
+- [ ] Crater large — `07-rocks-terrain/crater-large.glb` — Large shell crater for battlefields
+- [ ] Sinkhole — `07-rocks-terrain/sinkhole.glb` — Collapsed ground opening
+- [ ] Exposed tree roots — `07-rocks-terrain/exposed-tree-roots.glb` — Root tangle at a tree base
+- [ ] Root arch — `07-rocks-terrain/root-arch.glb` — Arching root bridge over paths
+
+## 08. ANIMALS & BIRDS
+
+### Birds
+
+- [ ] Pigeon — `08-animals-birds/pigeon.glb` — Common town pigeon
+- [ ] Crow — `08-animals-birds/crow.glb` — Black crow for fields and ruins
+- [ ] Seagull — `08-animals-birds/seagull.glb` — Coastal seagull
+- [ ] Sparrow — `08-animals-birds/sparrow.glb` — Small yard sparrow
+- [ ] Hawk — `08-animals-birds/hawk.glb` — Perched hawk for open country
+- [ ] Eagle — `08-animals-birds/eagle.glb` — Large soaring eagle for mountains
+- [ ] Vulture — `08-animals-birds/vulture.glb` — Scavenger vulture for arid maps
+- [ ] Owl — `08-animals-birds/owl.glb` — Perched owl for night and forest sets
+- [ ] Chicken — `08-animals-birds/chicken.glb` — Farm chicken for rural maps
+- [ ] Rooster — `08-animals-birds/rooster.glb` — Farm rooster
+- [ ] Duck — `08-animals-birds/duck.glb` — Farm pond duck
+- [ ] Goose — `08-animals-birds/goose.glb` — Farmyard goose
+
+### Farm animals
+
+- [ ] Cow — `08-animals-birds/cow.glb` — Dairy cow for pasture scenes
+- [ ] Sheep — `08-animals-birds/sheep.glb` — Grazing sheep for fields
+- [ ] Goat — `08-animals-birds/goat.glb` — Mountain goat for rural terrain
+- [ ] Pig — `08-animals-birds/pig.glb` — Farm pig for enclosures
+- [ ] Horse — `08-animals-birds/horse.glb` — Working horse for farms and patrols
+- [ ] Donkey — `08-animals-birds/donkey.glb` — Working donkey for rural maps
+
+### Wild mammals
+
+- [ ] Dog — `08-animals-birds/dog.glb` — Guard dog for yards and stations
+- [ ] Cat — `08-animals-birds/cat.glb` — Stray cat for urban props
+- [ ] Deer — `08-animals-birds/deer.glb` — Woodland deer
+- [ ] Stag — `08-animals-birds/stag.glb` — Antlered stag for forest landmarks
+- [ ] Rabbit — `08-animals-birds/rabbit.glb` — Small woodland rabbit
+- [ ] Squirrel — `08-animals-birds/squirrel.glb` — Tree squirrel for parks
+- [ ] Rat — `08-animals-birds/rat.glb` — Scavenging rat for alleys and sewers
+- [ ] Fox — `08-animals-birds/fox.glb` — Red fox for rural fringes
+- [ ] Wolf — `08-animals-birds/wolf.glb` — Wolf for wilderness areas
+- [ ] Wild boar — `08-animals-birds/wild-boar.glb` — Wild boar for forest undergrowth
+- [ ] Bear — `08-animals-birds/bear.glb` — Large bear for remote wilderness
+- [ ] Raccoon — `08-animals-birds/raccoon.glb` — Raccoon for urban waste areas
+
+### Small creatures
+
+- [ ] Frog — `08-animals-birds/frog.glb` — Pond frog for wetlands
+- [ ] Toad — `08-animals-birds/toad.glb` — Ground toad for damp woods
+- [ ] Snake — `08-animals-birds/snake.glb` — Coiled snake for dry terrain
+- [ ] Lizard — `08-animals-birds/lizard.glb` — Small rock lizard
+- [ ] Turtle — `08-animals-birds/turtle.glb` — Pond turtle
+- [ ] Fish — `08-animals-birds/fish.glb` — Simple fish for water bodies
+- [ ] Crab — `08-animals-birds/crab.glb` — Shore crab for beaches
+- [ ] Butterfly — `08-animals-birds/butterfly.glb` — Ambient butterfly for flower patches
+
+## 09. VEHICLES — MILITARY
+
+### Armoured vehicles
+
+- [ ] Main battle tank — `09-vehicles-military/main-battle-tank.glb` — Heavy tracked tank prop for battlefields
+- [ ] Light tank — `09-vehicles-military/light-tank.glb` — Light tracked tank prop
+- [ ] Armoured personnel carrier — `09-vehicles-military/armoured-personnel-carrier.glb` — Wheeled or tracked troop carrier
+- [ ] Infantry fighting vehicle — `09-vehicles-military/infantry-fighting-vehicle.glb` — Compact tracked fighting vehicle hull
+- [ ] Armoured reconnaissance car — `09-vehicles-military/armoured-reconnaissance-car.glb` — Light wheeled scout car
+- [ ] Mine-resistant vehicle — `09-vehicles-military/mine-resistant-vehicle.glb` — Heavy wheeled MRAP hull
+- [ ] Armoured recovery vehicle — `09-vehicles-military/armoured-recovery-vehicle.glb` — Tracked recovery and tow vehicle
+
+### Utility and transport
+
+- [ ] Military jeep — `09-vehicles-military/military-jeep.glb` — Light military utility jeep
+- [ ] Military cargo truck — `09-vehicles-military/military-cargo-truck.glb` — Covered cargo truck for convoys
+- [ ] Military tanker truck — `09-vehicles-military/military-tanker-truck.glb` — Fuel tanker truck for bases
+- [ ] Military ambulance — `09-vehicles-military/military-ambulance.glb` — Field ambulance van
+- [ ] Troop carrier truck — `09-vehicles-military/troop-carrier-truck.glb` — Open-bed truck for troop transport
+- [ ] Command vehicle — `09-vehicles-military/command-vehicle.glb` — Van converted into a command post
+- [ ] Radio vehicle — `09-vehicles-military/radio-vehicle.glb` — Truck fitted with a radio antenna array
+- [ ] Mobile workshop truck — `09-vehicles-military/mobile-workshop-truck.glb` — Repair truck with tool body
+- [ ] Field kitchen trailer — `09-vehicles-military/field-kitchen-trailer.glb` — Trailer-mounted field kitchen
+- [ ] Fuel trailer — `09-vehicles-military/fuel-trailer.glb` — Small fuel bowser trailer
+- [ ] Cargo trailer — `09-vehicles-military/cargo-trailer.glb` — General-purpose military cargo trailer
+
+### Aircraft
+
+- [ ] Transport helicopter — `09-vehicles-military/transport-helicopter.glb` — Utility transport helicopter prop
+- [ ] Light utility helicopter — `09-vehicles-military/light-utility-helicopter.glb` — Small observation helicopter
+- [ ] Military cargo plane — `09-vehicles-military/military-cargo-plane.glb` — Four-engine transport plane prop
+- [ ] Military light aircraft — `09-vehicles-military/military-light-aircraft.glb` — Small liaison aircraft
+
+### Watercraft
+
+- [ ] Patrol boat — `09-vehicles-military/patrol-boat.glb` — Light military patrol boat
+- [ ] Landing craft — `09-vehicles-military/landing-craft.glb` — Beach landing craft for shore maps
+- [ ] Combat inflatable boat — `09-vehicles-military/combat-inflatable-boat.glb` — Rigid inflatable boat for rivers
+- [ ] Military tugboat — `09-vehicles-military/military-tugboat.glb` — Small harbour tugboat
+
+## 10. VEHICLES — CIVILIAN
+
+### Cars
+
+- [ ] Sedan — `10-vehicles-civilian/sedan.glb` — Standard four-door family car
+- [ ] Hatchback — `10-vehicles-civilian/hatchback.glb` — Compact city hatchback
+- [ ] Compact car — `10-vehicles-civilian/compact-car.glb` — Small urban compact car
+- [ ] SUV — `10-vehicles-civilian/suv.glb` — Large sport utility car
+- [ ] Station wagon — `10-vehicles-civilian/station-wagon.glb` — Long estate car
+- [ ] Pickup truck — `10-vehicles-civilian/pickup-truck.glb` — Open-bed civilian pickup
+- [ ] Sports car — `10-vehicles-civilian/sports-car.glb` — Low sports car for urban scenes
+- [ ] Taxi — `10-vehicles-civilian/taxi.glb` — City taxi with roof sign
+- [ ] Police car — `10-vehicles-civilian/police-car.glb` — Marked police patrol car
+- [ ] Rusted car — `10-vehicles-civilian/rusted-car.glb` — Neglected rusted car prop
+
+### Commercial transport
+
+- [ ] Delivery van — `10-vehicles-civilian/delivery-van.glb` — Panel delivery van
+- [ ] Cargo van — `10-vehicles-civilian/cargo-van.glb` — Windowless cargo van
+- [ ] Box truck — `10-vehicles-civilian/box-truck.glb` — Medium box-body delivery truck
+- [ ] Semi-truck — `10-vehicles-civilian/semi-truck.glb` — Tractor unit for container haulage
+- [ ] Semi-trailer — `10-vehicles-civilian/semi-trailer.glb` — Detachable freight trailer
+- [ ] Tanker truck — `10-vehicles-civilian/tanker-truck.glb` — Civilian liquid tanker truck
+- [ ] Dump truck — `10-vehicles-civilian/dump-truck.glb` — Construction dump truck
+- [ ] Garbage truck — `10-vehicles-civilian/garbage-truck.glb` — Municipal refuse truck
+- [ ] Flatbed truck — `10-vehicles-civilian/flatbed-truck.glb` — Open flatbed utility truck
+- [ ] City bus — `10-vehicles-civilian/city-bus.glb` — Single-deck transit bus
+- [ ] School bus — `10-vehicles-civilian/school-bus.glb` — Yellow school bus
+- [ ] Coach bus — `10-vehicles-civilian/coach-bus.glb` — Long-distance coach
+- [ ] Tram — `10-vehicles-civilian/tram.glb` — Street tram car
+- [ ] Locomotive — `10-vehicles-civilian/locomotive.glb` — Diesel locomotive
+- [ ] Train wagon — `10-vehicles-civilian/train-wagon.glb` — Freight train wagon
+- [ ] Subway car — `10-vehicles-civilian/subway-car.glb` — Underground metro carriage
+
+### Construction and agricultural
+
+- [ ] Tractor — `10-vehicles-civilian/tractor.glb` — Farm tractor
+- [ ] Combine harvester — `10-vehicles-civilian/combine-harvester.glb` — Grain combine harvester
+- [ ] Farm trailer — `10-vehicles-civilian/farm-trailer.glb` — Small farm cargo trailer
+- [ ] Excavator — `10-vehicles-civilian/excavator.glb` — Tracked construction excavator
+- [ ] Bulldozer — `10-vehicles-civilian/bulldozer.glb` — Tracked earthmoving bulldozer
+- [ ] Road roller — `10-vehicles-civilian/road-roller.glb` — Heavy road roller
+- [ ] Concrete mixer truck — `10-vehicles-civilian/concrete-mixer-truck.glb` — Concrete mixer truck
+- [ ] Mobile crane truck — `10-vehicles-civilian/mobile-crane-truck.glb` — Wheeled mobile crane
+- [ ] Backhoe loader — `10-vehicles-civilian/backhoe-loader.glb` — Backhoe loader for roadworks
+- [ ] Forklift truck — `10-vehicles-civilian/forklift-truck.glb` — Warehouse forklift truck
+
+### Two-wheelers
+
+- [ ] Motorcycle — `10-vehicles-civilian/motorcycle.glb` — Civilian road motorcycle
+- [ ] Bicycle — `10-vehicles-civilian/bicycle.glb` — Street bicycle
+- [ ] Scooter — `10-vehicles-civilian/scooter.glb` — Small urban scooter
+
+### Watercraft
+
+- [ ] Rowboat — `10-vehicles-civilian/rowboat.glb` — Small wooden rowing boat
+- [ ] Motorboat — `10-vehicles-civilian/motorboat.glb` — Small civilian motorboat
+- [ ] Fishing boat — `10-vehicles-civilian/fishing-boat.glb` — Small coastal fishing boat
+- [ ] Sailboat — `10-vehicles-civilian/sailboat.glb` — Small sailing boat
+- [ ] Tugboat — `10-vehicles-civilian/tugboat.glb` — Civilian harbour tugboat
+- [ ] Ferry — `10-vehicles-civilian/ferry.glb` — Small passenger ferry
+
+## 11. INFRASTRUCTURE
+
+### Roads and pavements
+
+- [ ] Road straight tile — `11-infrastructure/road-straight-tile.glb` — Straight two-lane road module
+- [ ] Road corner tile — `11-infrastructure/road-corner-tile.glb` — 90-degree road bend module
+- [ ] Road T-junction tile — `11-infrastructure/road-t-junction-tile.glb` — T-junction road module
+- [ ] Road crossroad tile — `11-infrastructure/road-crossroad-tile.glb` — Four-way road intersection module
+- [ ] Road end tile — `11-infrastructure/road-end-tile.glb` — Road dead-end module with curb return
+- [ ] Damaged road tile — `11-infrastructure/damaged-road-tile.glb` — Cracked and patched road module
+- [ ] Dirt road tile — `11-infrastructure/dirt-road-tile.glb` — Unpaved country road module
+- [ ] Sidewalk tile — `11-infrastructure/sidewalk-tile.glb` — Straight pavement module
+- [ ] Sidewalk corner tile — `11-infrastructure/sidewalk-corner-tile.glb` — Corner pavement module
+- [ ] Crosswalk tile — `11-infrastructure/crosswalk-tile.glb` — Road tile with pedestrian crossing
+- [ ] Kerb segment — `11-infrastructure/kerb-segment.glb` — Raised pavement kerb segment
+- [ ] Parking lot tile — `11-infrastructure/parking-lot-tile.glb` — Marked parking bay module
+- [ ] Road ramp tile — `11-infrastructure/road-ramp-tile.glb` — Sloped road transition module
+
+### Bridges and overpasses
+
+- [ ] Concrete bridge deck — `11-infrastructure/concrete-bridge-deck.glb` — Straight concrete road bridge span
+- [ ] Concrete bridge pier — `11-infrastructure/concrete-bridge-pier.glb` — Support pier for bridges
+- [ ] Steel truss bridge segment — `11-infrastructure/steel-truss-bridge-segment.glb` — Steel truss road bridge span
+- [ ] Wooden bridge segment — `11-infrastructure/wooden-bridge-segment.glb` — Timber road and foot bridge span
+- [ ] Footbridge — `11-infrastructure/footbridge.glb` — Narrow pedestrian footbridge
+- [ ] Suspension bridge tower — `11-infrastructure/suspension-bridge-tower.glb` — Tower and cable anchor for suspension bridges
+- [ ] Suspension bridge deck — `11-infrastructure/suspension-bridge-deck.glb` — Suspended deck segment
+- [ ] Overpass segment — `11-infrastructure/overpass-segment.glb` — Concrete motorway overpass span
+- [ ] Railway bridge segment — `11-infrastructure/railway-bridge-segment.glb` — Rail bridge span
+- [ ] Bridge arch segment — `11-infrastructure/bridge-arch-segment.glb` — Masonry arch bridge span
+
+### Fences and barriers
+
+- [ ] Chain-link fence segment — `11-infrastructure/chain-link-fence-segment.glb` — Chain-link fence panel segment
+- [ ] Chain-link fence corner — `11-infrastructure/chain-link-fence-corner.glb` — Corner post panel for chain-link fences
+- [ ] Chain-link fence gate — `11-infrastructure/chain-link-fence-gate.glb` — Swing gate panel for chain-link fences
+- [ ] Wooden fence segment — `11-infrastructure/wooden-fence-segment.glb` — Timber board fence segment
+- [ ] Wooden fence gate — `11-infrastructure/wooden-fence-gate.glb` — Hinged timber gate segment
+- [ ] Concrete perimeter wall segment — `11-infrastructure/concrete-perimeter-wall-segment.glb` — Compound perimeter wall segment
+- [ ] Concrete perimeter wall corner — `11-infrastructure/concrete-perimeter-wall-corner.glb` — Corner block for perimeter walls
+- [ ] Vertical bar fence segment — `11-infrastructure/vertical-bar-fence-segment.glb` — Metal bar fence and railing segment
+- [ ] Jersey barrier — `11-infrastructure/jersey-barrier.glb` — Concrete road barrier module
+- [ ] Guardrail segment — `11-infrastructure/guardrail-segment.glb` — Roadside steel guardrail module
+- [ ] Bollard — `11-infrastructure/bollard.glb` — Fixed road bollard
+- [ ] Sliding gate — `11-infrastructure/sliding-gate.glb` — Motorised sliding entrance gate
+- [ ] Boom barrier — `11-infrastructure/boom-barrier.glb` — Parking or checkpoint boom gate
+
+### Utilities and rail
+
+- [ ] Utility pole — `11-infrastructure/utility-pole.glb` — Wooden electricity pole
+- [ ] Power pylon — `11-infrastructure/power-pylon.glb` — Steel high-voltage transmission pylon
+- [ ] Transformer box — `11-infrastructure/transformer-box.glb` — Pole-mounted or pad electrical transformer
+- [ ] Street cabinet — `11-infrastructure/street-cabinet.glb` — Roadside utility cabinet
+- [ ] Manhole cover — `11-infrastructure/manhole-cover.glb` — Circular street manhole cover
+- [ ] Drain grate — `11-infrastructure/drain-grate.glb` — Kerbside storm drain grate
+- [ ] Antenna tower — `11-infrastructure/antenna-tower.glb` — Lattice radio antenna tower
+- [ ] Radio mast — `11-infrastructure/radio-mast.glb` — Guyed radio mast with dishes
+- [ ] Railway track segment — `11-infrastructure/railway-track-segment.glb` — Straight rail track module
+- [ ] Railway switch — `11-infrastructure/railway-switch.glb` — Rail turnout module
+- [ ] Buffer stop — `11-infrastructure/buffer-stop.glb` — End-of-track buffer stop
+- [ ] Level crossing signal — `11-infrastructure/level-crossing-signal.glb` — Railway crossing light and barrier
+- [ ] Station platform — `11-infrastructure/station-platform.glb` — Raised railway platform segment
+- [ ] Railway catenary pole — `11-infrastructure/railway-catenary-pole.glb` — Overhead line pole for electrified tracks
+
+## 12. STREET FURNITURE & SIGNAGE
+
+### Lighting and signals
+
+- [ ] Streetlight — `12-street-furniture-signage/streetlight.glb` — Single-arm street lamp post
+- [ ] Double streetlight — `12-street-furniture-signage/double-streetlight.glb` — Twin-arm street lamp post
+- [ ] Decorative lamppost — `12-street-furniture-signage/decorative-lamppost.glb` — Ornate town lamppost
+- [ ] Traffic light — `12-street-furniture-signage/traffic-light.glb` — Three-aspect traffic signal post
+- [ ] Town clock — `12-street-furniture-signage/town-clock.glb` — Freestanding street clock
+
+### Signs and advertising
+
+- [ ] Road sign post — `12-street-furniture-signage/road-sign-post.glb` — Metal post carrying road signs
+- [ ] Warning sign — `12-street-furniture-signage/warning-sign.glb` — Triangular warning sign panel
+- [ ] Street direction sign — `12-street-furniture-signage/street-direction-sign.glb` — Blue direction sign panel on post
+- [ ] Billboard — `12-street-furniture-signage/billboard.glb` — Large advertising billboard frame and panel
+- [ ] Poster board — `12-street-furniture-signage/poster-board.glb` — Wall-mounted advertising poster board
+- [ ] Advertising column — `12-street-furniture-signage/advertising-column.glb` — Rounded advertising column
+- [ ] Public notice board — `12-street-furniture-signage/public-notice-board.glb` — Glazed notice board on posts
+- [ ] Street map board — `12-street-furniture-signage/street-map-board.glb` — Illuminated street map board
+- [ ] Information terminal — `12-street-furniture-signage/information-terminal.glb` — Free-standing public information terminal
+
+### Street furniture
+
+- [ ] Bus shelter — `12-street-furniture-signage/bus-shelter.glb` — Glass passenger bus shelter
+- [ ] Phone booth — `12-street-furniture-signage/phone-booth.glb` — Enclosed public telephone booth
+- [ ] Mailbox — `12-street-furniture-signage/mailbox.glb` — Public post mailbox
+- [ ] Fire hydrant — `12-street-furniture-signage/fire-hydrant.glb` — Street fire hydrant
+- [ ] Litter bin — `12-street-furniture-signage/litter-bin.glb` — Public street litter bin
+- [ ] Recycling bin — `12-street-furniture-signage/recycling-bin.glb` — Public recycling bin bank
+- [ ] Parking meter — `12-street-furniture-signage/parking-meter.glb` — Single street parking meter
+- [ ] Bicycle rack — `12-street-furniture-signage/bicycle-rack.glb` — Public bicycle parking rack
+- [ ] Newspaper kiosk — `12-street-furniture-signage/newspaper-kiosk.glb` — Small street kiosk for press and snacks
+- [ ] Public bench — `12-street-furniture-signage/public-bench.glb` — Metal and wood park bench
+- [ ] Fountain — `12-street-furniture-signage/fountain.glb` — Small stone public fountain
+- [ ] Statue — `12-street-furniture-signage/statue.glb` — Public monument statue on plinth
+- [ ] Flagpole — `12-street-furniture-signage/flagpole.glb` — Tall civic flagpole
+- [ ] Planter box — `12-street-furniture-signage/planter-box.glb` — Concrete street planter box
+- [ ] Picnic table — `12-street-furniture-signage/picnic-table.glb` — Outdoor wooden picnic table with benches
+
+## 13. FURNITURE
+
+### Tables and seating
+
+- [ ] Wooden table — `13-furniture/wooden-table.glb` — Simple wooden dining or utility table
+- [ ] Office desk — `13-furniture/office-desk.glb` — Desk with drawer pedestal
+- [ ] Metal desk — `13-furniture/metal-desk.glb` — Industrial metal work desk
+- [ ] Conference table — `13-furniture/conference-table.glb` — Long meeting room table
+- [ ] Office chair — `13-furniture/office-chair.glb` — Swivel office chair
+- [ ] Wooden chair — `13-furniture/wooden-chair.glb` — Simple wooden chair
+- [ ] Plastic chair — `13-furniture/plastic-chair.glb` — Stackable plastic chair
+- [ ] Metal stool — `13-furniture/metal-stool.glb` — Simple workshop stool
+- [ ] Bar stool — `13-furniture/bar-stool.glb` — Tall counter stool
+- [ ] Sofa — `13-furniture/sofa.glb` — Three-seat upholstered sofa
+- [ ] Armchair — `13-furniture/armchair.glb` — Upholstered armchair
+
+### Beds and storage
+
+- [ ] Bunk bed — `13-furniture/bunk-bed.glb` — Two-tier metal bunk bed
+- [ ] Single bed — `13-furniture/single-bed.glb` — Standard single bed frame
+- [ ] Medical bed — `13-furniture/medical-bed.glb` — Adjustable hospital bed
+- [ ] Camp cot — `13-furniture/camp-cot.glb` — Folding canvas camp cot
+- [ ] Wardrobe — `13-furniture/wardrobe.glb` — Tall wooden wardrobe
+- [ ] Metal locker — `13-furniture/metal-locker.glb` — Steel locker with vents
+- [ ] Filing cabinet — `13-furniture/filing-cabinet.glb` — Four-drawer office filing cabinet
+- [ ] Bookshelf — `13-furniture/bookshelf.glb` — Tall wooden bookshelf
+- [ ] Shelf unit — `13-furniture/shelf-unit.glb` — Open metal shelf unit
+- [ ] Display cabinet — `13-furniture/display-cabinet.glb` — Glazed display cabinet
+- [ ] Sideboard — `13-furniture/sideboard.glb` — Low storage sideboard
+- [ ] Safe — `13-furniture/safe.glb` — Heavy floor safe
+
+### Kitchen and bathroom
+
+- [ ] Kitchen counter — `13-furniture/kitchen-counter.glb` — Counter unit with drawers
+- [ ] Kitchen sink — `13-furniture/kitchen-sink.glb` — Stainless kitchen sink unit
+- [ ] Kitchen stove — `13-furniture/kitchen-stove.glb` — Freestanding kitchen stove
+- [ ] Fridge — `13-furniture/fridge.glb` — Domestic refrigerator
+- [ ] Freezer — `13-furniture/freezer.glb` — Chest freezer
+- [ ] Microwave — `13-furniture/microwave.glb` — Counter microwave oven
+- [ ] Washing machine — `13-furniture/washing-machine.glb` — Front-loading washing machine
+- [ ] Bathroom sink — `13-furniture/bathroom-sink.glb` — Ceramic bathroom washbasin
+- [ ] Toilet — `13-furniture/toilet.glb` — Ceramic toilet fixture
+- [ ] Bathtub — `13-furniture/bathtub.glb` — Standard bathtub
+- [ ] Shower cabin — `13-furniture/shower-cabin.glb` — Glass shower cabin
+- [ ] Water heater — `13-furniture/water-heater.glb` — Wall-mounted water heater
+
+### Electronics and lighting
+
+- [ ] Television set — `13-furniture/television-set.glb` — Flat-screen television on stand
+- [ ] Computer monitor — `13-furniture/computer-monitor.glb` — Desktop computer monitor
+- [ ] Computer tower — `13-furniture/computer-tower.glb` — Desktop computer tower
+- [ ] Laptop — `13-furniture/laptop.glb` — Open laptop computer
+- [ ] Desk lamp — `13-furniture/desk-lamp.glb` — Adjustable desk lamp
+- [ ] Floor lamp — `13-furniture/floor-lamp.glb` — Standing floor lamp
+- [ ] Ceiling lamp — `13-furniture/ceiling-lamp.glb` — Hanging ceiling lamp
+- [ ] Fluorescent fixture — `13-furniture/fluorescent-fixture.glb` — Ceiling fluorescent tube fixture
+- [ ] Wall clock — `13-furniture/wall-clock.glb` — Round wall clock
+
+### Office and decor
+
+- [ ] Whiteboard — `13-furniture/whiteboard.glb` — Framed dry-erase whiteboard
+- [ ] Notice board — `13-furniture/notice-board.glb` — Cork office notice board
+- [ ] Rug — `13-furniture/rug.glb` — Rectangular floor rug
+- [ ] Wall mirror — `13-furniture/wall-mirror.glb` — Framed wall mirror
+- [ ] Coat rack — `13-furniture/coat-rack.glb` — Standing coat rack
+- [ ] Fire extinguisher — `13-furniture/fire-extinguisher.glb` — Wall or floor fire extinguisher
+- [ ] Radiator — `13-furniture/radiator.glb` — Cast-iron radiator
+- [ ] Water dispenser — `13-furniture/water-dispenser.glb` — Bottled water dispenser
+- [ ] Vending machine — `13-furniture/vending-machine.glb` — Snack and drink vending machine
+- [ ] Cash register — `13-furniture/cash-register.glb` — Shop cash register counter unit
+- [ ] Office printer — `13-furniture/office-printer.glb` — Floor office printer
+
+## 14. INDUSTRIAL EQUIPMENT
+
+### Storage and tanks
+
+- [ ] Vertical storage tank — `14-industrial-equipment/vertical-storage-tank.glb` — Upright cylindrical storage tank
+- [ ] Horizontal fuel tank — `14-industrial-equipment/horizontal-fuel-tank.glb` — Horizontal fuel storage tank
+- [ ] Chemical tank — `14-industrial-equipment/chemical-tank.glb` — Corrosion-resistant chemical tank
+- [ ] Pressure vessel — `14-industrial-equipment/pressure-vessel.glb` — Pressurised industrial vessel
+- [ ] Gas sphere — `14-industrial-equipment/gas-sphere.glb` — Spherical gas storage tank
+- [ ] Gas cylinder — `14-industrial-equipment/gas-cylinder.glb` — Compressed gas cylinder
+- [ ] IBC tote — `14-industrial-equipment/ibc-tote.glb` — Caged liquid transport tank
+- [ ] Chemical drum — `14-industrial-equipment/chemical-drum.glb` — Steel chemical drum
+
+### Pipes and flow
+
+- [ ] Pipe straight segment — `14-industrial-equipment/pipe-straight-segment.glb` — Modular straight industrial pipe segment
+- [ ] Pipe elbow — `14-industrial-equipment/pipe-elbow.glb` — 90-degree pipe elbow joint
+- [ ] Pipe tee junction — `14-industrial-equipment/pipe-tee-junction.glb` — Three-way pipe junction
+- [ ] Pipe valve — `14-industrial-equipment/pipe-valve.glb` — Handwheel pipe valve
+- [ ] Pipe support rack — `14-industrial-equipment/pipe-support-rack.glb` — Steel rack carrying parallel pipes
+- [ ] Pump unit — `14-industrial-equipment/pump-unit.glb` — Industrial centrifugal pump unit
+- [ ] Heat exchanger — `14-industrial-equipment/heat-exchanger.glb` — Plate heat exchanger unit
+- [ ] Exhaust fan — `14-industrial-equipment/exhaust-fan.glb` — Wall-mounted exhaust fan
+- [ ] Ventilation fan — `14-industrial-equipment/ventilation-fan.glb` — Large industrial ventilation fan
+
+### Power and heat
+
+- [ ] Diesel generator — `14-industrial-equipment/diesel-generator.glb` — Skid-mounted diesel generator set
+- [ ] Air compressor — `14-industrial-equipment/air-compressor.glb` — Industrial air compressor unit
+- [ ] Boiler — `14-industrial-equipment/boiler.glb` — Industrial boiler unit
+- [ ] Furnace — `14-industrial-equipment/furnace.glb` — Industrial furnace unit
+- [ ] Power transformer — `14-industrial-equipment/power-transformer.glb` — Large oil-filled power transformer
+- [ ] Electrical cabinet — `14-industrial-equipment/electrical-cabinet.glb` — Floor electrical distribution cabinet
+- [ ] Switchgear box — `14-industrial-equipment/switchgear-box.glb` — Industrial switchgear unit
+- [ ] Control panel — `14-industrial-equipment/control-panel.glb` — Machine control panel console
+- [ ] Cable reel — `14-industrial-equipment/cable-reel.glb` — Large wooden cable reel
+- [ ] Cable tray segment — `14-industrial-equipment/cable-tray-segment.glb` — Overhead cable tray segment
+
+### Production and handling
+
+- [ ] Tower crane — `14-industrial-equipment/tower-crane.glb` — Tall construction tower crane
+- [ ] Gantry crane — `14-industrial-equipment/gantry-crane.glb` — Rail-mounted gantry crane
+- [ ] Overhead crane — `14-industrial-equipment/overhead-crane.glb` — Bridge crane with hoist
+- [ ] Conveyor belt segment — `14-industrial-equipment/conveyor-belt-segment.glb` — Straight conveyor belt segment
+- [ ] Conveyor hopper — `14-industrial-equipment/conveyor-hopper.glb` — Feed hopper for conveyors
+- [ ] Industrial rack — `14-industrial-equipment/industrial-rack.glb` — Pallet racking bay
+- [ ] Pallet — `14-industrial-equipment/pallet.glb` — Standard wooden pallet
+- [ ] Pallet jack — `14-industrial-equipment/pallet-jack.glb` — Manual pallet jack
+- [ ] Industrial workbench — `14-industrial-equipment/industrial-workbench.glb` — Heavy workshop workbench
+- [ ] Welding station — `14-industrial-equipment/welding-station.glb` — Welding screen and bench station
+- [ ] Lathe machine — `14-industrial-equipment/lathe-machine.glb` — Metalworking lathe
+- [ ] Milling machine — `14-industrial-equipment/milling-machine.glb` — Vertical milling machine
+- [ ] Press machine — `14-industrial-equipment/press-machine.glb` — Industrial hydraulic press
+- [ ] Industrial ladder — `14-industrial-equipment/industrial-ladder.glb` — Rolling industrial step ladder
+- [ ] Scaffolding segment — `14-industrial-equipment/scaffolding-segment.glb` — Steel scaffolding frame segment
+- [ ] Shipping container — `14-industrial-equipment/shipping-container.glb` — Closed standard shipping container
+- [ ] Open shipping container — `14-industrial-equipment/open-shipping-container.glb` — Shipping container with open doors
+- [ ] Bulk bag — `14-industrial-equipment/bulk-bag.glb` — Large woven bulk material bag
+
+## 15. MILITARY PROPS
+
+### Fortifications
+
+- [ ] Sandbag wall segment — `15-military-props/sandbag-wall-segment.glb` — Straight stacked sandbag wall segment
+- [ ] Sandbag corner — `15-military-props/sandbag-corner.glb` — Corner segment for sandbag walls
+- [ ] Sandbag emplacement — `15-military-props/sandbag-emplacement.glb` — Curved sandbag firing emplacement
+- [ ] Sandbag stack — `15-military-props/sandbag-stack.glb` — Small stacked sandbag block
+- [ ] HESCO bastion — `15-military-props/hesco-bastion.glb` — Wire-mesh and fabric defensive bastion
+- [ ] Dragon's teeth — `15-military-props/dragons-teeth.glb` — Row of concrete anti-tank blocks
+- [ ] Czech hedgehog — `15-military-props/czech-hedgehog.glb` — Steel anti-tank hedgehog obstacle
+- [ ] Concrete road block — `15-military-props/concrete-road-block.glb` — Heavy concrete roadblock module
+- [ ] Barbed wire segment — `15-military-props/barbed-wire-segment.glb` — Wooden post barbed wire segment
+- [ ] Razor wire coil — `15-military-props/razor-wire-coil.glb` — Coiled razor wire obstacle
+- [ ] Concertina wire roll — `15-military-props/concertina-wire-roll.glb` — Extended concertina wire roll
+- [ ] Trench segment — `15-military-props/trench-segment.glb` — Modular earth trench wall and floor segment
+- [ ] Trench corner — `15-military-props/trench-corner.glb` — Corner module for earth trenches
+- [ ] Trench duckboard — `15-military-props/trench-duckboard.glb` — Wooden trench floor walkway
+- [ ] Foxhole cover — `15-military-props/foxhole-cover.glb` — Low covered foxhole position
+- [ ] Firing pit — `15-military-props/firing-pit.glb` — Circular sandbag firing position
+- [ ] Observation post — `15-military-props/observation-post.glb` — Small camouflaged observation post
+
+### Tents and shelter
+
+- [ ] Small field tent — `15-military-props/small-field-tent.glb` — Two-person canvas field tent
+- [ ] Large field tent — `15-military-props/large-field-tent.glb` — Large canvas barracks tent
+- [ ] Command tent — `15-military-props/command-tent.glb` — Extended command and briefing tent
+- [ ] Camo net — `15-military-props/camo-net.glb` — Draped camouflage netting
+- [ ] Camo net stand — `15-military-props/camo-net-stand.glb` — Pole support and stakes for camo netting
+- [ ] Field stretcher — `15-military-props/field-stretcher.glb` — Folding field stretcher
+
+### Supplies and signals
+
+- [ ] Ammo crate — `15-military-props/ammo-crate.glb` — Wooden ammunition crate
+- [ ] Small arms box — `15-military-props/small-arms-box.glb` — Metal small arms storage box
+- [ ] Supply crate — `15-military-props/supply-crate.glb` — Stackable military supply crate
+- [ ] Medical chest — `15-military-props/medical-chest.glb` — Marked medical supply chest
+- [ ] Military fuel drum — `15-military-props/military-fuel-drum.glb` — Marked military fuel drum
+- [ ] Jerry can — `15-military-props/jerry-can.glb` — Steel fuel jerry can
+- [ ] Field radio — `15-military-props/field-radio.glb` — Portable field radio set with handset
+- [ ] Antenna mast — `15-military-props/antenna-mast.glb` — Telescopic field antenna mast
+- [ ] Searchlight — `15-military-props/searchlight.glb` — Tripod-mounted searchlight
+- [ ] Field map table — `15-military-props/field-map-table.glb` — Folding planning table with map
+- [ ] Footlocker — `15-military-props/footlocker.glb` — Soldier's wooden footlocker
+- [ ] Flare box — `15-military-props/flare-box.glb` — Pyrotechnic signal flare storage box
+
+## 16. DESTRUCTION & DEBRIS
+
+### Structural damage
+
+- [ ] Rubble pile — `16-destruction-debris/rubble-pile.glb` — Mixed concrete and brick rubble heap
+- [ ] Concrete rubble chunk — `16-destruction-debris/concrete-rubble-chunk.glb` — Broken concrete chunk for rubble fields
+- [ ] Brick rubble pile — `16-destruction-debris/brick-rubble-pile.glb` — Heap of broken bricks and mortar
+- [ ] Collapsed wall segment — `16-destruction-debris/collapsed-wall-segment.glb` — Partially collapsed wall with exposed bricks
+- [ ] Ruined house shell — `16-destruction-debris/ruined-house-shell.glb` — Burned-out residential house shell
+- [ ] Ruined apartment shell — `16-destruction-debris/ruined-apartment-shell.glb` — Partially collapsed apartment block section
+- [ ] Ruined factory shell — `16-destruction-debris/ruined-factory-shell.glb` — Destroyed factory hall skeleton
+- [ ] Ruined bunker shell — `16-destruction-debris/ruined-bunker-shell.glb` — Breached concrete bunker ruin
+- [ ] Bombed building corner — `16-destruction-debris/bombed-building-corner.glb` — Blown building corner piece
+- [ ] Damaged roof section — `16-destruction-debris/damaged-roof-section.glb` — Roof section with missing panels
+- [ ] Collapsed roof — `16-destruction-debris/collapsed-roof.glb` — Fallen roof structure with beams
+- [ ] Collapsed bridge span — `16-destruction-debris/collapsed-bridge-span.glb` — Broken bridge deck segment in water
+- [ ] Broken wall with rebar — `16-destruction-debris/broken-wall-with-rebar.glb` — Broken concrete wall showing rebar
+- [ ] Twisted steel beam — `16-destruction-debris/twisted-steel-beam.glb` — Bent girders for wrecked structures
+- [ ] Ruined stairway — `16-destruction-debris/ruined-stairway.glb` — Broken staircase fragment
+
+### Vehicle and aircraft wrecks
+
+- [ ] Car wreck — `16-destruction-debris/car-wreck.glb` — Damaged abandoned car shell
+- [ ] Burnt car wreck — `16-destruction-debris/burnt-car-wreck.glb` — Fire-destroyed car hulk
+- [ ] Truck wreck — `16-destruction-debris/truck-wreck.glb` — Overturned freight truck wreck
+- [ ] Bus wreck — `16-destruction-debris/bus-wreck.glb` — Damaged abandoned bus shell
+- [ ] Tank wreck — `16-destruction-debris/tank-wreck.glb` — Destroyed burned-out tank hull
+- [ ] Helicopter wreck — `16-destruction-debris/helicopter-wreck.glb` — Crashed helicopter wreckage
+- [ ] Plane wreck — `16-destruction-debris/plane-wreck.glb` — Crashed aircraft fuselage section
+- [ ] Train wreck — `16-destruction-debris/train-wreck.glb` — Derailed train wagon wreck
+
+### Small debris
+
+- [ ] Broken chair — `16-destruction-debris/broken-chair.glb` — Overturned broken chair
+- [ ] Broken table — `16-destruction-debris/broken-table.glb` — Shattered table with loose legs
+- [ ] Broken cabinet — `16-destruction-debris/broken-cabinet.glb` — Splintered cabinet door and frame
+- [ ] Shattered crate — `16-destruction-debris/shattered-crate.glb` — Exploded wooden crate debris
+- [ ] Broken barrel — `16-destruction-debris/broken-barrel.glb` — Dented and split metal barrel
+- [ ] Broken door — `16-destruction-debris/broken-door.glb` — Loose door hanging from hinges
+- [ ] Broken window frame — `16-destruction-debris/broken-window-frame.glb` — Window frame with shattered glass
+- [ ] Broken fence segment — `16-destruction-debris/broken-fence-segment.glb` — Leaning damaged fence panel
+- [ ] Broken streetlight — `16-destruction-debris/broken-streetlight.glb` — Bent street lamp with broken head
+- [ ] Bent road sign — `16-destruction-debris/bent-road-sign.glb` — Wrecked and twisted road sign
+- [ ] Shattered glass pile — `16-destruction-debris/shattered-glass-pile.glb` — Heap of broken window glass
+- [ ] Collapsed pipe segment — `16-destruction-debris/collapsed-pipe-segment.glb` — Bent broken industrial pipe
+- [ ] Plank debris pile — `16-destruction-debris/plank-debris-pile.glb` — Scattered broken planks
+- [ ] Scrap metal pile — `16-destruction-debris/scrap-metal-pile.glb` — Heap of twisted scrap metal
+- [ ] Concrete slab debris — `16-destruction-debris/concrete-slab-debris.glb` — Broken floor slab pieces
+- [ ] Wire coil debris — `16-destruction-debris/wire-coil-debris.glb` — Tangled fallen utility wire coil
+
+## 17. ENVIRONMENT PROPS & CLUTTER
+
+### Containers and storage
+
+- [ ] Wooden crate — `17-environment-props/wooden-crate.glb` — Standard wooden cargo crate
+- [ ] Reinforced crate — `17-environment-props/reinforced-crate.glb` — Metal-banded heavy crate
+- [ ] Plastic storage box — `17-environment-props/plastic-storage-box.glb` — Stackable plastic storage box
+- [ ] Cardboard box — `17-environment-props/cardboard-box.glb` — Single cardboard box
+- [ ] Cardboard box stack — `17-environment-props/cardboard-box-stack.glb` — Pile of cardboard boxes
+- [ ] Wooden barrel — `17-environment-props/wooden-barrel.glb` — Traditional wooden storage barrel
+- [ ] Metal barrel — `17-environment-props/metal-barrel.glb` — Generic steel barrel
+- [ ] Rusted barrel — `17-environment-props/rusted-barrel.glb` — Corroded discarded steel barrel
+- [ ] Bottle crate — `17-environment-props/bottle-crate.glb` — Plastic bottle crate
+- [ ] Toolbox — `17-environment-props/toolbox.glb` — Portable tool box
+- [ ] Gas can — `17-environment-props/gas-can.glb` — Plastic fuel can
+- [ ] Propane tank — `17-environment-props/propane-tank.glb` — Small propane gas tank
+- [ ] Oil can — `17-environment-props/oil-can.glb` — Hand oil can
+
+### Waste and recycling
+
+- [ ] Garbage bag — `17-environment-props/garbage-bag.glb` — Tied black refuse bag
+- [ ] Garbage bag pile — `17-environment-props/garbage-bag-pile.glb` — Pile of refuse bags
+- [ ] Dumpster — `17-environment-props/dumpster.glb` — Large wheeled skip dumpster
+- [ ] Wheelie bin — `17-environment-props/wheelie-bin.glb` — Household wheeled bin
+- [ ] Skip container — `17-environment-props/skip-container.glb` — Metal builders' skip container
+- [ ] Tire — `17-environment-props/tire.glb` — Loose vehicle tire
+- [ ] Tire stack — `17-environment-props/tire-stack.glb` — Stack of vehicle tires
+- [ ] Newspaper stack — `17-environment-props/newspaper-stack.glb` — Stack of bundled newspapers
+
+### Roadside and garden clutter
+
+- [ ] Traffic cone — `17-environment-props/traffic-cone.glb` — Plastic traffic cone
+- [ ] Road barrel — `17-environment-props/road-barrel.glb` — Striped plastic road barrel
+- [ ] Wheelbarrow — `17-environment-props/wheelbarrow.glb` — Construction wheelbarrow
+- [ ] Bucket — `17-environment-props/bucket.glb` — Galvanised metal bucket
+- [ ] Ceramic pot — `17-environment-props/ceramic-pot.glb` — Empty ceramic plant pot
+- [ ] Flower pot — `17-environment-props/flower-pot.glb` — Potted flowering plant
+- [ ] Watering can — `17-environment-props/watering-can.glb` — Garden watering can
+- [ ] Doghouse — `17-environment-props/doghouse.glb` — Small wooden doghouse
+- [ ] Birdhouse — `17-environment-props/birdhouse.glb` — Garden birdhouse on post
+- [ ] Sand pile — `17-environment-props/sand-pile.glb` — Pile of building sand
+- [ ] Gravel pile — `17-environment-props/gravel-pile.glb` — Pile of loose gravel
+
+### Personal and misc items
+
+- [ ] Shopping cart — `17-environment-props/shopping-cart.glb` — Abandoned shopping cart
+- [ ] Suitcase — `17-environment-props/suitcase.glb` — Discarded travel suitcase
+- [ ] Backpack — `17-environment-props/backpack.glb` — Dropped field backpack
+- [ ] Rope coil — `17-environment-props/rope-coil.glb` — Coiled utility rope
+- [ ] Tarp bundle — `17-environment-props/tarp-bundle.glb` — Folded tarp bundle
+
+## 18. WATER & COASTAL OBJECTS
+
+### Docks and piers
+
+- [ ] Wooden dock segment — `18-water-coastal/wooden-dock-segment.glb` — Straight timber pier deck segment
+- [ ] Wooden dock corner — `18-water-coastal/wooden-dock-corner.glb` — Corner module for timber docks
+- [ ] Concrete pier segment — `18-water-coastal/concrete-pier-segment.glb` — Concrete quay deck segment
+- [ ] Concrete pier corner — `18-water-coastal/concrete-pier-corner.glb` — Corner module for concrete piers
+- [ ] Jetty segment — `18-water-coastal/jetty-segment.glb` — Narrow jetty walkway segment
+- [ ] Boat ramp — `18-water-coastal/boat-ramp.glb` — Sloped concrete boat launch
+- [ ] Wooden pontoon — `18-water-coastal/wooden-pontoon.glb` — Floating timber pontoon section
+- [ ] Floating platform — `18-water-coastal/floating-platform.glb` — Floating work platform with railing
+
+### Waterfront fittings
+
+- [ ] Mooring post — `18-water-coastal/mooring-post.glb` — Wooden mooring bollard post
+- [ ] Dockside bollard — `18-water-coastal/dockside-bollard.glb` — Heavy iron quay bollard
+- [ ] Mooring buoy — `18-water-coastal/mooring-buoy.glb` — Floating small mooring buoy
+- [ ] Navigation buoy — `18-water-coastal/navigation-buoy.glb` — Marked channel navigation buoy
+- [ ] Anchor — `18-water-coastal/anchor.glb` — Large discarded ship anchor
+- [ ] Breakwater rock — `18-water-coastal/breakwater-rock.glb` — Interlocking concrete breakwater block
+- [ ] Sea wall segment — `18-water-coastal/sea-wall-segment.glb` — Concrete coastal defence wall segment
+- [ ] Lifebuoy — `18-water-coastal/lifebuoy.glb` — Hanging rescue ring buoy
+- [ ] Lifebuoy stand — `18-water-coastal/lifebuoy-stand.glb` — Post-mounted rescue ring station
+
+### Beach and fishing props
+
+- [ ] Lifeguard tower — `18-water-coastal/lifeguard-tower.glb` — Raised wooden lifeguard watchtower
+- [ ] Beach umbrella — `18-water-coastal/beach-umbrella.glb` — Parasol for beach clutter
+- [ ] Sun lounger — `18-water-coastal/sun-lounger.glb` — Reclining wooden beach lounger
+- [ ] Beach towel — `18-water-coastal/beach-towel.glb` — Spread beach towel
+- [ ] Fishing net rack — `18-water-coastal/fishing-net-rack.glb` — Drying rack with hanging fishing nets
+- [ ] Fish drying rack — `18-water-coastal/fish-drying-rack.glb` — Coastal fish drying frame
+- [ ] Crab trap — `18-water-coastal/crab-trap.glb` — Wooden or wire crab trap

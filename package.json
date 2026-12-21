@@ -12,7 +12,9 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "textures:issue": "node scripts/sync-texture-issue.mjs --issue",
-    "textures:issue:check": "node scripts/sync-texture-issue.mjs --check"
+    "textures:issue:check": "node scripts/sync-texture-issue.mjs --check",
+    "environment:issue": "node scripts/sync-environment-issue.mjs --issue",
+    "environment:issue:check": "node scripts/sync-environment-issue.mjs --check"
   },
   "dependencies": {
     "react": "^19.3.1",
