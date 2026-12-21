@@ -298,9 +298,21 @@ function buildModel(model) {
     if (boneWorld.has(uuid)) return boneWorld.get(uuid)
     const group = groupsByUuid.get(uuid)
     const origin = group.origin ?? [0, 0, 0]
-    const rotation = eulerDegToQuat(group.rotation ?? [0, 0, 0])
-    const local = composeMatrix(origin, rotation)
     const parentUuid = parentOf.get(uuid)
+    const parentOrigin = parentUuid
+      ? (groupsByUuid.get(parentUuid).origin ?? [0, 0, 0])
+      : [0, 0, 0]
+    // Blockbench stores bone origins in world space; glTF node translations are
+    // relative to the parent bone, so the bind matrix must compose the same
+    // local offset as the node above, otherwise child inverse bind matrices
+    // double-count every ancestor translation.
+    const localOffset = [
+      origin[0] - parentOrigin[0],
+      origin[1] - parentOrigin[1],
+      origin[2] - parentOrigin[2],
+    ]
+    const rotation = eulerDegToQuat(group.rotation ?? [0, 0, 0])
+    const local = composeMatrix(localOffset, rotation)
     const parentWorld = parentUuid ? computeWorld(parentUuid) : null
     const world = parentWorld ? multiplyMatrices(parentWorld, local) : local
     boneWorld.set(uuid, world)
