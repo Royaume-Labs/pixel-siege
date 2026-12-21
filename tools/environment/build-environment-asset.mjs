@@ -548,11 +548,19 @@ function renderPreview(faces, textureInfo) {
   for (const quads of faces.groups.values()) {
     for (const quad of quads) {
       for (const corner of quad.corners) points.push(corner)
-      triangles.push({
-        corners: quad.corners,
-        uvs: quad.uvs,
-        normal: quad.normal,
-      })
+      // Split the quad along its diagonal exactly like the GLB indices
+      // (0, 1, 2) and (0, 2, 3); rendering a single triangle leaves a
+      // triangular hole for every face of the model.
+      for (const split of [
+        [0, 1, 2],
+        [0, 2, 3],
+      ]) {
+        triangles.push({
+          corners: split.map((corner) => quad.corners[corner]),
+          uvs: split.map((corner) => quad.uvs[corner]),
+          normal: quad.normal,
+        })
+      }
     }
   }
 
