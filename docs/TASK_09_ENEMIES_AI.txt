@@ -1,0 +1,44 @@
+# TASK 09 — ENEMIES & AI SYSTEM
+
+## Objective
+Implement the extensible enemy architecture and AI systems, faithfully migrating the legacy enemies and their behavior. Do not invent or add new enemy types or gameplay content in this task.
+
+## Prerequisites and workflow
+- Inspect the actual implementations from Tasks 03–08 before coding.
+- Reuse `Entity` / `Actor`, the unified `Actor.isAttacked(damage, source)` pipeline, world collision/query APIs, navigation data, rendering and asset systems.
+- Create branch `feat/enemies-ai` from `feat/weapons-combat` and target the PR at `feat/weapons-combat`.
+- Preserve the stacked-PR workflow. Do not merge anything.
+- If a required predecessor API is unavailable, report the blocker instead of inventing a duplicate.
+
+## Legacy behavior
+Read `legacy/pixel-siege-3d.html` and extracted data. Recover and preserve the exact definitions and behavior of the five legacy enemy archetypes: `grunt`, `runner`, `spitter`, `brute` and `drone`.
+Preserve their legacy stats, targeting, attack patterns, movement, ranges, cooldowns, damage, health, reactions, spawn behavior and update timing. Reuse extracted data instead of duplicating it. Do not guess missing values.
+
+## Extensible architecture
+Build reusable systems rather than hardcoding behavior per enemy:
+- Enemy entity/runtime state built on the existing Actor architecture.
+- Data-driven enemy definitions and registration.
+- Composable behavior/decision modules and configurable behavior profiles.
+- Target acquisition, perception, movement, attack execution, cooldowns and state transitions.
+- Navigation/path steering using the world APIs from Task 06; handle obstacles and unreachable targets robustly.
+- Damage, hit reactions, death and cleanup through existing lifecycle APIs.
+- Clear extension contracts so future enemy archetypes and behaviors can be added without editing a central switch statement.
+
+Keep AI decisions, combat rules and visual presentation separate. Do not couple generic AI systems to specific weapon implementations.
+
+## Integration
+Integrate enemy spawning and updates with the game lifecycle and existing combat systems. Ensure enemies can attack the player and be attacked through the shared damage pipeline. Use the existing asset pipeline for externally-created models and animations; do not create models, textures or placeholder meshes.
+
+## Testing and documentation
+Add deterministic tests for enemy registration, state transitions, target selection, navigation decisions, attack cooldowns, damage/death and legacy definitions. Avoid tests that require real rendering or nondeterministic real-time behavior where possible.
+Document the enemy architecture, behavior extension API, navigation integration and how to add a new archetype or behavior.
+
+## Scope boundaries
+- Do not add new enemy types, bosses, factions or enemy-specific content.
+- Do not add or decide any weapons. Weapon content and asset lists will be supplied separately by the project owner later.
+- Do not implement progression, waves/loot UI or multiplayer.
+- Do not create Blockbench assets or install 3D authoring tools.
+- Keep all player-facing text in French; code and technical documentation in English.
+
+## Completion criteria
+All five legacy enemy archetypes work through the new extensible architecture, integrate with the player/combat/world systems, preserve legacy behavior, pass tests and are documented. Report commands/results and known limitations. Do not merge the PR.
