@@ -34,7 +34,7 @@ the tracking issue shows it next to the preview, the name and the status.
 
 | Category                               | Done | Total | Progress |
 | -------------------------------------- | ---- | ----- | -------- |
-| 01. MODULAR ARCHITECTURE               | 12   | 63    | 19.0%    |
+| 01. MODULAR ARCHITECTURE               | 13   | 63    | 20.6%    |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 48    | 0.0%     |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 48    | 0.0%     |
 | 04. INTERIORS                          | 0    | 40    | 0.0%     |
@@ -79,7 +79,7 @@ the tracking issue shows it next to the preview, the name and the status.
 
 - [x] Concrete wall segment — `01-modular-architecture/concrete-wall-segment.glb` — Plain concrete wall segment for modular buildings
 - [x] Brick wall segment — `01-modular-architecture/brick-wall-segment.glb` — Plain brick wall segment for houses and walls
-- [ ] Plaster wall segment — `01-modular-architecture/plaster-wall-segment.glb` — Painted plaster wall segment for urban buildings
+- [x] Plaster wall segment — `01-modular-architecture/plaster-wall-segment.glb` — Painted plaster wall segment for urban buildings
 - [ ] Wooden wall segment — `01-modular-architecture/wooden-wall-segment.glb` — Timber plank wall segment for cabins and sheds
 - [ ] Corrugated metal wall segment — `01-modular-architecture/corrugated-metal-wall-segment.glb` — Sheet-metal wall segment for sheds and warehouses
 - [ ] Stone block wall segment — `01-modular-architecture/stone-block-wall-segment.glb` — Heavy stone wall segment for forts and old buildings
