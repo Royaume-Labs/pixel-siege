@@ -22,23 +22,8 @@ body {
   color: var(--color-text);
 }
 
-.placeholder-screen {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100%;
-  padding: 2rem;
-  text-align: center;
-}
-
-.placeholder-screen h1 {
-  margin: 0 0 0.5rem;
-  color: var(--color-accent);
-  font-size: 2.5rem;
-  letter-spacing: 0.05em;
-}
-
-.placeholder-screen p {
-  margin: 0;
+.app-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }

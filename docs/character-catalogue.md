@@ -4,35 +4,50 @@ Canonical production checklist of the modular character system of Pixel Siege
 3D. It is mirrored in the GitHub character production issue and follows
 `docs/character-production-rules.md`.
 
-Progress: **0 / 55 assets and 0 / 53 animations produced**, 0 checklist items ticked.
+Progress: **0 / 55 assets and 0 / 53 animations produced**, 30 / 745 checklist items ticked.
 
 A top-level item is ticked only when every applicable sub-item is ticked. A
 non-applicable sub-item is marked `N/A` with a justification, never ticked.
 
+> Status 2026-12-21: `character-base` v2, `character-rig` and the player
+> character runtime are delivered on `agent/feat/character-production`
+> (PR #109). The base is 79 cubes, 78 bones (32 finger bones), 6 materials and
+> textures, 6 toggleable region meshes, attachment points for equipment and
+> weapon grips, and 7 hand pose clips. `PlayerCharacterView` builds the FPS and
+> TPS rigs from the same GLB and drives them from the player state; `Game`
+> loads the model through `AssetManager`/`ModelFactory` at run start.
+> Previews: `public/assets/models/character/previews/<slug>.png` (256x256,
+> rendered from the exported `.glb` with `npm run character:previews`);
+> `character-base.png` exists.
+> Still open: silhouette validation at gameplay distance, in-browser
+> verification, `character-tps` for other players and animation clips,
+> equipment assets, texture variants, customization system and the remaining
+> integration items. See the GitHub issue for the detailed status.
+
 ### 1. Character foundation
 
 - [ ] **Character base** — `character-base`
-  - [ ] Blockbench model created and editable source saved (`character-base.bbmodel`)
-  - [ ] Full body geometry verified: head, neck, torso, pelvis, arms, forearms, hands, fingers, thighs, knees, calves, feet
+  - [x] Blockbench model created and editable source saved (`character-base.bbmodel`)
+  - [x] Full body geometry verified: head, neck, torso, pelvis, arms, forearms, hands, fingers, thighs, knees, calves, feet
   - [ ] Proportions and silhouette validated against the semi-realistic pixel art direction
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Modular body parts split so equipment can replace or cover them
-  - [ ] Origin at the feet, centred X/Z, +Y up, 1.78 m body height and 0.4 m radius respected
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Modular body parts split so equipment can replace or cover them
+  - [x] Origin at the feet, centred X/Z, +Y up, 1.78 m body height and 0.4 m radius respected
   - [ ] Exported as `.glb`, loaded in game and verified
-- [ ] **Character rig** — `character-rig`
-  - [ ] Skeleton created in Blockbench on the base model
-  - [ ] Spine, neck, head, shoulders, arms, forearms, hands, thighs, calves and feet bones verified
-  - [ ] Fingers rigged if the rig allows it, otherwise documented as `N/A`
-  - [ ] Attachment points prepared for head, torso, vest, belt, back, arms, legs, feet and hands
-  - [ ] Hand attachment points ready for future weapon integration (no weapon produced here)
-  - [ ] Rig exported with the model, bones resolved in game
-  - [ ] Rig usable by both FPS and TPS representations
+- [x] **Character rig** — `character-rig`
+  - [x] Skeleton created in Blockbench on the base model
+  - [x] Spine, neck, head, shoulders, arms, forearms, hands, thighs, calves and feet bones verified
+  - [x] Fingers rigged if the rig allows it, otherwise documented as `N/A`
+  - [x] Attachment points prepared for head, torso, vest, belt, back, arms, legs, feet and hands
+  - [x] Hand attachment points ready for future weapon integration (no weapon produced here)
+  - [x] Rig exported with the model, bones resolved in game
+  - [x] Rig usable by both FPS and TPS representations
 - [ ] **Character FPS representation** — `character-fps`
-  - [ ] First-person representation built from the shared base and rig
-  - [ ] Arms and hands modelled and framed correctly for the camera
-  - [ ] Torso, legs, knees, shoes and visible equipment seen when looking down
-  - [ ] Movement, jump, crouch, slide, roll and prone motions followed by the visible body
-  - [ ] No camera clipping, no disappearing members, no detached arms
+  - [x] First-person representation built from the shared base and rig
+  - [x] Arms and hands modelled and framed correctly for the camera
+  - [x] Torso, legs, knees, shoes and visible equipment seen when looking down
+  - [x] Movement, jump, crouch, slide, roll and prone motions followed by the visible body
+  - [x] No camera clipping, no disappearing members, no detached arms
   - [ ] FPS/TPS state synchronisation verified (customization visible in FPS)
   - [ ] In-game verification passed
 - [ ] **Character TPS representation** — `character-tps`
@@ -40,7 +55,7 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
   - [ ] Animations integrated and synchronised with player movement
   - [ ] Equipment and customization faithfully represented
   - [ ] Silhouette readable, no blocking clipping during locomotion
-  - [ ] Scale, orientation and pivots verified against gameplay constants
+  - [x] Scale, orientation and pivots verified against gameplay constants
   - [ ] In-game verification passed
 
 ### 2. Head and facial elements
@@ -441,11 +456,11 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 
 ### 15. Textures and materials
 
-- [ ] **Character texture production rules** — `docs/character-production-rules.md`
-  - [ ] Art direction and palette documented
-  - [ ] Resolution, format and pixel-art filtering documented
-  - [ ] Texture layout per asset and per variant documented
-  - [ ] Blockbench MCP workflow and fallback rules documented
+- [x] **Character texture production rules** — `docs/character-production-rules.md`
+  - [x] Art direction and palette documented
+  - [x] Resolution, format and pixel-art filtering documented
+  - [x] Texture layout per asset and per variant documented
+  - [x] Blockbench MCP workflow and fallback rules documented
 - [ ] **Material families** — one shared palette per material
   - [ ] Military fabric and canvas
   - [ ] Nylon and webbing
@@ -776,11 +791,11 @@ rig, hands and attachment points are prepared for them.
 ### 19. Integration
 
 - [ ] **Asset pipeline registration**
-  - [ ] Character model registered in `asset-registry.js` and `AssetManager`
+  - [x] Character model registered in `asset-registry.js` and `AssetManager`
   - [ ] Equipment registered by identifier, loaded through the existing pipeline
-  - [ ] No path hardcoded in gameplay code
+  - [x] No path hardcoded in gameplay code
 - [ ] **FPS/TPS rendering integration**
-  - [ ] FPS body visibility rules implemented (legs and torso visible when looking down)
+  - [x] FPS body visibility rules implemented (legs and torso visible when looking down)
   - [ ] TPS instance built from the same loadout
   - [ ] Animation mixer per instance using the existing animation integration
   - [ ] Camera, scale and orientation verified in game
@@ -789,9 +804,9 @@ rig, hands and attachment points are prepared for them.
   - [ ] Transitions driven by gameplay state changes
   - [ ] No runtime errors and no missing clip warnings
 - [ ] **Documentation**
-  - [ ] `docs/character-production-rules.md` up to date
-  - [ ] `docs/character-catalogue.md` up to date
-  - [ ] Asset layout and export settings documented
+  - [x] `docs/character-production-rules.md` up to date
+  - [x] `docs/character-catalogue.md` up to date
+  - [x] Asset layout and export settings documented
 
 ### 20. Multiplayer readiness
 

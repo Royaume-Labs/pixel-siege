@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
+import { AssetManager } from './asset-manager.js'
 import {
   ASSET_IDS,
+  ASSET_PATHS,
   ASSET_TYPES,
   DEFAULT_ASSET_BASE_PATH,
+  registerKnownAssets,
 } from './asset-registry.js'
 
 const GLB_PATH = 'public/assets/models/weapons/assault-rifle.glb'
@@ -13,6 +16,30 @@ function readGlbJson(path) {
   const jsonLength = buffer.readUInt32LE(12)
   return JSON.parse(buffer.subarray(20, 20 + jsonLength).toString('utf8'))
 }
+
+describe('asset registry', () => {
+  it('registers the known character asset path on the asset manager', () => {
+    const assetManager = new AssetManager()
+
+    registerKnownAssets(assetManager)
+
+    expect(assetManager.has(ASSET_IDS.CHARACTER_BASE)).toBe(true)
+    expect(assetManager.getPath(ASSET_IDS.CHARACTER_BASE)).toBe(
+      '/assets/models/character/character-base.glb',
+    )
+    expect(
+      assetManager.resolvePath(ASSET_PATHS[ASSET_IDS.CHARACTER_BASE]),
+    ).toBe('/assets/models/character/character-base.glb')
+  })
+
+  it('is idempotent and keeps the path table immutable', () => {
+    const assetManager = new AssetManager()
+
+    registerKnownAssets(assetManager)
+    expect(() => registerKnownAssets(assetManager)).not.toThrow()
+    expect(Object.isFrozen(ASSET_PATHS)).toBe(true)
+  })
+})
 
 describe('asset registry', () => {
   it('exposes the assault rifle asset identifier', () => {
