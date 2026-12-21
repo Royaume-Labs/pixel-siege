@@ -29,8 +29,8 @@ Every entry ends with a short use case saying what the texture is for and where 
 | METALS             | 24   | 24    |
 | ROADS URBAN        | 21   | 21    |
 | VEGETATION         | 21   | 21    |
-| SOFT TEXTILES      | 6    | 21    |
-| INDUSTRIAL         | 0    | 16    |
+| SOFT TEXTILES      | 21   | 21    |
+| INDUSTRIAL         | 9    | 16    |
 | INTERIOR           | 0    | 19    |
 | MILITARY           | 0    | 16    |
 | SIGNAGE DECORATION | 0    | 20    |
@@ -206,33 +206,33 @@ Every entry ends with a short use case saying what the texture is for and where 
 - [x] Beige fabric — `07-soft-textiles/beige-fabric.png` — Uniforms, awnings and light covers
 - [x] Black fabric — `07-soft-textiles/black-fabric.png` — Bags, gloves and tactical gear
 - [x] Forest camouflage — `07-soft-textiles/forest-camouflage.png` — Woodland uniforms and helmets
-- [ ] Desert camouflage — `07-soft-textiles/desert-camouflage.png` — Arid uniforms and veils
-- [ ] Urban camouflage — `07-soft-textiles/urban-camouflage.png` — City uniforms and gear
-- [ ] Snow camouflage — `07-soft-textiles/snow-camouflage.png` — Winter uniforms and covers
-- [ ] Nylon — `07-soft-textiles/nylon.png` — Jackets, straps and backpacks
-- [ ] Leather — `07-soft-textiles/leather.png` — Belts, holsters and boots
-- [ ] Worn leather — `07-soft-textiles/worn-leather.png` — Used boots, seats and straps
-- [ ] Rubber — `07-soft-textiles/rubber.png` — Tyre sidewalls, gaskets and boots
-- [ ] Rigid plastic — `07-soft-textiles/rigid-plastic.png` — Crates, cases and hard equipment
-- [ ] Matte plastic — `07-soft-textiles/matte-plastic.png` — Grip panels, magazines and tools
-- [ ] Glossy plastic — `07-soft-textiles/glossy-plastic.png` — Bottles, containers and casing
-- [ ] Military tarp — `07-soft-textiles/military-tarp.png` — Cargo covers and field shelters
-- [ ] Industrial tarp — `07-soft-textiles/industrial-tarp.png` — Covers on pallets, freight and machinery
-- [ ] Torn fabric — `07-soft-textiles/torn-fabric.png` — Battle-damaged uniforms and covers
-- [ ] Dusty fabric — `07-soft-textiles/dusty-fabric.png` — Field gear and arid-zone covers
-- [ ] Wet fabric — `07-soft-textiles/wet-fabric.png` — Rain-soaked tarps and uniforms
+- [x] Desert camouflage — `07-soft-textiles/desert-camouflage.png` — Arid uniforms and veils
+- [x] Urban camouflage — `07-soft-textiles/urban-camouflage.png` — City uniforms and gear
+- [x] Snow camouflage — `07-soft-textiles/snow-camouflage.png` — Winter uniforms and covers
+- [x] Nylon — `07-soft-textiles/nylon.png` — Jackets, straps and backpacks
+- [x] Leather — `07-soft-textiles/leather.png` — Belts, holsters and boots
+- [x] Worn leather — `07-soft-textiles/worn-leather.png` — Used boots, seats and straps
+- [x] Rubber — `07-soft-textiles/rubber.png` — Tyre sidewalls, gaskets and boots
+- [x] Rigid plastic — `07-soft-textiles/rigid-plastic.png` — Crates, cases and hard equipment
+- [x] Matte plastic — `07-soft-textiles/matte-plastic.png` — Grip panels, magazines and tools
+- [x] Glossy plastic — `07-soft-textiles/glossy-plastic.png` — Bottles, containers and casing
+- [x] Military tarp — `07-soft-textiles/military-tarp.png` — Cargo covers and field shelters
+- [x] Industrial tarp — `07-soft-textiles/industrial-tarp.png` — Covers on pallets, freight and machinery
+- [x] Torn fabric — `07-soft-textiles/torn-fabric.png` — Battle-damaged uniforms and covers
+- [x] Dusty fabric — `07-soft-textiles/dusty-fabric.png` — Field gear and arid-zone covers
+- [x] Wet fabric — `07-soft-textiles/wet-fabric.png` — Rain-soaked tarps and uniforms
 
 ## INDUSTRIAL
 
-- [ ] Industrial plastic — `08-industrial/industrial-plastic.png` — Machine housings, tanks and panels
-- [ ] Industrial rubber — `08-industrial/industrial-rubber.png` — Conveyor belts, seals and hoses
-- [ ] Thermal insulation — `08-industrial/thermal-insulation.png` — Pipes, boilers and heated ducts
-- [ ] Anti-slip coating — `08-industrial/anti-slip-coating.png` — Walkways, ramps and workshop floors
-- [ ] Industrial paint — `08-industrial/industrial-paint.png` — Factory walls, beams and machine frames
-- [ ] Flaking paint — `08-industrial/flaking-paint.png` — Old walls, doors and neglected frames
-- [ ] Military paint — `08-industrial/military-paint.png` — Vehicle hulls, crates and equipment
-- [ ] Safety paint — `08-industrial/safety-paint.png` — Marked machinery, railings and posts
-- [ ] Galvanised coating — `08-industrial/galvanised-coating.png` — Fences, railings and ducting
+- [x] Industrial plastic — `08-industrial/industrial-plastic.png` — Machine housings, tanks and panels
+- [x] Industrial rubber — `08-industrial/industrial-rubber.png` — Conveyor belts, seals and hoses
+- [x] Thermal insulation — `08-industrial/thermal-insulation.png` — Pipes, boilers and heated ducts
+- [x] Anti-slip coating — `08-industrial/anti-slip-coating.png` — Walkways, ramps and workshop floors
+- [x] Industrial paint — `08-industrial/industrial-paint.png` — Factory walls, beams and machine frames
+- [x] Flaking paint — `08-industrial/flaking-paint.png` — Old walls, doors and neglected frames
+- [x] Military paint — `08-industrial/military-paint.png` — Vehicle hulls, crates and equipment
+- [x] Safety paint — `08-industrial/safety-paint.png` — Marked machinery, railings and posts
+- [x] Galvanised coating — `08-industrial/galvanised-coating.png` — Fences, railings and ducting
 - [ ] Fibreglass — `08-industrial/fibreglass.png` — Boats, tanks and lightweight panels
 - [ ] Composite material — `08-industrial/composite-material.png` — Armour panels and modern vehicle parts
 - [ ] Carbon fibre — `08-industrial/carbon-fibre.png` — Racing parts and lightweight armour
