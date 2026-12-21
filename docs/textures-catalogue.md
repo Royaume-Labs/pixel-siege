@@ -25,7 +25,7 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 | CONCRETE MASONRY   | 27   | 27    |
 | WOOD               | 18   | 18    |
 | METALS             | 24   | 24    |
-| ROADS URBAN        | 0    | 21    |
+| ROADS URBAN        | 12   | 21    |
 | VEGETATION         | 0    | 21    |
 | SOFT TEXTILES      | 0    | 21    |
 | INDUSTRIAL         | 0    | 16    |
@@ -150,18 +150,18 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 
 ## ROADS URBAN
 
-- [ ] Fresh asphalt — `05-roads-urban/fresh-asphalt.png`
-- [ ] Old asphalt — `05-roads-urban/old-asphalt.png`
-- [ ] Cracked asphalt — `05-roads-urban/cracked-asphalt.png`
-- [ ] Repaired asphalt — `05-roads-urban/repaired-asphalt.png`
-- [ ] Bitumen — `05-roads-urban/bitumen.png`
-- [ ] Dusty road — `05-roads-urban/dusty-road.png`
-- [ ] Wet road — `05-roads-urban/wet-road.png`
-- [ ] Snowy road — `05-roads-urban/snowy-road.png`
-- [ ] White road marking — `05-roads-urban/white-road-marking.png`
-- [ ] Yellow road marking — `05-roads-urban/yellow-road-marking.png`
-- [ ] Pedestrian crossing — `05-roads-urban/pedestrian-crossing.png`
-- [ ] Dashed line — `05-roads-urban/dashed-line.png`
+- [x] Fresh asphalt — `05-roads-urban/fresh-asphalt.png`
+- [x] Old asphalt — `05-roads-urban/old-asphalt.png`
+- [x] Cracked asphalt — `05-roads-urban/cracked-asphalt.png`
+- [x] Repaired asphalt — `05-roads-urban/repaired-asphalt.png`
+- [x] Bitumen — `05-roads-urban/bitumen.png`
+- [x] Dusty road — `05-roads-urban/dusty-road.png`
+- [x] Wet road — `05-roads-urban/wet-road.png`
+- [x] Snowy road — `05-roads-urban/snowy-road.png`
+- [x] White road marking — `05-roads-urban/white-road-marking.png`
+- [x] Yellow road marking — `05-roads-urban/yellow-road-marking.png`
+- [x] Pedestrian crossing — `05-roads-urban/pedestrian-crossing.png`
+- [x] Dashed line — `05-roads-urban/dashed-line.png`
 - [ ] Solid line — `05-roads-urban/solid-line.png`
 - [ ] Concrete sidewalk — `05-roads-urban/concrete-sidewalk.png`
 - [ ] Cobblestones — `05-roads-urban/cobblestones.png`
