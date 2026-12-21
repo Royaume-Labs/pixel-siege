@@ -57,8 +57,9 @@ For each catalogue item:
 8. Verify that the exported file exists, has the expected dimensions and
    format, and can be reopened or inspected.
 9. Only after successful verification, tick that item in
-   `docs/textures-catalogue.md`, update the progress table and counts, and
-   update the tracking issue.
+   `docs/textures-catalogue.md` and run `npm run textures:issue` so the
+   progress table, the counts and the tracking issue follow (see
+   "Tracking issue and catalogue sync").
 
 Never tick an item because a paint or export operation was attempted. If
 Blockbench MCP cannot perform a required operation, report the exact
@@ -109,6 +110,28 @@ wait for the next session.
 - Never delete completed entries or reset existing progress.
 - If an item already exists and passes the checks, inspect it and tick it
   rather than producing a duplicate.
+
+## Tracking issue and catalogue sync
+
+The tracking issue (#27) is generated, never edited by hand.
+`scripts/sync-texture-issue.mjs` reads `docs/textures-catalogue.md`, checks every
+listed PNG in `public/assets/textures/` (PNG signature and 128×128 px
+dimensions), rewrites the catalogue checkboxes and progress table to match, and
+regenerates the issue body: the progress table, one table per category with a
+64×64 px preview next to every produced texture, and the remaining items as a
+task list.
+
+- Run `npm run textures:issue` at the end of every session, after the PNGs are
+  on the branch: it updates the catalogue, pushes the generated body to issue
+  #27 (`gh issue edit`) and prints the counts. No manual checkbox, progress or
+  preview edit on the issue.
+- `npm run textures:issue:check` verifies without writing and exits non-zero
+  when a file disagrees with the catalogue.
+- The PNG files on the branch are the source of truth for "done": a texture
+  whose PNG is missing, unreadable or not 128×128 px stays unchecked and is
+  reported by the script.
+- The session report is still posted as a comment on the issue and on the
+  production PR during the same session.
 
 ## Session boundaries and reporting
 
