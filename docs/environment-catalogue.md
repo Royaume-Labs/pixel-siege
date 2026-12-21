@@ -14,7 +14,7 @@
 - Scope: environmental 3D assets only — no weapons, no character models
 - Export format: GLB (`.glb`), source format: Blockbench (`.bbmodel`)
 - Preview format: PNG, 256×256 px
-- Entries: 730 environmental models in 18 categories
+- Entries: 770 environmental models in 18 categories
 - Target directory: `public/assets/models/environment/` (see
   `docs/asset-pipeline.md`)
 - File naming:
@@ -34,6 +34,25 @@ the tracking issue shows it next to the preview, the name and the status.
 
 | Category                               | Done | Total | Progress |
 | -------------------------------------- | ---- | ----- | -------- |
+| 01. MODULAR ARCHITECTURE               | 16   | 66    | 24.2%    |
+| 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 51    | 0.0%     |
+| 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 51    | 0.0%     |
+| 04. INTERIORS                          | 0    | 42    | 0.0%     |
+| 05. VEGETATION — TREES & SHRUBS        | 0    | 41    | 0.0%     |
+| 06. VEGETATION — GROUND COVER & PLANTS | 0    | 35    | 0.0%     |
+| 07. ROCKS & TERRAIN FEATURES           | 1    | 39    | 2.6%     |
+| 08. ANIMALS & BIRDS                    | 1    | 43    | 2.3%     |
+| 09. VEHICLES — MILITARY                | 0    | 28    | 0.0%     |
+| 10. VEHICLES — CIVILIAN                | 0    | 47    | 0.0%     |
+| 11. INFRASTRUCTURE                     | 0    | 53    | 0.0%     |
+| 12. STREET FURNITURE & SIGNAGE         | 0    | 32    | 0.0%     |
+| 13. FURNITURE                          | 0    | 56    | 0.0%     |
+| 14. INDUSTRIAL EQUIPMENT               | 0    | 46    | 0.0%     |
+| 15. MILITARY PROPS                     | 0    | 36    | 0.0%     |
+| 16. DESTRUCTION & DEBRIS               | 0    | 40    | 0.0%     |
+| 17. ENVIRONMENT PROPS & CLUTTER        | 0    | 39    | 0.0%     |
+| 18. WATER & COASTAL OBJECTS            | 0    | 25    | 0.0%     |
+<<<<<<< HEAD
 | 01. MODULAR ARCHITECTURE               | 16   | 63    | 25.4%    |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 48    | 0.0%     |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 48    | 0.0%     |
@@ -52,6 +71,26 @@ the tracking issue shows it next to the preview, the name and the status.
 | 16. DESTRUCTION & DEBRIS               | 0    | 39    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER        | 0    | 37    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS            | 0    | 24    | 0.0%     |
+=======
+| 01. MODULAR ARCHITECTURE               | 14   | 66    | 21.2%    |
+| 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 51    | 0.0%     |
+| 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 51    | 0.0%     |
+| 04. INTERIORS                          | 0    | 42    | 0.0%     |
+| 05. VEGETATION — TREES & SHRUBS        | 0    | 41    | 0.0%     |
+| 06. VEGETATION — GROUND COVER & PLANTS | 0    | 35    | 0.0%     |
+| 07. ROCKS & TERRAIN FEATURES           | 1    | 39    | 2.6%     |
+| 08. ANIMALS & BIRDS                    | 1    | 43    | 2.3%     |
+| 09. VEHICLES — MILITARY                | 0    | 28    | 0.0%     |
+| 10. VEHICLES — CIVILIAN                | 0    | 47    | 0.0%     |
+| 11. INFRASTRUCTURE                     | 0    | 53    | 0.0%     |
+| 12. STREET FURNITURE & SIGNAGE         | 0    | 32    | 0.0%     |
+| 13. FURNITURE                          | 0    | 56    | 0.0%     |
+| 14. INDUSTRIAL EQUIPMENT               | 0    | 46    | 0.0%     |
+| 15. MILITARY PROPS                     | 0    | 36    | 0.0%     |
+| 16. DESTRUCTION & DEBRIS               | 0    | 40    | 0.0%     |
+| 17. ENVIRONMENT PROPS & CLUTTER        | 0    | 39    | 0.0%     |
+| 18. WATER & COASTAL OBJECTS            | 0    | 25    | 0.0%     |
+>>>>>>> fa9b321 (docs(environment): add 39 requested entries and scattered fossil bones to the catalogue)
 
 ## Production notes
 
@@ -96,6 +135,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Interior partition wall segment — `01-modular-architecture/interior-partition-wall-segment.glb` — Thin partition wall for interior layouts
 - [ ] Interior partition with doorway — `01-modular-architecture/interior-partition-with-doorway.glb` — Partition wall segment with an interior door opening
 - [ ] Damaged concrete wall segment — `01-modular-architecture/damaged-concrete-wall-segment.glb` — Cracked wall segment for aged and battle-worn kits
+- [ ] Concrete support column — `01-modular-architecture/concrete-support-column.glb` — Load-bearing concrete column for modular building frames
 - [ ] Blast wall segment — `01-modular-architecture/blast-wall-segment.glb` — Reinforced protective wall segment for checkpoints
 
 ### Roofs and ceilings
@@ -113,6 +153,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Suspended ceiling tile — `01-modular-architecture/suspended-ceiling-tile.glb` — Dropped interior ceiling tile
 - [ ] Exposed ceiling beam — `01-modular-architecture/exposed-ceiling-beam.glb` — Structural ceiling beam segment
 - [ ] Wooden roof truss — `01-modular-architecture/wooden-roof-truss.glb` — Timber truss for pitched roof kits
+- [ ] Dormer window — `01-modular-architecture/dormer-window.glb` — Projecting roof dormer for pitched-roof houses
 
 ### Stairs and vertical circulation
 
@@ -125,6 +166,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Handrail module — `01-modular-architecture/handrail-module.glb` — Wall-mounted handrail for stairways
 - [ ] Fixed ladder module — `01-modular-architecture/fixed-ladder-module.glb` — Fixed metal ladder for roof and catwalk access
 - [ ] Catwalk segment — `01-modular-architecture/catwalk-segment.glb` — Elevated metal walkway segment
+- [ ] External fire escape — `01-modular-architecture/external-fire-escape.glb` — Metal emergency stair and landing fixed to a building facade
 
 ### Doors and windows
 
@@ -195,6 +237,9 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Bus depot — `02-buildings-residential-civic/bus-depot.glb` — Bus parking and maintenance depot
 - [ ] Ferry terminal — `02-buildings-residential-civic/ferry-terminal.glb` — Small passenger ferry terminal building
 - [ ] Border post — `02-buildings-residential-civic/border-post.glb` — Roadside border control building
+- [ ] Train station building — `02-buildings-residential-civic/train-station-building.glb` — Small town railway station with platform canopy
+- [ ] Market stall — `02-buildings-residential-civic/market-stall.glb` — Covered market stall with pitched canvas roof
+- [ ] Public toilet block — `02-buildings-residential-civic/public-toilet-block.glb` — Small public toilet block for parks and town squares
 
 ## 03. BUILDINGS — INDUSTRIAL & MILITARY
 
@@ -230,6 +275,8 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Water tower — `03-buildings-industrial-military/water-tower.glb` — Elevated steel water tower
 - [ ] Port warehouse — `03-buildings-industrial-military/port-warehouse.glb` — Dockside warehouse with crane apron
 - [ ] Airport control tower — `03-buildings-industrial-military/airport-control-tower.glb` — Civilian airfield control tower
+- [ ] Wind turbine — `03-buildings-industrial-military/wind-turbine.glb` — Tall three-blade wind turbine for open farmland
+- [ ] Solar panel array — `03-buildings-industrial-military/solar-panel-array.glb` — Ground-mounted solar panel farm strip
 
 ### Military
 
@@ -251,6 +298,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Field command post — `03-buildings-industrial-military/field-command-post.glb` — Camouflaged command post structure
 - [ ] Airfield hangar — `03-buildings-industrial-military/airfield-hangar.glb` — Military airfield hangar with blast doors
 - [ ] Airfield tower — `03-buildings-industrial-military/airfield-tower.glb` — Military air traffic control tower
+- [ ] Helipad — `03-buildings-industrial-military/helipad.glb` — Military base helipad with marked landing circle
 
 ## 04. INTERIORS
 
@@ -276,6 +324,8 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Cafe interior shell — `04-interiors/cafe-interior-shell.glb` — Cafe dining room module
 - [ ] Warehouse interior bay — `04-interiors/warehouse-interior-bay.glb` — Open industrial hall interior bay
 - [ ] Hangar interior bay — `04-interiors/hangar-interior-bay.glb` — Wide aircraft hangar interior bay
+- [ ] Restaurant kitchen shell — `04-interiors/restaurant-kitchen-shell.glb` — Professional kitchen room module with extraction hood footprint
+- [ ] Locker room shell — `04-interiors/locker-room-shell.glb` — Changing room module with bench and locker footprint
 
 ### Corridors and circulation
 
@@ -317,6 +367,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Willow tree — `05-vegetation-trees/willow-tree.glb` — Drooping willow beside rivers and ponds
 - [ ] Apple tree — `05-vegetation-trees/apple-tree.glb` — Small orchard apple tree
 - [ ] Young tree sapling — `05-vegetation-trees/young-tree-sapling.glb` — Young sapling for regrowth and parks
+- [ ] Cherry tree — `05-vegetation-trees/cherry-tree.glb` — Flowering cherry blossom tree for parks and gardens
 
 ### Conifer trees
 
@@ -326,6 +377,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Fir tree — `05-vegetation-trees/fir-tree.glb` — Layered fir for mountain forests
 - [ ] Larch tree — `05-vegetation-trees/larch-tree.glb` — Light-needle larch for alpine woods
 - [ ] Conifer sapling — `05-vegetation-trees/conifer-sapling.glb` — Young conifer for forest floors
+- [ ] Cypress tree — `05-vegetation-trees/cypress-tree.glb` — Tall narrow cypress for Mediterranean and cemetery maps
 
 ### Tropical and arid trees
 
@@ -335,6 +387,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Baobab tree — `05-vegetation-trees/baobab-tree.glb` — Massive baobab trunk for arid maps
 - [ ] Mangrove tree — `05-vegetation-trees/mangrove-tree.glb` — Stilt-rooted mangrove for swamps and coasts
 - [ ] Olive tree — `05-vegetation-trees/olive-tree.glb` — Gnarled olive tree for Mediterranean maps
+- [ ] Eucalyptus tree — `05-vegetation-trees/eucalyptus-tree.glb` — Tall pale-bark eucalyptus for dry and arid maps
 
 ### Dead and damaged trees
 
@@ -369,6 +422,8 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Daisy cluster — `06-vegetation-ground-cover/daisy-cluster.glb` — Small daisy cluster for lawns
 - [ ] Poppy cluster — `06-vegetation-ground-cover/poppy-cluster.glb` — Red poppy cluster for fields and memorials
 - [ ] Sunflower patch — `06-vegetation-ground-cover/sunflower-patch.glb` — Sunflower patch for farm edges
+- [ ] Thistle patch — `06-vegetation-ground-cover/thistle-patch.glb` — Prickly thistle patch for rough wasteland ground
+- [ ] Lavender patch — `06-vegetation-ground-cover/lavender-patch.glb` — Purple lavender clump for garden beds
 
 ### Ferns, moss and aquatic plants
 
@@ -403,6 +458,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Pumpkin patch — `06-vegetation-ground-cover/pumpkin-patch.glb` — Pumpkin patch for farm and autumn maps
 - [ ] Hay bale — `06-vegetation-ground-cover/hay-bale.glb` — Round hay bale for fields and farms
 - [ ] Straw pile — `06-vegetation-ground-cover/straw-pile.glb` — Loose straw pile for barns and farms
+- [ ] Vegetable garden bed — `06-vegetation-ground-cover/vegetable-garden-bed.glb` — Timber-framed vegetable plot for cottage gardens
 
 ## 07. ROCKS & TERRAIN FEATURES
 
@@ -433,6 +489,8 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Cave entrance — `07-rocks-terrain/cave-entrance.glb` — Rock opening leading into a cave
 - [ ] Stalagmite — `07-rocks-terrain/stalagmite.glb` — Cave floor rock spike
 - [ ] Stalactite — `07-rocks-terrain/stalactite.glb` — Cave ceiling hanging spike
+- [ ] Canyon wall segment — `07-rocks-terrain/canyon-wall-segment.glb` — Stratified red-rock canyon wall module
+- [ ] Sandstone mesa — `07-rocks-terrain/sandstone-mesa.glb` — Flat-topped sandstone mesa landmark for desert maps
 
 ### Volcanic, snow and ice shapes
 
@@ -495,6 +553,9 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Wild boar — `08-animals-birds/wild-boar.glb` — Wild boar for forest undergrowth
 - [ ] Bear — `08-animals-birds/bear.glb` — Large bear for remote wilderness
 - [ ] Raccoon — `08-animals-birds/raccoon.glb` — Raccoon for urban waste areas
+- [ ] Moose — `08-animals-birds/moose.glb` — Large antlered moose for northern woodland maps
+- [ ] Camel — `08-animals-birds/camel.glb` — Desert camel for arid maps and oases
+- [ ] Crocodile — `08-animals-birds/crocodile.glb` — Crocodile lounging on riverbanks and swamps
 
 ### Small creatures
 
@@ -510,6 +571,7 @@ the tracking issue shows it next to the preview, the name and the status.
 ### Fossil skeletons
 
 - [x] Dinosaur fossil skeleton — `08-animals-birds/dinosaur-fossil-skeleton.glb` — Colossal fossilised theropod skeleton landmark on a museum mount
+- [ ] Scattered fossil bones — `08-animals-birds/scattered-fossil-bones.glb` — Rare weathered fossil bones half-buried in the ground as a natural discovery
 
 ## 09. VEHICLES — MILITARY
 
@@ -536,6 +598,8 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Field kitchen trailer — `09-vehicles-military/field-kitchen-trailer.glb` — Trailer-mounted field kitchen
 - [ ] Fuel trailer — `09-vehicles-military/fuel-trailer.glb` — Small fuel bowser trailer
 - [ ] Cargo trailer — `09-vehicles-military/cargo-trailer.glb` — General-purpose military cargo trailer
+- [ ] Military motorcycle — `09-vehicles-military/military-motorcycle.glb` — Military dispatch motorcycle for patrols and convoys
+- [ ] Armoured bulldozer — `09-vehicles-military/armoured-bulldozer.glb` — Armoured combat engineering bulldozer
 
 ### Aircraft
 
@@ -584,6 +648,8 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Locomotive — `10-vehicles-civilian/locomotive.glb` — Diesel locomotive
 - [ ] Train wagon — `10-vehicles-civilian/train-wagon.glb` — Freight train wagon
 - [ ] Subway car — `10-vehicles-civilian/subway-car.glb` — Underground metro carriage
+- [ ] Ambulance — `10-vehicles-civilian/ambulance.glb` — Civilian emergency ambulance van
+- [ ] Fire truck — `10-vehicles-civilian/fire-truck.glb` — Civilian fire engine with ladder and hose bays
 
 ### Construction and agricultural
 
@@ -630,6 +696,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Kerb segment — `11-infrastructure/kerb-segment.glb` — Raised pavement kerb segment
 - [ ] Parking lot tile — `11-infrastructure/parking-lot-tile.glb` — Marked parking bay module
 - [ ] Road ramp tile — `11-infrastructure/road-ramp-tile.glb` — Sloped road transition module
+- [ ] Culvert — `11-infrastructure/culvert.glb` — Concrete drainage culvert under a road embankment
 
 ### Bridges and overpasses
 
@@ -643,6 +710,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Overpass segment — `11-infrastructure/overpass-segment.glb` — Concrete motorway overpass span
 - [ ] Railway bridge segment — `11-infrastructure/railway-bridge-segment.glb` — Rail bridge span
 - [ ] Bridge arch segment — `11-infrastructure/bridge-arch-segment.glb` — Masonry arch bridge span
+- [ ] Road tunnel segment — `11-infrastructure/road-tunnel-segment.glb` — Modular road tunnel tube segment through a mountain
 
 ### Fences and barriers
 
@@ -659,6 +727,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Bollard — `11-infrastructure/bollard.glb` — Fixed road bollard
 - [ ] Sliding gate — `11-infrastructure/sliding-gate.glb` — Motorised sliding entrance gate
 - [ ] Boom barrier — `11-infrastructure/boom-barrier.glb` — Parking or checkpoint boom gate
+- [ ] Toll booth — `11-infrastructure/toll-booth.glb` — Motorway toll booth island with barrier
 
 ### Utilities and rail
 
@@ -716,6 +785,9 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Flagpole — `12-street-furniture-signage/flagpole.glb` — Tall civic flagpole
 - [ ] Planter box — `12-street-furniture-signage/planter-box.glb` — Concrete street planter box
 - [ ] Picnic table — `12-street-furniture-signage/picnic-table.glb` — Outdoor wooden picnic table with benches
+- [ ] Food cart — `12-street-furniture-signage/food-cart.glb` — Street food vendor cart with awning and wheels
+- [ ] ATM — `12-street-furniture-signage/atm.glb` — Wall-side cash dispenser machine
+- [ ] EV charging station — `12-street-furniture-signage/ev-charging-station.glb` — Electric vehicle charging post with charging cable
 
 ## 13. FURNITURE
 
@@ -788,6 +860,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Vending machine — `13-furniture/vending-machine.glb` — Snack and drink vending machine
 - [ ] Cash register — `13-furniture/cash-register.glb` — Shop cash register counter unit
 - [ ] Office printer — `13-furniture/office-printer.glb` — Floor office printer
+- [ ] Piano — `13-furniture/piano.glb` — Upright piano with keyboard and stool
 
 ## 14. INDUSTRIAL EQUIPMENT
 
@@ -847,6 +920,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Shipping container — `14-industrial-equipment/shipping-container.glb` — Closed standard shipping container
 - [ ] Open shipping container — `14-industrial-equipment/open-shipping-container.glb` — Shipping container with open doors
 - [ ] Bulk bag — `14-industrial-equipment/bulk-bag.glb` — Large woven bulk material bag
+- [ ] Oil pumpjack — `14-industrial-equipment/oil-pumpjack.glb` — Nodding-donkey oil well pumpjack
 
 ## 15. MILITARY PROPS
 
@@ -878,6 +952,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Camo net — `15-military-props/camo-net.glb` — Draped camouflage netting
 - [ ] Camo net stand — `15-military-props/camo-net-stand.glb` — Pole support and stakes for camo netting
 - [ ] Field stretcher — `15-military-props/field-stretcher.glb` — Folding field stretcher
+- [ ] Field latrine — `15-military-props/field-latrine.glb` — Wooden and canvas field latrine screen for camps
 
 ### Supplies and signals
 
@@ -913,6 +988,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Broken wall with rebar — `16-destruction-debris/broken-wall-with-rebar.glb` — Broken concrete wall showing rebar
 - [ ] Twisted steel beam — `16-destruction-debris/twisted-steel-beam.glb` — Bent girders for wrecked structures
 - [ ] Ruined stairway — `16-destruction-debris/ruined-stairway.glb` — Broken staircase fragment
+- [ ] Collapsed tunnel entrance — `16-destruction-debris/collapsed-tunnel-entrance.glb` — Caved-in tunnel portal blocked with rubble
 
 ### Vehicle and aircraft wrecks
 
@@ -961,6 +1037,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Gas can — `17-environment-props/gas-can.glb` — Plastic fuel can
 - [ ] Propane tank — `17-environment-props/propane-tank.glb` — Small propane gas tank
 - [ ] Oil can — `17-environment-props/oil-can.glb` — Hand oil can
+- [ ] Burning barrel — `17-environment-props/burning-barrel.glb` — Campfire barrel with glowing embers for camp scenes
 
 ### Waste and recycling
 
@@ -986,6 +1063,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Birdhouse — `17-environment-props/birdhouse.glb` — Garden birdhouse on post
 - [ ] Sand pile — `17-environment-props/sand-pile.glb` — Pile of building sand
 - [ ] Gravel pile — `17-environment-props/gravel-pile.glb` — Pile of loose gravel
+- [ ] Folding ladder — `17-environment-props/folding-ladder.glb` — Folded step ladder leaning for utility clutter
 
 ### Personal and misc items
 
@@ -1007,6 +1085,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Boat ramp — `18-water-coastal/boat-ramp.glb` — Sloped concrete boat launch
 - [ ] Wooden pontoon — `18-water-coastal/wooden-pontoon.glb` — Floating timber pontoon section
 - [ ] Floating platform — `18-water-coastal/floating-platform.glb` — Floating work platform with railing
+- [ ] Harbour crane — `18-water-coastal/harbour-crane.glb` — Dockside harbour crane for quays and ports
 
 ### Waterfront fittings
 

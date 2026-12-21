@@ -1,7 +1,7 @@
 {
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
-  "total": 730,
+  "total": 770,
   "completed": 18,
   "categories": [
     {
@@ -9,126 +9,126 @@
       "name": "MODULAR ARCHITECTURE",
       "directory": "01-modular-architecture",
       "done": 16,
-      "total": 63
+      "total": 66
     },
     {
       "code": "02",
       "name": "BUILDINGS — RESIDENTIAL & CIVIC",
       "directory": "02-buildings-residential-civic",
       "done": 0,
-      "total": 48
+      "total": 51
     },
     {
       "code": "03",
       "name": "BUILDINGS — INDUSTRIAL & MILITARY",
       "directory": "03-buildings-industrial-military",
       "done": 0,
-      "total": 48
+      "total": 51
     },
     {
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
       "done": 0,
-      "total": 40
+      "total": 42
     },
     {
       "code": "05",
       "name": "VEGETATION — TREES & SHRUBS",
       "directory": "05-vegetation-trees",
       "done": 0,
-      "total": 38
+      "total": 41
     },
     {
       "code": "06",
       "name": "VEGETATION — GROUND COVER & PLANTS",
       "directory": "06-vegetation-ground-cover",
       "done": 0,
-      "total": 32
+      "total": 35
     },
     {
       "code": "07",
       "name": "ROCKS & TERRAIN FEATURES",
       "directory": "07-rocks-terrain",
       "done": 1,
-      "total": 37
+      "total": 39
     },
     {
       "code": "08",
       "name": "ANIMALS & BIRDS",
       "directory": "08-animals-birds",
       "done": 1,
-      "total": 39
+      "total": 43
     },
     {
       "code": "09",
       "name": "VEHICLES — MILITARY",
       "directory": "09-vehicles-military",
       "done": 0,
-      "total": 26
+      "total": 28
     },
     {
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
       "done": 0,
-      "total": 45
+      "total": 47
     },
     {
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
       "done": 0,
-      "total": 50
+      "total": 53
     },
     {
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
       "done": 0,
-      "total": 29
+      "total": 32
     },
     {
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
       "done": 0,
-      "total": 55
+      "total": 56
     },
     {
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
       "done": 0,
-      "total": 45
+      "total": 46
     },
     {
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
       "done": 0,
-      "total": 35
+      "total": 36
     },
     {
       "code": "16",
       "name": "DESTRUCTION & DEBRIS",
       "directory": "16-destruction-debris",
       "done": 0,
-      "total": 39
+      "total": 40
     },
     {
       "code": "17",
       "name": "ENVIRONMENT PROPS & CLUTTER",
       "directory": "17-environment-props",
       "done": 0,
-      "total": 37
+      "total": 39
     },
     {
       "code": "18",
       "name": "WATER & COASTAL OBJECTS",
       "directory": "18-water-coastal",
       "done": 0,
-      "total": 24
+      "total": 25
     }
   ],
   "assets": [
@@ -481,6 +481,18 @@
       "useCase": "Cracked wall segment for aged and battle-worn kits"
     },
     {
+      "id": "01-modular-architecture/concrete-support-column",
+      "name": "Concrete support column",
+      "category": "MODULAR ARCHITECTURE",
+      "categoryCode": "01",
+      "subcategory": "Walls and openings",
+      "status": "todo",
+      "model": "01-modular-architecture/concrete-support-column.glb",
+      "source": "01-modular-architecture/sources/concrete-support-column.bbmodel",
+      "preview": "previews/01-modular-architecture/concrete-support-column.png",
+      "useCase": "Load-bearing concrete column for modular building frames"
+    },
+    {
       "id": "01-modular-architecture/blast-wall-segment",
       "name": "Blast wall segment",
       "category": "MODULAR ARCHITECTURE",
@@ -649,6 +661,18 @@
       "useCase": "Timber truss for pitched roof kits"
     },
     {
+      "id": "01-modular-architecture/dormer-window",
+      "name": "Dormer window",
+      "category": "MODULAR ARCHITECTURE",
+      "categoryCode": "01",
+      "subcategory": "Roofs and ceilings",
+      "status": "todo",
+      "model": "01-modular-architecture/dormer-window.glb",
+      "source": "01-modular-architecture/sources/dormer-window.bbmodel",
+      "preview": "previews/01-modular-architecture/dormer-window.png",
+      "useCase": "Projecting roof dormer for pitched-roof houses"
+    },
+    {
       "id": "01-modular-architecture/straight-concrete-staircase",
       "name": "Straight concrete staircase",
       "category": "MODULAR ARCHITECTURE",
@@ -755,6 +779,18 @@
       "source": "01-modular-architecture/sources/catwalk-segment.bbmodel",
       "preview": "previews/01-modular-architecture/catwalk-segment.png",
       "useCase": "Elevated metal walkway segment"
+    },
+    {
+      "id": "01-modular-architecture/external-fire-escape",
+      "name": "External fire escape",
+      "category": "MODULAR ARCHITECTURE",
+      "categoryCode": "01",
+      "subcategory": "Stairs and vertical circulation",
+      "status": "todo",
+      "model": "01-modular-architecture/external-fire-escape.glb",
+      "source": "01-modular-architecture/sources/external-fire-escape.bbmodel",
+      "preview": "previews/01-modular-architecture/external-fire-escape.png",
+      "useCase": "Metal emergency stair and landing fixed to a building facade"
     },
     {
       "id": "01-modular-architecture/door-frame-module",
@@ -1465,6 +1501,42 @@
       "useCase": "Roadside border control building"
     },
     {
+      "id": "02-buildings-residential-civic/train-station-building",
+      "name": "Train station building",
+      "category": "BUILDINGS — RESIDENTIAL & CIVIC",
+      "categoryCode": "02",
+      "subcategory": "Civic and commercial",
+      "status": "todo",
+      "model": "02-buildings-residential-civic/train-station-building.glb",
+      "source": "02-buildings-residential-civic/sources/train-station-building.bbmodel",
+      "preview": "previews/02-buildings-residential-civic/train-station-building.png",
+      "useCase": "Small town railway station with platform canopy"
+    },
+    {
+      "id": "02-buildings-residential-civic/market-stall",
+      "name": "Market stall",
+      "category": "BUILDINGS — RESIDENTIAL & CIVIC",
+      "categoryCode": "02",
+      "subcategory": "Civic and commercial",
+      "status": "todo",
+      "model": "02-buildings-residential-civic/market-stall.glb",
+      "source": "02-buildings-residential-civic/sources/market-stall.bbmodel",
+      "preview": "previews/02-buildings-residential-civic/market-stall.png",
+      "useCase": "Covered market stall with pitched canvas roof"
+    },
+    {
+      "id": "02-buildings-residential-civic/public-toilet-block",
+      "name": "Public toilet block",
+      "category": "BUILDINGS — RESIDENTIAL & CIVIC",
+      "categoryCode": "02",
+      "subcategory": "Civic and commercial",
+      "status": "todo",
+      "model": "02-buildings-residential-civic/public-toilet-block.glb",
+      "source": "02-buildings-residential-civic/sources/public-toilet-block.bbmodel",
+      "preview": "previews/02-buildings-residential-civic/public-toilet-block.png",
+      "useCase": "Small public toilet block for parks and town squares"
+    },
+    {
       "id": "03-buildings-industrial-military/factory-hall",
       "name": "Factory hall",
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
@@ -1825,6 +1897,30 @@
       "useCase": "Civilian airfield control tower"
     },
     {
+      "id": "03-buildings-industrial-military/wind-turbine",
+      "name": "Wind turbine",
+      "category": "BUILDINGS — INDUSTRIAL & MILITARY",
+      "categoryCode": "03",
+      "subcategory": "Industrial",
+      "status": "todo",
+      "model": "03-buildings-industrial-military/wind-turbine.glb",
+      "source": "03-buildings-industrial-military/sources/wind-turbine.bbmodel",
+      "preview": "previews/03-buildings-industrial-military/wind-turbine.png",
+      "useCase": "Tall three-blade wind turbine for open farmland"
+    },
+    {
+      "id": "03-buildings-industrial-military/solar-panel-array",
+      "name": "Solar panel array",
+      "category": "BUILDINGS — INDUSTRIAL & MILITARY",
+      "categoryCode": "03",
+      "subcategory": "Industrial",
+      "status": "todo",
+      "model": "03-buildings-industrial-military/solar-panel-array.glb",
+      "source": "03-buildings-industrial-military/sources/solar-panel-array.bbmodel",
+      "preview": "previews/03-buildings-industrial-military/solar-panel-array.png",
+      "useCase": "Ground-mounted solar panel farm strip"
+    },
+    {
       "id": "03-buildings-industrial-military/barracks-building",
       "name": "Barracks building",
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
@@ -2039,6 +2135,18 @@
       "source": "03-buildings-industrial-military/sources/airfield-tower.bbmodel",
       "preview": "previews/03-buildings-industrial-military/airfield-tower.png",
       "useCase": "Military air traffic control tower"
+    },
+    {
+      "id": "03-buildings-industrial-military/helipad",
+      "name": "Helipad",
+      "category": "BUILDINGS — INDUSTRIAL & MILITARY",
+      "categoryCode": "03",
+      "subcategory": "Military",
+      "status": "todo",
+      "model": "03-buildings-industrial-military/helipad.glb",
+      "source": "03-buildings-industrial-military/sources/helipad.bbmodel",
+      "preview": "previews/03-buildings-industrial-military/helipad.png",
+      "useCase": "Military base helipad with marked landing circle"
     },
     {
       "id": "04-interiors/living-room-shell",
@@ -2279,6 +2387,30 @@
       "source": "04-interiors/sources/hangar-interior-bay.bbmodel",
       "preview": "previews/04-interiors/hangar-interior-bay.png",
       "useCase": "Wide aircraft hangar interior bay"
+    },
+    {
+      "id": "04-interiors/restaurant-kitchen-shell",
+      "name": "Restaurant kitchen shell",
+      "category": "INTERIORS",
+      "categoryCode": "04",
+      "subcategory": "Room shells",
+      "status": "todo",
+      "model": "04-interiors/restaurant-kitchen-shell.glb",
+      "source": "04-interiors/sources/restaurant-kitchen-shell.bbmodel",
+      "preview": "previews/04-interiors/restaurant-kitchen-shell.png",
+      "useCase": "Professional kitchen room module with extraction hood footprint"
+    },
+    {
+      "id": "04-interiors/locker-room-shell",
+      "name": "Locker room shell",
+      "category": "INTERIORS",
+      "categoryCode": "04",
+      "subcategory": "Room shells",
+      "status": "todo",
+      "model": "04-interiors/locker-room-shell.glb",
+      "source": "04-interiors/sources/locker-room-shell.bbmodel",
+      "preview": "previews/04-interiors/locker-room-shell.png",
+      "useCase": "Changing room module with bench and locker footprint"
     },
     {
       "id": "04-interiors/corridor-segment",
@@ -2641,6 +2773,18 @@
       "useCase": "Young sapling for regrowth and parks"
     },
     {
+      "id": "05-vegetation-trees/cherry-tree",
+      "name": "Cherry tree",
+      "category": "VEGETATION — TREES & SHRUBS",
+      "categoryCode": "05",
+      "subcategory": "Temperate trees",
+      "status": "todo",
+      "model": "05-vegetation-trees/cherry-tree.glb",
+      "source": "05-vegetation-trees/sources/cherry-tree.bbmodel",
+      "preview": "previews/05-vegetation-trees/cherry-tree.png",
+      "useCase": "Flowering cherry blossom tree for parks and gardens"
+    },
+    {
       "id": "05-vegetation-trees/pine-tree",
       "name": "Pine tree",
       "category": "VEGETATION — TREES & SHRUBS",
@@ -2713,6 +2857,18 @@
       "useCase": "Young conifer for forest floors"
     },
     {
+      "id": "05-vegetation-trees/cypress-tree",
+      "name": "Cypress tree",
+      "category": "VEGETATION — TREES & SHRUBS",
+      "categoryCode": "05",
+      "subcategory": "Conifer trees",
+      "status": "todo",
+      "model": "05-vegetation-trees/cypress-tree.glb",
+      "source": "05-vegetation-trees/sources/cypress-tree.bbmodel",
+      "preview": "previews/05-vegetation-trees/cypress-tree.png",
+      "useCase": "Tall narrow cypress for Mediterranean and cemetery maps"
+    },
+    {
       "id": "05-vegetation-trees/palm-tree",
       "name": "Palm tree",
       "category": "VEGETATION — TREES & SHRUBS",
@@ -2783,6 +2939,18 @@
       "source": "05-vegetation-trees/sources/olive-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/olive-tree.png",
       "useCase": "Gnarled olive tree for Mediterranean maps"
+    },
+    {
+      "id": "05-vegetation-trees/eucalyptus-tree",
+      "name": "Eucalyptus tree",
+      "category": "VEGETATION — TREES & SHRUBS",
+      "categoryCode": "05",
+      "subcategory": "Tropical and arid trees",
+      "status": "todo",
+      "model": "05-vegetation-trees/eucalyptus-tree.glb",
+      "source": "05-vegetation-trees/sources/eucalyptus-tree.bbmodel",
+      "preview": "previews/05-vegetation-trees/eucalyptus-tree.png",
+      "useCase": "Tall pale-bark eucalyptus for dry and arid maps"
     },
     {
       "id": "05-vegetation-trees/dead-tree",
@@ -3059,6 +3227,30 @@
       "source": "06-vegetation-ground-cover/sources/sunflower-patch.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/sunflower-patch.png",
       "useCase": "Sunflower patch for farm edges"
+    },
+    {
+      "id": "06-vegetation-ground-cover/thistle-patch",
+      "name": "Thistle patch",
+      "category": "VEGETATION — GROUND COVER & PLANTS",
+      "categoryCode": "06",
+      "subcategory": "Grasses and flowers",
+      "status": "todo",
+      "model": "06-vegetation-ground-cover/thistle-patch.glb",
+      "source": "06-vegetation-ground-cover/sources/thistle-patch.bbmodel",
+      "preview": "previews/06-vegetation-ground-cover/thistle-patch.png",
+      "useCase": "Prickly thistle patch for rough wasteland ground"
+    },
+    {
+      "id": "06-vegetation-ground-cover/lavender-patch",
+      "name": "Lavender patch",
+      "category": "VEGETATION — GROUND COVER & PLANTS",
+      "categoryCode": "06",
+      "subcategory": "Grasses and flowers",
+      "status": "todo",
+      "model": "06-vegetation-ground-cover/lavender-patch.glb",
+      "source": "06-vegetation-ground-cover/sources/lavender-patch.bbmodel",
+      "preview": "previews/06-vegetation-ground-cover/lavender-patch.png",
+      "useCase": "Purple lavender clump for garden beds"
     },
     {
       "id": "06-vegetation-ground-cover/fern",
@@ -3361,6 +3553,18 @@
       "useCase": "Loose straw pile for barns and farms"
     },
     {
+      "id": "06-vegetation-ground-cover/vegetable-garden-bed",
+      "name": "Vegetable garden bed",
+      "category": "VEGETATION — GROUND COVER & PLANTS",
+      "categoryCode": "06",
+      "subcategory": "Farm crops and hay",
+      "status": "todo",
+      "model": "06-vegetation-ground-cover/vegetable-garden-bed.glb",
+      "source": "06-vegetation-ground-cover/sources/vegetable-garden-bed.bbmodel",
+      "preview": "previews/06-vegetation-ground-cover/vegetable-garden-bed.png",
+      "useCase": "Timber-framed vegetable plot for cottage gardens"
+    },
+    {
       "id": "07-rocks-terrain/large-boulder",
       "name": "Large boulder",
       "category": "ROCKS & TERRAIN FEATURES",
@@ -3623,6 +3827,30 @@
       "source": "07-rocks-terrain/sources/stalactite.bbmodel",
       "preview": "previews/07-rocks-terrain/stalactite.png",
       "useCase": "Cave ceiling hanging spike"
+    },
+    {
+      "id": "07-rocks-terrain/canyon-wall-segment",
+      "name": "Canyon wall segment",
+      "category": "ROCKS & TERRAIN FEATURES",
+      "categoryCode": "07",
+      "subcategory": "Cliffs and mountain shapes",
+      "status": "todo",
+      "model": "07-rocks-terrain/canyon-wall-segment.glb",
+      "source": "07-rocks-terrain/sources/canyon-wall-segment.bbmodel",
+      "preview": "previews/07-rocks-terrain/canyon-wall-segment.png",
+      "useCase": "Stratified red-rock canyon wall module"
+    },
+    {
+      "id": "07-rocks-terrain/sandstone-mesa",
+      "name": "Sandstone mesa",
+      "category": "ROCKS & TERRAIN FEATURES",
+      "categoryCode": "07",
+      "subcategory": "Cliffs and mountain shapes",
+      "status": "todo",
+      "model": "07-rocks-terrain/sandstone-mesa.glb",
+      "source": "07-rocks-terrain/sources/sandstone-mesa.bbmodel",
+      "preview": "previews/07-rocks-terrain/sandstone-mesa.png",
+      "useCase": "Flat-topped sandstone mesa landmark for desert maps"
     },
     {
       "id": "07-rocks-terrain/volcanic-rock",
@@ -4165,6 +4393,42 @@
       "useCase": "Raccoon for urban waste areas"
     },
     {
+      "id": "08-animals-birds/moose",
+      "name": "Moose",
+      "category": "ANIMALS & BIRDS",
+      "categoryCode": "08",
+      "subcategory": "Wild mammals",
+      "status": "todo",
+      "model": "08-animals-birds/moose.glb",
+      "source": "08-animals-birds/sources/moose.bbmodel",
+      "preview": "previews/08-animals-birds/moose.png",
+      "useCase": "Large antlered moose for northern woodland maps"
+    },
+    {
+      "id": "08-animals-birds/camel",
+      "name": "Camel",
+      "category": "ANIMALS & BIRDS",
+      "categoryCode": "08",
+      "subcategory": "Wild mammals",
+      "status": "todo",
+      "model": "08-animals-birds/camel.glb",
+      "source": "08-animals-birds/sources/camel.bbmodel",
+      "preview": "previews/08-animals-birds/camel.png",
+      "useCase": "Desert camel for arid maps and oases"
+    },
+    {
+      "id": "08-animals-birds/crocodile",
+      "name": "Crocodile",
+      "category": "ANIMALS & BIRDS",
+      "categoryCode": "08",
+      "subcategory": "Wild mammals",
+      "status": "todo",
+      "model": "08-animals-birds/crocodile.glb",
+      "source": "08-animals-birds/sources/crocodile.bbmodel",
+      "preview": "previews/08-animals-birds/crocodile.png",
+      "useCase": "Crocodile lounging on riverbanks and swamps"
+    },
+    {
       "id": "08-animals-birds/frog",
       "name": "Frog",
       "category": "ANIMALS & BIRDS",
@@ -4271,6 +4535,18 @@
       "source": "08-animals-birds/sources/dinosaur-fossil-skeleton.bbmodel",
       "preview": "previews/08-animals-birds/dinosaur-fossil-skeleton.png",
       "useCase": "Colossal fossilised theropod skeleton landmark on a museum mount"
+    },
+    {
+      "id": "08-animals-birds/scattered-fossil-bones",
+      "name": "Scattered fossil bones",
+      "category": "ANIMALS & BIRDS",
+      "categoryCode": "08",
+      "subcategory": "Fossil skeletons",
+      "status": "todo",
+      "model": "08-animals-birds/scattered-fossil-bones.glb",
+      "source": "08-animals-birds/sources/scattered-fossil-bones.bbmodel",
+      "preview": "previews/08-animals-birds/scattered-fossil-bones.png",
+      "useCase": "Rare weathered fossil bones half-buried in the ground as a natural discovery"
     },
     {
       "id": "09-vehicles-military/main-battle-tank",
@@ -4487,6 +4763,30 @@
       "source": "09-vehicles-military/sources/cargo-trailer.bbmodel",
       "preview": "previews/09-vehicles-military/cargo-trailer.png",
       "useCase": "General-purpose military cargo trailer"
+    },
+    {
+      "id": "09-vehicles-military/military-motorcycle",
+      "name": "Military motorcycle",
+      "category": "VEHICLES — MILITARY",
+      "categoryCode": "09",
+      "subcategory": "Utility and transport",
+      "status": "todo",
+      "model": "09-vehicles-military/military-motorcycle.glb",
+      "source": "09-vehicles-military/sources/military-motorcycle.bbmodel",
+      "preview": "previews/09-vehicles-military/military-motorcycle.png",
+      "useCase": "Military dispatch motorcycle for patrols and convoys"
+    },
+    {
+      "id": "09-vehicles-military/armoured-bulldozer",
+      "name": "Armoured bulldozer",
+      "category": "VEHICLES — MILITARY",
+      "categoryCode": "09",
+      "subcategory": "Utility and transport",
+      "status": "todo",
+      "model": "09-vehicles-military/armoured-bulldozer.glb",
+      "source": "09-vehicles-military/sources/armoured-bulldozer.bbmodel",
+      "preview": "previews/09-vehicles-military/armoured-bulldozer.png",
+      "useCase": "Armoured combat engineering bulldozer"
     },
     {
       "id": "09-vehicles-military/transport-helicopter",
@@ -4897,6 +5197,30 @@
       "useCase": "Underground metro carriage"
     },
     {
+      "id": "10-vehicles-civilian/ambulance",
+      "name": "Ambulance",
+      "category": "VEHICLES — CIVILIAN",
+      "categoryCode": "10",
+      "subcategory": "Commercial transport",
+      "status": "todo",
+      "model": "10-vehicles-civilian/ambulance.glb",
+      "source": "10-vehicles-civilian/sources/ambulance.bbmodel",
+      "preview": "previews/10-vehicles-civilian/ambulance.png",
+      "useCase": "Civilian emergency ambulance van"
+    },
+    {
+      "id": "10-vehicles-civilian/fire-truck",
+      "name": "Fire truck",
+      "category": "VEHICLES — CIVILIAN",
+      "categoryCode": "10",
+      "subcategory": "Commercial transport",
+      "status": "todo",
+      "model": "10-vehicles-civilian/fire-truck.glb",
+      "source": "10-vehicles-civilian/sources/fire-truck.bbmodel",
+      "preview": "previews/10-vehicles-civilian/fire-truck.png",
+      "useCase": "Civilian fire engine with ladder and hose bays"
+    },
+    {
       "id": "10-vehicles-civilian/tractor",
       "name": "Tractor",
       "category": "VEHICLES — CIVILIAN",
@@ -5281,6 +5605,18 @@
       "useCase": "Sloped road transition module"
     },
     {
+      "id": "11-infrastructure/culvert",
+      "name": "Culvert",
+      "category": "INFRASTRUCTURE",
+      "categoryCode": "11",
+      "subcategory": "Roads and pavements",
+      "status": "todo",
+      "model": "11-infrastructure/culvert.glb",
+      "source": "11-infrastructure/sources/culvert.bbmodel",
+      "preview": "previews/11-infrastructure/culvert.png",
+      "useCase": "Concrete drainage culvert under a road embankment"
+    },
+    {
       "id": "11-infrastructure/concrete-bridge-deck",
       "name": "Concrete bridge deck",
       "category": "INFRASTRUCTURE",
@@ -5399,6 +5735,18 @@
       "source": "11-infrastructure/sources/bridge-arch-segment.bbmodel",
       "preview": "previews/11-infrastructure/bridge-arch-segment.png",
       "useCase": "Masonry arch bridge span"
+    },
+    {
+      "id": "11-infrastructure/road-tunnel-segment",
+      "name": "Road tunnel segment",
+      "category": "INFRASTRUCTURE",
+      "categoryCode": "11",
+      "subcategory": "Bridges and overpasses",
+      "status": "todo",
+      "model": "11-infrastructure/road-tunnel-segment.glb",
+      "source": "11-infrastructure/sources/road-tunnel-segment.bbmodel",
+      "preview": "previews/11-infrastructure/road-tunnel-segment.png",
+      "useCase": "Modular road tunnel tube segment through a mountain"
     },
     {
       "id": "11-infrastructure/chain-link-fence-segment",
@@ -5555,6 +5903,18 @@
       "source": "11-infrastructure/sources/boom-barrier.bbmodel",
       "preview": "previews/11-infrastructure/boom-barrier.png",
       "useCase": "Parking or checkpoint boom gate"
+    },
+    {
+      "id": "11-infrastructure/toll-booth",
+      "name": "Toll booth",
+      "category": "INFRASTRUCTURE",
+      "categoryCode": "11",
+      "subcategory": "Fences and barriers",
+      "status": "todo",
+      "model": "11-infrastructure/toll-booth.glb",
+      "source": "11-infrastructure/sources/toll-booth.bbmodel",
+      "preview": "previews/11-infrastructure/toll-booth.png",
+      "useCase": "Motorway toll booth island with barrier"
     },
     {
       "id": "11-infrastructure/utility-pole",
@@ -6071,6 +6431,42 @@
       "source": "12-street-furniture-signage/sources/picnic-table.bbmodel",
       "preview": "previews/12-street-furniture-signage/picnic-table.png",
       "useCase": "Outdoor wooden picnic table with benches"
+    },
+    {
+      "id": "12-street-furniture-signage/food-cart",
+      "name": "Food cart",
+      "category": "STREET FURNITURE & SIGNAGE",
+      "categoryCode": "12",
+      "subcategory": "Street furniture",
+      "status": "todo",
+      "model": "12-street-furniture-signage/food-cart.glb",
+      "source": "12-street-furniture-signage/sources/food-cart.bbmodel",
+      "preview": "previews/12-street-furniture-signage/food-cart.png",
+      "useCase": "Street food vendor cart with awning and wheels"
+    },
+    {
+      "id": "12-street-furniture-signage/atm",
+      "name": "ATM",
+      "category": "STREET FURNITURE & SIGNAGE",
+      "categoryCode": "12",
+      "subcategory": "Street furniture",
+      "status": "todo",
+      "model": "12-street-furniture-signage/atm.glb",
+      "source": "12-street-furniture-signage/sources/atm.bbmodel",
+      "preview": "previews/12-street-furniture-signage/atm.png",
+      "useCase": "Wall-side cash dispenser machine"
+    },
+    {
+      "id": "12-street-furniture-signage/ev-charging-station",
+      "name": "EV charging station",
+      "category": "STREET FURNITURE & SIGNAGE",
+      "categoryCode": "12",
+      "subcategory": "Street furniture",
+      "status": "todo",
+      "model": "12-street-furniture-signage/ev-charging-station.glb",
+      "source": "12-street-furniture-signage/sources/ev-charging-station.bbmodel",
+      "preview": "previews/12-street-furniture-signage/ev-charging-station.png",
+      "useCase": "Electric vehicle charging post with charging cable"
     },
     {
       "id": "13-furniture/wooden-table",
@@ -6733,6 +7129,18 @@
       "useCase": "Floor office printer"
     },
     {
+      "id": "13-furniture/piano",
+      "name": "Piano",
+      "category": "FURNITURE",
+      "categoryCode": "13",
+      "subcategory": "Office and decor",
+      "status": "todo",
+      "model": "13-furniture/piano.glb",
+      "source": "13-furniture/sources/piano.bbmodel",
+      "preview": "previews/13-furniture/piano.png",
+      "useCase": "Upright piano with keyboard and stool"
+    },
+    {
       "id": "14-industrial-equipment/vertical-storage-tank",
       "name": "Vertical storage tank",
       "category": "INDUSTRIAL EQUIPMENT",
@@ -7273,6 +7681,18 @@
       "useCase": "Large woven bulk material bag"
     },
     {
+      "id": "14-industrial-equipment/oil-pumpjack",
+      "name": "Oil pumpjack",
+      "category": "INDUSTRIAL EQUIPMENT",
+      "categoryCode": "14",
+      "subcategory": "Production and handling",
+      "status": "todo",
+      "model": "14-industrial-equipment/oil-pumpjack.glb",
+      "source": "14-industrial-equipment/sources/oil-pumpjack.bbmodel",
+      "preview": "previews/14-industrial-equipment/oil-pumpjack.png",
+      "useCase": "Nodding-donkey oil well pumpjack"
+    },
+    {
       "id": "15-military-props/sandbag-wall-segment",
       "name": "Sandbag wall segment",
       "category": "MILITARY PROPS",
@@ -7547,6 +7967,18 @@
       "source": "15-military-props/sources/field-stretcher.bbmodel",
       "preview": "previews/15-military-props/field-stretcher.png",
       "useCase": "Folding field stretcher"
+    },
+    {
+      "id": "15-military-props/field-latrine",
+      "name": "Field latrine",
+      "category": "MILITARY PROPS",
+      "categoryCode": "15",
+      "subcategory": "Tents and shelter",
+      "status": "todo",
+      "model": "15-military-props/field-latrine.glb",
+      "source": "15-military-props/sources/field-latrine.bbmodel",
+      "preview": "previews/15-military-props/field-latrine.png",
+      "useCase": "Wooden and canvas field latrine screen for camps"
     },
     {
       "id": "15-military-props/ammo-crate",
@@ -7871,6 +8303,18 @@
       "source": "16-destruction-debris/sources/ruined-stairway.bbmodel",
       "preview": "previews/16-destruction-debris/ruined-stairway.png",
       "useCase": "Broken staircase fragment"
+    },
+    {
+      "id": "16-destruction-debris/collapsed-tunnel-entrance",
+      "name": "Collapsed tunnel entrance",
+      "category": "DESTRUCTION & DEBRIS",
+      "categoryCode": "16",
+      "subcategory": "Structural damage",
+      "status": "todo",
+      "model": "16-destruction-debris/collapsed-tunnel-entrance.glb",
+      "source": "16-destruction-debris/sources/collapsed-tunnel-entrance.bbmodel",
+      "preview": "previews/16-destruction-debris/collapsed-tunnel-entrance.png",
+      "useCase": "Caved-in tunnel portal blocked with rubble"
     },
     {
       "id": "16-destruction-debris/car-wreck",
@@ -8317,6 +8761,18 @@
       "useCase": "Hand oil can"
     },
     {
+      "id": "17-environment-props/burning-barrel",
+      "name": "Burning barrel",
+      "category": "ENVIRONMENT PROPS & CLUTTER",
+      "categoryCode": "17",
+      "subcategory": "Containers and storage",
+      "status": "todo",
+      "model": "17-environment-props/burning-barrel.glb",
+      "source": "17-environment-props/sources/burning-barrel.bbmodel",
+      "preview": "previews/17-environment-props/burning-barrel.png",
+      "useCase": "Campfire barrel with glowing embers for camp scenes"
+    },
+    {
       "id": "17-environment-props/garbage-bag",
       "name": "Garbage bag",
       "category": "ENVIRONMENT PROPS & CLUTTER",
@@ -8545,6 +9001,18 @@
       "useCase": "Pile of loose gravel"
     },
     {
+      "id": "17-environment-props/folding-ladder",
+      "name": "Folding ladder",
+      "category": "ENVIRONMENT PROPS & CLUTTER",
+      "categoryCode": "17",
+      "subcategory": "Roadside and garden clutter",
+      "status": "todo",
+      "model": "17-environment-props/folding-ladder.glb",
+      "source": "17-environment-props/sources/folding-ladder.bbmodel",
+      "preview": "previews/17-environment-props/folding-ladder.png",
+      "useCase": "Folded step ladder leaning for utility clutter"
+    },
+    {
       "id": "17-environment-props/shopping-cart",
       "name": "Shopping cart",
       "category": "ENVIRONMENT PROPS & CLUTTER",
@@ -8699,6 +9167,18 @@
       "source": "18-water-coastal/sources/floating-platform.bbmodel",
       "preview": "previews/18-water-coastal/floating-platform.png",
       "useCase": "Floating work platform with railing"
+    },
+    {
+      "id": "18-water-coastal/harbour-crane",
+      "name": "Harbour crane",
+      "category": "WATER & COASTAL OBJECTS",
+      "categoryCode": "18",
+      "subcategory": "Docks and piers",
+      "status": "todo",
+      "model": "18-water-coastal/harbour-crane.glb",
+      "source": "18-water-coastal/sources/harbour-crane.bbmodel",
+      "preview": "previews/18-water-coastal/harbour-crane.png",
+      "useCase": "Dockside harbour crane for quays and ports"
     },
     {
       "id": "18-water-coastal/mooring-post",
