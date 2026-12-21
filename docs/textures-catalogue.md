@@ -21,7 +21,7 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 
 | Category           | Done | Total |
 | ------------------ | ---- | ----- |
-| TERRAIN            | 0    | 30    |
+| TERRAIN            | 6    | 30    |
 | CONCRETE MASONRY   | 0    | 27    |
 | WOOD               | 0    | 18    |
 | METALS             | 0    | 24    |
@@ -39,12 +39,12 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 
 ## TERRAIN
 
-- [ ] Green grass — `01-terrain/green-grass.png`
-- [ ] Dry grass — `01-terrain/dry-grass.png`
-- [ ] Dark grass — `01-terrain/dark-grass.png`
-- [ ] Natural soil — `01-terrain/natural-soil.png`
-- [ ] Dry soil — `01-terrain/dry-soil.png`
-- [ ] Wet soil — `01-terrain/wet-soil.png`
+- [x] Green grass — `01-terrain/green-grass.png`
+- [x] Dry grass — `01-terrain/dry-grass.png`
+- [x] Dark grass — `01-terrain/dark-grass.png`
+- [x] Natural soil — `01-terrain/natural-soil.png`
+- [x] Dry soil — `01-terrain/dry-soil.png`
+- [x] Wet soil — `01-terrain/wet-soil.png`
 - [ ] Cracked soil — `01-terrain/cracked-soil.png`
 - [ ] Mud — `01-terrain/mud.png`
 - [ ] Light sand — `01-terrain/light-sand.png`
@@ -377,3 +377,18 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 - [ ] Opacity Map — `technical-maps/opacity-map.png`
 
 Technical maps are not required for every texture: produce them only if the rendering pipeline supports them and they bring a real benefit.
+
+## Production notes
+
+- Session 1 (2026-12-21): 6 textures produced, 280 remaining. Next catalogue
+  item: Cracked soil (`01-terrain/cracked-soil.png`).
+  - Green grass, Dry grass, Dark grass, Natural soil, Dry soil, Wet soil.
+  - Method: each texture is created in Blockbench through its MCP server
+    (`create_texture` at 128×128 px, then `paint_texture` with absolute pixel
+    operations) and read back with `get_texture` to export the PNG. The pixel
+    patterns are designed procedurally (deterministic, tileable) and painted
+    pixel-exactly onto the Blockbench canvas; no PNG is imported into
+    Blockbench.
+  - Verification: 128×128 px opaque PNG, 6–7 colour palette, pixels compared
+    with the painted pattern, wrap-around seam compared with interior
+    neighbours (no visible edge).
