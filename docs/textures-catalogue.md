@@ -22,8 +22,8 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 | Category           | Done | Total |
 | ------------------ | ---- | ----- |
 | TERRAIN            | 30   | 30    |
-| CONCRETE MASONRY   | 24   | 27    |
-| WOOD               | 0    | 18    |
+| CONCRETE MASONRY   | 27   | 27    |
+| WOOD               | 9    | 18    |
 | METALS             | 0    | 24    |
 | ROADS URBAN        | 0    | 21    |
 | VEGETATION         | 0    | 21    |
@@ -96,21 +96,21 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 - [x] Old stone — `02-concrete-masonry/old-stone.png`
 - [x] Cracked stone — `02-concrete-masonry/cracked-stone.png`
 - [x] Mortar — `02-concrete-masonry/mortar.png`
-- [ ] Wall render — `02-concrete-masonry/wall-render.png`
-- [ ] Plaster — `02-concrete-masonry/plaster.png`
-- [ ] Roughcast — `02-concrete-masonry/roughcast.png`
+- [x] Wall render — `02-concrete-masonry/wall-render.png`
+- [x] Plaster — `02-concrete-masonry/plaster.png`
+- [x] Roughcast — `02-concrete-masonry/roughcast.png`
 
 ## WOOD
 
-- [ ] Light wood — `03-wood/light-wood.png`
-- [ ] Dark wood — `03-wood/dark-wood.png`
-- [ ] Natural wood — `03-wood/natural-wood.png`
-- [ ] Raw wood — `03-wood/raw-wood.png`
-- [ ] Varnished wood — `03-wood/varnished-wood.png`
-- [ ] Painted wood — `03-wood/painted-wood.png`
-- [ ] Weathered wood — `03-wood/weathered-wood.png`
-- [ ] Wet wood — `03-wood/wet-wood.png`
-- [ ] Rotten wood — `03-wood/rotten-wood.png`
+- [x] Light wood — `03-wood/light-wood.png`
+- [x] Dark wood — `03-wood/dark-wood.png`
+- [x] Natural wood — `03-wood/natural-wood.png`
+- [x] Raw wood — `03-wood/raw-wood.png`
+- [x] Varnished wood — `03-wood/varnished-wood.png`
+- [x] Painted wood — `03-wood/painted-wood.png`
+- [x] Weathered wood — `03-wood/weathered-wood.png`
+- [x] Wet wood — `03-wood/wet-wood.png`
+- [x] Rotten wood — `03-wood/rotten-wood.png`
 - [ ] Burnt wood — `03-wood/burnt-wood.png`
 - [ ] Cracked wood — `03-wood/cracked-wood.png`
 - [ ] Scratched wood — `03-wood/scratched-wood.png`
@@ -560,6 +560,41 @@ Technical maps are not required for every texture: produce them only if the rend
     crossed by a wandering main crack with three branches and chipped edges.
     Mortar = stretched fbm render body with fine sand-grain pits, pale specks
     and short trowel ridge strokes.
+  - Verification: 128×128 px, opaque RGBA PNG, 7 colours each, wrap-around
+    seam difference at or below the interior neighbour difference on both
+    axes, and every exported pixel compared with the painted pattern
+    (0 mismatch).
+
+- Session 8 (2026-12-21): 12 textures produced, 208 remaining. CONCRETE MASONRY
+  27/27 complete, WOOD 9/18. Next catalogue item: Burnt wood
+  (`03-wood/burnt-wood.png`).
+  - Wall render, Plaster, Roughcast, Light wood, Dark wood, Natural wood, Raw
+    wood, Varnished wood, Painted wood, Weathered wood, Wet wood, Rotten wood —
+    the last three CONCRETE MASONRY entries then the first nine WOOD entries, in
+    catalogue order.
+  - Method: same pipeline as Session 3–7 through the Blockbench MCP server
+    (`https://blockbench-mcp-bloop.gaetanhus.fr/mcp`, streamable HTTP,
+    Blockbench 5.2.4, MCP server 0.5.0): `create_texture` at 128×128 px,
+    `paint_texture` with absolute pixel operations (run-length rectangles),
+    then `get_texture` to read the canvas back and export its PNG. No PNG is
+    imported into Blockbench.
+  - Recipes: Wall render = warm light-grey fbm body with low-frequency warped
+    trowel sweeps and fine grain. Plaster = cream off-white low-contrast body
+    with fine mottling and sparse clustered shallow pits. Roughcast = pebbled
+    surface built from three octaves of lumpy fbm, recessed gaps between
+    lumps. Light wood = vertical meandering grain (10 dark grain lines) over
+    stretched fbm streaks in pale tan. Dark wood = same grain engine with 12
+    finer lines and a deep brown palette. Natural wood = vertical grain with
+    two wrapped knot rosettes (rings around a darker core). Raw wood = rough
+    sawn stock: wide torn grain bands, torn dark fibre tears, coarse detail.
+    Varnished wood = smoother 8-line grain, low-contrast amber body with warm
+    sheen highlights. Painted wood = sage-green paint field with two-scale
+    mottling and about 4.5% chips revealing two bare wood tones. Weathered wood
+    = silvered grey meandering grain with deep vertical splits and bleached
+    ridges. Wet wood = dark saturated grain with soaked patches and sparse
+    bright specular glints along the grain. Rotten wood = brown grain with
+    dark decayed cavities and two-tone moss patches over one fifth of the
+    surface.
   - Verification: 128×128 px, opaque RGBA PNG, 7 colours each, wrap-around
     seam difference at or below the interior neighbour difference on both
     axes, and every exported pixel compared with the painted pattern
