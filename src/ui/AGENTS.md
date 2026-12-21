@@ -30,9 +30,11 @@ The UI is a thin presentation layer: it renders what the game publishes and send
 
 ## French player-facing text
 
+Visible to the player = French, invisible to the player = English (see the Language rules in `/AGENTS.md`).
+
 - Every string a player can read is in French: labels, buttons, menu entries, HUD values with units, banners, prompts, dialogs, tooltips, `alt` and `aria-label` attributes, `<title>`.
 - The existing wording of the legacy game is the reference: keep the same French labels, prompts and end messages unless a task asks for a wording change.
-- Developer-facing content stays in English: file names, identifiers, comments, prop names, CSS classes, `data-*` attributes, console warnings.
+- Everything else stays in English: file names, identifiers, comments, prop names, CSS classes, `data-*` attributes, console warnings, test names. No French file name, folder or path.
 - Keep the copy close to its screen (constants at the top of the screen file or a screen-local object, or a hook returning already-worded items) instead of scattering strings inside gameplay systems. Never read gameplay text from `src/game/`.
 - Numbers are formatted for French display (`Intl.NumberFormat('fr-FR')`) when shown to the player.
 

@@ -2,6 +2,8 @@
 
 Scoped rules for entities. They complete `/AGENTS.md` and `src/game/AGENTS.md` and never override them.
 
+Entities are invisible to the player: every class name, file name, identifier, comment and log here is in English and files are kebab-case (see the Language rules in `/AGENTS.md`).
+
 An entity is a thing that exists in the world: it has an identity, state and a lifecycle. Entities hold state and the rules attached to that state; systems decide what happens across entities and call into them.
 
 ## Entity identity and lifecycle

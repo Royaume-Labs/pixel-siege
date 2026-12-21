@@ -9,6 +9,16 @@ Permanent development rules for every agent working on this repository. Read thi
 
 Scoped files add domain detail to these rules; they never contradict them. When two instructions seem to conflict, the root file wins unless the scoped file is strictly more specific about its own domain.
 
+## Language rules
+
+One rule decides the language of everything in this repository: **visible to the player = French, invisible to the player = English.**
+
+- Issues, pull requests (title, description, review comments), commit messages, branch names and any writing on GitHub: English.
+- Code, identifiers, comments, documentation, test names, developer logs and error messages: English.
+- Files, directories, paths, asset folders, slugs and categories: English, kebab-case, ASCII (`textures-catalogue.md`, `public/assets/textures/01-terrain/green-grass.png`). No French path or file name anywhere, `public/` included.
+- Everything a player can read (labels, buttons, HUD, prompts, dialogs, tooltips, `<title>`, `alt`, `aria-label`): French, following the legacy wording unless a task asks for a change. See `src/ui/AGENTS.md`.
+- The only exception is a task that explicitly states otherwise for a specific item.
+
 ## Project
 
 Pixel Siege 3D is a 3D pixel-art arena shooter: ten waves, twelve weapons, five enemy types, twelve mods, supply chests, pickups, weather and world events. The game is being migrated from a single-file legacy implementation to a modular architecture.
@@ -62,7 +72,7 @@ Empty directories are tracked with a `.gitkeep` file. Do not leave dead modules 
 
 ## Naming conventions
 
-- Files and directories: kebab-case only (`game-loop.js`, `event-bus.js`, `enemy-ai-system.js`, `model-factory.js`, `menu-screen.jsx`).
+- Files and directories: English, kebab-case only (`game-loop.js`, `event-bus.js`, `enemy-ai-system.js`, `model-factory.js`, `menu-screen.jsx`).
 - Classes: PascalCase, in English (`Player`, `EnemyAiSystem`).
 - Functions, methods and variables: camelCase, in English.
 - Constants: UPPER_SNAKE_CASE (`MAX_HEALTH`).
@@ -150,8 +160,8 @@ Tests run with Vitest (`npm test`) in a Node environment by default, because gam
 
 ## Localization rules
 
-1. All player-facing text must be in French.
-2. Developer-facing code, comments and identifiers must remain in English.
+1. Visible to the player = French. Invisible to the player = English (see Language rules).
+2. All player-facing text must be in French; issues, pull requests, code, comments, identifiers, paths and file names must remain in English.
 3. Avoid hardcoding UI text throughout gameplay systems: gameplay emits state and events, the UI owns the wording.
 4. Keep localization concerns separate from game logic.
 

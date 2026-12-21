@@ -2,6 +2,8 @@
 
 Scoped rules for gameplay systems. They complete `/AGENTS.md` and `src/game/AGENTS.md` and never override them.
 
+Systems are invisible to the player: class names, file names, identifiers, comments, logs and event names are in English, files and events in kebab-case (see the Language rules in `/AGENTS.md`). No French string belongs in this layer.
+
 A system owns one cross-entity behavior and runs it every frame. It is a small class with a constructor that receives its dependencies, an `update(dt)` method and, when needed, `reset()` and `dispose()`.
 
 ## Single-responsibility system design
