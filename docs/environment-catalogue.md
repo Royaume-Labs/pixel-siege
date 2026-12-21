@@ -52,45 +52,6 @@ the tracking issue shows it next to the preview, the name and the status.
 | 16. DESTRUCTION & DEBRIS               | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER        | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS            | 0    | 25    | 0.0%     |
-<<<<<<< HEAD
-| 01. MODULAR ARCHITECTURE               | 16   | 63    | 25.4%    |
-| 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 48    | 0.0%     |
-| 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 48    | 0.0%     |
-| 04. INTERIORS                          | 0    | 40    | 0.0%     |
-| 05. VEGETATION — TREES & SHRUBS        | 0    | 38    | 0.0%     |
-| 06. VEGETATION — GROUND COVER & PLANTS | 0    | 32    | 0.0%     |
-| 07. ROCKS & TERRAIN FEATURES           | 1    | 37    | 2.7%     |
-| 08. ANIMALS & BIRDS                    | 1    | 39    | 2.6%     |
-| 09. VEHICLES — MILITARY                | 0    | 26    | 0.0%     |
-| 10. VEHICLES — CIVILIAN                | 0    | 45    | 0.0%     |
-| 11. INFRASTRUCTURE                     | 0    | 50    | 0.0%     |
-| 12. STREET FURNITURE & SIGNAGE         | 0    | 29    | 0.0%     |
-| 13. FURNITURE                          | 0    | 55    | 0.0%     |
-| 14. INDUSTRIAL EQUIPMENT               | 0    | 45    | 0.0%     |
-| 15. MILITARY PROPS                     | 0    | 35    | 0.0%     |
-| 16. DESTRUCTION & DEBRIS               | 0    | 39    | 0.0%     |
-| 17. ENVIRONMENT PROPS & CLUTTER        | 0    | 37    | 0.0%     |
-| 18. WATER & COASTAL OBJECTS            | 0    | 24    | 0.0%     |
-=======
-| 01. MODULAR ARCHITECTURE               | 14   | 66    | 21.2%    |
-| 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 51    | 0.0%     |
-| 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 51    | 0.0%     |
-| 04. INTERIORS                          | 0    | 42    | 0.0%     |
-| 05. VEGETATION — TREES & SHRUBS        | 0    | 41    | 0.0%     |
-| 06. VEGETATION — GROUND COVER & PLANTS | 0    | 35    | 0.0%     |
-| 07. ROCKS & TERRAIN FEATURES           | 1    | 39    | 2.6%     |
-| 08. ANIMALS & BIRDS                    | 1    | 43    | 2.3%     |
-| 09. VEHICLES — MILITARY                | 0    | 28    | 0.0%     |
-| 10. VEHICLES — CIVILIAN                | 0    | 47    | 0.0%     |
-| 11. INFRASTRUCTURE                     | 0    | 53    | 0.0%     |
-| 12. STREET FURNITURE & SIGNAGE         | 0    | 32    | 0.0%     |
-| 13. FURNITURE                          | 0    | 56    | 0.0%     |
-| 14. INDUSTRIAL EQUIPMENT               | 0    | 46    | 0.0%     |
-| 15. MILITARY PROPS                     | 0    | 36    | 0.0%     |
-| 16. DESTRUCTION & DEBRIS               | 0    | 40    | 0.0%     |
-| 17. ENVIRONMENT PROPS & CLUTTER        | 0    | 39    | 0.0%     |
-| 18. WATER & COASTAL OBJECTS            | 0    | 25    | 0.0%     |
->>>>>>> fa9b321 (docs(environment): add 39 requested entries and scattered fossil bones to the catalogue)
 
 ## Production notes
 
