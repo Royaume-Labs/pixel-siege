@@ -65,7 +65,9 @@ Blockbench MCP cannot perform a required operation, report the exact
 limitation instead of claiming success. Do not substitute an externally
 generated image for native Blockbench creation, not even as a stopgap: an
 external fallback is allowed only after explicit approval from the project
-owner. ## Blockbench MCP access
+owner.
+
+## Blockbench MCP access
 
 The Blockbench MCP server runs at `https://blockbench-mcp-bloop.gaetanhus.fr/mcp`
 (HTTP streamable transport, not SSE) and is the official production tool for
