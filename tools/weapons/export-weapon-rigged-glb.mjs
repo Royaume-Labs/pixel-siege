@@ -839,6 +839,14 @@ export function exportWeaponRiggedGlb({
 
   // --- assemble ------------------------------------------------------------
 
+  // The inverse bind matrices have to be appended to the binary chunk before
+  // it is serialised, otherwise the skin accessor points past the end of the
+  // buffer (and the loader gets no bind matrices at all).
+  const inverseBindMatrices = writer.addAccessor(rig.inverseBindMatrices, {
+    componentType: 5126,
+    type: 'MAT4',
+    count: rig.bones.length,
+  })
   const binary = writer.toBuffer()
   const gltf = {
     asset: {
@@ -860,11 +868,7 @@ export function exportWeaponRiggedGlb({
         name: `${slug}-skin`,
         joints: rig.bones.map((bone) => boneIndexByName.get(bone.name)),
         skeleton: boneRoot,
-        inverseBindMatrices: writer.addAccessor(rig.inverseBindMatrices, {
-          componentType: 5126,
-          type: 'MAT4',
-          count: rig.bones.length,
-        }),
+        inverseBindMatrices,
       },
     ],
     materials: materialsList,
