@@ -21,7 +21,7 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 
 | Category           | Done | Total |
 | ------------------ | ---- | ----- |
-| TERRAIN            | 12   | 30    |
+| TERRAIN            | 18   | 30    |
 | CONCRETE MASONRY   | 0    | 27    |
 | WOOD               | 0    | 18    |
 | METALS             | 0    | 24    |
@@ -51,12 +51,12 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 - [x] Dark sand — `01-terrain/dark-sand.png`
 - [x] Wet sand — `01-terrain/wet-sand.png`
 - [x] Fine gravel — `01-terrain/fine-gravel.png`
-- [ ] Coarse gravel — `01-terrain/coarse-gravel.png`
-- [ ] Grey rock — `01-terrain/grey-rock.png`
-- [ ] Dark rock — `01-terrain/dark-rock.png`
-- [ ] Volcanic rock — `01-terrain/volcanic-rock.png`
-- [ ] Limestone — `01-terrain/limestone.png`
-- [ ] Eroded stone — `01-terrain/eroded-stone.png`
+- [x] Coarse gravel — `01-terrain/coarse-gravel.png`
+- [x] Grey rock — `01-terrain/grey-rock.png`
+- [x] Dark rock — `01-terrain/dark-rock.png`
+- [x] Volcanic rock — `01-terrain/volcanic-rock.png`
+- [x] Limestone — `01-terrain/limestone.png`
+- [x] Eroded stone — `01-terrain/eroded-stone.png`
 - [ ] Forest floor — `01-terrain/forest-floor.png`
 - [ ] Leaf-covered ground — `01-terrain/leaf-covered-ground.png`
 - [ ] Swampy ground — `01-terrain/swampy-ground.png`
@@ -428,3 +428,31 @@ Technical maps are not required for every texture: produce them only if the rend
     luminance spread in the range of the Session 1 textures, wrap-around seam
     difference at or below the interior neighbour difference on both axes, and
     every exported pixel compared with the painted pattern (0 mismatch).
+
+- Session 4 (2026-12-21): 6 textures produced, 268 remaining. Next catalogue
+  item: Forest floor (`01-terrain/forest-floor.png`).
+  - Coarse gravel, Grey rock, Dark rock, Volcanic rock, Limestone, Eroded
+    stone — the six terrain entries that follow Fine gravel in catalogue order.
+  - Method: same pipeline as Session 3 through the Blockbench MCP server
+    (`https://blockbench-mcp-bloop.gaetanhus.fr/mcp`, streamable HTTP,
+    Blockbench 5.2.4, MCP server 0.5.0): `create_texture` at 128×128 px,
+    `paint_texture` with absolute pixel operations (single pixels and
+    run-length rectangles), then `get_texture` to read the canvas back and
+    export its PNG. No PNG is imported into Blockbench.
+  - Recipes: Coarse gravel = 11×11 jittered Worley stones with an octile
+    distance (chunky angular pebbles about twice the size of Fine gravel),
+    dark gaps (`#4a453c`), per-stone tone, darker inner rim, lighter core and
+    rare quartz chips. Grey rock = 5×5 angular Voronoi plates, dark cracks
+    (`#34373a`), one-step eroded shoulders, tonal fbm mottling per plate and
+    grain speckles. Dark rock = 4×4 basalt plates with wide dark cracks
+    (`#151719`), hard tonal steps, hairline fractures and sparse highlights.
+    Volcanic rock = warm charcoal fbm body, 9×9 vesicle pits with raised rims,
+    thin rust veins (`#604836`/`#82472a`). Limestone = wavy sedimentary
+    bedding (6 and 13 cycles, noise-warped), darker bedding seams, grain
+    speckles and tiny shell flecks on a pale buff palette. Eroded stone =
+    weathered warm-grey layers with worn ridges, 13×13 erosion pits and
+    pitting speckles.
+  - Verification: 128×128 px, opaque RGBA PNG, 6–7 colours, colour shares in
+    the range of the Session 1–3 textures, wrap-around seam difference inside
+    the normal distribution of interior neighbour differences on both axes,
+    and every exported pixel compared with the painted pattern (0 mismatch).
