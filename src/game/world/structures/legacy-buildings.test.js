@@ -25,7 +25,11 @@ const EXPECTED = {
     wallThickness: 0.55,
     tiles: { width: [8, 10], depth: [7, 9] },
     height: [5, 5],
-    roof: { expand: 0.6, thickness: 0.3 },
+    roof: {
+      expand: 0.6,
+      thickness: 0.3,
+      bands: { strip: 1.9, middle: 1.2, overhang: 0.25 },
+    },
     chests: [2, 3, 2.4],
     nominalTiles: [9, 8],
   },
@@ -146,10 +150,18 @@ describe('legacy building definitions', () => {
 
       if (expected.roof === null) {
         expect(definition.structural.roof).toBeUndefined()
-      } else {
+      } else if (expected.roof.bands === undefined) {
         expect(definition.structural.roof).toEqual({
           expand: { width: expected.roof.expand, depth: expected.roof.expand },
           thickness: expected.roof.thickness,
+        })
+      } else {
+        // Warehouse skylight bands: the expand only grows the width, the band
+        // depths come from the legacy strip / middle / overhang values.
+        expect(definition.structural.roof).toEqual({
+          expand: { width: expected.roof.expand },
+          thickness: expected.roof.thickness,
+          bands: expected.roof.bands,
         })
       }
     }

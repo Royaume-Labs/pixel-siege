@@ -14,9 +14,10 @@ import { StructureRegistry } from './structure-registry.js'
  * - `generation.placement.height` is the legacy wall height roll (`H`);
  * - `generation.placement.inset` is the legacy `wT * T - 1.2` body inset;
  * - `wallThickness` is the legacy wall thickness (`th`);
- * - `structural.roof` is the legacy solid roof slab (`kind: 'roof'`,
- *   `map: false`, `expand` over the body and `thickness` in world units) ; the
- *   ruin has no roof;
+ * - `structural.roof` is the legacy solid roof (`kind: 'roof'`, `map: false`):
+ *   one slab with `expand` over the body and `thickness` in world units, or
+ *   the warehouse `bands` (skylight strips) with the same expand and
+ *   thickness; the ruin has no roof;
  * - `generation.placement.chestSpots` is the legacy chest spot roll (`inside:
  *   true`, `inset` from the body edge);
  * - `dimensions` / `footprint` are the nominal size of the middle of the
@@ -100,7 +101,14 @@ export const LEGACY_BUILDING_DEFINITIONS = Object.freeze([
     footprint: tileFootprint(9, 8),
     modules: [{ kind: 'pillar', size: 0.7, offset: 0.24 }],
     wallThickness: 0.55,
-    structural: { roof: roof(0.6, 0.3) },
+    structural: {
+      // Legacy skylight bands: three strips instead of one roof slab.
+      roof: {
+        expand: { width: 0.6 },
+        thickness: 0.3,
+        bands: { strip: 1.9, middle: 1.2, overhang: 0.25 },
+      },
+    },
     metadata: { legacyKind: 'warehouse' },
     generation: {
       weight: 2,
@@ -136,6 +144,17 @@ export const LEGACY_BUILDING_DEFINITIONS = Object.freeze([
         doorWidth: 2,
         doorHeight: 2.3,
         door: { min: 1.5, margin: 1.5 },
+      },
+      {
+        // Second partition standing along Z in the north half, rolled only
+        // when the body is deeper than 12 units (legacy `if(d>12)`).
+        kind: 'cross-partition',
+        minDepth: 12,
+        chance: 0.5,
+        offset: 0.18,
+        thicknessRatio: 0.7,
+        shrink: 2.5,
+        door: { start: 0.8, end: 2.5, height: 2.3 },
       },
     ],
     wallThickness: 0.5,

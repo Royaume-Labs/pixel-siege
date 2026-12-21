@@ -386,31 +386,48 @@ describe('WorldGenerator', () => {
     })
 
     it('never reuses an id for a structure shifted by a registry change', () => {
-      const base = createLegacyGenerator().generate('ROYAUME')
       const registry = createLegacyStructureRegistry()
       registry.register(customDefinition('shed', { weight: 2 }))
-      const shifted = new WorldGenerator({ registry }).generate('ROYAUME')
-
-      expect(
-        shifted.structures.some((entry) => entry.definitionId === 'shed'),
-      ).toBe(true)
-      const baseById = new Map(
-        base.structures.map((entry) => [entry.id, entry]),
-      )
-      const ids = new Set(shifted.structures.map((entry) => entry.id))
-      expect(ids.size).toBe(shifted.structures.length)
+      const shiftedGenerator = new WorldGenerator({ registry })
       let reused = 0
-      for (const structure of shifted.structures) {
-        const previous = baseById.get(structure.id)
-        if (previous === undefined) continue
-        reused += 1
-        expect(structure.definitionId).toBe(previous.definitionId)
-        expect(structure.position).toEqual(previous.position)
+      let picked = 0
+      const seeds = [
+        'ROYAUME',
+        'ALPHA',
+        'SIEGE',
+        'NEON',
+        'TOXIC',
+        'BOREAL',
+        'RUINS',
+        'FROST',
+      ]
+      for (const seed of seeds) {
+        const base = createLegacyGenerator().generate(seed)
+        const shifted = shiftedGenerator.generate(seed)
+
+        if (shifted.structures.some((entry) => entry.definitionId === 'shed')) {
+          picked += 1
+        }
+        const baseById = new Map(
+          base.structures.map((entry) => [entry.id, entry]),
+        )
+        const ids = new Set(shifted.structures.map((entry) => entry.id))
+        expect(ids.size).toBe(shifted.structures.length)
+        for (const structure of shifted.structures) {
+          const previous = baseById.get(structure.id)
+          if (previous === undefined) continue
+          reused += 1
+          expect(structure.definitionId).toBe(previous.definitionId)
+          expect(structure.position).toEqual(previous.position)
+        }
       }
+      // An id may only be shared with the same structure in the unshifted
+      // world, and the shift must actually leave some structures untouched.
+      expect(picked).toBeGreaterThan(0)
       expect(reused).toBeGreaterThan(0)
     })
 
-    it('builds wall and roof colliders from the definition values', () => {
+    it('builds wall, decor and roof colliders from the definition values', () => {
       const generator = createLegacyGenerator()
       const registry = createLegacyStructureRegistry()
       const generation = generator.generate('ROYAUME')
@@ -418,36 +435,52 @@ describe('WorldGenerator', () => {
 
       for (const structure of generation.structures) {
         const definition = registry.get(structure.definitionId)
-        const hasRoof = definition.structural.roof !== undefined
+        const roofSpec = definition.structural.roof
         const walls = structure.colliders.filter(
           (collider) => collider.kind === 'wall',
         )
-        const roofs = structure.colliders.filter(
-          (collider) => collider.kind === 'roof',
-        )
-        expect(roofs.length).toBe(hasRoof ? 1 : 0)
-        expect(structure.colliders.length).toBe(walls.length + roofs.length)
         expect(walls.length).toBeGreaterThanOrEqual(4)
 
+        // Outer walls, interior partitions, pillars and columns are all
+        // wall-kind colliders: their thickness is one of the declared values.
+        const thicknesses = [definition.wallThickness]
+        for (const module of definition.modules ?? []) {
+          if (module.kind === 'partition') thicknesses.push(module.thickness)
+          if (module.kind === 'cross-partition') {
+            thicknesses.push(definition.wallThickness * module.thicknessRatio)
+          }
+          if (module.kind === 'pillar' || module.kind === 'column') {
+            thicknesses.push(module.size)
+          }
+        }
+
         const height = structure.dimensions.height
+        // The legacy ruin column only stands above the wall height.
+        const columnExtra = (definition.modules ?? [])
+          .filter((module) => module.kind === 'column')
+          .reduce((tallest, module) => Math.max(tallest, module.extraHeight), 0)
+        for (const collider of structure.colliders) {
+          expect(flat.has(collider)).toBe(true)
+          expect(collider.structureId).toBe(structure.id)
+          expect(collider.alive).toBe(true)
+          expect(collider.solid).toBe(true)
+          expect(collider.destructible).toBe(false)
+          expect(collider.explosive).toBe(false)
+          expect(collider.hp).toBe(0)
+          expect(collider.score).toBe(0)
+        }
         for (const wall of walls) {
-          expect(flat.has(wall)).toBe(true)
-          expect(wall.structureId).toBe(structure.id)
-          expect(wall.alive).toBe(true)
-          expect(wall.solid).toBe(true)
           expect(wall.map).toBe(true)
-          expect(wall.destructible).toBe(false)
-          expect(wall.explosive).toBe(false)
-          expect(wall.hp).toBe(0)
-          expect(wall.score).toBe(0)
           expect(wall.miny).toBeGreaterThanOrEqual(0)
-          expect(wall.maxy).toBeLessThanOrEqual(height + 1e-9)
-          const thicknessX = wall.maxx - wall.minx
-          const thicknessZ = wall.maxz - wall.minz
-          const matchesThickness = [thicknessX, thicknessZ].some(
-            (value) => Math.abs(value - definition.wallThickness) < 1e-9,
-          )
-          expect(matchesThickness).toBe(true)
+          expect(wall.maxy).toBeLessThanOrEqual(height + columnExtra + 1e-9)
+          // A wall segment is a long box: one horizontal axis is its declared
+          // thickness (a ruined side can be cut into segments shorter than it).
+          const spans = [wall.maxx - wall.minx, wall.maxz - wall.minz]
+          expect(
+            thicknesses.some((value) =>
+              spans.some((span) => Math.abs(span - value) < 1e-9),
+            ),
+          ).toBe(true)
         }
 
         // Every wall side keeps a full-height segment: openings never remove
@@ -455,18 +488,38 @@ describe('WorldGenerator', () => {
         const fullHeight = walls.filter((wall) => wall.miny === 0)
         expect(fullHeight.length).toBeGreaterThanOrEqual(1)
 
-        if (hasRoof) {
-          const [roof] = roofs
-          const { expand, thickness } = definition.structural.roof
-          expect(roof.map).toBe(false)
-          expect(roof.miny).toBeCloseTo(structure.dimensions.height)
-          expect(roof.maxy).toBeCloseTo(structure.dimensions.height + thickness)
-          expect(roof.maxx - roof.minx).toBeCloseTo(
-            structure.dimensions.width + expand.width,
+        const roofModules = structure.modules.filter(
+          (module) => module.kind === 'roof' || module.kind === 'roof-bands',
+        )
+        expect(roofModules.length).toBe(roofSpec === undefined ? 0 : 1)
+
+        if (roofSpec === undefined) continue
+        const expectedWidth =
+          structure.dimensions.width + (roofSpec.expand.width ?? 0)
+        const slabs = structure.colliders.filter(
+          (collider) =>
+            collider.kind === 'roof' &&
+            Math.abs(collider.maxx - collider.minx - expectedWidth) < 1e-9 &&
+            Math.abs(collider.miny - height) < 1e-9 &&
+            Math.abs(collider.maxy - height - roofSpec.thickness) < 1e-9,
+        )
+        expect(slabs.every((slab) => slab.map === false)).toBe(true)
+        if (roofSpec.bands === undefined) {
+          expect(slabs.length).toBe(1)
+          expect(slabs[0].maxz - slabs[0].minz).toBeCloseTo(
+            structure.dimensions.depth + roofSpec.expand.depth,
           )
-          expect(roof.maxz - roof.minz).toBeCloseTo(
-            structure.dimensions.depth + expand.depth,
-          )
+        } else {
+          // Warehouse skylight strips: strip, narrow middle strip, strip.
+          expect(slabs.length).toBe(3)
+          const depths = slabs
+            .map((slab) => Number((slab.maxz - slab.minz).toFixed(9)))
+            .sort((left, right) => left - right)
+          expect(depths).toEqual([
+            roofSpec.bands.middle,
+            roofSpec.bands.strip,
+            roofSpec.bands.strip,
+          ])
         }
       }
     })
@@ -502,13 +555,17 @@ describe('WorldGenerator', () => {
           }
         }
 
-        // The module layout matches the wall colliders one to one.
+        // Outer wall modules carry the rolled openings; decor wall colliders
+        // (pillars, partitions, columns) are not part of this layout.
         const wallModules = modules.filter((module) => module.kind === 'wall')
-        expect(wallModules.length).toBe(walls.length)
+        expect(wallModules.length).toBeGreaterThanOrEqual(4)
+        expect(walls.length).toBeGreaterThanOrEqual(wallModules.length)
         const hasRoof = definition.structural.roof !== undefined
-        expect(modules.filter((module) => module.kind === 'roof').length).toBe(
-          hasRoof ? 1 : 0,
-        )
+        expect(
+          modules.filter(
+            (module) => module.kind === 'roof' || module.kind === 'roof-bands',
+          ).length,
+        ).toBe(hasRoof ? 1 : 0)
 
         // Each entrance is a door opening, exposed as a mutable access point.
         for (const entrance of structure.entrances) {
@@ -518,6 +575,70 @@ describe('WorldGenerator', () => {
           )
         }
       }
+    })
+
+    it('carries the colliders rolled by the decor modules into the world', () => {
+      const registry = createLegacyStructureRegistry()
+      const generator = new WorldGenerator({ registry })
+      const seen = new Set()
+      const decorColliderCount = (modules) =>
+        modules.reduce((count, module) => {
+          if (module.kind === 'roof-parapet') return count + 4
+          if (
+            [
+              'roof-chimney',
+              'pillar',
+              'partition',
+              'cross-partition',
+              'roof-plot',
+              'rubble',
+              'column',
+            ].includes(module.kind)
+          ) {
+            return count + 1
+          }
+          return count
+        }, 0)
+
+      for (const seed of [
+        'ROYAUME',
+        'ALPHA',
+        'NEON',
+        'TOXIC',
+        'BOREAL',
+        'RUINS',
+      ]) {
+        const generation = generator.generate(seed)
+        for (const structure of generation.structures) {
+          const definition = registry.get(structure.definitionId)
+          const wallModules = structure.modules.filter(
+            (module) => module.kind === 'wall',
+          ).length
+          const roofSpec = definition.structural.roof
+          const roofSlabs =
+            roofSpec === undefined ? 0 : roofSpec.bands === undefined ? 1 : 3
+          const decor = decorColliderCount(structure.modules)
+          const decorModules = structure.modules.filter(
+            (module) =>
+              module.kind !== 'wall' &&
+              module.kind !== 'roof' &&
+              module.kind !== 'roof-bands',
+          )
+          if (decorModules.length > 0) seen.add(structure.definitionId)
+
+          expect(structure.colliders.length).toBe(
+            wallModules + roofSlabs + decor,
+          )
+        }
+      }
+
+      // Every legacy building except the ruin-side-less ones rolled at least
+      // one decor module across those seeds.
+      expect(seen.has('house')).toBe(true)
+      expect(seen.has('warehouse')).toBe(true)
+      expect(seen.has('lab')).toBe(true)
+      expect(seen.has('bunker')).toBe(true)
+      expect(seen.has('tower')).toBe(true)
     })
 
     it('keeps solid four-wall buildings when the definition declares no openings', () => {

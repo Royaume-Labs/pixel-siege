@@ -5,6 +5,8 @@ import {
   createBuildingModules,
   createWallColliders,
   rollOpenings,
+  roofBands,
+  ROOF_KINDS,
 } from './building-modules.js'
 import { readOpeningSpec } from './opening-spec.js'
 import {
@@ -44,7 +46,7 @@ const DEFAULT_BUILDING_COUNT_SPREAD = 3
  * older algorithm is refused instead of being silently rebuilt into another
  * world.
  */
-export const WORLD_GENERATOR_VERSION = 1
+export const WORLD_GENERATOR_VERSION = 2
 
 /** Fields accepted inside a definition's `generation.placement` record. */
 const PLACEMENT_FIELDS = Object.freeze([
@@ -62,6 +64,8 @@ const TILES_FIELDS = Object.freeze(['width', 'depth'])
 const RANGE_FIELDS = Object.freeze(['min', 'max'])
 const CHEST_SPOT_FIELDS = Object.freeze(['min', 'max', 'inset'])
 const ROOF_FIELDS = Object.freeze(['expand', 'thickness'])
+const BAND_ROOF_FIELDS = Object.freeze(['expand', 'thickness', 'bands'])
+const BAND_FIELDS = Object.freeze(['strip', 'middle', 'overhang'])
 const EXPAND_FIELDS = Object.freeze(['width', 'depth'])
 
 const GENERATE_OPTIONS = Object.freeze(['theme'])
@@ -207,42 +211,71 @@ function readPlacement(definition) {
   })
 }
 
+function readRoofExpand(raw, label) {
+  if (raw === undefined || raw === null) {
+    return Object.freeze({ width: 0, depth: 0 })
+  }
+  assertPlainObject(raw, `${label} expand`)
+  assertKnownFields(raw, EXPAND_FIELDS, `${label} expand`)
+  return Object.freeze({
+    width:
+      raw.width === undefined
+        ? 0
+        : readBoundedNumber(raw.width, `${label} expand width`, {
+            minimum: 0,
+          }),
+    depth:
+      raw.depth === undefined
+        ? 0
+        : readBoundedNumber(raw.depth, `${label} expand depth`, {
+            minimum: 0,
+          }),
+  })
+}
+
 /**
- * Read the optional roof slab of a building definition: the legacy roof
- * collider (`kind: 'roof'`, `map: false`, solid) grown by `expand` over the
- * building body. A definition without roof (the ruin) returns null.
+ * Read the optional roof of a building definition: either the legacy single
+ * slab (`{ expand, thickness }`, `kind: 'slab'`) grown by `expand` over the
+ * building body, or the legacy warehouse bands (`{ expand, thickness, bands }`,
+ * `kind: 'bands'`) — the skylight strips of `buildWarehouse` (`strip`, the
+ * narrower `middle` strip, and the `overhang` past the body edge). A definition
+ * without roof (the ruin) returns null.
  */
 function readRoof(definition) {
   const raw = definition.structural.roof
   if (raw === undefined || raw === null) return null
   const label = `Definition "${definition.id}" structural roof`
   assertPlainObject(raw, label)
-  assertKnownFields(raw, ROOF_FIELDS, label)
+  const banded = raw.bands !== undefined && raw.bands !== null
+  assertKnownFields(raw, banded ? BAND_ROOF_FIELDS : ROOF_FIELDS, label)
 
-  let expand = Object.freeze({ width: 0, depth: 0 })
-  if (raw.expand !== undefined && raw.expand !== null) {
-    assertPlainObject(raw.expand, `${label} expand`)
-    assertKnownFields(raw.expand, EXPAND_FIELDS, `${label} expand`)
-    expand = Object.freeze({
-      width:
-        raw.expand.width === undefined
-          ? 0
-          : readBoundedNumber(raw.expand.width, `${label} expand width`, {
-              minimum: 0,
-            }),
-      depth:
-        raw.expand.depth === undefined
-          ? 0
-          : readBoundedNumber(raw.expand.depth, `${label} expand depth`, {
-              minimum: 0,
-            }),
-    })
-  }
+  const expand = readRoofExpand(raw.expand, label)
   const thickness = readBoundedNumber(raw.thickness, `${label} thickness`, {
     minimum: 0,
     exclusiveMinimum: true,
   })
-  return Object.freeze({ expand, thickness })
+  if (!banded) {
+    return Object.freeze({ kind: ROOF_KINDS.SLAB, expand, thickness })
+  }
+
+  assertPlainObject(raw.bands, `${label} bands`)
+  assertKnownFields(raw.bands, BAND_FIELDS, `${label} bands`)
+  return Object.freeze({
+    kind: ROOF_KINDS.BANDS,
+    expand,
+    thickness,
+    strip: readBoundedNumber(raw.bands.strip, `${label} bands strip`, {
+      minimum: 0,
+      exclusiveMinimum: true,
+    }),
+    middle: readBoundedNumber(raw.bands.middle, `${label} bands middle`, {
+      minimum: 0,
+      exclusiveMinimum: true,
+    }),
+    overhang: readBoundedNumber(raw.bands.overhang, `${label} bands overhang`, {
+      minimum: 0,
+    }),
+  })
 }
 
 /** Read the selection weight of a definition; weight 0 means never picked. */
@@ -428,10 +461,9 @@ function pickDefinition(entries, rng) {
   return entries[entries.length - 1]
 }
 
-function createRoofCollider(definition, roof, bounds) {
-  const { id, x, z, width, height, depth } = bounds
+function roofSlabCollider(roof, bounds, z, slabDepth) {
+  const { id, x, width, height } = bounds
   const growX = roof.expand.width / 2
-  const growZ = roof.expand.depth / 2
   return {
     kind: 'roof',
     map: false,
@@ -440,8 +472,8 @@ function createRoofCollider(definition, roof, bounds) {
     maxx: x + width / 2 + growX,
     miny: height,
     maxy: height + roof.thickness,
-    minz: z - depth / 2 - growZ,
-    maxz: z + depth / 2 + growZ,
+    minz: z - slabDepth / 2,
+    maxz: z + slabDepth / 2,
     alive: true,
     solid: true,
     destructible: false,
@@ -452,14 +484,30 @@ function createRoofCollider(definition, roof, bounds) {
   }
 }
 
+/** Roof colliders of a building: one slab, or the legacy warehouse bands. */
+function createRoofColliders(roof, bounds) {
+  if (roof.kind !== ROOF_KINDS.BANDS) {
+    const { z, depth } = bounds
+    return [roofSlabCollider(roof, bounds, z, depth + roof.expand.depth)]
+  }
+  return roofBands(roof, bounds).map((band) =>
+    roofSlabCollider(roof, bounds, band.z, band.depth),
+  )
+}
+
 /**
  * Colliders of a building instance: the wall segments cut around the rolled
- * openings plus the optional solid roof slab from `structural.roof`.
+ * openings, the decor boxes rolled by the building modules, then the optional
+ * solid roof from `structural.roof`.
  */
-function createBuildingColliders(definition, roof, bounds, openings) {
+function createBuildingColliders(definition, roof, bounds, openings, decor) {
   const colliders = createWallColliders(definition, bounds, openings)
-  if (roof !== null)
-    colliders.push(createRoofCollider(definition, roof, bounds))
+  for (const collider of decor.colliders) colliders.push(collider)
+  if (roof !== null) {
+    for (const collider of createRoofColliders(roof, bounds)) {
+      colliders.push(collider)
+    }
+  }
   return colliders
 }
 

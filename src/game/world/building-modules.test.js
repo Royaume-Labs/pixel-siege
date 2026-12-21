@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import { SeededRandom } from '../core/rng.js'
-import { rollOpenings, segmentWall } from './building-modules.js'
+import {
+  ROOF_KINDS,
+  createBuildingDecor,
+  rollOpenings,
+  roofBands,
+  segmentWall,
+} from './building-modules.js'
 
 describe('segmentWall', () => {
   const wall = { side: 'N', length: 10, height: 4 }
@@ -184,5 +190,84 @@ describe('rollOpenings', () => {
       expect(gap.end).toBeGreaterThan(gap.start)
       expect(gap.end - gap.start).toBeLessThanOrEqual(3.4)
     }
+  })
+})
+
+describe('createBuildingDecor cross-partition', () => {
+  const module = {
+    kind: 'cross-partition',
+    minDepth: 12,
+    chance: 0.5,
+    offset: 0.18,
+    thicknessRatio: 0.7,
+    shrink: 2.5,
+    door: { start: 0.8, end: 2.5, height: 2.3 },
+  }
+  const definition = { id: 'lab', wallThickness: 0.5, modules: [module] }
+  const bounds = {
+    id: 'lab-1',
+    x: 0,
+    z: 0,
+    width: 18.8,
+    height: 3.8,
+    depth: 16.3,
+  }
+
+  it('stands along Z from the north wall to the centre, door cut in two', () => {
+    const decor = createBuildingDecor(definition, new SeededRandom(7), bounds)
+    const length = bounds.depth / 2 - definition.wallThickness / 2 - 2.5
+    const startZ = bounds.z - bounds.depth / 2 + definition.wallThickness / 2
+
+    // Door 0.8..2.5: wall below the head on both sides, lintel above the door.
+    expect(decor.modules).toHaveLength(3)
+    expect(decor.colliders).toHaveLength(3)
+    expect(decor.modules.map((entry) => [entry.start, entry.end])).toEqual([
+      [startZ, startZ + 0.8],
+      [startZ + 0.8, startZ + 2.5],
+      [startZ + 2.5, startZ + length],
+    ])
+    expect(
+      decor.colliders.map((collider) => [collider.miny, collider.maxy]),
+    ).toEqual([
+      [0, bounds.height],
+      [2.3, bounds.height],
+      [0, bounds.height],
+    ])
+    for (const collider of decor.colliders) {
+      expect(collider.kind).toBe('wall')
+      expect(collider.map).toBe(true)
+      expect(collider.maxx - collider.minx).toBeCloseTo(
+        definition.wallThickness * module.thicknessRatio,
+      )
+    }
+    const x = decor.modules[0].x
+    expect(Math.abs(x)).toBeCloseTo(bounds.width * module.offset)
+  })
+
+  it('is skipped, and consumes no draw, when the body is not deeper than minDepth', () => {
+    const shallow = { ...bounds, depth: 12 }
+    const decor = createBuildingDecor(definition, new SeededRandom(7), shallow)
+    expect(decor.colliders).toEqual([])
+    expect(decor.modules).toEqual([])
+  })
+})
+
+describe('roofBands', () => {
+  it('places the legacy warehouse strips: outer, offset middle, outer', () => {
+    const roof = {
+      kind: ROOF_KINDS.BANDS,
+      strip: 1.9,
+      middle: 1.2,
+      overhang: 0.25,
+    }
+    const bounds = { z: 10, depth: 18.8 }
+    const bands = roofBands(roof, bounds)
+    const outer = bounds.depth / 2 + roof.overhang - roof.strip / 2
+
+    expect(bands).toEqual([
+      { z: bounds.z - outer, depth: 1.9 },
+      { z: bounds.z + 0.95, depth: 1.2 },
+      { z: bounds.z + outer, depth: 1.9 },
+    ])
   })
 })
