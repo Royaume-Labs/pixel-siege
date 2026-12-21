@@ -2,13 +2,13 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 729,
-  "completed": 3,
+  "completed": 4,
   "categories": [
     {
       "code": "01",
       "name": "MODULAR ARCHITECTURE",
       "directory": "01-modular-architecture",
-      "done": 3,
+      "done": 4,
       "total": 63
     },
     {
@@ -174,7 +174,7 @@
       "category": "MODULAR ARCHITECTURE",
       "categoryCode": "01",
       "subcategory": "Foundations and floors",
-      "status": "todo",
+      "status": "done",
       "model": "01-modular-architecture/floor-slab-tile.glb",
       "source": "01-modular-architecture/sources/floor-slab-tile.bbmodel",
       "preview": "previews/01-modular-architecture/floor-slab-tile.png",
