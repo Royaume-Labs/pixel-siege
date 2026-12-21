@@ -15,6 +15,7 @@ import {
   WORLD_BORDER,
   WORLD_HALF_EXTENT,
 } from './world-constants.js'
+import { isFreeSpot } from './spawn-manager.js'
 import { World } from './world.js'
 import {
   WORLD_KEY_LOCATIONS,
@@ -1266,6 +1267,43 @@ describe('WorldGenerator', () => {
     })
   })
 
+  describe('enemy spawn candidates', () => {
+    it('emits deterministic candidates that clear every solid collider', () => {
+      const generator = createLegacyGenerator()
+      const generation = generator.generate('ROYAUME')
+      const other = generator.generate('ROYAUME')
+      const different = generator.generate('PIXEL')
+
+      expect(generation.enemySpawnCandidates).toHaveLength(24)
+      expect(other.enemySpawnCandidates).toEqual(
+        generation.enemySpawnCandidates,
+      )
+      expect(different.enemySpawnCandidates).not.toEqual(
+        generation.enemySpawnCandidates,
+      )
+      for (const spot of generation.enemySpawnCandidates) {
+        expect(Math.abs(spot.x)).toBeLessThanOrEqual(WORLD_HALF_EXTENT - 3)
+        expect(Math.abs(spot.z)).toBeLessThanOrEqual(WORLD_HALF_EXTENT - 3)
+        expect(isFreeSpot(generation.colliders, spot.x, spot.z)).toBe(true)
+        expect(isFreeSpot(generation.colliders, spot.x, spot.z, 0.7)).toBe(true)
+      }
+    })
+
+    it('does not disturb the building draw sequence', () => {
+      const generator = createLegacyGenerator()
+      const generation = generator.generate('ROYAUME')
+      const baseline = generator.generate('ROYAUME')
+
+      expect(baseline.structures.map((structure) => structure.id)).toEqual(
+        generation.structures.map((structure) => structure.id),
+      )
+      expect(baseline.chestSpots).toEqual(generation.chestSpots)
+      expect(baseline.enemySpawnCandidates).toEqual(
+        generation.enemySpawnCandidates,
+      )
+    })
+  })
+
   describe('draw pool', () => {
     it('lists the theme-eligible definitions with a positive weight in draw order', () => {
       const registry = createRegistry(
@@ -1454,6 +1492,28 @@ describe('World with WorldGenerator', () => {
     world.dispose()
     expect(world.colliderCount).toBe(0)
     expect(world.colliders).toEqual([])
+  })
+
+  it('populates enemy spawn candidates, replaces them on regenerate and clears them on dispose', () => {
+    const { world } = createWorld()
+
+    world.regenerate('ROYAUME')
+    const first = world.enemySpawnCandidates
+    expect(first.length).toBeGreaterThan(0)
+    expect(world.spawnManager.enemySpawnCandidates).toEqual(first)
+    expect(Object.isFrozen(first)).toBe(true)
+    expect(Object.isFrozen(first[0])).toBe(true)
+    for (const spot of first) {
+      expect(world.spawnManager.isFreeSpot(spot.x, spot.z)).toBe(true)
+    }
+
+    world.regenerate('PIXEL')
+    expect(world.enemySpawnCandidates).not.toEqual(first)
+
+    world.dispose()
+    expect(world.enemySpawnCandidates).toEqual([])
+    expect(world.spawnManager.enemySpawnCandidates).toEqual([])
+    expect(world.spawnManager.isFreeSpot(0, 0)).toBe(true)
   })
 
   it('refuses two structures sharing an id, even from two registries', () => {

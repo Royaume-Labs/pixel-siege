@@ -10,10 +10,10 @@ exists and what blocks movement_; the render layer decides how it looks.
 This document describes the code as it is on the `agent/feat/world-generation`
 branch. Task 06 is landing in several issues: world ownership, structure
 classes, definitions, the registry, the generator, the six legacy buildings and
-world saves are in place; the seven legacy props and their placement (#9), the
-collision query API (#10), the spawn manager (#11) and the minimap data
-exposure (#12) are still open. Every section below says explicitly what exists
-today and what is left for those issues.
+world saves, the collision query API (#10), the spawn manager (#11) and the
+minimap data exposure (#12) are in place; the seven legacy props and their
+placement (#9) are still open. Every section below says explicitly what exists
+today and what is left for that issue.
 
 Related documents:
 
@@ -30,21 +30,25 @@ Related documents:
 
 ## 1. Module map
 
-| Module                               | Exports                                                                                                                                                                                                    | Role                                                                                                                |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `world-constants.js`                 | `MAP_SIZE`, `TILE_SIZE`, `WORLD_HALF_EXTENT`, `WORLD_BORDER`, `DEFAULT_SEED`, `MAX_SEED_LENGTH`, `DEFAULT_SPAWN`, `OCCUPANCY`, `STRUCTURE_CATEGORIES`, `OPENING_SIDES`, `OPENING_TYPES`, `ENTRANCE_STATES` | Legacy constants shared by the whole domain.                                                                        |
-| `world.js`                           | `World`                                                                                                                                                                                                    | Owner of one generated world: validation, adoption, lookups, collider collection, cleanup.                          |
-| `world-generator.js`                 | `WorldGenerator`, `WORLD_GENERATOR_VERSION`, `WORLD_KEY_LOCATIONS`, `themeForSeed`, `resolveThemeId`, `drawPoolFor`                                                                                        | Pure producer of a `WorldGeneration` from a seed, an optional theme and a registry.                                 |
-| `building-modules.js`                | `ROOF_KINDS`, `rollOpenings`, `segmentWall`, `createWallColliders`, `roofBands`, `createBuildingModules`, `createBuildingDecor`                                                                            | Openings, wall segmentation, colliders and module descriptors of a building.                                        |
-| `opening-spec.js`                    | `readOpeningSpec`, `DEFAULT_DOOR_WIDTH`, `DEFAULT_DOOR_HEIGHT`, `DEFAULT_WINDOW_WIDTH`, `DEFAULT_SILL`, `DEFAULT_HEAD`                                                                                     | Validates the `generation.placement.openings` spec of a building definition at registration.                        |
-| `structures/structure.js`            | `Structure`                                                                                                                                                                                                | Abstract base class: identity, transform, dimensions, footprint, metadata, colliders, runtime state.                |
-| `structures/building.js`             | `Building`, `readBuildingFields`                                                                                                                                                                           | Building fields: wall thickness, modules, openings, entrances, structural/interior/exterior data.                   |
-| `structures/prop.js`                 | `Prop`, `readPropFields`                                                                                                                                                                                   | Prop fields: collision, interaction, destructibility, explosive/explosion, environment kind, integrity.             |
-| `structures/structure-config.js`     | Validation and cloning helpers                                                                                                                                                                             | Non-empty strings, plain objects, numbers, plain-data clone, frozen records, positions, dimensions, collider lists. |
-| `structures/structure-definition.js` | `createStructureDefinition`, `computeDefinitionVersion`, `verifyDefinitionVersion`, `COMMON_DEFINITION_FIELDS`, `BUILDING_DEFINITION_FIELDS`, `PROP_DEFINITION_FIELDS`                                     | Validates and deep-freezes a definition, derives its FNV-1a version.                                                |
-| `structures/structure-registry.js`   | `StructureRegistry`                                                                                                                                                                                        | Owns definitions of one run: register, get, has, list, versions, verifyVersions, create.                            |
-| `structures/legacy-buildings.js`     | `LEGACY_BUILDING_DEFINITIONS`, `createLegacyStructureRegistry`                                                                                                                                             | The six legacy building definitions as plain data and a factory returning a fresh registry.                         |
-| `world-save.js`                      | `WORLD_SAVE_FORMAT`, `createWorldSave`, `readWorldSave`, `restoreWorldFromSave`                                                                                                                            | Save bridge: JSON-safe description of a generated world, drift checks, restore.                                     |
+| Module                               | Exports                                                                                                                                                                                                                                                                                                    | Role                                                                                                                |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `world-constants.js`                 | `MAP_SIZE`, `TILE_SIZE`, `WORLD_HALF_EXTENT`, `WORLD_BORDER`, `DEFAULT_SEED`, `MAX_SEED_LENGTH`, `DEFAULT_SPAWN`, `OCCUPANCY`, `STRUCTURE_CATEGORIES`, `OPENING_SIDES`, `OPENING_TYPES`, `ENTRANCE_STATES`                                                                                                 | Legacy constants shared by the whole domain.                                                                        |
+| `world.js`                           | `World`                                                                                                                                                                                                                                                                                                    | Owner of one generated world: validation, adoption, lookups, collider collection, cleanup.                          |
+| `world-generator.js`                 | `WorldGenerator`, `WORLD_GENERATOR_VERSION`, `WORLD_KEY_LOCATIONS`, `themeForSeed`, `resolveThemeId`, `drawPoolFor`                                                                                                                                                                                        | Pure producer of a `WorldGeneration` from a seed, an optional theme and a registry.                                 |
+| `building-modules.js`                | `ROOF_KINDS`, `rollOpenings`, `segmentWall`, `createWallColliders`, `roofBands`, `createBuildingModules`, `createBuildingDecor`                                                                                                                                                                            | Openings, wall segmentation, colliders and module descriptors of a building.                                        |
+| `opening-spec.js`                    | `readOpeningSpec`, `DEFAULT_DOOR_WIDTH`, `DEFAULT_DOOR_HEIGHT`, `DEFAULT_WINDOW_WIDTH`, `DEFAULT_SILL`, `DEFAULT_HEAD`                                                                                                                                                                                     | Validates the `generation.placement.openings` spec of a building definition at registration.                        |
+| `structures/structure.js`            | `Structure`                                                                                                                                                                                                                                                                                                | Abstract base class: identity, transform, dimensions, footprint, metadata, colliders, runtime state.                |
+| `structures/building.js`             | `Building`, `readBuildingFields`                                                                                                                                                                                                                                                                           | Building fields: wall thickness, modules, openings, entrances, structural/interior/exterior data.                   |
+| `structures/prop.js`                 | `Prop`, `readPropFields`                                                                                                                                                                                                                                                                                   | Prop fields: collision, interaction, destructibility, explosive/explosion, environment kind, integrity.             |
+| `structures/structure-config.js`     | Validation and cloning helpers                                                                                                                                                                                                                                                                             | Non-empty strings, plain objects, numbers, plain-data clone, frozen records, positions, dimensions, collider lists. |
+| `structures/structure-definition.js` | `createStructureDefinition`, `computeDefinitionVersion`, `verifyDefinitionVersion`, `COMMON_DEFINITION_FIELDS`, `BUILDING_DEFINITION_FIELDS`, `PROP_DEFINITION_FIELDS`                                                                                                                                     | Validates and deep-freezes a definition, derives its FNV-1a version.                                                |
+| `structures/structure-registry.js`   | `StructureRegistry`                                                                                                                                                                                                                                                                                        | Owns definitions of one run: register, get, has, list, versions, verifyVersions, create.                            |
+| `structures/legacy-buildings.js`     | `LEGACY_BUILDING_DEFINITIONS`, `createLegacyStructureRegistry`                                                                                                                                                                                                                                             | The six legacy building definitions as plain data and a factory returning a fresh registry.                         |
+| `world-save.js`                      | `WORLD_SAVE_FORMAT`, `createWorldSave`, `readWorldSave`, `restoreWorldFromSave`                                                                                                                                                                                                                            | Save bridge: JSON-safe description of a generated world, drift checks, restore.                                     |
+| `collision/collider.js`              | `Collider`                                                                                                                                                                                                                                                                                                 | Logical AABB collider with the legacy fields and lifecycle.                                                         |
+| `collision/collision-queries.js`     | `collideCircle`, `rayAABB`, `rayWorld`, `rayEnemies`, `collidersOfKind`, `isInsideWorldBounds`                                                                                                                                                                                                             | Pure legacy collision queries over a collider collection.                                                           |
+| `spawn-manager.js`                   | `SpawnManager`, `isFreeSpot`, `randomFreeSpot`, `createEnemySpawnCandidates`, `SPAWN_ATTEMPTS`, `SPOT_RADIUS`, `SPOT_COLLIDER_MARGIN`, `SPOT_MIN_COLLIDER_TOP`, `FREE_SPOT_BOUND_MARGIN`, `GENERATION_BOUND_MARGIN`, `ENEMY_SPAWN_CANDIDATE_COUNT`, `ENEMY_SPAWN_MIN_DISTANCE`, `ENEMY_SPAWN_MAX_DISTANCE` | Spawn responsibility: player spawn, enemy spawn candidates, chest spots, free-spot and boundary rules.              |
+| `minimap-data.js`                    | `MINIMAP_SIZE`, `MINIMAP_BACKGROUND`, `MINIMAP_ROAD_TILES`, `MINIMAP_PLAZA_SIZE`, `MINIMAP_MIN_FOOTPRINT_PX`, `MINIMAP_COLORS`, `worldToMinimap`, `minimapLength`, `createMinimapData`                                                                                                                     | Frozen logical minimap snapshot projected like the legacy 128 px canvas.                                            |
 
 Tests sit next to their module (`*.test.js`); `world-generator.golden.test.js`
 pins the current generator version.
@@ -543,14 +547,17 @@ The spawn point is `DEFAULT_SPAWN` `(0, 0)`.
   in its own block after the existing draws, or in its own `SeededRandom`
   stream derived from the seed. A definition that is not eligible (other
   theme, weight 0) never changes a sequence it does not take part in.
-- `WORLD_GENERATOR_VERSION` (currently `3`) versions the generation algorithm
+- `WORLD_GENERATOR_VERSION` (currently `4`) versions the generation algorithm
   itself: bump it on every change that can alter what an existing seed
   produces (draw order, placement loop, occupancy rules, id derivation,
   content rules baked in the algorithm). It is never used to version
   definition content, which carries its own `version` (§4). The border
   colliders landed with version 3: they consume no random draw, so the
   structure fingerprint is unchanged and `GOLDEN_SNAPSHOTS[3]` reuses the
-  version 1 fingerprint.
+  version 1 fingerprint. Version 4 adds the deterministic enemy spawn
+  candidates, drawn after every building draw from their own seed-derived
+  stream, so no structure moves and `GOLDEN_SNAPSHOTS[4]` is the version 1
+  fingerprint too.
 - The golden test (`world-generator.golden.test.js`) locks the bump: a frozen
   registry owned by the test (never the legacy registry) over fixed seeds
   covering every theme plus non-default `buildingCount` / `buildingCountSpread`,
@@ -569,11 +576,11 @@ legacy definitions as plain data transcribed from the legacy builders — house
 (weight 3), warehouse (2), lab (1), bunker (1), ruin (2), tower (1) — and
 `createLegacyStructureRegistry()` returns a fresh registry holding them.
 
-Three legacy parts are deliberately still missing from the world: the seven
-legacy accessories and their props (#9: environment tracking, spawn candidates
-for free tiles), the collision queries (#10) and the dedicated props placement
-(#9). The building modules (openings, wall segments, interior partitions,
-decor, roofs) are already generated.
+The building modules (openings, wall segments, interior partitions, decor,
+roofs), the collision queries (§9), the spawn manager (§10) and the minimap
+data (§11) are already in place. What is still missing is the seven legacy
+accessories and their props with their placement (#9: environment tracking and
+the dedicated props placement).
 
 ## 9. Colliders and collision queries
 
@@ -615,57 +622,78 @@ collider owner (`World.addCollider` / `World.removeCollider`). Destroying a
 structure deactivates its colliders and removes them from the flat collection
 in the same operation.
 
-**Not implemented yet (#10):** there is no `Collider` class and no collision
-query module on this branch. The query API the next issues will add — circle
-vs AABB with movement resolution, support/ground detection, ray vs AABB, ray
-vs world colliders, boundary checks, category-filtered queries, with results
-returned in reused objects and tolerances mirroring the legacy — is specified
-in [`src/game/world/AGENTS.md`](../src/game/world/AGENTS.md) ("Collision
-query conventions"). It will be consumed through the world's public API and
-will stay free of `three`.
+Collision queries live in `collision/collision-queries.js` and are built on
+the `Collider` class (`collision/collider.js`), which owns the legacy AABB
+fields and lifecycle (`setAlive`, `setSolid`, `deactivate`,
+`setStructureId`). The module exports the pure legacy helpers
+`collideCircle` (circle vs AABB with ground support detection and optional
+movement resolution), `rayAABB`, `rayWorld`, `rayEnemies`, the
+category-filtered `collidersOfKind` and the boundary check
+`isInsideWorldBounds(x, z, margin)` (`HALF - 3` free-spot rule with
+`margin = 3`, `HALF - 4` generation guard with `margin = 4`). Tolerances,
+filters and push rules mirror the legacy helpers exactly; results can be
+returned in a caller-provided `out` object for an allocation-free hot path.
+The queries stay free of `three` and never mutate colliders or structures.
 
 ## 10. Spawn management
 
-What exists today:
+`spawn-manager.js` owns the spawn responsibility of the world and is exposed
+as `world.spawnManager` (rebuilt on `regenerate()`, reset on `dispose()`). It
+describes positions only and never spawns or owns an entity; it reads the
+world's live collider array, so runtime collider changes are seen at once.
 
-- `world.spawn` is the player spawn point, always `DEFAULT_SPAWN` `{ x: 0, z: 0 }`
-  — the central plaza, kept clear by the occupancy grid.
-- `world.chestSpots` holds the chest positions rolled per building
-  (`{ x, z, inside: true }`, placed within `inset` of the body edges, so
-  inside a building body today).
-- `world.keyLocations` holds `plaza` `(0, 0)`; `getKeyLocation('plaza')` looks
-  it up.
-- `world.occupancy` exposes the tile grid, and `WORLD_HALF_EXTENT` /
-  `WORLD_BORDER` give the playable bounds.
-- `world.enemySpawnCandidates` exists on the `World` contract and is
-  validated, but the current generator emits none, so it is always empty.
+- Player spawn: `spawn` / `DEFAULT_SPAWN` `{ x: 0, z: 0 }`, the central plaza
+  kept clear by the occupancy grid.
+- Enemy spawn candidates: `world.enemySpawnCandidates` is emitted by
+  `WorldGenerator` through `createEnemySpawnCandidates()`, which draws 24 free
+  spots from its own `SeededRandom` stream derived from the normalized seed
+  (`hashSeed(seedStr + ':enemy-spawn')`), in the legacy wave ring
+  `15..34` units around the player spawn. They never depend on the player
+  position, never use `Math.random()` and never consume a building draw.
+- Chest spots and key locations: `chestSpots` (the chest positions rolled per
+  building, `{ x, z, inside: true }`) and `keyLocations` (`plaza` at `(0, 0)`).
+- Valid placement check: `isFreeSpot(x, z, r)` — outside `HALF - 3`
+  (`FREE_SPOT_BOUND_MARGIN`), skipping `!alive || !solid` and colliders with
+  `maxy < 0.5`, rejecting inside the collider expanded by `r + 0.6`.
+- Boundary constraints: `isInsideBounds(x, z, margin)` with the legacy
+  `HALF - 3` free-spot rule by default and `GENERATION_BOUND_MARGIN` (`4`)
+  for the `HALF - 4` generation guard.
+- RNG-driven lookup: `randomFreeSpot(rng, origin, minD, maxD)` takes an
+  explicit RNG (callable or `{ next() }`, such as a caller's own
+  `SeededRandom`), runs up to 200 attempts of exactly two draws
+  (`a = rng() * TAU`, then `d = lerp(minD, maxD, sqrt(rng()))`), accepts the
+  first spot passing the `0.7` radius check and returns `null` otherwise.
 
-**Not implemented yet (#11):** no `SpawnManager` exists and the generator does
-not compute enemy spawn candidates or a valid-placement check from free
-tiles. That arrives with the spawn issue; the world API and the save/validation
-of candidate points are already in place.
+Wave scheduling and enemy spawning stay outside this domain.
 
 ## 11. Minimap data
 
-What the world exposes for a future minimap, all independent from React and
-from rendering objects:
+`minimap-data.js` builds the frozen logical minimap snapshot exposed as
+`world.minimap`: null before generation and after `dispose()`, rebuilt lazily
+whenever the collider collection changes (runtime `addCollider`,
+`removeCollider`, `removeStructure`, `regenerate`). It stays independent from
+React and from rendering objects.
 
-- `occupancy`: a defensive copy of the `Int8Array` grid with cell states
-  `OCCUPANCY.FREE (0)`, `STRUCTURE (1)`, `ACCESSORY (2)`, `ROAD (3)` — roads and
-  the central plaza are `ROAD`, placed building footprints are `STRUCTURE`.
-- `structures` / `buildings` / `props`: instances with frozen `position`
-  (`{ x, y, z }`), `rotation`, `dimensions`, `footprint`, `definitionId`,
-  `category` and `metadata`.
-- `theme` (colours and name from `data/themes.js`), `chestSpots`,
-  `keyLocations` and `spawn`.
+- Projection: `worldToMinimap(v) = (v + HALF) / (HALF * 2) * 128` and
+  `minimapLength()`, on the legacy 128 px canvas (`MINIMAP_SIZE`) with the
+  legacy background `#151226`.
+- Geometry: the 5-tile road cross (`MINIMAP_ROAD_TILES`, two segments in
+  minimap pixels) in the theme road colour (`theme.road` from
+  `data/themes.js`), and the 16-unit central plaza (`MINIMAP_PLAZA_SIZE`).
+- Footprints: every collider that is `alive`, `map === true` and not
+  `kind: 'border'` becomes a plain descriptor
+  `{ kind, group, color, structureId, x, y, width, height }` projected with
+  `worldToMinimap` and clamped to a 1 px minimum on both axes. Colour groups:
+  `wall` `#a9a2c9`, `roof` `#5a5580`, `prop` `#7d76a0`. Border, dead and
+  `map: false` colliders are excluded, like the legacy `prerenderMinimap`.
+- Markers: projected `spawn`, `keyLocations`, `chestSpots` and
+  `enemySpawnCandidates`.
 
-What it excludes: no canvas, no DOM, no React component, no Three.js mesh or
-material, no gameplay entity. A minimap UI reads this data from the world
-through its owner; it never reaches into the collider array or the generator.
-
-**Not implemented yet (#12):** no dedicated minimap payload (for example
-pre-rendered or simplified structure outlines) is exposed beyond the raw
-fields above; the minimap data issue decides the exact shape.
+Rendering data (occupancy grid, structure instances, theme) remains available
+on the world (`world.occupancy`, `world.structures`, `world.theme`) for a
+future minimap UI. What the snapshot excludes: no canvas, no DOM, no React
+component, no Three.js mesh or material, no collider instance and no gameplay
+entity.
 
 ## 12. World saves
 

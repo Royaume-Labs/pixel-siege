@@ -82,7 +82,8 @@ export function collideCircle(
   doResolve = false,
   out = null,
 ) {
-  const result = out === null || out === undefined ? { hit: false, support: null } : out
+  const result =
+    out === null || out === undefined ? { hit: false, support: null } : out
   result.hit = false
   result.support = null
   const top = feetY + bodyHeight
@@ -108,7 +109,10 @@ export function collideCircle(
       continue
     }
     // Vertical overlap filter.
-    if (c.maxy <= feetY + VERTICAL_STEP || c.miny >= top - VERTICAL_TOP_MARGIN) {
+    if (
+      c.maxy <= feetY + VERTICAL_STEP ||
+      c.miny >= top - VERTICAL_TOP_MARGIN
+    ) {
       continue
     }
     // Circle versus AABB through the clamped closest point.

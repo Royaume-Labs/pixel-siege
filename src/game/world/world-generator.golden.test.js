@@ -320,6 +320,11 @@ const GOLDEN_SNAPSHOTS = Object.freeze({
   // placed, sized or named differently, so the fingerprint is still the
   // version 1 one.
   [3]: GOLDEN_SNAPSHOT_V1,
+  // Version 4 adds the deterministic enemy spawn candidates. They come from
+  // their own SeededRandom stream derived from the seed, after every building
+  // draw, so no structure is placed, sized or named differently: the
+  // fingerprint is still the version 1 one.
+  [4]: GOLDEN_SNAPSHOT_V1,
 })
 
 describe('world generator golden snapshot', () => {

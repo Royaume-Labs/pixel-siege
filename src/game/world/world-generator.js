@@ -10,6 +10,7 @@ import {
 } from './building-modules.js'
 import { Collider } from './collision/collider.js'
 import { readOpeningSpec } from './opening-spec.js'
+import { createEnemySpawnCandidates } from './spawn-manager.js'
 import {
   assertKnownFields,
   assertPlainObject,
@@ -49,7 +50,7 @@ const DEFAULT_BUILDING_COUNT_SPREAD = 3
  * older algorithm is refused instead of being silently rebuilt into another
  * world.
  */
-export const WORLD_GENERATOR_VERSION = 3
+export const WORLD_GENERATOR_VERSION = 4
 
 /** Fields accepted inside a definition's `generation.placement` record. */
 const PLACEMENT_FIELDS = Object.freeze([
@@ -498,7 +499,6 @@ function createBorderColliders() {
 
 function roofSlabCollider(roof, bounds, z, slabDepth) {
   const { id, x, width, height } = bounds
-  const growX = roof.expand.width / 2
   return Collider.fromBox({
     kind: 'roof',
     map: false,
@@ -608,6 +608,10 @@ function createInstanceId(definitionId, seedHex, themeId, i0, j0) {
  * 2. per attempt: weighted definition pick (one `rng.next()`), tile width,
  *    tile depth, `i0`, `j0`, then — only when the footprint fits — the height
  *    roll, then the chest spot count and positions.
+ *
+ * The enemy spawn candidates are derived after every building draw from their
+ * own `SeededRandom` stream (`createEnemySpawnCandidates`), so they never
+ * change what a seed places.
  */
 export class WorldGenerator {
   #registry
@@ -811,6 +815,11 @@ export class WorldGenerator {
       placed += 1
     }
 
+    const enemySpawnCandidates = createEnemySpawnCandidates({
+      seedStr,
+      colliders,
+    })
+
     return {
       seedStr,
       seed,
@@ -818,6 +827,7 @@ export class WorldGenerator {
       structures,
       colliders,
       spawn: { x: DEFAULT_SPAWN.x, z: DEFAULT_SPAWN.z },
+      enemySpawnCandidates,
       chestSpots,
       keyLocations: WORLD_KEY_LOCATIONS.map((location) => ({ ...location })),
       occupancy,

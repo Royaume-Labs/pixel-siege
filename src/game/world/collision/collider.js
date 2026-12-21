@@ -118,16 +118,24 @@ export class Collider {
    * @param {number} [config.score] Score granted when destroyed.
    */
   constructor(config) {
-    if (config === null || typeof config !== 'object' || Array.isArray(config)) {
+    if (
+      config === null ||
+      typeof config !== 'object' ||
+      Array.isArray(config)
+    ) {
       throw new TypeError('Collider config must be an object')
     }
     const label = 'Collider'
     const bounds = readBounds(config, label)
 
     this.kind =
-      config.kind === undefined ? DEFAULTS.kind : readKind(config.kind, `${label} kind`)
+      config.kind === undefined
+        ? DEFAULTS.kind
+        : readKind(config.kind, `${label} kind`)
     this.map =
-      config.map === undefined ? DEFAULTS.map : assertBoolean(config.map, `${label} map`)
+      config.map === undefined
+        ? DEFAULTS.map
+        : assertBoolean(config.map, `${label} map`)
     this.structureId =
       config.structureId === undefined
         ? DEFAULTS.structureId
@@ -181,7 +189,8 @@ export class Collider {
       throw new TypeError('Collider box must be an object')
     }
     const x = assertFiniteNumber(box.x, 'Collider box x')
-    const y = box.y === undefined ? 0 : assertFiniteNumber(box.y, 'Collider box y')
+    const y =
+      box.y === undefined ? 0 : assertFiniteNumber(box.y, 'Collider box y')
     const z = assertFiniteNumber(box.z, 'Collider box z')
     const width = readPositiveSize(box.width, 'Collider box width')
     const height = readPositiveSize(box.height, 'Collider box height')

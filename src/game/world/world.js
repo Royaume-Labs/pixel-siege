@@ -1,3 +1,5 @@
+import { createMinimapData } from './minimap-data.js'
+import { SpawnManager } from './spawn-manager.js'
 import {
   DEFAULT_SPAWN,
   MAP_SIZE,
@@ -381,6 +383,8 @@ export class World {
   #keyLocations = EMPTY_LIST
   #keyLocationsById = new Map()
   #occupancy = null
+  #spawnManager = new SpawnManager()
+  #minimap = null
 
   /**
    * @param {object} [options]
@@ -488,6 +492,36 @@ export class World {
   }
 
   /**
+   * Spawn responsibility of the world: player spawn, enemy spawn candidates,
+   * chest spawn positions, valid-placement checks and world boundary helpers.
+   * The manager reads the world's live collider collection.
+   */
+  get spawnManager() {
+    return this.#spawnManager
+  }
+
+  /**
+   * Frozen logical minimap snapshot of the current generation (projected
+   * footprints, road and plaza geometry, markers), or null before generation
+   * and after `dispose()`. Rebuilt lazily when the collider collection
+   * changes, so it never keeps a stale footprint.
+   */
+  get minimap() {
+    if (!this.#generated) return null
+    if (this.#minimap === null) {
+      this.#minimap = createMinimapData({
+        colliders: this.#colliders,
+        theme: this.#theme,
+        spawn: this.#spawn,
+        enemySpawnCandidates: this.#enemySpawnCandidates,
+        chestSpots: this.#chestSpots,
+        keyLocations: this.#keyLocations,
+      })
+    }
+    return this.#minimap
+  }
+
+  /**
    * Defensive copy of the `MAP_SIZE * MAP_SIZE` occupancy grid, or null when
    * not generated. Mutating the returned grid never affects the world.
    */
@@ -591,6 +625,7 @@ export class World {
     if (this.#colliders.includes(collider)) return false
     this.#colliders.push(collider)
     this.#collidersView = null
+    this.#minimap = null
     return true
   }
 
@@ -687,6 +722,14 @@ export class World {
     this.#keyLocationsById = next.keyLocationsById
     this.#occupancy =
       next.occupancy === null ? null : Int8Array.from(next.occupancy)
+    this.#spawnManager = new SpawnManager({
+      colliders: this.#colliders,
+      spawn: this.#spawn,
+      enemySpawnCandidates: this.#enemySpawnCandidates,
+      chestSpots: this.#chestSpots,
+      keyLocations: this.#keyLocations,
+    })
+    this.#minimap = null
     this.#generated = true
 
     for (const structure of next.structures) {
@@ -711,6 +754,8 @@ export class World {
     this.#keyLocations = EMPTY_LIST
     this.#keyLocationsById = new Map()
     this.#occupancy = null
+    this.#spawnManager = new SpawnManager()
+    this.#minimap = null
     this.#seedStr = ''
     this.#seed = 0
     this.#theme = null
@@ -730,7 +775,10 @@ export class World {
       this.#colliders.splice(index, 1)
       removed += 1
     }
-    if (removed > 0) this.#collidersView = null
+    if (removed > 0) {
+      this.#collidersView = null
+      this.#minimap = null
+    }
     return removed
   }
 
