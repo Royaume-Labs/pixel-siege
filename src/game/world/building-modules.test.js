@@ -252,6 +252,100 @@ describe('createBuildingDecor cross-partition', () => {
   })
 })
 
+describe('createBuildingDecor prop-stash', () => {
+  const module = {
+    kind: 'prop-stash',
+    prop: 'crate',
+    count: 2,
+    inset: 2.2,
+    edgeInset: 2.0,
+    sideChance: 0.5,
+    size: 1.4,
+  }
+  const definition = { id: 'warehouse', wallThickness: 0.55, modules: [module] }
+  const bounds = {
+    id: 'warehouse-1',
+    x: 10,
+    z: -20,
+    width: 22.5,
+    height: 5,
+    depth: 20,
+  }
+
+  it('emits the legacy pending crates along the sides, with no collider', () => {
+    const decor = createBuildingDecor(definition, new SeededRandom(5), bounds)
+
+    expect(decor.colliders).toEqual([])
+    expect(decor.modules).toEqual([])
+    expect(decor.pendingProps).toHaveLength(2)
+    for (const pending of decor.pendingProps) {
+      expect(pending).toEqual({
+        source: 'prop-stash',
+        definitionId: 'crate',
+        x: expect.any(Number),
+        z: expect.any(Number),
+        size: 1.4,
+      })
+      expect(pending.x).toBeGreaterThanOrEqual(
+        bounds.x - bounds.width / 2 + module.inset,
+      )
+      expect(pending.x).toBeLessThanOrEqual(
+        bounds.x + bounds.width / 2 - module.inset,
+      )
+      expect(Math.abs(pending.z - bounds.z)).toBeCloseTo(
+        bounds.depth / 2 - module.edgeInset,
+      )
+    }
+  })
+
+  it('consumes the legacy draws: one range then one chance per crate', () => {
+    const reference = new SeededRandom(5)
+    const expected = []
+    for (let index = 0; index < module.count; index++) {
+      const x = reference.range(
+        bounds.x - bounds.width / 2 + module.inset,
+        bounds.x + bounds.width / 2 - module.inset,
+      )
+      const z =
+        bounds.z +
+        (reference.chance(module.sideChance) ? 1 : -1) *
+          (bounds.depth / 2 - module.edgeInset)
+      expected.push({
+        source: 'prop-stash',
+        definitionId: 'crate',
+        x,
+        z,
+        size: 1.4,
+      })
+    }
+    const decor = createBuildingDecor(definition, new SeededRandom(5), bounds)
+
+    expect(decor.pendingProps).toHaveLength(expected.length)
+    for (const [index, pending] of decor.pendingProps.entries()) {
+      expect(pending.source).toBe(expected[index].source)
+      expect(pending.definitionId).toBe(expected[index].definitionId)
+      expect(pending.size).toBe(expected[index].size)
+      expect(pending.x).toBeCloseTo(expected[index].x)
+      expect(pending.z).toBeCloseTo(expected[index].z)
+    }
+  })
+
+  it('fails loudly on a malformed prop-stash module', () => {
+    const build = (patch) =>
+      createBuildingDecor(
+        { ...definition, modules: [{ ...module, ...patch }] },
+        new SeededRandom(5),
+        bounds,
+      )
+
+    expect(() => build({ prop: '' })).toThrow(/prop must be a non-empty string/)
+    expect(() => build({ count: 1.5 })).not.toThrow()
+    expect(() => build({ inset: 'wide' })).toThrow(
+      /inset must be a finite number/,
+    )
+  })
+})
+
 describe('roofBands', () => {
   it('places the legacy warehouse strips: outer, offset middle, outer', () => {
     const roof = {

@@ -428,8 +428,11 @@ const GOLDEN_SNAPSHOTS = Object.freeze({
   // `genWorld` draw for draw (chest spot count re-rolled on every iteration of
   // the legacy loop condition, ruin gap sides rolled N,S,W,E, rubble count
   // re-rolled per iteration, lab chest spots alternating around the centre
-  // gap, warehouse crate spots). Placement now follows the legacy draws, so
-  // several structures move to the tiles the legacy game placed them on.
+  // gap, warehouse crate spots) and appends the legacy accessory props placed
+  // by `PropPlacer` after the building loop. Placement now follows the legacy
+  // draws, so several structures move to the tiles the legacy game placed them
+  // on. The golden registry holds buildings only, so the prop placer has no
+  // step to run and consumes no random draw here.
   [4]: GOLDEN_SNAPSHOT_V4,
 })
 

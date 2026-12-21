@@ -323,7 +323,11 @@ describe('StructureRegistry', () => {
       })
       expect(barrel.maxHp).toBe(10)
       expect(barrel.hp).toBe(10)
-      expect(barrel.collision).toEqual({ solid: false, kind: 'barrel' })
+      expect(barrel.collision).toEqual({
+        solid: false,
+        kind: 'barrel',
+        map: true,
+      })
     })
 
     it('generates unique instance ids when none is given', () => {

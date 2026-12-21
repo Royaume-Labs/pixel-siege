@@ -45,7 +45,7 @@ describe('Prop', () => {
   it('exposes the prop metadata and the integrity runtime state', () => {
     const prop = createProp()
 
-    expect(prop.collision).toEqual({ solid: true, kind: 'barrel' })
+    expect(prop.collision).toEqual({ solid: true, kind: 'barrel', map: true })
     expect(prop.interaction).toEqual({ usable: false })
     expect(prop.destructibility).toEqual({
       destructible: true,
@@ -81,7 +81,7 @@ describe('Prop', () => {
       environmentKind: undefined,
     })
 
-    expect(prop.collision).toEqual({ solid: true, kind: 'prop' })
+    expect(prop.collision).toEqual({ solid: true, kind: 'prop', map: true })
     expect(prop.interaction).toEqual({})
     expect(prop.destructibility).toEqual({
       destructible: false,

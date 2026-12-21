@@ -18,7 +18,14 @@ import { createLegacyStructureRegistry } from './structures/legacy-buildings.js'
  *
  * The draw stream is tracked by wrapping `SeededRandom` (same FNV-1a hash over
  * the 64-bit float bits, low word then high word, as the fixture script) so a
- * single added, removed or moved draw fails the comparison.
+ * single added, removed or moved draw fails the comparison. Only the first
+ * stream created after a reset is the legacy draw stream: the enemy spawn
+ * candidates draw from their own `:enemy-spawn` stream, which the legacy
+ * `genWorld` has no equivalent of.
+ *
+ * The parity covers the whole legacy world: buildings, border and building
+ * colliders, the accessory props and their colliders (issue #9), the final
+ * occupancy grid and the full draw stream, accessory pass included.
  */
 
 /**
@@ -115,16 +122,6 @@ const COLLIDER_FIELDS = Object.freeze([
   'map',
 ])
 
-/**
- * What the migration does not cover yet, kept as explicit named gaps so a
- * future issue turns each one into a real assertion instead of a silent skip.
- */
-const NOT_MIGRATED = Object.freeze({
-  props:
-    'issue #9: the legacy accessory pass (barrels, crates, lamps) and its colliders',
-  propDraws: 'issue #9: the seeded draws of the accessory pass',
-})
-
 function encodeCollider(collider) {
   return COLLIDER_FIELDS.map((field) => collider[field])
 }
@@ -148,7 +145,12 @@ function compareColliders(actual, expected) {
     for (const [fieldIndex, field] of COLLIDER_FIELDS.entries()) {
       const value = row[fieldIndex]
       const expectedValue = legacy[fieldIndex]
-      if (typeof expectedValue === 'number') {
+      if (expectedValue === null) {
+        // The legacy prop collider literals (`propRock`, `propTree`,
+        // `propLamp`) leave `explosive` undefined instead of setting it to
+        // false; the migrated `Collider` normalizes an absent flag to false.
+        expect(value, `collider #${index} (${row[0]}) ${field}`).toBe(false)
+      } else if (typeof expectedValue === 'number') {
         expect(value, `collider #${index} (${row[0]}) ${field}`).toBeCloseTo(
           expectedValue,
           9,
@@ -194,10 +196,13 @@ describe('legacy world parity', () => {
       expect(generation.theme.id).toBe(fixture.theme)
       expect(generation.spawn).toEqual(fixture.spawn)
 
-      expect(generation.structures.map((s) => s.metadata.legacyKind)).toEqual(
+      const buildings = generation.structures.filter(
+        (structure) => structure.category === 'building',
+      )
+      expect(buildings.map((s) => s.metadata.legacyKind)).toEqual(
         fixture.builtKinds,
       )
-      for (const [index, structure] of generation.structures.entries()) {
+      for (const [index, structure] of buildings.entries()) {
         const expected = fixture.structures[index]
         expect(structure.metadata.legacyKind).toBe(expected.kind)
         expect(structure.position.x).toBeCloseTo(expected.cx, 10)
@@ -227,21 +232,19 @@ describe('legacy world parity', () => {
   )
 
   it.each(FIXTURES.map((entry) => [entry.name, entry.fixture]))(
-    '%s: ends the building pass on the same occupancy grid',
+    '%s: ends the accessory pass on the same occupancy grid',
     (_name, fixture) => {
       const generator = new WorldGenerator({
         registry: createLegacyStructureRegistry(),
       })
       const generation = generator.generate(fixture.input)
 
-      expect(encodeOccupancy(generation.occupancy)).toBe(
-        fixture.occupancyAfterBuildings,
-      )
+      expect(encodeOccupancy(generation.occupancy)).toBe(fixture.occupancy)
     },
   )
 
   it.each(FIXTURES.map((entry) => [entry.name, entry.fixture]))(
-    '%s: draws the legacy floats, in the legacy order, up to the end of buildings',
+    '%s: draws the legacy floats, in the legacy order, accessory pass included',
     (_name, fixture) => {
       const generator = new WorldGenerator({
         registry: createLegacyStructureRegistry(),
@@ -249,51 +252,99 @@ describe('legacy world parity', () => {
       tracker.reset()
       generator.generate(fixture.input)
 
-      expect(tracker.snapshot()).toEqual(fixture.rng.afterBuildings)
+      expect(tracker.snapshot()).toEqual({
+        drawCount: fixture.rng.drawCount,
+        sequenceHash: fixture.rng.sequenceHash,
+      })
     },
   )
 
   it.each(FIXTURES.map((entry) => [entry.name, entry.fixture]))(
-    '%s: emits the border and building colliders in the legacy order',
+    '%s: emits the border, building and prop colliders in the legacy order',
     (_name, fixture) => {
       const generator = new WorldGenerator({
         registry: createLegacyStructureRegistry(),
       })
       const generation = generator.generate(fixture.input)
 
-      const buildingEnd = fixture.sections.buildings[1]
       expect(fixture.sections.border).toEqual([0, 4])
       expect(fixture.sections.buildings[0]).toBe(4)
-      compareColliders(
-        generation.colliders,
-        fixture.colliders.slice(0, buildingEnd),
+      expect(fixture.sections.props[0]).toBe(fixture.sections.buildings[1])
+      expect(fixture.sections.props[1]).toBe(fixture.colliders.length)
+      compareColliders(generation.colliders, fixture.colliders)
+    },
+  )
+
+  it.each(FIXTURES.map((entry) => [entry.name, entry.fixture]))(
+    '%s: places the legacy barrels, crates and lamps at the legacy spots',
+    (_name, fixture) => {
+      const generator = new WorldGenerator({
+        registry: createLegacyStructureRegistry(),
+      })
+      const generation = generator.generate(fixture.input)
+      const props = generation.structures.filter(
+        (structure) => structure.category === 'prop',
+      )
+
+      for (const [definitionId, expected] of [
+        ['barrel', fixture.props.barrels],
+        ['crate', fixture.props.crates],
+        ['lamp', fixture.props.lamps],
+      ]) {
+        const placed = props.filter(
+          (prop) => prop.definitionId === definitionId,
+        )
+        expect(placed, definitionId).toHaveLength(expected.length)
+        for (const [index, prop] of placed.entries()) {
+          expect(prop.position.x, `${definitionId} #${index} x`).toBeCloseTo(
+            expected[index].x,
+            9,
+          )
+          expect(prop.position.z, `${definitionId} #${index} z`).toBeCloseTo(
+            expected[index].z,
+            9,
+          )
+        }
+      }
+    },
+  )
+
+  it.each(FIXTURES.map((entry) => [entry.name, entry.fixture]))(
+    '%s: tracks barrels, crates and lamps under their environment kinds',
+    (_name, fixture) => {
+      const generator = new WorldGenerator({
+        registry: createLegacyStructureRegistry(),
+      })
+      const generation = generator.generate(fixture.input)
+
+      expect(generation.environment.barrel).toHaveLength(
+        fixture.props.barrels.length,
+      )
+      expect(generation.environment.crate).toHaveLength(
+        fixture.props.crates.length,
+      )
+      expect(generation.environment.lamp).toHaveLength(
+        fixture.props.lamps.length,
       )
     },
   )
 
   it.each(FIXTURES.map((entry) => [entry.name, entry.fixture]))(
-    '%s: keeps the legacy prop colliders for the future accessory pass',
-    (name, fixture) => {
-      // The accessory pass is issue #9. The legacy fixture stores its
-      // colliders and their draw stream; the generator must not emit any of
-      // them yet, and the legacy data stays recorded for that issue.
-      const propRows = fixture.colliders.slice(fixture.sections.buildings[1])
+    '%s: marks the accessory tiles ACCESSORY and leaves the rest empty',
+    (_name, fixture) => {
+      const generator = new WorldGenerator({
+        registry: createLegacyStructureRegistry(),
+      })
+      const generation = generator.generate(fixture.input)
+      const afterBuildings = [...fixture.occupancyAfterBuildings]
+      const expected = [...fixture.occupancy]
+
+      expect(encodeOccupancy(generation.occupancy)).toBe(expected.join(''))
       expect(
-        propRows.some((row) => row[0] === 'border' || row[0] === 'wall'),
-      ).toBe(false)
-      expect(fixture.rng.drawCount).toBeGreaterThan(
-        fixture.rng.afterBuildings.drawCount,
-      )
-      void name
-      void NOT_MIGRATED
+        expected.filter(
+          (cell, index) => cell === '2' && afterBuildings[index] === '0',
+        ).length,
+      ).toBeGreaterThan(0)
     },
-  )
-
-  it.todo(
-    `matches the legacy prop colliders and prop lists (${NOT_MIGRATED.props})`,
-  )
-
-  it.todo(
-    `consumes the legacy accessory draws up to fixture.rng.drawCount (${NOT_MIGRATED.propDraws})`,
   )
 })
