@@ -2,7 +2,7 @@
 
 Scoped rules for the game engine. They complete `/AGENTS.md` and never override it.
 
-`src/game/` is the game itself. It contains no React, no JSX, no CSS, no DOM querying and no UI text. It must be importable and runnable in a plain Node environment: if a test needs a browser, it is not testing game logic.
+`src/game/` is the game itself. It contains no React, no JSX, no CSS, no DOM querying and no UI text. Everything in `src/game/` is invisible to the player: identifiers, file and directory names, comments, documentation, test names, logs, error messages and event names are in English, kebab-case for files and events (see the Language rules in `/AGENTS.md`). It must be importable and runnable in a plain Node environment: if a test needs a browser, it is not testing game logic.
 
 ## Architecture and lifecycle
 
