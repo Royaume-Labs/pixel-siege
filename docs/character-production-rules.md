@@ -30,6 +30,30 @@ its own animations only.
 - One artistic family across the whole character and its equipment. No copying
   of proprietary models, textures or designs.
 
+## Textures: resolution, format and filtering
+
+- Format: one PNG bitmap per material, 8-bit RGBA, no interlacing, stored in
+  `public/assets/textures/character/<slug>/` and named after the material in
+  kebab-case (`fabric_olive` → `fabric-olive.png`, `skin` → `skin.png`,
+  `boot_dark` → `boot-dark.png`, ...).
+- Resolution: 32×32 px for body, clothing and equipment materials, 8×8 px for
+  micro-materials (eyes, lenses, small emblems). Texel density target is about
+  32 texels per metre (8 UV units per bitmap texel on Blockbench's 256-unit UV
+  space, i.e. roughly 256 UV units per metre), so every face is mapped with an
+  explicit UV rectangle at the same density.
+- Filtering: nearest-neighbour (`THREE.NearestFilter`, glTF sampler
+  `nearest`), clamp-to-edge wrapping, no mipmap blending; pixel art stays
+  crisp at gameplay distance and in both FPS and TPS views.
+- Every material is exported inside the `.glb` (embedded bitmaps) and reused
+  through the material pipeline; the material/texture table of each asset is
+  documented in its `docs/character-<slug>.md` page (base:
+  `docs/character-base.md`).
+- Layout per asset: the asset folder holds exactly the bitmaps its materials
+  reference, no shared atlas across assets.
+- Layout per variant: a variant replaces the bitmap of the concerned material
+  in the same folder with a `<material>-<variant>.png` file and is declared as
+  a variant entry pointing to the same model, never a duplicated geometry.
+
 ## Source of truth and directory layout
 
 - `docs/character-catalogue.md` is the canonical checklist of assets and
