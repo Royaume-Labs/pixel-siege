@@ -34,7 +34,7 @@ the tracking issue shows it next to the preview, the name and the status.
 
 | Category                               | Done | Total | Progress |
 | -------------------------------------- | ---- | ----- | -------- |
-| 01. MODULAR ARCHITECTURE               | 18   | 66    | 27.3%    |
+| 01. MODULAR ARCHITECTURE               | 22   | 66    | 33.3%    |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 51    | 0.0%     |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 51    | 0.0%     |
 | 04. INTERIORS                          | 0    | 42    | 0.0%     |
@@ -85,10 +85,10 @@ the tracking issue shows it next to the preview, the name and the status.
 - [x] Stone block wall segment — `01-modular-architecture/stone-block-wall-segment.glb` — Heavy stone wall segment for forts and old buildings
 - [x] Half-timbered wall segment — `01-modular-architecture/half-timbered-wall-segment.glb` — Decorative timber-framed wall for old towns
 - [x] Reinforced bunker wall segment — `01-modular-architecture/reinforced-bunker-wall-segment.glb` — Thick concrete wall segment for bunker kits
-- [ ] Concrete wall with window — `01-modular-architecture/concrete-wall-with-window.glb` — Concrete wall segment with a window opening
-- [ ] Brick wall with window — `01-modular-architecture/brick-wall-with-window.glb` — Brick wall segment with a window opening
-- [ ] Concrete wall with doorway — `01-modular-architecture/concrete-wall-with-doorway.glb` — Concrete wall segment with a door opening
-- [ ] Brick wall with doorway — `01-modular-architecture/brick-wall-with-doorway.glb` — Brick wall segment with a door opening
+- [x] Concrete wall with window — `01-modular-architecture/concrete-wall-with-window.glb` — Concrete wall segment with a window opening
+- [x] Brick wall with window — `01-modular-architecture/brick-wall-with-window.glb` — Brick wall segment with a window opening
+- [x] Concrete wall with doorway — `01-modular-architecture/concrete-wall-with-doorway.glb` — Concrete wall segment with a door opening
+- [x] Brick wall with doorway — `01-modular-architecture/brick-wall-with-doorway.glb` — Brick wall segment with a door opening
 - [ ] Concrete wall with garage opening — `01-modular-architecture/concrete-wall-with-garage-opening.glb` — Wall segment with a wide vehicle opening
 - [ ] Wall corner segment — `01-modular-architecture/wall-corner-segment.glb` — 90-degree corner joining two wall segments
 - [ ] Wall T-junction segment — `01-modular-architecture/wall-t-junction-segment.glb` — Three-way junction piece joining wall segments
