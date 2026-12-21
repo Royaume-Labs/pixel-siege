@@ -155,6 +155,16 @@ const ADS_HOLDS = {
 }
 
 /**
+ * Absolute High Ready hold, used by `idle` when the character stands still:
+ * the weapon is pulled back in front of the chest, stock against the right
+ * pectoral, muzzle up and towards the support side, both hands on the weapon.
+ */
+const HIGH_READY_HOLDS = {
+  tp: { pos: [0.02, 1.48, -0.3087], rot: [44, 32, 10] },
+  fp: { pos: [0.02, 1.48, -0.3087], rot: [44, 32, 10] },
+}
+
+/**
  * State table. `delta` is added to the perspective hold, `sway` is a periodic
  * additive motion for loops, `warp` a time-dependent additive motion for
  * transitions, and `left` the left-hand schedule in weapon space.
@@ -165,6 +175,7 @@ function stateTable({ anchors }) {
     idle: {
       duration: 2,
       loop: true,
+      absolute: HIGH_READY_HOLDS,
       sway: { pos: [0, 0.004, 0], rot: [0.7, 0, 0], cycles: 1 },
       left: [{ t: 0, at: () => handguard, fingers: 'handguard' }],
     },
