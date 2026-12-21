@@ -58,3 +58,23 @@ direction of the tracker.
 - Still to verify in game: collision and wrap effect behaviour, in-game loading
   through `AssetManager`, and the gameplay animation system that will drive the
   clips and events.
+
+### Blockbench verification pass (2026-12-21)
+
+- Source reloaded in Blockbench 5.2.4 (free format): 85 cubes, 15 groups, one
+  `128x128` atlas, 11 clips. Every cube face samples painted texels (9084 atlas
+  texels covered, 0 face texels on the `#800080` background).
+- `check_model` still reports 28 coplanar face pairs within `0.01` unit (most
+  of them hidden inside the receiver: cradle crossbar, receiver bolts, barrel
+  rings, muzzle brake). They sit inside the `0.02` end-cap tolerance of the
+  rules above but under the stricter Blockbench gate, and were left untouched:
+  the suggested `fix_z_fighting` pass inflates 25 cubes by up to `0.08` and
+  still leaves 8 pairs. To resolve them, the geometry pass has to be done by
+  hand on the affected cubes.
+- `fire` clip previewed at 0.00 / 0.06 / 0.14 / 0.30 / 0.55 s: trigger, plunger,
+  roll and cradle motion is visible and returns to rest. `analyze_animation`
+  flags `all_linear` interpolation and amplitudes under 0.5 unit: the legacy
+  viewmodel kicks the gun by `0.09` units and `0.25` rad on a `0.8`-unit long
+  rifle, while this model is 15 units long and its `fire` clip moves the root
+  by `0.38` units and `4.5` degrees, so amplitudes should be raised before
+  in-game playback.
