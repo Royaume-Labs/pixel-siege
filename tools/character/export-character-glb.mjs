@@ -94,7 +94,24 @@ function multiplyMatrices(a, b) {
 
 function invertRigid(m) {
   // Rotation part inverted by transpose, translation inverted with it.
-  const out = [m[0], m[4], m[8], 0, m[1], m[5], m[9], 0, m[2], m[6], m[10], 0, 0, 0, 0, 1]
+  const out = [
+    m[0],
+    m[4],
+    m[8],
+    0,
+    m[1],
+    m[5],
+    m[9],
+    0,
+    m[2],
+    m[6],
+    m[10],
+    0,
+    0,
+    0,
+    0,
+    1,
+  ]
   const tx = m[12]
   const ty = m[13]
   const tz = m[14]
@@ -110,7 +127,11 @@ function normalize(v) {
 }
 
 function cross(a, b) {
-  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+  return [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ]
 }
 
 function sub(a, b) {
@@ -193,7 +214,11 @@ class GlbBuilder {
       this.chunks.push(Buffer.alloc(pad))
       this.byteLength += pad
     }
-    const view = { buffer: 0, byteOffset: this.byteLength, byteLength: bytes.byteLength }
+    const view = {
+      buffer: 0,
+      byteOffset: this.byteLength,
+      byteLength: bytes.byteLength,
+    }
     if (target !== undefined) view.target = target
     if (byteStride !== undefined) view.byteStride = byteStride
     this.chunks.push(bytes)
@@ -202,7 +227,10 @@ class GlbBuilder {
     return this.bufferViews.length - 1
   }
 
-  addAccessor(data, { componentType, type, count, min, max, target, byteStride }) {
+  addAccessor(
+    data,
+    { componentType, type, count, min, max, target, byteStride },
+  ) {
     const bytes = Buffer.from(data.buffer, data.byteOffset, data.byteLength)
     const bufferView = this.pushView(bytes, { target, byteStride })
     const accessor = { bufferView, componentType, count, type }
@@ -221,7 +249,11 @@ class GlbBuilder {
 
 function parseBbmodel(model) {
   const groupsByUuid = new Map(model.groups.map((group) => [group.uuid, group]))
-  const cubesByUuid = new Map(model.elements.filter((el) => el.type !== 'mesh').map((el) => [el.uuid, el]))
+  const cubesByUuid = new Map(
+    model.elements
+      .filter((el) => el.type !== 'mesh')
+      .map((el) => [el.uuid, el]),
+  )
 
   // Walk the outliner to recover parent links and the DFS bone order.
   const parentOf = new Map()
@@ -260,7 +292,8 @@ function parseBbmodel(model) {
 }
 
 function buildModel(model) {
-  const { groupsByUuid, cubesByUuid, parentOf, order, boneOfCube } = parseBbmodel(model)
+  const { groupsByUuid, cubesByUuid, parentOf, order, boneOfCube } =
+    parseBbmodel(model)
   const builder = new GlbBuilder()
   const nodes = []
   const boneNodeIndex = new Map()
@@ -273,10 +306,18 @@ function buildModel(model) {
     const group = groupsByUuid.get(uuid)
     const origin = group.origin ?? [0, 0, 0]
     const parentUuid = parentOf.get(uuid)
-    const parentOrigin = parentUuid ? (groupsByUuid.get(parentUuid).origin ?? [0, 0, 0]) : [0, 0, 0]
-    const local = [origin[0] - parentOrigin[0], origin[1] - parentOrigin[1], origin[2] - parentOrigin[2]]
+    const parentOrigin = parentUuid
+      ? (groupsByUuid.get(parentUuid).origin ?? [0, 0, 0])
+      : [0, 0, 0]
+    const local = [
+      origin[0] - parentOrigin[0],
+      origin[1] - parentOrigin[1],
+      origin[2] - parentOrigin[2],
+    ]
     const rotation = eulerDegToQuat(group.rotation ?? [0, 0, 0])
-    const hasRotation = (group.rotation ?? [0, 0, 0]).some((v) => Math.abs(v) > 1e-9)
+    const hasRotation = (group.rotation ?? [0, 0, 0]).some(
+      (v) => Math.abs(v) > 1e-9,
+    )
     const node = { name: group.name }
     if (local.some((v) => Math.abs(v) > 1e-9)) node.translation = local
     if (hasRotation) node.rotation = rotation
@@ -284,7 +325,6 @@ function buildModel(model) {
     boneNodeIndex.set(uuid, nodes.length - 1)
   }
   for (const uuid of order) {
-    const node = nodes[boneIndexOf(uuid)]
     const parentUuid = parentOf.get(uuid)
     if (parentUuid) {
       const parentNode = nodes[boneIndexOf(parentUuid)]
@@ -338,17 +378,29 @@ function buildModel(model) {
   const materials = []
   const images = []
   const glbTextures = []
-  const samplers = [{ magFilter: 9728, minFilter: 9728, wrapS: 33071, wrapT: 33071 }]
+  const samplers = [
+    { magFilter: 9728, minFilter: 9728, wrapS: 33071, wrapT: 33071 },
+  ]
 
   const materialForTexture = (textureIndex) => {
-    if (materialByTextureId.has(textureIndex)) return materialByTextureId.get(textureIndex)
+    if (materialByTextureId.has(textureIndex))
+      return materialByTextureId.get(textureIndex)
     const texture = textures[textureIndex]
     const match = /^data:image\/png;base64,(.+)$/.exec(texture.source ?? '')
-    if (!match) throw new Error(`Texture "${texture.name}" has no embedded PNG source`)
+    if (!match)
+      throw new Error(`Texture "${texture.name}" has no embedded PNG source`)
     const png = Buffer.from(match[1], 'base64')
     const imageView = builder.pushView(png)
-    images.push({ bufferView: imageView, mimeType: 'image/png', name: texture.name })
-    glbTextures.push({ sampler: 0, source: images.length - 1, name: texture.name })
+    images.push({
+      bufferView: imageView,
+      mimeType: 'image/png',
+      name: texture.name,
+    })
+    glbTextures.push({
+      sampler: 0,
+      source: images.length - 1,
+      name: texture.name,
+    })
     const material = {
       name: texture.name,
       pbrMetallicRoughness: {
@@ -367,7 +419,12 @@ function buildModel(model) {
   const ensureBucket = (region, materialIndex, material) => {
     const key = `${region}|${materialIndex}`
     if (!buckets.has(key)) {
-      buckets.set(key, { region, material: materialIndex, materialName: material, faces: [] })
+      buckets.set(key, {
+        region,
+        material: materialIndex,
+        materialName: material,
+        faces: [],
+      })
     }
     return buckets.get(key)
   }
@@ -388,12 +445,20 @@ function buildModel(model) {
       const texture = textures[face.texture]
       if (!texture) continue
       const materialIndex = materialForTexture(face.texture)
-      const bucket = ensureBucket(region, materialIndex, materials[materialIndex])
+      const bucket = ensureBucket(
+        region,
+        materialIndex,
+        materials[materialIndex],
+      )
       const corners = faceCorners(direction, x0, y0, z0, x1, y1, z1)
       const normal = FACE_NORMALS[direction]
       // Validate winding: (TL, BL, BR) cross product must point along the normal.
-      const winding = cross(sub(corners[3], corners[0]), sub(corners[2], corners[0]))
-      const dot = winding[0] * normal[0] + winding[1] * normal[1] + winding[2] * normal[2]
+      const winding = cross(
+        sub(corners[3], corners[0]),
+        sub(corners[2], corners[0]),
+      )
+      const dot =
+        winding[0] * normal[0] + winding[1] * normal[1] + winding[2] * normal[2]
       if (dot <= 0) throw new Error(`Bad winding on ${cube.name}/${direction}`)
       const uvWidth = texture.uv_width ?? 16
       const uvHeight = texture.uv_height ?? 16
@@ -419,7 +484,6 @@ function buildModel(model) {
   }
 
   // Build the region meshes.
-  const meshNodes = []
   const meshRenderRoot = nodes.length
   nodes.push({ name: MODEL_ID, children: [] })
   const boneRootNode = boneIndexOf(order[0])
@@ -427,7 +491,9 @@ function buildModel(model) {
 
   const meshes = []
   for (const region of REGIONS) {
-    const regionBuckets = [...buckets.values()].filter((bucket) => bucket.region === region)
+    const regionBuckets = [...buckets.values()].filter(
+      (bucket) => bucket.region === region,
+    )
     if (regionBuckets.length === 0) continue
     const primitives = []
     for (const bucket of regionBuckets) {
@@ -459,8 +525,16 @@ function buildModel(model) {
         componentType: 5126,
         type: 'VEC3',
         count: vertexCount,
-        min: [Math.min(...positions.filter((_, i) => i % 3 === 0)), Math.min(...positions.filter((_, i) => i % 3 === 1)), Math.min(...positions.filter((_, i) => i % 3 === 2))],
-        max: [Math.max(...positions.filter((_, i) => i % 3 === 0)), Math.max(...positions.filter((_, i) => i % 3 === 1)), Math.max(...positions.filter((_, i) => i % 3 === 2))],
+        min: [
+          Math.min(...positions.filter((_, i) => i % 3 === 0)),
+          Math.min(...positions.filter((_, i) => i % 3 === 1)),
+          Math.min(...positions.filter((_, i) => i % 3 === 2)),
+        ],
+        max: [
+          Math.max(...positions.filter((_, i) => i % 3 === 0)),
+          Math.max(...positions.filter((_, i) => i % 3 === 1)),
+          Math.max(...positions.filter((_, i) => i % 3 === 2)),
+        ],
         target: 34962,
       })
       const normalAccessor = builder.addAccessor(normals, {
@@ -528,7 +602,9 @@ function buildModel(model) {
 
   // Pose animations (static poses keyed on the rig, exported as named clips).
   const animations = []
-  const boneUuidByName = new Map(model.groups.map((group) => [group.name, group.uuid]))
+  const boneUuidByName = new Map(
+    model.groups.map((group) => [group.name, group.uuid]),
+  )
   for (const animation of model.animations ?? []) {
     const channels = []
     const samplersList = []
@@ -541,7 +617,8 @@ function buildModel(model) {
       const nodeIndex = boneIndexOf(boneUuid)
       const channelsByType = new Map()
       for (const keyframe of keyframes) {
-        if (!channelsByType.has(keyframe.channel)) channelsByType.set(keyframe.channel, [])
+        if (!channelsByType.has(keyframe.channel))
+          channelsByType.set(keyframe.channel, [])
         channelsByType.get(keyframe.channel).push(keyframe)
       }
       for (const [channel, list] of channelsByType) {
@@ -590,7 +667,11 @@ function buildModel(model) {
           type: channel === 'rotation' ? 'VEC4' : 'VEC3',
           count: outputs.length / (channel === 'rotation' ? 4 : 3),
         })
-        samplersList.push({ input: timeAccessor, output: outputAccessor, interpolation: 'LINEAR' })
+        samplersList.push({
+          input: timeAccessor,
+          output: outputAccessor,
+          interpolation: 'LINEAR',
+        })
         channels.push({
           sampler: samplersList.length - 1,
           target: { node: nodeIndex, path: channel },
@@ -598,13 +679,20 @@ function buildModel(model) {
       }
     }
     if (channels.length > 0) {
-      animations.push({ name: animation.name, channels, samplers: samplersList })
+      animations.push({
+        name: animation.name,
+        channels,
+        samplers: samplersList,
+      })
     }
   }
 
   const binary = builder.toBuffer()
   const gltf = {
-    asset: { version: '2.0', generator: 'pixel-siege character pipeline (Blockbench .bbmodel)' },
+    asset: {
+      version: '2.0',
+      generator: 'pixel-siege character pipeline (Blockbench .bbmodel)',
+    },
     scene: 0,
     scenes: [{ name: MODEL_ID, nodes: [meshRenderRoot] }],
     nodes,
@@ -643,14 +731,19 @@ function packGlb(gltf, binary) {
 function main() {
   const [, , sourcePath, outputPath] = process.argv
   if (!sourcePath || !outputPath) {
-    console.error('Usage: node tools/character/export-character-glb.mjs <source.bbmodel> <output.glb>')
+    console.error(
+      'Usage: node tools/character/export-character-glb.mjs <source.bbmodel> <output.glb>',
+    )
     process.exit(1)
   }
   const model = JSON.parse(readFileSync(sourcePath, 'utf8'))
   const { gltf, binary } = buildModel(model)
   const glb = packGlb(gltf, binary)
   writeFileSync(outputPath, glb)
-  const primitives = gltf.meshes.reduce((sum, mesh) => sum + mesh.primitives.length, 0)
+  const primitives = gltf.meshes.reduce(
+    (sum, mesh) => sum + mesh.primitives.length,
+    0,
+  )
   const triangles = gltf.meshes.reduce(
     (sum, mesh) =>
       sum +
