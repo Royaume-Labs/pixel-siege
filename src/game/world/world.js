@@ -1,3 +1,9 @@
+import {
+  collideCircle,
+  collidersOfKind,
+  rayEnemies,
+  rayWorld,
+} from './collision/collision-queries.js'
 import { createMinimapData } from './minimap-data.js'
 import { SpawnManager } from './spawn-manager.js'
 import {
@@ -609,6 +615,123 @@ export class World {
    */
   getKeyLocation(id) {
     return this.#keyLocationsById.get(id) ?? null
+  }
+
+  /**
+   * Circle versus the world colliders, with ground support detection and
+   * optional movement resolution (legacy `collideCircle`). Exposed so gameplay
+   * systems never iterate `world.colliders` themselves.
+   *
+   * The query reads the live collider collection. An empty or disposed world
+   * is inert: it returns `{ hit: false, support: null }` and leaves `pos`
+   * untouched.
+   *
+   * @param {{ x: number, z: number }} pos Circle centre; pushed out of the
+   *   boxes when `doResolve` is true.
+   * @param {number} radius Circle radius.
+   * @param {number} feetY Y of the bottom of the body.
+   * @param {number} bodyHeight Height of the body.
+   * @param {boolean} [doResolve] Push `pos` out of every overlapping box.
+   * @param {{ hit: boolean, support: number|null }|null} [out] Optional
+   *   reusable result object (allocation-free hot path).
+   * @returns {{ hit: boolean, support: number|null }} `hit` is true when a box
+   *   overlaps the circle, `support` is the highest top the feet rest on.
+   */
+  collideCircle(pos, radius, feetY, bodyHeight, doResolve = false, out = null) {
+    if (!this.#generated) {
+      return collideCircle(
+        EMPTY_LIST,
+        pos,
+        radius,
+        feetY,
+        bodyHeight,
+        doResolve,
+        out,
+      )
+    }
+    return collideCircle(
+      this.#colliders,
+      pos,
+      radius,
+      feetY,
+      bodyHeight,
+      doResolve,
+      out,
+    )
+  }
+
+  /**
+   * Ray versus the world colliders (legacy `rayWorld`): nearest alive
+   * collider hit strictly closer than `maxT`, or the ground plane `y = 0`
+   * when the ray goes down and hits it first.
+   *
+   * An empty or disposed world is inert and returns `null`.
+   *
+   * @param {number} ox
+   * @param {number} oy
+   * @param {number} oz
+   * @param {number} dx
+   * @param {number} dy
+   * @param {number} dz
+   * @param {number} maxT Maximum distance.
+   * @param {object|null} [skipCollider] Collider ignored by the query.
+   * @param {{ t: number, col: object|null, ground: boolean }|null} [out]
+   * @returns {{ t: number, col: object|null, ground: boolean }|null} `ground`
+   *   is true when the hit is the ground plane (`col` is then null), or null
+   *   on a miss.
+   */
+  rayWorld(ox, oy, oz, dx, dy, dz, maxT, skipCollider = null, out = null) {
+    if (!this.#generated) return null
+    return rayWorld(
+      this.#colliders,
+      ox,
+      oy,
+      oz,
+      dx,
+      dy,
+      dz,
+      maxT,
+      skipCollider,
+      out,
+    )
+  }
+
+  /**
+   * Ray versus enemy cylinders (legacy `rayEnemies`). The world never owns
+   * enemies: the caller passes plain enemy views (`{ x, y, z, radius, height }`,
+   * optional `dead` flag) and the optional ignore list.
+   *
+   * An empty or disposed world is inert and returns `null`.
+   *
+   * @param {readonly object[]} enemies Candidate enemy views.
+   * @param {number} ox
+   * @param {number} oy
+   * @param {number} oz
+   * @param {number} dx
+   * @param {number} dy
+   * @param {number} dz
+   * @param {number} maxT Maximum distance.
+   * @param {readonly object[]|null} [ignore] Enemies to skip.
+   * @param {{ t: number, e: object }|null} [out]
+   * @returns {{ t: number, e: object }|null} Nearest hit or null.
+   */
+  rayEnemies(enemies, ox, oy, oz, dx, dy, dz, maxT, ignore = null, out = null) {
+    if (!this.#generated) return null
+    return rayEnemies(enemies, ox, oy, oz, dx, dy, dz, maxT, ignore, out)
+  }
+
+  /**
+   * Colliders of one kind in collection order (category-filtered query), as
+   * a frozen snapshot. Returns the shared empty list before generation, after
+   * `dispose()` or when no collider matches.
+   *
+   * @param {string} kind Legacy collider kind (`wall`, `roof`, `border`…).
+   * @returns {readonly object[]}
+   */
+  collidersOfKind(kind) {
+    if (!this.#generated) return EMPTY_LIST
+    const matches = collidersOfKind(this.#colliders, kind)
+    return matches.length === 0 ? EMPTY_LIST : Object.freeze(matches)
   }
 
   /**
