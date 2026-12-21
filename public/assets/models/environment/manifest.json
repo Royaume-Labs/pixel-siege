@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 770,
-  "completed": 18,
+  "completed": 19,
   "categories": [
     {
       "code": "01",
@@ -57,7 +57,7 @@
       "code": "08",
       "name": "ANIMALS & BIRDS",
       "directory": "08-animals-birds",
-      "done": 1,
+      "done": 2,
       "total": 43
     },
     {
@@ -4542,7 +4542,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Fossil skeletons",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/scattered-fossil-bones.glb",
       "source": "08-animals-birds/sources/scattered-fossil-bones.bbmodel",
       "preview": "previews/08-animals-birds/scattered-fossil-bones.png",
