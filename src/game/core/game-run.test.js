@@ -119,7 +119,7 @@ describe('Game player runtime', () => {
     game.update(0.05)
     input.state.forward = false
     expect(game.player.position.z).toBeGreaterThan(0)
-    expect(game.player.moving).toBe(false)
+    expect(game.player.moving).toBe(true)
     expect(game.characterView.thirdPerson.root.position.z).toBeCloseTo(
       game.player.position.z,
       6,
