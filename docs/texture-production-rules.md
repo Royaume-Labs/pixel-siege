@@ -62,9 +62,12 @@ For each catalogue item:
 
 Never tick an item because a paint or export operation was attempted. If
 Blockbench MCP cannot perform a required operation, report the exact
-limitation instead of claiming success. Do not silently substitute an
-externally generated image for native Blockbench creation: an external
-fallback is allowed only after explicit approval from the project owner.
+limitation instead of claiming success. Do not substitute an externally
+generated image for native Blockbench creation, not even as a stopgap: an
+external fallback is allowed only after explicit approval from the project
+owner. If the Blockbench MCP server is not available in a session, produce
+nothing in that session: no texture, no catalogue edit, no commit. Report the
+blocker and wait for the next session.
 
 ## Quality and consistency checks
 
