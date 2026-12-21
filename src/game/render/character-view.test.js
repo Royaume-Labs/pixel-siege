@@ -2,8 +2,8 @@ import * as THREE from 'three'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { PLAYER_POSTURES, PLAYER_VIEWS } from '../core/constants.js'
 import { EventBus } from '../core/event-bus.js'
-import { Player } from '../entities/player.js'
-import { CameraController } from '../systems/camera-controller.js'
+import { Player } from '../entities/player/player.js'
+import { CameraController } from '../systems/camera/camera-controller.js'
 import { CameraManager } from './camera-manager.js'
 import { CHARACTER_REGIONS } from './character-rig.js'
 import {
@@ -28,7 +28,10 @@ afterAll(() => {
 })
 
 function createPlayer() {
-  return new Player({ id: 1, events: new EventBus() })
+  const player = new Player({ id: 1, events: new EventBus() })
+  // These render tests use the character model forward axis (-Z) as reference.
+  player.yaw = 0
+  return player
 }
 
 async function createView(player, { withCamera = false } = {}) {

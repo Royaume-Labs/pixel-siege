@@ -1,10 +1,20 @@
+import {
+  PLAYER_CONSTANTS,
+  PLAYER_VIEWS,
+  THIRD_PERSON_CAMERA,
+} from '../../core/constants.js'
+
 /**
  * Player constants and state identifiers mirrored from the legacy game.
  *
- * Every numeric value is the legacy formula constant that must stay
- * bit-for-bit identical until the migration is validated. Named here so no
- * player system contains an inline magic number.
+ * Values shared with the other layers (`PLAYER_CONSTANTS`, `PLAYER_VIEWS`,
+ * `THIRD_PERSON_CAMERA`) live in `core/constants.js` and are reused here, so
+ * this module only adds the player-specific constants that have no other
+ * owner. Every numeric value is the legacy formula constant that must stay
+ * bit-for-bit identical until the migration is validated.
  */
+
+export { PLAYER_VIEWS }
 
 /**
  * Physical dimensions of the player body. The collision circle uses `radius`
@@ -13,22 +23,24 @@
  * third-person pivot.
  */
 export const PLAYER_DIMENSIONS = Object.freeze({
-  radius: 0.4,
-  height: 1.78,
-  eyeHeight: 1.64,
-  headHeight: 1.55,
+  radius: PLAYER_CONSTANTS.RADIUS,
+  height: PLAYER_CONSTANTS.HEIGHT,
+  eyeHeight: PLAYER_CONSTANTS.EYE_HEIGHT,
+  headHeight: THIRD_PERSON_CAMERA.HEAD_HEIGHT,
 })
 
 /**
  * Movement, physics and dash constants (legacy `updatePlayer`, `doDash`,
- * `moveMul`, `dashCD`).
+ * `moveMul`, `dashCD`). The base movement values come from `PLAYER_CONSTANTS`;
+ * the dash, super-jump, slam and boundary values are legacy constants with no
+ * other owner.
  */
 export const PLAYER_MOVEMENT = Object.freeze({
-  maxHealth: 100,
-  baseSpeed: 6.4,
-  airMoveFactor: 0.8,
-  gravity: 25,
-  jumpImpulse: 8.6,
+  maxHealth: PLAYER_CONSTANTS.MAX_HP,
+  baseSpeed: PLAYER_CONSTANTS.BASE_SPEED,
+  airMoveFactor: PLAYER_CONSTANTS.AIR_MOVE_FACTOR,
+  gravity: PLAYER_CONSTANTS.GRAVITY,
+  jumpImpulse: PLAYER_CONSTANTS.JUMP_VELOCITY,
   superJumpImpulse: 9.8,
   superJumpForwardSpeed: 7.2,
   superJumpForwardDecay: 14,
@@ -36,12 +48,19 @@ export const PLAYER_MOVEMENT = Object.freeze({
   dashDuration: 0.2,
   dashInvulnerability: 0.28,
   dashCooldown: 2.8,
+  /** Reduced dash cooldown used by the future cooldown-reduction mod. */
   dashCooldownReduced: 1.4,
+  /** Future `moveMul()` speed multiplier used by movement modifiers. */
   dashMoveFactor: 1.9,
   worldBoundMargin: 2,
   landingTolerance: 0.001,
-  groundLossTolerance: 0.06,
+  groundLossTolerance: PLAYER_CONSTANTS.SUPPORT_TOLERANCE,
   hardLandingSpeed: -9,
+  /** Legacy `P.recoil = lerp(P.recoil, 0, Math.min(1, dt * 10))`. */
+  recoilDecay: 10,
+  walkPhaseRate: PLAYER_CONSTANTS.WALK_PHASE_RATE,
+  idleBobRate: PLAYER_CONSTANTS.IDLE_BOB_RATE,
+  walkPhaseDecay: PLAYER_CONSTANTS.WALK_PHASE_DECAY,
 })
 
 /**
@@ -50,15 +69,6 @@ export const PLAYER_MOVEMENT = Object.freeze({
 export const PLAYER_LOOK = Object.freeze({
   sensitivity: 0.0022,
   pitchLimit: 1.35,
-})
-
-/**
- * Camera view identifiers stored on the player (`view` state read by the
- * camera controller and the render layer).
- */
-export const PLAYER_VIEWS = Object.freeze({
-  FIRST_PERSON: 'first-person',
-  THIRD_PERSON: 'third-person',
 })
 
 /**

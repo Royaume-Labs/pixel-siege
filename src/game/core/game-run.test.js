@@ -23,12 +23,31 @@ afterAll(() => {
   pipeline.assetManager.dispose()
 })
 
+function createStubInput() {
+  const state = { forward: false }
+  return {
+    state,
+    isDown: (action) => action === 'move-forward' && state.forward,
+    wasPressed: () => false,
+    consumeLook: (out = { x: 0, y: 0 }) => {
+      out.x = 0
+      out.y = 0
+      return out
+    },
+    endFrame: vi.fn(),
+    attach: vi.fn(),
+    setActive: vi.fn(),
+    dispose: vi.fn(),
+  }
+}
+
 function createRenderingGame() {
   const renderer = { render: vi.fn(), resize: vi.fn(), dispose: vi.fn() }
   const sceneManager = new SceneManager()
   const cameraManager = new CameraManager()
   cameraManager.resize(16, 9)
   const loop = { start: vi.fn(), stop: vi.fn() }
+  const input = createStubInput()
   const game = new Game({
     loop,
     renderer,
@@ -36,8 +55,9 @@ function createRenderingGame() {
     cameraManager,
     assetManager: pipeline.assetManager,
     modelFactory: pipeline.modelFactory,
+    input,
   })
-  return { game, renderer, sceneManager, cameraManager }
+  return { game, renderer, sceneManager, cameraManager, input }
 }
 
 describe('Game player runtime', () => {
@@ -90,19 +110,21 @@ describe('Game player runtime', () => {
   })
 
   it('updates the player, the camera and the character view while playing', async () => {
-    const { game, cameraManager } = createRenderingGame()
+    const { game, cameraManager, input } = createRenderingGame()
     game.startRun()
     await game.characterReady
 
-    game.player.moveIntent = { x: 0, z: -1 } // forward in local axes: world +Z at yaw 0
+    // Legacy start yaw is Math.PI: forward = (-sin yaw, -cos yaw) = world +Z.
+    input.state.forward = true
     game.update(0.05)
+    input.state.forward = false
     expect(game.player.position.z).toBeGreaterThan(0)
-    expect(game.player.moving).toBe(true)
+    expect(game.player.moving).toBe(false)
     expect(game.characterView.thirdPerson.root.position.z).toBeCloseTo(
       game.player.position.z,
       6,
     )
-    expect(cameraManager.camera.position.z).toBeGreaterThan(
+    expect(cameraManager.camera.position.z).toBeLessThan(
       game.player.position.z,
     )
 

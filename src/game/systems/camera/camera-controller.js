@@ -2,14 +2,18 @@ import {
   PLAYER_DIMENSIONS,
   PLAYER_VIEWS,
 } from '../../entities/player/player-state.js'
+import { THIRD_PERSON_CAMERA } from '../../core/constants.js'
+import { CAMERA_DEFAULTS } from '../../render/camera-manager.js'
 import { CAMERA_COLLISION, resolveCameraCollision } from './camera-collision.js'
 
 /**
- * Legacy camera constants (`updateCamera`).
+ * Legacy camera constants (`updateCamera`). The view-dependent distances come
+ * from `THIRD_PERSON_CAMERA` via `CAMERA_COLLISION`; the values here are the
+ * first-person, zoom and shake constants with no other owner.
  */
 export const CAMERA = Object.freeze({
-  /** Legacy base field of view, in degrees. */
-  fov: 78,
+  /** Legacy base field of view, in degrees (`CAMERA_DEFAULTS.fov`). */
+  fov: CAMERA_DEFAULTS.fov,
   zoomInSpeed: 5,
   zoomOutSpeed: 6,
   /** Legacy recoil pitch contribution (`P.recoil * 0.05`). */
@@ -19,9 +23,9 @@ export const CAMERA = Object.freeze({
   shakeDecay: 2.4,
   shakeThreshold: 0.001,
   /** Distance of the look-at target in front of the head (`fx * 12`). */
-  lookAheadDistance: 12,
+  lookAheadDistance: THIRD_PERSON_CAMERA.LOOK_AHEAD,
   /** Shoulder focus factor of the look-at target (`rx * 0.4`). */
-  shoulderFocusFactor: 0.4,
+  shoulderFocusFactor: THIRD_PERSON_CAMERA.LOOK_SHOULDER_FACTOR,
 })
 
 function lerp(from, to, t) {
@@ -32,11 +36,12 @@ function lerp(from, to, t) {
  * Camera controller: first-person and third-person camera poses.
  *
  * It never reads input and never mutates the player: it follows the player
- * transform, view state (`player.view`), pitch/yaw and recoil value, and
- * applies the resulting pose to the camera object it was given (a Three.js
- * `PerspectiveCamera` from `CameraManager`, or any object exposing
- * `position.set`, `rotation.set`, `rotation.z`, `lookAt` and `fov`). When no
- * camera is attached the pose is still computed and exposed on `pose`.
+ * transform, view state (`player.viewMode`), pitch/yaw and recoil value, and
+ * applies the resulting pose to the camera it drives. The camera is either a
+ * `CameraManager` camera (the manager then tracks the active view mode and
+ * field of view) or any object exposing `position.set`, `rotation.set`,
+ * `rotation.z`, `lookAt` and `fov`. When no camera is attached the pose is
+ * still computed and exposed on `pose`.
  *
  * `zoom` is the weapon zoom integration point (1 = none, sniper zoom is
  * `78 / zoom`): the future weapon system sets it, this controller only applies
@@ -45,15 +50,27 @@ function lerp(from, to, t) {
 export class CameraController {
   /**
    * @param {object} [options]
+   * @param {import('../../entities/player/player.js').Player|null} [options.player]
+   *   Default player followed by `update(dt)` when no player is passed.
    * @param {{ rayWorld?: Function }|null} [options.world] World used for the
    *   third-person camera collision ray.
    * @param {object|null} [options.camera] Camera object to drive.
+   * @param {import('../../render/camera-manager.js').CameraManager|null} [options.cameraManager]
+   *   Manager owning the camera and its view mode.
    * @param {() => number} [options.random] Random source for the camera shake
    *   only (visual, never the gameplay RNG).
    */
-  constructor({ world = null, camera = null, random = Math.random } = {}) {
+  constructor({
+    player = null,
+    world = null,
+    camera = null,
+    cameraManager = null,
+    random = Math.random,
+  } = {}) {
+    this.player = player
     this.world = world
     this.camera = camera
+    this.cameraManager = cameraManager
     this.random = random
     this.shake = 0
     this.shakeX = 0
@@ -95,6 +112,17 @@ export class CameraController {
   }
 
   /**
+   * Set the camera manager owning the camera and view mode.
+   *
+   * @param {import('../../render/camera-manager.js').CameraManager|null} cameraManager
+   */
+  setCameraManager(cameraManager) {
+    this.#assertNotDisposed()
+    this.cameraManager = cameraManager
+    this.appliedFov = null
+  }
+
+  /**
    * Set the world used by the third-person collision ray.
    *
    * @param {{ rayWorld?: Function }|null} world
@@ -102,6 +130,16 @@ export class CameraController {
   setWorld(world) {
     this.#assertNotDisposed()
     this.world = world
+  }
+
+  /**
+   * Set the default player followed by `update(dt)`.
+   *
+   * @param {import('../../entities/player/player.js').Player|null} player
+   */
+  setPlayer(player) {
+    this.#assertNotDisposed()
+    this.player = player
   }
 
   /**
@@ -146,17 +184,21 @@ export class CameraController {
   /**
    * Compute and apply the camera pose for this frame.
    *
-   * @param {number} dt Clamped frame delta in seconds.
-   * @param {import('../../entities/player/player.js').Player} player
+   * @param {number} [dt] Clamped frame delta in seconds.
+   * @param {import('../../entities/player/player.js').Player} [player]
    * @returns {object|null} The applied pose, or `null` without a player.
    */
-  update(dt, player) {
+  update(dt = 0, player = this.player) {
     if (this.disposed || !player) return null
 
     // Legacy: `G.view === 0 || P.dead` renders in first person.
-    const view = player.alive ? player.view : PLAYER_VIEWS.FIRST_PERSON
+    const view = player.isFirstPersonView()
+      ? PLAYER_VIEWS.FIRST_PERSON
+      : PLAYER_VIEWS.THIRD_PERSON
     this.view = view
+    this.#syncManagerView(view)
 
+    const camera = this.#resolveCamera()
     let fov = CAMERA.fov
     const zoomActive =
       this.zoom > 1 && view === PLAYER_VIEWS.FIRST_PERSON && player.alive
@@ -189,7 +231,9 @@ export class CameraController {
       const py = eyeY + this.shakeY
       const pz = player.position.z
       const rx =
-        player.pitch + player.recoil * CAMERA.recoilPitchFactor + this.shakeY * 0.3
+        player.pitch +
+        player.recoil * CAMERA.recoilPitchFactor +
+        this.shakeY * 0.3
       const ry = player.yaw + this.shakeX * 0.3
       const rz = this.shakeX * 0.4
 
@@ -203,9 +247,9 @@ export class CameraController {
       pose.rotation.order = 'YXZ'
       this.#applyFov(fov)
 
-      if (this.camera) {
-        this.camera.position.set(px, py, pz)
-        this.camera.rotation.set(rx, ry, rz, 'YXZ')
+      if (camera) {
+        camera.position.set(px, py, pz)
+        camera.rotation.set(rx, ry, rz, 'YXZ')
       }
       return pose
     }
@@ -244,10 +288,14 @@ export class CameraController {
     const fy = sp
     const fz = -cy * cp
     const tx =
-      player.position.x + rx * CAMERA.shoulderFocusFactor + fx * CAMERA.lookAheadDistance
+      player.position.x +
+      rx * CAMERA.shoulderFocusFactor +
+      fx * CAMERA.lookAheadDistance
     const ty = headY + fy * CAMERA.lookAheadDistance
     const tz =
-      player.position.z + rz * CAMERA.shoulderFocusFactor + fz * CAMERA.lookAheadDistance
+      player.position.z +
+      rz * CAMERA.shoulderFocusFactor +
+      fz * CAMERA.lookAheadDistance
     const roll = this.shakeX * 0.4
 
     pose.mode = 'lookAt'
@@ -264,10 +312,10 @@ export class CameraController {
     pose.roll = roll
     this.#applyFov(fov)
 
-    if (this.camera) {
-      this.camera.position.set(px, py, pz)
-      this.camera.lookAt(tx, ty, tz)
-      this.camera.rotation.z += roll
+    if (camera) {
+      camera.position.set(px, py, pz)
+      camera.lookAt(tx, ty, tz)
+      camera.rotation.z += roll
     }
     return pose
   }
@@ -278,15 +326,35 @@ export class CameraController {
   dispose() {
     if (this.disposed) return
     this.camera = null
+    this.cameraManager = null
     this.world = null
+    this.player = null
     this.disposed = true
   }
 
+  #resolveCamera() {
+    return this.camera ?? this.cameraManager?.camera ?? null
+  }
+
+  #syncManagerView(view) {
+    const manager = this.cameraManager
+    if (!manager || typeof manager.setViewMode !== 'function') return
+    if (manager.viewMode !== view) manager.setViewMode(view)
+  }
+
   #applyFov(fov) {
-    if (!this.camera) return
-    if (this.appliedFov === fov && this.camera.fov === fov) return
-    this.camera.fov = fov
-    this.camera.updateProjectionMatrix?.()
+    const manager = this.cameraManager
+    if (manager && typeof manager.setFov === 'function') {
+      if (this.appliedFov === fov && manager.camera?.fov === fov) return
+      manager.setFov(fov)
+      this.appliedFov = fov
+      return
+    }
+    const camera = this.#resolveCamera()
+    if (!camera) return
+    if (this.appliedFov === fov && camera.fov === fov) return
+    camera.fov = fov
+    camera.updateProjectionMatrix?.()
     this.appliedFov = fov
   }
 

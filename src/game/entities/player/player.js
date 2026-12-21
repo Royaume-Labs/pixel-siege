@@ -1,3 +1,4 @@
+import { PLAYER_POSTURES } from '../../core/constants.js'
 import { Actor } from '../actor.js'
 import { PlayerMovement } from '../../components/player/player-movement.js'
 import {
@@ -10,6 +11,7 @@ import {
 } from './player-state.js'
 
 const VALID_VIEWS = new Set(Object.values(PLAYER_VIEWS))
+const VALID_POSTURES = new Set(Object.values(PLAYER_POSTURES))
 
 function validateView(view) {
   if (!VALID_VIEWS.has(view)) {
@@ -19,7 +21,8 @@ function validateView(view) {
 }
 
 /**
- * Logical player: health, body, orientation, movement state and view state.
+ * Logical player: health, body, orientation, movement state, view state and
+ * posture.
  *
  * `Player` is state and rules only. It never reads input, never moves itself,
  * never resolves collisions and never owns the camera: `InputSystem` produces
@@ -41,6 +44,7 @@ export class Player extends Actor {
    * @param {number} [options.yaw] Initial yaw in radians (legacy `Math.PI`).
    * @param {number} [options.pitch] Initial pitch in radians.
    * @param {string} [options.view] One of `PLAYER_VIEWS`.
+   * @param {string} [options.posture] One of `PLAYER_POSTURES`.
    * @param {PlayerMovement} [options.movement] Movement component override.
    */
   constructor({
@@ -51,6 +55,7 @@ export class Player extends Actor {
     yaw = Math.PI,
     pitch = 0,
     view = PLAYER_VIEWS.THIRD_PERSON,
+    posture = PLAYER_POSTURES.STANDING,
     movement,
   } = {}) {
     super({
@@ -71,6 +76,8 @@ export class Player extends Actor {
     this.yaw = yaw
     this.pitch = pitch
     this.view = validateView(view)
+    this.posture = PLAYER_POSTURES.STANDING
+    this.setPosture(posture)
 
     this.invuln = 0
     this.hurtT = 0
@@ -80,8 +87,6 @@ export class Player extends Actor {
     this.landingTimer = 0
 
     this.movement = movement ?? new PlayerMovement()
-    /** Passive render holder handed by the render layer, `null` when none. */
-    this.rig = null
     this.disposed = false
   }
 
@@ -97,6 +102,46 @@ export class Player extends Actor {
   /** Whether the player currently rests on a support. */
   get grounded() {
     return this.movement.onGround
+  }
+
+  set grounded(value) {
+    this.movement.onGround = Boolean(value)
+  }
+
+  /** Whether the player moved on the last movement update. */
+  get moving() {
+    return this.movement.moving
+  }
+
+  set moving(value) {
+    this.movement.moving = Boolean(value)
+  }
+
+  /** Locomotion cycle value read by the character representation. */
+  get walkPhase() {
+    return this.movement.walkPhase
+  }
+
+  set walkPhase(value) {
+    this.movement.walkPhase = value
+  }
+
+  /** Camera bob clock read by the first-person representation. */
+  get bobTime() {
+    return this.movement.bobT
+  }
+
+  set bobTime(value) {
+    this.movement.bobT = value
+  }
+
+  /** Camera view, alias of `view` kept for the character render layer. */
+  get viewMode() {
+    return this.view
+  }
+
+  set viewMode(mode) {
+    this.setViewMode(mode)
   }
 
   /** Whether a dash is active. */
@@ -136,7 +181,8 @@ export class Player extends Actor {
 
   /**
    * Reset the player for a new run: full health, spawn transform and cleared
-   * timers, movement and death state. Keeps the id, dimensions and max health.
+   * timers, movement and death state. Keeps the id, dimensions, max health
+   * and current view.
    *
    * @param {object} [options]
    * @param {{ x: number, y?: number, z: number }} [options.position]
@@ -153,10 +199,10 @@ export class Player extends Actor {
     this.position.x = position.x ?? 0
     this.position.y = position.y ?? 0
     this.position.z = position.z ?? 0
-    this.feetY = this.position.y
     this.yaw = yaw
     this.pitch = pitch
     this.view = validateView(view)
+    this.posture = PLAYER_POSTURES.STANDING
     this.vy = 0
     this.alive = true
     this.hp = this.maxHp
@@ -167,6 +213,26 @@ export class Player extends Actor {
     this.shieldCd = 0
     this.landingTimer = 0
     this.movement.reset()
+  }
+
+  /**
+   * Select the camera view.
+   *
+   * @param {string} mode One of `PLAYER_VIEWS`.
+   */
+  setViewMode(mode) {
+    this.view = validateView(mode)
+  }
+
+  /**
+   * Whether the camera and the character representation are in first-person
+   * mode. A dead player always uses the first-person view, as in the legacy
+   * `updateCamera` (`G.view === 0 || P.dead`).
+   *
+   * @returns {boolean}
+   */
+  isFirstPersonView() {
+    return this.view === PLAYER_VIEWS.FIRST_PERSON || !this.alive
   }
 
   /**
@@ -185,6 +251,18 @@ export class Player extends Actor {
       view: this.view,
     })
     return this.view
+  }
+
+  /**
+   * Set the posture the character representation must follow.
+   *
+   * @param {string} posture One of `PLAYER_POSTURES`.
+   */
+  setPosture(posture) {
+    if (!VALID_POSTURES.has(posture)) {
+      throw new RangeError(`Unknown player posture: "${String(posture)}"`)
+    }
+    this.posture = posture
   }
 
   /**
@@ -224,7 +302,6 @@ export class Player extends Actor {
   dispose() {
     if (this.disposed) return
     this.alive = false
-    this.rig = null
     this.movement.reset()
     this.disposed = true
   }

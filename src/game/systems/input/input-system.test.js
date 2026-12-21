@@ -86,7 +86,7 @@ describe('InputSystem', () => {
     expect(input.disposed).toBe(true)
     expect(documentTarget.totalListeners()).toBe(0)
     expect(windowTarget.totalListeners()).toBe(0)
-    expect(input.attach()).toBe(true)
+    expect(() => input.attach()).toThrow(/disposed/)
   })
 
   it('is a no-op without a DOM target', () => {
@@ -235,41 +235,60 @@ describe('InputSystem', () => {
 
   it('handles fire and dash mouse buttons and requests pointer lock', () => {
     const canvas = createTarget()
-    const { input, documentTarget } = setup({ canvas })
+    const { input, documentTarget, windowTarget } = setup({ canvas })
 
-    documentTarget.dispatch('mousedown', { button: 0 })
+    canvas.dispatch('mousedown', { button: 0 })
     expect(canvas.requestPointerLock).toHaveBeenCalledTimes(1)
     expect(input.wasPressed(INPUT_ACTIONS.FIRE)).toBe(true)
     expect(input.isDown(INPUT_ACTIONS.FIRE)).toBe(true)
 
-    documentTarget.dispatch('mouseup', { button: 0 })
+    windowTarget.dispatch('mouseup', { button: 0 })
     expect(input.isDown(INPUT_ACTIONS.FIRE)).toBe(false)
 
-    documentTarget.dispatch('mousedown', { button: 2 })
+    canvas.dispatch('mousedown', { button: 2 })
     expect(input.wasPressed(INPUT_ACTIONS.DASH)).toBe(true)
-    expect(input.isDown(INPUT_ACTIONS.DASH)).toBe(true)
-
-    documentTarget.pointerLockElement = canvas
-    documentTarget.dispatch('mousedown', { button: 0 })
+    // Legacy requests the lock on every click while no element holds it.
     expect(canvas.requestPointerLock).toHaveBeenCalledTimes(2)
+
+    input.endFrame()
+    canvas.dispatch('mousedown', { button: 1 })
+    expect(input.wasPressed(INPUT_ACTIONS.FIRE)).toBe(false)
+    expect(input.wasPressed(INPUT_ACTIONS.DASH)).toBe(false)
+
+    // Once pointer lock is held, clicking no longer requests it again.
+    documentTarget.pointerLockElement = canvas
+    canvas.dispatch('mousedown', { button: 0 })
+    expect(input.wasPressed(INPUT_ACTIONS.FIRE)).toBe(true)
+    expect(canvas.requestPointerLock).toHaveBeenCalledTimes(3)
   })
 
   it('ignores mouse buttons while inactive', () => {
-    const { input, documentTarget } = setup({ active: false })
+    const canvas = createTarget()
+    const { input } = setup({ canvas, active: false })
 
-    documentTarget.dispatch('mousedown', { button: 0 })
-    documentTarget.dispatch('mousedown', { button: 2 })
+    canvas.dispatch('mousedown', { button: 0 })
+    canvas.dispatch('mousedown', { button: 2 })
 
+    expect(canvas.requestPointerLock).not.toHaveBeenCalled()
     expect(input.wasPressed(INPUT_ACTIONS.FIRE)).toBe(false)
     expect(input.wasPressed(INPUT_ACTIONS.DASH)).toBe(false)
   })
 
-  it('accumulates wheel steps and weapon slot selection', () => {
-    const { input, documentTarget } = setup()
+  it('prevents the canvas context menu on right click', () => {
+    const canvas = createTarget()
+    setup({ canvas })
 
-    documentTarget.dispatch('wheel', { deltaY: 120 })
-    documentTarget.dispatch('wheel', { deltaY: 120 })
-    documentTarget.dispatch('wheel', { deltaY: -120 })
+    const contextMenu = { preventDefault: vi.fn() }
+    canvas.dispatch('contextmenu', contextMenu)
+    expect(contextMenu.preventDefault).toHaveBeenCalled()
+  })
+
+  it('accumulates wheel steps and weapon slot selection', () => {
+    const { input, documentTarget, windowTarget } = setup()
+
+    windowTarget.dispatch('wheel', { deltaY: 120 })
+    windowTarget.dispatch('wheel', { deltaY: 120 })
+    windowTarget.dispatch('wheel', { deltaY: -120 })
     expect(input.consumeWheelSteps()).toBe(1)
     expect(input.consumeWheelSteps()).toBe(0)
 

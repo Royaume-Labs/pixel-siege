@@ -294,7 +294,8 @@ export class InputSystem {
 
   #onMouseDown(event) {
     if (this.disposed || !event || !this.active) return
-    if (!this.#isPointerLocked()) this.requestPointerLock()
+    // Legacy: `if (!document.pointerLockElement) requestLock()`.
+    if (!this.documentTarget?.pointerLockElement) this.requestPointerLock()
 
     const action = MOUSE_BINDINGS[event.button] ?? null
     if (!action) return

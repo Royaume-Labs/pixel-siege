@@ -1,3 +1,5 @@
+import { THIRD_PERSON_CAMERA } from '../../core/constants.js'
+
 /**
  * Camera collision constants and third-person collision query.
  *
@@ -6,19 +8,19 @@
  * colliders through `World.rayWorld()` (Task 06). The camera stops `0.35`
  * units in front of the hit and never closer than `0.6` units from the pivot,
  * and never goes below `y = 0.35`. No new collision formula is implemented
- * here.
+ * here: the distances are the legacy `THIRD_PERSON_CAMERA` constants.
  */
 export const CAMERA_COLLISION = Object.freeze({
   /** Shoulder pivot lateral offset (`cy * 0.75`). */
-  shoulderOffset: 0.75,
+  shoulderOffset: THIRD_PERSON_CAMERA.SHOULDER_OFFSET,
   /** Legacy maximum third-person distance (`maxDist`). */
-  maxDistance: 4.9,
+  maxDistance: THIRD_PERSON_CAMERA.DISTANCE,
   /** Legacy minimum distance after a hit (`Math.max(0.6, ...)`). */
-  minDistance: 0.6,
+  minDistance: THIRD_PERSON_CAMERA.MIN_DISTANCE,
   /** Legacy pull-back margin from a hit (`wr.t - 0.35`). */
-  margin: 0.35,
+  margin: THIRD_PERSON_CAMERA.OCCLUSION_MARGIN,
   /** Legacy floor clamp of the third-person camera (`cyy < 0.35`). */
-  floorY: 0.35,
+  floorY: THIRD_PERSON_CAMERA.MIN_HEIGHT,
 })
 
 /**
@@ -47,8 +49,7 @@ export function resolveCameraCollision(
   options = CAMERA_COLLISION,
 ) {
   const result =
-    out ??
-    (out = { distance: 0, x: 0, y: 0, z: 0, hit: false, t: null })
+    out ?? (out = { distance: 0, x: 0, y: 0, z: 0, hit: false, t: null })
   const { maxDistance, minDistance, margin, floorY } = options
 
   const hit =

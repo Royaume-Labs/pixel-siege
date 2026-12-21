@@ -154,7 +154,11 @@ export class PlayerMovementSystem {
   #tickTimers(player, dt) {
     player.invuln = Math.max(0, player.invuln - dt)
     player.hurtT = Math.max(0, player.hurtT - dt)
-    player.recoil = lerp(player.recoil, 0, Math.min(1, dt * 10))
+    player.recoil = lerp(
+      player.recoil,
+      0,
+      Math.min(1, dt * player.movement.config.recoilDecay),
+    )
     player.landingTimer = Math.max(0, player.landingTimer - dt)
     player.movement.tick(dt)
   }
@@ -204,10 +208,14 @@ export class PlayerMovementSystem {
 
     movement.moving = moving
     if (moving && movement.onGround) {
-      movement.walkPhase += dt * baseSpeed * 1.7
+      movement.walkPhase += dt * baseSpeed * config.walkPhaseRate
     } else {
-      movement.walkPhase = lerp(movement.walkPhase, 0, dt * 6)
+      movement.walkPhase = lerp(
+        movement.walkPhase,
+        0,
+        dt * config.walkPhaseDecay,
+      )
     }
-    movement.bobT += dt * (moving ? baseSpeed * 1.7 : 1.5)
+    movement.bobT += dt * (moving ? baseSpeed * config.walkPhaseRate : config.idleBobRate)
   }
 }

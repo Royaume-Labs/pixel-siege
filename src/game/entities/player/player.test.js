@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { PLAYER_POSTURES } from '../../core/constants.js'
 import { ACTOR_EVENTS } from '../actor.js'
 import { EventBus } from '../../core/event-bus.js'
 import { Player } from './player.js'
@@ -37,8 +38,11 @@ describe('Player', () => {
     expect(player.yaw).toBe(Math.PI)
     expect(player.pitch).toBe(0)
     expect(player.view).toBe(PLAYER_VIEWS.THIRD_PERSON)
+    expect(player.viewMode).toBe(PLAYER_VIEWS.THIRD_PERSON)
+    expect(player.posture).toBe(PLAYER_POSTURES.STANDING)
     expect(player.movement).toBeInstanceOf(PlayerMovement)
-    expect(player.rig).toBe(null)
+    expect(player.isFirstPersonView()).toBe(false)
+    expect(player.grounded).toBe(true)
     expect(player.isImmune()).toBe(false)
     expect(player.animationState).toBe(PLAYER_ANIMATION_STATES.IDLE)
   })
@@ -57,6 +61,12 @@ describe('Player', () => {
     expect(() => new Player({ id: 1, events, view: 'top-down' })).toThrow(
       /view/,
     )
+    expect(() => new Player({ id: 1, events, posture: 'backflip' })).toThrow(
+      /posture/,
+    )
+    const { player } = createPlayer()
+    expect(() => player.setViewMode('top-down')).toThrow(/view/)
+    expect(() => player.setPosture('backflip')).toThrow(/posture/)
     expect(() => new Player({ id: 1 })).toThrow(/event bus/)
   })
 
@@ -75,9 +85,13 @@ describe('Player', () => {
     const hit = vi.fn()
     events.on(ACTOR_EVENTS.HIT, hit)
 
+    player.isAttacked(30)
+    expect(player.hp).toBe(70)
+
     player.yaw = 1
     player.pitch = 0.5
-    player.view = PLAYER_VIEWS.FIRST_PERSON
+    player.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
+    player.setPosture(PLAYER_POSTURES.CROUCHED)
     player.vy = 3
     player.invuln = 0.5
     player.hurtT = 0.2
@@ -86,8 +100,8 @@ describe('Player', () => {
     player.shieldCd = 2
     player.movement.slamming = true
     player.movement.dashT = 0.1
-    player.isAttacked(30)
-    expect(player.hp).toBe(70)
+    player.movement.onGround = false
+    player.movement.moving = true
 
     player.reset({ position: { x: 4, y: 0, z: -2 } })
 
@@ -104,7 +118,49 @@ describe('Player', () => {
     expect(player.shieldCd).toBe(0)
     expect(player.movement.slamming).toBe(false)
     expect(player.movement.dashT).toBe(0)
+    expect(player.movement.onGround).toBe(true)
+    expect(player.movement.moving).toBe(false)
+    expect(player.posture).toBe(PLAYER_POSTURES.STANDING)
     expect(player.view).toBe(PLAYER_VIEWS.FIRST_PERSON)
+  })
+
+  it('exposes the view aliases and the first-person rule for dead players', () => {
+    const { player } = createPlayer()
+
+    expect(player.isFirstPersonView()).toBe(false)
+    player.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
+    expect(player.view).toBe(PLAYER_VIEWS.FIRST_PERSON)
+    player.viewMode = PLAYER_VIEWS.THIRD_PERSON
+    expect(player.view).toBe(PLAYER_VIEWS.THIRD_PERSON)
+
+    player.die()
+    expect(player.isFirstPersonView()).toBe(true)
+  })
+
+  it('keeps grounded, moving, walkPhase and bobTime bound to the movement component', () => {
+    const { player } = createPlayer()
+
+    player.grounded = false
+    player.moving = true
+    player.walkPhase = 1.2
+    player.bobTime = 0.4
+
+    expect(player.movement.onGround).toBe(false)
+    expect(player.movement.moving).toBe(true)
+    expect(player.movement.walkPhase).toBe(1.2)
+    expect(player.movement.bobT).toBe(0.4)
+    expect(player.moving).toBe(true)
+    expect(player.walkPhase).toBe(1.2)
+    expect(player.bobTime).toBe(0.4)
+  })
+
+  it('accepts every posture exposed by PLAYER_POSTURES', () => {
+    const { player } = createPlayer()
+
+    for (const posture of Object.values(PLAYER_POSTURES)) {
+      player.setPosture(posture)
+      expect(player.posture).toBe(posture)
+    }
   })
 
   it('toggles between first-person and third-person and emits the view fact', () => {
@@ -235,7 +291,6 @@ describe('Player', () => {
 
   it('dispose() releases references, is idempotent and keeps the player dead', () => {
     const { player } = createPlayer()
-    player.rig = { object: {} }
     player.movement.dashT = 0.1
 
     player.dispose()
@@ -243,7 +298,6 @@ describe('Player', () => {
 
     expect(player.disposed).toBe(true)
     expect(player.alive).toBe(false)
-    expect(player.rig).toBe(null)
     expect(player.movement.dashT).toBe(0)
   })
 })

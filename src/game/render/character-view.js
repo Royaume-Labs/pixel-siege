@@ -209,7 +209,7 @@ export class PlayerCharacterView {
    * Synchronise both representations with the player state.
    *
    * @param {number} dt Frame delta in seconds.
-   * @param {import('../entities/player.js').Player} player
+   * @param {import('../entities/player/player.js').Player} player
    */
   update(dt, player) {
     this.#assertNotDisposed()
