@@ -57,9 +57,10 @@ For each catalogue item:
 8. Verify that the exported file exists, has the expected dimensions and
    format, and can be reopened or inspected.
 9. Only after successful verification, tick that item in
-   `docs/textures-catalogue.md` and run `npm run textures:issue` so the
-   progress table, the counts and the tracking issue follow (see
-   "Tracking issue and catalogue sync").
+   `docs/textures-catalogue.md`, make sure its line ends with a short use case
+   (`- [x] Name — \`path\` — <short use case>`), then run
+`npm run textures:issue` so the progress table, the counts and the tracking
+   issue follow (see "Tracking issue and catalogue sync").
 
 Never tick an item because a paint or export operation was attempted. If
 Blockbench MCP cannot perform a required operation, report the exact
@@ -110,6 +111,12 @@ wait for the next session.
 - Never delete completed entries or reset existing progress.
 - If an item already exists and passes the checks, inspect it and tick it
   rather than producing a duplicate.
+- Every catalogue entry carries a short use case: one line in English saying
+  what the texture is for and where it is used in game (for example
+  `Fields, parks and roadside ground cover`). It stays on the entry line after
+  the path (`- [x] Name — \`path\` — use case`) and the sync script refuses to
+  run when one is missing. Write it for the new entries when you add them and
+  keep it consistent if an entry changes.
 
 ## Tracking issue and catalogue sync
 
@@ -117,9 +124,13 @@ The tracking issue (#27) is generated, never edited by hand.
 `scripts/sync-texture-issue.mjs` reads `docs/textures-catalogue.md`, checks every
 listed PNG in `public/assets/textures/` (PNG signature and 128×128 px
 dimensions), rewrites the catalogue checkboxes and progress table to match, and
-regenerates the issue body: the progress table, one table per category with a
-64×64 px preview next to every produced texture, and the remaining items as a
-task list.
+regenerates the issue body: the progress table, then one table per category
+listing every entry with its 64×64 px preview (produced items only), its name,
+its status (`Done` / `To do`) and its one-line use case. When the whole
+document no longer fits in a single GitHub issue body (65 536 characters), the
+extra categories are posted as continuation comments on the same issue, each
+tagged with a `<!-- textures-catalogue-part:N -->` marker the script keeps
+updated.
 
 - Run `npm run textures:issue` at the end of every session, after the PNGs are
   on the branch: it updates the catalogue, pushes the generated body to issue

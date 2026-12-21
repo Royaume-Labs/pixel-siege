@@ -17,6 +17,8 @@
 
 Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are distinct textures. Produce them one by one, in category order.
 
+Every entry ends with a short use case saying what the texture is for and where it is used in game: `- [x] Name — `path` — short use case`. The sync script (`npm run textures:issue`) refuses to run when one is missing, and the tracking issue (#27) shows it next to the preview, the name and the status.
+
 ## Progress
 
 | Category           | Done | Total |
@@ -39,342 +41,342 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 
 ## TERRAIN
 
-- [x] Green grass — `01-terrain/green-grass.png`
-- [x] Dry grass — `01-terrain/dry-grass.png`
-- [x] Dark grass — `01-terrain/dark-grass.png`
-- [x] Natural soil — `01-terrain/natural-soil.png`
-- [x] Dry soil — `01-terrain/dry-soil.png`
-- [x] Wet soil — `01-terrain/wet-soil.png`
-- [x] Cracked soil — `01-terrain/cracked-soil.png`
-- [x] Mud — `01-terrain/mud.png`
-- [x] Light sand — `01-terrain/light-sand.png`
-- [x] Dark sand — `01-terrain/dark-sand.png`
-- [x] Wet sand — `01-terrain/wet-sand.png`
-- [x] Fine gravel — `01-terrain/fine-gravel.png`
-- [x] Coarse gravel — `01-terrain/coarse-gravel.png`
-- [x] Grey rock — `01-terrain/grey-rock.png`
-- [x] Dark rock — `01-terrain/dark-rock.png`
-- [x] Volcanic rock — `01-terrain/volcanic-rock.png`
-- [x] Limestone — `01-terrain/limestone.png`
-- [x] Eroded stone — `01-terrain/eroded-stone.png`
-- [x] Forest floor — `01-terrain/forest-floor.png`
-- [x] Leaf-covered ground — `01-terrain/leaf-covered-ground.png`
-- [x] Swampy ground — `01-terrain/swampy-ground.png`
-- [x] Snow-covered ground — `01-terrain/snow-covered-ground.png`
-- [x] Fresh snow — `01-terrain/fresh-snow.png`
-- [x] Dirty snow — `01-terrain/dirty-snow.png`
-- [x] Ice — `01-terrain/ice.png`
-- [x] Cracked ice — `01-terrain/cracked-ice.png`
-- [x] Ashy ground — `01-terrain/ashy-ground.png`
-- [x] Burnt ground — `01-terrain/burnt-ground.png`
-- [x] Desert ground — `01-terrain/desert-ground.png`
-- [x] Rocky ground — `01-terrain/rocky-ground.png`
+- [x] Green grass — `01-terrain/green-grass.png` — Fields, parks and roadside ground cover
+- [x] Dry grass — `01-terrain/dry-grass.png` — Dry savanna and late-summer hills
+- [x] Dark grass — `01-terrain/dark-grass.png` — Shaded forest edges and undergrowth
+- [x] Natural soil — `01-terrain/natural-soil.png` — Ploughed fields and bare ground
+- [x] Dry soil — `01-terrain/dry-soil.png` — Arid fields and dusty tracks
+- [x] Wet soil — `01-terrain/wet-soil.png` — Rain-soaked ground and field margins
+- [x] Cracked soil — `01-terrain/cracked-soil.png` — Drought ground and dried mud flats
+- [x] Mud — `01-terrain/mud.png` — Battlefield mud, shell holes and tracks
+- [x] Light sand — `01-terrain/light-sand.png` — Beaches, dunes and bright desert flats
+- [x] Dark sand — `01-terrain/dark-sand.png` — Volcanic beaches and dark desert ground
+- [x] Wet sand — `01-terrain/wet-sand.png` — Tidal shoreline and waterline sand
+- [x] Fine gravel — `01-terrain/fine-gravel.png` — Paths, shoulders and courtyards
+- [x] Coarse gravel — `01-terrain/coarse-gravel.png` — Driveways, road shoulders and rubble
+- [x] Grey rock — `01-terrain/grey-rock.png` — Cliffs, boulders and quarried faces
+- [x] Dark rock — `01-terrain/dark-rock.png` — Shadowed cliffs and basalt outcrops
+- [x] Volcanic rock — `01-terrain/volcanic-rock.png` — Lava fields and scorched slopes
+- [x] Limestone — `01-terrain/limestone.png` — Quarry walls, cliffs and stone buildings
+- [x] Eroded stone — `01-terrain/eroded-stone.png` — Weathered cliffs and worn mountain paths
+- [x] Forest floor — `01-terrain/forest-floor.png` — Woodland floor under trees and ferns
+- [x] Leaf-covered ground — `01-terrain/leaf-covered-ground.png` — Autumn woodland floor and park trails
+- [x] Swampy ground — `01-terrain/swampy-ground.png` — Bog, marsh and soggy lowlands
+- [x] Snow-covered ground — `01-terrain/snow-covered-ground.png` — Winter fields and snow-blanketed slopes
+- [x] Fresh snow — `01-terrain/fresh-snow.png` — Untouched snowfields and mountain tops
+- [x] Dirty snow — `01-terrain/dirty-snow.png` — Trampled snow along roads and trenches
+- [x] Ice — `01-terrain/ice.png` — Frozen lakes, rivers and icy paths
+- [x] Cracked ice — `01-terrain/cracked-ice.png` — Thin lake ice and frozen puddles
+- [x] Ashy ground — `01-terrain/ashy-ground.png` — Ash fields around battle-damaged areas
+- [x] Burnt ground — `01-terrain/burnt-ground.png` — Scorched earth after fire or shelling
+- [x] Desert ground — `01-terrain/desert-ground.png` — Arid desert plains and dunes
+- [x] Rocky ground — `01-terrain/rocky-ground.png` — Scree, rubble slopes and rough terrain
 
 ## CONCRETE MASONRY
 
-- [x] Fresh concrete — `02-concrete-masonry/fresh-concrete.png`
-- [x] Raw concrete — `02-concrete-masonry/raw-concrete.png`
-- [x] Grey concrete — `02-concrete-masonry/grey-concrete.png`
-- [x] Light concrete — `02-concrete-masonry/light-concrete.png`
-- [x] Dark concrete — `02-concrete-masonry/dark-concrete.png`
-- [x] Weathered concrete — `02-concrete-masonry/weathered-concrete.png`
-- [x] Cracked concrete — `02-concrete-masonry/cracked-concrete.png`
-- [x] Destroyed concrete — `02-concrete-masonry/destroyed-concrete.png`
-- [x] Stained concrete — `02-concrete-masonry/stained-concrete.png`
-- [x] Wet concrete — `02-concrete-masonry/wet-concrete.png`
-- [x] Mossy concrete — `02-concrete-masonry/mossy-concrete.png`
-- [x] Burnt concrete — `02-concrete-masonry/burnt-concrete.png`
-- [x] Industrial concrete — `02-concrete-masonry/industrial-concrete.png`
-- [x] Reinforced concrete — `02-concrete-masonry/reinforced-concrete.png`
-- [x] Cinder block — `02-concrete-masonry/cinder-block.png`
-- [x] Red brick — `02-concrete-masonry/red-brick.png`
-- [x] Old brick — `02-concrete-masonry/old-brick.png`
-- [x] Destroyed brick — `02-concrete-masonry/destroyed-brick.png`
-- [x] Painted brick — `02-concrete-masonry/painted-brick.png`
-- [x] Building stone — `02-concrete-masonry/building-stone.png`
-- [x] Dressed stone — `02-concrete-masonry/dressed-stone.png`
-- [x] Old stone — `02-concrete-masonry/old-stone.png`
-- [x] Cracked stone — `02-concrete-masonry/cracked-stone.png`
-- [x] Mortar — `02-concrete-masonry/mortar.png`
-- [x] Wall render — `02-concrete-masonry/wall-render.png`
-- [x] Plaster — `02-concrete-masonry/plaster.png`
-- [x] Roughcast — `02-concrete-masonry/roughcast.png`
+- [x] Fresh concrete — `02-concrete-masonry/fresh-concrete.png` — New-build walls, floors and bunkers
+- [x] Raw concrete — `02-concrete-masonry/raw-concrete.png` — Unfinished poured slabs and pillars
+- [x] Grey concrete — `02-concrete-masonry/grey-concrete.png` — Standard walls, floors and kerbs
+- [x] Light concrete — `02-concrete-masonry/light-concrete.png` — Bright facades and modern floors
+- [x] Dark concrete — `02-concrete-masonry/dark-concrete.png` — Foundations, bunkers and dark interiors
+- [x] Weathered concrete — `02-concrete-masonry/weathered-concrete.png` — Old walls exposed to rain and wind
+- [x] Cracked concrete — `02-concrete-masonry/cracked-concrete.png` — Damaged walls, floors and road slabs
+- [x] Destroyed concrete — `02-concrete-masonry/destroyed-concrete.png` — Collapsed structures and rubble piles
+- [x] Stained concrete — `02-concrete-masonry/stained-concrete.png` — Industrial walls with grime and leaks
+- [x] Wet concrete — `02-concrete-masonry/wet-concrete.png` — Rain-soaked slabs and dockside surfaces
+- [x] Mossy concrete — `02-concrete-masonry/mossy-concrete.png` — Damp garden walls and old foundations
+- [x] Burnt concrete — `02-concrete-masonry/burnt-concrete.png` — Walls blackened by fire or blast
+- [x] Industrial concrete — `02-concrete-masonry/industrial-concrete.png` — Factory floors, silos and plant structures
+- [x] Reinforced concrete — `02-concrete-masonry/reinforced-concrete.png` — Bunker walls and load-bearing structures
+- [x] Cinder block — `02-concrete-masonry/cinder-block.png` — Compound walls, sheds and partitions
+- [x] Red brick — `02-concrete-masonry/red-brick.png` — Houses, chimneys and old town buildings
+- [x] Old brick — `02-concrete-masonry/old-brick.png` — Aged warehouses and worn street walls
+- [x] Destroyed brick — `02-concrete-masonry/destroyed-brick.png` — Bombed buildings and rubble walls
+- [x] Painted brick — `02-concrete-masonry/painted-brick.png` — Renovated facades and interior brickwork
+- [x] Building stone — `02-concrete-masonry/building-stone.png` — Stone houses, churches and walls
+- [x] Dressed stone — `02-concrete-masonry/dressed-stone.png` — Facades, arches and decorative masonry
+- [x] Old stone — `02-concrete-masonry/old-stone.png` — Ancient walls, castles and ruins
+- [x] Cracked stone — `02-concrete-masonry/cracked-stone.png` — Damaged walls, ruins and quarry blocks
+- [x] Mortar — `02-concrete-masonry/mortar.png` — Joint filler between bricks and stones
+- [x] Wall render — `02-concrete-masonry/wall-render.png` — Coated exterior walls and building fronts
+- [x] Plaster — `02-concrete-masonry/plaster.png` — Smooth interior and exterior wall finishes
+- [x] Roughcast — `02-concrete-masonry/roughcast.png` — Rough pebble-dash facade walls
 
 ## WOOD
 
-- [x] Light wood — `03-wood/light-wood.png`
-- [x] Dark wood — `03-wood/dark-wood.png`
-- [x] Natural wood — `03-wood/natural-wood.png`
-- [x] Raw wood — `03-wood/raw-wood.png`
-- [x] Varnished wood — `03-wood/varnished-wood.png`
-- [x] Painted wood — `03-wood/painted-wood.png`
-- [x] Weathered wood — `03-wood/weathered-wood.png`
-- [x] Wet wood — `03-wood/wet-wood.png`
-- [x] Rotten wood — `03-wood/rotten-wood.png`
-- [x] Burnt wood — `03-wood/burnt-wood.png`
-- [x] Cracked wood — `03-wood/cracked-wood.png`
-- [x] Scratched wood — `03-wood/scratched-wood.png`
-- [x] Joined planks — `03-wood/joined-planks.png`
-- [x] Plywood — `03-wood/plywood.png`
-- [x] OSB — `03-wood/osb.png`
-- [x] Pallet wood — `03-wood/pallet-wood.png`
-- [x] Bark — `03-wood/bark.png`
-- [x] Driftwood — `03-wood/driftwood.png`
+- [x] Light wood — `03-wood/light-wood.png` — Light furniture, crates and interior fittings
+- [x] Dark wood — `03-wood/dark-wood.png` — Dark furniture, doors and panelling
+- [x] Natural wood — `03-wood/natural-wood.png` — Unstained planks, beams and crates
+- [x] Raw wood — `03-wood/raw-wood.png` — Unfinished timber and fresh lumber
+- [x] Varnished wood — `03-wood/varnished-wood.png` — Polished floors, tables and rifle stocks
+- [x] Painted wood — `03-wood/painted-wood.png` — Painted doors, shutters and fence boards
+- [x] Weathered wood — `03-wood/weathered-wood.png` — Old barns, fences and outdoor decking
+- [x] Wet wood — `03-wood/wet-wood.png` — Docks, rafts and rain-soaked planks
+- [x] Rotten wood — `03-wood/rotten-wood.png` — Decayed sheds, swamp bridges and ruins
+- [x] Burnt wood — `03-wood/burnt-wood.png` — Charred beams and fire-damaged structures
+- [x] Cracked wood — `03-wood/cracked-wood.png` — Aged timber and stressed beams
+- [x] Scratched wood — `03-wood/scratched-wood.png` — Worn floors, desks and duty furniture
+- [x] Joined planks — `03-wood/joined-planks.png` — Floors, walls and crate panelling
+- [x] Plywood — `03-wood/plywood.png` — Boarded windows, temporary walls and crates
+- [x] OSB — `03-wood/osb.png` — Site hoardings, sheds and rough boarding
+- [x] Pallet wood — `03-wood/pallet-wood.png` — Pallets, crates and makeshift barricades
+- [x] Bark — `03-wood/bark.png` — Tree trunks and fallen logs
+- [x] Driftwood — `03-wood/driftwood.png` — Beached logs and shore debris
 
 ## METALS
 
-- [x] Raw steel — `04-metals/raw-steel.png`
-- [x] Brushed steel — `04-metals/brushed-steel.png`
-- [x] Polished steel — `04-metals/polished-steel.png`
-- [x] Dark steel — `04-metals/dark-steel.png`
-- [x] Industrial steel — `04-metals/industrial-steel.png`
-- [x] Rusted steel — `04-metals/rusted-steel.png`
-- [x] Painted steel — `04-metals/painted-steel.png`
-- [x] Scratched steel — `04-metals/scratched-steel.png`
-- [x] Aluminium — `04-metals/aluminium.png`
-- [x] Brushed aluminium — `04-metals/brushed-aluminium.png`
-- [x] Iron — `04-metals/iron.png`
-- [x] Oxidised iron — `04-metals/oxidised-iron.png`
-- [x] Copper — `04-metals/copper.png`
-- [x] Oxidised copper — `04-metals/oxidised-copper.png`
-- [x] Brass — `04-metals/brass.png`
-- [x] Zinc — `04-metals/zinc.png`
-- [x] Sheet metal — `04-metals/sheet-metal.png`
-- [x] Corrugated sheet — `04-metals/corrugated-sheet.png`
-- [x] Rusted sheet — `04-metals/rusted-sheet.png`
-- [x] Perforated metal — `04-metals/perforated-metal.png`
-- [x] Wire mesh — `04-metals/wire-mesh.png`
-- [x] Anti-slip plate — `04-metals/anti-slip-plate.png`
-- [x] Burnt metal — `04-metals/burnt-metal.png`
-- [x] Dented metal — `04-metals/dented-metal.png`
+- [x] Raw steel — `04-metals/raw-steel.png` — Structural frames, plates and machinery
+- [x] Brushed steel — `04-metals/brushed-steel.png` — Kitchen fittings, doors and railings
+- [x] Polished steel — `04-metals/polished-steel.png` — Chrome trim, rails and clean metal parts
+- [x] Dark steel — `04-metals/dark-steel.png` — Weapons, vehicles and heavy machinery
+- [x] Industrial steel — `04-metals/industrial-steel.png` — Factory equipment, tanks and catwalks
+- [x] Rusted steel — `04-metals/rusted-steel.png` — Wrecks, old fences and abandoned equipment
+- [x] Painted steel — `04-metals/painted-steel.png` — Vehicle panels and painted metal hulls
+- [x] Scratched steel — `04-metals/scratched-steel.png` — Worn doors, panels and high-traffic metal
+- [x] Aluminium — `04-metals/aluminium.png` — Aircraft skins, cases and light fittings
+- [x] Brushed aluminium — `04-metals/brushed-aluminium.png` — Aircraft panels and modern fittings
+- [x] Iron — `04-metals/iron.png` — Gates, railings, radiators and old machines
+- [x] Oxidised iron — `04-metals/oxidised-iron.png` — Old gates, pipes and abandoned machinery
+- [x] Copper — `04-metals/copper.png` — Pipes, wiring and roof flashing
+- [x] Oxidised copper — `04-metals/oxidised-copper.png` — Old roofing and weathered pipework
+- [x] Brass — `04-metals/brass.png` — Fittings, ammo casings and valves
+- [x] Zinc — `04-metals/zinc.png` — Roofing, bins and galvanised parts
+- [x] Sheet metal — `04-metals/sheet-metal.png` — Shed walls, panels and vehicle bodies
+- [x] Corrugated sheet — `04-metals/corrugated-sheet.png` — Shanty roofs, hangars and fence panels
+- [x] Rusted sheet — `04-metals/rusted-sheet.png` — Old roofs, sheds and wrecks
+- [x] Perforated metal — `04-metals/perforated-metal.png` — Vents, grilles and machinery guards
+- [x] Wire mesh — `04-metals/wire-mesh.png` — Fences, cages and window bars
+- [x] Anti-slip plate — `04-metals/anti-slip-plate.png` — Ramps, walkways and tank decking
+- [x] Burnt metal — `04-metals/burnt-metal.png` — Wrecked vehicles and fire-damaged plates
+- [x] Dented metal — `04-metals/dented-metal.png` — Battle-damaged panels and old doors
 
 ## ROADS URBAN
 
-- [x] Fresh asphalt — `05-roads-urban/fresh-asphalt.png`
-- [x] Old asphalt — `05-roads-urban/old-asphalt.png`
-- [x] Cracked asphalt — `05-roads-urban/cracked-asphalt.png`
-- [x] Repaired asphalt — `05-roads-urban/repaired-asphalt.png`
-- [x] Bitumen — `05-roads-urban/bitumen.png`
-- [x] Dusty road — `05-roads-urban/dusty-road.png`
-- [x] Wet road — `05-roads-urban/wet-road.png`
-- [x] Snowy road — `05-roads-urban/snowy-road.png`
-- [x] White road marking — `05-roads-urban/white-road-marking.png`
-- [x] Yellow road marking — `05-roads-urban/yellow-road-marking.png`
-- [x] Pedestrian crossing — `05-roads-urban/pedestrian-crossing.png`
-- [x] Dashed line — `05-roads-urban/dashed-line.png`
-- [x] Solid line — `05-roads-urban/solid-line.png`
-- [x] Concrete sidewalk — `05-roads-urban/concrete-sidewalk.png`
-- [x] Cobblestones — `05-roads-urban/cobblestones.png`
-- [x] Urban paving slabs — `05-roads-urban/urban-paving-slabs.png`
-- [x] Sidewalk kerbs — `05-roads-urban/sidewalk-kerbs.png`
-- [x] Manhole cover — `05-roads-urban/manhole-cover.png`
-- [x] Drain grate — `05-roads-urban/drain-grate.png`
-- [x] Parking surface — `05-roads-urban/parking-surface.png`
-- [x] Worn road paint — `05-roads-urban/worn-road-paint.png`
+- [x] Fresh asphalt — `05-roads-urban/fresh-asphalt.png` — New roads, car parks and hangars
+- [x] Old asphalt — `05-roads-urban/old-asphalt.png` — Worn streets and aged road surfaces
+- [x] Cracked asphalt — `05-roads-urban/cracked-asphalt.png` — Neglected roads and damaged pavement
+- [x] Repaired asphalt — `05-roads-urban/repaired-asphalt.png` — Patched streets and road repair strips
+- [x] Bitumen — `05-roads-urban/bitumen.png` — Tar seams, sealing strips and patch edges
+- [x] Dusty road — `05-roads-urban/dusty-road.png` — Dry dirt roads and desert tracks
+- [x] Wet road — `05-roads-urban/wet-road.png` — Rain-soaked streets and tarmac puddles
+- [x] Snowy road — `05-roads-urban/snowy-road.png` — Winter streets with slush and ice
+- [x] White road marking — `05-roads-urban/white-road-marking.png` — Lane borders, stop lines and arrows
+- [x] Yellow road marking — `05-roads-urban/yellow-road-marking.png` — Centre lines and no-parking zones
+- [x] Pedestrian crossing — `05-roads-urban/pedestrian-crossing.png` — Zebra crossings and school zones
+- [x] Dashed line — `05-roads-urban/dashed-line.png` — Lane dividers along roads
+- [x] Solid line — `05-roads-urban/solid-line.png` — Road edges and one-way lane borders
+- [x] Concrete sidewalk — `05-roads-urban/concrete-sidewalk.png` — Pavements along streets and buildings
+- [x] Cobblestones — `05-roads-urban/cobblestones.png` — Old town streets and historic alleys
+- [x] Urban paving slabs — `05-roads-urban/urban-paving-slabs.png` — Plazas, sidewalks and courtyards
+- [x] Sidewalk kerbs — `05-roads-urban/sidewalk-kerbs.png` — Street edges and raised pavement borders
+- [x] Manhole cover — `05-roads-urban/manhole-cover.png` — Street drains and utility access covers
+- [x] Drain grate — `05-roads-urban/drain-grate.png` — Gutter drains and storm outlets
+- [x] Parking surface — `05-roads-urban/parking-surface.png` — Parking bays and depot lanes
+- [x] Worn road paint — `05-roads-urban/worn-road-paint.png` — Faded markings on busy streets
 
 ## VEGETATION
 
-- [x] Light green foliage — `06-vegetation/light-green-foliage.png`
-- [x] Dark green foliage — `06-vegetation/dark-green-foliage.png`
-- [x] Autumn foliage — `06-vegetation/autumn-foliage.png`
-- [x] Dry foliage — `06-vegetation/dry-foliage.png`
-- [x] Tropical foliage — `06-vegetation/tropical-foliage.png`
-- [x] Dead foliage — `06-vegetation/dead-foliage.png`
-- [x] Short grass — `06-vegetation/short-grass.png`
-- [x] Tall grass — `06-vegetation/tall-grass.png`
-- [x] Fern — `06-vegetation/fern.png`
-- [x] Moss — `06-vegetation/moss.png`
-- [x] Lichen — `06-vegetation/lichen.png`
-- [x] Light bark — `06-vegetation/light-bark.png`
-- [x] Dark bark — `06-vegetation/dark-bark.png`
-- [x] Roots — `06-vegetation/roots.png`
-- [x] Dead leaves — `06-vegetation/dead-leaves.png`
-- [x] Pine needles — `06-vegetation/pine-needles.png`
-- [x] Wildflowers — `06-vegetation/wildflowers.png`
-- [x] Petals — `06-vegetation/petals.png`
-- [x] Mushrooms — `06-vegetation/mushrooms.png`
-- [x] Reeds — `06-vegetation/reeds.png`
-- [x] Algae — `06-vegetation/algae.png`
+- [x] Light green foliage — `06-vegetation/light-green-foliage.png` — Tree crowns and hedges in spring and summer
+- [x] Dark green foliage — `06-vegetation/dark-green-foliage.png` — Dense forest canopies and shaded bushes
+- [x] Autumn foliage — `06-vegetation/autumn-foliage.png` — Autumn trees and seasonal maps
+- [x] Dry foliage — `06-vegetation/dry-foliage.png` — Dry bushes, savanna and arid maps
+- [x] Tropical foliage — `06-vegetation/tropical-foliage.png` — Jungle canopies and tropical maps
+- [x] Dead foliage — `06-vegetation/dead-foliage.png` — Bare branches and devastated zones
+- [x] Short grass — `06-vegetation/short-grass.png` — Lawns, meadows and field ground cover
+- [x] Tall grass — `06-vegetation/tall-grass.png` — Fields, verges and concealed positions
+- [x] Fern — `06-vegetation/fern.png` — Forest undergrowth and shaded slopes
+- [x] Moss — `06-vegetation/moss.png` — Stone, tree trunks and damp ground
+- [x] Lichen — `06-vegetation/lichen.png` — Old rock faces and weathered stone
+- [x] Light bark — `06-vegetation/light-bark.png` — Birch and light tree trunks
+- [x] Dark bark — `06-vegetation/dark-bark.png` — Oak, pine and dark tree trunks
+- [x] Roots — `06-vegetation/roots.png` — Tree bases and exposed soil
+- [x] Dead leaves — `06-vegetation/dead-leaves.png` — Woodland floor and roadside litter
+- [x] Pine needles — `06-vegetation/pine-needles.png` — Conifer forest floor and pine cover
+- [x] Wildflowers — `06-vegetation/wildflowers.png` — Meadows and roadside flower patches
+- [x] Petals — `06-vegetation/petals.png` — Fallen petals and decorated ground
+- [x] Mushrooms — `06-vegetation/mushrooms.png` — Forest floor details and cover
+- [x] Reeds — `06-vegetation/reeds.png` — Marsh edges and waterline banks
+- [x] Algae — `06-vegetation/algae.png` — Ponds, stagnant water and wet rocks
 
 ## SOFT TEXTILES
 
-- [x] Military canvas — `07-soft-textiles/military-canvas.png`
-- [x] Tent canvas — `07-soft-textiles/tent-canvas.png`
-- [x] Khaki fabric — `07-soft-textiles/khaki-fabric.png`
-- [x] Beige fabric — `07-soft-textiles/beige-fabric.png`
-- [x] Black fabric — `07-soft-textiles/black-fabric.png`
-- [x] Forest camouflage — `07-soft-textiles/forest-camouflage.png`
-- [ ] Desert camouflage — `07-soft-textiles/desert-camouflage.png`
-- [ ] Urban camouflage — `07-soft-textiles/urban-camouflage.png`
-- [ ] Snow camouflage — `07-soft-textiles/snow-camouflage.png`
-- [ ] Nylon — `07-soft-textiles/nylon.png`
-- [ ] Leather — `07-soft-textiles/leather.png`
-- [ ] Worn leather — `07-soft-textiles/worn-leather.png`
-- [ ] Rubber — `07-soft-textiles/rubber.png`
-- [ ] Rigid plastic — `07-soft-textiles/rigid-plastic.png`
-- [ ] Matte plastic — `07-soft-textiles/matte-plastic.png`
-- [ ] Glossy plastic — `07-soft-textiles/glossy-plastic.png`
-- [ ] Military tarp — `07-soft-textiles/military-tarp.png`
-- [ ] Industrial tarp — `07-soft-textiles/industrial-tarp.png`
-- [ ] Torn fabric — `07-soft-textiles/torn-fabric.png`
-- [ ] Dusty fabric — `07-soft-textiles/dusty-fabric.png`
-- [ ] Wet fabric — `07-soft-textiles/wet-fabric.png`
+- [x] Military canvas — `07-soft-textiles/military-canvas.png` — Tents, sandbags and tarps
+- [x] Tent canvas — `07-soft-textiles/tent-canvas.png` — Barracks tents and field shelters
+- [x] Khaki fabric — `07-soft-textiles/khaki-fabric.png` — Uniforms, bags and covers
+- [x] Beige fabric — `07-soft-textiles/beige-fabric.png` — Uniforms, awnings and light covers
+- [x] Black fabric — `07-soft-textiles/black-fabric.png` — Bags, gloves and tactical gear
+- [x] Forest camouflage — `07-soft-textiles/forest-camouflage.png` — Woodland uniforms and helmets
+- [ ] Desert camouflage — `07-soft-textiles/desert-camouflage.png` — Arid uniforms and veils
+- [ ] Urban camouflage — `07-soft-textiles/urban-camouflage.png` — City uniforms and gear
+- [ ] Snow camouflage — `07-soft-textiles/snow-camouflage.png` — Winter uniforms and covers
+- [ ] Nylon — `07-soft-textiles/nylon.png` — Jackets, straps and backpacks
+- [ ] Leather — `07-soft-textiles/leather.png` — Belts, holsters and boots
+- [ ] Worn leather — `07-soft-textiles/worn-leather.png` — Used boots, seats and straps
+- [ ] Rubber — `07-soft-textiles/rubber.png` — Tyre sidewalls, gaskets and boots
+- [ ] Rigid plastic — `07-soft-textiles/rigid-plastic.png` — Crates, cases and hard equipment
+- [ ] Matte plastic — `07-soft-textiles/matte-plastic.png` — Grip panels, magazines and tools
+- [ ] Glossy plastic — `07-soft-textiles/glossy-plastic.png` — Bottles, containers and casing
+- [ ] Military tarp — `07-soft-textiles/military-tarp.png` — Cargo covers and field shelters
+- [ ] Industrial tarp — `07-soft-textiles/industrial-tarp.png` — Covers on pallets, freight and machinery
+- [ ] Torn fabric — `07-soft-textiles/torn-fabric.png` — Battle-damaged uniforms and covers
+- [ ] Dusty fabric — `07-soft-textiles/dusty-fabric.png` — Field gear and arid-zone covers
+- [ ] Wet fabric — `07-soft-textiles/wet-fabric.png` — Rain-soaked tarps and uniforms
 
 ## INDUSTRIAL
 
-- [ ] Industrial plastic — `08-industrial/industrial-plastic.png`
-- [ ] Industrial rubber — `08-industrial/industrial-rubber.png`
-- [ ] Thermal insulation — `08-industrial/thermal-insulation.png`
-- [ ] Anti-slip coating — `08-industrial/anti-slip-coating.png`
-- [ ] Industrial paint — `08-industrial/industrial-paint.png`
-- [ ] Flaking paint — `08-industrial/flaking-paint.png`
-- [ ] Military paint — `08-industrial/military-paint.png`
-- [ ] Safety paint — `08-industrial/safety-paint.png`
-- [ ] Galvanised coating — `08-industrial/galvanised-coating.png`
-- [ ] Fibreglass — `08-industrial/fibreglass.png`
-- [ ] Composite material — `08-industrial/composite-material.png`
-- [ ] Carbon fibre — `08-industrial/carbon-fibre.png`
-- [ ] Industrial ceramic — `08-industrial/industrial-ceramic.png`
-- [ ] Fireproof coating — `08-industrial/fireproof-coating.png`
-- [ ] Painted pipework — `08-industrial/painted-pipework.png`
-- [ ] Pipe insulation — `08-industrial/pipe-insulation.png`
+- [ ] Industrial plastic — `08-industrial/industrial-plastic.png` — Machine housings, tanks and panels
+- [ ] Industrial rubber — `08-industrial/industrial-rubber.png` — Conveyor belts, seals and hoses
+- [ ] Thermal insulation — `08-industrial/thermal-insulation.png` — Pipes, boilers and heated ducts
+- [ ] Anti-slip coating — `08-industrial/anti-slip-coating.png` — Walkways, ramps and workshop floors
+- [ ] Industrial paint — `08-industrial/industrial-paint.png` — Factory walls, beams and machine frames
+- [ ] Flaking paint — `08-industrial/flaking-paint.png` — Old walls, doors and neglected frames
+- [ ] Military paint — `08-industrial/military-paint.png` — Vehicle hulls, crates and equipment
+- [ ] Safety paint — `08-industrial/safety-paint.png` — Marked machinery, railings and posts
+- [ ] Galvanised coating — `08-industrial/galvanised-coating.png` — Fences, railings and ducting
+- [ ] Fibreglass — `08-industrial/fibreglass.png` — Boats, tanks and lightweight panels
+- [ ] Composite material — `08-industrial/composite-material.png` — Armour panels and modern vehicle parts
+- [ ] Carbon fibre — `08-industrial/carbon-fibre.png` — Racing parts and lightweight armour
+- [ ] Industrial ceramic — `08-industrial/industrial-ceramic.png` — Kilns, insulators and hard-wearing plates
+- [ ] Fireproof coating — `08-industrial/fireproof-coating.png` — Fire doors, bulkheads and ducts
+- [ ] Painted pipework — `08-industrial/painted-pipework.png` — Factory, refinery and bunker pipe runs
+- [ ] Pipe insulation — `08-industrial/pipe-insulation.png` — Exposed pipes in coolers and plants
 
 ## INTERIOR
 
-- [ ] White wall paint — `09-interior/white-wall-paint.png`
-- [ ] Grey wall paint — `09-interior/grey-wall-paint.png`
-- [ ] Beige wall paint — `09-interior/beige-wall-paint.png`
-- [ ] Green wall paint — `09-interior/green-wall-paint.png`
-- [ ] Wallpaper — `09-interior/wallpaper.png`
-- [ ] Interior plaster — `09-interior/interior-plaster.png`
-- [ ] White tile — `09-interior/white-tile.png`
-- [ ] Grey tile — `09-interior/grey-tile.png`
-- [ ] Industrial tile — `09-interior/industrial-tile.png`
-- [ ] Light parquet — `09-interior/light-parquet.png`
-- [ ] Dark parquet — `09-interior/dark-parquet.png`
-- [ ] Laminate flooring — `09-interior/laminate-flooring.png`
-- [ ] Carpet — `09-interior/carpet.png`
-- [ ] Linoleum — `09-interior/linoleum.png`
-- [ ] PVC flooring — `09-interior/pvc-flooring.png`
-- [ ] Industrial flooring — `09-interior/industrial-flooring.png`
-- [ ] Acoustic ceiling — `09-interior/acoustic-ceiling.png`
-- [ ] Concrete ceiling — `09-interior/concrete-ceiling.png`
-- [ ] Metal wall cladding — `09-interior/metal-wall-cladding.png`
+- [ ] White wall paint — `09-interior/white-wall-paint.png` — Clean rooms, corridors and offices
+- [ ] Grey wall paint — `09-interior/grey-wall-paint.png` — Utility rooms and industrial interiors
+- [ ] Beige wall paint — `09-interior/beige-wall-paint.png` — Living quarters and field offices
+- [ ] Green wall paint — `09-interior/green-wall-paint.png` — Garrisons, wards and older buildings
+- [ ] Wallpaper — `09-interior/wallpaper.png` — Apartments, halls and old rooms
+- [ ] Interior plaster — `09-interior/interior-plaster.png` — Worn interior walls and patched rooms
+- [ ] White tile — `09-interior/white-tile.png` — Bathrooms, kitchens and medical rooms
+- [ ] Grey tile — `09-interior/grey-tile.png` — Utility areas and shower rooms
+- [ ] Industrial tile — `09-interior/industrial-tile.png` — Factories, kitchens and clean areas
+- [ ] Light parquet — `09-interior/light-parquet.png` — Living rooms, halls and offices
+- [ ] Dark parquet — `09-interior/dark-parquet.png` — Studies, lounges and headquarters
+- [ ] Laminate flooring — `09-interior/laminate-flooring.png` — Offices, houses and corridors
+- [ ] Carpet — `09-interior/carpet.png` — Offices, lounges and HQ interiors
+- [ ] Linoleum — `09-interior/linoleum.png` — Kitchens, corridors and labs
+- [ ] PVC flooring — `09-interior/pvc-flooring.png` — Wards, labs and utility rooms
+- [ ] Industrial flooring — `09-interior/industrial-flooring.png` — Workshops and factory interiors
+- [ ] Acoustic ceiling — `09-interior/acoustic-ceiling.png` — Offices, classrooms and corridors
+- [ ] Concrete ceiling — `09-interior/concrete-ceiling.png` — Bunkers, basements and warehouses
+- [ ] Metal wall cladding — `09-interior/metal-wall-cladding.png` — Hangars, workshops and clean rooms
 
 ## MILITARY
 
-- [ ] Woodland camouflage — `10-military/woodland-camouflage.png`
-- [ ] Desert camouflage — `10-military/desert-camouflage.png`
-- [ ] Urban camouflage — `10-military/urban-camouflage.png`
-- [ ] Snow camouflage — `10-military/snow-camouflage.png`
-- [ ] Olive green paint — `10-military/olive-green-paint.png`
-- [ ] Matte military paint — `10-military/matte-military-paint.png`
-- [ ] Worn military paint — `10-military/worn-military-paint.png`
-- [ ] Military markings — `10-military/military-markings.png`
-- [ ] Vehicle markings — `10-military/vehicle-markings.png`
-- [ ] Tactical numbers — `10-military/tactical-numbers.png`
-- [ ] Military insignia — `10-military/military-insignia.png`
-- [ ] Base signage — `10-military/base-signage.png`
-- [ ] Crate markings — `10-military/crate-markings.png`
-- [ ] Container markings — `10-military/container-markings.png`
-- [ ] Hazard markings — `10-military/hazard-markings.png`
-- [ ] Safety stripes — `10-military/safety-stripes.png`
+- [ ] Woodland camouflage — `10-military/woodland-camouflage.png` — Vehicles and crates in temperate forests
+- [ ] Desert camouflage — `10-military/desert-camouflage.png` — Vehicles and gear in arid zones
+- [ ] Urban camouflage — `10-military/urban-camouflage.png` — City vehicles and street cover
+- [ ] Snow camouflage — `10-military/snow-camouflage.png` — Winter vehicles and equipment
+- [ ] Olive green paint — `10-military/olive-green-paint.png` — Military vehicles, crates and weapons
+- [ ] Matte military paint — `10-military/matte-military-paint.png` — Low-glare vehicle hulls and gear
+- [ ] Worn military paint — `10-military/worn-military-paint.png` — Old vehicles and used crates
+- [ ] Military markings — `10-military/military-markings.png` — Vehicle sides, crates and structures
+- [ ] Vehicle markings — `10-military/vehicle-markings.png` — Stencils on tanks, trucks and jeeps
+- [ ] Tactical numbers — `10-military/tactical-numbers.png` — Unit numbering on gear and vehicles
+- [ ] Military insignia — `10-military/military-insignia.png` — Uniform, crate and vehicle markings
+- [ ] Base signage — `10-military/base-signage.png` — Base gates, buildings and directions
+- [ ] Crate markings — `10-military/crate-markings.png` — Stencils on military crates and boxes
+- [ ] Container markings — `10-military/container-markings.png` — Shipping containers and supply pods
+- [ ] Hazard markings — `10-military/hazard-markings.png` — Danger zones, tanks and weapon lockers
+- [ ] Safety stripes — `10-military/safety-stripes.png` — Railings, edges and hazard areas
 
 ## SIGNAGE DECORATION
 
-- [ ] Road signs — `11-signage-decoration/road-signs.png`
-- [ ] Directional signs — `11-signage-decoration/directional-signs.png`
-- [ ] Hazard signs — `11-signage-decoration/hazard-signs.png`
-- [ ] Prohibition signs — `11-signage-decoration/prohibition-signs.png`
-- [ ] Military signage — `11-signage-decoration/military-signage.png`
-- [ ] Industrial signage — `11-signage-decoration/industrial-signage.png`
-- [ ] Advertising posters — `11-signage-decoration/advertising-posters.png`
-- [ ] Torn posters — `11-signage-decoration/torn-posters.png`
-- [ ] Graffiti — `11-signage-decoration/graffiti.png`
-- [ ] Stickers — `11-signage-decoration/stickers.png`
-- [ ] Labels — `11-signage-decoration/labels.png`
-- [ ] Barcodes — `11-signage-decoration/barcodes.png`
-- [ ] Documents — `11-signage-decoration/documents.png`
-- [ ] Newspapers — `11-signage-decoration/newspapers.png`
-- [ ] Maps — `11-signage-decoration/maps.png`
-- [ ] Blueprints — `11-signage-decoration/blueprints.png`
-- [ ] Information displays — `11-signage-decoration/information-displays.png`
-- [ ] Floor markings — `11-signage-decoration/floor-markings.png`
-- [ ] Fictional logos — `11-signage-decoration/fictional-logos.png`
-- [ ] Numbering — `11-signage-decoration/numbering.png`
+- [ ] Road signs — `11-signage-decoration/road-signs.png` — Speed limits, stop and warning signs
+- [ ] Directional signs — `11-signage-decoration/directional-signs.png` — Street directions and wayfinding
+- [ ] Hazard signs — `11-signage-decoration/hazard-signs.png` — Danger warnings on doors and tanks
+- [ ] Prohibition signs — `11-signage-decoration/prohibition-signs.png` — Restricted and no-entry notices
+- [ ] Military signage — `11-signage-decoration/military-signage.png` — Checkpoints, gates and barracks
+- [ ] Industrial signage — `11-signage-decoration/industrial-signage.png` — Factory zones, rules and warnings
+- [ ] Advertising posters — `11-signage-decoration/advertising-posters.png` — Shop windows and city walls
+- [ ] Torn posters — `11-signage-decoration/torn-posters.png` — Peeling billboards and war-torn walls
+- [ ] Graffiti — `11-signage-decoration/graffiti.png` — Alley walls and abandoned buildings
+- [ ] Stickers — `11-signage-decoration/stickers.png` — Fridges, lockers and vehicle panels
+- [ ] Labels — `11-signage-decoration/labels.png` — Crates, bottles and equipment tags
+- [ ] Barcodes — `11-signage-decoration/barcodes.png` — Packages, crates and inventory tags
+- [ ] Documents — `11-signage-decoration/documents.png` — Desks, noticeboards and dossiers
+- [ ] Newspapers — `11-signage-decoration/newspapers.png` — Tables, benches and floors
+- [ ] Maps — `11-signage-decoration/maps.png` — Planning walls, briefings and rooms
+- [ ] Blueprints — `11-signage-decoration/blueprints.png` — Workshops, offices and planning tables
+- [ ] Information displays — `11-signage-decoration/information-displays.png` — Terminals, boards and transit points
+- [ ] Floor markings — `11-signage-decoration/floor-markings.png` — Workshops, warehouses and parking
+- [ ] Fictional logos — `11-signage-decoration/fictional-logos.png` — In-world brands and company murals
+- [ ] Numbering — `11-signage-decoration/numbering.png` — Doors, containers and lot numbers
 
 ## WATER LIQUIDS
 
-- [ ] Clear water — `12-water-liquids/clear-water.png`
-- [ ] Dark water — `12-water-liquids/dark-water.png`
-- [ ] Cloudy water — `12-water-liquids/cloudy-water.png`
-- [ ] Muddy water — `12-water-liquids/muddy-water.png`
-- [ ] Stagnant water — `12-water-liquids/stagnant-water.png`
-- [ ] Polluted water — `12-water-liquids/polluted-water.png`
-- [ ] Seawater — `12-water-liquids/seawater.png`
-- [ ] Puddle — `12-water-liquids/puddle.png`
-- [ ] Wet surface — `12-water-liquids/wet-surface.png`
-- [ ] Oil — `12-water-liquids/oil.png`
-- [ ] Petrol — `12-water-liquids/petrol.png`
-- [ ] Industrial liquid — `12-water-liquids/industrial-liquid.png`
-- [ ] Liquid stains on the ground — `12-water-liquids/liquid-stains-on-the-ground.png`
+- [ ] Clear water — `12-water-liquids/clear-water.png` — Ponds, rivers and clean water
+- [ ] Dark water — `12-water-liquids/dark-water.png` — Deep water and shaded pools
+- [ ] Cloudy water — `12-water-liquids/cloudy-water.png` — Silty rivers and stirred water
+- [ ] Muddy water — `12-water-liquids/muddy-water.png` — Flooded trenches and marshes
+- [ ] Stagnant water — `12-water-liquids/stagnant-water.png` — Swamps and standing puddles
+- [ ] Polluted water — `12-water-liquids/polluted-water.png` — Drainage zones around factories
+- [ ] Seawater — `12-water-liquids/seawater.png` — Coasts, harbours and seawalls
+- [ ] Puddle — `12-water-liquids/puddle.png` — Potholes and post-rain streets
+- [ ] Wet surface — `12-water-liquids/wet-surface.png` — Damp ground and road sheen
+- [ ] Oil — `12-water-liquids/oil.png` — Leaks, workshops and fuel spills
+- [ ] Petrol — `12-water-liquids/petrol.png` — Fuel spills around vehicles
+- [ ] Industrial liquid — `12-water-liquids/industrial-liquid.png` — Tanks, vats and chemical leaks
+- [ ] Liquid stains on the ground — `12-water-liquids/liquid-stains-on-the-ground.png` — Spills and soaked patches on ground
 
 ## WEAR DAMAGE DECALS
 
-- [ ] Fine cracks — `13-wear-damage-decals/fine-cracks.png`
-- [ ] Deep cracks — `13-wear-damage-decals/deep-cracks.png`
-- [ ] Light scratches — `13-wear-damage-decals/light-scratches.png`
-- [ ] Deep scratches — `13-wear-damage-decals/deep-scratches.png`
-- [ ] Bullet impacts — `13-wear-damage-decals/bullet-impacts.png`
-- [ ] Concrete chips — `13-wear-damage-decals/concrete-chips.png`
-- [ ] Paint chips — `13-wear-damage-decals/paint-chips.png`
-- [ ] Light rust — `13-wear-damage-decals/light-rust.png`
-- [ ] Advanced rust — `13-wear-damage-decals/advanced-rust.png`
-- [ ] Damp stains — `13-wear-damage-decals/damp-stains.png`
-- [ ] Oil stains — `13-wear-damage-decals/oil-stains.png`
-- [ ] Burn marks — `13-wear-damage-decals/burn-marks.png`
-- [ ] Soot — `13-wear-damage-decals/soot.png`
-- [ ] Dust — `13-wear-damage-decals/dust.png`
-- [ ] Dried mud — `13-wear-damage-decals/dried-mud.png`
-- [ ] Scuff marks — `13-wear-damage-decals/scuff-marks.png`
-- [ ] Dirt smudges — `13-wear-damage-decals/dirt-smudges.png`
-- [ ] Mould — `13-wear-damage-decals/mould.png`
-- [ ] Metal chips — `13-wear-damage-decals/metal-chips.png`
-- [ ] Broken glass — `13-wear-damage-decals/broken-glass.png`
-- [ ] Explosion marks — `13-wear-damage-decals/explosion-marks.png`
-- [ ] Blood stains — `13-wear-damage-decals/blood-stains.png`
+- [ ] Fine cracks — `13-wear-damage-decals/fine-cracks.png` — Walls, glass and plaster surfaces
+- [ ] Deep cracks — `13-wear-damage-decals/deep-cracks.png` — Damaged roads, concrete and rocks
+- [ ] Light scratches — `13-wear-damage-decals/light-scratches.png` — Glass, furniture and paintwork
+- [ ] Deep scratches — `13-wear-damage-decals/deep-scratches.png` — Vehicle panels and worn floors
+- [ ] Bullet impacts — `13-wear-damage-decals/bullet-impacts.png` — Walls, vehicles and cover surfaces
+- [ ] Concrete chips — `13-wear-damage-decals/concrete-chips.png` — Damaged wall corners and slabs
+- [ ] Paint chips — `13-wear-damage-decals/paint-chips.png` — Old doors, crates and vehicles
+- [ ] Light rust — `13-wear-damage-decals/light-rust.png` — Ageing pipes, fences and tools
+- [ ] Advanced rust — `13-wear-damage-decals/advanced-rust.png` — Wrecks, hulls and abandoned metal
+- [ ] Damp stains — `13-wear-damage-decals/damp-stains.png` — Walls, ceilings and concrete seams
+- [ ] Oil stains — `13-wear-damage-decals/oil-stains.png` — Garages, workshops and roadsides
+- [ ] Burn marks — `13-wear-damage-decals/burn-marks.png` — Scorched walls and vehicle panels
+- [ ] Soot — `13-wear-damage-decals/soot.png` — Chimneys, fires and blast areas
+- [ ] Dust — `13-wear-damage-decals/dust.png` — Windows, furniture and stored gear
+- [ ] Dried mud — `13-wear-damage-decals/dried-mud.png` — Lower walls, tyres and boots
+- [ ] Scuff marks — `13-wear-damage-decals/scuff-marks.png` — Floors, doors and high-traffic walls
+- [ ] Dirt smudges — `13-wear-damage-decals/dirt-smudges.png` — Handled surfaces and lower walls
+- [ ] Mould — `13-wear-damage-decals/mould.png` — Damp corners and neglected rooms
+- [ ] Metal chips — `13-wear-damage-decals/metal-chips.png` — Machining debris in workshops
+- [ ] Broken glass — `13-wear-damage-decals/broken-glass.png` — Windows, streets and battle debris
+- [ ] Explosion marks — `13-wear-damage-decals/explosion-marks.png` — Ground and walls after blasts
+- [ ] Blood stains — `13-wear-damage-decals/blood-stains.png` — Medical areas and combat scenes
 
 ## EMISSIVE EFFECTS
 
-- [ ] White emissive — `14-emissive-effects/white-emissive.png`
-- [ ] Red emissive — `14-emissive-effects/red-emissive.png`
-- [ ] Green emissive — `14-emissive-effects/green-emissive.png`
-- [ ] Blue emissive — `14-emissive-effects/blue-emissive.png`
-- [ ] Neon lights — `14-emissive-effects/neon-lights.png`
-- [ ] Glowing screens — `14-emissive-effects/glowing-screens.png`
-- [ ] Industrial indicators — `14-emissive-effects/industrial-indicators.png`
-- [ ] Illuminated signs — `14-emissive-effects/illuminated-signs.png`
-- [ ] Traffic lights — `14-emissive-effects/traffic-lights.png`
-- [ ] Flames — `14-emissive-effects/flames.png`
-- [ ] Smoke — `14-emissive-effects/smoke.png`
-- [ ] Embers — `14-emissive-effects/embers.png`
-- [ ] Sparks — `14-emissive-effects/sparks.png`
-- [ ] Dust particles — `14-emissive-effects/dust-particles.png`
-- [ ] Fog — `14-emissive-effects/fog.png`
-- [ ] Steam — `14-emissive-effects/steam.png`
-- [ ] Gas — `14-emissive-effects/gas.png`
-- [ ] Heat effects — `14-emissive-effects/heat-effects.png`
+- [ ] White emissive — `14-emissive-effects/white-emissive.png` — Ceiling lamps, bulbs and headlights
+- [ ] Red emissive — `14-emissive-effects/red-emissive.png` — Warning lamps and alarm lights
+- [ ] Green emissive — `14-emissive-effects/green-emissive.png` — Status indicators and exit lights
+- [ ] Blue emissive — `14-emissive-effects/blue-emissive.png` — Screens, signs and dash lights
+- [ ] Neon lights — `14-emissive-effects/neon-lights.png` — Signs, bars and shop fronts
+- [ ] Glowing screens — `14-emissive-effects/glowing-screens.png` — Monitors, terminals and radar screens
+- [ ] Industrial indicators — `14-emissive-effects/industrial-indicators.png` — Panels, control boards and machinery
+- [ ] Illuminated signs — `14-emissive-effects/illuminated-signs.png` — Night-time signs and billboards
+- [ ] Traffic lights — `14-emissive-effects/traffic-lights.png` — Intersections and road signals
+- [ ] Flames — `14-emissive-effects/flames.png` — Fires, barrels and burning wrecks
+- [ ] Smoke — `14-emissive-effects/smoke.png` — Fires, exhausts and battle haze
+- [ ] Embers — `14-emissive-effects/embers.png` — Fires and smouldering debris
+- [ ] Sparks — `14-emissive-effects/sparks.png` — Sparks from metal, wires and impacts
+- [ ] Dust particles — `14-emissive-effects/dust-particles.png` — Rubble, tracks and blasts
+- [ ] Fog — `14-emissive-effects/fog.png` — Weather and low-visibility patches
+- [ ] Steam — `14-emissive-effects/steam.png` — Vents, kettles and leaking pipes
+- [ ] Gas — `14-emissive-effects/gas.png` — Toxic zones and leaking canisters
+- [ ] Heat effects — `14-emissive-effects/heat-effects.png` — Haze over fires and hot machinery
 
 ## TECHNICAL MAPS
 
-- [ ] Base Colour / Albedo — `technical-maps/base-colour-albedo.png`
-- [ ] Normal Map — `technical-maps/normal-map.png`
-- [ ] Roughness Map — `technical-maps/roughness-map.png`
-- [ ] Metallic Map — `technical-maps/metallic-map.png`
-- [ ] Ambient Occlusion — `technical-maps/ambient-occlusion.png`
-- [ ] Emissive Map — `technical-maps/emissive-map.png`
-- [ ] Height Map — `technical-maps/height-map.png`
-- [ ] Opacity Map — `technical-maps/opacity-map.png`
+- [ ] Base Colour / Albedo — `technical-maps/base-colour-albedo.png` — Surface colour map used as the base layer
+- [ ] Normal Map — `technical-maps/normal-map.png` — Surface direction detail for lighting
+- [ ] Roughness Map — `technical-maps/roughness-map.png` — Controls wet, dry and gloss response
+- [ ] Metallic Map — `technical-maps/metallic-map.png` — Marks conductive metal areas
+- [ ] Ambient Occlusion — `technical-maps/ambient-occlusion.png` — Darkens crevices and contact areas
+- [ ] Emissive Map — `technical-maps/emissive-map.png` — Glow mask for lights and screens
+- [ ] Height Map — `technical-maps/height-map.png` — Surface relief for parallax or depth
+- [ ] Opacity Map — `technical-maps/opacity-map.png` — Alpha cut-out masks for decals and glass
 
 Technical maps are not required for every texture: produce them only if the rendering pipeline supports them and they bring a real benefit.
 
