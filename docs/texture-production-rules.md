@@ -65,9 +65,20 @@ Blockbench MCP cannot perform a required operation, report the exact
 limitation instead of claiming success. Do not substitute an externally
 generated image for native Blockbench creation, not even as a stopgap: an
 external fallback is allowed only after explicit approval from the project
-owner. If the Blockbench MCP server is not available in a session, produce
-nothing in that session: no texture, no catalogue edit, no commit. Report the
-blocker and wait for the next session.
+owner. ## Blockbench MCP access
+
+The Blockbench MCP server runs at `https://blockbench-mcp-bloop.gaetanhus.fr/mcp`
+(HTTP streamable transport, not SSE) and is the official production tool for
+this library. Blockbench MCP tools may be exposed directly in an agent session;
+when they are not, the session connects to that endpoint from its VM over
+JSON-RPC (`initialize`, `notifications/initialized`, `tools/list`, then
+`tools/call` with `create_texture`, `paint_texture`, `get_texture`, ...).
+Missing native MCP tools are not a blocker; only an endpoint that stays
+unreachable after several attempts is.
+
+If the Blockbench MCP server is unreachable in a session, produce nothing in
+that session: no texture, no catalogue edit, no commit. Report the blocker and
+wait for the next session.
 
 ## Quality and consistency checks
 
