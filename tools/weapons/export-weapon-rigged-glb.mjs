@@ -163,7 +163,7 @@ function materialFor(rules, cubeName) {
 }
 
 /** Read the atlas PNG embedded in the bbmodel texture (or an external file). */
-function readAtlas(bbmodel, atlasPath) {
+export function readAtlas(bbmodel, atlasPath) {
   if (atlasPath) {
     return { bytes: readFileSync(atlasPath), name: bbmodel.textures[0]?.name ?? bbmodel.name }
   }
@@ -179,7 +179,7 @@ function readAtlas(bbmodel, atlasPath) {
 }
 
 /** Quaternion of the right-hand palm mount on the weapon (weapon to hand). */
-function handAttachment(anchors) {
+export function handAttachment(anchors) {
   // HAND_BASIS.right from weapon-animations: importing the constants would
   // create a cycle, so the palm mount is recomputed from the same contract.
   const grip = anchors.grip
@@ -217,7 +217,7 @@ function handAttachment(anchors) {
 /**
  * Build the weapon part tree, its meshes and its part animations.
  */
-function buildWeapon(bbmodel, rules, atlas, { scale, slug }) {
+export function buildWeapon(bbmodel, rules, atlas, { scale, slug }) {
   const width = bbmodel.resolution?.width ?? 128
   const height = bbmodel.resolution?.height ?? 128
   const cubesByUuid = new Map(bbmodel.elements.map((cube) => [cube.uuid, cube]))

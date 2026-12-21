@@ -1,0 +1,294 @@
+import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import {
+  exportWeaponRiggedBbmodel,
+  eulerDegToQuat,
+  quatToEulerCandidates,
+} from '../../../tools/weapons/export-weapon-rigged-bbmodel.mjs'
+import { exportWeaponRiggedGlb } from '../../../tools/weapons/export-weapon-rigged-glb.mjs'
+import {
+  readGlbFile,
+  readAccessor,
+} from '../../../tools/weapons/character-rig-source.mjs'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+const SLUG = 'assault-rifle'
+const SOURCE = `public/assets/models/weapons/sources/${SLUG}.bbmodel`
+const MATERIALS = `tools/weapons/materials/${SLUG}.materials.json`
+const CHARACTER_SOURCE =
+  'public/assets/models/character/sources/character-base.bbmodel'
+
+/** Parent lookup of the outliner: group or cube uuid -> owning group uuid. */
+function parentMap(model) {
+  const parentOf = new Map()
+  const walk = (entries, parent) => {
+    for (const entry of entries ?? []) {
+      const key = typeof entry === 'string' ? entry : entry.uuid
+      parentOf.set(key, parent)
+      if (typeof entry === 'object') walk(entry.children, entry.uuid)
+    }
+  }
+  walk(model.outliner, null)
+  return parentOf
+}
+
+function restDisplayPoint(model, parentOf, cubeUuid, point) {
+  const groupsByUuid = new Map(model.groups.map((group) => [group.uuid, group]))
+  // Blockbench: every group rotates its whole subtree about its own origin.
+  let p = [...point]
+  let current = parentOf.get(cubeUuid)
+  while (current) {
+    const group = groupsByUuid.get(current)
+    const [rx, ry, rz] = group.rotation ?? [0, 0, 0]
+    const q = eulerDegToQuat([rx, ry, rz])
+    const [x, y, z, w] = q
+    const r = [
+      [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+      [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+      [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+    ]
+    const origin = group.origin
+    const rel = [0, 1, 2].map(
+      (row) =>
+        r[row][0] * (p[0] - origin[0]) +
+        r[row][1] * (p[1] - origin[1]) +
+        r[row][2] * (p[2] - origin[2]),
+    )
+    p = rel.map((value, axis) => value + origin[axis])
+    current = parentOf.get(current)
+  }
+  return p
+}
+
+function bbox(points) {
+  const min = [Infinity, Infinity, Infinity]
+  const max = [-Infinity, -Infinity, -Infinity]
+  for (const p of points) {
+    for (let axis = 0; axis < 3; axis += 1) {
+      min[axis] = Math.min(min[axis], p[axis])
+      max[axis] = Math.max(max[axis], p[axis])
+    }
+  }
+  return { min, max }
+}
+
+describe('weapon rigged bbmodel companion', () => {
+  const { model } = exportWeaponRiggedBbmodel({
+    source: SOURCE,
+    materials: MATERIALS,
+    output: null,
+  })
+  const characterModel = JSON.parse(readFileSync(CHARACTER_SOURCE, 'utf8'))
+
+  it('keeps the character skeleton and attaches the weapon under hand_right', () => {
+    const characterNames = characterModel.groups.map((group) => group.name)
+    const groupNames = new Set(model.groups.map((group) => group.name))
+    for (const name of characterNames) expect(groupNames.has(name)).toBe(true)
+
+    const hand = model.groups.find((group) => group.name === 'hand_right')
+    const weapon = model.groups.find((group) => group.name === `${SLUG}-weapon`)
+    expect(weapon).toBeDefined()
+    expect(weapon.rotation).toEqual([-90, 0, 0])
+    const handEntry = (function find(entries, uuid) {
+      for (const entry of entries ?? []) {
+        if (typeof entry !== 'object') continue
+        if (entry.uuid === uuid) return entry
+        const nested = find(entry.children, uuid)
+        if (nested) return nested
+      }
+      return null
+    })(model.outliner, hand.uuid)
+    expect(handEntry.children).toContainEqual(
+      expect.objectContaining({ uuid: weapon.uuid }),
+    )
+  })
+
+  it('references every group, cube and texture from the outliner', () => {
+    const cubeUuids = new Set(model.elements.map((cube) => cube.uuid))
+    const groupUuids = new Set(model.groups.map((group) => group.uuid))
+    const seenCubes = new Set()
+    const seenGroups = new Set()
+    const walk = (entries) => {
+      for (const entry of entries ?? []) {
+        if (typeof entry === 'string') {
+          expect(cubeUuids.has(entry)).toBe(true)
+          seenCubes.add(entry)
+        } else {
+          expect(groupUuids.has(entry.uuid)).toBe(true)
+          seenGroups.add(entry.uuid)
+          walk(entry.children)
+        }
+      }
+    }
+    walk(model.outliner)
+    expect(seenGroups.size).toBe(model.groups.length)
+    expect(seenCubes.size).toBe(model.elements.length)
+    for (const cube of model.elements) {
+      for (const face of Object.values(cube.faces ?? {})) {
+        if (face.texture === null || face.texture === undefined) continue
+        expect(face.texture).toBeGreaterThanOrEqual(0)
+        expect(face.texture).toBeLessThan(model.textures.length)
+      }
+    }
+  })
+
+  it('places the weapon cubes exactly where the rigged glb does', () => {
+    const glb = exportWeaponRiggedGlb({
+      source: SOURCE,
+      materials: MATERIALS,
+      output: null,
+    })
+    const dir = mkdtempSync(join(tmpdir(), 'rigged-'))
+    const path = join(dir, `${SLUG}.glb`)
+    writeFileSync(path, glb.glb)
+    const parsed = readGlbFile(path)
+    const { json } = parsed
+
+    // World matrices of the glTF nodes in the rest pose.
+    const worldOf = new Map()
+    const identity = [
+      [1, 0, 0, 0],
+      [0, 1, 0, 0],
+      [0, 0, 1, 0],
+      [0, 0, 0, 1],
+    ]
+    const multiply = (a, b) =>
+      a.map((row) =>
+        [0, 1, 2, 3].map((j) =>
+          [0, 1, 2, 3].reduce((sum, k) => sum + row[k] * b[k][j], 0),
+        ),
+      )
+    const visit = (index, parent) => {
+      const node = json.nodes[index]
+      const [x, y, z, w] = node.rotation ?? [0, 0, 0, 1]
+      const [tx, ty, tz] = node.translation ?? [0, 0, 0]
+      const r = [
+        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+      ]
+      const local = [
+        [...r[0], tx],
+        [...r[1], ty],
+        [...r[2], tz],
+        [0, 0, 0, 1],
+      ]
+      const world = multiply(parent, local)
+      worldOf.set(index, world)
+      for (const child of node.children ?? []) visit(child, world)
+    }
+    visit(json.scenes[0].nodes[0], identity)
+
+    const glbPoints = []
+    for (let index = 0; index < json.nodes.length; index += 1) {
+      const node = json.nodes[index]
+      if (node.mesh === undefined) continue
+      if (!node.name.startsWith(SLUG)) continue
+      const world = worldOf.get(index)
+      for (const primitive of json.meshes[node.mesh].primitives) {
+        const positions = readAccessor(parsed, primitive.attributes.POSITION)
+        for (let i = 0; i < positions.length; i += 3) {
+          const v = [positions[i], positions[i + 1], positions[i + 2], 1]
+          glbPoints.push(
+            [0, 1, 2].map(
+              (row) =>
+                world[row][0] * v[0] +
+                world[row][1] * v[1] +
+                world[row][2] * v[2] +
+                world[row][3],
+            ),
+          )
+        }
+      }
+    }
+
+    // Weapon cubes of the bbmodel: every cube whose owning group sits below
+    // the weapon root.
+    const parentOf = parentMap(model)
+    const inWeaponTree = (uuid) => {
+      let current = parentOf.get(uuid)
+      while (current) {
+        const group = model.groups.find((g) => g.uuid === current)
+        if (group.name === `${SLUG}-weapon`) return true
+        current = parentOf.get(current)
+      }
+      return false
+    }
+    const bbPoints = []
+    for (const cube of model.elements) {
+      if (!inWeaponTree(cube.uuid)) continue
+      for (const x of [cube.from[0], cube.to[0]]) {
+        for (const y of [cube.from[1], cube.to[1]]) {
+          for (const z of [cube.from[2], cube.to[2]]) {
+            bbPoints.push(
+              restDisplayPoint(model, parentOf, cube.uuid, [x, y, z]),
+            )
+          }
+        }
+      }
+    }
+
+    const a = bbox(bbPoints)
+    const b = bbox(glbPoints)
+    for (let axis = 0; axis < 3; axis += 1) {
+      expect(a.min[axis]).toBeCloseTo(b.min[axis], 4)
+      expect(a.max[axis]).toBeCloseTo(b.max[axis], 4)
+    }
+  })
+
+  it('writes the 24 fp/tp clips with keyframes', () => {
+    expect(model.animations).toHaveLength(24)
+    const names = model.animations.map((animation) => animation.name)
+    for (const state of [
+      'idle',
+      'run',
+      'sprint',
+      'crouch',
+      'ads',
+      'fire',
+      'reload',
+      'inspect',
+      'equip',
+      'unequip',
+      'jump',
+      'fall',
+    ]) {
+      expect(names).toContain(`fp_${state}`)
+      expect(names).toContain(`tp_${state}`)
+    }
+    for (const animation of model.animations) {
+      expect(animation.length).toBeGreaterThan(0)
+      for (const animator of Object.values(animation.animators)) {
+        expect(animator.type).toBe('bone')
+        expect(animator.keyframes.length).toBeGreaterThan(0)
+        for (const keyframe of animator.keyframes) {
+          expect(keyframe.time).toBeGreaterThanOrEqual(0)
+          expect(keyframe.time).toBeLessThanOrEqual(animation.length + 1e-6)
+        }
+      }
+    }
+  })
+
+  it('round-trips Euler degrees through the Blockbench ZYX convention', () => {
+    for (const angles of [
+      [0, 0, 0],
+      [30, -45, 60],
+      [-120, 15, -75],
+      [179, 0, 179],
+      [-14.96, 2.29, 17.32],
+    ]) {
+      const quat = eulerDegToQuat(angles)
+      const norm = (d) => (((d % 360) + 540) % 360) - 180
+      const error = Math.min(
+        ...quatToEulerCandidates(quat).map((candidate) =>
+          Math.max(
+            ...[0, 1, 2].map((i) => Math.abs(norm(candidate[i] - angles[i]))),
+          ),
+        ),
+      )
+      expect(error).toBeLessThan(1e-6)
+    }
+  })
+})
