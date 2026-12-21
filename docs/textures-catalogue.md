@@ -23,7 +23,7 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 | ------------------ | ---- | ----- |
 | TERRAIN            | 30   | 30    |
 | CONCRETE MASONRY   | 27   | 27    |
-| WOOD               | 9    | 18    |
+| WOOD               | 18   | 18    |
 | METALS             | 0    | 24    |
 | ROADS URBAN        | 0    | 21    |
 | VEGETATION         | 0    | 21    |
@@ -111,15 +111,15 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 - [x] Weathered wood — `03-wood/weathered-wood.png`
 - [x] Wet wood — `03-wood/wet-wood.png`
 - [x] Rotten wood — `03-wood/rotten-wood.png`
-- [ ] Burnt wood — `03-wood/burnt-wood.png`
-- [ ] Cracked wood — `03-wood/cracked-wood.png`
-- [ ] Scratched wood — `03-wood/scratched-wood.png`
-- [ ] Joined planks — `03-wood/joined-planks.png`
-- [ ] Plywood — `03-wood/plywood.png`
-- [ ] OSB — `03-wood/osb.png`
-- [ ] Pallet wood — `03-wood/pallet-wood.png`
-- [ ] Bark — `03-wood/bark.png`
-- [ ] Driftwood — `03-wood/driftwood.png`
+- [x] Burnt wood — `03-wood/burnt-wood.png`
+- [x] Cracked wood — `03-wood/cracked-wood.png`
+- [x] Scratched wood — `03-wood/scratched-wood.png`
+- [x] Joined planks — `03-wood/joined-planks.png`
+- [x] Plywood — `03-wood/plywood.png`
+- [x] OSB — `03-wood/osb.png`
+- [x] Pallet wood — `03-wood/pallet-wood.png`
+- [x] Bark — `03-wood/bark.png`
+- [x] Driftwood — `03-wood/driftwood.png`
 
 ## METALS
 
@@ -595,6 +595,38 @@ Technical maps are not required for every texture: produce them only if the rend
     bright specular glints along the grain. Rotten wood = brown grain with
     dark decayed cavities and two-tone moss patches over one fifth of the
     surface.
+  - Verification: 128×128 px, opaque RGBA PNG, 7 colours each, wrap-around
+    seam difference at or below the interior neighbour difference on both
+    axes, and every exported pixel compared with the painted pattern
+    (0 mismatch).
+
+- Session 9 (2026-12-21): 9 textures produced, 199 remaining. WOOD 18/18
+  complete, WOOD now closed; next catalogue item: Raw steel
+  (`04-metals/raw-steel.png`).
+  - Burnt wood, Cracked wood, Scratched wood, Joined planks, Plywood, OSB,
+    Pallet wood, Bark, Driftwood — the nine remaining WOOD entries, in
+    catalogue order.
+  - Method: same pipeline as Session 3–8 through the Blockbench MCP server
+    (`https://blockbench-mcp-bloop.gaetanhus.fr/mcp`, streamable HTTP,
+    Blockbench 5.2.4, MCP server 0.5.0): `create_texture` at 128×128 px,
+    `paint_texture` with absolute pixel operations (run-length rectangles),
+    then `get_texture` to read the canvas back and export its PNG. No PNG is
+    imported into Blockbench; the temporary canvases were removed from the
+    live Blockbench project after export.
+  - Recipes: Burnt wood = the three-log engine clamped to charcoal with
+    alligator-char plate cracks, pale ash streaks and ash edges. Cracked wood =
+    brown logs split by four deep jagged longitudinal cracks with pale exposed
+    lips and branching hairline splits. Scratched wood = brown logs scored with
+    140 light diagonal scratches (shadowed) and six deep two-pixel gouges.
+    Joined planks = four vertical boards with seams, one butt joint and two
+    nails each, per-board tone shifts. Plywood = smooth rotary-cut veneer:
+    wavy figure bands, five faint grain lines, two pin knots, light sheen.
+    OSB = 260 overlapping flakes at mixed orientations over dark gaps, shaded
+    edges and pale glints. Pallet wood = four weathered slats with dark gaps,
+    saw marks, chipped edges, two nails per slat. Bark = vertical ridges with
+    nine deep fissures, staggered plate cracks, pits and pale lichen flecks.
+    Driftwood = bleached pale logs with soft erosion grooves, thin fissures
+    and sheen highlights.
   - Verification: 128×128 px, opaque RGBA PNG, 7 colours each, wrap-around
     seam difference at or below the interior neighbour difference on both
     axes, and every exported pixel compared with the painted pattern
