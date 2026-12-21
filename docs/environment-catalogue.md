@@ -40,7 +40,7 @@ the tracking issue shows it next to the preview, the name and the status.
 | 04. INTERIORS                          | 0    | 40    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS        | 0    | 38    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS | 0    | 32    | 0.0%     |
-| 07. ROCKS & TERRAIN FEATURES           | 0    | 37    | 0.0%     |
+| 07. ROCKS & TERRAIN FEATURES           | 1    | 37    | 2.7%     |
 | 08. ANIMALS & BIRDS                    | 0    | 38    | 0.0%     |
 | 09. VEHICLES — MILITARY                | 0    | 26    | 0.0%     |
 | 10. VEHICLES — CIVILIAN                | 0    | 45    | 0.0%     |
@@ -449,7 +449,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [ ] Sand dune — `07-rocks-terrain/sand-dune.glb` — Dune mound for desert terrain
 - [ ] Dirt mound — `07-rocks-terrain/dirt-mound.glb` — Excavated dirt pile
 - [ ] Mud mound — `07-rocks-terrain/mud-mound.glb` — Wet mud heap for trenches
-- [ ] Crater small — `07-rocks-terrain/crater-small.glb` — Small impact crater for terrain scars
+- [x] Crater small — `07-rocks-terrain/crater-small.glb` — Small impact crater for terrain scars
 - [ ] Crater large — `07-rocks-terrain/crater-large.glb` — Large shell crater for battlefields
 - [ ] Sinkhole — `07-rocks-terrain/sinkhole.glb` — Collapsed ground opening
 - [ ] Exposed tree roots — `07-rocks-terrain/exposed-tree-roots.glb` — Root tangle at a tree base

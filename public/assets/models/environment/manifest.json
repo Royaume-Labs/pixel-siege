@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 729,
-  "completed": 13,
+  "completed": 14,
   "categories": [
     {
       "code": "01",
@@ -50,7 +50,7 @@
       "code": "07",
       "name": "ROCKS & TERRAIN FEATURES",
       "directory": "07-rocks-terrain",
-      "done": 0,
+      "done": 1,
       "total": 37
     },
     {
@@ -3750,7 +3750,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Sand, soil and craters",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/crater-small.glb",
       "source": "07-rocks-terrain/sources/crater-small.bbmodel",
       "preview": "previews/07-rocks-terrain/crater-small.png",
