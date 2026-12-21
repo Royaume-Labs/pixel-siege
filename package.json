@@ -13,7 +13,9 @@
     "test": "vitest run",
     "fixtures:legacy-world": "node scripts/legacy-world-fixtures.mjs",
     "textures:issue": "node scripts/sync-texture-issue.mjs --issue",
-    "textures:issue:check": "node scripts/sync-texture-issue.mjs --check"
+    "textures:issue:check": "node scripts/sync-texture-issue.mjs --check",
+    "weapons:issue": "node scripts/sync-weapon-issue.mjs --issue",
+    "weapons:issue:check": "node scripts/sync-weapon-issue.mjs --check"
   },
   "dependencies": {
     "react": "^19.3.1",
