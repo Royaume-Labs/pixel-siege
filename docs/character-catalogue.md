@@ -302,10 +302,10 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
   - [ ] Pivot and attachment point configured on the belt or vest mounts
   - [ ] Compatibility with belt, vest and torso clothing verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
-- [ ] **Strap-on harness** — `strap-on`
+- [ ] **Strap-on harness with dildo** — `strap-on`
   - [ ] Blockbench model created and editable source saved (`strap-on.bbmodel`)
-  - [ ] Geometry and art direction verified (humour accessory, harness straps, base and shaft; shaft 0.16 m / 16 cm long, about 5 texels at 32 texels per metre)
-  - [ ] Textures created, UVs checked, materials applied (harness webbing, polymer and skin distinct)
+  - [ ] Geometry and art direction verified (humour accessory: pelvis harness with straps and buckle, front base plate, and the dildo shaft mounted on it, 0.16 m / 16 cm long, about 5 texels at 32 texels per metre)
+  - [ ] Textures created, UVs checked, materials applied (harness webbing, polymer base plate and skin-tone dildo distinct)
   - [ ] Pivot and attachment point configured on the pelvis bone, belt mount
   - [ ] Compatibility with torso clothing, pants and the other belt accessories verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
