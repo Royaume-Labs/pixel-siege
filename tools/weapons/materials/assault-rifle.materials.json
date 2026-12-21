@@ -1,0 +1,146 @@
+{
+  "weapon": "assault-rifle",
+  "default": "painted-metal",
+  "rules": [
+    {
+      "material": "emissive",
+      "cubes": [
+        "sight_front_tip"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "handguard_vent_left_1",
+        "handguard_vent_left_2",
+        "handguard_vent_right_1",
+        "handguard_vent_right_2",
+        "mag_baseplate",
+        "muzzle_bore",
+        "receiver_port_recess",
+        "stock_butt_pad",
+        "stock_cutout_left",
+        "stock_cutout_right"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "foregrip_lower",
+        "foregrip_mount",
+        "foregrip_upper",
+        "grip_low",
+        "grip_mid",
+        "grip_top",
+        "stock_adjust_lever",
+        "stock_body",
+        "stock_cheek_rest",
+        "stock_neck"
+      ]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "barrel_gas_block",
+        "barrel_gas_tube",
+        "barrel_main",
+        "barrel_nut",
+        "barrel_ring",
+        "bolt_carrier",
+        "charging_handle_bar",
+        "charging_handle_latch",
+        "foregrip_cap",
+        "grip_cap",
+        "handguard_bottom_rail",
+        "handguard_side_rail",
+        "handguard_side_tooth_1",
+        "handguard_side_tooth_2",
+        "handguard_side_tooth_3",
+        "handguard_sling_loop",
+        "muzzle_base",
+        "muzzle_prong_bottom",
+        "muzzle_prong_right",
+        "muzzle_prong_top",
+        "rail_tooth_01",
+        "rail_tooth_02",
+        "rail_tooth_03",
+        "rail_tooth_04",
+        "rail_tooth_05",
+        "rail_tooth_06",
+        "rail_tooth_07",
+        "rail_tooth_08",
+        "rail_tooth_09",
+        "rail_tooth_10",
+        "rail_tooth_11",
+        "rail_tooth_12",
+        "rail_tooth_13",
+        "receiver_bolt_catch",
+        "receiver_forward_assist",
+        "receiver_mag_release",
+        "receiver_selector",
+        "receiver_serial_plate",
+        "sight_front_base",
+        "sight_front_post",
+        "sight_front_wing_left",
+        "sight_front_wing_right",
+        "sight_rear_aperture",
+        "sight_rear_base",
+        "sight_rear_bridge",
+        "sight_rear_knob",
+        "sight_rear_post_left",
+        "sight_rear_post_right",
+        "stock_buffer_tube",
+        "stock_sling_loop",
+        "top_rail_base",
+        "trigger_blade",
+        "trigger_guard_bottom",
+        "trigger_guard_front",
+        "trigger_guard_rear",
+        "trigger_tip"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": [
+        "handguard_body",
+        "mag_seg_2",
+        "mag_seg_3",
+        "mag_seg_4",
+        "mag_top",
+        "receiver_deflector",
+        "receiver_dust_cover",
+        "receiver_lower",
+        "receiver_magwell",
+        "receiver_rear_cap",
+        "receiver_upper"
+      ]
+    }
+  ],
+  "materials": {
+    "painted-metal": {
+      "metallic": 0.35,
+      "roughness": 0.6
+    },
+    "metal": {
+      "metallic": 0.85,
+      "roughness": 0.35
+    },
+    "polymer": {
+      "metallic": 0.0,
+      "roughness": 0.85
+    },
+    "rubber": {
+      "metallic": 0.0,
+      "roughness": 0.95
+    },
+    "emissive": {
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "emissive": [
+        0.35,
+        0.85,
+        0.45
+      ]
+    }
+  }
+}
