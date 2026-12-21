@@ -34,7 +34,7 @@ the tracking issue shows it next to the preview, the name and the status.
 
 | Category                               | Done | Total | Progress |
 | -------------------------------------- | ---- | ----- | -------- |
-| 01. MODULAR ARCHITECTURE               | 5    | 63    | 7.9%     |
+| 01. MODULAR ARCHITECTURE               | 6    | 63    | 9.5%     |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 48    | 0.0%     |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 48    | 0.0%     |
 | 04. INTERIORS                          | 0    | 40    | 0.0%     |
@@ -69,7 +69,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [x] Brick foundation block — `01-modular-architecture/brick-foundation-block.glb` — Brick plinth block under residential kits
 - [x] Floor slab tile — `01-modular-architecture/floor-slab-tile.glb` — Standard 4x4 m modular interior floor tile
 - [x] Floor slab with opening — `01-modular-architecture/floor-slab-with-opening.glb` — Modular floor tile with a stairwell opening
-- [ ] Concrete floor slab — `01-modular-architecture/concrete-floor-slab.glb` — Thick floor tile for industrial and bunker kits
+- [x] Concrete floor slab — `01-modular-architecture/concrete-floor-slab.glb` — Thick floor tile for industrial and bunker kits
 - [ ] Wooden floor panel — `01-modular-architecture/wooden-floor-panel.glb` — Timber floor panel for houses and cabins
 - [ ] Metal grating floor tile — `01-modular-architecture/metal-grating-floor-tile.glb` — Floor tile for catwalks and industrial walkways
 - [ ] Floor step block — `01-modular-architecture/floor-step-block.glb` — Raised platform block joining floor heights
