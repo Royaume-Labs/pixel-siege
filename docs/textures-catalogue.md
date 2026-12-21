@@ -21,7 +21,7 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 
 | Category           | Done | Total |
 | ------------------ | ---- | ----- |
-| TERRAIN            | 6    | 30    |
+| TERRAIN            | 12   | 30    |
 | CONCRETE MASONRY   | 0    | 27    |
 | WOOD               | 0    | 18    |
 | METALS             | 0    | 24    |
@@ -45,12 +45,12 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 - [x] Natural soil — `01-terrain/natural-soil.png`
 - [x] Dry soil — `01-terrain/dry-soil.png`
 - [x] Wet soil — `01-terrain/wet-soil.png`
-- [ ] Cracked soil — `01-terrain/cracked-soil.png`
-- [ ] Mud — `01-terrain/mud.png`
-- [ ] Light sand — `01-terrain/light-sand.png`
-- [ ] Dark sand — `01-terrain/dark-sand.png`
-- [ ] Wet sand — `01-terrain/wet-sand.png`
-- [ ] Fine gravel — `01-terrain/fine-gravel.png`
+- [x] Cracked soil — `01-terrain/cracked-soil.png`
+- [x] Mud — `01-terrain/mud.png`
+- [x] Light sand — `01-terrain/light-sand.png`
+- [x] Dark sand — `01-terrain/dark-sand.png`
+- [x] Wet sand — `01-terrain/wet-sand.png`
+- [x] Fine gravel — `01-terrain/fine-gravel.png`
 - [ ] Coarse gravel — `01-terrain/coarse-gravel.png`
 - [ ] Grey rock — `01-terrain/grey-rock.png`
 - [ ] Dark rock — `01-terrain/dark-rock.png`
@@ -401,3 +401,30 @@ Technical maps are not required for every texture: produce them only if the rend
   consistency required by `texture-production-rules.md`. Total back to 6
   textures produced out of 286, next catalogue item: Cracked soil
   (`01-terrain/cracked-soil.png`).
+
+- Session 3 (2026-12-21): 6 textures produced, 274 remaining. Next catalogue
+  item: Coarse gravel (`01-terrain/coarse-gravel.png`).
+  - Cracked soil, Mud, Light sand, Dark sand, Wet sand, Fine gravel — the six
+    entries that Session 2 had produced outside Blockbench and that were
+    reverted, repainted natively in Blockbench from the preserved palettes.
+  - Method: the Blockbench MCP server is reachable over streamable HTTP at
+    `https://blockbench-mcp-bloop.gaetanhus.fr/mcp` (the workspace is a
+    `free` project named `Pixel Siege textures`). For each texture:
+    `create_texture` at 128×128 px, then `paint_texture` with absolute pixel
+    operations (single pixels and run-length rectangles), then `get_texture`
+    to read the canvas back and export its PNG. No PNG is imported into
+    Blockbench. Blockbench 5.2.4, MCP server 0.5.0.
+  - Recipes: Cracked soil = 5×5 tileable Worley plates, dark crack core
+    (`#30261a`/`#403324`), one-step eroded shoulders, grain speckles. Mud =
+    low-frequency blotches with smooth dark puddles, a broken moss patch
+    (`#68705e`) and sparse wet highlights. Light sand = tileable cosine wind
+    ripples (7 and 13 cycles, noise-warped) plus grain. Dark sand = coarse
+    blotches and 1–2 px pebble clusters. Wet sand = damp ripples with smooth
+    dark water patches and a thin sheen line on the crests. Fine gravel =
+    23×23 jittered Worley pebbles, dark gaps (`#544f46`), per-pebble tone,
+    brighter centres and rare quartz chips.
+  - Verification: 128×128 px, opaque RGBA PNG, 6 colours (Cracked soil 8, Fine
+    gravel 7), palettes identical to the Session 2 attempts, colour shares and
+    luminance spread in the range of the Session 1 textures, wrap-around seam
+    difference at or below the interior neighbour difference on both axes, and
+    every exported pixel compared with the painted pattern (0 mismatch).
