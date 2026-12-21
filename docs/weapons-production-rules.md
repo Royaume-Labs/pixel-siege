@@ -100,6 +100,16 @@ direction of the tracker.
   to `24` degrees. Interpolation stays linear on purpose (glTF `LINEAR`).
 - Both `.glb` files were regenerated from the fixed sources; UV orientation,
   material families, node hierarchy and atlas pixels are unchanged.
-- Still blocked without a Blockbench session or the game: a new `check_model`
-  run, in-game loading, the animation system, unrolling in flight, collision
-  and wrapping, and the rarity variant wiring (atlases exist for both assets).
+- Blockbench re-check (2026-12-21, session reopened): the source reloaded in
+  Blockbench 5.2.4 reports `check_model` geometry_issues 0 and `check_sides`
+  issue_count 0. Nine face pairs that landed on the `0.02` tolerance through
+  float rounding were pushed to `0.03`-`0.04` (nested barrels at the muzzle,
+  ring steps on `y` and `z`, muzzle brake rear face), and `cradle_arm_r` /
+  `cradle_arm_l` were renamed to `cradle_arm_right` / `cradle_arm_left` so the
+  left/right audit pairs them. `analyze_animation` still reports
+  `no_visible_motion` (its motion map is empty: the rig has no limb tips to
+  track) and `all_linear` (intentional for glTF LINEAR clips); `fire` moves the
+  root by 13 degrees and 1.1 unit with the plunger at 0.46.
+- Still blocked without the game: in-game loading, the animation system,
+  unrolling in flight, collision and wrapping, and the rarity variant wiring
+  (atlases exist for both assets).
