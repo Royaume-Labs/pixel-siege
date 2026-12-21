@@ -16,7 +16,7 @@
 >
 > ```text
 > - [ ] **1. Assault rifle** — `assault-rifle` — Modular 30-round assault rifle
->   - PR: #PRNUM (open) — branch `agent/feat/weapons`
+>   - PR: #118 (open) — branch `agent/feat/weapons`
 >   - [ ] Blockbench model created and editable source saved
 > ```
 >
@@ -289,7 +289,7 @@ the detailed checklist of the weapon in a collapsible block.
 ## A. Assault rifles and battle rifles
 
 - [ ] **1. Assault rifle** — `assault-rifle` — Modular 30-round assault rifle, the baseline automatic primary
-  - PR: #PRNUM (open) — branch `agent/feat/weapons`; model, textures and 11 clips delivered, but the clips are weapon-only: to be redone with the character rig (see « Character-based animations »), nothing verified in Blockbench or in game yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; model, textures and 11 clips delivered, but the clips are weapon-only: to be redone with the character rig (see « Character-based animations »), nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created
@@ -301,7 +301,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Detachable magazine animation (remove, grab, insert) verified
 - [ ] **2. Heavy assault rifle** — `heavy-assault-rifle` — Heavier assault rifle with a larger magazine, more recoil and slower handling
-  - PR: #PRNUM (open) — branch `agent/feat/weapons`; model, textures, materials and 24 character-rig clips delivered, nothing verified in Blockbench or in game yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; model, textures, materials and 24 character-rig clips delivered, nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created

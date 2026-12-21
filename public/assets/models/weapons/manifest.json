@@ -117,7 +117,7 @@
       "source": "public/assets/models/weapons/sources/assault-rifle.bbmodel",
       "textures": "public/assets/textures/weapons/assault-rifle/assault-rifle.png",
       "preview": "public/assets/models/weapons/previews/assault-rifle.png",
-      "pullRequest": "[#113](https://github.com/Steellgold/pixel-siege/pull/113) (open)",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -134,7 +134,7 @@
       "source": "public/assets/models/weapons/sources/heavy-assault-rifle.bbmodel",
       "textures": "public/assets/textures/weapons/heavy-assault-rifle/heavy-assault-rifle.png",
       "preview": "public/assets/models/weapons/previews/heavy-assault-rifle.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
