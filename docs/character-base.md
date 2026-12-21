@@ -15,7 +15,7 @@ Measured proportions against the 1.78 m gameplay height:
 
 - Head block height 0.228 m → 7.8 heads tall (semi-realistic canon 7.5–8).
 - Hips at 0.885 m → legs 49.7 % of height (canon ~50 %).
-- Shoulder span 0.56 m → 31.5 % of height; silhouette stays inside
+- Shoulder span 0.61 m → 34.3 % of height; silhouette stays inside
   the 0.4 m collision radius envelope for the torso.
 
 Silhouette and art-direction validation against the semi-realistic pixel direction is still open:
@@ -40,9 +40,24 @@ it needs a gameplay-distance render review in engine once the player runtime exi
 
 ## Z-fighting audit
 
-Blockbench `check_model` reports 17 `coplanar_overlap` pairs between neighbouring cubes
-(pelvis/glutes, pelvis/abdomen, abdomen/chest_ribcage, chest_ribcage/chest_upper,
-trapezius/neck_mass, head_skull/jaw, head_skull/face_brow, shoulder caps/upper arms,
-elbows/forearms, thighs/knees, calves/shins, boots/soles): parallel faces facing the same way,
-on planes 1–20 mm apart, with a labelled overlap area above 0.004 m². There is no exact
-duplicate face (0 pairs on an exact plane). They are not fixed yet.
+Blockbench `check_model` now reports 0 coplanar overlaps (the 17 pairs of the audit are fixed
+in the `.bbmodel` and re-exported). Corrections applied, all symmetrical for left and right:
+
+- glutes narrowed (half-width 0.11) so they clear the pelvis side faces by 40 mm;
+- abdomen narrowed to the waist (x ±0.118, z -0.075 → 0.068), clearing pelvis and ribcage on
+  every axis by more than 25 mm;
+- chest_ribcage stops at 1.305 m so it abuts chest_upper instead of overlapping it;
+- neck_mass starts at 1.487 m (trapezius top) instead of sinking into it;
+- jaw narrowed (x ±0.058) and pushed forward to z -0.122 (chin line between brow and nose);
+- face_brow moved forward to z -0.120 with its back face embedded 4 mm in the skull;
+- shoulder caps widened (x to ±0.305, z ±0.072) to read as pauldrons over the upper arms, and
+  the upper arms slimmed to z ±0.048 inside them;
+- forearm_upper stops at 1.19 m under the elbow pad;
+- thighs widened to 0.03–0.172, knee pads narrowed to 0.052–0.146 and pushed forward to
+  z -0.11, calves widened to 0.036–0.158 and cut at 0.452 m, shins cut at 0.24 m under the
+  calves, boot bottoms set on the sole top at 0.026 m.
+
+`check_model` still lists 133 `side_name_on_centred_part` findings: they are false positives of
+the tool's side-name heuristic on a model built in metres (every x below the model half-width,
+0.305 m, is treated as the centre line). `check_sides`/the orientation check confirm right is
++x and left is -x; the bone names are the runtime contract and are unchanged.

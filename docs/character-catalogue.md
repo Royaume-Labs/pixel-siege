@@ -4,7 +4,7 @@ Canonical production checklist of the modular character system of Pixel Siege
 3D. It is mirrored in the GitHub character production issue and follows
 `docs/character-production-rules.md`.
 
-Progress: **0 / 55 assets and 0 / 53 animations produced**, 8 / 745 checklist items ticked.
+Progress: **0 / 55 assets and 0 / 53 animations produced**, 10 / 745 checklist items ticked.
 
 A top-level item is ticked only when every applicable sub-item is ticked. A
 non-applicable sub-item is marked `N/A` with a justification, never ticked.
@@ -22,8 +22,8 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
   - [x] Blockbench model created and editable source saved (`character-base.bbmodel`)
   - [x] Full body geometry verified: head, neck, torso, pelvis, arms, forearms, hands, fingers, thighs, knees, calves, feet
   - [ ] Proportions and silhouette validated against the semi-realistic pixel art direction
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Modular body parts split so equipment can replace or cover them
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Modular body parts split so equipment can replace or cover them
   - [x] Origin at the feet, centred X/Z, +Y up, 1.78 m body height and 0.4 m radius respected
   - [ ] Exported as `.glb`, loaded in game and verified
 - [ ] **Character rig** — `character-rig`
