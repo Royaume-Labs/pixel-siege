@@ -200,3 +200,33 @@ Each region mesh is split into one primitive per material. Region meshes are fou
 
 - Bones are exported but not resolved in a running game (no player runtime in the repository).
 - FPS and TPS representations are not built yet (same dependency).
+
+## Character animation clips (batch 1)
+
+35 clips of section 16 of `docs/character-catalogue.md` are authored on this rig in
+`tools/character/character-clips.mjs` and merged into `character-base.glb` by the exporter, next to
+the 7 `pose_hand_*` presets of the `.bbmodel` (42 clips in the export). Blockbench's animation
+editor was unreachable while they were produced, so the clips live in code and the catalogue items
+stay unticked until they are reviewed in engine.
+
+| Group        | Clips                                                                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Idles        | `anim-idle-standing`, `anim-idle-breathing`, `anim-idle-crouched`, `anim-idle-prone`, `anim-idle-post-action`                                |
+| Locomotion   | `anim-walk-*` (forward, backward, strafe left/right), `anim-run-*` (forward, strafe left/right), `anim-sprint`                               |
+| Crouch       | `anim-crouch-walk`, `anim-crouch-strafe-left`, `anim-crouch-strafe-right`                                                                    |
+| Crawl        | `anim-crawl-forward`, `anim-crawl-backward`, `anim-crawl-strafe`                                                                             |
+| Air          | `anim-jump-prepare-launch`, `anim-jump-airborne`, `anim-jump-descent`, `anim-jump-landing`, `anim-run-to-jump`                               |
+| Transitions  | `anim-stand-to-crouch`, `anim-crouch-to-stand`, `anim-crouch-to-prone`, `anim-prone-to-crouch`, `anim-stand-to-prone`, `anim-prone-to-stand` |
+| Start / stop | `anim-accelerate`, `anim-decelerate`, `anim-stop`, `anim-turn-in-place`, `anim-direction-change`                                             |
+
+- Every clip keys rotations as Euler degrees from the rest pose (Blockbench ZYX order) on existing
+  bones, and, for crouch and prone, a rest-relative position offset on `hips` (down 0.32 m) and
+  `root` (up 0.176 m, pitch -90°). The exporter turns those offsets into absolute glTF
+  `translation` samples and maps the Blockbench `position` channel to the glTF `translation` path.
+- Looping clips start and end on the same pose and last exactly their length; one-shot clips clamp
+  on their final pose.
+- Runtime: `CharacterRig.playClip(name, { loop, fade, restart })` cross-fades between clips,
+  `hasClip`, `getClipDuration` and `stopClip` expose the clip set. Stop a clip before writing bone
+  rotations procedurally: the mixer caches the bone values it found when an action started.
+- Not produced yet (batch 2): slide (5), roll (3), fall (3), get-up, impact reaction, head/torso
+  rotation, body tilt and ground rotation; the TPS view still uses its procedural poses.

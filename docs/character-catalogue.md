@@ -19,6 +19,14 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 > Previews: `public/assets/models/character/previews/<slug>.png` (256x256,
 > rendered from the exported `.glb` with `npm run character:previews`);
 > `character-base.png` exists.
+> Clips batch 1 (2026-12-21): 35 clips of section 16 (`anim-idle-*`, `anim-walk-*`,
+> `anim-run-*`, `anim-sprint`, `anim-crouch-*`, `anim-crawl-*`, `anim-jump-*`,
+> `anim-*-to-*`, `anim-accelerate`, `anim-decelerate`, `anim-stop`,
+> `anim-turn-in-place`, `anim-direction-change`) are authored in
+> `tools/character/character-clips.mjs` and embedded in `character-base.glb`
+> (42 clips with the 7 `pose_hand_*` presets). They were not created in
+> Blockbench (MCP unreachable), so the animation checklist items stay unticked
+> until review and in-engine playback.
 > Still open: silhouette validation at gameplay distance, in-browser
 > verification, `character-tps` for other players and animation clips,
 > equipment assets, texture variants, customization system and the remaining

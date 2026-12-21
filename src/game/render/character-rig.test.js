@@ -46,7 +46,8 @@ describe('CharacterRig', () => {
         expect(mesh.skeleton.bones).toHaveLength(78)
       }
     }
-    expect(rig.clips.size).toBe(7)
+    expect(rig.clips.size).toBe(42)
+    expect(rig.hasClip('anim-run-forward')).toBe(true)
 
     rig.dispose()
   })
@@ -87,6 +88,51 @@ describe('CharacterRig', () => {
     expect(arm.rotation.x).toBeCloseTo(0)
     expect(arm.quaternion.angleTo(new THREE.Quaternion())).toBeCloseTo(0)
     expect(hips.position.y).toBeCloseTo(restHips.y)
+
+    rig.dispose()
+  })
+
+  it('plays a character animation clip with rest-relative bone offsets', async () => {
+    const rig = await createRig()
+    const hips = rig.getBone('hips')
+    const legLeft = rig.getBone('leg_upper_left')
+    const restHips = hips.position.clone()
+
+    expect(rig.hasClip('anim-run-forward')).toBe(true)
+    expect(rig.hasClip('anim-idle-crouched')).toBe(true)
+    expect(rig.getClipDuration('anim-run-forward')).toBeCloseTo(0.72)
+
+    rig.playClip('anim-run-forward', { loop: true })
+    rig.update(0.18)
+    expect(legLeft.rotation.x).toBeCloseTo((36 * Math.PI) / 180, 2)
+    expect(rig.getBone('leg_upper_right').rotation.x).toBeCloseTo(
+      (-36 * Math.PI) / 180,
+      2,
+    )
+
+    // The clip is already active: requesting it again keeps it running.
+    const action = rig.activeAction
+    rig.playClip('anim-run-forward', { loop: true })
+    expect(rig.activeAction).toBe(action)
+
+    // Crouch clip moves the hips down from the rest position.
+    rig.playClip('anim-idle-crouched', { loop: true, fade: 0.05 })
+    rig.update(0.4)
+    expect(hips.position.y).toBeCloseTo(restHips.y - 0.32, 2)
+
+    // Stopping restores the mixer state so a procedural pose or a new clip
+    // can take over the bones again.
+    rig.stopClip()
+    expect(rig.activeAction).toBeNull()
+    rig.resetPose()
+    expect(hips.position.y).toBeCloseTo(restHips.y)
+
+    // Restarting the active clip rewinds it instead of keeping it running.
+    rig.playClip('anim-run-forward', { loop: true })
+    rig.update(0.3)
+    rig.playClip('anim-run-forward', { loop: true, restart: true })
+    rig.update(0.05)
+    expect(rig.activeAction.time).toBeCloseTo(0.05, 3)
 
     rig.dispose()
   })

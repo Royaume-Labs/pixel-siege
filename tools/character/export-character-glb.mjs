@@ -11,6 +11,7 @@
  */
 
 import { readFileSync, writeFileSync } from 'node:fs'
+import { buildCharacterAnimations } from './character-clips.mjs'
 
 const MODEL_ID = 'character-base'
 
@@ -35,6 +36,13 @@ function regionOfBone(name) {
 const REGIONS = ['torso', 'head', 'arms', 'hands', 'legs', 'feet']
 
 const DEG = Math.PI / 180
+
+/** Blockbench keyframe channel -> glTF animation channel target path. */
+const GLTF_CHANNEL_PATHS = Object.freeze({
+  rotation: 'rotation',
+  position: 'translation',
+  scale: 'scale',
+})
 
 /** Euler degrees in Blockbench bone order (ZYX) to glTF quaternion [x, y, z, w]. */
 function eulerDegToQuat([rx, ry, rz]) {
@@ -607,12 +615,18 @@ function buildModel(model) {
     },
   ]
 
-  // Pose animations (static poses keyed on the rig, exported as named clips).
+  // Animations: the clips authored in the `.bbmodel` (the `pose_hand_*`
+  // presets) followed by the clip library of `character-clips.mjs` (section 16
+  // of the character catalogue), all keyed on the same rig.
   const animations = []
   const boneUuidByName = new Map(
     model.groups.map((group) => [group.name, group.uuid]),
   )
-  for (const animation of model.animations ?? []) {
+  const animationSources = [
+    ...(model.animations ?? []),
+    ...buildCharacterAnimations(boneUuidByName),
+  ]
+  for (const animation of animationSources) {
     const channels = []
     const samplersList = []
     const length = animation.length ?? 0.1
@@ -648,8 +662,11 @@ function buildModel(model) {
               outputs = outputs.concat(quaternion)
             }
           } else if (channel === 'position') {
+            // Position keyframes are offsets from the rest pose of the bone;
+            // glTF translation channels are absolute local translations.
+            const rest = nodes[nodeIndex].translation ?? [0, 0, 0]
             times.push(keyframe.time)
-            outputs = outputs.concat([x, y, z])
+            outputs = outputs.concat([rest[0] + x, rest[1] + y, rest[2] + z])
           } else if (channel === 'scale') {
             times.push(keyframe.time)
             outputs = outputs.concat([x, y, z])
@@ -681,7 +698,7 @@ function buildModel(model) {
         })
         channels.push({
           sampler: samplersList.length - 1,
-          target: { node: nodeIndex, path: channel },
+          target: { node: nodeIndex, path: GLTF_CHANNEL_PATHS[channel] },
         })
       }
     }
