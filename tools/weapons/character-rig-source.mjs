@@ -112,7 +112,7 @@ export function loadCharacterRig(path = CHARACTER_BASE_PATH) {
     const nodeIndex = skin.joints[index]
     const parentNode = parentOf.get(nodeIndex)
     const parentName =
-      parentNode === undefined ? null : names[parentNode] ?? null
+      parentNode === undefined ? null : (names[parentNode] ?? null)
     return {
       ...joint,
       parent: jointNames.includes(parentName) ? parentName : null,
@@ -159,7 +159,10 @@ export function loadCharacterRig(path = CHARACTER_BASE_PATH) {
         const image = json.images[texture.source]
         const view = json.bufferViews[image.bufferView]
         const bytes = Buffer.from(
-          glb.bin.subarray(view.byteOffset ?? 0, (view.byteOffset ?? 0) + view.byteLength),
+          glb.bin.subarray(
+            view.byteOffset ?? 0,
+            (view.byteOffset ?? 0) + view.byteLength,
+          ),
         )
         images.push({ name: image.name, mimeType: image.mimeType, bytes })
         imageIndex = images.length - 1
@@ -191,7 +194,8 @@ export function loadCharacterRig(path = CHARACTER_BASE_PATH) {
   for (const region of WEAPON_BODY_REGIONS) {
     const meshName = `character-base-${region}`
     const meshIndex = json.meshes.findIndex((mesh) => mesh.name === meshName)
-    if (meshIndex === -1) throw new Error(`character-base.glb has no ${meshName} mesh`)
+    if (meshIndex === -1)
+      throw new Error(`character-base.glb has no ${meshName} mesh`)
     const mesh = json.meshes[meshIndex]
     const primitives = mesh.primitives.map((primitive) => ({
       positions: readAccessor(glb, primitive.attributes.POSITION),
@@ -214,7 +218,10 @@ export function loadCharacterRig(path = CHARACTER_BASE_PATH) {
       if (channel.target.path !== 'rotation') continue
       const boneName = names[channel.target.node]
       if (!/^(f_|thumb_)/.test(boneName)) continue
-      const values = readAccessor(glb, animation.samplers[channel.sampler].output)
+      const values = readAccessor(
+        glb,
+        animation.samplers[channel.sampler].output,
+      )
       pose[boneName] = [values[0], values[1], values[2], values[3]]
     }
     poseClips[animation.name] = pose

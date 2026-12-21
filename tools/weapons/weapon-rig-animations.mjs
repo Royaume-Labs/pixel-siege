@@ -222,32 +222,38 @@ function stateTable({ anchors }) {
         { t: 0.3, at: () => handguard, fingers: 'handguard' },
         {
           t: 0.62,
-          at: (ctx) => v3.add(anchors.magazine, ctx.partDelta(anchors.magazineNode, 0.62)),
+          at: (ctx) =>
+            v3.add(anchors.magazine, ctx.partDelta(anchors.magazineNode, 0.62)),
           fingers: 'fist',
         },
         {
           t: 0.78,
-          at: (ctx) => v3.add(anchors.magazine, ctx.partDelta(anchors.magazineNode, 0.78)),
+          at: (ctx) =>
+            v3.add(anchors.magazine, ctx.partDelta(anchors.magazineNode, 0.78)),
           fingers: 'fist',
         },
         {
           t: 1.15,
-          at: (ctx) => v3.add(anchors.magazine, ctx.partDelta(anchors.magazineNode, 1.15)),
+          at: (ctx) =>
+            v3.add(anchors.magazine, ctx.partDelta(anchors.magazineNode, 1.15)),
           fingers: 'fist',
         },
         {
           t: 1.52,
-          at: (ctx) => v3.add(anchors.magazine, ctx.partDelta(anchors.magazineNode, 1.52)),
+          at: (ctx) =>
+            v3.add(anchors.magazine, ctx.partDelta(anchors.magazineNode, 1.52)),
           fingers: 'fist',
         },
         {
           t: 1.86,
-          at: (ctx) => v3.add(anchors.magazine, ctx.partDelta(anchors.magazineNode, 1.86)),
+          at: (ctx) =>
+            v3.add(anchors.magazine, ctx.partDelta(anchors.magazineNode, 1.86)),
           fingers: 'fist',
         },
         {
           t: 2.02,
-          at: (ctx) => v3.add(anchors.magazine, ctx.partDelta(anchors.magazineNode, 2.02)),
+          at: (ctx) =>
+            v3.add(anchors.magazine, ctx.partDelta(anchors.magazineNode, 2.02)),
           fingers: 'fist',
         },
         {
@@ -276,7 +282,12 @@ function stateTable({ anchors }) {
       duration: 2.4,
       loop: false,
       warp: (t) => {
-        const k = t < 0.6 ? smoothstep(t / 0.6) : t > 1.8 ? 1 - smoothstep((t - 1.8) / 0.6) : 1
+        const k =
+          t < 0.6
+            ? smoothstep(t / 0.6)
+            : t > 1.8
+              ? 1 - smoothstep((t - 1.8) / 0.6)
+              : 1
         return {
           pos: [-0.03 * k, 0.05 * k, 0.02 * k],
           rot: [10 * k, 22 * k, 26 * k],
@@ -441,7 +452,9 @@ export function solveArm({
   const reach = l1 + l2
   let clamped = Math.min(Math.max(distance, Math.abs(l1 - l2) + 0.01), reach)
   if (distance > reach + 0.002 && warnings) {
-    warnings.add(`${label}: target ${distance.toFixed(3)} m beyond reach ${reach.toFixed(3)} m`)
+    warnings.add(
+      `${label}: target ${distance.toFixed(3)} m beyond reach ${reach.toFixed(3)} m`,
+    )
   }
   const dir = v3.normalize(toTarget)
   const clampedTarget = v3.add(a, v3.scale(dir, clamped))
@@ -564,15 +577,10 @@ export function buildWeaponRigClips({
     const tracks = partClip?.tracks ?? {}
     const rootTrack = tracks[`${slug}-weapon`] ?? null
     const partDelta = (nodeName, time) =>
-      sampleTrack(
-        tracks[nodeName]?.position,
-        time,
-        [0, 0, 0],
-      )
+      sampleTrack(tracks[nodeName]?.position, time, [0, 0, 0])
 
     for (const perspective of ['fp', 'tp']) {
-      const hold =
-        state.absolute?.[perspective] ?? HOLDS[perspective]
+      const hold = state.absolute?.[perspective] ?? HOLDS[perspective]
       const delta = state.delta ?? { pos: [0, 0, 0], rot: [0, 0, 0] }
       const basePos = v3.add(hold.pos, delta.pos)
       const baseRot = v3.add(hold.rot, delta.rot)
@@ -613,10 +621,17 @@ export function buildWeaponRigClips({
         const ctx = { partDelta: (node, t) => partDelta(node, t) }
         const pointNow = current.at(ctx)
         if (next === current || time <= current.t) {
-          return { point: pointNow, fingers: current.fingers, blend: 0, from: current.fingers }
+          return {
+            point: pointNow,
+            fingers: current.fingers,
+            blend: 0,
+            from: current.fingers,
+          }
         }
         const span = next.t - current.t || 1
-        const k = smoothstep(Math.min(1, Math.max(0, (time - current.t) / span)))
+        const k = smoothstep(
+          Math.min(1, Math.max(0, (time - current.t) / span)),
+        )
         const pointNext = next.at(ctx)
         // Finger pose switches over 0.12 s around the keyframe boundary.
         const switchWindow = 0.12

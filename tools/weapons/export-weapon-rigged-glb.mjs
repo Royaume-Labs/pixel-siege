@@ -165,7 +165,10 @@ function materialFor(rules, cubeName) {
 /** Read the atlas PNG embedded in the bbmodel texture (or an external file). */
 export function readAtlas(bbmodel, atlasPath) {
   if (atlasPath) {
-    return { bytes: readFileSync(atlasPath), name: bbmodel.textures[0]?.name ?? bbmodel.name }
+    return {
+      bytes: readFileSync(atlasPath),
+      name: bbmodel.textures[0]?.name ?? bbmodel.name,
+    }
   }
   const texture = bbmodel.textures[0]
   if (!texture || !texture.source) {
@@ -205,12 +208,7 @@ export function handAttachment(anchors) {
   const t = apply(weaponToHand, [-grip[0], -grip[1], -grip[2]])
   const translation = [mount[0] + t[0], mount[1] + t[1], mount[2] + t[2]]
   // Quaternion of the weapon-to-hand rotation (X strafe, Y up, Z back).
-  const quaternion = [
-    Math.sin(-Math.PI / 4),
-    0,
-    0,
-    Math.cos(Math.PI / 4),
-  ]
+  const quaternion = [Math.sin(-Math.PI / 4), 0, 0, Math.cos(Math.PI / 4)]
   return { translation, quaternion }
 }
 
@@ -221,7 +219,9 @@ export function buildWeapon(bbmodel, rules, atlas, { scale, slug }) {
   const width = bbmodel.resolution?.width ?? 128
   const height = bbmodel.resolution?.height ?? 128
   const cubesByUuid = new Map(bbmodel.elements.map((cube) => [cube.uuid, cube]))
-  const groupByUuid = new Map(bbmodel.groups.map((group) => [group.uuid, group]))
+  const groupByUuid = new Map(
+    bbmodel.groups.map((group) => [group.uuid, group]),
+  )
 
   const rootGroup = bbmodel.groups.find((group) => group.name === slug)
   if (!rootGroup) {
@@ -305,11 +305,13 @@ export function buildWeapon(bbmodel, rules, atlas, { scale, slug }) {
         for (const face of FACES) {
           const data = cube.faces?.[face.id]
           if (!data || data.texture == null || !data.uv) continue
-          const corners = faceCorners(face.id, cube.from, cube.to).map((corner) => [
-            (corner[0] - origin[0]) * scale,
-            (corner[1] - origin[1]) * scale,
-            (corner[2] - origin[2]) * scale,
-          ])
+          const corners = faceCorners(face.id, cube.from, cube.to).map(
+            (corner) => [
+              (corner[0] - origin[0]) * scale,
+              (corner[1] - origin[1]) * scale,
+              (corner[2] - origin[2]) * scale,
+            ],
+          )
           if (windingDot(corners, face.normal) <= 0)
             throw new Error(`Bad winding on ${cube.name}/${face.id}`)
           const uvc = uvCorners(data.uv)
@@ -351,7 +353,8 @@ export function buildWeapon(bbmodel, rules, atlas, { scale, slug }) {
     for (const child of entry?.children ?? []) {
       if (typeof child === 'string') {
         if (cubesByUuid.has(child)) cubeUuids.push(child)
-        else if (groupByUuid.has(child)) childGroups.push(groupByUuid.get(child))
+        else if (groupByUuid.has(child))
+          childGroups.push(groupByUuid.get(child))
       } else if (groupByUuid.has(child.uuid)) {
         childGroups.push(groupByUuid.get(child.uuid))
       }
@@ -380,7 +383,9 @@ export function buildWeapon(bbmodel, rules, atlas, { scale, slug }) {
   }
   visitReachable(weaponNodeIndex)
   const orphans = bbmodel.groups.filter(
-    (group) => !groupNodeIndex.has(group.uuid) || !reachable.has(groupNodeIndex.get(group.uuid)),
+    (group) =>
+      !groupNodeIndex.has(group.uuid) ||
+      !reachable.has(groupNodeIndex.get(group.uuid)),
   )
   if (orphans.length > 0) {
     throw new Error(
@@ -392,14 +397,17 @@ export function buildWeapon(bbmodel, rules, atlas, { scale, slug }) {
   const partClips = {}
   for (const animation of bbmodel.animations ?? []) {
     const tracks = {}
-    for (const [groupUuid, animator] of Object.entries(animation.animators ?? {})) {
+    for (const [groupUuid, animator] of Object.entries(
+      animation.animators ?? {},
+    )) {
       const group = groupByUuid.get(groupUuid)
       if (!group) continue
       const name = nodeNameOf(group)
       const track = (tracks[name] ??= {})
       const byChannel = new Map()
       for (const keyframe of animator.keyframes ?? []) {
-        if (!byChannel.has(keyframe.channel)) byChannel.set(keyframe.channel, [])
+        if (!byChannel.has(keyframe.channel))
+          byChannel.set(keyframe.channel, [])
         byChannel.get(keyframe.channel).push(keyframe)
       }
       for (const [channel, keyframes] of byChannel) {
@@ -587,7 +595,11 @@ export function exportWeaponRiggedGlb({
 
   const addImage = (image) => {
     const view = writer.pushView(image.bytes)
-    images.push({ name: image.name, mimeType: image.mimeType, bufferView: view })
+    images.push({
+      name: image.name,
+      mimeType: image.mimeType,
+      bufferView: view,
+    })
     return images.length - 1
   }
 
@@ -694,7 +706,9 @@ export function exportWeaponRiggedGlb({
     node.children = source.children.map((child) => remap.get(child))
     if (source.mesh !== undefined) node.mesh = meshes.length + source.mesh
   }
-  weaponNode.children = weapon.nodes[0].children.map((child) => remap.get(child))
+  weaponNode.children = weapon.nodes[0].children.map((child) =>
+    remap.get(child),
+  )
   if (weapon.nodes[0].mesh !== undefined) {
     weaponNode.mesh = meshes.length + weapon.nodes[0].mesh
   }
@@ -795,9 +809,12 @@ export function exportWeaponRiggedGlb({
     const samplers = []
     const channels = []
     for (const channel of clip.channels) {
-      const nodeIndex = boneIndexByName.get(channel.node) ?? nodeIndexByName(channel.node)
+      const nodeIndex =
+        boneIndexByName.get(channel.node) ?? nodeIndexByName(channel.node)
       if (nodeIndex === undefined) {
-        throw new Error(`Clip ${clip.name} targets unknown node "${channel.node}"`)
+        throw new Error(
+          `Clip ${clip.name} targets unknown node "${channel.node}"`,
+        )
       }
       let values = channel.values
       if (channel.path === 'translation' && channel.relative) {
@@ -860,7 +877,13 @@ export function exportWeaponRiggedGlb({
       },
     },
     scene: 0,
-    scenes: [{ name: slug, nodes: [rootIndex], extras: { rigVersion: rig.rigVersion } }],
+    scenes: [
+      {
+        name: slug,
+        nodes: [rootIndex],
+        extras: { rigVersion: rig.rigVersion },
+      },
+    ],
     nodes,
     meshes,
     skins: [
@@ -888,7 +911,8 @@ export function exportWeaponRiggedGlb({
 }
 
 const invokedDirectly =
-  process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href
+  process.argv[1] &&
+  import.meta.url === new URL(`file://${process.argv[1]}`).href
 
 if (invokedDirectly) {
   const args = parseArgs(process.argv.slice(2))

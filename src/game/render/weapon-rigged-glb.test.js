@@ -15,7 +15,9 @@ describe('weapon rigged glb', () => {
   it('writes every buffer view inside the binary chunk, including the skin bind matrices', () => {
     const buffer = Buffer.from(glb)
     const jsonLength = buffer.readUInt32LE(12)
-    const json = JSON.parse(buffer.subarray(20, 20 + jsonLength).toString('utf8'))
+    const json = JSON.parse(
+      buffer.subarray(20, 20 + jsonLength).toString('utf8'),
+    )
     const binHeader = 20 + jsonLength
     const binLength = buffer.readUInt32LE(binHeader)
     const byteLength = json.buffers[0].byteLength
