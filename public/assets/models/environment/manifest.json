@@ -2,13 +2,13 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 770,
-  "completed": 19,
+  "completed": 20,
   "categories": [
     {
       "code": "01",
       "name": "MODULAR ARCHITECTURE",
       "directory": "01-modular-architecture",
-      "done": 16,
+      "done": 17,
       "total": 66
     },
     {
@@ -330,7 +330,7 @@
       "category": "MODULAR ARCHITECTURE",
       "categoryCode": "01",
       "subcategory": "Walls and openings",
-      "status": "todo",
+      "status": "done",
       "model": "01-modular-architecture/half-timbered-wall-segment.glb",
       "source": "01-modular-architecture/sources/half-timbered-wall-segment.bbmodel",
       "preview": "previews/01-modular-architecture/half-timbered-wall-segment.png",
