@@ -1,9 +1,13 @@
 import { CORE_EVENTS, GAME_STATES } from './constants.js'
 import { EventBus } from './event-bus.js'
 import { GameLoop } from './game-loop.js'
-import { Player } from '../entities/player.js'
-import { CameraController } from '../systems/camera-controller.js'
-import { PlayerMovementSystem } from '../systems/player-movement-system.js'
+import { Player } from '../entities/player/player.js'
+import { CameraController } from '../systems/camera/camera-controller.js'
+import { INPUT_ACTIONS } from '../systems/input/input-bindings.js'
+import { INPUT_EVENTS, InputSystem } from '../systems/input/input-system.js'
+import { PlayerInteractionSystem } from '../systems/player/player-interaction-system.js'
+import { PlayerMovementSystem } from '../systems/player/player-movement-system.js'
+import { PlayerPhysicsSystem } from '../systems/player/player-physics-system.js'
 import { AssetManager } from '../render/asset-manager.js'
 import { ASSET_TYPES, registerKnownAssets } from '../render/asset-registry.js'
 import { CameraManager } from '../render/camera-manager.js'
@@ -12,6 +16,10 @@ import { ModelFactory } from '../render/model-factory.js'
 import { ModelLoader } from '../render/model-loader.js'
 import { Renderer } from '../render/renderer.js'
 import { SceneManager } from '../render/scene-manager.js'
+import { createLegacyStructureRegistry } from '../world/structures/legacy-buildings.js'
+import { World } from '../world/world.js'
+import { DEFAULT_SEED } from '../world/world-constants.js'
+import { WorldGenerator } from '../world/world-generator.js'
 
 /**
  * State machine transitions of the game. Each transition method only runs
@@ -49,15 +57,35 @@ const TRANSITIONS = Object.freeze({
   }),
 })
 
+function createDefaultWorld() {
+  return new World({
+    generator: new WorldGenerator({ registry: createLegacyStructureRegistry() }),
+  })
+}
+
 /**
  * Game orchestrator and state machine.
  *
  * This is the only core file allowed to wire the other game layers. It owns
  * the lifecycle, the event bus, the loop, the state machine and, when a
  * canvas or rendering dependencies are supplied, the rendering stack (scene,
- * camera, WebGL renderer and asset pipeline) together with the player
- * runtime started by `startRun()`. Without a canvas or renderer the game
- * stays headless, which keeps it runnable in a plain Node test environment.
+ * camera, WebGL renderer and asset pipeline) together with the run-scoped
+ * player stack started by `startRun()`:
+ *
+ * - `InputSystem` produces input state and actions;
+ * - `Player` holds the logical player state;
+ * - `PlayerPhysicsSystem` applies gravity, support, jumps, landings and
+ *   collision resolution through the `World` collision API;
+ * - `PlayerMovementSystem` turns input into look, view, dash, jump and
+ *   horizontal movement;
+ * - `PlayerInteractionSystem` dispatches the interact action to registered
+ *   handlers;
+ * - `CameraController` follows the resulting player transform last;
+ * - `PlayerCharacterView` mirrors the player on the character rig (when the
+ *   rendering stack exists).
+ *
+ * Without a canvas or renderer the game stays headless, which keeps it
+ * runnable in a plain Node test environment.
  */
 export class Game {
   /**
@@ -74,6 +102,14 @@ export class Game {
    * @param {CameraManager} [dependencies.cameraManager]
    * @param {AssetManager} [dependencies.assetManager]
    * @param {ModelFactory} [dependencies.modelFactory]
+   * @param {World} [dependencies.world] World instance; a generated legacy
+   *   world is created by default.
+   * @param {InputSystem} [dependencies.input]
+   * @param {PlayerPhysicsSystem} [dependencies.physics]
+   * @param {PlayerInteractionSystem} [dependencies.interaction]
+   * @param {CameraController} [dependencies.cameraController]
+   * @param {object} [dependencies.camera] Camera object driven by the camera
+   *   controller when no `CameraManager` is supplied.
    */
   constructor({
     eventBus,
@@ -87,6 +123,12 @@ export class Game {
     cameraManager = null,
     assetManager = null,
     modelFactory = null,
+    world,
+    input,
+    physics,
+    interaction,
+    cameraController,
+    camera = null,
   } = {}) {
     this.events = eventBus ?? new EventBus()
     this.loop = loop ?? new GameLoop(this)
@@ -112,12 +154,46 @@ export class Game {
     this.modelFactory = stack.modelFactory
     this.owned = stack.owned
 
+    this.seed = DEFAULT_SEED
+    this.owned.world = !world
+    this.world = world ?? createDefaultWorld()
+
+    this.input = input ?? new InputSystem({ eventBus: this.events, canvas })
+    this.input.attach?.()
+
+    this.physics =
+      physics ??
+      new PlayerPhysicsSystem({ world: this.world, events: this.events })
+    this.interaction =
+      interaction ??
+      new PlayerInteractionSystem({
+        input: this.input,
+        events: this.events,
+        world: this.world,
+      })
+
+    this.cameraController =
+      cameraController ??
+      (this.cameraManager || camera
+        ? new CameraController({
+            world: this.world,
+            cameraManager: this.cameraManager,
+            camera,
+          })
+        : null)
+
+    /** Run-scoped player, `null` outside a run. */
     this.player = null
+    /** Run-scoped movement system, `null` outside a run. */
     this.movementSystem = null
-    this.cameraController = null
     this.characterView = null
     this.characterReady = null
     this.characterLoadError = null
+
+    // Legacy: losing the pointer lock during a run opens the pause screen.
+    this.events.on(INPUT_EVENTS.POINTER_LOCK_LOST, () => {
+      if (this.state === GAME_STATES.PLAYING) this.pause()
+    })
   }
 
   /**
@@ -137,19 +213,25 @@ export class Game {
   }
 
   /**
-   * Stop the loop, release every listener and make the instance unusable.
-   * Safe to call several times.
+   * Stop the loop, release every listener, run object and the resources the
+   * game created itself, then make the instance unusable. Safe to call
+   * several times.
    */
   dispose() {
     if (this.disposed) return
 
     this.loop.stop()
     this.#teardownRun()
+    this.interaction?.dispose?.()
+    this.physics?.dispose?.()
+    this.cameraController?.dispose?.()
+    this.input?.dispose?.()
     if (this.owned.renderer) this.renderer?.dispose()
     if (this.owned.sceneManager) this.sceneManager?.dispose()
     if (this.owned.cameraManager) this.cameraManager?.dispose()
     if (this.owned.modelFactory) this.modelFactory?.dispose()
     if (this.owned.assetManager) this.assetManager?.dispose()
+    if (this.owned.world) this.world?.dispose?.()
     this.events.clear()
     this.disposed = true
   }
@@ -159,14 +241,32 @@ export class Game {
    * the playing state, so menus, pause and mod selection freeze gameplay
    * while rendering keeps running.
    *
+   * Legacy frame order: input is already tracked, the player moves and lands,
+   * interactions consume their edge, then the camera and the character
+   * representation follow the resulting player transform on the same frame.
+   *
    * @param {number} dt Clamped frame delta in seconds.
    */
   update(dt) {
     if (this.disposed || this.state !== GAME_STATES.PLAYING) return
+
+    if (
+      this.input?.wasPressed?.(INPUT_ACTIONS.PAUSE) ||
+      this.input?.wasPressed?.(INPUT_ACTIONS.TOGGLE_PAUSE)
+    ) {
+      this.pause()
+      return
+    }
+
     this.time += dt
-    this.movementSystem?.update(dt)
-    this.cameraController?.update(dt)
-    this.characterView?.update(dt, this.player)
+
+    if (this.player) {
+      this.movementSystem?.update(dt)
+      this.interaction?.update?.(dt, this.player)
+      this.cameraController?.update?.(dt, this.player)
+      this.characterView?.update?.(dt, this.player)
+    }
+    this.input?.endFrame?.()
   }
 
   /**
@@ -174,6 +274,7 @@ export class Game {
    * state; it is a no-op when the game has no renderer or camera.
    */
   render() {
+    if (this.disposed) return
     if (!this.renderer || !this.cameraManager) return
     this.renderer.render(this.cameraManager)
   }
@@ -192,13 +293,18 @@ export class Game {
   }
 
   /**
-   * Start a run from the menu and reset the run clock.
+   * Start a run from the menu: regenerate the world from `seed`, spawn the
+   * player at the world spawn, create the player systems and the character
+   * representation, reset the run clock and enter the playing state.
+   *
+   * @param {unknown} [seed] Seed string; defaults to the current game seed.
    */
-  startRun() {
+  startRun(seed = this.seed) {
     this.#assertTransition('startRun')
+    this.seed = seed
     this.#teardownRun()
     this.time = 0
-    this.#createRunObjects()
+    this.#prepareRun(seed)
     this.#applyState(TRANSITIONS.startRun.to)
   }
 
@@ -231,7 +337,7 @@ export class Game {
   }
 
   /**
-   * End the current run (victory or defeat).
+   * End the current run (victory or defeat) and release the run objects.
    */
   endRun() {
     this.#transition('endRun')
@@ -243,18 +349,30 @@ export class Game {
    */
   returnToMenu() {
     this.#transition('returnToMenu')
-    this.#teardownRun()
   }
 
-  #createRunObjects() {
-    this.player = new Player({ id: 1, events: this.events })
-    this.movementSystem = new PlayerMovementSystem({ player: this.player })
-    this.cameraController = this.cameraManager
-      ? new CameraController({
-          player: this.player,
-          cameraManager: this.cameraManager,
-        })
-      : null
+  #prepareRun(seed) {
+    if (this.world?.generator && typeof this.world.regenerate === 'function') {
+      this.world.regenerate(seed)
+    }
+
+    const spawn = this.world?.spawn ?? { x: 0, z: 0 }
+    this.player = new Player({
+      id: 1,
+      events: this.events,
+      position: { x: spawn.x ?? 0, y: 0, z: spawn.z ?? 0 },
+    })
+    this.movementSystem = new PlayerMovementSystem({
+      player: this.player,
+      input: this.input,
+      physics: this.physics,
+      events: this.events,
+    })
+
+    this.cameraController?.reset?.()
+    this.cameraController?.setWorld?.(this.world)
+    this.cameraController?.setPlayer?.(this.player)
+
     if (this.modelFactory && this.sceneManager) {
       const view = new PlayerCharacterView({ modelFactory: this.modelFactory })
       this.characterView = view
@@ -266,12 +384,15 @@ export class Game {
   }
 
   #teardownRun() {
+    this.movementSystem?.dispose?.()
+    this.movementSystem = null
+    this.player?.dispose?.()
+    this.player = null
     this.characterView?.dispose()
     this.characterView = null
     this.characterReady = null
-    this.cameraController = null
-    this.movementSystem = null
-    this.player = null
+    this.characterLoadError = null
+    this.cameraController?.reset?.()
   }
 
   #transition(name) {
@@ -291,6 +412,7 @@ export class Game {
   #applyState(nextState) {
     const previousState = this.state
     this.state = nextState
+    this.input?.setActive?.(nextState === GAME_STATES.PLAYING)
 
     // Payload: { state, previousState } — read-only for listeners.
     this.events.emit(CORE_EVENTS.GAME_STATE_CHANGED, {
