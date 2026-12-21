@@ -1,4 +1,5 @@
 import { deepFreeze } from '../../../shared/utils/deep-freeze.js'
+import { Collider } from '../collision/collider.js'
 
 /**
  * Validation and normalization helpers shared by the structure classes.
@@ -194,7 +195,8 @@ export function assertColliderObject(value, label) {
 /**
  * Read a config collider list into fresh per-instance collider objects. The
  * descriptor is cloned so two instances built from the same config never own
- * the same mutable collider.
+ * the same mutable collider: a plain descriptor becomes a plain clone, and a
+ * `Collider` instance becomes an independent `Collider` instance.
  */
 export function readConfigColliders(value, label) {
   if (value === undefined || value === null) return []
@@ -208,6 +210,7 @@ export function readConfigColliders(value, label) {
       throw new Error(`${label} must not contain duplicates`)
     }
     seen.add(collider)
+    if (collider instanceof Collider) return collider.clone()
     return clonePlainData(collider, `${label}[${index}]`)
   })
 }

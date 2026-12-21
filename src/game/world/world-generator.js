@@ -8,6 +8,7 @@ import {
   roofBands,
   ROOF_KINDS,
 } from './building-modules.js'
+import { Collider } from './collision/collider.js'
 import { readOpeningSpec } from './opening-spec.js'
 import {
   assertKnownFields,
@@ -480,47 +481,35 @@ function createBorderColliders() {
     { x: 0, z: -WORLD_HALF_EXTENT - offset, width: length, depth: thickness },
     { x: 0, z: WORLD_HALF_EXTENT + offset, width: length, depth: thickness },
   ]
-  return boxes.map((box) => ({
-    kind: 'border',
-    map: true,
-    structureId: null,
-    minx: box.x - box.width / 2,
-    maxx: box.x + box.width / 2,
-    miny: 0,
-    maxy: height,
-    minz: box.z - box.depth / 2,
-    maxz: box.z + box.depth / 2,
-    alive: true,
-    solid: true,
-    destructible: false,
-    explosive: false,
-    hp: 0,
-    maxhp: 0,
-    score: 0,
-  }))
+  return boxes.map((box) =>
+    Collider.fromBox({
+      kind: 'border',
+      map: true,
+      structureId: null,
+      x: box.x,
+      y: 0,
+      z: box.z,
+      width: box.width,
+      height,
+      depth: box.depth,
+    }),
+  )
 }
 
 function roofSlabCollider(roof, bounds, z, slabDepth) {
   const { id, x, width, height } = bounds
   const growX = roof.expand.width / 2
-  return {
+  return Collider.fromBox({
     kind: 'roof',
     map: false,
     structureId: id,
-    minx: x - width / 2 - growX,
-    maxx: x + width / 2 + growX,
-    miny: height,
-    maxy: height + roof.thickness,
-    minz: z - slabDepth / 2,
-    maxz: z + slabDepth / 2,
-    alive: true,
-    solid: true,
-    destructible: false,
-    explosive: false,
-    hp: 0,
-    maxhp: 0,
-    score: 0,
-  }
+    x,
+    y: height,
+    z,
+    width: width + roof.expand.width,
+    height: roof.thickness,
+    depth: slabDepth,
+  })
 }
 
 /** Roof colliders of a building: one slab, or the legacy warehouse bands. */

@@ -5,6 +5,7 @@ import {
   DEFAULT_SILL,
   DEFAULT_WINDOW_WIDTH,
 } from './opening-spec.js'
+import { Collider } from './collision/collider.js'
 import { OPENING_SIDES, OPENING_TYPES } from './world-constants.js'
 
 /**
@@ -285,24 +286,19 @@ export function createWallColliders(definition, bounds, openings) {
       const length = segment.end - segment.start
       const middle = wall.originX + (segment.start + segment.end) / 2
       const alongX = wall.side === 'N' || wall.side === 'S'
-      colliders.push({
-        kind: 'wall',
-        map: true,
-        structureId: id,
-        minx: alongX ? middle - length / 2 : wall.fixed - thickness / 2,
-        maxx: alongX ? middle + length / 2 : wall.fixed + thickness / 2,
-        miny: segment.bottom,
-        maxy: segment.top,
-        minz: alongX ? wall.fixed - thickness / 2 : middle - length / 2,
-        maxz: alongX ? wall.fixed + thickness / 2 : middle + length / 2,
-        alive: true,
-        solid: true,
-        destructible: false,
-        explosive: false,
-        hp: 0,
-        maxhp: 0,
-        score: 0,
-      })
+      colliders.push(
+        new Collider({
+          kind: 'wall',
+          map: true,
+          structureId: id,
+          minx: alongX ? middle - length / 2 : wall.fixed - thickness / 2,
+          maxx: alongX ? middle + length / 2 : wall.fixed + thickness / 2,
+          miny: segment.bottom,
+          maxy: segment.top,
+          minz: alongX ? wall.fixed - thickness / 2 : middle - length / 2,
+          maxz: alongX ? wall.fixed + thickness / 2 : middle + length / 2,
+        }),
+      )
     }
   }
   return colliders
@@ -389,26 +385,19 @@ export function createBuildingModules(definition, bounds, openings, roof) {
   return modules
 }
 
-/** Box collider descriptor shared by every solid module (legacy `worldBox`). */
+/** Box collider shared by every solid module (legacy `worldBox`). */
 function boxCollider(kind, map, structureId, box) {
-  return {
+  return Collider.fromBox({
     kind,
     map,
     structureId,
-    minx: box.x - box.width / 2,
-    maxx: box.x + box.width / 2,
-    miny: box.bottom,
-    maxy: box.bottom + box.height,
-    minz: box.z - box.depth / 2,
-    maxz: box.z + box.depth / 2,
-    alive: true,
-    solid: true,
-    destructible: false,
-    explosive: false,
-    hp: 0,
-    maxhp: 0,
-    score: 0,
-  }
+    x: box.x,
+    y: box.bottom,
+    z: box.z,
+    width: box.width,
+    height: box.height,
+    depth: box.depth,
+  })
 }
 
 function readDecorNumber(module, key, label) {
