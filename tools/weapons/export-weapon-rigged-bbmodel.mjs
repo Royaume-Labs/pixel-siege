@@ -44,6 +44,16 @@ import {
 export const CHARACTER_SOURCE_PATH =
   'public/assets/models/character/sources/character-base.bbmodel'
 
+/**
+ * Blockbench model units per metre. The rig is authored in metres (1 unit =
+ * 1 m, as in `character-base.glb`), but Blockbench's viewport and grid are
+ * calibrated on 16 units per block (a Minecraft player is 32 units tall), so a
+ * 1.8 unit character looks tiny and the grid snaps to nothing useful. Writing
+ * the project at 16 units per metre (1 unit = 6.25 cm) keeps the shapes
+ * identical while making it editable at the usual scale.
+ */
+export const BB_UNITS_PER_METER = 16
+
 const DEG = Math.PI / 180
 const RAD = 180 / Math.PI
 
@@ -267,14 +277,20 @@ function rotationKeyframes(times, quats) {
   }))
 }
 
-function positionKeyframes(times, vectors) {
+function positionKeyframes(times, vectors, units = 1) {
   const entries = times.map((time, index) => ({
     time: round(time, 4),
     value: vectors[index],
   }))
   return thinTrack(entries, sameVector).map(({ time, value }) => ({
     channel: 'position',
-    data_points: [{ x: fmt(value[0]), y: fmt(value[1]), z: fmt(value[2]) }],
+    data_points: [
+      {
+        x: fmt(value[0] * units),
+        y: fmt(value[1] * units),
+        z: fmt(value[2] * units),
+      },
+    ],
     uuid: randomUUID(),
     time,
     color: -1,
@@ -283,7 +299,7 @@ function positionKeyframes(times, vectors) {
   }))
 }
 
-function buildAnimations({ clips, uuidByName, restLocalByName }) {
+function buildAnimations({ clips, uuidByName, restLocalByName, units = 1 }) {
   return clips.map((clip) => {
     const animators = {}
     for (const channel of clip.channels) {
@@ -330,7 +346,7 @@ function buildAnimations({ clips, uuidByName, restLocalByName }) {
               : value.map((component, axis) => component - rest[axis]),
           )
         }
-        animator.keyframes.push(...positionKeyframes(times, vectors))
+        animator.keyframes.push(...positionKeyframes(times, vectors, units))
       }
     }
     return {
@@ -353,6 +369,25 @@ function buildAnimations({ clips, uuidByName, restLocalByName }) {
 }
 
 // ---------------------------------------------------------------------------
+// Model unit conversion
+// ---------------------------------------------------------------------------
+
+/** Multiply every spatial value of the project (origins, cubes) by `units`. */
+function scaleProjectGeometry(model, units) {
+  if (units === 1) return model
+  const scalePoint = (point) => point.map((value) => round(value * units, 6))
+  for (const group of model.groups) {
+    if (group.origin) group.origin = scalePoint(group.origin)
+  }
+  for (const element of model.elements) {
+    if (element.from) element.from = scalePoint(element.from)
+    if (element.to) element.to = scalePoint(element.to)
+    if (element.origin) element.origin = scalePoint(element.origin)
+  }
+  return model
+}
+
+// ---------------------------------------------------------------------------
 // Export
 // ---------------------------------------------------------------------------
 
@@ -367,6 +402,7 @@ export function exportWeaponRiggedBbmodel({
   character = CHARACTER_BASE_PATH,
   characterSource = CHARACTER_SOURCE_PATH,
   scale = WEAPON_SCALE,
+  units = BB_UNITS_PER_METER,
 }) {
   const weaponModel = JSON.parse(readFileSync(source, 'utf8'))
   const rules = JSON.parse(readFileSync(materials, 'utf8'))
@@ -477,7 +513,12 @@ export function exportWeaponRiggedBbmodel({
     )
   }
 
-  const animations = buildAnimations({ clips, uuidByName, restLocalByName })
+  const animations = buildAnimations({
+    clips,
+    uuidByName,
+    restLocalByName,
+    units,
+  })
 
   // --- assemble ------------------------------------------------------------
 
@@ -502,6 +543,7 @@ export function exportWeaponRiggedBbmodel({
     textures,
     animations,
   }
+  scaleProjectGeometry(model, units)
   const json = JSON.stringify(model)
   if (output) writeFileSync(output, json)
   return { model, warnings, bytes: json.length }
@@ -526,10 +568,11 @@ if (invokedDirectly) {
   const args = parseArgs(process.argv.slice(2))
   if (!args.source || !args.materials || !args.output) {
     console.error(
-      'Usage: node tools/weapons/export-weapon-rigged-bbmodel.mjs --source <weapon.bbmodel> --materials <weapon.materials.json> --output <rigged.bbmodel> [--atlas <atlas.png>] [--character <character-base.glb>] [--character-source <character-base.bbmodel>]',
+      'Usage: node tools/weapons/export-weapon-rigged-bbmodel.mjs --source <weapon.bbmodel> --materials <weapon.materials.json> --output <rigged.bbmodel> [--atlas <atlas.png>] [--character <character-base.glb>] [--character-source <character-base.bbmodel>] [--units <blockbench units per metre, default 16>]',
     )
     process.exit(1)
   }
+  const units = args.units ? Number(args.units) : BB_UNITS_PER_METER
   const result = exportWeaponRiggedBbmodel({
     source: args.source,
     materials: args.materials,
@@ -537,6 +580,7 @@ if (invokedDirectly) {
     atlas: args.atlas,
     character: args.character ?? CHARACTER_BASE_PATH,
     characterSource: args['character-source'] ?? CHARACTER_SOURCE_PATH,
+    units,
   })
   for (const warning of result.warnings) console.warn(`warning: ${warning}`)
   console.log(
@@ -547,6 +591,7 @@ if (invokedDirectly) {
         cubes: result.model.elements.length,
         textures: result.model.textures.length,
         animations: result.model.animations.length,
+        unitsPerMeter: units,
         bytes: result.bytes,
         warnings: result.warnings.length,
       },

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import {
+  BB_UNITS_PER_METER,
   exportWeaponRiggedBbmodel,
   eulerDegToQuat,
   quatToEulerCandidates,
@@ -223,7 +224,9 @@ describe('weapon rigged bbmodel companion', () => {
         for (const y of [cube.from[1], cube.to[1]]) {
           for (const z of [cube.from[2], cube.to[2]]) {
             bbPoints.push(
-              restDisplayPoint(model, parentOf, cube.uuid, [x, y, z]),
+              restDisplayPoint(model, parentOf, cube.uuid, [x, y, z]).map(
+                (value) => value / BB_UNITS_PER_METER,
+              ),
             )
           }
         }
@@ -266,6 +269,54 @@ describe('weapon rigged bbmodel companion', () => {
         for (const keyframe of animator.keyframes) {
           expect(keyframe.time).toBeGreaterThanOrEqual(0)
           expect(keyframe.time).toBeLessThanOrEqual(animation.length + 1e-6)
+        }
+      }
+    }
+  })
+
+  it('writes the project in Blockbench units so it is not tiny on open', () => {
+    // 16 units per metre: a 1.78 m character is ~28.5 units tall, like a
+    // Minecraft player (32 units) instead of 1.78 units in a 16-unit grid.
+    const ys = model.elements.flatMap((cube) =>
+      cube.from && cube.to ? [cube.from[1], cube.to[1]] : [],
+    )
+    expect(Math.max(...ys)).toBeCloseTo(1.78 * BB_UNITS_PER_METER, 1)
+    const hips = model.groups.find((group) => group.name === 'hips')
+    expect(hips.origin).toEqual([0, 0.95 * BB_UNITS_PER_METER, 0])
+    const weapon = model.groups.find((group) => group.name === `${SLUG}-weapon`)
+    // Rotation stays in degrees, untouched by the unit change.
+    expect(weapon.rotation).toEqual([-90, 0, 0])
+
+    const metres = exportWeaponRiggedBbmodel({
+      source: SOURCE,
+      materials: MATERIALS,
+      output: null,
+      units: 1,
+    }).model
+    for (let i = 0; i < model.groups.length; i += 1) {
+      const scaled = model.groups[i].origin
+      const raw = metres.groups[i].origin
+      for (let axis = 0; axis < 3; axis += 1) {
+        expect(scaled[axis]).toBeCloseTo(raw[axis] * BB_UNITS_PER_METER, 4)
+      }
+    }
+    for (let i = 0; i < model.animations.length; i += 1) {
+      const scaledClip = model.animations[i]
+      const rawClip = metres.animations[i]
+      for (const name of Object.keys(scaledClip.animators)) {
+        const animator = scaledClip.animators[name]
+        const rawAnimator = rawClip.animators[name]
+        expect(animator.keyframes.length).toBe(rawAnimator.keyframes.length)
+        for (let k = 0; k < animator.keyframes.length; k += 1) {
+          const a = animator.keyframes[k]
+          const b = rawAnimator.keyframes[k]
+          const factor = a.channel === 'position' ? BB_UNITS_PER_METER : 1
+          for (const axis of ['x', 'y', 'z']) {
+            expect(Number(a.data_points[0][axis])).toBeCloseTo(
+              Number(b.data_points[0][axis]) * factor,
+              factor === 1 ? 2 : 1,
+            )
+          }
         }
       }
     }
