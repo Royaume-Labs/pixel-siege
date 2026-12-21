@@ -1,0 +1,104 @@
+# TASK 08 — ADDENDUM: EXTENSIBLE WEAPON SDK
+
+This addendum extends Task 08. Treat it as a mandatory architectural requirement, not merely a request to add the example weapons below.
+
+## Core objective
+
+Build a weapon SDK that makes it possible to create virtually any weapon or combat gadget by composing reusable capabilities, defining new behaviors, or adding isolated extensions — without rewriting the combat core or spreading weapon-specific conditionals throughout the engine.
+
+The 12 legacy weapons must still be implemented faithfully. This SDK is the foundation that allows the arsenal to grow indefinitely.
+
+## 1. Capability-based architecture
+
+Do not model weapons as a fixed list of weapon types. A weapon should be configurable through composable capabilities and behaviors, for example:
+
+- Trigger modes: tap, automatic, charge, hold, toggle, burst, delayed activation.
+- Delivery: hitscan, projectile, beam, melee, thrown object, deployable, area effect.
+- Targeting: direct, radial, proximity, bouncing, piercing, chaining, homing, surface-based.
+- Payloads: damage, healing, knockback, pull, slow, stun, immobilization, status effects, terrain/object interaction.
+- Lifecycle: impact, timed detonation, proximity activation, remote activation, duration, stacking and expiration.
+- Modifiers: spread, split, bounce, pierce, chain, multiply, transform, combine or alter payloads.
+- Presentation: model, animation, particles, sound, decals and custom visual feedback.
+
+These are examples, not an exhaustive enum or a closed list. Developers must be able to introduce entirely new capabilities and behavior implementations without modifying a central switch statement or a giant base class.
+
+Prefer composition, small interfaces, behavior strategies, typed configuration and event hooks. Keep gameplay rules independent from rendering and presentation.
+
+## 2. Extensible SDK / extension API
+
+Provide a documented, stable internal API for adding weapons and combat behaviors.
+
+A developer should be able to:
+1. Register a weapon definition.
+2. Compose it from existing capabilities.
+3. Supply custom behavior when existing capabilities are insufficient.
+4. Register new payloads, effects, triggers, targeting rules or projectile behaviors.
+5. Connect external assets and presentation configuration.
+6. Test the weapon in isolation.
+
+Define clear contracts and lifecycle hooks for custom implementations. Avoid requiring edits to core combat files whenever a new weapon is introduced.
+
+Do not create unsafe arbitrary-code execution or a user-downloadable scripting system. This is an extensible developer SDK within the game codebase; keep registration and extension boundaries typed, validated and testable.
+
+## 3. Unconventional weapon example: toilet-paper launcher
+
+Use this example to validate the architecture, not as a reason to hardcode a special case.
+
+A launcher fires rolls or streams of toilet paper. On contact, paper can attach to an enemy and progressively wrap around it, restricting movement until the target is immobilized or the wrapping expires or is removed.
+
+The system should be able to express this through reusable mechanics such as:
+- A projectile or emitted stream.
+- An attach-on-contact behavior.
+- A wrapping/binding status effect with configurable buildup.
+- Movement restriction that can scale with buildup.
+- A duration, escape/removal condition and visual representation.
+- Optional interaction with multiple targets or world objects.
+
+The same underlying capabilities should be reusable for other ideas: transparent stretch film that wraps enemies like pallet wrapping, adhesive foam, nets, sticky bombs, traps, bouncing projectiles, or completely different concepts.
+
+Do not implement every example above. Implement the reusable SDK capabilities needed by the legacy weapons and establish extension points for future weapons.
+
+## 4. Rarities and rarity-specific weapon appearance
+
+The game already defines **5 weapon rarities** in the extracted Task 04 data. Reuse those exact definitions and identifiers; do not create a second rarity system or invent replacement values.
+
+The SDK must support rarity as configurable weapon metadata and preserve the legacy rarity behavior/scaling. Rarity must remain independent from the weapon's core firing behavior.
+
+Each weapon may optionally provide a different texture or visual asset for each rarity. This must be configurable per weapon, not enforced globally.
+
+For example, one weapon could define:
+- Common → `green.png`
+- Rare → `red.png`
+- Epic → no override (use its default weapon texture)
+- Other rarities → their own optional overrides, if provided
+
+Another weapon may use completely different textures, or no rarity-specific textures at all.
+
+Implement a clear asset fallback order, such as:
+1. Weapon-specific asset override for the current rarity, when defined.
+2. The weapon's default asset.
+3. An appropriate existing material/default presentation fallback when no weapon asset is configured.
+
+Do not hardcode rarity colors, filenames or texture rules in rendering code. Store optional asset references in weapon/rarity presentation configuration and resolve them through the existing asset pipeline. Missing optional rarity textures must not break weapon loading.
+
+Keep rarity gameplay data, weapon definitions and visual asset references cleanly separated. The system should also allow rarity-specific models or other presentation assets later, not just textures, without coupling rarity logic to the renderer.
+
+## 5. No artificial ceiling
+
+Do not impose arbitrary limits on:
+- The number of registered weapons.
+- The number of capabilities or behaviors.
+- The number of effects a weapon can combine.
+- The number of projectile or payload variants.
+
+Runtime performance, memory and gameplay balance remain practical constraints. Provide validation and sensible safeguards, but do not confuse safety limits with a fixed architecture.
+
+## 6. Required documentation and proof
+
+Document how to build a new weapon using existing SDK capabilities, and how to add a completely new capability when the SDK cannot express a concept.
+
+Include at least one small example definition and one example custom extension. The toilet-paper launcher may be used as a conceptual example, but do not add it as a finished player-facing weapon unless explicitly requested.
+
+Add tests proving that custom capabilities can be registered, composed and executed without modifying the central combat pipeline. Also test rarity asset resolution: a weapon-specific rarity texture override is selected when present, and missing overrides correctly fall back to the weapon's default asset.
+
+**Acceptance criterion:** adding a genuinely new weapon concept should normally require definitions/configuration only. If it requires new behavior, that behavior must be implementable as an isolated extension through documented SDK contracts — not by adding another special case to the core combat engine.

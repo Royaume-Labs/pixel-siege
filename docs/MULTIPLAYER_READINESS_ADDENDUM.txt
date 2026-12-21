@@ -1,0 +1,59 @@
+# ADDENDUM — MULTIPLAYER READINESS (SOLO-FIRST)
+
+## Objective
+Keep Pixel Siege 3D strictly solo-first during the current development tasks, while ensuring the architecture can support a future real-time multiplayer mode without rewriting the game simulation.
+
+This addendum is an architectural constraint for relevant tasks. It does NOT authorize implementing multiplayer gameplay now.
+
+## Solo-first rule
+- Single-player must run fully without a network connection or multiplayer service.
+- The client/game must not require a server, account, lobby or network handshake to start a solo session.
+- Do not introduce latency, serialization or network dependencies into the core solo update loop.
+- Multiplayer-specific code must remain optional and isolated behind interfaces/adapters.
+- Existing solo behavior and performance take priority.
+
+## Future multiplayer architecture
+Prepare clear boundaries for a future client/server architecture:
+- A transport-agnostic session/network interface in the game client.
+- A future dedicated real-time game service, separate from the web application and from the game client.
+- A defined protocol for client inputs/commands, authoritative state updates, events and error handling.
+- Session/lobby lifecycle boundaries (create, join, leave, disconnect, reconnect), to be implemented only in a future multiplayer task.
+- Versioned message schemas and validation.
+- Clear ownership of authoritative simulation state versus client-side presentation/prediction.
+- Explicit separation between local-only services and services that may later be synchronized.
+
+Do not assume that a conventional REST API is sufficient for real-time gameplay. Evaluate an appropriate persistent transport (for example WebSocket or another suitable real-time protocol) when the multiplayer implementation is actually scheduled. Do not select or add a transport prematurely without documenting the repository-specific rationale.
+
+## Simulation and state boundaries
+Where practical, keep gameplay systems callable through explicit inputs and state transitions rather than hidden browser globals or direct UI manipulation. Identify which state is:
+- authoritative gameplay state,
+- derived/presentation state,
+- local-only state,
+- potentially replicated state.
+
+Keep random generation and important simulation decisions controllable and testable. Do not promise deterministic lockstep unless the simulation is proven suitable for it. Design for a future authoritative server with clients sending validated intent/commands, not arbitrary trusted state.
+
+Expose domain events or change records for important future synchronization points (player state, entity lifecycle, damage, projectiles, pickups, waves, world changes), without implementing network broadcasting now.
+
+## Dedicated deployable service — future scope
+When multiplayer is eventually implemented, plan for a separate deployable service/container rather than embedding the real-time server inside the frontend:
+- A dedicated service responsible for real-time sessions and authoritative game simulation.
+- Dockerfile and deployment configuration, with Docker Compose suitable for local development alongside required dependencies.
+- Health/readiness checks, structured logs, configuration through environment variables and graceful shutdown.
+- Clear API/protocol boundary between the web application, game client and real-time service.
+- Persistence only for data that genuinely needs it; do not add a database dependency by default.
+
+The service language/runtime, scaling model, hosting and storage must be chosen after inspecting the project and defining multiplayer requirements. Do not assume that the current web API should become the game server.
+
+## Security and reliability requirements for the future implementation
+Plan for server-side validation of client commands, connection lifecycle handling, rate limits, payload validation, protocol versioning, reconnect behavior and protection against clients claiming authoritative outcomes. Never trust client-reported damage, inventory, position or match results in an authoritative multiplayer mode.
+
+## Current task restrictions
+- Do NOT implement matchmaking, lobbies, networking, WebSockets, replication, accounts, server simulation or multiplayer UI in Tasks 09–14.
+- Do NOT add Docker services or deployment infrastructure now solely for hypothetical multiplayer.
+- Do NOT make solo mode depend on multiplayer interfaces being connected.
+- Do implement clean boundaries and document any architectural decisions that materially affect future multiplayer readiness.
+- If a requested architecture change would add significant complexity to solo development, explain the trade-off and keep the solo path simple.
+
+## Acceptance criteria
+The game remains fully playable offline in solo mode. Relevant systems have clear boundaries for future input/state synchronization, and a future real-time service can be added as an optional adapter/service without rewriting the core gameplay systems. Document what is prepared now and what must wait for a dedicated multiplayer implementation task.

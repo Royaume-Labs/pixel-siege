@@ -1,0 +1,45 @@
+# TASK 14 — ASSET, TEXTURE & ART INTEGRATION PASS
+
+## Objective
+Perform the dedicated visual production and integration pass once the gameplay architecture is stable. This task covers the integration and visual consistency of owner-supplied assets, not the invention of game content.
+
+## Prerequisites
+- Start after Task 13 has been integrated and the asset pipeline is stable.
+- Audit the actual asset pipeline, model loader, material system, animation support and current asset inventory before planning work.
+- The project owner creates/provides the models, textures, animations and final asset list separately, primarily using Blockbench.
+- Do not invent an asset roster or decide which weapons, enemies, structures or props should exist.
+
+## Asset integration
+Integrate the assets explicitly supplied by the project owner:
+- Models and textures for the supplied gameplay entities and world content.
+- Materials, texture maps, UV assumptions and supported formats.
+- Animation clips and runtime animation configuration where provided.
+- Weapon appearance variants and optional rarity-specific presentation assets.
+- Environment, structure and prop appearance.
+- Visual effects and presentation assets where supplied.
+
+Use the existing asset pipeline and conventions. Do not create procedural replacement meshes or placeholder art to conceal missing assets. Report missing, invalid or incompatible assets clearly.
+
+## Materials and variants
+Support optional per-asset material/texture overrides and sensible fallback behavior. In particular, rarity-specific weapon textures or models are optional per weapon and per rarity: use an override when configured, otherwise fall back to the weapon's default asset/material. Missing optional variants must never break loading.
+
+Keep gameplay rarity data separate from visual asset references. Do not hardcode rarity colors, filenames or material rules in renderer code.
+
+## Visual consistency
+Apply the art direction and visual references supplied by the project owner. Check scale, orientation, pivots, material response, texture resolution, lighting compatibility, readability and consistency across the game. Do not independently invent a new art direction where references have not been supplied; record the missing decisions.
+
+## Performance
+Optimize supplied assets where appropriate: texture sizes/formats, material reuse, geometry complexity, loading strategy, caching and disposal. Preserve visual quality and avoid premature destructive compression. Measure loading and runtime performance.
+
+## Validation and documentation
+Validate asset paths, missing references, model compatibility, material assignment, animation playback and fallback behavior. Document asset naming, folder placement, import/export settings and how future assets should be supplied.
+
+## Scope boundaries
+- Do not decide or add weapons, enemies, structures, props, maps or other gameplay content.
+- Do not fabricate missing assets.
+- Do not change gameplay balance or mechanics.
+- Do not add multiplayer functionality.
+- Do not install or require Blender/Blockbench as part of the application build pipeline; assets are authored externally.
+
+## Completion criteria
+All supplied assets are integrated, visual variants and fallbacks work, the art direction supplied by the owner is applied consistently, performance is validated and the asset workflow is documented. Provide a report of integrated assets, missing inputs, compatibility issues and performance results.

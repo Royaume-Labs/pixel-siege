@@ -1,0 +1,130 @@
+# TASK 08 — Weapons & Combat System
+
+## Objective
+
+Implement the modular, extensible weapons and combat systems for Pixel Siege 3D, replacing the corresponding legacy gameplay logic while preserving its existing behavior.
+
+This task must build on the architecture delivered by the previous tasks. Inspect the repository before implementing anything; reuse existing systems and APIs instead of duplicating them.
+
+## 1. Prerequisites and workflow
+
+- Base the implementation branch on `feat/player-movement`.
+- Name the branch `feat/weapons-combat`.
+- Target the PR at `feat/player-movement` (stacked PR workflow).
+- Do not merge any pull request.
+- Inspect the actual implementations from Tasks 03–07, especially `Actor`, the unified `Actor.isAttacked(damage, source)` damage entry point, rendering/assets, world collision queries and player lifecycle.
+- If Task 07 or its required APIs are not available yet, do not invent substitutes. Report the blocker.
+
+## 2. Legacy behavior is the source of truth
+
+Read `legacy/pixel-siege-3d.html` and the extracted data modules. Recover the exact legacy behavior for all weapon-related mechanics before implementing them.
+
+The legacy game contains 12 weapons:
+`pistol`, `smg`, `shotgun`, `rifle`, `sniper`, `railgun`, `minigun`, `rocket`, `flamer`, `tesla`, `axe`, `duals`.
+
+It also defines 5 rarities and 12 weapon mods. Reuse the extracted definitions from Task 04; do not duplicate or silently alter their values.
+
+Preserve legacy values and behavior wherever applicable: damage, fire rate, spread, range, projectile speed, reload/ammo rules, recoil, effects, weapon switching, mod effects and rarity scaling. Do not guess missing values: trace them to the legacy source and document any genuine ambiguity.
+
+## 3. Extensible weapon architecture
+
+Design a data-driven system that can grow without adding weapon-specific conditionals throughout the game.
+
+Expected responsibilities may include:
+
+- A common weapon abstraction and runtime weapon instances.
+- Weapon definitions/configuration separated from runtime state.
+- A registry/factory for registering and creating weapons.
+- Explicit firing behavior or composable firing strategies.
+- Weapon state such as ammunition, cooldown, reload and equipped status, as required by legacy behavior.
+- A clear interface for player input and weapon lifecycle integration.
+- Reusable components for shared behavior rather than a large chain of `if`/`switch` statements.
+
+Support different weapon families and firing patterns through extensible strategies, including melee, hitscan, projectiles, spread/pellet shots, continuous or beam-like attacks, and area damage where required by the legacy weapons.
+
+Do not force every weapon into one implementation path.
+
+## 4. Combat and damage integration
+
+- Route damage through the existing `Actor.isAttacked(damage, source)` entry point.
+- Use a structured damage source/context so the system can identify the attacker, weapon and damage type when relevant.
+- Integrate with existing world/entity collision APIs.
+- Implement accurate hit detection for hitscan and melee attacks.
+- Implement projectile lifecycle, movement, collision, impact and cleanup.
+- Handle multi-target and area damage without applying damage repeatedly by accident.
+- Ensure attacks interact correctly with actors and the environment.
+- Avoid coupling weapon logic directly to enemy-specific classes.
+
+## 5. Effects and asset integration
+
+Integrate weapon visuals, sounds and effects through the existing rendering and asset pipeline.
+
+The project owner will create models and textures externally with Blockbench. Do not create models, textures, procedural replacement meshes or placeholder assets. Implement only the loading, configuration and runtime integration needed for external assets.
+
+Reuse existing particle/effect infrastructure where possible. Keep visual effects separate from gameplay calculations.
+
+## 6. Explosions and reactive environment
+
+Implement the explosion/environment interaction required by the legacy weapons and prepare an extensible foundation for future environmental destruction.
+
+The architecture should allow future attacks such as sticky bombs, chained explosions and weapons that alter terrain or objects.
+
+Do not introduce a complete terrain-destruction feature unless the existing task scope and current world architecture support it without speculative systems. At minimum, define clean extension points for damageable environment objects and explosion effects, and document what remains for a dedicated future task.
+
+## 7. Future extensibility
+
+The architecture must make it straightforward to add original and unconventional weapons later, including secondary weapons or gadgets (for example sticky explosives), without rewriting the combat core.
+
+Do not add arbitrary new weapons or rebalance the legacy arsenal in this task. Focus on the system and faithful implementation of the existing 12 weapons.
+
+## 8. Testing
+
+Add tests for the core systems, including as applicable:
+
+- Weapon registration and creation.
+- Weapon state, cooldown, ammunition and reload behavior.
+- Firing strategies and weapon switching.
+- Hitscan, melee and projectile hit detection.
+- Projectile lifecycle and collision.
+- Damage routing through `Actor.isAttacked`.
+- Explosion radius, target filtering and duplicate-hit prevention.
+- Legacy weapon definitions and important balance values.
+
+Tests must be deterministic and must not depend on rendering or real-time browser input where avoidable.
+
+## 9. Documentation
+
+Add or update technical documentation describing:
+
+- Weapon architecture and extension points.
+- How to define and register a weapon.
+- How to implement a new firing strategy.
+- Damage and projectile flow.
+- Asset integration requirements.
+- Known limitations and deferred environmental-destruction work.
+
+Keep code, identifiers, comments and technical documentation in English. All player-facing game text must remain in French.
+
+## 10. Scope boundaries
+
+- Do not implement enemy AI or enemy behavior; that belongs to a separate task.
+- Do not implement progression, loot, chests, pickups, weapon discovery, mastery objectives or trophies.
+- Do not create Blockbench assets or install/use 3D authoring tools.
+- Do not rewrite unrelated systems.
+- Do not add online/multiplayer functionality.
+- Do not remove legacy data before confirming all required values have been migrated and tested.
+
+## 11. Completion criteria
+
+The task is complete when:
+
+- All 12 legacy weapons are implemented through the new architecture.
+- Legacy weapon data, rarities and mods are reused accurately.
+- Combat works with the existing player, Actor damage pipeline, world collision and rendering systems.
+- The system supports new weapons and firing strategies without modifying unrelated core systems.
+- Tests pass and documentation is complete.
+- The implementation is integrated into the game lifecycle without regressions.
+
+Before finishing, run the relevant test suite and available checks. Report the exact commands and results, any remaining limitations, and the files/modules changed.
+
+Do not merge the PR. Create `feat/weapons-combat` from `feat/player-movement` and open the PR against `feat/player-movement`.

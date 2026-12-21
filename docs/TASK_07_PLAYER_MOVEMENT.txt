@@ -1,0 +1,677 @@
+# Task 07 — Player & Movement System
+
+## Objective
+
+Implement the complete player architecture and movement system for Pixel Siege 3D.
+
+The goal is to migrate the legacy player implementation into a clean, modular and object-oriented architecture.
+
+This task must establish the first genuinely playable version of the new game: the player must be able to move around the generated arena, jump, dash, interact with the camera and collide correctly with the environment.
+
+Preserve the original gameplay behavior, physics values, movement characteristics and camera mechanics from legacy v5.
+
+Do not invent new gameplay mechanics or rebalance existing ones.
+
+Read all applicable AGENTS.md files, especially:
+
+- Root AGENTS.md.
+- src/game/AGENTS.md.
+- src/game/entities/AGENTS.md.
+- src/game/systems/AGENTS.md.
+- src/game/world/AGENTS.md.
+- docs/audit-legacy.md.
+- docs/world-architecture.md.
+- docs/asset-pipeline.md.
+
+Also inspect the actual implementations delivered by previous tasks before starting.
+
+The legacy implementation remains read-only.
+
+## 1. Architecture and organization
+
+Organize player functionality by domain and responsibility.
+
+Suggested structure:
+
+```text
+src/game/
+├── entities/
+│   └── player/
+│       ├── player.js
+│       ├── player-state.js
+│       └── player.test.js
+├── components/
+│   └── player/
+│       └── player-movement.js
+└── systems/
+    ├── input/
+    │   ├── input-system.js
+    │   └── input-bindings.js
+    ├── player/
+    │   ├── player-movement-system.js
+    │   ├── player-physics-system.js
+    │   └── player-interaction-system.js
+    └── camera/
+        ├── camera-controller.js
+        └── camera-collision.js
+```
+
+This structure is indicative. Adapt it to the existing architecture and avoid unnecessary abstractions.
+
+Related functionality should stay together. Do not put all player behavior inside Player.js.
+
+Create or update scoped AGENTS.md instructions if the new player architecture introduces important domain-specific rules.
+
+## 2. Player entity
+
+Implement:
+
+`Player extends Actor`
+
+Reuse the existing Entity and Actor implementations. Do not recreate their functionality.
+
+The Player class must represent the logical player state and identity.
+
+It should own or expose the appropriate state:
+
+- Position.
+- Velocity.
+- Rotation.
+- Yaw and pitch.
+- Health and maximum health.
+- Shield state.
+- Grounded state.
+- Jump state.
+- Dash state.
+- Slam state.
+- Movement configuration.
+- Physical dimensions.
+- Relevant gameplay timers.
+
+Preserve the existing legacy player characteristics.
+
+### Physical dimensions
+
+Preserve:
+
+- Collision radius: `0.4`.
+- Player height: `1.78`.
+
+The player must integrate with the collider and collision APIs introduced in Task 06.
+
+Do not duplicate collision calculations inside Player.
+
+### State management
+
+Keep runtime state encapsulated. Avoid exposing mutable internal objects unnecessarily. Provide explicit methods for state changes.
+
+The Player must not directly manipulate camera internals, React components or unrelated entities.
+
+### Damage handling
+
+Use the existing:
+
+`Actor.isAttacked(damage, source)`
+
+Do not create a separate damage entry point for the player.
+
+Preserve the existing health, shield, invulnerability and damage behavior from legacy v5.
+
+## 3. InputSystem
+
+Implement a dedicated InputSystem.
+
+It must handle keyboard and mouse input independently from gameplay logic.
+
+Responsibilities:
+
+- Keyboard keydown and keyup.
+- Mouse movement.
+- Mouse buttons.
+- Mouse wheel.
+- Pointer Lock API.
+- Keyboard focus and blur.
+- Input state tracking.
+- Proper event listener cleanup.
+
+Preserve the original legacy controls and their behavior. Inspect the original implementation to recover the exact key bindings. Do not arbitrarily change controls.
+
+### Input abstraction
+
+The InputSystem should expose a clean input state or action interface.
+
+For example:
+
+- Movement forward.
+- Movement backward.
+- Movement left.
+- Movement right.
+- Jump.
+- Dash.
+- Slam.
+- Fire.
+- Aim.
+- Interact.
+- Switch weapon.
+- Toggle camera view.
+- Pause.
+
+Some actions belong to future weapon or interaction systems. Prepare the input abstraction without implementing those systems.
+
+Do not make InputSystem responsible for moving the player.
+
+### Pointer Lock
+
+Preserve the original pointer-lock behavior.
+
+- Request pointer lock when appropriate.
+- Track pointer-lock state.
+- Handle pointer-lock loss.
+- Release pointer lock during cleanup.
+- Avoid duplicate event listeners.
+
+Losing pointer lock must trigger the existing automatic pause behavior through the appropriate Game/EventBus integration.
+
+Do not directly manipulate React screens from InputSystem.
+
+## 4. PlayerMovementSystem
+
+Implement a dedicated PlayerMovementSystem.
+
+It owns the player's movement behavior.
+
+Responsibilities:
+
+- Read movement input.
+- Calculate movement relative to player yaw.
+- Apply acceleration and movement constraints according to legacy behavior.
+- Handle horizontal movement.
+- Handle movement modifiers.
+- Coordinate with the physics system.
+- Update the player's velocity and position.
+
+Movement must be frame-rate independent. Use `dt` from GameLoop.
+
+Preserve the legacy movement characteristics rather than inventing new acceleration or friction values.
+
+### Movement requirements
+
+Support:
+
+- Forward movement.
+- Backward movement.
+- Strafing.
+- Diagonal movement normalization.
+- Rotation-relative movement.
+- Movement restrictions when appropriate.
+- Movement modifiers from existing configuration where relevant.
+
+Do not implement weapon-specific movement modifiers yet unless required to preserve the existing base movement contract.
+
+## 5. PlayerPhysicsSystem
+
+Implement a dedicated PlayerPhysicsSystem.
+
+It must handle:
+
+- Gravity.
+- Vertical velocity.
+- Ground detection.
+- Ground support.
+- Jumping.
+- Collision resolution.
+- World boundary constraints.
+- Vertical movement.
+- Landing behavior.
+
+### Legacy physics values
+
+Preserve the legacy gravity:
+
+`25`
+
+Preserve:
+
+- Ground support tolerances of approximately `+0.45 / -0.35` as defined in the legacy collision logic.
+- Existing collision resolution behavior.
+- Existing ground-height conventions.
+- World boundaries at `±(HALF - 2)`.
+
+Use the actual legacy implementation as the source of truth for the exact formulas and tolerances.
+
+Do not replace the custom collision system with a third-party physics engine.
+
+### Collision integration
+
+Use the collision queries provided by Task 06.
+
+The player must correctly collide with:
+
+- Building walls.
+- Doors and openings.
+- Windows.
+- Props.
+- Crates.
+- Barrels.
+- World boundaries.
+- Ground surfaces.
+
+Preserve the ability to move around obstacles without getting stuck unnecessarily.
+
+Avoid tunneling through colliders at normal gameplay speeds.
+
+Do not introduce a separate collision implementation inside the player system.
+
+## 6. Jump and advanced movement
+
+Migrate the existing jump mechanics.
+
+The legacy player includes:
+
+- Normal jumping.
+- Super-jump.
+- Multiple jump state tracking.
+- Slam behavior.
+
+Preserve the existing formulas and state transitions.
+
+### Normal jump
+
+- Apply the existing vertical impulse.
+- Respect grounded state.
+- Preserve the existing jump behavior.
+
+### Super-jump
+
+- Preserve the legacy `P.velF` behavior and its actual initialization and usage.
+- Preserve the existing super-jump conditions.
+- Preserve the existing impulse and cooldown behavior.
+
+Do not silently remove or simplify this mechanic.
+
+### Slam
+
+Preserve the existing slam activation, movement and landing behavior.
+
+However, damage application and area damage must remain delegated to the future combat and explosion systems.
+
+Expose the necessary events or state transitions for later integration.
+
+Do not implement combat damage in this task.
+
+## 7. DashSystem
+
+Migrate the existing dash behavior into an appropriate movement responsibility.
+
+Preserve:
+
+- Dash activation conditions.
+- Dash direction.
+- Dash duration.
+- Dash cooldown.
+- Movement impulse.
+- Invulnerability behavior if present.
+- Existing movement modifiers.
+- Dash-related state transitions.
+
+Do not invent new dash behavior.
+
+Use the original legacy implementation as the source of truth.
+
+The system must prevent repeated dash activation while the player is already dashing or on cooldown.
+
+## 8. CameraController
+
+Implement a dedicated CameraController.
+
+It must support both existing camera modes:
+
+- First-person.
+- Third-person.
+
+Preserve the existing camera behavior and transitions.
+
+### First-person camera
+
+Support:
+
+- Player-relative camera position.
+- Yaw and pitch.
+- Mouse look.
+- Vertical look constraints.
+- Existing field of view.
+- Existing recoil and zoom integration points.
+
+Do not implement weapon rendering or weapon recoil behavior in this task.
+
+### Third-person camera
+
+Support:
+
+- Shoulder camera positioning.
+- Player-relative orientation.
+- Camera distance.
+- Camera height.
+- Camera collision.
+- Smooth camera movement where present in the legacy implementation.
+
+Preserve the existing camera offset and behavior.
+
+### Camera collision
+
+The camera must not pass through:
+
+- Building walls.
+- Props.
+- World geometry.
+
+Use the collision or raycast APIs from Task 06.
+
+Preserve the legacy collision approach and avoid unnecessary camera snapping.
+
+### Camera transitions
+
+Preserve the existing view-toggle behavior.
+
+Transitions between first-person and third-person must not cause:
+
+- Sudden player position changes.
+- Unexpected camera teleports.
+- Inverted camera movement.
+- Incorrect yaw or pitch.
+- Camera movement in the opposite direction.
+
+Pay particular attention to synchronization between player movement, mouse input and camera orientation.
+
+## 9. Player visual integration
+
+The project owner will create and provide the actual player model and textures separately, notably using Blockbench.
+
+The agent must not generate the actual player model.
+
+Use the rendering and asset pipeline introduced in Task 05.
+
+Prepare the player visual integration so that:
+
+- A registered player model can be loaded.
+- The model follows the logical player transform.
+- Model orientation is synchronized with player yaw.
+- Animations can later be connected to movement state.
+- First-person and third-person representations can be handled independently.
+- Model resources are disposed correctly.
+
+The architecture must work when no player model is registered.
+
+Do not generate procedural player meshes as substitutes for the future external model.
+
+Do not create fake model assets or placeholder textures.
+
+### Animation integration
+
+Prepare the necessary state information for future animations:
+
+- Idle.
+- Walking.
+- Running.
+- Jumping.
+- Falling.
+- Landing.
+- Dashing.
+- Slamming.
+
+Do not create actual animation assets or invent an animation system if it is not needed yet.
+
+The future Blockbench model may provide its own animation clips.
+
+## 10. Player interaction foundation
+
+Prepare a clean interaction interface.
+
+The legacy player can:
+
+- Open chests using F.
+- Collect nearby pickups.
+- Interact with world objects.
+
+Prepare the relevant input actions and interaction entry points.
+
+Do not implement chest opening, pickup collection or inventory logic in this task.
+
+These belong to future gameplay systems.
+
+The player interaction architecture must allow those systems to register interactions without modifying PlayerMovementSystem.
+
+## 11. Game integration
+
+Integrate the new Player into the existing Game lifecycle.
+
+The Game should:
+
+- Create the Player at the generated player spawn position.
+- Initialize its movement and physics systems.
+- Connect the InputSystem.
+- Connect the CameraController.
+- Update the player in the correct order.
+- Dispose of player-related resources correctly.
+
+Preserve the existing GameLoop and EventBus implementations.
+
+Do not create a second game loop.
+
+### Update order
+
+Respect the original legacy update sequence wherever relevant.
+
+For the player, ensure:
+
+1. Input state is available.
+2. Movement intent is calculated.
+3. Dash and jump state transitions are processed.
+4. Physics and collisions are applied.
+5. Player state is updated.
+6. Camera follows the resulting player transform.
+
+Do not introduce unnecessary frame delays between player movement and camera updates.
+
+## 12. Testing
+
+Create comprehensive tests.
+
+### Player tests
+
+Test:
+
+- Player initialization.
+- Initial position.
+- Initial health.
+- Physical dimensions.
+- State transitions.
+- Damage handling through Actor.
+- Death behavior.
+- Disposal.
+
+### Input tests
+
+Test:
+
+- Keyboard press and release.
+- Mouse input.
+- Focus loss.
+- Pointer-lock changes.
+- Input cleanup.
+- No duplicated listeners.
+
+### Movement tests
+
+Test:
+
+- Forward movement.
+- Backward movement.
+- Strafing.
+- Diagonal normalization.
+- Yaw-relative movement.
+- Delta-time independence.
+- Movement boundaries.
+
+### Physics tests
+
+Test:
+
+- Gravity.
+- Ground detection.
+- Normal jump.
+- Super-jump.
+- Landing.
+- Collision against walls.
+- Collision against props.
+- World boundary constraints.
+- Vertical collision resolution.
+
+### Dash and slam tests
+
+Test:
+
+- Dash activation.
+- Dash direction.
+- Dash duration.
+- Cooldown.
+- Repeated activation prevention.
+- Slam state transitions.
+- Landing behavior.
+
+### Camera tests
+
+Test:
+
+- First-person positioning.
+- Third-person positioning.
+- Yaw and pitch.
+- Camera collision.
+- View switching.
+- Pointer-lock integration.
+- Camera cleanup.
+
+Use deterministic inputs and mocked browser APIs where necessary.
+
+Tests must run without requiring WebGL.
+
+## 13. Documentation
+
+Create:
+
+`docs/player-architecture.md`
+
+Write entirely in English.
+
+Document:
+
+- Player architecture.
+- Player and Actor responsibilities.
+- InputSystem.
+- PlayerMovementSystem.
+- PlayerPhysicsSystem.
+- Dash and jump behavior.
+- CameraController.
+- Camera collision.
+- External model integration.
+- Update order.
+- How future systems interact with the player.
+
+Provide practical examples where useful.
+
+Do not duplicate the complete legacy audit.
+
+## 14. Restrictions
+
+Do not:
+
+- Implement NPCs.
+- Implement Enemy AI.
+- Implement weapons.
+- Implement combat.
+- Implement inventory.
+- Implement reload logic.
+- Implement projectiles.
+- Implement explosions.
+- Implement enemy spawning.
+- Implement wave management.
+- Implement chest opening.
+- Implement pickup collection.
+- Implement the full React HUD.
+- Generate player models or textures.
+- Install Blockbench or Blender.
+- Modify the legacy HTML.
+- Modify existing core infrastructure without a demonstrated requirement.
+- Introduce a third-party physics engine.
+
+Do not reimplement functionality already provided by previous tasks.
+
+This task is exclusively about the player, movement, physics, input and camera.
+
+## 15. Git Workflow
+
+Create a dedicated feature branch:
+
+`feat/player-movement`
+
+Base it on:
+
+`feat/world-generation`
+
+Create a pull request targeting:
+
+`feat/world-generation`
+
+Preserve the stacked PR workflow.
+
+Do not merge previous pull requests.
+
+Use English commit messages and English pull request descriptions.
+
+Keep commits focused and descriptive.
+
+## 16. Validation
+
+Run:
+
+- `npm run lint`
+- `npm run format:check`
+- `npm test`
+- `npm run build`
+
+Additionally:
+
+- Verify player physics against legacy formulas.
+- Verify movement behavior against legacy behavior.
+- Verify gravity remains 25.
+- Verify player dimensions remain radius 0.4 and height 1.78.
+- Verify jump, super-jump, dash and slam behavior.
+- Verify first-person and third-person camera modes.
+- Verify camera collision.
+- Verify pointer-lock behavior.
+- Verify no unexpected player or camera teleportations.
+- Verify that no procedural player model or fake texture was introduced.
+- Verify developer-facing documentation is in English.
+- Verify all player-facing text remains in French.
+- Verify legacy/ remains unchanged.
+
+## Expected Deliverables
+
+1. Player entity extending Actor.
+2. Player state management.
+3. InputSystem.
+4. PlayerMovementSystem.
+5. PlayerPhysicsSystem.
+6. Dash and jump implementation.
+7. CameraController.
+8. Camera collision integration.
+9. Player visual integration interface.
+10. Player interaction foundation.
+11. Game lifecycle integration.
+12. Scoped architectural instructions where necessary.
+13. English player architecture documentation.
+14. Comprehensive unit tests.
+15. Validation results.
+16. Dedicated pull request targeting feat/world-generation.
+
+Do not start Task 08 until Task 07 is completed and validated.

@@ -11,7 +11,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "fixtures:legacy-world": "node scripts/legacy-world-fixtures.mjs"
+    "fixtures:legacy-world": "node scripts/legacy-world-fixtures.mjs",
+    "textures:issue": "node scripts/sync-texture-issue.mjs --issue",
+    "textures:issue:check": "node scripts/sync-texture-issue.mjs --check"
   },
   "dependencies": {
     "react": "^19.3.1",
