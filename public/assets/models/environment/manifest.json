@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 730,
-  "completed": 15,
+  "completed": 16,
   "categories": [
     {
       "code": "01",
@@ -57,7 +57,7 @@
       "code": "08",
       "name": "ANIMALS & BIRDS",
       "directory": "08-animals-birds",
-      "done": 0,
+      "done": 1,
       "total": 39
     },
     {
@@ -4266,7 +4266,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Fossil skeletons",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/dinosaur-fossil-skeleton.glb",
       "source": "08-animals-birds/sources/dinosaur-fossil-skeleton.bbmodel",
       "preview": "previews/08-animals-birds/dinosaur-fossil-skeleton.png",

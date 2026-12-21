@@ -41,7 +41,7 @@ the tracking issue shows it next to the preview, the name and the status.
 | 05. VEGETATION — TREES & SHRUBS        | 0    | 38    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS | 0    | 32    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES           | 1    | 37    | 2.7%     |
-| 08. ANIMALS & BIRDS                    | 0    | 39    | 0.0%     |
+| 08. ANIMALS & BIRDS                    | 1    | 39    | 2.6%     |
 | 09. VEHICLES — MILITARY                | 0    | 26    | 0.0%     |
 | 10. VEHICLES — CIVILIAN                | 0    | 45    | 0.0%     |
 | 11. INFRASTRUCTURE                     | 0    | 50    | 0.0%     |
@@ -509,7 +509,7 @@ the tracking issue shows it next to the preview, the name and the status.
 
 ### Fossil skeletons
 
-- [ ] Dinosaur fossil skeleton — `08-animals-birds/dinosaur-fossil-skeleton.glb` — Colossal fossilised theropod skeleton landmark on a museum mount
+- [x] Dinosaur fossil skeleton — `08-animals-birds/dinosaur-fossil-skeleton.glb` — Colossal fossilised theropod skeleton landmark on a museum mount
 
 ## 09. VEHICLES — MILITARY
 
