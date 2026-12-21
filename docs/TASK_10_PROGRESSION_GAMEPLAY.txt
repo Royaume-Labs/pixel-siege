@@ -1,0 +1,52 @@
+# TASK 10 — PROGRESSION & GAMEPLAY SYSTEMS
+
+## Objective
+Implement the reusable gameplay progression layer and migrate the progression-related legacy systems without inventing new content. This task connects waves, rewards, pickups, chests, upgrades and player progression to the systems delivered by previous tasks.
+
+## Prerequisites and workflow
+- Inspect Tasks 03–09 and the legacy source before implementation.
+- Reuse existing player, Actor, weapon SDK, enemy, world, event and data systems.
+- Create branch `feat/progression-gameplay` from `feat/enemies-ai`; target the PR at `feat/enemies-ai`.
+- Keep the stacked-PR workflow; do not merge.
+- Report missing predecessor functionality instead of creating parallel implementations.
+
+## Legacy migration
+Recover the exact legacy rules and extracted data for:
+- Wave progression, spawning cadence and difficulty scaling.
+- Pickups, drops, chests and reward interactions.
+- Weapon rarity and mod application, including the five existing rarities and twelve existing mods.
+- Existing upgrade, reward and run-state behavior.
+- Existing world events or gameplay events that belong to progression.
+
+Preserve values, probabilities, conditions, timing and interactions. Reuse Task 04 data. Do not invent values or silently rebalance. If the legacy source does not define a behavior, leave it out and report the gap.
+
+## Extensible systems
+Implement data-driven, independently testable systems for:
+- Wave definitions, progression state and spawn scheduling.
+- Reward/drop tables and reward resolution.
+- Pickup and chest definitions, interaction and lifecycle.
+- Upgrade/mod application through the existing weapon SDK.
+- Run/session progression state and reset behavior.
+- Event hooks for future objectives, unlocks and progression features.
+
+Keep content definitions separate from runtime state and presentation. Avoid hardcoded item lists and large conditional branches.
+
+## Content boundary — important
+The project owner will provide the future weapon roster, weapon choices, models and asset list separately. Do not invent, propose, implement or name any additional weapons, weapon variants, gadgets or specific weapon content. Build only the generic systems and integrate the content that is actually present in the repository or explicitly supplied by the owner.
+Do not invent new upgrades, loot, rewards, objectives or rarity tiers. Migrate existing legacy content only.
+
+## Future-ready extension points
+Provide clean extension points for future discovery systems, weapon mastery objectives and trophy tiers (Bronze, Silver, Gold, Platinum), but do not implement new objectives or trophy content unless already present in the legacy source. Do not impose a fixed content ceiling.
+
+## Testing and documentation
+Test deterministic wave progression, spawn scheduling, reward resolution, pickup/chest lifecycle, rarity/mod application and run reset behavior. Document how to register future progression content and how systems communicate.
+
+## Scope boundaries
+- Do not implement the full UI; expose state/events for Task 11.
+- Do not add new weapon content or decide the future arsenal.
+- Do not implement multiplayer or world destruction mechanics beyond existing supported interactions.
+- Do not create models, textures or placeholder assets.
+- Keep player-facing text in French; code and technical documentation in English.
+
+## Completion criteria
+Legacy progression-related gameplay is migrated, data-driven systems integrate with Tasks 07–09, tests pass and extension points are documented. Report exact test/check results and unresolved legacy ambiguities. Do not merge the PR.
