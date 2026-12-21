@@ -59,7 +59,9 @@ const TRANSITIONS = Object.freeze({
 
 function createDefaultWorld() {
   return new World({
-    generator: new WorldGenerator({ registry: createLegacyStructureRegistry() }),
+    generator: new WorldGenerator({
+      registry: createLegacyStructureRegistry(),
+    }),
   })
 }
 

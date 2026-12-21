@@ -210,10 +210,8 @@ export class CameraController {
     }
 
     if (this.shake > CAMERA.shakeThreshold) {
-      this.shakeX =
-        (this.random() - 0.5) * this.shake * CAMERA.shakeAmplitude
-      this.shakeY =
-        (this.random() - 0.5) * this.shake * CAMERA.shakeAmplitude
+      this.shakeX = (this.random() - 0.5) * this.shake * CAMERA.shakeAmplitude
+      this.shakeY = (this.random() - 0.5) * this.shake * CAMERA.shakeAmplitude
       this.shake = Math.max(0, this.shake - dt * CAMERA.shakeDecay)
     } else {
       this.shakeX = 0

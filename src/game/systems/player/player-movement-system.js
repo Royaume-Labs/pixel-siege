@@ -1,6 +1,4 @@
-import {
-  INPUT_ACTIONS,
-} from '../input/input-bindings.js'
+import { INPUT_ACTIONS } from '../input/input-bindings.js'
 import {
   PLAYER_EVENTS,
   PLAYER_LOOK,
@@ -183,7 +181,8 @@ export class PlayerMovementSystem {
 
     // Legacy quirk: while dashing the speed multiplier is bypassed
     // (`6.4 * (P.dashT > 0 ? 1 : moveMul())`).
-    const baseSpeed = config.baseSpeed * (movement.dashT > 0 ? 1 : movement.speedMultiplier)
+    const baseSpeed =
+      config.baseSpeed * (movement.dashT > 0 ? 1 : movement.speedMultiplier)
     let vx = wx * baseSpeed
     let vz = wz * baseSpeed
     if (!movement.onGround) {
@@ -216,6 +215,7 @@ export class PlayerMovementSystem {
         dt * config.walkPhaseDecay,
       )
     }
-    movement.bobT += dt * (moving ? baseSpeed * config.walkPhaseRate : config.idleBobRate)
+    movement.bobT +=
+      dt * (moving ? baseSpeed * config.walkPhaseRate : config.idleBobRate)
   }
 }

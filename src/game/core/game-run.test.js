@@ -1,14 +1,8 @@
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { GAME_STATES, PLAYER_VIEWS } from './constants.js'
 import { Game } from './game.js'
+import { INPUT_ACTIONS } from '../systems/input/input-bindings.js'
+import { INPUT_EVENTS } from '../systems/input/input-system.js'
 import { SceneManager } from '../render/scene-manager.js'
 import { CameraManager } from '../render/camera-manager.js'
 import { createCharacterModelFactory } from '../render/character-test-helper.js'
@@ -24,11 +18,11 @@ afterAll(() => {
 })
 
 function createStubInput() {
-  const state = { forward: false }
+  const state = { forward: false, pressed: new Set() }
   return {
     state,
     isDown: (action) => action === 'move-forward' && state.forward,
-    wasPressed: () => false,
+    wasPressed: (action) => state.pressed.has(action),
     consumeLook: (out = { x: 0, y: 0 }) => {
       out.x = 0
       out.y = 0
@@ -124,9 +118,7 @@ describe('Game player runtime', () => {
       game.player.position.z,
       6,
     )
-    expect(cameraManager.camera.position.z).toBeLessThan(
-      game.player.position.z,
-    )
+    expect(cameraManager.camera.position.z).toBeLessThan(game.player.position.z)
 
     const cameraBefore = cameraManager.camera.position.clone()
     game.pause()
@@ -148,6 +140,32 @@ describe('Game player runtime', () => {
     game.update(0.016)
     expect(game.characterView.firstPerson.root.visible).toBe(true)
     expect(game.characterView.thirdPerson.root.visible).toBe(false)
+  })
+
+  it('pauses the run when the pointer lock is lost', () => {
+    const { game } = createRenderingGame()
+    game.events.emit(INPUT_EVENTS.POINTER_LOCK_LOST, {})
+    expect(game.state).toBe(GAME_STATES.MENU)
+
+    game.startRun()
+    expect(game.state).toBe(GAME_STATES.PLAYING)
+    game.events.emit(INPUT_EVENTS.POINTER_LOCK_LOST, {})
+    expect(game.state).toBe(GAME_STATES.PAUSED)
+  })
+
+  it('dispatches the interact action to the registered handlers', () => {
+    const { game, input } = createRenderingGame()
+    game.startRun()
+    const interact = vi.fn(() => true)
+    game.interaction.register('chest', { interact })
+
+    game.update(0.016)
+    expect(interact).not.toHaveBeenCalled()
+
+    input.state.pressed.add(INPUT_ACTIONS.INTERACT)
+    game.update(0.016)
+    expect(interact).toHaveBeenCalledTimes(1)
+    expect(input.endFrame).toHaveBeenCalled()
   })
 
   it('renders the scene through the camera in every state', async () => {
