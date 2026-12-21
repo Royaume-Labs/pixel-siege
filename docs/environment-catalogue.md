@@ -34,7 +34,7 @@ the tracking issue shows it next to the preview, the name and the status.
 
 | Category                               | Done | Total | Progress |
 | -------------------------------------- | ---- | ----- | -------- |
-| 01. MODULAR ARCHITECTURE               | 1    | 63    | 1.6%     |
+| 01. MODULAR ARCHITECTURE               | 2    | 63    | 3.2%     |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 48    | 0.0%     |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 48    | 0.0%     |
 | 04. INTERIORS                          | 0    | 40    | 0.0%     |
@@ -65,7 +65,7 @@ the tracking issue shows it next to the preview, the name and the status.
 ### Foundations and floors
 
 - [x] Concrete foundation block — `01-modular-architecture/concrete-foundation-block.glb` — Base block for modular building foundations
-- [ ] Concrete foundation corner — `01-modular-architecture/concrete-foundation-corner.glb` — Corner block closing modular foundations
+- [x] Concrete foundation corner — `01-modular-architecture/concrete-foundation-corner.glb` — Corner block closing modular foundations
 - [ ] Brick foundation block — `01-modular-architecture/brick-foundation-block.glb` — Brick plinth block under residential kits
 - [ ] Floor slab tile — `01-modular-architecture/floor-slab-tile.glb` — Standard 4x4 m modular interior floor tile
 - [ ] Floor slab with opening — `01-modular-architecture/floor-slab-with-opening.glb` — Modular floor tile with a stairwell opening
