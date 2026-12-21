@@ -18,6 +18,9 @@ import { OPENING_SIDES, OPENING_TYPES } from './world-constants.js'
 
 const SIDES = OPENING_SIDES
 
+/** Roof shapes a building definition can declare. */
+export const ROOF_KINDS = Object.freeze({ SLAB: 'slab', BANDS: 'bands' })
+
 /** Legacy `buildWallSide` defaults and tolerances. */
 const SEGMENT_TOLERANCE = 0.04
 const MIN_SEGMENT_LENGTH = 0.06
@@ -306,6 +309,25 @@ export function createWallColliders(definition, bounds, openings) {
 }
 
 /**
+ * Roof slab positions of a banded roof (legacy `buildWarehouse` skylight
+ * strips): two full-depth strips along the body edges and a narrower one
+ * offset by `strip / 2` from the centre, transcribed from the legacy formula
+ * `[cz - d/2 - overhang + strip/2, cz + strip/2, cz + d/2 + overhang - strip/2]`.
+ *
+ * @param {{ strip: number, middle: number, overhang: number }} roof Banded roof spec.
+ * @param {{ z: number, depth: number }} bounds Building bounds.
+ * @returns {{ z: number, depth: number }[]} Bands in build order.
+ */
+export function roofBands(roof, bounds) {
+  const outer = bounds.depth / 2 + roof.overhang - roof.strip / 2
+  return [
+    { z: bounds.z - outer, depth: roof.strip },
+    { z: bounds.z + roof.strip / 2, depth: roof.middle },
+    { z: bounds.z + outer, depth: roof.strip },
+  ]
+}
+
+/**
  * Read-only module descriptors of a generated building: the wall segments cut
  * around the openings (`kind: 'wall'`) and the roof when the definition has
  * one (`kind: 'roof'`).
@@ -344,12 +366,25 @@ export function createBuildingModules(definition, bounds, openings, roof) {
     }
   }
   if (roof !== null) {
-    modules.push({
-      kind: 'roof',
-      bottom: height,
-      top: height + roof.thickness,
-      expand: { ...roof.expand },
-    })
+    if (roof.kind === ROOF_KINDS.BANDS) {
+      modules.push({
+        kind: 'roof-bands',
+        bottom: height,
+        top: height + roof.thickness,
+        expand: { ...roof.expand },
+        bands: roofBands(roof, bounds).map((band) => ({
+          z: band.z,
+          depth: band.depth,
+        })),
+      })
+    } else {
+      modules.push({
+        kind: 'roof',
+        bottom: height,
+        top: height + roof.thickness,
+        expand: { ...roof.expand },
+      })
+    }
   }
   return modules
 }
@@ -393,6 +428,9 @@ function readDecorNumber(module, key, label) {
  * - `chimney`: one roof box at a random spot inside `spread` of the centre;
  * - `pillar`: four interior wall pillars (warehouse);
  * - `partition`: an interior wall along X with a door opening (lab);
+ * - `cross-partition`: the second lab partition, rolled only when the body is
+ *   deeper than `minDepth`, standing along Z from the north wall to the
+ *   central partition with a fixed door opening;
  * - `roof-plot`: four solid boxes on the roof corners (bunker, tower);
  * - `rubble`: destructible-looking rubble boxes on the floor (ruin);
  * - `column`: one remaining wall column (ruin).
@@ -558,6 +596,65 @@ export function createBuildingDecor(definition, rng, bounds) {
             kind: 'partition',
             start: segment.start,
             end: segment.end,
+            bottom: segment.bottom,
+            top: segment.top,
+          })
+        }
+        break
+      }
+      case 'cross-partition': {
+        const minDepth = readDecorNumber(module, 'minDepth', label)
+        if (depth <= minDepth) break
+        const chance = readDecorNumber(module, 'chance', label)
+        const offset = readDecorNumber(module, 'offset', label)
+        const ratio = readDecorNumber(module, 'thicknessRatio', label)
+        const shrink = readDecorNumber(module, 'shrink', label)
+        const door = module.door === undefined ? null : module.door
+        const fixedX = x + (rng.chance(chance) ? -1 : 1) * width * offset
+        const startZ = z - depth / 2 + definition.wallThickness / 2
+        const length = depth / 2 - definition.wallThickness / 2 - shrink
+        const thickness = definition.wallThickness * ratio
+        const openings = []
+        if (door !== null) {
+          openings.push({
+            side: 'N',
+            start: readDecorNumber(door, 'start', label),
+            end: readDecorNumber(door, 'end', label),
+            type: OPENING_TYPES.DOOR,
+            height: readDecorNumber(door, 'height', label),
+            sill: null,
+            head: null,
+          })
+        }
+        for (const segment of segmentWall(
+          { side: 'N', length, height },
+          openings,
+        )) {
+          const start = startZ + segment.start
+          const end = startZ + segment.end
+          colliders.push({
+            kind: 'wall',
+            map: true,
+            structureId: id,
+            minx: fixedX - thickness / 2,
+            maxx: fixedX + thickness / 2,
+            miny: segment.bottom,
+            maxy: segment.top,
+            minz: start,
+            maxz: end,
+            alive: true,
+            solid: true,
+            destructible: false,
+            explosive: false,
+            hp: 0,
+            maxhp: 0,
+            score: 0,
+          })
+          modules.push({
+            kind: 'cross-partition',
+            x: fixedX,
+            start,
+            end,
             bottom: segment.bottom,
             top: segment.top,
           })
