@@ -169,4 +169,4 @@ Tests run with Vitest (`npm test`) in a Node environment by default, because gam
 
 Before considering a task complete, run `npm run lint`, `npm run format:check`, `npm test` and `npm run build`, and check that `legacy/` is unchanged (`git status legacy/`). Report what could not be verified.
 
-Work on a dedicated branch and open or update a pull request. Use focused commits with clear messages (`feat:`, `fix:`, `refactor:`, `chore:`, `docs:`, `test:`). Never force-push or rewrite shared history.
+Work on a dedicated branch and open or update a pull request. Use focused commits with clear messages (`feat:`, `fix:`, `refactor:`, `chore:`, `docs:`, `test:`). Rebase your branch onto `main` whenever the root or a scoped `AGENTS.md` file changes, so every open pull request follows the current rules. Never force-push a shared branch or rewrite shared history; rebasing your own feature branch onto `main` is expected.
