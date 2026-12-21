@@ -135,6 +135,22 @@ describe('weapon rigged bbmodel companion', () => {
     }
   })
 
+  it('keeps group data out of the outliner entries', () => {
+    // Blockbench applies `entry` data over the group template on load, so an
+    // outliner entry must not carry an origin, rotation or name of its own:
+    // they are only valid in `model.groups`, scaled with the project.
+    const walk = (entries) => {
+      for (const entry of entries ?? []) {
+        if (typeof entry === 'string') continue
+        expect(entry.origin).toBeUndefined()
+        expect(entry.rotation).toBeUndefined()
+        expect(entry.name).toBeUndefined()
+        walk(entry.children)
+      }
+    }
+    walk(model.outliner)
+  })
+
   it('places the weapon cubes exactly where the rigged glb does', () => {
     const glb = exportWeaponRiggedGlb({
       source: SOURCE,

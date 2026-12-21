@@ -209,17 +209,22 @@ function mergeWeapon({ weaponModel, slug, attachment, attachPos, scale }) {
 
   const groups = weaponModel.groups.map(mergeGroup)
 
+  // Outliner entries only link groups together: the group data (name, origin,
+  // rotation) lives in `model.groups`. Copying it into the entries duplicates
+  // it, and Blockbench re-applies it on load (`obj.extend(item)`), so a stale
+  // copy (e.g. origins still in metres after the unit scaling) would override
+  // the scaled group origin and the weapon would rotate around the wrong
+  // pivot.
   const mergeEntry = (entry) => {
     if (typeof entry === 'string') return entry
-    const copy = structuredClone(entry)
     const group = groupByUuid.get(entry.uuid)
-    if (group) {
-      copy.name = nodeNameByUuid.get(entry.uuid)
-      copy.origin = toPoint(group.origin ?? [0, 0, 0])
-      copy.rotation = entry.uuid === rootGroup.uuid ? rootEuler : [0, 0, 0]
+    return {
+      uuid: entry.uuid,
+      isOpen: Boolean(entry.isOpen),
+      children: (entry.children ?? []).map((child) =>
+        group ? mergeEntry(child) : structuredClone(child),
+      ),
     }
-    copy.children = (entry.children ?? []).map(mergeEntry)
-    return copy
   }
 
   const weaponOutliner = weaponModel.outliner.map(mergeEntry)
