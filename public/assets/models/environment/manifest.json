@@ -2,13 +2,13 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 729,
-  "completed": 2,
+  "completed": 3,
   "categories": [
     {
       "code": "01",
       "name": "MODULAR ARCHITECTURE",
       "directory": "01-modular-architecture",
-      "done": 2,
+      "done": 3,
       "total": 63
     },
     {
@@ -162,7 +162,7 @@
       "category": "MODULAR ARCHITECTURE",
       "categoryCode": "01",
       "subcategory": "Foundations and floors",
-      "status": "todo",
+      "status": "done",
       "model": "01-modular-architecture/brick-foundation-block.glb",
       "source": "01-modular-architecture/sources/brick-foundation-block.bbmodel",
       "preview": "previews/01-modular-architecture/brick-foundation-block.png",
