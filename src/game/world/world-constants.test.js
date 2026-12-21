@@ -12,6 +12,7 @@ import {
   OPENING_TYPES,
   STRUCTURE_CATEGORIES,
   TILE_SIZE,
+  WORLD_BORDER,
   WORLD_HALF_EXTENT,
 } from './world-constants.js'
 
@@ -40,6 +41,28 @@ describe('world constants', () => {
     expect(legacySource).toContain('WORLD.spawn={x:0,z:0}')
     expect(DEFAULT_SPAWN).toEqual({ x: 0, z: 0 })
     expect(Object.isFrozen(DEFAULT_SPAWN)).toBe(true)
+  })
+
+  it('keeps the legacy world border geometry', () => {
+    expect(legacySource).toContain(
+      "worldBox(-HALF-0.5,0,0,1.2,7,HALF*2+2.4,bc,{kind:'border'})",
+    )
+    expect(legacySource).toContain(
+      "worldBox(HALF+0.5,0,0,1.2,7,HALF*2+2.4,bc,{kind:'border'})",
+    )
+    expect(legacySource).toContain(
+      "worldBox(0,0,-HALF-0.5,HALF*2+2.4,7,1.2,bc,{kind:'border'})",
+    )
+    expect(legacySource).toContain(
+      "worldBox(0,0,HALF+0.5,HALF*2+2.4,7,1.2,bc,{kind:'border'})",
+    )
+    expect(WORLD_BORDER).toEqual({
+      offset: 0.5,
+      thickness: 1.2,
+      height: 7,
+      length: WORLD_HALF_EXTENT * 2 + 2.4,
+    })
+    expect(Object.isFrozen(WORLD_BORDER)).toBe(true)
   })
 
   it('keeps the legacy occupancy cell values', () => {

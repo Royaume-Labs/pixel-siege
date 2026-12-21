@@ -22,6 +22,8 @@ import {
   OCCUPANCY,
   STRUCTURE_CATEGORIES,
   TILE_SIZE,
+  WORLD_BORDER,
+  WORLD_HALF_EXTENT,
 } from './world-constants.js'
 
 /** Half width (in tiles) of the legacy cross-shaped road, centre excluded. */
@@ -46,7 +48,7 @@ const DEFAULT_BUILDING_COUNT_SPREAD = 3
  * older algorithm is refused instead of being silently rebuilt into another
  * world.
  */
-export const WORLD_GENERATOR_VERSION = 2
+export const WORLD_GENERATOR_VERSION = 3
 
 /** Fields accepted inside a definition's `generation.placement` record. */
 const PLACEMENT_FIELDS = Object.freeze([
@@ -461,6 +463,43 @@ function pickDefinition(entries, rng) {
   return entries[entries.length - 1]
 }
 
+/**
+ * World-owned border colliders: the four solid boxes framing the playable area
+ * (legacy `genWorld` L851-856, `kind: 'border'`). They come first in the flat
+ * collider collection so collision resolution iterates them before every
+ * building collider, exactly like the legacy. They are not structures: no
+ * owning `Building` / `Prop`, `structureId: null`. The decorative buttresses
+ * the legacy adds right after are visual only (`solid: false`) and produce no
+ * collider. No random draw is consumed.
+ */
+function createBorderColliders() {
+  const { offset, thickness, height, length } = WORLD_BORDER
+  const boxes = [
+    { x: -WORLD_HALF_EXTENT - offset, z: 0, width: thickness, depth: length },
+    { x: WORLD_HALF_EXTENT + offset, z: 0, width: thickness, depth: length },
+    { x: 0, z: -WORLD_HALF_EXTENT - offset, width: length, depth: thickness },
+    { x: 0, z: WORLD_HALF_EXTENT + offset, width: length, depth: thickness },
+  ]
+  return boxes.map((box) => ({
+    kind: 'border',
+    map: true,
+    structureId: null,
+    minx: box.x - box.width / 2,
+    maxx: box.x + box.width / 2,
+    miny: 0,
+    maxy: height,
+    minz: box.z - box.depth / 2,
+    maxz: box.z + box.depth / 2,
+    alive: true,
+    solid: true,
+    destructible: false,
+    explosive: false,
+    hp: 0,
+    maxhp: 0,
+    score: 0,
+  }))
+}
+
 function roofSlabCollider(roof, bounds, z, slabDepth) {
   const { id, x, width, height } = bounds
   const growX = roof.expand.width / 2
@@ -672,7 +711,7 @@ export class WorldGenerator {
 
     const occupancy = createOccupancyGrid()
     const structures = []
-    const colliders = []
+    const colliders = createBorderColliders()
     const chestSpots = []
     const seedHex = seed.toString(16).padStart(8, '0')
 

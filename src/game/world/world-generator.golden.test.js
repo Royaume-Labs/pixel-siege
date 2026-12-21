@@ -315,6 +315,11 @@ const GOLDEN_SNAPSHOTS = Object.freeze({
   // lab cross partition and the warehouse roof bands. No structure is placed,
   // sized or named differently, so the fingerprint is the version 1 one.
   [2]: GOLDEN_SNAPSHOT_V1,
+  // Version 3 adds the four world-owned border colliders ahead of the building
+  // colliders. The fingerprint covers structures only, and no structure is
+  // placed, sized or named differently, so the fingerprint is still the
+  // version 1 one.
+  [3]: GOLDEN_SNAPSHOT_V1,
 })
 
 describe('world generator golden snapshot', () => {
