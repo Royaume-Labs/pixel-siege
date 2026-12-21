@@ -539,6 +539,37 @@ describe('World', () => {
       expect(world.seed).toBe(1001)
     })
 
+    it('replaces and clears world-owned colliders on regenerate and dispose', () => {
+      const owned = []
+      const generator = createGenerator(() => {
+        const structure = createStructure({ id: `house-${owned.length}` })
+        const worldOwned = createCollider('border')
+        worldOwned.kind = 'border'
+        worldOwned.structureId = null
+        owned.push(worldOwned)
+        return createGeneration({
+          structures: [structure],
+          colliders: [worldOwned, ...structure.colliders],
+          environment: {},
+        })
+      })
+      const world = new World({ generator })
+
+      world.regenerate('FIRST')
+      expect(world.colliders).toEqual([
+        owned[0],
+        ...world.structures[0].colliders,
+      ])
+
+      world.regenerate('SECOND')
+      expect(world.colliders.includes(owned[0])).toBe(false)
+      expect(world.colliders.includes(owned[1])).toBe(true)
+
+      world.dispose()
+      expect(world.colliders).toEqual([])
+      expect(world.colliderCount).toBe(0)
+    })
+
     it('disposes every structure once and clears the state', () => {
       const { world } = createGeneratedWorld()
       const structures = world.structures
@@ -619,6 +650,31 @@ describe('World', () => {
   })
 
   describe('removeStructure', () => {
+    it('never removes world-owned colliders that belong to no structure', () => {
+      const house = createStructure({
+        id: 'building-1',
+        definitionId: 'house',
+        colliderCount: 2,
+      })
+      const border = createCollider('border')
+      border.kind = 'border'
+      border.structureId = null
+      const generator = createGenerator(() =>
+        createGeneration({
+          structures: [house],
+          colliders: [border, ...house.colliders],
+          environment: {},
+        }),
+      )
+      const world = new World({ generator })
+      world.regenerate('ROYAUME')
+      expect(world.colliderCount).toBe(3)
+
+      expect(world.removeStructure(house)).toBe(true)
+      expect(world.colliders).toEqual([border])
+      expect(world.colliderCount).toBe(1)
+    })
+
     it('removes the structure, its colliders and every reference to it', () => {
       const { world } = createGeneratedWorld()
       const barrel = world.getStructure('prop-1')
