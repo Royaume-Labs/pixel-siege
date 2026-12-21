@@ -10,7 +10,8 @@
     "lint": "oxlint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "fixtures:legacy-world": "node scripts/legacy-world-fixtures.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

@@ -48,7 +48,7 @@ const DEFAULT_BUILDING_COUNT_SPREAD = 3
  * older algorithm is refused instead of being silently rebuilt into another
  * world.
  */
-export const WORLD_GENERATOR_VERSION = 3
+export const WORLD_GENERATOR_VERSION = 4
 
 /** Fields accepted inside a definition's `generation.placement` record. */
 const PLACEMENT_FIELDS = Object.freeze([
@@ -618,8 +618,7 @@ function createChestSpots(definition, chestSpots, rng, bounds) {
     const z =
       chestSpots.centerGap > 0
         ? bounds.z +
-          (index % 2 === 0 ? -1 : 1) *
-            rng.range(chestSpots.centerGap, spanZ)
+          (index % 2 === 0 ? -1 : 1) * rng.range(chestSpots.centerGap, spanZ)
         : bounds.z + rng.range(-spanZ, spanZ)
     spots.push({ x, z, inside: true })
   }

@@ -116,11 +116,14 @@ export const LEGACY_BUILDING_DEFINITIONS = Object.freeze([
     ],
     wallThickness: 0.55,
     structural: {
-      // Legacy skylight bands: three strips instead of one roof slab.
+      // Legacy skylight bands: three strips instead of one roof slab. Legacy
+      // `buildWarehouse` emits the roof after its pillars, so `beforeDecor`
+      // stays false.
       roof: {
         expand: { width: 0.6 },
         thickness: 0.3,
         bands: { strip: 1.9, middle: 1.2, overhang: 0.25 },
+        beforeDecor: false,
       },
     },
     metadata: { legacyKind: 'warehouse' },

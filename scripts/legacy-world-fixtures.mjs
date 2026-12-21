@@ -20,9 +20,9 @@
  *
  * The one hook added to the legacy source is a snapshot call placed right
  * after the building loop and before the accessory pass (`__onBuildingsDone`):
- * it records where the building colliders end and the occupancy grid the
- * generator has to reproduce today (the accessories from #9 and the border
- * colliders from #14 are not migrated yet).
+ * it records where the building colliders end, the occupancy grid and the
+ * seeded draw count / hash the generator has to reproduce today (the props
+ * from #9 are not migrated yet).
  *
  * Fixture layout (one JSON file per input):
  * - `input`: raw seed input submitted to `genWorld`;
@@ -36,7 +36,10 @@
  *   `[kind, minx, maxx, miny, maxy, minz, maxz, alive, solid, hp, maxhp,
  *   destructible, explosive, score, map]`;
  * - `props`: the legacy prop lists (`barrels`, `crates`, `lamps`);
- * - `rng`: seeded draw count and sequence hash after `genWorld` returned.
+ * - `rng`: seeded draw count and sequence hash after `genWorld` returned
+ *   (`drawCount`, `sequenceHash`), plus the same pair right after the building
+ *   loop (`afterBuildings`) — the point where the migrated generator stops
+ *   today, before the props (#9) draw their placement.
  */
 
 import {
@@ -183,7 +186,12 @@ function __resetTrack() {
   __buildingSnapshot = null;
 }
 function __onBuildingsDone(colliderCount, occ) {
-  __buildingSnapshot = { colliderCount: colliderCount, occ: Array.from(occ) };
+  __buildingSnapshot = {
+    colliderCount: colliderCount,
+    occ: Array.from(occ),
+    drawCount: __track.count,
+    sequenceHash: __track.hash,
+  };
 }
 var __legacyMakeRng = null;
 function __makeTrackedRng(seed) {
@@ -278,6 +286,10 @@ function encodeOccupancy(occupancy) {
   return Array.from(occupancy).join('')
 }
 
+function encodeHash(hash) {
+  return hash.toString(16).padStart(8, '0')
+}
+
 function propList(colliders, kind) {
   return colliders
     .filter((collider) => collider.kind === kind)
@@ -329,7 +341,11 @@ function readLegacyWorld(context, input) {
     },
     rng: {
       drawCount: track.count,
-      sequenceHash: track.hash.toString(16).padStart(8, '0'),
+      sequenceHash: encodeHash(track.hash),
+      afterBuildings: {
+        drawCount: snapshot.drawCount,
+        sequenceHash: encodeHash(snapshot.sequenceHash),
+      },
     },
   }
 }
