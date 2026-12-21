@@ -683,3 +683,44 @@ Technical maps are not required for every texture: produce them only if the rend
     seam difference at or below the interior neighbour difference on both
     axes (checked on the exported files), and every exported pixel compared
     with the painted pattern (0 mismatch on the 24 files).
+
+- Session 11 (2026-12-21): 12 textures produced, 175 remaining. ROADS URBAN
+  12/21; next catalogue item: Solid line (`05-roads-urban/solid-line.png`).
+  - Fresh asphalt, Old asphalt, Cracked asphalt, Repaired asphalt, Bitumen,
+    Dusty road, Wet road, Snowy road, White road marking, Yellow road marking,
+    Pedestrian crossing, Dashed line - the first 12 ROADS URBAN entries, in
+    catalogue order.
+  - Method: same pipeline as Session 3-10 through the Blockbench MCP server
+    (`https://blockbench-mcp-bloop.gaetanhus.fr/mcp`, streamable HTTP,
+    Blockbench 5.2.4, MCP server 0.5.0): `new_project` in the session's own
+    instance, `create_texture` at 128x128 px, `paint_texture` with absolute
+    pixel operations (run-length rectangles), then `get_texture` to read the
+    canvas back and export its PNG, and the temporary canvas removed from the
+    project afterwards. The session's instance was recycled twice by the
+    shared pool during the batch (one texture was re-painted after the
+    reconnect); each texture is verified right after its export, so no work
+    was lost.
+  - Recipes: Fresh asphalt = dark cool charcoal fbm with roller bands and
+    sparse exposed aggregate specks. Old asphalt = lighter faded grey fbm with
+    sun-bleached patches, greasy stains and exposed aggregate. Cracked asphalt
+    = mid asphalt under two Voronoi crack networks (20 and 54 cells, metric
+    exponent 2.4/2.0) with dark cores and lighter chipped lips. Repaired
+    asphalt = older asphalt with a darker fresh-mix rectangular patch, a
+    two-tone tar seal around it, a horizontal tar seam and a lifted edge
+    highlight. Bitumen = near-black smooth tar with soft horizontal sheen
+    waves and blister pits with bright rims. Dusty road = tan packed dust with
+    two compacted wheel ruts running along x, loose dust drifts and pebbles
+    (bright core, dark rim). Wet road = very dark wet asphalt with puddle
+    masks reflecting a pale sky, ripple lines inside puddles and dark wet
+    rims. Snowy road = asphalt under snow cover with grey slush rims, ploughed
+    tyre tracks along x and packed-snow highlights. White road marking =
+    worn white paint field (brush streaks along x) with clustered chips
+    revealing the asphalt. Yellow road marking = same worn paint field in road
+    yellow. Pedestrian crossing = asphalt with 16 px zebra bars along x, worn
+    bar edges, chipped paint and a tyre-wear band across the middle. Dashed
+    line = asphalt with a 16 px horizontal white dash band (white x 0-64,
+    gap 64-128), worn band edges and scuffs through the paint.
+  - Verification: 128x128 px, opaque RGBA PNG, 7 colours each, wrap-around
+    seam difference at or below the interior neighbour difference on both
+    axes (checked on the exported files), and every exported pixel compared
+    with the painted pattern (0 mismatch on the 12 files).
