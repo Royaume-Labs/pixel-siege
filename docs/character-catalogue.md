@@ -4,27 +4,34 @@ Canonical production checklist of the modular character system of Pixel Siege
 3D. It is mirrored in the GitHub character production issue and follows
 `docs/character-production-rules.md`.
 
-Progress: **0 / 55 assets and 0 / 53 animations produced**, 0 checklist items ticked.
+Progress: **0 / 55 assets and 0 / 53 animations produced**, 8 / 745 checklist items ticked.
 
 A top-level item is ticked only when every applicable sub-item is ticked. A
 non-applicable sub-item is marked `N/A` with a justification, never ticked.
 
+> Status 2026-12-21: `character-base` v2 and the `character-rig` skeleton are
+> delivered on `agent/feat/character-production` (PR #109): 79 cubes, 78 bones
+> including 32 finger bones, equipment and weapon-grip attachment points and 7
+> hand pose presets in the `.bbmodel`. Textures/UVs, the modular body split,
+> rig documentation and the in-game load remain open. See the GitHub issue for
+> the detailed status.
+
 ### 1. Character foundation
 
 - [ ] **Character base** — `character-base`
-  - [ ] Blockbench model created and editable source saved (`character-base.bbmodel`)
-  - [ ] Full body geometry verified: head, neck, torso, pelvis, arms, forearms, hands, fingers, thighs, knees, calves, feet
+  - [x] Blockbench model created and editable source saved (`character-base.bbmodel`)
+  - [x] Full body geometry verified: head, neck, torso, pelvis, arms, forearms, hands, fingers, thighs, knees, calves, feet
   - [ ] Proportions and silhouette validated against the semi-realistic pixel art direction
   - [ ] Textures created, UVs checked, materials applied
   - [ ] Modular body parts split so equipment can replace or cover them
-  - [ ] Origin at the feet, centred X/Z, +Y up, 1.78 m body height and 0.4 m radius respected
+  - [x] Origin at the feet, centred X/Z, +Y up, 1.78 m body height and 0.4 m radius respected
   - [ ] Exported as `.glb`, loaded in game and verified
 - [ ] **Character rig** — `character-rig`
-  - [ ] Skeleton created in Blockbench on the base model
-  - [ ] Spine, neck, head, shoulders, arms, forearms, hands, thighs, calves and feet bones verified
-  - [ ] Fingers rigged if the rig allows it, otherwise documented as `N/A`
-  - [ ] Attachment points prepared for head, torso, vest, belt, back, arms, legs, feet and hands
-  - [ ] Hand attachment points ready for future weapon integration (no weapon produced here)
+  - [x] Skeleton created in Blockbench on the base model
+  - [x] Spine, neck, head, shoulders, arms, forearms, hands, thighs, calves and feet bones verified
+  - [x] Fingers rigged if the rig allows it, otherwise documented as `N/A`
+  - [x] Attachment points prepared for head, torso, vest, belt, back, arms, legs, feet and hands
+  - [x] Hand attachment points ready for future weapon integration (no weapon produced here)
   - [ ] Rig exported with the model, bones resolved in game
   - [ ] Rig usable by both FPS and TPS representations
 - [ ] **Character FPS representation** — `character-fps`
