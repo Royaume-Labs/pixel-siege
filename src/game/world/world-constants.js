@@ -17,6 +17,22 @@ export const TILE_SIZE = 2.5
  */
 export const WORLD_HALF_EXTENT = (MAP_SIZE * TILE_SIZE) / 2
 
+/**
+ * Legacy world border: four solid boxes framing the playable area (legacy
+ * `genWorld` `worldBox` calls with `kind: 'border'`). Each side is a box of
+ * thickness `1.2`, height `7` and length `HALF * 2 + 2.4`, centred `0.5` units
+ * outside the playable half extent on its axis (`x = ±(HALF + 0.5)` for the
+ * west/east sides, `z = ±(HALF + 0.5)` for the north/south sides). The values
+ * are the legacy formulas, not rounded literals, so bounds computed from them
+ * are bit-for-bit the legacy bounds.
+ */
+export const WORLD_BORDER = Object.freeze({
+  offset: 0.5,
+  thickness: 1.2,
+  height: 7,
+  length: WORLD_HALF_EXTENT * 2 + 2.4,
+})
+
 /** Seed used when the player submits an empty seed (legacy fallback). */
 export const DEFAULT_SEED = 'ROYAUME'
 
