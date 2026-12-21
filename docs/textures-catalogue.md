@@ -22,7 +22,7 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 | Category           | Done | Total |
 | ------------------ | ---- | ----- |
 | TERRAIN            | 30   | 30    |
-| CONCRETE MASONRY   | 0    | 27    |
+| CONCRETE MASONRY   | 12   | 27    |
 | WOOD               | 0    | 18    |
 | METALS             | 0    | 24    |
 | ROADS URBAN        | 0    | 21    |
@@ -72,18 +72,18 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 
 ## CONCRETE MASONRY
 
-- [ ] Fresh concrete — `02-concrete-masonry/fresh-concrete.png`
-- [ ] Raw concrete — `02-concrete-masonry/raw-concrete.png`
-- [ ] Grey concrete — `02-concrete-masonry/grey-concrete.png`
-- [ ] Light concrete — `02-concrete-masonry/light-concrete.png`
-- [ ] Dark concrete — `02-concrete-masonry/dark-concrete.png`
-- [ ] Weathered concrete — `02-concrete-masonry/weathered-concrete.png`
-- [ ] Cracked concrete — `02-concrete-masonry/cracked-concrete.png`
-- [ ] Destroyed concrete — `02-concrete-masonry/destroyed-concrete.png`
-- [ ] Stained concrete — `02-concrete-masonry/stained-concrete.png`
-- [ ] Wet concrete — `02-concrete-masonry/wet-concrete.png`
-- [ ] Mossy concrete — `02-concrete-masonry/mossy-concrete.png`
-- [ ] Burnt concrete — `02-concrete-masonry/burnt-concrete.png`
+- [x] Fresh concrete — `02-concrete-masonry/fresh-concrete.png`
+- [x] Raw concrete — `02-concrete-masonry/raw-concrete.png`
+- [x] Grey concrete — `02-concrete-masonry/grey-concrete.png`
+- [x] Light concrete — `02-concrete-masonry/light-concrete.png`
+- [x] Dark concrete — `02-concrete-masonry/dark-concrete.png`
+- [x] Weathered concrete — `02-concrete-masonry/weathered-concrete.png`
+- [x] Cracked concrete — `02-concrete-masonry/cracked-concrete.png`
+- [x] Destroyed concrete — `02-concrete-masonry/destroyed-concrete.png`
+- [x] Stained concrete — `02-concrete-masonry/stained-concrete.png`
+- [x] Wet concrete — `02-concrete-masonry/wet-concrete.png`
+- [x] Mossy concrete — `02-concrete-masonry/mossy-concrete.png`
+- [x] Burnt concrete — `02-concrete-masonry/burnt-concrete.png`
 - [ ] Industrial concrete — `02-concrete-masonry/industrial-concrete.png`
 - [ ] Reinforced concrete — `02-concrete-masonry/reinforced-concrete.png`
 - [ ] Cinder block — `02-concrete-masonry/cinder-block.png`
@@ -489,5 +489,39 @@ Technical maps are not required for every texture: produce them only if the rend
     Rocky ground = 9×9 Worley stones embedded in earth gaps, per-stone grey
     tone and small centre highlights.
   - Verification: 128×128 px, opaque RGBA PNG, 6–8 colours, wrap-around seam
+    difference at or below the interior neighbour difference on both axes, and
+    every exported pixel compared with the painted pattern (0 mismatch).
+
+- Session 6 (2026-12-21): 12 textures produced, 232 remaining. CONCRETE MASONRY
+  12/27. Next catalogue item: Industrial concrete
+  (`02-concrete-masonry/industrial-concrete.png`).
+  - Fresh concrete, Raw concrete, Grey concrete, Light concrete, Dark concrete,
+    Weathered concrete, Cracked concrete, Destroyed concrete, Stained
+    concrete, Wet concrete, Mossy concrete, Burnt concrete — the first twelve
+    CONCRETE MASONRY entries, in catalogue order.
+  - Method: same pipeline as Session 3–5 through the Blockbench MCP server
+    (`https://blockbench-mcp-bloop.gaetanhus.fr/mcp`, streamable HTTP,
+    Blockbench 5.2.4, MCP server 0.5.0): `create_texture` at 128×128 px,
+    `paint_texture` with absolute pixel operations (run-length rectangles),
+    then `get_texture` to read the canvas back and export its PNG. No PNG is
+    imported into Blockbench.
+  - Recipes: Fresh concrete = low-contrast cool-grey fbm body with faint
+    horizontal float sweeps, sparse pores and pale flecks. Raw concrete =
+    warm grey-beige fbm body with dense exposed aggregate grains (paired light
+    grains and dark pits). Grey concrete = neutral mid-grey fbm mottling with
+    two-scale patches, pores and aggregate specks. Light concrete = pale
+    low-contrast body with soft float sweeps and fine pores. Dark concrete =
+    charcoal slate fbm body with dark pores and light aggregate flecks.
+    Weathered concrete = dirty grey-green fbm with vertical run-off streaks
+    and spalled patches (pale core, dark rim). Cracked concrete = grey fbm
+    body crossed by four wrapped random-walk cracks with branches and chipped
+    lips. Destroyed concrete = warped 5×5 Voronoi slabs, dark gaps, pale
+    broken faces and rubble speckles. Stained concrete = grey body with
+    rust-brown blotches, darker cores and short drip trails. Wet concrete =
+    darkened soaked patches with broken specular glints along their rims.
+    Mossy concrete = grey body under clustered two-octave moss patches with a
+    ragged dark fringe. Burnt concrete = dark soot-dominant body with scorch
+    brown patches, charred cracks and ash flecks.
+  - Verification: 128×128 px, opaque RGBA PNG, 7–8 colours, wrap-around seam
     difference at or below the interior neighbour difference on both axes, and
     every exported pixel compared with the painted pattern (0 mismatch).
