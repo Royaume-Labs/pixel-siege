@@ -17,9 +17,9 @@ today and what is left for those issues.
 
 Related documents:
 
-- [`AGENTS.md`](../../AGENTS.md) — repository rules, language rules, dependency
+- [`AGENTS.md`](../AGENTS.md) — repository rules, language rules, dependency
   direction and validation commands.
-- [`src/game/world/AGENTS.md`](../../src/game/world/AGENTS.md) — the scoped
+- [`src/game/world/AGENTS.md`](../src/game/world/AGENTS.md) — the scoped
   rules of this domain (ownership, determinism, colliders, cleanup).
 - [`audit-legacy.md`](audit-legacy.md) — the technical audit of the legacy
   build: legacy formulas, quirks and the migration plan. Not duplicated here.
@@ -620,7 +620,7 @@ query module on this branch. The query API the next issues will add — circle
 vs AABB with movement resolution, support/ground detection, ray vs AABB, ray
 vs world colliders, boundary checks, category-filtered queries, with results
 returned in reused objects and tolerances mirroring the legacy — is specified
-in [`src/game/world/AGENTS.md`](../../src/game/world/AGENTS.md) ("Collision
+in [`src/game/world/AGENTS.md`](../src/game/world/AGENTS.md) ("Collision
 query conventions"). It will be consumed through the world's public API and
 will stay free of `three`.
 
