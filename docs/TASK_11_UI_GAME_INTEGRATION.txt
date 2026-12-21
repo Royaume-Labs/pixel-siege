@@ -1,0 +1,49 @@
+# TASK 11 — UI & GAME INTEGRATION
+
+## Objective
+Implement the player-facing interface and connect it to the game systems delivered by Tasks 03–10. The interface must reflect real game state and remain separate from gameplay logic.
+
+## Prerequisites and workflow
+- Inspect the current application structure, UI stack and Tasks 03–10.
+- Reuse existing state/events and avoid duplicating game logic in UI components.
+- Create branch `feat/ui-game-integration` from `feat/progression-gameplay`; target the PR at `feat/progression-gameplay`.
+- Preserve stacked PRs; do not merge.
+- If a required system is missing, report the dependency rather than simulating fake state.
+
+## UI scope
+Implement the screens and HUD elements required by the existing game and legacy behavior, including where applicable:
+- Main menu and game start flow.
+- In-game HUD: player status, health, ammunition/weapon status, wave/status indicators and relevant gameplay feedback.
+- Minimap integration using Task 06 world data.
+- Pause menu and resume flow.
+- Inventory/available gameplay interactions supported by the actual systems.
+- Chest, pickup and reward feedback.
+- Game over / run completion screen and restart flow.
+- Settings and control feedback where supported by existing project requirements.
+
+Inspect the legacy UI and current design conventions before deciding exact layout or behavior. Do not invent new game modes, content or mechanics.
+
+## Architecture and behavior
+- UI must consume well-defined game state and events.
+- Keep UI components presentation-focused; actions should call application/game services rather than modifying internal simulation state directly.
+- Handle loading, pause, transitions, errors and teardown consistently.
+- Keep the UI responsive and accessible, with clear keyboard navigation and readable states.
+- Avoid coupling UI components to low-level Three.js objects.
+- All player-facing text must be in French. Keep code, identifiers, comments and technical documentation in English.
+- Use the existing styling/component conventions in the repository; do not introduce a second UI framework without a compelling repository-supported reason.
+
+## Content boundary
+Do not decide or add weapons. The project owner will supply the final weapon roster, models and asset list separately. Display generic data from the weapon/progression systems; do not hardcode a new arsenal or invent weapon names, icons or descriptions.
+Do not create art assets or placeholder 3D models. Temporary UI styling must use the existing design system and clearly remain replaceable by the later art pass.
+
+## Testing and documentation
+Add tests for state-to-UI integration, pause/resume, screen transitions and important interaction flows. Add appropriate component or end-to-end tests using the repository's existing tooling. Document the UI structure and the supported state/event contracts.
+
+## Scope boundaries
+- Do not implement new gameplay mechanics.
+- Do not redesign or rewrite the underlying player, enemy, weapon or progression systems.
+- Do not implement multiplayer UI or networking.
+- Do not perform the final art/texture pass; that is a separate task.
+
+## Completion criteria
+All required screens and HUD elements are connected to real systems, French UI text is consistent, transitions and controls work, tests pass and documentation is updated. Report test/check results and known limitations. Do not merge the PR.
