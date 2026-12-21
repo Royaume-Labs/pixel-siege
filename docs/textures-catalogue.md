@@ -21,7 +21,7 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 
 | Category           | Done | Total |
 | ------------------ | ---- | ----- |
-| TERRAIN            | 18   | 30    |
+| TERRAIN            | 30   | 30    |
 | CONCRETE MASONRY   | 0    | 27    |
 | WOOD               | 0    | 18    |
 | METALS             | 0    | 24    |
@@ -57,18 +57,18 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 - [x] Volcanic rock — `01-terrain/volcanic-rock.png`
 - [x] Limestone — `01-terrain/limestone.png`
 - [x] Eroded stone — `01-terrain/eroded-stone.png`
-- [ ] Forest floor — `01-terrain/forest-floor.png`
-- [ ] Leaf-covered ground — `01-terrain/leaf-covered-ground.png`
-- [ ] Swampy ground — `01-terrain/swampy-ground.png`
-- [ ] Snow-covered ground — `01-terrain/snow-covered-ground.png`
-- [ ] Fresh snow — `01-terrain/fresh-snow.png`
-- [ ] Dirty snow — `01-terrain/dirty-snow.png`
-- [ ] Ice — `01-terrain/ice.png`
-- [ ] Cracked ice — `01-terrain/cracked-ice.png`
-- [ ] Ashy ground — `01-terrain/ashy-ground.png`
-- [ ] Burnt ground — `01-terrain/burnt-ground.png`
-- [ ] Desert ground — `01-terrain/desert-ground.png`
-- [ ] Rocky ground — `01-terrain/rocky-ground.png`
+- [x] Forest floor — `01-terrain/forest-floor.png`
+- [x] Leaf-covered ground — `01-terrain/leaf-covered-ground.png`
+- [x] Swampy ground — `01-terrain/swampy-ground.png`
+- [x] Snow-covered ground — `01-terrain/snow-covered-ground.png`
+- [x] Fresh snow — `01-terrain/fresh-snow.png`
+- [x] Dirty snow — `01-terrain/dirty-snow.png`
+- [x] Ice — `01-terrain/ice.png`
+- [x] Cracked ice — `01-terrain/cracked-ice.png`
+- [x] Ashy ground — `01-terrain/ashy-ground.png`
+- [x] Burnt ground — `01-terrain/burnt-ground.png`
+- [x] Desert ground — `01-terrain/desert-ground.png`
+- [x] Rocky ground — `01-terrain/rocky-ground.png`
 
 ## CONCRETE MASONRY
 
@@ -456,3 +456,38 @@ Technical maps are not required for every texture: produce them only if the rend
     the range of the Session 1–3 textures, wrap-around seam difference inside
     the normal distribution of interior neighbour differences on both axes,
     and every exported pixel compared with the painted pattern (0 mismatch).
+
+- Session 5 (2026-12-21): 12 textures produced, 256 remaining. TERRAIN category
+  complete (30/30). Next catalogue item: Fresh concrete
+  (`02-concrete-masonry/fresh-concrete.png`).
+  - Forest floor, Leaf-covered ground, Swampy ground, Snow-covered ground,
+    Fresh snow, Dirty snow, Ice, Cracked ice, Ashy ground, Burnt ground,
+    Desert ground, Rocky ground — the twelve remaining TERRAIN entries, in
+    catalogue order.
+  - Method: same pipeline as Session 3–4 through the Blockbench MCP server
+    (`https://blockbench-mcp-bloop.gaetanhus.fr/mcp`, streamable HTTP,
+    Blockbench 5.2.4, MCP server 0.5.0): `create_texture` at 128×128 px,
+    `paint_texture` with absolute pixel operations (single pixels and
+    run-length rectangles), then `get_texture` to read the canvas back and
+    export its PNG. No PNG is imported into Blockbench.
+  - Recipes: Forest floor = dark humus fbm mottling, broken moss patches
+    (`#33402a`/`#4c5230`), jittered needle-litter strokes (`#8a7050`). Leaf-
+    covered ground = dark soil under 21×21 jittered wrapped leaf ellipses with
+    muted autumn tones (browns, ochre, tan, olive) and a one-step darker rim.
+    Swampy ground = olive moss fbm with flat dark pools (`#1a2117`), peat
+    banks and vertical reed tufts near the water. Snow-covered ground = pale
+    snow drifts with fbm-warped local drift shading and exposed earth patches
+    (`#4a4740`/`#625d54`). Fresh snow = two low-frequency tileable cosine
+    dunes, noise-warped, on a six-tone pale palette. Dirty snow = snow drifts
+    cut by low-frequency grime blotches and slush fringes (`#4f4a41` to
+    `#86847d`). Ice = large translucent blue-grey fbm blotches, trapped air
+    bubble clusters and eight hairline cracks. Cracked ice = 6×6 Worley plates
+    with a dark crevasse core, cool shoulder and frost-bright glints. Ashy
+    ground = soft grey ash drifts, charcoal flakes and pale ash flecks. Burnt
+    ground = 6×6 octile charred plates, black cracks and warm charred debris.
+    Desert ground = warped ripples, scattered stone ellipses and dark grit.
+    Rocky ground = 9×9 Worley stones embedded in earth gaps, per-stone grey
+    tone and small centre highlights.
+  - Verification: 128×128 px, opaque RGBA PNG, 6–8 colours, wrap-around seam
+    difference at or below the interior neighbour difference on both axes, and
+    every exported pixel compared with the painted pattern (0 mismatch).
