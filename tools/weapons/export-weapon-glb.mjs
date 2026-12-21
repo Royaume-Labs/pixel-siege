@@ -93,7 +93,7 @@ function uvCorners([u0, v0, u1, v1]) {
   ]
 }
 
-/** Euler degrees in Blockbench order (x, y, z) to a glTF quaternion. */
+/** Euler degrees in Blockbench bone order (ZYX) to a glTF quaternion [x, y, z, w]. */
 function eulerDegToQuat([rx, ry, rz]) {
   const cx = Math.cos(rx * DEG * 0.5)
   const sx = Math.sin(rx * DEG * 0.5)
@@ -101,13 +101,12 @@ function eulerDegToQuat([rx, ry, rz]) {
   const sy = Math.sin(ry * DEG * 0.5)
   const cz = Math.cos(rz * DEG * 0.5)
   const sz = Math.sin(rz * DEG * 0.5)
-  // q = qx * qy * qz
-  return [
-    sx * cy * cz + cx * sy * sz,
-    cx * sy * cz - sx * cy * sz,
-    cx * cy * sz - sx * sy * cz,
-    cx * cy * cz + sx * sy * sz,
-  ]
+  // q = qz * qy * qx (ZYX order, matches the character rig exporter)
+  const w = cz * cy * cx + sz * sy * sx
+  const x = cz * cy * sx - sz * sy * cx
+  const y = cz * sy * cx + sz * cy * sx
+  const z = sz * cy * cx - cz * sy * sx
+  return [x, y, z, w]
 }
 
 function round(value, digits = 5) {
@@ -129,7 +128,8 @@ function parseArgs(argv) {
 function materialFor(rules, cubeName) {
   for (const rule of rules.rules) {
     if (rule.cubes && rule.cubes.includes(cubeName)) return rule.material
-    if (rule.match && new RegExp(rule.match).test(cubeName)) return rule.material
+    if (rule.match && new RegExp(rule.match).test(cubeName))
+      return rule.material
   }
   return rules.default
 }
@@ -146,7 +146,10 @@ function readAtlas(bbmodel, atlasPath) {
   }
   const comma = texture.source.indexOf(',')
   const b64 = texture.source.slice(comma + 1)
-  return { bytes: Buffer.from(b64, 'base64'), name: texture.name ?? bbmodel.name }
+  return {
+    bytes: Buffer.from(b64, 'base64'),
+    name: texture.name ?? bbmodel.name,
+  }
 }
 
 function exportWeaponGlb({ source, materials, atlas, output }) {
@@ -164,10 +167,30 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
   const groupOriginByUuid = new Map()
   const groupNameByUuid = new Map()
 
+  const RIG_ROOT = 'character-base-rig'
+  const rigUuids = new Set()
+  const rigRootUuid = (() => {
+    const rig = (bbmodel.outliner ?? []).find((n) => n.name === RIG_ROOT)
+    return rig ? rig.uuid : null
+  })()
   for (const group of bbmodel.groups ?? []) {
     groupOriginByUuid.set(group.uuid, group.origin ?? [0, 0, 0])
     groupNameByUuid.set(group.uuid, group.name)
   }
+  {
+    let inRig = false
+    const collect = (node, flag) => {
+      if (typeof node !== 'object') return
+      if (node.name === RIG_ROOT) {
+        rigUuids.add(node.uuid)
+        flag = true
+      }
+      if (flag) rigUuids.add(node.uuid)
+      for (const child of node.children ?? []) collect(child, flag)
+    }
+    for (const node of bbmodel.outliner ?? []) collect(node, inRig)
+  }
+  const isRigGroup = (uuid) => rigUuids.has(uuid)
 
   const meshes = [] // { primitives }, filled per group node
 
@@ -228,6 +251,23 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
       round(origin[1] - parentOrigin[1]),
       round(origin[2] - parentOrigin[2]),
     ]
+    if (node.name === RIG_ROOT) {
+      // Proxy skeleton of the character rig: emitted with raw bone names so the
+      // clips bind onto the character bones by name.
+      const wrapper = {
+        name: `${slug}_rig`,
+        translation: [0, 0, 0],
+        children: [],
+      }
+      nodes.push(wrapper)
+      const index = nodes.length - 1
+      nodeIndexByGroup.set(node.uuid, index)
+      for (const child of node.children ?? []) {
+        if (typeof child === 'object')
+          wrapper.children.push(emitGroup(child, [0, 0, 0], true))
+      }
+      return index
+    }
     const entry = { name: node.name, translation, children: [] }
     if (node.rotation && node.rotation.some((v) => v !== 0)) {
       entry.rotation = eulerDegToQuat(node.rotation)
@@ -259,21 +299,28 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
     return index
   }
 
-  const rootNodes = (bbmodel.outliner ?? []).map((node) => emitGroup(node, [0, 0, 0]))
   const slug = bbmodel.name ?? 'weapon'
+  const rootNodes = (bbmodel.outliner ?? []).map((node) =>
+    emitGroup(node, [0, 0, 0]),
+  )
 
   // Node names: root keeps the weapon slug, groups are prefixed for stable
-  // lookups (`<slug>_<group>`).
+  // lookups (`<slug>_<group>`). Proxy rig bones keep their raw bone names.
   for (const [groupUuid, nodeIndex] of nodeIndexByGroup) {
     const groupName = groupNameByUuid.get(groupUuid)
-    nodes[nodeIndex].name = groupName === slug ? slug : `${slug}_${groupName}`
+    if (groupUuid === rigRootUuid) nodes[nodeIndex].name = `${slug}_rig`
+    else if (isRigGroup(groupUuid)) nodes[nodeIndex].name = groupName
+    else
+      nodes[nodeIndex].name = groupName === slug ? slug : `${slug}_${groupName}`
   }
 
   // -------------------------------------------------------------------------
   // materials
   // -------------------------------------------------------------------------
 
-  const materialNames = [...new Set(meshes.flatMap((m) => m.primitives.map((p) => p.family)))]
+  const materialNames = [
+    ...new Set(meshes.flatMap((m) => m.primitives.map((p) => p.family))),
+  ]
   const materialsJson = materialNames.map((name, index) => {
     const def = rules.materials?.[name] ?? { metallic: 0, roughness: 0.8 }
     const material = {
@@ -310,7 +357,11 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
 
   function pushView(buffer, target) {
     align4()
-    const view = { buffer: 0, byteOffset: byteLength, byteLength: buffer.length }
+    const view = {
+      buffer: 0,
+      byteOffset: byteLength,
+      byteLength: buffer.length,
+    }
     if (target) view.target = target
     bufferViews.push(view)
     chunks.push(buffer)
@@ -348,12 +399,34 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
   for (const mesh of meshes) {
     const primitives = []
     for (const primitive of mesh.primitives) {
-      const positionAccessor = addAccessor(new Float32Array(primitive.positions), 'VEC3', 5126, 34962)
-      const normalAccessor = addAccessor(new Float32Array(primitive.normals), 'VEC3', 5126, 34962)
-      const uvAccessor = addAccessor(new Float32Array(primitive.uvs), 'VEC2', 5126, 34962)
+      const positionAccessor = addAccessor(
+        new Float32Array(primitive.positions),
+        'VEC3',
+        5126,
+        34962,
+      )
+      const normalAccessor = addAccessor(
+        new Float32Array(primitive.normals),
+        'VEC3',
+        5126,
+        34962,
+      )
+      const uvAccessor = addAccessor(
+        new Float32Array(primitive.uvs),
+        'VEC2',
+        5126,
+        34962,
+      )
       const useShort = primitive.positions.length / 3 <= 65535
-      const indices = useShort ? new Uint16Array(primitive.indices) : new Uint32Array(primitive.indices)
-      const indexAccessor = addAccessor(indices, 'SCALAR', useShort ? 5123 : 5125, 34963)
+      const indices = useShort
+        ? new Uint16Array(primitive.indices)
+        : new Uint32Array(primitive.indices)
+      const indexAccessor = addAccessor(
+        indices,
+        'SCALAR',
+        useShort ? 5123 : 5125,
+        34963,
+      )
       primitives.push({
         attributes: {
           POSITION: positionAccessor,
@@ -376,18 +449,21 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
   for (const animation of bbmodel.animations ?? []) {
     const samplers = []
     const channels = []
-    for (const [groupUuid, animator] of Object.entries(animation.animators ?? {})) {
+    for (const [groupUuid, animator] of Object.entries(
+      animation.animators ?? {},
+    )) {
       const nodeIndex = nodeIndexByGroup.get(groupUuid)
       if (nodeIndex === undefined) continue
       const byChannel = new Map()
       for (const keyframe of animator.keyframes ?? []) {
-        if (!byChannel.has(keyframe.channel)) byChannel.set(keyframe.channel, [])
+        if (!byChannel.has(keyframe.channel))
+          byChannel.set(keyframe.channel, [])
         byChannel.get(keyframe.channel).push(keyframe)
       }
       for (const [channel, keyframes] of byChannel) {
         keyframes.sort((a, b) => a.time - b.time)
         const times = new Float32Array(keyframes.map((k) => k.time))
-        const base = groupOriginByUuid.get(groupUuid) ?? [0, 0, 0]
+        const base = nodes[nodeIndex]?.translation ?? [0, 0, 0]
         let values
         let path
         if (channel === 'rotation') {
@@ -411,7 +487,11 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
           continue
         }
         const input = addAccessor(times, 'SCALAR', 5126)
-        const output = addAccessor(values, path === 'rotation' ? 'VEC4' : 'VEC3', 5126)
+        const output = addAccessor(
+          values,
+          path === 'rotation' ? 'VEC4' : 'VEC3',
+          5126,
+        )
         samplers.push({ input, output, interpolation: 'LINEAR' })
         channels.push({
           sampler: samplers.length - 1,
@@ -433,7 +513,10 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
     asset: {
       generator: 'pixel-siege-weapon-export',
       version: '2.0',
-      extras: { weapon: slug, source: `public/assets/models/weapons/sources/${slug}.bbmodel` },
+      extras: {
+        weapon: slug,
+        source: `public/assets/models/weapons/sources/${slug}.bbmodel`,
+      },
     },
     samplers: [
       {
@@ -444,7 +527,9 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
       },
     ],
     materials: materialsJson.map((entry) => entry.material),
-    images: [{ name: atlasName, mimeType: 'image/png', bufferView: imageBufferView }],
+    images: [
+      { name: atlasName, mimeType: 'image/png', bufferView: imageBufferView },
+    ],
     textures: [{ sampler: 0, source: 0 }],
     accessors,
     bufferViews,
@@ -462,7 +547,10 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
     Buffer.alloc((4 - (jsonBuffer.length % 4)) % 4, 0x20),
   ])
   const binBuffer = Buffer.concat(chunks)
-  const binPadded = Buffer.concat([binBuffer, Buffer.alloc((4 - (binBuffer.length % 4)) % 4, 0)])
+  const binPadded = Buffer.concat([
+    binBuffer,
+    Buffer.alloc((4 - (binBuffer.length % 4)) % 4, 0),
+  ])
   const header = Buffer.alloc(12)
   header.writeUInt32LE(0x46546c67, 0) // glTF
   header.writeUInt32LE(2, 4)
@@ -473,7 +561,13 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
   const binHeader = Buffer.alloc(8)
   binHeader.writeUInt32LE(binPadded.length, 0)
   binHeader.writeUInt32LE(0x004e4942, 4) // BIN
-  const glb = Buffer.concat([header, jsonHeader, jsonPadded, binHeader, binPadded])
+  const glb = Buffer.concat([
+    header,
+    jsonHeader,
+    jsonPadded,
+    binHeader,
+    binPadded,
+  ])
   writeFileSync(output, glb)
   return { json, glb }
 }
