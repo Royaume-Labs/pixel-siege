@@ -433,18 +433,26 @@ function readDecorNumber(module, key, label) {
  *   central partition with a fixed door opening;
  * - `roof-plot`: four solid boxes on the roof corners (bunker, tower);
  * - `rubble`: destructible-looking rubble boxes on the floor (ruin);
- * - `column`: one remaining wall column (ruin).
+ * - `column`: one remaining wall column (ruin);
+ * - `prop-stash`: decorative props stashed along the building sides
+ *   (warehouse crates, legacy `WORLD.pendingCrates`). The module produces no
+ *   collider of its own: it emits `pendingProps` descriptors that the
+ *   generator turns into real `Prop` instances later in the legacy accessory
+ *   order.
  *
  * @param {object} definition Frozen building definition.
  * @param {import('../core/rng.js').SeededRandom} rng
  * @param {{ x: number, z: number, width: number, depth: number, height: number, id: string }} bounds
- * @returns {{ colliders: object[], modules: object[] }}
+ * @returns {{ colliders: object[], modules: object[], pendingProps: object[] }}
  */
 export function createBuildingDecor(definition, rng, bounds) {
   const { id, x, z, width, height, depth } = bounds
   const colliders = []
   const modules = []
-  if (!Array.isArray(definition.modules)) return { colliders, modules }
+  const pendingProps = []
+  if (!Array.isArray(definition.modules)) {
+    return { colliders, modules, pendingProps }
+  }
 
   for (const module of definition.modules) {
     const label = `Definition "${definition.id}" module "${module.kind}"`
@@ -743,9 +751,32 @@ export function createBuildingDecor(definition, rng, bounds) {
         modules.push({ kind: 'column', x: px, z: pz, size })
         break
       }
+      case 'prop-stash': {
+        const prop = module.prop
+        if (typeof prop !== 'string' || prop.length === 0) {
+          throw new TypeError(`${label} prop must be a non-empty string`)
+        }
+        const count = readDecorNumber(module, 'count', label)
+        const inset = readDecorNumber(module, 'inset', label)
+        const edgeInset = readDecorNumber(module, 'edgeInset', label)
+        const sideChance = readDecorNumber(module, 'sideChance', label)
+        const size = readDecorNumber(module, 'size', label)
+        for (let index = 0; index < count; index++) {
+          const px = x + rng.range(-width / 2 + inset, width / 2 - inset)
+          const pz = z + (rng.chance(sideChance) ? 1 : -1) * (depth / 2 - edgeInset)
+          pendingProps.push({
+            source: 'prop-stash',
+            definitionId: prop,
+            x: px,
+            z: pz,
+            size,
+          })
+        }
+        break
+      }
       default:
         throw new TypeError(`${label} is unknown`)
     }
   }
-  return { colliders, modules }
+  return { colliders, modules, pendingProps }
 }

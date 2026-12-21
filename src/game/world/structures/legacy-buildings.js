@@ -1,4 +1,5 @@
 import { STRUCTURE_CATEGORIES } from '../world-constants.js'
+import { LEGACY_PROP_DEFINITIONS } from './legacy-props.js'
 import { StructureRegistry } from './structure-registry.js'
 
 /**
@@ -99,7 +100,20 @@ export const LEGACY_BUILDING_DEFINITIONS = Object.freeze([
     category: STRUCTURE_CATEGORIES.BUILDING,
     dimensions: bodyDimensions(9, 8, 5),
     footprint: tileFootprint(9, 8),
-    modules: [{ kind: 'pillar', size: 0.7, offset: 0.24 }],
+    modules: [
+      { kind: 'pillar', size: 0.7, offset: 0.24 },
+      {
+        // Legacy decorative crates stashed along the warehouse sides
+        // (`WORLD.pendingCrates`, instantiated later by the accessory block).
+        kind: 'prop-stash',
+        prop: 'crate',
+        count: 2,
+        inset: 2.2,
+        edgeInset: 2.0,
+        sideChance: 0.5,
+        size: 1.4,
+      },
+    ],
     wallThickness: 0.55,
     structural: {
       // Legacy skylight bands: three strips instead of one roof slab.
@@ -296,15 +310,19 @@ export const LEGACY_BUILDING_DEFINITIONS = Object.freeze([
 ])
 
 /**
- * Create a fresh registry holding the six legacy building definitions. Every
- * call returns an independent `StructureRegistry`; the definitions are frozen
- * copies, so callers never share a registry or a mutable definition.
+ * Create a fresh registry holding the six legacy building definitions followed
+ * by the seven legacy prop definitions, in legacy pool then accessory order.
+ * Every call returns an independent `StructureRegistry`; the definitions are
+ * frozen copies, so callers never share a registry or a mutable definition.
  *
  * @returns {StructureRegistry}
  */
 export function createLegacyStructureRegistry() {
   const registry = new StructureRegistry()
   for (const definition of LEGACY_BUILDING_DEFINITIONS) {
+    registry.register(definition)
+  }
+  for (const definition of LEGACY_PROP_DEFINITIONS) {
     registry.register(definition)
   }
   return registry

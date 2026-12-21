@@ -87,15 +87,26 @@ describe('legacy building definitions', () => {
     expect(weights.reduce((total, weight) => total + weight, 0)).toBe(10)
   })
 
-  it('registers the six definitions as building definitions', () => {
+  it('registers the six building definitions then the seven prop definitions', () => {
     const registry = createLegacyStructureRegistry()
 
     expect(registry).toBeInstanceOf(StructureRegistry)
-    expect(registry.size).toBe(6)
-    expect(registry.list({ category: STRUCTURE_CATEGORIES.BUILDING })).toEqual(
-      registry.definitions,
-    )
-    expect(registry.list({ category: STRUCTURE_CATEGORIES.PROP })).toEqual([])
+    expect(registry.size).toBe(13)
+    const buildings = registry.list({ category: STRUCTURE_CATEGORIES.BUILDING })
+    const props = registry.list({ category: STRUCTURE_CATEGORIES.PROP })
+    expect(buildings.map((definition) => definition.id)).toEqual([
+      ...LEGACY_IDS,
+    ])
+    expect(props.map((definition) => definition.id)).toEqual([
+      'container',
+      'rock',
+      'tree',
+      'palisade',
+      'barrel',
+      'crate',
+      'lamp',
+    ])
+    expect(registry.definitions).toEqual([...buildings, ...props])
     for (const id of LEGACY_IDS) {
       expect(registry.has(id)).toBe(true)
       expect(registry.get(id).category).toBe(STRUCTURE_CATEGORIES.BUILDING)
@@ -216,7 +227,7 @@ describe('legacy building definitions', () => {
 
     expect(first.has('observatory')).toBe(true)
     expect(second.has('observatory')).toBe(false)
-    expect(second.size).toBe(6)
+    expect(second.size).toBe(13)
   })
 
   it('never mutates the raw definitions when registering them', () => {

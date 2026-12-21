@@ -9,6 +9,7 @@ import {
   ROOF_KINDS,
 } from './building-modules.js'
 import { readOpeningSpec } from './opening-spec.js'
+import { PropPlacer, readPropSteps } from './prop-placement.js'
 import {
   assertKnownFields,
   assertPlainObject,
@@ -48,7 +49,7 @@ const DEFAULT_BUILDING_COUNT_SPREAD = 3
  * older algorithm is refused instead of being silently rebuilt into another
  * world.
  */
-export const WORLD_GENERATOR_VERSION = 3
+export const WORLD_GENERATOR_VERSION = 4
 
 /** Fields accepted inside a definition's `generation.placement` record. */
 const PLACEMENT_FIELDS = Object.freeze([
@@ -334,19 +335,21 @@ function resolveTheme(seed, requestedTheme) {
 }
 
 /**
- * Definitions the generator draws from for a theme, as `{ definition, weight }`
- * entries in registry (registration) order: every theme-eligible building
- * definition with a positive weight. Weight-0 definitions and definitions
- * restricted to other themes never take part in a pick, so they are not part
- * of the pool.
+ * Definitions the generator uses for a theme, as `{ definition, weight }`
+ * entries in registry (registration) order: every theme-eligible building and
+ * prop definition with a positive weight. Weight-0 definitions and
+ * definitions restricted to other themes never take part, so they are not
+ * part of the pool.
+ *
+ * Buildings are picked by weight during the placement loop; props are placed
+ * after the building loop by their `generation.placement.steps` (legacy
+ * accessory block). Both live in the same pool so the world save can verify
+ * the whole pool (order and versions) in one snapshot.
  */
 function listPoolEntries(registry, themeId) {
   const theme = resolveThemeId(themeId)
   const entries = []
-  for (const definition of registry.list({
-    category: STRUCTURE_CATEGORIES.BUILDING,
-    theme: theme.id,
-  })) {
+  for (const definition of registry.list({ theme: theme.id })) {
     const weight = readWeight(definition)
     if (weight > 0) entries.push({ definition, weight })
   }
@@ -618,7 +621,14 @@ function createInstanceId(definitionId, seedHex, themeId, i0, j0) {
  * 1. building target (`rng.int(0, buildingCountSpread)`),
  * 2. per attempt: weighted definition pick (one `rng.next()`), tile width,
  *    tile depth, `i0`, `j0`, then — only when the footprint fits — the height
- *    roll, then the chest spot count and positions.
+ *    roll, the openings, the decor modules (a warehouse decor rolls its
+ *    stashed crates into `pendingProps`) and the chest spot count and
+ *    positions.
+ * 3. once the building loop is over: the legacy accessory block, replayed by
+ *    `PropPlacer` — one `rng.shuffle` of the free tiles, then every prop step
+ *    of the pool sorted by legacy `order` (containers, rocks, trees,
+ *    palisades, barrels, crates, road lamps, attached warehouse crates, plaza
+ *    lamps).
  */
 export class WorldGenerator {
   #registry
@@ -700,19 +710,32 @@ export class WorldGenerator {
     const rng = new SeededRandom(seed)
     const theme = resolveTheme(seed, options.theme)
 
-    const entries = listPoolEntries(this.#registry, theme.id).map(
-      ({ definition, weight }) => ({
+    const pool = listPoolEntries(this.#registry, theme.id)
+    const entries = pool
+      .filter(
+        ({ definition }) =>
+          definition.category === STRUCTURE_CATEGORIES.BUILDING,
+      )
+      .map(({ definition, weight }) => ({
         definition,
         weight,
         placement: readPlacement(definition),
         roof: readRoof(definition),
-      }),
-    )
+      }))
+    const propEntries = pool
+      .filter(
+        ({ definition }) => definition.category === STRUCTURE_CATEGORIES.PROP,
+      )
+      .map(({ definition }) => ({
+        definition,
+        steps: readPropSteps(definition),
+      }))
 
     const occupancy = createOccupancyGrid()
     const structures = []
     const colliders = createBorderColliders()
     const chestSpots = []
+    const pendingProps = []
     const seedHex = seed.toString(16).padStart(8, '0')
 
     const want =
@@ -818,8 +841,28 @@ export class WorldGenerator {
 
       structures.push(structure)
       chestSpots.push(...spots)
+      pendingProps.push(...decor.pendingProps)
       for (const collider of structure.colliders) colliders.push(collider)
       placed += 1
+    }
+
+    const placer = new PropPlacer({
+      occupancy,
+      rng,
+      registry: this.#registry,
+      seedHex,
+      themeId: theme.id,
+    })
+    const props = placer.placeAll(propEntries, pendingProps)
+    const environment = {}
+    for (const prop of props) {
+      structures.push(prop)
+      for (const collider of prop.colliders) colliders.push(collider)
+      if (prop.environmentKind !== null) {
+        const kind = prop.environmentKind
+        if (environment[kind] === undefined) environment[kind] = []
+        environment[kind].push(prop)
+      }
     }
 
     return {
@@ -831,6 +874,7 @@ export class WorldGenerator {
       spawn: { x: DEFAULT_SPAWN.x, z: DEFAULT_SPAWN.z },
       chestSpots,
       keyLocations: WORLD_KEY_LOCATIONS.map((location) => ({ ...location })),
+      environment,
       occupancy,
     }
   }

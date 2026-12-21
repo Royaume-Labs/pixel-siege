@@ -1,6 +1,7 @@
 import { STRUCTURE_CATEGORIES } from '../world-constants.js'
 import { Structure } from './structure.js'
 import {
+  assertKnownFields,
   assertNonEmptyString,
   assertNonNegativeNumber,
   assertPlainObject,
@@ -8,7 +9,8 @@ import {
   readRecord,
 } from './structure-config.js'
 
-const DEFAULT_COLLISION = Object.freeze({ solid: true, kind: 'prop' })
+const COLLISION_FIELDS = Object.freeze(['solid', 'kind', 'map'])
+const DEFAULT_COLLISION = Object.freeze({ solid: true, kind: 'prop', map: true })
 const DEFAULT_DESTRUCTIBILITY = Object.freeze({
   destructible: false,
   maxHp: 0,
@@ -18,6 +20,7 @@ const DEFAULT_DESTRUCTIBILITY = Object.freeze({
 function readCollision(value, label) {
   if (value === undefined || value === null) return DEFAULT_COLLISION
   assertPlainObject(value, label)
+  assertKnownFields(value, COLLISION_FIELDS, label)
   const solid = value.solid === undefined ? true : value.solid
   if (typeof solid !== 'boolean') {
     throw new TypeError(`${label} solid must be a boolean`)
@@ -26,7 +29,11 @@ function readCollision(value, label) {
     value.kind === undefined
       ? DEFAULT_COLLISION.kind
       : assertNonEmptyString(value.kind, `${label} kind`)
-  return Object.freeze({ solid, kind })
+  const map = value.map === undefined ? true : value.map
+  if (typeof map !== 'boolean') {
+    throw new TypeError(`${label} map must be a boolean`)
+  }
+  return Object.freeze({ solid, kind, map })
 }
 
 function readDestructibility(value, label) {
@@ -134,9 +141,11 @@ export class Prop extends Structure {
 
   /**
    * @param {object} config Common structure config plus the prop fields.
-   * @param {{ solid?: boolean, kind?: string }} [config.collision] Collision
-   *   properties: `solid` defaults to true, `kind` (the legacy collider kind,
-   *   e.g. `barrel`, `crate`, `prop`, `weak`) defaults to `prop`.
+   * @param {{ solid?: boolean, kind?: string, map?: boolean }} [config.collision]
+   *   Collision properties: `solid` defaults to true, `kind` (the legacy
+   *   collider kind, e.g. `barrel`, `crate`, `prop`, `weak`) defaults to
+   *   `prop`, `map` (the legacy minimap flag: whether the collider is drawn on
+   *   the minimap) defaults to true.
    * @param {object} [config.interaction] Read-only interaction metadata.
    * @param {{ destructible?: boolean, maxHp?: number, score?: number }} [config.destructibility]
    *   Destructibility metadata; a destructible prop requires a positive `maxHp`.

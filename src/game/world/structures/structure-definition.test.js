@@ -112,7 +112,7 @@ describe('createStructureDefinition', () => {
         metadata: {},
         colliders: [],
         generation: { weight: 1, themes: null, placement: {} },
-        collision: { solid: true, kind: 'prop' },
+        collision: { solid: true, kind: 'prop', map: true },
         interaction: {},
         destructibility: { destructible: false, maxHp: 0, score: 0 },
         explosive: false,
@@ -160,7 +160,7 @@ describe('createStructureDefinition', () => {
     it('keeps the prop fields of the input', () => {
       const definition = createStructureDefinition(createPropDefinition())
 
-      expect(definition.collision).toEqual({ solid: true, kind: 'barrel' })
+      expect(definition.collision).toEqual({ solid: true, kind: 'barrel', map: true })
       expect(definition.interaction).toEqual({ usable: false })
       expect(definition.destructibility).toEqual({
         destructible: true,
