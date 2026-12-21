@@ -2,13 +2,13 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 729,
-  "completed": 6,
+  "completed": 7,
   "categories": [
     {
       "code": "01",
       "name": "MODULAR ARCHITECTURE",
       "directory": "01-modular-architecture",
-      "done": 6,
+      "done": 7,
       "total": 63
     },
     {
@@ -210,7 +210,7 @@
       "category": "MODULAR ARCHITECTURE",
       "categoryCode": "01",
       "subcategory": "Foundations and floors",
-      "status": "todo",
+      "status": "done",
       "model": "01-modular-architecture/wooden-floor-panel.glb",
       "source": "01-modular-architecture/sources/wooden-floor-panel.bbmodel",
       "preview": "previews/01-modular-architecture/wooden-floor-panel.png",
