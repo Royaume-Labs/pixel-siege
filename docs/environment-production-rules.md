@@ -316,8 +316,11 @@ placeholder, a half-exported model or a preview without its verified model.
   export, source or preview is missing, unreadable or invalid stays unchecked
   and is reported by the script. Never maintain a separate manual progress
   counter.
-- The issue body previews are served from `main`; keep the branch updated and
-  merge model work before relying on a preview link in the dashboard.
+- The issue body previews are served from the production branch
+  (`agent/feat/environment-production`), as the texture catalogue issue does,
+  so the dashboard displays them as soon as the files are pushed. Keep the
+  branch updated; once the tracking PR is merged, the preview reference can be
+  moved back to `main`.
 - The session report is still posted as a comment on the tracking issue and on
   the production PR during the same session.
 

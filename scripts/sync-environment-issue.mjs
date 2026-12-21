@@ -34,7 +34,10 @@ const MODELS_DIR = join(ROOT, 'public', 'assets', 'models', 'environment')
 const MANIFEST_PATH = join(MODELS_DIR, 'manifest.json')
 const ISSUE_NUMBER = 111
 const REPO = 'Steellgold/pixel-siege'
-const PREVIEW_REF = 'main'
+// Previews are read from the production branch while the tracking PR is open,
+// like the texture catalogue issue does, so the dashboard shows them before
+// the merge.
+const PREVIEW_REF = 'agent/feat/environment-production'
 const RAW_BASE = `https://raw.githubusercontent.com/${REPO}/${PREVIEW_REF}/public/assets/models/environment/previews/`
 const BODY_PATH = `/tmp/environment-issue-${ISSUE_NUMBER}.md`
 const BODY_LIMIT = 62000 // GitHub caps issue bodies at 65536 characters
