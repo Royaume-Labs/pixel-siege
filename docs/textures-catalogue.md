@@ -25,8 +25,8 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 | CONCRETE MASONRY   | 27   | 27    |
 | WOOD               | 18   | 18    |
 | METALS             | 24   | 24    |
-| ROADS URBAN        | 12   | 21    |
-| VEGETATION         | 0    | 21    |
+| ROADS URBAN        | 21   | 21    |
+| VEGETATION         | 3    | 21    |
 | SOFT TEXTILES      | 0    | 21    |
 | INDUSTRIAL         | 0    | 16    |
 | INTERIOR           | 0    | 19    |
@@ -162,21 +162,21 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 - [x] Yellow road marking — `05-roads-urban/yellow-road-marking.png`
 - [x] Pedestrian crossing — `05-roads-urban/pedestrian-crossing.png`
 - [x] Dashed line — `05-roads-urban/dashed-line.png`
-- [ ] Solid line — `05-roads-urban/solid-line.png`
-- [ ] Concrete sidewalk — `05-roads-urban/concrete-sidewalk.png`
-- [ ] Cobblestones — `05-roads-urban/cobblestones.png`
-- [ ] Urban paving slabs — `05-roads-urban/urban-paving-slabs.png`
-- [ ] Sidewalk kerbs — `05-roads-urban/sidewalk-kerbs.png`
-- [ ] Manhole cover — `05-roads-urban/manhole-cover.png`
-- [ ] Drain grate — `05-roads-urban/drain-grate.png`
-- [ ] Parking surface — `05-roads-urban/parking-surface.png`
-- [ ] Worn road paint — `05-roads-urban/worn-road-paint.png`
+- [x] Solid line — `05-roads-urban/solid-line.png`
+- [x] Concrete sidewalk — `05-roads-urban/concrete-sidewalk.png`
+- [x] Cobblestones — `05-roads-urban/cobblestones.png`
+- [x] Urban paving slabs — `05-roads-urban/urban-paving-slabs.png`
+- [x] Sidewalk kerbs — `05-roads-urban/sidewalk-kerbs.png`
+- [x] Manhole cover — `05-roads-urban/manhole-cover.png`
+- [x] Drain grate — `05-roads-urban/drain-grate.png`
+- [x] Parking surface — `05-roads-urban/parking-surface.png`
+- [x] Worn road paint — `05-roads-urban/worn-road-paint.png`
 
 ## VEGETATION
 
-- [ ] Light green foliage — `06-vegetation/light-green-foliage.png`
-- [ ] Dark green foliage — `06-vegetation/dark-green-foliage.png`
-- [ ] Autumn foliage — `06-vegetation/autumn-foliage.png`
+- [x] Light green foliage — `06-vegetation/light-green-foliage.png`
+- [x] Dark green foliage — `06-vegetation/dark-green-foliage.png`
+- [x] Autumn foliage — `06-vegetation/autumn-foliage.png`
 - [ ] Dry foliage — `06-vegetation/dry-foliage.png`
 - [ ] Tropical foliage — `06-vegetation/tropical-foliage.png`
 - [ ] Dead foliage — `06-vegetation/dead-foliage.png`
@@ -724,3 +724,43 @@ Technical maps are not required for every texture: produce them only if the rend
     seam difference at or below the interior neighbour difference on both
     axes (checked on the exported files), and every exported pixel compared
     with the painted pattern (0 mismatch on the 12 files).
+
+- Session 12 (2026-12-21): 12 textures produced, 171 remaining. ROADS URBAN
+  complete (21/21), VEGETATION 3/21; next catalogue item: Dry foliage
+  (`06-vegetation/dry-foliage.png`).
+  - Solid line, Concrete sidewalk, Cobblestones, Urban paving slabs, Sidewalk
+    kerbs, Manhole cover, Drain grate, Parking surface, Worn road paint, Light
+    green foliage, Dark green foliage, Autumn foliage - the nine remaining
+    ROADS URBAN entries plus the first three VEGETATION entries, in catalogue
+    order.
+  - Method: same pipeline as Session 3-11 through the Blockbench MCP server
+    (`https://blockbench-mcp-bloop.gaetanhus.fr/mcp`, streamable HTTP,
+    Blockbench 5.2.4, MCP server 0.5.0) inside the session's shared instance
+    that already had another project open: `create_texture` at 128x128 px,
+    `paint_texture` with absolute pixel operations (run-length rectangles),
+    `get_texture` to read the canvas back and export its PNG, then the
+    temporary canvas removed with `execute_script` (the foreign project was
+    never touched).
+  - Recipes: Solid line = asphalt under one continuous 16 px white band along x
+    with ragged edges, clustered chips and tyre scuffs. Concrete sidewalk =
+    64x64 concrete slabs with 2 px joints, per-slab tone, bevel edge, mottling
+    and one hairline crack. Cobblestones = 8x9 jittered Worley setts with a
+    dark gap core, rounded centre highlight and darker rim. Urban paving slabs
+    = staggered 32x32 slabs with 1 px joints, per-slab tone and mottling.
+    Sidewalk kerbs = two staggered courses of long concrete blocks with a
+    chamfer highlight on the top edge, dark bottom shadow, mottling and edge
+    chips. Manhole cover = asphalt around a cast-iron circular cover: rim ring,
+    concentric grooves, a raised stud lattice, a 4-way grid centre and eight
+    rim bolts. Drain grate = asphalt around a steel frame with pitch-8 vertical
+    bars, a cross bar, bevel tones and wet glints in the slots. Parking surface
+    = asphalt with a horizontal bay line and a vertical divider line, chipped
+    paint and darker tyre-wear lanes. Worn road paint = old white paint broken
+    into irregular remnants over asphalt with scuff streaks and chipped edges.
+    Light, Dark green and Autumn foliage = 10x10 jittered Worley leaves with
+    dark gaps, per-leaf tone, centre highlight, shaded rims and fbm mottling,
+    each in its own palette (light green, deep green, muted autumn).
+  - Verification: 128x128 px, opaque RGBA PNG, 7 colours (Manhole cover and
+    Drain grate 8), wrap-around seam difference at or below the interior
+    neighbour difference on both axes (checked on the exported files after
+    rolling grid-based maps onto a matching seam), and every exported pixel
+    compared with the painted pattern (0 mismatch on the 12 files).
