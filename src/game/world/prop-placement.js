@@ -22,6 +22,16 @@ import {
  * matching pattern, so the legacy `genWorld` draw sequence (L935-977) is
  * reproduced exactly. Unknown fields throw so a typo in a definition fails
  * loudly instead of being silently dropped.
+ *
+ * Draw order contract: the free-tile list is shuffled once (`rng.shuffle`),
+ * then each step draws in `order`. A `free-spot` step draws its count once
+ * (`drawInt`) unless `rerollCount` is set: then it replays the legacy
+ * `for (i = 0; i < rng.int(min, max); i++)` and re-draws the count on every
+ * loop test (one draw per iteration plus one failing test). Per spot it draws
+ * `alongX` (`rng.chance`), `variant` (`rng.pick`), `scale`, `size`, then the
+ * companion (`chance`, `offsetX`, `offsetZ`, and `size` only when the offset
+ * stays inside `WORLD_HALF_EXTENT - margin`). A `rows` step draws `alongX`
+ * then the count per row.
  */
 
 const PLACEMENT_FIELDS = Object.freeze(['steps'])

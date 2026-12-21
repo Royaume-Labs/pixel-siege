@@ -58,9 +58,10 @@ const POOL_ENTRY_FIELDS = Object.freeze(['id', 'version'])
  *   drive the building target (`WorldGenerator.buildingCount` and
  *   `buildingCountSpread`); a world is only rebuilt with the same settings.
  *
- * The same rule applies to props: when prop definitions join the generator's
- * draw pool, they are listed in the pool (registration order, theme-eligible,
- * positive weight) and verified like the buildings.
+ * The rule covers props too: since generator version 4 the pool holds the
+ * theme-eligible building and prop definitions (registration order, positive
+ * weight), so muting, reordering, adding, removing or modifying a prop
+ * definition refuses the save exactly like a building one.
  *
  * Not wired into a game save flow yet: the game has no persistence layer
  * (no storage backend, and `Game` does not own a `World` yet). This module is
