@@ -56,8 +56,8 @@ direction of the tracker.
 - Both models share the paper and cardboard materials and the five variant
   atlases.
 - Still to verify in game: collision and wrap effect behaviour, in-game loading
-  through `AssetManager`, and the gameplay animation system that will drive the
-  clips and events.
+  through `AssetManager`, the rarity variant wiring and the gameplay animation
+  system that will drive the clips and events.
 
 ### Blockbench verification pass (2026-12-21)
 
@@ -78,3 +78,28 @@ direction of the tracker.
   rifle, while this model is 15 units long and its `fire` clip moves the root
   by `0.38` units and `4.5` degrees, so amplitudes should be raised before
   in-game playback.
+
+### Geometry and animation pass (2026-12-21)
+
+- Hand pass on the source resolves every coplanar face pair reported by
+  `check_model`: same-facing overlapping faces are now at least `0.02` unit
+  apart (0 pair under `0.02`, 13 stepped-union pairs exactly at `0.02`).
+  Receiver bolts and the left slot embed into the receiver, the cradle crossbar
+  is inset from the arms and rests inside the receiver top, the arms start on
+  the crossbar top, the paper feed strip is lifted `0.02`, the spindle rod top
+  stops `0.02` under the arm top, the barrel rings protrude `0.03` instead of
+  `0.0028`, the muzzle bore sits `0.02` in front of the brake mouth, the
+  trigger guard rear post is inset `0.02` and the trigger blade tip `0.04`.
+- The three roll paper strip segments were coincident (21 pairs); they are now
+  nested with a `0.02` step so the tail layers no longer z-fight during `spin`.
+- Animation amplitudes are raised to the weapon scale: `fire` and `tp_fire`
+  kick the root by `13` and `15` degrees and `1.1` / `1.3` unit, `equip`,
+  `unequip`, `tp_equip` and `tp_unequip` start `1.0` to `1.85` unit away from
+  the rest pose, `reload` / `tp_reload` tilt `22` / `18` degrees and dip `0.7`
+  / `0.55` unit, the plunger travel reaches `0.46` and `0.5`, the cradle opens
+  to `24` degrees. Interpolation stays linear on purpose (glTF `LINEAR`).
+- Both `.glb` files were regenerated from the fixed sources; UV orientation,
+  material families, node hierarchy and atlas pixels are unchanged.
+- Still blocked without a Blockbench session or the game: a new `check_model`
+  run, in-game loading, the animation system, unrolling in flight, collision
+  and wrapping, and the rarity variant wiring (atlases exist for both assets).
