@@ -22,7 +22,7 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 | Category           | Done | Total |
 | ------------------ | ---- | ----- |
 | TERRAIN            | 30   | 30    |
-| CONCRETE MASONRY   | 12   | 27    |
+| CONCRETE MASONRY   | 24   | 27    |
 | WOOD               | 0    | 18    |
 | METALS             | 0    | 24    |
 | ROADS URBAN        | 0    | 21    |
@@ -84,18 +84,18 @@ Statuses: `[ ]` to do · `[x]` done and verified. Variants listed separately are
 - [x] Wet concrete — `02-concrete-masonry/wet-concrete.png`
 - [x] Mossy concrete — `02-concrete-masonry/mossy-concrete.png`
 - [x] Burnt concrete — `02-concrete-masonry/burnt-concrete.png`
-- [ ] Industrial concrete — `02-concrete-masonry/industrial-concrete.png`
-- [ ] Reinforced concrete — `02-concrete-masonry/reinforced-concrete.png`
-- [ ] Cinder block — `02-concrete-masonry/cinder-block.png`
-- [ ] Red brick — `02-concrete-masonry/red-brick.png`
-- [ ] Old brick — `02-concrete-masonry/old-brick.png`
-- [ ] Destroyed brick — `02-concrete-masonry/destroyed-brick.png`
-- [ ] Painted brick — `02-concrete-masonry/painted-brick.png`
-- [ ] Building stone — `02-concrete-masonry/building-stone.png`
-- [ ] Dressed stone — `02-concrete-masonry/dressed-stone.png`
-- [ ] Old stone — `02-concrete-masonry/old-stone.png`
-- [ ] Cracked stone — `02-concrete-masonry/cracked-stone.png`
-- [ ] Mortar — `02-concrete-masonry/mortar.png`
+- [x] Industrial concrete — `02-concrete-masonry/industrial-concrete.png`
+- [x] Reinforced concrete — `02-concrete-masonry/reinforced-concrete.png`
+- [x] Cinder block — `02-concrete-masonry/cinder-block.png`
+- [x] Red brick — `02-concrete-masonry/red-brick.png`
+- [x] Old brick — `02-concrete-masonry/old-brick.png`
+- [x] Destroyed brick — `02-concrete-masonry/destroyed-brick.png`
+- [x] Painted brick — `02-concrete-masonry/painted-brick.png`
+- [x] Building stone — `02-concrete-masonry/building-stone.png`
+- [x] Dressed stone — `02-concrete-masonry/dressed-stone.png`
+- [x] Old stone — `02-concrete-masonry/old-stone.png`
+- [x] Cracked stone — `02-concrete-masonry/cracked-stone.png`
+- [x] Mortar — `02-concrete-masonry/mortar.png`
 - [ ] Wall render — `02-concrete-masonry/wall-render.png`
 - [ ] Plaster — `02-concrete-masonry/plaster.png`
 - [ ] Roughcast — `02-concrete-masonry/roughcast.png`
@@ -525,3 +525,42 @@ Technical maps are not required for every texture: produce them only if the rend
   - Verification: 128×128 px, opaque RGBA PNG, 7–8 colours, wrap-around seam
     difference at or below the interior neighbour difference on both axes, and
     every exported pixel compared with the painted pattern (0 mismatch).
+
+- Session 7 (2026-12-21): 12 textures produced, 220 remaining. CONCRETE MASONRY
+  24/27. Next catalogue item: Wall render
+  (`02-concrete-masonry/wall-render.png`).
+  - Industrial concrete, Reinforced concrete, Cinder block, Red brick, Old
+    brick, Destroyed brick, Painted brick, Building stone, Dressed stone, Old
+    stone, Cracked stone, Mortar — the next twelve CONCRETE MASONRY entries,
+    in catalogue order.
+  - Method: same pipeline as Session 3–6 through the Blockbench MCP server
+    (`https://blockbench-mcp-bloop.gaetanhus.fr/mcp`, streamable HTTP,
+    Blockbench 5.2.4, MCP server 0.5.0): `create_texture` at 128×128 px,
+    `paint_texture` with absolute pixel operations (run-length rectangles),
+    then `get_texture` to read the canvas back and export its PNG. No PNG is
+    imported into Blockbench.
+  - Recipes: Industrial concrete = dark cool-grey fbm body with broken
+    formwork grooves every 32 px, tie holes and rust staining along them.
+    Reinforced concrete = mid-grey fbm body with two broken horizontal rebar
+    bars showing through, ribbed rust-brown, with dark spall halos and pits.
+    Cinder block = two-block running bond of 32 px courses, per-block tones,
+    light aggregate flecks, cinder pits and varied mortar joints. Red brick =
+    classic running bond of 16 px courses with four red-brown brick tones,
+    dark pits and varied mortar. Old brick = same bond in weathered, desaturated
+    browns with crumbled dark faces and pale worn spots. Destroyed brick =
+    running bond with a large irregular hole plus a smaller one, dark rubble,
+    exposed brick fragments, a ragged rim and cracked neighbouring bricks.
+    Painted brick = faded cream paint over brick with mortar ghosting through
+    and peeling patches rimmed in dark, revealing red brick. Building stone =
+    irregular ashlar courses (44/40/44 px) in grey-brown with pitted
+    surfaces and darker joints. Dressed stone = neat 32 px courses, tight 1–2 px
+    joints, light cut-stone tones, chisel strokes and sparse pits. Old stone =
+    same ashlar courses with dirt wear, moss growing in the joints and on
+    blocks, and deep dark joint sections. Cracked stone = neat 32 px courses
+    crossed by a wandering main crack with three branches and chipped edges.
+    Mortar = stretched fbm render body with fine sand-grain pits, pale specks
+    and short trowel ridge strokes.
+  - Verification: 128×128 px, opaque RGBA PNG, 7 colours each, wrap-around
+    seam difference at or below the interior neighbour difference on both
+    axes, and every exported pixel compared with the painted pattern
+    (0 mismatch).
