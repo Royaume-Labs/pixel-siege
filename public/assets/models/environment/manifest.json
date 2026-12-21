@@ -2,13 +2,13 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 729,
-  "completed": 11,
+  "completed": 12,
   "categories": [
     {
       "code": "01",
       "name": "MODULAR ARCHITECTURE",
       "directory": "01-modular-architecture",
-      "done": 11,
+      "done": 12,
       "total": 63
     },
     {
@@ -270,7 +270,7 @@
       "category": "MODULAR ARCHITECTURE",
       "categoryCode": "01",
       "subcategory": "Walls and openings",
-      "status": "todo",
+      "status": "done",
       "model": "01-modular-architecture/brick-wall-segment.glb",
       "source": "01-modular-architecture/sources/brick-wall-segment.bbmodel",
       "preview": "previews/01-modular-architecture/brick-wall-segment.png",
