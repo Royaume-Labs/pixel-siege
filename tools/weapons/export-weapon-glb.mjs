@@ -171,8 +171,15 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
 
   const meshes = [] // { primitives }, filled per group node
 
-  /** Collects the mesh primitives of the cubes that belong to one group. */
+  /**
+   * Collects the mesh primitives of the cubes that belong to one group.
+   *
+   * Blockbench stores cube corners in model space while the group origin is
+   * the node pivot: vertices are emitted relative to that pivot, otherwise the
+   * node translation would offset them a second time at load.
+   */
   function buildMesh(groupName, groupUuid, cubeUuids) {
+    const origin = groupOriginByUuid.get(groupUuid) ?? [0, 0, 0]
     const byMaterial = new Map()
     for (const uuid of cubeUuids) {
       const cube = cubesByUuid.get(uuid)
@@ -195,7 +202,11 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
           const uvc = uvCorners(data.uv)
           const base = positions.length / 3
           for (let i = 0; i < 4; i += 1) {
-            positions.push(...corners[i])
+            positions.push(
+              corners[i][0] - origin[0],
+              corners[i][1] - origin[1],
+              corners[i][2] - origin[2],
+            )
             normals.push(...face.normal)
             uvs.push(round(uvc[i][0] / width, 6), round(uvc[i][1] / height, 6))
           }
