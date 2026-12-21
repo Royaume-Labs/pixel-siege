@@ -7,13 +7,12 @@ spawn, chest spots, key locations, occupancy grid). It is pure ES module logic:
 no React, no DOM, no `three`, no rendering objects. The world describes _what
 exists and what blocks movement_; the render layer decides how it looks.
 
-This document describes the code as it is on the `agent/feat/world-generation`
-branch. Task 06 is delivered in several issues: world ownership, structure
-classes, definitions, the registry, the generator, the six legacy buildings,
-world saves, the seven legacy props and their deterministic placement (#9), the
-collision query API (#10), the spawn manager (#11) and the minimap data
-exposure (#12) are all in place. Every section below describes the delivered
-code and what is kept out of scope for later tasks.
+This document describes the code as delivered by Task 06: world ownership,
+structure classes, definitions, the registry, the generator, the six legacy
+buildings, world saves, the seven legacy props and their deterministic
+placement (#9), the collision query API (#10), the spawn manager (#11) and the
+minimap data exposure (#12). Every section below describes the delivered code
+and what is kept out of scope for later tasks.
 
 Related documents:
 
@@ -632,7 +631,7 @@ The spawn point is `DEFAULT_SPAWN` `(0, 0)`.
   as-is (the full list lives in [`audit-legacy.md`](audit-legacy.md)); fixing
   one changes worlds for existing seeds and is a separate, explicit decision.
 
-### Legacy content and what is still missing
+### Legacy content and legacy parity
 
 `structures/legacy-buildings.js` holds `LEGACY_BUILDING_DEFINITIONS`, the six
 legacy building definitions as plain data transcribed from the legacy
@@ -650,7 +649,7 @@ generator places them in the legacy order and populates `world.props`,
 `world.environmentKinds` / `world.getEnvironment(kind)` and the `ACCESSORY`
 occupancy.
 
-The legacy world is fully covered on this branch: the collision query API
+The legacy world is fully covered: the collision query API
 (#10), the spawn manager and deterministic enemy spawn candidates (#11) and
 the logical minimap data (#12) are delivered.
 
@@ -669,7 +668,7 @@ material and no scene reference:
 }
 ```
 
-On this branch the generator produces these kinds: `border` (world-owned, see
+The generator produces these kinds: `border` (world-owned, see
 below), `wall` (wall segments, pillars, partitions, columns), `roof` (roof
 slabs, bands, parapets, chimneys, roof plots), `prop` (ruin rubble boxes with
 `map: true`, plus containers, rocks, trees and lamps with `map: false`),
