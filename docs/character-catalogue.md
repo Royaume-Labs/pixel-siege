@@ -4,7 +4,7 @@ Canonical production checklist of the modular character system of Pixel Siege
 3D. It is mirrored in the GitHub character production issue and follows
 `docs/character-production-rules.md`.
 
-Progress: **0 / 56 assets and 0 / 53 animations produced**, 30 / 751 checklist items ticked.
+Progress: **0 / 56 assets and 0 / 53 animations produced**, 30 / 752 checklist items ticked.
 
 A top-level item is ticked only when every applicable sub-item is ticked. A
 non-applicable sub-item is marked `N/A` with a justification, never ticked.
@@ -302,12 +302,12 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
   - [ ] Pivot and attachment point configured on the belt or vest mounts
   - [ ] Compatibility with belt, vest and torso clothing verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
-- [ ] **Strap-on harness** — `strap-on-harness`
-  - [ ] Blockbench model created and editable source saved (`strap-on-harness.bbmodel`)
-  - [ ] Geometry and art direction verified (humour accessory, harness straps and buckle)
-  - [ ] Textures created, UVs checked, materials applied (webbing and polymer distinct)
-  - [ ] Pivot and attachment point configured on the pelvis belt mount
-  - [ ] Compatibility with the belt, pants and groin protector verified (no clipping)
+- [ ] **Strap-on harness** — `strap-on`
+  - [ ] Blockbench model created and editable source saved (`strap-on.bbmodel`)
+  - [ ] Geometry and art direction verified (humour accessory, harness straps, base and shaft; shaft 0.16 m / 16 cm long, about 5 texels at 32 texels per metre)
+  - [ ] Textures created, UVs checked, materials applied (harness webbing, polymer and skin distinct)
+  - [ ] Pivot and attachment point configured on the pelvis bone, belt mount
+  - [ ] Compatibility with torso clothing, pants and the other belt accessories verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 
 ### 9. Tactical gear and accessories
