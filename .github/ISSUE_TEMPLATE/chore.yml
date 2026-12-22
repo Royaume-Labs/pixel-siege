@@ -1,0 +1,17 @@
+name: Chore
+description: Tooling, config or housekeeping
+title: "[Chore] chore(scope): short description"
+labels: ["type:chore", "order:free", "priority:p2"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+    validations:
+      required: true
