@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 210,
+  "completed": 214,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 20,
+      "done": 24,
       "total": 92
     },
     {
@@ -2520,7 +2520,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/restaurant-kitchen-shell.glb",
       "source": "04-interiors/sources/restaurant-kitchen-shell.bbmodel",
       "preview": "previews/04-interiors/restaurant-kitchen-shell.png",
@@ -2532,7 +2532,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/locker-room-shell.glb",
       "source": "04-interiors/sources/locker-room-shell.bbmodel",
       "preview": "previews/04-interiors/locker-room-shell.png",
@@ -2544,7 +2544,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Corridors and circulation",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/corridor-segment.glb",
       "source": "04-interiors/sources/corridor-segment.bbmodel",
       "preview": "previews/04-interiors/corridor-segment.png",
@@ -2556,7 +2556,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Corridors and circulation",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/corridor-corner.glb",
       "source": "04-interiors/sources/corridor-corner.bbmodel",
       "preview": "previews/04-interiors/corridor-corner.png",

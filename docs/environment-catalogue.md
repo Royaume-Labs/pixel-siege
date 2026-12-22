@@ -40,7 +40,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
-| 04. INTERIORS                                   | 20   | 92    | 21.7%    |
+| 04. INTERIORS                                   | 24   | 92    | 26.1%    |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
@@ -306,13 +306,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Cafe interior shell — `04-interiors/cafe-interior-shell.glb` — Cafe dining room module
 - [x] Warehouse interior bay — `04-interiors/warehouse-interior-bay.glb` — Open industrial hall interior bay
 - [x] Hangar interior bay — `04-interiors/hangar-interior-bay.glb` — Wide aircraft hangar interior bay
-- [ ] Restaurant kitchen shell — `04-interiors/restaurant-kitchen-shell.glb` — Professional kitchen room module with extraction hood footprint
-- [ ] Locker room shell — `04-interiors/locker-room-shell.glb` — Changing room module with bench and locker footprint
+- [x] Restaurant kitchen shell — `04-interiors/restaurant-kitchen-shell.glb` — Professional kitchen room module with extraction hood footprint
+- [x] Locker room shell — `04-interiors/locker-room-shell.glb` — Changing room module with bench and locker footprint
 
 ### Corridors and circulation
 
-- [ ] Corridor segment — `04-interiors/corridor-segment.glb` — Straight interior corridor module
-- [ ] Corridor corner — `04-interiors/corridor-corner.glb` — L-shaped corridor junction module
+- [x] Corridor segment — `04-interiors/corridor-segment.glb` — Straight interior corridor module
+- [x] Corridor corner — `04-interiors/corridor-corner.glb` — L-shaped corridor junction module
 - [ ] Corridor T-junction — `04-interiors/corridor-t-junction.glb` — T-shaped corridor junction module
 - [ ] Stairwell module — `04-interiors/stairwell-module.glb` — Enclosed stairwell interior module
 - [ ] Elevator shaft module — `04-interiors/elevator-shaft-module.glb` — Interior elevator shaft module
