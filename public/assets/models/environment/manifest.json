@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 234,
+  "completed": 238,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 44,
+      "done": 48,
       "total": 92
     },
     {
@@ -2808,7 +2808,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/utility-room-shell.glb",
       "source": "04-interiors/sources/utility-room-shell.bbmodel",
       "preview": "previews/04-interiors/utility-room-shell.png",
@@ -2820,7 +2820,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/pantry-shell.glb",
       "source": "04-interiors/sources/pantry-shell.bbmodel",
       "preview": "previews/04-interiors/pantry-shell.png",
@@ -2832,7 +2832,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/nursery-shell.glb",
       "source": "04-interiors/sources/nursery-shell.bbmodel",
       "preview": "previews/04-interiors/nursery-shell.png",
@@ -2844,7 +2844,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/home-office-shell.glb",
       "source": "04-interiors/sources/home-office-shell.bbmodel",
       "preview": "previews/04-interiors/home-office-shell.png",

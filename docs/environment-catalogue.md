@@ -40,7 +40,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
-| 04. INTERIORS                                   | 44   | 92    | 47.8%    |
+| 04. INTERIORS                                   | 48   | 92    | 52.2%    |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
@@ -339,10 +339,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Hallway shell — `04-interiors/hallway-shell.glb` — Entry corridor of a home
 - [x] Garage interior shell — `04-interiors/garage-interior-shell.glb` — Home garage room
-- [ ] Utility room shell — `04-interiors/utility-room-shell.glb` — Boiler and laundry room
-- [ ] Pantry shell — `04-interiors/pantry-shell.glb` — Small food storage room
-- [ ] Nursery shell — `04-interiors/nursery-shell.glb` — Baby room
-- [ ] Home office shell — `04-interiors/home-office-shell.glb` — Study room
+- [x] Utility room shell — `04-interiors/utility-room-shell.glb` — Boiler and laundry room
+- [x] Pantry shell — `04-interiors/pantry-shell.glb` — Small food storage room
+- [x] Nursery shell — `04-interiors/nursery-shell.glb` — Baby room
+- [x] Home office shell — `04-interiors/home-office-shell.glb` — Study room
 - [ ] Dining room shell — `04-interiors/dining-room-shell.glb` — Separate dining room
 - [ ] Open-plan loft shell — `04-interiors/open-plan-loft-shell.glb` — Large open apartment room
 - [ ] Studio apartment shell — `04-interiors/studio-apartment-shell.glb` — Single-room flat
