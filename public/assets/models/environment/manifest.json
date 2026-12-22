@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2807,
-  "completed": 115,
+  "completed": 116,
   "categories": [
     {
       "code": "01",
@@ -15,7 +15,7 @@
       "code": "02",
       "name": "BUILDINGS — RESIDENTIAL & CIVIC",
       "directory": "02-buildings-residential-civic",
-      "done": 33,
+      "done": 34,
       "total": 51
     },
     {
@@ -1443,7 +1443,7 @@
       "category": "BUILDINGS — RESIDENTIAL & CIVIC",
       "categoryCode": "02",
       "subcategory": "Civic and commercial",
-      "status": "todo",
+      "status": "done",
       "model": "02-buildings-residential-civic/chapel.glb",
       "source": "02-buildings-residential-civic/sources/chapel.bbmodel",
       "preview": "previews/02-buildings-residential-civic/chapel.png",
