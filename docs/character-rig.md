@@ -205,9 +205,20 @@ Each region mesh is split into one primitive per material. Region meshes are fou
 
 35 clips of section 16 of `docs/character-catalogue.md` are authored on this rig in
 `tools/character/character-clips.mjs` and merged into `character-base.glb` by the exporter, next to
-the 7 `pose_hand_*` presets of the `.bbmodel` (42 clips in the export). Blockbench's animation
-editor was unreachable while they were produced, so the clips live in code and the catalogue items
-stay unticked until they are reviewed in engine.
+the 7 `pose_hand_*` presets of the `.bbmodel` (42 clips). Blockbench's animation editor was
+unreachable while they were produced, so they live in code.
+
+Batch 2 (idle transitions, 12 clips) is authored in Blockbench through the MCP and stored in
+`character-base.glb` via the `.bbmodel` itself: `anim-idle-standing-to-crouched` (0.5 s),
+`anim-idle-standing-to-prone` (0.67 s), `anim-idle-standing-to-post-action` (0.33 s),
+`anim-idle-crouched-to-standing` (0.42 s), `anim-idle-crouched-to-prone` (0.5 s),
+`anim-idle-crouched-to-post-action` (0.42 s), `anim-idle-prone-to-standing` (0.75 s),
+`anim-idle-prone-to-crouched` (0.5 s), `anim-idle-prone-to-post-action` (0.75 s),
+`anim-idle-post-action-to-standing` (0.33 s), `anim-idle-post-action-to-crouched` (0.5 s),
+`anim-idle-post-action-to-prone` (0.67 s). The export now carries 54 clips (7 `pose_hand_*` + 35 in
+code + 12 in the `.bbmodel`). Every idle transition is a one-shot clip whose first key equals the
+idle loop it leaves and whose last key equals the idle loop it enters, on a 24 fps grid, with
+anticipation/settle keys in between.
 
 | Group        | Clips                                                                                                                                        |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
