@@ -4,7 +4,7 @@ Canonical production checklist of the modular character system of Pixel Siege
 3D. It is mirrored in the GitHub character production issue and follows
 `docs/character-production-rules.md`.
 
-Progress: **0 / 86 assets and 0 / 53 animations produced**, 30 / 962 checklist items ticked.
+Progress: **1 / 86 assets and 0 / 53 animations produced**, 35 / 962 checklist items ticked.
 
 A top-level item is ticked only when every applicable sub-item is ticked. A
 non-applicable sub-item is marked `N/A` with a justification, never ticked.
@@ -21,8 +21,15 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 > `character-base.png` exists.
 > Still open: silhouette validation at gameplay distance, in-browser
 > verification, `character-tps` for other players and animation clips,
-> equipment assets, texture variants, customization system and the remaining
+> texture variants, customization system and the remaining
 > integration items. See the GitHub issue for the detailed status.
+>
+> Status 2026-12-22: first equipment asset delivered, `balaclava` (section 2,
+> slot `face`, mount `attach_head`): Blockbench source, `.glb` export, knit
+> textures, preview and slot registration (`character-slots.js`,
+> `character-equipment.js`, `asset-registry.js`). In-game FPS/TPS verification
+> stays open until an equipment runtime mounts models on the character rig.
+> See `docs/character-balaclava.md`.
 
 ### 1. Character foundation
 
@@ -61,11 +68,11 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 ### 2. Head and facial elements
 
 - [ ] **Balaclava** — `balaclava`
-  - [ ] Blockbench model created and editable source saved (`balaclava.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the head
-  - [ ] Compatibility with the base head, helmets and glasses verified (no clipping)
+  - [x] Blockbench model created and editable source saved (`balaclava.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the head
+  - [x] Compatibility with the base head, helmets and glasses verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Tactical face mask** — `face-mask`
   - [ ] Blockbench model created and editable source saved (`face-mask.bbmodel`)
