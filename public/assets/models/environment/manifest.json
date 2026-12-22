@@ -2,13 +2,13 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 770,
-  "completed": 30,
+  "completed": 31,
   "categories": [
     {
       "code": "01",
       "name": "MODULAR ARCHITECTURE",
       "directory": "01-modular-architecture",
-      "done": 27,
+      "done": 28,
       "total": 66
     },
     {
@@ -462,7 +462,7 @@
       "category": "MODULAR ARCHITECTURE",
       "categoryCode": "01",
       "subcategory": "Walls and openings",
-      "status": "todo",
+      "status": "done",
       "model": "01-modular-architecture/interior-partition-with-doorway.glb",
       "source": "01-modular-architecture/sources/interior-partition-with-doorway.bbmodel",
       "preview": "previews/01-modular-architecture/interior-partition-with-doorway.png",
