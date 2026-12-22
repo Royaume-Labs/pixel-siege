@@ -47,8 +47,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 153  | 154   | 99.4%    |
-| 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
+| 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
+| 12. STREET FURNITURE & SIGNAGE                  | 3    | 97    | 3.1%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
@@ -1002,15 +1002,15 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Windsock — `11-infrastructure/windsock.glb` — wind direction indicator
 - [x] Heliport platform — `11-infrastructure/heliport-platform.glb` — rooftop landing pad
 - [x] Harbour quay wall — `11-infrastructure/harbour-quay-wall.glb` — port side wall
-- [ ] Container stack — `11-infrastructure/container-stack.glb` — stacked shipping containers
+- [x] Container stack — `11-infrastructure/container-stack.glb` — stacked shipping containers
 
 ## 12. STREET FURNITURE & SIGNAGE
 
 ### Lighting and signals
 
-- [ ] Streetlight — `12-street-furniture-signage/streetlight.glb` — Single-arm street lamp post
-- [ ] Double streetlight — `12-street-furniture-signage/double-streetlight.glb` — Twin-arm street lamp post
-- [ ] Decorative lamppost — `12-street-furniture-signage/decorative-lamppost.glb` — Ornate town lamppost
+- [x] Streetlight — `12-street-furniture-signage/streetlight.glb` — Single-arm street lamp post
+- [x] Double streetlight — `12-street-furniture-signage/double-streetlight.glb` — Twin-arm street lamp post
+- [x] Decorative lamppost — `12-street-furniture-signage/decorative-lamppost.glb` — Ornate town lamppost
 - [ ] Traffic light — `12-street-furniture-signage/traffic-light.glb` — Three-aspect traffic signal post
 - [ ] Town clock — `12-street-furniture-signage/town-clock.glb` — Freestanding street clock
 

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 766,
+  "completed": 770,
   "categories": [
     {
       "code": "01",
@@ -78,14 +78,14 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 153,
+      "done": 154,
       "total": 154
     },
     {
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 0,
+      "done": 3,
       "total": 97
     },
     {
@@ -9300,7 +9300,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/container-stack.glb",
       "source": "11-infrastructure/sources/container-stack.bbmodel",
       "preview": "previews/11-infrastructure/container-stack.png",
@@ -9312,7 +9312,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Lighting and signals",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/streetlight.glb",
       "source": "12-street-furniture-signage/sources/streetlight.bbmodel",
       "preview": "previews/12-street-furniture-signage/streetlight.png",
@@ -9324,7 +9324,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Lighting and signals",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/double-streetlight.glb",
       "source": "12-street-furniture-signage/sources/double-streetlight.bbmodel",
       "preview": "previews/12-street-furniture-signage/double-streetlight.png",
@@ -9336,7 +9336,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Lighting and signals",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/decorative-lamppost.glb",
       "source": "12-street-furniture-signage/sources/decorative-lamppost.bbmodel",
       "preview": "previews/12-street-furniture-signage/decorative-lamppost.png",
