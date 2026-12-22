@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 136  | 154   | 88.3%    |
+| 10. VEHICLES — CIVILIAN                         | 140  | 154   | 90.9%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -812,10 +812,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Lifeboat — `10-vehicles-civilian/lifeboat.glb` — rescue boat
 - [x] Canoe — `10-vehicles-civilian/canoe.glb` — paddle canoe
 - [x] Kayak — `10-vehicles-civilian/kayak.glb` — paddle kayak
-- [ ] Paddle boat — `10-vehicles-civilian/paddle-boat.glb` — pedal leisure boat
-- [ ] Barge — `10-vehicles-civilian/barge.glb` — river cargo barge
-- [ ] Dredger — `10-vehicles-civilian/dredger.glb` — dredging ship
-- [ ] Submarine — `10-vehicles-civilian/submarine.glb` — military or civilian sub (hull only)
+- [x] Paddle boat — `10-vehicles-civilian/paddle-boat.glb` — pedal leisure boat
+- [x] Barge — `10-vehicles-civilian/barge.glb` — river cargo barge
+- [x] Dredger — `10-vehicles-civilian/dredger.glb` — dredging ship
+- [x] Submarine — `10-vehicles-civilian/submarine.glb` — military or civilian sub (hull only)
 - [ ] Cable car cabin — `10-vehicles-civilian/cable-car-cabin.glb` — ski or city gondola
 - [ ] Funicular car — `10-vehicles-civilian/funicular-car.glb` — hill railway car
 - [ ] Monorail car — `10-vehicles-civilian/monorail-car.glb` — elevated train car

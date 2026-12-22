@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 598,
+  "completed": 602,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 136,
+      "done": 140,
       "total": 154
     },
     {
@@ -7224,7 +7224,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/paddle-boat.glb",
       "source": "10-vehicles-civilian/sources/paddle-boat.bbmodel",
       "preview": "previews/10-vehicles-civilian/paddle-boat.png",
@@ -7236,7 +7236,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/barge.glb",
       "source": "10-vehicles-civilian/sources/barge.bbmodel",
       "preview": "previews/10-vehicles-civilian/barge.png",
@@ -7248,7 +7248,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/dredger.glb",
       "source": "10-vehicles-civilian/sources/dredger.bbmodel",
       "preview": "previews/10-vehicles-civilian/dredger.png",
@@ -7260,7 +7260,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/submarine.glb",
       "source": "10-vehicles-civilian/sources/submarine.bbmodel",
       "preview": "previews/10-vehicles-civilian/submarine.png",
