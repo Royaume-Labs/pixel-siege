@@ -591,7 +591,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Detachable magazine animation (remove, grab, insert) verified
 - [ ] **22. Magnum revolver** — `magnum-revolver` — Six-shot revolver: heavy damage per round, slow reload
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (96 cubes, 15 groups), 5 atlases 128x128 (blued painted frame and ventilated-rib barrel, polished steel six-shot cylinder and crane, walnut grip panels, rubber backstrap and grooves, brass medallions and cartridge noses, amber/red emissive sight inserts), materials rules, six-shot magnum revolver with a full underlug over the ejector rod, fluted cylinder with six chambers and brass round noses, crane-swing cylinder and ejector rod stroke on the reload, hammer cocks and drops and the cylinder advances on the fire, cylinder latch worked by the left hand on equip/reload/inspect, semi-adjustable rear sight and red ramp front sight, ejected brass casing on the fire clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created

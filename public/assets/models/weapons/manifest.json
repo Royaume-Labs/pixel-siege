@@ -469,12 +469,12 @@
       "slug": "magnum-revolver",
       "section": "F",
       "role": "Six-shot revolver: heavy damage per round, slow reload",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/magnum-revolver.glb",
       "source": "public/assets/models/weapons/sources/magnum-revolver.bbmodel",
       "textures": "public/assets/textures/weapons/magnum-revolver/magnum-revolver.png",
       "preview": "public/assets/models/weapons/previews/magnum-revolver.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
