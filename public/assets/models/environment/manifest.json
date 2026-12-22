@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 482,
+  "completed": 486,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 20,
+      "done": 24,
       "total": 154
     },
     {
@@ -5820,7 +5820,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Commercial transport",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/garbage-truck.glb",
       "source": "10-vehicles-civilian/sources/garbage-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/garbage-truck.png",
@@ -5832,7 +5832,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Commercial transport",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/flatbed-truck.glb",
       "source": "10-vehicles-civilian/sources/flatbed-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/flatbed-truck.png",
@@ -5844,7 +5844,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Commercial transport",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/city-bus.glb",
       "source": "10-vehicles-civilian/sources/city-bus.bbmodel",
       "preview": "previews/10-vehicles-civilian/city-bus.png",
@@ -5856,7 +5856,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Commercial transport",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/school-bus.glb",
       "source": "10-vehicles-civilian/sources/school-bus.bbmodel",
       "preview": "previews/10-vehicles-civilian/school-bus.png",
