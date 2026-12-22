@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1006,
+  "completed": 1010,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 151,
+      "done": 155,
       "total": 211
     },
     {
@@ -12288,7 +12288,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/dish-set-stack.glb",
       "source": "13-furniture/sources/dish-set-stack.bbmodel",
       "preview": "previews/13-furniture/dish-set-stack.png",
@@ -12300,7 +12300,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/cutlery-tray.glb",
       "source": "13-furniture/sources/cutlery-tray.bbmodel",
       "preview": "previews/13-furniture/cutlery-tray.png",
@@ -12312,7 +12312,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/spice-rack.glb",
       "source": "13-furniture/sources/spice-rack.bbmodel",
       "preview": "previews/13-furniture/spice-rack.png",
@@ -12324,7 +12324,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/bread-bin.glb",
       "source": "13-furniture/sources/bread-bin.bbmodel",
       "preview": "previews/13-furniture/bread-bin.png",
