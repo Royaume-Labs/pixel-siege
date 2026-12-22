@@ -40,7 +40,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
-| 04. INTERIORS                                   | 56   | 92    | 60.9%    |
+| 04. INTERIORS                                   | 60   | 92    | 65.2%    |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
@@ -351,10 +351,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Open-plan office shell — `04-interiors/open-plan-office-shell.glb` — Cubicle-based work floor
 - [x] Break room shell — `04-interiors/break-room-shell.glb` — Staff kitchenette and tables
 - [x] Restroom shell — `04-interiors/restroom-shell.glb` — Public bathroom room
-- [ ] Janitor closet shell — `04-interiors/janitor-closet-shell.glb` — Cleaning supplies room
-- [ ] Archive room shell — `04-interiors/archive-room-shell.glb` — Rows of shelving
-- [ ] Boardroom shell — `04-interiors/boardroom-shell.glb` — Executive meeting room
-- [ ] Interrogation room shell — `04-interiors/interrogation-room-shell.glb` — Bare room for police
+- [x] Janitor closet shell — `04-interiors/janitor-closet-shell.glb` — Cleaning supplies room
+- [x] Archive room shell — `04-interiors/archive-room-shell.glb` — Rows of shelving
+- [x] Boardroom shell — `04-interiors/boardroom-shell.glb` — Executive meeting room
+- [x] Interrogation room shell — `04-interiors/interrogation-room-shell.glb` — Bare room for police
 - [ ] Evidence room shell — `04-interiors/evidence-room-shell.glb` — Cage shelving storage
 - [ ] Briefing room shell — `04-interiors/briefing-room-shell.glb` — Military or police briefing hall
 - [ ] Operating theatre shell — `04-interiors/operating-theatre-shell.glb` — Surgical room

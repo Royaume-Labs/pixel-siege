@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 246,
+  "completed": 250,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 56,
+      "done": 60,
       "total": 92
     },
     {
@@ -2952,7 +2952,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/janitor-closet-shell.glb",
       "source": "04-interiors/sources/janitor-closet-shell.bbmodel",
       "preview": "previews/04-interiors/janitor-closet-shell.png",
@@ -2964,7 +2964,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/archive-room-shell.glb",
       "source": "04-interiors/sources/archive-room-shell.bbmodel",
       "preview": "previews/04-interiors/archive-room-shell.png",
@@ -2976,7 +2976,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/boardroom-shell.glb",
       "source": "04-interiors/sources/boardroom-shell.bbmodel",
       "preview": "previews/04-interiors/boardroom-shell.png",
@@ -2988,7 +2988,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/interrogation-room-shell.glb",
       "source": "04-interiors/sources/interrogation-room-shell.bbmodel",
       "preview": "previews/04-interiors/interrogation-room-shell.png",
