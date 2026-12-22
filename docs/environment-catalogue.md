@@ -41,7 +41,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
-| 05. VEGETATION — TREES & SHRUBS                 | 12   | 41    | 29.3%    |
+| 05. VEGETATION — TREES & SHRUBS                 | 16   | 41    | 39.0%    |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
@@ -416,10 +416,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Conifer trees
 
 - [x] Pine tree — `05-vegetation-trees/pine-tree.glb` — Tall pine for forests and hills
-- [ ] Tall pine — `05-vegetation-trees/tall-pine.glb` — Very tall pine silhouette for skyline layers
-- [ ] Spruce tree — `05-vegetation-trees/spruce-tree.glb` — Dense conical spruce for cold maps
-- [ ] Fir tree — `05-vegetation-trees/fir-tree.glb` — Layered fir for mountain forests
-- [ ] Larch tree — `05-vegetation-trees/larch-tree.glb` — Light-needle larch for alpine woods
+- [x] Tall pine — `05-vegetation-trees/tall-pine.glb` — Very tall pine silhouette for skyline layers
+- [x] Spruce tree — `05-vegetation-trees/spruce-tree.glb` — Dense conical spruce for cold maps
+- [x] Fir tree — `05-vegetation-trees/fir-tree.glb` — Layered fir for mountain forests
+- [x] Larch tree — `05-vegetation-trees/larch-tree.glb` — Light-needle larch for alpine woods
 - [ ] Conifer sapling — `05-vegetation-trees/conifer-sapling.glb` — Young conifer for forest floors
 - [ ] Cypress tree — `05-vegetation-trees/cypress-tree.glb` — Tall narrow cypress for Mediterranean and cemetery maps
 

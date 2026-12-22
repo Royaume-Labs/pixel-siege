@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 294,
+  "completed": 298,
   "categories": [
     {
       "code": "01",
@@ -36,7 +36,7 @@
       "code": "05",
       "name": "VEGETATION — TREES & SHRUBS",
       "directory": "05-vegetation-trees",
-      "done": 12,
+      "done": 16,
       "total": 41
     },
     {
@@ -3528,7 +3528,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Conifer trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/tall-pine.glb",
       "source": "05-vegetation-trees/sources/tall-pine.bbmodel",
       "preview": "previews/05-vegetation-trees/tall-pine.png",
@@ -3540,7 +3540,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Conifer trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/spruce-tree.glb",
       "source": "05-vegetation-trees/sources/spruce-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/spruce-tree.png",
@@ -3552,7 +3552,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Conifer trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/fir-tree.glb",
       "source": "05-vegetation-trees/sources/fir-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/fir-tree.png",
@@ -3564,7 +3564,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Conifer trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/larch-tree.glb",
       "source": "05-vegetation-trees/sources/larch-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/larch-tree.png",
