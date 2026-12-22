@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 238,
+  "completed": 242,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 48,
+      "done": 52,
       "total": 92
     },
     {
@@ -2856,7 +2856,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/dining-room-shell.glb",
       "source": "04-interiors/sources/dining-room-shell.bbmodel",
       "preview": "previews/04-interiors/dining-room-shell.png",
@@ -2868,7 +2868,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/open-plan-loft-shell.glb",
       "source": "04-interiors/sources/open-plan-loft-shell.bbmodel",
       "preview": "previews/04-interiors/open-plan-loft-shell.png",
@@ -2880,7 +2880,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/studio-apartment-shell.glb",
       "source": "04-interiors/sources/studio-apartment-shell.bbmodel",
       "preview": "previews/04-interiors/studio-apartment-shell.png",
@@ -2892,7 +2892,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/penthouse-suite-shell.glb",
       "source": "04-interiors/sources/penthouse-suite-shell.bbmodel",
       "preview": "previews/04-interiors/penthouse-suite-shell.png",

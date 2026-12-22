@@ -40,7 +40,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
-| 04. INTERIORS                                   | 48   | 92    | 52.2%    |
+| 04. INTERIORS                                   | 52   | 92    | 56.5%    |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
@@ -343,10 +343,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Pantry shell — `04-interiors/pantry-shell.glb` — Small food storage room
 - [x] Nursery shell — `04-interiors/nursery-shell.glb` — Baby room
 - [x] Home office shell — `04-interiors/home-office-shell.glb` — Study room
-- [ ] Dining room shell — `04-interiors/dining-room-shell.glb` — Separate dining room
-- [ ] Open-plan loft shell — `04-interiors/open-plan-loft-shell.glb` — Large open apartment room
-- [ ] Studio apartment shell — `04-interiors/studio-apartment-shell.glb` — Single-room flat
-- [ ] Penthouse suite shell — `04-interiors/penthouse-suite-shell.glb` — Luxury top-floor flat
+- [x] Dining room shell — `04-interiors/dining-room-shell.glb` — Separate dining room
+- [x] Open-plan loft shell — `04-interiors/open-plan-loft-shell.glb` — Large open apartment room
+- [x] Studio apartment shell — `04-interiors/studio-apartment-shell.glb` — Single-room flat
+- [x] Penthouse suite shell — `04-interiors/penthouse-suite-shell.glb` — Luxury top-floor flat
 - [ ] Reception hall shell — `04-interiors/reception-hall-shell.glb` — Office or hotel lobby
 - [ ] Open-plan office shell — `04-interiors/open-plan-office-shell.glb` — Cubicle-based work floor
 - [ ] Break room shell — `04-interiors/break-room-shell.glb` — Staff kitchenette and tables
