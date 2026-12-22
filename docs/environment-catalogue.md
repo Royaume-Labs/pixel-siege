@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 23   | 211   | 10.9%    |
+| 13. FURNITURE                                   | 27   | 211   | 12.8%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1136,10 +1136,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Bunk bed — `13-furniture/bunk-bed.glb` — Two-tier metal bunk bed
 - [x] Single bed — `13-furniture/single-bed.glb` — Standard single bed frame
 - [x] Medical bed — `13-furniture/medical-bed.glb` — Adjustable hospital bed
-- [ ] Camp cot — `13-furniture/camp-cot.glb` — Folding canvas camp cot
-- [ ] Wardrobe — `13-furniture/wardrobe.glb` — Tall wooden wardrobe
-- [ ] Metal locker — `13-furniture/metal-locker.glb` — Steel locker with vents
-- [ ] Filing cabinet — `13-furniture/filing-cabinet.glb` — Four-drawer office filing cabinet
+- [x] Camp cot — `13-furniture/camp-cot.glb` — Folding canvas camp cot
+- [x] Wardrobe — `13-furniture/wardrobe.glb` — Tall wooden wardrobe
+- [x] Metal locker — `13-furniture/metal-locker.glb` — Steel locker with vents
+- [x] Filing cabinet — `13-furniture/filing-cabinet.glb` — Four-drawer office filing cabinet
 - [ ] Bookshelf — `13-furniture/bookshelf.glb` — Tall wooden bookshelf
 - [ ] Shelf unit — `13-furniture/shelf-unit.glb` — Open metal shelf unit
 - [ ] Display cabinet — `13-furniture/display-cabinet.glb` — Glazed display cabinet

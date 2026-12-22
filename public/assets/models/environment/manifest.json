@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 878,
+  "completed": 882,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 23,
+      "done": 27,
       "total": 211
     },
     {
@@ -10644,7 +10644,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Beds and storage",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/camp-cot.glb",
       "source": "13-furniture/sources/camp-cot.bbmodel",
       "preview": "previews/13-furniture/camp-cot.png",
@@ -10656,7 +10656,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Beds and storage",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/wardrobe.glb",
       "source": "13-furniture/sources/wardrobe.bbmodel",
       "preview": "previews/13-furniture/wardrobe.png",
@@ -10668,7 +10668,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Beds and storage",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/metal-locker.glb",
       "source": "13-furniture/sources/metal-locker.bbmodel",
       "preview": "previews/13-furniture/metal-locker.png",
@@ -10680,7 +10680,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Beds and storage",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/filing-cabinet.glb",
       "source": "13-furniture/sources/filing-cabinet.bbmodel",
       "preview": "previews/13-furniture/filing-cabinet.png",
