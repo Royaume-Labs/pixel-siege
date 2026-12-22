@@ -4,7 +4,7 @@ Canonical production checklist of the modular character system of Pixel Siege
 3D. It is mirrored in the GitHub character production issue and follows
 `docs/character-production-rules.md`.
 
-Progress: **6 / 86 assets and 0 / 53 animations produced**, 60 / 962 checklist items ticked.
+Progress: **7 / 86 assets and 0 / 53 animations produced**, 65 / 962 checklist items ticked.
 
 A top-level item is ticked only when every applicable sub-item is ticked. A
 non-applicable sub-item is marked `N/A` with a justification, never ticked.
@@ -66,6 +66,15 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 > (`conflictsWith` the balaclava, the face mask, the head gear and the
 > shemagh); FPS/TPS verification stays open for the same runtime reason. See
 > `docs/character-gas-mask.md`.
+>
+> Status 2026-12-22: `military-helmet` (section 3, slot `head`, mount
+> `attach_head`) delivered the same day: stacked olive ballistic shell with an
+> edge band and goggle strap panels, front accessory shroud with a steel
+> dovetail slot, chinstrap harness with polymer buckles and steel hardware,
+> foam chin cup and nape pads; Blockbench source, `.glb`, six textures,
+> preview and slot registration (`conflictsWith` the goggles, the headset, the
+> night vision goggles and the gas mask); FPS/TPS verification stays open for
+> the same runtime reason. See `docs/character-military-helmet.md`.
 
 ### 1. Character foundation
 
@@ -163,11 +172,11 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 ### 3. Helmets and head accessories
 
 - [ ] **Military helmet** — `military-helmet`
-  - [ ] Blockbench model created and editable source saved (`military-helmet.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the head bone
-  - [ ] Compatibility with the base head and face elements verified (no clipping)
+  - [x] Blockbench model created and editable source saved (`military-helmet.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the head bone
+  - [x] Compatibility with the base head and face elements verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Tactical helmet with rails** — `tactical-helmet`
   - [ ] Blockbench model created and editable source saved (`tactical-helmet.bbmodel`)

@@ -266,4 +266,69 @@ describe('character equipment catalogue', () => {
       'equipment "gas-mask" conflicts with equipped equipment "shemagh"',
     ])
   })
+
+  it('registers the military helmet in the head slot on the head mount', () => {
+    const helmet = getCharacterEquipment('military-helmet')
+
+    expect(helmet).toMatchObject({
+      id: 'military-helmet',
+      assetId: 'CHARACTER_MILITARY_HELMET',
+      slot: 'head',
+      attachPoint: 'attach_head',
+      model: 'models/character/military-helmet.glb',
+      materials: [
+        'shell_olive',
+        'band_olive',
+        'strap_webbing',
+        'polymer_dark',
+        'metal_steel',
+        'liner_foam',
+      ],
+      variants: [],
+      conflictsWith: [
+        'tactical-goggles',
+        'tactical-headset',
+        'night-vision-goggles',
+        'gas-mask',
+      ],
+    })
+    expect(Object.isFrozen(helmet)).toBe(true)
+  })
+
+  it('wears the military helmet over the fabric face covers and the shemagh', () => {
+    expect(validateEquipmentLoadout({ head: 'military-helmet' })).toEqual([])
+    expect(
+      validateEquipmentLoadout({
+        face: 'balaclava',
+        head: 'military-helmet',
+        neck: 'shemagh',
+      }),
+    ).toEqual([])
+    expect(
+      validateEquipmentLoadout({
+        face: 'face-mask',
+        head: 'military-helmet',
+      }),
+    ).toEqual([])
+  })
+
+  it('keeps the military helmet out of the other head equipment', () => {
+    for (const head of [
+      'tactical-goggles',
+      'tactical-headset',
+      'night-vision-goggles',
+    ]) {
+      expect(
+        validateEquipmentLoadout({ head: ['military-helmet', head] }).length,
+      ).toBe(2)
+    }
+    expect(
+      validateEquipmentLoadout({
+        face: 'gas-mask',
+        head: 'military-helmet',
+      }),
+    ).toEqual([
+      'equipment "military-helmet" conflicts with equipped equipment "gas-mask"',
+    ])
+  })
 })
