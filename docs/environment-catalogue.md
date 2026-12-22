@@ -37,7 +37,7 @@ feeds the GitHub task counter.
 | Category                               | Done | Total | Progress |
 | -------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE               | 66   | 66    | 100.0%   |
-| 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 51    | 0.0%     |
+| 02. BUILDINGS — RESIDENTIAL & CIVIC    | 1    | 51    | 2.0%     |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 51    | 0.0%     |
 | 04. INTERIORS                          | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS        | 0    | 41    | 0.0%     |
@@ -151,7 +151,7 @@ feeds the GitHub task counter.
 
 ### Residential
 
-- [ ] Single-storey house — `02-buildings-residential-civic/single-storey-house.glb` — Small suburban one-floor family house
+- [x] Single-storey house — `02-buildings-residential-civic/single-storey-house.glb` — Small suburban one-floor family house
 - [ ] Two-storey house — `02-buildings-residential-civic/two-storey-house.glb` — Classic two-floor town house
 - [ ] Terraced townhouse — `02-buildings-residential-civic/terraced-townhouse.glb` — Row house module for dense streets
 - [ ] Detached cottage — `02-buildings-residential-civic/detached-cottage.glb` — Small rural cottage with pitched roof

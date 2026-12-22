@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 1591,
-  "completed": 78,
+  "completed": 79,
   "categories": [
     {
       "code": "01",
@@ -15,7 +15,7 @@
       "code": "02",
       "name": "BUILDINGS — RESIDENTIAL & CIVIC",
       "directory": "02-buildings-residential-civic",
-      "done": 0,
+      "done": 1,
       "total": 51
     },
     {
@@ -944,7 +944,7 @@
       "category": "BUILDINGS — RESIDENTIAL & CIVIC",
       "categoryCode": "02",
       "subcategory": "Residential",
-      "status": "todo",
+      "status": "done",
       "model": "02-buildings-residential-civic/single-storey-house.glb",
       "source": "02-buildings-residential-civic/sources/single-storey-house.bbmodel",
       "preview": "previews/02-buildings-residential-civic/single-storey-house.png",
