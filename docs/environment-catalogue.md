@@ -39,7 +39,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
-| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 6    | 51    | 11.8%    |
+| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 7    | 51    | 13.7%    |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
@@ -232,7 +232,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Vehicle hangar — `03-buildings-industrial-military/vehicle-hangar.glb` — Covered bay for military vehicles
 - [x] Workshop building — `03-buildings-industrial-military/workshop-building.glb` — General repair workshop building
 - [ ] Machine shop — `03-buildings-industrial-military/machine-shop.glb` — Small machining workshop building
-- [ ] Boiler house — `03-buildings-industrial-military/boiler-house.glb` — Standalone boiler building with chimney
+- [x] Boiler house — `03-buildings-industrial-military/boiler-house.glb` — Standalone boiler building with chimney
 - [ ] Power substation building — `03-buildings-industrial-military/power-substation-building.glb` — Walled electrical substation enclosure
 - [ ] Power plant hall — `03-buildings-industrial-military/power-plant-hall.glb` — Turbine hall for a power station
 - [ ] Cooling tower — `03-buildings-industrial-military/cooling-tower.glb` — Concrete cooling tower for power plants
