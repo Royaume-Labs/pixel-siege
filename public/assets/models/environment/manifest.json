@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 942,
+  "completed": 946,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 87,
+      "done": 91,
       "total": 211
     },
     {
@@ -11520,7 +11520,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/bathroom-trash-can.glb",
       "source": "13-furniture/sources/bathroom-trash-can.bbmodel",
       "preview": "previews/13-furniture/bathroom-trash-can.png",
@@ -11532,7 +11532,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/sanitary-bin.glb",
       "source": "13-furniture/sources/sanitary-bin.bbmodel",
       "preview": "previews/13-furniture/sanitary-bin.png",
@@ -11544,7 +11544,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/mop-bucket-with-wringer.glb",
       "source": "13-furniture/sources/mop-bucket-with-wringer.bbmodel",
       "preview": "previews/13-furniture/mop-bucket-with-wringer.png",
@@ -11556,7 +11556,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/janitor-sink.glb",
       "source": "13-furniture/sources/janitor-sink.bbmodel",
       "preview": "previews/13-furniture/janitor-sink.png",

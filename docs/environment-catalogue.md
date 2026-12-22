@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 87   | 211   | 41.2%    |
+| 13. FURNITURE                                   | 91   | 211   | 43.1%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1221,10 +1221,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Bath mat — `13-furniture/bath-mat.glb` — Floor mat in front of tub
 - [x] Bathroom shelf unit — `13-furniture/bathroom-shelf-unit.glb` — Narrow over-toilet shelf
 - [x] Toothbrush cup holder — `13-furniture/toothbrush-cup-holder.glb` — Small counter prop
-- [ ] Bathroom trash can — `13-furniture/bathroom-trash-can.glb` — Small pedal bin
-- [ ] Sanitary bin — `13-furniture/sanitary-bin.glb` — Restroom hygiene bin
-- [ ] Mop bucket with wringer — `13-furniture/mop-bucket-with-wringer.glb` — Janitor cleaning cart item
-- [ ] Janitor sink — `13-furniture/janitor-sink.glb` — Deep utility sink for cleaners
+- [x] Bathroom trash can — `13-furniture/bathroom-trash-can.glb` — Small pedal bin
+- [x] Sanitary bin — `13-furniture/sanitary-bin.glb` — Restroom hygiene bin
+- [x] Mop bucket with wringer — `13-furniture/mop-bucket-with-wringer.glb` — Janitor cleaning cart item
+- [x] Janitor sink — `13-furniture/janitor-sink.glb` — Deep utility sink for cleaners
 
 ### Living room (extension)
 
