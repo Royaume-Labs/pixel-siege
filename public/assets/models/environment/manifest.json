@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 470,
+  "completed": 474,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 8,
+      "done": 12,
       "total": 154
     },
     {
@@ -5676,7 +5676,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Cars",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/pickup-truck.glb",
       "source": "10-vehicles-civilian/sources/pickup-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/pickup-truck.png",
@@ -5688,7 +5688,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Cars",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/sports-car.glb",
       "source": "10-vehicles-civilian/sources/sports-car.bbmodel",
       "preview": "previews/10-vehicles-civilian/sports-car.png",
@@ -5700,7 +5700,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Cars",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/taxi.glb",
       "source": "10-vehicles-civilian/sources/taxi.bbmodel",
       "preview": "previews/10-vehicles-civilian/taxi.png",
@@ -5712,7 +5712,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Cars",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/police-car.glb",
       "source": "10-vehicles-civilian/sources/police-car.bbmodel",
       "preview": "previews/10-vehicles-civilian/police-car.png",

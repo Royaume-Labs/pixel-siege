@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 8    | 154   | 5.2%     |
+| 10. VEHICLES — CIVILIAN                         | 12   | 154   | 7.8%     |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -668,10 +668,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Compact car — `10-vehicles-civilian/compact-car.glb` — Small urban compact car
 - [x] SUV — `10-vehicles-civilian/suv.glb` — Large sport utility car
 - [x] Station wagon — `10-vehicles-civilian/station-wagon.glb` — Long estate car
-- [ ] Pickup truck — `10-vehicles-civilian/pickup-truck.glb` — Open-bed civilian pickup
-- [ ] Sports car — `10-vehicles-civilian/sports-car.glb` — Low sports car for urban scenes
-- [ ] Taxi — `10-vehicles-civilian/taxi.glb` — City taxi with roof sign
-- [ ] Police car — `10-vehicles-civilian/police-car.glb` — Marked police patrol car
+- [x] Pickup truck — `10-vehicles-civilian/pickup-truck.glb` — Open-bed civilian pickup
+- [x] Sports car — `10-vehicles-civilian/sports-car.glb` — Low sports car for urban scenes
+- [x] Taxi — `10-vehicles-civilian/taxi.glb` — City taxi with roof sign
+- [x] Police car — `10-vehicles-civilian/police-car.glb` — Marked police patrol car
 - [ ] Rusted car — `10-vehicles-civilian/rusted-car.glb` — Neglected rusted car prop
 
 ### Commercial transport
