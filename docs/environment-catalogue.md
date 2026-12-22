@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 48   | 154   | 31.2%    |
+| 10. VEHICLES — CIVILIAN                         | 52   | 154   | 33.8%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -721,13 +721,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Fishing boat — `10-vehicles-civilian/fishing-boat.glb` — Small coastal fishing boat
 - [x] Sailboat — `10-vehicles-civilian/sailboat.glb` — Small sailing boat
 - [x] Tugboat — `10-vehicles-civilian/tugboat.glb` — Civilian harbour tugboat
-- [ ] Ferry — `10-vehicles-civilian/ferry.glb` — Small passenger ferry
+- [x] Ferry — `10-vehicles-civilian/ferry.glb` — Small passenger ferry
 
 ### Civilian vehicles (extension)
 
-- [ ] Convertible car — `10-vehicles-civilian/convertible-car.glb` — open-top civilian car
-- [ ] Minivan — `10-vehicles-civilian/minivan.glb` — family people carrier
-- [ ] Camper van — `10-vehicles-civilian/camper-van.glb` — van converted for camping
+- [x] Convertible car — `10-vehicles-civilian/convertible-car.glb` — open-top civilian car
+- [x] Minivan — `10-vehicles-civilian/minivan.glb` — family people carrier
+- [x] Camper van — `10-vehicles-civilian/camper-van.glb` — van converted for camping
 - [ ] Motorhome — `10-vehicles-civilian/motorhome.glb` — large recreational vehicle
 - [ ] Hot dog truck — `10-vehicles-civilian/hot-dog-truck.glb` — street food van
 - [ ] Ice cream truck — `10-vehicles-civilian/ice-cream-truck.glb` — ice cream van

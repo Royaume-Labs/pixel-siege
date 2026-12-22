@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 510,
+  "completed": 514,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 48,
+      "done": 52,
       "total": 154
     },
     {
@@ -6168,7 +6168,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Watercraft",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/ferry.glb",
       "source": "10-vehicles-civilian/sources/ferry.bbmodel",
       "preview": "previews/10-vehicles-civilian/ferry.png",
@@ -6180,7 +6180,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/convertible-car.glb",
       "source": "10-vehicles-civilian/sources/convertible-car.bbmodel",
       "preview": "previews/10-vehicles-civilian/convertible-car.png",
@@ -6192,7 +6192,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/minivan.glb",
       "source": "10-vehicles-civilian/sources/minivan.bbmodel",
       "preview": "previews/10-vehicles-civilian/minivan.png",
@@ -6204,7 +6204,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/camper-van.glb",
       "source": "10-vehicles-civilian/sources/camper-van.bbmodel",
       "preview": "previews/10-vehicles-civilian/camper-van.png",
