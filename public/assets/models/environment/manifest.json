@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 926,
+  "completed": 930,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 71,
+      "done": 75,
       "total": 211
     },
     {
@@ -11328,7 +11328,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/walk-in-shower-enclosure.glb",
       "source": "13-furniture/sources/walk-in-shower-enclosure.bbmodel",
       "preview": "previews/13-furniture/walk-in-shower-enclosure.png",
@@ -11340,7 +11340,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/shower-curtain-with-rod.glb",
       "source": "13-furniture/sources/shower-curtain-with-rod.bbmodel",
       "preview": "previews/13-furniture/shower-curtain-with-rod.png",
@@ -11352,7 +11352,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/shower-head-and-rail.glb",
       "source": "13-furniture/sources/shower-head-and-rail.bbmodel",
       "preview": "previews/13-furniture/shower-head-and-rail.png",
@@ -11364,7 +11364,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/freestanding-bathtub.glb",
       "source": "13-furniture/sources/freestanding-bathtub.bbmodel",
       "preview": "previews/13-furniture/freestanding-bathtub.png",
