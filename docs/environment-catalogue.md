@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 5    | 154   | 3.2%     |
+| 11. INFRASTRUCTURE                              | 9    | 154   | 5.8%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -839,10 +839,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Road straight tile — `11-infrastructure/road-straight-tile.glb` — Straight two-lane road module
 - [x] Road corner tile — `11-infrastructure/road-corner-tile.glb` — 90-degree road bend module
-- [ ] Road T-junction tile — `11-infrastructure/road-t-junction-tile.glb` — T-junction road module
-- [ ] Road crossroad tile — `11-infrastructure/road-crossroad-tile.glb` — Four-way road intersection module
-- [ ] Road end tile — `11-infrastructure/road-end-tile.glb` — Road dead-end module with curb return
-- [ ] Damaged road tile — `11-infrastructure/damaged-road-tile.glb` — Cracked and patched road module
+- [x] Road T-junction tile — `11-infrastructure/road-t-junction-tile.glb` — T-junction road module
+- [x] Road crossroad tile — `11-infrastructure/road-crossroad-tile.glb` — Four-way road intersection module
+- [x] Road end tile — `11-infrastructure/road-end-tile.glb` — Road dead-end module with curb return
+- [x] Damaged road tile — `11-infrastructure/damaged-road-tile.glb` — Cracked and patched road module
 - [ ] Dirt road tile — `11-infrastructure/dirt-road-tile.glb` — Unpaved country road module
 - [ ] Sidewalk tile — `11-infrastructure/sidewalk-tile.glb` — Straight pavement module
 - [ ] Sidewalk corner tile — `11-infrastructure/sidewalk-corner-tile.glb` — Corner pavement module

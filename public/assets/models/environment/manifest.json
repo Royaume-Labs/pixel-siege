@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 618,
+  "completed": 622,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 5,
+      "done": 9,
       "total": 154
     },
     {
@@ -7488,7 +7488,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Roads and pavements",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/road-t-junction-tile.glb",
       "source": "11-infrastructure/sources/road-t-junction-tile.bbmodel",
       "preview": "previews/11-infrastructure/road-t-junction-tile.png",
@@ -7500,7 +7500,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Roads and pavements",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/road-crossroad-tile.glb",
       "source": "11-infrastructure/sources/road-crossroad-tile.bbmodel",
       "preview": "previews/11-infrastructure/road-crossroad-tile.png",
@@ -7512,7 +7512,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Roads and pavements",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/road-end-tile.glb",
       "source": "11-infrastructure/sources/road-end-tile.bbmodel",
       "preview": "previews/11-infrastructure/road-end-tile.png",
@@ -7524,7 +7524,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Roads and pavements",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/damaged-road-tile.glb",
       "source": "11-infrastructure/sources/damaged-road-tile.bbmodel",
       "preview": "previews/11-infrastructure/damaged-road-tile.png",
