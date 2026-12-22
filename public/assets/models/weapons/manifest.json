@@ -809,12 +809,12 @@
       "slug": "plunger-launcher",
       "section": "J",
       "role": "Launcher firing plungers that stick to what they hit",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/plunger-launcher.glb",
       "source": "public/assets/models/weapons/sources/plunger-launcher.bbmodel",
       "textures": "public/assets/textures/weapons/plunger-launcher/plunger-launcher.png",
       "preview": "public/assets/models/weapons/previews/plunger-launcher.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10

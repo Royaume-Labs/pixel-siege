@@ -51,6 +51,7 @@ export const ASSET_IDS = Object.freeze({
   WEAPON_ROTARY_GRENADE_LAUNCHER: 'WEAPON_ROTARY_GRENADE_LAUNCHER',
   WEAPON_MOLOTOV_COCKTAIL: 'WEAPON_MOLOTOV_COCKTAIL',
   WEAPON_SHURIKEN: 'WEAPON_SHURIKEN',
+  WEAPON_PLUNGER_LAUNCHER: 'WEAPON_PLUNGER_LAUNCHER',
   ENVIRONMENT_CRATE: 'ENVIRONMENT_CRATE',
   ENVIRONMENT_BARREL: 'ENVIRONMENT_BARREL',
 })
@@ -122,6 +123,8 @@ export const ASSET_PATHS = Object.freeze({
     'models/weapons/rotary-grenade-launcher.glb',
   [ASSET_IDS.WEAPON_MOLOTOV_COCKTAIL]: 'models/weapons/molotov-cocktail.glb',
   [ASSET_IDS.WEAPON_SHURIKEN]: 'models/weapons/shuriken.glb',
+  [ASSET_IDS.WEAPON_PLUNGER_LAUNCHER]:
+    'models/weapons/plunger-launcher.glb',
 })
 
 /**
