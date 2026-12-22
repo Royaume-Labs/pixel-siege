@@ -1,0 +1,123 @@
+import { CAPABILITY_KINDS } from '../../weapons/capability-registry.js'
+import { WEAPON_EVENTS } from '../../weapons/weapon-events.js'
+
+const EMPTY_LIST = Object.freeze([])
+
+/**
+ * Applies and ticks status effects on actors.
+ *
+ * Status capabilities are resolved from the SDK capability registry, so a new
+ * status (wrapping, film, foam, slow, stun…) is added by registering a new
+ * capability and referencing it from a weapon payload — never by editing this
+ * system. The system keeps the set of hosts that carry an active effect and
+ * ticks them each frame; expired effects are dropped and reported.
+ */
+export class StatusEffectSystem {
+  /**
+   * @param {object} options
+   * @param {import('../../weapons/capability-registry.js').CapabilityRegistry} options.capabilities
+   * @param {{ emit: (eventName: string, payload: unknown) => void }} [options.events]
+   */
+  constructor({ capabilities, events = null } = {}) {
+    if (!capabilities) {
+      throw new TypeError('StatusEffectSystem requires a capability registry')
+    }
+    this.capabilities = capabilities
+    this.events = events
+    /** @type {Set<object>} */
+    this.hosts = new Set()
+    this.disposed = false
+  }
+
+  /**
+   * Apply one application of a status capability to a target actor.
+   *
+   * @param {object} target Actor exposing `statusEffects`.
+   * @param {string} statusId Registered status capability id (`bind`…).
+   * @param {object} config Status configuration from the payload.
+   * @param {object} [application] `{ buildup, source, weaponId }`.
+   * @returns {object} The effect state after the application.
+   */
+  apply(target, statusId, config = {}, application = {}) {
+    if (this.disposed) {
+      throw new Error('Cannot apply a status on a disposed system')
+    }
+    if (!target || !target.statusEffects) {
+      throw new TypeError('Status target must expose a statusEffects component')
+    }
+    if (target.alive === false) return null
+    const capability = this.capabilities.require(
+      CAPABILITY_KINDS.STATUS,
+      statusId,
+    )
+    const state = target.statusEffects.apply(
+      statusId,
+      capability,
+      config,
+      application,
+    )
+    this.hosts.add(target)
+    this.events?.emit(WEAPON_EVENTS.STATUS_APPLIED, {
+      target,
+      statusId,
+      state,
+    })
+    return state
+  }
+
+  /**
+   * Remove a status from a target immediately.
+   *
+   * @param {object} target
+   * @param {string} statusId
+   * @returns {boolean}
+   */
+  remove(target, statusId) {
+    if (!target?.statusEffects) return false
+    const removed = target.statusEffects.remove(statusId)
+    if (removed) {
+      if (target.statusEffects.size === 0) this.hosts.delete(target)
+      this.events?.emit(WEAPON_EVENTS.STATUS_REMOVED, { target, statusId })
+    }
+    return removed
+  }
+
+  /**
+   * Tick every host effect and release dead or effect-free hosts.
+   *
+   * @param {number} dt
+   */
+  update(dt) {
+    if (this.disposed) return
+    for (const host of this.hosts) {
+      if (host.alive === false) {
+        host.statusEffects.clear()
+        this.hosts.delete(host)
+        continue
+      }
+      const removed = host.statusEffects.tick(dt)
+      for (let i = 0; i < removed.length; i++) {
+        const statusId = removed[i]
+        this.events?.emit(WEAPON_EVENTS.STATUS_REMOVED, { target: host, statusId })
+      }
+      if (host.statusEffects.size === 0) this.hosts.delete(host)
+    }
+  }
+
+  reset() {
+    for (const host of this.hosts) {
+      host.statusEffects?.clear?.()
+    }
+    this.hosts.clear()
+  }
+
+  dispose() {
+    if (this.disposed) return
+    this.reset()
+    this.capabilities = null
+    this.events = null
+    this.disposed = true
+  }
+}
+
+export const STATUS_EMPTY = EMPTY_LIST
