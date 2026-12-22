@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 310,
+  "completed": 314,
   "categories": [
     {
       "code": "01",
@@ -36,7 +36,7 @@
       "code": "05",
       "name": "VEGETATION — TREES & SHRUBS",
       "directory": "05-vegetation-trees",
-      "done": 28,
+      "done": 32,
       "total": 41
     },
     {
@@ -3720,7 +3720,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Dead and damaged trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/fallen-tree-trunk.glb",
       "source": "05-vegetation-trees/sources/fallen-tree-trunk.bbmodel",
       "preview": "previews/05-vegetation-trees/fallen-tree-trunk.png",
@@ -3732,7 +3732,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Dead and damaged trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/tree-stump.glb",
       "source": "05-vegetation-trees/sources/tree-stump.bbmodel",
       "preview": "previews/05-vegetation-trees/tree-stump.png",
@@ -3744,7 +3744,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Dead and damaged trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/hollow-stump.glb",
       "source": "05-vegetation-trees/sources/hollow-stump.bbmodel",
       "preview": "previews/05-vegetation-trees/hollow-stump.png",
@@ -3756,7 +3756,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Shrubs",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/leafy-bush.glb",
       "source": "05-vegetation-trees/sources/leafy-bush.bbmodel",
       "preview": "previews/05-vegetation-trees/leafy-bush.png",
