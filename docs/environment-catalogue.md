@@ -46,8 +46,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 152  | 154   | 98.7%    |
-| 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
+| 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
+| 11. INFRASTRUCTURE                              | 5    | 154   | 3.2%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -830,15 +830,15 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Steam locomotive — `10-vehicles-civilian/steam-locomotive.glb` — historic steam engine
 - [x] Diesel shunter — `10-vehicles-civilian/diesel-shunter.glb` — small yard locomotive
 - [x] Maintenance rail vehicle — `10-vehicles-civilian/maintenance-rail-vehicle.glb` — track inspection car
-- [ ] Horse carriage — `10-vehicles-civilian/horse-carriage.glb` — historic carriage
-- [ ] Wooden cart — `10-vehicles-civilian/wooden-cart.glb` — hand-pulled cart
+- [x] Horse carriage — `10-vehicles-civilian/horse-carriage.glb` — historic carriage
+- [x] Wooden cart — `10-vehicles-civilian/wooden-cart.glb` — hand-pulled cart
 
 ## 11. INFRASTRUCTURE
 
 ### Roads and pavements
 
-- [ ] Road straight tile — `11-infrastructure/road-straight-tile.glb` — Straight two-lane road module
-- [ ] Road corner tile — `11-infrastructure/road-corner-tile.glb` — 90-degree road bend module
+- [x] Road straight tile — `11-infrastructure/road-straight-tile.glb` — Straight two-lane road module
+- [x] Road corner tile — `11-infrastructure/road-corner-tile.glb` — 90-degree road bend module
 - [ ] Road T-junction tile — `11-infrastructure/road-t-junction-tile.glb` — T-junction road module
 - [ ] Road crossroad tile — `11-infrastructure/road-crossroad-tile.glb` — Four-way road intersection module
 - [ ] Road end tile — `11-infrastructure/road-end-tile.glb` — Road dead-end module with curb return

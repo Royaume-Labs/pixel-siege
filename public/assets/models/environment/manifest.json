@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 614,
+  "completed": 618,
   "categories": [
     {
       "code": "01",
@@ -71,14 +71,14 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 152,
+      "done": 154,
       "total": 154
     },
     {
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 3,
+      "done": 5,
       "total": 154
     },
     {
@@ -7440,7 +7440,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/horse-carriage.glb",
       "source": "10-vehicles-civilian/sources/horse-carriage.bbmodel",
       "preview": "previews/10-vehicles-civilian/horse-carriage.png",
@@ -7452,7 +7452,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/wooden-cart.glb",
       "source": "10-vehicles-civilian/sources/wooden-cart.bbmodel",
       "preview": "previews/10-vehicles-civilian/wooden-cart.png",
@@ -7464,7 +7464,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Roads and pavements",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/road-straight-tile.glb",
       "source": "11-infrastructure/sources/road-straight-tile.bbmodel",
       "preview": "previews/11-infrastructure/road-straight-tile.png",
@@ -7476,7 +7476,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Roads and pavements",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/road-corner-tile.glb",
       "source": "11-infrastructure/sources/road-corner-tile.bbmodel",
       "preview": "previews/11-infrastructure/road-corner-tile.png",
