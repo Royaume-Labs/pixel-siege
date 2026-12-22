@@ -4,9 +4,7 @@
   "rules": [
     {
       "material": "accent",
-      "cubes": [
-        "barrel_warning_band"
-      ]
+      "cubes": ["barrel_warning_band"]
     },
     {
       "material": "brass",
@@ -146,11 +144,7 @@
     "emissive": {
       "metallic": 0,
       "roughness": 0.35,
-      "emissive": [
-        0.95,
-        0.36,
-        0.1
-      ]
+      "emissive": [0.95, 0.36, 0.1]
     },
     "metal": {
       "metallic": 0.86,
