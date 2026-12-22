@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1034,
+  "completed": 1038,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 179,
+      "done": 183,
       "total": 211
     },
     {
@@ -12624,7 +12624,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/dresser-with-mirror.glb",
       "source": "13-furniture/sources/dresser-with-mirror.bbmodel",
       "preview": "previews/13-furniture/dresser-with-mirror.png",
@@ -12636,7 +12636,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/vanity-table.glb",
       "source": "13-furniture/sources/vanity-table.bbmodel",
       "preview": "previews/13-furniture/vanity-table.png",
@@ -12648,7 +12648,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/chest-at-foot-of-bed.glb",
       "source": "13-furniture/sources/chest-at-foot-of-bed.bbmodel",
       "preview": "previews/13-furniture/chest-at-foot-of-bed.png",
@@ -12660,7 +12660,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/mattress.glb",
       "source": "13-furniture/sources/mattress.bbmodel",
       "preview": "previews/13-furniture/mattress.png",

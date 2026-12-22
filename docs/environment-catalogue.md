@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 179  | 211   | 84.8%    |
+| 13. FURNITURE                                   | 183  | 211   | 86.7%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1322,10 +1322,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Child bed — `13-furniture/child-bed.glb` — Small bed with rails
 - [x] Nightstand — `13-furniture/nightstand.glb` — Bedside cabinet
 - [x] Dresser — `13-furniture/dresser.glb` — Chest of drawers
-- [ ] Dresser with mirror — `13-furniture/dresser-with-mirror.glb` — Vanity dresser
-- [ ] Vanity table — `13-furniture/vanity-table.glb` — Makeup table and stool
-- [ ] Chest at foot of bed — `13-furniture/chest-at-foot-of-bed.glb` — Storage trunk
-- [ ] Mattress — `13-furniture/mattress.glb` — Bare mattress on floor
+- [x] Dresser with mirror — `13-furniture/dresser-with-mirror.glb` — Vanity dresser
+- [x] Vanity table — `13-furniture/vanity-table.glb` — Makeup table and stool
+- [x] Chest at foot of bed — `13-furniture/chest-at-foot-of-bed.glb` — Storage trunk
+- [x] Mattress — `13-furniture/mattress.glb` — Bare mattress on floor
 - [ ] Pillow and blanket set — `13-furniture/pillow-and-blanket-set.glb` — Made bed accessories
 - [ ] Closet door pair — `13-furniture/closet-door-pair.glb` — Sliding wardrobe doors
 - [ ] Walk-in closet rack — `13-furniture/walk-in-closet-rack.glb` — Hanging clothes rail
