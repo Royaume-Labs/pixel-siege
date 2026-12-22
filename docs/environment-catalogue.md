@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 81   | 154   | 52.6%    |
+| 11. INFRASTRUCTURE                              | 85   | 154   | 55.2%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -929,10 +929,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Underpass segment — `11-infrastructure/underpass-segment.glb` — pedestrian tunnel
 - [x] Pedestrian bridge covered — `11-infrastructure/pedestrian-bridge-covered.glb` — closed walkway
 - [x] Skywalk segment — `11-infrastructure/skywalk-segment.glb` — elevated glass corridor
-- [ ] Viaduct pier — `11-infrastructure/viaduct-pier.glb` — elevated road column
-- [ ] Viaduct deck — `11-infrastructure/viaduct-deck.glb` — elevated road segment
-- [ ] Drawbridge — `11-infrastructure/drawbridge.glb` — lifting bridge
-- [ ] Swing bridge — `11-infrastructure/swing-bridge.glb` — rotating bridge
+- [x] Viaduct pier — `11-infrastructure/viaduct-pier.glb` — elevated road column
+- [x] Viaduct deck — `11-infrastructure/viaduct-deck.glb` — elevated road segment
+- [x] Drawbridge — `11-infrastructure/drawbridge.glb` — lifting bridge
+- [x] Swing bridge — `11-infrastructure/swing-bridge.glb` — rotating bridge
 - [ ] Pontoon bridge — `11-infrastructure/pontoon-bridge.glb` — floating bridge
 - [ ] Rope bridge — `11-infrastructure/rope-bridge.glb` — hanging rope walkway
 - [ ] Stone arch bridge — `11-infrastructure/stone-arch-bridge.glb` — historic bridge

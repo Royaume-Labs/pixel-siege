@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 694,
+  "completed": 698,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 81,
+      "done": 85,
       "total": 154
     },
     {
@@ -8424,7 +8424,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/viaduct-pier.glb",
       "source": "11-infrastructure/sources/viaduct-pier.bbmodel",
       "preview": "previews/11-infrastructure/viaduct-pier.png",
@@ -8436,7 +8436,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/viaduct-deck.glb",
       "source": "11-infrastructure/sources/viaduct-deck.bbmodel",
       "preview": "previews/11-infrastructure/viaduct-deck.png",
@@ -8448,7 +8448,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/drawbridge.glb",
       "source": "11-infrastructure/sources/drawbridge.bbmodel",
       "preview": "previews/11-infrastructure/drawbridge.png",
@@ -8460,7 +8460,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/swing-bridge.glb",
       "source": "11-infrastructure/sources/swing-bridge.bbmodel",
       "preview": "previews/11-infrastructure/swing-bridge.png",
