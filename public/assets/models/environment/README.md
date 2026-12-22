@@ -2,8 +2,8 @@
 
 This directory holds the environmental 3D assets of Pixel Siege 3D: modular
 architecture, buildings, interiors, vegetation, rocks, animals, vehicles,
-infrastructure, furniture, industrial equipment, military props, destruction
-and coastal objects. Weapons and character models are produced elsewhere and
+infrastructure, furniture, industrial equipment, military props, destruction,
+coastal objects, military bases and pharmaceutical or laboratory facilities. Weapons and character models are produced elsewhere and
 are out of scope.
 
 The canonical checklist is [`docs/environment-catalogue.md`](../../../../docs/environment-catalogue.md),
@@ -25,7 +25,7 @@ public/assets/models/environment/
 ```
 
 Categories are numbered in catalogue order (`01-modular-architecture` to
-`18-water-coastal`). Empty category directories carry a `.gitkeep` file until
+`22-pharmaceutical-laboratory`). Empty category directories carry a `.gitkeep` file until
 their first asset lands; `sources/` and `previews/<category>/` are created with
 the first model of the category, never as speculative empty folders.
 

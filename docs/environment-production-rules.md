@@ -47,7 +47,7 @@ models and gameplay features are out of scope.
   - generated metadata:
     `public/assets/models/environment/manifest.json`
 - Category directories are numbered (`01-modular-architecture` to
-  `18-water-coastal`) and match the catalogue headings. Do not move an asset
+  `22-pharmaceutical-laboratory`) and match the catalogue headings. Do not move an asset
   out of its category directory without updating its catalogue entry.
 - Paths, folders, slugs and categories are English, kebab-case and ASCII.
   Never use French names in paths, `public/` included.

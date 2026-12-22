@@ -14,7 +14,7 @@
 - Scope: environmental 3D assets only — no weapons, no character models
 - Export format: GLB (`.glb`), source format: Blockbench (`.bbmodel`)
 - Preview format: PNG, 256×256 px
-- Entries: 1425 environmental models in 18 categories
+- Entries: 1591 environmental models in 20 categories
 - Target directory: `public/assets/models/environment/` (see
   `docs/asset-pipeline.md`)
 - File naming:
@@ -54,6 +54,8 @@ feeds the GitHub task counter.
 | 16. DESTRUCTION & DEBRIS               | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER        | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS            | 0    | 25    | 0.0%     |
+| 21. MILITARY BASE & COMPOUND           | 0    | 84    | 0.0%     |
+| 22. PHARMACEUTICAL & LABORATORY        | 0    | 82    | 0.0%     |
 
 ## Production notes
 
@@ -1765,3 +1767,197 @@ feeds the GitHub task counter.
 - [ ] Fishing net rack — `18-water-coastal/fishing-net-rack.glb` — Drying rack with hanging fishing nets
 - [ ] Fish drying rack — `18-water-coastal/fish-drying-rack.glb` — Coastal fish drying frame
 - [ ] Crab trap — `18-water-coastal/crab-trap.glb` — Wooden or wire crab trap
+
+## 21. MILITARY BASE & COMPOUND
+
+### Base buildings and grounds
+
+- [ ] Base main gate — `21-military-base-compound/base-main-gate.glb` — entry gate
+- [ ] Base guard shack — `21-military-base-compound/base-guard-shack.glb` — gate booth
+- [ ] Base perimeter fence — `21-military-base-compound/base-perimeter-fence.glb` — long fence
+- [ ] Base perimeter tower — `21-military-base-compound/base-perimeter-tower.glb` — perimeter tower
+- [ ] Base flag square — `21-military-base-compound/base-flag-square.glb` — flag and plinth
+- [ ] Base headquarters building — `21-military-base-compound/base-headquarters-building.glb` — command HQ
+- [ ] Base briefing building — `21-military-base-compound/base-briefing-building.glb` — training HQ
+- [ ] Base barracks long — `21-military-base-compound/base-barracks-long.glb` — long dormitory
+- [ ] Base barracks double — `21-military-base-compound/base-barracks-double.glb` — two-storey dorm
+- [ ] Base mess hall — `21-military-base-compound/base-mess-hall.glb` — canteen building
+- [ ] Base kitchen building — `21-military-base-compound/base-kitchen-building.glb` — field kitchen
+- [ ] Base laundry building — `21-military-base-compound/base-laundry-building.glb` — laundry
+- [ ] Base showers building — `21-military-base-compound/base-showers-building.glb` — shower block
+- [ ] Base latrine building — `21-military-base-compound/base-latrine-building.glb` — toilet block
+- [ ] Base chapel — `21-military-base-compound/base-chapel.glb` — small base chapel
+- [ ] Base clinic — `21-military-base-compound/base-clinic.glb` — medical building
+- [ ] Base gym — `21-military-base-compound/base-gym.glb` — sports building
+- [ ] Base library — `21-military-base-compound/base-library.glb` — small library
+- [ ] Base PX store — `21-military-base-compound/base-px-store.glb` — base shop
+- [ ] Base post office — `21-military-base-compound/base-post-office.glb` — mail room
+- [ ] Base garage — `21-military-base-compound/base-garage.glb` — maintenance garage
+- [ ] Base motor pool shed — `21-military-base-compound/base-motor-pool-shed.glb` — open vehicle shed
+- [ ] Base fuel station — `21-military-base-compound/base-fuel-station.glb` — base pump
+- [ ] Base ammunition bunker — `21-military-base-compound/base-ammunition-bunker.glb` — earth-covered depot (sealed)
+- [ ] Base ammo storage igloo — `21-military-base-compound/base-ammo-storage-igloo.glb` — concrete igloo (sealed)
+- [ ] Base armory vault — `21-military-base-compound/base-armory-vault.glb` — reinforced building (no weapons)
+- [ ] Base water tower — `21-military-base-compound/base-water-tower.glb` — elevated tank
+- [ ] Base power house — `21-military-base-compound/base-power-house.glb` — generator building
+- [ ] Base comms centre — `21-military-base-compound/base-comms-centre.glb` — radio centre
+- [ ] Base operations centre — `21-military-base-compound/base-operations-centre.glb` — ops room
+- [ ] Base intel office — `21-military-base-compound/base-intel-office.glb` — secure office
+- [ ] Base training hall — `21-military-base-compound/base-training-hall.glb` — indoor hall
+- [ ] Base obstacle course — `21-military-base-compound/base-obstacle-course.glb` — course tile
+- [ ] Base firing berm — `21-military-base-compound/base-firing-berm.glb` — safety berm
+- [ ] Base shooting range tower — `21-military-base-compound/base-shooting-range-tower.glb` — range control tower
+- [ ] Base parade ground tile — `21-military-base-compound/base-parade-ground-tile.glb` — drill floor
+- [ ] Base helipad large — `21-military-base-compound/base-helipad-large.glb` — base helipad
+- [ ] Base airstrip tile — `21-military-base-compound/base-airstrip-tile.glb` — gravel runway
+- [ ] Base hangar small — `21-military-base-compound/base-hangar-small.glb` — single hangar
+- [ ] Base radar dome — `21-military-base-compound/base-radar-dome.glb` — radar sphere
+- [ ] Base antenna farm — `21-military-base-compound/base-antenna-farm.glb` — cluster of masts
+- [ ] Base missile defence launcher bay — `21-military-base-compound/base-missile-defence-launcher-bay.glb` — empty launch rail
+- [ ] Base anti-air emplacement base — `21-military-base-compound/base-anti-air-emplacement-base.glb` — empty sandbag ring
+
+### Underground bunkers and tunnels
+
+- [ ] Underground command bunker shell — `21-military-base-compound/underground-command-bunker-shell.glb` — deep bunker room
+- [ ] Underground bunker corridor — `21-military-base-compound/underground-bunker-corridor.glb` — long bunker passage
+- [ ] Underground bunker junction — `21-military-base-compound/underground-bunker-junction.glb` — corridor crossing
+- [ ] Underground bunker stair — `21-military-base-compound/underground-bunker-stair.glb` — spiral stair
+- [ ] Underground bunker elevator — `21-military-base-compound/underground-bunker-elevator.glb` — freight lift
+- [ ] Underground bunker airlock — `21-military-base-compound/underground-bunker-airlock.glb` — sealed door chamber
+- [ ] Underground bunker decon shower — `21-military-base-compound/underground-bunker-decon-shower.glb` — decontamination room
+- [ ] Underground bunker armoury cage — `21-military-base-compound/underground-bunker-armoury-cage.glb` — empty storage cage
+- [ ] Underground bunker control room — `21-military-base-compound/underground-bunker-control-room.glb` — monitor wall
+- [ ] Underground bunker command table — `21-military-base-compound/underground-bunker-command-table.glb` — table with plan
+- [ ] Underground bunker mess — `21-military-base-compound/underground-bunker-mess.glb` — tables and hot plates
+- [ ] Underground bunker bunk room — `21-military-base-compound/underground-bunker-bunk-room.glb` — dorm
+- [ ] Underground bunker generator room — `21-military-base-compound/underground-bunker-generator-room.glb` — engine room
+- [ ] Underground bunker ventilation room — `21-military-base-compound/underground-bunker-ventilation-room.glb` — air scrubbers
+- [ ] Underground bunker water tank — `21-military-base-compound/underground-bunker-water-tank.glb` — bunker tank
+- [ ] Underground bunker storage hall — `21-military-base-compound/underground-bunker-storage-hall.glb` — pallets and crates
+- [ ] Underground bunker map room — `21-military-base-compound/underground-bunker-map-room.glb` — walls of maps
+- [ ] Underground silo shaft — `21-military-base-compound/underground-silo-shaft.glb` — vertical silo shell
+- [ ] Underground tunnel segment military — `21-military-base-compound/underground-tunnel-segment-military.glb` — rock tunnel
+
+### Hardened shelters, naval facilities and training areas
+
+- [ ] Nuclear bunker door — `21-military-base-compound/nuclear-bunker-door.glb` — massive bunker hatch
+- [ ] Reinforced bunker entrance tower — `21-military-base-compound/reinforced-bunker-entrance-tower.glb` — ventilated entrance
+- [ ] Hardened aircraft shelter — `21-military-base-compound/hardened-aircraft-shelter.glb` — arched concrete shelter
+- [ ] Hardened aircraft shelter door — `21-military-base-compound/hardened-aircraft-shelter-door.glb` — sliding door
+- [ ] Naval dock gate — `21-military-base-compound/naval-dock-gate.glb` — base dock gate
+- [ ] Naval pier segment — `21-military-base-compound/naval-pier-segment.glb` — military pier
+- [ ] Naval crane — `21-military-base-compound/naval-crane.glb` — dock crane
+- [ ] Naval mooring bollard — `21-military-base-compound/naval-mooring-bollard.glb` — heavy bollard
+- [ ] Naval depot warehouse — `21-military-base-compound/naval-depot-warehouse.glb` — base storage
+- [ ] Naval watchtower — `21-military-base-compound/naval-watchtower.glb` — dock tower
+- [ ] Naval fuel pier — `21-military-base-compound/naval-fuel-pier.glb` — fuel dock
+- [ ] Submarine pen — `21-military-base-compound/submarine-pen.glb` — sub shelter
+- [ ] Training camp tent row — `21-military-base-compound/training-camp-tent-row.glb` — tents in rows
+- [ ] Training camp wall — `21-military-base-compound/training-camp-wall.glb` — practice wall
+- [ ] Training camp tower — `21-military-base-compound/training-camp-tower.glb` — training tower
+- [ ] Training camp rope tower — `21-military-base-compound/training-camp-rope-tower.glb` — rope frame
+- [ ] Training camp rifle range hut — `21-military-base-compound/training-camp-rifle-range-hut.glb` — small range hut
+- [ ] Quarantine tent — `21-military-base-compound/quarantine-tent.glb` — isolation tent
+- [ ] Disinfection arch — `21-military-base-compound/disinfection-arch.glb` — decon arch
+- [ ] Biohazard container — `21-military-base-compound/biohazard-container.glb` — sealed bin
+- [ ] Radiation warning sign — `21-military-base-compound/radiation-warning-sign.glb` — nuclear sign
+- [ ] Chemical shelter — `21-military-base-compound/chemical-shelter.glb` — sealed building
+
+## 22. PHARMACEUTICAL & LABORATORY
+
+### Pharmacy
+
+- [ ] Pharmacy building — `22-pharmaceutical-laboratory/pharmacy-building.glb` — town pharmacy
+- [ ] Pharmacy counter — `22-pharmaceutical-laboratory/pharmacy-counter.glb` — dispensing counter
+- [ ] Pharmacy shelf — `22-pharmaceutical-laboratory/pharmacy-shelf.glb` — medicine shelves
+- [ ] Pharmacy back storage shelf — `22-pharmaceutical-laboratory/pharmacy-back-storage-shelf.glb` — pharmacist stockroom
+- [ ] Pharmacy drawer unit — `22-pharmaceutical-laboratory/pharmacy-drawer-unit.glb` — pill drawer cabinet
+- [ ] Pharmacy fridge — `22-pharmaceutical-laboratory/pharmacy-fridge.glb` — medicine fridge
+- [ ] Pharmacy cash desk — `22-pharmaceutical-laboratory/pharmacy-cash-desk.glb` — tills area
+- [ ] Pharmacy sign green cross — `22-pharmaceutical-laboratory/pharmacy-sign-green-cross.glb` — cross light sign
+
+### Pharmaceutical production
+
+- [ ] Pharmaceutical factory — `22-pharmaceutical-laboratory/pharmaceutical-factory.glb` — production plant
+- [ ] Pharma cleanroom shell — `22-pharmaceutical-laboratory/pharma-cleanroom-shell.glb` — sterile room
+- [ ] Pharma cleanroom airlock — `22-pharmaceutical-laboratory/pharma-cleanroom-airlock.glb` — gowning airlock
+- [ ] Pharma gowning bench — `22-pharmaceutical-laboratory/pharma-gowning-bench.glb` — bench and lockers
+- [ ] Pharma mixing tank — `22-pharmaceutical-laboratory/pharma-mixing-tank.glb` — stainless tank
+- [ ] Pharma reactor vessel — `22-pharmaceutical-laboratory/pharma-reactor-vessel.glb` — jacketed reactor
+- [ ] Pharma filling line — `22-pharmaceutical-laboratory/pharma-filling-line.glb` — bottle filling conveyor
+- [ ] Pharma capsule machine — `22-pharmaceutical-laboratory/pharma-capsule-machine.glb` — capsule maker
+- [ ] Pharma tablet press — `22-pharmaceutical-laboratory/pharma-tablet-press.glb` — tablet machine
+- [ ] Pharma blister packer — `22-pharmaceutical-laboratory/pharma-blister-packer.glb` — packaging machine
+- [ ] Pharma labeling machine — `22-pharmaceutical-laboratory/pharma-labeling-machine.glb` — labeler
+- [ ] Pharma carton line — `22-pharmaceutical-laboratory/pharma-carton-line.glb` — boxing machine
+- [ ] Pharma conveyor belt — `22-pharmaceutical-laboratory/pharma-conveyor-belt.glb` — cleanroom belt
+- [ ] Pharma lyophilizer — `22-pharmaceutical-laboratory/pharma-lyophilizer.glb` — freeze dryer
+- [ ] Pharma autoclave — `22-pharmaceutical-laboratory/pharma-autoclave.glb` — large steam sterilizer
+- [ ] Pharma washer — `22-pharmaceutical-laboratory/pharma-washer.glb` — glassware washer
+- [ ] Pharma fume hood — `22-pharmaceutical-laboratory/pharma-fume-hood.glb` — ventilated cabinet
+- [ ] Pharma laminar flow hood — `22-pharmaceutical-laboratory/pharma-laminar-flow-hood.glb` — clean bench
+- [ ] Pharma stainless table — `22-pharmaceutical-laboratory/pharma-stainless-table.glb` — steel prep table
+- [ ] Pharma storage drum — `22-pharmaceutical-laboratory/pharma-storage-drum.glb` — labeled drum
+- [ ] Pharma pallet — `22-pharmaceutical-laboratory/pharma-pallet.glb` — medicine pallet
+- [ ] Pharma cold storage unit — `22-pharmaceutical-laboratory/pharma-cold-storage-unit.glb` — walk-in freezer
+- [ ] Pharma cold chain box — `22-pharmaceutical-laboratory/pharma-cold-chain-box.glb` — insulated shipping box
+- [ ] Pharma warehouse rack — `22-pharmaceutical-laboratory/pharma-warehouse-rack.glb` — drug warehouse
+- [ ] Pharma QC lab bench — `22-pharmaceutical-laboratory/pharma-qc-lab-bench.glb` — quality control bench
+- [ ] Pharma analysis instrument — `22-pharmaceutical-laboratory/pharma-analysis-instrument.glb` — HPLC-style machine
+- [ ] Pharma balance — `22-pharmaceutical-laboratory/pharma-balance.glb` — precision scale
+- [ ] Pharma centrifuge — `22-pharmaceutical-laboratory/pharma-centrifuge.glb` — lab centrifuge
+- [ ] Pharma incubator — `22-pharmaceutical-laboratory/pharma-incubator.glb` — culture oven
+- [ ] Pharma microscope — `22-pharmaceutical-laboratory/pharma-microscope.glb` — lab microscope
+- [ ] Pharma pipette stand — `22-pharmaceutical-laboratory/pharma-pipette-stand.glb` — rack of pipettes
+- [ ] Pharma test tube rack — `22-pharmaceutical-laboratory/pharma-test-tube-rack.glb` — tube rack
+- [ ] Pharma flask set — `22-pharmaceutical-laboratory/pharma-flask-set.glb` — glassware group
+- [ ] Pharma beaker set — `22-pharmaceutical-laboratory/pharma-beaker-set.glb` — glassware group
+- [ ] Pharma glovebox — `22-pharmaceutical-laboratory/pharma-glovebox.glb` — sealed isolator
+- [ ] Pharma biosafety cabinet — `22-pharmaceutical-laboratory/pharma-biosafety-cabinet.glb` — class II cabinet
+- [ ] Pharma chemical fridge — `22-pharmaceutical-laboratory/pharma-chemical-fridge.glb` — lab fridge
+- [ ] Pharma gas bottle rack — `22-pharmaceutical-laboratory/pharma-gas-bottle-rack.glb` — lab cylinders
+- [ ] Pharma waste bin biohazard — `22-pharmaceutical-laboratory/pharma-waste-bin-biohazard.glb` — red waste bin
+- [ ] Pharma sharps container — `22-pharmaceutical-laboratory/pharma-sharps-container.glb` — needle bin
+- [ ] Pharma eye wash station — `22-pharmaceutical-laboratory/pharma-eye-wash-station.glb` — emergency eye wash
+- [ ] Pharma safety shower — `22-pharmaceutical-laboratory/pharma-safety-shower.glb` — emergency shower
+- [ ] Pharma lab coat hook — `22-pharmaceutical-laboratory/pharma-lab-coat-hook.glb` — coat rack
+- [ ] Pharma lab sink — `22-pharmaceutical-laboratory/pharma-lab-sink.glb` — deep sink with gooseneck
+- [ ] Pharma lab stool — `22-pharmaceutical-laboratory/pharma-lab-stool.glb` — height stool
+- [ ] Pharma lab shell — `22-pharmaceutical-laboratory/pharma-lab-shell.glb` — laboratory room
+- [ ] Pharma research office — `22-pharmaceutical-laboratory/pharma-research-office.glb` — lab-adjacent office
+- [ ] Pharma animal lab cage rack — `22-pharmaceutical-laboratory/pharma-animal-lab-cage-rack.glb` — cage rack (no animals)
+- [ ] Pharma sterile packaging station — `22-pharmaceutical-laboratory/pharma-sterile-packaging-station.glb` — pack bench
+- [ ] Pharma delivery dock — `22-pharmaceutical-laboratory/pharma-delivery-dock.glb` — drug loading dock
+
+### Hospital pharmacy and dispensing
+
+- [ ] Hospital pharmacy room — `22-pharmaceutical-laboratory/hospital-pharmacy-room.glb` — dispensing room
+- [ ] Compounding station — `22-pharmaceutical-laboratory/compounding-station.glb` — pharmacy mixing bench
+- [ ] Pill sorting machine — `22-pharmaceutical-laboratory/pill-sorting-machine.glb` — blister dispenser
+- [ ] Prescription window — `22-pharmaceutical-laboratory/prescription-window.glb` — hatch window
+- [ ] Drug vending kiosk — `22-pharmaceutical-laboratory/drug-vending-kiosk.glb` — automatic dispenser
+
+### Biosafety, quarantine and hazmat
+
+- [ ] Biosafety lab shell — `22-pharmaceutical-laboratory/biosafety-lab-shell.glb` — BSL room
+- [ ] Quarantine airlock — `22-pharmaceutical-laboratory/quarantine-airlock.glb` — sealed entry
+- [ ] Quarantine corridor — `22-pharmaceutical-laboratory/quarantine-corridor.glb` — decontamination hall
+- [ ] Hazmat suit rack — `22-pharmaceutical-laboratory/hazmat-suit-rack.glb` — rack of suits
+- [ ] Hazmat shower — `22-pharmaceutical-laboratory/hazmat-shower.glb` — decon shower
+- [ ] Hazmat tent — `22-pharmaceutical-laboratory/hazmat-tent.glb` — temporary lab
+
+### Research and laboratories
+
+- [ ] Research lab building — `22-pharmaceutical-laboratory/research-lab-building.glb` — biology lab building
+- [ ] Chemical lab shell — `22-pharmaceutical-laboratory/chemical-lab-shell.glb` — wet lab
+- [ ] Physics lab shell — `22-pharmaceutical-laboratory/physics-lab-shell.glb` — workshop lab
+- [ ] Particle accelerator ring segment — `22-pharmaceutical-laboratory/particle-accelerator-ring-segment.glb` — large ring
+- [ ] Electron microscope — `22-pharmaceutical-laboratory/electron-microscope.glb` — tall instrument
+- [ ] Telescope observatory dome — `22-pharmaceutical-laboratory/telescope-observatory-dome.glb` — observatory
+- [ ] Observatory telescope — `22-pharmaceutical-laboratory/observatory-telescope.glb` — large telescope
+- [ ] Weather station — `22-pharmaceutical-laboratory/weather-station.glb` — small meteorological station
+- [ ] Weather balloon launcher — `22-pharmaceutical-laboratory/weather-balloon-launcher.glb` — launch pad
+- [ ] Seed vault entrance — `22-pharmaceutical-laboratory/seed-vault-entrance.glb` — concrete portal
+- [ ] Research greenhouse — `22-pharmaceutical-laboratory/research-greenhouse.glb` — research glasshouse
+- [ ] Hydroponic rack — `22-pharmaceutical-laboratory/hydroponic-rack.glb` — indoor farming rack
+- [ ] Grow lamp — `22-pharmaceutical-laboratory/grow-lamp.glb` — plant light
