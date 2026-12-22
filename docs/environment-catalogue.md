@@ -48,7 +48,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
-| 12. STREET FURNITURE & SIGNAGE                  | 15   | 97    | 15.5%    |
+| 12. STREET FURNITURE & SIGNAGE                  | 19   | 97    | 19.6%    |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
@@ -1029,10 +1029,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Street furniture
 
 - [x] Bus shelter — `12-street-furniture-signage/bus-shelter.glb` — Glass passenger bus shelter
-- [ ] Phone booth — `12-street-furniture-signage/phone-booth.glb` — Enclosed public telephone booth
-- [ ] Mailbox — `12-street-furniture-signage/mailbox.glb` — Public post mailbox
-- [ ] Fire hydrant — `12-street-furniture-signage/fire-hydrant.glb` — Street fire hydrant
-- [ ] Litter bin — `12-street-furniture-signage/litter-bin.glb` — Public street litter bin
+- [x] Phone booth — `12-street-furniture-signage/phone-booth.glb` — Enclosed public telephone booth
+- [x] Mailbox — `12-street-furniture-signage/mailbox.glb` — Public post mailbox
+- [x] Fire hydrant — `12-street-furniture-signage/fire-hydrant.glb` — Street fire hydrant
+- [x] Litter bin — `12-street-furniture-signage/litter-bin.glb` — Public street litter bin
 - [ ] Recycling bin — `12-street-furniture-signage/recycling-bin.glb` — Public recycling bin bank
 - [ ] Parking meter — `12-street-furniture-signage/parking-meter.glb` — Single street parking meter
 - [ ] Bicycle rack — `12-street-furniture-signage/bicycle-rack.glb` — Public bicycle parking rack

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 782,
+  "completed": 786,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 15,
+      "done": 19,
       "total": 97
     },
     {
@@ -9492,7 +9492,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Street furniture",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/phone-booth.glb",
       "source": "12-street-furniture-signage/sources/phone-booth.bbmodel",
       "preview": "previews/12-street-furniture-signage/phone-booth.png",
@@ -9504,7 +9504,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Street furniture",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/mailbox.glb",
       "source": "12-street-furniture-signage/sources/mailbox.bbmodel",
       "preview": "previews/12-street-furniture-signage/mailbox.png",
@@ -9516,7 +9516,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Street furniture",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/fire-hydrant.glb",
       "source": "12-street-furniture-signage/sources/fire-hydrant.bbmodel",
       "preview": "previews/12-street-furniture-signage/fire-hydrant.png",
@@ -9528,7 +9528,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Street furniture",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/litter-bin.glb",
       "source": "12-street-furniture-signage/sources/litter-bin.bbmodel",
       "preview": "previews/12-street-furniture-signage/litter-bin.png",
