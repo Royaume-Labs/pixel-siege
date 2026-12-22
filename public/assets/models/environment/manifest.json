@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 810,
+  "completed": 814,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 43,
+      "done": 47,
       "total": 97
     },
     {
@@ -9828,7 +9828,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/shop-sign-hanging.glb",
       "source": "12-street-furniture-signage/sources/shop-sign-hanging.bbmodel",
       "preview": "previews/12-street-furniture-signage/shop-sign-hanging.png",
@@ -9840,7 +9840,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/neon-sign-open.glb",
       "source": "12-street-furniture-signage/sources/neon-sign-open.bbmodel",
       "preview": "previews/12-street-furniture-signage/neon-sign-open.png",
@@ -9852,7 +9852,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/neon-sign-bar.glb",
       "source": "12-street-furniture-signage/sources/neon-sign-bar.bbmodel",
       "preview": "previews/12-street-furniture-signage/neon-sign-bar.png",
@@ -9864,7 +9864,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/pharmacy-cross-sign.glb",
       "source": "12-street-furniture-signage/sources/pharmacy-cross-sign.bbmodel",
       "preview": "previews/12-street-furniture-signage/pharmacy-cross-sign.png",
