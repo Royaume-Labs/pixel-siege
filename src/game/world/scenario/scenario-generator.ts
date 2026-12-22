@@ -34,6 +34,7 @@ import {
   cellKey,
   createRoads,
 } from './roads.ts'
+import { CARS, carColliders, carOffset } from './train.ts'
 import { MAX_RELIEF, type Pad, createTerrain, roadHeights } from './terrain.ts'
 import type {
   BuildingSpec,
@@ -136,6 +137,11 @@ function createRegistry() {
       },
     })
   }
+  registry.register({
+    id: 'train-car',
+    category: STRUCTURE_CATEGORIES.PROP,
+    dimensions: { width: 7.6, height: 3.6, depth: 3 },
+  })
   registry.register({
     id: 'platform',
     category: STRUCTURE_CATEGORIES.PROP,
@@ -363,6 +369,19 @@ export class ScenarioGenerator {
       }
     }
 
+    // The shuttle starts at the west station, doors open.
+    const [west, east] = stations(row)
+    const cars = CARS.map((kind, index) => ({
+      kind,
+      offset: carOffset(index),
+      structureId: add(
+        'train-car',
+        { x: west.x + carOffset(index), y: RAIL_HEIGHT, z: railZ },
+        carColliders(kind, west.x + carOffset(index), RAIL_HEIGHT, railZ, side),
+        {},
+      ),
+    }))
+
     const spawnRoad = roads.reduce((best, road) =>
       Math.hypot(road.x, road.z) < Math.hypot(best.x, best.z) ? road : best,
     )
@@ -418,6 +437,14 @@ export class ScenarioGenerator {
       doors,
       rail: { z: railZ, height: RAIL_HEIGHT, stations: stations(row) },
       paths,
+      train: {
+        from: west.x,
+        to: east.x,
+        z: railZ,
+        height: RAIL_HEIGHT,
+        side,
+        cars,
+      },
       decor: trackDecor(row),
     }
     const landmark = lots[0]

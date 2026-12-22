@@ -4,6 +4,7 @@ import { GameLoop } from './game-loop.js'
 import { Player } from '../entities/player.js'
 import { CameraController } from '../systems/camera-controller.js'
 import { PlayerMovementSystem } from '../systems/player-movement-system.js'
+import { TrainSystem } from '../systems/train-system.ts'
 import { AssetManager } from '../render/asset-manager.js'
 import { ASSET_TYPES, registerKnownAssets } from '../render/asset-registry.js'
 import { CameraManager } from '../render/camera-manager.js'
@@ -130,6 +131,7 @@ export class Game {
 
     this.player = null
     this.movementSystem = null
+    this.trainSystem = null
     this.cameraController = null
     this.characterView = null
     this.characterReady = null
@@ -181,9 +183,11 @@ export class Game {
   update(dt) {
     if (this.disposed || this.state !== GAME_STATES.PLAYING) return
     this.time += dt
+    this.trainSystem?.update(this.time)
     this.movementSystem?.update(dt)
     this.cameraController?.update(dt)
     this.characterView?.update(dt, this.player)
+    this.worldView?.update()
   }
 
   /**
@@ -272,6 +276,7 @@ export class Game {
       position: { x, y: world.heightAt(x, z), z },
     })
     this.player = player
+    this.trainSystem = world.layout ? new TrainSystem({ world, player }) : null
     this.movementSystem = new PlayerMovementSystem({
       player,
       querySupport: () =>
@@ -324,6 +329,7 @@ export class Game {
     this.characterReady = null
     this.cameraController = null
     this.movementSystem = null
+    this.trainSystem = null
     this.player = null
   }
 

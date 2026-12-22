@@ -23,6 +23,7 @@ interface ViewTheme {
 }
 
 export interface ViewWorld {
+  getStructure(id: string): { colliders: readonly Collider[] } | null
   layout: WorldLayout
   theme: ViewTheme
   colliders: readonly Collider[]
@@ -169,9 +170,20 @@ function pathGeometry(
 export class WorldView {
   readonly group = new THREE.Group()
   private readonly disposables: { dispose(): void }[] = []
+  private readonly moving: {
+    collider: Collider
+    mesh: THREE.Mesh
+    start: number
+  }[] = []
 
   constructor(world: ViewWorld) {
-    const { layout, theme, colliders } = world
+    const { layout, theme } = world
+    // Train cars move: they get their own meshes instead of an instance.
+    const train = layout.train.cars.flatMap(
+      (car) => world.getStructure(car.structureId)!.colliders,
+    )
+    const moving = new Set(train)
+    const colliders = world.colliders.filter((c) => !moving.has(c))
     this.add(terrainGeometry(layout.terrain, theme.ground), {
       vertexColors: true,
     })
@@ -190,6 +202,12 @@ export class WorldView {
       prop: theme.trim,
       border: theme.walls[1],
       platform: theme.walls[2],
+      locomotive: theme.accent,
+      train: theme.walls[1],
+      'train-floor': theme.walls[3],
+      'train-door': theme.accent,
+      'train-roof': theme.walls[3],
+      'train-crate': theme.trim,
     }
     const box = this.track(new THREE.BoxGeometry(1, 1, 1))
     const material = this.track(new THREE.MeshLambertMaterial())
@@ -222,6 +240,35 @@ export class WorldView {
     })
     this.track(boxes)
     this.group.add(boxes)
+
+    const materials = new Map<string, THREE.Material>()
+    for (const c of train) {
+      let body = materials.get(c.kind)
+      if (!body) {
+        body = this.track(
+          new THREE.MeshLambertMaterial({ color: colorOf[c.kind] }),
+        )
+        materials.set(c.kind, body)
+      }
+      const mesh = new THREE.Mesh(box, body)
+      mesh.scale.set(c.width, c.height, c.depth)
+      mesh.position.set(
+        (c.minx + c.maxx) / 2,
+        (c.miny + c.maxy) / 2,
+        (c.minz + c.maxz) / 2,
+      )
+      mesh.visible = c.alive
+      this.moving.push({ collider: c, mesh, start: c.minx - mesh.position.x })
+      this.group.add(mesh)
+    }
+  }
+
+  /** Follow the colliders that moved since the last frame. */
+  update(): void {
+    for (const { collider, mesh, start } of this.moving) {
+      mesh.position.x = collider.minx - start
+      mesh.visible = collider.alive
+    }
   }
 
   dispose(): void {

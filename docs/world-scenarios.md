@@ -31,6 +31,17 @@ with a terminus station at each end: a platform 1 m above the track with walk-up
 stairs, an open station building behind it and a dirt path to the nearest road.
 Roads keep off the line and cross it, straight, on four central columns.
 
+## Train
+
+A locomotive and two wagons shuttle between the stations (10 s at each stop,
+12 m/s at most). The position is a pure function of the run time. Wagons are
+hollow, with a door on the platform side that only opens at a stop and a crate
+to hide behind. `TrainSystem` moves the car colliders and carries whoever is
+inside or on the roof. Trains deal no damage.
+
+A wagon model needs a floor 1 m above the rail, a door at least 1.25 m wide as
+a separate node and 2.4 m of headroom.
+
 ## Approaches considered
 
 | Topic     | Chosen                               | Rejected                                                                       |

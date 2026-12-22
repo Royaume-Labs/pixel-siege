@@ -88,6 +88,24 @@ export interface RailLine {
   stations: readonly Station[]
 }
 
+export interface TrainCar {
+  kind: 'locomotive' | 'wagon'
+  structureId: string
+  /** Position along the line, from the centre of the train. */
+  offset: number
+}
+
+export interface Train {
+  /** Ends of the shuttle: the train centre waits there. */
+  from: number
+  to: number
+  /** Track centre, track bed height and platform direction. */
+  z: number
+  height: number
+  side: 1 | -1
+  cars: readonly TrainCar[]
+}
+
 /** A box that is drawn and never collided with. */
 export interface Decor {
   kind: string
@@ -97,6 +115,7 @@ export interface Decor {
 
 export interface WorldLayout {
   rail: RailLine
+  train: Train
   /** Dirt paths from the stations to the roads, as cell centres. */
   paths: readonly (readonly Point[])[]
   decor: readonly Decor[]
