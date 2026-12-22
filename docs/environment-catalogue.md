@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 12   | 154   | 7.8%     |
+| 10. VEHICLES — CIVILIAN                         | 16   | 154   | 10.4%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -672,13 +672,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Sports car — `10-vehicles-civilian/sports-car.glb` — Low sports car for urban scenes
 - [x] Taxi — `10-vehicles-civilian/taxi.glb` — City taxi with roof sign
 - [x] Police car — `10-vehicles-civilian/police-car.glb` — Marked police patrol car
-- [ ] Rusted car — `10-vehicles-civilian/rusted-car.glb` — Neglected rusted car prop
+- [x] Rusted car — `10-vehicles-civilian/rusted-car.glb` — Neglected rusted car prop
 
 ### Commercial transport
 
-- [ ] Delivery van — `10-vehicles-civilian/delivery-van.glb` — Panel delivery van
-- [ ] Cargo van — `10-vehicles-civilian/cargo-van.glb` — Windowless cargo van
-- [ ] Box truck — `10-vehicles-civilian/box-truck.glb` — Medium box-body delivery truck
+- [x] Delivery van — `10-vehicles-civilian/delivery-van.glb` — Panel delivery van
+- [x] Cargo van — `10-vehicles-civilian/cargo-van.glb` — Windowless cargo van
+- [x] Box truck — `10-vehicles-civilian/box-truck.glb` — Medium box-body delivery truck
 - [ ] Semi-truck — `10-vehicles-civilian/semi-truck.glb` — Tractor unit for container haulage
 - [ ] Semi-trailer — `10-vehicles-civilian/semi-trailer.glb` — Detachable freight trailer
 - [ ] Tanker truck — `10-vehicles-civilian/tanker-truck.glb` — Civilian liquid tanker truck

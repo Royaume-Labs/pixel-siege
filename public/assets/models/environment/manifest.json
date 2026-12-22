@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 474,
+  "completed": 478,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 12,
+      "done": 16,
       "total": 154
     },
     {
@@ -5724,7 +5724,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Cars",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/rusted-car.glb",
       "source": "10-vehicles-civilian/sources/rusted-car.bbmodel",
       "preview": "previews/10-vehicles-civilian/rusted-car.png",
@@ -5736,7 +5736,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Commercial transport",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/delivery-van.glb",
       "source": "10-vehicles-civilian/sources/delivery-van.bbmodel",
       "preview": "previews/10-vehicles-civilian/delivery-van.png",
@@ -5748,7 +5748,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Commercial transport",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/cargo-van.glb",
       "source": "10-vehicles-civilian/sources/cargo-van.bbmodel",
       "preview": "previews/10-vehicles-civilian/cargo-van.png",
@@ -5760,7 +5760,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Commercial transport",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/box-truck.glb",
       "source": "10-vehicles-civilian/sources/box-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/box-truck.png",
