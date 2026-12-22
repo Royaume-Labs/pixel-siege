@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 434,
+  "completed": 438,
   "categories": [
     {
       "code": "01",
@@ -57,14 +57,14 @@
       "code": "08",
       "name": "ANIMALS & BIRDS",
       "directory": "08-animals-birds",
-      "done": 40,
+      "done": 43,
       "total": 43
     },
     {
       "code": "09",
       "name": "VEHICLES — MILITARY",
       "directory": "09-vehicles-military",
-      "done": 0,
+      "done": 1,
       "total": 28
     },
     {
@@ -5220,7 +5220,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Small creatures",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/fish.glb",
       "source": "08-animals-birds/sources/fish.bbmodel",
       "preview": "previews/08-animals-birds/fish.png",
@@ -5232,7 +5232,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Small creatures",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/crab.glb",
       "source": "08-animals-birds/sources/crab.bbmodel",
       "preview": "previews/08-animals-birds/crab.png",
@@ -5244,7 +5244,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Small creatures",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/butterfly.glb",
       "source": "08-animals-birds/sources/butterfly.bbmodel",
       "preview": "previews/08-animals-birds/butterfly.png",
@@ -5280,7 +5280,7 @@
       "category": "VEHICLES — MILITARY",
       "categoryCode": "09",
       "subcategory": "Armoured vehicles",
-      "status": "todo",
+      "status": "done",
       "model": "09-vehicles-military/main-battle-tank.glb",
       "source": "09-vehicles-military/sources/main-battle-tank.bbmodel",
       "preview": "previews/09-vehicles-military/main-battle-tank.png",
