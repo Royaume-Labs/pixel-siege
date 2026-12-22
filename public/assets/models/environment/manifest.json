@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 402,
+  "completed": 406,
   "categories": [
     {
       "code": "01",
@@ -57,7 +57,7 @@
       "code": "08",
       "name": "ANIMALS & BIRDS",
       "directory": "08-animals-birds",
-      "done": 8,
+      "done": 12,
       "total": 43
     },
     {
@@ -4836,7 +4836,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Birds",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/vulture.glb",
       "source": "08-animals-birds/sources/vulture.bbmodel",
       "preview": "previews/08-animals-birds/vulture.png",
@@ -4848,7 +4848,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Birds",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/owl.glb",
       "source": "08-animals-birds/sources/owl.bbmodel",
       "preview": "previews/08-animals-birds/owl.png",
@@ -4860,7 +4860,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Birds",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/chicken.glb",
       "source": "08-animals-birds/sources/chicken.bbmodel",
       "preview": "previews/08-animals-birds/chicken.png",
@@ -4872,7 +4872,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Birds",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/rooster.glb",
       "source": "08-animals-birds/sources/rooster.bbmodel",
       "preview": "previews/08-animals-birds/rooster.png",

@@ -44,7 +44,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
-| 08. ANIMALS & BIRDS                             | 8    | 43    | 18.6%    |
+| 08. ANIMALS & BIRDS                             | 12   | 43    | 27.9%    |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
@@ -567,10 +567,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Sparrow — `08-animals-birds/sparrow.glb` — Small yard sparrow
 - [x] Hawk — `08-animals-birds/hawk.glb` — Perched hawk for open country
 - [x] Eagle — `08-animals-birds/eagle.glb` — Large soaring eagle for mountains
-- [ ] Vulture — `08-animals-birds/vulture.glb` — Scavenger vulture for arid maps
-- [ ] Owl — `08-animals-birds/owl.glb` — Perched owl for night and forest sets
-- [ ] Chicken — `08-animals-birds/chicken.glb` — Farm chicken for rural maps
-- [ ] Rooster — `08-animals-birds/rooster.glb` — Farm rooster
+- [x] Vulture — `08-animals-birds/vulture.glb` — Scavenger vulture for arid maps
+- [x] Owl — `08-animals-birds/owl.glb` — Perched owl for night and forest sets
+- [x] Chicken — `08-animals-birds/chicken.glb` — Farm chicken for rural maps
+- [x] Rooster — `08-animals-birds/rooster.glb` — Farm rooster
 - [ ] Duck — `08-animals-birds/duck.glb` — Farm pond duck
 - [ ] Goose — `08-animals-birds/goose.glb` — Farmyard goose
 
