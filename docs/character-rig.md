@@ -299,6 +299,21 @@ clip: the toe joint rises monotonically -0.055 -> +0.017 m, the ankle 0.018 -> 0
 ends exactly on the first key of `anim-idle-crouched` (bone-by-bone max diff 0). The export now
 carries 68 clips (7 `pose_hand_*` + 35 in code + 26 in the `.bbmodel`).
 
+Batch 10 (roll, 1 clip) is authored by script into the `.bbmodel` (same keyframe format as
+the other scripted clips, Blockbench editor not used): `anim-roll-forward` (0.83 s, one-shot,
+21 frames at 24 fps, 50 keyed bones / 52 tracks). It starts exactly on the first key of
+`anim-sprint` (forward lean, elbows 35 deg, hips -0.035 m) and ends exactly on the first key of
+`anim-idle-crouched`: the character dips (frame 2), plants its hands (frame 4), curls into a tight
+ball (spine -60, chest -52, neck -36, head -30, thighs 114, knees -147, hips -0.57 m, fingers in a
+half grip) and rolls a full 360 deg around the ball centre (`root` pitch 0 -> -360 deg, centre
+pinned at z = 0, 0.31-0.40 m above the floor so the silhouette stays in contact with the ground),
+then unrolls (frames 15-18), lands in a deep crouch and settles with a 1.7 cm overshoot (frame 19)
+onto the crouch idle pose. The `root` translation is solved per frame so the lowest skinned vertex
+of every key rests on the floor (minY 0.000 m on frames 1-19; the two anchor frames keep their
+natural contact), and the largest vertex travel is 0.46 m/frame during the dive and 0.18-0.25
+m/frame while spinning. The export now carries 69 clips (7 `pose_hand_*` + 35 in code + 27 in the
+`.bbmodel`).
+
 | Group        | Clips                                                                                                                                                                                                                                                        |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Idles        | `anim-idle-standing`, `anim-idle-breathing`, `anim-idle-crouched`, `anim-idle-prone`, `anim-idle-post-action`                                                                                                                                                |
@@ -309,6 +324,7 @@ carries 68 clips (7 `pose_hand_*` + 35 in code + 26 in the `.bbmodel`).
 | Transitions  | `anim-stand-to-crouch`, `anim-crouch-to-stand`, `anim-crouch-to-prone`, `anim-prone-to-crouch`, `anim-stand-to-prone`, `anim-prone-to-stand`                                                                                                                 |
 | Ground turn  | `anim-ground-rotate`                                                                                                                                                                                                                                         |
 | Slide        | `anim-slide-start`, `anim-slide-drop`, `anim-slide-glide`, `anim-slide-decelerate`, `anim-slide-exit`                                                                                                                                                        |
+| Roll         | `anim-roll-forward`                                                                                                                                                                                                                                          |
 | Crouch blend | `anim-crouch-idle-to-walk`, `anim-crouch-walk-to-idle`, `anim-crouch-idle-to-strafe-left`, `anim-crouch-idle-to-strafe-right`, `anim-crouch-strafe-left-to-idle`, `anim-crouch-strafe-right-to-idle`, `anim-walk-to-crouch-walk`, `anim-crouch-walk-to-walk` |
 | Start / stop | `anim-accelerate`, `anim-decelerate`, `anim-stop`, `anim-turn-in-place`, `anim-direction-change`                                                                                                                                                             |
 
@@ -321,5 +337,5 @@ carries 68 clips (7 `pose_hand_*` + 35 in code + 26 in the `.bbmodel`).
 - Runtime: `CharacterRig.playClip(name, { loop, fade, restart })` cross-fades between clips,
   `hasClip`, `getClipDuration` and `stopClip` expose the clip set. Stop a clip before writing bone
   rotations procedurally: the mixer caches the bone values it found when an action started.
-- Not produced yet (batch 9): slide is complete; roll (3), fall (3), get-up, impact reaction,
+- Not produced yet (batch 10): slide is complete; roll (forward done, 2 remain), fall (3), get-up, impact reaction,
   head/torso rotation and body tilt remain; the TPS view still uses its procedural poses.
