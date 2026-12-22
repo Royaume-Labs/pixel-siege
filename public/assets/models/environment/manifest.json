@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1010,
+  "completed": 1014,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 155,
+      "done": 159,
       "total": 211
     },
     {
@@ -12336,7 +12336,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/fruit-bowl.glb",
       "source": "13-furniture/sources/fruit-bowl.bbmodel",
       "preview": "previews/13-furniture/fruit-bowl.png",
@@ -12348,7 +12348,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/pantry-shelf-unit.glb",
       "source": "13-furniture/sources/pantry-shelf-unit.bbmodel",
       "preview": "previews/13-furniture/pantry-shelf-unit.png",
@@ -12360,7 +12360,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/canned-food-shelf.glb",
       "source": "13-furniture/sources/canned-food-shelf.bbmodel",
       "preview": "previews/13-furniture/canned-food-shelf.png",
@@ -12372,7 +12372,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/wine-rack.glb",
       "source": "13-furniture/sources/wine-rack.bbmodel",
       "preview": "previews/13-furniture/wine-rack.png",

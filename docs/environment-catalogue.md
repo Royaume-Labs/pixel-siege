@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 155  | 211   | 73.5%    |
+| 13. FURNITURE                                   | 159  | 211   | 75.4%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1295,10 +1295,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Cutlery tray — `13-furniture/cutlery-tray.glb` — Drawer or counter cutlery holder
 - [x] Spice rack — `13-furniture/spice-rack.glb` — Wall rack with jars
 - [x] Bread bin — `13-furniture/bread-bin.glb` — Kitchen bread box
-- [ ] Fruit bowl — `13-furniture/fruit-bowl.glb` — Table centrepiece
-- [ ] Pantry shelf unit — `13-furniture/pantry-shelf-unit.glb` — Shelving filled with food jars
-- [ ] Canned food shelf — `13-furniture/canned-food-shelf.glb` — Shelf with tins
-- [ ] Wine rack — `13-furniture/wine-rack.glb` — Bottle storage rack
+- [x] Fruit bowl — `13-furniture/fruit-bowl.glb` — Table centrepiece
+- [x] Pantry shelf unit — `13-furniture/pantry-shelf-unit.glb` — Shelving filled with food jars
+- [x] Canned food shelf — `13-furniture/canned-food-shelf.glb` — Shelf with tins
+- [x] Wine rack — `13-furniture/wine-rack.glb` — Bottle storage rack
 - [ ] Wine barrel table — `13-furniture/wine-barrel-table.glb` — Rustic table from a barrel
 - [ ] Dining table — `13-furniture/dining-table.glb` — Six-seat family table
 - [ ] Round dining table — `13-furniture/round-dining-table.glb` — Round kitchen table
