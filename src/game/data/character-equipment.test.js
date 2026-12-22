@@ -172,4 +172,44 @@ describe('character equipment catalogue', () => {
 
     expect(slotIds.has('face')).toBe(true)
   })
+
+  it('registers the night vision goggles in the head slot on the head mount', () => {
+    const nvg = getCharacterEquipment('night-vision-goggles')
+
+    expect(nvg).toMatchObject({
+      id: 'night-vision-goggles',
+      assetId: 'CHARACTER_NIGHT_VISION_GOGGLES',
+      slot: 'head',
+      attachPoint: 'attach_head',
+      model: 'models/character/night-vision-goggles.glb',
+      materials: ['polymer_dark', 'rubber_black', 'metal_steel', 'nvg_glass'],
+      variants: [],
+      conflictsWith: ['tactical-goggles', 'tactical-headset', 'gas-mask'],
+    })
+    expect(Object.isFrozen(nvg)).toBe(true)
+  })
+
+  it('wears the night vision goggles over the balaclava and the shemagh', () => {
+    expect(
+      validateEquipmentLoadout({
+        face: 'balaclava',
+        head: 'night-vision-goggles',
+      }),
+    ).toEqual([])
+    expect(
+      validateEquipmentLoadout({
+        face: 'face-mask',
+        head: 'night-vision-goggles',
+        neck: 'shemagh',
+      }),
+    ).toEqual([])
+  })
+
+  it('keeps the night vision goggles out of the other head equipment', () => {
+    expect(
+      validateEquipmentLoadout({
+        head: ['tactical-headset', 'night-vision-goggles'],
+      }).length,
+    ).toBe(2)
+  })
 })

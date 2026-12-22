@@ -4,7 +4,7 @@ Canonical production checklist of the modular character system of Pixel Siege
 3D. It is mirrored in the GitHub character production issue and follows
 `docs/character-production-rules.md`.
 
-Progress: **4 / 86 assets and 0 / 53 animations produced**, 50 / 962 checklist items ticked.
+Progress: **5 / 86 assets and 0 / 53 animations produced**, 55 / 962 checklist items ticked.
 
 A top-level item is ticked only when every applicable sub-item is ticked. A
 non-applicable sub-item is marked `N/A` with a justification, never ticked.
@@ -129,12 +129,12 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
   - [ ] Pivot and attachment point configured on the neck bone
   - [ ] Compatibility with the base head, helmets, shemagh and collars verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
-- [ ] **Night vision goggles** — `night-vision-goggles`
-  - [ ] Blockbench model created and editable source saved (`night-vision-goggles.bbmodel`)
-  - [ ] Geometry and art direction verified (binocular night vision unit with a flip-up helmet mount)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the head bone, helmet mount
-  - [ ] Compatibility with the helmets verified (no clipping), flip-up position checked
+- [x] **Night vision goggles** — `night-vision-goggles`
+  - [x] Blockbench model created and editable source saved (`night-vision-goggles.bbmodel`)
+  - [x] Geometry and art direction verified (binocular night vision unit with a flip-up helmet mount)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the head bone, helmet mount
+  - [x] Compatibility with the helmets verified (no clipping), flip-up position checked
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Gas mask** — `gas-mask`
   - [ ] Blockbench model created and editable source saved (`gas-mask.bbmodel`)
