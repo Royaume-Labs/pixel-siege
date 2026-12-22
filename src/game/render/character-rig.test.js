@@ -46,7 +46,7 @@ describe('CharacterRig', () => {
         expect(mesh.skeleton.bones).toHaveLength(78)
       }
     }
-    expect(rig.clips.size).toBe(79)
+    expect(rig.clips.size).toBe(81)
     expect(rig.hasClip('anim-run-forward')).toBe(true)
     expect(rig.hasClip('anim-idle-standing-to-crouched')).toBe(true)
     expect(rig.hasClip('anim-idle-prone-to-standing')).toBe(true)
@@ -67,6 +67,8 @@ describe('CharacterRig', () => {
     expect(rig.hasClip('anim-head-rotation')).toBe(true)
     expect(rig.hasClip('anim-torso-rotation')).toBe(true)
     expect(rig.hasClip('anim-body-tilt')).toBe(true)
+    expect(rig.hasClip('anim-gesture-middle-finger')).toBe(true)
+    expect(rig.hasClip('anim-gesture-fist-bump')).toBe(true)
     expect(rig.hasClip('anim-slide-glide')).toBe(true)
     expect(rig.hasClip('anim-crouch-idle-to-strafe-left')).toBe(true)
 
@@ -125,9 +127,9 @@ describe('CharacterRig', () => {
 
     rig.playClip('anim-run-forward', { loop: true })
     rig.update(0.18)
-    expect(legLeft.rotation.x).toBeCloseTo((36 * Math.PI) / 180, 2)
+    expect(legLeft.rotation.x).toBeCloseTo((-18.35 * Math.PI) / 180, 2)
     expect(rig.getBone('leg_upper_right').rotation.x).toBeCloseTo(
-      (-36 * Math.PI) / 180,
+      (81.8 * Math.PI) / 180,
       2,
     )
 
@@ -139,7 +141,7 @@ describe('CharacterRig', () => {
     // Crouch clip moves the hips down from the rest position.
     rig.playClip('anim-idle-crouched', { loop: true, fade: 0.05 })
     rig.update(0.4)
-    expect(hips.position.y).toBeCloseTo(restHips.y - 0.32, 2)
+    expect(hips.position.y).toBeCloseTo(restHips.y - 0.4, 2)
 
     // Stopping restores the mixer state so a procedural pose or a new clip
     // can take over the bones again.

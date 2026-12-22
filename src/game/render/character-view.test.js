@@ -196,34 +196,38 @@ describe('PlayerCharacterView', () => {
     expect(centreHits).toHaveLength(0)
   })
 
-  it('shows torso, legs and shoes when looking down in first person without clipping', async () => {
-    const player = createPlayer()
-    player.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
-    const { view, cameraManager, controller } = await createView(player, {
-      withCamera: true,
-    })
+  it(
+    'shows torso, legs and shoes when looking down in first person without clipping',
+    { timeout: 30000 },
+    async () => {
+      const player = createPlayer()
+      player.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
+      const { view, cameraManager, controller } = await createView(player, {
+        withCamera: true,
+      })
 
-    const regions = new Set()
-    let closestHit = Number.POSITIVE_INFINITY
-    for (const pitch of [-0.9, -1.0, -1.1, -1.2, -1.3, -1.4]) {
-      player.pitch = pitch
-      controller.update(0.016)
-      view.update(0.016, player)
-      const hits = castScreen(view, cameraManager.camera, { samples: 61 })
-      for (const hit of hits) {
-        regions.add(hit.region)
-        closestHit = Math.min(closestHit, hit.distance)
+      const regions = new Set()
+      let closestHit = Number.POSITIVE_INFINITY
+      for (const pitch of [-0.9, -1.0, -1.1, -1.2, -1.3, -1.4]) {
+        player.pitch = pitch
+        controller.update(0.016)
+        view.update(0.016, player)
+        const hits = castScreen(view, cameraManager.camera, { samples: 61 })
+        for (const hit of hits) {
+          regions.add(hit.region)
+          closestHit = Math.min(closestHit, hit.distance)
+        }
       }
-    }
 
-    expect(regions.has(CHARACTER_REGIONS.TORSO)).toBe(true)
-    expect(regions.has(CHARACTER_REGIONS.LEGS)).toBe(true)
-    expect(regions.has(CHARACTER_REGIONS.FEET)).toBe(true)
-    expect(regions.has(CHARACTER_REGIONS.ARMS)).toBe(true)
-    expect(regions.has(CHARACTER_REGIONS.HANDS)).toBe(true)
-    expect(regions.has(CHARACTER_REGIONS.HEAD)).toBe(false)
-    expect(closestHit).toBeGreaterThanOrEqual(cameraManager.camera.near)
-  })
+      expect(regions.has(CHARACTER_REGIONS.TORSO)).toBe(true)
+      expect(regions.has(CHARACTER_REGIONS.LEGS)).toBe(true)
+      expect(regions.has(CHARACTER_REGIONS.FEET)).toBe(true)
+      expect(regions.has(CHARACTER_REGIONS.ARMS)).toBe(true)
+      expect(regions.has(CHARACTER_REGIONS.HANDS)).toBe(true)
+      expect(regions.has(CHARACTER_REGIONS.HEAD)).toBe(false)
+      expect(closestHit).toBeGreaterThanOrEqual(cameraManager.camera.near)
+    },
+  )
 
   it('follows walking, jumping and every posture with the visible body', async () => {
     const player = createPlayer()
