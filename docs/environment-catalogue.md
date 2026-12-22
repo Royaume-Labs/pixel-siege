@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 92   | 154   | 59.7%    |
+| 10. VEHICLES — CIVILIAN                         | 96   | 154   | 62.3%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -768,10 +768,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Trailer for car — `10-vehicles-civilian/trailer-for-car.glb` — small utility trailer
 - [x] Boat trailer — `10-vehicles-civilian/boat-trailer.glb` — road trailer with boat cradle
 - [x] Caravan trailer — `10-vehicles-civilian/caravan-trailer.glb` — towed caravan
-- [ ] Horse trailer — `10-vehicles-civilian/horse-trailer.glb` — towed livestock trailer
-- [ ] Car transporter — `10-vehicles-civilian/car-transporter.glb` — multi-car carrier truck
-- [ ] Lowboy trailer — `10-vehicles-civilian/lowboy-trailer.glb` — flatbed for heavy machines
-- [ ] Logging truck — `10-vehicles-civilian/logging-truck.glb` — truck with log trailer
+- [x] Horse trailer — `10-vehicles-civilian/horse-trailer.glb` — towed livestock trailer
+- [x] Car transporter — `10-vehicles-civilian/car-transporter.glb` — multi-car carrier truck
+- [x] Lowboy trailer — `10-vehicles-civilian/lowboy-trailer.glb` — flatbed for heavy machines
+- [x] Logging truck — `10-vehicles-civilian/logging-truck.glb` — truck with log trailer
 - [ ] Dumper truck articulated — `10-vehicles-civilian/dumper-truck-articulated.glb` — quarry hauler
 - [ ] Mining haul truck — `10-vehicles-civilian/mining-haul-truck.glb` — giant mine truck
 - [ ] Wheel loader — `10-vehicles-civilian/wheel-loader.glb` — front loader

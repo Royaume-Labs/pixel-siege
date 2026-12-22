@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 554,
+  "completed": 558,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 92,
+      "done": 96,
       "total": 154
     },
     {
@@ -6696,7 +6696,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/horse-trailer.glb",
       "source": "10-vehicles-civilian/sources/horse-trailer.bbmodel",
       "preview": "previews/10-vehicles-civilian/horse-trailer.png",
@@ -6708,7 +6708,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/car-transporter.glb",
       "source": "10-vehicles-civilian/sources/car-transporter.bbmodel",
       "preview": "previews/10-vehicles-civilian/car-transporter.png",
@@ -6720,7 +6720,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/lowboy-trailer.glb",
       "source": "10-vehicles-civilian/sources/lowboy-trailer.bbmodel",
       "preview": "previews/10-vehicles-civilian/lowboy-trailer.png",
@@ -6732,7 +6732,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/logging-truck.glb",
       "source": "10-vehicles-civilian/sources/logging-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/logging-truck.png",
