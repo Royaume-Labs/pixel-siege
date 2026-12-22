@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 206,
+  "completed": 210,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 16,
+      "done": 20,
       "total": 92
     },
     {
@@ -2472,7 +2472,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/shop-interior-shell.glb",
       "source": "04-interiors/sources/shop-interior-shell.bbmodel",
       "preview": "previews/04-interiors/shop-interior-shell.png",
@@ -2484,7 +2484,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/cafe-interior-shell.glb",
       "source": "04-interiors/sources/cafe-interior-shell.bbmodel",
       "preview": "previews/04-interiors/cafe-interior-shell.png",
@@ -2496,7 +2496,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/warehouse-interior-bay.glb",
       "source": "04-interiors/sources/warehouse-interior-bay.bbmodel",
       "preview": "previews/04-interiors/warehouse-interior-bay.png",
@@ -2508,7 +2508,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/hangar-interior-bay.glb",
       "source": "04-interiors/sources/hangar-interior-bay.bbmodel",
       "preview": "previews/04-interiors/hangar-interior-bay.png",
