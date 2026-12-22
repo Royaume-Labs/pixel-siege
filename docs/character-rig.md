@@ -376,6 +376,22 @@ heels -> butt -> back -> head), max vertex travel 0.34 m/frame at the fall (fram
 clip; no supine idle exists yet in section 16 (terminal supine pose documented above for the next
 `anim-get-up`). The export now carries 73 clips (7 `pose_hand_*` + 35 in code + 31 in the `.bbmodel`).
 
+Batch 15 (fall, 1 clip) is authored by script into the `.bbmodel` (Blockbench editor not used):
+`anim-fall-lateral` (0.83 s, one-shot, 21 frames at 24 fps, 48 keyed bones / 49 tracks). It starts
+exactly on the rest pose (first key of `anim-idle-standing`): the character tips over its right
+side (`root` roll 0 -> -90 deg around Z), the right arm swings out to brace (abduct 52 deg at
+frame 9, hand reaches the floor at frames 12-13), the left arm flails out then folds onto the
+belly (hand rests 0.07 m above the torso top), the left leg steps across and settles on the right
+leg (knees folded), then the body collapses onto the right upper arm (frames 14-15) and the legs
+drop to the floor (frames 14-18). `root` translation Y is solved per frame so the lowest skinned
+vertex rests on the floor: FK pass on the exported GLB gives minY 0.000 m on frames 0-20, contact
+runs right toes -> right hand -> right upper arm (the chunky shoulder box is the widest part of
+the rig, torso 0.13 m above the floor with the lateral spine bend kept small), max vertex travel
+0.29 m/frame at the fall (frames 8-10). In-place clip (no horizontal root offset). It ends in a
+right side-lying rest pose (`root` `[0, 0, -90]`, pos `[0, 0.364, 0]`); no side-lying idle exists
+yet in section 16 (terminal pose documented above for the next `anim-get-up`). The export now
+carries 74 clips (7 `pose_hand_*` + 35 in code + 32 in the `.bbmodel`).
+
 | Group        | Clips                                                                                                                                                                                                                                                        |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Idles        | `anim-idle-standing`, `anim-idle-breathing`, `anim-idle-crouched`, `anim-idle-prone`, `anim-idle-post-action`                                                                                                                                                |
@@ -387,7 +403,7 @@ clip; no supine idle exists yet in section 16 (terminal supine pose documented a
 | Ground turn  | `anim-ground-rotate`                                                                                                                                                                                                                                         |
 | Slide        | `anim-slide-start`, `anim-slide-drop`, `anim-slide-glide`, `anim-slide-decelerate`, `anim-slide-exit`                                                                                                                                                        |
 | Roll         | `anim-roll-forward`, `anim-roll-backward`, `anim-roll-recovery`                                                                                                                                                                                              |
-| Fall         | `anim-fall-forward`, `anim-fall-backward`                                                                                                                                                                                                                    |
+| Fall         | `anim-fall-forward`, `anim-fall-backward`, `anim-fall-lateral`                                                                                                                                                                                                                    |
 | Crouch blend | `anim-crouch-idle-to-walk`, `anim-crouch-walk-to-idle`, `anim-crouch-idle-to-strafe-left`, `anim-crouch-idle-to-strafe-right`, `anim-crouch-strafe-left-to-idle`, `anim-crouch-strafe-right-to-idle`, `anim-walk-to-crouch-walk`, `anim-crouch-walk-to-walk` |
 | Start / stop | `anim-accelerate`, `anim-decelerate`, `anim-stop`, `anim-turn-in-place`, `anim-direction-change`                                                                                                                                                             |
 
@@ -400,6 +416,6 @@ clip; no supine idle exists yet in section 16 (terminal supine pose documented a
 - Runtime: `CharacterRig.playClip(name, { loop, fade, restart })` cross-fades between clips,
   `hasClip`, `getClipDuration` and `stopClip` expose the clip set. Stop a clip before writing bone
   rotations procedurally: the mixer caches the bone values it found when an action started.
-- Not produced yet (batch 14): slide is complete; roll (forward, backward and recovery done); fall forward and
-  fall backward done, fall lateral (1), get-up, impact reaction, head/torso rotation and body tilt remain; the TPS view
+- Not produced yet (batch 15): slide is complete; roll (forward, backward and recovery done); fall forward,
+  fall backward and fall lateral done, get-up, impact reaction, head/torso rotation and body tilt remain; the TPS view
   still uses its procedural poses.

@@ -746,7 +746,7 @@ rig, hands and attachment points are prepared for them.
   - [ ] Transition in/out verified in game
 - [ ] **Fall lateral** — `anim-fall-lateral`
   - [ ] Clip created on the character rig in Blockbench
-  - [ ] Side fall and ground contact verified
+  - [x] Side fall and ground contact verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Get up** — `anim-get-up`
