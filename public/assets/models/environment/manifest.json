@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1002,
+  "completed": 1006,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 147,
+      "done": 151,
       "total": 211
     },
     {
@@ -12240,7 +12240,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/pots-and-pans-rack.glb",
       "source": "13-furniture/sources/pots-and-pans-rack.bbmodel",
       "preview": "previews/13-furniture/pots-and-pans-rack.png",
@@ -12252,7 +12252,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/cooking-pot.glb",
       "source": "13-furniture/sources/cooking-pot.bbmodel",
       "preview": "previews/13-furniture/cooking-pot.png",
@@ -12264,7 +12264,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/frying-pan.glb",
       "source": "13-furniture/sources/frying-pan.bbmodel",
       "preview": "previews/13-furniture/frying-pan.png",
@@ -12276,7 +12276,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/dish-rack.glb",
       "source": "13-furniture/sources/dish-rack.bbmodel",
       "preview": "previews/13-furniture/dish-rack.png",
