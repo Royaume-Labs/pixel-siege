@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1042,
+  "completed": 1046,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 187,
+      "done": 191,
       "total": 211
     },
     {
@@ -12720,7 +12720,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/ironing-board.glb",
       "source": "13-furniture/sources/ironing-board.bbmodel",
       "preview": "previews/13-furniture/ironing-board.png",
@@ -12732,7 +12732,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/iron.glb",
       "source": "13-furniture/sources/iron.bbmodel",
       "preview": "previews/13-furniture/iron.png",
@@ -12744,7 +12744,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/tumble-dryer.glb",
       "source": "13-furniture/sources/tumble-dryer.bbmodel",
       "preview": "previews/13-furniture/tumble-dryer.png",
@@ -12756,7 +12756,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/laundry-basket.glb",
       "source": "13-furniture/sources/laundry-basket.bbmodel",
       "preview": "previews/13-furniture/laundry-basket.png",

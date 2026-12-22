@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 187  | 211   | 88.6%    |
+| 13. FURNITURE                                   | 191  | 211   | 90.5%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1330,10 +1330,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Closet door pair — `13-furniture/closet-door-pair.glb` — Sliding wardrobe doors
 - [x] Walk-in closet rack — `13-furniture/walk-in-closet-rack.glb` — Hanging clothes rail
 - [x] Clothes hanger rail — `13-furniture/clothes-hanger-rail.glb` — Mobile clothing rack
-- [ ] Ironing board — `13-furniture/ironing-board.glb` — Folding ironing board
-- [ ] Iron — `13-furniture/iron.glb` — Household clothes iron
-- [ ] Tumble dryer — `13-furniture/tumble-dryer.glb` — Laundry dryer
-- [ ] Laundry basket — `13-furniture/laundry-basket.glb` — Wicker laundry basket
+- [x] Ironing board — `13-furniture/ironing-board.glb` — Folding ironing board
+- [x] Iron — `13-furniture/iron.glb` — Household clothes iron
+- [x] Tumble dryer — `13-furniture/tumble-dryer.glb` — Laundry dryer
+- [x] Laundry basket — `13-furniture/laundry-basket.glb` — Wicker laundry basket
 - [ ] Laundry sink — `13-furniture/laundry-sink.glb` — Utility room sink
 - [ ] Drying rack — `13-furniture/drying-rack.glb` — Folding clothes rack
 - [ ] Vacuum cleaner — `13-furniture/vacuum-cleaner.glb` — Upright household vacuum
