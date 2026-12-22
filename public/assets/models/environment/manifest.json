@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1050,
+  "completed": 1054,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 195,
+      "done": 199,
       "total": 211
     },
     {
@@ -12816,7 +12816,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/cleaning-supplies-shelf.glb",
       "source": "13-furniture/sources/cleaning-supplies-shelf.bbmodel",
       "preview": "previews/13-furniture/cleaning-supplies-shelf.png",
@@ -12828,7 +12828,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/toy-box.glb",
       "source": "13-furniture/sources/toy-box.bbmodel",
       "preview": "previews/13-furniture/toy-box.png",
@@ -12840,7 +12840,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/toy-shelf.glb",
       "source": "13-furniture/sources/toy-shelf.bbmodel",
       "preview": "previews/13-furniture/toy-shelf.png",
@@ -12852,7 +12852,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/teddy-bear.glb",
       "source": "13-furniture/sources/teddy-bear.bbmodel",
       "preview": "previews/13-furniture/teddy-bear.png",
