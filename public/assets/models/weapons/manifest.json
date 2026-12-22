@@ -843,12 +843,12 @@
       "slug": "magic-wand",
       "section": "J",
       "role": "Wand with a sparkling magic effect on use",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/magic-wand.glb",
       "source": "public/assets/models/weapons/sources/magic-wand.bbmodel",
       "textures": "public/assets/textures/weapons/magic-wand/magic-wand.png",
       "preview": "public/assets/models/weapons/previews/magic-wand.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
