@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 75   | 211   | 35.5%    |
+| 13. FURNITURE                                   | 79   | 211   | 37.4%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1209,10 +1209,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Shower curtain with rod — `13-furniture/shower-curtain-with-rod.glb` — Tub shower curtain
 - [x] Shower head and rail — `13-furniture/shower-head-and-rail.glb` — Wall-mounted shower fixture
 - [x] Freestanding bathtub — `13-furniture/freestanding-bathtub.glb` — Clawfoot style tub
-- [ ] Corner bathtub — `13-furniture/corner-bathtub.glb` — Space-saving corner tub
-- [ ] Towel rail — `13-furniture/towel-rail.glb` — Wall rail for towels
-- [ ] Heated towel radiator — `13-furniture/heated-towel-radiator.glb` — Ladder-style radiator
-- [ ] Towel stack shelf — `13-furniture/towel-stack-shelf.glb` — Folded towels on a shelf
+- [x] Corner bathtub — `13-furniture/corner-bathtub.glb` — Space-saving corner tub
+- [x] Towel rail — `13-furniture/towel-rail.glb` — Wall rail for towels
+- [x] Heated towel radiator — `13-furniture/heated-towel-radiator.glb` — Ladder-style radiator
+- [x] Towel stack shelf — `13-furniture/towel-stack-shelf.glb` — Folded towels on a shelf
 - [ ] Soap dispenser — `13-furniture/soap-dispenser.glb` — Wall-mounted liquid soap pump
 - [ ] Paper towel dispenser — `13-furniture/paper-towel-dispenser.glb` — Wall dispenser for restrooms
 - [ ] Hand dryer — `13-furniture/hand-dryer.glb` — Wall-mounted electric dryer

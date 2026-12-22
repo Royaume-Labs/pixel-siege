@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 930,
+  "completed": 934,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 75,
+      "done": 79,
       "total": 211
     },
     {
@@ -11376,7 +11376,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/corner-bathtub.glb",
       "source": "13-furniture/sources/corner-bathtub.bbmodel",
       "preview": "previews/13-furniture/corner-bathtub.png",
@@ -11388,7 +11388,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/towel-rail.glb",
       "source": "13-furniture/sources/towel-rail.bbmodel",
       "preview": "previews/13-furniture/towel-rail.png",
@@ -11400,7 +11400,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/heated-towel-radiator.glb",
       "source": "13-furniture/sources/heated-towel-radiator.bbmodel",
       "preview": "previews/13-furniture/heated-towel-radiator.png",
@@ -11412,7 +11412,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/towel-stack-shelf.glb",
       "source": "13-furniture/sources/towel-stack-shelf.bbmodel",
       "preview": "previews/13-furniture/towel-stack-shelf.png",
