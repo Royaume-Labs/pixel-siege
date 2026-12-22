@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 52   | 154   | 33.8%    |
+| 10. VEHICLES — CIVILIAN                         | 56   | 154   | 36.4%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -728,10 +728,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Convertible car — `10-vehicles-civilian/convertible-car.glb` — open-top civilian car
 - [x] Minivan — `10-vehicles-civilian/minivan.glb` — family people carrier
 - [x] Camper van — `10-vehicles-civilian/camper-van.glb` — van converted for camping
-- [ ] Motorhome — `10-vehicles-civilian/motorhome.glb` — large recreational vehicle
-- [ ] Hot dog truck — `10-vehicles-civilian/hot-dog-truck.glb` — street food van
-- [ ] Ice cream truck — `10-vehicles-civilian/ice-cream-truck.glb` — ice cream van
-- [ ] Food truck — `10-vehicles-civilian/food-truck.glb` — mobile kitchen truck
+- [x] Motorhome — `10-vehicles-civilian/motorhome.glb` — large recreational vehicle
+- [x] Hot dog truck — `10-vehicles-civilian/hot-dog-truck.glb` — street food van
+- [x] Ice cream truck — `10-vehicles-civilian/ice-cream-truck.glb` — ice cream van
+- [x] Food truck — `10-vehicles-civilian/food-truck.glb` — mobile kitchen truck
 - [ ] Tow truck — `10-vehicles-civilian/tow-truck.glb` — recovery truck with flatbed or hook
 - [ ] Garbage collection compactor — `10-vehicles-civilian/garbage-collection-compactor.glb` — rear-loading refuse truck
 - [ ] Street sweeper — `10-vehicles-civilian/street-sweeper.glb` — cleaning vehicle

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 514,
+  "completed": 518,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 52,
+      "done": 56,
       "total": 154
     },
     {
@@ -6216,7 +6216,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/motorhome.glb",
       "source": "10-vehicles-civilian/sources/motorhome.bbmodel",
       "preview": "previews/10-vehicles-civilian/motorhome.png",
@@ -6228,7 +6228,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/hot-dog-truck.glb",
       "source": "10-vehicles-civilian/sources/hot-dog-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/hot-dog-truck.png",
@@ -6240,7 +6240,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/ice-cream-truck.glb",
       "source": "10-vehicles-civilian/sources/ice-cream-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/ice-cream-truck.png",
@@ -6252,7 +6252,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/food-truck.glb",
       "source": "10-vehicles-civilian/sources/food-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/food-truck.png",
