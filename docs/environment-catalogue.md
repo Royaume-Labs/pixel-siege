@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 125  | 154   | 81.2%    |
+| 11. INFRASTRUCTURE                              | 129  | 154   | 83.8%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -974,10 +974,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Radio telescope — `11-infrastructure/radio-telescope.glb` — large scientific dish
 - [x] Water pumping station — `11-infrastructure/water-pumping-station.glb` — small pump house
 - [x] Water treatment tank — `11-infrastructure/water-treatment-tank.glb` — circular treatment basin
-- [ ] Sewage clarifier — `11-infrastructure/sewage-clarifier.glb` — large circular settling tank
-- [ ] Storm drain outlet — `11-infrastructure/storm-drain-outlet.glb` — concrete outfall
-- [ ] Sewer manhole shaft — `11-infrastructure/sewer-manhole-shaft.glb` — maintenance shaft
-- [ ] Sewer tunnel segment — `11-infrastructure/sewer-tunnel-segment.glb` — round brick sewer
+- [x] Sewage clarifier — `11-infrastructure/sewage-clarifier.glb` — large circular settling tank
+- [x] Storm drain outlet — `11-infrastructure/storm-drain-outlet.glb` — concrete outfall
+- [x] Sewer manhole shaft — `11-infrastructure/sewer-manhole-shaft.glb` — maintenance shaft
+- [x] Sewer tunnel segment — `11-infrastructure/sewer-tunnel-segment.glb` — round brick sewer
 - [ ] Pipeline segment — `11-infrastructure/pipeline-segment.glb` — overland pipe
 - [ ] Pipeline support — `11-infrastructure/pipeline-support.glb` — raised pipeline stand
 - [ ] Pipeline valve station — `11-infrastructure/pipeline-valve-station.glb` — isolation valve compound
