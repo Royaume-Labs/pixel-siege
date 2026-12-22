@@ -14,7 +14,7 @@
 - Scope: environmental 3D assets only — no weapons, no character models
 - Export format: GLB (`.glb`), source format: Blockbench (`.bbmodel`)
 - Preview format: PNG, 256×256 px
-- Entries: 2459 environmental models in 29 categories
+- Entries: 2603 environmental models in 31 categories
 - Target directory: `public/assets/models/environment/` (see
   `docs/asset-pipeline.md`)
 - File naming:
@@ -29,8 +29,9 @@ Every entry ends with a short use case describing what the model is for and
 where it is used in game: `- [ ] Name — \`path\` — short use case`. The sync
 script (`npm run environment:issue`) refuses to run when one is missing, and
 the tracking issue shows it next to the preview, the name and the status. The
-issue also carries a task list with one checkbox per catalogue entry, which
-feeds the GitHub task counter.
+issue also carries a task list with one checkbox per subcategory (ticked once
+every entry of the subcategory is done), which feeds the GitHub task counter;
+a checkbox per entry no longer fits the GitHub issue body cap.
 
 ## Progress
 
@@ -65,6 +66,8 @@ feeds the GitHub task counter.
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
+| 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
+| 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 
 ## Production notes
 
@@ -3363,3 +3366,238 @@ feeds the GitHub task counter.
 ### Signage
 
 - [ ] Wooden sign arrow — `31-parks-playgrounds-sports/wooden-sign-arrow.glb` — arrow sign
+
+## 32. ENERGY, UTILITIES & TELECOM
+
+### Power plants
+
+- [ ] Coal power plant — `32-energy-utilities-telecom/coal-power-plant.glb` — coal-fired power plant block for energy districts
+- [ ] Gas power plant — `32-energy-utilities-telecom/gas-power-plant.glb` — gas-fired power plant block for utility districts
+- [ ] Hydro power plant — `32-energy-utilities-telecom/hydro-power-plant.glb` — hydroelectric powerhouse hall for dam sites
+- [ ] Nuclear reactor building — `32-energy-utilities-telecom/nuclear-reactor-building.glb` — reactor containment dome for nuclear plants
+- [ ] Nuclear cooling tower — `32-energy-utilities-telecom/nuclear-cooling-tower.glb` — hyperboloid cooling tower landmark for power plants
+- [ ] Power plant control room — `32-energy-utilities-telecom/power-plant-control-room.glb` — control console interior for plant operation scenes
+- [ ] Turbine hall shell — `32-energy-utilities-telecom/turbine-hall-shell.glb` — open turbine hall structure for large industrial roofs
+- [ ] Steam turbine — `32-energy-utilities-telecom/steam-turbine.glb` — large turbine unit inside a power plant hall
+- [ ] Power generator — `32-energy-utilities-telecom/power-generator.glb` — plant generator unit for turbine hall interiors
+- [ ] Coal conveyor — `32-energy-utilities-telecom/coal-conveyor.glb` — inclined belt conveyor feeding the coal plant
+- [ ] Coal pile — `32-energy-utilities-telecom/coal-pile.glb` — bulk coal stockpile in the plant yard
+- [ ] Ash silo — `32-energy-utilities-telecom/ash-silo.glb` — ash storage silo beside a coal power plant
+- [ ] Power plant chimney — `32-energy-utilities-telecom/power-plant-chimney.glb` — tall flue stack landmark for industrial skylines
+- [ ] Switchyard — `32-energy-utilities-telecom/switchyard.glb` — outdoor switchyard with gantries and breakers
+- [ ] Power plant fence — `32-energy-utilities-telecom/power-plant-fence.glb` — perimeter fence and gate around a power plant
+
+### Substations
+
+- [ ] Large substation transformer — `32-energy-utilities-telecom/large-substation-transformer.glb` — main transformer unit for outdoor substations
+- [ ] Substation busbar — `32-energy-utilities-telecom/substation-busbar.glb` — busbar gantry for substation electrical layouts
+- [ ] Insulator stack — `32-energy-utilities-telecom/insulator-stack.glb` — ceramic insulator column for substation equipment
+- [ ] Substation control building — `32-energy-utilities-telecom/substation-control-building.glb` — small control house inside a substation compound
+
+### Wind power
+
+- [ ] Wind turbine tower — `32-energy-utilities-telecom/wind-turbine-tower.glb` — tubular tower section for wind turbine assembly
+- [ ] Wind turbine nacelle — `32-energy-utilities-telecom/wind-turbine-nacelle.glb` — nacelle housing at the top of a wind turbine
+- [ ] Wind turbine blade — `32-energy-utilities-telecom/wind-turbine-blade.glb` — single rotor blade for wind turbine models
+- [ ] Wind turbine base — `32-energy-utilities-telecom/wind-turbine-base.glb` — concrete base pad anchoring a wind turbine
+
+### Solar power
+
+- [ ] Solar panel — `32-energy-utilities-telecom/solar-panel.glb` — single photovoltaic panel for roofs and ground arrays
+- [ ] Roof solar panel — `32-energy-utilities-telecom/roof-solar-panel.glb` — roof-mounted solar module for residential buildings
+- [ ] Solar ground array — `32-energy-utilities-telecom/solar-ground-array.glb` — ground-mounted solar array row for solar farms
+- [ ] Solar tracker — `32-energy-utilities-telecom/solar-tracker.glb` — tracked panel on a mast for solar farm rows
+- [ ] Solar farm inverter — `32-energy-utilities-telecom/solar-farm-inverter.glb` — inverter cabinet beside a solar array
+- [ ] Solar water heater — `32-energy-utilities-telecom/solar-water-heater.glb` — roof solar water heater with storage tank
+
+### Hydroelectric
+
+- [ ] Hydro dam — `32-energy-utilities-telecom/hydro-dam.glb` — concrete dam wall for river and reservoir scenes
+- [ ] Hydro penstock — `32-energy-utilities-telecom/hydro-penstock.glb` — pressure pipe running down from a dam
+- [ ] Hydro intake gate — `32-energy-utilities-telecom/hydro-intake-gate.glb` — intake gate structure at the dam reservoir
+
+### Biogas, biomass and geothermal
+
+- [ ] Biogas plant dome — `32-energy-utilities-telecom/biogas-plant-dome.glb` — dome digester for biogas plant scenes
+- [ ] Biomass boiler plant — `32-energy-utilities-telecom/biomass-boiler-plant.glb` — wood-chip boiler plant for rural energy sites
+- [ ] Geothermal plant — `32-energy-utilities-telecom/geothermal-plant.glb` — steam plant block for geothermal energy fields
+
+### Oil extraction and refining
+
+- [ ] Oil well — `32-energy-utilities-telecom/oil-well.glb` — small pump well for oil extraction fields
+- [ ] Oil derrick — `32-energy-utilities-telecom/oil-derrick.glb` — old wooden derrick for historic oil field scenes
+- [ ] Oil storage tank farm — `32-energy-utilities-telecom/oil-storage-tank-farm.glb` — row of cylindrical oil tanks inside a bund
+- [ ] Refinery tower — `32-energy-utilities-telecom/refinery-tower.glb` — cracking tower for oil refinery silhouettes
+- [ ] Oil pipeline rack — `32-energy-utilities-telecom/oil-pipeline-rack.glb` — pipe rack carrying an above-ground oil pipeline
+- [ ] Oil export terminal — `32-energy-utilities-telecom/oil-export-terminal.glb` — export pier and loading terminal for tankers
+
+### Gas supply
+
+- [ ] Gas wellhead — `32-energy-utilities-telecom/gas-wellhead.glb` — wellhead tree for gas extraction sites
+- [ ] Gas compressor station — `32-energy-utilities-telecom/gas-compressor-station.glb` — compressor building for gas pipeline networks
+- [ ] Gas meter box — `32-energy-utilities-telecom/gas-meter-box.glb` — street gas regulator and meter cabinet
+
+### Water supply
+
+- [ ] Tall water tower — `32-energy-utilities-telecom/tall-water-tower.glb` — tall elevated water tower landmark for towns
+- [ ] Small water tower — `32-energy-utilities-telecom/small-water-tower.glb` — compact water tower for rural and industrial sites
+- [ ] Water reservoir — `32-energy-utilities-telecom/water-reservoir.glb` — covered reservoir tank for water storage yards
+- [ ] Water pump house — `32-energy-utilities-telecom/water-pump-house.glb` — pump house building beside a water source
+- [ ] Water filter bed — `32-energy-utilities-telecom/water-filter-bed.glb` — open filter basin for a water treatment plant
+- [ ] Water treatment plant — `32-energy-utilities-telecom/water-treatment-plant.glb` — main treatment building for a waterworks site
+
+### Sewage treatment
+
+- [ ] Sewage plant building — `32-energy-utilities-telecom/sewage-plant-building.glb` — main building for a wastewater treatment plant
+- [ ] Sewage lagoon — `32-energy-utilities-telecom/sewage-lagoon.glb` — open settling pond for wastewater treatment
+- [ ] Sewage digester — `32-energy-utilities-telecom/sewage-digester.glb` — egg-shaped digester tank for sludge treatment
+
+### Waste and incineration
+
+- [ ] Garbage incinerator — `32-energy-utilities-telecom/garbage-incinerator.glb` — incineration plant block for waste disposal scenes
+- [ ] Garbage dump pile — `32-energy-utilities-telecom/garbage-dump-pile.glb` — heap of mixed refuse for illegal dump scenes
+- [ ] Garbage tip bay — `32-energy-utilities-telecom/garbage-tip-bay.glb` — tip bay where refuse trucks unload
+
+### Recycling
+
+- [ ] Recycling plant — `32-energy-utilities-telecom/recycling-plant.glb` — sorting hall for recycling facility scenes
+- [ ] Recycling bin station — `32-energy-utilities-telecom/recycling-bin-station.glb` — row of sorted recycling bins for street corners
+- [ ] Recycling baler — `32-energy-utilities-telecom/recycling-baler.glb` — baling press for cardboard and plastic bales
+- [ ] Recycling conveyor — `32-energy-utilities-telecom/recycling-conveyor.glb` — sorting belt conveyor inside a recycling hall
+
+### Landfill
+
+- [ ] Landfill excavator — `32-energy-utilities-telecom/landfill-excavator.glb` — heavy compactor and excavator on a landfill cell
+
+### Data centres
+
+- [ ] Data centre building — `32-energy-utilities-telecom/data-centre-building.glb` — server hall building for tech campus scenery
+- [ ] Data centre rack row — `32-energy-utilities-telecom/data-centre-rack-row.glb` — row of server racks forming a cold aisle
+- [ ] Data centre cooling unit — `32-energy-utilities-telecom/data-centre-cooling-unit.glb` — chiller unit cooling a data centre
+- [ ] Data centre generator — `32-energy-utilities-telecom/data-centre-generator.glb` — backup generator set for data centre power
+- [ ] Data centre fuel tank — `32-energy-utilities-telecom/data-centre-fuel-tank.glb` — fuel tank storing diesel for backup generators
+- [ ] Data centre fence — `32-energy-utilities-telecom/data-centre-fence.glb` — security fence around a data centre compound
+
+### Telecom
+
+- [ ] Telecom exchange building — `32-energy-utilities-telecom/telecom-exchange-building.glb` — local telephone exchange for urban blocks
+- [ ] Telecom cabinet — `32-energy-utilities-telecom/telecom-cabinet.glb` — street telecom cabinet for sidewalk scenes
+- [ ] Lattice telecom tower — `32-energy-utilities-telecom/lattice-telecom-tower.glb` — lattice transmission tower for regional coverage
+- [ ] Monopole telecom tower — `32-energy-utilities-telecom/monopole-telecom-tower.glb` — single-pole telecom tower for suburban sites
+- [ ] Telecom antenna panel — `32-energy-utilities-telecom/telecom-antenna-panel.glb` — sector antenna panel mounted on a telecom mast
+- [ ] Microwave dish — `32-energy-utilities-telecom/microwave-dish.glb` — microwave relay dish for tower and roof mounts
+- [ ] Telecom hut — `32-energy-utilities-telecom/telecom-hut.glb` — base equipment hut at the foot of a telecom tower
+
+### Satellite and broadcast
+
+- [ ] Satellite ground station dish — `32-energy-utilities-telecom/satellite-ground-station-dish.glb` — large ground station dish for satellite uplinks
+- [ ] TV broadcast tower — `32-energy-utilities-telecom/tv-broadcast-tower.glb` — tall broadcast tower with antenna array for skylines
+- [ ] Radio station building — `32-energy-utilities-telecom/radio-station-building.glb` — radio studio building for local station scenes
+
+### Monitoring and research
+
+- [ ] Weather radar dome — `32-energy-utilities-telecom/weather-radar-dome.glb` — radome for weather radar and airfield scenes
+- [ ] Seismic station — `32-energy-utilities-telecom/seismic-station.glb` — small monitoring station for seismic research sites
+- [ ] Polar research station — `32-energy-utilities-telecom/polar-research-station.glb` — arctic station block for frozen map scenes
+
+### Coastal and offshore energy
+
+- [ ] Lighthouse tall — `32-energy-utilities-telecom/lighthouse-tall.glb` — tall lighthouse landmark for coasts and harbours
+- [ ] Lighthouse keeper house — `32-energy-utilities-telecom/lighthouse-keeper-house.glb` — keeper cottage beside a lighthouse
+- [ ] Offshore oil platform — `32-energy-utilities-telecom/offshore-oil-platform.glb` — offshore drilling platform for open sea scenes
+- [ ] Offshore platform helipad — `32-energy-utilities-telecom/offshore-platform-helipad.glb` — helipad deck attached to an offshore platform
+- [ ] Offshore wind turbine — `32-energy-utilities-telecom/offshore-wind-turbine.glb` — sea turbine for offshore wind farm scenes
+- [ ] Offshore buoy — `32-energy-utilities-telecom/offshore-buoy.glb` — floating marker buoy near shipping lanes and coasts
+- [ ] Undersea cable station — `32-energy-utilities-telecom/undersea-cable-station.glb` — landing station where subsea cables reach the shore
+
+## 33. UNDERGROUND, SEWERS & CAVES
+
+### Sewer tunnels
+
+- [ ] Round sewer pipe — `33-underground-sewers-caves/round-sewer-pipe.glb` — large round concrete pipe segment for sewer runs
+- [ ] Oval sewer pipe — `33-underground-sewers-caves/oval-sewer-pipe.glb` — oval sewer tunnel segment for main collectors
+- [ ] Sewer tunnel junction — `33-underground-sewers-caves/sewer-tunnel-junction.glb` — Y junction between sewer tunnel segments
+- [ ] Sewer tunnel corner — `33-underground-sewers-caves/sewer-tunnel-corner.glb` — bend piece for turning a sewer tunnel
+- [ ] Sewer ladder shaft — `33-underground-sewers-caves/sewer-ladder-shaft.glb` — vertical access shaft with ladder for sewers
+- [ ] Sewer walkway — `33-underground-sewers-caves/sewer-walkway.glb` — raised walkway ledge along a sewer tunnel wall
+- [ ] Sewer overhead grate — `33-underground-sewers-caves/sewer-overhead-grate.glb` — grate cover over a sewer channel
+- [ ] Sewer valve — `33-underground-sewers-caves/sewer-valve.glb` — large gate valve in a sewer pipe run
+- [ ] Sewer pump — `33-underground-sewers-caves/sewer-pump.glb` — pump unit installed in a sewer chamber
+- [ ] Sewer chamber — `33-underground-sewers-caves/sewer-chamber.glb` — inspection chamber between sewer tunnel segments
+- [ ] Sewer outlet — `33-underground-sewers-caves/sewer-outlet.glb` — outfall mouth where a sewer pipe discharges
+- [ ] Sewer overflow — `33-underground-sewers-caves/sewer-overflow.glb` — overflow weir for combined sewer discharge
+- [ ] Sewer water floor — `33-underground-sewers-caves/sewer-water-floor.glb` — polluted water floor tile for sewer tunnels
+- [ ] Sewer sludge floor — `33-underground-sewers-caves/sewer-sludge-floor.glb` — sludge floor tile for sewer tunnel bottoms
+- [ ] Sewer pipe cluster — `33-underground-sewers-caves/sewer-pipe-cluster.glb` — bundle of pipes running along a sewer wall
+
+### Utility tunnels
+
+- [ ] Utility tunnel segment — `33-underground-sewers-caves/utility-tunnel-segment.glb` — tunnel segment carrying cables and pipes
+- [ ] Utility tunnel junction — `33-underground-sewers-caves/utility-tunnel-junction.glb` — crossing junction between utility tunnels
+- [ ] Utility tunnel door — `33-underground-sewers-caves/utility-tunnel-door.glb` — metal service door inside a utility tunnel
+- [ ] Tunnel cage lamp — `33-underground-sewers-caves/tunnel-cage-lamp.glb` — caged wall lamp for tunnels and service corridors
+- [ ] Tunnel signs — `33-underground-sewers-caves/tunnel-signs.glb` — number plates marking tunnel sections
+
+### Mine tunnels and supports
+
+- [ ] Mine tunnel segment — `33-underground-sewers-caves/mine-tunnel-segment.glb` — timbered tunnel segment for underground mine levels
+- [ ] Mine tunnel junction — `33-underground-sewers-caves/mine-tunnel-junction.glb` — crossing between two mine tunnel segments
+- [ ] Mine tunnel end — `33-underground-sewers-caves/mine-tunnel-end.glb` — dead-end wall closing a mine tunnel
+- [ ] Mine timber support — `33-underground-sewers-caves/mine-timber-support.glb` — wooden frame support set for mine tunnels
+
+### Mine haulage and ore
+
+- [ ] Mine cart — `33-underground-sewers-caves/mine-cart.glb` — ore wagon for mine rail tracks
+- [ ] Mine cart rail — `33-underground-sewers-caves/mine-cart-rail.glb` — narrow-gauge rail section for mine carts
+- [ ] Mine ore pile — `33-underground-sewers-caves/mine-ore-pile.glb` — heap of extracted ore inside a mine area
+- [ ] Mine ore chute — `33-underground-sewers-caves/mine-ore-chute.glb` — chute dropping ore from a higher level
+- [ ] Mine ore crusher — `33-underground-sewers-caves/mine-ore-crusher.glb` — crusher unit for processing ore underground
+- [ ] Mine conveyor — `33-underground-sewers-caves/mine-conveyor.glb` — belt conveyor moving ore inside a mine
+
+### Mine shaft and machinery
+
+- [ ] Mine shaft cage — `33-underground-sewers-caves/mine-shaft-cage.glb` — lift cage running down a mine shaft
+- [ ] Mine pump — `33-underground-sewers-caves/mine-pump.glb` — drainage pump removing water from mine levels
+- [ ] Mine ventilator — `33-underground-sewers-caves/mine-ventilator.glb` — ventilation fan for underground mine air
+- [ ] Mine lamp rack — `33-underground-sewers-caves/mine-lamp-rack.glb` — rack of lamps for mine staging areas
+- [ ] Mine drill rig — `33-underground-sewers-caves/mine-drill-rig.glb` — drilling jumbo working a mine face
+
+### Mine surface
+
+- [ ] Mine entrance gate — `33-underground-sewers-caves/mine-entrance-gate.glb` — wooden portal gate at a mine entrance
+- [ ] Mine office — `33-underground-sewers-caves/mine-office.glb` — small site office at a mine entrance
+
+### Caves
+
+- [ ] Cave tunnel segment — `33-underground-sewers-caves/cave-tunnel-segment.glb` — natural cave passage tile for cavern maps
+- [ ] Cave chamber — `33-underground-sewers-caves/cave-chamber.glb` — open cavern room linking cave passages
+- [ ] Cave pool — `33-underground-sewers-caves/cave-pool.glb` — shallow underground pool on a cave floor
+- [ ] Cave stalagmite cluster — `33-underground-sewers-caves/cave-stalagmite-cluster.glb` — group of stalagmites rising from a cave floor
+- [ ] Cave stalactite cluster — `33-underground-sewers-caves/cave-stalactite-cluster.glb` — group of stalactites hanging from a cave ceiling
+- [ ] Cave crystal cluster — `33-underground-sewers-caves/cave-crystal-cluster.glb` — glowing crystal cluster as a cave point of interest
+- [ ] Cave bridge — `33-underground-sewers-caves/cave-bridge.glb` — natural rock bridge crossing a cave gap
+- [ ] Cave bat roost — `33-underground-sewers-caves/cave-bat-roost.glb` — empty ceiling roost for bat encounters
+- [ ] Cave root hang — `33-underground-sewers-caves/cave-root-hang.glb` — hanging roots dangling from a cave ceiling
+- [ ] Cave mushroom patch — `33-underground-sewers-caves/cave-mushroom-patch.glb` — patch of glowing mushrooms on a cave floor
+
+### Catacombs
+
+- [ ] Catacomb corridor — `33-underground-sewers-caves/catacomb-corridor.glb` — bone-lined corridor for catacomb layouts
+- [ ] Catacomb niche — `33-underground-sewers-caves/catacomb-niche.glb` — wall shelf niche for burials in catacombs
+- [ ] Catacomb skull pile — `33-underground-sewers-caves/catacomb-skull-pile.glb` — ossuary pile of skulls and bones
+
+### Crypts
+
+- [ ] Crypt tomb — `33-underground-sewers-caves/crypt-tomb.glb` — stone tomb for crypt chambers
+- [ ] Crypt door — `33-underground-sewers-caves/crypt-door.glb` — heavy stone door for crypt entrances
+- [ ] Crypt stairs — `33-underground-sewers-caves/crypt-stairs.glb` — stone stairs descending into a crypt
+
+### Dungeons
+
+- [ ] Dungeon cell — `33-underground-sewers-caves/dungeon-cell.glb` — old barred prison cell for dungeon levels
+- [ ] Dungeon door — `33-underground-sewers-caves/dungeon-door.glb` — iron-bound door for dungeon cells
+- [ ] Dungeon torch — `33-underground-sewers-caves/dungeon-torch.glb` — wall-mounted burning torch for dungeon lighting
+
+### Bunkers
+
+- [ ] Cold war bunker hatch — `33-underground-sewers-caves/cold-war-bunker-hatch.glb` — round steel hatch sealing a cold-war bunker entrance

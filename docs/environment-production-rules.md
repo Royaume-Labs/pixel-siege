@@ -304,14 +304,21 @@ placeholder, a half-exported model or a preview without its verified model.
   progress table to match, regenerates
   `public/assets/models/environment/manifest.json`, and regenerates the issue
   body: overall completion, per-category progress table, a task list with one
-  checkbox per catalogue entry (grouped by category) so GitHub reports the task
-  count on the issue and on its pull requests, then one block per category with
+  checkbox per subcategory (grouped by category, ticked once every entry of the
+  subcategory is done) so GitHub reports the task count on the issue and on its
+  pull requests, then one block per category with
   its subcategories and every entry listed with its preview (produced items
   only), its name, its status (`Done` / `To do`) and its one-line use case.
 - When the generated document no longer fits in a single GitHub issue body
   (65 536 characters), extra categories are posted as continuation comments on
   the same issue, each tagged with a `<!-- environment-catalogue-part:N -->`
   marker that the script keeps updated and deletes when no longer needed.
+- GitHub only counts task lists found in the issue body, not in the
+  continuation comments, and that body is capped at 65 536 characters. The
+  task list is therefore one checkbox per subcategory: a checkbox per entry
+  filled the whole body by extension part 9 (~60 000 characters for the list
+  alone) and overflowed it at part 10 (2 603 entries). The per-entry checklist
+  stays in `docs/environment-catalogue.md` and in the category blocks below.
 - Run `npm run environment:issue` at the end of every production session,
   after the verified files are on the branch: it updates the catalogue,
   manifest and issue and prints the counts.

@@ -12,8 +12,8 @@
 // - Regenerates `public/assets/models/environment/manifest.json` (generated
 //   metadata consumed by the game and tooling).
 // - Regenerates the body of the tracking issue (#111): progress table, then a
-//   task list with one checkbox per catalogue entry (so GitHub reports the
-//   task count on the issue and its pull requests), then one block per
+//   task list with one checkbox per subcategory (so GitHub reports the task
+//   count on the issue and its pull requests), then one block per
 //   category with its subcategories, every entry listed with its preview
 //   (produced items only), its name, its status and its short use case.
 // - With `--issue`, pushes the generated body to the issue with `gh issue
@@ -41,9 +41,9 @@ const REPO = 'Steellgold/pixel-siege'
 const PREVIEW_REF = 'agent/feat/environment-production'
 const RAW_BASE = `https://raw.githubusercontent.com/${REPO}/${PREVIEW_REF}/public/assets/models/environment/previews/`
 const BODY_PATH = `/tmp/environment-issue-${ISSUE_NUMBER}.md`
-// GitHub caps issue bodies at 65536 characters. The body carries the full
-// per-entry task list (the only place GitHub counts tasks), so the safety
-// margin is kept small.
+// GitHub caps issue bodies at 65536 characters. The body carries the task
+// list (the only place GitHub counts tasks), so the safety margin is kept
+// small.
 const BODY_LIMIT = 65000
 const PREVIEW_SIZE = 256
 
@@ -426,16 +426,19 @@ function issuePreamble(categories) {
   return normalize(lines)
 }
 
-// One GitHub task list item per catalogue entry, grouped by category. GitHub
-// only counts task lists found in the issue body (not in the continuation
-// comments), so every entry is listed here and the counter follows the number
-// of produced models. Labels are unique across the catalogue, which keeps each
-// item identifiable.
+// One GitHub task list item per subcategory, grouped by category. GitHub only
+// counts task lists found in the issue body (not in the continuation
+// comments), and an issue body is capped at 65536 characters: a checkbox per
+// catalogue entry filled the whole body by extension part 9 (~60k chars for
+// the list alone) and no longer fits 2603 entries. Subcategories keep the
+// body small while still reporting a useful task count; a box is ticked once
+// every entry of its subcategory is done. The per-entry checklist lives in
+// `docs/environment-catalogue.md`.
 function taskList(categories) {
   const lines = [
     '## Tasks',
     '',
-    'One task per catalogue entry; a box is ticked once the verified `.glb` export, `.bbmodel` source and preview exist. Detailed entries with their preview and use case follow below and in the continuation comments.',
+    'One task per subcategory; a box is ticked once every entry of that subcategory has its verified `.glb` export, `.bbmodel` source and preview. The per-entry checklist lives in `docs/environment-catalogue.md`; detailed entries with their preview and use case follow below and in the continuation comments.',
     '',
   ]
   for (const category of categories) {
@@ -443,9 +446,26 @@ function taskList(categories) {
       `### ${categoryLabel(category)} — ${category.done} / ${category.items.length}`,
       '',
     )
-    for (const item of category.items) {
-      lines.push(`- [${item.done ? 'x' : ' '}] ${item.label}`)
+    let subcategory = null
+    let group = null
+    const flush = () => {
+      if (!group) return
+      const done = group.items.filter((item) => item.done).length
+      const mark = done === group.items.length ? 'x' : ' '
+      const count =
+        group.items.length > 1 ? ` — ${done} / ${group.items.length}` : ''
+      lines.push(`- [${mark}] ${group.name}${count}`)
+      group = null
     }
+    for (const item of category.items) {
+      if (item.subcategory !== subcategory) {
+        flush()
+        subcategory = item.subcategory
+        group = { name: subcategory || 'General', items: [] }
+      }
+      group.items.push(item)
+    }
+    flush()
     lines.push('')
   }
   return lines
