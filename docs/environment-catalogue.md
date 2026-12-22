@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 119  | 211   | 56.4%    |
+| 13. FURNITURE                                   | 123  | 211   | 58.3%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1256,10 +1256,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Chandelier — `13-furniture/chandelier.glb` — Hanging ceiling light with arms
 - [x] Vase — `13-furniture/vase.glb` — Ceramic decorative vase
 - [x] Houseplant in pot — `13-furniture/houseplant-in-pot.glb` — Indoor plant on stand
-- [ ] Stereo system — `13-furniture/stereo-system.glb` — Hi-fi speakers and amplifier
-- [ ] Speaker standing — `13-furniture/speaker-standing.glb` — Floor speaker
-- [ ] Game console — `13-furniture/game-console.glb` — Console under a TV
-- [ ] Record player — `13-furniture/record-player.glb` — Turntable on a cabinet
+- [x] Stereo system — `13-furniture/stereo-system.glb` — Hi-fi speakers and amplifier
+- [x] Speaker standing — `13-furniture/speaker-standing.glb` — Floor speaker
+- [x] Game console — `13-furniture/game-console.glb` — Console under a TV
+- [x] Record player — `13-furniture/record-player.glb` — Turntable on a cabinet
 - [ ] Grandfather clock — `13-furniture/grandfather-clock.glb` — Tall pendulum clock
 - [ ] Globe on stand — `13-furniture/globe-on-stand.glb` — Desktop or floor globe
 - [ ] Magazine rack — `13-furniture/magazine-rack.glb` — Rack with magazines

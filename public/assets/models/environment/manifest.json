@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 974,
+  "completed": 978,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 119,
+      "done": 123,
       "total": 211
     },
     {
@@ -11904,7 +11904,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/stereo-system.glb",
       "source": "13-furniture/sources/stereo-system.bbmodel",
       "preview": "previews/13-furniture/stereo-system.png",
@@ -11916,7 +11916,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/speaker-standing.glb",
       "source": "13-furniture/sources/speaker-standing.bbmodel",
       "preview": "previews/13-furniture/speaker-standing.png",
@@ -11928,7 +11928,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/game-console.glb",
       "source": "13-furniture/sources/game-console.bbmodel",
       "preview": "previews/13-furniture/game-console.png",
@@ -11940,7 +11940,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/record-player.glb",
       "source": "13-furniture/sources/record-player.bbmodel",
       "preview": "previews/13-furniture/record-player.png",
