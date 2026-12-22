@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 922,
+  "completed": 926,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 67,
+      "done": 71,
       "total": 211
     },
     {
@@ -11280,7 +11280,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/handicap-grab-bar.glb",
       "source": "13-furniture/sources/handicap-grab-bar.bbmodel",
       "preview": "previews/13-furniture/handicap-grab-bar.png",
@@ -11292,7 +11292,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/bathroom-mirror-cabinet.glb",
       "source": "13-furniture/sources/bathroom-mirror-cabinet.bbmodel",
       "preview": "previews/13-furniture/bathroom-mirror-cabinet.png",
@@ -11304,7 +11304,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/medicine-cabinet.glb",
       "source": "13-furniture/sources/medicine-cabinet.bbmodel",
       "preview": "previews/13-furniture/medicine-cabinet.png",
@@ -11316,7 +11316,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/shower-tray.glb",
       "source": "13-furniture/sources/shower-tray.bbmodel",
       "preview": "previews/13-furniture/shower-tray.png",

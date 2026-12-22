@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 67   | 211   | 31.8%    |
+| 13. FURNITURE                                   | 71   | 211   | 33.6%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1201,10 +1201,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Urinal — `13-furniture/urinal.glb` — Wall urinal for public and office restrooms
 - [x] Urinal divider — `13-furniture/urinal-divider.glb` — Privacy screen between urinals
 - [x] Toilet stall partition — `13-furniture/toilet-stall-partition.glb` — Cubicle wall for public restrooms
-- [ ] Handicap grab bar — `13-furniture/handicap-grab-bar.glb` — Steel support rail
-- [ ] Bathroom mirror cabinet — `13-furniture/bathroom-mirror-cabinet.glb` — Mirror with storage behind
-- [ ] Medicine cabinet — `13-furniture/medicine-cabinet.glb` — Small wall cabinet for medicines
-- [ ] Shower tray — `13-furniture/shower-tray.glb` — Low base for walk-in showers
+- [x] Handicap grab bar — `13-furniture/handicap-grab-bar.glb` — Steel support rail
+- [x] Bathroom mirror cabinet — `13-furniture/bathroom-mirror-cabinet.glb` — Mirror with storage behind
+- [x] Medicine cabinet — `13-furniture/medicine-cabinet.glb` — Small wall cabinet for medicines
+- [x] Shower tray — `13-furniture/shower-tray.glb` — Low base for walk-in showers
 - [ ] Walk-in shower enclosure — `13-furniture/walk-in-shower-enclosure.glb` — Glass shower without door frame
 - [ ] Shower curtain with rod — `13-furniture/shower-curtain-with-rod.glb` — Tub shower curtain
 - [ ] Shower head and rail — `13-furniture/shower-head-and-rail.glb` — Wall-mounted shower fixture
