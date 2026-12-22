@@ -39,7 +39,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
-| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 43   | 51    | 84.3%    |
+| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 47   | 51    | 92.2%    |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
@@ -273,10 +273,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Checkpoint gatehouse — `03-buildings-industrial-military/checkpoint-gatehouse.glb` — Checkpoint booth with barrier and windows
 - [x] Armory building — `03-buildings-industrial-military/armory-building.glb` — Reinforced building storing small arms
 - [x] Munitions depot — `03-buildings-industrial-military/munitions-depot.glb` — Hardened ammunition storage depot
-- [ ] Motor pool garage — `03-buildings-industrial-military/motor-pool-garage.glb` — Garage shed for military vehicles
-- [ ] Military hospital — `03-buildings-industrial-military/military-hospital.glb` — Field hospital building with marked roof
-- [ ] Radar station — `03-buildings-industrial-military/radar-station.glb` — Radar station building with rotating antenna
-- [ ] Military fuel depot — `03-buildings-industrial-military/military-fuel-depot.glb` — Protected fuel storage and pump station
+- [x] Motor pool garage — `03-buildings-industrial-military/motor-pool-garage.glb` — Garage shed for military vehicles
+- [x] Military hospital — `03-buildings-industrial-military/military-hospital.glb` — Field hospital building with marked roof
+- [x] Radar station — `03-buildings-industrial-military/radar-station.glb` — Radar station building with rotating antenna
+- [x] Military fuel depot — `03-buildings-industrial-military/military-fuel-depot.glb` — Protected fuel storage and pump station
 - [ ] Field command post — `03-buildings-industrial-military/field-command-post.glb` — Camouflaged command post structure
 - [ ] Airfield hangar — `03-buildings-industrial-military/airfield-hangar.glb` — Military airfield hangar with blast doors
 - [ ] Airfield tower — `03-buildings-industrial-military/airfield-tower.glb` — Military air traffic control tower

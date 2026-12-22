@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 182,
+  "completed": 186,
   "categories": [
     {
       "code": "01",
@@ -22,7 +22,7 @@
       "code": "03",
       "name": "BUILDINGS — INDUSTRIAL & MILITARY",
       "directory": "03-buildings-industrial-military",
-      "done": 43,
+      "done": 47,
       "total": 51
     },
     {
@@ -2184,7 +2184,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Military",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/motor-pool-garage.glb",
       "source": "03-buildings-industrial-military/sources/motor-pool-garage.bbmodel",
       "preview": "previews/03-buildings-industrial-military/motor-pool-garage.png",
@@ -2196,7 +2196,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Military",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/military-hospital.glb",
       "source": "03-buildings-industrial-military/sources/military-hospital.bbmodel",
       "preview": "previews/03-buildings-industrial-military/military-hospital.png",
@@ -2208,7 +2208,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Military",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/radar-station.glb",
       "source": "03-buildings-industrial-military/sources/radar-station.bbmodel",
       "preview": "previews/03-buildings-industrial-military/radar-station.png",
@@ -2220,7 +2220,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Military",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/military-fuel-depot.glb",
       "source": "03-buildings-industrial-military/sources/military-fuel-depot.bbmodel",
       "preview": "previews/03-buildings-industrial-military/military-fuel-depot.png",
