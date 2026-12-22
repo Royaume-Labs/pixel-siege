@@ -1059,7 +1059,182 @@ const TRANSITIONS = [
   ]),
 ]
 
+// --- Swimming ----------------------------------------------------------------------------------
+
+/**
+ * Swim clips are in place like the others, with the hips held `SWIM_DEPTH`
+ * above the origin whatever the body lean: the game sets the origin that far
+ * under the point the hips should stay at.
+ */
+const SWIM_DEPTH = 1
+const HIP_HEIGHT = 0.95
+
+/**
+ * A pose of a body leaning `lean` degrees forward (negative: on its back).
+ * Feet are given as `[x, y, z]` of the upright body and follow the lean.
+ */
+function swimPose(lean, { footL, footR, point = 45, knee = 6, ...controls }) {
+  const cos = Math.cos((lean * Math.PI) / 180)
+  const sin = Math.sin((lean * Math.PI) / 180)
+  const rootPos = [0, SWIM_DEPTH - HIP_HEIGHT * cos, HIP_HEIGHT * sin]
+  const foot = ([x, y, z]) => [
+    x,
+    y * cos + z * sin + rootPos[1],
+    z * cos - y * sin + rootPos[2],
+    -lean - point,
+    4,
+    knee,
+    0,
+  ]
+  return vary(
+    {},
+    {
+      root: [-lean, 0, 0],
+      rootPos,
+      footL: foot(footL),
+      footR: foot(footR),
+      curl: [8, 8],
+      ...controls,
+    },
+  )
+}
+
+/** Front crawl: alternate strokes over a fast flutter kick. */
+function crawlStroke(phase) {
+  // 180: reaching ahead; 0: along the hip; then over the back to reach again.
+  const arm = (p) => {
+    const swing = 180 - 360 * (p % 1)
+    const recovery = Math.max(0, -Math.sin((swing * Math.PI) / 180))
+    return [swing, 8 + 30 * recovery, 0, 12 + 80 * recovery, 0, 0, 0]
+  }
+  return swimPose(78, {
+    footL: [-0.1, 0.12, 0.17 * wave(phase * 3)],
+    footR: [0.1, 0.12, -0.17 * wave(phase * 3)],
+    spine: [0, 9 * wave(phase), 0],
+    chest: [2, 12 * wave(phase), 0],
+    look: [-24, 0, 0],
+    armR: arm(phase),
+    armL: arm(phase + 0.5),
+  })
+}
+
+/** Backstroke: on the back, arms going over the head in turn. */
+function backStroke(phase) {
+  const arm = (p) => [360 * (p % 1), 14, 0, 8, 0, 0, 0]
+  return swimPose(-72, {
+    footL: [-0.1, 0.12, 0.15 * wave(phase * 3)],
+    footR: [0.1, 0.12, -0.15 * wave(phase * 3)],
+    spine: [0, 7 * wave(phase), 0],
+    chest: [0, 10 * wave(phase), 0],
+    look: [34, 0, 0],
+    armR: arm(phase),
+    armL: arm(phase + 0.5),
+  })
+}
+
+/** Treading water: legs circling in turn, hands sculling at chest height. */
+function treadWater(phase) {
+  const leg = (sign, p) => [
+    sign * (0.19 + 0.05 * wave(p)),
+    0.3 + 0.1 * wave(p, 0.25),
+    0.13 * wave(p),
+  ]
+  const arm = [
+    28 + 6 * wave(phase * 2),
+    44 + 16 * wave(phase * 2, 0.25),
+    30,
+    58,
+    0,
+    0,
+    0,
+    25 * wave(phase * 2),
+  ]
+  return swimPose(10, {
+    footL: leg(-1, phase),
+    footR: leg(1, phase + 0.5),
+    point: 20,
+    knee: 30,
+    hipsPos: [0, 0.018 * wave(phase * 2), 0],
+    spine: [-4, 0, 0],
+    armL: arm,
+    armR: arm,
+  })
+}
+
+/** Breaststroke under the surface: glide, pull, gather, kick. */
+function divingStroke(phase) {
+  const stroke = (foot, arm) =>
+    swimPose(84, {
+      footL: [-foot[0], foot[1], foot[2]],
+      footR: foot,
+      knee: foot[0] > 0.12 ? 34 : 8,
+      look: [-30, 0, 0],
+      armL: arm,
+      armR: arm,
+    })
+  const glide = stroke([0.09, 0.11, 0], [174, 6, 0, 6, 0, 0, 0])
+  return interpolate(
+    [
+      [0, glide],
+      [0.22, glide],
+      [0.45, stroke([0.09, 0.13, 0], [96, 62, 0, 34, 0, 0, 0])],
+      [0.68, stroke([0.2, 0.52, 0.2], [52, 8, 30, 120, 0, 0, 0])],
+      [0.84, stroke([0.28, 0.24, 0.05], [132, 6, 10, 66, 0, 0, 0])],
+      [1, glide],
+    ],
+    phase,
+  )
+}
+
+/** Running dive from the bank into the first stroke of the crawl. */
+function diveIn(time) {
+  const flight = swimPose(48, {
+    footL: [-0.09, 0.14, 0.04],
+    footR: [0.09, 0.14, -0.02],
+    look: [-12, 0, 0],
+    armL: [164, 10, 0, 8, 0, 0, 0],
+    armR: [164, 10, 0, 8, 0, 0, 0],
+  })
+  const swing = vary(
+    {},
+    {
+      hips: [-24, 0, 0],
+      hipsPos: [0, -0.3, 0.04],
+      spine: [-18, 0, 0],
+      chest: [-8, 0, 0],
+      footL: plant(-0.12, 0.04),
+      footR: plant(0.12, 0.04),
+      armL: [-48, 12, 0, 20, 0, 0, 0],
+      armR: [-48, 12, 0, 20, 0, 0, 0],
+    },
+  )
+  return interpolate(
+    [
+      [0, vary({}, STAND)],
+      [0.22, swing],
+      [0.48, flight],
+      [0.75, crawlStroke(0)],
+    ],
+    time,
+  )
+}
+
+const SWIMS = {
+  'anim-swim-idle': [1.6, treadWater],
+  'anim-swim-forward': [1.4, crawlStroke],
+  'anim-swim-backward': [1.8, backStroke],
+  'anim-swim-underwater': [1.8, divingStroke],
+}
+
+const DIVE = ['anim-swim-enter', 0.75, diveIn]
+
 const LOOPS = [
+  ...Object.entries(SWIMS).map(([name, [length, sampler]]) => [
+    name,
+    length,
+    sampler,
+    LOOP_FRAME_RATE,
+  ]),
   ...Object.entries(IDLES).map(([name, [length, sampler]]) => [
     name,
     length,
@@ -1164,7 +1339,7 @@ export function buildCharacterClips(bones, volumes) {
     ...LOOPS.map(([name, length, sampler, rate]) =>
       bake(solver, name, length, true, sampler, rate),
     ),
-    ...TRANSITIONS.map(([name, length, sampler]) =>
+    ...[...TRANSITIONS, DIVE].map(([name, length, sampler]) =>
       bake(solver, name, length, false, sampler, FRAME_RATE),
     ),
   ]
