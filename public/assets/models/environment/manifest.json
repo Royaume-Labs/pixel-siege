@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 710,
+  "completed": 714,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 97,
+      "done": 101,
       "total": 154
     },
     {
@@ -8616,7 +8616,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/tunnel-portal.glb",
       "source": "11-infrastructure/sources/tunnel-portal.bbmodel",
       "preview": "previews/11-infrastructure/tunnel-portal.png",
@@ -8628,7 +8628,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/subway-entrance.glb",
       "source": "11-infrastructure/sources/subway-entrance.bbmodel",
       "preview": "previews/11-infrastructure/subway-entrance.png",
@@ -8640,7 +8640,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/subway-platform-segment.glb",
       "source": "11-infrastructure/sources/subway-platform-segment.bbmodel",
       "preview": "previews/11-infrastructure/subway-platform-segment.png",
@@ -8652,7 +8652,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/subway-track-segment.glb",
       "source": "11-infrastructure/sources/subway-track-segment.bbmodel",
       "preview": "previews/11-infrastructure/subway-track-segment.png",

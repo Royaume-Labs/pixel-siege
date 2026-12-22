@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 97   | 154   | 63.0%    |
+| 11. INFRASTRUCTURE                              | 101  | 154   | 65.6%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -945,10 +945,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Retaining wall segment — `11-infrastructure/retaining-wall-segment.glb` — hillside wall
 - [x] Gabion wall segment — `11-infrastructure/gabion-wall-segment.glb` — stone-filled cage wall
 - [x] Noise barrier segment — `11-infrastructure/noise-barrier-segment.glb` — road sound wall
-- [ ] Tunnel portal — `11-infrastructure/tunnel-portal.glb` — tunnel entrance facade
-- [ ] Subway entrance — `11-infrastructure/subway-entrance.glb` — underground station stairs
-- [ ] Subway platform segment — `11-infrastructure/subway-platform-segment.glb` — underground station platform
-- [ ] Subway track segment — `11-infrastructure/subway-track-segment.glb` — tracks in tunnel
+- [x] Tunnel portal — `11-infrastructure/tunnel-portal.glb` — tunnel entrance facade
+- [x] Subway entrance — `11-infrastructure/subway-entrance.glb` — underground station stairs
+- [x] Subway platform segment — `11-infrastructure/subway-platform-segment.glb` — underground station platform
+- [x] Subway track segment — `11-infrastructure/subway-track-segment.glb` — tracks in tunnel
 - [ ] Subway tunnel segment — `11-infrastructure/subway-tunnel-segment.glb` — metro tunnel tube
 - [x] Train station platform canopy — `11-infrastructure/train-station-platform-canopy.glb` — covered platform
 - [ ] Train station footbridge — `11-infrastructure/train-station-footbridge.glb` — passenger overpass
