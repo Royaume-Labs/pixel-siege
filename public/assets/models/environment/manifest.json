@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 168,
+  "completed": 170,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 1,
+      "done": 3,
       "total": 154
     },
     {
@@ -8076,7 +8076,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Utilities and rail",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/station-platform.glb",
       "source": "11-infrastructure/sources/station-platform.bbmodel",
       "preview": "previews/11-infrastructure/station-platform.png",
@@ -8676,7 +8676,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/train-station-platform-canopy.glb",
       "source": "11-infrastructure/sources/train-station-platform-canopy.bbmodel",
       "preview": "previews/11-infrastructure/train-station-platform-canopy.png",

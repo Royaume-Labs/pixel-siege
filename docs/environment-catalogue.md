@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
-| 11. INFRASTRUCTURE                              | 1    | 154   | 0.6%     |
+| 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -897,7 +897,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [ ] Railway switch — `11-infrastructure/railway-switch.glb` — Rail turnout module
 - [ ] Buffer stop — `11-infrastructure/buffer-stop.glb` — End-of-track buffer stop
 - [ ] Level crossing signal — `11-infrastructure/level-crossing-signal.glb` — Railway crossing light and barrier
-- [ ] Station platform — `11-infrastructure/station-platform.glb` — Raised railway platform segment
+- [x] Station platform — `11-infrastructure/station-platform.glb` — Raised railway platform segment
 - [ ] Railway catenary pole — `11-infrastructure/railway-catenary-pole.glb` — Overhead line pole for electrified tracks
 
 ### Infrastructure (extension)
@@ -950,7 +950,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [ ] Subway platform segment — `11-infrastructure/subway-platform-segment.glb` — underground station platform
 - [ ] Subway track segment — `11-infrastructure/subway-track-segment.glb` — tracks in tunnel
 - [ ] Subway tunnel segment — `11-infrastructure/subway-tunnel-segment.glb` — metro tunnel tube
-- [ ] Train station platform canopy — `11-infrastructure/train-station-platform-canopy.glb` — covered platform
+- [x] Train station platform canopy — `11-infrastructure/train-station-platform-canopy.glb` — covered platform
 - [ ] Train station footbridge — `11-infrastructure/train-station-footbridge.glb` — passenger overpass
 - [ ] Train signal gantry — `11-infrastructure/train-signal-gantry.glb` — overhead signals
 - [ ] Train signal post — `11-infrastructure/train-signal-post.glb` — lineside signal
