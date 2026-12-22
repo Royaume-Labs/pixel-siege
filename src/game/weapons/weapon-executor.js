@@ -69,7 +69,10 @@ export class WeaponExecutor {
       payload: definition.payload,
       source: context.source,
       beam: definition.presentation.beam ?? null,
-      damageType: definition.delivery.damageType ?? DELIVERY_DAMAGE_TYPES[deliveryType] ?? DAMAGE_TYPES.HITSCAN,
+      damageType:
+        definition.delivery.damageType ??
+        DELIVERY_DAMAGE_TYPES[deliveryType] ??
+        DAMAGE_TYPES.HITSCAN,
       explosiveRound: null,
       falloff: null,
     }
@@ -102,7 +105,8 @@ export class WeaponExecutor {
       CAPABILITY_KINDS.DELIVERY,
       runtime.definition.delivery.type,
     )
-    const result = delivery.execute(context, runtime.definition.delivery, shot) ?? {}
+    const result =
+      delivery.execute(context, runtime.definition.delivery, shot) ?? {}
     return {
       hit: Boolean(result.hit),
       killed: Boolean(result.killed),
@@ -131,7 +135,10 @@ export class WeaponExecutor {
     const capabilities = this.registry.capabilities
 
     for (const descriptor of payloads) {
-      const handler = capabilities.require(CAPABILITY_KINDS.PAYLOAD, descriptor.type)
+      const handler = capabilities.require(
+        CAPABILITY_KINDS.PAYLOAD,
+        descriptor.type,
+      )
       const result = handler.apply(context, descriptor, hit)
       if (!result) continue
       if (result.killed) killed = true

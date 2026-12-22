@@ -98,7 +98,10 @@ export class StatusEffectSystem {
       const removed = host.statusEffects.tick(dt)
       for (let i = 0; i < removed.length; i++) {
         const statusId = removed[i]
-        this.events?.emit(WEAPON_EVENTS.STATUS_REMOVED, { target: host, statusId })
+        this.events?.emit(WEAPON_EVENTS.STATUS_REMOVED, {
+          target: host,
+          statusId,
+        })
       }
       if (host.statusEffects.size === 0) this.hosts.delete(host)
     }

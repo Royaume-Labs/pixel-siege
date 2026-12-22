@@ -114,11 +114,7 @@ export class ExplosionSystem {
         const distance = Math.hypot(dx, dz, dy)
         if (distance >= radius + actorRadius) continue
         hitSet.add(enemy)
-        const falloff = clamp(
-          1 - distance / (radius + actorRadius),
-          0.25,
-          1,
-        )
+        const falloff = clamp(1 - distance / (radius + actorRadius), 0.25, 1)
         const wasAlive = enemy.alive !== false
         const applied = applyDamage(
           enemy,
@@ -129,8 +125,8 @@ export class ExplosionSystem {
         if (!killed && enemy.knock !== undefined) {
           const inv = 1 / (distance || 1)
           enemy.knock = {
-            x: (dx * inv) * 7 * falloff,
-            z: (dz * inv) * 7 * falloff,
+            x: dx * inv * 7 * falloff,
+            z: dz * inv * 7 * falloff,
             t: 0.25,
           }
         }

@@ -4,10 +4,7 @@ import {
   LEGACY_WEAPON_PROFILES,
 } from '../data/weapon-profiles.js'
 import { LEGACY_WEAPON_PRESENTATION } from '../data/weapon-presentation.js'
-import {
-  CAPABILITY_KINDS,
-  CapabilityRegistry,
-} from './capability-registry.js'
+import { CAPABILITY_KINDS, CapabilityRegistry } from './capability-registry.js'
 import { BUILTIN_DELIVERIES } from './capabilities/deliveries.js'
 import { BUILTIN_MODIFIERS } from './capabilities/modifiers.js'
 import { BUILTIN_PAYLOADS } from './capabilities/payloads.js'

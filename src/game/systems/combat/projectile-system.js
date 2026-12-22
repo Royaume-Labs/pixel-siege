@@ -127,7 +127,10 @@ export class ProjectileSystem {
         Math.abs(projectile.x) > limit ||
         Math.abs(projectile.z) > limit
       ) {
-        impact = { target: null, point: { x: projectile.x, y: projectile.y, z: projectile.z } }
+        impact = {
+          target: null,
+          point: { x: projectile.x, y: projectile.y, z: projectile.z },
+        }
       } else if (projectile.hitWorld && this.world) {
         const worldHit = this.world.rayWorld(
           prevX,
@@ -140,7 +143,10 @@ export class ProjectileSystem {
           null,
         )
         if (worldHit) {
-          impact = { target: null, point: { x: projectile.x, y: projectile.y, z: projectile.z } }
+          impact = {
+            target: null,
+            point: { x: projectile.x, y: projectile.y, z: projectile.z },
+          }
         }
       }
 

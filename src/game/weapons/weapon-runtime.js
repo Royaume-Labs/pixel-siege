@@ -7,7 +7,9 @@ import {
   startingAmmo,
 } from './weapon-modifiers.js'
 
-const RARITY_INDEX = new Map(RARITIES.map((rarity, index) => [rarity.id, index]))
+const RARITY_INDEX = new Map(
+  RARITIES.map((rarity, index) => [rarity.id, index]),
+)
 
 /**
  * Runtime state of one weapon instance owned by an actor.
@@ -44,11 +46,7 @@ export class WeaponRuntime {
     this.damageMul = rarity.mul
     this.level = 0
     this.ammoMax = definition.stats.ammoMax ?? Infinity
-    this.magSize = magazineSize(
-      definition.stats.mag ?? Infinity,
-      rarity,
-      mods,
-    )
+    this.magSize = magazineSize(definition.stats.mag ?? Infinity, rarity, mods)
     this.mag = this.magSize
     this.ammo = startingAmmo(this.ammoMax, ammoFactor, mods)
     this.initialAmmo = this.ammo

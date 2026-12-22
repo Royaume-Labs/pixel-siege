@@ -100,9 +100,7 @@ export function spreadMultiplier(mods) {
 export function magazineSize(baseMag, rarity, mods) {
   if (baseMag === Infinity) return Infinity
   const bigMag = hasMod(mods, 'bigmag') ? MOD_EFFECTS.BIG_MAG_MULTIPLIER : 1
-  return Math.round(
-    baseMag * bigMag * Math.max(1, rarity.mul * 0.5 + 0.5),
-  )
+  return Math.round(baseMag * bigMag * Math.max(1, rarity.mul * 0.5 + 0.5))
 }
 
 /**
@@ -128,7 +126,9 @@ export function startingAmmo(baseAmmoMax, startAmmo, mods) {
  * @returns {number}
  */
 export function weaponDamage(runtime, mods) {
-  return runtime.definition.stats.damage * runtime.damageMul * damageMultiplier(mods)
+  return (
+    runtime.definition.stats.damage * runtime.damageMul * damageMultiplier(mods)
+  )
 }
 
 /**

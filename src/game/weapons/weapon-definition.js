@@ -109,7 +109,10 @@ export function defineWeapon(config) {
 
   const modifiers = config.modifiers ? [...config.modifiers] : []
   for (let i = 0; i < modifiers.length; i++) {
-    assertCapabilityDescriptor(modifiers[i], `Weapon "${config.id}" modifiers[${i}]`)
+    assertCapabilityDescriptor(
+      modifiers[i],
+      `Weapon "${config.id}" modifiers[${i}]`,
+    )
   }
 
   const payload = normalizePayloads(config.payload)
