@@ -1,0 +1,188 @@
+import { describe, expect, it } from 'vitest'
+import { readFileSync, existsSync } from 'node:fs'
+import { ASSET_IDS, ASSET_PATHS } from './asset-registry.js'
+
+const SLUG = 'snowball-launcher'
+const GLB_PATH = `public/assets/models/weapons/${SLUG}.glb`
+const SOURCE_PATH = `public/assets/models/weapons/sources/${SLUG}.bbmodel`
+const RIGGED_SOURCE_PATH = `public/assets/models/weapons/sources/${SLUG}-rigged.bbmodel`
+const PREVIEW_PATH = `public/assets/models/weapons/previews/${SLUG}.png`
+const TEXTURE_DIR = `public/assets/textures/weapons/${SLUG}`
+
+function readGlbJson(path) {
+  const buffer = readFileSync(path)
+  const jsonLength = buffer.readUInt32LE(12)
+  return JSON.parse(buffer.subarray(20, 20 + jsonLength).toString('utf8'))
+}
+
+describe('snowball launcher weapon asset', () => {
+  it('exposes a dedicated asset identifier and path', () => {
+    expect(ASSET_IDS.WEAPON_SNOWBALL_LAUNCHER).toBe('WEAPON_SNOWBALL_LAUNCHER')
+    expect(ASSET_IDS.WEAPON_WATER_BALLOON_LAUNCHER).not.toBe(
+      ASSET_IDS.WEAPON_SNOWBALL_LAUNCHER,
+    )
+    expect(ASSET_PATHS[ASSET_IDS.WEAPON_SNOWBALL_LAUNCHER]).toBe(
+      'models/weapons/snowball-launcher.glb',
+    )
+  })
+
+  it('keeps the editable Blockbench source and the five rarity atlases', () => {
+    expect(existsSync(SOURCE_PATH)).toBe(true)
+    const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
+    expect(source.meta.model_format).toBe('free')
+    expect(source.resolution).toEqual({ width: 128, height: 128 })
+    expect(source.elements.length).toBe(118)
+    expect(source.groups.map((group) => group.name)).toHaveLength(14)
+    expect(source.outliner.map((node) => node.name)).toEqual([SLUG])
+    const names = source.elements.map((cube) => cube.name)
+    for (const part of [
+      'receiver_body',
+      'receiver_gauge_face',
+      'receiver_gauge_needle',
+      'receiver_frost_panel_left',
+      'receiver_frost_ridge_1',
+      'receiver_air_valve',
+      'barrel_tube',
+      'barrel_frost_cap',
+      'handguard_body',
+      'handguard_rib_1',
+      'handguard_clamp_front',
+      'muzzle_bell',
+      'muzzle_snowball_core',
+      'muzzle_frost_icicle_1',
+      'sight_front_dot',
+      'sight_rear_ring_top',
+      'stock_body',
+      'stock_butt_pad',
+      'grip_upper',
+      'trigger_blade',
+      'bolt_body',
+      'charging_handle_knob',
+      'mag_hopper_body',
+      'mag_snowball_1',
+    ]) {
+      expect(names).toContain(part)
+    }
+    for (const file of [
+      `${SLUG}.png`,
+      `${SLUG}-uncommon.png`,
+      `${SLUG}-rare.png`,
+      `${SLUG}-epic.png`,
+      `${SLUG}-legendary.png`,
+    ]) {
+      const png = readFileSync(`${TEXTURE_DIR}/${file}`)
+      expect(png.subarray(1, 4).toString('ascii')).toBe('PNG')
+      expect(png.readUInt32BE(16)).toBe(128)
+      expect(png.readUInt32BE(20)).toBe(128)
+    }
+    const preview = readFileSync(PREVIEW_PATH)
+    expect(preview.subarray(1, 4).toString('ascii')).toBe('PNG')
+    expect(preview.readUInt32BE(16)).toBe(256)
+    expect(preview.readUInt32BE(20)).toBe(256)
+  })
+
+  it('builds the snow hopper magazine and the snow material family', () => {
+    const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
+    const cubes = new Map(source.elements.map((cube) => [cube.uuid, cube]))
+    const magazine = source.groups.find((group) => group.name === 'magazine')
+    const loaded = magazine.children
+      .map((uuid) => cubes.get(uuid)?.name)
+      .filter((name) => name?.startsWith('mag_snowball_'))
+      .sort()
+    expect(loaded).toEqual([
+      'mag_snowball_1',
+      'mag_snowball_2',
+      'mag_snowball_3',
+    ])
+    const materials = JSON.parse(
+      readFileSync(`tools/weapons/materials/${SLUG}.materials.json`, 'utf8'),
+    )
+    expect(materials.default).toBe('painted-metal')
+    const snowRule = materials.rules.find((rule) => rule.material === 'snow')
+    expect(snowRule.cubes).toHaveLength(13)
+    expect(snowRule.cubes).toContain('muzzle_snowball_core')
+  })
+
+  it('drops and reseats the hopper and racks the handle on the reload clip', () => {
+    const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
+    expect(source.animations.map((animation) => animation.name)).toHaveLength(
+      12,
+    )
+    const reload = source.animations.find(
+      (animation) => animation.name === 'reload',
+    )
+    const groups = new Map(source.groups.map((group) => [group.name, group]))
+    const hopper = reload.animators[groups.get('magazine').uuid]
+    expect(
+      hopper.keyframes.some(
+        (keyframe) =>
+          keyframe.channel === 'position' &&
+          Number(keyframe.data_points[0].y) <= -1.4,
+      ),
+    ).toBe(true)
+    const bolt = reload.animators[groups.get('bolt').uuid]
+    expect(bolt.keyframes.length).toBeGreaterThan(1)
+    const handle = reload.animators[groups.get('charging_handle').uuid]
+    expect(handle.keyframes.length).toBeGreaterThan(1)
+  })
+
+  it('ships the rigged Blockbench project of the character-rigged weapon', () => {
+    expect(existsSync(RIGGED_SOURCE_PATH)).toBe(true)
+    const model = JSON.parse(readFileSync(RIGGED_SOURCE_PATH, 'utf8'))
+    const groupNames = new Set(model.groups.map((group) => group.name))
+    for (const name of ['hand_right', 'hand_left', `${SLUG}-weapon`]) {
+      expect(groupNames.has(name)).toBe(true)
+    }
+    expect(model.animations.map((animation) => animation.name)).toHaveLength(24)
+  })
+
+  it('embeds the weapon tree, 24 character-rig clips and part tracks', () => {
+    const json = readGlbJson(GLB_PATH)
+    expect(json.asset.extras.weapon).toBe(SLUG)
+    expect(json.asset.extras.rigVersion).toBe(1)
+    expect(json.nodes[0].name).toBe(SLUG)
+    const names = json.nodes.map((node) => node.name)
+    for (const part of [
+      'receiver',
+      'barrel',
+      'handguard',
+      'muzzle',
+      'sight_front',
+      'sight_rear',
+      'stock',
+      'grip',
+      'trigger_guard',
+      'trigger',
+      'bolt',
+      'charging_handle',
+      'magazine',
+    ]) {
+      expect(names).toContain(`${SLUG}_${part}`)
+    }
+    expect(json.materials.map((m) => m.name).sort()).toEqual([
+      'brass',
+      'emissive',
+      'fabric_olive',
+      'glove_dark',
+      'ice-paint',
+      'metal',
+      'painted-metal',
+      'polymer',
+      'rubber',
+      'snow',
+    ])
+    expect(json.animations.map((a) => a.name)).toHaveLength(24)
+    const reload = json.animations.find((a) => a.name === 'tp_reload')
+    const targets = reload.channels.map(
+      (channel) => json.nodes[channel.target.node].name,
+    )
+    for (const node of [
+      'hand_left',
+      `${SLUG}_magazine`,
+      `${SLUG}_bolt`,
+      `${SLUG}_charging_handle`,
+    ]) {
+      expect(targets).toContain(node)
+    }
+  })
+})

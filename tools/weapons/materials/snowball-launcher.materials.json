@@ -33,11 +33,7 @@
     "emissive": {
       "metallic": 0,
       "roughness": 0.32,
-      "emissive": [
-        0.28,
-        0.78,
-        0.98
-      ]
+      "emissive": [0.28, 0.78, 0.98]
     }
   },
   "rules": [

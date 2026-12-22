@@ -933,7 +933,7 @@
       "source": "public/assets/models/weapons/sources/snowball-launcher.bbmodel",
       "textures": "public/assets/textures/weapons/snowball-launcher/snowball-launcher.png",
       "preview": "public/assets/models/weapons/previews/snowball-launcher.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
