@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 418,
+  "completed": 422,
   "categories": [
     {
       "code": "01",
@@ -57,7 +57,7 @@
       "code": "08",
       "name": "ANIMALS & BIRDS",
       "directory": "08-animals-birds",
-      "done": 24,
+      "done": 28,
       "total": 43
     },
     {
@@ -5028,7 +5028,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Wild mammals",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/rabbit.glb",
       "source": "08-animals-birds/sources/rabbit.bbmodel",
       "preview": "previews/08-animals-birds/rabbit.png",
@@ -5040,7 +5040,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Wild mammals",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/squirrel.glb",
       "source": "08-animals-birds/sources/squirrel.bbmodel",
       "preview": "previews/08-animals-birds/squirrel.png",
@@ -5052,7 +5052,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Wild mammals",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/rat.glb",
       "source": "08-animals-birds/sources/rat.bbmodel",
       "preview": "previews/08-animals-birds/rat.png",
@@ -5064,7 +5064,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Wild mammals",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/fox.glb",
       "source": "08-animals-birds/sources/fox.bbmodel",
       "preview": "previews/08-animals-birds/fox.png",

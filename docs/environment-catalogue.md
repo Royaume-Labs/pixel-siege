@@ -44,7 +44,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
-| 08. ANIMALS & BIRDS                             | 24   | 43    | 55.8%    |
+| 08. ANIMALS & BIRDS                             | 28   | 43    | 65.1%    |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
@@ -589,10 +589,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Cat — `08-animals-birds/cat.glb` — Stray cat for urban props
 - [x] Deer — `08-animals-birds/deer.glb` — Woodland deer
 - [x] Stag — `08-animals-birds/stag.glb` — Antlered stag for forest landmarks
-- [ ] Rabbit — `08-animals-birds/rabbit.glb` — Small woodland rabbit
-- [ ] Squirrel — `08-animals-birds/squirrel.glb` — Tree squirrel for parks
-- [ ] Rat — `08-animals-birds/rat.glb` — Scavenging rat for alleys and sewers
-- [ ] Fox — `08-animals-birds/fox.glb` — Red fox for rural fringes
+- [x] Rabbit — `08-animals-birds/rabbit.glb` — Small woodland rabbit
+- [x] Squirrel — `08-animals-birds/squirrel.glb` — Tree squirrel for parks
+- [x] Rat — `08-animals-birds/rat.glb` — Scavenging rat for alleys and sewers
+- [x] Fox — `08-animals-birds/fox.glb` — Red fox for rural fringes
 - [ ] Wolf — `08-animals-birds/wolf.glb` — Wolf for wilderness areas
 - [ ] Wild boar — `08-animals-birds/wild-boar.glb` — Wild boar for forest undergrowth
 - [ ] Bear — `08-animals-birds/bear.glb` — Large bear for remote wilderness
