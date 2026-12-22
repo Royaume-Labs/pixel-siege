@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1054,
+  "completed": 1058,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 199,
+      "done": 203,
       "total": 211
     },
     {
@@ -12864,7 +12864,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/play-mat.glb",
       "source": "13-furniture/sources/play-mat.bbmodel",
       "preview": "previews/13-furniture/play-mat.png",
@@ -12876,7 +12876,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/children-desk.glb",
       "source": "13-furniture/sources/children-desk.bbmodel",
       "preview": "previews/13-furniture/children-desk.png",
@@ -12888,7 +12888,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/student-desk.glb",
       "source": "13-furniture/sources/student-desk.bbmodel",
       "preview": "previews/13-furniture/student-desk.png",
@@ -12900,7 +12900,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/gaming-desk.glb",
       "source": "13-furniture/sources/gaming-desk.bbmodel",
       "preview": "previews/13-furniture/gaming-desk.png",

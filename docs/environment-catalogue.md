@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 199  | 211   | 94.3%    |
+| 13. FURNITURE                                   | 203  | 211   | 96.2%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1342,10 +1342,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Toy box — `13-furniture/toy-box.glb` — Children storage chest
 - [x] Toy shelf — `13-furniture/toy-shelf.glb` — Low shelf with toys
 - [x] Teddy bear — `13-furniture/teddy-bear.glb` — Plush toy prop
-- [ ] Play mat — `13-furniture/play-mat.glb` — Foam floor tiles
-- [ ] Children desk — `13-furniture/children-desk.glb` — Small study desk
-- [ ] Student desk — `13-furniture/student-desk.glb` — School-style desk with chair
-- [ ] Gaming desk — `13-furniture/gaming-desk.glb` — Desk with multiple monitors
+- [x] Play mat — `13-furniture/play-mat.glb` — Foam floor tiles
+- [x] Children desk — `13-furniture/children-desk.glb` — Small study desk
+- [x] Student desk — `13-furniture/student-desk.glb` — School-style desk with chair
+- [x] Gaming desk — `13-furniture/gaming-desk.glb` — Desk with multiple monitors
 - [ ] Standing desk — `13-furniture/standing-desk.glb` — Height-adjustable desk
 - [ ] Corner desk — `13-furniture/corner-desk.glb` — L-shaped office desk
 - [ ] Ergonomic chair — `13-furniture/ergonomic-chair.glb` — Mesh office chair
