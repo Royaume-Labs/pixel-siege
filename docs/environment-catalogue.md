@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 131  | 211   | 62.1%    |
+| 13. FURNITURE                                   | 135  | 211   | 64.0%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1271,10 +1271,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Kitchen and dining (extension)
 
-- [ ] Kitchen island — `13-furniture/kitchen-island.glb` — Central counter with stools
-- [ ] Upper kitchen cabinet — `13-furniture/upper-kitchen-cabinet.glb` — Wall-mounted cupboard
-- [ ] Lower kitchen cabinet — `13-furniture/lower-kitchen-cabinet.glb` — Base cupboard unit
-- [ ] Corner kitchen cabinet — `13-furniture/corner-kitchen-cabinet.glb` — L-shaped corner unit
+- [x] Kitchen island — `13-furniture/kitchen-island.glb` — Central counter with stools
+- [x] Upper kitchen cabinet — `13-furniture/upper-kitchen-cabinet.glb` — Wall-mounted cupboard
+- [x] Lower kitchen cabinet — `13-furniture/lower-kitchen-cabinet.glb` — Base cupboard unit
+- [x] Corner kitchen cabinet — `13-furniture/corner-kitchen-cabinet.glb` — L-shaped corner unit
 - [ ] Extractor hood — `13-furniture/extractor-hood.glb` — Cooker hood above the stove
 - [ ] Built-in oven — `13-furniture/built-in-oven.glb` — Wall-mounted oven
 - [ ] Dishwasher — `13-furniture/dishwasher.glb` — Under-counter dishwasher

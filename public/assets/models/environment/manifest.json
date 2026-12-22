@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 986,
+  "completed": 990,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 131,
+      "done": 135,
       "total": 211
     },
     {
@@ -12048,7 +12048,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/kitchen-island.glb",
       "source": "13-furniture/sources/kitchen-island.bbmodel",
       "preview": "previews/13-furniture/kitchen-island.png",
@@ -12060,7 +12060,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/upper-kitchen-cabinet.glb",
       "source": "13-furniture/sources/upper-kitchen-cabinet.bbmodel",
       "preview": "previews/13-furniture/upper-kitchen-cabinet.png",
@@ -12072,7 +12072,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/lower-kitchen-cabinet.glb",
       "source": "13-furniture/sources/lower-kitchen-cabinet.bbmodel",
       "preview": "previews/13-furniture/lower-kitchen-cabinet.png",
@@ -12084,7 +12084,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/corner-kitchen-cabinet.glb",
       "source": "13-furniture/sources/corner-kitchen-cabinet.bbmodel",
       "preview": "previews/13-furniture/corner-kitchen-cabinet.png",
