@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1030,
+  "completed": 1034,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 175,
+      "done": 179,
       "total": 211
     },
     {
@@ -12576,7 +12576,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/crib.glb",
       "source": "13-furniture/sources/crib.bbmodel",
       "preview": "previews/13-furniture/crib.png",
@@ -12588,7 +12588,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/child-bed.glb",
       "source": "13-furniture/sources/child-bed.bbmodel",
       "preview": "previews/13-furniture/child-bed.png",
@@ -12600,7 +12600,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/nightstand.glb",
       "source": "13-furniture/sources/nightstand.bbmodel",
       "preview": "previews/13-furniture/nightstand.png",
@@ -12612,7 +12612,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/dresser.glb",
       "source": "13-furniture/sources/dresser.bbmodel",
       "preview": "previews/13-furniture/dresser.png",
