@@ -730,7 +730,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Breech loading animation verified
 - [ ] **33. Smoke grenade** — `smoke-grenade` — Thrown smoke grenade that conceals an area
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (54 cubes, 6 groups), 5 atlases 128x128 (olive-drab painted canister, blued steel fuze neck, collar and base rim, dark polymer vents, label bands and grip panels, black rubber rib rings and collar knurling, brass pull pin and pull ring, orange emissive fuze indicator band, striker dot and label badge), materials rules, M18-style smoke canister with octagonal tube, rib rings, cream label bands and an orange smoke badge, knurled steel collar, fuze head with four smoke vent ports and orange indicator band, striker post with glowing primer dot, steel base cap with polymer plate and hub (`magazine` group, kicked out and reseated on the fire and reload clips), hinged safety lever (spoon) plus brass pull pin and pull ring (`charging_handle` group, blown off on the fire clip and re-pinned on the reload, inspect and equip clips), throw driven by the weapon root track on the fire clip, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and tests delivered; no ejected casing (thrown grenade, N/A); nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created

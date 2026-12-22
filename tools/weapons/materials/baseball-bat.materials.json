@@ -57,10 +57,7 @@
     },
     {
       "material": "painted-metal",
-      "cubes": [
-        "brand_plate",
-        "knob_plug"
-      ]
+      "cubes": ["brand_plate", "knob_plug"]
     },
     {
       "material": "brass",
