@@ -290,6 +290,14 @@ const WEAPONS = [
     sourceClips: ['fire'],
     scale: 0.05,
   },
+  {
+    slug: 'duck-launcher',
+    receiver: 'receiver_body',
+    glb: 'public/assets/models/weapons/duck-launcher.glb',
+    glbClips: ['fp_fire', 'tp_fire'],
+    sourceClips: ['fire'],
+    scale: 0.05,
+  },
 ]
 
 function readGlb(path) {
