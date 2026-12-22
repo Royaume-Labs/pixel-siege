@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 570,
+  "completed": 574,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 108,
+      "done": 112,
       "total": 154
     },
     {
@@ -6888,7 +6888,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/airport-baggage-tractor.glb",
       "source": "10-vehicles-civilian/sources/airport-baggage-tractor.bbmodel",
       "preview": "previews/10-vehicles-civilian/airport-baggage-tractor.png",
@@ -6900,7 +6900,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/airport-baggage-cart.glb",
       "source": "10-vehicles-civilian/sources/airport-baggage-cart.bbmodel",
       "preview": "previews/10-vehicles-civilian/airport-baggage-cart.png",
@@ -6912,7 +6912,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/airport-pushback-tug.glb",
       "source": "10-vehicles-civilian/sources/airport-pushback-tug.bbmodel",
       "preview": "previews/10-vehicles-civilian/airport-pushback-tug.png",
@@ -6924,7 +6924,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/airport-stair-truck.glb",
       "source": "10-vehicles-civilian/sources/airport-stair-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/airport-stair-truck.png",

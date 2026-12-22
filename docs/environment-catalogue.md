@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 108  | 154   | 70.1%    |
+| 10. VEHICLES — CIVILIAN                         | 112  | 154   | 72.7%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -784,10 +784,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Trencher — `10-vehicles-civilian/trencher.glb` — trench-digging machine
 - [x] Crawler crane — `10-vehicles-civilian/crawler-crane.glb` — tracked crane
 - [x] Mini excavator — `10-vehicles-civilian/mini-excavator.glb` — compact digger
-- [ ] Airport baggage tractor — `10-vehicles-civilian/airport-baggage-tractor.glb` — luggage tug
-- [ ] Airport baggage cart — `10-vehicles-civilian/airport-baggage-cart.glb` — trolley for luggage
-- [ ] Airport pushback tug — `10-vehicles-civilian/airport-pushback-tug.glb` — aircraft tow tractor
-- [ ] Airport stair truck — `10-vehicles-civilian/airport-stair-truck.glb` — mobile boarding stairs
+- [x] Airport baggage tractor — `10-vehicles-civilian/airport-baggage-tractor.glb` — luggage tug
+- [x] Airport baggage cart — `10-vehicles-civilian/airport-baggage-cart.glb` — trolley for luggage
+- [x] Airport pushback tug — `10-vehicles-civilian/airport-pushback-tug.glb` — aircraft tow tractor
+- [x] Airport stair truck — `10-vehicles-civilian/airport-stair-truck.glb` — mobile boarding stairs
 - [ ] Airport catering truck — `10-vehicles-civilian/airport-catering-truck.glb` — lifting catering truck
 - [ ] Airport fuel truck — `10-vehicles-civilian/airport-fuel-truck.glb` — aircraft refuelling truck
 - [ ] Passenger airliner — `10-vehicles-civilian/passenger-airliner.glb` — commercial jet
