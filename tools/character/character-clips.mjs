@@ -653,6 +653,53 @@ const SLIDE_RISE = vary(CROUCH, {
   armR: [40, 12, 16, 62, 0, 0, 0],
 })
 
+// --- Door breach -------------------------------------------------------------------------------
+
+/** Seconds into `anim-door-breach` when the shoulder reaches the door. */
+const DOOR_BREACH_IMPACT = 0.25
+
+/** Body turning side on, the leading arm pinned to the ribs. */
+const BREACH_WIND_UP = vary(
+  {},
+  {
+    hips: [-12, 26, 0],
+    hipsPos: [0, -0.17, -0.02],
+    spine: [-14, 10, 0],
+    chest: [-10, 12, 0],
+    look: [0, 4, 0],
+    footL: plant(-0.11, 0.24, { pitch: -44, knee: 10 }),
+    footR: plant(0.12, -0.26, { pitch: 8, knee: 8 }),
+    armL: [-22, 20, 10, 70, 0, 0, 0],
+    armR: [6, 2, 36, 104, 0, 0, 0],
+    curl: [55, 70],
+  },
+)
+
+/** Right shoulder driven forward and low, all the weight behind it. */
+const BREACH_IMPACT = vary(BREACH_WIND_UP, {
+  hips: [-18, 46, -6],
+  hipsPos: [0, -0.2, -0.14],
+  spine: [-16, 14, -6],
+  chest: [-12, 16, -8],
+  look: [-6, 0, 0],
+  footL: plant(-0.1, 0.36, { pitch: -52, knee: 8 }),
+  footR: plant(0.13, -0.36, { knee: 14 }),
+  armL: [-38, 30, 0, 52, 0, 0, 0],
+  armR: [-6, 0, 44, 116, 0, 0, 0],
+})
+
+/** The door gives way: the body stumbles through before straightening. */
+const BREACH_THROUGH = vary(BREACH_IMPACT, {
+  hips: [-22, 30, -3],
+  hipsPos: [0, -0.22, -0.16],
+  spine: [-16, 8, -3],
+  chest: [-10, 8, -3],
+  footL: plant(-0.12, -0.3, { knee: 12 }),
+  footR: plant(0.13, 0.22, { pitch: -40, knee: 10 }),
+  armL: [20, 24, 0, 60, 0, 0, 0],
+  armR: [-20, 14, 20, 84, 0, 0, 0],
+})
+
 // --- Starts, stops, turns ----------------------------------------------------------------------
 
 const DRIVE = vary(
@@ -975,6 +1022,16 @@ const TRANSITIONS = [
     [0.4167, TURN_STEP_LEFT],
     [0.5833, STAND],
   ]),
+  // Shoulder through a door at full speed: tuck, hit with the right shoulder,
+  // carry on. The game bursts the door on `DOOR_BREACH_IMPACT`.
+  keyed('anim-door-breach', 0.5833, [
+    [0, poseOf('sprint')],
+    [0.125, BREACH_WIND_UP],
+    [DOOR_BREACH_IMPACT, BREACH_IMPACT],
+    [0.375, BREACH_THROUGH],
+    [0.5833, poseOf('sprint')],
+  ]),
+
   keyed('anim-gesture-middle-finger', 1.75, [
     [0, STAND],
     [0.25, FINGER_WINDUP],

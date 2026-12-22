@@ -13,7 +13,7 @@ source when the rig changes: the `.bbmodel` is the source of truth.
   parent-relative glTF node translations; skin inverse bind matrices are recomputed from the
   same local offsets so the rest pose has zero drift.
 - glTF structure: root node `character-base` → skeleton root bone + 6 skinned region meshes,
-  1 skin with 78 joints, 5 materials/textures, 81 clips.
+  1 skin with 78 joints, 5 materials/textures, 82 clips.
 
 ## Rig version
 
@@ -203,7 +203,8 @@ Each region mesh is split into one primitive per material. Region meshes are fou
 
 ## Character animation clips
 
-81 clips: 7 `pose_hand_*`, the 72 `anim-*` of section 16 of `docs/character-catalogue.md` and 2
+82 clips: 7 `pose_hand_*`, `anim-door-breach` (shoulder through a door from a sprint, impact at
+0.25 s), the 72 `anim-*` of section 16 of `docs/character-catalogue.md` and 2
 gestures. All of them are stored in the `.bbmodel`, where they can be played in Blockbench, and
 exported from there.
 

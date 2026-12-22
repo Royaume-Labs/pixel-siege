@@ -21,7 +21,7 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 > `character-base.png` exists.
 > Rework (2026-12-22): the base was remodelled (face, hair, hands, base outfit; 268 cubes, 5
 > materials, same rig and body shape) and the locomotion, posture, jump and slide clips were redone
-> with feet planted on the ground. `character-base.glb` holds 81 clips: 7 `pose_hand_*`, the 72
+> with feet planted on the ground. `character-base.glb` holds 82 clips: 7 `pose_hand_*`, `anim-door-breach`, the 72
 > `anim-*` of section 16 and 2 gestures. All are stored in `character-base.bbmodel`; see
 > `docs/character-base.md` and `docs/character-rig.md`.
 > Still open: silhouette validation at gameplay distance, in-browser
@@ -764,6 +764,12 @@ rig, hands and attachment points are prepared for them.
   - [x] Movement lean verified with strafes and turns
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
+
+- [ ] **Door breach** — `anim-door-breach`
+  - [x] Clip created on the character rig
+  - [x] Starts and ends on the sprint, right shoulder leads at the impact
+  - [ ] FPS and TPS playback verified
+  - [ ] Breakable door and sprint trigger added in game
 
 - [ ] **Middle finger gesture** — `anim-gesture-middle-finger`
   - [x] Clip created on the character rig
