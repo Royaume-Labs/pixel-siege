@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 674,
+  "completed": 678,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 61,
+      "done": 65,
       "total": 154
     },
     {
@@ -8184,7 +8184,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/speed-bump.glb",
       "source": "11-infrastructure/sources/speed-bump.bbmodel",
       "preview": "previews/11-infrastructure/speed-bump.png",
@@ -8196,7 +8196,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/rumble-strip.glb",
       "source": "11-infrastructure/sources/rumble-strip.bbmodel",
       "preview": "previews/11-infrastructure/rumble-strip.png",
@@ -8208,7 +8208,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/road-shoulder-tile.glb",
       "source": "11-infrastructure/sources/road-shoulder-tile.bbmodel",
       "preview": "previews/11-infrastructure/road-shoulder-tile.png",
@@ -8220,7 +8220,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/cobblestone-road-tile.glb",
       "source": "11-infrastructure/sources/cobblestone-road-tile.bbmodel",
       "preview": "previews/11-infrastructure/cobblestone-road-tile.png",
