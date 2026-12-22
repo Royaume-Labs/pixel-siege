@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 450,
+  "completed": 454,
   "categories": [
     {
       "code": "01",
@@ -64,7 +64,7 @@
       "code": "09",
       "name": "VEHICLES — MILITARY",
       "directory": "09-vehicles-military",
-      "done": 13,
+      "done": 17,
       "total": 28
     },
     {
@@ -5436,7 +5436,7 @@
       "category": "VEHICLES — MILITARY",
       "categoryCode": "09",
       "subcategory": "Utility and transport",
-      "status": "todo",
+      "status": "done",
       "model": "09-vehicles-military/radio-vehicle.glb",
       "source": "09-vehicles-military/sources/radio-vehicle.bbmodel",
       "preview": "previews/09-vehicles-military/radio-vehicle.png",
@@ -5448,7 +5448,7 @@
       "category": "VEHICLES — MILITARY",
       "categoryCode": "09",
       "subcategory": "Utility and transport",
-      "status": "todo",
+      "status": "done",
       "model": "09-vehicles-military/mobile-workshop-truck.glb",
       "source": "09-vehicles-military/sources/mobile-workshop-truck.bbmodel",
       "preview": "previews/09-vehicles-military/mobile-workshop-truck.png",
@@ -5460,7 +5460,7 @@
       "category": "VEHICLES — MILITARY",
       "categoryCode": "09",
       "subcategory": "Utility and transport",
-      "status": "todo",
+      "status": "done",
       "model": "09-vehicles-military/field-kitchen-trailer.glb",
       "source": "09-vehicles-military/sources/field-kitchen-trailer.bbmodel",
       "preview": "previews/09-vehicles-military/field-kitchen-trailer.png",
@@ -5472,7 +5472,7 @@
       "category": "VEHICLES — MILITARY",
       "categoryCode": "09",
       "subcategory": "Utility and transport",
-      "status": "todo",
+      "status": "done",
       "model": "09-vehicles-military/fuel-trailer.glb",
       "source": "09-vehicles-military/sources/fuel-trailer.bbmodel",
       "preview": "previews/09-vehicles-military/fuel-trailer.png",

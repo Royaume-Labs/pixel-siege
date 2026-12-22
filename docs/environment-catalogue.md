@@ -45,7 +45,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
-| 09. VEHICLES — MILITARY                         | 13   | 28    | 46.4%    |
+| 09. VEHICLES — MILITARY                         | 17   | 28    | 60.7%    |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
@@ -637,10 +637,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Military ambulance — `09-vehicles-military/military-ambulance.glb` — Field ambulance van
 - [x] Troop carrier truck — `09-vehicles-military/troop-carrier-truck.glb` — Open-bed truck for troop transport
 - [x] Command vehicle — `09-vehicles-military/command-vehicle.glb` — Van converted into a command post
-- [ ] Radio vehicle — `09-vehicles-military/radio-vehicle.glb` — Truck fitted with a radio antenna array
-- [ ] Mobile workshop truck — `09-vehicles-military/mobile-workshop-truck.glb` — Repair truck with tool body
-- [ ] Field kitchen trailer — `09-vehicles-military/field-kitchen-trailer.glb` — Trailer-mounted field kitchen
-- [ ] Fuel trailer — `09-vehicles-military/fuel-trailer.glb` — Small fuel bowser trailer
+- [x] Radio vehicle — `09-vehicles-military/radio-vehicle.glb` — Truck fitted with a radio antenna array
+- [x] Mobile workshop truck — `09-vehicles-military/mobile-workshop-truck.glb` — Repair truck with tool body
+- [x] Field kitchen trailer — `09-vehicles-military/field-kitchen-trailer.glb` — Trailer-mounted field kitchen
+- [x] Fuel trailer — `09-vehicles-military/fuel-trailer.glb` — Small fuel bowser trailer
 - [ ] Cargo trailer — `09-vehicles-military/cargo-trailer.glb` — General-purpose military cargo trailer
 - [ ] Military motorcycle — `09-vehicles-military/military-motorcycle.glb` — Military dispatch motorcycle for patrols and convoys
 - [ ] Armoured bulldozer — `09-vehicles-military/armoured-bulldozer.glb` — Armoured combat engineering bulldozer
