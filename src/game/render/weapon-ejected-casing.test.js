@@ -42,6 +42,14 @@ const WEAPONS = [
     sourceClips: ['fire'],
     scale: 0.05,
   },
+  {
+    slug: 'suppressed-machine-gun',
+    receiver: 'receiver_body',
+    glb: 'public/assets/models/weapons/suppressed-machine-gun.glb',
+    glbClips: ['fp_fire', 'tp_fire'],
+    sourceClips: ['fire'],
+    scale: 0.05,
+  },
 ]
 
 function readGlb(path) {

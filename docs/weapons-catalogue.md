@@ -411,7 +411,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Detachable magazine animation (remove, grab, insert) verified
 - [ ] **8. Suppressed machine gun** — `suppressed-machine-gun` — Machine gun whose suppressor keeps shots quiet and the muzzle flash small
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (139 cubes), 5 atlases, materials, long integral suppressor with a fabric heat wrap, folded bipod, carry handle and visible brass rounds, ejected brass casing on the fire clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips), rigged bbmodel companion, 256 preview, asset id and tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created
