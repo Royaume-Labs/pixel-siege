@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 958,
+  "completed": 962,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 103,
+      "done": 107,
       "total": 211
     },
     {
@@ -11712,7 +11712,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/bookcase-with-glass-doors.glb",
       "source": "13-furniture/sources/bookcase-with-glass-doors.bbmodel",
       "preview": "previews/13-furniture/bookcase-with-glass-doors.png",
@@ -11724,7 +11724,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/fireplace.glb",
       "source": "13-furniture/sources/fireplace.bbmodel",
       "preview": "previews/13-furniture/fireplace.png",
@@ -11736,7 +11736,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/fireplace-mantel.glb",
       "source": "13-furniture/sources/fireplace-mantel.bbmodel",
       "preview": "previews/13-furniture/fireplace-mantel.png",
@@ -11748,7 +11748,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/wood-stove.glb",
       "source": "13-furniture/sources/wood-stove.bbmodel",
       "preview": "previews/13-furniture/wood-stove.png",

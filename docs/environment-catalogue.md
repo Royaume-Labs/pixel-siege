@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 103  | 211   | 48.8%    |
+| 13. FURNITURE                                   | 107  | 211   | 50.7%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1240,10 +1240,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Console table — `13-furniture/console-table.glb` — Narrow hallway or wall table
 - [x] TV stand — `13-furniture/tv-stand.glb` — Low unit holding a television
 - [x] Entertainment wall unit — `13-furniture/entertainment-wall-unit.glb` — Large shelving unit with TV bay
-- [ ] Bookcase with glass doors — `13-furniture/bookcase-with-glass-doors.glb` — Lockable display bookcase
-- [ ] Fireplace — `13-furniture/fireplace.glb` — Brick or stone indoor fireplace
-- [ ] Fireplace mantel — `13-furniture/fireplace-mantel.glb` — Decorative surround above a fireplace
-- [ ] Wood stove — `13-furniture/wood-stove.glb` — Cast-iron stove for cabins
+- [x] Bookcase with glass doors — `13-furniture/bookcase-with-glass-doors.glb` — Lockable display bookcase
+- [x] Fireplace — `13-furniture/fireplace.glb` — Brick or stone indoor fireplace
+- [x] Fireplace mantel — `13-furniture/fireplace-mantel.glb` — Decorative surround above a fireplace
+- [x] Wood stove — `13-furniture/wood-stove.glb` — Cast-iron stove for cabins
 - [ ] Fire log rack — `13-furniture/fire-log-rack.glb` — Stacked logs beside a hearth
 - [ ] Floor cushion — `13-furniture/floor-cushion.glb` — Lounge floor seating
 - [ ] Throw blanket — `13-furniture/throw-blanket.glb` — Blanket draped over a sofa
