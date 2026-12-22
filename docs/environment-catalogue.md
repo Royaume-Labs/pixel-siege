@@ -14,7 +14,7 @@
 - Scope: environmental 3D assets only — no weapons, no character models
 - Export format: GLB (`.glb`), source format: Blockbench (`.bbmodel`)
 - Preview format: PNG, 256×256 px
-- Entries: 1755 environmental models in 22 categories
+- Entries: 1982 environmental models in 24 categories
 - Target directory: `public/assets/models/environment/` (see
   `docs/asset-pipeline.md`)
 - File naming:
@@ -58,6 +58,8 @@ feeds the GitHub task counter.
 | 22. PHARMACEUTICAL & LABORATORY        | 0    | 82    | 0.0%     |
 | 23. HOSPITAL & MEDICAL                 | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE        | 0    | 84    | 0.0%     |
+| 25. RETAIL & COMMERCIAL                | 0    | 104   | 0.0%     |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT  | 0    | 123   | 0.0%     |
 
 ## Production notes
 
@@ -2215,3 +2217,333 @@ feeds the GitHub task counter.
 - [ ] Karting track tile — `24-automotive-garage-service/karting-track-tile.glb` — kart track
 - [ ] Go-kart — `24-automotive-garage-service/go-kart.glb` — small kart
 - [ ] Bumper car — `24-automotive-garage-service/bumper-car.glb` — fairground car
+
+## 25. RETAIL & COMMERCIAL
+
+### Supermarket
+
+- [ ] Supermarket shelf aisle — `25-retail-commercial/supermarket-shelf-aisle.glb` — grocery shelf
+- [ ] Supermarket end cap — `25-retail-commercial/supermarket-end-cap.glb` — end display
+- [ ] Supermarket checkout counter — `25-retail-commercial/supermarket-checkout-counter.glb` — till lane
+- [ ] Supermarket self checkout — `25-retail-commercial/supermarket-self-checkout.glb` — kiosk
+- [ ] Supermarket shopping basket — `25-retail-commercial/supermarket-shopping-basket.glb` — hand basket
+- [ ] Supermarket cart return — `25-retail-commercial/supermarket-cart-return.glb` — cart bay
+- [ ] Supermarket fridge wall — `25-retail-commercial/supermarket-fridge-wall.glb` — dairy wall
+- [ ] Supermarket freezer chest — `25-retail-commercial/supermarket-freezer-chest.glb` — open freezer
+- [ ] Supermarket produce stand — `25-retail-commercial/supermarket-produce-stand.glb` — fruit display
+- [ ] Supermarket bakery counter — `25-retail-commercial/supermarket-bakery-counter.glb` — bread display
+- [ ] Supermarket deli counter — `25-retail-commercial/supermarket-deli-counter.glb` — cold meat counter
+- [ ] Supermarket butcher counter — `25-retail-commercial/supermarket-butcher-counter.glb` — meat counter
+- [ ] Supermarket fish counter — `25-retail-commercial/supermarket-fish-counter.glb` — fish counter
+- [ ] Supermarket promo stand — `25-retail-commercial/supermarket-promo-stand.glb` — cardboard display
+- [ ] Supermarket sign hanging — `25-retail-commercial/supermarket-sign-hanging.glb` — aisle sign
+- [ ] Supermarket entrance doors — `25-retail-commercial/supermarket-entrance-doors.glb` — automatic doors
+- [ ] Supermarket delivery dock — `25-retail-commercial/supermarket-delivery-dock.glb` — rear dock
+
+### Shopping mall
+
+- [ ] Mall entrance atrium — `25-retail-commercial/mall-entrance-atrium.glb` — indoor mall hall
+- [ ] Mall escalator pair — `25-retail-commercial/mall-escalator-pair.glb` — up and down
+- [ ] Mall directory — `25-retail-commercial/mall-directory.glb` — mall map
+- [ ] Mall kiosk — `25-retail-commercial/mall-kiosk.glb` — small booth
+- [ ] Mall fountain — `25-retail-commercial/mall-fountain.glb` — indoor fountain
+- [ ] Mall bench — `25-retail-commercial/mall-bench.glb` — seating
+- [ ] Mall food court table — `25-retail-commercial/mall-food-court-table.glb` — table set
+- [ ] Mall store front — `25-retail-commercial/mall-store-front.glb` — shop front
+
+### Clothing and footwear
+
+- [ ] Clothing store rack — `25-retail-commercial/clothing-store-rack.glb` — hanging rack
+- [ ] Clothing store table — `25-retail-commercial/clothing-store-table.glb` — folded display
+- [ ] Mannequin — `25-retail-commercial/mannequin.glb` — shop mannequin (non-character display)
+- [ ] Fitting room — `25-retail-commercial/fitting-room.glb` — changing booth
+- [ ] Shoe store shelf — `25-retail-commercial/shoe-store-shelf.glb` — wall shelf
+- [ ] Shoe store bench — `25-retail-commercial/shoe-store-bench.glb` — fitting bench
+
+### Electronics, books and toys
+
+- [ ] Electronics store wall — `25-retail-commercial/electronics-store-wall.glb` — TV wall
+- [ ] Electronics store counter — `25-retail-commercial/electronics-store-counter.glb` — service counter
+- [ ] Bookstore shelf — `25-retail-commercial/bookstore-shelf.glb` — book display
+- [ ] Bookstore reading corner — `25-retail-commercial/bookstore-reading-corner.glb` — sofa and table
+- [ ] Toy store shelf — `25-retail-commercial/toy-store-shelf.glb` — toy display
+
+### Market and fresh produce
+
+- [ ] Grocery crate stack — `25-retail-commercial/grocery-crate-stack.glb` — fruit crates
+- [ ] Market stall canvas — `25-retail-commercial/market-stall-canvas.glb` — open stall
+- [ ] Market stall wooden — `25-retail-commercial/market-stall-wooden.glb` — wooden stand
+- [ ] Market scale — `25-retail-commercial/market-scale.glb` — hanging scale
+- [ ] Fruit crate — `25-retail-commercial/fruit-crate.glb` — fruit box
+- [ ] Vegetable crate — `25-retail-commercial/vegetable-crate.glb` — vegetable box
+- [ ] Fish crate — `25-retail-commercial/fish-crate.glb` — ice box
+
+### Flower shop
+
+- [ ] Flower shop buckets — `25-retail-commercial/flower-shop-buckets.glb` — flower display
+- [ ] Flower shop counter — `25-retail-commercial/flower-shop-counter.glb` — florist table
+
+### Butcher and bakery
+
+- [ ] Butcher shop hanging rail — `25-retail-commercial/butcher-shop-hanging-rail.glb` — rail with hooks
+- [ ] Butcher block — `25-retail-commercial/butcher-block.glb` — chopping block
+- [ ] Bakery oven — `25-retail-commercial/bakery-oven.glb` — baker's oven
+- [ ] Bakery display case — `25-retail-commercial/bakery-display-case.glb` — glass cabinet
+- [ ] Bakery rack — `25-retail-commercial/bakery-rack.glb` — cooling rack
+- [ ] Bakery proofing cabinet — `25-retail-commercial/bakery-proofing-cabinet.glb` — tall cabinet
+
+### Cafe
+
+- [ ] Cafe counter — `25-retail-commercial/cafe-counter.glb` — coffee bar
+- [ ] Cafe table round — `25-retail-commercial/cafe-table-round.glb` — small round table
+- [ ] Cafe chair bistro — `25-retail-commercial/cafe-chair-bistro.glb` — wicker chair
+- [ ] Cafe umbrella — `25-retail-commercial/cafe-umbrella.glb` — sidewalk umbrella
+- [ ] Cafe menu board — `25-retail-commercial/cafe-menu-board.glb` — chalkboard
+- [ ] Cafe display fridge — `25-retail-commercial/cafe-display-fridge.glb` — cake case
+
+### Hardware, garden and pets
+
+- [ ] Hardware store shelf — `25-retail-commercial/hardware-store-shelf.glb` — tools shelf
+- [ ] Hardware store paint wall — `25-retail-commercial/hardware-store-paint-wall.glb` — paint mixing station
+- [ ] Garden centre rack — `25-retail-commercial/garden-centre-rack.glb` — plant shelves
+- [ ] Garden centre trolley — `25-retail-commercial/garden-centre-trolley.glb` — plant cart
+- [ ] Pet store cage wall — `25-retail-commercial/pet-store-cage-wall.glb` — empty cages
+- [ ] Pet store aquarium — `25-retail-commercial/pet-store-aquarium.glb` — fish tank
+- [ ] Pet store shelf — `25-retail-commercial/pet-store-shelf.glb` — pet food rack
+
+### Jewellery and second-hand goods
+
+- [ ] Jewellery counter — `25-retail-commercial/jewellery-counter.glb` — glass counter
+- [ ] Jewellery display — `25-retail-commercial/jewellery-display.glb` — display bust
+- [ ] Pawn shop counter — `25-retail-commercial/pawn-shop-counter.glb` — barred counter
+- [ ] Pawn shop shelf — `25-retail-commercial/pawn-shop-shelf.glb` — mixed goods
+- [ ] Antique shop shelf — `25-retail-commercial/antique-shop-shelf.glb` — old goods
+- [ ] Antique shop table — `25-retail-commercial/antique-shop-table.glb` — furniture display
+
+### Thrift store
+
+- [ ] Thrift store rack — `25-retail-commercial/thrift-store-rack.glb` — clothes rack
+
+### Convenience store and kiosks
+
+- [ ] Convenience store counter — `25-retail-commercial/convenience-store-counter.glb` — corner shop till
+- [ ] Convenience store fridge — `25-retail-commercial/convenience-store-fridge.glb` — drinks fridge
+- [ ] Convenience store rack — `25-retail-commercial/convenience-store-rack.glb` — snack rack
+- [ ] Convenience store hot dog roller — `25-retail-commercial/convenience-store-hot-dog-roller.glb` — heater
+- [ ] Convenience store magazine rack — `25-retail-commercial/convenience-store-magazine-rack.glb` — press rack
+- [ ] Lottery stand — `25-retail-commercial/lottery-stand.glb` — ticket kiosk
+- [ ] Phone store counter — `25-retail-commercial/phone-store-counter.glb` — gadget shop
+
+### Laundry and dry cleaning
+
+- [ ] Laundromat washer row — `25-retail-commercial/laundromat-washer-row.glb` — coin machines
+- [ ] Laundromat dryer row — `25-retail-commercial/laundromat-dryer-row.glb` — coin dryers
+- [ ] Laundromat folding table — `25-retail-commercial/laundromat-folding-table.glb` — folding bench
+- [ ] Dry cleaner counter — `25-retail-commercial/dry-cleaner-counter.glb` — cleaner counter
+- [ ] Dry cleaner conveyor — `25-retail-commercial/dry-cleaner-conveyor.glb` — garment rail
+
+### Personal care and spa
+
+- [ ] Barber chair — `25-retail-commercial/barber-chair.glb` — salon chair
+- [ ] Barber station — `25-retail-commercial/barber-station.glb` — mirror and shelf
+- [ ] Hair salon dryer — `25-retail-commercial/hair-salon-dryer.glb` — dryer hood
+- [ ] Hair salon wash basin — `25-retail-commercial/hair-salon-wash-basin.glb` — salon sink
+- [ ] Nail salon desk — `25-retail-commercial/nail-salon-desk.glb` — manicure desk
+- [ ] Tattoo parlour chair — `25-retail-commercial/tattoo-parlour-chair.glb` — studio chair
+- [ ] Tattoo parlour wall — `25-retail-commercial/tattoo-parlour-wall.glb` — flash art wall
+- [ ] Spa massage table — `25-retail-commercial/spa-massage-table.glb` — treatment table
+- [ ] Spa tub — `25-retail-commercial/spa-tub.glb` — hot tub
+
+### Gym and fitness
+
+- [ ] Gym equipment treadmill — `25-retail-commercial/gym-equipment-treadmill.glb` — cardio machine
+- [ ] Gym bench press — `25-retail-commercial/gym-bench-press.glb` — weight bench
+- [ ] Gym squat rack — `25-retail-commercial/gym-squat-rack.glb` — power rack
+- [ ] Gym dumbbell rack — `25-retail-commercial/gym-dumbbell-rack.glb` — weights rack
+- [ ] Gym mirror wall — `25-retail-commercial/gym-mirror-wall.glb` — mirrors
+- [ ] Gym locker row — `25-retail-commercial/gym-locker-row.glb` — locker bank
+- [ ] Gym mat — `25-retail-commercial/gym-mat.glb` — floor mat
+- [ ] Gym exercise bike — `25-retail-commercial/gym-exercise-bike.glb` — stationary bike
+- [ ] Gym cable machine — `25-retail-commercial/gym-cable-machine.glb` — machine stack
+- [ ] Gym punching bag — `25-retail-commercial/gym-punching-bag.glb` — hanging bag
+- [ ] Boxing ring — `25-retail-commercial/boxing-ring.glb` — corner ring
+- [ ] Yoga mat — `25-retail-commercial/yoga-mat.glb` — floor mat
+
+## 26. RESTAURANT, HOTEL & ENTERTAINMENT
+
+### Restaurant
+
+- [ ] Restaurant booth — `26-restaurant-hotel-entertainment/restaurant-booth.glb` — corner seating
+- [ ] Restaurant table square — `26-restaurant-hotel-entertainment/restaurant-table-square.glb` — four-seat table
+- [ ] Restaurant bar counter — `26-restaurant-hotel-entertainment/restaurant-bar-counter.glb` — long bar
+- [ ] Restaurant kitchen island — `26-restaurant-hotel-entertainment/restaurant-kitchen-island.glb` — cook line
+- [ ] Restaurant stove line — `26-restaurant-hotel-entertainment/restaurant-stove-line.glb` — large range
+- [ ] Restaurant fryer — `26-restaurant-hotel-entertainment/restaurant-fryer.glb` — deep fat fryer
+- [ ] Restaurant grill — `26-restaurant-hotel-entertainment/restaurant-grill.glb` — flat top grill
+- [ ] Restaurant walk-in fridge — `26-restaurant-hotel-entertainment/restaurant-walk-in-fridge.glb` — cold room
+- [ ] Restaurant prep table — `26-restaurant-hotel-entertainment/restaurant-prep-table.glb` — steel prep table
+- [ ] Restaurant dish station — `26-restaurant-hotel-entertainment/restaurant-dish-station.glb` — dishwash area
+- [ ] Restaurant dish washer — `26-restaurant-hotel-entertainment/restaurant-dish-washer.glb` — commercial washer
+- [ ] Restaurant hanging pots — `26-restaurant-hotel-entertainment/restaurant-hanging-pots.glb` — pot rack
+- [ ] Restaurant extractor hood large — `26-restaurant-hotel-entertainment/restaurant-extractor-hood-large.glb` — long hood
+- [ ] Restaurant host stand — `26-restaurant-hotel-entertainment/restaurant-host-stand.glb` — front podium
+- [ ] Restaurant menu stand — `26-restaurant-hotel-entertainment/restaurant-menu-stand.glb` — menu lectern
+- [ ] Restaurant coat check — `26-restaurant-hotel-entertainment/restaurant-coat-check.glb` — cloakroom
+- [ ] Restaurant wine cooler — `26-restaurant-hotel-entertainment/restaurant-wine-cooler.glb` — wine fridge
+
+### Fast food
+
+- [ ] Pizza oven — `26-restaurant-hotel-entertainment/pizza-oven.glb` — wood-fired oven
+- [ ] Burger counter — `26-restaurant-hotel-entertainment/burger-counter.glb` — fast food counter
+- [ ] Fast food menu board — `26-restaurant-hotel-entertainment/fast-food-menu-board.glb` — lit menu
+- [ ] Fast food drive-through window — `26-restaurant-hotel-entertainment/fast-food-drive-through-window.glb` — service window
+- [ ] Fast food drive-through lane tile — `26-restaurant-hotel-entertainment/fast-food-drive-through-lane-tile.glb` — lane marking
+- [ ] Fast food tray rack — `26-restaurant-hotel-entertainment/fast-food-tray-rack.glb` — tray stack
+- [ ] Fast food table fixed — `26-restaurant-hotel-entertainment/fast-food-table-fixed.glb` — bolted table
+- [ ] Fast food soda machine — `26-restaurant-hotel-entertainment/fast-food-soda-machine.glb` — drinks dispenser
+- [ ] Fast food ice machine — `26-restaurant-hotel-entertainment/fast-food-ice-machine.glb` — ice dispenser
+
+### Street food and mobile catering
+
+- [ ] Noodle bar counter — `26-restaurant-hotel-entertainment/noodle-bar-counter.glb` — ramen counter
+- [ ] Sushi bar belt — `26-restaurant-hotel-entertainment/sushi-bar-belt.glb` — conveyor sushi
+- [ ] Food stall wok — `26-restaurant-hotel-entertainment/food-stall-wok.glb` — street wok stand
+- [ ] Kebab grill — `26-restaurant-hotel-entertainment/kebab-grill.glb` — spit grill
+- [ ] Hot dog cart — `26-restaurant-hotel-entertainment/hot-dog-cart.glb` — street cart
+- [ ] Pretzel stand — `26-restaurant-hotel-entertainment/pretzel-stand.glb` — street stand
+- [ ] Coffee cart — `26-restaurant-hotel-entertainment/coffee-cart.glb` — mobile cafe
+
+### Pub
+
+- [ ] Pub bar counter — `26-restaurant-hotel-entertainment/pub-bar-counter.glb` — wooden bar
+- [ ] Pub tap rack — `26-restaurant-hotel-entertainment/pub-tap-rack.glb` — beer taps
+- [ ] Pub keg — `26-restaurant-hotel-entertainment/pub-keg.glb` — beer barrel
+- [ ] Pub dartboard — `26-restaurant-hotel-entertainment/pub-dartboard.glb` — wall dartboard
+- [ ] Pub pool table — `26-restaurant-hotel-entertainment/pub-pool-table.glb` — billiards table
+- [ ] Pub jukebox — `26-restaurant-hotel-entertainment/pub-jukebox.glb` — music box
+- [ ] Pub stool row — `26-restaurant-hotel-entertainment/pub-stool-row.glb` — bar stools
+- [ ] Pub fireplace — `26-restaurant-hotel-entertainment/pub-fireplace.glb` — hearth
+- [ ] Pub sign hanging — `26-restaurant-hotel-entertainment/pub-sign-hanging.glb` — pub sign
+
+### Nightclub
+
+- [ ] Nightclub dance floor — `26-restaurant-hotel-entertainment/nightclub-dance-floor.glb` — lit floor
+- [ ] Nightclub DJ booth — `26-restaurant-hotel-entertainment/nightclub-dj-booth.glb` — decks and stand
+- [ ] Nightclub bar — `26-restaurant-hotel-entertainment/nightclub-bar.glb` — back-lit bar
+- [ ] Nightclub stage — `26-restaurant-hotel-entertainment/nightclub-stage.glb` — small stage
+- [ ] Nightclub light rig — `26-restaurant-hotel-entertainment/nightclub-light-rig.glb` — disco rig
+- [ ] Nightclub sofa booth — `26-restaurant-hotel-entertainment/nightclub-sofa-booth.glb` — VIP seating
+- [ ] Nightclub velvet rope — `26-restaurant-hotel-entertainment/nightclub-velvet-rope.glb` — queue ropes
+
+### Karaoke
+
+- [ ] Karaoke screen — `26-restaurant-hotel-entertainment/karaoke-screen.glb` — lyrics monitor
+- [ ] Karaoke room shell — `26-restaurant-hotel-entertainment/karaoke-room-shell.glb` — private room
+
+### Hotel
+
+- [ ] Hotel lobby shell — `26-restaurant-hotel-entertainment/hotel-lobby-shell.glb` — entrance hall
+- [ ] Hotel front desk — `26-restaurant-hotel-entertainment/hotel-front-desk.glb` — key desk
+- [ ] Hotel bell cart — `26-restaurant-hotel-entertainment/hotel-bell-cart.glb` — luggage cart
+- [ ] Hotel luggage stack — `26-restaurant-hotel-entertainment/hotel-luggage-stack.glb` — suitcase pile
+- [ ] Hotel room shell — `26-restaurant-hotel-entertainment/hotel-room-shell.glb` — double room
+- [ ] Hotel suite shell — `26-restaurant-hotel-entertainment/hotel-suite-shell.glb` — luxury suite
+- [ ] Hotel bed — `26-restaurant-hotel-entertainment/hotel-bed.glb` — large bed
+- [ ] Hotel minibar — `26-restaurant-hotel-entertainment/hotel-minibar.glb` — room fridge
+- [ ] Hotel safe — `26-restaurant-hotel-entertainment/hotel-safe.glb` — in-room safe
+- [ ] Hotel desk — `26-restaurant-hotel-entertainment/hotel-desk.glb` — writing desk
+- [ ] Hotel corridor segment — `26-restaurant-hotel-entertainment/hotel-corridor-segment.glb` — room corridor
+- [ ] Hotel door — `26-restaurant-hotel-entertainment/hotel-door.glb` — numbered door
+- [ ] Hotel cleaning cart — `26-restaurant-hotel-entertainment/hotel-cleaning-cart.glb` — housekeeping cart
+- [ ] Hotel elevator — `26-restaurant-hotel-entertainment/hotel-elevator.glb` — guest lift
+- [ ] Hotel pool — `26-restaurant-hotel-entertainment/hotel-pool.glb` — indoor pool
+- [ ] Hotel spa shell — `26-restaurant-hotel-entertainment/hotel-spa-shell.glb` — wellness area
+- [ ] Hotel breakfast buffet — `26-restaurant-hotel-entertainment/hotel-breakfast-buffet.glb` — self-service table
+- [ ] Hotel ballroom shell — `26-restaurant-hotel-entertainment/hotel-ballroom-shell.glb` — event hall
+- [ ] Hotel rooftop bar — `26-restaurant-hotel-entertainment/hotel-rooftop-bar.glb` — open air bar
+
+### Motel
+
+- [ ] Motel room shell — `26-restaurant-hotel-entertainment/motel-room-shell.glb` — roadside room
+- [ ] Motel sign pole — `26-restaurant-hotel-entertainment/motel-sign-pole.glb` — vacancy sign
+- [ ] Motel door row — `26-restaurant-hotel-entertainment/motel-door-row.glb` — exterior door row
+- [ ] Motel ice machine — `26-restaurant-hotel-entertainment/motel-ice-machine.glb` — outdoor dispenser
+- [ ] Motel pool — `26-restaurant-hotel-entertainment/motel-pool.glb` — outdoor pool
+
+### Hostel
+
+- [ ] Hostel bunk — `26-restaurant-hotel-entertainment/hostel-bunk.glb` — multi-bed dorm
+
+### Cinema
+
+- [ ] Cinema seat row — `26-restaurant-hotel-entertainment/cinema-seat-row.glb` — theatre seating
+- [ ] Cinema screen — `26-restaurant-hotel-entertainment/cinema-screen.glb` — large screen
+- [ ] Cinema projector — `26-restaurant-hotel-entertainment/cinema-projector.glb` — booth projector
+- [ ] Cinema popcorn machine — `26-restaurant-hotel-entertainment/cinema-popcorn-machine.glb` — snack stand
+- [ ] Cinema ticket booth — `26-restaurant-hotel-entertainment/cinema-ticket-booth.glb` — kiosk
+- [ ] Cinema poster frame — `26-restaurant-hotel-entertainment/cinema-poster-frame.glb` — lit poster
+
+### Theatre
+
+- [ ] Theatre stage — `26-restaurant-hotel-entertainment/theatre-stage.glb` — stage shell
+- [ ] Theatre curtain — `26-restaurant-hotel-entertainment/theatre-curtain.glb` — heavy stage curtain
+- [ ] Theatre seat row — `26-restaurant-hotel-entertainment/theatre-seat-row.glb` — stalls seating
+- [ ] Theatre balcony — `26-restaurant-hotel-entertainment/theatre-balcony.glb` — box seats
+- [ ] Theatre prop rack — `26-restaurant-hotel-entertainment/theatre-prop-rack.glb` — backstage rack
+- [ ] Opera house building — `26-restaurant-hotel-entertainment/opera-house-building.glb` — opera facade
+
+### Concert venue
+
+- [ ] Concert hall shell — `26-restaurant-hotel-entertainment/concert-hall-shell.glb` — concert room
+- [ ] Concert stage rig — `26-restaurant-hotel-entertainment/concert-stage-rig.glb` — lighting truss
+- [ ] Concert speaker stack — `26-restaurant-hotel-entertainment/concert-speaker-stack.glb` — PA speaker
+
+### Casino
+
+- [ ] Casino building — `26-restaurant-hotel-entertainment/casino-building.glb` — casino facade
+- [ ] Casino slot machine — `26-restaurant-hotel-entertainment/casino-slot-machine.glb` — slot unit
+- [ ] Casino roulette table — `26-restaurant-hotel-entertainment/casino-roulette-table.glb` — roulette
+- [ ] Casino poker table — `26-restaurant-hotel-entertainment/casino-poker-table.glb` — card table
+- [ ] Casino blackjack table — `26-restaurant-hotel-entertainment/casino-blackjack-table.glb` — card table
+- [ ] Casino cashier cage — `26-restaurant-hotel-entertainment/casino-cashier-cage.glb` — chip counter
+- [ ] Casino chandelier — `26-restaurant-hotel-entertainment/casino-chandelier.glb` — big chandelier
+- [ ] Casino carpet tile — `26-restaurant-hotel-entertainment/casino-carpet-tile.glb` — patterned floor
+
+### Arcade
+
+- [ ] Arcade cabinet — `26-restaurant-hotel-entertainment/arcade-cabinet.glb` — upright arcade
+- [ ] Arcade claw machine — `26-restaurant-hotel-entertainment/arcade-claw-machine.glb` — prize machine
+- [ ] Arcade air hockey table — `26-restaurant-hotel-entertainment/arcade-air-hockey-table.glb` — table game
+- [ ] Arcade pinball machine — `26-restaurant-hotel-entertainment/arcade-pinball-machine.glb` — pinball
+- [ ] Arcade ticket redemption — `26-restaurant-hotel-entertainment/arcade-ticket-redemption.glb` — ticket counter
+
+### Bowling
+
+- [ ] Bowling lane — `26-restaurant-hotel-entertainment/bowling-lane.glb` — single lane
+- [ ] Bowling pin set — `26-restaurant-hotel-entertainment/bowling-pin-set.glb` — pins
+- [ ] Bowling ball rack — `26-restaurant-hotel-entertainment/bowling-ball-rack.glb` — ball return
+- [ ] Bowling shoe shelf — `26-restaurant-hotel-entertainment/bowling-shoe-shelf.glb` — rental shelf
+
+### Table games
+
+- [ ] Billiards table — `26-restaurant-hotel-entertainment/billiards-table.glb` — pool table
+- [ ] Table football — `26-restaurant-hotel-entertainment/table-football.glb` — foosball table
+- [ ] Table tennis table — `26-restaurant-hotel-entertainment/table-tennis-table.glb` — ping-pong table
+- [ ] Darts board stand — `26-restaurant-hotel-entertainment/darts-board-stand.glb` — board with stand
+
+### Amusement park and fairground
+
+- [ ] Amusement park gate — `26-restaurant-hotel-entertainment/amusement-park-gate.glb` — entrance arch
+- [ ] Ferris wheel — `26-restaurant-hotel-entertainment/ferris-wheel.glb` — fairground wheel
+- [ ] Carousel — `26-restaurant-hotel-entertainment/carousel.glb` — merry-go-round
+- [ ] Roller coaster segment — `26-restaurant-hotel-entertainment/roller-coaster-segment.glb` — track piece
+- [ ] Roller coaster station — `26-restaurant-hotel-entertainment/roller-coaster-station.glb` — loading station
+- [ ] Bumper cars arena — `26-restaurant-hotel-entertainment/bumper-cars-arena.glb` — ride arena
+- [ ] Fairground stall — `26-restaurant-hotel-entertainment/fairground-stall.glb` — game stall
+- [ ] Fairground booth — `26-restaurant-hotel-entertainment/fairground-booth.glb` — striped booth
+- [ ] Haunted house facade — `26-restaurant-hotel-entertainment/haunted-house-facade.glb` — fair attraction
+
+### Circus
+
+- [ ] Circus tent — `26-restaurant-hotel-entertainment/circus-tent.glb` — big top
+- [ ] Circus ring — `26-restaurant-hotel-entertainment/circus-ring.glb` — circus arena
