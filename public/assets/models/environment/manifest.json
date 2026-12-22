@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 702,
+  "completed": 706,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 89,
+      "done": 93,
       "total": 154
     },
     {
@@ -8520,7 +8520,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/spillway.glb",
       "source": "11-infrastructure/sources/spillway.bbmodel",
       "preview": "previews/11-infrastructure/spillway.png",
@@ -8532,7 +8532,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/canal-lock-gate.glb",
       "source": "11-infrastructure/sources/canal-lock-gate.bbmodel",
       "preview": "previews/11-infrastructure/canal-lock-gate.png",
@@ -8544,7 +8544,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/canal-wall-segment.glb",
       "source": "11-infrastructure/sources/canal-wall-segment.bbmodel",
       "preview": "previews/11-infrastructure/canal-wall-segment.png",
@@ -8556,7 +8556,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/aqueduct-segment.glb",
       "source": "11-infrastructure/sources/aqueduct-segment.bbmodel",
       "preview": "previews/11-infrastructure/aqueduct-segment.png",

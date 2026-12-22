@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 89   | 154   | 57.8%    |
+| 11. INFRASTRUCTURE                              | 93   | 154   | 60.4%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -937,10 +937,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Rope bridge — `11-infrastructure/rope-bridge.glb` — hanging rope walkway
 - [x] Stone arch bridge — `11-infrastructure/stone-arch-bridge.glb` — historic bridge
 - [x] Dam wall segment — `11-infrastructure/dam-wall-segment.glb` — concrete dam
-- [ ] Spillway — `11-infrastructure/spillway.glb` — dam overflow channel
-- [ ] Canal lock gate — `11-infrastructure/canal-lock-gate.glb` — waterway lock
-- [ ] Canal wall segment — `11-infrastructure/canal-wall-segment.glb` — canal stonework
-- [ ] Aqueduct segment — `11-infrastructure/aqueduct-segment.glb` — elevated water channel
+- [x] Spillway — `11-infrastructure/spillway.glb` — dam overflow channel
+- [x] Canal lock gate — `11-infrastructure/canal-lock-gate.glb` — waterway lock
+- [x] Canal wall segment — `11-infrastructure/canal-wall-segment.glb` — canal stonework
+- [x] Aqueduct segment — `11-infrastructure/aqueduct-segment.glb` — elevated water channel
 - [ ] Levee segment — `11-infrastructure/levee-segment.glb` — flood embankment
 - [ ] Retaining wall segment — `11-infrastructure/retaining-wall-segment.glb` — hillside wall
 - [ ] Gabion wall segment — `11-infrastructure/gabion-wall-segment.glb` — stone-filled cage wall
