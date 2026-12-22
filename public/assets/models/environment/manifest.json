@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 834,
+  "completed": 838,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 67,
+      "done": 71,
       "total": 97
     },
     {
@@ -10116,7 +10116,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/bench-with-shelter.glb",
       "source": "12-street-furniture-signage/sources/bench-with-shelter.bbmodel",
       "preview": "previews/12-street-furniture-signage/bench-with-shelter.png",
@@ -10128,7 +10128,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/cigarette-bin.glb",
       "source": "12-street-furniture-signage/sources/cigarette-bin.bbmodel",
       "preview": "previews/12-street-furniture-signage/cigarette-bin.png",
@@ -10140,7 +10140,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/dog-waste-station.glb",
       "source": "12-street-furniture-signage/sources/dog-waste-station.bbmodel",
       "preview": "previews/12-street-furniture-signage/dog-waste-station.png",
@@ -10152,7 +10152,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/tree-grate.glb",
       "source": "12-street-furniture-signage/sources/tree-grate.bbmodel",
       "preview": "previews/12-street-furniture-signage/tree-grate.png",

@@ -48,7 +48,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
-| 12. STREET FURNITURE & SIGNAGE                  | 67   | 97    | 69.1%    |
+| 12. STREET FURNITURE & SIGNAGE                  | 71   | 97    | 73.2%    |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
@@ -1084,10 +1084,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Christmas street lights — `12-street-furniture-signage/christmas-street-lights.glb` — festive overhead lights
 - [x] Park bench with backrest — `12-street-furniture-signage/park-bench-with-backrest.glb` — classic park bench
 - [x] Concrete bench — `12-street-furniture-signage/concrete-bench.glb` — modern urban bench
-- [ ] Bench with shelter — `12-street-furniture-signage/bench-with-shelter.glb` — covered bench
-- [ ] Cigarette bin — `12-street-furniture-signage/cigarette-bin.glb` — public ash bin
-- [ ] Dog waste station — `12-street-furniture-signage/dog-waste-station.glb` — bag dispenser and bin
-- [ ] Tree grate — `12-street-furniture-signage/tree-grate.glb` — metal tree surround
+- [x] Bench with shelter — `12-street-furniture-signage/bench-with-shelter.glb` — covered bench
+- [x] Cigarette bin — `12-street-furniture-signage/cigarette-bin.glb` — public ash bin
+- [x] Dog waste station — `12-street-furniture-signage/dog-waste-station.glb` — bag dispenser and bin
+- [x] Tree grate — `12-street-furniture-signage/tree-grate.glb` — metal tree surround
 - [ ] Tree guard — `12-street-furniture-signage/tree-guard.glb` — wooden tree protector
 - [ ] Bollard light — `12-street-furniture-signage/bollard-light.glb` — low ground lamp
 - [ ] Wall lamp outdoor — `12-street-furniture-signage/wall-lamp-outdoor.glb` — building-mounted light
