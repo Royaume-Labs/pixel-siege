@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 143  | 211   | 67.8%    |
+| 13. FURNITURE                                   | 147  | 211   | 69.7%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1283,10 +1283,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Coffee machine — `13-furniture/coffee-machine.glb` — Drip coffee maker
 - [x] Espresso machine — `13-furniture/espresso-machine.glb` — Professional coffee machine
 - [x] Blender — `13-furniture/blender.glb` — Kitchen blender
-- [ ] Stand mixer — `13-furniture/stand-mixer.glb` — Baking mixer
-- [ ] Rice cooker — `13-furniture/rice-cooker.glb` — Countertop rice cooker
-- [ ] Cutting board — `13-furniture/cutting-board.glb` — Wooden board with knife block (no loose blades)
-- [ ] Knife block — `13-furniture/knife-block.glb` — Kitchen knife holder
+- [x] Stand mixer — `13-furniture/stand-mixer.glb` — Baking mixer
+- [x] Rice cooker — `13-furniture/rice-cooker.glb` — Countertop rice cooker
+- [x] Cutting board — `13-furniture/cutting-board.glb` — Wooden board with knife block (no loose blades)
+- [x] Knife block — `13-furniture/knife-block.glb` — Kitchen knife holder
 - [ ] Pots and pans rack — `13-furniture/pots-and-pans-rack.glb` — Hanging cookware rail
 - [ ] Cooking pot — `13-furniture/cooking-pot.glb` — Large steel stock pot
 - [ ] Frying pan — `13-furniture/frying-pan.glb` — Cast-iron skillet

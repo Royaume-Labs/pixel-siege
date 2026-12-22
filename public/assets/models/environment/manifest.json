@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 998,
+  "completed": 1002,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 143,
+      "done": 147,
       "total": 211
     },
     {
@@ -12192,7 +12192,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/stand-mixer.glb",
       "source": "13-furniture/sources/stand-mixer.bbmodel",
       "preview": "previews/13-furniture/stand-mixer.png",
@@ -12204,7 +12204,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/rice-cooker.glb",
       "source": "13-furniture/sources/rice-cooker.bbmodel",
       "preview": "previews/13-furniture/rice-cooker.png",
@@ -12216,7 +12216,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/cutting-board.glb",
       "source": "13-furniture/sources/cutting-board.bbmodel",
       "preview": "previews/13-furniture/cutting-board.png",
@@ -12228,7 +12228,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/knife-block.glb",
       "source": "13-furniture/sources/knife-block.bbmodel",
       "preview": "previews/13-furniture/knife-block.png",
