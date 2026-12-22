@@ -24,6 +24,37 @@ describe('character equipment catalogue', () => {
     expect(Object.isFrozen(balaclava)).toBe(true)
   })
 
+  it('registers the tactical goggles in the head slot on the ears mount', () => {
+    const goggles = getCharacterEquipment('tactical-goggles')
+
+    expect(goggles).toMatchObject({
+      id: 'tactical-goggles',
+      assetId: 'CHARACTER_TACTICAL_GOGGLES',
+      slot: 'head',
+      attachPoint: 'attach_head_ears',
+      model: 'models/character/tactical-goggles.glb',
+      materials: ['frame_polymer', 'lens_glass', 'strap_fabric'],
+      variants: [],
+      conflictsWith: ['gas-mask'],
+    })
+    expect(Object.isFrozen(goggles)).toBe(true)
+  })
+
+  it('wears the tactical goggles over the balaclava and the face mask', () => {
+    expect(
+      validateEquipmentLoadout({ face: 'balaclava', head: 'tactical-goggles' }),
+    ).toEqual([])
+    expect(
+      validateEquipmentLoadout({ face: 'face-mask', head: 'tactical-goggles' }),
+    ).toEqual([])
+    expect(
+      validateEquipmentLoadout({
+        face: 'balaclava',
+        head: ['tactical-goggles'],
+      }),
+    ).toEqual([])
+  })
+
   it('keeps every entry on a valid slot, mount and model path', () => {
     for (const equipment of CHARACTER_EQUIPMENT) {
       const slot = getCharacterSlot(equipment.slot)

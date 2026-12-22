@@ -53,6 +53,16 @@ export const CHARACTER_EQUIPMENT = deepFreeze([
     variants: [],
     conflictsWith: [],
   },
+  {
+    id: 'tactical-goggles',
+    assetId: 'CHARACTER_TACTICAL_GOGGLES',
+    slot: CHARACTER_SLOT_IDS.HEAD,
+    attachPoint: 'attach_head_ears',
+    model: 'models/character/tactical-goggles.glb',
+    materials: ['frame_polymer', 'lens_glass', 'strap_fabric'],
+    variants: [],
+    conflictsWith: ['gas-mask'],
+  },
 ])
 
 const EQUIPMENT_BY_ID = new Map(
