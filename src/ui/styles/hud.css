@@ -346,8 +346,10 @@
   border-color: var(--color-hud-green);
 }
 
-.ability-bar__item--cooling {
-  opacity: 0.5;
+/* Dimmed by colour, not opacity, so a light world never shows through. */
+.ability-bar__item--cooling,
+.ability-bar__item--cooling .ability-bar__key {
+  color: var(--color-hud-muted);
 }
 
 .ability-bar__key {
