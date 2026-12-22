@@ -77,7 +77,6 @@ function setup({
     const [id, options] = Array.isArray(entry) ? entry : [entry, {}]
     player.weaponry.pushStartingWeapon(reg.createInstance(id, options))
   }
-  player.weaponry.curW = 0
 
   const input = createStubInput()
   let pendingSlot = null

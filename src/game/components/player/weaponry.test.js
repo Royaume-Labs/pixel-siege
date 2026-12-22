@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { LEGACY_COMBAT_TUNING } from '../../data/weapon-profiles.js'
 import { createWeaponRegistry } from '../../weapons/weapon-arsenal.js'
-import { Weaponry } from './weaponry.js'
+import { MELEE_SLOT, Weaponry } from './weaponry.js'
 
 function setup() {
   const registry = createWeaponRegistry()
@@ -13,7 +13,7 @@ describe('Weaponry', () => {
   it('starts with an empty inventory and idle timers', () => {
     const { weaponry } = setup()
 
-    expect(weaponry.weapons).toEqual([])
+    expect(weaponry.weapons).toEqual([null, null, null])
     expect(weaponry.current).toBeNull()
     expect(weaponry.length).toBe(0)
     expect(weaponry.fireCd).toBe(0)
@@ -30,28 +30,79 @@ describe('Weaponry', () => {
     const first = weaponry.giveWeapon(registry, 'pistol')
     expect(first.added).toBe(true)
     expect(first.equipped).toBe(false)
-    expect(weaponry.length).toBe(1)
     expect(weaponry.current.id).toBe('pistol')
 
     // SMG has a higher tier than the pistol: auto-equipped silently.
     const second = weaponry.giveWeapon(registry, 'smg')
-    expect(second.added).toBe(true)
     expect(second.equipped).toBe(true)
-    expect(weaponry.current.id).toBe('smg')
     expect(weaponry.curW).toBe(1)
     expect(weaponry.swapT).toBe(LEGACY_COMBAT_TUNING.switchDelay)
 
     // The axe is tier 2, higher than the SMG tier 1.
     const third = weaponry.giveWeapon(registry, 'axe')
     expect(third.equipped).toBe(true)
-    expect(weaponry.current.id).toBe('axe')
+    expect(third.dropped).toBeNull()
+    expect(weaponry.curW).toBe(MELEE_SLOT)
+    expect(weaponry.length).toBe(3)
+  })
 
-    // The pistol does not beat the current best tier: added but not equipped.
-    const fourth = weaponry.giveWeapon(registry, 'shotgun')
-    expect(fourth.added).toBe(true)
-    expect(fourth.equipped).toBe(false)
+  it('replaces the gun in hand when both gun slots are full', () => {
+    const { registry, weaponry } = setup()
+    weaponry.giveWeapon(registry, 'pistol')
+    weaponry.giveWeapon(registry, 'smg')
+    weaponry.select(0)
+
+    const outcome = weaponry.giveWeapon(registry, 'shotgun')
+
+    expect(outcome.dropped.id).toBe('pistol')
+    expect(outcome.equipped).toBe(true)
+    expect(weaponry.weapons.map((weapon) => weapon?.id)).toEqual([
+      'shotgun',
+      'smg',
+      undefined,
+    ])
+  })
+
+  it('replaces the last held gun when the melee weapon is in hand', () => {
+    const { registry, weaponry } = setup()
+    weaponry.giveWeapon(registry, 'pistol')
+    weaponry.giveWeapon(registry, 'smg')
+    weaponry.giveWeapon(registry, 'axe')
+    weaponry.select(1)
+    weaponry.select(MELEE_SLOT)
+
+    const outcome = weaponry.giveWeapon(registry, 'shotgun')
+
+    expect(outcome.dropped.id).toBe('smg')
+    expect(weaponry.weapons[1].id).toBe('shotgun')
     expect(weaponry.current.id).toBe('axe')
-    expect(weaponry.length).toBe(4)
+  })
+
+  it('keeps one melee weapon, outside the two gun slots', () => {
+    const { registry, weaponry } = setup()
+    weaponry.pushStartingWeapon(registry.createInstance('axe'))
+
+    expect(weaponry.pushStartingWeapon(registry.createInstance('axe'))).toBe(
+      false,
+    )
+    weaponry.giveWeapon(registry, 'pistol')
+    weaponry.giveWeapon(registry, 'smg')
+    expect(weaponry.length).toBe(3)
+    expect(weaponry.pushStartingWeapon(registry.createInstance('rifle'))).toBe(
+      false,
+    )
+  })
+
+  it('selects slot 3 for the melee weapon and skips empty slots when cycling', () => {
+    const { registry, weaponry } = setup()
+    weaponry.pushStartingWeapon(registry.createInstance('pistol'))
+    weaponry.pushStartingWeapon(registry.createInstance('axe'))
+
+    expect(weaponry.select(1)).toBe(false)
+    expect(weaponry.cycle(1)).toBe(true)
+    expect(weaponry.curW).toBe(MELEE_SLOT)
+    expect(weaponry.cycle(1)).toBe(true)
+    expect(weaponry.curW).toBe(0)
   })
 
   it('upgrades the rarity of a duplicate and refills its ammunition', () => {
@@ -268,7 +319,7 @@ describe('Weaponry', () => {
 
     weaponry.reset()
 
-    expect(weaponry.weapons).toEqual([])
+    expect(weaponry.weapons).toEqual([null, null, null])
     expect(weaponry.curW).toBe(0)
     expect(weaponry.fireCd).toBe(0)
     expect(weaponry.reloadT).toBe(0)

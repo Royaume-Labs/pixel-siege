@@ -454,7 +454,6 @@ export class Game {
         }),
       )
     }
-    weaponry.curW = 0
   }
 
   /**
