@@ -39,7 +39,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
-| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 23   | 51    | 45.1%    |
+| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 25   | 51    | 49.0%    |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
@@ -250,8 +250,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Mine entrance portal — `03-buildings-industrial-military/mine-entrance-portal.glb` — Timber-framed mine tunnel entrance
 - [x] Freight terminal shed — `03-buildings-industrial-military/freight-terminal-shed.glb` — Railway freight shed with platforms
 - [x] Railway engine shed — `03-buildings-industrial-military/railway-engine-shed.glb` — Roundhouse-style locomotive shed
-- [ ] Loading dock canopy — `03-buildings-industrial-military/loading-dock-canopy.glb` — Covered loading dock for warehouses
-- [ ] Container office — `03-buildings-industrial-military/container-office.glb` — Converted shipping container site office
+- [x] Loading dock canopy — `03-buildings-industrial-military/loading-dock-canopy.glb` — Covered loading dock for warehouses
+- [x] Container office — `03-buildings-industrial-military/container-office.glb` — Converted shipping container site office
 - [ ] Factory chimney — `03-buildings-industrial-military/factory-chimney.glb` — Tall brick industrial chimney
 - [ ] Gas holder — `03-buildings-industrial-military/gas-holder.glb` — Cylindrical gas storage holder frame
 - [ ] Water tower — `03-buildings-industrial-military/water-tower.glb` — Elevated steel water tower

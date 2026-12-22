@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2886,
-  "completed": 156,
+  "completed": 158,
   "categories": [
     {
       "code": "01",
@@ -22,7 +22,7 @@
       "code": "03",
       "name": "BUILDINGS — INDUSTRIAL & MILITARY",
       "directory": "03-buildings-industrial-military",
-      "done": 23,
+      "done": 25,
       "total": 51
     },
     {
@@ -1944,7 +1944,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/loading-dock-canopy.glb",
       "source": "03-buildings-industrial-military/sources/loading-dock-canopy.bbmodel",
       "preview": "previews/03-buildings-industrial-military/loading-dock-canopy.png",
@@ -1956,7 +1956,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/container-office.glb",
       "source": "03-buildings-industrial-military/sources/container-office.bbmodel",
       "preview": "previews/03-buildings-industrial-military/container-office.png",
