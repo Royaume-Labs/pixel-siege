@@ -442,13 +442,27 @@ export function buildWeapon(bbmodel, rules, atlas, { scale, slug }) {
     round((gripBox.min[1] + gripBox.max[1]) / 2, 4),
     round((gripBox.min[2] + gripBox.max[2]) / 2, 4),
   ]
+  // Akimbo weapons (a pistol in each hand) declare a `support_grip` group for
+  // the left-hand grip: the support palm lands on the centre of its box, on
+  // every axis (the offhand pistol is off-centre). Weapons without it keep the
+  // handguard-derived anchor used by every long gun.
+  const supportGroup = bbmodel.groups.find(
+    (entry) => entry.name === 'support_grip',
+  )
+  const supportBox = supportGroup ? boxOf(supportGroup.uuid) : null
   const handguardBox = boxOfName('handguard')
   const handguardSpan = handguardBox.max[2] - handguardBox.min[2]
-  const handguard = [
-    0,
-    round(handguardBox.min[1] - 0.006, 4),
-    round(handguardBox.max[2] - handguardSpan * 0.3, 4),
-  ]
+  const handguard = supportBox
+    ? [
+        round((supportBox.min[0] + supportBox.max[0]) / 2, 4),
+        round((supportBox.min[1] + supportBox.max[1]) / 2, 4),
+        round((supportBox.min[2] + supportBox.max[2]) / 2, 4),
+      ]
+    : [
+        0,
+        round(handguardBox.min[1] - 0.006, 4),
+        round(handguardBox.max[2] - handguardSpan * 0.3, 4),
+      ]
   const magazineBox = boxOfName('magazine')
   const magazine = [
     0,

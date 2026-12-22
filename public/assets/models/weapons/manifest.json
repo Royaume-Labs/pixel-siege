@@ -486,12 +486,12 @@
       "slug": "double-pistol",
       "section": "F",
       "role": "Pair of pistols fired in alternating shots",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/double-pistol.glb",
       "source": "public/assets/models/weapons/sources/double-pistol.bbmodel",
       "textures": "public/assets/textures/weapons/double-pistol/double-pistol.png",
       "preview": "public/assets/models/weapons/previews/double-pistol.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10

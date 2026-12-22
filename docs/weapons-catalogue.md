@@ -603,7 +603,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Cylinder handling animation (open, extract, load, close) verified
 - [ ] **23. Double pistol** — `double-pistol` — Pair of pistols fired in alternating shots
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (145 cubes), 5 atlases 128x128 (navy painted slide and muzzle, blued steel, black polymer, rubber, brass medallions and trigger, amber emissive sight dots), materials rules, akimbo pair of matched pistols with mirrored steel frame, slide with top rib and rear serrations, twin rear slide rackers, ported muzzle, railed dust cover, brass-trigger trigger guard, polymer grip (the offhand grip is the `support_grip` anchor), box magazines, box magazine pair removed and reseated on the reload clip, both slides and charging handles cycled on the fire, reload, equip and inspect clips, ejected brass casing on the fire clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id, materials json and tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created
