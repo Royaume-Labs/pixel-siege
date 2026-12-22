@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2807,
-  "completed": 93,
+  "completed": 94,
   "categories": [
     {
       "code": "01",
@@ -15,7 +15,7 @@
       "code": "02",
       "name": "BUILDINGS — RESIDENTIAL & CIVIC",
       "directory": "02-buildings-residential-civic",
-      "done": 11,
+      "done": 12,
       "total": 51
     },
     {
@@ -1131,7 +1131,7 @@
       "category": "BUILDINGS — RESIDENTIAL & CIVIC",
       "categoryCode": "02",
       "subcategory": "Residential",
-      "status": "todo",
+      "status": "done",
       "model": "02-buildings-residential-civic/holiday-cabin.glb",
       "source": "02-buildings-residential-civic/sources/holiday-cabin.bbmodel",
       "preview": "previews/02-buildings-residential-civic/holiday-cabin.png",
