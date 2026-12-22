@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 77   | 154   | 50.0%    |
+| 11. INFRASTRUCTURE                              | 81   | 154   | 52.6%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -925,10 +925,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Paved plaza tile — `11-infrastructure/paved-plaza-tile.glb` — public square
 - [x] Stairs public outdoor — `11-infrastructure/stairs-public-outdoor.glb` — city steps
 - [x] Handrail segment — `11-infrastructure/handrail-segment.glb` — outdoor steel rail
-- [ ] Wheelchair ramp — `11-infrastructure/wheelchair-ramp.glb` — accessible ramp
-- [ ] Underpass segment — `11-infrastructure/underpass-segment.glb` — pedestrian tunnel
-- [ ] Pedestrian bridge covered — `11-infrastructure/pedestrian-bridge-covered.glb` — closed walkway
-- [ ] Skywalk segment — `11-infrastructure/skywalk-segment.glb` — elevated glass corridor
+- [x] Wheelchair ramp — `11-infrastructure/wheelchair-ramp.glb` — accessible ramp
+- [x] Underpass segment — `11-infrastructure/underpass-segment.glb` — pedestrian tunnel
+- [x] Pedestrian bridge covered — `11-infrastructure/pedestrian-bridge-covered.glb` — closed walkway
+- [x] Skywalk segment — `11-infrastructure/skywalk-segment.glb` — elevated glass corridor
 - [ ] Viaduct pier — `11-infrastructure/viaduct-pier.glb` — elevated road column
 - [ ] Viaduct deck — `11-infrastructure/viaduct-deck.glb` — elevated road segment
 - [ ] Drawbridge — `11-infrastructure/drawbridge.glb` — lifting bridge

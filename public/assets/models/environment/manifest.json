@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 690,
+  "completed": 694,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 77,
+      "done": 81,
       "total": 154
     },
     {
@@ -8376,7 +8376,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/wheelchair-ramp.glb",
       "source": "11-infrastructure/sources/wheelchair-ramp.bbmodel",
       "preview": "previews/11-infrastructure/wheelchair-ramp.png",
@@ -8388,7 +8388,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/underpass-segment.glb",
       "source": "11-infrastructure/sources/underpass-segment.bbmodel",
       "preview": "previews/11-infrastructure/underpass-segment.png",
@@ -8400,7 +8400,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/pedestrian-bridge-covered.glb",
       "source": "11-infrastructure/sources/pedestrian-bridge-covered.bbmodel",
       "preview": "previews/11-infrastructure/pedestrian-bridge-covered.png",
@@ -8412,7 +8412,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/skywalk-segment.glb",
       "source": "11-infrastructure/sources/skywalk-segment.bbmodel",
       "preview": "previews/11-infrastructure/skywalk-segment.png",
