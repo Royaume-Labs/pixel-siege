@@ -4,7 +4,7 @@ Canonical production checklist of the modular character system of Pixel Siege
 3D. It is mirrored in the GitHub character production issue and follows
 `docs/character-production-rules.md`.
 
-Progress: **0 / 55 assets and 0 / 53 animations produced**, 32 / 745 checklist items ticked.
+Progress: **0 / 55 assets and 0 / 53 animations produced**, 34 / 745 checklist items ticked.
 
 A top-level item is ticked only when every applicable sub-item is ticked. A
 non-applicable sub-item is marked `N/A` with a justification, never ticked.
@@ -28,8 +28,14 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 > Blockbench (MCP unreachable), so the animation checklist items stay unticked
 > until review and in-engine playback.
 > Clips batch 2 (2026-12-22): the 12 idle transitions of `anim-idle-transitions` are authored in
-> Blockbench (MCP) on the `character-base` rig and stored in `character-base.bbmodel`
-> (`character-base.glb` now holds 54 clips).
+> Blockbench (MCP) on the `character-base` rig and stored in `character-base.bbmodel`.
+> Clips batch 3 (2026-12-22): the 8 crouch transition clips of `anim-crouch-transitions`
+> (`anim-crouch-idle-to-walk`, `anim-crouch-walk-to-idle`, `anim-crouch-idle-to-strafe-left`,
+> `anim-crouch-idle-to-strafe-right`, `anim-crouch-strafe-left-to-idle`,
+> `anim-crouch-strafe-right-to-idle`, `anim-walk-to-crouch-walk`, `anim-crouch-walk-to-walk`)
+> are authored in Blockbench (MCP) on the same rig and stored in `character-base.bbmodel`
+> (`character-base.glb` now holds 62 clips). Continuity with the source/target loops is verified,
+> playback in game is not yet.
 > Still open: silhouette validation at gameplay distance, in-browser
 > verification, `character-tps` for other players and animation clips,
 > equipment assets, texture variants, customization system and the remaining
@@ -640,8 +646,8 @@ rig, hands and attachment points are prepared for them.
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Crouch transitions** — `anim-crouch-transitions`
-  - [ ] Clips created between crouch states and locomotion
-  - [ ] Blend continuity verified
+  - [x] Clips created between crouch states and locomotion
+  - [x] Blend continuity verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Stand to prone** — `anim-stand-to-prone`
