@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 530,
+  "completed": 534,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 68,
+      "done": 72,
       "total": 154
     },
     {
@@ -6408,7 +6408,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/unmarked-police-car.glb",
       "source": "10-vehicles-civilian/sources/unmarked-police-car.bbmodel",
       "preview": "previews/10-vehicles-civilian/unmarked-police-car.png",
@@ -6420,7 +6420,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/swat-truck.glb",
       "source": "10-vehicles-civilian/sources/swat-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/swat-truck.png",
@@ -6432,7 +6432,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/sheriff-suv.glb",
       "source": "10-vehicles-civilian/sources/sheriff-suv.bbmodel",
       "preview": "previews/10-vehicles-civilian/sheriff-suv.png",
@@ -6444,7 +6444,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/ambulance-van.glb",
       "source": "10-vehicles-civilian/sources/ambulance-van.bbmodel",
       "preview": "previews/10-vehicles-civilian/ambulance-van.png",

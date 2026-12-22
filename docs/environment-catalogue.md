@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 68   | 154   | 44.2%    |
+| 10. VEHICLES — CIVILIAN                         | 72   | 154   | 46.8%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -744,10 +744,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Prison transport bus — `10-vehicles-civilian/prison-transport-bus.glb` — barred transport bus
 - [x] Police van — `10-vehicles-civilian/police-van.glb` — riot and transport van
 - [x] Police motorcycle — `10-vehicles-civilian/police-motorcycle.glb` — patrol bike
-- [ ] Unmarked police car — `10-vehicles-civilian/unmarked-police-car.glb` — plain-clothes sedan
-- [ ] SWAT truck — `10-vehicles-civilian/swat-truck.glb` — tactical armoured truck (no weapons)
-- [ ] Sheriff SUV — `10-vehicles-civilian/sheriff-suv.glb` — rural patrol vehicle
-- [ ] Ambulance van — `10-vehicles-civilian/ambulance-van.glb` — small medical transport
+- [x] Unmarked police car — `10-vehicles-civilian/unmarked-police-car.glb` — plain-clothes sedan
+- [x] SWAT truck — `10-vehicles-civilian/swat-truck.glb` — tactical armoured truck (no weapons)
+- [x] Sheriff SUV — `10-vehicles-civilian/sheriff-suv.glb` — rural patrol vehicle
+- [x] Ambulance van — `10-vehicles-civilian/ambulance-van.glb` — small medical transport
 - [ ] Paramedic bike — `10-vehicles-civilian/paramedic-bike.glb` — fast response bicycle
 - [ ] Fire engine ladder truck — `10-vehicles-civilian/fire-engine-ladder-truck.glb` — aerial ladder fire truck
 - [ ] Fire rescue van — `10-vehicles-civilian/fire-rescue-van.glb` — small rescue vehicle
