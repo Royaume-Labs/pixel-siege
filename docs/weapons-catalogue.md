@@ -615,7 +615,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Detachable magazine animation (remove, grab, insert) verified
 - [ ] **24. Compact pistol** — `compact-pistol` — Small, fast-handling backup pistol
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (73 cubes, 13 groups), 5 atlases 128x128 (blue-steel slide, dark polymer subcompact frame, bright steel controls and barrel, black rubber grip panels and serrations, brass casing, green tritium emissive sights), materials rules, subcompact polymer-framed pistol with short slide, ramped low-profile sights, accessory rail, finger-rest extended magazine reaching y -1.86, magazine dropped to y -4.86 on reload, slide and charging handle cycled on fire, reload, inspect and equip clips, ejected brass casing on the fire clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and materials json delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created

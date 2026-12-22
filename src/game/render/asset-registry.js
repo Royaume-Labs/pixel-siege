@@ -33,6 +33,7 @@ export const ASSET_IDS = Object.freeze({
   WEAPON_BELT_FED_MACHINE_GUN: 'WEAPON_BELT_FED_MACHINE_GUN',
   WEAPON_HEAVY_MACHINE_GUN: 'WEAPON_HEAVY_MACHINE_GUN',
   WEAPON_SEMI_AUTOMATIC_PISTOL: 'WEAPON_SEMI_AUTOMATIC_PISTOL',
+  WEAPON_COMPACT_PISTOL: 'WEAPON_COMPACT_PISTOL',
   ENVIRONMENT_CRATE: 'ENVIRONMENT_CRATE',
   ENVIRONMENT_BARREL: 'ENVIRONMENT_BARREL',
 })
@@ -83,6 +84,7 @@ export const ASSET_PATHS = Object.freeze({
     'models/weapons/anti-materiel-rifle.glb',
   [ASSET_IDS.WEAPON_SEMI_AUTOMATIC_PISTOL]:
     'models/weapons/semi-automatic-pistol.glb',
+  [ASSET_IDS.WEAPON_COMPACT_PISTOL]: 'models/weapons/compact-pistol.glb',
 })
 
 /**
