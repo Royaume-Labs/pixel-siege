@@ -654,7 +654,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Drum handling animation verified
 - [ ] **27. Flamethrower** — `flamethrower` — Fuel-tank sprayer projecting a short-range flame stream
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (100 cubes, 12 groups), 5 atlases 128x128 (olive-drab painted steel with brass fittings, blued steel barrel and nozzle, black polymer fore-end and grip, rubber hoses, amber emissive pilot light, pressure gauge and sight dots), materials rules, fuel canister (removable magazine group) with brass valve and hose stub, ribbed heat-shield handguard, perforated barrel shroud, igniter lever (charging_handle) and fuel valve spool (bolt) cycling on the fire, reload, inspect and equip clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created

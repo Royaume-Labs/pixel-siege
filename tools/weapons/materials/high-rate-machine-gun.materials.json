@@ -15,12 +15,7 @@
     },
     {
       "material": "brass",
-      "cubes": [
-        "casing_shell",
-        "mag_round_1",
-        "mag_round_2",
-        "mag_round_3"
-      ]
+      "cubes": ["casing_shell", "mag_round_1", "mag_round_2", "mag_round_3"]
     },
     {
       "material": "rubber",
@@ -184,11 +179,7 @@
     "emissive": {
       "metallic": 0,
       "roughness": 0.4,
-      "emissive": [
-        0.95,
-        0.32,
-        0.12
-      ]
+      "emissive": [0.95, 0.32, 0.12]
     },
     "brass": {
       "metallic": 0.8,
