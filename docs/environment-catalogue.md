@@ -38,7 +38,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | Category                                        | Done | Total | Progress |
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
-| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 34   | 51    | 66.7%    |
+| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 35   | 51    | 68.6%    |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 0    | 51    | 0.0%     |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
@@ -203,7 +203,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Clinic — `02-buildings-residential-civic/clinic.glb` — Small neighbourhood medical clinic
 - [x] Church — `02-buildings-residential-civic/church.glb` — Stone church with bell tower
 - [x] Chapel — `02-buildings-residential-civic/chapel.glb` — Small roadside chapel
-- [ ] Town hall — `02-buildings-residential-civic/town-hall.glb` — Civic town hall with clock tower
+- [x] Town hall — `02-buildings-residential-civic/town-hall.glb` — Civic town hall with clock tower
 - [ ] Police station — `02-buildings-residential-civic/police-station.glb` — Local police station building
 - [ ] Fire station — `02-buildings-residential-civic/fire-station.glb` — Fire station with engine bay doors
 - [ ] Library — `02-buildings-residential-civic/library.glb` — Public library building for town centres
