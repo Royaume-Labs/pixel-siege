@@ -41,7 +41,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
-| 05. VEGETATION — TREES & SHRUBS                 | 32   | 41    | 78.0%    |
+| 05. VEGETATION — TREES & SHRUBS                 | 36   | 41    | 87.8%    |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
@@ -445,10 +445,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Shrubs
 
 - [x] Leafy bush — `05-vegetation-trees/leafy-bush.glb` — Rounded green bush for parks and gardens
-- [ ] Dense bush — `05-vegetation-trees/dense-bush.glb` — Thick undergrowth bush for cover
-- [ ] Dry bush — `05-vegetation-trees/dry-bush.glb` — Parched bush for arid and savanna maps
-- [ ] Berry bush — `05-vegetation-trees/berry-bush.glb` — Small berry bush for forest margins
-- [ ] Flowering bush — `05-vegetation-trees/flowering-bush.glb` — Flowering ornamental bush for towns
+- [x] Dense bush — `05-vegetation-trees/dense-bush.glb` — Thick undergrowth bush for cover
+- [x] Dry bush — `05-vegetation-trees/dry-bush.glb` — Parched bush for arid and savanna maps
+- [x] Berry bush — `05-vegetation-trees/berry-bush.glb` — Small berry bush for forest margins
+- [x] Flowering bush — `05-vegetation-trees/flowering-bush.glb` — Flowering ornamental bush for towns
 - [ ] Bramble patch — `05-vegetation-trees/bramble-patch.glb` — Thorny bramble clump for rough ground
 - [ ] Hedge segment — `05-vegetation-trees/hedge-segment.glb` — Straight garden hedge segment
 - [ ] Hedge corner — `05-vegetation-trees/hedge-corner.glb` — Corner garden hedge piece

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 314,
+  "completed": 318,
   "categories": [
     {
       "code": "01",
@@ -36,7 +36,7 @@
       "code": "05",
       "name": "VEGETATION — TREES & SHRUBS",
       "directory": "05-vegetation-trees",
-      "done": 32,
+      "done": 36,
       "total": 41
     },
     {
@@ -3768,7 +3768,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Shrubs",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/dense-bush.glb",
       "source": "05-vegetation-trees/sources/dense-bush.bbmodel",
       "preview": "previews/05-vegetation-trees/dense-bush.png",
@@ -3780,7 +3780,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Shrubs",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/dry-bush.glb",
       "source": "05-vegetation-trees/sources/dry-bush.bbmodel",
       "preview": "previews/05-vegetation-trees/dry-bush.png",
@@ -3792,7 +3792,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Shrubs",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/berry-bush.glb",
       "source": "05-vegetation-trees/sources/berry-bush.bbmodel",
       "preview": "previews/05-vegetation-trees/berry-bush.png",
@@ -3804,7 +3804,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Shrubs",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/flowering-bush.glb",
       "source": "05-vegetation-trees/sources/flowering-bush.bbmodel",
       "preview": "previews/05-vegetation-trees/flowering-bush.png",
