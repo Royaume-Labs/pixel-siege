@@ -1,30 +1,42 @@
+import { formatNumber, getHealthTone } from '../screens/hud-format.js'
+import { AbilityBar } from './ability-bar.jsx'
 import { VitalRow } from './vital-row.jsx'
 
 /**
- * Health and armour bars with their numeric values, at the bottom left.
+ * Health, shield and abilities, at the bottom left.
  *
  * @param {{
  *   health: { current: number, max: number },
- *   armor: { current: number, max: number },
- * }} props
+ *   shield: { active: boolean, cooldown: number, charge: number },
+ *   abilities: { key: string, label: string, cooldown: number }[],
+ * }} props `shield.charge` goes from 0 to 1.
  */
-export function Vitals({ health, armor }) {
+export function Vitals({ health, shield, abilities }) {
   return (
     <section className="vitals" aria-label="Vitalité">
       <VitalRow
-        icon="health"
+        icon="heart"
         label="Santé"
-        className="vital-row--health"
+        tone={getHealthTone(health.current, health.max)}
+        text={`${formatNumber(health.current)} / ${formatNumber(health.max)}`}
         current={health.current}
         max={health.max}
       />
       <VitalRow
         icon="shield"
-        label="Armure"
-        className="vital-row--armor"
-        current={armor.current}
-        max={armor.max}
+        label="Bouclier"
+        tone={shield.cooldown > 0 ? 'recharging' : 'shield'}
+        text={getShieldText(shield)}
+        current={shield.charge}
+        max={1}
       />
+      <AbilityBar abilities={abilities} />
     </section>
   )
+}
+
+function getShieldText({ active, cooldown }) {
+  if (active) return 'BOUCLIER ACTIF'
+  if (cooldown > 0) return `BOUCLIER ${cooldown.toFixed(1)}s`
+  return 'BOUCLIER PRÊT'
 }

@@ -1,59 +1,98 @@
+const COMMON = { name: 'COMMUN', color: '#cfc7e6' }
+const UNCOMMON = { name: 'PEU COMMUN', color: '#5bf08a' }
+const RARE = { name: 'RARE', color: '#5aa9ff' }
+const EPIC = { name: 'ÉPIQUE', color: '#c07dff' }
+const LEGENDARY = { name: 'LÉGENDAIRE', color: '#ffb347' }
+
 /**
  * Placeholder HUD snapshot shown until the game-facing HUD bridge publishes
  * live data. Every value is display copy or a neutral sample: no gameplay
  * rule is computed here.
  */
 export const HUD_PLACEHOLDER_SNAPSHOT = Object.freeze({
-  compass: { heading: 345 },
-  clock: { time: '17:42' },
-  zone: { name: 'Outpost A-3' },
-  objectives: {
-    operation: 'Opération : Frontière Nord',
-    main: { label: 'Sécuriser le point de contrôle' },
-    tasks: [
-      { label: 'Éliminer les ennemis (0/12)', done: false },
-      { label: 'Capturer la zone', done: false },
-    ],
+  heading: 345,
+  run: {
+    wave: 4,
+    waveCount: 10,
+    score: 12460,
+    kills: 37,
+    difficulty: 'NORMAL',
+    seed: 'ROYAUME',
   },
-  player: { name: 'Recrue', level: 24, rank: 2, xp: 12460, xpNext: 18000 },
+  objectives: [
+    { label: 'Éliminer la vague (7 restants)', done: false },
+    { label: 'Ouvrir un coffre', done: true },
+  ],
   vitals: {
-    health: { current: 100, max: 100 },
-    armor: { current: 100, max: 100 },
+    health: { current: 72, max: 100 },
+    shield: { active: false, cooldown: 0, charge: 1 },
   },
-  weapon: {
-    name: 'M4A1',
-    icon: 'rifle',
-    magazine: 30,
-    reserve: 120,
-    fireMode: 'Auto',
-  },
-  hotbar: {
-    activeSlot: 0,
+  abilities: [
+    { key: 'MAJ', label: 'BOOST', cooldown: 1.4 },
+    { key: 'E', label: 'BOUCLIER', cooldown: 0 },
+    { key: 'ESPACE', label: '×2 SUPER SAUT', cooldown: 0 },
+  ],
+  weapons: {
+    activeSlot: 2,
     items: [
-      { id: 'rifle', name: 'M4A1', icon: 'rifle' },
-      { id: 'pistol', name: 'Pistolet', icon: 'pistol' },
       {
-        id: 'grenade',
-        name: 'Grenade',
-        icon: 'grenade',
-        count: 3,
-        stackable: true,
+        name: 'PIOCHE-9',
+        type: 'PISTOLET',
+        icon: 'pistol',
+        rarity: COMMON,
+        magazine: 12,
+        reserve: 60,
       },
       {
-        id: 'medkit',
-        name: 'Trousse de soin',
-        icon: 'medkit',
-        count: 2,
-        stackable: true,
+        name: 'GUÊPE',
+        type: 'MITRAILLETTE',
+        icon: 'smg',
+        rarity: UNCOMMON,
+        magazine: 30,
+        reserve: 90,
       },
-      { id: 'hatchet', name: 'Hachette', icon: 'hatchet' },
+      {
+        name: 'PULSE-R',
+        type: "FUSIL D'ASSAUT",
+        icon: 'rifle',
+        rarity: RARE,
+        magazine: 24,
+        reserve: 120,
+      },
+      {
+        name: 'ÉCLATEUR',
+        type: 'FUSIL À POMPE',
+        icon: 'shotgun',
+        rarity: EPIC,
+        magazine: 6,
+        reserve: 18,
+      },
+      {
+        name: 'LONGUE-VUE',
+        type: 'FUSIL DE PRÉCISION',
+        icon: 'sniper',
+        rarity: LEGENDARY,
+        magazine: 5,
+        reserve: 15,
+      },
     ],
   },
   minimap: {
-    objectives: [{ x: -0.5, y: -0.6 }],
+    walls: [
+      { x: 20, y: 18, width: 26, height: 3 },
+      { x: 20, y: 18, width: 3, height: 22 },
+      { x: 86, y: 24, width: 22, height: 18 },
+      { x: 26, y: 86, width: 18, height: 24 },
+      { x: 84, y: 92, width: 30, height: 3 },
+    ],
+    chests: [
+      { x: 34, y: 30, content: 'weapon' },
+      { x: 100, y: 104, content: 'supply' },
+    ],
     enemies: [
-      { x: 0.55, y: -0.3 },
-      { x: -0.4, y: 0.6 },
+      { x: 92, y: 62, type: 'grunt' },
+      { x: 70, y: 34, type: 'spitter' },
+      { x: 46, y: 74, type: 'drone' },
     ],
   },
   crosshair: { spread: 0.2 },

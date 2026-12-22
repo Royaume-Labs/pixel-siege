@@ -4,13 +4,14 @@
   --color-background: #0d0a1a;
   --color-text: #f5f0ff;
   --color-accent: #ffc94d;
-  --color-hud-panel: rgb(10 9 20 / 0.72);
-  --color-hud-line: rgb(255 255 255 / 0.16);
-  --color-hud-health: #5fd35f;
-  --color-hud-armor: #3d8bff;
-  --color-hud-objective: var(--color-accent);
-  --color-hud-enemy: #e5484d;
-  --font-hud: 'Barlow Condensed', system-ui, sans-serif;
+  --color-hud-panel: rgb(8 6 18 / 0.82);
+  --color-hud-border: #3a2f66;
+  --color-hud-shadow: #05040a;
+  --color-hud-muted: #9c92c7;
+  --color-hud-yellow: #ffd447;
+  --color-hud-green: #5bf08a;
+  --color-hud-cyan: #8fe4ff;
+  --font-hud: 'VT323', ui-monospace, 'Courier New', monospace;
 }
 
 * {

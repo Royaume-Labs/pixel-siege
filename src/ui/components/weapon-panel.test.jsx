@@ -14,11 +14,11 @@ describe('WeaponPanel', () => {
   function ammoText(magazine, reserve) {
     rendered = renderElement(
       <WeaponPanel
-        name="M4A1"
-        icon="rifle"
+        name="PULSE-R"
+        type="FUSIL"
+        rarity={{ name: 'RARE', color: '#5aa9ff' }}
         magazine={magazine}
         reserve={reserve}
-        fireMode="Auto"
       />,
     )
     return rendered.container.querySelector('.weapon-panel__ammo').textContent

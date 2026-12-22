@@ -14,8 +14,6 @@ describe('ObjectivesPanel', () => {
   it('checks each sub-objective checkbox according to its done state', () => {
     rendered = renderElement(
       <ObjectivesPanel
-        operation="Opération : Frontière Nord"
-        main={{ label: 'Sécuriser le point de contrôle' }}
         tasks={[
           { label: 'Éliminer les ennemis (12/12)', done: true },
           { label: 'Capturer la zone', done: false },
@@ -29,22 +27,5 @@ describe('ObjectivesPanel', () => {
     expect(checkboxes).toHaveLength(2)
     expect(checkboxes[0].checked).toBe(true)
     expect(checkboxes[1].checked).toBe(false)
-  })
-
-  it('renders the operation title and main objective label', () => {
-    rendered = renderElement(
-      <ObjectivesPanel
-        operation="Opération : Frontière Nord"
-        main={{ label: 'Sécuriser le point de contrôle' }}
-        tasks={[]}
-      />,
-    )
-
-    expect(rendered.container.textContent).toContain(
-      'Opération : Frontière Nord',
-    )
-    expect(rendered.container.textContent).toContain(
-      'Sécuriser le point de contrôle',
-    )
   })
 })

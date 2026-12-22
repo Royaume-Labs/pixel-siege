@@ -35,3 +35,17 @@ export function toPercent(current, max) {
   const ratio = Math.min(Math.max(current / max, 0), 1)
   return ratio * 100
 }
+
+/**
+ * Health bar colour tone, with the legacy HUD thresholds.
+ *
+ * @param {number} current
+ * @param {number} max
+ * @returns {'low' | 'mid' | 'high'}
+ */
+export function getHealthTone(current, max) {
+  const percent = toPercent(current, max)
+  if (percent < 30) return 'low'
+  if (percent < 60) return 'mid'
+  return 'high'
+}

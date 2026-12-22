@@ -1,25 +1,22 @@
-import { formatNumber, toPercent } from '../screens/hud-format.js'
-import { SvgIcon } from './svg-icon.jsx'
+import { toPercent } from '../screens/hud-format.js'
+import { PixelIcon } from './pixel-icon.jsx'
 
 /**
- * One vital: icon, value as `current / max` and a bar filled to current / max.
+ * One segmented gauge: icon, bar filled to current / max and a centred text.
  *
  * @param {{
  *   icon: string,
  *   label: string,
- *   className: string,
+ *   tone: string,
+ *   text: string,
  *   current: number,
  *   max: number,
  * }} props
  */
-export function VitalRow({ icon, label, className, current, max }) {
+export function VitalRow({ icon, label, tone, text, current, max }) {
   return (
-    <div className={`vital-row ${className}`}>
-      <SvgIcon name={icon} className="vital-row__icon" />
-      <span className="vital-row__value">
-        {formatNumber(current)}
-        <span className="vital-row__max"> / {formatNumber(max)}</span>
-      </span>
+    <div className={`vital-row vital-row--${tone}`}>
+      <PixelIcon name={icon} className="vital-row__icon" />
       <div
         className="vital-row__bar"
         role="meter"
@@ -32,6 +29,7 @@ export function VitalRow({ icon, label, className, current, max }) {
           className="vital-row__fill"
           style={{ width: `${toPercent(current, max)}%` }}
         />
+        <span className="vital-row__text">{text}</span>
       </div>
     </div>
   )

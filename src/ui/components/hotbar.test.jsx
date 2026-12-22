@@ -4,9 +4,8 @@ import { renderElement } from '../test-helpers/render-element.js'
 import { Hotbar } from './hotbar.jsx'
 
 const ITEMS = [
-  { name: 'M4A1', icon: 'rifle' },
-  { name: 'Pistolet', icon: 'pistol', count: 5 },
-  { name: 'Grenade', icon: 'grenade', count: 3, stackable: true },
+  { name: 'PIOCHE-9', icon: 'pistol', rarity: { color: '#cfc7e6' } },
+  { name: 'PULSE-R', icon: 'rifle', rarity: { color: '#5aa9ff' } },
 ]
 
 describe('Hotbar', () => {
@@ -17,35 +16,34 @@ describe('Hotbar', () => {
     rendered = null
   })
 
+  function renderSlots(activeSlot) {
+    rendered = renderElement(<Hotbar items={ITEMS} activeSlot={activeSlot} />)
+    return rendered.container.querySelectorAll('.hotbar-slot')
+  }
+
   it('highlights only the active slot', () => {
-    rendered = renderElement(<Hotbar items={ITEMS} activeSlot={0} />)
+    const slots = renderSlots(1)
 
-    const slots = rendered.container.querySelectorAll('.hotbar-slot')
-    const active = rendered.container.querySelectorAll('.hotbar-slot--active')
-    expect(active).toHaveLength(1)
-    expect(slots[0].classList.contains('hotbar-slot--active')).toBe(true)
-    expect(slots[0].getAttribute('aria-current')).toBe('true')
-    expect(slots[1].getAttribute('aria-current')).toBeNull()
-  })
-
-  it('shows item counts only for stackable items', () => {
-    rendered = renderElement(<Hotbar items={ITEMS} activeSlot={0} />)
-
-    const counts = [
-      ...rendered.container.querySelectorAll('.hotbar-slot__count'),
-    ].map((element) => element.textContent)
-    expect(counts).toEqual(['3'])
-  })
-
-  it('keeps nine numbered slots, empty ones included', () => {
-    rendered = renderElement(<Hotbar items={ITEMS} activeSlot={0} />)
-
-    const keys = [
-      ...rendered.container.querySelectorAll('.hotbar-slot__key'),
-    ].map((element) => element.textContent)
-    expect(keys).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9'])
     expect(
-      rendered.container.querySelectorAll('.hotbar-slot__icon'),
-    ).toHaveLength(ITEMS.length)
+      rendered.container.querySelectorAll('.hotbar-slot--active'),
+    ).toHaveLength(1)
+    expect(slots[1].getAttribute('aria-current')).toBe('true')
+    expect(slots[0].getAttribute('aria-current')).toBeNull()
+  })
+
+  it('tints each filled slot with its rarity colour', () => {
+    const slots = renderSlots(0)
+
+    expect(slots[1].style.getPropertyValue('--rarity-color')).toBe('#5aa9ff')
+    expect(slots[2].style.getPropertyValue('--rarity-color')).toBe('')
+  })
+
+  it('keeps nine slots and marks the empty ones', () => {
+    const slots = renderSlots(0)
+
+    expect(slots).toHaveLength(9)
+    expect(
+      rendered.container.querySelectorAll('.hotbar-slot--empty'),
+    ).toHaveLength(9 - ITEMS.length)
   })
 })

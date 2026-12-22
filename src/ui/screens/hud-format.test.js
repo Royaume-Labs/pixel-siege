@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatAmmo, toPercent } from './hud-format.js'
+import { formatAmmo, getHealthTone, toPercent } from './hud-format.js'
 
 describe('formatAmmo', () => {
   it('formats magazine and reserve as current / reserve', () => {
@@ -23,5 +23,13 @@ describe('toPercent', () => {
 
   it('returns 0 when max is not positive', () => {
     expect(toPercent(10, 0)).toBe(0)
+  })
+})
+
+describe('getHealthTone', () => {
+  it('follows the legacy 30 % and 60 % thresholds', () => {
+    expect(getHealthTone(29, 100)).toBe('low')
+    expect(getHealthTone(30, 100)).toBe('mid')
+    expect(getHealthTone(60, 100)).toBe('high')
   })
 })

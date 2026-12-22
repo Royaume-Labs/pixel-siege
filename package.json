@@ -19,7 +19,7 @@
     "character:previews": "node tools/character/render-character-previews.mjs"
   },
   "dependencies": {
-    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/vt323": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0"

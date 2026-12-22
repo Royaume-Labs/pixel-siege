@@ -1,108 +1,68 @@
-import { SvgIcon } from './svg-icon.jsx'
-
-const MINIMAP_RADIUS = 60
-const MARKER_SIZE = 6
+const SIZE = 128
+const ROAD_WIDTH = 12
 
 /**
- * Keeps a relative position (-1 to 1 on each axis) inside the minimap disc,
- * projecting markers beyond the range onto its edge.
- *
- * @param {{ x: number, y: number }} point
- * @returns {{ x: number, y: number }} Position in SVG units around the centre.
- */
-function toMinimapPosition({ x, y }) {
-  const length = Math.hypot(x, y)
-  const scale = length > 1 ? 1 / length : 1
-  return { x: x * scale * MINIMAP_RADIUS, y: y * scale * MINIMAP_RADIUS }
-}
-
-/**
- * Minimap in the top right corner: player arrow at the centre, objective and
- * enemy markers, zoom buttons, zone name and clock.
+ * Square pixel minimap in the top right corner, drawn like the legacy one:
+ * roads, walls, chests, enemies and the player arrow. Positions are in a
+ * 128 x 128 map space.
  *
  * @param {{
  *   heading: number,
- *   zoneName: string,
- *   time: string,
- *   objectives: { x: number, y: number }[],
- *   enemies: { x: number, y: number }[],
- *   onZoomIn?: () => void,
- *   onZoomOut?: () => void,
+ *   walls: { x: number, y: number, width: number, height: number }[],
+ *   chests: { x: number, y: number, content: 'weapon' | 'supply' }[],
+ *   enemies: { x: number, y: number, type: string }[],
  * }} props
  */
-export function Minimap({
-  heading,
-  zoneName,
-  time,
-  objectives,
-  enemies,
-  onZoomIn,
-  onZoomOut,
-}) {
+export function Minimap({ heading, walls, chests, enemies }) {
+  const roadOffset = (SIZE - ROAD_WIDTH) / 2
+
   return (
-    <section className="minimap" aria-label="Carte">
+    <div className="minimap">
       <svg
         className="minimap__map"
-        viewBox="-70 -70 140 140"
-        aria-hidden="true"
-        focusable="false"
+        viewBox={`0 0 ${SIZE} ${SIZE}`}
+        shapeRendering="crispEdges"
+        role="img"
+        aria-label="Carte"
       >
-        <circle className="minimap__terrain" cx="0" cy="0" r="66" />
-        <path className="minimap__grid" d="M-66 0H66M0 -66V66" />
-        {objectives.map((point, index) => {
-          const { x, y } = toMinimapPosition(point)
-          return (
-            <path
-              key={`objective-${index}`}
-              className="minimap__objective"
-              d={`M${x} ${y - MARKER_SIZE}L${x + MARKER_SIZE} ${y}L${x} ${y + MARKER_SIZE}L${x - MARKER_SIZE} ${y}Z`}
-            />
-          )
-        })}
-        {enemies.map((point, index) => {
-          const { x, y } = toMinimapPosition(point)
-          return (
-            <g key={`enemy-${index}`} className="minimap__enemy">
-              <circle cx={x} cy={y} r={MARKER_SIZE / 2 + 1} />
-              <path d={`M${x - 3} ${y}H${x + 3}M${x} ${y - 3}V${y + 3}`} />
-            </g>
-          )
-        })}
+        <path
+          className="minimap__road"
+          d={`M0 ${roadOffset}h${SIZE}v${ROAD_WIDTH}h-${SIZE}zM${roadOffset} 0h${ROAD_WIDTH}v${SIZE}h-${ROAD_WIDTH}z`}
+        />
+        {walls.map((wall) => (
+          <rect
+            key={`${wall.x}-${wall.y}`}
+            className="minimap__wall"
+            {...wall}
+          />
+        ))}
+        {chests.map((chest) => (
+          <rect
+            key={`${chest.x}-${chest.y}`}
+            className={`minimap__chest minimap__chest--${chest.content}`}
+            x={chest.x - 2}
+            y={chest.y - 2}
+            width="4"
+            height="4"
+          />
+        ))}
+        {enemies.map((enemy) => (
+          <rect
+            key={`${enemy.x}-${enemy.y}`}
+            className={`minimap__enemy minimap__enemy--${enemy.type}`}
+            x={enemy.x - 2}
+            y={enemy.y - 2}
+            width="4"
+            height="4"
+          />
+        ))}
         <path
           className="minimap__player"
-          transform={`rotate(${heading})`}
-          d="M0 -9L6 7L0 3L-6 7Z"
+          shapeRendering="geometricPrecision"
+          transform={`translate(${SIZE / 2} ${SIZE / 2}) rotate(${heading})`}
+          d="M0 -6L4.5 5L0 2.5L-4.5 5Z"
         />
       </svg>
-
-      <div className="minimap__zoom">
-        <button
-          type="button"
-          className="minimap__zoom-button"
-          aria-label="Zoom avant"
-          disabled={!onZoomIn}
-          onClick={onZoomIn}
-        >
-          <SvgIcon name="plus" />
-        </button>
-        <button
-          type="button"
-          className="minimap__zoom-button"
-          aria-label="Zoom arrière"
-          disabled={!onZoomOut}
-          onClick={onZoomOut}
-        >
-          <SvgIcon name="minus" />
-        </button>
-      </div>
-
-      <footer className="minimap__footer">
-        <span className="minimap__zone">
-          <SvgIcon name="diamond" className="minimap__zone-icon" />
-          {zoneName}
-        </span>
-        <span className="minimap__time">{time}</span>
-      </footer>
-    </section>
+    </div>
   )
 }
