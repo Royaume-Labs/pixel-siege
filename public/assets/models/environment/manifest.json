@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 298,
+  "completed": 302,
   "categories": [
     {
       "code": "01",
@@ -36,7 +36,7 @@
       "code": "05",
       "name": "VEGETATION — TREES & SHRUBS",
       "directory": "05-vegetation-trees",
-      "done": 16,
+      "done": 20,
       "total": 41
     },
     {
@@ -3576,7 +3576,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Conifer trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/conifer-sapling.glb",
       "source": "05-vegetation-trees/sources/conifer-sapling.bbmodel",
       "preview": "previews/05-vegetation-trees/conifer-sapling.png",
@@ -3588,7 +3588,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Conifer trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/cypress-tree.glb",
       "source": "05-vegetation-trees/sources/cypress-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/cypress-tree.png",
@@ -3600,7 +3600,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Tropical and arid trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/palm-tree.glb",
       "source": "05-vegetation-trees/sources/palm-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/palm-tree.png",
@@ -3612,7 +3612,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Tropical and arid trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/date-palm.glb",
       "source": "05-vegetation-trees/sources/date-palm.bbmodel",
       "preview": "previews/05-vegetation-trees/date-palm.png",

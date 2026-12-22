@@ -41,7 +41,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
-| 05. VEGETATION — TREES & SHRUBS                 | 16   | 41    | 39.0%    |
+| 05. VEGETATION — TREES & SHRUBS                 | 20   | 41    | 48.8%    |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
@@ -420,13 +420,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Spruce tree — `05-vegetation-trees/spruce-tree.glb` — Dense conical spruce for cold maps
 - [x] Fir tree — `05-vegetation-trees/fir-tree.glb` — Layered fir for mountain forests
 - [x] Larch tree — `05-vegetation-trees/larch-tree.glb` — Light-needle larch for alpine woods
-- [ ] Conifer sapling — `05-vegetation-trees/conifer-sapling.glb` — Young conifer for forest floors
-- [ ] Cypress tree — `05-vegetation-trees/cypress-tree.glb` — Tall narrow cypress for Mediterranean and cemetery maps
+- [x] Conifer sapling — `05-vegetation-trees/conifer-sapling.glb` — Young conifer for forest floors
+- [x] Cypress tree — `05-vegetation-trees/cypress-tree.glb` — Tall narrow cypress for Mediterranean and cemetery maps
 
 ### Tropical and arid trees
 
-- [ ] Palm tree — `05-vegetation-trees/palm-tree.glb` — Tall coconut palm for coasts and tropical maps
-- [ ] Date palm — `05-vegetation-trees/date-palm.glb` — Shorter date palm for desert oases
+- [x] Palm tree — `05-vegetation-trees/palm-tree.glb` — Tall coconut palm for coasts and tropical maps
+- [x] Date palm — `05-vegetation-trees/date-palm.glb` — Shorter date palm for desert oases
 - [ ] Acacia tree — `05-vegetation-trees/acacia-tree.glb` — Flat-topped acacia for savanna and desert
 - [ ] Baobab tree — `05-vegetation-trees/baobab-tree.glb` — Massive baobab trunk for arid maps
 - [ ] Mangrove tree — `05-vegetation-trees/mangrove-tree.glb` — Stilt-rooted mangrove for swamps and coasts
