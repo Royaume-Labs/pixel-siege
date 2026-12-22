@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 37   | 154   | 24.0%    |
+| 11. INFRASTRUCTURE                              | 41   | 154   | 26.6%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -877,10 +877,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Concrete perimeter wall corner — `11-infrastructure/concrete-perimeter-wall-corner.glb` — Corner block for perimeter walls
 - [x] Vertical bar fence segment — `11-infrastructure/vertical-bar-fence-segment.glb` — Metal bar fence and railing segment
 - [x] Jersey barrier — `11-infrastructure/jersey-barrier.glb` — Concrete road barrier module
-- [ ] Guardrail segment — `11-infrastructure/guardrail-segment.glb` — Roadside steel guardrail module
-- [ ] Bollard — `11-infrastructure/bollard.glb` — Fixed road bollard
-- [ ] Sliding gate — `11-infrastructure/sliding-gate.glb` — Motorised sliding entrance gate
-- [ ] Boom barrier — `11-infrastructure/boom-barrier.glb` — Parking or checkpoint boom gate
+- [x] Guardrail segment — `11-infrastructure/guardrail-segment.glb` — Roadside steel guardrail module
+- [x] Bollard — `11-infrastructure/bollard.glb` — Fixed road bollard
+- [x] Sliding gate — `11-infrastructure/sliding-gate.glb` — Motorised sliding entrance gate
+- [x] Boom barrier — `11-infrastructure/boom-barrier.glb` — Parking or checkpoint boom gate
 - [ ] Toll booth — `11-infrastructure/toll-booth.glb` — Motorway toll booth island with barrier
 
 ### Utilities and rail
