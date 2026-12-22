@@ -39,7 +39,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
-| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 39   | 51    | 76.5%    |
+| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 43   | 51    | 84.3%    |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
@@ -269,10 +269,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Bunker entrance — `03-buildings-industrial-military/bunker-entrance.glb` — Armoured entrance block with blast door
 - [x] Pillbox — `03-buildings-industrial-military/pillbox.glb` — Small concrete defensive pillbox
 - [x] Observation watchtower — `03-buildings-industrial-military/observation-watchtower.glb` — Tall wooden or metal guard tower
-- [ ] Guardhouse — `03-buildings-industrial-military/guardhouse.glb` — Small gatehouse for base entrances
-- [ ] Checkpoint gatehouse — `03-buildings-industrial-military/checkpoint-gatehouse.glb` — Checkpoint booth with barrier and windows
-- [ ] Armory building — `03-buildings-industrial-military/armory-building.glb` — Reinforced building storing small arms
-- [ ] Munitions depot — `03-buildings-industrial-military/munitions-depot.glb` — Hardened ammunition storage depot
+- [x] Guardhouse — `03-buildings-industrial-military/guardhouse.glb` — Small gatehouse for base entrances
+- [x] Checkpoint gatehouse — `03-buildings-industrial-military/checkpoint-gatehouse.glb` — Checkpoint booth with barrier and windows
+- [x] Armory building — `03-buildings-industrial-military/armory-building.glb` — Reinforced building storing small arms
+- [x] Munitions depot — `03-buildings-industrial-military/munitions-depot.glb` — Hardened ammunition storage depot
 - [ ] Motor pool garage — `03-buildings-industrial-military/motor-pool-garage.glb` — Garage shed for military vehicles
 - [ ] Military hospital — `03-buildings-industrial-military/military-hospital.glb` — Field hospital building with marked roof
 - [ ] Radar station — `03-buildings-industrial-military/radar-station.glb` — Radar station building with rotating antenna
