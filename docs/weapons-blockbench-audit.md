@@ -137,3 +137,39 @@ What was tried on `automatic-shotgun` (worst model, 106 findings) and why nothin
 Recommended fix per weapon, by hand: push the `proud` decals out to at least 0.05 units
 (2.5 mm) in front of the body face, keep or recede the `buried` ones, then re-export the
 `.glb` and the rigged `.bbmodel`, re-render the 256 preview and re-run the weapon test.
+
+## Z-fighting manual pass — `pistol` (22/12/2026, slot 6)
+
+First per-weapon cleanup of the `coplanar_overlap` findings, on `pistol` (42 coplanar
+findings in the audit, 27 of them `proud`). The shared Blockbench MCP session was busy
+(another slot held it), so the pairs were recomputed offline with a port of the MCP
+`findZFighting` rule (same-direction faces, plane gap <= 0.02 u, overlap area >= 0.004 u2,
+one finding per cube pair): 43 pairs, 29 `proud` / 11 `flush` / 3 `buried`, matching the
+audit counts. Only the source `pistol.bbmodel` was edited by hand; the rigged `.bbmodel`,
+the `.glb` and the 256 preview were re-exported from it.
+
+- Surface decals pushed out to 0.06 u (3 mm) proud of their body face: receiver pins
+  (x ±0.42), serial plate (0.36 -> 0.42), safety marks and selector dot (-0.42 / -0.46, dot
+  also raised above the lever), slide front serrations (±0.40), ejection port (0.40, y 1.04),
+  charging handle block (±0.40, z 1.05-1.46) with its serrations at ±0.46 / ±0.40,
+  handguard vents (±0.42, they were buried inside the receiver before), grip rubber panels
+  (±0.36), magwell flare (±0.42), magazine baseplate (±0.34), muzzle bore (z -2.68).
+- Stacked parts butted instead of overlapping by 0.01 u: grip segments
+  (`grip_top` / `grip_upper` / `grip_mid` / `grip_low` / `grip_heel` keep their taper but end
+  exactly where the next begins), slide stop now ends at z 1.05 against the safety lever.
+- Joints moved off shared planes: `grip_top` rear to z 1.61, rear sight base/tab moved to
+  z 1.08-1.36 (posts 1.14-1.36, dots 1.36-1.39) and sunk to y 0.95, front sight base to
+  y 0.91-1.09, breech block to y 0.92-1.09, charging handle racker to z 1.10-1.36.
+- Parts parked inside a bigger part (no coplanar face left): `handguard_body` (hidden slug
+  inside the receiver), `mag_body` shortened to z 1.52, its ribs moved inside the magazine
+  body, `mag_round_top` to y 0.12-0.16, `slide_rear_plate` inside the charging handle
+  block. These add 3 `hidden_cube` findings (ribs x2, round top, rear plate) in exchange
+  for removing the flicker surfaces.
+- Left untouched: `slide_body` inside `receiver_body` (buried, slide face 1 mm behind the
+  frame face, cannot flicker).
+
+Result on the offline port: 43 -> 1 coplanar pair (the buried slide/frame one), 0 `proud`,
+0 `flush`. Re-export: 0 IK warning, 24 clips, 888 triangles; preview re-rendered (17.5%
+coverage). `weapon-pistol.test.js` gained a regression test that replays the same rule on
+the source and expects no visible pair. `check_model` / `analyze_animation` themselves were
+not run on this pass (MCP session busy) and nothing was verified in game.
