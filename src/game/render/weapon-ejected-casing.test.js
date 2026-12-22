@@ -98,6 +98,14 @@ const WEAPONS = [
     sourceClips: ['fire'],
     scale: 0.05,
   },
+  {
+    slug: 'anti-materiel-rifle',
+    receiver: 'receiver_body',
+    glb: 'public/assets/models/weapons/anti-materiel-rifle.glb',
+    glbClips: ['fp_fire', 'tp_fire'],
+    sourceClips: ['fire'],
+    scale: 0.05,
+  },
 ]
 
 function readGlb(path) {
