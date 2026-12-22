@@ -38,7 +38,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | Category                                        | Done | Total | Progress |
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
-| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 20   | 51    | 39.2%    |
+| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 21   | 51    | 41.2%    |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 0    | 51    | 0.0%     |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
@@ -189,7 +189,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Civic and commercial
 
 - [ ] Corner shop — `02-buildings-residential-civic/corner-shop.glb` — Small street-corner grocery store
-- [ ] Supermarket — `02-buildings-residential-civic/supermarket.glb` — Single-storey grocery store with large frontage
+- [x] Supermarket — `02-buildings-residential-civic/supermarket.glb` — Single-storey grocery store with large frontage
 - [ ] Bakery — `02-buildings-residential-civic/bakery.glb` — Small shopfront bakery for town streets
 - [ ] Cafe building — `02-buildings-residential-civic/cafe-building.glb` — Small street cafe with terrace frontage
 - [ ] Restaurant building — `02-buildings-residential-civic/restaurant-building.glb` — Medium restaurant with large windows
