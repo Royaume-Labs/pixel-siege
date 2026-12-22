@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 334,
+  "completed": 338,
   "categories": [
     {
       "code": "01",
@@ -43,7 +43,7 @@
       "code": "06",
       "name": "VEGETATION — GROUND COVER & PLANTS",
       "directory": "06-vegetation-ground-cover",
-      "done": 11,
+      "done": 15,
       "total": 35
     },
     {
@@ -4008,7 +4008,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Ferns, moss and aquatic plants",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/reed-clump.glb",
       "source": "06-vegetation-ground-cover/sources/reed-clump.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/reed-clump.png",
@@ -4020,7 +4020,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Ferns, moss and aquatic plants",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/cattail-clump.glb",
       "source": "06-vegetation-ground-cover/sources/cattail-clump.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/cattail-clump.png",
@@ -4032,7 +4032,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Ferns, moss and aquatic plants",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/moss-patch.glb",
       "source": "06-vegetation-ground-cover/sources/moss-patch.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/moss-patch.png",
@@ -4044,7 +4044,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Ferns, moss and aquatic plants",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/moss-clump.glb",
       "source": "06-vegetation-ground-cover/sources/moss-clump.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/moss-clump.png",

@@ -42,7 +42,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
-| 06. VEGETATION — GROUND COVER & PLANTS          | 11   | 35    | 31.4%    |
+| 06. VEGETATION — GROUND COVER & PLANTS          | 15   | 35    | 42.9%    |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
@@ -473,10 +473,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Fern — `06-vegetation-ground-cover/fern.glb` — Single woodland fern
 - [x] Fern cluster — `06-vegetation-ground-cover/fern-cluster.glb` — Dense fern cluster for shaded forest floors
-- [ ] Reed clump — `06-vegetation-ground-cover/reed-clump.glb` — Reed clump for pond and river edges
-- [ ] Cattail clump — `06-vegetation-ground-cover/cattail-clump.glb` — Cattail clump for marsh edges
-- [ ] Moss patch — `06-vegetation-ground-cover/moss-patch.glb` — Ground moss patch for damp forest floors
-- [ ] Moss clump — `06-vegetation-ground-cover/moss-clump.glb` — Raised moss clump for rocks and logs
+- [x] Reed clump — `06-vegetation-ground-cover/reed-clump.glb` — Reed clump for pond and river edges
+- [x] Cattail clump — `06-vegetation-ground-cover/cattail-clump.glb` — Cattail clump for marsh edges
+- [x] Moss patch — `06-vegetation-ground-cover/moss-patch.glb` — Ground moss patch for damp forest floors
+- [x] Moss clump — `06-vegetation-ground-cover/moss-clump.glb` — Raised moss clump for rocks and logs
 - [ ] Lichen patch — `06-vegetation-ground-cover/lichen-patch.glb` — Lichen patch for old rocks and walls
 - [ ] Ivy patch — `06-vegetation-ground-cover/ivy-patch.glb` — Ground ivy patch spreading over walls
 - [ ] Climbing ivy — `06-vegetation-ground-cover/climbing-ivy.glb` — Climbing ivy covering wall sections
