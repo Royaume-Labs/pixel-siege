@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2886,
-  "completed": 148,
+  "completed": 152,
   "categories": [
     {
       "code": "01",
@@ -22,7 +22,7 @@
       "code": "03",
       "name": "BUILDINGS — INDUSTRIAL & MILITARY",
       "directory": "03-buildings-industrial-military",
-      "done": 15,
+      "done": 19,
       "total": 51
     },
     {
@@ -1848,7 +1848,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/concrete-silo-cluster.glb",
       "source": "03-buildings-industrial-military/sources/concrete-silo-cluster.bbmodel",
       "preview": "previews/03-buildings-industrial-military/concrete-silo-cluster.png",
@@ -1860,7 +1860,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/fuel-storage-tank.glb",
       "source": "03-buildings-industrial-military/sources/fuel-storage-tank.bbmodel",
       "preview": "previews/03-buildings-industrial-military/fuel-storage-tank.png",
@@ -1872,7 +1872,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/sawmill.glb",
       "source": "03-buildings-industrial-military/sources/sawmill.bbmodel",
       "preview": "previews/03-buildings-industrial-military/sawmill.png",
@@ -1884,7 +1884,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/quarry-crusher-house.glb",
       "source": "03-buildings-industrial-military/sources/quarry-crusher-house.bbmodel",
       "preview": "previews/03-buildings-industrial-military/quarry-crusher-house.png",

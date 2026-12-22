@@ -39,7 +39,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
-| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 15   | 51    | 29.4%    |
+| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 19   | 51    | 37.3%    |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
@@ -242,10 +242,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Refinery processing unit — `03-buildings-industrial-military/refinery-processing-unit.glb` — Distillation unit with pipework and stacks
 - [x] Chemical storage building — `03-buildings-industrial-military/chemical-storage-building.glb` — Hazmat storage building with vents
 - [x] Grain silo — `03-buildings-industrial-military/grain-silo.glb` — Tall cylindrical grain silo
-- [ ] Concrete silo cluster — `03-buildings-industrial-military/concrete-silo-cluster.glb` — Grouped concrete storage silos
-- [ ] Fuel storage tank — `03-buildings-industrial-military/fuel-storage-tank.glb` — Large cylindrical fuel storage tank
-- [ ] Sawmill — `03-buildings-industrial-military/sawmill.glb` — Open-sided timber sawmill building
-- [ ] Quarry crusher house — `03-buildings-industrial-military/quarry-crusher-house.glb` — Crusher and conveyor house for quarries
+- [x] Concrete silo cluster — `03-buildings-industrial-military/concrete-silo-cluster.glb` — Grouped concrete storage silos
+- [x] Fuel storage tank — `03-buildings-industrial-military/fuel-storage-tank.glb` — Large cylindrical fuel storage tank
+- [x] Sawmill — `03-buildings-industrial-military/sawmill.glb` — Open-sided timber sawmill building
+- [x] Quarry crusher house — `03-buildings-industrial-military/quarry-crusher-house.glb` — Crusher and conveyor house for quarries
 - [ ] Mine headframe — `03-buildings-industrial-military/mine-headframe.glb` — Steel mine shaft headframe
 - [ ] Mine entrance portal — `03-buildings-industrial-military/mine-entrance-portal.glb` — Timber-framed mine tunnel entrance
 - [ ] Freight terminal shed — `03-buildings-industrial-military/freight-terminal-shed.glb` — Railway freight shed with platforms
