@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 222,
+  "completed": 226,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 32,
+      "done": 36,
       "total": 92
     },
     {
@@ -2664,7 +2664,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Interior architecture pieces",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/revolving-door.glb",
       "source": "04-interiors/sources/revolving-door.bbmodel",
       "preview": "previews/04-interiors/revolving-door.png",
@@ -2676,7 +2676,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Interior architecture pieces",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/floor-drain.glb",
       "source": "04-interiors/sources/floor-drain.bbmodel",
       "preview": "previews/04-interiors/floor-drain.png",
@@ -2688,7 +2688,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Interior architecture pieces",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/wall-vent-grille.glb",
       "source": "04-interiors/sources/wall-vent-grille.bbmodel",
       "preview": "previews/04-interiors/wall-vent-grille.png",
@@ -2700,7 +2700,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Interior architecture pieces",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/exposed-ductwork-segment.glb",
       "source": "04-interiors/sources/exposed-ductwork-segment.bbmodel",
       "preview": "previews/04-interiors/exposed-ductwork-segment.png",
