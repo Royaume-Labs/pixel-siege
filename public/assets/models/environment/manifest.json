@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 518,
+  "completed": 522,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 56,
+      "done": 60,
       "total": 154
     },
     {
@@ -6264,7 +6264,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/tow-truck.glb",
       "source": "10-vehicles-civilian/sources/tow-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/tow-truck.png",
@@ -6276,7 +6276,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/garbage-collection-compactor.glb",
       "source": "10-vehicles-civilian/sources/garbage-collection-compactor.bbmodel",
       "preview": "previews/10-vehicles-civilian/garbage-collection-compactor.png",
@@ -6288,7 +6288,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/street-sweeper.glb",
       "source": "10-vehicles-civilian/sources/street-sweeper.bbmodel",
       "preview": "previews/10-vehicles-civilian/street-sweeper.png",
@@ -6300,7 +6300,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/snowplow-truck.glb",
       "source": "10-vehicles-civilian/sources/snowplow-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/snowplow-truck.png",

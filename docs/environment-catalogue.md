@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 56   | 154   | 36.4%    |
+| 10. VEHICLES — CIVILIAN                         | 60   | 154   | 39.0%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -732,10 +732,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Hot dog truck — `10-vehicles-civilian/hot-dog-truck.glb` — street food van
 - [x] Ice cream truck — `10-vehicles-civilian/ice-cream-truck.glb` — ice cream van
 - [x] Food truck — `10-vehicles-civilian/food-truck.glb` — mobile kitchen truck
-- [ ] Tow truck — `10-vehicles-civilian/tow-truck.glb` — recovery truck with flatbed or hook
-- [ ] Garbage collection compactor — `10-vehicles-civilian/garbage-collection-compactor.glb` — rear-loading refuse truck
-- [ ] Street sweeper — `10-vehicles-civilian/street-sweeper.glb` — cleaning vehicle
-- [ ] Snowplow truck — `10-vehicles-civilian/snowplow-truck.glb` — truck with plow blade
+- [x] Tow truck — `10-vehicles-civilian/tow-truck.glb` — recovery truck with flatbed or hook
+- [x] Garbage collection compactor — `10-vehicles-civilian/garbage-collection-compactor.glb` — rear-loading refuse truck
+- [x] Street sweeper — `10-vehicles-civilian/street-sweeper.glb` — cleaning vehicle
+- [x] Snowplow truck — `10-vehicles-civilian/snowplow-truck.glb` — truck with plow blade
 - [ ] Salt spreader truck — `10-vehicles-civilian/salt-spreader-truck.glb` — winter road gritter
 - [ ] Cement truck chassis — `10-vehicles-civilian/cement-truck-chassis.glb` — heavy construction truck
 - [ ] Crane truck — `10-vehicles-civilian/crane-truck.glb` — truck with folding boom
