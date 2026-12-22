@@ -41,7 +41,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
-| 05. VEGETATION — TREES & SHRUBS                 | 20   | 41    | 48.8%    |
+| 05. VEGETATION — TREES & SHRUBS                 | 24   | 41    | 58.5%    |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
@@ -427,10 +427,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Palm tree — `05-vegetation-trees/palm-tree.glb` — Tall coconut palm for coasts and tropical maps
 - [x] Date palm — `05-vegetation-trees/date-palm.glb` — Shorter date palm for desert oases
-- [ ] Acacia tree — `05-vegetation-trees/acacia-tree.glb` — Flat-topped acacia for savanna and desert
-- [ ] Baobab tree — `05-vegetation-trees/baobab-tree.glb` — Massive baobab trunk for arid maps
-- [ ] Mangrove tree — `05-vegetation-trees/mangrove-tree.glb` — Stilt-rooted mangrove for swamps and coasts
-- [ ] Olive tree — `05-vegetation-trees/olive-tree.glb` — Gnarled olive tree for Mediterranean maps
+- [x] Acacia tree — `05-vegetation-trees/acacia-tree.glb` — Flat-topped acacia for savanna and desert
+- [x] Baobab tree — `05-vegetation-trees/baobab-tree.glb` — Massive baobab trunk for arid maps
+- [x] Mangrove tree — `05-vegetation-trees/mangrove-tree.glb` — Stilt-rooted mangrove for swamps and coasts
+- [x] Olive tree — `05-vegetation-trees/olive-tree.glb` — Gnarled olive tree for Mediterranean maps
 - [ ] Eucalyptus tree — `05-vegetation-trees/eucalyptus-tree.glb` — Tall pale-bark eucalyptus for dry and arid maps
 
 ### Dead and damaged trees

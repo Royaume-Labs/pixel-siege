@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 302,
+  "completed": 306,
   "categories": [
     {
       "code": "01",
@@ -36,7 +36,7 @@
       "code": "05",
       "name": "VEGETATION — TREES & SHRUBS",
       "directory": "05-vegetation-trees",
-      "done": 20,
+      "done": 24,
       "total": 41
     },
     {
@@ -3624,7 +3624,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Tropical and arid trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/acacia-tree.glb",
       "source": "05-vegetation-trees/sources/acacia-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/acacia-tree.png",
@@ -3636,7 +3636,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Tropical and arid trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/baobab-tree.glb",
       "source": "05-vegetation-trees/sources/baobab-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/baobab-tree.png",
@@ -3648,7 +3648,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Tropical and arid trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/mangrove-tree.glb",
       "source": "05-vegetation-trees/sources/mangrove-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/mangrove-tree.png",
@@ -3660,7 +3660,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Tropical and arid trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/olive-tree.glb",
       "source": "05-vegetation-trees/sources/olive-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/olive-tree.png",
