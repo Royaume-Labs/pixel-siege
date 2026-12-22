@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 49   | 154   | 31.8%    |
+| 11. INFRASTRUCTURE                              | 53   | 154   | 34.4%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -892,11 +892,11 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Manhole cover — `11-infrastructure/manhole-cover.glb` — Circular street manhole cover
 - [x] Drain grate — `11-infrastructure/drain-grate.glb` — Kerbside storm drain grate
 - [x] Antenna tower — `11-infrastructure/antenna-tower.glb` — Lattice radio antenna tower
-- [ ] Radio mast — `11-infrastructure/radio-mast.glb` — Guyed radio mast with dishes
+- [x] Radio mast — `11-infrastructure/radio-mast.glb` — Guyed radio mast with dishes
 - [x] Railway track segment — `11-infrastructure/railway-track-segment.glb` — Straight rail track module
-- [ ] Railway switch — `11-infrastructure/railway-switch.glb` — Rail turnout module
-- [ ] Buffer stop — `11-infrastructure/buffer-stop.glb` — End-of-track buffer stop
-- [ ] Level crossing signal — `11-infrastructure/level-crossing-signal.glb` — Railway crossing light and barrier
+- [x] Railway switch — `11-infrastructure/railway-switch.glb` — Rail turnout module
+- [x] Buffer stop — `11-infrastructure/buffer-stop.glb` — End-of-track buffer stop
+- [x] Level crossing signal — `11-infrastructure/level-crossing-signal.glb` — Railway crossing light and barrier
 - [x] Station platform — `11-infrastructure/station-platform.glb` — Raised railway platform segment
 - [ ] Railway catenary pole — `11-infrastructure/railway-catenary-pole.glb` — Overhead line pole for electrified tracks
 

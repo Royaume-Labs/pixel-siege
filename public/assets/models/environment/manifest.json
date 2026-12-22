@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 662,
+  "completed": 666,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 49,
+      "done": 53,
       "total": 154
     },
     {
@@ -8016,7 +8016,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Utilities and rail",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/radio-mast.glb",
       "source": "11-infrastructure/sources/radio-mast.bbmodel",
       "preview": "previews/11-infrastructure/radio-mast.png",
@@ -8040,7 +8040,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Utilities and rail",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/railway-switch.glb",
       "source": "11-infrastructure/sources/railway-switch.bbmodel",
       "preview": "previews/11-infrastructure/railway-switch.png",
@@ -8052,7 +8052,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Utilities and rail",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/buffer-stop.glb",
       "source": "11-infrastructure/sources/buffer-stop.bbmodel",
       "preview": "previews/11-infrastructure/buffer-stop.png",
@@ -8064,7 +8064,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Utilities and rail",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/level-crossing-signal.glb",
       "source": "11-infrastructure/sources/level-crossing-signal.bbmodel",
       "preview": "previews/11-infrastructure/level-crossing-signal.png",
