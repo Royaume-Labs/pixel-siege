@@ -38,7 +38,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | Category                                        | Done | Total | Progress |
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
-| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 25   | 51    | 49.0%    |
+| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 26   | 51    | 51.0%    |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 0    | 51    | 0.0%     |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
@@ -195,7 +195,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [ ] Restaurant building — `02-buildings-residential-civic/restaurant-building.glb` — Medium restaurant with large windows
 - [x] Bar building — `02-buildings-residential-civic/bar-building.glb` — Street bar with dark frontage
 - [x] Hotel building — `02-buildings-residential-civic/hotel-building.glb` — Multi-storey hotel for urban maps
-- [ ] Office building — `02-buildings-residential-civic/office-building.glb` — Mid-rise office block with glazed front
+- [x] Office building — `02-buildings-residential-civic/office-building.glb` — Mid-rise office block with glazed front
 - [ ] Office tower — `02-buildings-residential-civic/office-tower.glb` — High-rise office tower for city skylines
 - [ ] Bank building — `02-buildings-residential-civic/bank-building.glb` — Institutional bank building with columned front
 - [ ] School building — `02-buildings-residential-civic/school-building.glb` — Two-storey school with yard entrance
