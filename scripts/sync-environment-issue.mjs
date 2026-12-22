@@ -34,7 +34,7 @@ const CATALOGUE_PATH = join(ROOT, 'docs', 'environment-catalogue.md')
 const MODELS_DIR = join(ROOT, 'public', 'assets', 'models', 'environment')
 const MANIFEST_PATH = join(MODELS_DIR, 'manifest.json')
 const ISSUE_NUMBER = 111
-const REPO = 'Steellgold/pixel-siege'
+const REPO = 'Royaume-Labs/pixel-siege'
 // Previews are read from the production branch while the tracking PR is open,
 // like the texture catalogue issue does, so the dashboard shows them before
 // the merge.
