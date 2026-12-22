@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1026,
+  "completed": 1030,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 171,
+      "done": 175,
       "total": 211
     },
     {
@@ -12528,7 +12528,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/double-bed.glb",
       "source": "13-furniture/sources/double-bed.bbmodel",
       "preview": "previews/13-furniture/double-bed.png",
@@ -12540,7 +12540,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/queen-bed.glb",
       "source": "13-furniture/sources/queen-bed.bbmodel",
       "preview": "previews/13-furniture/queen-bed.png",
@@ -12552,7 +12552,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/four-poster-bed.glb",
       "source": "13-furniture/sources/four-poster-bed.bbmodel",
       "preview": "previews/13-furniture/four-poster-bed.png",
@@ -12564,7 +12564,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/bunk-bed-with-ladder.glb",
       "source": "13-furniture/sources/bunk-bed-with-ladder.bbmodel",
       "preview": "previews/13-furniture/bunk-bed-with-ladder.png",

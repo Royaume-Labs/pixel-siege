@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 171  | 211   | 81.0%    |
+| 13. FURNITURE                                   | 175  | 211   | 82.9%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1314,10 +1314,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Bedroom, laundry, children and office (extension)
 
-- [ ] Double bed — `13-furniture/double-bed.glb` — Standard double bed with headboard
-- [ ] Queen bed — `13-furniture/queen-bed.glb` — Large bed with frame
-- [ ] Four-poster bed — `13-furniture/four-poster-bed.glb` — Canopy bed
-- [ ] Bunk bed with ladder — `13-furniture/bunk-bed-with-ladder.glb` — Children or barracks bunk
+- [x] Double bed — `13-furniture/double-bed.glb` — Standard double bed with headboard
+- [x] Queen bed — `13-furniture/queen-bed.glb` — Large bed with frame
+- [x] Four-poster bed — `13-furniture/four-poster-bed.glb` — Canopy bed
+- [x] Bunk bed with ladder — `13-furniture/bunk-bed-with-ladder.glb` — Children or barracks bunk
 - [ ] Crib — `13-furniture/crib.glb` — Baby cot
 - [ ] Child bed — `13-furniture/child-bed.glb` — Small bed with rails
 - [ ] Nightstand — `13-furniture/nightstand.glb` — Bedside cabinet
