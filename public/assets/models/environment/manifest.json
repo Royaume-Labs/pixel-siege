@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 582,
+  "completed": 586,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 120,
+      "done": 124,
       "total": 154
     },
     {
@@ -7032,7 +7032,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/news-helicopter.glb",
       "source": "10-vehicles-civilian/sources/news-helicopter.bbmodel",
       "preview": "previews/10-vehicles-civilian/news-helicopter.png",
@@ -7044,7 +7044,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/rescue-helicopter.glb",
       "source": "10-vehicles-civilian/sources/rescue-helicopter.bbmodel",
       "preview": "previews/10-vehicles-civilian/rescue-helicopter.png",
@@ -7056,7 +7056,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/hot-air-balloon.glb",
       "source": "10-vehicles-civilian/sources/hot-air-balloon.bbmodel",
       "preview": "previews/10-vehicles-civilian/hot-air-balloon.png",
@@ -7068,7 +7068,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/blimp.glb",
       "source": "10-vehicles-civilian/sources/blimp.bbmodel",
       "preview": "previews/10-vehicles-civilian/blimp.png",

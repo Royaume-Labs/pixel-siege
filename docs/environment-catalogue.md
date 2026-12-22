@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 120  | 154   | 77.9%    |
+| 10. VEHICLES — CIVILIAN                         | 124  | 154   | 80.5%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -796,10 +796,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Light aircraft Cessna-style — `10-vehicles-civilian/light-aircraft-cessna-style.glb` — single-engine plane
 - [x] Crop duster — `10-vehicles-civilian/crop-duster.glb` — agricultural plane
 - [x] Civilian helicopter — `10-vehicles-civilian/civilian-helicopter.glb` — private helicopter
-- [ ] News helicopter — `10-vehicles-civilian/news-helicopter.glb` — media helicopter
-- [ ] Rescue helicopter — `10-vehicles-civilian/rescue-helicopter.glb` — medical helicopter
-- [ ] Hot air balloon — `10-vehicles-civilian/hot-air-balloon.glb` — passenger balloon
-- [ ] Blimp — `10-vehicles-civilian/blimp.glb` — advertising airship
+- [x] News helicopter — `10-vehicles-civilian/news-helicopter.glb` — media helicopter
+- [x] Rescue helicopter — `10-vehicles-civilian/rescue-helicopter.glb` — medical helicopter
+- [x] Hot air balloon — `10-vehicles-civilian/hot-air-balloon.glb` — passenger balloon
+- [x] Blimp — `10-vehicles-civilian/blimp.glb` — advertising airship
 - [ ] Hovercraft — `10-vehicles-civilian/hovercraft.glb` — amphibious passenger craft
 - [ ] Jet ski — `10-vehicles-civilian/jet-ski.glb` — personal watercraft
 - [ ] Speedboat — `10-vehicles-civilian/speedboat.glb` — fast leisure boat
