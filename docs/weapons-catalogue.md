@@ -666,7 +666,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Fuel tank handling and refuel animation verified
 - [ ] **28. Energy weapon** — `energy-weapon` — Energy weapon powered by rechargeable energy cells
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (119 cubes, 12 groups), 5 atlases 128x128 (slate-blue painted casing, steel rails and coils, brass accelerator coils and contacts, black polymer furniture, rubber ribs, cyan emissive plasma core windows and coil glows), materials rules, pulse rifle with glowing side core windows and charge-level gauge, four-brass-coil accelerator barrel with emissive coil glows, vented handguard with energy conduit, holo rear sight and winged front post, pronged emitter muzzle with cyan lens and bore, removable rechargeable energy cell (magazine group) with emissive charge windows and brass contacts swapped on the reload clip, plasma chamber spool (bolt) and charging handle cycled on fire, reload, inspect and equip clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview and materials json delivered; asset id and tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created
