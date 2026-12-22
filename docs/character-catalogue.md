@@ -765,8 +765,8 @@ rig, hands and attachment points are prepared for them.
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Torso rotation** — `anim-torso-rotation`
-  - [ ] Clip or additive torso rotation added on the spine bones
-  - [ ] Equipment follows the torso without clipping
+  - [x] Clip or additive torso rotation added on the spine bones
+  - [x] Equipment follows the torso without clipping
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Body tilt** — `anim-body-tilt`

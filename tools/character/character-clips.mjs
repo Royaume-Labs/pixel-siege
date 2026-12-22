@@ -538,6 +538,15 @@ const IMPACT_RECOVER = mergePose(
   { rot: fingerPose(0) },
 )
 
+/**
+ * Torso rotation: total yaw of the shoulder line each way, split between the
+ * `spine` and `chest` bones (lumbar yaw stays small, the chest carries most of
+ * the twist); `neck` and `head` counter-rotate so the gaze only turns by about
+ * a third of the chest. Only the upper body is keyed, so the clip can be
+ * layered additively on the locomotion and posture clips.
+ */
+const TORSO_ROTATION_TWIST = 38
+
 export const CHARACTER_ANIMATION_CLIPS = Object.freeze([
   // --- Idles -------------------------------------------------------------
   cyclicClip('anim-idle-standing', {
@@ -970,6 +979,36 @@ export const CHARACTER_ANIMATION_CLIPS = Object.freeze([
       ),
       { time: 0.5, pose: REST },
     ],
+  }),
+  // --- Torso rotation (batch 18) ----------------------------------------
+  cyclicClip('anim-torso-rotation', {
+    length: 3,
+    samples: 21,
+    sampler: (phase) => {
+      // `turn` is the yaw of the upper body: +1 turns the shoulders to the
+      // character's left at 0.75 s, -1 to the right at 2.25 s, 0 at the loop
+      // seams (rest pose).
+      const turn = Math.sin(phase * TAU)
+      // The arms trail the chest slightly; the offset is shifted so the loop
+      // seams (phase 0 and 1) stay on the rest pose.
+      const drag = Math.sin((phase - 0.04) * TAU) + Math.sin(0.04 * TAU)
+      const twist = TORSO_ROTATION_TWIST * turn
+      const reach = Math.abs(turn)
+      return pose({
+        spine: [0, twist * 0.42, 1.5 * turn],
+        chest: [0, twist * 0.58, 1 * turn],
+        shoulder_left: [0, 3 * turn, 0],
+        shoulder_right: [0, 3 * turn, 0],
+        neck: [0, -twist * 0.32, -1.2 * turn],
+        head: [0, -twist * 0.34, -1 * turn],
+        arm_upper_left: [0, -5 * drag, 0],
+        arm_upper_right: [0, -5 * drag, 0],
+        arm_lower_left: [4 * reach, 0, 0],
+        arm_lower_right: [4 * reach, 0, 0],
+        hand_left: [-2 * reach, 0, 0],
+        hand_right: [-2 * reach, 0, 0],
+      })
+    },
   }),
 ])
 

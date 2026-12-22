@@ -8,7 +8,7 @@
 //
 //   - the GLB loads through `AssetManager` -> `ModelLoader` -> `ModelFactory`
 //     (no console error, no failed request), both FPS and TPS rigs resolve
-//     their 78 bones, 6 region meshes and 76 clips (`character-base.glb`);
+//     their 78 bones, 6 region meshes and 77 clips (`character-base.glb`);
 //   - the clip API runs on the real GLB (`playClip`, `restart`, `stopClip`);
 //   - the third-person view at gameplay camera distance (4.9 m behind the
 //     shoulder, FOV 78) draws the model at the projected height, and its
@@ -56,7 +56,7 @@ const PREVIEW_PORT = 4174
 const MODEL_HEIGHT = 1.78
 const MODEL_SHOULDER_SPAN = 0.61
 const REQUIRED_BONES = 78
-const REQUIRED_CLIPS = 76
+const REQUIRED_CLIPS = 77
 const REQUIRED_REGIONS = 6
 
 const CHROMIUM_ARGS = [
