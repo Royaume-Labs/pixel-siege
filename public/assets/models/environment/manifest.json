@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 326,
+  "completed": 330,
   "categories": [
     {
       "code": "01",
@@ -43,7 +43,7 @@
       "code": "06",
       "name": "VEGETATION — GROUND COVER & PLANTS",
       "directory": "06-vegetation-ground-cover",
-      "done": 3,
+      "done": 7,
       "total": 35
     },
     {
@@ -3912,7 +3912,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Grasses and flowers",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/wildflower-patch.glb",
       "source": "06-vegetation-ground-cover/sources/wildflower-patch.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/wildflower-patch.png",
@@ -3924,7 +3924,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Grasses and flowers",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/daisy-cluster.glb",
       "source": "06-vegetation-ground-cover/sources/daisy-cluster.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/daisy-cluster.png",
@@ -3936,7 +3936,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Grasses and flowers",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/poppy-cluster.glb",
       "source": "06-vegetation-ground-cover/sources/poppy-cluster.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/poppy-cluster.png",
@@ -3948,7 +3948,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Grasses and flowers",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/sunflower-patch.glb",
       "source": "06-vegetation-ground-cover/sources/sunflower-patch.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/sunflower-patch.png",

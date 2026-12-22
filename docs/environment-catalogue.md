@@ -42,7 +42,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
-| 06. VEGETATION — GROUND COVER & PLANTS          | 3    | 35    | 8.6%     |
+| 06. VEGETATION — GROUND COVER & PLANTS          | 7    | 35    | 20.0%    |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
@@ -462,10 +462,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Grass clump — `06-vegetation-ground-cover/grass-clump.glb` — Small grass tuft for natural ground detail
 - [x] Tall grass clump — `06-vegetation-ground-cover/tall-grass-clump.glb` — Tall grass clump for fields and concealment
 - [x] Dry grass clump — `06-vegetation-ground-cover/dry-grass-clump.glb` — Dry grass tuft for arid ground
-- [ ] Wildflower patch — `06-vegetation-ground-cover/wildflower-patch.glb` — Mixed wildflower patch for meadows
-- [ ] Daisy cluster — `06-vegetation-ground-cover/daisy-cluster.glb` — Small daisy cluster for lawns
-- [ ] Poppy cluster — `06-vegetation-ground-cover/poppy-cluster.glb` — Red poppy cluster for fields and memorials
-- [ ] Sunflower patch — `06-vegetation-ground-cover/sunflower-patch.glb` — Sunflower patch for farm edges
+- [x] Wildflower patch — `06-vegetation-ground-cover/wildflower-patch.glb` — Mixed wildflower patch for meadows
+- [x] Daisy cluster — `06-vegetation-ground-cover/daisy-cluster.glb` — Small daisy cluster for lawns
+- [x] Poppy cluster — `06-vegetation-ground-cover/poppy-cluster.glb` — Red poppy cluster for fields and memorials
+- [x] Sunflower patch — `06-vegetation-ground-cover/sunflower-patch.glb` — Sunflower patch for farm edges
 - [ ] Thistle patch — `06-vegetation-ground-cover/thistle-patch.glb` — Prickly thistle patch for rough wasteland ground
 - [ ] Lavender patch — `06-vegetation-ground-cover/lavender-patch.glb` — Purple lavender clump for garden beds
 
