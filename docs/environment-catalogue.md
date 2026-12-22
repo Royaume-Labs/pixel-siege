@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 163  | 211   | 77.3%    |
+| 13. FURNITURE                                   | 167  | 211   | 79.1%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1303,10 +1303,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Dining table — `13-furniture/dining-table.glb` — Six-seat family table
 - [x] Round dining table — `13-furniture/round-dining-table.glb` — Round kitchen table
 - [x] Dining chair — `13-furniture/dining-chair.glb` — Upholstered or wooden dining chair
-- [ ] High chair — `13-furniture/high-chair.glb` — Baby feeding chair
-- [ ] Breakfast bar — `13-furniture/breakfast-bar.glb` — Raised counter with stools
-- [ ] Buffet cabinet — `13-furniture/buffet-cabinet.glb` — Dining room storage buffet
-- [ ] Cake stand — `13-furniture/cake-stand.glb` — Display stand for a cake
+- [x] High chair — `13-furniture/high-chair.glb` — Baby feeding chair
+- [x] Breakfast bar — `13-furniture/breakfast-bar.glb` — Raised counter with stools
+- [x] Buffet cabinet — `13-furniture/buffet-cabinet.glb` — Dining room storage buffet
+- [x] Cake stand — `13-furniture/cake-stand.glb` — Display stand for a cake
 - [ ] Trash drawer unit — `13-furniture/trash-drawer-unit.glb` — Pull-out kitchen bin
 - [ ] Kitchen trolley — `13-furniture/kitchen-trolley.glb` — Mobile serving cart
 - [ ] Water filter jug — `13-furniture/water-filter-jug.glb` — Table water pitcher

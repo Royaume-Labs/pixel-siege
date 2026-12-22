@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1018,
+  "completed": 1022,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 163,
+      "done": 167,
       "total": 211
     },
     {
@@ -12432,7 +12432,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/high-chair.glb",
       "source": "13-furniture/sources/high-chair.bbmodel",
       "preview": "previews/13-furniture/high-chair.png",
@@ -12444,7 +12444,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/breakfast-bar.glb",
       "source": "13-furniture/sources/breakfast-bar.bbmodel",
       "preview": "previews/13-furniture/breakfast-bar.png",
@@ -12456,7 +12456,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/buffet-cabinet.glb",
       "source": "13-furniture/sources/buffet-cabinet.bbmodel",
       "preview": "previews/13-furniture/buffet-cabinet.png",
@@ -12468,7 +12468,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/cake-stand.glb",
       "source": "13-furniture/sources/cake-stand.bbmodel",
       "preview": "previews/13-furniture/cake-stand.png",
