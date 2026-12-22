@@ -721,17 +721,17 @@ rig, hands and attachment points are prepared for them.
   - [ ] Transition in/out verified in game
 - [ ] **Forward roll** — `anim-roll-forward`
   - [ ] Clip created on the character rig in Blockbench
-  - [ ] Full 360° rotation with tuck verified, no limb break
+  - [x] Full 360° rotation with tuck verified, no limb break
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Backward roll** — `anim-roll-backward`
   - [ ] Clip created on the character rig in Blockbench
-  - [ ] Full 360° rotation with tuck verified, no limb break
+  - [x] Full 360° rotation with tuck verified, no limb break
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Roll recovery** — `anim-roll-recovery`
   - [ ] Clip created on the character rig in Blockbench
-  - [x] Return to standing verified
+  - [ ] Return to standing verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Fall forward** — `anim-fall-forward`

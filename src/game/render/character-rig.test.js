@@ -58,7 +58,7 @@ describe('CharacterRig', () => {
     expect(rig.hasClip('anim-slide-decelerate')).toBe(true)
     expect(rig.hasClip('anim-slide-exit')).toBe(true)
     expect(rig.hasClip('anim-roll-forward')).toBe(true)
-    expect(rig.hasClip('anim-roll-recovery')).toBe(true)
+    expect(rig.hasClip('anim-roll-backward')).toBe(true)
     expect(rig.hasClip('anim-slide-glide')).toBe(true)
     expect(rig.hasClip('anim-crouch-idle-to-strafe-left')).toBe(true)
 
