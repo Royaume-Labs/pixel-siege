@@ -34,7 +34,7 @@ the tracking issue shows it next to the preview, the name and the status.
 
 | Category                               | Done | Total | Progress |
 | -------------------------------------- | ---- | ----- | -------- |
-| 01. MODULAR ARCHITECTURE               | 42   | 66    | 63.6%    |
+| 01. MODULAR ARCHITECTURE               | 44   | 66    | 66.7%    |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 51    | 0.0%     |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 51    | 0.0%     |
 | 04. INTERIORS                          | 0    | 42    | 0.0%     |
@@ -112,8 +112,8 @@ the tracking issue shows it next to the preview, the name and the status.
 - [x] Skylight roof panel — `01-modular-architecture/skylight-roof-panel.glb` — Roof panel with a glazed skylight
 - [x] Roof access hatch — `01-modular-architecture/roof-access-hatch.glb` — Hatch giving access to flat rooftops
 - [x] Suspended ceiling tile — `01-modular-architecture/suspended-ceiling-tile.glb` — Dropped interior ceiling tile
-- [ ] Exposed ceiling beam — `01-modular-architecture/exposed-ceiling-beam.glb` — Structural ceiling beam segment
-- [ ] Wooden roof truss — `01-modular-architecture/wooden-roof-truss.glb` — Timber truss for pitched roof kits
+- [x] Exposed ceiling beam — `01-modular-architecture/exposed-ceiling-beam.glb` — Structural ceiling beam segment
+- [x] Wooden roof truss — `01-modular-architecture/wooden-roof-truss.glb` — Timber truss for pitched roof kits
 - [ ] Dormer window — `01-modular-architecture/dormer-window.glb` — Projecting roof dormer for pitched-roof houses
 
 ### Stairs and vertical circulation

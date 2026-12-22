@@ -2,13 +2,13 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 770,
-  "completed": 45,
+  "completed": 47,
   "categories": [
     {
       "code": "01",
       "name": "MODULAR ARCHITECTURE",
       "directory": "01-modular-architecture",
-      "done": 42,
+      "done": 44,
       "total": 66
     },
     {
@@ -642,7 +642,7 @@
       "category": "MODULAR ARCHITECTURE",
       "categoryCode": "01",
       "subcategory": "Roofs and ceilings",
-      "status": "todo",
+      "status": "done",
       "model": "01-modular-architecture/exposed-ceiling-beam.glb",
       "source": "01-modular-architecture/sources/exposed-ceiling-beam.bbmodel",
       "preview": "previews/01-modular-architecture/exposed-ceiling-beam.png",
@@ -654,7 +654,7 @@
       "category": "MODULAR ARCHITECTURE",
       "categoryCode": "01",
       "subcategory": "Roofs and ceilings",
-      "status": "todo",
+      "status": "done",
       "model": "01-modular-architecture/wooden-roof-truss.glb",
       "source": "01-modular-architecture/sources/wooden-roof-truss.bbmodel",
       "preview": "previews/01-modular-architecture/wooden-roof-truss.png",
