@@ -438,7 +438,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Pump action and shell loading animation verified
 - [ ] **10. Double-barrel shotgun** — `double-barrel-shotgun` — Break-open two-shot shotgun: heavy close-range burst, slow reload
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (106 cubes), 5 atlases, materials (blued steel, dark painted receiver, walnut furniture, red shells, emissive sights), side-by-side break-open double-barrel with rib, dual triggers, top-tang opening lever, chambered shells and extractor, side saddle, ejected red shell on the fire clips, break-open barrel and shell rotation on the reload, inspect and equip clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created

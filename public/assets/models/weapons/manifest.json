@@ -253,7 +253,7 @@
       "source": "public/assets/models/weapons/sources/shotgun.bbmodel",
       "textures": "public/assets/textures/weapons/shotgun/shotgun.png",
       "preview": "public/assets/models/weapons/previews/shotgun.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -265,12 +265,12 @@
       "slug": "double-barrel-shotgun",
       "section": "C",
       "role": "Break-open two-shot shotgun: heavy close-range burst, slow reload",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/double-barrel-shotgun.glb",
       "source": "public/assets/models/weapons/sources/double-barrel-shotgun.bbmodel",
       "textures": "public/assets/textures/weapons/double-barrel-shotgun/double-barrel-shotgun.png",
       "preview": "public/assets/models/weapons/previews/double-barrel-shotgun.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
