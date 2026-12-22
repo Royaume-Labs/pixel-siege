@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 682,
+  "completed": 686,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 69,
+      "done": 73,
       "total": 154
     },
     {
@@ -8280,7 +8280,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/road-with-cracks-tile.glb",
       "source": "11-infrastructure/sources/road-with-cracks-tile.bbmodel",
       "preview": "previews/11-infrastructure/road-with-cracks-tile.png",
@@ -8292,7 +8292,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/tram-track-road-tile.glb",
       "source": "11-infrastructure/sources/tram-track-road-tile.bbmodel",
       "preview": "previews/11-infrastructure/tram-track-road-tile.png",
@@ -8304,7 +8304,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/bus-lane-tile.glb",
       "source": "11-infrastructure/sources/bus-lane-tile.bbmodel",
       "preview": "previews/11-infrastructure/bus-lane-tile.png",
@@ -8316,7 +8316,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/bike-lane-tile.glb",
       "source": "11-infrastructure/sources/bike-lane-tile.bbmodel",
       "preview": "previews/11-infrastructure/bike-lane-tile.png",
