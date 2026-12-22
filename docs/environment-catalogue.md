@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 40   | 154   | 26.0%    |
+| 10. VEHICLES — CIVILIAN                         | 44   | 154   | 28.6%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -710,13 +710,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Two-wheelers
 
-- [ ] Motorcycle — `10-vehicles-civilian/motorcycle.glb` — Civilian road motorcycle
-- [ ] Bicycle — `10-vehicles-civilian/bicycle.glb` — Street bicycle
-- [ ] Scooter — `10-vehicles-civilian/scooter.glb` — Small urban scooter
+- [x] Motorcycle — `10-vehicles-civilian/motorcycle.glb` — Civilian road motorcycle
+- [x] Bicycle — `10-vehicles-civilian/bicycle.glb` — Street bicycle
+- [x] Scooter — `10-vehicles-civilian/scooter.glb` — Small urban scooter
 
 ### Watercraft
 
-- [ ] Rowboat — `10-vehicles-civilian/rowboat.glb` — Small wooden rowing boat
+- [x] Rowboat — `10-vehicles-civilian/rowboat.glb` — Small wooden rowing boat
 - [ ] Motorboat — `10-vehicles-civilian/motorboat.glb` — Small civilian motorboat
 - [ ] Fishing boat — `10-vehicles-civilian/fishing-boat.glb` — Small coastal fishing boat
 - [ ] Sailboat — `10-vehicles-civilian/sailboat.glb` — Small sailing boat
