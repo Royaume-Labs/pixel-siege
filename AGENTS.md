@@ -165,6 +165,10 @@ Tests run with Vitest (`npm test`) in a Node environment by default, because gam
 3. Avoid hardcoding UI text throughout gameplay systems: gameplay emits state and events, the UI owns the wording.
 4. Keep localization concerns separate from game logic.
 
+## Asset deliveries
+
+Every asset delivered in the Discord channel (weapon, character, texture, environment, animation) ships with its visual: attach the 256x256 px preview PNG or the editable Blockbench `.bbmodel` source to the message. Naming the files and the commit in text is not a delivery.
+
 ## Validation and git workflow
 
 Before considering a task complete, run `npm run lint`, `npm run format:check`, `npm test` and `npm run build`, and check that `legacy/` is unchanged (`git status legacy/`). Report what could not be verified.
