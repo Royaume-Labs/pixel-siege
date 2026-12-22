@@ -47,6 +47,7 @@ export const ASSET_IDS = Object.freeze({
   WEAPON_FLASHBANG: 'WEAPON_FLASHBANG',
   WEAPON_STICKY_BOMB: 'WEAPON_STICKY_BOMB',
   WEAPON_REMOTE_EXPLOSIVE: 'WEAPON_REMOTE_EXPLOSIVE',
+  WEAPON_TOILET_PAPER_ROLLER: 'WEAPON_TOILET_PAPER_ROLLER',
   WEAPON_ROTARY_GRENADE_LAUNCHER: 'WEAPON_ROTARY_GRENADE_LAUNCHER',
   WEAPON_MOLOTOV_COCKTAIL: 'WEAPON_MOLOTOV_COCKTAIL',
   WEAPON_SHURIKEN: 'WEAPON_SHURIKEN',
@@ -115,6 +116,8 @@ export const ASSET_PATHS = Object.freeze({
   [ASSET_IDS.WEAPON_FLASHBANG]: 'models/weapons/flashbang.glb',
   [ASSET_IDS.WEAPON_STICKY_BOMB]: 'models/weapons/sticky-bomb.glb',
   [ASSET_IDS.WEAPON_REMOTE_EXPLOSIVE]: 'models/weapons/remote-explosive.glb',
+  [ASSET_IDS.WEAPON_TOILET_PAPER_ROLLER]:
+    'models/weapons/toilet-paper-roller.glb',
   [ASSET_IDS.WEAPON_ROTARY_GRENADE_LAUNCHER]:
     'models/weapons/rotary-grenade-launcher.glb',
   [ASSET_IDS.WEAPON_MOLOTOV_COCKTAIL]: 'models/weapons/molotov-cocktail.glb',

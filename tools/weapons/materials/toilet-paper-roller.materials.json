@@ -1,0 +1,183 @@
+{
+  "weapon": "toilet-paper-roller",
+  "default": "painted-metal",
+  "rules": [
+    {
+      "material": "brass",
+      "cubes": [
+        "axle_nut_l",
+        "axle_nut_r",
+        "motor_cap_ring"
+      ]
+    },
+    {
+      "material": "cardboard",
+      "cubes": [
+        "roll_core_l",
+        "roll_core_r"
+      ]
+    },
+    {
+      "material": "emissive",
+      "cubes": [
+        "motor_led_l",
+        "motor_led_r"
+      ]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "axle_boss_l",
+        "axle_boss_r",
+        "axle_rod",
+        "battery_latch",
+        "chute_lip_floor",
+        "chute_lip_l",
+        "chute_lip_r",
+        "chute_lip_roof",
+        "drum_flange_l",
+        "drum_flange_r",
+        "gearbox_head_x",
+        "grip_lanyard",
+        "motor_cap",
+        "motor_fin_1",
+        "motor_fin_2",
+        "motor_fin_3",
+        "pump_handle_core",
+        "pump_handle_x",
+        "pump_handle_y",
+        "pump_rod",
+        "sight_front",
+        "tear_bar",
+        "tear_tooth_1",
+        "tear_tooth_2",
+        "tear_tooth_3",
+        "trigger_blade"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": [
+        "chassis_body_core",
+        "chassis_body_x",
+        "chassis_body_y",
+        "chassis_stripe_l",
+        "chassis_stripe_r",
+        "chute_floor",
+        "chute_roof",
+        "chute_wall_l",
+        "chute_wall_r",
+        "fork_arm_l_core",
+        "fork_arm_l_x",
+        "fork_arm_l_y",
+        "fork_arm_r_core",
+        "fork_arm_r_x",
+        "fork_arm_r_y",
+        "fork_bracket_l",
+        "fork_bracket_r",
+        "gearbox_head_core",
+        "gearbox_head_y",
+        "motor_body_core",
+        "motor_body_y",
+        "strut_l",
+        "strut_r",
+        "trigger_mark"
+      ]
+    },
+    {
+      "material": "paper",
+      "cubes": [
+        "gearbox_plate",
+        "roll_bottom",
+        "roll_label",
+        "roll_lower",
+        "roll_mid_core",
+        "roll_mid_x",
+        "roll_mid_y",
+        "roll_top",
+        "roll_upper",
+        "strip_feed",
+        "strip_out",
+        "strip_tip"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "battery_pack_core",
+        "battery_pack_x",
+        "battery_pack_y",
+        "chassis_panel_l",
+        "chassis_panel_r",
+        "foregrip_core",
+        "foregrip_y",
+        "grip_body_core",
+        "grip_body_y",
+        "grip_cap",
+        "guard_bottom",
+        "guard_front",
+        "guard_side_l",
+        "guard_side_r",
+        "motor_body_x",
+        "power_dial",
+        "pump_knob",
+        "sight_rear"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "drum_body_core",
+        "drum_body_x",
+        "drum_body_y",
+        "foregrip_rib_1",
+        "foregrip_rib_2",
+        "foregrip_rib_3",
+        "foregrip_x",
+        "grip_body_x",
+        "grip_rib_1",
+        "grip_rib_2",
+        "grip_rib_3"
+      ]
+    }
+  ],
+  "materials": {
+    "painted-metal": {
+      "metallic": 0.4,
+      "roughness": 0.55
+    },
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.86
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.94
+    },
+    "metal": {
+      "metallic": 0.86,
+      "roughness": 0.32
+    },
+    "brass": {
+      "metallic": 0.8,
+      "roughness": 0.42
+    },
+    "paper": {
+      "metallic": 0,
+      "roughness": 0.88
+    },
+    "cardboard": {
+      "metallic": 0,
+      "roughness": 0.94
+    },
+    "emissive": {
+      "metallic": 0,
+      "roughness": 0.35,
+      "emissive": [
+        1,
+        0.48,
+        0.14
+      ]
+    }
+  }
+}
