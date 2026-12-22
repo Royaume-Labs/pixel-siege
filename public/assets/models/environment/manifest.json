@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 778,
+  "completed": 782,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 11,
+      "done": 15,
       "total": 97
     },
     {
@@ -9444,7 +9444,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs and advertising",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/public-notice-board.glb",
       "source": "12-street-furniture-signage/sources/public-notice-board.bbmodel",
       "preview": "previews/12-street-furniture-signage/public-notice-board.png",
@@ -9456,7 +9456,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs and advertising",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/street-map-board.glb",
       "source": "12-street-furniture-signage/sources/street-map-board.bbmodel",
       "preview": "previews/12-street-furniture-signage/street-map-board.png",
@@ -9468,7 +9468,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs and advertising",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/information-terminal.glb",
       "source": "12-street-furniture-signage/sources/information-terminal.bbmodel",
       "preview": "previews/12-street-furniture-signage/information-terminal.png",
@@ -9480,7 +9480,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Street furniture",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/bus-shelter.glb",
       "source": "12-street-furniture-signage/sources/bus-shelter.bbmodel",
       "preview": "previews/12-street-furniture-signage/bus-shelter.png",

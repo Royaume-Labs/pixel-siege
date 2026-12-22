@@ -48,7 +48,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
-| 12. STREET FURNITURE & SIGNAGE                  | 11   | 97    | 11.3%    |
+| 12. STREET FURNITURE & SIGNAGE                  | 15   | 97    | 15.5%    |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
@@ -1022,13 +1022,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Billboard — `12-street-furniture-signage/billboard.glb` — Large advertising billboard frame and panel
 - [x] Poster board — `12-street-furniture-signage/poster-board.glb` — Wall-mounted advertising poster board
 - [x] Advertising column — `12-street-furniture-signage/advertising-column.glb` — Rounded advertising column
-- [ ] Public notice board — `12-street-furniture-signage/public-notice-board.glb` — Glazed notice board on posts
-- [ ] Street map board — `12-street-furniture-signage/street-map-board.glb` — Illuminated street map board
-- [ ] Information terminal — `12-street-furniture-signage/information-terminal.glb` — Free-standing public information terminal
+- [x] Public notice board — `12-street-furniture-signage/public-notice-board.glb` — Glazed notice board on posts
+- [x] Street map board — `12-street-furniture-signage/street-map-board.glb` — Illuminated street map board
+- [x] Information terminal — `12-street-furniture-signage/information-terminal.glb` — Free-standing public information terminal
 
 ### Street furniture
 
-- [ ] Bus shelter — `12-street-furniture-signage/bus-shelter.glb` — Glass passenger bus shelter
+- [x] Bus shelter — `12-street-furniture-signage/bus-shelter.glb` — Glass passenger bus shelter
 - [ ] Phone booth — `12-street-furniture-signage/phone-booth.glb` — Enclosed public telephone booth
 - [ ] Mailbox — `12-street-furniture-signage/mailbox.glb` — Public post mailbox
 - [ ] Fire hydrant — `12-street-furniture-signage/fire-hydrant.glb` — Street fire hydrant
