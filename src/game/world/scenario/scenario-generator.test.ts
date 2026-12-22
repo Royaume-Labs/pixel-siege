@@ -1,18 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { PLAYER_CONSTANTS } from '../../core/constants.js'
 import { World } from '../world.js'
-import { WORLD_HALF_EXTENT } from '../world-constants.js'
+import { GROUND_BASE, HALF_EXTENT } from './bounds.ts'
 import { DOOR_WIDTH } from './buildings.ts'
 import { SCENARIOS } from './catalog.ts'
 import { ScenarioGenerator } from './scenario-generator.ts'
 import { ROAD_LINKS, STEPS, cellKey } from './roads.ts'
-import { MAX_TERRAIN_HEIGHT, VERTEX_COUNT } from './terrain.ts'
+import { MAX_RELIEF, VERTEX_COUNT } from './terrain.ts'
 import type { Side, WorldLayout } from './types.ts'
 
 const generator = new ScenarioGenerator()
 /** `World` is still JavaScript: type the parts of it the tests read. */
 interface TestWorld {
   layout: WorldLayout
+  halfExtent: number
+  spawnManager: { isInsideBounds(x: number, z: number): boolean }
   spawn: { x: number; z: number }
   heightAt(x: number, z: number): number
   collideCircle(
@@ -87,10 +89,11 @@ describe('ScenarioGenerator', () => {
   it('keeps the relief bounded, walkable on roads and flat under buildings', () => {
     for (const world of worlds) {
       const { terrain, roads } = world.layout
-      for (const height of terrain.heights) {
-        expect(height).toBeGreaterThanOrEqual(0)
-        expect(height).toBeLessThanOrEqual(MAX_TERRAIN_HEIGHT)
-      }
+      // One assertion per world: 14 641 vertices each.
+      expect(Math.min(...terrain.heights)).toBeGreaterThanOrEqual(GROUND_BASE)
+      expect(Math.max(...terrain.heights)).toBeLessThanOrEqual(
+        GROUND_BASE + MAX_RELIEF,
+      )
       for (const road of roads) {
         for (let d = -4; d < 4; d += 1) {
           const step = Math.abs(
@@ -115,7 +118,7 @@ describe('ScenarioGenerator', () => {
         }
       }
     }
-    expect(VERTEX_COUNT).toBe(81)
+    expect(VERTEX_COUNT).toBe(121)
   })
 
   it('never overlaps two buildings or covers a road', () => {
@@ -129,7 +132,7 @@ describe('ScenarioGenerator', () => {
           maxz: Math.max(...s.colliders.map((c) => c.maxz)),
         }))
       boxes.forEach((a, index) => {
-        expect(Math.abs(a.minx)).toBeLessThan(WORLD_HALF_EXTENT)
+        expect(Math.abs(a.minx)).toBeLessThan(HALF_EXTENT)
         for (const b of boxes.slice(index + 1)) {
           const apart =
             a.maxx < b.minx ||
@@ -170,6 +173,15 @@ describe('ScenarioGenerator', () => {
       }
     }
     expect(doors).toBeGreaterThan(50)
+  })
+
+  it('uses the whole 240 m map', () => {
+    for (const seed of SEEDS.slice(0, 5)) {
+      const world = createWorld(seed)
+      expect(world.halfExtent).toBe(HALF_EXTENT)
+      expect(world.spawnManager.isInsideBounds(100, -100)).toBe(true)
+      expect(world.spawnManager.isInsideBounds(119, 0)).toBe(false)
+    }
   })
 
   it('puts the player on free road ground', () => {

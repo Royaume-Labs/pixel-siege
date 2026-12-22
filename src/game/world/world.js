@@ -10,6 +10,7 @@ import {
   DEFAULT_SPAWN,
   MAP_SIZE,
   STRUCTURE_CATEGORIES,
+  WORLD_HALF_EXTENT,
 } from './world-constants.js'
 
 /** Shared empty list returned when a lookup finds nothing. */
@@ -528,6 +529,7 @@ export class World {
         chestSpots: this.#chestSpots,
         keyLocations: this.#keyLocations,
         roads: this.#layout?.roads,
+        halfExtent: this.#layout?.halfExtent,
       })
     }
     return this.#minimap
@@ -547,6 +549,11 @@ export class World {
    */
   get layout() {
     return this.#layout
+  }
+
+  /** Half side of the playable square, in metres. */
+  get halfExtent() {
+    return this.#layout?.halfExtent ?? WORLD_HALF_EXTENT
   }
 
   /**
@@ -899,6 +906,7 @@ export class World {
       enemySpawnCandidates: this.#enemySpawnCandidates,
       chestSpots: this.#chestSpots,
       keyLocations: this.#keyLocations,
+      halfExtent: this.#layout?.halfExtent,
     })
     this.#minimap = null
     this.#generated = true

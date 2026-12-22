@@ -7,7 +7,7 @@ import {
   type Terrain,
 } from '../world/scenario/terrain.ts'
 import type { RoadPiece, Side, WorldLayout } from '../world/scenario/types.ts'
-import { WORLD_HALF_EXTENT } from '../world/world-constants.js'
+import { HALF_EXTENT } from '../world/scenario/bounds.ts'
 
 const ROAD_WIDTH = 5
 /** Lift of the road surface above the ground, against z-fighting. */
@@ -36,9 +36,9 @@ function terrainGeometry(terrain: Terrain, palette: readonly string[]) {
   for (let iz = 0; iz < VERTEX_COUNT; iz++) {
     for (let ix = 0; ix < VERTEX_COUNT; ix++) {
       positions.push(
-        ix * VERTEX_SPACING - WORLD_HALF_EXTENT,
+        ix * VERTEX_SPACING - HALF_EXTENT,
         terrain.vertex(ix, iz),
-        iz * VERTEX_SPACING - WORLD_HALF_EXTENT,
+        iz * VERTEX_SPACING - HALF_EXTENT,
       )
       const shade = shades[(ix * 7 + iz * 13 + ix * iz) % shades.length]
       colors.push(shade.r, shade.g, shade.b)

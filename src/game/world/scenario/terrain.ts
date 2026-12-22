@@ -1,14 +1,14 @@
 import { hashSeed } from '../../core/rng.js'
-import { WORLD_HALF_EXTENT } from '../world-constants.js'
+import { GROUND_BASE, HALF_EXTENT } from './bounds.ts'
 import { CELL_SIZE, STEPS, cellCentre, cellKey } from './roads.ts'
 import type { RoadPiece } from './types.ts'
 
 /** Distance between two terrain vertices, in metres. */
 export const VERTEX_SPACING = 2
 /** Vertices per side of the heightfield. */
-export const VERTEX_COUNT = (WORLD_HALF_EXTENT * 2) / VERTEX_SPACING + 1
-/** Highest point of the relief. Heights are never negative. */
-export const MAX_TERRAIN_HEIGHT = 4
+export const VERTEX_COUNT = (HALF_EXTENT * 2) / VERTEX_SPACING + 1
+/** Height of the relief above `GROUND_BASE`. */
+export const MAX_RELIEF = 4
 
 const SMOOTHING_PASSES = 6
 const VERTICES_PER_CELL = CELL_SIZE / VERTEX_SPACING
@@ -37,7 +37,7 @@ function noise(seed: string, x: number, z: number, scale: number): number {
 }
 
 const naturalHeight = (seed: string, x: number, z: number) =>
-  noise(seed, x, z, 40) * (MAX_TERRAIN_HEIGHT - 1) + noise(seed, x, z, 16)
+  GROUND_BASE + noise(seed, x, z, 40) * (MAX_RELIEF - 1) + noise(seed, x, z, 16)
 
 /** Gentle height of every road cell: the relief, averaged along the network. */
 export function roadHeights(
@@ -47,7 +47,7 @@ export function roadHeights(
   let heights = new Map(
     roads.map((road) => [
       cellKey(road.i, road.j),
-      noise(seed, road.x, road.z, 40) * (MAX_TERRAIN_HEIGHT - 1),
+      GROUND_BASE + noise(seed, road.x, road.z, 40) * (MAX_RELIEF - 1),
     ]),
   )
   for (let pass = 0; pass < SMOOTHING_PASSES; pass++) {
@@ -85,8 +85,8 @@ export class Terrain {
   heightAt(x: number, z: number): number {
     const last = VERTEX_COUNT - 1
     const clamp = (value: number) => Math.min(last, Math.max(0, value))
-    const u = clamp((x + WORLD_HALF_EXTENT) / VERTEX_SPACING)
-    const v = clamp((z + WORLD_HALF_EXTENT) / VERTEX_SPACING)
+    const u = clamp((x + HALF_EXTENT) / VERTEX_SPACING)
+    const v = clamp((z + HALF_EXTENT) / VERTEX_SPACING)
     const ix = Math.min(last - 1, Math.floor(u))
     const iz = Math.min(last - 1, Math.floor(v))
     const fx = u - ix
@@ -116,8 +116,7 @@ export function createTerrain(
   const field = new Float32Array(size)
   const sum = new Float32Array(size)
   const count = new Uint8Array(size)
-  const coordinate = (index: number) =>
-    -WORLD_HALF_EXTENT + index * VERTEX_SPACING
+  const coordinate = (index: number) => -HALF_EXTENT + index * VERTEX_SPACING
 
   for (let iz = 0; iz < VERTEX_COUNT; iz++) {
     for (let ix = 0; ix < VERTEX_COUNT; ix++) {
@@ -132,8 +131,10 @@ export function createTerrain(
   // Vertices shared by two road cells take their average: a ramp.
   for (const road of roads) {
     const height = heights.get(cellKey(road.i, road.j))!
-    const startX = (cellCentre(road.i) - CELL_SIZE / 2 + WORLD_HALF_EXTENT) / 2
-    const startZ = (cellCentre(road.j) - CELL_SIZE / 2 + WORLD_HALF_EXTENT) / 2
+    const startX =
+      (cellCentre(road.i) - CELL_SIZE / 2 + HALF_EXTENT) / VERTEX_SPACING
+    const startZ =
+      (cellCentre(road.j) - CELL_SIZE / 2 + HALF_EXTENT) / VERTEX_SPACING
     for (let dz = 0; dz <= VERTICES_PER_CELL; dz++) {
       for (let dx = 0; dx <= VERTICES_PER_CELL; dx++) {
         const index = (startZ + dz) * VERTEX_COUNT + startX + dx
@@ -149,8 +150,7 @@ export function createTerrain(
     fixed[index] = 1
   }
 
-  const toIndex = (value: number) =>
-    (value + WORLD_HALF_EXTENT) / VERTEX_SPACING
+  const toIndex = (value: number) => (value + HALF_EXTENT) / VERTEX_SPACING
   for (const pad of pads) {
     for (
       let iz = Math.floor(toIndex(pad.minz));

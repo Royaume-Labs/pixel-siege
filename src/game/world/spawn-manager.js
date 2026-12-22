@@ -81,8 +81,16 @@ function assertOrigin(origin) {
  * @param {number} [radius] Circle radius (legacy callers use `0.7` / `0.9` / `1.0`).
  * @returns {boolean}
  */
-export function isFreeSpot(colliders, x, z, radius = SPOT_RADIUS) {
-  if (!isInsideWorldBounds(x, z, FREE_SPOT_BOUND_MARGIN)) return false
+export function isFreeSpot(
+  colliders,
+  x,
+  z,
+  radius = SPOT_RADIUS,
+  halfExtent = undefined,
+) {
+  if (!isInsideWorldBounds(x, z, FREE_SPOT_BOUND_MARGIN, halfExtent)) {
+    return false
+  }
   for (let k = 0; k < colliders.length; k++) {
     const collider = colliders[k]
     if (!collider.alive || !collider.solid) continue
@@ -222,6 +230,7 @@ export class SpawnManager {
   #enemySpawnCandidates
   #chestSpots
   #keyLocations
+  #halfExtent
 
   /**
    * @param {object} [source]
@@ -238,7 +247,9 @@ export class SpawnManager {
     enemySpawnCandidates = [],
     chestSpots = [],
     keyLocations = [],
+    halfExtent = undefined,
   } = {}) {
+    this.#halfExtent = halfExtent
     this.#colliders = colliders
     this.#spawn = Object.freeze({ x: spawn.x, z: spawn.z })
     this.#enemySpawnCandidates = freezePoints(enemySpawnCandidates)
@@ -275,7 +286,7 @@ export class SpawnManager {
    * @returns {boolean}
    */
   isFreeSpot(x, z, radius = SPOT_RADIUS) {
-    return isFreeSpot(this.#colliders, x, z, radius)
+    return isFreeSpot(this.#colliders, x, z, radius, this.#halfExtent)
   }
 
   /**
@@ -311,6 +322,6 @@ export class SpawnManager {
    * @returns {boolean}
    */
   isInsideBounds(x, z, margin = FREE_SPOT_BOUND_MARGIN) {
-    return isInsideWorldBounds(x, z, margin)
+    return isInsideWorldBounds(x, z, margin, this.#halfExtent)
   }
 }

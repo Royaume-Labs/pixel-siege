@@ -1,11 +1,11 @@
 import type { SeededRandom } from '../../core/rng.js'
-import { WORLD_HALF_EXTENT } from '../world-constants.js'
+import { HALF_EXTENT } from './bounds.ts'
 import type { RoadPiece, RoadShape, Side } from './types.ts'
 
 /** Side of a layout cell in metres: one road piece. */
 export const CELL_SIZE = 8
 /** Cells per side of the map. */
-export const GRID_SIZE = (WORLD_HALF_EXTENT * 2) / CELL_SIZE
+export const GRID_SIZE = (HALF_EXTENT * 2) / CELL_SIZE
 
 export const ROAD_LINKS: Readonly<Record<Side, number>> = {
   n: 1,
@@ -24,7 +24,7 @@ export const STEPS: Readonly<Record<Side, readonly [number, number]>> = {
 const SIDES: readonly Side[] = ['n', 'e', 's', 'w']
 
 export const cellCentre = (index: number) =>
-  -WORLD_HALF_EXTENT + (index + 0.5) * CELL_SIZE
+  -HALF_EXTENT + (index + 0.5) * CELL_SIZE
 
 export const cellKey = (i: number, j: number) => j * GRID_SIZE + i
 
@@ -56,7 +56,7 @@ export function createRoads(rng: SeededRandom): RoadPiece[] {
   }
 
   let i = 1
-  let j = rng.int(7, GRID_SIZE - 8)
+  let j = rng.int(GRID_SIZE / 2 - 3, GRID_SIZE / 2 + 2)
   let bent = true
   while (i < GRID_SIZE - 2) {
     if (!bent && rng.chance(0.25)) {
@@ -98,14 +98,14 @@ export function createRoads(rng: SeededRandom): RoadPiece[] {
     }
   }
 
-  const streets = rng.int(7, 11)
+  const streets = rng.int(12, 18)
   for (let street = 0; street < streets; street++) {
     const start = rng.pick([...links.keys()])
     const horizontal = (links.get(start)! & 10) !== 0
     const side: Side = horizontal
       ? rng.pick<Side>(['n', 's'])
       : rng.pick<Side>(['e', 'w'])
-    grow(start, side, rng.int(3, 8))
+    grow(start, side, rng.int(3, 11))
   }
 
   return [...links.entries()].map(([key, mask]) => {

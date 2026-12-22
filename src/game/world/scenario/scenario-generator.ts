@@ -7,9 +7,9 @@ import {
   MAX_SEED_LENGTH,
   STRUCTURE_CATEGORIES,
   WORLD_BORDER,
-  WORLD_HALF_EXTENT,
 } from '../world-constants.js'
 import { resolveThemeId, themeForSeed } from '../world-generator.js'
+import { GROUND_BASE, HALF_EXTENT } from './bounds.ts'
 import { createBuildingColliders, localFrame } from './buildings.ts'
 import { BUILDING_SPECS, PROP_SIZES, SCENARIOS } from './catalog.ts'
 import {
@@ -20,7 +20,7 @@ import {
   cellKey,
   createRoads,
 } from './roads.ts'
-import { type Pad, createTerrain, roadHeights } from './terrain.ts'
+import { MAX_RELIEF, type Pad, createTerrain, roadHeights } from './terrain.ts'
 import type {
   BuildingSpec,
   Doorway,
@@ -132,8 +132,10 @@ function createRegistry() {
 }
 
 function borderColliders(): Collider[] {
-  const edge = WORLD_HALF_EXTENT + WORLD_BORDER.offset
-  const { thickness, height, length } = WORLD_BORDER
+  const edge = HALF_EXTENT + WORLD_BORDER.offset
+  const { thickness } = WORLD_BORDER
+  const length = HALF_EXTENT * 2 + 2.4
+  const height = GROUND_BASE + MAX_RELIEF + WORLD_BORDER.height
   return [
     [-edge, 0, thickness, length],
     [edge, 0, thickness, length],
@@ -186,7 +188,7 @@ export class ScenarioGenerator {
       lots.push(lot)
     }
     claim(BUILDING_SPECS[scenario.landmark], true)
-    const wanted = lotStream.int(8, 14)
+    const wanted = lotStream.int(18, 28)
     for (let index = 0; index < wanted; index++) {
       claim(BUILDING_SPECS[lotStream.pick([...scenario.buildings])], false)
     }
@@ -307,7 +309,14 @@ export class ScenarioGenerator {
       addProp('lamp', road.x + LAMP_OFFSET, road.z + LAMP_OFFSET)
     }
 
-    const layout: WorldLayout = { scenario, terrain, roads, doors }
+    const layout: WorldLayout = {
+      halfExtent: HALF_EXTENT,
+      groundBase: GROUND_BASE,
+      scenario,
+      terrain,
+      roads,
+      doors,
+    }
     const landmark = lots[0]
     return {
       seedStr,

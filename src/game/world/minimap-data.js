@@ -41,8 +41,8 @@ export const MINIMAP_COLORS = Object.freeze({
  * @param {number} value World coordinate in `[-WORLD_HALF_EXTENT, WORLD_HALF_EXTENT]`.
  * @returns {number} Pixel coordinate in `[0, MINIMAP_SIZE]`.
  */
-export function worldToMinimap(value) {
-  return ((value + WORLD_HALF_EXTENT) / (WORLD_HALF_EXTENT * 2)) * MINIMAP_SIZE
+export function worldToMinimap(value, halfExtent = WORLD_HALF_EXTENT) {
+  return ((value + halfExtent) / (halfExtent * 2)) * MINIMAP_SIZE
 }
 
 /**
@@ -51,8 +51,8 @@ export function worldToMinimap(value) {
  * @param {number} length
  * @returns {number}
  */
-export function minimapLength(length) {
-  return (length / (WORLD_HALF_EXTENT * 2)) * MINIMAP_SIZE
+export function minimapLength(length, halfExtent = WORLD_HALF_EXTENT) {
+  return (length / (halfExtent * 2)) * MINIMAP_SIZE
 }
 
 function footprintGroup(kind) {
@@ -61,8 +61,11 @@ function footprintGroup(kind) {
   return 'prop'
 }
 
-function freezePoint(x, z) {
-  return Object.freeze({ x: worldToMinimap(x), y: worldToMinimap(z) })
+function freezePoint(x, z, halfExtent) {
+  return Object.freeze({
+    x: worldToMinimap(x, halfExtent),
+    y: worldToMinimap(z, halfExtent),
+  })
 }
 
 /**
@@ -92,19 +95,22 @@ export function createMinimapData({
   chestSpots = [],
   keyLocations = [],
   roads = null,
+  halfExtent = WORLD_HALF_EXTENT,
 } = {}) {
+  const project = (value) => worldToMinimap(value, halfExtent)
+  const scale = (length) => minimapLength(length, halfExtent)
   const roadColor = theme?.road ?? null
   const roadWidthWorld = MINIMAP_ROAD_TILES * TILE_SIZE
-  const roadWidth = minimapLength(roadWidthWorld)
+  const roadWidth = scale(roadWidthWorld)
   const centre = MINIMAP_SIZE / 2
-  const plazaSize = minimapLength(MINIMAP_PLAZA_SIZE)
+  const plazaSize = scale(MINIMAP_PLAZA_SIZE)
 
   const cells = roads?.map((piece) =>
     Object.freeze({
-      x: worldToMinimap(piece.x - CELL_SIZE / 2),
-      y: worldToMinimap(piece.z - CELL_SIZE / 2),
-      width: minimapLength(CELL_SIZE),
-      height: minimapLength(CELL_SIZE),
+      x: project(piece.x - CELL_SIZE / 2),
+      y: project(piece.z - CELL_SIZE / 2),
+      width: scale(CELL_SIZE),
+      height: scale(CELL_SIZE),
     }),
   )
 
@@ -148,15 +154,12 @@ export function createMinimapData({
     if (!collider.alive) continue
     if (collider.kind === 'border') continue
     if (!collider.map) continue
-    const x = worldToMinimap(collider.minx)
-    const y = worldToMinimap(collider.minz)
-    const width = Math.max(
-      MINIMAP_MIN_FOOTPRINT_PX,
-      worldToMinimap(collider.maxx) - x,
-    )
+    const x = project(collider.minx)
+    const y = project(collider.minz)
+    const width = Math.max(MINIMAP_MIN_FOOTPRINT_PX, project(collider.maxx) - x)
     const height = Math.max(
       MINIMAP_MIN_FOOTPRINT_PX,
-      worldToMinimap(collider.maxz) - y,
+      project(collider.maxz) - y,
     )
     const group = footprintGroup(collider.kind)
     footprints.push(
@@ -175,30 +178,32 @@ export function createMinimapData({
 
   return Object.freeze({
     size: MINIMAP_SIZE,
-    halfExtent: WORLD_HALF_EXTENT,
+    halfExtent,
     background: MINIMAP_BACKGROUND,
     road,
     plaza,
     footprints: Object.freeze(footprints),
-    spawn: freezePoint(spawn.x, spawn.z),
+    spawn: freezePoint(spawn.x, spawn.z, halfExtent),
     keyLocations: Object.freeze(
       keyLocations.map((location) =>
         Object.freeze({
           id: location.id,
-          ...freezePoint(location.x, location.z),
+          ...freezePoint(location.x, location.z, halfExtent),
         }),
       ),
     ),
     chestSpots: Object.freeze(
       chestSpots.map((spot) =>
         Object.freeze({
-          ...freezePoint(spot.x, spot.z),
+          ...freezePoint(spot.x, spot.z, halfExtent),
           inside: spot.inside === true,
         }),
       ),
     ),
     enemySpawnCandidates: Object.freeze(
-      enemySpawnCandidates.map((point) => freezePoint(point.x, point.z)),
+      enemySpawnCandidates.map((point) =>
+        freezePoint(point.x, point.z, halfExtent),
+      ),
     ),
   })
 }

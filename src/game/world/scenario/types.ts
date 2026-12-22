@@ -77,6 +77,10 @@ export interface Doorway {
 }
 
 export interface WorldLayout {
+  /** Half side of the square map, in metres. */
+  halfExtent: number
+  /** Lowest natural ground height. */
+  groundBase: number
   scenario: ScenarioSpec
   terrain: Terrain
   roads: readonly RoadPiece[]
