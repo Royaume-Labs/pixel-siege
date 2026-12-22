@@ -579,7 +579,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Detachable magazine animation (remove, grab, insert) verified
 - [ ] **21. Semi-automatic pistol** — `semi-automatic-pistol` — Faster-cycling semi-automatic sidearm
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (82 cubes, 13 groups), 5 atlases 128x128 (burnt-bronze painted slide and compensator, dark steel, black polymer frame, rubber, brass, amber emissive fiber-optic sights), materials rules, compensated polymer-framed pistol with lightened slide, ported compensator, flared magwell, extended magazine with flared basepad, ejection port and extractor, ambidextrous safety, slide stop and mag release, rear racking blocks, slide cycled on the fire, reload, equip and inspect clips, magazine dropped and reseated on the reload clip, ejected brass casing on the fire clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and materials json delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created

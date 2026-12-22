@@ -452,12 +452,12 @@
       "slug": "semi-automatic-pistol",
       "section": "F",
       "role": "Faster-cycling semi-automatic sidearm",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/semi-automatic-pistol.glb",
       "source": "public/assets/models/weapons/sources/semi-automatic-pistol.bbmodel",
       "textures": "public/assets/textures/weapons/semi-automatic-pistol/semi-automatic-pistol.png",
       "preview": "public/assets/models/weapons/previews/semi-automatic-pistol.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
