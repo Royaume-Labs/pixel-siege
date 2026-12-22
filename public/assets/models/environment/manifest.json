@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 770,
+  "completed": 774,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 3,
+      "done": 7,
       "total": 97
     },
     {
@@ -9348,7 +9348,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Lighting and signals",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/traffic-light.glb",
       "source": "12-street-furniture-signage/sources/traffic-light.bbmodel",
       "preview": "previews/12-street-furniture-signage/traffic-light.png",
@@ -9360,7 +9360,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Lighting and signals",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/town-clock.glb",
       "source": "12-street-furniture-signage/sources/town-clock.bbmodel",
       "preview": "previews/12-street-furniture-signage/town-clock.png",
@@ -9372,7 +9372,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs and advertising",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/road-sign-post.glb",
       "source": "12-street-furniture-signage/sources/road-sign-post.bbmodel",
       "preview": "previews/12-street-furniture-signage/road-sign-post.png",
@@ -9384,7 +9384,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs and advertising",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/warning-sign.glb",
       "source": "12-street-furniture-signage/sources/warning-sign.bbmodel",
       "preview": "previews/12-street-furniture-signage/warning-sign.png",

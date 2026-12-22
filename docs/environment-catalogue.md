@@ -48,7 +48,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
-| 12. STREET FURNITURE & SIGNAGE                  | 3    | 97    | 3.1%     |
+| 12. STREET FURNITURE & SIGNAGE                  | 7    | 97    | 7.2%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
@@ -1011,13 +1011,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Streetlight — `12-street-furniture-signage/streetlight.glb` — Single-arm street lamp post
 - [x] Double streetlight — `12-street-furniture-signage/double-streetlight.glb` — Twin-arm street lamp post
 - [x] Decorative lamppost — `12-street-furniture-signage/decorative-lamppost.glb` — Ornate town lamppost
-- [ ] Traffic light — `12-street-furniture-signage/traffic-light.glb` — Three-aspect traffic signal post
-- [ ] Town clock — `12-street-furniture-signage/town-clock.glb` — Freestanding street clock
+- [x] Traffic light — `12-street-furniture-signage/traffic-light.glb` — Three-aspect traffic signal post
+- [x] Town clock — `12-street-furniture-signage/town-clock.glb` — Freestanding street clock
 
 ### Signs and advertising
 
-- [ ] Road sign post — `12-street-furniture-signage/road-sign-post.glb` — Metal post carrying road signs
-- [ ] Warning sign — `12-street-furniture-signage/warning-sign.glb` — Triangular warning sign panel
+- [x] Road sign post — `12-street-furniture-signage/road-sign-post.glb` — Metal post carrying road signs
+- [x] Warning sign — `12-street-furniture-signage/warning-sign.glb` — Triangular warning sign panel
 - [ ] Street direction sign — `12-street-furniture-signage/street-direction-sign.glb` — Blue direction sign panel on post
 - [ ] Billboard — `12-street-furniture-signage/billboard.glb` — Large advertising billboard frame and panel
 - [ ] Poster board — `12-street-furniture-signage/poster-board.glb` — Wall-mounted advertising poster board
