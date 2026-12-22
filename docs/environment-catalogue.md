@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 116  | 154   | 75.3%    |
+| 10. VEHICLES — CIVILIAN                         | 120  | 154   | 77.9%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -792,10 +792,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Airport fuel truck — `10-vehicles-civilian/airport-fuel-truck.glb` — aircraft refuelling truck
 - [x] Passenger airliner — `10-vehicles-civilian/passenger-airliner.glb` — commercial jet
 - [x] Regional turboprop — `10-vehicles-civilian/regional-turboprop.glb` — small passenger plane
-- [ ] Private jet — `10-vehicles-civilian/private-jet.glb` — business jet
-- [ ] Light aircraft Cessna-style — `10-vehicles-civilian/light-aircraft-cessna-style.glb` — single-engine plane
-- [ ] Crop duster — `10-vehicles-civilian/crop-duster.glb` — agricultural plane
-- [ ] Civilian helicopter — `10-vehicles-civilian/civilian-helicopter.glb` — private helicopter
+- [x] Private jet — `10-vehicles-civilian/private-jet.glb` — business jet
+- [x] Light aircraft Cessna-style — `10-vehicles-civilian/light-aircraft-cessna-style.glb` — single-engine plane
+- [x] Crop duster — `10-vehicles-civilian/crop-duster.glb` — agricultural plane
+- [x] Civilian helicopter — `10-vehicles-civilian/civilian-helicopter.glb` — private helicopter
 - [ ] News helicopter — `10-vehicles-civilian/news-helicopter.glb` — media helicopter
 - [ ] Rescue helicopter — `10-vehicles-civilian/rescue-helicopter.glb` — medical helicopter
 - [ ] Hot air balloon — `10-vehicles-civilian/hot-air-balloon.glb` — passenger balloon

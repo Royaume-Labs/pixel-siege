@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 578,
+  "completed": 582,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 116,
+      "done": 120,
       "total": 154
     },
     {
@@ -6984,7 +6984,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/private-jet.glb",
       "source": "10-vehicles-civilian/sources/private-jet.bbmodel",
       "preview": "previews/10-vehicles-civilian/private-jet.png",
@@ -6996,7 +6996,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/light-aircraft-cessna-style.glb",
       "source": "10-vehicles-civilian/sources/light-aircraft-cessna-style.bbmodel",
       "preview": "previews/10-vehicles-civilian/light-aircraft-cessna-style.png",
@@ -7008,7 +7008,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/crop-duster.glb",
       "source": "10-vehicles-civilian/sources/crop-duster.bbmodel",
       "preview": "previews/10-vehicles-civilian/crop-duster.png",
@@ -7020,7 +7020,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/civilian-helicopter.glb",
       "source": "10-vehicles-civilian/sources/civilian-helicopter.bbmodel",
       "preview": "previews/10-vehicles-civilian/civilian-helicopter.png",
