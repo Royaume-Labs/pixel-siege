@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 538,
+  "completed": 542,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 76,
+      "done": 80,
       "total": 154
     },
     {
@@ -6504,7 +6504,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/courier-van.glb",
       "source": "10-vehicles-civilian/sources/courier-van.bbmodel",
       "preview": "previews/10-vehicles-civilian/courier-van.png",
@@ -6516,7 +6516,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/mail-truck.glb",
       "source": "10-vehicles-civilian/sources/mail-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/mail-truck.png",
@@ -6528,7 +6528,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/limousine.glb",
       "source": "10-vehicles-civilian/sources/limousine.bbmodel",
       "preview": "previews/10-vehicles-civilian/limousine.png",
@@ -6540,7 +6540,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/hearse.glb",
       "source": "10-vehicles-civilian/sources/hearse.bbmodel",
       "preview": "previews/10-vehicles-civilian/hearse.png",

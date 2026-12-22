@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 76   | 154   | 49.4%    |
+| 10. VEHICLES — CIVILIAN                         | 80   | 154   | 51.9%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -752,10 +752,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Fire engine ladder truck — `10-vehicles-civilian/fire-engine-ladder-truck.glb` — aerial ladder fire truck
 - [x] Fire rescue van — `10-vehicles-civilian/fire-rescue-van.glb` — small rescue vehicle
 - [x] Airport fire truck — `10-vehicles-civilian/airport-fire-truck.glb` — large crash tender
-- [ ] Courier van — `10-vehicles-civilian/courier-van.glb` — parcel delivery van
-- [ ] Mail truck — `10-vehicles-civilian/mail-truck.glb` — postal delivery van
-- [ ] Limousine — `10-vehicles-civilian/limousine.glb` — stretch limousine
-- [ ] Hearse — `10-vehicles-civilian/hearse.glb` — funeral vehicle
+- [x] Courier van — `10-vehicles-civilian/courier-van.glb` — parcel delivery van
+- [x] Mail truck — `10-vehicles-civilian/mail-truck.glb` — postal delivery van
+- [x] Limousine — `10-vehicles-civilian/limousine.glb` — stretch limousine
+- [x] Hearse — `10-vehicles-civilian/hearse.glb` — funeral vehicle
 - [ ] Taxi minivan — `10-vehicles-civilian/taxi-minivan.glb` — large taxi
 - [ ] Pedicab — `10-vehicles-civilian/pedicab.glb` — cycle rickshaw
 - [ ] Golf cart — `10-vehicles-civilian/golf-cart.glb` — small electric cart
