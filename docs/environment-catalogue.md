@@ -40,7 +40,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
-| 04. INTERIORS                                   | 72   | 92    | 78.3%    |
+| 04. INTERIORS                                   | 76   | 92    | 82.6%    |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
@@ -367,13 +367,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Sauna shell — `04-interiors/sauna-shell.glb` — Wooden sauna room
 - [x] Elevator lobby shell — `04-interiors/elevator-lobby-shell.glb` — Landing in front of lifts
 - [x] Parking garage level shell — `04-interiors/parking-garage-level-shell.glb` — Underground car park level
-- [ ] Attic bedroom shell — `04-interiors/attic-bedroom-shell.glb` — Slanted-ceiling room
-- [ ] Staircase hall shell — `04-interiors/staircase-hall-shell.glb` — Large staircase entry hall
+- [x] Attic bedroom shell — `04-interiors/attic-bedroom-shell.glb` — Slanted-ceiling room
+- [x] Staircase hall shell — `04-interiors/staircase-hall-shell.glb` — Large staircase entry hall
 
 ### Corridors and circulation (extension)
 
-- [ ] Basement corridor segment — `04-interiors/basement-corridor-segment.glb` — Pipes and bare concrete corridor
-- [ ] Emergency exit corridor segment — `04-interiors/emergency-exit-corridor-segment.glb` — Lit exit route
+- [x] Basement corridor segment — `04-interiors/basement-corridor-segment.glb` — Pipes and bare concrete corridor
+- [x] Emergency exit corridor segment — `04-interiors/emergency-exit-corridor-segment.glb` — Lit exit route
 - [ ] Service corridor segment — `04-interiors/service-corridor-segment.glb` — Narrow back-of-house corridor
 
 ### Interior architecture pieces (extension)

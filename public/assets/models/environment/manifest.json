@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 262,
+  "completed": 266,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 72,
+      "done": 76,
       "total": 92
     },
     {
@@ -3144,7 +3144,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/attic-bedroom-shell.glb",
       "source": "04-interiors/sources/attic-bedroom-shell.bbmodel",
       "preview": "previews/04-interiors/attic-bedroom-shell.png",
@@ -3156,7 +3156,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/staircase-hall-shell.glb",
       "source": "04-interiors/sources/staircase-hall-shell.bbmodel",
       "preview": "previews/04-interiors/staircase-hall-shell.png",
@@ -3168,7 +3168,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Corridors and circulation (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/basement-corridor-segment.glb",
       "source": "04-interiors/sources/basement-corridor-segment.bbmodel",
       "preview": "previews/04-interiors/basement-corridor-segment.png",
@@ -3180,7 +3180,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Corridors and circulation (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/emergency-exit-corridor-segment.glb",
       "source": "04-interiors/sources/emergency-exit-corridor-segment.bbmodel",
       "preview": "previews/04-interiors/emergency-exit-corridor-segment.png",
