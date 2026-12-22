@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 938,
+  "completed": 942,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 83,
+      "done": 87,
       "total": 211
     },
     {
@@ -11472,7 +11472,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/laundry-hamper.glb",
       "source": "13-furniture/sources/laundry-hamper.bbmodel",
       "preview": "previews/13-furniture/laundry-hamper.png",
@@ -11484,7 +11484,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/bath-mat.glb",
       "source": "13-furniture/sources/bath-mat.bbmodel",
       "preview": "previews/13-furniture/bath-mat.png",
@@ -11496,7 +11496,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/bathroom-shelf-unit.glb",
       "source": "13-furniture/sources/bathroom-shelf-unit.bbmodel",
       "preview": "previews/13-furniture/bathroom-shelf-unit.png",
@@ -11508,7 +11508,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/toothbrush-cup-holder.glb",
       "source": "13-furniture/sources/toothbrush-cup-holder.bbmodel",
       "preview": "previews/13-furniture/toothbrush-cup-holder.png",

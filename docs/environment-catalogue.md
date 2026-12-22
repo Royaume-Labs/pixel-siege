@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 83   | 211   | 39.3%    |
+| 13. FURNITURE                                   | 87   | 211   | 41.2%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1217,10 +1217,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Paper towel dispenser — `13-furniture/paper-towel-dispenser.glb` — Wall dispenser for restrooms
 - [x] Hand dryer — `13-furniture/hand-dryer.glb` — Wall-mounted electric dryer
 - [x] Bathroom scale — `13-furniture/bathroom-scale.glb` — Floor scale
-- [ ] Laundry hamper — `13-furniture/laundry-hamper.glb` — Bathroom clothes basket
-- [ ] Bath mat — `13-furniture/bath-mat.glb` — Floor mat in front of tub
-- [ ] Bathroom shelf unit — `13-furniture/bathroom-shelf-unit.glb` — Narrow over-toilet shelf
-- [ ] Toothbrush cup holder — `13-furniture/toothbrush-cup-holder.glb` — Small counter prop
+- [x] Laundry hamper — `13-furniture/laundry-hamper.glb` — Bathroom clothes basket
+- [x] Bath mat — `13-furniture/bath-mat.glb` — Floor mat in front of tub
+- [x] Bathroom shelf unit — `13-furniture/bathroom-shelf-unit.glb` — Narrow over-toilet shelf
+- [x] Toothbrush cup holder — `13-furniture/toothbrush-cup-holder.glb` — Small counter prop
 - [ ] Bathroom trash can — `13-furniture/bathroom-trash-can.glb` — Small pedal bin
 - [ ] Sanitary bin — `13-furniture/sanitary-bin.glb` — Restroom hygiene bin
 - [ ] Mop bucket with wringer — `13-furniture/mop-bucket-with-wringer.glb` — Janitor cleaning cart item
