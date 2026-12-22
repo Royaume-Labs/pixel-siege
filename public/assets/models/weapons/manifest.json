@@ -763,7 +763,7 @@
       "source": "public/assets/models/weapons/sources/toilet-paper-launcher.bbmodel",
       "textures": "public/assets/textures/weapons/toilet-paper-launcher/toilet-paper-launcher.png",
       "preview": "public/assets/models/weapons/previews/toilet-paper-launcher.png",
-      "pullRequest": "WIP `agent/feat/weapon-toilet-paper-launcher`",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 4,
         "total": 13
