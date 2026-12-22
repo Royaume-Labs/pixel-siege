@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 19   | 211   | 9.0%     |
+| 13. FURNITURE                                   | 23   | 211   | 10.9%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1129,13 +1129,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Metal stool — `13-furniture/metal-stool.glb` — Simple workshop stool
 - [x] Bar stool — `13-furniture/bar-stool.glb` — Tall counter stool
 - [x] Sofa — `13-furniture/sofa.glb` — Three-seat upholstered sofa
-- [ ] Armchair — `13-furniture/armchair.glb` — Upholstered armchair
+- [x] Armchair — `13-furniture/armchair.glb` — Upholstered armchair
 
 ### Beds and storage
 
-- [ ] Bunk bed — `13-furniture/bunk-bed.glb` — Two-tier metal bunk bed
-- [ ] Single bed — `13-furniture/single-bed.glb` — Standard single bed frame
-- [ ] Medical bed — `13-furniture/medical-bed.glb` — Adjustable hospital bed
+- [x] Bunk bed — `13-furniture/bunk-bed.glb` — Two-tier metal bunk bed
+- [x] Single bed — `13-furniture/single-bed.glb` — Standard single bed frame
+- [x] Medical bed — `13-furniture/medical-bed.glb` — Adjustable hospital bed
 - [ ] Camp cot — `13-furniture/camp-cot.glb` — Folding canvas camp cot
 - [ ] Wardrobe — `13-furniture/wardrobe.glb` — Tall wooden wardrobe
 - [ ] Metal locker — `13-furniture/metal-locker.glb` — Steel locker with vents

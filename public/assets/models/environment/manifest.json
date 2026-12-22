@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 874,
+  "completed": 878,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 19,
+      "done": 23,
       "total": 211
     },
     {
@@ -10596,7 +10596,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Tables and seating",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/armchair.glb",
       "source": "13-furniture/sources/armchair.bbmodel",
       "preview": "previews/13-furniture/armchair.png",
@@ -10608,7 +10608,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Beds and storage",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/bunk-bed.glb",
       "source": "13-furniture/sources/bunk-bed.bbmodel",
       "preview": "previews/13-furniture/bunk-bed.png",
@@ -10620,7 +10620,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Beds and storage",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/single-bed.glb",
       "source": "13-furniture/sources/single-bed.bbmodel",
       "preview": "previews/13-furniture/single-bed.png",
@@ -10632,7 +10632,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Beds and storage",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/medical-bed.glb",
       "source": "13-furniture/sources/medical-bed.bbmodel",
       "preview": "previews/13-furniture/medical-bed.png",
