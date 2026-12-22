@@ -87,6 +87,9 @@ its own animations only.
   export, textures and attachment point.
 - Never build a full model per loadout combination and never build a monolithic
   character: body parts are designed to accept interchangeable equipment.
+- A paired or articulated asset (gloves, boots, sleeves) holds one group per
+  mount or rig bone it follows, named after it; `export-equipment-glb.mjs`
+  exports each as its own node.
 - Each asset declares its slot, its attachment point and its compatibility
   constraints. Two assets must never occupy the same space without a declared
   rule.

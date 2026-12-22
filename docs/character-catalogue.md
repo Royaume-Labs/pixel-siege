@@ -4,7 +4,7 @@ Canonical production checklist of the modular character system of Pixel Siege
 3D. It is mirrored in the GitHub character production issue and follows
 `docs/character-production-rules.md`.
 
-Progress: **10 / 86 assets and 0 / 53 animations produced**, 80 / 962 checklist items ticked.
+Progress: **81 / 86 assets and 0 / 53 animations produced**, 370 / 962 checklist items ticked.
 
 A top-level item is ticked only when every applicable sub-item is ticked. A
 non-applicable sub-item is marked `N/A` with a justification, never ticked.
@@ -106,6 +106,14 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 > verification stays open for the same runtime reason. See
 > `docs/character-beanie.md`.
 
+> Status 2026-12-22: the remaining equipment of sections 2 to 14 is modelled
+> (71 assets documented in this pass, `strap-on` excluded on purpose):
+> Blockbench source, `.glb`, textures, preview and `docs/character-<slug>.md`
+> for each. Paired and articulated assets follow several rig bones
+> (`export-equipment-glb.mjs`). Slot registration in `src/`, in-game
+> verification, the propeller spin clip and the compatibility items with a
+> recorded overlap stay open.
+
 ### 1. Character foundation
 
 - [ ] **Character base** — `character-base`
@@ -171,17 +179,17 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
   - [x] Compatibility with the base head and helmets verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Shemagh** — `shemagh`
-  - [ ] Blockbench model created and editable source saved (`shemagh.bbmodel`)
-  - [ ] Geometry and art direction verified (wrapped cloth scarf around the neck and lower face, folds)
-  - [ ] Textures created, UVs checked, materials applied
+  - [x] Blockbench model created and editable source saved (`shemagh.bbmodel`)
+  - [x] Geometry and art direction verified (wrapped cloth scarf around the neck and lower face, folds)
+  - [x] Textures created, UVs checked, materials applied
   - [ ] Pivot and attachment point configured on the neck and head bones
   - [ ] Compatibility with the base head, helmets and face elements verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Neck gaiter** — `neck-gaiter`
-  - [ ] Blockbench model created and editable source saved (`neck-gaiter.bbmodel`)
+  - [x] Blockbench model created and editable source saved (`neck-gaiter.bbmodel`)
   - [ ] Geometry and art direction verified (fabric tube around the neck, can be pulled up over the mouth)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the neck bone
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the neck bone
   - [ ] Compatibility with the base head, helmets, shemagh and collars verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [x] **Night vision goggles** — `night-vision-goggles`
@@ -230,271 +238,271 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
   - [x] Compatibility with the base head verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Field hat** — `field-hat`
-  - [ ] Blockbench model created and editable source saved (`field-hat.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the head bone
-  - [ ] Compatibility with the base head verified (no clipping)
+  - [x] Blockbench model created and editable source saved (`field-hat.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the head bone
+  - [x] Compatibility with the base head verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Baby bonnet with propeller** — `baby-bonnet-propeller`
-  - [ ] Blockbench model created and editable source saved (`baby-bonnet-propeller.bbmodel`)
-  - [ ] Geometry and art direction verified, propeller on its own bone
-  - [ ] Textures created, UVs checked, materials applied
+  - [x] Blockbench model created and editable source saved (`baby-bonnet-propeller.bbmodel`)
+  - [x] Geometry and art direction verified, propeller on its own bone
+  - [x] Textures created, UVs checked, materials applied
   - [ ] Propeller spin animation created and verified
-  - [ ] Pivot and attachment point configured on the head bone, added without touching the base model
+  - [x] Pivot and attachment point configured on the head bone, added without touching the base model
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Beret** — `beret`
-  - [ ] Blockbench model created and editable source saved (`beret.bbmodel`)
-  - [ ] Geometry and art direction verified (wool beret for parade uniforms)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the head bone
-  - [ ] Compatibility with the base head verified (no clipping)
+  - [x] Blockbench model created and editable source saved (`beret.bbmodel`)
+  - [x] Geometry and art direction verified (wool beret for parade uniforms)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the head bone
+  - [x] Compatibility with the base head verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Bandana** — `bandana`
-  - [ ] Blockbench model created and editable source saved (`bandana.bbmodel`)
-  - [ ] Geometry and art direction verified (knotted cloth headband for casual or guerrilla loadouts)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the head bone
-  - [ ] Compatibility with the base head verified (no clipping)
+  - [x] Blockbench model created and editable source saved (`bandana.bbmodel`)
+  - [x] Geometry and art direction verified (knotted cloth headband for casual or guerrilla loadouts)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the head bone
+  - [x] Compatibility with the base head verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Ushanka** — `ushanka`
-  - [ ] Blockbench model created and editable source saved (`ushanka.bbmodel`)
-  - [ ] Geometry and art direction verified (fur-lined winter hat with ear flaps)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the head bone
-  - [ ] Compatibility with the base head verified (no clipping)
+  - [x] Blockbench model created and editable source saved (`ushanka.bbmodel`)
+  - [x] Geometry and art direction verified (fur-lined winter hat with ear flaps)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the head bone
+  - [x] Compatibility with the base head verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Helmet cover** — `helmet-cover`
-  - [ ] Blockbench model created and editable source saved (`helmet-cover.bbmodel`)
-  - [ ] Geometry and art direction verified (camouflage fabric cover over the helmet, texture variants only)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the head bone, over the helmet
+  - [x] Blockbench model created and editable source saved (`helmet-cover.bbmodel`)
+  - [x] Geometry and art direction verified (camouflage fabric cover over the helmet, texture variants only)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the head bone, over the helmet
   - [ ] Compatibility with the military and tactical helmets verified (no clipping), variant textures swap on the same model
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Traffic cone hat** — `traffic-cone-hat`
-  - [ ] Blockbench model created and editable source saved (`traffic-cone-hat.bbmodel`)
-  - [ ] Geometry and art direction verified (traffic cone worn on the head (humour accessory))
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the head bone, added without touching the base model
-  - [ ] Compatibility with the base head verified (no clipping)
+  - [x] Blockbench model created and editable source saved (`traffic-cone-hat.bbmodel`)
+  - [x] Geometry and art direction verified (traffic cone worn on the head (humour accessory))
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the head bone, added without touching the base model
+  - [x] Compatibility with the base head verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 
 ### 4. Torso clothing
 
 - [ ] **T-shirt** — `t-shirt`
-  - [ ] Blockbench model created and editable source saved (`t-shirt.bbmodel`)
-  - [ ] Geometry and art direction verified (fabric, folds, no toy look)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the torso bones
+  - [x] Blockbench model created and editable source saved (`t-shirt.bbmodel`)
+  - [x] Geometry and art direction verified (fabric, folds, no toy look)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the torso bones
   - [ ] Compatibility with the base body verified: no body parts crossing the cloth
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Combat shirt** — `combat-shirt`
-  - [ ] Blockbench model created and editable source saved (`combat-shirt.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the torso bones
+  - [x] Blockbench model created and editable source saved (`combat-shirt.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the torso bones
   - [ ] Compatibility with the base body and vests verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Field jacket** — `field-jacket`
-  - [ ] Blockbench model created and editable source saved (`field-jacket.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the torso bones
+  - [x] Blockbench model created and editable source saved (`field-jacket.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the torso bones
   - [ ] Compatibility with the base body and vests verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Tactical jacket** — `tactical-jacket`
-  - [ ] Blockbench model created and editable source saved (`tactical-jacket.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the torso bones
+  - [x] Blockbench model created and editable source saved (`tactical-jacket.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the torso bones
   - [ ] Compatibility with the base body and vests verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Hoodie** — `hoodie`
-  - [ ] Blockbench model created and editable source saved (`hoodie.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the torso bones
+  - [x] Blockbench model created and editable source saved (`hoodie.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the torso bones
   - [ ] Compatibility with the base body, head accessories and vests verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Rain poncho** — `rain-poncho`
-  - [ ] Blockbench model created and editable source saved (`rain-poncho.bbmodel`)
-  - [ ] Geometry and art direction verified (waterproof hooded poncho over the torso and shoulders)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the torso bones
+  - [x] Blockbench model created and editable source saved (`rain-poncho.bbmodel`)
+  - [x] Geometry and art direction verified (waterproof hooded poncho over the torso and shoulders)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the torso bones
   - [ ] Compatibility with the base body and back equipment verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Thermal sweater** — `thermal-sweater`
-  - [ ] Blockbench model created and editable source saved (`thermal-sweater.bbmodel`)
-  - [ ] Geometry and art direction verified (thick knitted sweater for cold weather)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the torso bones
+  - [x] Blockbench model created and editable source saved (`thermal-sweater.bbmodel`)
+  - [x] Geometry and art direction verified (thick knitted sweater for cold weather)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the torso bones
   - [ ] Compatibility with the base body and vests verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 
 ### 5. Vests and protections
 
 - [ ] **Plate carrier** — `plate-carrier`
-  - [ ] Blockbench model created and editable source saved (`plate-carrier.bbmodel`)
-  - [ ] Geometry and art direction verified (nylon, MOLLE webbing, straps, pouches)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the torso, accessory mounts exposed
+  - [x] Blockbench model created and editable source saved (`plate-carrier.bbmodel`)
+  - [x] Geometry and art direction verified (nylon, MOLLE webbing, straps, pouches)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the torso, accessory mounts exposed
   - [ ] Compatibility with torso clothing verified (no cloth crossing the vest)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Ballistic vest** — `ballistic-vest`
-  - [ ] Blockbench model created and editable source saved (`ballistic-vest.bbmodel`)
-  - [ ] Geometry and art direction verified (ballistic panels, fabric cover)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the torso
+  - [x] Blockbench model created and editable source saved (`ballistic-vest.bbmodel`)
+  - [x] Geometry and art direction verified (ballistic panels, fabric cover)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the torso
   - [ ] Compatibility with torso clothing verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Chest rig** — `chest-rig`
-  - [ ] Blockbench model created and editable source saved (`chest-rig.bbmodel`)
-  - [ ] Geometry and art direction verified (harness, magazine pouches)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the torso, accessory mounts exposed
+  - [x] Blockbench model created and editable source saved (`chest-rig.bbmodel`)
+  - [x] Geometry and art direction verified (harness, magazine pouches)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the torso, accessory mounts exposed
   - [ ] Compatibility with torso clothing verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Back protection plate** — `back-plate`
-  - [ ] Blockbench model created and editable source saved (`back-plate.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the torso
+  - [x] Blockbench model created and editable source saved (`back-plate.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the torso
   - [ ] Compatibility with torso clothing, vests and backpacks verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Shoulder pads** — `shoulder-pads`
-  - [ ] Blockbench model created and editable source saved (`shoulder-pads.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the shoulder bones
+  - [x] Blockbench model created and editable source saved (`shoulder-pads.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the shoulder bones
   - [ ] Compatibility with torso clothing and vests verified, arms move without stiffening
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Groin and abdominal protector** — `groin-protector`
-  - [ ] Blockbench model created and editable source saved (`groin-protector.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the pelvis bone
+  - [x] Blockbench model created and editable source saved (`groin-protector.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the pelvis bone
   - [ ] Compatibility with torso clothing and vests verified, no clipping when crouching or sliding
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Neck protector** — `neck-protector`
-  - [ ] Blockbench model created and editable source saved (`neck-protector.bbmodel`)
-  - [ ] Geometry and art direction verified (throat and collar protection attached to the vest or plate carrier)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the vest or plate carrier mount
+  - [x] Blockbench model created and editable source saved (`neck-protector.bbmodel`)
+  - [x] Geometry and art direction verified (throat and collar protection attached to the vest or plate carrier)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the vest or plate carrier mount
   - [ ] Compatibility with the vest, plate carrier and torso clothing verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Side plates** — `side-plates`
-  - [ ] Blockbench model created and editable source saved (`side-plates.bbmodel`)
-  - [ ] Geometry and art direction verified (ballistic side plates on the sides of the plate carrier)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the plate carrier mount
+  - [x] Blockbench model created and editable source saved (`side-plates.bbmodel`)
+  - [x] Geometry and art direction verified (ballistic side plates on the sides of the plate carrier)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the plate carrier mount
   - [ ] Compatibility with the plate carrier, torso clothing and arms verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 
 ### 6. Arms and arm equipment
 
 - [ ] **Forearm guards** — `forearm-guards`
-  - [ ] Blockbench model created and editable source saved (`forearm-guards.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the forearm bones
+  - [x] Blockbench model created and editable source saved (`forearm-guards.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the forearm bones
   - [ ] Compatibility with torso clothing sleeves and gloves verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Elbow pads** — `elbow-pads`
-  - [ ] Blockbench model created and editable source saved (`elbow-pads.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the arm bones
+  - [x] Blockbench model created and editable source saved (`elbow-pads.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the arm bones
   - [ ] Compatibility with torso clothing sleeves verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Armband** — `armband`
-  - [ ] Blockbench model created and editable source saved (`armband.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the arm bone
+  - [x] Blockbench model created and editable source saved (`armband.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the arm bone
   - [ ] Compatibility with torso clothing sleeves verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Tactical watch** — `tactical-watch`
-  - [ ] Blockbench model created and editable source saved (`tactical-watch.bbmodel`)
-  - [ ] Geometry and art direction verified (rugged watch on the wrist, visible in FPS view)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the forearm bone
+  - [x] Blockbench model created and editable source saved (`tactical-watch.bbmodel`)
+  - [x] Geometry and art direction verified (rugged watch on the wrist, visible in FPS view)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the forearm bone
   - [ ] Compatibility with the sleeves, gloves and FPS arm framing verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Paracord bracelet** — `paracord-bracelet`
-  - [ ] Blockbench model created and editable source saved (`paracord-bracelet.bbmodel`)
-  - [ ] Geometry and art direction verified (braided cord bracelet on the wrist)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the forearm bone
+  - [x] Blockbench model created and editable source saved (`paracord-bracelet.bbmodel`)
+  - [x] Geometry and art direction verified (braided cord bracelet on the wrist)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the forearm bone
   - [ ] Compatibility with the sleeves, gloves and FPS arm framing verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 
 ### 7. Gloves
 
 - [ ] **Tactical gloves** — `tactical-gloves`
-  - [ ] Blockbench model created and editable source saved (`tactical-gloves.bbmodel`)
-  - [ ] Geometry and art direction verified, fingers compatible with the finger rig
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the hand bones
+  - [x] Blockbench model created and editable source saved (`tactical-gloves.bbmodel`)
+  - [x] Geometry and art direction verified, fingers compatible with the finger rig
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the hand bones
   - [ ] Compatibility with forearm equipment and FPS arm framing verified
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Hard-knuckle gloves** — `hard-knuckle-gloves`
-  - [ ] Blockbench model created and editable source saved (`hard-knuckle-gloves.bbmodel`)
-  - [ ] Geometry and art direction verified (reinforced knuckles, polymer and fabric distinct)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the hand bones
+  - [x] Blockbench model created and editable source saved (`hard-knuckle-gloves.bbmodel`)
+  - [x] Geometry and art direction verified (reinforced knuckles, polymer and fabric distinct)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the hand bones
   - [ ] Compatibility with forearm equipment and FPS arm framing verified
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Fingerless gloves** — `fingerless-gloves`
-  - [ ] Blockbench model created and editable source saved (`fingerless-gloves.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the hand bones
+  - [x] Blockbench model created and editable source saved (`fingerless-gloves.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the hand bones
   - [ ] Compatibility with forearm equipment and FPS arm framing verified
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Winter gloves** — `winter-gloves`
-  - [ ] Blockbench model created and editable source saved (`winter-gloves.bbmodel`)
-  - [ ] Geometry and art direction verified (thick insulated gloves, fingers compatible with the finger rig)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the hand bones
+  - [x] Blockbench model created and editable source saved (`winter-gloves.bbmodel`)
+  - [x] Geometry and art direction verified (thick insulated gloves, fingers compatible with the finger rig)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the hand bones
   - [ ] Compatibility with the forearm equipment and FPS arm framing verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 
 ### 8. Belts and accessories
 
 - [ ] **Tactical belt** — `tactical-belt`
-  - [ ] Blockbench model created and editable source saved (`tactical-belt.bbmodel`)
-  - [ ] Geometry and art direction verified (webbing, buckle, attachment loops)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the pelvis bone, accessory mounts exposed
-  - [ ] Compatibility with torso clothing and pants verified (no clipping)
+  - [x] Blockbench model created and editable source saved (`tactical-belt.bbmodel`)
+  - [x] Geometry and art direction verified (webbing, buckle, attachment loops)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the pelvis bone, accessory mounts exposed
+  - [x] Compatibility with torso clothing and pants verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Holster** — `holster`
-  - [ ] Blockbench model created and editable source saved (`holster.bbmodel`)
-  - [ ] Geometry and art direction verified (cosmetic attachment, no weapon produced)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the belt mount
+  - [x] Blockbench model created and editable source saved (`holster.bbmodel`)
+  - [x] Geometry and art direction verified (cosmetic attachment, no weapon produced)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the belt mount
   - [ ] Compatibility with the belt and thigh verified, no clipping while running or crouching
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Magazine pouches** — `magazine-pouches`
-  - [ ] Blockbench model created and editable source saved (`magazine-pouches.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the belt or vest mounts
+  - [x] Blockbench model created and editable source saved (`magazine-pouches.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the belt or vest mounts
   - [ ] Compatibility with belt, vest and torso clothing verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Utility pouch** — `utility-pouch`
-  - [ ] Blockbench model created and editable source saved (`utility-pouch.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the belt or vest mounts
+  - [x] Blockbench model created and editable source saved (`utility-pouch.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the belt or vest mounts
   - [ ] Compatibility with belt, vest and torso clothing verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Decorative grenade** — `decorative-grenade`
-  - [ ] Blockbench model created and editable source saved (`decorative-grenade.bbmodel`)
-  - [ ] Geometry and art direction verified (cosmetic accessory, no throw animation)
-  - [ ] Textures created, UVs checked, materials applied (metal and polymer distinct)
-  - [ ] Pivot and attachment point configured on the belt or vest mounts
-  - [ ] Compatibility with belt, vest and torso clothing verified (no clipping)
+  - [x] Blockbench model created and editable source saved (`decorative-grenade.bbmodel`)
+  - [x] Geometry and art direction verified (cosmetic accessory, no throw animation)
+  - [x] Textures created, UVs checked, materials applied (metal and polymer distinct)
+  - [x] Pivot and attachment point configured on the belt or vest mounts
+  - [x] Compatibility with belt, vest and torso clothing verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Strap-on harness** — `strap-on`
   - [ ] Blockbench model created and editable source saved (`strap-on.bbmodel`)
@@ -504,253 +512,253 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
   - [ ] Compatibility with torso clothing, pants and the other belt accessories verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Dump pouch** — `dump-pouch`
-  - [ ] Blockbench model created and editable source saved (`dump-pouch.bbmodel`)
-  - [ ] Geometry and art direction verified (foldable pouch on the belt for empty magazines)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the belt mount
+  - [x] Blockbench model created and editable source saved (`dump-pouch.bbmodel`)
+  - [x] Geometry and art direction verified (foldable pouch on the belt for empty magazines)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the belt mount
   - [ ] Compatibility with the belt, torso clothing and thigh verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Knife sheath** — `knife-sheath`
-  - [ ] Blockbench model created and editable source saved (`knife-sheath.bbmodel`)
-  - [ ] Geometry and art direction verified (decorative sheath on the belt, vest or thigh, no blade produced)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the belt, vest or thigh mount
+  - [x] Blockbench model created and editable source saved (`knife-sheath.bbmodel`)
+  - [x] Geometry and art direction verified (decorative sheath on the belt, vest or thigh, no blade produced)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the belt, vest or thigh mount
   - [ ] Compatibility with the belt, vest, pants and thigh verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Carabiners** — `carabiners`
-  - [ ] Blockbench model created and editable source saved (`carabiners.bbmodel`)
-  - [ ] Geometry and art direction verified (metal carabiners clipped to the belt and vest loops)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the belt and vest loops
+  - [x] Blockbench model created and editable source saved (`carabiners.bbmodel`)
+  - [x] Geometry and art direction verified (metal carabiners clipped to the belt and vest loops)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the belt and vest loops
   - [ ] Compatibility with the belt, vest and torso clothing verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 
 ### 9. Tactical gear and accessories
 
 - [ ] **Radio unit** — `radio-unit`
-  - [ ] Blockbench model created and editable source saved (`radio-unit.bbmodel`)
-  - [ ] Geometry and art direction verified (unit, antenna, cable)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the vest or shoulder mounts
+  - [x] Blockbench model created and editable source saved (`radio-unit.bbmodel`)
+  - [x] Geometry and art direction verified (unit, antenna, cable)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the vest or shoulder mounts
   - [ ] Compatibility with the vest and torso clothing verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Canteen** — `canteen`
-  - [ ] Blockbench model created and editable source saved (`canteen.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the belt or back mounts
+  - [x] Blockbench model created and editable source saved (`canteen.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the belt or back mounts
   - [ ] Compatibility with belt, vest and backpacks verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Tourniquet pouch** — `tourniquet-pouch`
-  - [ ] Blockbench model created and editable source saved (`tourniquet-pouch.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the belt or vest mounts
+  - [x] Blockbench model created and editable source saved (`tourniquet-pouch.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the belt or vest mounts
   - [ ] Compatibility with belt, vest and torso clothing verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Binoculars** — `binoculars`
-  - [ ] Blockbench model created and editable source saved (`binoculars.bbmodel`)
-  - [ ] Geometry and art direction verified (small binoculars hanging on the chest or hip, decorative)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the chest or belt mount
+  - [x] Blockbench model created and editable source saved (`binoculars.bbmodel`)
+  - [x] Geometry and art direction verified (small binoculars hanging on the chest or hip, decorative)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the chest or belt mount
   - [ ] Compatibility with the vest, belt and torso clothing verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Dog tags** — `dog-tags`
-  - [ ] Blockbench model created and editable source saved (`dog-tags.bbmodel`)
-  - [ ] Geometry and art direction verified (metal identification tags on a chain around the neck)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the neck bone
+  - [x] Blockbench model created and editable source saved (`dog-tags.bbmodel`)
+  - [x] Geometry and art direction verified (metal identification tags on a chain around the neck)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the neck bone
   - [ ] Compatibility with the torso clothing, vests and shemagh verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **ID holder** — `id-holder`
-  - [ ] Blockbench model created and editable source saved (`id-holder.bbmodel`)
-  - [ ] Geometry and art direction verified (flat waterproof card holder on the forearm, vest or belt)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the forearm, vest or belt mount
+  - [x] Blockbench model created and editable source saved (`id-holder.bbmodel`)
+  - [x] Geometry and art direction verified (flat waterproof card holder on the forearm, vest or belt)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the forearm, vest or belt mount
   - [ ] Compatibility with the sleeves, vest and belt verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 
 ### 10. Pants and leg clothing
 
 - [ ] **Combat pants** — `combat-pants`
-  - [ ] Blockbench model created and editable source saved (`combat-pants.bbmodel`)
-  - [ ] Geometry and art direction verified (cargo pockets, reinforcement, folds)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the pelvis and leg bones
+  - [x] Blockbench model created and editable source saved (`combat-pants.bbmodel`)
+  - [x] Geometry and art direction verified (cargo pockets, reinforcement, folds)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the pelvis and leg bones
   - [ ] Compatibility with the base legs and knee pads verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Cargo pants** — `cargo-pants`
-  - [ ] Blockbench model created and editable source saved (`cargo-pants.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the pelvis and leg bones
+  - [x] Blockbench model created and editable source saved (`cargo-pants.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the pelvis and leg bones
   - [ ] Compatibility with the base legs and knee pads verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Combat shorts** — `combat-shorts`
-  - [ ] Blockbench model created and editable source saved (`combat-shorts.bbmodel`)
-  - [ ] Geometry and art direction verified (cargo shorts for heat and casual loadouts)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the pelvis and leg bones
-  - [ ] Compatibility with the base legs and knee pads verified (no clipping)
+  - [x] Blockbench model created and editable source saved (`combat-shorts.bbmodel`)
+  - [x] Geometry and art direction verified (cargo shorts for heat and casual loadouts)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the pelvis and leg bones
+  - [x] Compatibility with the base legs and knee pads verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 
 ### 11. Knee and leg protections
 
 - [ ] **Knee pads** — `knee-pads`
-  - [ ] Blockbench model created and editable source saved (`knee-pads.bbmodel`)
-  - [ ] Geometry and art direction verified (hard shell, straps)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the knee bones
+  - [x] Blockbench model created and editable source saved (`knee-pads.bbmodel`)
+  - [x] Geometry and art direction verified (hard shell, straps)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the knee bones
   - [ ] Compatibility with pants verified, no clipping when crouching, sliding or kneeling
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Shin guards** — `shin-guards`
-  - [ ] Blockbench model created and editable source saved (`shin-guards.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the calf bones
+  - [x] Blockbench model created and editable source saved (`shin-guards.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the calf bones
   - [ ] Compatibility with pants and boots verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Thigh protection pads** — `thigh-pads`
-  - [ ] Blockbench model created and editable source saved (`thigh-pads.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the thigh bones
+  - [x] Blockbench model created and editable source saved (`thigh-pads.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the thigh bones
   - [ ] Compatibility with pants and holster verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Gaiters** — `gaiters`
-  - [ ] Blockbench model created and editable source saved (`gaiters.bbmodel`)
-  - [ ] Geometry and art direction verified (cloth gaiters over the lower leg and top of the boot)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the calf bones
+  - [x] Blockbench model created and editable source saved (`gaiters.bbmodel`)
+  - [x] Geometry and art direction verified (cloth gaiters over the lower leg and top of the boot)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the calf bones
   - [ ] Compatibility with the pants and boots verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 
 ### 12. Footwear
 
 - [ ] **Combat boots** — `combat-boots`
-  - [ ] Blockbench model created and editable source saved (`combat-boots.bbmodel`)
-  - [ ] Geometry and art direction verified (sole, laces, leather and rubber distinct)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot aligned on the foot bones and sole on `y = 0`
+  - [x] Blockbench model created and editable source saved (`combat-boots.bbmodel`)
+  - [x] Geometry and art direction verified (sole, laces, leather and rubber distinct)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot aligned on the foot bones and sole on `y = 0`
   - [ ] Compatibility with pants and gait animations verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Tactical sneakers** — `tactical-sneakers`
-  - [ ] Blockbench model created and editable source saved (`tactical-sneakers.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot aligned on the foot bones and sole on `y = 0`
+  - [x] Blockbench model created and editable source saved (`tactical-sneakers.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot aligned on the foot bones and sole on `y = 0`
   - [ ] Compatibility with pants and gait animations verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Light shoes** — `light-shoes`
-  - [ ] Blockbench model created and editable source saved (`light-shoes.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot aligned on the foot bones and sole on `y = 0`
+  - [x] Blockbench model created and editable source saved (`light-shoes.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot aligned on the foot bones and sole on `y = 0`
   - [ ] Compatibility with pants and gait animations verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Winter boots** — `winter-boots`
-  - [ ] Blockbench model created and editable source saved (`winter-boots.bbmodel`)
-  - [ ] Geometry and art direction verified (tall insulated boots with fur trim)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot aligned on the foot bones and sole on `y = 0`
+  - [x] Blockbench model created and editable source saved (`winter-boots.bbmodel`)
+  - [x] Geometry and art direction verified (tall insulated boots with fur trim)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot aligned on the foot bones and sole on `y = 0`
   - [ ] Compatibility with the pants, gaiters and gait animations verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Flip-flops** — `flip-flops`
-  - [ ] Blockbench model created and editable source saved (`flip-flops.bbmodel`)
-  - [ ] Geometry and art direction verified (beach sandals (humour accessory))
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot aligned on the foot bones and sole on `y = 0`
+  - [x] Blockbench model created and editable source saved (`flip-flops.bbmodel`)
+  - [x] Geometry and art direction verified (beach sandals (humour accessory))
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot aligned on the foot bones and sole on `y = 0`
   - [ ] Compatibility with the pants and gait animations verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 
 ### 13. Backpacks and back equipment
 
 - [ ] **Assault backpack** — `assault-backpack`
-  - [ ] Blockbench model created and editable source saved (`assault-backpack.bbmodel`)
-  - [ ] Geometry and art direction verified (nylon, straps, pouches, buckles)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the torso back bone
+  - [x] Blockbench model created and editable source saved (`assault-backpack.bbmodel`)
+  - [x] Geometry and art direction verified (nylon, straps, pouches, buckles)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the torso back bone
   - [ ] Compatibility with vests and torso clothing verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Hydration pack** — `hydration-pack`
-  - [ ] Blockbench model created and editable source saved (`hydration-pack.bbmodel`)
-  - [ ] Geometry and art direction verified (reservoir, tube, straps)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the torso back bone
+  - [x] Blockbench model created and editable source saved (`hydration-pack.bbmodel`)
+  - [x] Geometry and art direction verified (reservoir, tube, straps)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the torso back bone
   - [ ] Compatibility with vests and torso clothing verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Radio backpack** — `radio-backpack`
-  - [ ] Blockbench model created and editable source saved (`radio-backpack.bbmodel`)
-  - [ ] Geometry and art direction verified (radio frame, antenna, cables)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the torso back bone
+  - [x] Blockbench model created and editable source saved (`radio-backpack.bbmodel`)
+  - [x] Geometry and art direction verified (radio frame, antenna, cables)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the torso back bone
   - [ ] Compatibility with vests and torso clothing verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Bedroll** — `bedroll`
-  - [ ] Blockbench model created and editable source saved (`bedroll.bbmodel`)
-  - [ ] Geometry and art direction verified (rolled tarp, straps)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the back or backpack mount
+  - [x] Blockbench model created and editable source saved (`bedroll.bbmodel`)
+  - [x] Geometry and art direction verified (rolled tarp, straps)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the back or backpack mount
   - [ ] Compatibility with vests, clothing and backpacks verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Patrol pack** — `patrol-pack`
-  - [ ] Blockbench model created and editable source saved (`patrol-pack.bbmodel`)
-  - [ ] Geometry and art direction verified (small flat pack on the back)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the torso back bone
+  - [x] Blockbench model created and editable source saved (`patrol-pack.bbmodel`)
+  - [x] Geometry and art direction verified (small flat pack on the back)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the torso back bone
   - [ ] Compatibility with the vests, torso clothing and back plate verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Folding shovel** — `folding-shovel`
-  - [ ] Blockbench model created and editable source saved (`folding-shovel.bbmodel`)
-  - [ ] Geometry and art direction verified (entrenching tool strapped on the back or pack, decorative)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the back or backpack mount
+  - [x] Blockbench model created and editable source saved (`folding-shovel.bbmodel`)
+  - [x] Geometry and art direction verified (entrenching tool strapped on the back or pack, decorative)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the back or backpack mount
   - [ ] Compatibility with the vests, backpacks and back plate verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 
 ### 14. Patches and decorative elements
 
 - [ ] **Unit patch** — `unit-patch`
-  - [ ] Blockbench model created and editable source saved (`unit-patch.bbmodel`)
-  - [ ] Geometry and art direction verified (cloth patch, readable pixel emblem)
-  - [ ] Textures created, UVs checked, materials applied
+  - [x] Blockbench model created and editable source saved (`unit-patch.bbmodel`)
+  - [x] Geometry and art direction verified (cloth patch, readable pixel emblem)
+  - [x] Textures created, UVs checked, materials applied
   - [ ] Patch slots defined and exposed on clothing and vests
-  - [ ] Removable and replaceable without touching the host model
+  - [x] Removable and replaceable without touching the host model
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Flag patch** — `flag-patch`
-  - [ ] Blockbench model created and editable source saved (`flag-patch.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
+  - [x] Blockbench model created and editable source saved (`flag-patch.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
   - [ ] Patch slots defined and exposed on clothing and vests
-  - [ ] Removable and replaceable without touching the host model
+  - [x] Removable and replaceable without touching the host model
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Custom logo patch** — `custom-logo-patch`
-  - [ ] Blockbench model created and editable source saved (`custom-logo-patch.bbmodel`)
-  - [ ] Geometry and art direction verified, configurable emblem texture
-  - [ ] Textures created, UVs checked, materials applied
+  - [x] Blockbench model created and editable source saved (`custom-logo-patch.bbmodel`)
+  - [x] Geometry and art direction verified, configurable emblem texture
+  - [x] Textures created, UVs checked, materials applied
   - [ ] Patch slots defined and exposed on clothing and vests
   - [ ] Variant texture swap verified without duplicating the model
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Reflective band** — `reflective-band`
-  - [ ] Blockbench model created and editable source saved (`reflective-band.bbmodel`)
-  - [ ] Geometry and art direction verified (reflective material distinct)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on arm and leg mounts
+  - [x] Blockbench model created and editable source saved (`reflective-band.bbmodel`)
+  - [x] Geometry and art direction verified (reflective material distinct)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on arm and leg mounts
   - [ ] Compatibility with clothing and equipment verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Rank chevron** — `rank-chevron`
-  - [ ] Blockbench model created and editable source saved (`rank-chevron.bbmodel`)
-  - [ ] Geometry and art direction verified (cloth rank insignia, readable pixel chevrons)
-  - [ ] Textures created, UVs checked, materials applied
+  - [x] Blockbench model created and editable source saved (`rank-chevron.bbmodel`)
+  - [x] Geometry and art direction verified (cloth rank insignia, readable pixel chevrons)
+  - [x] Textures created, UVs checked, materials applied
   - [ ] Patch slots defined and exposed on the sleeve, chest and vests
-  - [ ] Removable and replaceable without touching the host model
+  - [x] Removable and replaceable without touching the host model
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Name tape** — `name-tape`
-  - [ ] Blockbench model created and editable source saved (`name-tape.bbmodel`)
-  - [ ] Geometry and art direction verified (rectangular name strip, readable pixel lettering)
-  - [ ] Textures created, UVs checked, materials applied
+  - [x] Blockbench model created and editable source saved (`name-tape.bbmodel`)
+  - [x] Geometry and art direction verified (rectangular name strip, readable pixel lettering)
+  - [x] Textures created, UVs checked, materials applied
   - [ ] Patch slots defined and exposed on the chest and vests
-  - [ ] Removable and replaceable without touching the host model
+  - [x] Removable and replaceable without touching the host model
   - [ ] Registered in the slot system, FPS and TPS tested in game
 
 ### 15. Textures and materials
