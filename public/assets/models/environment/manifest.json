@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 678,
+  "completed": 682,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 65,
+      "done": 69,
       "total": 154
     },
     {
@@ -8232,7 +8232,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/gravel-road-tile.glb",
       "source": "11-infrastructure/sources/gravel-road-tile.bbmodel",
       "preview": "previews/11-infrastructure/gravel-road-tile.png",
@@ -8244,7 +8244,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/muddy-road-tile.glb",
       "source": "11-infrastructure/sources/muddy-road-tile.bbmodel",
       "preview": "previews/11-infrastructure/muddy-road-tile.png",
@@ -8256,7 +8256,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/snow-covered-road-tile.glb",
       "source": "11-infrastructure/sources/snow-covered-road-tile.bbmodel",
       "preview": "previews/11-infrastructure/snow-covered-road-tile.png",
@@ -8268,7 +8268,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/road-with-potholes-tile.glb",
       "source": "11-infrastructure/sources/road-with-potholes-tile.bbmodel",
       "preview": "previews/11-infrastructure/road-with-potholes-tile.png",

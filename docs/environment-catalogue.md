@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 65   | 154   | 42.2%    |
+| 11. INFRASTRUCTURE                              | 69   | 154   | 44.8%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -913,10 +913,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Rumble strip — `11-infrastructure/rumble-strip.glb` — road edge warning grooves
 - [x] Road shoulder tile — `11-infrastructure/road-shoulder-tile.glb` — emergency lane
 - [x] Cobblestone road tile — `11-infrastructure/cobblestone-road-tile.glb` — old town paving
-- [ ] Gravel road tile — `11-infrastructure/gravel-road-tile.glb` — unpaved track
-- [ ] Muddy road tile — `11-infrastructure/muddy-road-tile.glb` — wet dirt track
-- [ ] Snow-covered road tile — `11-infrastructure/snow-covered-road-tile.glb` — winter road
-- [ ] Road with potholes tile — `11-infrastructure/road-with-potholes-tile.glb` — damaged asphalt
+- [x] Gravel road tile — `11-infrastructure/gravel-road-tile.glb` — unpaved track
+- [x] Muddy road tile — `11-infrastructure/muddy-road-tile.glb` — wet dirt track
+- [x] Snow-covered road tile — `11-infrastructure/snow-covered-road-tile.glb` — winter road
+- [x] Road with potholes tile — `11-infrastructure/road-with-potholes-tile.glb` — damaged asphalt
 - [ ] Road with cracks tile — `11-infrastructure/road-with-cracks-tile.glb` — aged asphalt
 - [ ] Tram track road tile — `11-infrastructure/tram-track-road-tile.glb` — road with embedded rails
 - [ ] Bus lane tile — `11-infrastructure/bus-lane-tile.glb` — painted lane
