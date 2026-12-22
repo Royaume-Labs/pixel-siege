@@ -707,12 +707,12 @@
       "slug": "sticky-bomb",
       "section": "I",
       "role": "Thrown bomb that sticks to what it touches, then explodes",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/sticky-bomb.glb",
       "source": "public/assets/models/weapons/sources/sticky-bomb.bbmodel",
       "textures": "public/assets/textures/weapons/sticky-bomb/sticky-bomb.png",
       "preview": "public/assets/models/weapons/previews/sticky-bomb.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
