@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 730,
+  "completed": 734,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 117,
+      "done": 121,
       "total": 154
     },
     {
@@ -8868,7 +8868,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/wind-farm-foundation.glb",
       "source": "11-infrastructure/sources/wind-farm-foundation.bbmodel",
       "preview": "previews/11-infrastructure/wind-farm-foundation.png",
@@ -8880,7 +8880,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/telephone-exchange-cabinet.glb",
       "source": "11-infrastructure/sources/telephone-exchange-cabinet.bbmodel",
       "preview": "previews/11-infrastructure/telephone-exchange-cabinet.png",
@@ -8892,7 +8892,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/fibre-junction-box.glb",
       "source": "11-infrastructure/sources/fibre-junction-box.bbmodel",
       "preview": "previews/11-infrastructure/fibre-junction-box.png",
@@ -8904,7 +8904,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/cell-tower.glb",
       "source": "11-infrastructure/sources/cell-tower.bbmodel",
       "preview": "previews/11-infrastructure/cell-tower.png",

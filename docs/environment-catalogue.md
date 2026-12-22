@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 117  | 154   | 76.0%    |
+| 11. INFRASTRUCTURE                              | 121  | 154   | 78.6%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -966,10 +966,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Underground cable hatch — `11-infrastructure/underground-cable-hatch.glb` — access cover
 - [x] Electric substation fence — `11-infrastructure/electric-substation-fence.glb` — protective fence
 - [x] Solar farm panel row — `11-infrastructure/solar-farm-panel-row.glb` — ground solar row
-- [ ] Wind farm foundation — `11-infrastructure/wind-farm-foundation.glb` — turbine base
-- [ ] Telephone exchange cabinet — `11-infrastructure/telephone-exchange-cabinet.glb` — telecom street box
-- [ ] Fibre junction box — `11-infrastructure/fibre-junction-box.glb` — network cabinet
-- [ ] Cell tower — `11-infrastructure/cell-tower.glb` — mobile network mast
+- [x] Wind farm foundation — `11-infrastructure/wind-farm-foundation.glb` — turbine base
+- [x] Telephone exchange cabinet — `11-infrastructure/telephone-exchange-cabinet.glb` — telecom street box
+- [x] Fibre junction box — `11-infrastructure/fibre-junction-box.glb` — network cabinet
+- [x] Cell tower — `11-infrastructure/cell-tower.glb` — mobile network mast
 - [ ] Satellite dish large — `11-infrastructure/satellite-dish-large.glb` — communication antenna
 - [ ] Radio telescope — `11-infrastructure/radio-telescope.glb` — large scientific dish
 - [ ] Water pumping station — `11-infrastructure/water-pumping-station.glb` — small pump house
