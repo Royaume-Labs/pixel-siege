@@ -48,7 +48,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
-| 12. STREET FURNITURE & SIGNAGE                  | 23   | 97    | 23.7%    |
+| 12. STREET FURNITURE & SIGNAGE                  | 27   | 97    | 27.8%    |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
@@ -1037,10 +1037,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Parking meter — `12-street-furniture-signage/parking-meter.glb` — Single street parking meter
 - [x] Bicycle rack — `12-street-furniture-signage/bicycle-rack.glb` — Public bicycle parking rack
 - [x] Newspaper kiosk — `12-street-furniture-signage/newspaper-kiosk.glb` — Small street kiosk for press and snacks
-- [ ] Public bench — `12-street-furniture-signage/public-bench.glb` — Metal and wood park bench
-- [ ] Fountain — `12-street-furniture-signage/fountain.glb` — Small stone public fountain
-- [ ] Statue — `12-street-furniture-signage/statue.glb` — Public monument statue on plinth
-- [ ] Flagpole — `12-street-furniture-signage/flagpole.glb` — Tall civic flagpole
+- [x] Public bench — `12-street-furniture-signage/public-bench.glb` — Metal and wood park bench
+- [x] Fountain — `12-street-furniture-signage/fountain.glb` — Small stone public fountain
+- [x] Statue — `12-street-furniture-signage/statue.glb` — Public monument statue on plinth
+- [x] Flagpole — `12-street-furniture-signage/flagpole.glb` — Tall civic flagpole
 - [ ] Planter box — `12-street-furniture-signage/planter-box.glb` — Concrete street planter box
 - [ ] Picnic table — `12-street-furniture-signage/picnic-table.glb` — Outdoor wooden picnic table with benches
 - [ ] Food cart — `12-street-furniture-signage/food-cart.glb` — Street food vendor cart with awning and wheels

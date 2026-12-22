@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 790,
+  "completed": 794,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 23,
+      "done": 27,
       "total": 97
     },
     {
@@ -9588,7 +9588,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Street furniture",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/public-bench.glb",
       "source": "12-street-furniture-signage/sources/public-bench.bbmodel",
       "preview": "previews/12-street-furniture-signage/public-bench.png",
@@ -9600,7 +9600,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Street furniture",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/fountain.glb",
       "source": "12-street-furniture-signage/sources/fountain.bbmodel",
       "preview": "previews/12-street-furniture-signage/fountain.png",
@@ -9612,7 +9612,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Street furniture",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/statue.glb",
       "source": "12-street-furniture-signage/sources/statue.bbmodel",
       "preview": "previews/12-street-furniture-signage/statue.png",
@@ -9624,7 +9624,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Street furniture",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/flagpole.glb",
       "source": "12-street-furniture-signage/sources/flagpole.bbmodel",
       "preview": "previews/12-street-furniture-signage/flagpole.png",
