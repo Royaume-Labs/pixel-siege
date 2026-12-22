@@ -336,7 +336,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Detachable magazine animation (remove, grab, insert) verified
 - [ ] **2. Heavy assault rifle** — `heavy-assault-rifle` — Heavier assault rifle with a larger magazine, more recoil and slower handling
-  - PR: #118 (open) — branch `agent/feat/weapons`; model, textures, materials and 24 character-rig clips delivered, nothing verified in Blockbench or in game yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon-only source (104 cubes, 18 groups, 12 linear weapon clips), 5 atlases with the brass casing swatch, materials (`casing_shell` in `metal`), `ejected_casing` group and brass casing ejected on the `fire` clips, rigged glb (character-base rigVersion 1, weaponScale 0.05, 24 `fp_*`/`tp_*` clips, 99 nodes, 19 meshes) and `heavy-assault-rifle-rigged.bbmodel` regenerated on 22/12 from the new source, 256 preview re-rendered, tests (`weapon-heavy-assault-rifle.test.js`, `weapon-assets.test.js`, `weapon-ejected-casing.test.js`); exporter reports 4 `tp_reload` left-arm reach warnings (max 0.512 m); nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created

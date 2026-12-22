@@ -64,6 +64,7 @@
         "bolt_rib",
         "carry_handle_post_front",
         "carry_handle_post_rear",
+        "casing_shell",
         "charging_handle_arm",
         "charging_handle_knob",
         "dust_cover_rib_1",
@@ -141,17 +142,21 @@
       "roughness": 0.36
     },
     "polymer": {
-      "metallic": 0.0,
+      "metallic": 0,
       "roughness": 0.82
     },
     "rubber": {
-      "metallic": 0.0,
+      "metallic": 0,
       "roughness": 0.94
     },
     "emissive": {
-      "metallic": 0.0,
+      "metallic": 0,
       "roughness": 0.4,
-      "emissive": [0.45, 0.62, 0.2]
+      "emissive": [
+        0.45,
+        0.62,
+        0.2
+      ]
     }
   }
 }

@@ -5,6 +5,8 @@ import { ASSET_IDS } from './asset-registry.js'
 const SLUG = 'heavy-assault-rifle'
 const GLB_PATH = `public/assets/models/weapons/${SLUG}.glb`
 const SOURCE_PATH = `public/assets/models/weapons/sources/${SLUG}.bbmodel`
+const RIGGED_SOURCE_PATH = `public/assets/models/weapons/sources/${SLUG}-rigged.bbmodel`
+const PREVIEW_PATH = `public/assets/models/weapons/previews/${SLUG}.png`
 const TEXTURE_DIR = `public/assets/textures/weapons/${SLUG}`
 
 function readGlbJson(path) {
@@ -26,7 +28,30 @@ describe('heavy assault rifle weapon asset', () => {
     const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
     expect(source.meta.model_format).toBe('free')
     expect(source.resolution).toEqual({ width: 128, height: 128 })
-    expect(source.elements.length).toBe(103)
+    expect(source.elements.length).toBe(104)
+    expect(source.groups.map((group) => group.name)).toHaveLength(18)
+    expect(source.outliner.map((node) => node.name)).toEqual([SLUG])
+    const clips = source.animations.map((animation) => animation.name)
+    for (const state of [
+      'idle',
+      'run',
+      'sprint',
+      'crouch',
+      'ads',
+      'fire',
+      'reload',
+      'inspect',
+      'equip',
+      'unequip',
+      'jump',
+      'fall',
+    ]) {
+      expect(clips).toContain(state)
+    }
+    expect(clips).toHaveLength(12)
+    expect(
+      source.animations.find((animation) => animation.name === 'fall').loop,
+    ).toBe('loop')
     for (const file of [
       `${SLUG}.png`,
       `${SLUG}-uncommon.png`,
@@ -56,14 +81,20 @@ describe('heavy assault rifle weapon asset', () => {
     ]) {
       expect(names).toContain(`${SLUG}_${part}`)
     }
+    expect(json.asset.extras.weapon).toBe(SLUG)
+    expect(json.asset.extras.rigVersion).toBe(1)
+    expect(json.asset.extras.weaponScale).toBe(0.05)
     expect(json.materials.map((m) => m.name).sort()).toEqual([
       'emissive',
+      'fabric_olive',
+      'glove_dark',
       'metal',
       'painted-metal',
       'polymer',
       'rubber',
     ])
-    expect(json.images).toHaveLength(1)
+    expect(json.meshes).toHaveLength(19)
+    expect(json.images).toHaveLength(3)
     expect(json.samplers[0].magFilter).toBe(9728)
   })
 
@@ -118,10 +149,28 @@ describe('heavy assault rifle weapon asset', () => {
       'hand_left',
       'arm_lower_left',
       `${SLUG}_magazine`,
-      SLUG,
+      `${SLUG}_receiver`,
     ]) {
       expect(targets).toContain(node)
     }
     expect(targets).toContain(`${SLUG}_charging_handle`)
+    expect(targets).toContain(`${SLUG}_bolt`)
+    expect(targets).toContain(`${SLUG}_trigger`)
+  })
+
+  it('uses the weapon-only source with the ejected casing and rigged project', () => {
+    const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
+    const names = source.elements.map((cube) => cube.name)
+    expect(names).toContain('casing_shell')
+    expect(source.groups.map((group) => group.name)).toContain('ejected_casing')
+    expect(existsSync(RIGGED_SOURCE_PATH)).toBe(true)
+    const rigged = JSON.parse(readFileSync(RIGGED_SOURCE_PATH, 'utf8'))
+    expect(rigged.animations.map((animation) => animation.name)).toHaveLength(
+      24,
+    )
+    const preview = readFileSync(PREVIEW_PATH)
+    expect(preview.subarray(1, 4).toString('ascii')).toBe('PNG')
+    expect(preview.readUInt32BE(16)).toBe(256)
+    expect(preview.readUInt32BE(20)).toBe(256)
   })
 })
