@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2886,
-  "completed": 158,
+  "completed": 162,
   "categories": [
     {
       "code": "01",
@@ -22,7 +22,7 @@
       "code": "03",
       "name": "BUILDINGS — INDUSTRIAL & MILITARY",
       "directory": "03-buildings-industrial-military",
-      "done": 25,
+      "done": 29,
       "total": 51
     },
     {
@@ -1968,7 +1968,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/factory-chimney.glb",
       "source": "03-buildings-industrial-military/sources/factory-chimney.bbmodel",
       "preview": "previews/03-buildings-industrial-military/factory-chimney.png",
@@ -1980,7 +1980,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/gas-holder.glb",
       "source": "03-buildings-industrial-military/sources/gas-holder.bbmodel",
       "preview": "previews/03-buildings-industrial-military/gas-holder.png",
@@ -1992,7 +1992,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/water-tower.glb",
       "source": "03-buildings-industrial-military/sources/water-tower.bbmodel",
       "preview": "previews/03-buildings-industrial-military/water-tower.png",
@@ -2004,7 +2004,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/port-warehouse.glb",
       "source": "03-buildings-industrial-military/sources/port-warehouse.bbmodel",
       "preview": "previews/03-buildings-industrial-military/port-warehouse.png",
