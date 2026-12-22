@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2459,
-  "completed": 84,
+  "completed": 85,
   "categories": [
     {
       "code": "01",
@@ -15,7 +15,7 @@
       "code": "02",
       "name": "BUILDINGS — RESIDENTIAL & CIVIC",
       "directory": "02-buildings-residential-civic",
-      "done": 6,
+      "done": 7,
       "total": 51
     },
     {
@@ -1079,7 +1079,7 @@
       "category": "BUILDINGS — RESIDENTIAL & CIVIC",
       "categoryCode": "02",
       "subcategory": "Residential",
-      "status": "todo",
+      "status": "done",
       "model": "02-buildings-residential-civic/low-rise-apartment-block.glb",
       "source": "02-buildings-residential-civic/sources/low-rise-apartment-block.bbmodel",
       "preview": "previews/02-buildings-residential-civic/low-rise-apartment-block.png",
