@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 73   | 154   | 47.4%    |
+| 11. INFRASTRUCTURE                              | 77   | 154   | 50.0%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -921,10 +921,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Tram track road tile — `11-infrastructure/tram-track-road-tile.glb` — road with embedded rails
 - [x] Bus lane tile — `11-infrastructure/bus-lane-tile.glb` — painted lane
 - [x] Bike lane tile — `11-infrastructure/bike-lane-tile.glb` — cycle path
-- [ ] Pedestrian zone tile — `11-infrastructure/pedestrian-zone-tile.glb` — paved plaza
-- [ ] Paved plaza tile — `11-infrastructure/paved-plaza-tile.glb` — public square
-- [ ] Stairs public outdoor — `11-infrastructure/stairs-public-outdoor.glb` — city steps
-- [ ] Handrail segment — `11-infrastructure/handrail-segment.glb` — outdoor steel rail
+- [x] Pedestrian zone tile — `11-infrastructure/pedestrian-zone-tile.glb` — paved plaza
+- [x] Paved plaza tile — `11-infrastructure/paved-plaza-tile.glb` — public square
+- [x] Stairs public outdoor — `11-infrastructure/stairs-public-outdoor.glb` — city steps
+- [x] Handrail segment — `11-infrastructure/handrail-segment.glb` — outdoor steel rail
 - [ ] Wheelchair ramp — `11-infrastructure/wheelchair-ramp.glb` — accessible ramp
 - [ ] Underpass segment — `11-infrastructure/underpass-segment.glb` — pedestrian tunnel
 - [ ] Pedestrian bridge covered — `11-infrastructure/pedestrian-bridge-covered.glb` — closed walkway

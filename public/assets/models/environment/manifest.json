@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 686,
+  "completed": 690,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 73,
+      "done": 77,
       "total": 154
     },
     {
@@ -8328,7 +8328,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/pedestrian-zone-tile.glb",
       "source": "11-infrastructure/sources/pedestrian-zone-tile.bbmodel",
       "preview": "previews/11-infrastructure/pedestrian-zone-tile.png",
@@ -8340,7 +8340,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/paved-plaza-tile.glb",
       "source": "11-infrastructure/sources/paved-plaza-tile.bbmodel",
       "preview": "previews/11-infrastructure/paved-plaza-tile.png",
@@ -8352,7 +8352,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/stairs-public-outdoor.glb",
       "source": "11-infrastructure/sources/stairs-public-outdoor.bbmodel",
       "preview": "previews/11-infrastructure/stairs-public-outdoor.png",
@@ -8364,7 +8364,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/handrail-segment.glb",
       "source": "11-infrastructure/sources/handrail-segment.bbmodel",
       "preview": "previews/11-infrastructure/handrail-segment.png",
