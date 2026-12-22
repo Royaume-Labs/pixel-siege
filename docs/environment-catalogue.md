@@ -48,7 +48,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
-| 12. STREET FURNITURE & SIGNAGE                  | 87   | 97    | 89.7%    |
+| 12. STREET FURNITURE & SIGNAGE                  | 91   | 97    | 93.8%    |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
@@ -1104,10 +1104,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Sundial — `12-street-furniture-signage/sundial.glb` — garden sundial
 - [x] Gazebo — `12-street-furniture-signage/gazebo.glb` — open garden pavilion
 - [x] Pergola — `12-street-furniture-signage/pergola.glb` — garden shade structure
-- [ ] Bandstand — `12-street-furniture-signage/bandstand.glb` — park music stage
-- [ ] Park kiosk — `12-street-furniture-signage/park-kiosk.glb` — small snack stall
-- [ ] Ice cream cart — `12-street-furniture-signage/ice-cream-cart.glb` — street ice cream cart
-- [ ] Flower stall — `12-street-furniture-signage/flower-stall.glb` — street florist stall
+- [x] Bandstand — `12-street-furniture-signage/bandstand.glb` — park music stage
+- [x] Park kiosk — `12-street-furniture-signage/park-kiosk.glb` — small snack stall
+- [x] Ice cream cart — `12-street-furniture-signage/ice-cream-cart.glb` — street ice cream cart
+- [x] Flower stall — `12-street-furniture-signage/flower-stall.glb` — street florist stall
 - [ ] Newspaper stand — `12-street-furniture-signage/newspaper-stand.glb` — newspaper rack
 - [ ] Street vendor umbrella — `12-street-furniture-signage/street-vendor-umbrella.glb` — market umbrella
 - [ ] Mini street fountain — `12-street-furniture-signage/mini-street-fountain.glb` — small plaza fountain

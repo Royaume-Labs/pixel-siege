@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 854,
+  "completed": 858,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 87,
+      "done": 91,
       "total": 97
     },
     {
@@ -10356,7 +10356,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/bandstand.glb",
       "source": "12-street-furniture-signage/sources/bandstand.bbmodel",
       "preview": "previews/12-street-furniture-signage/bandstand.png",
@@ -10368,7 +10368,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/park-kiosk.glb",
       "source": "12-street-furniture-signage/sources/park-kiosk.bbmodel",
       "preview": "previews/12-street-furniture-signage/park-kiosk.png",
@@ -10380,7 +10380,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/ice-cream-cart.glb",
       "source": "12-street-furniture-signage/sources/ice-cream-cart.bbmodel",
       "preview": "previews/12-street-furniture-signage/ice-cream-cart.png",
@@ -10392,7 +10392,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/flower-stall.glb",
       "source": "12-street-furniture-signage/sources/flower-stall.bbmodel",
       "preview": "previews/12-street-furniture-signage/flower-stall.png",
