@@ -45,7 +45,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
-| 09. VEHICLES — MILITARY                         | 21   | 28    | 75.0%    |
+| 09. VEHICLES — MILITARY                         | 25   | 28    | 89.3%    |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
@@ -648,13 +648,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Aircraft
 
 - [x] Transport helicopter — `09-vehicles-military/transport-helicopter.glb` — Utility transport helicopter prop
-- [ ] Light utility helicopter — `09-vehicles-military/light-utility-helicopter.glb` — Small observation helicopter
-- [ ] Military cargo plane — `09-vehicles-military/military-cargo-plane.glb` — Four-engine transport plane prop
-- [ ] Military light aircraft — `09-vehicles-military/military-light-aircraft.glb` — Small liaison aircraft
+- [x] Light utility helicopter — `09-vehicles-military/light-utility-helicopter.glb` — Small observation helicopter
+- [x] Military cargo plane — `09-vehicles-military/military-cargo-plane.glb` — Four-engine transport plane prop
+- [x] Military light aircraft — `09-vehicles-military/military-light-aircraft.glb` — Small liaison aircraft
 
 ### Watercraft
 
-- [ ] Patrol boat — `09-vehicles-military/patrol-boat.glb` — Light military patrol boat
+- [x] Patrol boat — `09-vehicles-military/patrol-boat.glb` — Light military patrol boat
 - [ ] Landing craft — `09-vehicles-military/landing-craft.glb` — Beach landing craft for shore maps
 - [ ] Combat inflatable boat — `09-vehicles-military/combat-inflatable-boat.glb` — Rigid inflatable boat for rivers
 - [ ] Military tugboat — `09-vehicles-military/military-tugboat.glb` — Small harbour tugboat
