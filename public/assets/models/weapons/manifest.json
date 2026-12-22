@@ -605,12 +605,12 @@
       "slug": "knife",
       "section": "H",
       "role": "Melee knife: fast swing, short reach",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/knife.glb",
       "source": "public/assets/models/weapons/sources/knife.bbmodel",
       "textures": "public/assets/textures/weapons/knife/knife.png",
       "preview": "public/assets/models/weapons/previews/knife.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 9
