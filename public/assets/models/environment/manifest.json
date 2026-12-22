@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2886,
-  "completed": 162,
+  "completed": 164,
   "categories": [
     {
       "code": "01",
@@ -22,7 +22,7 @@
       "code": "03",
       "name": "BUILDINGS — INDUSTRIAL & MILITARY",
       "directory": "03-buildings-industrial-military",
-      "done": 29,
+      "done": 31,
       "total": 51
     },
     {
@@ -2016,7 +2016,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/airport-control-tower.glb",
       "source": "03-buildings-industrial-military/sources/airport-control-tower.bbmodel",
       "preview": "previews/03-buildings-industrial-military/airport-control-tower.png",
@@ -2028,7 +2028,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/wind-turbine.glb",
       "source": "03-buildings-industrial-military/sources/wind-turbine.bbmodel",
       "preview": "previews/03-buildings-industrial-military/wind-turbine.png",

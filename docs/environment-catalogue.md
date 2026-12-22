@@ -39,7 +39,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
-| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 29   | 51    | 56.9%    |
+| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 31   | 51    | 60.8%    |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
@@ -256,8 +256,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Gas holder — `03-buildings-industrial-military/gas-holder.glb` — Cylindrical gas storage holder frame
 - [x] Water tower — `03-buildings-industrial-military/water-tower.glb` — Elevated steel water tower
 - [x] Port warehouse — `03-buildings-industrial-military/port-warehouse.glb` — Dockside warehouse with crane apron
-- [ ] Airport control tower — `03-buildings-industrial-military/airport-control-tower.glb` — Civilian airfield control tower
-- [ ] Wind turbine — `03-buildings-industrial-military/wind-turbine.glb` — Tall three-blade wind turbine for open farmland
+- [x] Airport control tower — `03-buildings-industrial-military/airport-control-tower.glb` — Civilian airfield control tower
+- [x] Wind turbine — `03-buildings-industrial-military/wind-turbine.glb` — Tall three-blade wind turbine for open farmland
 - [ ] Solar panel array — `03-buildings-industrial-military/solar-panel-array.glb` — Ground-mounted solar panel farm strip
 
 ### Military
