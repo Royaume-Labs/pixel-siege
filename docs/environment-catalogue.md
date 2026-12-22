@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 51   | 211   | 24.2%    |
+| 13. FURNITURE                                   | 55   | 211   | 26.1%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1182,10 +1182,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Coat rack — `13-furniture/coat-rack.glb` — Standing coat rack
 - [x] Fire extinguisher — `13-furniture/fire-extinguisher.glb` — Wall or floor fire extinguisher
 - [x] Radiator — `13-furniture/radiator.glb` — Cast-iron radiator
-- [ ] Water dispenser — `13-furniture/water-dispenser.glb` — Bottled water dispenser
-- [ ] Vending machine — `13-furniture/vending-machine.glb` — Snack and drink vending machine
-- [ ] Cash register — `13-furniture/cash-register.glb` — Shop cash register counter unit
-- [ ] Office printer — `13-furniture/office-printer.glb` — Floor office printer
+- [x] Water dispenser — `13-furniture/water-dispenser.glb` — Bottled water dispenser
+- [x] Vending machine — `13-furniture/vending-machine.glb` — Snack and drink vending machine
+- [x] Cash register — `13-furniture/cash-register.glb` — Shop cash register counter unit
+- [x] Office printer — `13-furniture/office-printer.glb` — Floor office printer
 - [ ] Piano — `13-furniture/piano.glb` — Upright piano with keyboard and stool
 
 ### Bathroom (extension)

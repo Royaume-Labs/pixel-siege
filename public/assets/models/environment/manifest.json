@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 906,
+  "completed": 910,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 51,
+      "done": 55,
       "total": 211
     },
     {
@@ -11088,7 +11088,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Office and decor",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/water-dispenser.glb",
       "source": "13-furniture/sources/water-dispenser.bbmodel",
       "preview": "previews/13-furniture/water-dispenser.png",
@@ -11100,7 +11100,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Office and decor",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/vending-machine.glb",
       "source": "13-furniture/sources/vending-machine.bbmodel",
       "preview": "previews/13-furniture/vending-machine.png",
@@ -11112,7 +11112,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Office and decor",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/cash-register.glb",
       "source": "13-furniture/sources/cash-register.bbmodel",
       "preview": "previews/13-furniture/cash-register.png",
@@ -11124,7 +11124,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Office and decor",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/office-printer.glb",
       "source": "13-furniture/sources/office-printer.bbmodel",
       "preview": "previews/13-furniture/office-printer.png",
