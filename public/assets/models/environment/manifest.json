@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 442,
+  "completed": 446,
   "categories": [
     {
       "code": "01",
@@ -64,7 +64,7 @@
       "code": "09",
       "name": "VEHICLES — MILITARY",
       "directory": "09-vehicles-military",
-      "done": 5,
+      "done": 9,
       "total": 28
     },
     {
@@ -5340,7 +5340,7 @@
       "category": "VEHICLES — MILITARY",
       "categoryCode": "09",
       "subcategory": "Armoured vehicles",
-      "status": "todo",
+      "status": "done",
       "model": "09-vehicles-military/mine-resistant-vehicle.glb",
       "source": "09-vehicles-military/sources/mine-resistant-vehicle.bbmodel",
       "preview": "previews/09-vehicles-military/mine-resistant-vehicle.png",
@@ -5352,7 +5352,7 @@
       "category": "VEHICLES — MILITARY",
       "categoryCode": "09",
       "subcategory": "Armoured vehicles",
-      "status": "todo",
+      "status": "done",
       "model": "09-vehicles-military/armoured-recovery-vehicle.glb",
       "source": "09-vehicles-military/sources/armoured-recovery-vehicle.bbmodel",
       "preview": "previews/09-vehicles-military/armoured-recovery-vehicle.png",
@@ -5364,7 +5364,7 @@
       "category": "VEHICLES — MILITARY",
       "categoryCode": "09",
       "subcategory": "Utility and transport",
-      "status": "todo",
+      "status": "done",
       "model": "09-vehicles-military/military-jeep.glb",
       "source": "09-vehicles-military/sources/military-jeep.bbmodel",
       "preview": "previews/09-vehicles-military/military-jeep.png",
@@ -5376,7 +5376,7 @@
       "category": "VEHICLES — MILITARY",
       "categoryCode": "09",
       "subcategory": "Utility and transport",
-      "status": "todo",
+      "status": "done",
       "model": "09-vehicles-military/military-cargo-truck.glb",
       "source": "09-vehicles-military/sources/military-cargo-truck.bbmodel",
       "preview": "previews/09-vehicles-military/military-cargo-truck.png",

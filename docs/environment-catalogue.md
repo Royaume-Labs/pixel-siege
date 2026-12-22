@@ -45,7 +45,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
-| 09. VEHICLES — MILITARY                         | 5    | 28    | 17.9%    |
+| 09. VEHICLES — MILITARY                         | 9    | 28    | 32.1%    |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
@@ -626,13 +626,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Armoured personnel carrier — `09-vehicles-military/armoured-personnel-carrier.glb` — Wheeled or tracked troop carrier
 - [x] Infantry fighting vehicle — `09-vehicles-military/infantry-fighting-vehicle.glb` — Compact tracked fighting vehicle hull
 - [x] Armoured reconnaissance car — `09-vehicles-military/armoured-reconnaissance-car.glb` — Light wheeled scout car
-- [ ] Mine-resistant vehicle — `09-vehicles-military/mine-resistant-vehicle.glb` — Heavy wheeled MRAP hull
-- [ ] Armoured recovery vehicle — `09-vehicles-military/armoured-recovery-vehicle.glb` — Tracked recovery and tow vehicle
+- [x] Mine-resistant vehicle — `09-vehicles-military/mine-resistant-vehicle.glb` — Heavy wheeled MRAP hull
+- [x] Armoured recovery vehicle — `09-vehicles-military/armoured-recovery-vehicle.glb` — Tracked recovery and tow vehicle
 
 ### Utility and transport
 
-- [ ] Military jeep — `09-vehicles-military/military-jeep.glb` — Light military utility jeep
-- [ ] Military cargo truck — `09-vehicles-military/military-cargo-truck.glb` — Covered cargo truck for convoys
+- [x] Military jeep — `09-vehicles-military/military-jeep.glb` — Light military utility jeep
+- [x] Military cargo truck — `09-vehicles-military/military-cargo-truck.glb` — Covered cargo truck for convoys
 - [ ] Military tanker truck — `09-vehicles-military/military-tanker-truck.glb` — Fuel tanker truck for bases
 - [ ] Military ambulance — `09-vehicles-military/military-ambulance.glb` — Field ambulance van
 - [ ] Troop carrier truck — `09-vehicles-military/troop-carrier-truck.glb` — Open-bed truck for troop transport
