@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 132  | 154   | 85.7%    |
+| 10. VEHICLES — CIVILIAN                         | 136  | 154   | 88.3%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -808,10 +808,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Bulk carrier — `10-vehicles-civilian/bulk-carrier.glb` — ship for loose cargo
 - [x] Oil tanker ship — `10-vehicles-civilian/oil-tanker-ship.glb` — crude carrier
 - [x] Cruise ship — `10-vehicles-civilian/cruise-ship.glb` — passenger liner
-- [ ] Pilot boat — `10-vehicles-civilian/pilot-boat.glb` — small harbour boat
-- [ ] Lifeboat — `10-vehicles-civilian/lifeboat.glb` — rescue boat
-- [ ] Canoe — `10-vehicles-civilian/canoe.glb` — paddle canoe
-- [ ] Kayak — `10-vehicles-civilian/kayak.glb` — paddle kayak
+- [x] Pilot boat — `10-vehicles-civilian/pilot-boat.glb` — small harbour boat
+- [x] Lifeboat — `10-vehicles-civilian/lifeboat.glb` — rescue boat
+- [x] Canoe — `10-vehicles-civilian/canoe.glb` — paddle canoe
+- [x] Kayak — `10-vehicles-civilian/kayak.glb` — paddle kayak
 - [ ] Paddle boat — `10-vehicles-civilian/paddle-boat.glb` — pedal leisure boat
 - [ ] Barge — `10-vehicles-civilian/barge.glb` — river cargo barge
 - [ ] Dredger — `10-vehicles-civilian/dredger.glb` — dredging ship

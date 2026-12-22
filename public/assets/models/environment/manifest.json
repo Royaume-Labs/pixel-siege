@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 594,
+  "completed": 598,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 132,
+      "done": 136,
       "total": 154
     },
     {
@@ -7176,7 +7176,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/pilot-boat.glb",
       "source": "10-vehicles-civilian/sources/pilot-boat.bbmodel",
       "preview": "previews/10-vehicles-civilian/pilot-boat.png",
@@ -7188,7 +7188,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/lifeboat.glb",
       "source": "10-vehicles-civilian/sources/lifeboat.bbmodel",
       "preview": "previews/10-vehicles-civilian/lifeboat.png",
@@ -7200,7 +7200,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/canoe.glb",
       "source": "10-vehicles-civilian/sources/canoe.bbmodel",
       "preview": "previews/10-vehicles-civilian/canoe.png",
@@ -7212,7 +7212,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/kayak.glb",
       "source": "10-vehicles-civilian/sources/kayak.bbmodel",
       "preview": "previews/10-vehicles-civilian/kayak.png",
