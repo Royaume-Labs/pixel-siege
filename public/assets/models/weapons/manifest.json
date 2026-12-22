@@ -622,12 +622,12 @@
       "slug": "baseball-bat",
       "section": "H",
       "role": "Melee baseball bat: slower swing, wider knockback",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/baseball-bat.glb",
       "source": "public/assets/models/weapons/sources/baseball-bat.bbmodel",
       "textures": "public/assets/textures/weapons/baseball-bat/baseball-bat.png",
       "preview": "public/assets/models/weapons/previews/baseball-bat.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 9
@@ -639,12 +639,12 @@
       "slug": "explosive-grenade-launcher",
       "section": "I",
       "role": "Single-shot grenade launcher with a larger blast",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/explosive-grenade-launcher.glb",
       "source": "public/assets/models/weapons/sources/explosive-grenade-launcher.bbmodel",
       "textures": "public/assets/textures/weapons/explosive-grenade-launcher/explosive-grenade-launcher.png",
       "preview": "public/assets/models/weapons/previews/explosive-grenade-launcher.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10

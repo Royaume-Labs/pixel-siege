@@ -718,7 +718,7 @@ the detailed checklist of the weapon in a collapsible block.
 ## I. Explosives and projectiles
 
 - [ ] **32. Explosive grenade launcher** — `explosive-grenade-launcher` — Single-shot grenade launcher with a larger blast
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (91 cubes, 14 groups), 5 atlases, materials (coyote painted receiver, blued steel barrel, walnut wood stock and fore-end, polymer grip, rubber accents, hazard-orange warning band, brass 40 mm round, amber emissive sights), single-shot break-open 40 mm launcher with a wooden shoulder stock, hinged barrel and fore-end tipping open on the reload and the inspect clips, 40 mm grenade round removed and reseated on the reload clip, breech opening lever and breech block cycled on the reload, fire, equip and inspect clips, ejected brass casing on the fire clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and tests delivered; breech loading, check_model/analyze_animation in Blockbench and in-game verification still pending
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created
