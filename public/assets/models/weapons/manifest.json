@@ -282,12 +282,12 @@
       "slug": "semi-automatic-shotgun",
       "section": "C",
       "role": "Magazine-fed shotgun firing as fast as the trigger is pulled",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/semi-automatic-shotgun.glb",
       "source": "public/assets/models/weapons/sources/semi-automatic-shotgun.bbmodel",
       "textures": "public/assets/textures/weapons/semi-automatic-shotgun/semi-automatic-shotgun.png",
       "preview": "public/assets/models/weapons/previews/semi-automatic-shotgun.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10

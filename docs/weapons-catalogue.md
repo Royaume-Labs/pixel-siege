@@ -450,7 +450,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Break-open reload animation verified
 - [ ] **11. Semi-automatic shotgun** — `semi-automatic-shotgun` — Magazine-fed shotgun firing as fast as the trigger is pulled
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (136 cubes), 5 atlases, materials (slate painted receiver, blued steel, black polymer furniture, red shells, amber sights), gas-operated semi-automatic shotgun with vented rib barrel, gas cylinder and twin action rods, extended tube magazine under the barrel, ambidextrous charging handle and bolt carrier cycling on the fire, equip and inspect clips, shell-by-shell carrier loading on the reload clip, ghost-ring rear sight and winged front bead, collapsible stock on buffer tube, four-shell side saddle, ejected red shell on the fire clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created

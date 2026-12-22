@@ -66,6 +66,14 @@ const WEAPONS = [
     sourceClips: ['fire'],
     scale: 0.05,
   },
+  {
+    slug: 'semi-automatic-shotgun',
+    receiver: 'receiver_body',
+    glb: 'public/assets/models/weapons/semi-automatic-shotgun.glb',
+    glbClips: ['fp_fire', 'tp_fire'],
+    sourceClips: ['fire'],
+    scale: 0.05,
+  },
 ]
 
 function readGlb(path) {
