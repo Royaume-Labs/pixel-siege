@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 822,
+  "completed": 826,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 55,
+      "done": 59,
       "total": 97
     },
     {
@@ -9972,7 +9972,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/street-name-sign.glb",
       "source": "12-street-furniture-signage/sources/street-name-sign.bbmodel",
       "preview": "previews/12-street-furniture-signage/street-name-sign.png",
@@ -9984,7 +9984,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/bus-stop-pole.glb",
       "source": "12-street-furniture-signage/sources/bus-stop-pole.bbmodel",
       "preview": "previews/12-street-furniture-signage/bus-stop-pole.png",
@@ -9996,7 +9996,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/ticket-machine-street.glb",
       "source": "12-street-furniture-signage/sources/ticket-machine-street.bbmodel",
       "preview": "previews/12-street-furniture-signage/ticket-machine-street.png",
@@ -10008,7 +10008,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/public-drinking-fountain.glb",
       "source": "12-street-furniture-signage/sources/public-drinking-fountain.bbmodel",
       "preview": "previews/12-street-furniture-signage/public-drinking-fountain.png",
