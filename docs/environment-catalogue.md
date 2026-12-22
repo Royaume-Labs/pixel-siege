@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 25   | 154   | 16.2%    |
+| 11. INFRASTRUCTURE                              | 29   | 154   | 18.8%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -862,13 +862,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Suspension bridge tower — `11-infrastructure/suspension-bridge-tower.glb` — Tower and cable anchor for suspension bridges
 - [x] Suspension bridge deck — `11-infrastructure/suspension-bridge-deck.glb` — Suspended deck segment
 - [x] Overpass segment — `11-infrastructure/overpass-segment.glb` — Concrete motorway overpass span
-- [ ] Railway bridge segment — `11-infrastructure/railway-bridge-segment.glb` — Rail bridge span
-- [ ] Bridge arch segment — `11-infrastructure/bridge-arch-segment.glb` — Masonry arch bridge span
-- [ ] Road tunnel segment — `11-infrastructure/road-tunnel-segment.glb` — Modular road tunnel tube segment through a mountain
+- [x] Railway bridge segment — `11-infrastructure/railway-bridge-segment.glb` — Rail bridge span
+- [x] Bridge arch segment — `11-infrastructure/bridge-arch-segment.glb` — Masonry arch bridge span
+- [x] Road tunnel segment — `11-infrastructure/road-tunnel-segment.glb` — Modular road tunnel tube segment through a mountain
 
 ### Fences and barriers
 
-- [ ] Chain-link fence segment — `11-infrastructure/chain-link-fence-segment.glb` — Chain-link fence panel segment
+- [x] Chain-link fence segment — `11-infrastructure/chain-link-fence-segment.glb` — Chain-link fence panel segment
 - [ ] Chain-link fence corner — `11-infrastructure/chain-link-fence-corner.glb` — Corner post panel for chain-link fences
 - [ ] Chain-link fence gate — `11-infrastructure/chain-link-fence-gate.glb` — Swing gate panel for chain-link fences
 - [ ] Wooden fence segment — `11-infrastructure/wooden-fence-segment.glb` — Timber board fence segment

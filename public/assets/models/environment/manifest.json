@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 638,
+  "completed": 642,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 25,
+      "done": 29,
       "total": 154
     },
     {
@@ -7728,7 +7728,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Bridges and overpasses",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/railway-bridge-segment.glb",
       "source": "11-infrastructure/sources/railway-bridge-segment.bbmodel",
       "preview": "previews/11-infrastructure/railway-bridge-segment.png",
@@ -7740,7 +7740,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Bridges and overpasses",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/bridge-arch-segment.glb",
       "source": "11-infrastructure/sources/bridge-arch-segment.bbmodel",
       "preview": "previews/11-infrastructure/bridge-arch-segment.png",
@@ -7752,7 +7752,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Bridges and overpasses",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/road-tunnel-segment.glb",
       "source": "11-infrastructure/sources/road-tunnel-segment.bbmodel",
       "preview": "previews/11-infrastructure/road-tunnel-segment.png",
@@ -7764,7 +7764,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Fences and barriers",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/chain-link-fence-segment.glb",
       "source": "11-infrastructure/sources/chain-link-fence-segment.bbmodel",
       "preview": "previews/11-infrastructure/chain-link-fence-segment.png",
