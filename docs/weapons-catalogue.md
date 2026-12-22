@@ -693,7 +693,7 @@ the detailed checklist of the weapon in a collapsible block.
 ## H. Melee weapons
 
 - [ ] **30. Knife** — `knife` — Melee knife: fast swing, short reach
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (51 cubes, 6 groups), 5 atlases 128x128 (satin steel blade flats, bright steel edge bevel and clip point, blued steel guard core and fuller grooves, dark bronze painted crossguard and pommel cap, black polymer handle core, rubber grip scales and ribs, brass rivets, guard pins and lanyard ring), materials rules, fixed-blade tactical knife with clip-point blade, stepped tip, bright edge bevel, fuller grooves, five spine serrations and a crossguard, ribbed rubber handle scales on a polymer core with brass rivets, sliding guard latch (`charging_handle` group, pushed back on the reload, inspect and equip clips), screw-off pommel cap with lanyard ring (`magazine` group, pulled out and reseated on the reload clip), diagonal slash driven by the weapon root track on the fire clip and raised/ lowered on the equip and unequip clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and tests delivered; no ejected casing (melee weapon, N/A); nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created

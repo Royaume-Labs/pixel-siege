@@ -40,6 +40,7 @@ export const ASSET_IDS = Object.freeze({
   WEAPON_FLAMETHROWER: 'WEAPON_FLAMETHROWER',
   WEAPON_ENERGY_WEAPON: 'WEAPON_ENERGY_WEAPON',
   WEAPON_MINIGUN: 'WEAPON_MINIGUN',
+  WEAPON_KNIFE: 'WEAPON_KNIFE',
   ENVIRONMENT_CRATE: 'ENVIRONMENT_CRATE',
   ENVIRONMENT_BARREL: 'ENVIRONMENT_BARREL',
 })
@@ -97,6 +98,7 @@ export const ASSET_PATHS = Object.freeze({
   [ASSET_IDS.WEAPON_FLAMETHROWER]: 'models/weapons/flamethrower.glb',
   [ASSET_IDS.WEAPON_ENERGY_WEAPON]: 'models/weapons/energy-weapon.glb',
   [ASSET_IDS.WEAPON_MINIGUN]: 'models/weapons/minigun.glb',
+  [ASSET_IDS.WEAPON_KNIFE]: 'models/weapons/knife.glb',
 })
 
 /**

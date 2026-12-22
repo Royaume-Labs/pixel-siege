@@ -1,11 +1,4 @@
-import {
-  afterAll,
-  beforeAll,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { GAME_STATES, PLAYER_VIEWS } from './constants.js'
 import { Game } from './game.js'
 import { SceneManager } from '../render/scene-manager.js'
