@@ -244,3 +244,125 @@ describe('shotgun weapon asset', () => {
     expect(fireTargets).toContain(`${SLUG}_ejected_casing`)
   })
 })
+
+describe('shotgun weapon-part animation audit', () => {
+  const readBuffer = () => {
+    const buffer = readFileSync(GLB_PATH)
+    const jsonLength = buffer.readUInt32LE(12)
+    const json = JSON.parse(
+      buffer.subarray(20, 20 + jsonLength).toString('utf8'),
+    )
+    const bin = buffer.subarray(20 + jsonLength + 8)
+    const floats = (index) => {
+      const accessor = json.accessors[index]
+      const view = json.bufferViews[accessor.bufferView]
+      const start = view.byteOffset ?? 0
+      const slice = bin.subarray(start, start + view.byteLength)
+      return new Float32Array(
+        slice.buffer.slice(
+          slice.byteOffset,
+          slice.byteOffset + slice.byteLength,
+        ),
+      )
+    }
+    return { json, floats }
+  }
+
+  it('cycles the pump, presses the trigger and loads shells in the right windows', () => {
+    const { json, floats } = readBuffer()
+    const channels = (clipName) => {
+      const clip = json.animations.find((a) => a.name === clipName)
+      const out = {}
+      for (const channel of clip.channels) {
+        const node = json.nodes[channel.target.node].name
+        const sampler = clip.samplers[channel.sampler]
+        out[`${node}|${channel.target.path}`] = {
+          times: floats(sampler.input),
+          values: floats(sampler.output),
+        }
+      }
+      return out
+    }
+    const peak = ({ times, values }, component) => {
+      const base = values[component]
+      let best = { time: 0, delta: 0 }
+      for (let i = 0; i < times.length; i += 1) {
+        const delta = values[i * 3 + component] - base
+        if (Math.abs(delta) > Math.abs(best.delta)) {
+          best = { time: times[i], delta }
+        }
+      }
+      return best
+    }
+    const reload = channels('tp_reload')
+    // 1 unit = 0.05 m: pump 1.22 units, bolt 1.10 units, one rack window.
+    const reloadPump = peak(reload[`${SLUG}_charging_handle|translation`], 2)
+    const reloadBolt = peak(reload[`${SLUG}_bolt|translation`], 2)
+    expect(reloadPump.delta).toBeCloseTo(0.061, 4)
+    expect(reloadBolt.delta).toBeCloseTo(0.055, 4)
+    expect(reloadPump.time).toBeGreaterThanOrEqual(2.18)
+    expect(reloadPump.time).toBeLessThanOrEqual(2.44)
+    expect(reloadBolt.time).toBeGreaterThanOrEqual(2.2)
+    expect(reloadBolt.time).toBeLessThanOrEqual(2.44)
+    // The shell carrier drops 3.05 units (0.1525 m) into the loading port,
+    // along the vertical only: the tube magazine never slides off the barrel.
+    const carrier = peak(reload[`${SLUG}_magazine|translation`], 1)
+    expect(carrier.delta).toBeCloseTo(-0.1525, 4)
+    expect(carrier.time).toBeGreaterThanOrEqual(1.0)
+    expect(carrier.time).toBeLessThanOrEqual(1.15)
+    const carrierSlide = peak(reload[`${SLUG}_magazine|translation`], 2)
+    expect(carrierSlide.delta).toBeCloseTo(0, 5)
+    // The source root dips while the left hand works the loading port.
+    const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
+    const rootGroup = source.groups.find((group) => group.name === SLUG)
+    const sourceReload = source.animations.find((a) => a.name === 'reload')
+    const rootPosition = sourceReload.animators[rootGroup.uuid].keyframes
+      .filter((keyframe) => keyframe.channel === 'position')
+      .map((keyframe) => ({
+        time: keyframe.time,
+        y: Number(keyframe.data_points[0].y),
+      }))
+    expect(rootPosition.map((keyframe) => keyframe.time)).toEqual([
+      0, 0.45, 2.05, 2.35, 2.8,
+    ])
+    expect(rootPosition[1].y).toBeCloseTo(0.11, 4)
+    expect(rootPosition[2].y).toBeCloseTo(0.11, 4)
+
+    const inspect = channels('tp_inspect')
+    const inspectPump = peak(inspect[`${SLUG}_charging_handle|translation`], 2)
+    const inspectBolt = peak(inspect[`${SLUG}_bolt|translation`], 2)
+    expect(inspectPump.delta).toBeCloseTo(0.061, 4)
+    expect(inspectBolt.delta).toBeCloseTo(0.055, 4)
+    expect(inspectPump.time).toBeGreaterThanOrEqual(1.85)
+    expect(inspectPump.time).toBeLessThanOrEqual(2.14)
+
+    const equip = channels('tp_equip')
+    const equipPump = peak(equip[`${SLUG}_charging_handle|translation`], 2)
+    const equipBolt = peak(equip[`${SLUG}_bolt|translation`], 2)
+    expect(equipPump.delta).toBeCloseTo(0.061, 4)
+    expect(equipBolt.delta).toBeCloseTo(0.055, 4)
+    expect(equipPump.time).toBeGreaterThanOrEqual(0.22)
+    expect(equipPump.time).toBeLessThanOrEqual(0.44)
+
+    // Trigger blade rotates in fire and during the reload press at 2.42-2.60 s.
+    for (const [clip, window] of [
+      ['tp_fire', [0.02, 0.08]],
+      ['tp_reload', [2.42, 2.6]],
+    ]) {
+      const trigger = channels(clip)[`${SLUG}_trigger|rotation`]
+      let maxAngle = 0
+      let at = 0
+      for (let i = 0; i < trigger.times.length; i += 1) {
+        const w = Math.abs(trigger.values[i * 4 + 3])
+        const angle = 2 * Math.acos(Math.min(1, w)) * (180 / Math.PI)
+        if (angle > maxAngle) {
+          maxAngle = angle
+          at = trigger.times[i]
+        }
+      }
+      expect(maxAngle, clip).toBeGreaterThan(10)
+      expect(at, clip).toBeGreaterThanOrEqual(window[0] - 0.001)
+      expect(at, clip).toBeLessThanOrEqual(window[1] + 0.001)
+    }
+  })
+})

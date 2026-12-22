@@ -426,7 +426,7 @@ the detailed checklist of the weapon in a collapsible block.
 ## C. Shotguns
 
 - [ ] **9. Shotgun** — `shotgun` — Pump-action shotgun firing a spread of pellets
-  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (107 cubes), 5 atlases, materials, pump-action shotgun with tube magazine, ribbed pump fore-end, shell side saddle, pistol grip stock and ghost ring sights, ejected red shell on the fire clips, pump and bolt slide on the fire, reload and inspect clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and tests delivered; nothing verified in Blockbench or in game yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (107 cubes), 5 atlases, materials, pump-action shotgun with tube magazine, ribbed pump fore-end, shell side saddle, pistol grip stock and ghost ring sights, ejected red shell on the fire clips, pump and bolt slide on the fire and reload clips and rack on the inspect (1.85-2.14 s) and equip (0.22-0.44 s) clips on the character-rig left-hand schedule, reload shell loading (carrier drops 3.05 u into the loading port, trigger press at 2.42-2.60 s, root dip 0.45-2.05 s), rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created
