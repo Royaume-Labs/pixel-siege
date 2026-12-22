@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 266,
+  "completed": 270,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 76,
+      "done": 80,
       "total": 92
     },
     {
@@ -3192,7 +3192,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Corridors and circulation (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/service-corridor-segment.glb",
       "source": "04-interiors/sources/service-corridor-segment.bbmodel",
       "preview": "previews/04-interiors/service-corridor-segment.png",
@@ -3204,7 +3204,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Interior architecture pieces (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/ceiling-tile.glb",
       "source": "04-interiors/sources/ceiling-tile.bbmodel",
       "preview": "previews/04-interiors/ceiling-tile.png",
@@ -3216,7 +3216,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Interior architecture pieces (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/ceiling-tile-with-vent.glb",
       "source": "04-interiors/sources/ceiling-tile-with-vent.bbmodel",
       "preview": "previews/04-interiors/ceiling-tile-with-vent.png",
@@ -3228,7 +3228,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Interior architecture pieces (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/raised-floor-panel.glb",
       "source": "04-interiors/sources/raised-floor-panel.bbmodel",
       "preview": "previews/04-interiors/raised-floor-panel.png",
