@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2807,
-  "completed": 136,
+  "completed": 137,
   "categories": [
     {
       "code": "01",
@@ -22,7 +22,7 @@
       "code": "03",
       "name": "BUILDINGS — INDUSTRIAL & MILITARY",
       "directory": "03-buildings-industrial-military",
-      "done": 3,
+      "done": 4,
       "total": 51
     },
     {
@@ -1695,7 +1695,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/aircraft-hangar.glb",
       "source": "03-buildings-industrial-military/sources/aircraft-hangar.bbmodel",
       "preview": "previews/03-buildings-industrial-military/aircraft-hangar.png",
