@@ -248,7 +248,7 @@
       "slug": "shotgun",
       "section": "C",
       "role": "Pump-action shotgun firing a spread of pellets",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/shotgun.glb",
       "source": "public/assets/models/weapons/sources/shotgun.bbmodel",
       "textures": "public/assets/textures/weapons/shotgun/shotgun.png",

@@ -50,6 +50,14 @@ const WEAPONS = [
     sourceClips: ['fire'],
     scale: 0.05,
   },
+  {
+    slug: 'shotgun',
+    receiver: 'receiver_body',
+    glb: 'public/assets/models/weapons/shotgun.glb',
+    glbClips: ['fp_fire', 'tp_fire'],
+    sourceClips: ['fire'],
+    scale: 0.05,
+  },
 ]
 
 function readGlb(path) {
