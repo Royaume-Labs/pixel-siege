@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 726,
+  "completed": 730,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 113,
+      "done": 117,
       "total": 154
     },
     {
@@ -8820,7 +8820,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/pole-mounted-transformer.glb",
       "source": "11-infrastructure/sources/pole-mounted-transformer.bbmodel",
       "preview": "previews/11-infrastructure/pole-mounted-transformer.png",
@@ -8832,7 +8832,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/underground-cable-hatch.glb",
       "source": "11-infrastructure/sources/underground-cable-hatch.bbmodel",
       "preview": "previews/11-infrastructure/underground-cable-hatch.png",
@@ -8844,7 +8844,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/electric-substation-fence.glb",
       "source": "11-infrastructure/sources/electric-substation-fence.bbmodel",
       "preview": "previews/11-infrastructure/electric-substation-fence.png",
@@ -8856,7 +8856,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/solar-farm-panel-row.glb",
       "source": "11-infrastructure/sources/solar-farm-panel-row.bbmodel",
       "preview": "previews/11-infrastructure/solar-farm-panel-row.png",
