@@ -39,7 +39,7 @@ const MODELS_DIR = join(ROOT, 'public', 'assets', 'models', 'weapons')
 const TEXTURES_DIR = join(ROOT, 'public', 'assets', 'textures', 'weapons')
 const MANIFEST_PATH = join(MODELS_DIR, 'manifest.json')
 const ISSUE_NUMBER = 105
-const REPO = 'Steellgold/pixel-siege'
+const REPO = 'Royaume-Labs/pixel-siege'
 // Previews are read from the branch that carries the weapons dashboard while
 // its pull request is open, like the environment catalogue issue does, so the
 // dashboard shows them before the merge.
