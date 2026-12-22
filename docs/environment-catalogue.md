@@ -39,7 +39,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
-| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 35   | 51    | 68.6%    |
+| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 39   | 51    | 76.5%    |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
@@ -265,10 +265,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Barracks building — `03-buildings-industrial-military/barracks-building.glb` — Squared military barracks with dormitory windows
 - [x] Officers' quarters — `03-buildings-industrial-military/officers-quarters.glb` — Smaller military housing building
 - [x] Prefab barracks — `03-buildings-industrial-military/prefab-barracks.glb` — Prefabricated field barracks hut
-- [ ] Concrete command bunker — `03-buildings-industrial-military/concrete-command-bunker.glb` — Reinforced underground command bunker
-- [ ] Bunker entrance — `03-buildings-industrial-military/bunker-entrance.glb` — Armoured entrance block with blast door
-- [ ] Pillbox — `03-buildings-industrial-military/pillbox.glb` — Small concrete defensive pillbox
-- [ ] Observation watchtower — `03-buildings-industrial-military/observation-watchtower.glb` — Tall wooden or metal guard tower
+- [x] Concrete command bunker — `03-buildings-industrial-military/concrete-command-bunker.glb` — Reinforced underground command bunker
+- [x] Bunker entrance — `03-buildings-industrial-military/bunker-entrance.glb` — Armoured entrance block with blast door
+- [x] Pillbox — `03-buildings-industrial-military/pillbox.glb` — Small concrete defensive pillbox
+- [x] Observation watchtower — `03-buildings-industrial-military/observation-watchtower.glb` — Tall wooden or metal guard tower
 - [ ] Guardhouse — `03-buildings-industrial-military/guardhouse.glb` — Small gatehouse for base entrances
 - [ ] Checkpoint gatehouse — `03-buildings-industrial-military/checkpoint-gatehouse.glb` — Checkpoint booth with barrier and windows
 - [ ] Armory building — `03-buildings-industrial-military/armory-building.glb` — Reinforced building storing small arms

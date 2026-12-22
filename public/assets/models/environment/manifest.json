@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 174,
+  "completed": 178,
   "categories": [
     {
       "code": "01",
@@ -22,7 +22,7 @@
       "code": "03",
       "name": "BUILDINGS — INDUSTRIAL & MILITARY",
       "directory": "03-buildings-industrial-military",
-      "done": 35,
+      "done": 39,
       "total": 51
     },
     {
@@ -2088,7 +2088,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Military",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/concrete-command-bunker.glb",
       "source": "03-buildings-industrial-military/sources/concrete-command-bunker.bbmodel",
       "preview": "previews/03-buildings-industrial-military/concrete-command-bunker.png",
@@ -2100,7 +2100,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Military",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/bunker-entrance.glb",
       "source": "03-buildings-industrial-military/sources/bunker-entrance.bbmodel",
       "preview": "previews/03-buildings-industrial-military/bunker-entrance.png",
@@ -2112,7 +2112,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Military",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/pillbox.glb",
       "source": "03-buildings-industrial-military/sources/pillbox.bbmodel",
       "preview": "previews/03-buildings-industrial-military/pillbox.png",
@@ -2124,7 +2124,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Military",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/observation-watchtower.glb",
       "source": "03-buildings-industrial-military/sources/observation-watchtower.bbmodel",
       "preview": "previews/03-buildings-industrial-military/observation-watchtower.png",
