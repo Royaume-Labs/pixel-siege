@@ -4,7 +4,8 @@ import type { Point } from './types.ts'
 
 /*
  * The edge of a map: a force dome over a square with rounded corners. The
- * renderer lofts this same outline, so what stops the player is what is seen.
+ * renderer widens its dome to this same outline, so what stops the player is
+ * what is seen.
  */
 
 /** Higher is squarer: the stations near the edges must stay inside. */
@@ -12,14 +13,22 @@ const SQUARENESS = 8
 const SEGMENTS = 720
 const THICKNESS = 2
 
-/** Point of the outline at `angle`, `scale` 1 being on the ground. */
-export function outline(angle: number, scale = 1): Point {
+/** Point of the outline at parameter `angle`. */
+export function outline(angle: number): Point {
   const bend = (value: number) =>
     Math.sign(value) * Math.abs(value) ** (2 / SQUARENESS)
   return {
-    x: bend(Math.cos(angle)) * HALF_EXTENT * scale,
-    z: bend(Math.sin(angle)) * HALF_EXTENT * scale,
+    x: bend(Math.cos(angle)) * HALF_EXTENT,
+    z: bend(Math.sin(angle)) * HALF_EXTENT,
   }
+}
+
+/** Distance from the centre to the outline on the ground, at a polar angle. */
+export function outlineRadius(polar: number): number {
+  const sum =
+    Math.abs(Math.cos(polar)) ** SQUARENESS +
+    Math.abs(Math.sin(polar)) ** SQUARENESS
+  return HALF_EXTENT / sum ** (1 / SQUARENESS)
 }
 
 /** Invisible boxes overlapping all along the outline. */

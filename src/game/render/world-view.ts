@@ -8,37 +8,47 @@ import {
 } from '../world/scenario/terrain.ts'
 import type { RoadPiece, Side, WorldLayout } from '../world/scenario/types.ts'
 import { HALF_EXTENT } from '../world/scenario/bounds.ts'
-import { outline } from '../world/scenario/boundary.ts'
+import { outlineRadius } from '../world/scenario/boundary.ts'
 
 const ROAD_WIDTH = 5
 /** Side of a render chunk: meshes outside the camera view are skipped. */
 const CHUNK = 128
-const DOME_HEIGHT = 260
+const DOME_HEIGHT = 380
+/** Segments per icosahedron edge, minus one: triangles about 30 m wide. */
+const DOME_DETAIL = 17
 const BURNT = new THREE.Color(0x1b1512)
 
-/** Force field over the map: the outline on the ground, closed at the top. */
+/**
+ * Geodesic force field: a subdivided icosahedron (near equal triangles), its
+ * upper half, widened from a circle to the collision outline of the map.
+ */
 function domeGeometry(): THREE.BufferGeometry {
-  const around = 96
-  const up = 12
+  const sphere = new THREE.IcosahedronGeometry(1, DOME_DETAIL)
+  // Put a vertex on top, so the facets meet at the zenith.
+  sphere.rotateZ(Math.atan(2 / (1 + Math.sqrt(5))))
+  const source = sphere.getAttribute('position')
   const positions: number[] = []
-  const indices: number[] = []
-  for (let ring = 0; ring <= up; ring++) {
-    const tilt = (ring / up) * (Math.PI / 2)
-    for (let step = 0; step <= around; step++) {
-      const { x, z } = outline((step / around) * Math.PI * 2, Math.cos(tilt))
-      positions.push(x, Math.sin(tilt) * DOME_HEIGHT, z)
-      if (ring === up || step === around) continue
-      const a = ring * (around + 1) + step
-      const b = a + around + 1
-      indices.push(a, a + 1, b, a + 1, b + 1, b)
+  for (let face = 0; face < source.count; face += 3) {
+    const corners = [face, face + 1, face + 2]
+    const height = corners.reduce((sum, i) => sum + source.getY(i), 0)
+    if (height <= 0) continue
+    for (const i of corners) {
+      const x = source.getX(i)
+      const z = source.getZ(i)
+      const reach = outlineRadius(Math.atan2(z, x))
+      positions.push(
+        x * reach,
+        Math.max(0, source.getY(i)) * DOME_HEIGHT,
+        z * reach,
+      )
     }
   }
+  sphere.dispose()
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute(
     'position',
     new THREE.Float32BufferAttribute(positions, 3),
   )
-  geometry.setIndex(indices)
   return geometry
 }
 /** Lift of the road surface above the ground, against z-fighting. */
