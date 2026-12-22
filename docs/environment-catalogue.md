@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 41   | 154   | 26.6%    |
+| 11. INFRASTRUCTURE                              | 45   | 154   | 29.2%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -881,13 +881,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Bollard — `11-infrastructure/bollard.glb` — Fixed road bollard
 - [x] Sliding gate — `11-infrastructure/sliding-gate.glb` — Motorised sliding entrance gate
 - [x] Boom barrier — `11-infrastructure/boom-barrier.glb` — Parking or checkpoint boom gate
-- [ ] Toll booth — `11-infrastructure/toll-booth.glb` — Motorway toll booth island with barrier
+- [x] Toll booth — `11-infrastructure/toll-booth.glb` — Motorway toll booth island with barrier
 
 ### Utilities and rail
 
-- [ ] Utility pole — `11-infrastructure/utility-pole.glb` — Wooden electricity pole
-- [ ] Power pylon — `11-infrastructure/power-pylon.glb` — Steel high-voltage transmission pylon
-- [ ] Transformer box — `11-infrastructure/transformer-box.glb` — Pole-mounted or pad electrical transformer
+- [x] Utility pole — `11-infrastructure/utility-pole.glb` — Wooden electricity pole
+- [x] Power pylon — `11-infrastructure/power-pylon.glb` — Steel high-voltage transmission pylon
+- [x] Transformer box — `11-infrastructure/transformer-box.glb` — Pole-mounted or pad electrical transformer
 - [ ] Street cabinet — `11-infrastructure/street-cabinet.glb` — Roadside utility cabinet
 - [ ] Manhole cover — `11-infrastructure/manhole-cover.glb` — Circular street manhole cover
 - [ ] Drain grate — `11-infrastructure/drain-grate.glb` — Kerbside storm drain grate

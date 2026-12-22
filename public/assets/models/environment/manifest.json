@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 654,
+  "completed": 658,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 41,
+      "done": 45,
       "total": 154
     },
     {
@@ -7920,7 +7920,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Fences and barriers",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/toll-booth.glb",
       "source": "11-infrastructure/sources/toll-booth.bbmodel",
       "preview": "previews/11-infrastructure/toll-booth.png",
@@ -7932,7 +7932,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Utilities and rail",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/utility-pole.glb",
       "source": "11-infrastructure/sources/utility-pole.bbmodel",
       "preview": "previews/11-infrastructure/utility-pole.png",
@@ -7944,7 +7944,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Utilities and rail",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/power-pylon.glb",
       "source": "11-infrastructure/sources/power-pylon.bbmodel",
       "preview": "previews/11-infrastructure/power-pylon.png",
@@ -7956,7 +7956,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Utilities and rail",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/transformer-box.glb",
       "source": "11-infrastructure/sources/transformer-box.bbmodel",
       "preview": "previews/11-infrastructure/transformer-box.png",
