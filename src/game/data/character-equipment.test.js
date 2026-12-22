@@ -40,6 +40,42 @@ describe('character equipment catalogue', () => {
     expect(Object.isFrozen(goggles)).toBe(true)
   })
 
+  it('registers the tactical headset in the head slot on the ears mount', () => {
+    const headset = getCharacterEquipment('tactical-headset')
+
+    expect(headset).toMatchObject({
+      id: 'tactical-headset',
+      assetId: 'CHARACTER_TACTICAL_HEADSET',
+      slot: 'head',
+      attachPoint: 'attach_head_ears',
+      model: 'models/character/tactical-headset.glb',
+      materials: ['cushion_fabric', 'polymer_dark', 'metal_steel', 'led_green'],
+      variants: [],
+      conflictsWith: ['tactical-goggles', 'gas-mask'],
+    })
+    expect(Object.isFrozen(headset)).toBe(true)
+  })
+
+  it('wears the tactical headset over the balaclava and the face mask', () => {
+    expect(
+      validateEquipmentLoadout({ face: 'balaclava', head: 'tactical-headset' }),
+    ).toEqual([])
+    expect(
+      validateEquipmentLoadout({ face: 'face-mask', head: 'tactical-headset' }),
+    ).toEqual([])
+  })
+
+  it('keeps the tactical headset out of the goggles slot', () => {
+    expect(
+      validateEquipmentLoadout({
+        head: ['tactical-goggles', 'tactical-headset'],
+      }),
+    ).toEqual([
+      'slot "head" accepts at most 1 item(s), got 2',
+      'equipment "tactical-headset" conflicts with equipped equipment "tactical-goggles"',
+    ])
+  })
+
   it('wears the tactical goggles over the balaclava and the face mask', () => {
     expect(
       validateEquipmentLoadout({ face: 'balaclava', head: 'tactical-goggles' }),
