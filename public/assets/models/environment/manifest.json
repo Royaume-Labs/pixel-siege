@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 358,
+  "completed": 362,
   "categories": [
     {
       "code": "01",
@@ -50,7 +50,7 @@
       "code": "07",
       "name": "ROCKS & TERRAIN FEATURES",
       "directory": "07-rocks-terrain",
-      "done": 1,
+      "done": 5,
       "total": 39
     },
     {
@@ -4296,7 +4296,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Boulders and rock clusters",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/large-boulder.glb",
       "source": "07-rocks-terrain/sources/large-boulder.bbmodel",
       "preview": "previews/07-rocks-terrain/large-boulder.png",
@@ -4308,7 +4308,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Boulders and rock clusters",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/medium-boulder.glb",
       "source": "07-rocks-terrain/sources/medium-boulder.bbmodel",
       "preview": "previews/07-rocks-terrain/medium-boulder.png",
@@ -4320,7 +4320,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Boulders and rock clusters",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/small-boulder.glb",
       "source": "07-rocks-terrain/sources/small-boulder.bbmodel",
       "preview": "previews/07-rocks-terrain/small-boulder.png",
@@ -4332,7 +4332,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Boulders and rock clusters",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/rock-cluster.glb",
       "source": "07-rocks-terrain/sources/rock-cluster.bbmodel",
       "preview": "previews/07-rocks-terrain/rock-cluster.png",

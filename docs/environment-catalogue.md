@@ -43,7 +43,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
-| 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
+| 07. ROCKS & TERRAIN FEATURES                    | 5    | 39    | 12.8%    |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
@@ -508,10 +508,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Boulders and rock clusters
 
-- [ ] Large boulder — `07-rocks-terrain/large-boulder.glb` — Landmark boulder for cover and blocking
-- [ ] Medium boulder — `07-rocks-terrain/medium-boulder.glb` — Common boulder for scattered cover
-- [ ] Small boulder — `07-rocks-terrain/small-boulder.glb` — Small boulder for ground clutter
-- [ ] Rock cluster — `07-rocks-terrain/rock-cluster.glb` — Grouped rocks for slope detail
+- [x] Large boulder — `07-rocks-terrain/large-boulder.glb` — Landmark boulder for cover and blocking
+- [x] Medium boulder — `07-rocks-terrain/medium-boulder.glb` — Common boulder for scattered cover
+- [x] Small boulder — `07-rocks-terrain/small-boulder.glb` — Small boulder for ground clutter
+- [x] Rock cluster — `07-rocks-terrain/rock-cluster.glb` — Grouped rocks for slope detail
 - [ ] Rock spire — `07-rocks-terrain/rock-spire.glb` — Tall rock spire for dramatic terrain
 - [ ] Flat rock slab — `07-rocks-terrain/flat-rock-slab.glb` — Flat slab for paths and low cover
 - [ ] Cracked rock — `07-rocks-terrain/cracked-rock.glb` — Fractured rock with visible cracks
