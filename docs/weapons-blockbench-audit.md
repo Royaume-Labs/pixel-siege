@@ -98,3 +98,42 @@ Notes
 - Reproduction: open a free Blockbench MCP slot, load the source with
   `Codecs.project.load`, then call `check_model`. The session used for this audit was
   closed at the end.
+
+## Z-fighting triage (22/12/2026, slot 40)
+
+Follow-up of the audit above: `check_model` was run again on all 55 sources (same totals,
+2786 findings, 1804 `coplanar_overlap`), and every one of the 1804 coplanar pairs was
+classified from the source geometry by where the smaller cube's face sits relative to the
+bigger cube's face plane (1 Blockbench unit = 50 mm at `WEAPON_SCALE` 0.05).
+
+| Class    | Count | Meaning                                                                                                               |
+| -------- | ----: | --------------------------------------------------------------------------------------------------------------------- |
+| `proud`  |   603 | the smaller part sticks out 0.05–1.0 mm in front of the body face (median 0.75 mm) — real flicker in the overlap area |
+| `flush`  |   855 | both faces are exactly coplanar — real flicker in the overlap area                                                    |
+| `buried` |   346 | the smaller face sits 0.5–1.0 mm behind the bigger face, which covers it — no visible flicker                         |
+
+Visible overlap risk (`proud` + `flush`) is concentrated: `automatic-shotgun` 43 proud,
+`magnum-revolver` 32, `pistol` 27, `compact-pistol` 23, `belt-fed-machine-gun` 20,
+`sticky-bomb` 20; `shuriken` has none proud (4 flush). Most `hidden_cube` findings are
+animated parts parked inside the receiver at rest (ejected casing, drum feed shell/brass,
+bolt lug) and are expected.
+
+What was tried on `automatic-shotgun` (worst model, 106 findings) and why nothing was shipped:
+
+- Blockbench MCP `fix_z_fighting` at the default step 0.05 makes it worse: 106 → 168
+  findings (coplanar 74 → 105, hidden cubes 4 → 35). It inflates the smaller cube on all
+  six faces, which buries its neighbours.
+- Moving only the smaller cube's conflicting face to ± 0.05 of the other face oscillates:
+  some parts are squeezed between two neighbours 0.03–0.04 apart
+  (`handguard_vent_left_*` between `handguard_panel_left` and `handguard_rail_left`).
+- Spreading each near-coplanar stack by 0.03 (anchor = biggest cube, order preserved)
+  brings 106 → 35 findings (coplanar 74 → 8, hidden 4 → 10) but swallows six visible parts
+  (`trigger_guard_bottom` in `drum_body`, `drum_witness_shell` / `drum_witness_brass` in
+  `drum_side_right`, `bolt_lug` in `bolt_body`, `bolt_cam_pin` in `receiver_body`,
+  `trigger_safety_blade` in `trigger_blade`). Rejected.
+- Measured `check_model` coplanar tolerance on a synthetic pair: flagged up to 0.02 units
+  of gap, clean at 0.021.
+
+Recommended fix per weapon, by hand: push the `proud` decals out to at least 0.05 units
+(2.5 mm) in front of the body face, keep or recede the `buried` ones, then re-export the
+`.glb` and the rigged `.bbmodel`, re-render the 256 preview and re-run the weapon test.
