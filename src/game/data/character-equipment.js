@@ -1,0 +1,95 @@
+import { deepFreeze } from '../../shared/utils/deep-freeze.js'
+import {
+  CHARACTER_SLOT_IDS,
+  validateCharacterLoadout,
+} from './character-slots.js'
+
+/**
+ * @typedef {object} CharacterEquipmentVariant
+ * @property {string} id Variant name, kebab-case (`winter-camo`, ...).
+ * @property {Record<string, string>} textures Material name to bitmap file
+ *   name inside `public/assets/textures/character/<slug>/`. Variants swap
+ *   textures on the same model, they never duplicate geometry.
+ */
+
+/**
+ * @typedef {object} CharacterEquipmentDefinition
+ * @property {string} id Stable identifier, equal to the asset slug.
+ * @property {string} assetId Asset identifier of `ASSET_IDS` (render layer)
+ *   the model is registered under.
+ * @property {string} slot Slot of `CHARACTER_SLOTS` the item occupies.
+ * @property {string} attachPoint Mount bone of the `character-base` rig.
+ * @property {string} model Model path relative to the asset base path.
+ * @property {readonly string[]} materials Materials embedded in the model.
+ * @property {readonly CharacterEquipmentVariant[]} variants Texture variants.
+ * @property {readonly string[]} conflictsWith Equipment ids that cannot be
+ *   equipped at the same time (checked symmetrically).
+ */
+
+/**
+ * Character equipment catalogue, in the order of `docs/character-catalogue.md`.
+ * Each entry is one independent model; variants only swap textures.
+ *
+ * @type {readonly CharacterEquipmentDefinition[]}
+ */
+export const CHARACTER_EQUIPMENT = deepFreeze([
+  {
+    id: 'balaclava',
+    assetId: 'CHARACTER_BALACLAVA',
+    slot: CHARACTER_SLOT_IDS.FACE,
+    attachPoint: 'attach_head',
+    model: 'models/character/balaclava.glb',
+    materials: ['fabric_black', 'fabric_rib'],
+    variants: [],
+    conflictsWith: [],
+  },
+])
+
+const EQUIPMENT_BY_ID = new Map(
+  CHARACTER_EQUIPMENT.map((equipment) => [equipment.id, equipment]),
+)
+
+/**
+ * Look up an equipment definition by identifier.
+ *
+ * @param {string} equipmentId
+ * @returns {CharacterEquipmentDefinition}
+ */
+export function getCharacterEquipment(equipmentId) {
+  const equipment = EQUIPMENT_BY_ID.get(equipmentId)
+  if (!equipment) {
+    throw new RangeError(`Unknown character equipment: "${equipmentId}"`)
+  }
+  return equipment
+}
+
+/**
+ * Validate a character equipment loadout against this catalogue.
+ *
+ * @param {Record<string, string | readonly string[]>} loadout
+ * @returns {string[]}
+ */
+export function validateEquipmentLoadout(loadout) {
+  return validateCharacterLoadout(loadout, CHARACTER_EQUIPMENT)
+}
+
+/**
+ * Resolve the equipment definitions equipped by a loadout, in slot table
+ * order.
+ *
+ * @param {Record<string, string | readonly string[]>} loadout
+ * @returns {CharacterEquipmentDefinition[]}
+ */
+export function getEquippedEquipment(loadout) {
+  if (!loadout || typeof loadout !== 'object') return []
+  const equipped = []
+  for (const slotId of Object.keys(loadout)) {
+    const value = loadout[slotId]
+    const ids = Array.isArray(value) ? value : value ? [value] : []
+    for (const id of ids) {
+      const equipment = EQUIPMENT_BY_ID.get(id)
+      if (equipment) equipped.push(equipment)
+    }
+  }
+  return equipped
+}

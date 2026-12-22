@@ -238,7 +238,8 @@ function buildModel(model) {
   const gltf = {
     asset: {
       version: '2.0',
-      generator: 'pixel-siege character equipment pipeline (Blockbench .bbmodel)',
+      generator:
+        'pixel-siege character equipment pipeline (Blockbench .bbmodel)',
       extras: { rigVersion: RIG_VERSION },
     },
     scene: 0,
