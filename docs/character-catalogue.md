@@ -4,7 +4,7 @@ Canonical production checklist of the modular character system of Pixel Siege
 3D. It is mirrored in the GitHub character production issue and follows
 `docs/character-production-rules.md`.
 
-Progress: **5 / 86 assets and 0 / 53 animations produced**, 55 / 962 checklist items ticked.
+Progress: **6 / 86 assets and 0 / 53 animations produced**, 60 / 962 checklist items ticked.
 
 A top-level item is ticked only when every applicable sub-item is ticked. A
 non-applicable sub-item is marked `N/A` with a justification, never ticked.
@@ -50,6 +50,22 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 > preview and slot registration (`conflictsWith: ['tactical-goggles',
 'gas-mask']`); FPS/TPS verification stays open for the same runtime reason.
 > See `docs/character-tactical-headset.md`.
+>
+> Status 2026-12-22: `night-vision-goggles` (section 2, slot `head`, mount
+> `attach_head`) delivered the same day: helmet shroud, flip-up hinge and arm,
+> housing with IR emitter and two phosphor-green tubes; Blockbench source,
+> `.glb`, four textures, preview and slot registration; FPS/TPS verification
+> stays open for the same runtime reason. See
+> `docs/character-night-vision-goggles.md`.
+>
+> Status 2026-12-22: `gas-mask` (section 2, slot `face`, mount `attach_head`)
+> delivered the same day: moulded rubber facepiece with two glass eye ports,
+> voice diaphragm and exhaust valve on the snout, olive filter canister on the
+> left cheek, blinded right port and five-point harness with a crown strap;
+> Blockbench source, `.glb`, five textures, preview and slot registration
+> (`conflictsWith` the balaclava, the face mask, the head gear and the
+> shemagh); FPS/TPS verification stays open for the same runtime reason. See
+> `docs/character-gas-mask.md`.
 
 ### 1. Character foundation
 
@@ -137,11 +153,11 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
   - [x] Compatibility with the helmets verified (no clipping), flip-up position checked
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Gas mask** — `gas-mask`
-  - [ ] Blockbench model created and editable source saved (`gas-mask.bbmodel`)
-  - [ ] Geometry and art direction verified (full-face respirator with filter canister and straps)
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the head bone
-  - [ ] Compatibility with the base head and helmets verified (no clipping)
+  - [x] Blockbench model created and editable source saved (`gas-mask.bbmodel`)
+  - [x] Geometry and art direction verified (full-face respirator with filter canister and straps)
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the head bone
+  - [x] Compatibility with the base head and helmets verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 
 ### 3. Helmets and head accessories

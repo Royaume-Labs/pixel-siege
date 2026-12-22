@@ -212,4 +212,58 @@ describe('character equipment catalogue', () => {
       }).length,
     ).toBe(2)
   })
+
+  it('registers the gas mask in the face slot on the head mount', () => {
+    const gasMask = getCharacterEquipment('gas-mask')
+
+    expect(gasMask).toMatchObject({
+      id: 'gas-mask',
+      assetId: 'CHARACTER_GAS_MASK',
+      slot: 'face',
+      attachPoint: 'attach_head',
+      model: 'models/character/gas-mask.glb',
+      materials: [
+        'rubber_charcoal',
+        'lens_glass',
+        'metal_steel',
+        'canister_olive',
+        'strap_fabric',
+      ],
+      variants: [],
+      conflictsWith: [
+        'balaclava',
+        'face-mask',
+        'tactical-goggles',
+        'tactical-headset',
+        'night-vision-goggles',
+        'shemagh',
+      ],
+    })
+    expect(Object.isFrozen(gasMask)).toBe(true)
+  })
+
+  it('wears the gas mask alone and rejects every face, head and neck cover', () => {
+    expect(validateEquipmentLoadout({ face: 'gas-mask' })).toEqual([])
+
+    const faceCover = validateEquipmentLoadout({
+      face: ['balaclava', 'gas-mask'],
+    })
+    expect(faceCover.length).toBe(2)
+    expect(faceCover[0]).toContain('accepts at most 1 item')
+    expect(faceCover[1]).toContain('conflicts with equipped equipment')
+
+    const headGear = validateEquipmentLoadout({
+      face: 'gas-mask',
+      head: 'tactical-headset',
+    })
+    expect(headGear).toEqual([
+      'equipment "gas-mask" conflicts with equipped equipment "tactical-headset"',
+    ])
+
+    expect(
+      validateEquipmentLoadout({ face: 'gas-mask', neck: 'shemagh' }),
+    ).toEqual([
+      'equipment "gas-mask" conflicts with equipped equipment "shemagh"',
+    ])
+  })
 })
