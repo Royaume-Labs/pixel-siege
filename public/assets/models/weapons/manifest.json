@@ -928,7 +928,7 @@
       "slug": "snowball-launcher",
       "section": "J",
       "role": "Launcher firing snowballs",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/snowball-launcher.glb",
       "source": "public/assets/models/weapons/sources/snowball-launcher.bbmodel",
       "textures": "public/assets/textures/weapons/snowball-launcher/snowball-launcher.png",
@@ -945,12 +945,12 @@
       "slug": "confetti-cannon",
       "section": "J",
       "role": "Cannon firing a burst of confetti",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/confetti-cannon.glb",
       "source": "public/assets/models/weapons/sources/confetti-cannon.bbmodel",
       "textures": "public/assets/textures/weapons/confetti-cannon/confetti-cannon.png",
       "preview": "public/assets/models/weapons/previews/confetti-cannon.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10

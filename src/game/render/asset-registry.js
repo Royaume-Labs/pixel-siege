@@ -57,6 +57,7 @@ export const ASSET_IDS = Object.freeze({
   WEAPON_DRAIN_UNCLOGGER_CANNON: 'WEAPON_DRAIN_UNCLOGGER_CANNON',
   WEAPON_KETCHUP_LAUNCHER: 'WEAPON_KETCHUP_LAUNCHER',
   WEAPON_SAUCE_LAUNCHER: 'WEAPON_SAUCE_LAUNCHER',
+  WEAPON_CONFETTI_CANNON: 'WEAPON_CONFETTI_CANNON',
   ENVIRONMENT_CRATE: 'ENVIRONMENT_CRATE',
   ENVIRONMENT_BARREL: 'ENVIRONMENT_BARREL',
 })
@@ -136,6 +137,7 @@ export const ASSET_PATHS = Object.freeze({
     'models/weapons/drain-unclogger-cannon.glb',
   [ASSET_IDS.WEAPON_KETCHUP_LAUNCHER]: 'models/weapons/ketchup-launcher.glb',
   [ASSET_IDS.WEAPON_SAUCE_LAUNCHER]: 'models/weapons/sauce-launcher.glb',
+  [ASSET_IDS.WEAPON_CONFETTI_CANNON]: 'models/weapons/confetti-cannon.glb',
 })
 
 /**
