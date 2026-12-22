@@ -11,7 +11,7 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 
 > Status 2026-12-21: `character-base` v2, `character-rig` and the player
 > character runtime are delivered on `agent/feat/character-production`
-> (PR #109). The base is 79 cubes, 78 bones (32 finger bones), 6 materials and
+> (PR #109). The base was 79 cubes, 78 bones (32 finger bones), 6 materials and
 > textures, 6 toggleable region meshes, attachment points for equipment and
 > weapon grips, and 7 hand pose clips. `PlayerCharacterView` builds the FPS and
 > TPS rigs from the same GLB and drives them from the player state; `Game`
@@ -19,29 +19,11 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 > Previews: `public/assets/models/character/previews/<slug>.png` (256x256,
 > rendered from the exported `.glb` with `npm run character:previews`);
 > `character-base.png` exists.
-> Clips batch 1 (2026-12-21): 35 clips of section 16 (`anim-idle-*`, `anim-walk-*`,
-> `anim-run-*`, `anim-sprint`, `anim-crouch-*`, `anim-crawl-*`, `anim-jump-*`,
-> `anim-*-to-*`, `anim-accelerate`, `anim-decelerate`, `anim-stop`,
-> `anim-turn-in-place`, `anim-direction-change`) are authored in
-> `tools/character/character-clips.mjs` and embedded in `character-base.glb`
-> (42 clips with the 7 `pose_hand_*` presets). They were not created in
-> Blockbench (MCP unreachable), so the animation checklist items stay unticked
-> until review and in-engine playback.
-> Clips batch 2 (2026-12-22): the 12 idle transitions of `anim-idle-transitions` are authored in
-> Blockbench (MCP) on the `character-base` rig and stored in `character-base.bbmodel`.
-> Clips batch 3 (2026-12-22): the 8 crouch transition clips of `anim-crouch-transitions`
-> (`anim-crouch-idle-to-walk`, `anim-crouch-walk-to-idle`, `anim-crouch-idle-to-strafe-left`,
-> `anim-crouch-idle-to-strafe-right`, `anim-crouch-strafe-left-to-idle`,
-> `anim-crouch-strafe-right-to-idle`, `anim-walk-to-crouch-walk`, `anim-crouch-walk-to-walk`)
-> are authored in Blockbench (MCP) on the same rig and stored in `character-base.bbmodel`
-> (`character-base.glb` now holds 62 clips). Continuity with the source/target loops is verified,
-> playback in game is not yet.
-> Clips batch 4 (2026-12-22): `anim-ground-rotate`, `anim-slide-start`, `anim-slide-drop` and
-> `anim-slide-glide` extend the slide / ground-turn set; `character-base.glb` now holds 66 clips.
-> `anim-slide-glide` (0.5 s loop starting on the last key of `anim-slide-drop`) was written by
-> script into `character-base.bbmodel` (Blockbench editor not used for that one).
-> Clips batch 19 (2026-12-22): `anim-body-tilt` is written by script in `tools/character/character-clips.mjs`
-> (Blockbench editor not used); `character-base.glb` now holds 79 clips and section 16 is complete.
+> Rework (2026-12-22): the base was remodelled (face, hair, hands, base outfit; 268 cubes, 5
+> materials, same rig and body shape) and the locomotion, posture, jump and slide clips were redone
+> with feet planted on the ground. `character-base.glb` holds 81 clips: 7 `pose_hand_*`, the 72
+> `anim-*` of section 16 and 2 gestures. All are stored in `character-base.bbmodel`; see
+> `docs/character-base.md` and `docs/character-rig.md`.
 > Still open: silhouette validation at gameplay distance, in-browser
 > verification, `character-tps` for other players and animation clips,
 > equipment assets, texture variants, customization system and the remaining
@@ -56,6 +38,12 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
   - [x] Textures created, UVs checked, materials applied
   - [x] Modular body parts split so equipment can replace or cover them
   - [x] Origin at the feet, centred X/Z, +Y up, 1.78 m body height and 0.4 m radius respected
+  - [ ] Exported as `.glb`, loaded in game and verified
+- [ ] **Female character base** — `character-base-female` (for later, not started)
+  - [x] Shared contract documented: same rig, regions and clips as `character-base`
+  - [ ] Distinct female style designed (face, hair, body shape, base outfit)
+  - [ ] Blockbench model created and editable source saved (`character-base-female.bbmodel`)
+  - [ ] Existing equipment checked on this body
   - [ ] Exported as `.glb`, loaded in game and verified
 - [x] **Character rig** — `character-rig`
   - [x] Skeleton created in Blockbench on the base model
@@ -776,6 +764,17 @@ rig, hands and attachment points are prepared for them.
   - [x] Movement lean verified with strafes and turns
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
+
+- [ ] **Middle finger gesture** — `anim-gesture-middle-finger`
+  - [x] Clip created on the character rig
+  - [x] Readable from the front, starts and ends on the standing idle
+  - [ ] FPS and TPS playback verified
+  - [ ] Key and trigger added in game
+- [ ] **Fist gesture** — `anim-gesture-fist-bump`
+  - [x] Clip created on the character rig
+  - [x] Readable from the front, starts and ends on the standing idle
+  - [ ] FPS and TPS playback verified
+  - [ ] Key and trigger added in game
 
 ### 17. Modular customization system
 

@@ -11,7 +11,6 @@
  */
 
 import { readFileSync, writeFileSync } from 'node:fs'
-import { buildCharacterAnimations } from './character-clips.mjs'
 
 const MODEL_ID = 'character-base'
 
@@ -204,6 +203,13 @@ function faceCorners(direction, x0, y0, z0, x1, y1, z1) {
     default:
       throw new Error(`Unknown face direction "${direction}"`)
   }
+}
+
+/** Rotate a vector by a quaternion. */
+function rotateVector(v, [x, y, z, w]) {
+  const t = cross([x, y, z], v).map((value) => value * 2)
+  const u = cross([x, y, z], t)
+  return v.map((value, i) => value + w * t[i] + u[i])
 }
 
 const FACE_NORMALS = {
@@ -453,6 +459,8 @@ function buildModel(model) {
     const jointIndex = joints.indexOf(boneIndexOf(boneUuid))
     const [x0, y0, z0] = cube.from
     const [x1, y1, z1] = cube.to
+    const cubeRotation = eulerDegToQuat(cube.rotation ?? [0, 0, 0])
+    const pivot = cube.origin ?? [0, 0, 0]
     for (const direction of Object.keys(cube.faces)) {
       const face = cube.faces[direction]
       if (!face || face.enabled === false) continue
@@ -494,7 +502,16 @@ function buildModel(model) {
       if (steps) {
         for (let i = 0; i < steps; i++) uvs = [uvs[1], uvs[2], uvs[3], uvs[0]]
       }
-      bucket.faces.push({ corners, normal, uvs, jointIndex })
+      bucket.faces.push({
+        corners: corners.map((corner) =>
+          rotateVector(sub(corner, pivot), cubeRotation).map(
+            (value, i) => value + pivot[i],
+          ),
+        ),
+        normal: rotateVector(normal, cubeRotation),
+        uvs,
+        jointIndex,
+      })
     }
   }
 
@@ -615,18 +632,13 @@ function buildModel(model) {
     },
   ]
 
-  // Animations: the clips authored in the `.bbmodel` (the `pose_hand_*`
-  // presets) followed by the clip library of `character-clips.mjs` (section 16
-  // of the character catalogue), all keyed on the same rig.
+  // Animations: every clip of the `.bbmodel` (hand poses, section 16 of the
+  // character catalogue and gestures), all keyed on the same rig.
   const animations = []
   const boneUuidByName = new Map(
     model.groups.map((group) => [group.name, group.uuid]),
   )
-  const animationSources = [
-    ...(model.animations ?? []),
-    ...buildCharacterAnimations(boneUuidByName),
-  ]
-  for (const animation of animationSources) {
+  for (const animation of model.animations ?? []) {
     const channels = []
     const samplersList = []
     const length = animation.length ?? 0.1
