@@ -24,6 +24,13 @@ A seed picks, each from its own `SeededRandom` stream derived with `hashSeed`:
 query of the world carries bodies on the relief, so movement systems need no
 terrain knowledge.
 
+## Rail line
+
+One straight east-west line at a constant height, on a row drawn from the seed,
+with a terminus station at each end: a platform 1 m above the track with walk-up
+stairs, an open station building behind it and a dirt path to the nearest road.
+Roads keep off the line and cross it, straight, on four central columns.
+
 ## Approaches considered
 
 | Topic     | Chosen                               | Rejected                                                                       |

@@ -13,6 +13,20 @@ import { GROUND_BASE, HALF_EXTENT } from './bounds.ts'
 import { createBuildingColliders, localFrame } from './buildings.ts'
 import { BUILDING_SPECS, PROP_SIZES, SCENARIOS } from './catalog.ts'
 import {
+  CROSSING_COLUMNS,
+  RAIL_HEIGHT,
+  RAIL_ROWS,
+  STATION_COLUMNS,
+  STATION_SETBACK,
+  cellPoint,
+  footpath,
+  platformColliders,
+  platformSide,
+  stationCells,
+  stations,
+  trackDecor,
+} from './rail.ts'
+import {
   CELL_SIZE,
   GRID_SIZE,
   STEPS,
@@ -58,6 +72,7 @@ function findLots(
   roads: readonly RoadPiece[],
   heights: ReadonlyMap<number, number>,
   taken: ReadonlySet<number>,
+  railRow: number,
 ): Lot[] {
   const along = Math.ceil((spec.width + LOT_MARGIN * 2) / CELL_SIZE)
   const away = Math.ceil((spec.depth + LOT_MARGIN * 2) / CELL_SIZE)
@@ -73,7 +88,7 @@ function findLots(
         const ri = road.i + Math.abs(fz) * a
         const rj = road.j + Math.abs(fx) * a
         const height = heights.get(cellKey(ri, rj))
-        if (height === undefined) fits = false
+        if (height === undefined || rj === railRow) fits = false
         else frontage += height / along
         for (let b = 1; b <= away && fits; b++) {
           const i = ri - fx * b
@@ -121,6 +136,11 @@ function createRegistry() {
       },
     })
   }
+  registry.register({
+    id: 'platform',
+    category: STRUCTURE_CATEGORIES.PROP,
+    dimensions: { width: 24, height: 1, depth: 3 },
+  })
   for (const [id, [width, height, depth]] of Object.entries(PROP_SIZES)) {
     registry.register({
       id,
@@ -169,14 +189,43 @@ export class ScenarioGenerator {
       new SeededRandom(hashSeed(`${seedStr}:${stage}`))
 
     const scenario: ScenarioSpec = stream('scenario').pick([...SCENARIOS])
-    const roads = createRoads(stream('roads'))
-    const heights = roadHeights(seedStr, roads)
+    const row = stream('rail').pick([...RAIL_ROWS])
+    const railZ = cellCentre(row)
+    const side = platformSide(row)
+    const reserved = new Set(stationCells(row))
+    const roads = createRoads(stream('roads'), {
+      row,
+      crossings: CROSSING_COLUMNS,
+      blocked: reserved,
+    })
+    const heights = roadHeights(
+      seedStr,
+      roads,
+      // A crossing and the cells on both sides of it are level with the line.
+      new Map(
+        CROSSING_COLUMNS.flatMap((i) =>
+          [-1, 0, 1].map((offset) => [cellKey(i, row + offset), RAIL_HEIGHT]),
+        ),
+      ),
+    )
 
     const lotStream = stream('lots')
-    const taken = new Set<number>()
+    const taken = new Set<number>(reserved)
+    for (let i = 0; i < GRID_SIZE; i++) taken.add(cellKey(i, row))
+    const roadCells = new Set(heights.keys())
+    // From the inner end of each station to the network, never over the line.
+    const paths = STATION_COLUMNS.map((column) => {
+      const inner = cellCentre(column) < 0 ? column + 3 : column - 1
+      const cells = footpath(cellKey(inner, row + side), roadCells, taken)
+      for (const cell of cells) {
+        if (!roadCells.has(cell)) reserved.add(cell)
+      }
+      return cells.map(cellPoint)
+    })
+    for (const cell of reserved) taken.add(cell)
     const lots: Lot[] = []
     const claim = (spec: BuildingSpec, nearCentre: boolean) => {
-      const candidates = findLots(spec, roads, heights, taken)
+      const candidates = findLots(spec, roads, heights, taken, row)
       if (candidates.length === 0) return
       const reach = (lot: Lot) => Math.hypot(lot.x, lot.z)
       const lot = nearCentre
@@ -205,7 +254,29 @@ export class ScenarioGenerator {
         height: lot.height,
       }
     })
-    const terrain = createTerrain(seedStr, roads, heights, pads)
+    const stationLots = stations(row).map((station) => ({
+      station,
+      x: station.x,
+      z: railZ + side * STATION_SETBACK,
+      y: RAIL_HEIGHT,
+      side: (side > 0 ? 'n' : 's') as Side,
+    }))
+    const station = BUILDING_SPECS['train-station']
+    const flat = (x: number, z: number, width: number, depth: number): Pad => ({
+      minx: x - width / 2,
+      maxx: x + width / 2,
+      minz: z - depth / 2,
+      maxz: z + depth / 2,
+      height: RAIL_HEIGHT,
+    })
+    const terrain = createTerrain(seedStr, roads, heights, [
+      ...pads,
+      ...stationLots.map((at) =>
+        flat(at.x, at.z, station.width, station.depth),
+      ),
+      // The track bed, last so nothing tilts it.
+      flat(0, railZ, HALF_EXTENT * 2, CELL_SIZE),
+    ])
 
     const structures: GeneratedStructure[] = []
     const colliders: Collider[] = borderColliders()
@@ -264,6 +335,34 @@ export class ScenarioGenerator {
       }
     })
 
+    for (const at of stationLots) {
+      add(
+        'platform',
+        { x: at.x, y: RAIL_HEIGHT, z: at.station.z },
+        platformColliders(at.station, row),
+        {},
+      )
+      const id = add(
+        station.id,
+        { x: at.x, y: at.y, z: at.z },
+        createBuildingColliders(station, at, true),
+        { open: true, landmark: false, side: at.side },
+      )
+      const { point } = localFrame(station, at)
+      doors.push({
+        structureId: id,
+        side: at.side,
+        outside: point(station.width / 2, -1),
+        inside: point(station.width / 2, 1.2),
+      })
+      for (const loot of station.interior!.loot) {
+        chestSpots.push({
+          ...point(station.width * loot.u, station.depth * loot.v),
+          inside: true,
+        })
+      }
+    }
+
     const spawnRoad = roads.reduce((best, road) =>
       Math.hypot(road.x, road.z) < Math.hypot(best.x, best.z) ? road : best,
     )
@@ -304,7 +403,8 @@ export class ScenarioGenerator {
       }
     }
     for (const road of roads) {
-      if (road === spawnRoad || !propStream.chance(LAMP_CHANCE)) continue
+      if (road === spawnRoad || Math.abs(road.j - row) <= 1) continue
+      if (!propStream.chance(LAMP_CHANCE)) continue
       // A corner of the cell is never on the carriageway of any piece.
       addProp('lamp', road.x + LAMP_OFFSET, road.z + LAMP_OFFSET)
     }
@@ -316,6 +416,9 @@ export class ScenarioGenerator {
       terrain,
       roads,
       doors,
+      rail: { z: railZ, height: RAIL_HEIGHT, stations: stations(row) },
+      paths,
+      decor: trackDecor(row),
     }
     const landmark = lots[0]
     return {

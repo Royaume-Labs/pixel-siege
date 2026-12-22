@@ -76,7 +76,30 @@ export interface Doorway {
   inside: Point
 }
 
+export interface Station {
+  /** Centre of the platform along the line, and the track centre. */
+  x: number
+  z: number
+}
+
+export interface RailLine {
+  z: number
+  height: number
+  stations: readonly Station[]
+}
+
+/** A box that is drawn and never collided with. */
+export interface Decor {
+  kind: string
+  min: readonly [number, number, number]
+  max: readonly [number, number, number]
+}
+
 export interface WorldLayout {
+  rail: RailLine
+  /** Dirt paths from the stations to the roads, as cell centres. */
+  paths: readonly (readonly Point[])[]
+  decor: readonly Decor[]
   /** Half side of the square map, in metres. */
   halfExtent: number
   /** Lowest natural ground height. */

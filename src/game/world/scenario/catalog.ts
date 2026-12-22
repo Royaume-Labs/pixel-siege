@@ -97,6 +97,7 @@ export const BUILDING_SPECS: Readonly<Record<string, BuildingSpec>> =
       building('water-tower', 'Château d’eau', [4, 4, 12]),
       building('factory', 'Usine', [17, 12, 8]),
       building('bunker', 'Bunker', [6, 6, 3]),
+      building('train-station', 'Gare', [12, 8, 4], HOME),
     ].map((spec) => [spec.id, spec]),
   )
 

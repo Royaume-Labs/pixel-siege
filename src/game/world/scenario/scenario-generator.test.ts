@@ -184,6 +184,51 @@ describe('ScenarioGenerator', () => {
     }
   })
 
+  it('lays a level line with two reachable stations and a level crossing', () => {
+    const rows = new Set<number>()
+    for (const [index, world] of worlds.entries()) {
+      const { rail, roads, paths, terrain } = world.layout
+      rows.add(rail.z)
+      for (let x = -HALF_EXTENT; x <= HALF_EXTENT; x += 2) {
+        for (const offset of [-3, 0, 3]) {
+          expect(terrain.heightAt(x, rail.z + offset)).toBeCloseTo(
+            rail.height,
+            4,
+          )
+        }
+      }
+      const onLine = roads.filter((road) => road.z === rail.z)
+      expect(onLine.length, SEEDS[index]).toBeGreaterThan(0)
+      for (const road of onLine) expect(road.shape).toBe('straight')
+      expect(rail.stations).toHaveLength(2)
+      for (const path of paths) {
+        const end = path[path.length - 1]
+        expect(
+          roads.some((road) => road.x === end.x && road.z === end.z),
+          SEEDS[index],
+        ).toBe(true)
+      }
+    }
+    expect(rows.size).toBeGreaterThan(1)
+  })
+
+  it('has platform stairs the player can walk up', () => {
+    for (const seed of SEEDS.slice(0, 20)) {
+      const world = createWorld(seed)
+      const { rail } = world.layout
+      const [west] = rail.stations
+      const side = rail.z < 0 ? 1 : -1
+      const z = west.z + side * 3
+      let feet = rail.height
+      for (let x = west.x + 15; x > west.x + 8; x -= 0.1) {
+        const { hit, support } = world.collideCircle({ x, z }, 0.4, feet, 1.78)
+        expect(hit, `${seed} stairs at ${x}`).toBe(false)
+        feet = Math.max(feet, support!)
+      }
+      expect(feet).toBeCloseTo(rail.height + 1, 4)
+    }
+  })
+
   it('puts the player on free road ground', () => {
     for (const seed of SEEDS) {
       const world = createWorld(seed)

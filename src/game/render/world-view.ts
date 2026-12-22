@@ -111,6 +111,57 @@ function roadGeometry(terrain: Terrain, roads: readonly RoadPiece[]) {
   return geometry
 }
 
+const DIRT_WIDTH = 2
+const DECOR_COLORS: Record<string, number> = {
+  sleeper: 0x4a3426,
+  rail: 0x9aa0a6,
+}
+
+/** Dirt strips between consecutive cell centres of each path. */
+function pathGeometry(
+  terrain: Terrain,
+  paths: WorldLayout['paths'],
+): THREE.BufferGeometry {
+  const positions: number[] = []
+  const vertex = (x: number, z: number) =>
+    positions.push(x, terrain.heightAt(x, z) + ROAD_LIFT / 2, z)
+  const half = DIRT_WIDTH / 2
+  for (const path of paths) {
+    for (let index = 1; index < path.length; index++) {
+      const from = path[index - 1]
+      const to = path[index]
+      const steps = Math.ceil(CELL_SIZE / ROAD_SEGMENT)
+      // Across the walking direction.
+      const ax = from.x === to.x ? half : 0
+      const az = from.x === to.x ? 0 : half
+      for (let step = 0; step < steps; step++) {
+        const at = (t: number) => ({
+          x: from.x + (to.x - from.x) * t,
+          z: from.z + (to.z - from.z) * t,
+        })
+        const a = at(step / steps)
+        const b = at((step + 1) / steps)
+        const corners = [
+          [a.x - ax, a.z - az],
+          [b.x - ax, b.z - az],
+          [a.x + ax, a.z + az],
+          [a.x + ax, a.z + az],
+          [b.x - ax, b.z - az],
+          [b.x + ax, b.z + az],
+        ]
+        for (const [x, z] of corners) vertex(x, z)
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(positions, 3),
+  )
+  geometry.computeVertexNormals()
+  return geometry
+}
+
 /**
  * Grey-box representation of a scenario world: relief, road pieces and one box
  * per collider. Final models replace the boxes once they are registered.
@@ -126,6 +177,11 @@ export class WorldView {
     })
     this.add(roadGeometry(layout.terrain, layout.roads), { color: theme.road })
 
+    this.add(pathGeometry(layout.terrain, layout.paths), {
+      color: 0x8a6a45,
+      side: THREE.DoubleSide,
+    })
+
     const colorOf: Record<string, THREE.ColorRepresentation> = {
       wall: theme.walls[0],
       roof: theme.walls[3],
@@ -133,10 +189,15 @@ export class WorldView {
       board: theme.trim,
       prop: theme.trim,
       border: theme.walls[1],
+      platform: theme.walls[2],
     }
     const box = this.track(new THREE.BoxGeometry(1, 1, 1))
     const material = this.track(new THREE.MeshLambertMaterial())
-    const boxes = new THREE.InstancedMesh(box, material, colliders.length)
+    const boxes = new THREE.InstancedMesh(
+      box,
+      material,
+      colliders.length + layout.decor.length,
+    )
     const matrix = new THREE.Matrix4()
     const color = new THREE.Color()
     colliders.forEach((c, index) => {
@@ -148,6 +209,16 @@ export class WorldView {
       )
       boxes.setMatrixAt(index, matrix)
       boxes.setColorAt(index, color.set(colorOf[c.kind] ?? theme.accent))
+    })
+    layout.decor.forEach(({ kind, min, max }, index) => {
+      matrix.makeScale(max[0] - min[0], max[1] - min[1], max[2] - min[2])
+      matrix.setPosition(
+        (min[0] + max[0]) / 2,
+        (min[1] + max[1]) / 2,
+        (min[2] + max[2]) / 2,
+      )
+      boxes.setMatrixAt(colliders.length + index, matrix)
+      boxes.setColorAt(colliders.length + index, color.set(DECOR_COLORS[kind]))
     })
     this.track(boxes)
     this.group.add(boxes)

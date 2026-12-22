@@ -11,6 +11,8 @@ export const VERTEX_COUNT = (HALF_EXTENT * 2) / VERTEX_SPACING + 1
 export const MAX_RELIEF = 4
 
 const SMOOTHING_PASSES = 6
+/** Road heights need more passes to meet a pinned level crossing gently. */
+const ROAD_SMOOTHING_PASSES = 24
 const VERTICES_PER_CELL = CELL_SIZE / VERTEX_SPACING
 
 /** A flattened rectangle of ground, in world coordinates. */
@@ -43,14 +45,19 @@ const naturalHeight = (seed: string, x: number, z: number) =>
 export function roadHeights(
   seed: string,
   roads: readonly RoadPiece[],
+  pinned: ReadonlyMap<number, number> = new Map(),
 ): Map<number, number> {
   let heights = new Map(
-    roads.map((road) => [
-      cellKey(road.i, road.j),
-      GROUND_BASE + noise(seed, road.x, road.z, 40) * (MAX_RELIEF - 1),
-    ]),
+    roads.map((road) => {
+      const key = cellKey(road.i, road.j)
+      return [
+        key,
+        pinned.get(key) ??
+          GROUND_BASE + noise(seed, road.x, road.z, 40) * (MAX_RELIEF - 1),
+      ]
+    }),
   )
-  for (let pass = 0; pass < SMOOTHING_PASSES; pass++) {
+  for (let pass = 0; pass < ROAD_SMOOTHING_PASSES; pass++) {
     heights = new Map(
       roads.map((road) => {
         const own = heights.get(cellKey(road.i, road.j))!
@@ -63,7 +70,8 @@ export function roadHeights(
             count += 1
           }
         }
-        return [cellKey(road.i, road.j), sum / count]
+        const key = cellKey(road.i, road.j)
+        return [key, pinned.get(key) ?? sum / count]
       }),
     )
   }
