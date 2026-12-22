@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 830,
+  "completed": 834,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 63,
+      "done": 67,
       "total": 97
     },
     {
@@ -10068,7 +10068,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/street-banner-pole.glb",
       "source": "12-street-furniture-signage/sources/street-banner-pole.bbmodel",
       "preview": "previews/12-street-furniture-signage/street-banner-pole.png",
@@ -10080,7 +10080,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/christmas-street-lights.glb",
       "source": "12-street-furniture-signage/sources/christmas-street-lights.bbmodel",
       "preview": "previews/12-street-furniture-signage/christmas-street-lights.png",
@@ -10092,7 +10092,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/park-bench-with-backrest.glb",
       "source": "12-street-furniture-signage/sources/park-bench-with-backrest.bbmodel",
       "preview": "previews/12-street-furniture-signage/park-bench-with-backrest.png",
@@ -10104,7 +10104,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/concrete-bench.glb",
       "source": "12-street-furniture-signage/sources/concrete-bench.bbmodel",
       "preview": "previews/12-street-furniture-signage/concrete-bench.png",
