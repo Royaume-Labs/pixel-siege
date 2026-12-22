@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 183  | 211   | 86.7%    |
+| 13. FURNITURE                                   | 187  | 211   | 88.6%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1326,10 +1326,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Vanity table — `13-furniture/vanity-table.glb` — Makeup table and stool
 - [x] Chest at foot of bed — `13-furniture/chest-at-foot-of-bed.glb` — Storage trunk
 - [x] Mattress — `13-furniture/mattress.glb` — Bare mattress on floor
-- [ ] Pillow and blanket set — `13-furniture/pillow-and-blanket-set.glb` — Made bed accessories
-- [ ] Closet door pair — `13-furniture/closet-door-pair.glb` — Sliding wardrobe doors
-- [ ] Walk-in closet rack — `13-furniture/walk-in-closet-rack.glb` — Hanging clothes rail
-- [ ] Clothes hanger rail — `13-furniture/clothes-hanger-rail.glb` — Mobile clothing rack
+- [x] Pillow and blanket set — `13-furniture/pillow-and-blanket-set.glb` — Made bed accessories
+- [x] Closet door pair — `13-furniture/closet-door-pair.glb` — Sliding wardrobe doors
+- [x] Walk-in closet rack — `13-furniture/walk-in-closet-rack.glb` — Hanging clothes rail
+- [x] Clothes hanger rail — `13-furniture/clothes-hanger-rail.glb` — Mobile clothing rack
 - [ ] Ironing board — `13-furniture/ironing-board.glb` — Folding ironing board
 - [ ] Iron — `13-furniture/iron.glb` — Household clothes iron
 - [ ] Tumble dryer — `13-furniture/tumble-dryer.glb` — Laundry dryer
