@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 290,
+  "completed": 294,
   "categories": [
     {
       "code": "01",
@@ -36,7 +36,7 @@
       "code": "05",
       "name": "VEGETATION — TREES & SHRUBS",
       "directory": "05-vegetation-trees",
-      "done": 8,
+      "done": 12,
       "total": 41
     },
     {
@@ -3480,7 +3480,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Temperate trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/apple-tree.glb",
       "source": "05-vegetation-trees/sources/apple-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/apple-tree.png",
@@ -3492,7 +3492,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Temperate trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/young-tree-sapling.glb",
       "source": "05-vegetation-trees/sources/young-tree-sapling.bbmodel",
       "preview": "previews/05-vegetation-trees/young-tree-sapling.png",
@@ -3504,7 +3504,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Temperate trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/cherry-tree.glb",
       "source": "05-vegetation-trees/sources/cherry-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/cherry-tree.png",
@@ -3516,7 +3516,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Conifer trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/pine-tree.glb",
       "source": "05-vegetation-trees/sources/pine-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/pine-tree.png",

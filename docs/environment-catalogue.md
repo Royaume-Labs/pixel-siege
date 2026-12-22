@@ -41,7 +41,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
-| 05. VEGETATION — TREES & SHRUBS                 | 8    | 41    | 19.5%    |
+| 05. VEGETATION — TREES & SHRUBS                 | 12   | 41    | 29.3%    |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
@@ -409,13 +409,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Poplar tree — `05-vegetation-trees/poplar-tree.glb` — Tall narrow poplar for roadsides
 - [x] Rowan tree — `05-vegetation-trees/rowan-tree.glb` — Small mountain rowan with berry clusters
 - [x] Willow tree — `05-vegetation-trees/willow-tree.glb` — Drooping willow beside rivers and ponds
-- [ ] Apple tree — `05-vegetation-trees/apple-tree.glb` — Small orchard apple tree
-- [ ] Young tree sapling — `05-vegetation-trees/young-tree-sapling.glb` — Young sapling for regrowth and parks
-- [ ] Cherry tree — `05-vegetation-trees/cherry-tree.glb` — Flowering cherry blossom tree for parks and gardens
+- [x] Apple tree — `05-vegetation-trees/apple-tree.glb` — Small orchard apple tree
+- [x] Young tree sapling — `05-vegetation-trees/young-tree-sapling.glb` — Young sapling for regrowth and parks
+- [x] Cherry tree — `05-vegetation-trees/cherry-tree.glb` — Flowering cherry blossom tree for parks and gardens
 
 ### Conifer trees
 
-- [ ] Pine tree — `05-vegetation-trees/pine-tree.glb` — Tall pine for forests and hills
+- [x] Pine tree — `05-vegetation-trees/pine-tree.glb` — Tall pine for forests and hills
 - [ ] Tall pine — `05-vegetation-trees/tall-pine.glb` — Very tall pine silhouette for skyline layers
 - [ ] Spruce tree — `05-vegetation-trees/spruce-tree.glb` — Dense conical spruce for cold maps
 - [ ] Fir tree — `05-vegetation-trees/fir-tree.glb` — Layered fir for mountain forests
