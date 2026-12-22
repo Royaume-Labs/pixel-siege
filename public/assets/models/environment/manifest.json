@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 838,
+  "completed": 842,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 71,
+      "done": 75,
       "total": 97
     },
     {
@@ -10164,7 +10164,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/tree-guard.glb",
       "source": "12-street-furniture-signage/sources/tree-guard.bbmodel",
       "preview": "previews/12-street-furniture-signage/tree-guard.png",
@@ -10176,7 +10176,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/bollard-light.glb",
       "source": "12-street-furniture-signage/sources/bollard-light.bbmodel",
       "preview": "previews/12-street-furniture-signage/bollard-light.png",
@@ -10188,7 +10188,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/wall-lamp-outdoor.glb",
       "source": "12-street-furniture-signage/sources/wall-lamp-outdoor.bbmodel",
       "preview": "previews/12-street-furniture-signage/wall-lamp-outdoor.png",
@@ -10200,7 +10200,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/floodlight-pole.glb",
       "source": "12-street-furniture-signage/sources/floodlight-pole.bbmodel",
       "preview": "previews/12-street-furniture-signage/floodlight-pole.png",

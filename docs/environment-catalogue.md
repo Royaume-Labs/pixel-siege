@@ -48,7 +48,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
-| 12. STREET FURNITURE & SIGNAGE                  | 71   | 97    | 73.2%    |
+| 12. STREET FURNITURE & SIGNAGE                  | 75   | 97    | 77.3%    |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
@@ -1088,10 +1088,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Cigarette bin — `12-street-furniture-signage/cigarette-bin.glb` — public ash bin
 - [x] Dog waste station — `12-street-furniture-signage/dog-waste-station.glb` — bag dispenser and bin
 - [x] Tree grate — `12-street-furniture-signage/tree-grate.glb` — metal tree surround
-- [ ] Tree guard — `12-street-furniture-signage/tree-guard.glb` — wooden tree protector
-- [ ] Bollard light — `12-street-furniture-signage/bollard-light.glb` — low ground lamp
-- [ ] Wall lamp outdoor — `12-street-furniture-signage/wall-lamp-outdoor.glb` — building-mounted light
-- [ ] Floodlight pole — `12-street-furniture-signage/floodlight-pole.glb` — sports floodlight
+- [x] Tree guard — `12-street-furniture-signage/tree-guard.glb` — wooden tree protector
+- [x] Bollard light — `12-street-furniture-signage/bollard-light.glb` — low ground lamp
+- [x] Wall lamp outdoor — `12-street-furniture-signage/wall-lamp-outdoor.glb` — building-mounted light
+- [x] Floodlight pole — `12-street-furniture-signage/floodlight-pole.glb` — sports floodlight
 - [ ] Security camera pole — `12-street-furniture-signage/security-camera-pole.glb` — CCTV on a pole
 - [ ] Security camera wall — `12-street-furniture-signage/security-camera-wall.glb` — CCTV on a wall
 - [ ] Speed camera — `12-street-furniture-signage/speed-camera.glb` — roadside enforcement unit
