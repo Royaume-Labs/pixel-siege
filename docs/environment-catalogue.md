@@ -14,7 +14,7 @@
 - Scope: environmental 3D assets only — no weapons, no character models
 - Export format: GLB (`.glb`), source format: Blockbench (`.bbmodel`)
 - Preview format: PNG, 256×256 px
-- Entries: 975 environmental models in 18 categories
+- Entries: 1182 environmental models in 18 categories
 - Target directory: `public/assets/models/environment/` (see
   `docs/asset-pipeline.md`)
 - File naming:
@@ -45,8 +45,8 @@ feeds the GitHub task counter.
 | 07. ROCKS & TERRAIN FEATURES           | 1    | 39    | 2.6%     |
 | 08. ANIMALS & BIRDS                    | 2    | 43    | 4.7%     |
 | 09. VEHICLES — MILITARY                | 0    | 28    | 0.0%     |
-| 10. VEHICLES — CIVILIAN                | 0    | 47    | 0.0%     |
-| 11. INFRASTRUCTURE                     | 0    | 53    | 0.0%     |
+| 10. VEHICLES — CIVILIAN                | 0    | 153   | 0.0%     |
+| 11. INFRASTRUCTURE                     | 0    | 154   | 0.0%     |
 | 12. STREET FURNITURE & SIGNAGE         | 0    | 32    | 0.0%     |
 | 13. FURNITURE                          | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT               | 0    | 46    | 0.0%     |
@@ -704,6 +704,115 @@ feeds the GitHub task counter.
 - [ ] Tugboat — `10-vehicles-civilian/tugboat.glb` — Civilian harbour tugboat
 - [ ] Ferry — `10-vehicles-civilian/ferry.glb` — Small passenger ferry
 
+### Civilian vehicles (extension)
+
+- [ ] Convertible car — `10-vehicles-civilian/convertible-car.glb` — open-top civilian car
+- [ ] Minivan — `10-vehicles-civilian/minivan.glb` — family people carrier
+- [ ] Camper van — `10-vehicles-civilian/camper-van.glb` — van converted for camping
+- [ ] Motorhome — `10-vehicles-civilian/motorhome.glb` — large recreational vehicle
+- [ ] Hot dog truck — `10-vehicles-civilian/hot-dog-truck.glb` — street food van
+- [ ] Ice cream truck — `10-vehicles-civilian/ice-cream-truck.glb` — ice cream van
+- [ ] Food truck — `10-vehicles-civilian/food-truck.glb` — mobile kitchen truck
+- [ ] Tow truck — `10-vehicles-civilian/tow-truck.glb` — recovery truck with flatbed or hook
+- [ ] Garbage collection compactor — `10-vehicles-civilian/garbage-collection-compactor.glb` — rear-loading refuse truck
+- [ ] Street sweeper — `10-vehicles-civilian/street-sweeper.glb` — cleaning vehicle
+- [ ] Snowplow truck — `10-vehicles-civilian/snowplow-truck.glb` — truck with plow blade
+- [ ] Salt spreader truck — `10-vehicles-civilian/salt-spreader-truck.glb` — winter road gritter
+- [ ] Cement truck chassis — `10-vehicles-civilian/cement-truck-chassis.glb` — heavy construction truck
+- [ ] Crane truck — `10-vehicles-civilian/crane-truck.glb` — truck with folding boom
+- [ ] Fuel delivery truck — `10-vehicles-civilian/fuel-delivery-truck.glb` — civilian fuel tanker
+- [ ] Armoured cash truck — `10-vehicles-civilian/armoured-cash-truck.glb` — security transport van
+- [ ] Prison transport bus — `10-vehicles-civilian/prison-transport-bus.glb` — barred transport bus
+- [ ] Police van — `10-vehicles-civilian/police-van.glb` — riot and transport van
+- [ ] Police motorcycle — `10-vehicles-civilian/police-motorcycle.glb` — patrol bike
+- [ ] Unmarked police car — `10-vehicles-civilian/unmarked-police-car.glb` — plain-clothes sedan
+- [ ] SWAT truck — `10-vehicles-civilian/swat-truck.glb` — tactical armoured truck (no weapons)
+- [ ] Sheriff SUV — `10-vehicles-civilian/sheriff-suv.glb` — rural patrol vehicle
+- [ ] Ambulance van — `10-vehicles-civilian/ambulance-van.glb` — small medical transport
+- [ ] Paramedic bike — `10-vehicles-civilian/paramedic-bike.glb` — fast response bicycle
+- [ ] Fire engine ladder truck — `10-vehicles-civilian/fire-engine-ladder-truck.glb` — aerial ladder fire truck
+- [ ] Fire rescue van — `10-vehicles-civilian/fire-rescue-van.glb` — small rescue vehicle
+- [ ] Airport fire truck — `10-vehicles-civilian/airport-fire-truck.glb` — large crash tender
+- [ ] Courier van — `10-vehicles-civilian/courier-van.glb` — parcel delivery van
+- [ ] Mail truck — `10-vehicles-civilian/mail-truck.glb` — postal delivery van
+- [ ] Limousine — `10-vehicles-civilian/limousine.glb` — stretch limousine
+- [ ] Hearse — `10-vehicles-civilian/hearse.glb` — funeral vehicle
+- [ ] Taxi minivan — `10-vehicles-civilian/taxi-minivan.glb` — large taxi
+- [ ] Pedicab — `10-vehicles-civilian/pedicab.glb` — cycle rickshaw
+- [ ] Golf cart — `10-vehicles-civilian/golf-cart.glb` — small electric cart
+- [ ] Mobility scooter — `10-vehicles-civilian/mobility-scooter.glb` — electric disability scooter
+- [ ] Quad bike — `10-vehicles-civilian/quad-bike.glb` — four-wheel ATV
+- [ ] Dirt bike — `10-vehicles-civilian/dirt-bike.glb` — off-road motorcycle
+- [ ] Chopper motorcycle — `10-vehicles-civilian/chopper-motorcycle.glb` — cruiser-style bike
+- [ ] Moped — `10-vehicles-civilian/moped.glb` — small scooter
+- [ ] Cargo bike — `10-vehicles-civilian/cargo-bike.glb` — bicycle with front cargo box
+- [ ] Trailer for car — `10-vehicles-civilian/trailer-for-car.glb` — small utility trailer
+- [ ] Boat trailer — `10-vehicles-civilian/boat-trailer.glb` — road trailer with boat cradle
+- [ ] Caravan trailer — `10-vehicles-civilian/caravan-trailer.glb` — towed caravan
+- [ ] Horse trailer — `10-vehicles-civilian/horse-trailer.glb` — towed livestock trailer
+- [ ] Car transporter — `10-vehicles-civilian/car-transporter.glb` — multi-car carrier truck
+- [ ] Lowboy trailer — `10-vehicles-civilian/lowboy-trailer.glb` — flatbed for heavy machines
+- [ ] Logging truck — `10-vehicles-civilian/logging-truck.glb` — truck with log trailer
+- [ ] Dumper truck articulated — `10-vehicles-civilian/dumper-truck-articulated.glb` — quarry hauler
+- [ ] Mining haul truck — `10-vehicles-civilian/mining-haul-truck.glb` — giant mine truck
+- [ ] Wheel loader — `10-vehicles-civilian/wheel-loader.glb` — front loader
+- [ ] Skid steer loader — `10-vehicles-civilian/skid-steer-loader.glb` — compact loader
+- [ ] Telehandler — `10-vehicles-civilian/telehandler.glb` — telescopic handler
+- [ ] Boom lift — `10-vehicles-civilian/boom-lift.glb` — mobile elevated platform
+- [ ] Scissor lift — `10-vehicles-civilian/scissor-lift.glb` — mobile work platform
+- [ ] Asphalt paver — `10-vehicles-civilian/asphalt-paver.glb` — road surfacing machine
+- [ ] Grader — `10-vehicles-civilian/grader.glb` — road grader
+- [ ] Trencher — `10-vehicles-civilian/trencher.glb` — trench-digging machine
+- [ ] Crawler crane — `10-vehicles-civilian/crawler-crane.glb` — tracked crane
+- [ ] Mini excavator — `10-vehicles-civilian/mini-excavator.glb` — compact digger
+- [ ] Airport baggage tractor — `10-vehicles-civilian/airport-baggage-tractor.glb` — luggage tug
+- [ ] Airport baggage cart — `10-vehicles-civilian/airport-baggage-cart.glb` — trolley for luggage
+- [ ] Airport pushback tug — `10-vehicles-civilian/airport-pushback-tug.glb` — aircraft tow tractor
+- [ ] Airport stair truck — `10-vehicles-civilian/airport-stair-truck.glb` — mobile boarding stairs
+- [ ] Airport catering truck — `10-vehicles-civilian/airport-catering-truck.glb` — lifting catering truck
+- [ ] Airport fuel truck — `10-vehicles-civilian/airport-fuel-truck.glb` — aircraft refuelling truck
+- [ ] Passenger airliner — `10-vehicles-civilian/passenger-airliner.glb` — commercial jet
+- [ ] Regional turboprop — `10-vehicles-civilian/regional-turboprop.glb` — small passenger plane
+- [ ] Private jet — `10-vehicles-civilian/private-jet.glb` — business jet
+- [ ] Light aircraft Cessna-style — `10-vehicles-civilian/light-aircraft-cessna-style.glb` — single-engine plane
+- [ ] Crop duster — `10-vehicles-civilian/crop-duster.glb` — agricultural plane
+- [ ] Civilian helicopter — `10-vehicles-civilian/civilian-helicopter.glb` — private helicopter
+- [ ] News helicopter — `10-vehicles-civilian/news-helicopter.glb` — media helicopter
+- [ ] Rescue helicopter — `10-vehicles-civilian/rescue-helicopter.glb` — medical helicopter
+- [ ] Hot air balloon — `10-vehicles-civilian/hot-air-balloon.glb` — passenger balloon
+- [ ] Blimp — `10-vehicles-civilian/blimp.glb` — advertising airship
+- [ ] Hovercraft — `10-vehicles-civilian/hovercraft.glb` — amphibious passenger craft
+- [ ] Jet ski — `10-vehicles-civilian/jet-ski.glb` — personal watercraft
+- [ ] Speedboat — `10-vehicles-civilian/speedboat.glb` — fast leisure boat
+- [ ] Yacht — `10-vehicles-civilian/yacht.glb` — large luxury yacht
+- [ ] Cargo ship — `10-vehicles-civilian/cargo-ship.glb` — container ship
+- [ ] Bulk carrier — `10-vehicles-civilian/bulk-carrier.glb` — ship for loose cargo
+- [ ] Oil tanker ship — `10-vehicles-civilian/oil-tanker-ship.glb` — crude carrier
+- [ ] Cruise ship — `10-vehicles-civilian/cruise-ship.glb` — passenger liner
+- [ ] Pilot boat — `10-vehicles-civilian/pilot-boat.glb` — small harbour boat
+- [ ] Lifeboat — `10-vehicles-civilian/lifeboat.glb` — rescue boat
+- [ ] Canoe — `10-vehicles-civilian/canoe.glb` — paddle canoe
+- [ ] Kayak — `10-vehicles-civilian/kayak.glb` — paddle kayak
+- [ ] Paddle boat — `10-vehicles-civilian/paddle-boat.glb` — pedal leisure boat
+- [ ] Barge — `10-vehicles-civilian/barge.glb` — river cargo barge
+- [ ] Dredger — `10-vehicles-civilian/dredger.glb` — dredging ship
+- [ ] Submarine — `10-vehicles-civilian/submarine.glb` — military or civilian sub (hull only)
+- [ ] Cable car cabin — `10-vehicles-civilian/cable-car-cabin.glb` — ski or city gondola
+- [ ] Funicular car — `10-vehicles-civilian/funicular-car.glb` — hill railway car
+- [ ] Monorail car — `10-vehicles-civilian/monorail-car.glb` — elevated train car
+- [ ] Light rail car — `10-vehicles-civilian/light-rail-car.glb` — city light rail
+- [ ] Freight wagon boxcar — `10-vehicles-civilian/freight-wagon-boxcar.glb` — closed goods wagon
+- [ ] Freight wagon tank — `10-vehicles-civilian/freight-wagon-tank.glb` — rail tank wagon
+- [ ] Freight wagon flatbed — `10-vehicles-civilian/freight-wagon-flatbed.glb` — open flat wagon
+- [ ] Freight wagon hopper — `10-vehicles-civilian/freight-wagon-hopper.glb` — bulk wagon
+- [ ] Caboose — `10-vehicles-civilian/caboose.glb` — rear guard wagon
+- [ ] Handcar — `10-vehicles-civilian/handcar.glb` — rail trolley
+- [ ] Steam locomotive — `10-vehicles-civilian/steam-locomotive.glb` — historic steam engine
+- [ ] Diesel shunter — `10-vehicles-civilian/diesel-shunter.glb` — small yard locomotive
+- [ ] Maintenance rail vehicle — `10-vehicles-civilian/maintenance-rail-vehicle.glb` — track inspection car
+- [ ] Horse carriage — `10-vehicles-civilian/horse-carriage.glb` — historic carriage
+- [ ] Wooden cart — `10-vehicles-civilian/wooden-cart.glb` — hand-pulled cart
+
 ## 11. INFRASTRUCTURE
 
 ### Roads and pavements
@@ -770,6 +879,110 @@ feeds the GitHub task counter.
 - [ ] Level crossing signal — `11-infrastructure/level-crossing-signal.glb` — Railway crossing light and barrier
 - [ ] Station platform — `11-infrastructure/station-platform.glb` — Raised railway platform segment
 - [ ] Railway catenary pole — `11-infrastructure/railway-catenary-pole.glb` — Overhead line pole for electrified tracks
+
+### Infrastructure (extension)
+
+- [ ] Motorway segment — `11-infrastructure/motorway-segment.glb` — multi-lane highway tile
+- [ ] Motorway on-ramp — `11-infrastructure/motorway-on-ramp.glb` — highway entry ramp
+- [ ] Motorway off-ramp — `11-infrastructure/motorway-off-ramp.glb` — highway exit ramp
+- [ ] Motorway barrier segment — `11-infrastructure/motorway-barrier-segment.glb` — central divider
+- [ ] Motorway sign gantry — `11-infrastructure/motorway-sign-gantry.glb` — overhead sign bridge
+- [ ] Roundabout tile — `11-infrastructure/roundabout-tile.glb` — circular junction piece
+- [ ] Roundabout centre island — `11-infrastructure/roundabout-centre-island.glb` — landscaped middle
+- [ ] Speed bump — `11-infrastructure/speed-bump.glb` — road hump
+- [ ] Rumble strip — `11-infrastructure/rumble-strip.glb` — road edge warning grooves
+- [ ] Road shoulder tile — `11-infrastructure/road-shoulder-tile.glb` — emergency lane
+- [ ] Cobblestone road tile — `11-infrastructure/cobblestone-road-tile.glb` — old town paving
+- [ ] Gravel road tile — `11-infrastructure/gravel-road-tile.glb` — unpaved track
+- [ ] Muddy road tile — `11-infrastructure/muddy-road-tile.glb` — wet dirt track
+- [ ] Snow-covered road tile — `11-infrastructure/snow-covered-road-tile.glb` — winter road
+- [ ] Road with potholes tile — `11-infrastructure/road-with-potholes-tile.glb` — damaged asphalt
+- [ ] Road with cracks tile — `11-infrastructure/road-with-cracks-tile.glb` — aged asphalt
+- [ ] Tram track road tile — `11-infrastructure/tram-track-road-tile.glb` — road with embedded rails
+- [ ] Bus lane tile — `11-infrastructure/bus-lane-tile.glb` — painted lane
+- [ ] Bike lane tile — `11-infrastructure/bike-lane-tile.glb` — cycle path
+- [ ] Pedestrian zone tile — `11-infrastructure/pedestrian-zone-tile.glb` — paved plaza
+- [ ] Paved plaza tile — `11-infrastructure/paved-plaza-tile.glb` — public square
+- [ ] Stairs public outdoor — `11-infrastructure/stairs-public-outdoor.glb` — city steps
+- [ ] Handrail segment — `11-infrastructure/handrail-segment.glb` — outdoor steel rail
+- [ ] Wheelchair ramp — `11-infrastructure/wheelchair-ramp.glb` — accessible ramp
+- [ ] Underpass segment — `11-infrastructure/underpass-segment.glb` — pedestrian tunnel
+- [ ] Pedestrian bridge covered — `11-infrastructure/pedestrian-bridge-covered.glb` — closed walkway
+- [ ] Skywalk segment — `11-infrastructure/skywalk-segment.glb` — elevated glass corridor
+- [ ] Viaduct pier — `11-infrastructure/viaduct-pier.glb` — elevated road column
+- [ ] Viaduct deck — `11-infrastructure/viaduct-deck.glb` — elevated road segment
+- [ ] Drawbridge — `11-infrastructure/drawbridge.glb` — lifting bridge
+- [ ] Swing bridge — `11-infrastructure/swing-bridge.glb` — rotating bridge
+- [ ] Pontoon bridge — `11-infrastructure/pontoon-bridge.glb` — floating bridge
+- [ ] Rope bridge — `11-infrastructure/rope-bridge.glb` — hanging rope walkway
+- [ ] Stone arch bridge — `11-infrastructure/stone-arch-bridge.glb` — historic bridge
+- [ ] Dam wall segment — `11-infrastructure/dam-wall-segment.glb` — concrete dam
+- [ ] Spillway — `11-infrastructure/spillway.glb` — dam overflow channel
+- [ ] Canal lock gate — `11-infrastructure/canal-lock-gate.glb` — waterway lock
+- [ ] Canal wall segment — `11-infrastructure/canal-wall-segment.glb` — canal stonework
+- [ ] Aqueduct segment — `11-infrastructure/aqueduct-segment.glb` — elevated water channel
+- [ ] Levee segment — `11-infrastructure/levee-segment.glb` — flood embankment
+- [ ] Retaining wall segment — `11-infrastructure/retaining-wall-segment.glb` — hillside wall
+- [ ] Gabion wall segment — `11-infrastructure/gabion-wall-segment.glb` — stone-filled cage wall
+- [ ] Noise barrier segment — `11-infrastructure/noise-barrier-segment.glb` — road sound wall
+- [ ] Tunnel portal — `11-infrastructure/tunnel-portal.glb` — tunnel entrance facade
+- [ ] Subway entrance — `11-infrastructure/subway-entrance.glb` — underground station stairs
+- [ ] Subway platform segment — `11-infrastructure/subway-platform-segment.glb` — underground station platform
+- [ ] Subway track segment — `11-infrastructure/subway-track-segment.glb` — tracks in tunnel
+- [ ] Subway tunnel segment — `11-infrastructure/subway-tunnel-segment.glb` — metro tunnel tube
+- [ ] Train station platform canopy — `11-infrastructure/train-station-platform-canopy.glb` — covered platform
+- [ ] Train station footbridge — `11-infrastructure/train-station-footbridge.glb` — passenger overpass
+- [ ] Train signal gantry — `11-infrastructure/train-signal-gantry.glb` — overhead signals
+- [ ] Train signal post — `11-infrastructure/train-signal-post.glb` — lineside signal
+- [ ] Train turntable — `11-infrastructure/train-turntable.glb` — locomotive turntable
+- [ ] Rail yard track cluster — `11-infrastructure/rail-yard-track-cluster.glb` — multiple tracks
+- [ ] Level crossing barrier — `11-infrastructure/level-crossing-barrier.glb` — railway gate
+- [ ] Tram stop — `11-infrastructure/tram-stop.glb` — street tram platform
+- [ ] Tram catenary pole — `11-infrastructure/tram-catenary-pole.glb` — tram wire support
+- [ ] Overhead wire span — `11-infrastructure/overhead-wire-span.glb` — cable between poles
+- [ ] High-voltage tower — `11-infrastructure/high-voltage-tower.glb` — transmission lattice tower
+- [ ] Medium-voltage pole — `11-infrastructure/medium-voltage-pole.glb` — distribution pole
+- [ ] Pole-mounted transformer — `11-infrastructure/pole-mounted-transformer.glb` — transformer on a pole
+- [ ] Underground cable hatch — `11-infrastructure/underground-cable-hatch.glb` — access cover
+- [ ] Electric substation fence — `11-infrastructure/electric-substation-fence.glb` — protective fence
+- [ ] Solar farm panel row — `11-infrastructure/solar-farm-panel-row.glb` — ground solar row
+- [ ] Wind farm foundation — `11-infrastructure/wind-farm-foundation.glb` — turbine base
+- [ ] Telephone exchange cabinet — `11-infrastructure/telephone-exchange-cabinet.glb` — telecom street box
+- [ ] Fibre junction box — `11-infrastructure/fibre-junction-box.glb` — network cabinet
+- [ ] Cell tower — `11-infrastructure/cell-tower.glb` — mobile network mast
+- [ ] Satellite dish large — `11-infrastructure/satellite-dish-large.glb` — communication antenna
+- [ ] Radio telescope — `11-infrastructure/radio-telescope.glb` — large scientific dish
+- [ ] Water pumping station — `11-infrastructure/water-pumping-station.glb` — small pump house
+- [ ] Water treatment tank — `11-infrastructure/water-treatment-tank.glb` — circular treatment basin
+- [ ] Sewage clarifier — `11-infrastructure/sewage-clarifier.glb` — large circular settling tank
+- [ ] Storm drain outlet — `11-infrastructure/storm-drain-outlet.glb` — concrete outfall
+- [ ] Sewer manhole shaft — `11-infrastructure/sewer-manhole-shaft.glb` — maintenance shaft
+- [ ] Sewer tunnel segment — `11-infrastructure/sewer-tunnel-segment.glb` — round brick sewer
+- [ ] Pipeline segment — `11-infrastructure/pipeline-segment.glb` — overland pipe
+- [ ] Pipeline support — `11-infrastructure/pipeline-support.glb` — raised pipeline stand
+- [ ] Pipeline valve station — `11-infrastructure/pipeline-valve-station.glb` — isolation valve compound
+- [ ] Fuel pump island — `11-infrastructure/fuel-pump-island.glb` — petrol pumps with canopy
+- [ ] Parking barrier gate — `11-infrastructure/parking-barrier-gate.glb` — car park arm
+- [ ] Parking ticket machine — `11-infrastructure/parking-ticket-machine.glb` — pay station
+- [ ] Parking garage ramp — `11-infrastructure/parking-garage-ramp.glb` — multi-level car park ramp
+- [ ] Parking garage pillar — `11-infrastructure/parking-garage-pillar.glb` — concrete column with number
+- [ ] Parking space line tile — `11-infrastructure/parking-space-line-tile.glb` — painted bays
+- [ ] Border fence segment — `11-infrastructure/border-fence-segment.glb` — tall security fence
+- [ ] Watch road gate — `11-infrastructure/watch-road-gate.glb` — rural gate
+- [ ] Cattle grid — `11-infrastructure/cattle-grid.glb` — road grate for livestock
+- [ ] Stone wall segment — `11-infrastructure/stone-wall-segment.glb` — dry-stone field wall
+- [ ] Hedge wall fence — `11-infrastructure/hedge-wall-fence.glb` — mixed hedge and wire
+- [ ] Electric fence post — `11-infrastructure/electric-fence-post.glb` — farm fence post
+- [ ] Airport runway tile — `11-infrastructure/airport-runway-tile.glb` — asphalt strip
+- [ ] Airport taxiway tile — `11-infrastructure/airport-taxiway-tile.glb` — connecting lane
+- [ ] Runway edge light — `11-infrastructure/runway-edge-light.glb` — ground light
+- [ ] Runway threshold marking — `11-infrastructure/runway-threshold-marking.glb` — painted strip
+- [ ] Airport apron tile — `11-infrastructure/airport-apron-tile.glb` — parking area
+- [ ] Airport jet bridge — `11-infrastructure/airport-jet-bridge.glb` — passenger boarding bridge
+- [ ] Windsock — `11-infrastructure/windsock.glb` — wind direction indicator
+- [ ] Heliport platform — `11-infrastructure/heliport-platform.glb` — rooftop landing pad
+- [ ] Harbour quay wall — `11-infrastructure/harbour-quay-wall.glb` — port side wall
+- [ ] Container stack — `11-infrastructure/container-stack.glb` — stacked shipping containers
 
 ## 12. STREET FURNITURE & SIGNAGE
 
