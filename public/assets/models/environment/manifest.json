@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 354,
+  "completed": 358,
   "categories": [
     {
       "code": "01",
@@ -43,7 +43,7 @@
       "code": "06",
       "name": "VEGETATION — GROUND COVER & PLANTS",
       "directory": "06-vegetation-ground-cover",
-      "done": 31,
+      "done": 35,
       "total": 35
     },
     {
@@ -4248,7 +4248,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Farm crops and hay",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/pumpkin-patch.glb",
       "source": "06-vegetation-ground-cover/sources/pumpkin-patch.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/pumpkin-patch.png",
@@ -4260,7 +4260,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Farm crops and hay",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/hay-bale.glb",
       "source": "06-vegetation-ground-cover/sources/hay-bale.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/hay-bale.png",
@@ -4272,7 +4272,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Farm crops and hay",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/straw-pile.glb",
       "source": "06-vegetation-ground-cover/sources/straw-pile.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/straw-pile.png",
@@ -4284,7 +4284,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Farm crops and hay",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/vegetable-garden-bed.glb",
       "source": "06-vegetation-ground-cover/sources/vegetable-garden-bed.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/vegetable-garden-bed.png",
