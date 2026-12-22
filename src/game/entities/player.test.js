@@ -36,6 +36,12 @@ describe('Player', () => {
     expect(player.posture).toBe(PLAYER_POSTURES.STANDING)
   })
 
+  it('is male by default, accepts a female body and rejects unknown ones', () => {
+    expect(createPlayer().body).toBe('male')
+    expect(createPlayer({ body: 'female' }).body).toBe('female')
+    expect(() => createPlayer({ body: 'toString' })).toThrow(RangeError)
+  })
+
   it('toggles between first and third person and rejects unknown views', () => {
     const player = createPlayer()
 

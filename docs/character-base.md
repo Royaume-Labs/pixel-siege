@@ -67,4 +67,10 @@ animations work unchanged:
 
 To do for the female body: a distinct style of its own, not the male body with longer hair: face,
 hair, shoulder, waist and hip shapes, and the cut of the base outfit. Check the fit of vests, belts
-and headgear on it. The selection itself (menu, saved choice, loading) is game code.
+and headgear on it.
+
+In game, `game.startRun({ body })` takes `male` (default) or `female`, ids of
+`src/game/data/character-bodies.js`. The body only changes the appearance. Until the female model
+exists, `female` shows the current one. To plug it in: add its asset id and path in
+`src/game/render/asset-registry.js` and point `CHARACTER_BODY_MODELS.female` to it. The menu that
+offers the choice and the saved choice are still to be written with the menu screen.

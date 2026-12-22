@@ -3,6 +3,10 @@ import {
   PLAYER_POSTURES,
   PLAYER_VIEWS,
 } from '../core/constants.js'
+import {
+  CHARACTER_BODIES,
+  DEFAULT_CHARACTER_BODY,
+} from '../data/character-bodies.js'
 import { Actor } from './actor.js'
 
 const VALID_VIEWS = new Set(Object.values(PLAYER_VIEWS))
@@ -24,15 +28,22 @@ export class Player extends Actor {
    * @param {{ x: number, y: number, z: number }} [options.position] Feet position.
    * @param {{ emit: (eventName: string, payload: unknown) => void }} options.events
    * @param {number} [options.maxHp]
+   * @param {string} [options.body] Id of a `CHARACTER_BODIES` entry.
    */
   constructor({
     id,
     position = { x: 0, y: 0, z: 0 },
     events,
     maxHp = PLAYER_CONSTANTS.MAX_HP,
+    body = DEFAULT_CHARACTER_BODY,
   }) {
+    if (!Object.hasOwn(CHARACTER_BODIES, body)) {
+      throw new RangeError(`Unknown character body: "${body}"`)
+    }
     super({ id, type: 'player', position, maxHp, events })
 
+    /** Appearance only: every body has the same collider and stats. */
+    this.body = body
     this.radius = PLAYER_CONSTANTS.RADIUS
     this.height = PLAYER_CONSTANTS.HEIGHT
     this.yaw = 0

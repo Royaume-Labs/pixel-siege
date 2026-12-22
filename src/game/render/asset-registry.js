@@ -40,6 +40,16 @@ export const ASSET_PATHS = Object.freeze({
 })
 
 /**
+ * Model of each body of `data/character-bodies.js`. The female model is not
+ * made yet, so that body shows the shared one: when it lands, add its asset id
+ * and path above and point `female` to it here.
+ */
+export const CHARACTER_BODY_MODELS = Object.freeze({
+  male: ASSET_IDS.CHARACTER_BASE,
+  female: ASSET_IDS.CHARACTER_BASE,
+})
+
+/**
  * Register every known asset path on an asset manager.
  *
  * @param {{ register: (id: string, path: string) => string }} assetManager

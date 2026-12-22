@@ -89,6 +89,18 @@ describe('Game player runtime', () => {
     expect(names).toContain('hand_right')
   })
 
+  it('starts a run with the chosen body and refuses an unknown one', async () => {
+    const { game } = createRenderingGame()
+    expect(() => game.startRun({ body: 'unknown' })).toThrow(RangeError)
+    expect(game.state).toBe(GAME_STATES.MENU)
+
+    game.startRun({ body: 'female' })
+    await game.characterReady
+    expect(game.player.body).toBe('female')
+    expect(game.characterLoadError).toBeNull()
+    expect(game.characterView.loaded).toBe(true)
+  })
+
   it('updates the player, the camera and the character view while playing', async () => {
     const { game, cameraManager } = createRenderingGame()
     game.startRun()

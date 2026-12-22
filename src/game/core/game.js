@@ -5,7 +5,11 @@ import { Player } from '../entities/player.js'
 import { CameraController } from '../systems/camera-controller.js'
 import { PlayerMovementSystem } from '../systems/player-movement-system.js'
 import { AssetManager } from '../render/asset-manager.js'
-import { ASSET_TYPES, registerKnownAssets } from '../render/asset-registry.js'
+import {
+  ASSET_TYPES,
+  CHARACTER_BODY_MODELS,
+  registerKnownAssets,
+} from '../render/asset-registry.js'
 import { CameraManager } from '../render/camera-manager.js'
 import { PlayerCharacterView } from '../render/character-view.js'
 import { ModelFactory } from '../render/model-factory.js'
@@ -193,12 +197,16 @@ export class Game {
 
   /**
    * Start a run from the menu and reset the run clock.
+   *
+   * @param {object} [options]
+   * @param {string} [options.body] Player body, id of a `CHARACTER_BODIES`
+   *   entry; the default body when omitted.
    */
-  startRun() {
+  startRun({ body } = {}) {
     this.#assertTransition('startRun')
     this.#teardownRun()
     this.time = 0
-    this.#createRunObjects()
+    this.#createRunObjects(body)
     this.#applyState(TRANSITIONS.startRun.to)
   }
 
@@ -246,8 +254,8 @@ export class Game {
     this.#teardownRun()
   }
 
-  #createRunObjects() {
-    this.player = new Player({ id: 1, events: this.events })
+  #createRunObjects(body) {
+    this.player = new Player({ id: 1, events: this.events, body })
     this.movementSystem = new PlayerMovementSystem({ player: this.player })
     this.cameraController = this.cameraManager
       ? new CameraController({
@@ -256,7 +264,10 @@ export class Game {
         })
       : null
     if (this.modelFactory && this.sceneManager) {
-      const view = new PlayerCharacterView({ modelFactory: this.modelFactory })
+      const view = new PlayerCharacterView({
+        modelFactory: this.modelFactory,
+        modelId: CHARACTER_BODY_MODELS[this.player.body],
+      })
       this.characterView = view
       this.sceneManager.add(view.group)
       this.characterReady = view.load().catch((error) => {
