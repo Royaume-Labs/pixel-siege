@@ -435,6 +435,28 @@ bone), the clearance between `attach_vest` and the torso mesh stays positive (0.
 0.131 m at the peaks) and `attach_back` keeps its 0.152 m clearance. The export now carries 77
 clips (7 `pose_hand_*` + 37 in code + 33 in the `.bbmodel`).
 
+Batch 18 (head rotation, 1 clip) is authored in `tools/character/character-clips.mjs` (rest-relative
+Euler keys, Blockbench editor not used): `anim-head-rotation` (3.0 s, looping, 72 intervals / 73
+keys at 24 fps, 4 keyed bones / 4 tracks: `spine`, `chest`, `neck`, `head`, rotation only). Ambient
+look-around that starts and ends exactly on the rest pose (first key of `anim-idle-standing`): look
+left (62 deg overshoot at frame 6, settle 58 -> 56 deg hold to frame 15), sweep through centre to the
+right (-62 deg at frame 20, settle -58 -> -56 deg hold to frame 29), centre at frame 33, look up
+(+22 deg at frame 37, hold to frame 42), centre, look down (-26 deg at frame 49, hold to frame 55),
+centre, tilt the head towards the left shoulder (+14 deg at frame 61) and the right one (-13 deg at
+frame 68) then rest at frame 72. Every control pose is split down the neck chain by `headLookPose()`
+so no joint turns beyond its natural share: yaw spine 3 % / chest 10 % / neck 32 % / head 55 %
+(head bone 34.1 deg, neck 19.8 deg at the 62 deg peak), pitch spine 4 % / chest 8 % / neck 36 % /
+head 52 % (head bone 13.5 deg at the look down), tilt spine 8 % / chest 15 % / neck 32 % / head
+45 % (head bone 6.3 deg). Keys are sampled every frame with a smootherstep ease between the controls
+(`easedClip()`), so the linear glTF keyframes read as ease-in / ease-out. FK pass on the exported
+GLB: the clip never moves the root or the hips, minY 0.000 m on all 73 frames, max vertex travel
+0.114 m/frame (head corners), max displacement from rest 0.159 m; first and last frame equal rest.
+Seam check on the exported GLB: the neck top ring stays fully inside the head box on all 73 frames
+(worst violation 0.0000 m) and the neck bottom ring stays inside the chest footprint, so the neck
+seam never opens. In-place clip, no root motion. The export now carries 78 clips (7 `pose_hand_*` +
+38 in code + 33 in the `.bbmodel`). Not verified: FPS/TPS playback and in-game transitions stay
+unticked; the engine verifier was not run.
+
 | Group           | Clips                                                                                                                                                                                                                                                        |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Idles           | `anim-idle-standing`, `anim-idle-breathing`, `anim-idle-crouched`, `anim-idle-prone`, `anim-idle-post-action`                                                                                                                                                |
@@ -449,6 +471,7 @@ clips (7 `pose_hand_*` + 37 in code + 33 in the `.bbmodel`).
 | Fall            | `anim-fall-forward`, `anim-fall-backward`, `anim-fall-lateral`                                                                                                                                                                                               |
 | Get up          | `anim-get-up`                                                                                                                                                                                                                                                |
 | Impact reaction | `anim-impact-reaction`                                                                                                                                                                                                                                       |
+| Head rotation   | `anim-head-rotation`                                                                                                                                                                                                                                         |
 | Torso rotation  | `anim-torso-rotation`                                                                                                                                                                                                                                        |
 | Crouch blend    | `anim-crouch-idle-to-walk`, `anim-crouch-walk-to-idle`, `anim-crouch-idle-to-strafe-left`, `anim-crouch-idle-to-strafe-right`, `anim-crouch-strafe-left-to-idle`, `anim-crouch-strafe-right-to-idle`, `anim-walk-to-crouch-walk`, `anim-crouch-walk-to-walk` |
 | Start / stop    | `anim-accelerate`, `anim-decelerate`, `anim-stop`, `anim-turn-in-place`, `anim-direction-change`                                                                                                                                                             |
@@ -463,5 +486,5 @@ clips (7 `pose_hand_*` + 37 in code + 33 in the `.bbmodel`).
   `hasClip`, `getClipDuration` and `stopClip` expose the clip set. Stop a clip before writing bone
   rotations procedurally: the mixer caches the bone values it found when an action started.
 - Not produced yet (batch 18): slide is complete; roll (forward, backward and recovery done); fall forward, fall
-  backward and fall lateral done; get-up done; impact reaction and torso rotation done; head rotation and body tilt remain; the TPS view
-  still uses its procedural poses.
+  backward and fall lateral done; get-up done; impact reaction done; head rotation done; body tilt remains; the
+  TPS view still uses its procedural poses.

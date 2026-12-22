@@ -118,6 +118,52 @@ function oneShotClip(name, { length, from, to, mid = 0.6, midTime = 0.5 }) {
   })
 }
 
+/**
+ * Clip driven by sparse control poses. Output keys are sampled every `step`
+ * frames and each span between two controls is eased with a smootherstep, so
+ * the linear keyframes read as an ease-in / ease-out with no velocity pop at
+ * the controls.
+ */
+function easedClip(
+  name,
+  { length, loop = false, step = 1, fps = 24, controls },
+) {
+  const sorted = [...controls].sort((a, b) => a.time - b.time)
+  const frameTime = step / fps
+  const keyCount = Math.round(length / frameTime)
+  const keys = []
+  let segment = 0
+  for (let index = 0; index <= keyCount; index += 1) {
+    const time = Math.min(length, index * frameTime)
+    while (segment < sorted.length - 2 && time > sorted[segment + 1].time) {
+      segment += 1
+    }
+    const from = sorted[segment]
+    const to = sorted[Math.min(sorted.length - 1, segment + 1)]
+    const span = to.time - from.time
+    const raw = span > 0 ? (time - from.time) / span : 1
+    const t = Math.min(1, Math.max(0, raw))
+    const eased = t * t * t * (t * (6 * t - 15) + 10)
+    keys.push({ time, pose: blendPose(from.pose, to.pose, eased) })
+  }
+  return keyedClip(name, { length, loop, keys })
+}
+
+/**
+ * Head look pose: a total yaw / pitch / tilt in degrees split down the neck
+ * chain so every joint keeps its natural share (spine 3 %, chest 10 %,
+ * neck 32 %, head 55 % of the yaw; spine 4 %, chest 8 %, neck 36 %, head
+ * 52 % of the pitch; spine 8 %, chest 15 %, neck 32 %, head 45 % of the tilt).
+ */
+function headLookPose({ yaw = 0, pitch = 0, tilt = 0 }) {
+  return pose({
+    spine: [pitch * 0.04, yaw * 0.03, tilt * 0.08],
+    chest: [pitch * 0.08, yaw * 0.1, tilt * 0.15],
+    neck: [pitch * 0.36, yaw * 0.32, tilt * 0.32],
+    head: [pitch * 0.52, yaw * 0.55, tilt * 0.45],
+  })
+}
+
 // Posture poses shared by the loops, the transitions and the procedural
 // fallback of the runtime (`src/game/render/character-view.js`).
 export const CHARACTER_BASE_POSES = Object.freeze({
@@ -1009,6 +1055,32 @@ export const CHARACTER_ANIMATION_CLIPS = Object.freeze([
         hand_right: [-2 * reach, 0, 0],
       })
     },
+  }),
+  // --- Head rotation (batch 18) -----------------------------------------
+  easedClip('anim-head-rotation', {
+    length: 3,
+    loop: true,
+    step: 1,
+    controls: [
+      { time: 0, pose: REST },
+      { time: 0.25, pose: headLookPose({ yaw: 62, pitch: 4, tilt: 2 }) },
+      { time: 0.375, pose: headLookPose({ yaw: 58, pitch: 4, tilt: 3 }) },
+      { time: 0.625, pose: headLookPose({ yaw: 56, pitch: 3, tilt: 3 }) },
+      { time: 0.8333, pose: headLookPose({ yaw: -62, pitch: -2, tilt: -2 }) },
+      { time: 0.9583, pose: headLookPose({ yaw: -58, pitch: -2, tilt: -3 }) },
+      { time: 1.2083, pose: headLookPose({ yaw: -56, pitch: -1, tilt: -3 }) },
+      { time: 1.375, pose: REST },
+      { time: 1.5417, pose: headLookPose({ pitch: 22, tilt: 3 }) },
+      { time: 1.75, pose: headLookPose({ pitch: 21, tilt: 4 }) },
+      { time: 1.875, pose: REST },
+      { time: 2.0417, pose: headLookPose({ pitch: -26 }) },
+      { time: 2.2917, pose: headLookPose({ pitch: -24 }) },
+      { time: 2.4583, pose: REST },
+      { time: 2.5417, pose: headLookPose({ tilt: 14 }) },
+      { time: 2.7083, pose: REST },
+      { time: 2.8333, pose: headLookPose({ tilt: -13 }) },
+      { time: 3, pose: REST },
+    ],
   }),
 ])
 

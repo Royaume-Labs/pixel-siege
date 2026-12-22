@@ -760,8 +760,8 @@ rig, hands and attachment points are prepared for them.
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Head rotation** — `anim-head-rotation`
-  - [ ] Clip or additive head rotation added on the head bone
-  - [ ] Natural range verified without neck break
+  - [x] Clip or additive head rotation added on the head bone
+  - [x] Natural range verified without neck break
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Torso rotation** — `anim-torso-rotation`
