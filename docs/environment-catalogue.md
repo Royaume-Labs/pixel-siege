@@ -48,8 +48,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
-| 12. STREET FURNITURE & SIGNAGE                  | 95   | 97    | 97.9%    |
-| 13. FURNITURE                                   | 9    | 211   | 4.3%     |
+| 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
+| 13. FURNITURE                                   | 11   | 211   | 5.2%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1112,15 +1112,15 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Street vendor umbrella — `12-street-furniture-signage/street-vendor-umbrella.glb` — market umbrella
 - [x] Mini street fountain — `12-street-furniture-signage/mini-street-fountain.glb` — small plaza fountain
 - [x] Street mural wall — `12-street-furniture-signage/street-mural-wall.glb` — decorated wall
-- [ ] Graffiti wall panel — `12-street-furniture-signage/graffiti-wall-panel.glb` — painted wall section
-- [ ] Public art sculpture — `12-street-furniture-signage/public-art-sculpture.glb` — abstract street art
+- [x] Graffiti wall panel — `12-street-furniture-signage/graffiti-wall-panel.glb` — painted wall section
+- [x] Public art sculpture — `12-street-furniture-signage/public-art-sculpture.glb` — abstract street art
 
 ## 13. FURNITURE
 
 ### Tables and seating
 
-- [ ] Wooden table — `13-furniture/wooden-table.glb` — Simple wooden dining or utility table
-- [ ] Office desk — `13-furniture/office-desk.glb` — Desk with drawer pedestal
+- [x] Wooden table — `13-furniture/wooden-table.glb` — Simple wooden dining or utility table
+- [x] Office desk — `13-furniture/office-desk.glb` — Desk with drawer pedestal
 - [ ] Metal desk — `13-furniture/metal-desk.glb` — Industrial metal work desk
 - [ ] Conference table — `13-furniture/conference-table.glb` — Long meeting room table
 - [ ] Office chair — `13-furniture/office-chair.glb` — Swivel office chair

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 862,
+  "completed": 866,
   "categories": [
     {
       "code": "01",
@@ -85,14 +85,14 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 95,
+      "done": 97,
       "total": 97
     },
     {
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 9,
+      "done": 11,
       "total": 211
     },
     {
@@ -10452,7 +10452,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/graffiti-wall-panel.glb",
       "source": "12-street-furniture-signage/sources/graffiti-wall-panel.bbmodel",
       "preview": "previews/12-street-furniture-signage/graffiti-wall-panel.png",
@@ -10464,7 +10464,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/public-art-sculpture.glb",
       "source": "12-street-furniture-signage/sources/public-art-sculpture.bbmodel",
       "preview": "previews/12-street-furniture-signage/public-art-sculpture.png",
@@ -10476,7 +10476,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Tables and seating",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/wooden-table.glb",
       "source": "13-furniture/sources/wooden-table.bbmodel",
       "preview": "previews/13-furniture/wooden-table.png",
@@ -10488,7 +10488,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Tables and seating",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/office-desk.glb",
       "source": "13-furniture/sources/office-desk.bbmodel",
       "preview": "previews/13-furniture/office-desk.png",
