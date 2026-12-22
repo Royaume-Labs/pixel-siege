@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 754,
+  "completed": 758,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 141,
+      "done": 145,
       "total": 154
     },
     {
@@ -9156,7 +9156,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/stone-wall-segment.glb",
       "source": "11-infrastructure/sources/stone-wall-segment.bbmodel",
       "preview": "previews/11-infrastructure/stone-wall-segment.png",
@@ -9168,7 +9168,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/hedge-wall-fence.glb",
       "source": "11-infrastructure/sources/hedge-wall-fence.bbmodel",
       "preview": "previews/11-infrastructure/hedge-wall-fence.png",
@@ -9180,7 +9180,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/electric-fence-post.glb",
       "source": "11-infrastructure/sources/electric-fence-post.bbmodel",
       "preview": "previews/11-infrastructure/electric-fence-post.png",
@@ -9192,7 +9192,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/airport-runway-tile.glb",
       "source": "11-infrastructure/sources/airport-runway-tile.bbmodel",
       "preview": "previews/11-infrastructure/airport-runway-tile.png",

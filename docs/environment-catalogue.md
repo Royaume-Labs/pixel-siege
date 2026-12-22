@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 141  | 154   | 91.6%    |
+| 11. INFRASTRUCTURE                              | 145  | 154   | 94.2%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -990,10 +990,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Border fence segment — `11-infrastructure/border-fence-segment.glb` — tall security fence
 - [x] Watch road gate — `11-infrastructure/watch-road-gate.glb` — rural gate
 - [x] Cattle grid — `11-infrastructure/cattle-grid.glb` — road grate for livestock
-- [ ] Stone wall segment — `11-infrastructure/stone-wall-segment.glb` — dry-stone field wall
-- [ ] Hedge wall fence — `11-infrastructure/hedge-wall-fence.glb` — mixed hedge and wire
-- [ ] Electric fence post — `11-infrastructure/electric-fence-post.glb` — farm fence post
-- [ ] Airport runway tile — `11-infrastructure/airport-runway-tile.glb` — asphalt strip
+- [x] Stone wall segment — `11-infrastructure/stone-wall-segment.glb` — dry-stone field wall
+- [x] Hedge wall fence — `11-infrastructure/hedge-wall-fence.glb` — mixed hedge and wire
+- [x] Electric fence post — `11-infrastructure/electric-fence-post.glb` — farm fence post
+- [x] Airport runway tile — `11-infrastructure/airport-runway-tile.glb` — asphalt strip
 - [ ] Airport taxiway tile — `11-infrastructure/airport-taxiway-tile.glb` — connecting lane
 - [ ] Runway edge light — `11-infrastructure/runway-edge-light.glb` — ground light
 - [ ] Runway threshold marking — `11-infrastructure/runway-threshold-marking.glb` — painted strip
