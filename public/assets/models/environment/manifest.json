@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2807,
-  "completed": 95,
+  "completed": 96,
   "categories": [
     {
       "code": "01",
@@ -15,7 +15,7 @@
       "code": "02",
       "name": "BUILDINGS — RESIDENTIAL & CIVIC",
       "directory": "02-buildings-residential-civic",
-      "done": 13,
+      "done": 14,
       "total": 51
     },
     {
@@ -1143,7 +1143,7 @@
       "category": "BUILDINGS — RESIDENTIAL & CIVIC",
       "categoryCode": "02",
       "subcategory": "Residential",
-      "status": "todo",
+      "status": "done",
       "model": "02-buildings-residential-civic/garden-shed.glb",
       "source": "02-buildings-residential-civic/sources/garden-shed.bbmodel",
       "preview": "previews/02-buildings-residential-civic/garden-shed.png",
