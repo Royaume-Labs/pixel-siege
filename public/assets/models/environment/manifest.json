@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 230,
+  "completed": 234,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 40,
+      "done": 44,
       "total": 92
     },
     {
@@ -2760,7 +2760,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Interior architecture pieces",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/interior-door-with-frame.glb",
       "source": "04-interiors/sources/interior-door-with-frame.bbmodel",
       "preview": "previews/04-interiors/interior-door-with-frame.png",
@@ -2772,7 +2772,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Interior architecture pieces",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/fire-door.glb",
       "source": "04-interiors/sources/fire-door.bbmodel",
       "preview": "previews/04-interiors/fire-door.png",
@@ -2784,7 +2784,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/hallway-shell.glb",
       "source": "04-interiors/sources/hallway-shell.bbmodel",
       "preview": "previews/04-interiors/hallway-shell.png",
@@ -2796,7 +2796,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/garage-interior-shell.glb",
       "source": "04-interiors/sources/garage-interior-shell.bbmodel",
       "preview": "previews/04-interiors/garage-interior-shell.png",

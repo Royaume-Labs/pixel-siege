@@ -40,7 +40,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
-| 04. INTERIORS                                   | 40   | 92    | 43.5%    |
+| 04. INTERIORS                                   | 44   | 92    | 47.8%    |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
@@ -332,13 +332,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Recessed ceiling light — `04-interiors/recessed-ceiling-light.glb` — Flush ceiling light fixture
 - [x] Wall sconce — `04-interiors/wall-sconce.glb` — Wall-mounted interior light fixture
 - [x] Skirting board segment — `04-interiors/skirting-board-segment.glb` — Wall base trim segment
-- [ ] Interior door with frame — `04-interiors/interior-door-with-frame.glb` — Door leaf prefitted with frame
-- [ ] Fire door — `04-interiors/fire-door.glb` — Heavy fire-rated interior door
+- [x] Interior door with frame — `04-interiors/interior-door-with-frame.glb` — Door leaf prefitted with frame
+- [x] Fire door — `04-interiors/fire-door.glb` — Heavy fire-rated interior door
 
 ### Room shells (extension)
 
-- [ ] Hallway shell — `04-interiors/hallway-shell.glb` — Entry corridor of a home
-- [ ] Garage interior shell — `04-interiors/garage-interior-shell.glb` — Home garage room
+- [x] Hallway shell — `04-interiors/hallway-shell.glb` — Entry corridor of a home
+- [x] Garage interior shell — `04-interiors/garage-interior-shell.glb` — Home garage room
 - [ ] Utility room shell — `04-interiors/utility-room-shell.glb` — Boiler and laundry room
 - [ ] Pantry shell — `04-interiors/pantry-shell.glb` — Small food storage room
 - [ ] Nursery shell — `04-interiors/nursery-shell.glb` — Baby room
