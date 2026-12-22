@@ -826,12 +826,12 @@
       "slug": "water-balloon-launcher",
       "section": "J",
       "role": "Launcher firing water balloons that splash on impact",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/water-balloon-launcher.glb",
       "source": "public/assets/models/weapons/sources/water-balloon-launcher.bbmodel",
       "textures": "public/assets/textures/weapons/water-balloon-launcher/water-balloon-launcher.png",
       "preview": "public/assets/models/weapons/previews/water-balloon-launcher.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10

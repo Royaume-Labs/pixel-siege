@@ -218,6 +218,14 @@ const WEAPONS = [
     sourceClips: ['fire'],
     scale: 0.05,
   },
+  {
+    slug: 'water-balloon-launcher',
+    receiver: 'receiver_body',
+    glb: 'public/assets/models/weapons/water-balloon-launcher.glb',
+    glbClips: ['fp_fire', 'tp_fire'],
+    sourceClips: ['fire'],
+    scale: 0.05,
+  },
 ]
 
 function readGlb(path) {
