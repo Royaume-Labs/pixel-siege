@@ -34,7 +34,7 @@ the tracking issue shows it next to the preview, the name and the status.
 
 | Category                               | Done | Total | Progress |
 | -------------------------------------- | ---- | ----- | -------- |
-| 01. MODULAR ARCHITECTURE               | 52   | 66    | 78.8%    |
+| 01. MODULAR ARCHITECTURE               | 56   | 66    | 84.8%    |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 51    | 0.0%     |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 51    | 0.0%     |
 | 04. INTERIORS                          | 0    | 42    | 0.0%     |
@@ -125,13 +125,13 @@ the tracking issue shows it next to the preview, the name and the status.
 - [x] Stair landing — `01-modular-architecture/stair-landing.glb` — Landing platform joining stair flights
 - [x] Guardrail module — `01-modular-architecture/guardrail-module.glb` — Metal guardrail for landings and mezzanines
 - [x] Handrail module — `01-modular-architecture/handrail-module.glb` — Wall-mounted handrail for stairways
-- [ ] Fixed ladder module — `01-modular-architecture/fixed-ladder-module.glb` — Fixed metal ladder for roof and catwalk access
-- [ ] Catwalk segment — `01-modular-architecture/catwalk-segment.glb` — Elevated metal walkway segment
-- [ ] External fire escape — `01-modular-architecture/external-fire-escape.glb` — Metal emergency stair and landing fixed to a building facade
+- [x] Fixed ladder module — `01-modular-architecture/fixed-ladder-module.glb` — Fixed metal ladder for roof and catwalk access
+- [x] Catwalk segment — `01-modular-architecture/catwalk-segment.glb` — Elevated metal walkway segment
+- [x] External fire escape — `01-modular-architecture/external-fire-escape.glb` — Metal emergency stair and landing fixed to a building facade
 
 ### Doors and windows
 
-- [ ] Door frame module — `01-modular-architecture/door-frame-module.glb` — Freestanding door frame module
+- [x] Door frame module — `01-modular-architecture/door-frame-module.glb` — Freestanding door frame module
 - [ ] Interior door leaf — `01-modular-architecture/interior-door-leaf.glb` — Standard interior door panel
 - [ ] Exterior wooden door — `01-modular-architecture/exterior-wooden-door.glb` — Reinforced exterior timber door
 - [ ] Metal door — `01-modular-architecture/metal-door.glb` — Industrial steel door panel
