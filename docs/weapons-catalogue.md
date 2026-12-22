@@ -513,7 +513,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Detachable magazine animation (remove, grab, insert) verified
 - [ ] **16. Heavy sniper rifle** — `heavy-sniper-rifle` — Heavy scoped sniper rifle: maximum precision damage, very slow to handle
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (160 cubes), 5 atlases, materials (charcoal painted chassis, blued steel, black polymer, rubber, brass, coated blue optic lenses, amber emissive turret mark), heavy scoped sniper rifle with a long painted chassis and free-float handguard over a fluted heavy barrel, blued receiver with a weaver rail and large box magazine, oversized scope on two rings with three turrets, a sunshade over the objective lens, bubble level, big four-baffle muzzle brake with gas ports, folding bipod, polymer stock with adjustable cheek riser, rubber butt pad and rear monopod, bolt handle lifted and the bolt pulled back, pushed forward and locked down on the reload, fire, equip and inspect clips, box magazine removed and reseated on the reload clip, ejected brass casing on the fire clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created

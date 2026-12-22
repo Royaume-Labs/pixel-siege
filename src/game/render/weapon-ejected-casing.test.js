@@ -106,6 +106,14 @@ const WEAPONS = [
     sourceClips: ['fire'],
     scale: 0.05,
   },
+  {
+    slug: 'heavy-sniper-rifle',
+    receiver: 'receiver_body',
+    glb: 'public/assets/models/weapons/heavy-sniper-rifle.glb',
+    glbClips: ['fp_fire', 'tp_fire'],
+    sourceClips: ['fire'],
+    scale: 0.05,
+  },
 ]
 
 function readGlb(path) {

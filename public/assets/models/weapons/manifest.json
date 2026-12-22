@@ -367,12 +367,12 @@
       "slug": "heavy-sniper-rifle",
       "section": "D",
       "role": "Heavy scoped sniper rifle: maximum precision damage, very slow to handle",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/heavy-sniper-rifle.glb",
       "source": "public/assets/models/weapons/sources/heavy-sniper-rifle.bbmodel",
       "textures": "public/assets/textures/weapons/heavy-sniper-rifle/heavy-sniper-rifle.png",
       "preview": "public/assets/models/weapons/previews/heavy-sniper-rifle.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
