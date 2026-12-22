@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 786,
+  "completed": 790,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 19,
+      "done": 23,
       "total": 97
     },
     {
@@ -9540,7 +9540,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Street furniture",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/recycling-bin.glb",
       "source": "12-street-furniture-signage/sources/recycling-bin.bbmodel",
       "preview": "previews/12-street-furniture-signage/recycling-bin.png",
@@ -9552,7 +9552,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Street furniture",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/parking-meter.glb",
       "source": "12-street-furniture-signage/sources/parking-meter.bbmodel",
       "preview": "previews/12-street-furniture-signage/parking-meter.png",
@@ -9564,7 +9564,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Street furniture",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/bicycle-rack.glb",
       "source": "12-street-furniture-signage/sources/bicycle-rack.bbmodel",
       "preview": "previews/12-street-furniture-signage/bicycle-rack.png",
@@ -9576,7 +9576,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Street furniture",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/newspaper-kiosk.glb",
       "source": "12-street-furniture-signage/sources/newspaper-kiosk.bbmodel",
       "preview": "previews/12-street-furniture-signage/newspaper-kiosk.png",

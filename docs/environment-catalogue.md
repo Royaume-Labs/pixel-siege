@@ -48,7 +48,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
-| 12. STREET FURNITURE & SIGNAGE                  | 19   | 97    | 19.6%    |
+| 12. STREET FURNITURE & SIGNAGE                  | 23   | 97    | 23.7%    |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
@@ -1033,10 +1033,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Mailbox — `12-street-furniture-signage/mailbox.glb` — Public post mailbox
 - [x] Fire hydrant — `12-street-furniture-signage/fire-hydrant.glb` — Street fire hydrant
 - [x] Litter bin — `12-street-furniture-signage/litter-bin.glb` — Public street litter bin
-- [ ] Recycling bin — `12-street-furniture-signage/recycling-bin.glb` — Public recycling bin bank
-- [ ] Parking meter — `12-street-furniture-signage/parking-meter.glb` — Single street parking meter
-- [ ] Bicycle rack — `12-street-furniture-signage/bicycle-rack.glb` — Public bicycle parking rack
-- [ ] Newspaper kiosk — `12-street-furniture-signage/newspaper-kiosk.glb` — Small street kiosk for press and snacks
+- [x] Recycling bin — `12-street-furniture-signage/recycling-bin.glb` — Public recycling bin bank
+- [x] Parking meter — `12-street-furniture-signage/parking-meter.glb` — Single street parking meter
+- [x] Bicycle rack — `12-street-furniture-signage/bicycle-rack.glb` — Public bicycle parking rack
+- [x] Newspaper kiosk — `12-street-furniture-signage/newspaper-kiosk.glb` — Small street kiosk for press and snacks
 - [ ] Public bench — `12-street-furniture-signage/public-bench.glb` — Metal and wood park bench
 - [ ] Fountain — `12-street-furniture-signage/fountain.glb` — Small stone public fountain
 - [ ] Statue — `12-street-furniture-signage/statue.glb` — Public monument statue on plinth
