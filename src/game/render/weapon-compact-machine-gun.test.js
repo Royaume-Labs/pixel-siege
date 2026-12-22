@@ -186,3 +186,106 @@ describe('compact machine gun weapon asset', () => {
     }
   })
 })
+
+describe('compact machine gun weapon-part animation audit', () => {
+  const readBuffer = () => {
+    const buffer = readFileSync(GLB_PATH)
+    const jsonLength = buffer.readUInt32LE(12)
+    const json = JSON.parse(
+      buffer.subarray(20, 20 + jsonLength).toString('utf8'),
+    )
+    const bin = buffer.subarray(20 + jsonLength + 8)
+    const floats = (index) => {
+      const accessor = json.accessors[index]
+      const view = json.bufferViews[accessor.bufferView]
+      const start = view.byteOffset ?? 0
+      const slice = bin.subarray(start, start + view.byteLength)
+      return new Float32Array(
+        slice.buffer.slice(
+          slice.byteOffset,
+          slice.byteOffset + slice.byteLength,
+        ),
+      )
+    }
+    return { json, floats }
+  }
+
+  it('racks the charging handle and presses the trigger in the right windows', () => {
+    const { json, floats } = readBuffer()
+    const channels = (clipName) => {
+      const clip = json.animations.find((a) => a.name === clipName)
+      const out = {}
+      for (const channel of clip.channels) {
+        const node = json.nodes[channel.target.node].name
+        const sampler = clip.samplers[channel.sampler]
+        out[`${node}|${channel.target.path}`] = {
+          times: floats(sampler.input),
+          values: floats(sampler.output),
+        }
+      }
+      return out
+    }
+    const peak = ({ times, values }, component) => {
+      const base = values[component]
+      let best = { time: 0, delta: 0 }
+      for (let i = 0; i < times.length; i += 1) {
+        const delta = values[i * 3 + component] - base
+        if (Math.abs(delta) > Math.abs(best.delta)) {
+          best = { time: times[i], delta }
+        }
+      }
+      return best
+    }
+    const reload = channels('tp_reload')
+    const reloadBolt = peak(reload[`${SLUG}_bolt|translation`], 2)
+    const reloadHandle = peak(reload[`${SLUG}_charging_handle|translation`], 2)
+    // 1 unit = 0.05 m: bolt 1.40 units, charging handle 1.50 units, one window.
+    expect(reloadBolt.delta).toBeCloseTo(0.07, 5)
+    expect(reloadHandle.delta).toBeCloseTo(0.075, 5)
+    expect(reloadBolt.time).toBeCloseTo(reloadHandle.time, 2)
+    expect(reloadBolt.time).toBeCloseTo(2.3, 2)
+    // Magazine travel 3.05 units (0.1525 m), inside the 0.50 m arm reach.
+    const magazine = peak(reload[`${SLUG}_magazine|translation`], 1)
+    expect(magazine.delta).toBeLessThan(-0.14)
+    expect(magazine.delta).toBeGreaterThan(-0.17)
+    const inspect = channels('tp_inspect')
+    const inspectHandle = peak(
+      inspect[`${SLUG}_charging_handle|translation`],
+      2,
+    )
+    const inspectBolt = peak(inspect[`${SLUG}_bolt|translation`], 2)
+    expect(inspectHandle.delta).toBeCloseTo(0.075, 5)
+    expect(inspectBolt.delta).toBeCloseTo(0.07, 5)
+    expect(inspectHandle.time).toBeGreaterThanOrEqual(1.85)
+    expect(inspectHandle.time).toBeLessThanOrEqual(2.14)
+
+    const equip = channels('tp_equip')
+    const equipHandle = peak(equip[`${SLUG}_charging_handle|translation`], 2)
+    const equipBolt = peak(equip[`${SLUG}_bolt|translation`], 2)
+    expect(equipHandle.delta).toBeCloseTo(0.075, 5)
+    expect(equipBolt.delta).toBeCloseTo(0.07, 5)
+    expect(equipHandle.time).toBeGreaterThanOrEqual(0.22)
+    expect(equipHandle.time).toBeLessThanOrEqual(0.44)
+
+    // Trigger blade rotates in fire and during the reload press at 2.42-2.60 s.
+    for (const [clip, window] of [
+      ['tp_fire', [0.02, 0.08]],
+      ['tp_reload', [2.42, 2.6]],
+    ]) {
+      const trigger = channels(clip)[`${SLUG}_trigger|rotation`]
+      let maxAngle = 0
+      let at = 0
+      for (let i = 0; i < trigger.times.length; i += 1) {
+        const w = Math.abs(trigger.values[i * 4 + 3])
+        const angle = 2 * Math.acos(Math.min(1, w)) * (180 / Math.PI)
+        if (angle > maxAngle) {
+          maxAngle = angle
+          at = trigger.times[i]
+        }
+      }
+      expect(maxAngle, clip).toBeGreaterThan(10)
+      expect(at, clip).toBeGreaterThanOrEqual(window[0] - 0.001)
+      expect(at, clip).toBeLessThanOrEqual(window[1] + 0.001)
+    }
+  })
+})
