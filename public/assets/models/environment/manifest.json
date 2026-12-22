@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2807,
-  "completed": 85,
+  "completed": 86,
   "categories": [
     {
       "code": "01",
@@ -15,7 +15,7 @@
       "code": "02",
       "name": "BUILDINGS — RESIDENTIAL & CIVIC",
       "directory": "02-buildings-residential-civic",
-      "done": 7,
+      "done": 8,
       "total": 51
     },
     {
@@ -1119,7 +1119,7 @@
       "category": "BUILDINGS — RESIDENTIAL & CIVIC",
       "categoryCode": "02",
       "subcategory": "Residential",
-      "status": "todo",
+      "status": "done",
       "model": "02-buildings-residential-civic/high-rise-apartment-tower.glb",
       "source": "02-buildings-residential-civic/sources/high-rise-apartment-tower.bbmodel",
       "preview": "previews/02-buildings-residential-civic/high-rise-apartment-tower.png",

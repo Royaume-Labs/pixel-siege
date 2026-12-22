@@ -38,7 +38,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | Category                                        | Done | Total | Progress |
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
-| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 7    | 51    | 13.7%    |
+| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 8    | 51    | 15.7%    |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 0    | 51    | 0.0%     |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
@@ -172,7 +172,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Country farmhouse — `02-buildings-residential-civic/country-farmhouse.glb` — Farmhouse with attached outbuilding footprint
 - [x] Semi-detached house — `02-buildings-residential-civic/semi-detached-house.glb` — Pair of mirrored suburban homes
 - [x] Low-rise apartment block — `02-buildings-residential-civic/low-rise-apartment-block.glb` — Three to four floor urban apartment building
-- [ ] High-rise apartment tower — `02-buildings-residential-civic/high-rise-apartment-tower.glb` — Tall apartment block with balconies
+- [x] High-rise apartment tower — `02-buildings-residential-civic/high-rise-apartment-tower.glb` — Tall apartment block with balconies
 - [ ] Holiday cabin — `02-buildings-residential-civic/holiday-cabin.glb` — Small wooden cabin for forest and lake maps
 - [ ] Garden shed — `02-buildings-residential-civic/garden-shed.glb` — Small timber shed for yards and allotments
 - [ ] Wooden barn — `02-buildings-residential-civic/wooden-barn.glb` — Large timber barn for farms and fields
