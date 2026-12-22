@@ -696,8 +696,8 @@ rig, hands and attachment points are prepared for them.
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Slide drop** — `anim-slide-drop`
-  - [ ] Clip created on the character rig in Blockbench
-  - [ ] Fast body descent with coherent leg position verified
+  - [x] Clip created on the character rig in Blockbench
+  - [x] Fast body descent with coherent leg position verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Slide glide** — `anim-slide-glide`
