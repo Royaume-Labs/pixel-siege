@@ -4,18 +4,25 @@ import { CELL_SIZE, ROAD_LINKS, STEPS } from '../world/scenario/roads.ts'
 import {
   VERTEX_COUNT,
   VERTEX_SPACING,
+  noise,
   type Terrain,
 } from '../world/scenario/terrain.ts'
 import type { RoadPiece, Side, WorldLayout } from '../world/scenario/types.ts'
-import { HALF_EXTENT } from '../world/scenario/bounds.ts'
+import { APRON, GROUND_BASE, HALF_EXTENT } from '../world/scenario/bounds.ts'
 import { outlineRadius } from '../world/scenario/boundary.ts'
 
 const ROAD_WIDTH = 5
 /** Side of a render chunk: meshes outside the camera view are skipped. */
 const CHUNK = 128
-const DOME_HEIGHT = 380
+const DOME_HEIGHT = HALF_EXTENT * 0.74
 /** Segments per icosahedron edge, minus one: triangles about 30 m wide. */
-const DOME_DETAIL = 17
+const DOME_DETAIL = 29
+/** Ground chunks farther than this are lost in the fog: not drawn. */
+const DRAW_DISTANCE = 700
+/** Above this height the whole map is looked at, as in the overview. */
+const OVERVIEW_HEIGHT = 200
+/** Vertex spacing of the scenery past the playable map. */
+const APRON_STEP = 32
 const BURNT = new THREE.Color(0x1b1512)
 
 /**
@@ -71,6 +78,51 @@ export interface ViewWorld {
   layout: WorldLayout
   theme: ViewTheme
   colliders: readonly Collider[]
+}
+
+/**
+ * Mountains past the playable map, or sea bed where the map ends in water. It
+ * overlaps the edge from below, so no gap shows between the two grids.
+ */
+function apronGeometry(layout: WorldLayout): THREE.BufferGeometry {
+  const outer = HALF_EXTENT + APRON
+  const inner = HALF_EXTENT - APRON_STEP
+  const cells = (outer * 2) / APRON_STEP
+  const coordinate = (index: number) => index * APRON_STEP - outer
+  const clamp = (value: number) =>
+    Math.min(HALF_EXTENT, Math.max(-HALF_EXTENT, value))
+  const positions: number[] = []
+  const indices: number[] = []
+  for (let iz = 0; iz <= cells; iz++) {
+    for (let ix = 0; ix <= cells; ix++) {
+      const x = coordinate(ix)
+      const z = coordinate(iz)
+      const out = Math.max(Math.abs(x), Math.abs(z)) - HALF_EXTENT
+      const wet =
+        layout.sea !== null &&
+        layout.terrain.heightAt(clamp(x), clamp(z)) < layout.sea
+      const peak = 30 + 130 * noise(layout.scenerySeed, x, z, 180)
+      const y =
+        out <= 0 || wet ? 0 : GROUND_BASE + Math.min(1, out / APRON) * peak
+      positions.push(x, y, z)
+      if (ix === cells || iz === cells) continue
+      const covered = [x, x + APRON_STEP, z, z + APRON_STEP].every(
+        (value) => Math.abs(value) <= inner,
+      )
+      if (covered) continue
+      const a = iz * (cells + 1) + ix
+      const c = a + cells + 1
+      indices.push(a, c, a + 1, a + 1, c, c + 1)
+    }
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(positions, 3),
+  )
+  geometry.setIndex(indices)
+  geometry.computeVertexNormals()
+  return geometry
 }
 
 /** One terrain mesh per chunk, sharing its border vertices with the next. */
@@ -227,6 +279,7 @@ function pathGeometry(
 export class WorldView {
   readonly group = new THREE.Group()
   private readonly disposables: { dispose(): void }[] = []
+  private readonly chunks: { mesh: THREE.Object3D; x: number; z: number }[] = []
   private readonly moving: {
     collider: Collider
     mesh: THREE.Mesh
@@ -248,11 +301,18 @@ export class WorldView {
     const step = CHUNK / VERTEX_SPACING
     for (let iz = 0; iz < VERTEX_COUNT - 1; iz += step) {
       for (let ix = 0; ix < VERTEX_COUNT - 1; ix += step) {
-        this.add(terrainGeometry(layout.terrain, theme.ground, ix, iz), {
-          vertexColors: true,
-        })
+        const ground = this.add(
+          terrainGeometry(layout.terrain, theme.ground, ix, iz),
+          { vertexColors: true },
+        )
+        this.chunked(
+          ground,
+          ix * VERTEX_SPACING - HALF_EXTENT,
+          iz * VERTEX_SPACING - HALF_EXTENT,
+        )
       }
     }
+    this.add(apronGeometry(layout), { color: theme.ground[0] })
     this.add(roadGeometry(layout.terrain, layout.roads), { color: theme.road })
 
     this.add(pathGeometry(layout.terrain, layout.paths), {
@@ -305,7 +365,7 @@ export class WorldView {
     }
 
     const matrix = new THREE.Matrix4()
-    for (const entries of chunks.values()) {
+    for (const [key, entries] of chunks) {
       const boxes = new THREE.InstancedMesh(box, material, entries.length)
       entries.forEach(({ min, max, color }, index) => {
         matrix.makeScale(max[0] - min[0], max[1] - min[1], max[2] - min[2])
@@ -319,6 +379,8 @@ export class WorldView {
       })
       this.track(boxes)
       this.group.add(boxes)
+      const [i, j] = key.split(':').map(Number)
+      this.chunked(boxes, i * CHUNK, j * CHUNK)
     }
 
     // Unlit material: the lamps stay bright inside the dark gallery.
@@ -357,7 +419,8 @@ export class WorldView {
     }
 
     if (layout.sea !== null) {
-      const sea = new THREE.PlaneGeometry(HALF_EXTENT * 2, HALF_EXTENT * 2)
+      const side = (HALF_EXTENT + APRON) * 2
+      const sea = new THREE.PlaneGeometry(side, side)
       sea.rotateX(-Math.PI / 2)
       sea.translate(0, layout.sea, 0)
       this.add(sea, { color: 0x1f8fb8, transparent: true, opacity: 0.75 })
@@ -430,8 +493,18 @@ export class WorldView {
     }
   }
 
-  /** Follow the colliders that moved since the last frame. */
-  update(): void {
+  /**
+   * Follow the colliders that moved since the last frame, and draw only the
+   * chunks around the viewer.
+   */
+  update(viewer?: { x: number; y: number; z: number }): void {
+    if (viewer) {
+      for (const { mesh, x, z } of this.chunks) {
+        mesh.visible =
+          viewer.y > OVERVIEW_HEIGHT ||
+          Math.hypot(x - viewer.x, z - viewer.z) < DRAW_DISTANCE
+      }
+    }
     for (const { collider, mesh, start, lift } of this.moving) {
       mesh.position.x = collider.minx - start
       mesh.position.y = collider.miny - lift
@@ -450,7 +523,14 @@ export class WorldView {
     options: THREE.MeshLambertMaterialParameters,
   ) {
     const material = this.track(new THREE.MeshLambertMaterial(options))
-    this.group.add(new THREE.Mesh(this.track(geometry), material))
+    const mesh = new THREE.Mesh(this.track(geometry), material)
+    this.group.add(mesh)
+    return mesh
+  }
+
+  /** Register what lies in the chunk starting at `(x, z)`. */
+  private chunked(mesh: THREE.Object3D, x: number, z: number) {
+    this.chunks.push({ mesh, x: x + CHUNK / 2, z: z + CHUNK / 2 })
   }
 
   private track<T extends { dispose(): void }>(resource: T): T {

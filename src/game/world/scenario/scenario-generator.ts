@@ -81,7 +81,7 @@ const BUILDING_OPEN_CHANCE = 0.6
 const PROP_CHANCE = 0.3
 const MEADOW_CHANCE = 0.03
 /** Rows of the two lines of districts, clear of every rail row. */
-const DISTRICT_ROWS = [46, 82]
+const DISTRICT_ROWS = [128, 192, 256, 320]
 const LAMP_CHANCE = 0.2
 /** Share of burnt and of ruined buildings and wrecks. */
 const BURNT_CHANCE = 0.22
@@ -266,15 +266,19 @@ export class ScenarioGenerator {
       new SeededRandom(hashSeed(`${detailKey}:${stage}`))
     const biome = stream('biome').pick([...BIOMES])
 
-    // Six places on a 3 x 2 layout: every scenario once, plus one repeat.
+    // A 6 x 4 layout of places: scenarios are dealt like cards, deck after
+    // deck, so that each one appears about as often.
     const scenarioStream = stream('scenario')
-    const deck: ScenarioSpec[] = [...SCENARIOS]
-    deck.push(scenarioStream.pick(deck))
+    const deck: ScenarioSpec[] = []
+    const deal = () => {
+      if (deck.length === 0) deck.push(...SCENARIOS)
+      return deck.splice(scenarioStream.int(0, deck.length - 1), 1)[0]
+    }
     const districtCells = CROSSING_COLUMNS.flatMap((i) =>
       DISTRICT_ROWS.map((j) => ({
         i,
         j: j + scenarioStream.int(-3, 3),
-        scenario: deck.splice(scenarioStream.int(0, deck.length - 1), 1)[0],
+        scenario: deal(),
       })),
     )
     const scenario = districtCells[0].scenario
@@ -600,6 +604,7 @@ export class ScenarioGenerator {
     const layout: WorldLayout = {
       biome,
       sea: biome.sea === 'none' ? null : SEA_LEVEL,
+      scenerySeed: worldKey,
       halfExtent: HALF_EXTENT,
       districts: districtCells.map((at) => ({
         scenario: at.scenario,

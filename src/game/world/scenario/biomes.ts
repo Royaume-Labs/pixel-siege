@@ -101,6 +101,11 @@ export function offshore(
 ): number {
   if (biome.sea === 'none') return -HALF_EXTENT
   const wobble = (noise(`${seed}:shore`, x, z, 90) - 0.5) * 60
-  if (biome.sea === 'coast') return -z * landSide - 370 + wobble
-  return Math.max(Math.abs(x) - 470, Math.abs(z) - 400) + wobble
+  if (biome.sea === 'coast') return -z * landSide - HALF_EXTENT * 0.72 + wobble
+  return (
+    Math.max(
+      Math.abs(x) - (HALF_EXTENT - 42),
+      Math.abs(z) - (HALF_EXTENT - 112),
+    ) + wobble
+  )
 }

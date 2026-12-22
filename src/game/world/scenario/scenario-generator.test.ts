@@ -52,7 +52,7 @@ describe('ScenarioGenerator', { timeout: 60_000 }, () => {
   it('differs by seed and reaches every scenario', () => {
     expect(new Set(worlds.map(snapshot)).size).toBe(SEEDS.length)
     for (const { layout } of worlds) {
-      expect(layout.districts).toHaveLength(6)
+      expect(layout.districts).toHaveLength(24)
       expect(new Set(layout.districts.map((d) => d.scenario.id)).size).toBe(
         SCENARIOS.length,
       )
@@ -143,7 +143,7 @@ describe('ScenarioGenerator', { timeout: 60_000 }, () => {
   it('keeps the relief bounded, walkable on roads and flat under buildings', () => {
     for (const world of worlds) {
       const { terrain, roads } = world.layout
-      // One assertion per world: 14 641 vertices each.
+      // One assertion per world: 3 214 849 vertices each.
       expect(
         terrain.heights.reduce((a, b) => Math.min(a, b)),
       ).toBeGreaterThanOrEqual(Math.min(SEA_BED, GROUND_BASE - DIP))
@@ -174,7 +174,7 @@ describe('ScenarioGenerator', { timeout: 60_000 }, () => {
         }
       }
     }
-    expect(VERTEX_COUNT).toBe(513)
+    expect(VERTEX_COUNT).toBe(1793)
   })
 
   it('never overlaps two buildings or covers a road', () => {
@@ -187,25 +187,28 @@ describe('ScenarioGenerator', { timeout: 60_000 }, () => {
           minz: Math.min(...s.colliders.map((c) => c.minz)),
           maxz: Math.max(...s.colliders.map((c) => c.maxz)),
         }))
-      boxes.forEach((a, index) => {
-        expect(Math.abs(a.minx)).toBeLessThan(HALF_EXTENT)
-        for (const b of boxes.slice(index + 1)) {
-          const apart =
-            a.maxx < b.minx ||
-            b.maxx < a.minx ||
-            a.maxz < b.minz ||
-            b.maxz < a.minz
-          expect(apart).toBe(true)
-        }
-        for (const road of world.layout.roads) {
-          const apart =
-            a.maxx <= road.x - 4 ||
-            a.minx >= road.x + 4 ||
-            a.maxz <= road.z - 4 ||
-            a.minz >= road.z + 4
-          expect(apart).toBe(true)
-        }
-      })
+      // One assertion per world: tens of thousands of pairs each.
+      const clashes = boxes.filter(
+        (a, index) =>
+          Math.abs(a.minx) >= HALF_EXTENT ||
+          boxes
+            .slice(index + 1)
+            .some(
+              (b) =>
+                a.maxx >= b.minx &&
+                b.maxx >= a.minx &&
+                a.maxz >= b.minz &&
+                b.maxz >= a.minz,
+            ) ||
+          world.layout.roads.some(
+            (road) =>
+              a.maxx > road.x - 4 &&
+              a.minx < road.x + 4 &&
+              a.maxz > road.z - 4 &&
+              a.minz < road.z + 4,
+          ),
+      )
+      expect(clashes).toEqual([])
     }
   })
 
@@ -274,8 +277,8 @@ describe('ScenarioGenerator', { timeout: 60_000 }, () => {
     expect(wet.length).toBeLessThan((worlds.length * 3) / 4)
     for (const world of wet) {
       const { water, rail, roads, terrain } = world.layout
-      expect(railHeight(-272, true) + 4.1).toBeLessThan(WATER_LEVEL)
-      expect(terrain.heightAt(-272, rail.z)).toBeCloseTo(rail.height - DIP, 4)
+      expect(railHeight(-1024, true) + 4.1).toBeLessThan(WATER_LEVEL)
+      expect(terrain.heightAt(-1024, rail.z)).toBeCloseTo(rail.height - DIP, 4)
       // Ground at the edge of the water is above its surface: it cannot spill.
       for (let x = water!.minx; x <= water!.maxx; x += 2) {
         for (const z of [water!.minz, water!.maxz]) {

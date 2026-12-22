@@ -10,7 +10,7 @@ import type { Point } from './types.ts'
 
 /** Higher is squarer: the stations near the edges must stay inside. */
 const SQUARENESS = 8
-const SEGMENTS = 720
+const SEGMENTS = 2520
 const THICKNESS = 2
 
 /** Point of the outline at parameter `angle`. */

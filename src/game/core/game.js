@@ -187,7 +187,7 @@ export class Game {
     this.movementSystem?.update(dt)
     this.cameraController?.update(dt)
     this.characterView?.update(dt, this.player)
-    this.worldView?.update()
+    this.worldView?.update(this.cameraManager?.camera.position)
   }
 
   /**

@@ -13,7 +13,7 @@ A seed picks, each from its own `SeededRandom` stream derived with `hashSeed`:
 1. a theme (the legacy `seed % 5`);
 2. a scenario (abandoned hospital, freight yard, military outpost, lost village,
    market district) with a landmark, a building pool and a prop pool;
-3. a road network on a 128 x 128 grid of 8 m cells (a 1024 m map);
+3. a road network on a 448 x 448 grid of 8 m cells (a 3584 m playable map);
 4. building lots fronting the roads, the landmark closest to the centre;
 5. which enterable buildings are open and which are boarded up;
 6. 8 m of relief above a 6 m datum, flattened under roads and lots;
@@ -26,13 +26,16 @@ terrain knowledge.
 
 ## Districts and scale
 
-Six districts stand on a 3 x 2 layout: every scenario once and one of them
-twice, shuffled by the seed. A main road crosses the map, an avenue links it to
+Twenty-four districts stand on a 6 x 4 layout, their scenarios dealt from a
+shuffled deck. A main road crosses the map, an avenue links it to
 each district and streets grow around it. Outside the districts, noise decides
 forest or meadow.
 
+Past the playable square, 256 m of scenery (mountains, or sea) are drawn and
+cannot be reached: 4096 m are rendered in all.
+
 At this size the world buckets its static colliders in 16 m cells for circle and
-ray queries, and the view splits terrain and boxes into 128 m chunks.
+ray queries, and the view splits terrain and boxes into 128 m chunks, of which only those within 700 m of the camera are drawn.
 
 ## Seed, kinds of world and damage
 
@@ -51,7 +54,7 @@ an island the ground drops under the sea; roads and the line stay on causeways.
 One straight east-west line at a constant height, on a row drawn from the seed,
 with a terminus station at each end: a platform 1 m above the track with walk-up
 stairs, an open station building behind it and a dirt path to the nearest road.
-Roads keep off the line and cross it, straight, on four central columns.
+Roads keep off the line and cross it, straight, on six columns.
 
 ## Train
 

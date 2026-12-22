@@ -143,6 +143,8 @@ export interface WorldLayout {
   decor: readonly Decor[]
   /** Half side of the square map, in metres. */
   halfExtent: number
+  /** Seed of the scenery drawn past the playable map. */
+  scenerySeed: string
   /** Lowest natural ground height. */
   groundBase: number
   scenario: ScenarioSpec

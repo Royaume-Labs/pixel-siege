@@ -24,7 +24,19 @@ export interface Pad {
   height: number
 }
 
-const lattice = new Map<string, number>()
+/** Lattice values already hashed, per seed then scale. */
+const lattice = new Map<string, Map<number, Map<number, number>>>()
+
+function latticeFor(seed: string, scale: number): Map<number, number> {
+  let scales = lattice.get(seed)
+  if (!scales) {
+    if (lattice.size > 64) lattice.clear()
+    lattice.set(seed, (scales = new Map()))
+  }
+  let values = scales.get(scale)
+  if (!values) scales.set(scale, (values = new Map()))
+  return values
+}
 
 /** Smooth value noise in [0, 1], fully determined by the seed and position. */
 export function noise(
@@ -38,14 +50,15 @@ export function noise(
   const ease = (t: number) => t * t * (3 - 2 * t)
   const tx = ease(x / scale - gx)
   const tz = ease(z / scale - gz)
-  // Thousands of vertices share a lattice point: hash each one once.
+  // Thousands of vertices share a lattice point: hash each one once. The key
+  // is a number, so that a lookup allocates nothing.
+  const values = latticeFor(seed, scale)
   const value = (i: number, j: number) => {
-    const id = `${seed}:${scale}:${i}:${j}`
-    let cached = lattice.get(id)
+    const key = i * 65536 + j
+    let cached = values.get(key)
     if (cached === undefined) {
-      if (lattice.size > 20000) lattice.clear()
-      cached = hashSeed(id) / 0xffffffff
-      lattice.set(id, cached)
+      cached = hashSeed(`${seed}:${scale}:${i}:${j}`) / 0xffffffff
+      values.set(key, cached)
     }
     return cached
   }
