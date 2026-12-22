@@ -34,7 +34,7 @@ the tracking issue shows it next to the preview, the name and the status.
 
 | Category                               | Done | Total | Progress |
 | -------------------------------------- | ---- | ----- | -------- |
-| 01. MODULAR ARCHITECTURE               | 58   | 66    | 87.9%    |
+| 01. MODULAR ARCHITECTURE               | 62   | 66    | 93.9%    |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 51    | 0.0%     |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 51    | 0.0%     |
 | 04. INTERIORS                          | 0    | 42    | 0.0%     |
@@ -134,10 +134,10 @@ the tracking issue shows it next to the preview, the name and the status.
 - [x] Door frame module — `01-modular-architecture/door-frame-module.glb` — Freestanding door frame module
 - [x] Interior door leaf — `01-modular-architecture/interior-door-leaf.glb` — Standard interior door panel
 - [x] Exterior wooden door — `01-modular-architecture/exterior-wooden-door.glb` — Reinforced exterior timber door
-- [ ] Metal door — `01-modular-architecture/metal-door.glb` — Industrial steel door panel
-- [ ] Double door module — `01-modular-architecture/double-door-module.glb` — Paired door leaves for wide openings
-- [ ] Window frame module — `01-modular-architecture/window-frame-module.glb` — Standalone window frame module
-- [ ] Sash window — `01-modular-architecture/sash-window.glb` — Glazed sash window with frame
+- [x] Metal door — `01-modular-architecture/metal-door.glb` — Industrial steel door panel
+- [x] Double door module — `01-modular-architecture/double-door-module.glb` — Paired door leaves for wide openings
+- [x] Window frame module — `01-modular-architecture/window-frame-module.glb` — Standalone window frame module
+- [x] Sash window — `01-modular-architecture/sash-window.glb` — Glazed sash window with frame
 - [ ] Window shutter module — `01-modular-architecture/window-shutter-module.glb` — Exterior wooden window shutters
 - [ ] Steel roller shutter — `01-modular-architecture/steel-roller-shutter.glb` — Shopfront and garage roller shutter
 - [ ] Balcony module — `01-modular-architecture/balcony-module.glb` — Small projecting balcony with railing
