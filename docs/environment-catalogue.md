@@ -40,7 +40,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
-| 04. INTERIORS                                   | 80   | 92    | 87.0%    |
+| 04. INTERIORS                                   | 84   | 92    | 91.3%    |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
@@ -381,13 +381,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Ceiling tile — `04-interiors/ceiling-tile.glb` — Suspended acoustic tile
 - [x] Ceiling tile with vent — `04-interiors/ceiling-tile-with-vent.glb` — Suspended tile with air vent
 - [x] Raised floor panel — `04-interiors/raised-floor-panel.glb` — Data room floor tile
-- [ ] Baseboard heating strip — `04-interiors/baseboard-heating-strip.glb` — Low wall heater
-- [ ] Window frame interior — `04-interiors/window-frame-interior.glb` — Indoor window sill and frame
+- [x] Baseboard heating strip — `04-interiors/baseboard-heating-strip.glb` — Low wall heater
+- [x] Window frame interior — `04-interiors/window-frame-interior.glb` — Indoor window sill and frame
 
 ### Doors and openings (extension)
 
-- [ ] Door frame with transom — `04-interiors/door-frame-with-transom.glb` — Upper glass door frame
-- [ ] Double door — `04-interiors/double-door.glb` — Pair of swing doors
+- [x] Door frame with transom — `04-interiors/door-frame-with-transom.glb` — Upper glass door frame
+- [x] Double door — `04-interiors/double-door.glb` — Pair of swing doors
 - [ ] Swing saloon door — `04-interiors/swing-saloon-door.glb` — Bar-style half doors
 - [ ] Roller shutter door — `04-interiors/roller-shutter-door.glb` — Rolling steel garage door
 - [ ] Security shutter — `04-interiors/security-shutter.glb` — Shop shutter

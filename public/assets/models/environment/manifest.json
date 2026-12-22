@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 270,
+  "completed": 274,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 80,
+      "done": 84,
       "total": 92
     },
     {
@@ -3240,7 +3240,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Interior architecture pieces (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/baseboard-heating-strip.glb",
       "source": "04-interiors/sources/baseboard-heating-strip.bbmodel",
       "preview": "previews/04-interiors/baseboard-heating-strip.png",
@@ -3252,7 +3252,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Interior architecture pieces (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/window-frame-interior.glb",
       "source": "04-interiors/sources/window-frame-interior.bbmodel",
       "preview": "previews/04-interiors/window-frame-interior.png",
@@ -3264,7 +3264,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Doors and openings (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/door-frame-with-transom.glb",
       "source": "04-interiors/sources/door-frame-with-transom.bbmodel",
       "preview": "previews/04-interiors/door-frame-with-transom.png",
@@ -3276,7 +3276,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Doors and openings (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/double-door.glb",
       "source": "04-interiors/sources/double-door.bbmodel",
       "preview": "previews/04-interiors/double-door.png",
