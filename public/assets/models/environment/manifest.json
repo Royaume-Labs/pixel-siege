@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 894,
+  "completed": 898,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 39,
+      "done": 43,
       "total": 211
     },
     {
@@ -10836,7 +10836,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and bathroom",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/bathroom-sink.glb",
       "source": "13-furniture/sources/bathroom-sink.bbmodel",
       "preview": "previews/13-furniture/bathroom-sink.png",
@@ -10848,7 +10848,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and bathroom",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/toilet.glb",
       "source": "13-furniture/sources/toilet.bbmodel",
       "preview": "previews/13-furniture/toilet.png",
@@ -10860,7 +10860,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and bathroom",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/bathtub.glb",
       "source": "13-furniture/sources/bathtub.bbmodel",
       "preview": "previews/13-furniture/bathtub.png",
@@ -10872,7 +10872,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and bathroom",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/shower-cabin.glb",
       "source": "13-furniture/sources/shower-cabin.bbmodel",
       "preview": "previews/13-furniture/shower-cabin.png",

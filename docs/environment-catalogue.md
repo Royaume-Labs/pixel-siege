@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 39   | 211   | 18.5%    |
+| 13. FURNITURE                                   | 43   | 211   | 20.4%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1155,10 +1155,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Freezer — `13-furniture/freezer.glb` — Chest freezer
 - [x] Microwave — `13-furniture/microwave.glb` — Counter microwave oven
 - [x] Washing machine — `13-furniture/washing-machine.glb` — Front-loading washing machine
-- [ ] Bathroom sink — `13-furniture/bathroom-sink.glb` — Ceramic bathroom washbasin
-- [ ] Toilet — `13-furniture/toilet.glb` — Ceramic toilet fixture
-- [ ] Bathtub — `13-furniture/bathtub.glb` — Standard bathtub
-- [ ] Shower cabin — `13-furniture/shower-cabin.glb` — Glass shower cabin
+- [x] Bathroom sink — `13-furniture/bathroom-sink.glb` — Ceramic bathroom washbasin
+- [x] Toilet — `13-furniture/toilet.glb` — Ceramic toilet fixture
+- [x] Bathtub — `13-furniture/bathtub.glb` — Standard bathtub
+- [x] Shower cabin — `13-furniture/shower-cabin.glb` — Glass shower cabin
 - [ ] Water heater — `13-furniture/water-heater.glb` — Wall-mounted water heater
 
 ### Electronics and lighting
