@@ -145,17 +145,19 @@ describe('heavy assault rifle weapon asset', () => {
     const targets = reload.channels.map(
       (channel) => json.nodes[channel.target.node].name,
     )
+    // The receiver stays still: on the character rig the whole weapon follows
+    // `hand_right`, so only the handled parts carry their own tracks.
     for (const node of [
       'hand_left',
       'arm_lower_left',
       `${SLUG}_magazine`,
-      `${SLUG}_receiver`,
+      `${SLUG}_charging_handle`,
+      `${SLUG}_bolt`,
+      `${SLUG}_trigger`,
     ]) {
       expect(targets).toContain(node)
     }
-    expect(targets).toContain(`${SLUG}_charging_handle`)
-    expect(targets).toContain(`${SLUG}_bolt`)
-    expect(targets).toContain(`${SLUG}_trigger`)
+    expect(targets).not.toContain(`${SLUG}_receiver`)
   })
 
   it('uses the weapon-only source with the ejected casing and rigged project', () => {
