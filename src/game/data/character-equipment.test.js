@@ -56,6 +56,42 @@ describe('character equipment catalogue', () => {
     expect(Object.isFrozen(headset)).toBe(true)
   })
 
+  it('registers the shemagh in the neck slot on the neck mount', () => {
+    const shemagh = getCharacterEquipment('shemagh')
+
+    expect(shemagh).toMatchObject({
+      id: 'shemagh',
+      assetId: 'CHARACTER_SHEMAGH',
+      slot: 'neck',
+      attachPoint: 'attach_neck',
+      model: 'models/character/shemagh.glb',
+      materials: ['cloth_woven', 'cloth_fold', 'cloth_fringe'],
+      variants: [],
+      conflictsWith: [],
+    })
+    expect(Object.isFrozen(shemagh)).toBe(true)
+  })
+
+  it('wears the shemagh with the face and head equipment', () => {
+    expect(
+      validateEquipmentLoadout({
+        face: 'balaclava',
+        head: 'tactical-headset',
+        neck: 'shemagh',
+      }),
+    ).toEqual([])
+    expect(
+      validateEquipmentLoadout({ face: 'face-mask', neck: 'shemagh' }),
+    ).toEqual([])
+  })
+
+  it('keeps one item in the neck slot', () => {
+    expect(validateEquipmentLoadout({ neck: ['shemagh', 'shemagh'] })).toEqual([
+      'slot "neck" accepts at most 1 item(s), got 2',
+      'equipment "shemagh" is equipped more than once',
+    ])
+  })
+
   it('wears the tactical headset over the balaclava and the face mask', () => {
     expect(
       validateEquipmentLoadout({ face: 'balaclava', head: 'tactical-headset' }),

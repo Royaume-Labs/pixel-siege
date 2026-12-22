@@ -13,6 +13,7 @@ export const ASSET_IDS = Object.freeze({
   CHARACTER_FACE_MASK: 'CHARACTER_FACE_MASK',
   CHARACTER_TACTICAL_GOGGLES: 'CHARACTER_TACTICAL_GOGGLES',
   CHARACTER_TACTICAL_HEADSET: 'CHARACTER_TACTICAL_HEADSET',
+  CHARACTER_SHEMAGH: 'CHARACTER_SHEMAGH',
   ENEMY_GRUNT: 'ENEMY_GRUNT',
   ENEMY_DRONE: 'ENEMY_DRONE',
   WEAPON_PISTOL: 'WEAPON_PISTOL',
@@ -47,6 +48,7 @@ export const ASSET_PATHS = Object.freeze({
     'models/character/tactical-goggles.glb',
   [ASSET_IDS.CHARACTER_TACTICAL_HEADSET]:
     'models/character/tactical-headset.glb',
+  [ASSET_IDS.CHARACTER_SHEMAGH]: 'models/character/shemagh.glb',
 })
 
 /**
