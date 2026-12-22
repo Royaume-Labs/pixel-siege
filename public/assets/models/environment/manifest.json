@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 890,
+  "completed": 894,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 35,
+      "done": 39,
       "total": 211
     },
     {
@@ -10788,7 +10788,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and bathroom",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/fridge.glb",
       "source": "13-furniture/sources/fridge.bbmodel",
       "preview": "previews/13-furniture/fridge.png",
@@ -10800,7 +10800,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and bathroom",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/freezer.glb",
       "source": "13-furniture/sources/freezer.bbmodel",
       "preview": "previews/13-furniture/freezer.png",
@@ -10812,7 +10812,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and bathroom",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/microwave.glb",
       "source": "13-furniture/sources/microwave.bbmodel",
       "preview": "previews/13-furniture/microwave.png",
@@ -10824,7 +10824,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and bathroom",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/washing-machine.glb",
       "source": "13-furniture/sources/washing-machine.bbmodel",
       "preview": "previews/13-furniture/washing-machine.png",

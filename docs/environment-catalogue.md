@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 35   | 211   | 16.6%    |
+| 13. FURNITURE                                   | 39   | 211   | 18.5%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1151,10 +1151,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Kitchen counter — `13-furniture/kitchen-counter.glb` — Counter unit with drawers
 - [x] Kitchen sink — `13-furniture/kitchen-sink.glb` — Stainless kitchen sink unit
 - [x] Kitchen stove — `13-furniture/kitchen-stove.glb` — Freestanding kitchen stove
-- [ ] Fridge — `13-furniture/fridge.glb` — Domestic refrigerator
-- [ ] Freezer — `13-furniture/freezer.glb` — Chest freezer
-- [ ] Microwave — `13-furniture/microwave.glb` — Counter microwave oven
-- [ ] Washing machine — `13-furniture/washing-machine.glb` — Front-loading washing machine
+- [x] Fridge — `13-furniture/fridge.glb` — Domestic refrigerator
+- [x] Freezer — `13-furniture/freezer.glb` — Chest freezer
+- [x] Microwave — `13-furniture/microwave.glb` — Counter microwave oven
+- [x] Washing machine — `13-furniture/washing-machine.glb` — Front-loading washing machine
 - [ ] Bathroom sink — `13-furniture/bathroom-sink.glb` — Ceramic bathroom washbasin
 - [ ] Toilet — `13-furniture/toilet.glb` — Ceramic toilet fixture
 - [ ] Bathtub — `13-furniture/bathtub.glb` — Standard bathtub
