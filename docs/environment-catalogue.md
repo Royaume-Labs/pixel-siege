@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 17   | 154   | 11.0%    |
+| 11. INFRASTRUCTURE                              | 21   | 154   | 13.6%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -854,10 +854,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Bridges and overpasses
 
-- [ ] Concrete bridge deck — `11-infrastructure/concrete-bridge-deck.glb` — Straight concrete road bridge span
-- [ ] Concrete bridge pier — `11-infrastructure/concrete-bridge-pier.glb` — Support pier for bridges
-- [ ] Steel truss bridge segment — `11-infrastructure/steel-truss-bridge-segment.glb` — Steel truss road bridge span
-- [ ] Wooden bridge segment — `11-infrastructure/wooden-bridge-segment.glb` — Timber road and foot bridge span
+- [x] Concrete bridge deck — `11-infrastructure/concrete-bridge-deck.glb` — Straight concrete road bridge span
+- [x] Concrete bridge pier — `11-infrastructure/concrete-bridge-pier.glb` — Support pier for bridges
+- [x] Steel truss bridge segment — `11-infrastructure/steel-truss-bridge-segment.glb` — Steel truss road bridge span
+- [x] Wooden bridge segment — `11-infrastructure/wooden-bridge-segment.glb` — Timber road and foot bridge span
 - [ ] Footbridge — `11-infrastructure/footbridge.glb` — Narrow pedestrian footbridge
 - [ ] Suspension bridge tower — `11-infrastructure/suspension-bridge-tower.glb` — Tower and cable anchor for suspension bridges
 - [ ] Suspension bridge deck — `11-infrastructure/suspension-bridge-deck.glb` — Suspended deck segment

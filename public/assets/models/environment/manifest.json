@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 630,
+  "completed": 634,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 17,
+      "done": 21,
       "total": 154
     },
     {
@@ -7632,7 +7632,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Bridges and overpasses",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/concrete-bridge-deck.glb",
       "source": "11-infrastructure/sources/concrete-bridge-deck.bbmodel",
       "preview": "previews/11-infrastructure/concrete-bridge-deck.png",
@@ -7644,7 +7644,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Bridges and overpasses",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/concrete-bridge-pier.glb",
       "source": "11-infrastructure/sources/concrete-bridge-pier.bbmodel",
       "preview": "previews/11-infrastructure/concrete-bridge-pier.png",
@@ -7656,7 +7656,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Bridges and overpasses",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/steel-truss-bridge-segment.glb",
       "source": "11-infrastructure/sources/steel-truss-bridge-segment.bbmodel",
       "preview": "previews/11-infrastructure/steel-truss-bridge-segment.png",
@@ -7668,7 +7668,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Bridges and overpasses",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/wooden-bridge-segment.glb",
       "source": "11-infrastructure/sources/wooden-bridge-segment.bbmodel",
       "preview": "previews/11-infrastructure/wooden-bridge-segment.png",
