@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 430,
+  "completed": 434,
   "categories": [
     {
       "code": "01",
@@ -57,7 +57,7 @@
       "code": "08",
       "name": "ANIMALS & BIRDS",
       "directory": "08-animals-birds",
-      "done": 36,
+      "done": 40,
       "total": 43
     },
     {
@@ -5172,7 +5172,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Small creatures",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/toad.glb",
       "source": "08-animals-birds/sources/toad.bbmodel",
       "preview": "previews/08-animals-birds/toad.png",
@@ -5184,7 +5184,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Small creatures",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/snake.glb",
       "source": "08-animals-birds/sources/snake.bbmodel",
       "preview": "previews/08-animals-birds/snake.png",
@@ -5196,7 +5196,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Small creatures",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/lizard.glb",
       "source": "08-animals-birds/sources/lizard.bbmodel",
       "preview": "previews/08-animals-birds/lizard.png",
@@ -5208,7 +5208,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Small creatures",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/turtle.glb",
       "source": "08-animals-birds/sources/turtle.bbmodel",
       "preview": "previews/08-animals-birds/turtle.png",

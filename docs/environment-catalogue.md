@@ -44,7 +44,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
-| 08. ANIMALS & BIRDS                             | 36   | 43    | 83.7%    |
+| 08. ANIMALS & BIRDS                             | 40   | 43    | 93.0%    |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
@@ -604,10 +604,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Small creatures
 
 - [x] Frog — `08-animals-birds/frog.glb` — Pond frog for wetlands
-- [ ] Toad — `08-animals-birds/toad.glb` — Ground toad for damp woods
-- [ ] Snake — `08-animals-birds/snake.glb` — Coiled snake for dry terrain
-- [ ] Lizard — `08-animals-birds/lizard.glb` — Small rock lizard
-- [ ] Turtle — `08-animals-birds/turtle.glb` — Pond turtle
+- [x] Toad — `08-animals-birds/toad.glb` — Ground toad for damp woods
+- [x] Snake — `08-animals-birds/snake.glb` — Coiled snake for dry terrain
+- [x] Lizard — `08-animals-birds/lizard.glb` — Small rock lizard
+- [x] Turtle — `08-animals-birds/turtle.glb` — Pond turtle
 - [ ] Fish — `08-animals-birds/fish.glb` — Simple fish for water bodies
 - [ ] Crab — `08-animals-birds/crab.glb` — Shore crab for beaches
 - [ ] Butterfly — `08-animals-birds/butterfly.glb` — Ambient butterfly for flower patches
