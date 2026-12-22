@@ -46,8 +46,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
-| 10. VEHICLES — CIVILIAN                         | 0    | 154   | 0.0%     |
-| 11. INFRASTRUCTURE                              | 0    | 154   | 0.0%     |
+| 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
+| 11. INFRASTRUCTURE                              | 1    | 154   | 0.6%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -689,7 +689,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [ ] School bus — `10-vehicles-civilian/school-bus.glb` — Yellow school bus
 - [ ] Coach bus — `10-vehicles-civilian/coach-bus.glb` — Long-distance coach
 - [ ] Tram — `10-vehicles-civilian/tram.glb` — Street tram car
-- [ ] Locomotive — `10-vehicles-civilian/locomotive.glb` — Diesel locomotive
+- [x] Locomotive — `10-vehicles-civilian/locomotive.glb` — Diesel locomotive
 - [ ] Train wagon — `10-vehicles-civilian/train-wagon.glb` — Freight train wagon
 - [ ] Subway car — `10-vehicles-civilian/subway-car.glb` — Underground metro carriage
 - [ ] Ambulance — `10-vehicles-civilian/ambulance.glb` — Civilian emergency ambulance van
@@ -820,11 +820,11 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [ ] Funicular car — `10-vehicles-civilian/funicular-car.glb` — hill railway car
 - [ ] Monorail car — `10-vehicles-civilian/monorail-car.glb` — elevated train car
 - [ ] Light rail car — `10-vehicles-civilian/light-rail-car.glb` — city light rail
-- [ ] Freight wagon boxcar — `10-vehicles-civilian/freight-wagon-boxcar.glb` — closed goods wagon
+- [x] Freight wagon boxcar — `10-vehicles-civilian/freight-wagon-boxcar.glb` — closed goods wagon
 - [ ] Freight wagon tank — `10-vehicles-civilian/freight-wagon-tank.glb` — rail tank wagon
 - [ ] Freight wagon flatbed — `10-vehicles-civilian/freight-wagon-flatbed.glb` — open flat wagon
 - [ ] Freight wagon hopper — `10-vehicles-civilian/freight-wagon-hopper.glb` — bulk wagon
-- [ ] Passenger rail coach — `10-vehicles-civilian/passenger-rail-coach.glb` — walkable regional passenger coach with seats
+- [x] Passenger rail coach — `10-vehicles-civilian/passenger-rail-coach.glb` — walkable regional passenger coach with seats
 - [ ] Caboose — `10-vehicles-civilian/caboose.glb` — rear guard wagon
 - [ ] Handcar — `10-vehicles-civilian/handcar.glb` — rail trolley
 - [ ] Steam locomotive — `10-vehicles-civilian/steam-locomotive.glb` — historic steam engine
@@ -893,7 +893,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [ ] Drain grate — `11-infrastructure/drain-grate.glb` — Kerbside storm drain grate
 - [ ] Antenna tower — `11-infrastructure/antenna-tower.glb` — Lattice radio antenna tower
 - [ ] Radio mast — `11-infrastructure/radio-mast.glb` — Guyed radio mast with dishes
-- [ ] Railway track segment — `11-infrastructure/railway-track-segment.glb` — Straight rail track module
+- [x] Railway track segment — `11-infrastructure/railway-track-segment.glb` — Straight rail track module
 - [ ] Railway switch — `11-infrastructure/railway-switch.glb` — Rail turnout module
 - [ ] Buffer stop — `11-infrastructure/buffer-stop.glb` — End-of-track buffer stop
 - [ ] Level crossing signal — `11-infrastructure/level-crossing-signal.glb` — Railway crossing light and barrier

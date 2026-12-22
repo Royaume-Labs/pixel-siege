@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 164,
+  "completed": 168,
   "categories": [
     {
       "code": "01",
@@ -71,14 +71,14 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 0,
+      "done": 3,
       "total": 154
     },
     {
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 0,
+      "done": 1,
       "total": 154
     },
     {
@@ -5892,7 +5892,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Commercial transport",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/locomotive.glb",
       "source": "10-vehicles-civilian/sources/locomotive.bbmodel",
       "preview": "previews/10-vehicles-civilian/locomotive.png",
@@ -7320,7 +7320,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/freight-wagon-boxcar.glb",
       "source": "10-vehicles-civilian/sources/freight-wagon-boxcar.bbmodel",
       "preview": "previews/10-vehicles-civilian/freight-wagon-boxcar.png",
@@ -7368,7 +7368,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/passenger-rail-coach.glb",
       "source": "10-vehicles-civilian/sources/passenger-rail-coach.bbmodel",
       "preview": "previews/10-vehicles-civilian/passenger-rail-coach.png",
@@ -8028,7 +8028,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Utilities and rail",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/railway-track-segment.glb",
       "source": "11-infrastructure/sources/railway-track-segment.bbmodel",
       "preview": "previews/11-infrastructure/railway-track-segment.png",
