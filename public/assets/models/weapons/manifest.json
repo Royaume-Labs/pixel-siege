@@ -894,12 +894,12 @@
       "slug": "sauce-launcher",
       "section": "J",
       "role": "Sauce launcher with selectable sauces, each with its own on-hit effect",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/sauce-launcher.glb",
       "source": "public/assets/models/weapons/sources/sauce-launcher.bbmodel",
       "textures": "public/assets/textures/weapons/sauce-launcher/sauce-launcher.png",
       "preview": "public/assets/models/weapons/previews/sauce-launcher.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 13

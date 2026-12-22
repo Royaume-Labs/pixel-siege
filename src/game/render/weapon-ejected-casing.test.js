@@ -242,6 +242,14 @@ const WEAPONS = [
     sourceClips: ['fire'],
     scale: 0.05,
   },
+  {
+    slug: 'sauce-launcher',
+    receiver: 'receiver_body',
+    glb: 'public/assets/models/weapons/sauce-launcher.glb',
+    glbClips: ['fp_fire', 'tp_fire'],
+    sourceClips: ['fire'],
+    scale: 0.05,
+  },
 ]
 
 function readGlb(path) {
