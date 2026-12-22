@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2807,
-  "completed": 126,
+  "completed": 127,
   "categories": [
     {
       "code": "01",
@@ -15,7 +15,7 @@
       "code": "02",
       "name": "BUILDINGS — RESIDENTIAL & CIVIC",
       "directory": "02-buildings-residential-civic",
-      "done": 44,
+      "done": 45,
       "total": 51
     },
     {
@@ -1563,7 +1563,7 @@
       "category": "BUILDINGS — RESIDENTIAL & CIVIC",
       "categoryCode": "02",
       "subcategory": "Civic and commercial",
-      "status": "todo",
+      "status": "done",
       "model": "02-buildings-residential-civic/repair-garage.glb",
       "source": "02-buildings-residential-civic/sources/repair-garage.bbmodel",
       "preview": "previews/02-buildings-residential-civic/repair-garage.png",
