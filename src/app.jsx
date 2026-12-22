@@ -17,9 +17,18 @@ export function App() {
     // rendered scene and the player character are live. Replace with the
     // menu screen task when it lands.
     game.startRun()
+    if (import.meta.env.DEV) {
+      // Dev-only handle read by the in-engine character verification tool
+      // (tools/character/verify-character-in-engine.mjs). The production
+      // build drops the branch.
+      window.__pixelSiegeGame = game
+    }
 
     return () => {
       window.removeEventListener('resize', handleResize)
+      if (import.meta.env.DEV && window.__pixelSiegeGame === game) {
+        delete window.__pixelSiegeGame
+      }
       game.dispose()
     }
   }, [])

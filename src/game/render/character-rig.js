@@ -276,10 +276,11 @@ export class CharacterRig {
     action.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity)
     action.clampWhenFinished = true
     action.play()
-    if (previous && fade > 0) {
-      previous.crossFadeTo(action, fade, false)
-    } else if (previous) {
-      previous.stop()
+    // Restarting the active clip reuses the same action: stopping it as if it
+    // were the previous one would deactivate the action that was just started.
+    if (previous && previous !== action) {
+      if (fade > 0) previous.crossFadeTo(action, fade, false)
+      else previous.stop()
     }
     this.activeAction = action
     return action
