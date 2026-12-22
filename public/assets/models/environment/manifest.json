@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2886,
-  "completed": 152,
+  "completed": 156,
   "categories": [
     {
       "code": "01",
@@ -22,7 +22,7 @@
       "code": "03",
       "name": "BUILDINGS — INDUSTRIAL & MILITARY",
       "directory": "03-buildings-industrial-military",
-      "done": 19,
+      "done": 23,
       "total": 51
     },
     {
@@ -1896,7 +1896,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/mine-headframe.glb",
       "source": "03-buildings-industrial-military/sources/mine-headframe.bbmodel",
       "preview": "previews/03-buildings-industrial-military/mine-headframe.png",
@@ -1908,7 +1908,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/mine-entrance-portal.glb",
       "source": "03-buildings-industrial-military/sources/mine-entrance-portal.bbmodel",
       "preview": "previews/03-buildings-industrial-military/mine-entrance-portal.png",
@@ -1920,7 +1920,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/freight-terminal-shed.glb",
       "source": "03-buildings-industrial-military/sources/freight-terminal-shed.bbmodel",
       "preview": "previews/03-buildings-industrial-military/freight-terminal-shed.png",
@@ -1932,7 +1932,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/railway-engine-shed.glb",
       "source": "03-buildings-industrial-military/sources/railway-engine-shed.bbmodel",
       "preview": "previews/03-buildings-industrial-military/railway-engine-shed.png",

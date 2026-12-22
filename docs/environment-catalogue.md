@@ -39,7 +39,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
-| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 19   | 51    | 37.3%    |
+| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 23   | 51    | 45.1%    |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
@@ -246,10 +246,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Fuel storage tank — `03-buildings-industrial-military/fuel-storage-tank.glb` — Large cylindrical fuel storage tank
 - [x] Sawmill — `03-buildings-industrial-military/sawmill.glb` — Open-sided timber sawmill building
 - [x] Quarry crusher house — `03-buildings-industrial-military/quarry-crusher-house.glb` — Crusher and conveyor house for quarries
-- [ ] Mine headframe — `03-buildings-industrial-military/mine-headframe.glb` — Steel mine shaft headframe
-- [ ] Mine entrance portal — `03-buildings-industrial-military/mine-entrance-portal.glb` — Timber-framed mine tunnel entrance
-- [ ] Freight terminal shed — `03-buildings-industrial-military/freight-terminal-shed.glb` — Railway freight shed with platforms
-- [ ] Railway engine shed — `03-buildings-industrial-military/railway-engine-shed.glb` — Roundhouse-style locomotive shed
+- [x] Mine headframe — `03-buildings-industrial-military/mine-headframe.glb` — Steel mine shaft headframe
+- [x] Mine entrance portal — `03-buildings-industrial-military/mine-entrance-portal.glb` — Timber-framed mine tunnel entrance
+- [x] Freight terminal shed — `03-buildings-industrial-military/freight-terminal-shed.glb` — Railway freight shed with platforms
+- [x] Railway engine shed — `03-buildings-industrial-military/railway-engine-shed.glb` — Roundhouse-style locomotive shed
 - [ ] Loading dock canopy — `03-buildings-industrial-military/loading-dock-canopy.glb` — Covered loading dock for warehouses
 - [ ] Container office — `03-buildings-industrial-military/container-office.glb` — Converted shipping container site office
 - [ ] Factory chimney — `03-buildings-industrial-military/factory-chimney.glb` — Tall brick industrial chimney
