@@ -958,7 +958,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Projectile and impact behaviour verified
 - [ ] **51. Fart cannon** — `fart-cannon` — Cannon firing gas projectiles
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (117 cubes, 15 groups), 5 atlases 128x128 (swamp-green enameled receiver and shroud with lime accent bands, toxic-lime gas tank on the left flank with brass cap and steel bands, burlap-canvas gas sack stock with a patch and tie cord, flared whoopee-trumpet muzzle with lime bell, pale green gas puffs and brass seal ring, ribbed rubber gas hose coils and vent fins, bean-can hopper magazine with a cream label, steel fittings, green emissive gauge needle and sight dots), materials rules, bean-can hopper (magazine group) removed and reseated on the reload clip, piston bolt and charging handle cycled on fire, reload, inspect and equip clips, brass gas capsule ejected on the fire clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created

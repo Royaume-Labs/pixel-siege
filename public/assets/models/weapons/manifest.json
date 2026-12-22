@@ -962,12 +962,12 @@
       "slug": "fart-cannon",
       "section": "J",
       "role": "Cannon firing gas projectiles",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/fart-cannon.glb",
       "source": "public/assets/models/weapons/sources/fart-cannon.bbmodel",
       "textures": "public/assets/textures/weapons/fart-cannon/fart-cannon.png",
       "preview": "public/assets/models/weapons/previews/fart-cannon.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10

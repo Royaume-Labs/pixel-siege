@@ -266,6 +266,14 @@ const WEAPONS = [
     sourceClips: ['fire'],
     scale: 0.05,
   },
+  {
+    slug: 'fart-cannon',
+    receiver: 'receiver_body',
+    glb: 'public/assets/models/weapons/fart-cannon.glb',
+    glbClips: ['fp_fire', 'tp_fire'],
+    sourceClips: ['fire'],
+    scale: 0.05,
+  },
 ]
 
 function readGlb(path) {
