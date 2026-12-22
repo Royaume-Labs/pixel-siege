@@ -24,12 +24,11 @@ Follows: `chest`, `spine`, `hips`.
 
 ## Compatibility
 
-Axis-aligned cube overlap audit (more than 1.5 mm on all three axes) against every
-equipment source. It is a static test in the rest pose.
+Rules and method: `docs/character-equipment-compatibility.md` (rest pose).
 
-Neighbours required by the catalogue: 4. Overlapping: `assault-backpack`, `hydration-pack`, `radio-backpack`, `patrol-pack`. The compatibility item stays unticked for these.
+Neighbours required by the catalogue: 4. All clear.
 
-All overlapping assets: `assault-backpack`, `back-plate`, `balaclava`, `ballistic-vest`, `bedroll`, `binoculars`, `canteen`, `carabiners`, `chest-rig`, `combat-shirt`, `custom-logo-patch`, `decorative-grenade`, `dog-tags`, `dump-pouch`, `field-jacket`, `folding-shovel`, `gas-mask`, `groin-protector`, `hoodie`, `hydration-pack`, `magazine-pouches`, `military-helmet`, `name-tape`, `neck-gaiter`, `neck-protector`, `patrol-pack`, `plate-carrier`, `radio-backpack`, `rank-chevron`, `shemagh`, `shoulder-pads`, `t-shirt`, `tactical-belt`, `tactical-helmet`, `tactical-jacket`, `thermal-sweater`, `tourniquet-pouch`, `unit-patch`.
+Cannot be worn with: nothing outside its own slot.
 
 ## Open items
 

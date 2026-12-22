@@ -29,6 +29,7 @@ import {
   GlbBuilder,
   cross,
   createTextureMaterials,
+  eulerDegToQuat,
   faceCorners,
   faceUvQuad,
   normalize,
@@ -263,6 +264,57 @@ function buildModel(model) {
     return primitives
   }
 
+  // Clips keyed on equipment groups (a spinning propeller, a gaiter pulled
+  // down). Position keys are offsets from the rest translation.
+  const nodeByUuid = new Map(
+    groups.map((g) => [g.bone.uuid, nodes.indexOf(nodeOf.get(g))]),
+  )
+  const animations = (model.animations ?? []).map((animation) => {
+    const samplersList = []
+    const channels = []
+    for (const [uuid, animator] of Object.entries(animation.animators ?? {})) {
+      const node = nodeByUuid.get(uuid)
+      if (node === undefined) {
+        throw new Error(
+          `Clip "${animation.name}" keys a node outside "${slug}"`,
+        )
+      }
+      for (const [channel, path] of [
+        ['rotation', 'rotation'],
+        ['position', 'translation'],
+      ]) {
+        const keys = (animator.keyframes ?? [])
+          .filter((k) => k.channel === channel)
+          .sort((a, b) => a.time - b.time)
+        if (keys.length === 0) continue
+        const rest = nodes[node].translation ?? [0, 0, 0]
+        const values = keys.flatMap((key) => {
+          const point = key.data_points?.[0] ?? {}
+          const xyz = ['x', 'y', 'z'].map((k) => Number(point[k] ?? 0))
+          return channel === 'rotation'
+            ? eulerDegToQuat(xyz)
+            : xyz.map((v, i) => v + rest[i])
+        })
+        const times = keys.map((k) => k.time)
+        const input = builder.addAccessor(new Float32Array(times), {
+          componentType: 5126,
+          type: 'SCALAR',
+          count: times.length,
+          min: [Math.min(...times)],
+          max: [Math.max(...times)],
+        })
+        const output = builder.addAccessor(new Float32Array(values), {
+          componentType: 5126,
+          type: channel === 'rotation' ? 'VEC4' : 'VEC3',
+          count: times.length,
+        })
+        channels.push({ sampler: samplersList.length, target: { node, path } })
+        samplersList.push({ input, output, interpolation: 'LINEAR' })
+      }
+    }
+    return { name: animation.name, channels, samplers: samplersList }
+  })
+
   const binary = builder.toBuffer()
   const gltf = {
     asset: {
@@ -289,6 +341,7 @@ function buildModel(model) {
     bufferViews: builder.bufferViews,
     buffers: [{ byteLength: binary.byteLength }],
   }
+  if (animations.length > 0) gltf.animations = animations
   return { gltf, binary, slug, attachPoint, bounds, cubes }
 }
 

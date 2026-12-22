@@ -23,12 +23,11 @@ Follows: `attach_neck`.
 
 ## Compatibility
 
-Axis-aligned cube overlap audit (more than 1.5 mm on all three axes) against every
-equipment source. It is a static test in the rest pose.
+Rules and method: `docs/character-equipment-compatibility.md` (rest pose).
 
-Neighbours required by the catalogue: 5. Overlapping: `gas-mask`. The compatibility item stays unticked for these.
+Neighbours required by the catalogue: 5. Refused as a combination: `gas-mask`.
 
-All overlapping assets: `assault-backpack`, `back-plate`, `ballistic-vest`, `binoculars`, `chest-rig`, `combat-shirt`, `custom-logo-patch`, `dog-tags`, `field-jacket`, `gas-mask`, `hoodie`, `hydration-pack`, `name-tape`, `neck-gaiter`, `neck-protector`, `patrol-pack`, `plate-carrier`, `radio-backpack`, `radio-unit`, `rain-poncho`, `rank-chevron`, `tactical-jacket`, `thermal-sweater`.
+Cannot be worn with: `baby-bonnet-propeller`, `gas-mask`.
 
 ## Open items
 

@@ -5,6 +5,24 @@
  * embedded PNG textures) into binary glTF chunks.
  */
 
+const DEG = Math.PI / 180
+
+/** Quaternion `[x, y, z, w]` of Blockbench Euler angles in degrees. */
+export function eulerDegToQuat([rx, ry, rz]) {
+  const cx = Math.cos(rx * DEG * 0.5)
+  const sx = Math.sin(rx * DEG * 0.5)
+  const cy = Math.cos(ry * DEG * 0.5)
+  const sy = Math.sin(ry * DEG * 0.5)
+  const cz = Math.cos(rz * DEG * 0.5)
+  const sz = Math.sin(rz * DEG * 0.5)
+  // q = qz * qy * qx (ZYX order: roll around Z first, then Y, then X)
+  const w = cz * cy * cx + sz * sy * sx
+  const x = cz * cy * sx - sz * sy * cx
+  const y = cz * sy * cx + sz * cy * sx
+  const z = sz * cy * cx - cz * sy * sx
+  return [x, y, z, w]
+}
+
 export function normalize(v) {
   const len = Math.hypot(v[0], v[1], v[2]) || 1
   return [v[0] / len, v[1] / len, v[2] / len]

@@ -23,12 +23,11 @@ Follows: `hips`, `leg_upper_right`, `leg_upper_left`, `leg_lower_right`, `leg_lo
 
 ## Compatibility
 
-Axis-aligned cube overlap audit (more than 1.5 mm on all three axes) against every
-equipment source. It is a static test in the rest pose.
+Rules and method: `docs/character-equipment-compatibility.md` (rest pose).
 
-Neighbours required by the catalogue: 1. Overlapping: `knee-pads`. The compatibility item stays unticked for these.
+Neighbours required by the catalogue: 1. All clear.
 
-All overlapping assets: `ballistic-vest`, `combat-boots`, `combat-pants`, `combat-shirt`, `combat-shorts`, `field-jacket`, `gaiters`, `holster`, `hoodie`, `knee-pads`, `knife-sheath`, `reflective-band`, `shin-guards`, `t-shirt`, `tactical-jacket`, `tactical-sneakers`, `thermal-sweater`, `thigh-pads`, `winter-boots`.
+Cannot be worn with: nothing outside its own slot.
 
 ## Open items
 

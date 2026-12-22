@@ -24,12 +24,11 @@ Follows: `leg_lower_right`, `leg_lower_left`.
 
 ## Compatibility
 
-Axis-aligned cube overlap audit (more than 1.5 mm on all three axes) against every
-equipment source. It is a static test in the rest pose.
+Rules and method: `docs/character-equipment-compatibility.md` (rest pose).
 
-Neighbours required by the catalogue: 7. Overlapping: `combat-pants`, `cargo-pants`, `combat-boots`, `tactical-sneakers`, `light-shoes`, `winter-boots`. The compatibility item stays unticked for these.
+Neighbours required by the catalogue: 7. All clear.
 
-All overlapping assets: `cargo-pants`, `combat-boots`, `combat-pants`, `light-shoes`, `reflective-band`, `shin-guards`, `tactical-sneakers`, `winter-boots`.
+Cannot be worn with: nothing outside its own slot.
 
 ## Open items
 

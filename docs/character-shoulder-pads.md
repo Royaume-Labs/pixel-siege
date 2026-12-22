@@ -23,12 +23,11 @@ Follows: `arm_upper_right`, `arm_upper_left`.
 
 ## Compatibility
 
-Axis-aligned cube overlap audit (more than 1.5 mm on all three axes) against every
-equipment source. It is a static test in the rest pose.
+Rules and method: `docs/character-equipment-compatibility.md` (rest pose).
 
-Neighbours required by the catalogue: 9. None overlaps.
+Neighbours required by the catalogue: 9. All clear.
 
-All overlapping assets: `rain-poncho`.
+Cannot be worn with: nothing outside its own slot.
 
 ## Open items
 

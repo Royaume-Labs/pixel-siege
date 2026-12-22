@@ -13,6 +13,8 @@ Slot: vest and protections (catalogue section 5).
 
 Follows: `chest`, `spine`.
 
+Child nodes: `mount_patch_chest_right`, `mount_patch_chest_left`, `mount_patch_name`.
+
 ## Materials
 
 | Material       | Bitmap |
@@ -24,12 +26,11 @@ Follows: `chest`, `spine`.
 
 ## Compatibility
 
-Axis-aligned cube overlap audit (more than 1.5 mm on all three axes) against every
-equipment source. It is a static test in the rest pose.
+Rules and method: `docs/character-equipment-compatibility.md` (rest pose).
 
-Neighbours required by the catalogue: 6. Overlapping: `t-shirt`, `combat-shirt`, `field-jacket`, `tactical-jacket`, `hoodie`, `thermal-sweater`. The compatibility item stays unticked for these.
+Neighbours required by the catalogue: 6. All clear.
 
-All overlapping assets: `armband`, `baby-bonnet-propeller`, `back-plate`, `balaclava`, `binoculars`, `cargo-pants`, `chest-rig`, `combat-pants`, `combat-shirt`, `combat-shorts`, `custom-logo-patch`, `dog-tags`, `elbow-pads`, `field-jacket`, `folding-shovel`, `forearm-guards`, `gas-mask`, `groin-protector`, `hoodie`, `hydration-pack`, `military-helmet`, `name-tape`, `neck-gaiter`, `neck-protector`, `plate-carrier`, `radio-unit`, `rain-poncho`, `rank-chevron`, `reflective-band`, `shemagh`, `t-shirt`, `tactical-helmet`, `tactical-jacket`, `thermal-sweater`, `tourniquet-pouch`.
+Cannot be worn with: nothing outside its own slot.
 
 ## Open items
 

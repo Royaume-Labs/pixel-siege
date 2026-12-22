@@ -13,6 +13,8 @@ Slot: torso (catalogue section 4).
 
 Follows: `chest`, `spine`, `hips`, `arm_upper_right`, `arm_upper_left`, `arm_lower_right`, `arm_lower_left`.
 
+Child nodes: `mount_patch_chest_right`, `mount_patch_chest_left`, `mount_patch_name`, `mount_patch_arm_right`, `mount_patch_arm_left`.
+
 ## Materials
 
 | Material    | Bitmap |
@@ -23,12 +25,11 @@ Follows: `chest`, `spine`, `hips`, `arm_upper_right`, `arm_upper_left`, `arm_low
 
 ## Compatibility
 
-Axis-aligned cube overlap audit (more than 1.5 mm on all three axes) against every
-equipment source. It is a static test in the rest pose.
+Rules and method: `docs/character-equipment-compatibility.md` (rest pose).
 
-Neighbours required by the catalogue: 3. Overlapping: `plate-carrier`, `ballistic-vest`, `chest-rig`. The compatibility item stays unticked for these.
+Neighbours required by the catalogue: 3. All clear.
 
-All overlapping assets: `armband`, `assault-backpack`, `back-plate`, `balaclava`, `ballistic-vest`, `cargo-pants`, `chest-rig`, `combat-pants`, `combat-shirt`, `combat-shorts`, `dog-tags`, `elbow-pads`, `field-jacket`, `fingerless-gloves`, `flag-patch`, `folding-shovel`, `forearm-guards`, `gas-mask`, `hard-knuckle-gloves`, `holster`, `hydration-pack`, `id-holder`, `knife-sheath`, `military-helmet`, `neck-gaiter`, `neck-protector`, `patrol-pack`, `plate-carrier`, `radio-backpack`, `rain-poncho`, `reflective-band`, `shemagh`, `side-plates`, `t-shirt`, `tactical-gloves`, `tactical-helmet`, `tactical-jacket`, `thermal-sweater`, `thigh-pads`, `unit-patch`, `utility-pouch`, `winter-gloves`.
+Cannot be worn with: `neck-protector`.
 
 ## Open items
 

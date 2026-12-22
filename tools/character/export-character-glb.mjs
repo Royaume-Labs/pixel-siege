@@ -21,6 +21,7 @@ import {
   normalize,
   packGlb,
   sub,
+  eulerDegToQuat,
 } from './glb-common.mjs'
 
 const MODEL_ID = 'character-base'
@@ -45,24 +46,7 @@ function regionOfBone(name) {
 
 const REGIONS = ['torso', 'head', 'arms', 'hands', 'legs', 'feet']
 
-const DEG = Math.PI / 180
-
 /** Euler degrees in Blockbench bone order (ZYX) to glTF quaternion [x, y, z, w]. */
-function eulerDegToQuat([rx, ry, rz]) {
-  const cx = Math.cos(rx * DEG * 0.5)
-  const sx = Math.sin(rx * DEG * 0.5)
-  const cy = Math.cos(ry * DEG * 0.5)
-  const sy = Math.sin(ry * DEG * 0.5)
-  const cz = Math.cos(rz * DEG * 0.5)
-  const sz = Math.sin(rz * DEG * 0.5)
-  // q = qz * qy * qx (ZYX order: roll around Z first, then Y, then X)
-  const w = cz * cy * cx + sz * sy * sx
-  const x = cz * cy * sx - sz * sy * cx
-  const y = cz * sy * cx + sz * cy * sx
-  const z = sz * cy * cx - cz * sy * sx
-  return [x, y, z, w]
-}
-
 /** Column-major 4x4 matrix helpers (translation + quaternion rotation). */
 function composeMatrix([tx, ty, tz], q) {
   const [x, y, z, w] = q

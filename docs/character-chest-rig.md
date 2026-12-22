@@ -13,7 +13,7 @@ Slot: vest and protections (catalogue section 5).
 
 Follows: `chest`.
 
-Child nodes: `mount_radio`, `mount_patch_front`.
+Child nodes: `mount_radio`, `mount_patch_front`, `mount_patch_chest_right`, `mount_patch_chest_left`, `mount_patch_name`.
 
 ## Materials
 
@@ -25,12 +25,11 @@ Child nodes: `mount_radio`, `mount_patch_front`.
 
 ## Compatibility
 
-Axis-aligned cube overlap audit (more than 1.5 mm on all three axes) against every
-equipment source. It is a static test in the rest pose.
+Rules and method: `docs/character-equipment-compatibility.md` (rest pose).
 
-Neighbours required by the catalogue: 6. Overlapping: `combat-shirt`, `field-jacket`, `tactical-jacket`, `hoodie`, `thermal-sweater`. The compatibility item stays unticked for these.
+Neighbours required by the catalogue: 6. All clear.
 
-All overlapping assets: `assault-backpack`, `baby-bonnet-propeller`, `back-plate`, `balaclava`, `ballistic-vest`, `binoculars`, `combat-shirt`, `elbow-pads`, `field-jacket`, `gas-mask`, `hoodie`, `hydration-pack`, `military-helmet`, `neck-gaiter`, `neck-protector`, `patrol-pack`, `plate-carrier`, `radio-backpack`, `radio-unit`, `rain-poncho`, `shemagh`, `tactical-helmet`, `tactical-jacket`, `thermal-sweater`.
+Cannot be worn with: nothing outside its own slot.
 
 ## Open items
 

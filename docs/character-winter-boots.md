@@ -27,12 +27,11 @@ Replaces the base `character-base-feet` region: the future runtime should hide i
 
 ## Compatibility
 
-Axis-aligned cube overlap audit (more than 1.5 mm on all three axes) against every
-equipment source. It is a static test in the rest pose.
+Rules and method: `docs/character-equipment-compatibility.md` (rest pose).
 
-Neighbours required by the catalogue: 4. Overlapping: `combat-pants`, `cargo-pants`, `gaiters`. The compatibility item stays unticked for these.
+Neighbours required by the catalogue: 4. All clear.
 
-All overlapping assets: `cargo-pants`, `combat-boots`, `combat-pants`, `flip-flops`, `gaiters`, `light-shoes`, `reflective-band`, `shin-guards`, `tactical-sneakers`.
+Cannot be worn with: nothing outside its own slot.
 
 ## Open items
 

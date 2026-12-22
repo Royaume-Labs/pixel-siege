@@ -9,9 +9,11 @@ Slot: back (catalogue section 13).
 
 ## Geometry and attachment
 
-25 cubes, 300 triangles, 5 materials.
+26 cubes, 312 triangles, 5 materials.
 
 Follows: `chest`.
+
+Child nodes: `mount_bedroll`, `mount_shovel`.
 
 ## Materials
 
@@ -25,12 +27,11 @@ Follows: `chest`.
 
 ## Compatibility
 
-Axis-aligned cube overlap audit (more than 1.5 mm on all three axes) against every
-equipment source. It is a static test in the rest pose.
+Rules and method: `docs/character-equipment-compatibility.md` (rest pose).
 
-Neighbours required by the catalogue: 9. Overlapping: `hoodie`, `chest-rig`. The compatibility item stays unticked for these.
+Neighbours required by the catalogue: 9. All clear.
 
-All overlapping assets: `assault-backpack`, `baby-bonnet-propeller`, `back-plate`, `balaclava`, `bedroll`, `chest-rig`, `folding-shovel`, `gas-mask`, `hoodie`, `hydration-pack`, `military-helmet`, `neck-gaiter`, `neck-protector`, `patrol-pack`, `radio-unit`, `rain-poncho`, `shemagh`, `tactical-helmet`.
+Cannot be worn with: `back-plate`.
 
 ## Open items
 

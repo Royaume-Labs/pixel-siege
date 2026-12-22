@@ -22,12 +22,11 @@ Follows: `attach_head`.
 
 ## Compatibility
 
-Axis-aligned cube overlap audit (more than 1.5 mm on all three axes) against every
-equipment source. It is a static test in the rest pose.
+Rules and method: `docs/character-equipment-compatibility.md` (rest pose).
 
-Neighbours required by the catalogue: 2. Overlapping: `military-helmet`, `tactical-helmet`. The compatibility item stays unticked for these.
+Neighbours required by the catalogue: 2. Still clipping: `military-helmet`, `tactical-helmet`.
 
-All overlapping assets: `baby-bonnet-propeller`, `balaclava`, `bandana`, `beanie`, `beret`, `field-hat`, `gas-mask`, `military-cap`, `military-helmet`, `night-vision-goggles`, `tactical-goggles`, `tactical-headset`, `tactical-helmet`, `traffic-cone-hat`, `ushanka`.
+Cannot be worn with: `baby-bonnet-propeller`, `bandana`, `beanie`, `beret`, `field-hat`, `gas-mask`, `military-cap`, `night-vision-goggles`, `tactical-goggles`, `tactical-headset`, `traffic-cone-hat`, `ushanka`.
 
 ## Open items
 

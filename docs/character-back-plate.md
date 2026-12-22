@@ -24,12 +24,11 @@ Follows: `chest`.
 
 ## Compatibility
 
-Axis-aligned cube overlap audit (more than 1.5 mm on all three axes) against every
-equipment source. It is a static test in the rest pose.
+Rules and method: `docs/character-equipment-compatibility.md` (rest pose).
 
-Neighbours required by the catalogue: 13. Overlapping: `field-jacket`, `tactical-jacket`, `hoodie`, `plate-carrier`, `ballistic-vest`, `chest-rig`, `assault-backpack`, `hydration-pack`, `radio-backpack`, `patrol-pack`. The compatibility item stays unticked for these.
+Neighbours required by the catalogue: 13. Refused as a combination: `assault-backpack`, `hydration-pack`, `radio-backpack`, `patrol-pack`.
 
-All overlapping assets: `assault-backpack`, `balaclava`, `ballistic-vest`, `chest-rig`, `field-jacket`, `folding-shovel`, `hoodie`, `hydration-pack`, `military-helmet`, `neck-gaiter`, `patrol-pack`, `plate-carrier`, `radio-backpack`, `rain-poncho`, `shemagh`, `tactical-helmet`, `tactical-jacket`.
+Cannot be worn with: `assault-backpack`, `hydration-pack`, `neck-protector`, `patrol-pack`, `radio-backpack`.
 
 ## Open items
 

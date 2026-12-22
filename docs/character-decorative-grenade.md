@@ -24,12 +24,11 @@ Follows: `hips`.
 
 ## Compatibility
 
-Axis-aligned cube overlap audit (more than 1.5 mm on all three axes) against every
-equipment source. It is a static test in the rest pose.
+Rules and method: `docs/character-equipment-compatibility.md` (rest pose).
 
-Neighbours required by the catalogue: 10. None overlaps.
+Neighbours required by the catalogue: 10. All clear.
 
-All overlapping assets: `magazine-pouches`, `rain-poncho`.
+Cannot be worn with: `carabiners`.
 
 ## Open items
 

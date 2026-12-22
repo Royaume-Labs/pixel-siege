@@ -13,6 +13,8 @@ Slot: head / face / neck (catalogue section 2).
 
 Follows: `attach_neck`.
 
+Child nodes: `gaiter_upper`.
+
 ## Materials
 
 | Material        | Bitmap |
@@ -25,12 +27,15 @@ Follows: `attach_neck`.
 
 ## Compatibility
 
-Axis-aligned cube overlap audit (more than 1.5 mm on all three axes) against every
-equipment source. It is a static test in the rest pose.
+Rules and method: `docs/character-equipment-compatibility.md` (rest pose).
 
-Neighbours required by the catalogue: 9. Overlapping: `shemagh`, `t-shirt`, `combat-shirt`, `field-jacket`, `tactical-jacket`, `hoodie`, `thermal-sweater`. The compatibility item stays unticked for these.
+Neighbours required by the catalogue: 8. All clear.
 
-All overlapping assets: `assault-backpack`, `baby-bonnet-propeller`, `back-plate`, `balaclava`, `ballistic-vest`, `chest-rig`, `combat-shirt`, `face-mask`, `field-jacket`, `gas-mask`, `hoodie`, `hydration-pack`, `neck-protector`, `patrol-pack`, `plate-carrier`, `radio-backpack`, `rain-poncho`, `shemagh`, `t-shirt`, `tactical-headset`, `tactical-jacket`, `thermal-sweater`, `ushanka`.
+Cannot be worn with: `baby-bonnet-propeller`, `balaclava`, `face-mask`, `gas-mask`.
+
+## Clips
+
+`gaiter_pull_down`.
 
 ## Open items
 

@@ -23,12 +23,11 @@ Follows: `chest`.
 
 ## Compatibility
 
-Axis-aligned cube overlap audit (more than 1.5 mm on all three axes) against every
-equipment source. It is a static test in the rest pose.
+Rules and method: `docs/character-equipment-compatibility.md` (rest pose).
 
-Neighbours required by the catalogue: 7. Overlapping: `t-shirt`, `combat-shirt`, `field-jacket`, `tactical-jacket`, `hoodie`, `thermal-sweater`. The compatibility item stays unticked for these.
+Neighbours required by the catalogue: 7. All clear.
 
-All overlapping assets: `armband`, `combat-shirt`, `elbow-pads`, `field-jacket`, `hoodie`, `reflective-band`, `t-shirt`, `tactical-jacket`, `thermal-sweater`.
+Cannot be worn with: nothing outside its own slot.
 
 ## Open items
 

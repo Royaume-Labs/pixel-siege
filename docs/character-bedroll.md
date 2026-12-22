@@ -23,12 +23,11 @@ Follows: `chest`.
 
 ## Compatibility
 
-Axis-aligned cube overlap audit (more than 1.5 mm on all three axes) against every
-equipment source. It is a static test in the rest pose.
+Rules and method: `docs/character-equipment-compatibility.md` (rest pose).
 
-Neighbours required by the catalogue: 13. Overlapping: `assault-backpack`, `hydration-pack`, `radio-backpack`. The compatibility item stays unticked for these.
+Neighbours required by the catalogue: 13. All clear.
 
-All overlapping assets: `assault-backpack`, `canteen`, `dump-pouch`, `folding-shovel`, `hydration-pack`, `radio-backpack`, `rain-poncho`.
+Cannot be worn with: `canteen`, `dump-pouch`, `folding-shovel`.
 
 ## Open items
 

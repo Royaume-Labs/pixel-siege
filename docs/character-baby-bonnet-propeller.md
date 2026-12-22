@@ -28,12 +28,15 @@ Child nodes: `propeller`.
 
 ## Compatibility
 
-Axis-aligned cube overlap audit (more than 1.5 mm on all three axes) against every
-equipment source. It is a static test in the rest pose.
+Rules and method: `docs/character-equipment-compatibility.md` (rest pose).
 
 The catalogue names no equipment neighbour for this asset.
 
-All overlapping assets: `assault-backpack`, `balaclava`, `ballistic-vest`, `bandana`, `beanie`, `beret`, `chest-rig`, `face-mask`, `field-hat`, `gas-mask`, `helmet-cover`, `hydration-pack`, `military-cap`, `military-helmet`, `neck-gaiter`, `neck-protector`, `night-vision-goggles`, `patrol-pack`, `plate-carrier`, `radio-backpack`, `tactical-headset`, `tactical-helmet`, `traffic-cone-hat`, `ushanka`.
+Cannot be worn with: `balaclava`, `face-mask`, `gas-mask`, `helmet-cover`, `neck-gaiter`, `night-vision-goggles`, `shemagh`, `tactical-goggles`, `tactical-headset`.
+
+## Clips
+
+`propeller_spin`.
 
 ## Open items
 
