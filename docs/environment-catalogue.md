@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 84   | 154   | 54.5%    |
+| 10. VEHICLES — CIVILIAN                         | 88   | 154   | 57.1%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -760,10 +760,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Pedicab — `10-vehicles-civilian/pedicab.glb` — cycle rickshaw
 - [x] Golf cart — `10-vehicles-civilian/golf-cart.glb` — small electric cart
 - [x] Mobility scooter — `10-vehicles-civilian/mobility-scooter.glb` — electric disability scooter
-- [ ] Quad bike — `10-vehicles-civilian/quad-bike.glb` — four-wheel ATV
-- [ ] Dirt bike — `10-vehicles-civilian/dirt-bike.glb` — off-road motorcycle
-- [ ] Chopper motorcycle — `10-vehicles-civilian/chopper-motorcycle.glb` — cruiser-style bike
-- [ ] Moped — `10-vehicles-civilian/moped.glb` — small scooter
+- [x] Quad bike — `10-vehicles-civilian/quad-bike.glb` — four-wheel ATV
+- [x] Dirt bike — `10-vehicles-civilian/dirt-bike.glb` — off-road motorcycle
+- [x] Chopper motorcycle — `10-vehicles-civilian/chopper-motorcycle.glb` — cruiser-style bike
+- [x] Moped — `10-vehicles-civilian/moped.glb` — small scooter
 - [ ] Cargo bike — `10-vehicles-civilian/cargo-bike.glb` — bicycle with front cargo box
 - [ ] Trailer for car — `10-vehicles-civilian/trailer-for-car.glb` — small utility trailer
 - [ ] Boat trailer — `10-vehicles-civilian/boat-trailer.glb` — road trailer with boat cradle

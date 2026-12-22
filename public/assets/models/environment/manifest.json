@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 546,
+  "completed": 550,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 84,
+      "done": 88,
       "total": 154
     },
     {
@@ -6600,7 +6600,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/quad-bike.glb",
       "source": "10-vehicles-civilian/sources/quad-bike.bbmodel",
       "preview": "previews/10-vehicles-civilian/quad-bike.png",
@@ -6612,7 +6612,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/dirt-bike.glb",
       "source": "10-vehicles-civilian/sources/dirt-bike.bbmodel",
       "preview": "previews/10-vehicles-civilian/dirt-bike.png",
@@ -6624,7 +6624,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/chopper-motorcycle.glb",
       "source": "10-vehicles-civilian/sources/chopper-motorcycle.bbmodel",
       "preview": "previews/10-vehicles-civilian/chopper-motorcycle.png",
@@ -6636,7 +6636,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/moped.glb",
       "source": "10-vehicles-civilian/sources/moped.bbmodel",
       "preview": "previews/10-vehicles-civilian/moped.png",
