@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 486,
+  "completed": 490,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 24,
+      "done": 28,
       "total": 154
     },
     {
@@ -5868,7 +5868,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Commercial transport",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/coach-bus.glb",
       "source": "10-vehicles-civilian/sources/coach-bus.bbmodel",
       "preview": "previews/10-vehicles-civilian/coach-bus.png",
@@ -5880,7 +5880,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Commercial transport",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/tram.glb",
       "source": "10-vehicles-civilian/sources/tram.bbmodel",
       "preview": "previews/10-vehicles-civilian/tram.png",
@@ -5904,7 +5904,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Commercial transport",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/train-wagon.glb",
       "source": "10-vehicles-civilian/sources/train-wagon.bbmodel",
       "preview": "previews/10-vehicles-civilian/train-wagon.png",
@@ -5916,7 +5916,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Commercial transport",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/subway-car.glb",
       "source": "10-vehicles-civilian/sources/subway-car.bbmodel",
       "preview": "previews/10-vehicles-civilian/subway-car.png",
