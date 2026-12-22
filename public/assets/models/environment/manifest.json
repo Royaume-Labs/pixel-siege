@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 962,
+  "completed": 966,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 107,
+      "done": 111,
       "total": 211
     },
     {
@@ -11760,7 +11760,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/fire-log-rack.glb",
       "source": "13-furniture/sources/fire-log-rack.bbmodel",
       "preview": "previews/13-furniture/fire-log-rack.png",
@@ -11772,7 +11772,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/floor-cushion.glb",
       "source": "13-furniture/sources/floor-cushion.bbmodel",
       "preview": "previews/13-furniture/floor-cushion.png",
@@ -11784,7 +11784,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/throw-blanket.glb",
       "source": "13-furniture/sources/throw-blanket.bbmodel",
       "preview": "previews/13-furniture/throw-blanket.png",
@@ -11796,7 +11796,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/wall-picture-frame.glb",
       "source": "13-furniture/sources/wall-picture-frame.bbmodel",
       "preview": "previews/13-furniture/wall-picture-frame.png",

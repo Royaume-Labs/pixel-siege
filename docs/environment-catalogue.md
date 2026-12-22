@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 107  | 211   | 50.7%    |
+| 13. FURNITURE                                   | 111  | 211   | 52.6%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1244,10 +1244,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Fireplace — `13-furniture/fireplace.glb` — Brick or stone indoor fireplace
 - [x] Fireplace mantel — `13-furniture/fireplace-mantel.glb` — Decorative surround above a fireplace
 - [x] Wood stove — `13-furniture/wood-stove.glb` — Cast-iron stove for cabins
-- [ ] Fire log rack — `13-furniture/fire-log-rack.glb` — Stacked logs beside a hearth
-- [ ] Floor cushion — `13-furniture/floor-cushion.glb` — Lounge floor seating
-- [ ] Throw blanket — `13-furniture/throw-blanket.glb` — Blanket draped over a sofa
-- [ ] Wall picture frame — `13-furniture/wall-picture-frame.glb` — Framed picture for walls
+- [x] Fire log rack — `13-furniture/fire-log-rack.glb` — Stacked logs beside a hearth
+- [x] Floor cushion — `13-furniture/floor-cushion.glb` — Lounge floor seating
+- [x] Throw blanket — `13-furniture/throw-blanket.glb` — Blanket draped over a sofa
+- [x] Wall picture frame — `13-furniture/wall-picture-frame.glb` — Framed picture for walls
 - [ ] Wall painting canvas — `13-furniture/wall-painting-canvas.glb` — Large canvas artwork
 - [ ] Curtains pair — `13-furniture/curtains-pair.glb` — Fabric curtains with rod
 - [ ] Venetian blinds — `13-furniture/venetian-blinds.glb` — Slatted window blinds
