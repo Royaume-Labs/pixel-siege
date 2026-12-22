@@ -34,7 +34,7 @@ the tracking issue shows it next to the preview, the name and the status.
 
 | Category                               | Done | Total | Progress |
 | -------------------------------------- | ---- | ----- | -------- |
-| 01. MODULAR ARCHITECTURE               | 45   | 66    | 68.2%    |
+| 01. MODULAR ARCHITECTURE               | 48   | 66    | 72.7%    |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 51    | 0.0%     |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 51    | 0.0%     |
 | 04. INTERIORS                          | 0    | 42    | 0.0%     |
@@ -118,9 +118,9 @@ the tracking issue shows it next to the preview, the name and the status.
 
 ### Stairs and vertical circulation
 
-- [ ] Straight concrete staircase — `01-modular-architecture/straight-concrete-staircase.glb` — Modular straight stair between floor levels
-- [ ] Straight wooden staircase — `01-modular-architecture/straight-wooden-staircase.glb` — Timber stair segment for residential kits
-- [ ] Metal staircase — `01-modular-architecture/metal-staircase.glb` — Industrial metal stair segment
+- [x] Straight concrete staircase — `01-modular-architecture/straight-concrete-staircase.glb` — Modular straight stair between floor levels
+- [x] Straight wooden staircase — `01-modular-architecture/straight-wooden-staircase.glb` — Timber stair segment for residential kits
+- [x] Metal staircase — `01-modular-architecture/metal-staircase.glb` — Industrial metal stair segment
 - [ ] Spiral staircase — `01-modular-architecture/spiral-staircase.glb` — Compact spiral stair for corners and towers
 - [ ] Stair landing — `01-modular-architecture/stair-landing.glb` — Landing platform joining stair flights
 - [ ] Guardrail module — `01-modular-architecture/guardrail-module.glb` — Metal guardrail for landings and mezzanines

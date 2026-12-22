@@ -2,13 +2,13 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 770,
-  "completed": 48,
+  "completed": 51,
   "categories": [
     {
       "code": "01",
       "name": "MODULAR ARCHITECTURE",
       "directory": "01-modular-architecture",
-      "done": 45,
+      "done": 48,
       "total": 66
     },
     {
@@ -678,7 +678,7 @@
       "category": "MODULAR ARCHITECTURE",
       "categoryCode": "01",
       "subcategory": "Stairs and vertical circulation",
-      "status": "todo",
+      "status": "done",
       "model": "01-modular-architecture/straight-concrete-staircase.glb",
       "source": "01-modular-architecture/sources/straight-concrete-staircase.bbmodel",
       "preview": "previews/01-modular-architecture/straight-concrete-staircase.png",
@@ -690,7 +690,7 @@
       "category": "MODULAR ARCHITECTURE",
       "categoryCode": "01",
       "subcategory": "Stairs and vertical circulation",
-      "status": "todo",
+      "status": "done",
       "model": "01-modular-architecture/straight-wooden-staircase.glb",
       "source": "01-modular-architecture/sources/straight-wooden-staircase.bbmodel",
       "preview": "previews/01-modular-architecture/straight-wooden-staircase.png",
@@ -702,7 +702,7 @@
       "category": "MODULAR ARCHITECTURE",
       "categoryCode": "01",
       "subcategory": "Stairs and vertical circulation",
-      "status": "todo",
+      "status": "done",
       "model": "01-modular-architecture/metal-staircase.glb",
       "source": "01-modular-architecture/sources/metal-staircase.bbmodel",
       "preview": "previews/01-modular-architecture/metal-staircase.png",
