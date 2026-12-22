@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 53   | 154   | 34.4%    |
+| 11. INFRASTRUCTURE                              | 57   | 154   | 37.0%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -898,13 +898,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Buffer stop — `11-infrastructure/buffer-stop.glb` — End-of-track buffer stop
 - [x] Level crossing signal — `11-infrastructure/level-crossing-signal.glb` — Railway crossing light and barrier
 - [x] Station platform — `11-infrastructure/station-platform.glb` — Raised railway platform segment
-- [ ] Railway catenary pole — `11-infrastructure/railway-catenary-pole.glb` — Overhead line pole for electrified tracks
+- [x] Railway catenary pole — `11-infrastructure/railway-catenary-pole.glb` — Overhead line pole for electrified tracks
 
 ### Infrastructure (extension)
 
-- [ ] Motorway segment — `11-infrastructure/motorway-segment.glb` — multi-lane highway tile
-- [ ] Motorway on-ramp — `11-infrastructure/motorway-on-ramp.glb` — highway entry ramp
-- [ ] Motorway off-ramp — `11-infrastructure/motorway-off-ramp.glb` — highway exit ramp
+- [x] Motorway segment — `11-infrastructure/motorway-segment.glb` — multi-lane highway tile
+- [x] Motorway on-ramp — `11-infrastructure/motorway-on-ramp.glb` — highway entry ramp
+- [x] Motorway off-ramp — `11-infrastructure/motorway-off-ramp.glb` — highway exit ramp
 - [ ] Motorway barrier segment — `11-infrastructure/motorway-barrier-segment.glb` — central divider
 - [ ] Motorway sign gantry — `11-infrastructure/motorway-sign-gantry.glb` — overhead sign bridge
 - [ ] Roundabout tile — `11-infrastructure/roundabout-tile.glb` — circular junction piece
