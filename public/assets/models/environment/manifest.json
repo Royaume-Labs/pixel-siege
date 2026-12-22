@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2807,
-  "completed": 96,
+  "completed": 97,
   "categories": [
     {
       "code": "01",
@@ -15,7 +15,7 @@
       "code": "02",
       "name": "BUILDINGS — RESIDENTIAL & CIVIC",
       "directory": "02-buildings-residential-civic",
-      "done": 14,
+      "done": 15,
       "total": 51
     },
     {
@@ -1155,7 +1155,7 @@
       "category": "BUILDINGS — RESIDENTIAL & CIVIC",
       "categoryCode": "02",
       "subcategory": "Residential",
-      "status": "todo",
+      "status": "done",
       "model": "02-buildings-residential-civic/wooden-barn.glb",
       "source": "02-buildings-residential-civic/sources/wooden-barn.bbmodel",
       "preview": "previews/02-buildings-residential-civic/wooden-barn.png",

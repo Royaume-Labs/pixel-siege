@@ -38,7 +38,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | Category                                        | Done | Total | Progress |
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
-| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 14   | 51    | 27.5%    |
+| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 15   | 51    | 29.4%    |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 0    | 51    | 0.0%     |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
@@ -175,7 +175,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] High-rise apartment tower — `02-buildings-residential-civic/high-rise-apartment-tower.glb` — Tall apartment block with balconies
 - [x] Holiday cabin — `02-buildings-residential-civic/holiday-cabin.glb` — Small wooden cabin for forest and lake maps
 - [x] Garden shed — `02-buildings-residential-civic/garden-shed.glb` — Small timber shed for yards and allotments
-- [ ] Wooden barn — `02-buildings-residential-civic/wooden-barn.glb` — Large timber barn for farms and fields
+- [x] Wooden barn — `02-buildings-residential-civic/wooden-barn.glb` — Large timber barn for farms and fields
 - [ ] Detached garage — `02-buildings-residential-civic/detached-garage.glb` — Single-car garage for residential lots
 - [ ] Carport — `02-buildings-residential-civic/carport.glb` — Open-sided shelter for a parked vehicle
 - [x] Greenhouse — `02-buildings-residential-civic/greenhouse.glb` — Glass greenhouse for gardens and farms
