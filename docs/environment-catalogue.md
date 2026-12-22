@@ -38,7 +38,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | Category                                        | Done | Total | Progress |
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
-| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 29   | 51    | 56.9%    |
+| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 31   | 51    | 60.8%    |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 0    | 51    | 0.0%     |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
@@ -192,7 +192,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Supermarket — `02-buildings-residential-civic/supermarket.glb` — Single-storey grocery store with large frontage
 - [x] Bakery — `02-buildings-residential-civic/bakery.glb` — Small shopfront bakery for town streets
 - [x] Cafe building — `02-buildings-residential-civic/cafe-building.glb` — Small street cafe with terrace frontage
-- [ ] Restaurant building — `02-buildings-residential-civic/restaurant-building.glb` — Medium restaurant with large windows
+- [x] Restaurant building — `02-buildings-residential-civic/restaurant-building.glb` — Medium restaurant with large windows
 - [x] Bar building — `02-buildings-residential-civic/bar-building.glb` — Street bar with dark frontage
 - [x] Hotel building — `02-buildings-residential-civic/hotel-building.glb` — Multi-storey hotel for urban maps
 - [x] Office building — `02-buildings-residential-civic/office-building.glb` — Mid-rise office block with glazed front
