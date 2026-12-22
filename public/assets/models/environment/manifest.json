@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 562,
+  "completed": 566,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 100,
+      "done": 104,
       "total": 154
     },
     {
@@ -6792,7 +6792,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/telehandler.glb",
       "source": "10-vehicles-civilian/sources/telehandler.bbmodel",
       "preview": "previews/10-vehicles-civilian/telehandler.png",
@@ -6804,7 +6804,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/boom-lift.glb",
       "source": "10-vehicles-civilian/sources/boom-lift.bbmodel",
       "preview": "previews/10-vehicles-civilian/boom-lift.png",
@@ -6816,7 +6816,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/scissor-lift.glb",
       "source": "10-vehicles-civilian/sources/scissor-lift.bbmodel",
       "preview": "previews/10-vehicles-civilian/scissor-lift.png",
@@ -6828,7 +6828,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/asphalt-paver.glb",
       "source": "10-vehicles-civilian/sources/asphalt-paver.bbmodel",
       "preview": "previews/10-vehicles-civilian/asphalt-paver.png",

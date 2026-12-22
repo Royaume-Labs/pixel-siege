@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 100  | 154   | 64.9%    |
+| 10. VEHICLES — CIVILIAN                         | 104  | 154   | 67.5%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -776,10 +776,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Mining haul truck — `10-vehicles-civilian/mining-haul-truck.glb` — giant mine truck
 - [x] Wheel loader — `10-vehicles-civilian/wheel-loader.glb` — front loader
 - [x] Skid steer loader — `10-vehicles-civilian/skid-steer-loader.glb` — compact loader
-- [ ] Telehandler — `10-vehicles-civilian/telehandler.glb` — telescopic handler
-- [ ] Boom lift — `10-vehicles-civilian/boom-lift.glb` — mobile elevated platform
-- [ ] Scissor lift — `10-vehicles-civilian/scissor-lift.glb` — mobile work platform
-- [ ] Asphalt paver — `10-vehicles-civilian/asphalt-paver.glb` — road surfacing machine
+- [x] Telehandler — `10-vehicles-civilian/telehandler.glb` — telescopic handler
+- [x] Boom lift — `10-vehicles-civilian/boom-lift.glb` — mobile elevated platform
+- [x] Scissor lift — `10-vehicles-civilian/scissor-lift.glb` — mobile work platform
+- [x] Asphalt paver — `10-vehicles-civilian/asphalt-paver.glb` — road surfacing machine
 - [ ] Grader — `10-vehicles-civilian/grader.glb` — road grader
 - [ ] Trencher — `10-vehicles-civilian/trencher.glb` — trench-digging machine
 - [ ] Crawler crane — `10-vehicles-civilian/crawler-crane.glb` — tracked crane
