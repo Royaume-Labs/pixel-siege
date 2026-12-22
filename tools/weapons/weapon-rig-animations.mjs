@@ -172,6 +172,136 @@ const LOW_READY_HOLDS = {
  */
 const TRIGGER_PULL_CURL = 0.25
 
+// ---------------------------------------------------------------------------
+// Melee and thrown weapons
+// ---------------------------------------------------------------------------
+
+/** Weapons handled unlike a box-fed long gun. */
+const PROFILES = {
+  'baseball-bat': 'two-handed-melee',
+  knife: 'melee',
+  'fly-swatter': 'melee',
+  'magic-wand': 'melee',
+  'smoke-grenade': 'grenade',
+  flashbang: 'grenade',
+  'molotov-cocktail': 'throw',
+  'sticky-bomb': 'throw',
+  'remote-explosive': 'throw',
+  shuriken: 'throw',
+  'semi-automatic-shotgun': 'shell-by-shell',
+}
+
+/** One-handed holds: the weapon stays in the right hand, ahead of the hip. */
+const ONE_HAND_HOLD = { pos: [0.2, 1.2, -0.28], rot: [20, 8, 0] }
+const ONE_HAND_AIM = { pos: [0.15, 1.36, -0.3], rot: [28, 2, 0] }
+
+/** Closer to the chest, where the left hand can reach the weapon to work it. */
+const ONE_HAND_WORK = { pos: [0.04, 1.25, -0.25], rot: [20, 25, 0] }
+const BAT_HOLD = { pos: [0.08, 1.2, -0.24], rot: [35, 20, 0] }
+
+/** Character-space wrist position of the left hand at the ammunition pouch. */
+const POUCH_WRIST = [-0.2, 1.06, -0.12]
+
+/** Start of each shell insertion, matching the carrier keys of the source. */
+const SHELL_TIMES = [0.5, 0.84, 1.18, 1.52]
+
+/** Character-space wrist position of the left hand when it holds nothing. */
+const FREE_LEFT_WRIST = [-0.24, 1.08, -0.16]
+
+const STILL = { pos: [0, 0, 0], rot: [0, 0, 0] }
+
+/** Attack motions added to the hold: wind up, strike, recover. */
+const SWING = [
+  { t: 0, ...STILL },
+  { t: 0.1, pos: [0.05, 0.14, 0.06], rot: [55, -30, -10] },
+  { t: 0.22, pos: [-0.14, -0.04, -0.1], rot: [-55, 45, 25] },
+  { t: 0.5, ...STILL },
+]
+const THROW = [
+  { t: 0, ...STILL },
+  { t: 0.14, pos: [0.03, 0.2, 0.14], rot: [65, -10, 0] },
+  { t: 0.26, pos: [-0.04, 0.08, -0.14], rot: [-45, 12, 0] },
+  { t: 0.5, ...STILL },
+]
+
+/** Time-dependent additive motion going through `keys`, eased between them. */
+function keyedWarp(keys) {
+  return (time) => {
+    const index = keys.findIndex((key) => time <= key.t)
+    if (index <= 0) return index === 0 ? keys[0] : keys[keys.length - 1]
+    const from = keys[index - 1]
+    const to = keys[index]
+    const k = smoothstep((time - from.t) / (to.t - from.t))
+    return {
+      pos: v3.lerp(from.pos, to.pos, k),
+      rot: v3.lerp(from.rot, to.rot, k),
+    }
+  }
+}
+
+/** Adapt the shouldered long-gun state table to the weapon profile. */
+function applyProfile(states, profile, anchors, partDelta) {
+  if (profile === 'shell-by-shell') {
+    const port = (t) => ({
+      t,
+      at: () =>
+        v3.add(anchors.magazine, partDelta('reload', anchors.magazineNode, t)),
+      fingers: 'fist',
+    })
+    const { left } = states.reload
+    states.reload.left = [
+      ...left.filter((key) => key.t <= 0.3),
+      ...SHELL_TIMES.flatMap((t) => [
+        { t, free: POUCH_WRIST, fingers: 'fist' },
+        port(t + 0.17),
+      ]),
+      ...left.filter((key) => key.t >= 2.2),
+    ]
+    return states
+  }
+  const oneHanded = profile !== 'two-handed-melee'
+  const thrown = profile === 'grenade' || profile === 'throw'
+  for (const [name, state] of Object.entries(states)) {
+    let hold = name === 'ads' ? ONE_HAND_AIM : ONE_HAND_HOLD
+    if (['reload', 'inspect', 'equip'].includes(name)) hold = ONE_HAND_WORK
+    if (!oneHanded) hold = BAT_HOLD
+    state.absolute = { fp: hold, tp: hold }
+    delete state.trigger
+    if (!oneHanded) {
+      // Both fists stay stacked on the handle.
+      const handle = v3.add(anchors.grip, [0, 0, -0.08])
+      state.left = [{ t: 0, at: () => handle, fingers: 'fist' }]
+      continue
+    }
+    // Where a long gun rests its support hand, this hand is simply free.
+    state.left = state.left.map((key) =>
+      key.fingers === 'handguard'
+        ? { t: key.t, free: FREE_LEFT_WRIST, fingers: 'handguard' }
+        : key,
+    )
+  }
+  const attack = thrown ? THROW : SWING
+  // Two hands on the bat: a shorter travel keeps both wrists within reach.
+  states.fire.warp = keyedWarp(
+    oneHanded
+      ? attack
+      : attack.map((key) => ({ ...key, pos: v3.scale(key.pos, 0.3) })),
+  )
+  if (profile === 'grenade') {
+    // The left hand pulls the pin before the arm winds up.
+    const free = { free: FREE_LEFT_WRIST, fingers: 'handguard' }
+    const pin = { at: () => anchors.chargingHandle, fingers: 'fist' }
+    states.fire.left = [
+      { t: 0, ...free },
+      { t: 0.05, ...pin },
+      { t: 0.11, ...pin },
+      { t: 0.24, ...free },
+      { t: 0.5, ...free },
+    ]
+  }
+  return states
+}
+
 /**
  * State table. `delta` is added to the perspective hold, `sway` is a periodic
  * additive motion for loops, `warp` a time-dependent additive motion for
@@ -661,7 +791,12 @@ export function buildWeaponRigClips({
   partClips,
   fps = 15,
 }) {
-  const states = stateTable({ anchors })
+  const profile = PROFILES[slug]
+  const statePartDelta = (state, nodeName, time) =>
+    sampleTrack(partClips[state]?.tracks?.[nodeName]?.position, time, [0, 0, 0])
+  const states = profile
+    ? applyProfile(stateTable({ anchors }), profile, anchors, statePartDelta)
+    : stateTable({ anchors })
   const warnings = new Set()
   const clips = []
 
@@ -734,7 +869,7 @@ export function buildWeaponRigClips({
         return { pos, quat }
       }
 
-      /** Left-hand palm target in weapon space and the finger pose to use. */
+      /** Left wrist target, orientation and finger pose in character space. */
       const leftAt = (time) => {
         const keys = state.left
         let index = 0
@@ -742,10 +877,19 @@ export function buildWeaponRigClips({
         const current = keys[index]
         const next = keys[Math.min(index + 1, keys.length - 1)]
         const ctx = { partDelta: (node, t) => partDelta(node, t) }
-        const pointNow = current.at(ctx)
+        const W = weaponAt(time)
+        const onWeapon = q.mul(W.quat, HAND_QUAT.left)
+        const targetOf = (key) =>
+          key.free ??
+          v3.add(
+            W.pos,
+            q.rotate(W.quat, wristInWeaponSpace('left', key.at(ctx))),
+          )
+        const quatOf = (key) => (key.free ? HAND_QUAT.left : onWeapon)
         if (next === current || time <= current.t) {
           return {
-            point: pointNow,
+            target: targetOf(current),
+            quat: quatOf(current),
             fingers: current.fingers,
             blend: 0,
             from: current.fingers,
@@ -755,7 +899,6 @@ export function buildWeaponRigClips({
         const k = smoothstep(
           Math.min(1, Math.max(0, (time - current.t) / span)),
         )
-        const pointNext = next.at(ctx)
         // Finger pose switches over 0.12 s around the keyframe boundary.
         const switchWindow = 0.12
         const intoNext = time - (next.t - switchWindow)
@@ -764,7 +907,11 @@ export function buildWeaponRigClips({
             ? 0
             : Math.min(1, Math.max(0, intoNext / switchWindow))
         return {
-          point: v3.lerp(pointNow, pointNext, k),
+          target: v3.lerp(targetOf(current), targetOf(next), k),
+          quat:
+            current.free || next.free
+              ? q.slerp(quatOf(current), quatOf(next), k)
+              : onWeapon,
           fingers: next.fingers,
           from: current.fingers,
           blend,
@@ -817,13 +964,10 @@ export function buildWeaponRigClips({
         })
 
         const left = leftAt(time)
-        const leftWrist = wristInWeaponSpace('left', left.point)
-        const leftTarget = v3.add(W.pos, q.rotate(W.quat, leftWrist))
-        const leftQuat = q.mul(W.quat, HAND_QUAT.left)
         const solvedLeft = solveArm({
           ...arms.left,
-          target: leftTarget,
-          handQuat: leftQuat,
+          target: left.target,
+          handQuat: left.quat,
           pole: poles.left,
           warnings,
           label: `${perspective}_${stateName} left`,

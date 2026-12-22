@@ -28,6 +28,7 @@
  *     --output public/assets/models/weapons/assault-rifle.glb
  */
 
+import { pathToFileURL } from 'node:url'
 import { readFileSync, writeFileSync } from 'node:fs'
 import {
   loadCharacterRig,
@@ -925,8 +926,7 @@ export function exportWeaponRiggedGlb({
 }
 
 const invokedDirectly =
-  process.argv[1] &&
-  import.meta.url === new URL(`file://${process.argv[1]}`).href
+  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href
 
 if (invokedDirectly) {
   const args = parseArgs(process.argv.slice(2))

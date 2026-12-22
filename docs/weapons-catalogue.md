@@ -805,7 +805,7 @@ the detailed checklist of the weapon in a collapsible block.
 ## J. Humorous and special weapons
 
 - [ ] **39. Toilet paper launcher** — `toilet-paper-launcher` — Launcher firing a paper roll that unrolls in flight and wraps the target
-  - PR: none yet — WIP on branch `agent/feat/weapon-toilet-paper-launcher` (commit cc6d4e7: model rebuilt clean on 85 cubes / 15 groups with a 128x128 atlas, 5 rarity paper atlases, 11 clips `idle/equip/unequip/fire/reload/inspect` + `tp_*` in source and `.glb`, roll projectile source + `.glb` with `spin/unroll/wrap` clips and its 5 rarity atlases, `ASSET_IDS.WEAPON_TOILET_PAPER_LAUNCHER` / `WEAPON_TOILET_PAPER_ROLL` registered, `docs/weapons-production-rules.md`; tests, lint and format green. Not verified in Blockbench/game yet, no gameplay animation system to drive the clips)
+  - PR: #118 (open) — branch `agent/feat/weapons`; taken over from `agent/feat/weapon-toilet-paper-launcher` (source, atlases, roll projectile), foregrip moved 0.8 unit rearward for the support hand, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` clips, left wrist up to 9 mm beyond reach on fire and sprint), rigged bbmodel companion, 256 preview; asset registry entry and in-game verification not done
   - [x] Blockbench model created and editable source saved
   - [x] Model exported and integrated
   - [x] Textures created

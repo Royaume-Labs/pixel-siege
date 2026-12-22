@@ -27,6 +27,7 @@
  *     --output public/assets/models/weapons/sources/assault-rifle-rigged.bbmodel
  */
 
+import { pathToFileURL } from 'node:url'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import {
@@ -629,8 +630,7 @@ function findOutlinerEntry(entries, uuid) {
 }
 
 const invokedDirectly =
-  process.argv[1] &&
-  import.meta.url === new URL(`file://${process.argv[1]}`).href
+  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href
 
 if (invokedDirectly) {
   const args = parseArgs(process.argv.slice(2))

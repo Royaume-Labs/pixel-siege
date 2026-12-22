@@ -248,11 +248,15 @@ export function auditWeaponAnimations(buffer, slug) {
 
 const WEAPON_DIR = 'public/assets/models/weapons'
 
+/** Models of the weapon directory that are projectiles, not held weapons. */
+const PROJECTILES = new Set(['toilet-paper-roll'])
+
 /** Audit every rigged weapon asset of the weapon model directory. */
 export function auditWeaponDirectory(directory = WEAPON_DIR) {
   return readdirSync(directory)
     .filter((file) => file.endsWith('.glb'))
     .map((file) => file.slice(0, -4))
+    .filter((slug) => !PROJECTILES.has(slug))
     .sort()
     .map((slug) =>
       auditWeaponAnimations(readFileSync(join(directory, `${slug}.glb`)), slug),
