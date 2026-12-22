@@ -34,7 +34,7 @@ the tracking issue shows it next to the preview, the name and the status.
 
 | Category                               | Done | Total | Progress |
 | -------------------------------------- | ---- | ----- | -------- |
-| 01. MODULAR ARCHITECTURE               | 28   | 66    | 42.4%    |
+| 01. MODULAR ARCHITECTURE               | 34   | 66    | 51.5%    |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 51    | 0.0%     |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 51    | 0.0%     |
 | 04. INTERIORS                          | 0    | 42    | 0.0%     |
@@ -95,15 +95,15 @@ the tracking issue shows it next to the preview, the name and the status.
 - [x] Low concrete wall segment — `01-modular-architecture/low-concrete-wall-segment.glb` — Waist-high wall for courtyards and rooftop edges
 - [x] Interior partition wall segment — `01-modular-architecture/interior-partition-wall-segment.glb` — Thin partition wall for interior layouts
 - [x] Interior partition with doorway — `01-modular-architecture/interior-partition-with-doorway.glb` — Partition wall segment with an interior door opening
-- [ ] Damaged concrete wall segment — `01-modular-architecture/damaged-concrete-wall-segment.glb` — Cracked wall segment for aged and battle-worn kits
-- [ ] Concrete support column — `01-modular-architecture/concrete-support-column.glb` — Load-bearing concrete column for modular building frames
-- [ ] Blast wall segment — `01-modular-architecture/blast-wall-segment.glb` — Reinforced protective wall segment for checkpoints
+- [x] Damaged concrete wall segment — `01-modular-architecture/damaged-concrete-wall-segment.glb` — Cracked wall segment for aged and battle-worn kits
+- [x] Concrete support column — `01-modular-architecture/concrete-support-column.glb` — Load-bearing concrete column for modular building frames
+- [x] Blast wall segment — `01-modular-architecture/blast-wall-segment.glb` — Reinforced protective wall segment for checkpoints
 
 ### Roofs and ceilings
 
-- [ ] Flat concrete roof tile — `01-modular-architecture/flat-concrete-roof-tile.glb` — Flat roof slab tile for modular buildings
-- [ ] Roof parapet segment — `01-modular-architecture/roof-parapet-segment.glb` — Rooftop edge parapet piece
-- [ ] Pitched roof section — `01-modular-architecture/pitched-roof-section.glb` — Mid-slope roof tile for house kits
+- [x] Flat concrete roof tile — `01-modular-architecture/flat-concrete-roof-tile.glb` — Flat roof slab tile for modular buildings
+- [x] Roof parapet segment — `01-modular-architecture/roof-parapet-segment.glb` — Rooftop edge parapet piece
+- [x] Pitched roof section — `01-modular-architecture/pitched-roof-section.glb` — Mid-slope roof tile for house kits
 - [ ] Pitched roof ridge piece — `01-modular-architecture/pitched-roof-ridge-piece.glb` — Ridge cap joining two roof slopes
 - [ ] Pitched roof eave piece — `01-modular-architecture/pitched-roof-eave-piece.glb` — Lower roof edge piece with gutter line
 - [ ] Pitched roof gable end — `01-modular-architecture/pitched-roof-gable-end.glb` — Triangular gable wall closing a roof end

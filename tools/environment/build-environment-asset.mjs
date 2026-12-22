@@ -96,6 +96,34 @@ function cross(a, b) {
   ]
 }
 
+function rotateVector(vector, rotation) {
+  let [x, y, z] = vector
+  const [rx, ry, rz] = rotation.map((degrees) => (degrees * Math.PI) / 180)
+  const cosZ = Math.cos(rz)
+  const sinZ = Math.sin(rz)
+  ;[x, y] = [x * cosZ - y * sinZ, x * sinZ + y * cosZ]
+  const cosY = Math.cos(ry)
+  const sinY = Math.sin(ry)
+  ;[x, z] = [x * cosY + z * sinY, -x * sinY + z * cosY]
+  const cosX = Math.cos(rx)
+  const sinX = Math.sin(rx)
+  ;[y, z] = [y * cosX - z * sinX, y * sinX + z * cosX]
+  return [x, y, z]
+}
+
+// Blockbench element rotations (degrees, around the element origin) keep the
+// cube axis-aligned when zero, so existing sources without rotation are
+// unchanged. Rotated cubes are rotated corner by corner for the export and
+// the preview.
+function placeCorner(corner, origin, rotation) {
+  if (!rotation) return corner
+  const local = rotateVector(
+    [corner[0] - origin[0], corner[1] - origin[1], corner[2] - origin[2]],
+    rotation,
+  )
+  return [local[0] + origin[0], local[1] + origin[1], local[2] + origin[2]]
+}
+
 // --- PNG ------------------------------------------------------------------
 
 const CRC_TABLE = (() => {
@@ -320,10 +348,16 @@ function collectFaces(project, textureInfo) {
     }
     const groupName = elementGroup.get(element.uuid) ?? 'model'
     if (!groups.has(groupName)) groups.set(groupName, [])
+    const rotation = element.rotation
+    const hasRotation =
+      Array.isArray(rotation) && rotation.some((degrees) => degrees !== 0)
+    const origin = element.origin ?? [0, 0, 0]
     for (const [faceName, face] of Object.entries(element.faces ?? {})) {
       if (!face || face.texture === null || face.texture === undefined) continue
       const corners = FACE_CORNERS[faceName](box).map((corner) =>
-        corner.map((value) => value / UNITS_PER_METER),
+        placeCorner(corner, origin, hasRotation ? rotation : null).map(
+          (value) => value / UNITS_PER_METER,
+        ),
       )
       const [u1, v1, u2, v2] = face.uv
       const uvs = [
@@ -332,7 +366,9 @@ function collectFaces(project, textureInfo) {
         [u2 / texWidth, v2 / texHeight],
         [u1 / texWidth, v2 / texHeight],
       ]
-      const normal = FACE_NORMALS[faceName]
+      const normal = hasRotation
+        ? rotateVector(FACE_NORMALS[faceName], rotation)
+        : FACE_NORMALS[faceName]
       const [p0, p1, p2] = corners
       const computed = cross(
         [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]],
