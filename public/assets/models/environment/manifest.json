@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1014,
+  "completed": 1018,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 159,
+      "done": 163,
       "total": 211
     },
     {
@@ -12384,7 +12384,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/wine-barrel-table.glb",
       "source": "13-furniture/sources/wine-barrel-table.bbmodel",
       "preview": "previews/13-furniture/wine-barrel-table.png",
@@ -12396,7 +12396,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/dining-table.glb",
       "source": "13-furniture/sources/dining-table.bbmodel",
       "preview": "previews/13-furniture/dining-table.png",
@@ -12408,7 +12408,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/round-dining-table.glb",
       "source": "13-furniture/sources/round-dining-table.bbmodel",
       "preview": "previews/13-furniture/round-dining-table.png",
@@ -12420,7 +12420,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/dining-chair.glb",
       "source": "13-furniture/sources/dining-chair.bbmodel",
       "preview": "previews/13-furniture/dining-chair.png",

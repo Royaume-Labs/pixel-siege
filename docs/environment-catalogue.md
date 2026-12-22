@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 159  | 211   | 75.4%    |
+| 13. FURNITURE                                   | 163  | 211   | 77.3%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1299,10 +1299,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Pantry shelf unit — `13-furniture/pantry-shelf-unit.glb` — Shelving filled with food jars
 - [x] Canned food shelf — `13-furniture/canned-food-shelf.glb` — Shelf with tins
 - [x] Wine rack — `13-furniture/wine-rack.glb` — Bottle storage rack
-- [ ] Wine barrel table — `13-furniture/wine-barrel-table.glb` — Rustic table from a barrel
-- [ ] Dining table — `13-furniture/dining-table.glb` — Six-seat family table
-- [ ] Round dining table — `13-furniture/round-dining-table.glb` — Round kitchen table
-- [ ] Dining chair — `13-furniture/dining-chair.glb` — Upholstered or wooden dining chair
+- [x] Wine barrel table — `13-furniture/wine-barrel-table.glb` — Rustic table from a barrel
+- [x] Dining table — `13-furniture/dining-table.glb` — Six-seat family table
+- [x] Round dining table — `13-furniture/round-dining-table.glb` — Round kitchen table
+- [x] Dining chair — `13-furniture/dining-chair.glb` — Upholstered or wooden dining chair
 - [ ] High chair — `13-furniture/high-chair.glb` — Baby feeding chair
 - [ ] Breakfast bar — `13-furniture/breakfast-bar.glb` — Raised counter with stools
 - [ ] Buffet cabinet — `13-furniture/buffet-cabinet.glb` — Dining room storage buffet
