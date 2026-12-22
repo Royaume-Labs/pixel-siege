@@ -19,3 +19,13 @@ Usage in a fresh sandbox:
 `Builder.box(name, group, x1..z2, mat, rot, origin)` (Blockbench absolute
 from/to + rotation around origin) and `audit()` (OBB SAT overlap test, coplanar
 detection, connected components).
+
+## Update 2026-12-22 05:00 UTC (env-slot-0)
+
+- `lodgekit.py` — shared helpers: `slope_box()` (rotated gable-roof slab),
+  `gable_bands()` (stepped gable boards kept just under the roof plane, width
+  `(ridge_y - y_top) / tan(pitch) - 0.12`), `window()` (4-pane framed window
+  with sill ledge, open shutters and battens; orient `n`/`s`/`w`/`e`).
+- `spec_ranger_hut.py` (217 cubes, 2604 tris) and `spec_hunting_lodge.py`
+  (416 cubes, 4992 tris) — reference specs for `02-buildings-residential-civic`.
+- Copy `lodgekit.py` next to `envbuild.py` in `/root` too.
