@@ -31,7 +31,7 @@ export function Minimap({ heading, walls, chests, enemies }) {
         />
         {walls.map((wall) => (
           <rect
-            key={`${wall.x}-${wall.y}`}
+            key={`${wall.x}-${wall.y}-${wall.width}-${wall.height}`}
             className="minimap__wall"
             {...wall}
           />
