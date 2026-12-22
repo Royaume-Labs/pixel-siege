@@ -4,7 +4,7 @@ Canonical production checklist of the modular character system of Pixel Siege
 3D. It is mirrored in the GitHub character production issue and follows
 `docs/character-production-rules.md`.
 
-Progress: **1 / 86 assets and 0 / 53 animations produced**, 35 / 962 checklist items ticked.
+Progress: **2 / 86 assets and 0 / 53 animations produced**, 40 / 962 checklist items ticked.
 
 A top-level item is ticked only when every applicable sub-item is ticked. A
 non-applicable sub-item is marked `N/A` with a justification, never ticked.
@@ -30,6 +30,11 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 > `character-equipment.js`, `asset-registry.js`). In-game FPS/TPS verification
 > stays open until an equipment runtime mounts models on the character rig.
 > See `docs/character-balaclava.md`.
+>
+> Status 2026-12-22: `face-mask` (section 2, slot `face`, mount `attach_head`)
+> delivered the same day: Blockbench source, `.glb`, textures, preview and slot
+> registration; FPS/TPS verification stays open for the same runtime reason.
+> See `docs/character-face-mask.md`.
 
 ### 1. Character foundation
 
@@ -75,11 +80,11 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
   - [x] Compatibility with the base head, helmets and glasses verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Tactical face mask** — `face-mask`
-  - [ ] Blockbench model created and editable source saved (`face-mask.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the head
-  - [ ] Compatibility with the base head, helmets and glasses verified (no clipping)
+  - [x] Blockbench model created and editable source saved (`face-mask.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the head
+  - [x] Compatibility with the base head, helmets and glasses verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Tactical goggles** — `tactical-goggles`
   - [ ] Blockbench model created and editable source saved (`tactical-goggles.bbmodel`)

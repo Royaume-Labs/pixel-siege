@@ -43,6 +43,16 @@ export const CHARACTER_EQUIPMENT = deepFreeze([
     variants: [],
     conflictsWith: [],
   },
+  {
+    id: 'face-mask',
+    assetId: 'CHARACTER_FACE_MASK',
+    slot: CHARACTER_SLOT_IDS.FACE,
+    attachPoint: 'attach_head',
+    model: 'models/character/face-mask.glb',
+    materials: ['fabric_olive', 'polymer_dark', 'mesh_dark'],
+    variants: [],
+    conflictsWith: [],
+  },
 ])
 
 const EQUIPMENT_BY_ID = new Map(
