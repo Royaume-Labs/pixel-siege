@@ -387,7 +387,7 @@ the detailed checklist of the weapon in a collapsible block.
 ## B. Compact machine guns
 
 - [ ] **6. Compact machine gun** — `compact-machine-gun` — Light machine gun with a high fire rate and a small magazine
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (123 cubes), 5 atlases, materials, folded bipod and carry handle, ejected brass casing on the fire clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips), rigged bbmodel companion, 256 preview, asset id and tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created
@@ -1033,6 +1033,17 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] In-game loading and tests validated
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Bubble projectiles verified
+
+## Deferred tasks (end of production)
+
+- [ ] Per-calibre ejected casings: every weapon family gets its own ammo
+      silhouette and texture (5,56 assault rifle casing, longer 7,62 battle rifle
+      casing, red and green brass-based shotgun shells, long necked sniper casing,
+      short straight SMG and pistol casings, 12,7 heavy casing), with adapted
+      ejection speed, spin and flight time (shotgun at the pump stroke, sniper at
+      the bolt cycle, one looping casing per fire cycle for the high fire rate
+      weapons, six revolver cases ejected on reload). Owner note of 22/12/2026: to
+      be done at the end of the arsenal, once the models are produced.
 
 ## Catalogue correspondence (owner's French list → English slug)
 

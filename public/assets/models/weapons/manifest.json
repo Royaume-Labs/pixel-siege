@@ -197,12 +197,12 @@
       "slug": "compact-machine-gun",
       "section": "B",
       "role": "Light machine gun with a high fire rate and a small magazine",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/compact-machine-gun.glb",
       "source": "public/assets/models/weapons/sources/compact-machine-gun.bbmodel",
       "textures": "public/assets/textures/weapons/compact-machine-gun/compact-machine-gun.png",
       "preview": "public/assets/models/weapons/previews/compact-machine-gun.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
