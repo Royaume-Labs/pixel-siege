@@ -43,7 +43,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
-| 07. ROCKS & TERRAIN FEATURES                    | 21   | 39    | 53.8%    |
+| 07. ROCKS & TERRAIN FEATURES                    | 25   | 39    | 64.1%    |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
@@ -531,10 +531,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Scree slope — `07-rocks-terrain/scree-slope.glb` — Loose stone slope piece for mountain bases
 - [x] Quarry stone block — `07-rocks-terrain/quarry-stone-block.glb` — Cut stone block for quarries and ruins
 - [x] Cave entrance — `07-rocks-terrain/cave-entrance.glb` — Rock opening leading into a cave
-- [ ] Stalagmite — `07-rocks-terrain/stalagmite.glb` — Cave floor rock spike
-- [ ] Stalactite — `07-rocks-terrain/stalactite.glb` — Cave ceiling hanging spike
-- [ ] Canyon wall segment — `07-rocks-terrain/canyon-wall-segment.glb` — Stratified red-rock canyon wall module
-- [ ] Sandstone mesa — `07-rocks-terrain/sandstone-mesa.glb` — Flat-topped sandstone mesa landmark for desert maps
+- [x] Stalagmite — `07-rocks-terrain/stalagmite.glb` — Cave floor rock spike
+- [x] Stalactite — `07-rocks-terrain/stalactite.glb` — Cave ceiling hanging spike
+- [x] Canyon wall segment — `07-rocks-terrain/canyon-wall-segment.glb` — Stratified red-rock canyon wall module
+- [x] Sandstone mesa — `07-rocks-terrain/sandstone-mesa.glb` — Flat-topped sandstone mesa landmark for desert maps
 
 ### Volcanic, snow and ice shapes
 
