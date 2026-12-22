@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 55   | 211   | 26.1%    |
+| 13. FURNITURE                                   | 59   | 211   | 28.0%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1186,13 +1186,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Vending machine — `13-furniture/vending-machine.glb` — Snack and drink vending machine
 - [x] Cash register — `13-furniture/cash-register.glb` — Shop cash register counter unit
 - [x] Office printer — `13-furniture/office-printer.glb` — Floor office printer
-- [ ] Piano — `13-furniture/piano.glb` — Upright piano with keyboard and stool
+- [x] Piano — `13-furniture/piano.glb` — Upright piano with keyboard and stool
 
 ### Bathroom (extension)
 
-- [ ] Bathroom vanity unit — `13-furniture/bathroom-vanity-unit.glb` — Sink with cabinet underneath
-- [ ] Double vanity unit — `13-furniture/double-vanity-unit.glb` — Two-basin vanity for large bathrooms
-- [ ] Pedestal sink — `13-furniture/pedestal-sink.glb` — Freestanding ceramic basin
+- [x] Bathroom vanity unit — `13-furniture/bathroom-vanity-unit.glb` — Sink with cabinet underneath
+- [x] Double vanity unit — `13-furniture/double-vanity-unit.glb` — Two-basin vanity for large bathrooms
+- [x] Pedestal sink — `13-furniture/pedestal-sink.glb` — Freestanding ceramic basin
 - [ ] Bidet — `13-furniture/bidet.glb` — Ceramic bidet next to the toilet
 - [ ] Wall-hung toilet — `13-furniture/wall-hung-toilet.glb` — Suspended toilet with concealed cistern
 - [ ] Toilet cistern — `13-furniture/toilet-cistern.glb` — High-level water tank

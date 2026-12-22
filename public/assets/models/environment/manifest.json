@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 910,
+  "completed": 914,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 55,
+      "done": 59,
       "total": 211
     },
     {
@@ -11136,7 +11136,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Office and decor",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/piano.glb",
       "source": "13-furniture/sources/piano.bbmodel",
       "preview": "previews/13-furniture/piano.png",
@@ -11148,7 +11148,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/bathroom-vanity-unit.glb",
       "source": "13-furniture/sources/bathroom-vanity-unit.bbmodel",
       "preview": "previews/13-furniture/bathroom-vanity-unit.png",
@@ -11160,7 +11160,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/double-vanity-unit.glb",
       "source": "13-furniture/sources/double-vanity-unit.bbmodel",
       "preview": "previews/13-furniture/double-vanity-unit.png",
@@ -11172,7 +11172,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/pedestal-sink.glb",
       "source": "13-furniture/sources/pedestal-sink.bbmodel",
       "preview": "previews/13-furniture/pedestal-sink.png",
