@@ -41,7 +41,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
-| 05. VEGETATION — TREES & SHRUBS                 | 24   | 41    | 58.5%    |
+| 05. VEGETATION — TREES & SHRUBS                 | 28   | 41    | 68.3%    |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
@@ -431,13 +431,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Baobab tree — `05-vegetation-trees/baobab-tree.glb` — Massive baobab trunk for arid maps
 - [x] Mangrove tree — `05-vegetation-trees/mangrove-tree.glb` — Stilt-rooted mangrove for swamps and coasts
 - [x] Olive tree — `05-vegetation-trees/olive-tree.glb` — Gnarled olive tree for Mediterranean maps
-- [ ] Eucalyptus tree — `05-vegetation-trees/eucalyptus-tree.glb` — Tall pale-bark eucalyptus for dry and arid maps
+- [x] Eucalyptus tree — `05-vegetation-trees/eucalyptus-tree.glb` — Tall pale-bark eucalyptus for dry and arid maps
 
 ### Dead and damaged trees
 
-- [ ] Dead tree — `05-vegetation-trees/dead-tree.glb` — Bare dead tree for blighted and winter maps
-- [ ] Burnt tree — `05-vegetation-trees/burnt-tree.glb` — Charred tree trunk for fire-damaged zones
-- [ ] Broken tree — `05-vegetation-trees/broken-tree.glb` — Split tree with hanging limb for storm damage
+- [x] Dead tree — `05-vegetation-trees/dead-tree.glb` — Bare dead tree for blighted and winter maps
+- [x] Burnt tree — `05-vegetation-trees/burnt-tree.glb` — Charred tree trunk for fire-damaged zones
+- [x] Broken tree — `05-vegetation-trees/broken-tree.glb` — Split tree with hanging limb for storm damage
 - [ ] Fallen tree trunk — `05-vegetation-trees/fallen-tree-trunk.glb` — Fallen trunk blocking paths and providing cover
 - [ ] Tree stump — `05-vegetation-trees/tree-stump.glb` — Cut tree stump for clearings and logging sites
 - [ ] Hollow stump — `05-vegetation-trees/hollow-stump.glb` — Hollow mossy stump for forest detail

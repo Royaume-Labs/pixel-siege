@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 306,
+  "completed": 310,
   "categories": [
     {
       "code": "01",
@@ -36,7 +36,7 @@
       "code": "05",
       "name": "VEGETATION — TREES & SHRUBS",
       "directory": "05-vegetation-trees",
-      "done": 24,
+      "done": 28,
       "total": 41
     },
     {
@@ -3672,7 +3672,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Tropical and arid trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/eucalyptus-tree.glb",
       "source": "05-vegetation-trees/sources/eucalyptus-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/eucalyptus-tree.png",
@@ -3684,7 +3684,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Dead and damaged trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/dead-tree.glb",
       "source": "05-vegetation-trees/sources/dead-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/dead-tree.png",
@@ -3696,7 +3696,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Dead and damaged trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/burnt-tree.glb",
       "source": "05-vegetation-trees/sources/burnt-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/burnt-tree.png",
@@ -3708,7 +3708,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Dead and damaged trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/broken-tree.glb",
       "source": "05-vegetation-trees/sources/broken-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/broken-tree.png",
