@@ -742,7 +742,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] World behaviour (fuse, smoke, flash, fire, stick) verified
 - [ ] **34. Flashbang** — `flashbang` — Thrown flashbang that blinds enemies near the impact
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (64 cubes, 6 groups), 5 atlases 128x128 (light titanium grey painted body, dark blued steel collar/head/cap, black polymer flash ports, dark rubber rib rings and knurl, brass pull pin and ring, cream label band, orange emissive hazard band, port slits, badge and primer dot), materials rules, M84-style stun canister with octagonal body, two rows of four flash ports with glowing centre slits, cream identification band and hazard badge, knurled steel collar, fuze head with emissive hazard band and striker post, screw-on base cap with hub (`magazine` group, kicked out and reseated on the fire and reload clips), hinged safety lever (spoon) plus brass pull pin and pull ring (`charging_handle` group, blown off on the fire clip and re-pinned on the reload, inspect and equip clips), throw driven by the weapon root track on the fire clip, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and tests delivered; no ejected casing (thrown grenade, N/A); nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created
