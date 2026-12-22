@@ -274,6 +274,14 @@ const WEAPONS = [
     sourceClips: ['fire'],
     scale: 0.05,
   },
+  {
+    slug: 'shrink-ray-cannon',
+    receiver: 'receiver_body',
+    glb: 'public/assets/models/weapons/shrink-ray-cannon.glb',
+    glbClips: ['fp_fire', 'tp_fire'],
+    sourceClips: ['fire'],
+    scale: 0.05,
+  },
 ]
 
 function readGlb(path) {

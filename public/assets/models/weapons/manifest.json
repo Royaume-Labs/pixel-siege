@@ -996,12 +996,12 @@
       "slug": "shrink-ray-cannon",
       "section": "J",
       "role": "Ray cannon that shrinks what it hits",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/shrink-ray-cannon.glb",
       "source": "public/assets/models/weapons/sources/shrink-ray-cannon.bbmodel",
       "textures": "public/assets/textures/weapons/shrink-ray-cannon/shrink-ray-cannon.png",
       "preview": "public/assets/models/weapons/previews/shrink-ray-cannon.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10

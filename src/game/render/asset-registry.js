@@ -59,6 +59,7 @@ export const ASSET_IDS = Object.freeze({
   WEAPON_SAUCE_LAUNCHER: 'WEAPON_SAUCE_LAUNCHER',
   WEAPON_CONFETTI_CANNON: 'WEAPON_CONFETTI_CANNON',
   WEAPON_FART_CANNON: 'WEAPON_FART_CANNON',
+  WEAPON_SHRINK_RAY_CANNON: 'WEAPON_SHRINK_RAY_CANNON',
   ENVIRONMENT_CRATE: 'ENVIRONMENT_CRATE',
   ENVIRONMENT_BARREL: 'ENVIRONMENT_BARREL',
 })
@@ -140,6 +141,7 @@ export const ASSET_PATHS = Object.freeze({
   [ASSET_IDS.WEAPON_SAUCE_LAUNCHER]: 'models/weapons/sauce-launcher.glb',
   [ASSET_IDS.WEAPON_CONFETTI_CANNON]: 'models/weapons/confetti-cannon.glb',
   [ASSET_IDS.WEAPON_FART_CANNON]: 'models/weapons/fart-cannon.glb',
+  [ASSET_IDS.WEAPON_SHRINK_RAY_CANNON]: 'models/weapons/shrink-ray-cannon.glb',
 })
 
 /**
