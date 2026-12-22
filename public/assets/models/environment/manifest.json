@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 566,
+  "completed": 570,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 104,
+      "done": 108,
       "total": 154
     },
     {
@@ -6840,7 +6840,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/grader.glb",
       "source": "10-vehicles-civilian/sources/grader.bbmodel",
       "preview": "previews/10-vehicles-civilian/grader.png",
@@ -6852,7 +6852,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/trencher.glb",
       "source": "10-vehicles-civilian/sources/trencher.bbmodel",
       "preview": "previews/10-vehicles-civilian/trencher.png",
@@ -6864,7 +6864,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/crawler-crane.glb",
       "source": "10-vehicles-civilian/sources/crawler-crane.bbmodel",
       "preview": "previews/10-vehicles-civilian/crawler-crane.png",
@@ -6876,7 +6876,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/mini-excavator.glb",
       "source": "10-vehicles-civilian/sources/mini-excavator.bbmodel",
       "preview": "previews/10-vehicles-civilian/mini-excavator.png",
