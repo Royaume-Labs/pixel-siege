@@ -6,9 +6,9 @@ const WEAPONS = [
     slug: 'assault-rifle',
     receiver: 'receiver_upper',
     glb: 'public/assets/models/weapons/assault-rifle.glb',
-    glbClips: ['fire', 'tp_fire'],
-    sourceClips: ['fire', 'tp_fire'],
-    scale: 1,
+    glbClips: ['fp_fire', 'tp_fire'],
+    sourceClips: ['fire'],
+    scale: 0.05,
   },
   {
     slug: 'battle-rifle',

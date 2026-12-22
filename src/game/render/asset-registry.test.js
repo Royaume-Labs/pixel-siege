@@ -58,6 +58,8 @@ describe('assault rifle weapon asset', () => {
 
   it('ships one glb with the root node, groups and material families', () => {
     expect(json.asset.version).toBe('2.0')
+    expect(json.asset.extras.weapon).toBe('assault-rifle')
+    expect(json.asset.extras.rigVersion).toBe(1)
     expect(json.nodes[0].name).toBe('assault-rifle')
     const names = json.nodes.map((node) => node.name)
     for (const group of [
@@ -72,28 +74,38 @@ describe('assault rifle weapon asset', () => {
     }
     expect(json.materials.map((m) => m.name).sort()).toEqual([
       'emissive',
+      'fabric_olive',
+      'glove_dark',
       'metal',
       'painted-metal',
       'polymer',
       'rubber',
     ])
+    expect(json.skins).toHaveLength(1)
+    expect(json.skins[0].joints).toHaveLength(78)
   })
 
-  it('embeds the animation clips and the atlas', () => {
-    expect(json.animations.map((a) => a.name)).toEqual([
+  it('embeds the first-person and third-person clips on the character rig', () => {
+    const clips = json.animations.map((a) => a.name)
+    for (const state of [
       'idle',
-      'equip',
-      'unequip',
+      'run',
+      'sprint',
+      'crouch',
+      'ads',
       'fire',
       'reload',
       'inspect',
-      'tp_idle',
-      'tp_equip',
-      'tp_unequip',
-      'tp_fire',
-      'tp_reload',
-    ])
-    expect(json.images).toHaveLength(1)
+      'equip',
+      'unequip',
+      'jump',
+      'fall',
+    ]) {
+      expect(clips).toContain(`fp_${state}`)
+      expect(clips).toContain(`tp_${state}`)
+    }
+    expect(clips).toHaveLength(24)
+    expect(json.images).toHaveLength(3)
     expect(json.images[0].mimeType).toBe('image/png')
     expect(json.samplers[0].magFilter).toBe(9728)
   })
