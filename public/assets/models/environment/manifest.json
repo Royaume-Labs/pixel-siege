@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 398,
+  "completed": 402,
   "categories": [
     {
       "code": "01",
@@ -57,7 +57,7 @@
       "code": "08",
       "name": "ANIMALS & BIRDS",
       "directory": "08-animals-birds",
-      "done": 4,
+      "done": 8,
       "total": 43
     },
     {
@@ -4788,7 +4788,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Birds",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/seagull.glb",
       "source": "08-animals-birds/sources/seagull.bbmodel",
       "preview": "previews/08-animals-birds/seagull.png",
@@ -4800,7 +4800,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Birds",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/sparrow.glb",
       "source": "08-animals-birds/sources/sparrow.bbmodel",
       "preview": "previews/08-animals-birds/sparrow.png",
@@ -4812,7 +4812,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Birds",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/hawk.glb",
       "source": "08-animals-birds/sources/hawk.bbmodel",
       "preview": "previews/08-animals-birds/hawk.png",
@@ -4824,7 +4824,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Birds",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/eagle.glb",
       "source": "08-animals-birds/sources/eagle.bbmodel",
       "preview": "previews/08-animals-birds/eagle.png",
