@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 286,
+  "completed": 290,
   "categories": [
     {
       "code": "01",
@@ -36,7 +36,7 @@
       "code": "05",
       "name": "VEGETATION — TREES & SHRUBS",
       "directory": "05-vegetation-trees",
-      "done": 4,
+      "done": 8,
       "total": 41
     },
     {
@@ -3432,7 +3432,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Temperate trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/beech-tree.glb",
       "source": "05-vegetation-trees/sources/beech-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/beech-tree.png",
@@ -3444,7 +3444,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Temperate trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/poplar-tree.glb",
       "source": "05-vegetation-trees/sources/poplar-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/poplar-tree.png",
@@ -3456,7 +3456,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Temperate trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/rowan-tree.glb",
       "source": "05-vegetation-trees/sources/rowan-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/rowan-tree.png",
@@ -3468,7 +3468,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Temperate trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/willow-tree.glb",
       "source": "05-vegetation-trees/sources/willow-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/willow-tree.png",

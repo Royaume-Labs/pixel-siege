@@ -41,7 +41,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
-| 05. VEGETATION — TREES & SHRUBS                 | 4    | 41    | 9.8%     |
+| 05. VEGETATION — TREES & SHRUBS                 | 8    | 41    | 19.5%    |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
@@ -405,10 +405,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Large oak tree — `05-vegetation-trees/large-oak-tree.glb` — Large landmark oak for map focal points
 - [x] Birch tree — `05-vegetation-trees/birch-tree.glb` — Slender white-bark birch for mixed forests
 - [x] Maple tree — `05-vegetation-trees/maple-tree.glb` — Broad maple with autumn-ready crown
-- [ ] Beech tree — `05-vegetation-trees/beech-tree.glb` — Dense-crowned beech for temperate forests
-- [ ] Poplar tree — `05-vegetation-trees/poplar-tree.glb` — Tall narrow poplar for roadsides
-- [ ] Rowan tree — `05-vegetation-trees/rowan-tree.glb` — Small mountain rowan with berry clusters
-- [ ] Willow tree — `05-vegetation-trees/willow-tree.glb` — Drooping willow beside rivers and ponds
+- [x] Beech tree — `05-vegetation-trees/beech-tree.glb` — Dense-crowned beech for temperate forests
+- [x] Poplar tree — `05-vegetation-trees/poplar-tree.glb` — Tall narrow poplar for roadsides
+- [x] Rowan tree — `05-vegetation-trees/rowan-tree.glb` — Small mountain rowan with berry clusters
+- [x] Willow tree — `05-vegetation-trees/willow-tree.glb` — Drooping willow beside rivers and ponds
 - [ ] Apple tree — `05-vegetation-trees/apple-tree.glb` — Small orchard apple tree
 - [ ] Young tree sapling — `05-vegetation-trees/young-tree-sapling.glb` — Young sapling for regrowth and parks
 - [ ] Cherry tree — `05-vegetation-trees/cherry-tree.glb` — Flowering cherry blossom tree for parks and gardens
