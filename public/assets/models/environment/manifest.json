@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 186,
+  "completed": 190,
   "categories": [
     {
       "code": "01",
@@ -22,7 +22,7 @@
       "code": "03",
       "name": "BUILDINGS — INDUSTRIAL & MILITARY",
       "directory": "03-buildings-industrial-military",
-      "done": 47,
+      "done": 51,
       "total": 51
     },
     {
@@ -2232,7 +2232,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Military",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/field-command-post.glb",
       "source": "03-buildings-industrial-military/sources/field-command-post.bbmodel",
       "preview": "previews/03-buildings-industrial-military/field-command-post.png",
@@ -2244,7 +2244,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Military",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/airfield-hangar.glb",
       "source": "03-buildings-industrial-military/sources/airfield-hangar.bbmodel",
       "preview": "previews/03-buildings-industrial-military/airfield-hangar.png",
@@ -2256,7 +2256,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Military",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/airfield-tower.glb",
       "source": "03-buildings-industrial-military/sources/airfield-tower.bbmodel",
       "preview": "previews/03-buildings-industrial-military/airfield-tower.png",
@@ -2268,7 +2268,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Military",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/helipad.glb",
       "source": "03-buildings-industrial-military/sources/helipad.bbmodel",
       "preview": "previews/03-buildings-industrial-military/helipad.png",

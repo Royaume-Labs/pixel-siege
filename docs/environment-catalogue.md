@@ -39,7 +39,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
-| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 47   | 51    | 92.2%    |
+| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
@@ -277,10 +277,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Military hospital — `03-buildings-industrial-military/military-hospital.glb` — Field hospital building with marked roof
 - [x] Radar station — `03-buildings-industrial-military/radar-station.glb` — Radar station building with rotating antenna
 - [x] Military fuel depot — `03-buildings-industrial-military/military-fuel-depot.glb` — Protected fuel storage and pump station
-- [ ] Field command post — `03-buildings-industrial-military/field-command-post.glb` — Camouflaged command post structure
-- [ ] Airfield hangar — `03-buildings-industrial-military/airfield-hangar.glb` — Military airfield hangar with blast doors
-- [ ] Airfield tower — `03-buildings-industrial-military/airfield-tower.glb` — Military air traffic control tower
-- [ ] Helipad — `03-buildings-industrial-military/helipad.glb` — Military base helipad with marked landing circle
+- [x] Field command post — `03-buildings-industrial-military/field-command-post.glb` — Camouflaged command post structure
+- [x] Airfield hangar — `03-buildings-industrial-military/airfield-hangar.glb` — Military airfield hangar with blast doors
+- [x] Airfield tower — `03-buildings-industrial-military/airfield-tower.glb` — Military air traffic control tower
+- [x] Helipad — `03-buildings-industrial-military/helipad.glb` — Military base helipad with marked landing circle
 
 ## 04. INTERIORS
 
