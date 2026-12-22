@@ -14,7 +14,7 @@
 - Scope: environmental 3D assets only — no weapons, no character models
 - Export format: GLB (`.glb`), source format: Blockbench (`.bbmodel`)
 - Preview format: PNG, 256×256 px
-- Entries: 2807 environmental models in 33 categories
+- Entries: 2886 environmental models in 36 categories
 - Target directory: `public/assets/models/environment/` (see
   `docs/asset-pipeline.md`)
 - File naming:
@@ -70,6 +70,9 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
+| 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
+| 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
+| 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
 
 ## Production notes
 
@@ -3883,3 +3886,118 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [ ] Mission control room shell — `35-industrial-military-extras/mission-control-room-shell.glb` — consoles room shell for mission control interiors
 - [ ] Mission control console — `35-industrial-military-extras/mission-control-console.glb` — row of control desks for mission control rooms
 - [ ] Giant wall screen — `35-industrial-military-extras/giant-wall-screen.glb` — giant wall display screen for mission control rooms
+
+## 36. VEHICLE WRECKS & ABANDONED ZONES
+
+### Abandoned vehicles
+
+- [ ] Abandoned rusted sedan — `36-vehicle-wrecks-abandoned/abandoned-rusted-sedan.glb` — rusted sedan left on flat tyres for abandoned zones
+- [ ] Abandoned stripped pickup — `36-vehicle-wrecks-abandoned/abandoned-stripped-pickup.glb` — pickup missing wheels and panels for wasteland yards
+- [ ] Abandoned delivery van — `36-vehicle-wrecks-abandoned/abandoned-delivery-van.glb` — forgotten van with open rear doors for derelict streets
+- [ ] Abandoned cargo truck — `36-vehicle-wrecks-abandoned/abandoned-cargo-truck.glb` — dusty freight truck left on a deserted road
+- [ ] Abandoned semi trailer — `36-vehicle-wrecks-abandoned/abandoned-semi-trailer.glb` — detached trailer left behind for truck graveyards
+- [ ] Abandoned coach — `36-vehicle-wrecks-abandoned/abandoned-coach.glb` — empty coach with broken windows for deserted highways
+- [ ] Abandoned car on blocks — `36-vehicle-wrecks-abandoned/abandoned-car-on-blocks.glb` — wheelless car resting on blocks for derelict lots
+- [ ] Overgrown car wreck — `36-vehicle-wrecks-abandoned/overgrown-car-wreck.glb` — car swallowed by weeds for long-abandoned areas
+
+### Burning wrecks
+
+- [ ] Burning sedan wreck — `36-vehicle-wrecks-abandoned/burning-sedan-wreck.glb` — sedan on fire for fresh combat or riot scenes
+- [ ] Burning van wreck — `36-vehicle-wrecks-abandoned/burning-van-wreck.glb` — van on fire blocking a street
+- [ ] Burning truck wreck — `36-vehicle-wrecks-abandoned/burning-truck-wreck.glb` — freight truck with flaming cab and cargo
+- [ ] Burning bus wreck — `36-vehicle-wrecks-abandoned/burning-bus-wreck.glb` — bus on fire as a large street obstacle
+- [ ] Burning military truck wreck — `36-vehicle-wrecks-abandoned/burning-military-truck-wreck.glb` — army truck on fire after an ambush
+- [ ] Smouldering car hulk — `36-vehicle-wrecks-abandoned/smouldering-car-hulk.glb` — burnt-out car with embers for the aftermath of a fire
+
+### Exploded wrecks
+
+- [ ] Exploded sedan shell — `36-vehicle-wrecks-abandoned/exploded-sedan-shell.glb` — car torn open by a blast for bombed streets
+- [ ] Exploded SUV shell — `36-vehicle-wrecks-abandoned/exploded-suv-shell.glb` — blown-apart off-road car for combat zones
+- [ ] Exploded truck cab — `36-vehicle-wrecks-abandoned/exploded-truck-cab.glb` — split truck cab after a direct hit
+- [ ] Exploded tanker wreck — `36-vehicle-wrecks-abandoned/exploded-tanker-wreck.glb` — ruptured fuel tanker for large blast sites
+- [ ] Exploded military truck wreck — `36-vehicle-wrecks-abandoned/exploded-military-truck-wreck.glb` — army transport destroyed by a mine
+- [ ] Flipped exploded car — `36-vehicle-wrecks-abandoned/flipped-exploded-car.glb` — car thrown on its roof by an explosion
+
+### Scattered vehicle parts
+
+- [ ] Torn-off car door — `36-vehicle-wrecks-abandoned/torn-off-car-door.glb` — loose door lying on the road
+- [ ] Torn-off car hood — `36-vehicle-wrecks-abandoned/torn-off-car-hood.glb` — bent hood thrown clear of a wreck
+- [ ] Torn-off bumper — `36-vehicle-wrecks-abandoned/torn-off-bumper.glb` — broken bumper on the asphalt
+- [ ] Detached vehicle wheel — `36-vehicle-wrecks-abandoned/detached-vehicle-wheel.glb` — single wheel lying near a wreck
+- [ ] Burnt tyre remains — `36-vehicle-wrecks-abandoned/burnt-tyre-remains.glb` — charred tyre with exposed wire
+- [ ] Ripped-out car seat — `36-vehicle-wrecks-abandoned/ripped-out-car-seat.glb` — seat thrown out of a destroyed cabin
+- [ ] Loose engine block — `36-vehicle-wrecks-abandoned/loose-engine-block.glb` — engine block torn from a chassis
+- [ ] Broken axle with wheel — `36-vehicle-wrecks-abandoned/broken-axle-with-wheel.glb` — snapped axle for blast sites
+- [ ] Detached truck wheel pair — `36-vehicle-wrecks-abandoned/detached-truck-wheel-pair.glb` — twin truck wheels torn from an axle
+- [ ] Vehicle metal fragment scatter — `36-vehicle-wrecks-abandoned/vehicle-metal-fragment-scatter.glb` — small twisted metal pieces spread around an explosion
+- [ ] Vehicle glass shard scatter — `36-vehicle-wrecks-abandoned/vehicle-glass-shard-scatter.glb` — broken auto glass covering the ground
+- [ ] Spilled truck cargo — `36-vehicle-wrecks-abandoned/spilled-truck-cargo.glb` — crates and boxes fallen from a wrecked truck
+- [ ] Vehicle fuel fire patch — `36-vehicle-wrecks-abandoned/vehicle-fuel-fire-patch.glb` — burning puddle of leaked fuel
+- [ ] Vehicle scorch mark decal — `36-vehicle-wrecks-abandoned/vehicle-scorch-mark-decal.glb` — blackened ground under a burnt vehicle
+
+### Zone set pieces
+
+- [ ] Highway pile-up — `36-vehicle-wrecks-abandoned/highway-pile-up.glb` — cluster of crashed cars blocking a road
+- [ ] Wreck barricade — `36-vehicle-wrecks-abandoned/wreck-barricade.glb` — stacked wrecks used as a makeshift roadblock
+- [ ] Ambushed convoy segment — `36-vehicle-wrecks-abandoned/ambushed-convoy-segment.glb` — line of destroyed trucks for ambush scenes
+
+## 37. CRIME SCENES & FORENSICS
+
+### Shot-up vehicles
+
+- [ ] Bullet-riddled sedan — `37-crime-scenes-forensics/bullet-riddled-sedan.glb` — sedan covered in bullet holes with shattered glass
+- [ ] Bullet-riddled SUV — `37-crime-scenes-forensics/bullet-riddled-suv.glb` — off-road car shot up after an ambush
+- [ ] Bullet-riddled van — `37-crime-scenes-forensics/bullet-riddled-van.glb` — van pierced along its side panels
+- [ ] Bullet-riddled police car — `37-crime-scenes-forensics/bullet-riddled-police-car.glb` — patrol car shot up with broken light bar
+- [ ] Bullet-riddled truck cab — `37-crime-scenes-forensics/bullet-riddled-truck-cab.glb` — truck cab with holed windscreen and doors
+- [ ] Sealed car with slumped driver — `37-crime-scenes-forensics/sealed-car-with-slumped-driver.glb` — taped-off car with a victim slumped over the wheel and blood stains
+- [ ] Sealed car with passenger victim — `37-crime-scenes-forensics/sealed-car-with-passenger-victim.glb` — taped-off car with a body in the passenger seat
+
+### Victims and traces
+
+- [ ] Covered body under sheet — `37-crime-scenes-forensics/covered-body-under-sheet.glb` — sheet-covered victim on the ground
+- [ ] Zipped body bag — `37-crime-scenes-forensics/zipped-body-bag.glb` — closed body bag awaiting transport
+- [ ] Chalk body outline — `37-crime-scenes-forensics/chalk-body-outline.glb` — chalk outline marking where a victim lay
+- [ ] Blood pool decal — `37-crime-scenes-forensics/blood-pool-decal.glb` — dark pool of blood on the ground
+- [ ] Blood splatter decal — `37-crime-scenes-forensics/blood-splatter-decal.glb` — splatter for walls and vehicle panels
+- [ ] Blood drag trail — `37-crime-scenes-forensics/blood-drag-trail.glb` — smeared trail leading away from a scene
+- [ ] Bullet casing scatter — `37-crime-scenes-forensics/bullet-casing-scatter.glb` — spent casings around a shooting
+- [ ] Bullet hole decal cluster — `37-crime-scenes-forensics/bullet-hole-decal-cluster.glb` — bullet impacts for walls and doors
+
+### Forensic equipment
+
+- [ ] Police tape line — `37-crime-scenes-forensics/police-tape-line.glb` — stretched cordon tape on posts
+- [ ] Forensic evidence markers — `37-crime-scenes-forensics/forensic-evidence-markers.glb` — numbered markers placed beside clues
+- [ ] Forensic tent — `37-crime-scenes-forensics/forensic-tent.glb` — white tent shielding a victim
+- [ ] Forensic privacy screen — `37-crime-scenes-forensics/forensic-privacy-screen.glb` — folding screen hiding a scene from view
+- [ ] Forensic field case — `37-crime-scenes-forensics/forensic-field-case.glb` — open kit with swabs and bags
+- [ ] Forensic evidence table — `37-crime-scenes-forensics/forensic-evidence-table.glb` — folding table with sealed evidence bags
+- [ ] Forensic camera tripod — `37-crime-scenes-forensics/forensic-camera-tripod.glb` — scene photography camera on a tripod
+- [ ] Forensic floodlight — `37-crime-scenes-forensics/forensic-floodlight.glb` — portable work light for night investigations
+- [ ] Forensic stretcher — `37-crime-scenes-forensics/forensic-stretcher.glb` — wheeled stretcher for body removal
+- [ ] Coroner van — `37-crime-scenes-forensics/coroner-van.glb` — dark transport van for the morgue
+- [ ] Forensic lab van — `37-crime-scenes-forensics/forensic-lab-van.glb` — investigation team van with open rear doors
+
+## 38. NIGHTLIFE & STRIP CLUBS
+
+### Exterior
+
+- [ ] Strip club building — `38-nightlife-strip-clubs/strip-club-building.glb` — windowless street club with a neon frontage
+- [ ] Strip club neon sign — `38-nightlife-strip-clubs/strip-club-neon-sign.glb` — large neon roof sign for night streets
+- [ ] Strip club entrance canopy — `38-nightlife-strip-clubs/strip-club-entrance-canopy.glb` — awning and double doors for the front
+- [ ] Strip club pylon sign — `38-nightlife-strip-clubs/strip-club-pylon-sign.glb` — roadside sign on a tall post
+- [ ] Strip club bouncer podium — `38-nightlife-strip-clubs/strip-club-bouncer-podium.glb` — door staff stand by the entrance
+- [ ] Strip club queue rope — `38-nightlife-strip-clubs/strip-club-queue-rope.glb` — velvet rope posts for the queue
+
+### Interior
+
+- [ ] Strip club pole stage — `38-nightlife-strip-clubs/strip-club-pole-stage.glb` — raised stage with a dance pole
+- [ ] Strip club runway stage — `38-nightlife-strip-clubs/strip-club-runway-stage.glb` — long catwalk stage with two poles
+- [ ] Strip club bar counter — `38-nightlife-strip-clubs/strip-club-bar-counter.glb` — back-lit bar for the club floor
+- [ ] Strip club VIP booth — `38-nightlife-strip-clubs/strip-club-vip-booth.glb` — curved sofa booth with low table
+- [ ] Strip club private room shell — `38-nightlife-strip-clubs/strip-club-private-room-shell.glb` — small curtained room shell
+- [ ] Strip club DJ booth — `38-nightlife-strip-clubs/strip-club-dj-booth.glb` — raised booth with decks
+- [ ] Strip club stage curtain — `38-nightlife-strip-clubs/strip-club-stage-curtain.glb` — heavy curtain backing the stage
+- [ ] Strip club light rig — `38-nightlife-strip-clubs/strip-club-light-rig.glb` — coloured spot truss above the stage
+- [ ] Strip club tip bucket — `38-nightlife-strip-clubs/strip-club-tip-bucket.glb` — stage-side bucket with banknotes
+- [ ] Strip club dressing mirror — `38-nightlife-strip-clubs/strip-club-dressing-mirror.glb` — lit make-up table for the backstage
