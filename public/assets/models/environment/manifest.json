@@ -2,13 +2,13 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 770,
-  "completed": 60,
+  "completed": 61,
   "categories": [
     {
       "code": "01",
       "name": "MODULAR ARCHITECTURE",
       "directory": "01-modular-architecture",
-      "done": 57,
+      "done": 58,
       "total": 66
     },
     {
@@ -822,7 +822,7 @@
       "category": "MODULAR ARCHITECTURE",
       "categoryCode": "01",
       "subcategory": "Doors and windows",
-      "status": "todo",
+      "status": "done",
       "model": "01-modular-architecture/exterior-wooden-door.glb",
       "source": "01-modular-architecture/sources/exterior-wooden-door.bbmodel",
       "preview": "previews/01-modular-architecture/exterior-wooden-door.png",

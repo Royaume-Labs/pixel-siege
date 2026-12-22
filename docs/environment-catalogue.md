@@ -34,7 +34,7 @@ the tracking issue shows it next to the preview, the name and the status.
 
 | Category                               | Done | Total | Progress |
 | -------------------------------------- | ---- | ----- | -------- |
-| 01. MODULAR ARCHITECTURE               | 57   | 66    | 86.4%    |
+| 01. MODULAR ARCHITECTURE               | 58   | 66    | 87.9%    |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 51    | 0.0%     |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 51    | 0.0%     |
 | 04. INTERIORS                          | 0    | 42    | 0.0%     |
@@ -133,7 +133,7 @@ the tracking issue shows it next to the preview, the name and the status.
 
 - [x] Door frame module — `01-modular-architecture/door-frame-module.glb` — Freestanding door frame module
 - [x] Interior door leaf — `01-modular-architecture/interior-door-leaf.glb` — Standard interior door panel
-- [ ] Exterior wooden door — `01-modular-architecture/exterior-wooden-door.glb` — Reinforced exterior timber door
+- [x] Exterior wooden door — `01-modular-architecture/exterior-wooden-door.glb` — Reinforced exterior timber door
 - [ ] Metal door — `01-modular-architecture/metal-door.glb` — Industrial steel door panel
 - [ ] Double door module — `01-modular-architecture/double-door-module.glb` — Paired door leaves for wide openings
 - [ ] Window frame module — `01-modular-architecture/window-frame-module.glb` — Standalone window frame module
