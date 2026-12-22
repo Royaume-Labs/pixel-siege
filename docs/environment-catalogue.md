@@ -36,7 +36,7 @@ feeds the GitHub task counter.
 
 | Category                               | Done | Total | Progress |
 | -------------------------------------- | ---- | ----- | -------- |
-| 01. MODULAR ARCHITECTURE               | 62   | 66    | 93.9%    |
+| 01. MODULAR ARCHITECTURE               | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 51    | 0.0%     |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 51    | 0.0%     |
 | 04. INTERIORS                          | 0    | 42    | 0.0%     |
@@ -140,10 +140,10 @@ feeds the GitHub task counter.
 - [x] Double door module — `01-modular-architecture/double-door-module.glb` — Paired door leaves for wide openings
 - [x] Window frame module — `01-modular-architecture/window-frame-module.glb` — Standalone window frame module
 - [x] Sash window — `01-modular-architecture/sash-window.glb` — Glazed sash window with frame
-- [ ] Window shutter module — `01-modular-architecture/window-shutter-module.glb` — Exterior wooden window shutters
-- [ ] Steel roller shutter — `01-modular-architecture/steel-roller-shutter.glb` — Shopfront and garage roller shutter
-- [ ] Balcony module — `01-modular-architecture/balcony-module.glb` — Small projecting balcony with railing
-- [ ] Awning module — `01-modular-architecture/awning-module.glb` — Fabric awning over doors and shop windows
+- [x] Window shutter module — `01-modular-architecture/window-shutter-module.glb` — Exterior wooden window shutters
+- [x] Steel roller shutter — `01-modular-architecture/steel-roller-shutter.glb` — Shopfront and garage roller shutter
+- [x] Balcony module — `01-modular-architecture/balcony-module.glb` — Small projecting balcony with railing
+- [x] Awning module — `01-modular-architecture/awning-module.glb` — Fabric awning over doors and shop windows
 
 ## 02. BUILDINGS — RESIDENTIAL & CIVIC
 
