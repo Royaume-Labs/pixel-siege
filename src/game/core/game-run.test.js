@@ -1,6 +1,5 @@
 import {
   afterAll,
-  afterEach,
   beforeAll,
   describe,
   expect,
@@ -11,6 +10,7 @@ import { GAME_STATES, PLAYER_VIEWS } from './constants.js'
 import { Game } from './game.js'
 import { SceneManager } from '../render/scene-manager.js'
 import { CameraManager } from '../render/camera-manager.js'
+import { CHARACTER_REGIONS } from '../render/character-rig.js'
 import { createCharacterModelFactory } from '../render/character-test-helper.js'
 
 let pipeline
@@ -46,12 +46,16 @@ describe('Game player runtime', () => {
     expect(game.renderer).toBeNull()
     expect(game.cameraManager).toBeNull()
     expect(game.characterView).toBeNull()
+    expect(game.weaponView).toBeNull()
 
     game.startRun()
     expect(game.player).not.toBeNull()
     expect(game.movementSystem).not.toBeNull()
     expect(game.cameraController).toBeNull()
     expect(game.characterView).toBeNull()
+    expect(game.weaponView).toBeNull()
+    expect(() => game.update(0.016)).not.toThrow()
+    expect(() => game.playWeaponAction('fire')).not.toThrow()
     expect(() => game.render()).not.toThrow()
   })
 
@@ -65,11 +69,14 @@ describe('Game player runtime', () => {
     expect(game.cameraController).not.toBeNull()
     expect(game.characterView).not.toBeNull()
     expect(sceneManager.has(game.characterView.group)).toBe(true)
+    expect(game.weaponView).not.toBeNull()
+    expect(sceneManager.has(game.weaponView.group)).toBe(true)
 
     game.endRun()
     expect(game.state).toBe(GAME_STATES.END)
     expect(game.player).toBeNull()
     expect(game.characterView).toBeNull()
+    expect(game.weaponView).toBeNull()
     expect(sceneManager.children).toHaveLength(0)
   })
 
@@ -87,6 +94,62 @@ describe('Game player runtime', () => {
     expect(names).toContain('character-base-torso')
     expect(names).toContain('head')
     expect(names).toContain('hand_right')
+  })
+
+  it('loads the assault rifle weapon view and hides the character arms', async () => {
+    const { game, sceneManager } = createRenderingGame()
+    game.startRun()
+    await Promise.all([game.characterReady, game.weaponReady])
+
+    expect(game.weaponLoadError).toBeNull()
+    expect(game.weaponView.loaded).toBe(true)
+    expect(game.weaponView.modelId).toBe('WEAPON_ASSAULT_RIFLE')
+    expect(sceneManager.has(game.weaponView.group)).toBe(true)
+    expect(game.characterView.armsVisible).toBe(false)
+
+    game.update(0.016)
+    for (const rig of [
+      game.characterView.firstPerson,
+      game.characterView.thirdPerson,
+    ]) {
+      expect(rig.isRegionVisible(CHARACTER_REGIONS.ARMS)).toBe(false)
+      expect(rig.isRegionVisible(CHARACTER_REGIONS.HANDS)).toBe(false)
+      expect(rig.isRegionVisible(CHARACTER_REGIONS.LEGS)).toBe(true)
+    }
+    const names = []
+    sceneManager.scene.traverse((node) => {
+      names.push(node.name)
+    })
+    expect(names).toContain('character-base-arms')
+    expect(names).toContain('assault-rifle_receiver')
+  })
+
+  it('drives the weapon view from the player state and weapon actions', async () => {
+    const { game } = createRenderingGame()
+    game.startRun()
+    await Promise.all([game.characterReady, game.weaponReady])
+
+    game.update(0.016)
+    expect(game.weaponView.state).toBe('idle')
+    expect(game.weaponView.thirdPerson.isPlayingClip('tp_idle')).toBe(true)
+
+    game.player.moveIntent = { x: 0, z: -1 }
+    game.update(0.05)
+    expect(game.weaponView.state).toBe('run')
+    expect(game.weaponView.thirdPerson.isPlayingClip('tp_run')).toBe(true)
+
+    game.weaponState.aiming = true
+    game.update(0.016)
+    expect(game.weaponView.state).toBe('ads')
+    game.weaponState.aiming = false
+
+    game.playWeaponAction('reload')
+    expect(game.weaponView.thirdPerson.isPlayingClip('tp_reload')).toBe(true)
+    expect(game.weaponView.firstPerson.isPlayingClip('fp_reload')).toBe(true)
+
+    game.pause()
+    game.update(0.016)
+    expect(game.weaponView.thirdPerson.isPlayingClip('tp_reload')).toBe(true)
   })
 
   it('updates the player, the camera and the character view while playing', async () => {

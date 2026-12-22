@@ -112,9 +112,11 @@ function applyFirstPersonArms(rig) {
   rig.setBoneRotation('arm_lower_right', FPS_ARM_LOWER_PITCH)
 }
 
-function applyPose(rig, player, firstPerson, rollAngle) {
+function applyPose(rig, player, firstPerson, rollAngle, armsVisible) {
   rig.resetPose()
   rig.setRegionVisible(CHARACTER_REGIONS.HEAD, !firstPerson)
+  rig.setRegionVisible(CHARACTER_REGIONS.ARMS, armsVisible)
+  rig.setRegionVisible(CHARACTER_REGIONS.HANDS, armsVisible)
 
   switch (player.posture) {
     case PLAYER_POSTURES.CROUCHED:
@@ -173,6 +175,7 @@ export class PlayerCharacterView {
     this.loading = null
     this.disposed = false
     this.rollAngle = 0
+    this.armsVisible = true
   }
 
   /**
@@ -245,11 +248,23 @@ export class PlayerCharacterView {
       this.rollAngle = 0
     }
 
-    applyPose(fps, player, true, this.rollAngle)
-    applyPose(tps, player, false, this.rollAngle)
+    applyPose(fps, player, true, this.rollAngle, this.armsVisible)
+    applyPose(tps, player, false, this.rollAngle, this.armsVisible)
 
     fps.update(dt)
     tps.update(dt)
+  }
+
+  /**
+   * Show or hide the character own arms and hands. The rigged weapon view
+   * ships its own arms and hands meshes driven by the weapon clips, so a
+   * loaded weapon hides this view's arms to avoid doubled limbs.
+   *
+   * @param {boolean} visible
+   */
+  setArmsVisible(visible) {
+    this.#assertNotDisposed()
+    this.armsVisible = Boolean(visible)
   }
 
   /**

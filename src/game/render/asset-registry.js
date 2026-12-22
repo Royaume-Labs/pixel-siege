@@ -52,6 +52,29 @@ export const DEFAULT_ASSET_BASE_PATH = '/assets/'
  */
 export const ASSET_PATHS = Object.freeze({
   [ASSET_IDS.CHARACTER_BASE]: 'models/character/character-base.glb',
+  [ASSET_IDS.WEAPON_ASSAULT_RIFLE]: 'models/weapons/assault-rifle.glb',
+  [ASSET_IDS.WEAPON_HEAVY_ASSAULT_RIFLE]:
+    'models/weapons/heavy-assault-rifle.glb',
+  [ASSET_IDS.WEAPON_BURST_RIFLE]: 'models/weapons/burst-rifle.glb',
+  [ASSET_IDS.WEAPON_BATTLE_RIFLE]: 'models/weapons/battle-rifle.glb',
+  [ASSET_IDS.WEAPON_TACTICAL_CARBINE]: 'models/weapons/tactical-carbine.glb',
+  [ASSET_IDS.WEAPON_COMPACT_MACHINE_GUN]:
+    'models/weapons/compact-machine-gun.glb',
+  [ASSET_IDS.WEAPON_HIGH_CAPACITY_MACHINE_GUN]:
+    'models/weapons/high-capacity-machine-gun.glb',
+  [ASSET_IDS.WEAPON_SUPPRESSED_MACHINE_GUN]:
+    'models/weapons/suppressed-machine-gun.glb',
+  [ASSET_IDS.WEAPON_SHOTGUN]: 'models/weapons/shotgun.glb',
+  [ASSET_IDS.WEAPON_DOUBLE_BARREL_SHOTGUN]:
+    'models/weapons/double-barrel-shotgun.glb',
+  [ASSET_IDS.WEAPON_SEMI_AUTOMATIC_SHOTGUN]:
+    'models/weapons/semi-automatic-shotgun.glb',
+  [ASSET_IDS.WEAPON_AUTOMATIC_SHOTGUN]: 'models/weapons/automatic-shotgun.glb',
+  [ASSET_IDS.WEAPON_SEMI_AUTOMATIC_SNIPER_RIFLE]:
+    'models/weapons/semi-automatic-sniper-rifle.glb',
+  [ASSET_IDS.WEAPON_BOLT_ACTION_RIFLE]: 'models/weapons/bolt-action-rifle.glb',
+  [ASSET_IDS.WEAPON_ANTI_MATERIEL_RIFLE]:
+    'models/weapons/anti-materiel-rifle.glb',
 })
 
 /**

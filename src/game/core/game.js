@@ -12,6 +12,17 @@ import { ModelFactory } from '../render/model-factory.js'
 import { ModelLoader } from '../render/model-loader.js'
 import { Renderer } from '../render/renderer.js'
 import { SceneManager } from '../render/scene-manager.js'
+import { PlayerWeaponView } from '../render/weapon-view.js'
+
+/**
+ * Default weapon runtime flags read by the weapon animation resolver. No
+ * combat runtime exists yet: the game owns this object so a future weapon
+ * system can set `action`, `aiming` and `sprinting` without touching the
+ * rendering layer.
+ */
+function createWeaponState() {
+  return { action: null, aiming: false, sprinting: false }
+}
 
 /**
  * State machine transitions of the game. Each transition method only runs
@@ -118,6 +129,10 @@ export class Game {
     this.characterView = null
     this.characterReady = null
     this.characterLoadError = null
+    this.weaponView = null
+    this.weaponReady = null
+    this.weaponLoadError = null
+    this.weaponState = createWeaponState()
   }
 
   /**
@@ -167,6 +182,20 @@ export class Game {
     this.movementSystem?.update(dt)
     this.cameraController?.update(dt)
     this.characterView?.update(dt, this.player)
+    this.weaponView?.update(dt, this.player, this.weaponState)
+  }
+
+  /**
+   * Trigger a one-shot weapon animation action (`fire`, `reload`, `inspect`,
+   * `equip`, `unequip`) on the equipped weapon representations. No-op until
+   * the weapon view is loaded.
+   *
+   * @param {string} action One of `WEAPON_ANIMATION_ACTIONS`.
+   */
+  playWeaponAction(action) {
+    this.#assertNotDisposed()
+    if (!this.weaponView || !this.weaponView.loaded) return
+    this.weaponView.playAction(action)
   }
 
   /**
@@ -255,6 +284,7 @@ export class Game {
           cameraManager: this.cameraManager,
         })
       : null
+    this.weaponState = createWeaponState()
     if (this.modelFactory && this.sceneManager) {
       const view = new PlayerCharacterView({ modelFactory: this.modelFactory })
       this.characterView = view
@@ -262,10 +292,29 @@ export class Game {
       this.characterReady = view.load().catch((error) => {
         this.characterLoadError = error
       })
+      const weaponView = new PlayerWeaponView({
+        modelFactory: this.modelFactory,
+      })
+      this.weaponView = weaponView
+      this.sceneManager.add(weaponView.group)
+      this.weaponReady = weaponView
+        .load()
+        .then(() => {
+          if (this.weaponView !== weaponView || !weaponView.loaded) return
+          view.setArmsVisible(false)
+        })
+        .catch((error) => {
+          this.weaponLoadError = error
+        })
     }
   }
 
   #teardownRun() {
+    this.weaponView?.dispose()
+    this.weaponView = null
+    this.weaponReady = null
+    this.weaponLoadError = null
+    this.weaponState = createWeaponState()
     this.characterView?.dispose()
     this.characterView = null
     this.characterReady = null

@@ -310,6 +310,33 @@ describe('PlayerCharacterView', () => {
     expect(view.thirdPerson.getBone('root').rotation.x).toBeCloseTo(0)
   })
 
+  it('hides its own arms and hands while a rigged weapon view is loaded', async () => {
+    const player = createPlayer()
+    const { view } = await createView(player)
+    view.update(0.016, player)
+    expect(view.firstPerson.isRegionVisible(CHARACTER_REGIONS.ARMS)).toBe(true)
+    expect(view.thirdPerson.isRegionVisible(CHARACTER_REGIONS.HANDS)).toBe(true)
+
+    view.setArmsVisible(false)
+    view.update(0.016, player)
+    for (const rig of [view.firstPerson, view.thirdPerson]) {
+      expect(rig.isRegionVisible(CHARACTER_REGIONS.ARMS)).toBe(false)
+      expect(rig.isRegionVisible(CHARACTER_REGIONS.HANDS)).toBe(false)
+      for (const region of [
+        CHARACTER_REGIONS.TORSO,
+        CHARACTER_REGIONS.LEGS,
+        CHARACTER_REGIONS.FEET,
+      ]) {
+        expect(rig.isRegionVisible(region)).toBe(true)
+      }
+    }
+
+    view.setArmsVisible(true)
+    view.update(0.016, player)
+    expect(view.firstPerson.isRegionVisible(CHARACTER_REGIONS.ARMS)).toBe(true)
+    expect(view.thirdPerson.isRegionVisible(CHARACTER_REGIONS.HANDS)).toBe(true)
+  })
+
   it('disposes both instances, detaches the group and refuses further updates', async () => {
     const player = createPlayer()
     const { view } = await createView(player)
