@@ -462,7 +462,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Shell-by-shell loading animation verified
 - [ ] **12. Automatic shotgun** — `automatic-shotgun` — Full-auto shotgun fed by a drum magazine
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (169 cubes), 5 atlases, materials (olive-drab painted receiver, blued steel, black polymer furniture, red shells, amber auto indicator), full-auto drum-fed shotgun with perforated heat-shield barrel, vertical foregrip, ghost-ring sights, auto selector with emissive AUTO mark, ambidextrous charging handle and bolt carrier cycling on the fire, equip, inspect and reload clips, 22-cube drum magazine dropping out of the mag well and reseating on the reload clip and ratcheting on the fire clip, ejected red shell on the fire clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created
@@ -477,7 +477,7 @@ the detailed checklist of the weapon in a collapsible block.
 ## D. Sniper rifles
 
 - [ ] **13. Semi-automatic sniper rifle** — `semi-automatic-sniper-rifle` — Scoped semi-automatic sniper rifle for mid and long range
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (132 cubes), 5 atlases, materials (dark green painted receiver, blued steel, black polymer stock, brass, blue emissive lenses), scoped semi-automatic precision rifle with magnified telescopic sight (objective bell, eyepiece, three turrets, blue coated lenses), fluted match barrel with muzzle brake, free-float vented handguard, adjustable cheek riser stock, box magazine removed and reseated on the reload clip, right-side charging handle and bolt carrier cycling on the fire, equip, inspect and reload clips, ejected brass case on the fire clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created

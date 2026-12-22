@@ -74,6 +74,22 @@ const WEAPONS = [
     sourceClips: ['fire'],
     scale: 0.05,
   },
+  {
+    slug: 'automatic-shotgun',
+    receiver: 'receiver_body',
+    glb: 'public/assets/models/weapons/automatic-shotgun.glb',
+    glbClips: ['fp_fire', 'tp_fire'],
+    sourceClips: ['fire'],
+    scale: 0.05,
+  },
+  {
+    slug: 'semi-automatic-sniper-rifle',
+    receiver: 'receiver_body',
+    glb: 'public/assets/models/weapons/semi-automatic-sniper-rifle.glb',
+    glbClips: ['fp_fire', 'tp_fire'],
+    sourceClips: ['fire'],
+    scale: 0.05,
+  },
 ]
 
 function readGlb(path) {

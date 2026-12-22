@@ -299,12 +299,12 @@
       "slug": "automatic-shotgun",
       "section": "C",
       "role": "Full-auto shotgun fed by a drum magazine",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/automatic-shotgun.glb",
       "source": "public/assets/models/weapons/sources/automatic-shotgun.bbmodel",
       "textures": "public/assets/textures/weapons/automatic-shotgun/automatic-shotgun.png",
       "preview": "public/assets/models/weapons/previews/automatic-shotgun.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -316,12 +316,12 @@
       "slug": "semi-automatic-sniper-rifle",
       "section": "D",
       "role": "Scoped semi-automatic sniper rifle for mid and long range",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/semi-automatic-sniper-rifle.glb",
       "source": "public/assets/models/weapons/sources/semi-automatic-sniper-rifle.bbmodel",
       "textures": "public/assets/textures/weapons/semi-automatic-sniper-rifle/semi-automatic-sniper-rifle.png",
       "preview": "public/assets/models/weapons/previews/semi-automatic-sniper-rifle.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
