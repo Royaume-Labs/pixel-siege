@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 16   | 154   | 10.4%    |
+| 10. VEHICLES — CIVILIAN                         | 20   | 154   | 13.0%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -679,10 +679,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Delivery van — `10-vehicles-civilian/delivery-van.glb` — Panel delivery van
 - [x] Cargo van — `10-vehicles-civilian/cargo-van.glb` — Windowless cargo van
 - [x] Box truck — `10-vehicles-civilian/box-truck.glb` — Medium box-body delivery truck
-- [ ] Semi-truck — `10-vehicles-civilian/semi-truck.glb` — Tractor unit for container haulage
-- [ ] Semi-trailer — `10-vehicles-civilian/semi-trailer.glb` — Detachable freight trailer
-- [ ] Tanker truck — `10-vehicles-civilian/tanker-truck.glb` — Civilian liquid tanker truck
-- [ ] Dump truck — `10-vehicles-civilian/dump-truck.glb` — Construction dump truck
+- [x] Semi-truck — `10-vehicles-civilian/semi-truck.glb` — Tractor unit for container haulage
+- [x] Semi-trailer — `10-vehicles-civilian/semi-trailer.glb` — Detachable freight trailer
+- [x] Tanker truck — `10-vehicles-civilian/tanker-truck.glb` — Civilian liquid tanker truck
+- [x] Dump truck — `10-vehicles-civilian/dump-truck.glb` — Construction dump truck
 - [ ] Garbage truck — `10-vehicles-civilian/garbage-truck.glb` — Municipal refuse truck
 - [ ] Flatbed truck — `10-vehicles-civilian/flatbed-truck.glb` — Open flatbed utility truck
 - [ ] City bus — `10-vehicles-civilian/city-bus.glb` — Single-deck transit bus

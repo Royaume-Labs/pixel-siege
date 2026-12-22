@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 478,
+  "completed": 482,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 16,
+      "done": 20,
       "total": 154
     },
     {
@@ -5772,7 +5772,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Commercial transport",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/semi-truck.glb",
       "source": "10-vehicles-civilian/sources/semi-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/semi-truck.png",
@@ -5784,7 +5784,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Commercial transport",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/semi-trailer.glb",
       "source": "10-vehicles-civilian/sources/semi-trailer.bbmodel",
       "preview": "previews/10-vehicles-civilian/semi-trailer.png",
@@ -5796,7 +5796,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Commercial transport",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/tanker-truck.glb",
       "source": "10-vehicles-civilian/sources/tanker-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/tanker-truck.png",
@@ -5808,7 +5808,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Commercial transport",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/dump-truck.glb",
       "source": "10-vehicles-civilian/sources/dump-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/dump-truck.png",
