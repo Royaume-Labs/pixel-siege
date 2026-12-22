@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 115  | 211   | 54.5%    |
+| 13. FURNITURE                                   | 119  | 211   | 56.4%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1252,10 +1252,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Curtains pair — `13-furniture/curtains-pair.glb` — Fabric curtains with rod
 - [x] Venetian blinds — `13-furniture/venetian-blinds.glb` — Slatted window blinds
 - [x] Roller blind — `13-furniture/roller-blind.glb` — Roll-up window blind
-- [ ] Table lamp — `13-furniture/table-lamp.glb` — Bedside or side-table lamp
-- [ ] Chandelier — `13-furniture/chandelier.glb` — Hanging ceiling light with arms
-- [ ] Vase — `13-furniture/vase.glb` — Ceramic decorative vase
-- [ ] Houseplant in pot — `13-furniture/houseplant-in-pot.glb` — Indoor plant on stand
+- [x] Table lamp — `13-furniture/table-lamp.glb` — Bedside or side-table lamp
+- [x] Chandelier — `13-furniture/chandelier.glb` — Hanging ceiling light with arms
+- [x] Vase — `13-furniture/vase.glb` — Ceramic decorative vase
+- [x] Houseplant in pot — `13-furniture/houseplant-in-pot.glb` — Indoor plant on stand
 - [ ] Stereo system — `13-furniture/stereo-system.glb` — Hi-fi speakers and amplifier
 - [ ] Speaker standing — `13-furniture/speaker-standing.glb` — Floor speaker
 - [ ] Game console — `13-furniture/game-console.glb` — Console under a TV

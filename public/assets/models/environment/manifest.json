@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 970,
+  "completed": 974,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 115,
+      "done": 119,
       "total": 211
     },
     {
@@ -11856,7 +11856,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/table-lamp.glb",
       "source": "13-furniture/sources/table-lamp.bbmodel",
       "preview": "previews/13-furniture/table-lamp.png",
@@ -11868,7 +11868,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/chandelier.glb",
       "source": "13-furniture/sources/chandelier.bbmodel",
       "preview": "previews/13-furniture/chandelier.png",
@@ -11880,7 +11880,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/vase.glb",
       "source": "13-furniture/sources/vase.bbmodel",
       "preview": "previews/13-furniture/vase.png",
@@ -11892,7 +11892,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/houseplant-in-pot.glb",
       "source": "13-furniture/sources/houseplant-in-pot.bbmodel",
       "preview": "previews/13-furniture/houseplant-in-pot.png",
