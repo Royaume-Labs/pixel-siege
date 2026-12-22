@@ -38,7 +38,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | Category                                        | Done | Total | Progress |
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
-| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 41   | 51    | 80.4%    |
+| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 42   | 51    | 82.4%    |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 0    | 51    | 0.0%     |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
@@ -209,7 +209,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Library — `02-buildings-residential-civic/library.glb` — Public library building for town centres
 - [x] Post office — `02-buildings-residential-civic/post-office.glb` — Small postal office with service windows
 - [x] Cinema — `02-buildings-residential-civic/cinema.glb` — Cinema building with marquee front
-- [ ] Museum — `02-buildings-residential-civic/museum.glb` — Neoclassical museum building for plazas
+- [x] Museum — `02-buildings-residential-civic/museum.glb` — Neoclassical museum building for plazas
 - [ ] Service station — `02-buildings-residential-civic/service-station.glb` — Roadside fuel station with canopy
 - [ ] Car wash — `02-buildings-residential-civic/car-wash.glb` — Drive-through car wash building
 - [ ] Repair garage — `02-buildings-residential-civic/repair-garage.glb` — Small vehicle repair garage with two bays
