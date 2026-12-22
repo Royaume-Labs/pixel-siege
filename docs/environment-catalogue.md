@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 29   | 154   | 18.8%    |
+| 11. INFRASTRUCTURE                              | 33   | 154   | 21.4%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -869,10 +869,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Fences and barriers
 
 - [x] Chain-link fence segment — `11-infrastructure/chain-link-fence-segment.glb` — Chain-link fence panel segment
-- [ ] Chain-link fence corner — `11-infrastructure/chain-link-fence-corner.glb` — Corner post panel for chain-link fences
-- [ ] Chain-link fence gate — `11-infrastructure/chain-link-fence-gate.glb` — Swing gate panel for chain-link fences
-- [ ] Wooden fence segment — `11-infrastructure/wooden-fence-segment.glb` — Timber board fence segment
-- [ ] Wooden fence gate — `11-infrastructure/wooden-fence-gate.glb` — Hinged timber gate segment
+- [x] Chain-link fence corner — `11-infrastructure/chain-link-fence-corner.glb` — Corner post panel for chain-link fences
+- [x] Chain-link fence gate — `11-infrastructure/chain-link-fence-gate.glb` — Swing gate panel for chain-link fences
+- [x] Wooden fence segment — `11-infrastructure/wooden-fence-segment.glb` — Timber board fence segment
+- [x] Wooden fence gate — `11-infrastructure/wooden-fence-gate.glb` — Hinged timber gate segment
 - [ ] Concrete perimeter wall segment — `11-infrastructure/concrete-perimeter-wall-segment.glb` — Compound perimeter wall segment
 - [ ] Concrete perimeter wall corner — `11-infrastructure/concrete-perimeter-wall-corner.glb` — Corner block for perimeter walls
 - [ ] Vertical bar fence segment — `11-infrastructure/vertical-bar-fence-segment.glb` — Metal bar fence and railing segment

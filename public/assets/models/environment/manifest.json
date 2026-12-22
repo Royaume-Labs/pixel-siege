@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 642,
+  "completed": 646,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 29,
+      "done": 33,
       "total": 154
     },
     {
@@ -7776,7 +7776,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Fences and barriers",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/chain-link-fence-corner.glb",
       "source": "11-infrastructure/sources/chain-link-fence-corner.bbmodel",
       "preview": "previews/11-infrastructure/chain-link-fence-corner.png",
@@ -7788,7 +7788,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Fences and barriers",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/chain-link-fence-gate.glb",
       "source": "11-infrastructure/sources/chain-link-fence-gate.bbmodel",
       "preview": "previews/11-infrastructure/chain-link-fence-gate.png",
@@ -7800,7 +7800,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Fences and barriers",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/wooden-fence-segment.glb",
       "source": "11-infrastructure/sources/wooden-fence-segment.bbmodel",
       "preview": "previews/11-infrastructure/wooden-fence-segment.png",
@@ -7812,7 +7812,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Fences and barriers",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/wooden-fence-gate.glb",
       "source": "11-infrastructure/sources/wooden-fence-gate.bbmodel",
       "preview": "previews/11-infrastructure/wooden-fence-gate.png",
