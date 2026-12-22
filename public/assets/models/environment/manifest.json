@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 902,
+  "completed": 906,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 47,
+      "done": 51,
       "total": 211
     },
     {
@@ -11040,7 +11040,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Office and decor",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/wall-mirror.glb",
       "source": "13-furniture/sources/wall-mirror.bbmodel",
       "preview": "previews/13-furniture/wall-mirror.png",
@@ -11052,7 +11052,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Office and decor",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/coat-rack.glb",
       "source": "13-furniture/sources/coat-rack.bbmodel",
       "preview": "previews/13-furniture/coat-rack.png",
@@ -11064,7 +11064,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Office and decor",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/fire-extinguisher.glb",
       "source": "13-furniture/sources/fire-extinguisher.bbmodel",
       "preview": "previews/13-furniture/fire-extinguisher.png",
@@ -11076,7 +11076,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Office and decor",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/radiator.glb",
       "source": "13-furniture/sources/radiator.bbmodel",
       "preview": "previews/13-furniture/radiator.png",

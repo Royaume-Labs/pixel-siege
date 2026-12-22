@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 47   | 211   | 22.3%    |
+| 13. FURNITURE                                   | 51   | 211   | 24.2%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1178,10 +1178,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Whiteboard — `13-furniture/whiteboard.glb` — Framed dry-erase whiteboard
 - [x] Notice board — `13-furniture/notice-board.glb` — Cork office notice board
 - [x] Rug — `13-furniture/rug.glb` — Rectangular floor rug
-- [ ] Wall mirror — `13-furniture/wall-mirror.glb` — Framed wall mirror
-- [ ] Coat rack — `13-furniture/coat-rack.glb` — Standing coat rack
-- [ ] Fire extinguisher — `13-furniture/fire-extinguisher.glb` — Wall or floor fire extinguisher
-- [ ] Radiator — `13-furniture/radiator.glb` — Cast-iron radiator
+- [x] Wall mirror — `13-furniture/wall-mirror.glb` — Framed wall mirror
+- [x] Coat rack — `13-furniture/coat-rack.glb` — Standing coat rack
+- [x] Fire extinguisher — `13-furniture/fire-extinguisher.glb` — Wall or floor fire extinguisher
+- [x] Radiator — `13-furniture/radiator.glb` — Cast-iron radiator
 - [ ] Water dispenser — `13-furniture/water-dispenser.glb` — Bottled water dispenser
 - [ ] Vending machine — `13-furniture/vending-machine.glb` — Snack and drink vending machine
 - [ ] Cash register — `13-furniture/cash-register.glb` — Shop cash register counter unit
