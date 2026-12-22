@@ -372,7 +372,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Detachable magazine animation (remove, grab, insert) verified
 - [ ] **5. Tactical carbine** — `tactical-carbine` — Short, light carbine with quick handling for close quarters
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (117 cubes), 5 atlases, materials, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips), rigged bbmodel companion, 256 preview, asset id and tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created

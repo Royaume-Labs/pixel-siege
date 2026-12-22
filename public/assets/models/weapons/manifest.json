@@ -180,12 +180,12 @@
       "slug": "tactical-carbine",
       "section": "A",
       "role": "Short, light carbine with quick handling for close quarters",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/tactical-carbine.glb",
       "source": "public/assets/models/weapons/sources/tactical-carbine.bbmodel",
       "textures": "public/assets/textures/weapons/tactical-carbine/tactical-carbine.png",
       "preview": "public/assets/models/weapons/previews/tactical-carbine.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
