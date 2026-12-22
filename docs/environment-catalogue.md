@@ -39,7 +39,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
-| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 7    | 51    | 13.7%    |
+| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 11   | 51    | 21.6%    |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
@@ -230,14 +230,14 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Factory hall — `03-buildings-industrial-military/factory-hall.glb` — Large production hall with sawtooth roof
 - [x] Assembly hall — `03-buildings-industrial-military/assembly-hall.glb` — Wide assembly building with crane bays
 - [x] Warehouse building — `03-buildings-industrial-military/warehouse-building.glb` — Storage warehouse with loading bays
-- [ ] Logistics depot — `03-buildings-industrial-military/logistics-depot.glb` — Distribution depot with truck court
+- [x] Logistics depot — `03-buildings-industrial-military/logistics-depot.glb` — Distribution depot with truck court
 - [x] Aircraft hangar — `03-buildings-industrial-military/aircraft-hangar.glb` — Large hangar for aircraft and cargo
 - [x] Vehicle hangar — `03-buildings-industrial-military/vehicle-hangar.glb` — Covered bay for military vehicles
 - [x] Workshop building — `03-buildings-industrial-military/workshop-building.glb` — General repair workshop building
-- [ ] Machine shop — `03-buildings-industrial-military/machine-shop.glb` — Small machining workshop building
+- [x] Machine shop — `03-buildings-industrial-military/machine-shop.glb` — Small machining workshop building
 - [x] Boiler house — `03-buildings-industrial-military/boiler-house.glb` — Standalone boiler building with chimney
-- [ ] Power substation building — `03-buildings-industrial-military/power-substation-building.glb` — Walled electrical substation enclosure
-- [ ] Power plant hall — `03-buildings-industrial-military/power-plant-hall.glb` — Turbine hall for a power station
+- [x] Power substation building — `03-buildings-industrial-military/power-substation-building.glb` — Walled electrical substation enclosure
+- [x] Power plant hall — `03-buildings-industrial-military/power-plant-hall.glb` — Turbine hall for a power station
 - [ ] Cooling tower — `03-buildings-industrial-military/cooling-tower.glb` — Concrete cooling tower for power plants
 - [ ] Refinery processing unit — `03-buildings-industrial-military/refinery-processing-unit.glb` — Distillation unit with pipework and stacks
 - [ ] Chemical storage building — `03-buildings-industrial-military/chemical-storage-building.glb` — Hazmat storage building with vents

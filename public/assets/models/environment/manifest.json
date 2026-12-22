@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2886,
-  "completed": 140,
+  "completed": 144,
   "categories": [
     {
       "code": "01",
@@ -22,7 +22,7 @@
       "code": "03",
       "name": "BUILDINGS — INDUSTRIAL & MILITARY",
       "directory": "03-buildings-industrial-military",
-      "done": 7,
+      "done": 11,
       "total": 51
     },
     {
@@ -1704,7 +1704,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/logistics-depot.glb",
       "source": "03-buildings-industrial-military/sources/logistics-depot.bbmodel",
       "preview": "previews/03-buildings-industrial-military/logistics-depot.png",
@@ -1752,7 +1752,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/machine-shop.glb",
       "source": "03-buildings-industrial-military/sources/machine-shop.bbmodel",
       "preview": "previews/03-buildings-industrial-military/machine-shop.png",
@@ -1776,7 +1776,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/power-substation-building.glb",
       "source": "03-buildings-industrial-military/sources/power-substation-building.bbmodel",
       "preview": "previews/03-buildings-industrial-military/power-substation-building.png",
@@ -1788,7 +1788,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/power-plant-hall.glb",
       "source": "03-buildings-industrial-military/sources/power-plant-hall.bbmodel",
       "preview": "previews/03-buildings-industrial-military/power-plant-hall.png",
