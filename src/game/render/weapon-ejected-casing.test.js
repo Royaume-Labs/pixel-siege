@@ -178,6 +178,14 @@ const WEAPONS = [
     sourceClips: ['fire'],
     scale: 0.05,
   },
+  {
+    slug: 'minigun',
+    receiver: 'receiver_body',
+    glb: 'public/assets/models/weapons/minigun.glb',
+    glbClips: ['fp_fire', 'tp_fire'],
+    sourceClips: ['fire'],
+    scale: 0.05,
+  },
 ]
 
 function readGlb(path) {

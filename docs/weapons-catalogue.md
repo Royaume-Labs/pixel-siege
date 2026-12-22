@@ -678,7 +678,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Energy cell handling and recharge animation verified
 - [ ] **29. Minigun** — `minigun` — Spinning multi-barrel minigun with a very high fire rate
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (164 cubes, 16 groups), 5 atlases 128x128 (olive-drab painted housing and ammo box, blued steel barrels, plates and clamps, brass cartridges, belt rounds, muzzle collars and hub, black polymer chute and fore-end panels, rubber spade-grip bar and ribs, amber emissive status light and sight dots), materials rules, six-barrel cluster with roller clamps and index mark (spinning 1080 degrees on the fire clip, 360 on inspect), shroud housing with fore-end panels and bottom rail, raid rear aperture sight and front ring sight, top carry handle and feed cover, removable ammo box with belt chute (magazine group dropped to y -3.96 on the reload clip), spade grips, drive bolt and cocking handle cycled on fire, reload, inspect and equip clips, ejected brass casing on the fire clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id, materials json and ejected-casing entry delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created

@@ -571,12 +571,12 @@
       "slug": "energy-weapon",
       "section": "G",
       "role": "Energy weapon powered by rechargeable energy cells",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/energy-weapon.glb",
       "source": "public/assets/models/weapons/sources/energy-weapon.bbmodel",
       "textures": "public/assets/textures/weapons/energy-weapon/energy-weapon.png",
       "preview": "public/assets/models/weapons/previews/energy-weapon.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -588,12 +588,12 @@
       "slug": "minigun",
       "section": "G",
       "role": "Spinning multi-barrel minigun with a very high fire rate",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/minigun.glb",
       "source": "public/assets/models/weapons/sources/minigun.bbmodel",
       "textures": "public/assets/textures/weapons/minigun/minigun.png",
       "preview": "public/assets/models/weapons/previews/minigun.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
