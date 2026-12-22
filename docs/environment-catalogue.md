@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 36   | 154   | 23.4%    |
+| 10. VEHICLES — CIVILIAN                         | 40   | 154   | 26.0%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -703,10 +703,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Excavator — `10-vehicles-civilian/excavator.glb` — Tracked construction excavator
 - [x] Bulldozer — `10-vehicles-civilian/bulldozer.glb` — Tracked earthmoving bulldozer
 - [x] Road roller — `10-vehicles-civilian/road-roller.glb` — Heavy road roller
-- [ ] Concrete mixer truck — `10-vehicles-civilian/concrete-mixer-truck.glb` — Concrete mixer truck
-- [ ] Mobile crane truck — `10-vehicles-civilian/mobile-crane-truck.glb` — Wheeled mobile crane
-- [ ] Backhoe loader — `10-vehicles-civilian/backhoe-loader.glb` — Backhoe loader for roadworks
-- [ ] Forklift truck — `10-vehicles-civilian/forklift-truck.glb` — Warehouse forklift truck
+- [x] Concrete mixer truck — `10-vehicles-civilian/concrete-mixer-truck.glb` — Concrete mixer truck
+- [x] Mobile crane truck — `10-vehicles-civilian/mobile-crane-truck.glb` — Wheeled mobile crane
+- [x] Backhoe loader — `10-vehicles-civilian/backhoe-loader.glb` — Backhoe loader for roadworks
+- [x] Forklift truck — `10-vehicles-civilian/forklift-truck.glb` — Warehouse forklift truck
 
 ### Two-wheelers
 

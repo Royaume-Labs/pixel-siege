@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 498,
+  "completed": 502,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 36,
+      "done": 40,
       "total": 154
     },
     {
@@ -6024,7 +6024,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Construction and agricultural",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/concrete-mixer-truck.glb",
       "source": "10-vehicles-civilian/sources/concrete-mixer-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/concrete-mixer-truck.png",
@@ -6036,7 +6036,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Construction and agricultural",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/mobile-crane-truck.glb",
       "source": "10-vehicles-civilian/sources/mobile-crane-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/mobile-crane-truck.png",
@@ -6048,7 +6048,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Construction and agricultural",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/backhoe-loader.glb",
       "source": "10-vehicles-civilian/sources/backhoe-loader.bbmodel",
       "preview": "previews/10-vehicles-civilian/backhoe-loader.png",
@@ -6060,7 +6060,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Construction and agricultural",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/forklift-truck.glb",
       "source": "10-vehicles-civilian/sources/forklift-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/forklift-truck.png",
