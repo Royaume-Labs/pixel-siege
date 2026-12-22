@@ -48,7 +48,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
-| 12. STREET FURNITURE & SIGNAGE                  | 27   | 97    | 27.8%    |
+| 12. STREET FURNITURE & SIGNAGE                  | 31   | 97    | 32.0%    |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
@@ -1041,10 +1041,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Fountain — `12-street-furniture-signage/fountain.glb` — Small stone public fountain
 - [x] Statue — `12-street-furniture-signage/statue.glb` — Public monument statue on plinth
 - [x] Flagpole — `12-street-furniture-signage/flagpole.glb` — Tall civic flagpole
-- [ ] Planter box — `12-street-furniture-signage/planter-box.glb` — Concrete street planter box
-- [ ] Picnic table — `12-street-furniture-signage/picnic-table.glb` — Outdoor wooden picnic table with benches
-- [ ] Food cart — `12-street-furniture-signage/food-cart.glb` — Street food vendor cart with awning and wheels
-- [ ] ATM — `12-street-furniture-signage/atm.glb` — Wall-side cash dispenser machine
+- [x] Planter box — `12-street-furniture-signage/planter-box.glb` — Concrete street planter box
+- [x] Picnic table — `12-street-furniture-signage/picnic-table.glb` — Outdoor wooden picnic table with benches
+- [x] Food cart — `12-street-furniture-signage/food-cart.glb` — Street food vendor cart with awning and wheels
+- [x] ATM — `12-street-furniture-signage/atm.glb` — Wall-side cash dispenser machine
 - [ ] EV charging station — `12-street-furniture-signage/ev-charging-station.glb` — Electric vehicle charging post with charging cable
 
 ### Signs, lighting and street furniture (extension)

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 794,
+  "completed": 798,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 27,
+      "done": 31,
       "total": 97
     },
     {
@@ -9636,7 +9636,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Street furniture",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/planter-box.glb",
       "source": "12-street-furniture-signage/sources/planter-box.bbmodel",
       "preview": "previews/12-street-furniture-signage/planter-box.png",
@@ -9648,7 +9648,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Street furniture",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/picnic-table.glb",
       "source": "12-street-furniture-signage/sources/picnic-table.bbmodel",
       "preview": "previews/12-street-furniture-signage/picnic-table.png",
@@ -9660,7 +9660,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Street furniture",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/food-cart.glb",
       "source": "12-street-furniture-signage/sources/food-cart.bbmodel",
       "preview": "previews/12-street-furniture-signage/food-cart.png",
@@ -9672,7 +9672,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Street furniture",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/atm.glb",
       "source": "12-street-furniture-signage/sources/atm.bbmodel",
       "preview": "previews/12-street-furniture-signage/atm.png",
