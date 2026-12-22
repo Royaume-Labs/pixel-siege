@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 374,
+  "completed": 378,
   "categories": [
     {
       "code": "01",
@@ -50,7 +50,7 @@
       "code": "07",
       "name": "ROCKS & TERRAIN FEATURES",
       "directory": "07-rocks-terrain",
-      "done": 17,
+      "done": 21,
       "total": 39
     },
     {
@@ -4488,7 +4488,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Cliffs and mountain shapes",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/rock-ledge.glb",
       "source": "07-rocks-terrain/sources/rock-ledge.bbmodel",
       "preview": "previews/07-rocks-terrain/rock-ledge.png",
@@ -4500,7 +4500,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Cliffs and mountain shapes",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/scree-slope.glb",
       "source": "07-rocks-terrain/sources/scree-slope.bbmodel",
       "preview": "previews/07-rocks-terrain/scree-slope.png",
@@ -4512,7 +4512,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Cliffs and mountain shapes",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/quarry-stone-block.glb",
       "source": "07-rocks-terrain/sources/quarry-stone-block.bbmodel",
       "preview": "previews/07-rocks-terrain/quarry-stone-block.png",
@@ -4524,7 +4524,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Cliffs and mountain shapes",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/cave-entrance.glb",
       "source": "07-rocks-terrain/sources/cave-entrance.bbmodel",
       "preview": "previews/07-rocks-terrain/cave-entrance.png",

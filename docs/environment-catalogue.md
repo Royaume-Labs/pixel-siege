@@ -43,7 +43,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
-| 07. ROCKS & TERRAIN FEATURES                    | 17   | 39    | 43.6%    |
+| 07. ROCKS & TERRAIN FEATURES                    | 21   | 39    | 53.8%    |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
@@ -527,10 +527,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Cliff overhang — `07-rocks-terrain/cliff-overhang.glb` — Overhanging cliff piece for ledges
 - [x] Cliff arch — `07-rocks-terrain/cliff-arch.glb` — Natural rock arch landmark
 - [x] Mountain peak — `07-rocks-terrain/mountain-peak.glb` — Rocky peak block for distant terrain
-- [ ] Rock ledge — `07-rocks-terrain/rock-ledge.glb` — Narrow ledge piece for climbing routes
-- [ ] Scree slope — `07-rocks-terrain/scree-slope.glb` — Loose stone slope piece for mountain bases
-- [ ] Quarry stone block — `07-rocks-terrain/quarry-stone-block.glb` — Cut stone block for quarries and ruins
-- [ ] Cave entrance — `07-rocks-terrain/cave-entrance.glb` — Rock opening leading into a cave
+- [x] Rock ledge — `07-rocks-terrain/rock-ledge.glb` — Narrow ledge piece for climbing routes
+- [x] Scree slope — `07-rocks-terrain/scree-slope.glb` — Loose stone slope piece for mountain bases
+- [x] Quarry stone block — `07-rocks-terrain/quarry-stone-block.glb` — Cut stone block for quarries and ruins
+- [x] Cave entrance — `07-rocks-terrain/cave-entrance.glb` — Rock opening leading into a cave
 - [ ] Stalagmite — `07-rocks-terrain/stalagmite.glb` — Cave floor rock spike
 - [ ] Stalactite — `07-rocks-terrain/stalactite.glb` — Cave ceiling hanging spike
 - [ ] Canyon wall segment — `07-rocks-terrain/canyon-wall-segment.glb` — Stratified red-rock canyon wall module
