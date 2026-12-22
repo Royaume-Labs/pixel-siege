@@ -34,7 +34,7 @@ the tracking issue shows it next to the preview, the name and the status.
 
 | Category                               | Done | Total | Progress |
 | -------------------------------------- | ---- | ----- | -------- |
-| 01. MODULAR ARCHITECTURE               | 26   | 66    | 39.4%    |
+| 01. MODULAR ARCHITECTURE               | 27   | 66    | 40.9%    |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 51    | 0.0%     |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 51    | 0.0%     |
 | 04. INTERIORS                          | 0    | 42    | 0.0%     |
@@ -93,7 +93,7 @@ the tracking issue shows it next to the preview, the name and the status.
 - [x] Wall corner segment — `01-modular-architecture/wall-corner-segment.glb` — 90-degree corner joining two wall segments
 - [x] Wall T-junction segment — `01-modular-architecture/wall-t-junction-segment.glb` — Three-way junction piece joining wall segments
 - [x] Low concrete wall segment — `01-modular-architecture/low-concrete-wall-segment.glb` — Waist-high wall for courtyards and rooftop edges
-- [ ] Interior partition wall segment — `01-modular-architecture/interior-partition-wall-segment.glb` — Thin partition wall for interior layouts
+- [x] Interior partition wall segment — `01-modular-architecture/interior-partition-wall-segment.glb` — Thin partition wall for interior layouts
 - [ ] Interior partition with doorway — `01-modular-architecture/interior-partition-with-doorway.glb` — Partition wall segment with an interior door opening
 - [ ] Damaged concrete wall segment — `01-modular-architecture/damaged-concrete-wall-segment.glb` — Cracked wall segment for aged and battle-worn kits
 - [ ] Concrete support column — `01-modular-architecture/concrete-support-column.glb` — Load-bearing concrete column for modular building frames
