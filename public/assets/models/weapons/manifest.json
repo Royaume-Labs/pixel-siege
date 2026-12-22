@@ -214,12 +214,12 @@
       "slug": "high-capacity-machine-gun",
       "section": "B",
       "role": "Machine gun built around an oversized magazine for sustained fire",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/high-capacity-machine-gun.glb",
       "source": "public/assets/models/weapons/sources/high-capacity-machine-gun.bbmodel",
       "textures": "public/assets/textures/weapons/high-capacity-machine-gun/high-capacity-machine-gun.png",
       "preview": "public/assets/models/weapons/previews/high-capacity-machine-gun.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
