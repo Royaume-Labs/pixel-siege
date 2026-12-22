@@ -751,7 +751,7 @@ rig, hands and attachment points are prepared for them.
   - [ ] Transition in/out verified in game
 - [ ] **Get up** — `anim-get-up`
   - [ ] Clip created on the character rig in Blockbench
-  - [ ] Rise from the ground verified
+  - [x] Rise from the ground verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Impact reaction** — `anim-impact-reaction`

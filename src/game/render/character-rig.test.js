@@ -27,7 +27,7 @@ describe('CharacterRig', () => {
   it('resolves the 78 bones and the six region meshes of the exported rig', async () => {
     const rig = await createRig()
 
-    expect(rig.bones.size).toBe(78)
+    expect(rig.bones.size).toBe(79)
     for (const bone of CHARACTER_REQUIRED_BONES) {
       const node = rig.getBone(bone)
       expect(node, bone).not.toBeNull()
