@@ -63,6 +63,7 @@ export const ASSET_IDS = Object.freeze({
   WEAPON_SHRINK_RAY_CANNON: 'WEAPON_SHRINK_RAY_CANNON',
   WEAPON_DUCK_LAUNCHER: 'WEAPON_DUCK_LAUNCHER',
   WEAPON_PROPULSION_CANNON: 'WEAPON_PROPULSION_CANNON',
+  WEAPON_DISCO_RAY: 'WEAPON_DISCO_RAY',
   ENVIRONMENT_CRATE: 'ENVIRONMENT_CRATE',
   ENVIRONMENT_BARREL: 'ENVIRONMENT_BARREL',
 })
@@ -148,6 +149,7 @@ export const ASSET_PATHS = Object.freeze({
   [ASSET_IDS.WEAPON_SHRINK_RAY_CANNON]: 'models/weapons/shrink-ray-cannon.glb',
   [ASSET_IDS.WEAPON_DUCK_LAUNCHER]: 'models/weapons/duck-launcher.glb',
   [ASSET_IDS.WEAPON_PROPULSION_CANNON]: 'models/weapons/propulsion-cannon.glb',
+  [ASSET_IDS.WEAPON_DISCO_RAY]: 'models/weapons/disco-ray.glb',
 })
 
 /**

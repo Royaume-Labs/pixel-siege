@@ -294,6 +294,11 @@ const WEAPONS = [
     slug: 'duck-launcher',
     receiver: 'receiver_body',
     glb: 'public/assets/models/weapons/duck-launcher.glb',
+  },
+  {
+    slug: 'disco-ray',
+    receiver: 'receiver_body',
+    glb: 'public/assets/models/weapons/disco-ray.glb',
     glbClips: ['fp_fire', 'tp_fire'],
     sourceClips: ['fire'],
     scale: 0.05,

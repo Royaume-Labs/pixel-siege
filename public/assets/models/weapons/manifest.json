@@ -1030,12 +1030,12 @@
       "slug": "disco-ray",
       "section": "J",
       "role": "Ray weapon with a dancing disco effect",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/disco-ray.glb",
       "source": "public/assets/models/weapons/sources/disco-ray.bbmodel",
       "textures": "public/assets/textures/weapons/disco-ray/disco-ray.png",
       "preview": "public/assets/models/weapons/previews/disco-ray.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
