@@ -5,6 +5,10 @@
 //
 //   running app frame (third-person gameplay camera, 1280x720)
 //     -> public/assets/models/character/previews/gameplay/character-base-tps.png
+//   first-person frames of the running app (dev handle, looking ahead and
+//   looking down at the body)
+//     -> public/assets/models/character/previews/gameplay/character-base-fps.png
+//     -> public/assets/models/character/previews/gameplay/character-base-fps-lookdown.png
 //   gameplay-distance review frames (front and side, same 4.9 m / 78 deg
 //   camera geometry, driven through the game rendering stack)
 //     -> public/assets/models/character/previews/gameplay/character-base-front.png
@@ -68,6 +72,14 @@ const REVIEW_VIEWS = Object.freeze([
     camera: [CAMERA_DISTANCE, 0.89, 0],
     target: [0, 0.89, 0],
   },
+])
+
+// First-person views of the running app. No input system exists yet, so the
+// player view is driven through the dev-only game handle the app exposes
+// (`window.__pixelSiegeGame`): these views are only captured on a dev server.
+const FIRST_PERSON_VIEWS = Object.freeze([
+  { name: 'forward', pitch: 0, file: 'character-base-fps.png' },
+  { name: 'look-down', pitch: -1.2, file: 'character-base-fps-lookdown.png' },
 ])
 
 function parseArguments(argv) {
@@ -389,7 +401,7 @@ async function captureReviewViews(page) {
         game.startRun()
         await game.characterReady
         game.stop()
-        window.__characterReview = { game, PLAYER_VIEWS }
+        window.__characterReview = { game, PLAYER_VIEWS, canvas }
         return { ok: true }
       } catch (error) {
         return { ok: false, reason: String(error) }
@@ -418,6 +430,89 @@ async function captureReviewViews(page) {
     await delay(150)
     const frame = await captureFrame(page)
     captures.push({ view, ...frame })
+  }
+  // The review canvas covers the app: release it so the later captures see
+  // the running app again.
+  await evaluate(
+    page,
+    `(() => {
+      const review = window.__characterReview
+      review?.game?.dispose()
+      review?.canvas?.remove()
+      delete window.__characterReview
+    })()`,
+  )
+  return { captured: true, captures }
+}
+
+// Drives the player into the first-person view through the dev game handle
+// and captures what the running app draws. Returns the frames with their
+// silhouette measurements and the rig state read from the running game.
+async function captureFirstPersonViews(page) {
+  const ready = await evaluate(
+    page,
+    `(() => {
+      const game = window.__pixelSiegeGame
+      if (!game || !game.characterView || !game.characterView.loaded) {
+        return { ok: false, reason: 'no dev game handle with a loaded character' }
+      }
+      if (!game.player) {
+        return { ok: false, reason: 'the running game has no player' }
+      }
+      game.player.setViewMode('first-person')
+      game.player.yaw = 0
+      game.player.pitch = 0
+      return { ok: true }
+    })()`,
+  )
+  if (!ready.ok) return { captured: false, reason: ready.reason }
+
+  const captures = []
+  for (const view of FIRST_PERSON_VIEWS) {
+    await evaluate(
+      page,
+      `(() => {
+        const game = window.__pixelSiegeGame
+        game.player.setViewMode('first-person')
+        game.player.yaw = 0
+        game.player.pitch = ${view.pitch}
+        game.update(1 / 60)
+        game.render()
+      })()`,
+    )
+    await delay(250)
+    const frame = await captureFrame(page)
+    const rig = await evaluate(
+      page,
+      `(() => {
+        const game = window.__pixelSiegeGame
+        const view = game.characterView
+        const camera = game.cameraManager.camera
+        const player = game.player
+        return {
+          firstPerson: player.isFirstPersonView(),
+          fpsVisible: view.firstPerson.root.visible,
+          tpsVisible: view.thirdPerson.root.visible,
+          fpsHeadVisible: view.firstPerson.isRegionVisible('head'),
+          tpsHeadVisible: view.thirdPerson.isRegionVisible('head'),
+          cameraMode: game.cameraManager.viewMode,
+          camera: {
+            x: camera.position.x,
+            y: camera.position.y,
+            z: camera.position.z,
+          },
+          player: {
+            x: player.position.x,
+            y: player.position.y,
+            z: player.position.z,
+          },
+          fpsRootZ: view.firstPerson.root.position.z,
+          tpsRootZ: view.thirdPerson.root.position.z,
+          near: camera.near,
+        }
+      })()`,
+    )
+    captures.push({ view, ...frame, rig })
   }
   return { captured: true, captures }
 }
@@ -502,6 +597,32 @@ async function main() {
       console.log(
         `Review views skipped (no dev-server modules at this URL): ${review.reason}`,
       )
+    }
+
+    const firstPerson = await captureFirstPersonViews(page)
+    if (firstPerson.captured) {
+      for (const capture of firstPerson.captures) {
+        writeFileSync(
+          join(OUTPUT_DIR, capture.view.file),
+          Buffer.from(capture.data, 'base64'),
+        )
+        const stats = capture.stats
+        const rig = capture.rig
+        console.log(`First-person view ${capture.view.name}:`)
+        console.log(
+          `  silhouette ${stats.count} px, box ${stats.silhouetteWidth} x ${stats.silhouetteHeight} px, rows ${stats.boundingBox.minY}..${stats.boundingBox.maxY} of ${stats.height}, columns ${stats.boundingBox.minX}..${stats.boundingBox.maxX} of ${stats.width}`,
+        )
+        console.log(`  row bands (px): ${stats.bands.join(' ')}`)
+        console.log(`  materials (px): ${JSON.stringify(stats.materials)}`)
+        console.log(
+          `  rig: fpsVisible=${rig.fpsVisible} tpsVisible=${rig.tpsVisible} fpsHeadVisible=${rig.fpsHeadVisible} cameraMode=${rig.cameraMode} cameraY=${rig.camera.y.toFixed(2)} playerY=${rig.player.y.toFixed(2)} fpsRootZ=${rig.fpsRootZ.toFixed(2)} tpsRootZ=${rig.tpsRootZ.toFixed(2)}`,
+        )
+        console.log(
+          `  -> public/assets/models/character/previews/gameplay/${capture.view.file}`,
+        )
+      }
+    } else {
+      console.log(`First-person views skipped: ${firstPerson.reason}`)
     }
     console.log(dash)
 
