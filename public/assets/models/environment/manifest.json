@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2807,
-  "completed": 94,
+  "completed": 95,
   "categories": [
     {
       "code": "01",
@@ -15,7 +15,7 @@
       "code": "02",
       "name": "BUILDINGS — RESIDENTIAL & CIVIC",
       "directory": "02-buildings-residential-civic",
-      "done": 12,
+      "done": 13,
       "total": 51
     },
     {
@@ -1239,7 +1239,7 @@
       "category": "BUILDINGS — RESIDENTIAL & CIVIC",
       "categoryCode": "02",
       "subcategory": "Residential",
-      "status": "todo",
+      "status": "done",
       "model": "02-buildings-residential-civic/lighthouse.glb",
       "source": "02-buildings-residential-civic/sources/lighthouse.bbmodel",
       "preview": "previews/02-buildings-residential-civic/lighthouse.png",
