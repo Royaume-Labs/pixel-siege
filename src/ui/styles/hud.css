@@ -432,9 +432,10 @@
 .vital-row {
   display: grid;
   grid-template-columns:
-    calc(22 * var(--hud-unit)) calc(56 * var(--hud-unit))
+    calc(22 * var(--hud-unit)) calc(100 * var(--hud-unit))
     1fr;
   align-items: center;
+  white-space: nowrap;
   gap: calc(8 * var(--hud-unit));
   font-size: calc(22 * var(--hud-unit));
   font-weight: 700;
@@ -551,8 +552,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: calc(60 * var(--hud-unit));
-  height: calc(60 * var(--hud-unit));
+  width: calc(68 * var(--hud-unit));
+  height: calc(68 * var(--hud-unit));
   background: var(--color-hud-panel);
   border: 1px solid var(--color-hud-line);
   color: var(--color-text);
@@ -563,8 +564,8 @@
 }
 
 .hotbar-slot__icon {
-  width: calc(40 * var(--hud-unit));
-  height: calc(40 * var(--hud-unit));
+  width: calc(46 * var(--hud-unit));
+  height: calc(46 * var(--hud-unit));
 }
 
 .hotbar-slot__count {
@@ -579,14 +580,65 @@
   position: absolute;
   top: calc(3 * var(--hud-unit));
   left: calc(3 * var(--hud-unit));
-  min-width: calc(16 * var(--hud-unit));
-  height: calc(16 * var(--hud-unit));
+  min-width: calc(18 * var(--hud-unit));
+  height: calc(18 * var(--hud-unit));
   padding: 0 calc(3 * var(--hud-unit));
   background: var(--color-hud-panel);
   border: 1px solid var(--color-hud-line);
-  font-size: calc(12 * var(--hud-unit));
-  line-height: calc(14 * var(--hud-unit));
+  font-size: calc(14 * var(--hud-unit));
+  line-height: calc(16 * var(--hud-unit));
   text-align: center;
+}
+
+/* Brand mark */
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--hud-unit));
+  font-size: calc(24 * var(--hud-unit));
+  font-weight: 700;
+  letter-spacing: calc(1 * var(--hud-unit));
+}
+
+.brand-mark__emblem {
+  width: calc(26 * var(--hud-unit));
+  height: calc(26 * var(--hud-unit));
+  color: var(--color-accent);
+}
+
+.brand-mark__accent {
+  color: var(--color-accent);
+}
+
+/* Objectives heading */
+
+.objectives-panel__heading {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--hud-unit));
+  margin: 0 0 calc(6 * var(--hud-unit));
+  font-size: calc(20 * var(--hud-unit));
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.objectives-panel__heading-icon {
+  width: calc(18 * var(--hud-unit));
+  height: calc(18 * var(--hud-unit));
+}
+
+.objectives-panel__operation {
+  margin: 0 0 calc(6 * var(--hud-unit));
+  font-size: calc(14 * var(--hud-unit));
+  color: rgb(255 255 255 / 0.7);
+}
+
+/* Vitals maximum */
+
+.vital-row__max {
+  font-size: calc(16 * var(--hud-unit));
+  color: rgb(255 255 255 / 0.6);
 }
 
 /* Crosshair: arms move apart with --crosshair-spread (0 to 1). */

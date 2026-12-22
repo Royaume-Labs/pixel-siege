@@ -1,7 +1,9 @@
 import { SvgIcon } from './svg-icon.jsx'
 
+const OBJECTIVES_HEADING = 'Objectifs'
+
 /**
- * Objectives panel: operation title, main objective and sub-objectives.
+ * Objectives panel: heading, operation name, main objective and sub-objectives.
  *
  * @param {{
  *   operation: string,
@@ -11,8 +13,12 @@ import { SvgIcon } from './svg-icon.jsx'
  */
 export function ObjectivesPanel({ operation, main, tasks }) {
   return (
-    <section className="objectives-panel" aria-label={operation}>
-      <h2 className="objectives-panel__operation">{operation}</h2>
+    <section className="objectives-panel" aria-label={OBJECTIVES_HEADING}>
+      <h2 className="objectives-panel__heading">
+        <SvgIcon name="plus" className="objectives-panel__heading-icon" />
+        <span>{OBJECTIVES_HEADING}</span>
+      </h2>
+      <p className="objectives-panel__operation">{operation}</p>
       <p className="objectives-panel__main">
         <SvgIcon name="diamond" className="objectives-panel__diamond" />
         <span>{main.label}</span>

@@ -1,4 +1,5 @@
 import { Crosshair } from '../components/crosshair.jsx'
+import { BrandMark } from '../components/brand-mark.jsx'
 import { CompassBar } from '../components/compass-bar.jsx'
 import { Hotbar } from '../components/hotbar.jsx'
 import { KeyLegend } from '../components/key-legend.jsx'
@@ -29,6 +30,7 @@ export function Hud({ snapshot }) {
   return (
     <div className="hud">
       <div className="hud__top-left">
+        <BrandMark />
         <PlayerCard {...player} />
         <ObjectivesPanel {...objectives} />
       </div>

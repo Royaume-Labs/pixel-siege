@@ -29,6 +29,11 @@ export const SVG_ICON_SHAPES = Object.freeze({
     { d: 'M10 9h4v3h3v4h-3v3h-4v-3H7v-4h3z' },
   ],
   hatchet: [{ d: 'M11 9h2v13h-2z' }, { d: 'M7 3h7l5 5-3 2-4-4H7z' }],
+  star: [
+    {
+      d: 'M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z',
+    },
+  ],
   diamond: [{ d: 'M12 3l9 9-9 9-9-9z' }],
   check: [{ d: 'M5 12l4 4 8-8', stroke: true }],
   plus: [{ d: 'M12 5v14M5 12h14', stroke: true }],
