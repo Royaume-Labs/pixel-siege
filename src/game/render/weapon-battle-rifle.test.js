@@ -26,8 +26,8 @@ describe('battle rifle weapon asset', () => {
     const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
     expect(source.meta.model_format).toBe('free')
     expect(source.resolution).toEqual({ width: 128, height: 128 })
-    expect(source.elements.length).toBe(112)
-    expect(source.groups.map((group) => group.name)).toHaveLength(16)
+    expect(source.elements.length).toBe(113)
+    expect(source.groups.map((group) => group.name)).toHaveLength(17)
     const clips = source.animations.map((animation) => animation.name)
     for (const state of [
       'idle',
@@ -110,6 +110,7 @@ describe('battle rifle weapon asset', () => {
       `${SLUG}_magazine`,
       `${SLUG}_bolt`,
       `${SLUG}_charging_handle`,
+      `${SLUG}_ejected_casing`,
     ]) {
       expect(groupNames.has(name)).toBe(true)
     }
@@ -152,7 +153,7 @@ describe('battle rifle weapon asset', () => {
       'rubber',
       'wood',
     ])
-    expect(json.meshes).toHaveLength(17)
+    expect(json.meshes).toHaveLength(18)
     expect(json.images).toHaveLength(3)
     expect(json.samplers[0].magFilter).toBe(9728)
   })
