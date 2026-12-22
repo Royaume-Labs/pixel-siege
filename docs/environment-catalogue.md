@@ -43,8 +43,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
-| 07. ROCKS & TERRAIN FEATURES                    | 37   | 39    | 94.9%    |
-| 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
+| 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
+| 08. ANIMALS & BIRDS                             | 4    | 43    | 9.3%     |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
@@ -554,15 +554,15 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Crater small — `07-rocks-terrain/crater-small.glb` — Small impact crater for terrain scars
 - [x] Crater large — `07-rocks-terrain/crater-large.glb` — Large shell crater for battlefields
 - [x] Sinkhole — `07-rocks-terrain/sinkhole.glb` — Collapsed ground opening
-- [ ] Exposed tree roots — `07-rocks-terrain/exposed-tree-roots.glb` — Root tangle at a tree base
-- [ ] Root arch — `07-rocks-terrain/root-arch.glb` — Arching root bridge over paths
+- [x] Exposed tree roots — `07-rocks-terrain/exposed-tree-roots.glb` — Root tangle at a tree base
+- [x] Root arch — `07-rocks-terrain/root-arch.glb` — Arching root bridge over paths
 
 ## 08. ANIMALS & BIRDS
 
 ### Birds
 
-- [ ] Pigeon — `08-animals-birds/pigeon.glb` — Common town pigeon
-- [ ] Crow — `08-animals-birds/crow.glb` — Black crow for fields and ruins
+- [x] Pigeon — `08-animals-birds/pigeon.glb` — Common town pigeon
+- [x] Crow — `08-animals-birds/crow.glb` — Black crow for fields and ruins
 - [ ] Seagull — `08-animals-birds/seagull.glb` — Coastal seagull
 - [ ] Sparrow — `08-animals-birds/sparrow.glb` — Small yard sparrow
 - [ ] Hawk — `08-animals-birds/hawk.glb` — Perched hawk for open country

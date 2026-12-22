@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 394,
+  "completed": 398,
   "categories": [
     {
       "code": "01",
@@ -50,14 +50,14 @@
       "code": "07",
       "name": "ROCKS & TERRAIN FEATURES",
       "directory": "07-rocks-terrain",
-      "done": 37,
+      "done": 39,
       "total": 39
     },
     {
       "code": "08",
       "name": "ANIMALS & BIRDS",
       "directory": "08-animals-birds",
-      "done": 2,
+      "done": 4,
       "total": 43
     },
     {
@@ -4740,7 +4740,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Sand, soil and craters",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/exposed-tree-roots.glb",
       "source": "07-rocks-terrain/sources/exposed-tree-roots.bbmodel",
       "preview": "previews/07-rocks-terrain/exposed-tree-roots.png",
@@ -4752,7 +4752,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Sand, soil and craters",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/root-arch.glb",
       "source": "07-rocks-terrain/sources/root-arch.bbmodel",
       "preview": "previews/07-rocks-terrain/root-arch.png",
@@ -4764,7 +4764,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Birds",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/pigeon.glb",
       "source": "08-animals-birds/sources/pigeon.bbmodel",
       "preview": "previews/08-animals-birds/pigeon.png",
@@ -4776,7 +4776,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Birds",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/crow.glb",
       "source": "08-animals-birds/sources/crow.bbmodel",
       "preview": "previews/08-animals-birds/crow.png",
