@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 870,
+  "completed": 874,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 15,
+      "done": 19,
       "total": 211
     },
     {
@@ -10548,7 +10548,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Tables and seating",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/plastic-chair.glb",
       "source": "13-furniture/sources/plastic-chair.bbmodel",
       "preview": "previews/13-furniture/plastic-chair.png",
@@ -10560,7 +10560,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Tables and seating",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/metal-stool.glb",
       "source": "13-furniture/sources/metal-stool.bbmodel",
       "preview": "previews/13-furniture/metal-stool.png",
@@ -10572,7 +10572,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Tables and seating",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/bar-stool.glb",
       "source": "13-furniture/sources/bar-stool.bbmodel",
       "preview": "previews/13-furniture/bar-stool.png",
@@ -10584,7 +10584,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Tables and seating",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/sofa.glb",
       "source": "13-furniture/sources/sofa.bbmodel",
       "preview": "previews/13-furniture/sofa.png",

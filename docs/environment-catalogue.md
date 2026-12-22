@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 15   | 211   | 7.1%     |
+| 13. FURNITURE                                   | 19   | 211   | 9.0%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1125,10 +1125,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Conference table — `13-furniture/conference-table.glb` — Long meeting room table
 - [x] Office chair — `13-furniture/office-chair.glb` — Swivel office chair
 - [x] Wooden chair — `13-furniture/wooden-chair.glb` — Simple wooden chair
-- [ ] Plastic chair — `13-furniture/plastic-chair.glb` — Stackable plastic chair
-- [ ] Metal stool — `13-furniture/metal-stool.glb` — Simple workshop stool
-- [ ] Bar stool — `13-furniture/bar-stool.glb` — Tall counter stool
-- [ ] Sofa — `13-furniture/sofa.glb` — Three-seat upholstered sofa
+- [x] Plastic chair — `13-furniture/plastic-chair.glb` — Stackable plastic chair
+- [x] Metal stool — `13-furniture/metal-stool.glb` — Simple workshop stool
+- [x] Bar stool — `13-furniture/bar-stool.glb` — Tall counter stool
+- [x] Sofa — `13-furniture/sofa.glb` — Three-seat upholstered sofa
 - [ ] Armchair — `13-furniture/armchair.glb` — Upholstered armchair
 
 ### Beds and storage
