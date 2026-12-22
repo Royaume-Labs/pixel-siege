@@ -42,7 +42,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
-| 06. VEGETATION — GROUND COVER & PLANTS          | 19   | 35    | 54.3%    |
+| 06. VEGETATION — GROUND COVER & PLANTS          | 23   | 35    | 65.7%    |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
@@ -481,13 +481,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Ivy patch — `06-vegetation-ground-cover/ivy-patch.glb` — Ground ivy patch spreading over walls
 - [x] Climbing ivy — `06-vegetation-ground-cover/climbing-ivy.glb` — Climbing ivy covering wall sections
 - [x] Hanging vines — `06-vegetation-ground-cover/hanging-vines.glb` — Hanging vines for trees and overpasses
-- [ ] Lily pads — `06-vegetation-ground-cover/lily-pads.glb` — Floating lily pads for ponds
-- [ ] Seaweed cluster — `06-vegetation-ground-cover/seaweed-cluster.glb` — Seaweed cluster for shallow water and shores
-- [ ] Kelp cluster — `06-vegetation-ground-cover/kelp-cluster.glb` — Tall kelp cluster for deeper water
+- [x] Lily pads — `06-vegetation-ground-cover/lily-pads.glb` — Floating lily pads for ponds
+- [x] Seaweed cluster — `06-vegetation-ground-cover/seaweed-cluster.glb` — Seaweed cluster for shallow water and shores
+- [x] Kelp cluster — `06-vegetation-ground-cover/kelp-cluster.glb` — Tall kelp cluster for deeper water
 
 ### Mushrooms and desert plants
 
-- [ ] Mushroom cluster — `06-vegetation-ground-cover/mushroom-cluster.glb` — Small forest mushroom cluster
+- [x] Mushroom cluster — `06-vegetation-ground-cover/mushroom-cluster.glb` — Small forest mushroom cluster
 - [ ] Toadstool cluster — `06-vegetation-ground-cover/toadstool-cluster.glb` — Red toadstool cluster for shaded woods
 - [ ] Small cactus — `06-vegetation-ground-cover/small-cactus.glb` — Small round cactus for desert floors
 - [ ] Barrel cactus — `06-vegetation-ground-cover/barrel-cactus.glb` — Barrel cactus for arid maps

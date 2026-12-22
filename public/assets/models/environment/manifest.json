@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 342,
+  "completed": 346,
   "categories": [
     {
       "code": "01",
@@ -43,7 +43,7 @@
       "code": "06",
       "name": "VEGETATION — GROUND COVER & PLANTS",
       "directory": "06-vegetation-ground-cover",
-      "done": 19,
+      "done": 23,
       "total": 35
     },
     {
@@ -4104,7 +4104,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Ferns, moss and aquatic plants",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/lily-pads.glb",
       "source": "06-vegetation-ground-cover/sources/lily-pads.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/lily-pads.png",
@@ -4116,7 +4116,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Ferns, moss and aquatic plants",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/seaweed-cluster.glb",
       "source": "06-vegetation-ground-cover/sources/seaweed-cluster.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/seaweed-cluster.png",
@@ -4128,7 +4128,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Ferns, moss and aquatic plants",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/kelp-cluster.glb",
       "source": "06-vegetation-ground-cover/sources/kelp-cluster.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/kelp-cluster.png",
@@ -4140,7 +4140,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Mushrooms and desert plants",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/mushroom-cluster.glb",
       "source": "06-vegetation-ground-cover/sources/mushroom-cluster.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/mushroom-cluster.png",
