@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 258,
+  "completed": 262,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 68,
+      "done": 72,
       "total": 92
     },
     {
@@ -3096,7 +3096,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/cellar-shell.glb",
       "source": "04-interiors/sources/cellar-shell.bbmodel",
       "preview": "previews/04-interiors/cellar-shell.png",
@@ -3108,7 +3108,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/sauna-shell.glb",
       "source": "04-interiors/sources/sauna-shell.bbmodel",
       "preview": "previews/04-interiors/sauna-shell.png",
@@ -3120,7 +3120,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/elevator-lobby-shell.glb",
       "source": "04-interiors/sources/elevator-lobby-shell.bbmodel",
       "preview": "previews/04-interiors/elevator-lobby-shell.png",
@@ -3132,7 +3132,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/parking-garage-level-shell.glb",
       "source": "04-interiors/sources/parking-garage-level-shell.bbmodel",
       "preview": "previews/04-interiors/parking-garage-level-shell.png",
