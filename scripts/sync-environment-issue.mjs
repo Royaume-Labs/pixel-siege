@@ -41,7 +41,10 @@ const REPO = 'Steellgold/pixel-siege'
 const PREVIEW_REF = 'agent/feat/environment-production'
 const RAW_BASE = `https://raw.githubusercontent.com/${REPO}/${PREVIEW_REF}/public/assets/models/environment/previews/`
 const BODY_PATH = `/tmp/environment-issue-${ISSUE_NUMBER}.md`
-const BODY_LIMIT = 62000 // GitHub caps issue bodies at 65536 characters
+// GitHub caps issue bodies at 65536 characters. The body carries the full
+// per-entry task list (the only place GitHub counts tasks), so the safety
+// margin is kept small.
+const BODY_LIMIT = 65000
 const PREVIEW_SIZE = 256
 
 const CHECKBOX = /^- \[( |x)\] (.+?) — `([^`]+)`(?: — (.+))?$/

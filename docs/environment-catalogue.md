@@ -14,7 +14,7 @@
 - Scope: environmental 3D assets only — no weapons, no character models
 - Export format: GLB (`.glb`), source format: Blockbench (`.bbmodel`)
 - Preview format: PNG, 256×256 px
-- Entries: 2212 environmental models in 26 categories
+- Entries: 2459 environmental models in 29 categories
 - Target directory: `public/assets/models/environment/` (see
   `docs/asset-pipeline.md`)
 - File naming:
@@ -62,6 +62,9 @@ feeds the GitHub task counter.
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 0    | 123   | 0.0%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
+| 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
+| 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
+| 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 
 ## Production notes
 
@@ -2909,3 +2912,454 @@ feeds the GitHub task counter.
 - [ ] Ice rink — `28-transport-hubs/ice-rink.glb` — ice floor
 - [ ] Hockey goal — `28-transport-hubs/hockey-goal.glb` — ice goal
 - [ ] Hockey boards — `28-transport-hubs/hockey-boards.glb` — rink wall
+
+## 29. CONSTRUCTION SITE
+
+### Site fencing and hoarding
+
+- [ ] Construction fence panel — `29-construction-site/construction-fence-panel.glb` — temporary fence
+- [ ] Construction fence gate — `29-construction-site/construction-fence-gate.glb` — site gate
+- [ ] Construction hoarding — `29-construction-site/construction-hoarding.glb` — plywood wall
+
+### Site cabins and storage
+
+- [ ] Construction site office cabin — `29-construction-site/construction-site-office-cabin.glb` — site cabin
+- [ ] Construction site toilet cabin — `29-construction-site/construction-site-toilet-cabin.glb` — portable toilet
+- [ ] Construction site container — `29-construction-site/construction-site-container.glb` — storage
+
+### Cranes and hoists
+
+- [ ] Construction crane tower base — `29-construction-site/construction-crane-tower-base.glb` — base
+- [ ] Construction crane counterweight — `29-construction-site/construction-crane-counterweight.glb` — ballast
+- [ ] Construction crane hook — `29-construction-site/construction-crane-hook.glb` — lifting hook
+- [ ] Construction hoist — `29-construction-site/construction-hoist.glb` — material lift
+
+### Scaffolding
+
+- [ ] Construction scaffolding corner — `29-construction-site/construction-scaffolding-corner.glb` — scaffold corner
+- [ ] Construction scaffolding stair — `29-construction-site/construction-scaffolding-stair.glb` — scaffold stairs
+- [ ] Construction scaffolding platform — `29-construction-site/construction-scaffolding-platform.glb` — deck
+- [ ] Construction scaffolding net — `29-construction-site/construction-scaffolding-net.glb` — safety mesh
+
+### Formwork and rebar
+
+- [ ] Construction formwork — `29-construction-site/construction-formwork.glb` — wall formwork
+- [ ] Construction rebar cage — `29-construction-site/construction-rebar-cage.glb` — reinforcement
+- [ ] Construction column rebar — `29-construction-site/construction-column-rebar.glb` — column cage
+
+### Concrete work
+
+- [ ] Construction concrete pump — `29-construction-site/construction-concrete-pump.glb` — pump truck
+- [ ] Construction concrete mixer small — `29-construction-site/construction-concrete-mixer-small.glb` — drum mixer
+- [ ] Construction wheelbarrow filled — `29-construction-site/construction-wheelbarrow-filled.glb` — barrow with mix
+
+### Materials and supplies
+
+- [ ] Construction sand heap — `29-construction-site/construction-sand-heap.glb` — sand pile
+- [ ] Construction brick pallet — `29-construction-site/construction-brick-pallet.glb` — stacked bricks
+- [ ] Construction cement bag stack — `29-construction-site/construction-cement-bag-stack.glb` — bags
+- [ ] Construction paint cans — `29-construction-site/construction-paint-cans.glb` — paint bucket group
+
+### Access equipment
+
+- [ ] Construction ladder long — `29-construction-site/construction-ladder-long.glb` — extension ladder
+- [ ] Construction trestle — `29-construction-site/construction-trestle.glb` — sawhorse
+
+### Material stacks
+
+- [ ] Construction plank stack — `29-construction-site/construction-plank-stack.glb` — boards
+- [ ] Construction pipe stack — `29-construction-site/construction-pipe-stack.glb` — pipe rack
+- [ ] Construction insulation roll — `29-construction-site/construction-insulation-roll.glb` — wool rolls
+- [ ] Construction plasterboard stack — `29-construction-site/construction-plasterboard-stack.glb` — boards
+- [ ] Construction window crate — `29-construction-site/construction-window-crate.glb` — glass crate
+- [ ] Construction door stack — `29-construction-site/construction-door-stack.glb` — doors
+- [ ] Construction tile box stack — `29-construction-site/construction-tile-box-stack.glb` — boxes
+
+### Site circulation and barriers
+
+- [ ] Construction temporary stairs — `29-construction-site/construction-temporary-stairs.glb` — site stairs
+- [ ] Construction barrier red-white — `29-construction-site/construction-barrier-red-white.glb` — road barrier
+
+### Trenching and excavation
+
+- [ ] Construction trench plate — `29-construction-site/construction-trench-plate.glb` — steel cover
+- [ ] Construction trench box — `29-construction-site/construction-trench-box.glb` — trench support
+- [ ] Construction pit excavation tile — `29-construction-site/construction-pit-excavation-tile.glb` — open pit
+
+### Heavy site machinery
+
+- [ ] Construction pile driver — `29-construction-site/construction-pile-driver.glb` — rig
+- [ ] Construction drilling rig — `29-construction-site/construction-drilling-rig.glb` — rig
+- [ ] Construction compactor — `29-construction-site/construction-compactor.glb` — plate compactor
+
+### Site tools and utilities
+
+- [ ] Construction jackhammer — `29-construction-site/construction-jackhammer.glb` — hand tool (non-weapon)
+- [ ] Construction light tower — `29-construction-site/construction-light-tower.glb` — mobile lights
+- [ ] Construction generator — `29-construction-site/construction-generator.glb` — site generator
+- [ ] Construction water bowser — `29-construction-site/construction-water-bowser.glb` — tank
+- [ ] Construction first-aid box — `29-construction-site/construction-first-aid-box.glb` — safety box
+- [ ] Construction hazard sign — `29-construction-site/construction-hazard-sign.glb` — warning sign
+- [ ] Construction cone line — `29-construction-site/construction-cone-line.glb` — cone row
+- [ ] Construction tarp roof — `29-construction-site/construction-tarp-roof.glb` — covering
+
+### Unfinished structures
+
+- [ ] Construction unfinished house — `29-construction-site/construction-unfinished-house.glb` — frame only
+- [ ] Construction unfinished tower — `29-construction-site/construction-unfinished-tower.glb` — concrete skeleton
+- [ ] Construction unfinished road — `29-construction-site/construction-unfinished-road.glb` — gravel base
+- [ ] Construction unfinished bridge — `29-construction-site/construction-unfinished-bridge.glb` — span in progress
+
+### Pipe laying and waste
+
+- [ ] Construction pipe laying trench — `29-construction-site/construction-pipe-laying-trench.glb` — pipe trench
+- [ ] Construction dumpster — `29-construction-site/construction-dumpster.glb` — waste bin
+
+### Chimney work
+
+- [ ] Construction chimney scaffold — `29-construction-site/construction-chimney-scaffold.glb` — tower scaffolding
+
+## 30. FARM & AGRICULTURE
+
+### Farmhouse and barns
+
+- [ ] Farmhouse large — `30-farm-agriculture/farmhouse-large.glb` — big farm house
+- [ ] Farm barn red — `30-farm-agriculture/farm-barn-red.glb` — classic barn
+- [ ] Farm barn hayloft — `30-farm-agriculture/farm-barn-hayloft.glb` — upper level
+
+### Livestock housing
+
+- [ ] Farm stable — `30-farm-agriculture/farm-stable.glb` — horse barn
+- [ ] Farm stall row — `30-farm-agriculture/farm-stall-row.glb` — animal stalls
+- [ ] Farm cow shed — `30-farm-agriculture/farm-cow-shed.glb` — milking barn
+- [ ] Farm pig pen — `30-farm-agriculture/farm-pig-pen.glb` — muddy pen
+- [ ] Farm sheep pen — `30-farm-agriculture/farm-sheep-pen.glb` — sheep fold
+- [ ] Farm chicken coop — `30-farm-agriculture/farm-chicken-coop.glb` — hen house
+- [ ] Farm chicken run — `30-farm-agriculture/farm-chicken-run.glb` — wire run
+- [ ] Farm duck pond — `30-farm-agriculture/farm-duck-pond.glb` — pond
+- [ ] Farm goat shed — `30-farm-agriculture/farm-goat-shed.glb` — goat shelter
+- [ ] Farm rabbit hutch — `30-farm-agriculture/farm-rabbit-hutch.glb` — hutch
+
+### Silos and feed storage
+
+- [ ] Farm silo tower — `30-farm-agriculture/farm-silo-tower.glb` — tall silo
+- [ ] Farm silo bag — `30-farm-agriculture/farm-silo-bag.glb` — silage bag
+- [ ] Farm silage pit — `30-farm-agriculture/farm-silage-pit.glb` — bunker silo
+- [ ] Farm hay barn — `30-farm-agriculture/farm-hay-barn.glb` — open barn
+
+### Feeding and water supply
+
+- [ ] Farm hay rack — `30-farm-agriculture/farm-hay-rack.glb` — feed rack
+- [ ] Farm feeding trough — `30-farm-agriculture/farm-feeding-trough.glb` — metal trough
+- [ ] Farm water trough — `30-farm-agriculture/farm-water-trough.glb` — big trough
+- [ ] Farm water pump — `30-farm-agriculture/farm-water-pump.glb` — hand pump
+- [ ] Farm windpump — `30-farm-agriculture/farm-windpump.glb` — water windmill
+- [ ] Farm well — `30-farm-agriculture/farm-well.glb` — stone well
+
+### Dairy
+
+- [ ] Farm milking machine — `30-farm-agriculture/farm-milking-machine.glb` — dairy unit
+- [ ] Farm milk tank — `30-farm-agriculture/farm-milk-tank.glb` — steel tank
+- [ ] Farm milk cans — `30-farm-agriculture/farm-milk-cans.glb` — cans
+
+### Farmyard buildings
+
+- [ ] Farm tractor shed — `30-farm-agriculture/farm-tractor-shed.glb` — machinery shed
+- [ ] Farm workshop — `30-farm-agriculture/farm-workshop.glb` — tool barn
+
+### Fuel and grain handling
+
+- [ ] Farm fuel tank — `30-farm-agriculture/farm-fuel-tank.glb` — diesel tank
+- [ ] Farm grain dryer — `30-farm-agriculture/farm-grain-dryer.glb` — drying tower
+- [ ] Farm grain bin — `30-farm-agriculture/farm-grain-bin.glb` — round bin
+- [ ] Farm grain auger — `30-farm-agriculture/farm-grain-auger.glb` — screw
+
+### Field machinery
+
+- [ ] Farm plow — `30-farm-agriculture/farm-plow.glb` — plow implement
+- [ ] Farm harrow — `30-farm-agriculture/farm-harrow.glb` — harrow
+- [ ] Farm seeder — `30-farm-agriculture/farm-seeder.glb` — seed drill
+- [ ] Farm sprayer — `30-farm-agriculture/farm-sprayer.glb` — crop sprayer
+- [ ] Farm baler — `30-farm-agriculture/farm-baler.glb` — round baler
+- [ ] Farm hay trailer — `30-farm-agriculture/farm-hay-trailer.glb` — flat trailer
+- [ ] Farm manure spreader — `30-farm-agriculture/farm-manure-spreader.glb` — spreader
+
+### Irrigation and field protection
+
+- [ ] Farm irrigation pivot — `30-farm-agriculture/farm-irrigation-pivot.glb` — centre pivot
+- [ ] Farm irrigation pipe — `30-farm-agriculture/farm-irrigation-pipe.glb` — roll pipe
+- [ ] Farm sprinkler — `30-farm-agriculture/farm-sprinkler.glb` — field sprinkler
+- [ ] Farm scarecrow — `30-farm-agriculture/farm-scarecrow.glb` — field scarecrow
+
+### Beekeeping
+
+- [ ] Farm beehive — `30-farm-agriculture/farm-beehive.glb` — beehive box
+- [ ] Farm beehive stack — `30-farm-agriculture/farm-beehive-stack.glb` — hive row
+
+### Greenhouses
+
+- [ ] Farm greenhouse tunnel — `30-farm-agriculture/farm-greenhouse-tunnel.glb` — polytunnel
+- [ ] Farm greenhouse large — `30-farm-agriculture/farm-greenhouse-large.glb` — glass house
+
+### Orchard and harvest crates
+
+- [ ] Farm vegetable crate stack — `30-farm-agriculture/farm-vegetable-crate-stack.glb` — crates
+- [ ] Farm apple crate — `30-farm-agriculture/farm-apple-crate.glb` — orchard crate
+- [ ] Farm orchard ladder — `30-farm-agriculture/farm-orchard-ladder.glb` — fruit ladder
+
+### Vineyard and wine making
+
+- [ ] Farm vineyard post — `30-farm-agriculture/farm-vineyard-post.glb` — vine post
+- [ ] Farm vineyard row — `30-farm-agriculture/farm-vineyard-row.glb` — grape vines
+- [ ] Farm vineyard press — `30-farm-agriculture/farm-vineyard-press.glb` — wine press
+- [ ] Farm wine barrel stack — `30-farm-agriculture/farm-wine-barrel-stack.glb` — cellar barrels
+- [ ] Farm wine cellar shell — `30-farm-agriculture/farm-wine-cellar-shell.glb` — barrel hall
+
+### Olive pressing
+
+- [ ] Farm olive press — `30-farm-agriculture/farm-olive-press.glb` — stone press
+
+### Farm direct sales
+
+- [ ] Farm stand — `30-farm-agriculture/farm-stand.glb` — roadside stand
+
+### Fencing and gates
+
+- [ ] Farm fence post — `30-farm-agriculture/farm-fence-post.glb` — post
+- [ ] Farm wooden gate — `30-farm-agriculture/farm-wooden-gate.glb` — field gate
+- [ ] Farm gate latch — `30-farm-agriculture/farm-gate-latch.glb` — gate hardware
+
+### Livestock handling and riding
+
+- [ ] Farm cattle crush — `30-farm-agriculture/farm-cattle-crush.glb` — squeeze chute
+- [ ] Farm cattle ramp — `30-farm-agriculture/farm-cattle-ramp.glb` — loading ramp
+- [ ] Farm paddock fence — `30-farm-agriculture/farm-paddock-fence.glb` — horse fence
+- [ ] Farm riding arena — `30-farm-agriculture/farm-riding-arena.glb` — arena
+- [ ] Farm horse jump — `30-farm-agriculture/farm-horse-jump.glb` — show jump
+
+### Hay maze and autumn display
+
+- [ ] Farm hay maze — `30-farm-agriculture/farm-hay-maze.glb` — bale maze
+- [ ] Farm pumpkin stack — `30-farm-agriculture/farm-pumpkin-stack.glb` — autumn display
+
+### Field crops
+
+- [ ] Farm corn field tile — `30-farm-agriculture/farm-corn-field-tile.glb` — maize patch
+- [ ] Farm wheat field tile — `30-farm-agriculture/farm-wheat-field-tile.glb` — wheat patch
+- [ ] Farm rice paddy tile — `30-farm-agriculture/farm-rice-paddy-tile.glb` — flooded field
+- [ ] Farm potato row — `30-farm-agriculture/farm-potato-row.glb` — ridge row
+- [ ] Farm tomato row — `30-farm-agriculture/farm-tomato-row.glb` — staked plants
+- [ ] Farm bean row — `30-farm-agriculture/farm-bean-row.glb` — pole beans
+
+### Orchard trees
+
+- [ ] Farm orchard tree row — `30-farm-agriculture/farm-orchard-tree-row.glb` — fruit tree line
+- [ ] Farm orchard tree blossom — `30-farm-agriculture/farm-orchard-tree-blossom.glb` — blossom
+
+### Composting
+
+- [ ] Farm compost heap — `30-farm-agriculture/farm-compost-heap.glb` — rot pile
+
+### Farm tools
+
+- [ ] Farm tool shed — `30-farm-agriculture/farm-tool-shed.glb` — small shed
+- [ ] Farm tool rack — `30-farm-agriculture/farm-tool-rack.glb` — wall rack
+
+### Farmyard leisure
+
+- [ ] Farm rope swing — `30-farm-agriculture/farm-rope-swing.glb` — tree swing
+- [ ] Farm tyre swing — `30-farm-agriculture/farm-tyre-swing.glb` — swing
+- [ ] Farm sled — `30-farm-agriculture/farm-sled.glb` — wooden sled
+
+## 31. PARKS, PLAYGROUNDS & SPORTS
+
+### Playground equipment
+
+- [ ] Playground swing set — `31-parks-playgrounds-sports/playground-swing-set.glb` — swings
+- [ ] Playground slide — `31-parks-playgrounds-sports/playground-slide.glb` — slide
+- [ ] Playground seesaw — `31-parks-playgrounds-sports/playground-seesaw.glb` — see-saw
+- [ ] Playground climbing frame — `31-parks-playgrounds-sports/playground-climbing-frame.glb` — frame
+- [ ] Playground sandbox — `31-parks-playgrounds-sports/playground-sandbox.glb` — sand pit
+- [ ] Playground spring rider — `31-parks-playgrounds-sports/playground-spring-rider.glb` — spring toy
+- [ ] Playground merry-go-round — `31-parks-playgrounds-sports/playground-merry-go-round.glb` — spinning disc
+- [ ] Playground tunnel — `31-parks-playgrounds-sports/playground-tunnel.glb` — tube
+
+### Playground surfaces and fixtures
+
+- [ ] Playground hopscotch tile — `31-parks-playgrounds-sports/playground-hopscotch-tile.glb` — painted tile
+- [ ] Playground fence — `31-parks-playgrounds-sports/playground-fence.glb` — play area fence
+- [ ] Playground bench — `31-parks-playgrounds-sports/playground-bench.glb` — parent bench
+- [ ] Playground surface tile — `31-parks-playgrounds-sports/playground-surface-tile.glb` — rubber tile
+
+### Park paths and entrance
+
+- [ ] Park path tile — `31-parks-playgrounds-sports/park-path-tile.glb` — walking path
+- [ ] Park path curve tile — `31-parks-playgrounds-sports/park-path-curve-tile.glb` — curved path
+- [ ] Park gate — `31-parks-playgrounds-sports/park-gate.glb` — entrance gate
+
+### Park shelters and picnic areas
+
+- [ ] Park pavilion — `31-parks-playgrounds-sports/park-pavilion.glb` — roofed shelter
+- [ ] Park BBQ grill — `31-parks-playgrounds-sports/park-bbq-grill.glb` — fixed grill
+- [ ] Park picnic bench — `31-parks-playgrounds-sports/park-picnic-bench.glb` — bench set
+
+### Park amenities
+
+- [ ] Park trash can — `31-parks-playgrounds-sports/park-trash-can.glb` — bin
+- [ ] Park drinking fountain — `31-parks-playgrounds-sports/park-drinking-fountain.glb` — water fountain
+
+### Park water features
+
+- [ ] Park pond — `31-parks-playgrounds-sports/park-pond.glb` — water feature
+- [ ] Park duck — `31-parks-playgrounds-sports/park-duck.glb` — waterfowl (non-character)
+
+### Park features
+
+- [ ] Park bridge small — `31-parks-playgrounds-sports/park-bridge-small.glb` — garden bridge
+- [ ] Park lantern — `31-parks-playgrounds-sports/park-lantern.glb` — path lantern
+- [ ] Park flower bed — `31-parks-playgrounds-sports/park-flower-bed.glb` — planted bed
+- [ ] Park hedge maze segment — `31-parks-playgrounds-sports/park-hedge-maze-segment.glb` — maze wall
+- [ ] Park topiary — `31-parks-playgrounds-sports/park-topiary.glb` — shaped bush
+- [ ] Park statue fountain — `31-parks-playgrounds-sports/park-statue-fountain.glb` — big fountain
+- [ ] Park pergola vine — `31-parks-playgrounds-sports/park-pergola-vine.glb` — covered walk
+- [ ] Park band stage — `31-parks-playgrounds-sports/park-band-stage.glb` — stage
+
+### Skate park
+
+- [ ] Park skate ramp — `31-parks-playgrounds-sports/park-skate-ramp.glb` — skatepark ramp
+- [ ] Park skate bowl — `31-parks-playgrounds-sports/park-skate-bowl.glb` — concrete bowl
+- [ ] Park skate rail — `31-parks-playgrounds-sports/park-skate-rail.glb` — grind rail
+- [ ] Park skate box — `31-parks-playgrounds-sports/park-skate-box.glb` — box
+- [ ] Park BMX jump — `31-parks-playgrounds-sports/park-bmx-jump.glb` — dirt jump
+
+### Outdoor gym
+
+- [ ] Park workout station — `31-parks-playgrounds-sports/park-workout-station.glb` — outdoor gym
+- [ ] Park pull-up bar — `31-parks-playgrounds-sports/park-pull-up-bar.glb` — bar
+- [ ] Park parallel bars — `31-parks-playgrounds-sports/park-parallel-bars.glb` — bars
+
+### Basketball
+
+- [ ] Park basketball court tile — `31-parks-playgrounds-sports/park-basketball-court-tile.glb` — court
+- [ ] Park basketball hoop — `31-parks-playgrounds-sports/park-basketball-hoop.glb` — hoop
+
+### Tennis
+
+- [ ] Park tennis court tile — `31-parks-playgrounds-sports/park-tennis-court-tile.glb` — court
+- [ ] Park tennis net — `31-parks-playgrounds-sports/park-tennis-net.glb` — net
+- [ ] Park tennis umpire chair — `31-parks-playgrounds-sports/park-tennis-umpire-chair.glb` — high chair
+
+### Football
+
+- [ ] Park football pitch tile — `31-parks-playgrounds-sports/park-football-pitch-tile.glb` — pitch
+- [ ] Park football goal — `31-parks-playgrounds-sports/park-football-goal.glb` — goal posts
+- [ ] Park football dugout — `31-parks-playgrounds-sports/park-football-dugout.glb` — bench shelter
+
+### Baseball
+
+- [ ] Park baseball diamond tile — `31-parks-playgrounds-sports/park-baseball-diamond-tile.glb` — diamond
+- [ ] Park baseball backstop — `31-parks-playgrounds-sports/park-baseball-backstop.glb` — backstop fence
+- [ ] Park baseball dugout — `31-parks-playgrounds-sports/park-baseball-dugout.glb` — dugout
+- [ ] Park baseball bleacher — `31-parks-playgrounds-sports/park-baseball-bleacher.glb` — bleachers
+- [ ] Park scoreboard — `31-parks-playgrounds-sports/park-scoreboard.glb` — field score
+
+### Athletics
+
+- [ ] Park athletics track tile — `31-parks-playgrounds-sports/park-athletics-track-tile.glb` — track
+- [ ] Park high jump mat — `31-parks-playgrounds-sports/park-high-jump-mat.glb` — mat
+- [ ] Park long jump pit — `31-parks-playgrounds-sports/park-long-jump-pit.glb` — sand pit
+
+### Golf
+
+- [ ] Park golf green — `31-parks-playgrounds-sports/park-golf-green.glb` — green
+- [ ] Park golf bunker — `31-parks-playgrounds-sports/park-golf-bunker.glb` — sand trap
+- [ ] Park golf flag — `31-parks-playgrounds-sports/park-golf-flag.glb` — hole flag
+- [ ] Park golf cart path — `31-parks-playgrounds-sports/park-golf-cart-path.glb` — cart path
+
+### Mini golf
+
+- [ ] Park mini golf obstacle — `31-parks-playgrounds-sports/park-mini-golf-obstacle.glb` — obstacle
+- [ ] Park mini golf windmill — `31-parks-playgrounds-sports/park-mini-golf-windmill.glb` — windmill
+
+### Ice rink and curling
+
+- [ ] Park ice rink — `31-parks-playgrounds-sports/park-ice-rink.glb` — open rink
+- [ ] Park curling lane — `31-parks-playgrounds-sports/park-curling-lane.glb` — lane
+
+### Volleyball
+
+- [ ] Park beach volleyball court — `31-parks-playgrounds-sports/park-beach-volleyball-court.glb` — court
+- [ ] Park volleyball net — `31-parks-playgrounds-sports/park-volleyball-net.glb` — net
+
+### Cricket and rugby
+
+- [ ] Park cricket pitch — `31-parks-playgrounds-sports/park-cricket-pitch.glb` — pitch
+- [ ] Park cricket sight screen — `31-parks-playgrounds-sports/park-cricket-sight-screen.glb` — screen
+- [ ] Park rugby goal — `31-parks-playgrounds-sports/park-rugby-goal.glb` — posts
+
+### Swimming pool
+
+- [ ] Park swimming pool — `31-parks-playgrounds-sports/park-swimming-pool.glb` — outdoor pool
+- [ ] Park pool ladder — `31-parks-playgrounds-sports/park-pool-ladder.glb` — ladder
+- [ ] Park pool diving board — `31-parks-playgrounds-sports/park-pool-diving-board.glb` — board
+- [ ] Park pool lifeguard chair — `31-parks-playgrounds-sports/park-pool-lifeguard-chair.glb` — tall chair
+- [ ] Park pool slide — `31-parks-playgrounds-sports/park-pool-slide.glb` — water slide
+- [ ] Park kids pool — `31-parks-playgrounds-sports/park-kids-pool.glb` — splash pool
+- [ ] Park changing cabin — `31-parks-playgrounds-sports/park-changing-cabin.glb` — cabin
+- [ ] Park shower pole — `31-parks-playgrounds-sports/park-shower-pole.glb` — outdoor shower
+
+### Stadium
+
+- [ ] Stadium stand — `31-parks-playgrounds-sports/stadium-stand.glb` — tier of seats
+- [ ] Stadium roof — `31-parks-playgrounds-sports/stadium-roof.glb` — canopy
+- [ ] Stadium floodlight tower — `31-parks-playgrounds-sports/stadium-floodlight-tower.glb` — tall light
+- [ ] Stadium tunnel — `31-parks-playgrounds-sports/stadium-tunnel.glb` — player tunnel
+- [ ] Stadium gate — `31-parks-playgrounds-sports/stadium-gate.glb` — turnstile gate
+- [ ] Stadium scoreboard big — `31-parks-playgrounds-sports/stadium-scoreboard-big.glb` — big screen
+- [ ] Stadium VIP box — `31-parks-playgrounds-sports/stadium-vip-box.glb` — suite
+- [ ] Stadium press box — `31-parks-playgrounds-sports/stadium-press-box.glb` — media desk
+- [ ] Stadium fence — `31-parks-playgrounds-sports/stadium-fence.glb` — pitch barrier
+
+### Campsite
+
+- [ ] Camp site tent — `31-parks-playgrounds-sports/camp-site-tent.glb` — small tent
+- [ ] Camp site fire pit — `31-parks-playgrounds-sports/camp-site-fire-pit.glb` — ring of stones
+- [ ] Camp site bench log — `31-parks-playgrounds-sports/camp-site-bench-log.glb` — log seat
+- [ ] Camp site table — `31-parks-playgrounds-sports/camp-site-table.glb` — picnic table
+- [ ] Camp site tent large — `31-parks-playgrounds-sports/camp-site-tent-large.glb` — family tent
+- [ ] Camp site caravan spot — `31-parks-playgrounds-sports/camp-site-caravan-spot.glb` — pitch
+- [ ] Camp site shower block — `31-parks-playgrounds-sports/camp-site-shower-block.glb` — facilities
+- [ ] Camp site hut — `31-parks-playgrounds-sports/camp-site-hut.glb` — small cabin
+- [ ] Camp site sign — `31-parks-playgrounds-sports/camp-site-sign.glb` — info board
+- [ ] Camp site hammock — `31-parks-playgrounds-sports/camp-site-hammock.glb` — hanging bed
+
+### Camp gear
+
+- [ ] Camp stove — `31-parks-playgrounds-sports/camp-stove.glb` — small stove
+- [ ] Camp lantern — `31-parks-playgrounds-sports/camp-lantern.glb` — lamp
+- [ ] Camp cooler box — `31-parks-playgrounds-sports/camp-cooler-box.glb` — ice box
+- [ ] Camp backpack pile — `31-parks-playgrounds-sports/camp-backpack-pile.glb` — gear pile
+- [ ] Camp sleeping bag — `31-parks-playgrounds-sports/camp-sleeping-bag.glb` — bag
+
+### Hiking trails
+
+- [ ] Hiking trail marker — `31-parks-playgrounds-sports/hiking-trail-marker.glb` — post
+- [ ] Hiking trail sign — `31-parks-playgrounds-sports/hiking-trail-sign.glb` — board
+- [ ] Hiking bridge small — `31-parks-playgrounds-sports/hiking-bridge-small.glb` — plank bridge
+- [ ] Hiking step stone — `31-parks-playgrounds-sports/hiking-step-stone.glb` — trail step
+
+### Lookout points
+
+- [ ] Lookout tower — `31-parks-playgrounds-sports/lookout-tower.glb` — forest tower
+- [ ] Lookout platform — `31-parks-playgrounds-sports/lookout-platform.glb` — viewing deck
+
+### Forest and mountain posts
+
+- [ ] Mountain refuge — `31-parks-playgrounds-sports/mountain-refuge.glb` — alpine hut
+- [ ] Forest ranger station — `31-parks-playgrounds-sports/forest-ranger-station.glb` — station
+- [ ] Forest firewatch tower — `31-parks-playgrounds-sports/forest-firewatch-tower.glb` — tower
+- [ ] Forest fire break — `31-parks-playgrounds-sports/forest-fire-break.glb` — gap
+
+### Signage
+
+- [ ] Wooden sign arrow — `31-parks-playgrounds-sports/wooden-sign-arrow.glb` — arrow sign

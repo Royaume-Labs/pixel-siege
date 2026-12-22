@@ -5,9 +5,10 @@ architecture, buildings, interiors, vegetation, rocks, animals, vehicles,
 infrastructure, furniture, industrial equipment, military props, destruction,
 coastal objects, military bases, pharmaceutical or laboratory facilities,
 hospitals, automotive services, retail and commercial spaces, restaurant,
-hotel and entertainment venues, education, civic and religious buildings, and
-transport hubs. Weapons and character models are produced elsewhere and are
-out of scope.
+hotel and entertainment venues, education, civic and religious buildings,
+transport hubs, construction sites, farms and agriculture, and parks,
+playgrounds and sports venues. Weapons and character models are produced
+elsewhere and are out of scope.
 
 The canonical checklist is [`docs/environment-catalogue.md`](../../../../docs/environment-catalogue.md),
 the production rules are [`docs/environment-production-rules.md`](../../../../docs/environment-production-rules.md),
@@ -28,7 +29,8 @@ public/assets/models/environment/
 ```
 
 Categories are numbered in catalogue order (`01-modular-architecture` to
-`28-transport-hubs`). Empty category directories carry a `.gitkeep`
+`31-parks-playgrounds-sports`). Empty category directories carry a
+`.gitkeep`
 file until their first asset lands; `sources/` and `previews/<category>/` are created with
 the first model of the category, never as speculative empty folders.
 
