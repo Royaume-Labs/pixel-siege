@@ -642,7 +642,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Rocket reload animation verified
 - [ ] **26. Rotary grenade launcher** — `rotary-grenade-launcher` — Revolving drum grenade launcher, one grenade per chamber
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (108 cubes, 15 groups), 5 atlases 128x128 (olive-drab painted steel, blued steel, black polymer, rubber, brass grenade rounds, orange hazard band and index mark, amber emissive sight dots), materials rules, six-chamber rotary drum carried by the magazine group (octagonal drum slabs, hubs, axis, six chamber bores with brass grenade rounds) ratcheting on the fire, reload and inspect clips and dropped and reseated on the reload clip, bolt and charging handle cycled on fire, reload, equip and inspect clips, open front frame with short barrel, muzzle bell and bore, ribbed handguard under the frame, ghost-ring rear sight and winged front post, skeleton stock with rubber butt pad, ejected brass casing on the fire clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created
