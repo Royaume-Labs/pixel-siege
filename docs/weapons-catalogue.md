@@ -704,7 +704,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] In-game loading and tests validated
   - [ ] Visual variants and rarities configured if applicable
 - [ ] **31. Baseball bat** — `baseball-bat` — Melee baseball bat: slower swing, wider knockback
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (84 cubes, 6 groups), 5 atlases 128x128 (pale ash barrel, walnut-stained taper and knob, burned pine-tar brand ring, steel batting weight, dark painted end plug and brand plate, brass ring/pins, black rubber grip tape), materials rules, two-tone wooden baseball bat with octagonal barrel, burned brand ring and brand plate, taped handle with ribs, flared knob, sliding steel batting weight donut (`charging_handle` group, slid along the taper on the reload, inspect and equip clips), threaded end plug with brass ring (`magazine` group, pulled out and reseated on the reload clip), wide horizontal swing driven by the root track on the fire clip and raised/lowered on the equip and unequip clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and materials json delivered; no ejected casing (melee weapon, N/A); test file, `weapons:issue` sync and verification in Blockbench/game pending
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created

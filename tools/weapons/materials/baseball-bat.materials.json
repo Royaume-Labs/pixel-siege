@@ -1,0 +1,155 @@
+{
+  "weapon": "baseball-bat",
+  "default": "metal",
+  "rules": [
+    {
+      "material": "wood-dark",
+      "cubes": [
+        "barrel_cap_core",
+        "barrel_cap_left",
+        "barrel_cap_right",
+        "barrel_taper_4_core",
+        "barrel_taper_4_left",
+        "barrel_taper_4_right",
+        "barrel_taper_3_core",
+        "barrel_taper_3_left",
+        "barrel_taper_3_right",
+        "barrel_taper_2_core",
+        "barrel_taper_2_left",
+        "barrel_taper_2_right",
+        "barrel_taper_1_core",
+        "barrel_taper_1_left",
+        "barrel_taper_1_right",
+        "grip_core_upper",
+        "grip_core_lower",
+        "knob_flare_core",
+        "knob_flare_left",
+        "knob_flare_right"
+      ]
+    },
+    {
+      "material": "wood",
+      "cubes": [
+        "barrel_end_core",
+        "barrel_end_left",
+        "barrel_end_right",
+        "barrel_upper_core",
+        "barrel_upper_left",
+        "barrel_upper_right",
+        "barrel_mid_core",
+        "barrel_mid_left",
+        "barrel_mid_right",
+        "barrel_lower_core",
+        "barrel_lower_left",
+        "barrel_lower_right"
+      ]
+    },
+    {
+      "material": "wood-tar",
+      "cubes": [
+        "brand_ring_core",
+        "brand_ring_left",
+        "brand_ring_right",
+        "pine_tar_band_core",
+        "pine_tar_band_left",
+        "pine_tar_band_right"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": [
+        "brand_plate",
+        "knob_plug"
+      ]
+    },
+    {
+      "material": "brass",
+      "cubes": [
+        "brand_plate_pin_left",
+        "brand_plate_pin_right",
+        "knob_plug_ring_core",
+        "knob_plug_ring_left",
+        "knob_plug_ring_right",
+        "knob_plug_pin",
+        "weight_pin_top",
+        "weight_pin_bottom"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "handguard_band_core",
+        "handguard_band_left",
+        "handguard_band_right",
+        "handguard_rib_top",
+        "handguard_rib_bottom",
+        "handguard_rib_left",
+        "handguard_rib_right",
+        "grip_tape_upper",
+        "grip_tape_lower",
+        "grip_tape_collar",
+        "grip_rib_front_1",
+        "grip_rib_back_1",
+        "grip_rib_left_1",
+        "grip_rib_right_1",
+        "grip_rib_front_2",
+        "grip_rib_back_2",
+        "grip_rib_left_2",
+        "grip_rib_right_2",
+        "grip_rib_front_3",
+        "grip_rib_back_3",
+        "grip_rib_left_3",
+        "grip_rib_right_3",
+        "grip_rib_front_4",
+        "grip_rib_back_4",
+        "grip_rib_left_4",
+        "grip_rib_right_4",
+        "weight_band_top",
+        "weight_band_bottom"
+      ]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "weight_top",
+        "weight_bottom",
+        "weight_left",
+        "weight_right",
+        "weight_corner_top_right",
+        "weight_corner_top_left",
+        "weight_corner_bottom_right",
+        "weight_corner_bottom_left"
+      ]
+    }
+  ],
+  "materials": {
+    "wood": {
+      "metallic": 0,
+      "roughness": 0.78
+    },
+    "wood-dark": {
+      "metallic": 0,
+      "roughness": 0.66
+    },
+    "wood-tar": {
+      "metallic": 0,
+      "roughness": 0.85
+    },
+    "metal": {
+      "metallic": 0.86,
+      "roughness": 0.36
+    },
+    "painted-metal": {
+      "metallic": 0.42,
+      "roughness": 0.58
+    },
+    "brass": {
+      "metallic": 0.88,
+      "roughness": 0.36
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.95
+    }
+  }
+}
