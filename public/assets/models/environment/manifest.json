@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 914,
+  "completed": 918,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 59,
+      "done": 63,
       "total": 211
     },
     {
@@ -11184,7 +11184,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/bidet.glb",
       "source": "13-furniture/sources/bidet.bbmodel",
       "preview": "previews/13-furniture/bidet.png",
@@ -11196,7 +11196,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/wall-hung-toilet.glb",
       "source": "13-furniture/sources/wall-hung-toilet.bbmodel",
       "preview": "previews/13-furniture/wall-hung-toilet.png",
@@ -11208,7 +11208,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/toilet-cistern.glb",
       "source": "13-furniture/sources/toilet-cistern.bbmodel",
       "preview": "previews/13-furniture/toilet-cistern.png",
@@ -11220,7 +11220,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/toilet-paper-holder.glb",
       "source": "13-furniture/sources/toilet-paper-holder.bbmodel",
       "preview": "previews/13-furniture/toilet-paper-holder.png",

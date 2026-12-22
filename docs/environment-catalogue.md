@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 59   | 211   | 28.0%    |
+| 13. FURNITURE                                   | 63   | 211   | 29.9%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1193,10 +1193,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Bathroom vanity unit — `13-furniture/bathroom-vanity-unit.glb` — Sink with cabinet underneath
 - [x] Double vanity unit — `13-furniture/double-vanity-unit.glb` — Two-basin vanity for large bathrooms
 - [x] Pedestal sink — `13-furniture/pedestal-sink.glb` — Freestanding ceramic basin
-- [ ] Bidet — `13-furniture/bidet.glb` — Ceramic bidet next to the toilet
-- [ ] Wall-hung toilet — `13-furniture/wall-hung-toilet.glb` — Suspended toilet with concealed cistern
-- [ ] Toilet cistern — `13-furniture/toilet-cistern.glb` — High-level water tank
-- [ ] Toilet paper holder — `13-furniture/toilet-paper-holder.glb` — Wall-mounted roll holder
+- [x] Bidet — `13-furniture/bidet.glb` — Ceramic bidet next to the toilet
+- [x] Wall-hung toilet — `13-furniture/wall-hung-toilet.glb` — Suspended toilet with concealed cistern
+- [x] Toilet cistern — `13-furniture/toilet-cistern.glb` — High-level water tank
+- [x] Toilet paper holder — `13-furniture/toilet-paper-holder.glb` — Wall-mounted roll holder
 - [ ] Toilet brush stand — `13-furniture/toilet-brush-stand.glb` — Brush and holder beside toilet
 - [ ] Urinal — `13-furniture/urinal.glb` — Wall urinal for public and office restrooms
 - [ ] Urinal divider — `13-furniture/urinal-divider.glb` — Privacy screen between urinals
