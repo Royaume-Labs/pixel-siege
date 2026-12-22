@@ -36,6 +36,10 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 > are authored in Blockbench (MCP) on the same rig and stored in `character-base.bbmodel`
 > (`character-base.glb` now holds 62 clips). Continuity with the source/target loops is verified,
 > playback in game is not yet.
+> Clips batch 4 (2026-12-22): `anim-ground-rotate`, `anim-slide-start`, `anim-slide-drop` and
+> `anim-slide-glide` extend the slide / ground-turn set; `character-base.glb` now holds 66 clips.
+> `anim-slide-glide` (0.5 s loop starting on the last key of `anim-slide-drop`) was written by
+> script into `character-base.bbmodel` (Blockbench editor not used for that one).
 > Still open: silhouette validation at gameplay distance, in-browser
 > verification, `character-tps` for other players and animation clips,
 > equipment assets, texture variants, customization system and the remaining
@@ -702,7 +706,7 @@ rig, hands and attachment points are prepared for them.
   - [ ] Transition in/out verified in game
 - [ ] **Slide glide** — `anim-slide-glide`
   - [ ] Clip created on the character rig in Blockbench
-  - [ ] Ground glide pose verified (legs and arms coherent)
+  - [x] Ground glide pose verified (legs and arms coherent)
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Slide deceleration** — `anim-slide-decelerate`
