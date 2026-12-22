@@ -38,7 +38,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | Category                                        | Done | Total | Progress |
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
-| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 31   | 51    | 60.8%    |
+| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 32   | 51    | 62.7%    |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 0    | 51    | 0.0%     |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
@@ -200,7 +200,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [ ] Bank building — `02-buildings-residential-civic/bank-building.glb` — Institutional bank building with columned front
 - [x] School building — `02-buildings-residential-civic/school-building.glb` — Two-storey school with yard entrance
 - [x] Hospital building — `02-buildings-residential-civic/hospital-building.glb` — Multi-storey hospital block with emergency entrance
-- [ ] Clinic — `02-buildings-residential-civic/clinic.glb` — Small neighbourhood medical clinic
+- [x] Clinic — `02-buildings-residential-civic/clinic.glb` — Small neighbourhood medical clinic
 - [ ] Church — `02-buildings-residential-civic/church.glb` — Stone church with bell tower
 - [ ] Chapel — `02-buildings-residential-civic/chapel.glb` — Small roadside chapel
 - [ ] Town hall — `02-buildings-residential-civic/town-hall.glb` — Civic town hall with clock tower
