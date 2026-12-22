@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 278,
+  "completed": 282,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 88,
+      "done": 92,
       "total": 92
     },
     {
@@ -3336,7 +3336,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Doors and openings (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/cell-door.glb",
       "source": "04-interiors/sources/cell-door.bbmodel",
       "preview": "previews/04-interiors/cell-door.png",
@@ -3348,7 +3348,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Doors and openings (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/blast-door.glb",
       "source": "04-interiors/sources/blast-door.bbmodel",
       "preview": "previews/04-interiors/blast-door.png",
@@ -3360,7 +3360,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Doors and openings (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/pocket-door.glb",
       "source": "04-interiors/sources/pocket-door.bbmodel",
       "preview": "previews/04-interiors/pocket-door.png",
@@ -3372,7 +3372,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Doors and openings (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/dutch-door.glb",
       "source": "04-interiors/sources/dutch-door.bbmodel",
       "preview": "previews/04-interiors/dutch-door.png",
