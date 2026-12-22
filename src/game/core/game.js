@@ -317,6 +317,8 @@ export class Game {
     const half = this.world.halfExtent
     camera.position.set(0, half * 1.9, half * 1.25)
     camera.lookAt(0, 0, half * 0.1)
+    camera.far = half * 6
+    camera.updateProjectionMatrix()
     // The theme fog would hide the map from that far.
     if (this.renderer?.fog) this.renderer.fog.density = 0
   }

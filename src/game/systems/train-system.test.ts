@@ -64,14 +64,14 @@ describe('trainState', () => {
     for (let t = DWELL_SECONDS; t < trip; t += 0.1) {
       const { x } = trainState(t, -92, 92)
       expect(x - previous).toBeGreaterThanOrEqual(0)
-      expect(x - previous).toBeLessThanOrEqual(1.21)
+      expect(x - previous).toBeLessThanOrEqual(2.01)
       previous = x
     }
     expect(previous).toBeCloseTo(92, 0)
   })
 })
 
-describe('TrainSystem', () => {
+describe('TrainSystem', { timeout: 60_000 }, () => {
   it('lets the player board, hide and ride to the other station', () => {
     for (const seed of [
       'SEED-1',

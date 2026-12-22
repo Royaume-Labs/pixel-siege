@@ -12,8 +12,13 @@ import type { Decor } from './types.ts'
 
 /** How far the line dips under the lake. */
 export const DIP = 5
-const DIP_FROM = -76
-const DIP_TO = -20
+const DIP_FROM = -300
+const DIP_TO = -244
+/** Where the banks, the water and the tube start and end. */
+export const WATER_FROM = DIP_FROM + 6
+export const WATER_TO = DIP_TO - 6
+const GALLERY_FROM = 200
+const GALLERY_TO = 260
 const RAMP = 24
 export const WATER_LEVEL = RAIL_HEIGHT - 0.5
 /** Half width of the water, across the line. */
@@ -28,7 +33,7 @@ export function railHeight(x: number, lake: boolean): number {
 
 /** Cells the lake covers: nothing is built there. */
 export const lakeCells = (row: number): number[] =>
-  [6, 7, 8, 9, 10, 11].flatMap((i) =>
+  [27, 28, 29, 30, 31, 32].flatMap((i) =>
     [-2, -1, 0, 1, 2].map((offset) => cellKey(i, row + offset)),
   )
 
@@ -44,7 +49,7 @@ export function carveLake(terrain: Terrain, railZ: number): void {
       const x = ix * VERTEX_SPACING - HALF_EXTENT
       if (x < DIP_FROM || x > DIP_TO) continue
       // The banks stay inside the lake cells; past them only the track is cut.
-      if (across > 4 && (x < -70 || x > -26)) continue
+      if (across > 4 && (x < WATER_FROM || x > WATER_TO)) continue
       const bed = railHeight(x, true)
       terrain.heights[iz * VERTEX_COUNT + ix] = bed + (RAIL_HEIGHT - bed) * bank
     }
@@ -89,10 +94,10 @@ function shell(
 }
 
 export const glassTube = (z: number) =>
-  shell(-72, -24, z, 'glass', (x) => railHeight(x, true))
+  shell(DIP_FROM + 4, DIP_TO - 4, z, 'glass', (x) => railHeight(x, true))
 
 export const gallery = (z: number) =>
-  shell(28, 68, z, 'tunnel', () => RAIL_HEIGHT)
+  shell(GALLERY_FROM, GALLERY_TO, z, 'tunnel', () => RAIL_HEIGHT)
 
 /** Earth heaped over the gallery, and its lamps. */
 export function galleryDecor(z: number): Decor[] {
@@ -100,8 +105,8 @@ export function galleryDecor(z: number): Decor[] {
   const outer = INNER_HALF + SHELL
   const earth = (half: number, miny: number, maxy: number): Decor => ({
     kind: 'earth',
-    min: [29, miny, z - half],
-    max: [67, maxy, z + half],
+    min: [GALLERY_FROM + 1, miny, z - half],
+    max: [GALLERY_TO - 1, maxy, z + half],
   })
   const decor: Decor[] = [
     earth(3.8, base, base + 0.7),
@@ -117,11 +122,11 @@ export function galleryDecor(z: number): Decor[] {
       const b = z + side * (outer + out)
       decor.push({
         kind: 'earth',
-        min: [29, RAIL_HEIGHT, Math.min(a, b)],
-        max: [67, RAIL_HEIGHT + height, Math.max(a, b)],
+        min: [GALLERY_FROM + 1, RAIL_HEIGHT, Math.min(a, b)],
+        max: [GALLERY_TO - 1, RAIL_HEIGHT + height, Math.max(a, b)],
       })
     }
-    for (let x = 32; x < 68; x += 8) {
+    for (let x = GALLERY_FROM + 4; x < GALLERY_TO; x += 8) {
       const a = z + side * INNER_HALF
       const b = z + side * (INNER_HALF - 0.1)
       decor.push({

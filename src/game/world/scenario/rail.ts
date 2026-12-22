@@ -16,11 +16,11 @@ export const CAR_FLOOR = 1
 export const CAR_HALF_WIDTH = 1.5
 
 /** Rows a seed may give the line: clear of the band of the main road. */
-export const RAIL_ROWS: readonly number[] = [7, 8, 21, 22]
-/** Columns where a road may cross the line. */
-export const CROSSING_COLUMNS: readonly number[] = [13, 14, 15, 16]
+export const RAIL_ROWS: readonly number[] = [22, 24, 103, 105]
+/** Columns where a road crosses the line: those of the district avenues. */
+export const CROSSING_COLUMNS: readonly number[] = [24, 64, 104]
 /** First column of each three-cell station, west then east. */
-export const STATION_COLUMNS: readonly number[] = [2, 25]
+export const STATION_COLUMNS: readonly number[] = [6, 119]
 
 export const PLATFORM_LENGTH = 24
 const PLATFORM_DEPTH = 3

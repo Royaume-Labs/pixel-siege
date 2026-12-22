@@ -115,7 +115,16 @@ export interface Decor {
   max: readonly [number, number, number]
 }
 
+export interface District {
+  scenario: ScenarioSpec
+  /** World centre, where its landmark stands nearby. */
+  x: number
+  z: number
+}
+
 export interface WorldLayout {
+  /** Named places; `scenario` is the one of the first. */
+  districts: readonly District[]
   rail: RailLine
   /** Water surface, or null on maps without a lake. */
   water: {

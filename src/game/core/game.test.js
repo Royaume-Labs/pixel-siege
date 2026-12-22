@@ -54,7 +54,8 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('Game', () => {
+// Every run builds a 1 km world.
+describe('Game', { timeout: 60_000 }, () => {
   it('starts in the menu state with empty clock and core dependencies', () => {
     const { game, loop } = createGame()
 

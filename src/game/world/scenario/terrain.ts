@@ -8,7 +8,7 @@ export const VERTEX_SPACING = 2
 /** Vertices per side of the heightfield. */
 export const VERTEX_COUNT = (HALF_EXTENT * 2) / VERTEX_SPACING + 1
 /** Height of the relief above `GROUND_BASE`. */
-export const MAX_RELIEF = 4
+export const MAX_RELIEF = 8
 
 const SMOOTHING_PASSES = 6
 /** Road heights need more passes to meet a pinned level crossing gently. */
@@ -24,22 +24,43 @@ export interface Pad {
   height: number
 }
 
+const lattice = new Map<string, number>()
+
 /** Smooth value noise in [0, 1], fully determined by the seed and position. */
-function noise(seed: string, x: number, z: number, scale: number): number {
+export function noise(
+  seed: string,
+  x: number,
+  z: number,
+  scale: number,
+): number {
   const gx = Math.floor(x / scale)
   const gz = Math.floor(z / scale)
   const ease = (t: number) => t * t * (3 - 2 * t)
   const tx = ease(x / scale - gx)
   const tz = ease(z / scale - gz)
-  const value = (i: number, j: number) =>
-    hashSeed(`${seed}:${scale}:${i}:${j}`) / 0xffffffff
+  // Thousands of vertices share a lattice point: hash each one once.
+  const value = (i: number, j: number) => {
+    const id = `${seed}:${scale}:${i}:${j}`
+    let cached = lattice.get(id)
+    if (cached === undefined) {
+      if (lattice.size > 20000) lattice.clear()
+      cached = hashSeed(id) / 0xffffffff
+      lattice.set(id, cached)
+    }
+    return cached
+  }
   const top = value(gx, gz) * (1 - tx) + value(gx + 1, gz) * tx
   const bottom = value(gx, gz + 1) * (1 - tx) + value(gx + 1, gz + 1) * tx
   return top * (1 - tz) + bottom * tz
 }
 
+const hills = (seed: string, x: number, z: number) =>
+  GROUND_BASE +
+  noise(seed, x, z, 140) * (MAX_RELIEF - 3) +
+  noise(seed, x, z, 40) * 2
+
 const naturalHeight = (seed: string, x: number, z: number) =>
-  GROUND_BASE + noise(seed, x, z, 40) * (MAX_RELIEF - 1) + noise(seed, x, z, 16)
+  hills(seed, x, z) + noise(seed, x, z, 16)
 
 /** Gentle height of every road cell: the relief, averaged along the network. */
 export function roadHeights(
@@ -50,11 +71,7 @@ export function roadHeights(
   let heights = new Map(
     roads.map((road) => {
       const key = cellKey(road.i, road.j)
-      return [
-        key,
-        pinned.get(key) ??
-          GROUND_BASE + noise(seed, road.x, road.z, 40) * (MAX_RELIEF - 1),
-      ]
+      return [key, pinned.get(key) ?? hills(seed, road.x, road.z)]
     }),
   )
   for (let pass = 0; pass < ROAD_SMOOTHING_PASSES; pass++) {

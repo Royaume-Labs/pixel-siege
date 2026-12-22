@@ -12,6 +12,7 @@ import {
   STRUCTURE_CATEGORIES,
   WORLD_HALF_EXTENT,
 } from './world-constants.js'
+import { ColliderGrid } from './collision/collider-grid.ts'
 
 /** Shared empty list returned when a lookup finds nothing. */
 const EMPTY_LIST = Object.freeze([])
@@ -395,6 +396,8 @@ export class World {
   #keyLocationsById = new Map()
   #occupancy = null
   #layout = null
+  /** Built on the first query of a scenario world, dropped on any change. */
+  #grid = null
   #spawnManager = new SpawnManager()
   #minimap = null
 
@@ -683,7 +686,7 @@ export class World {
       )
     }
     const result = collideCircle(
-      this.#colliders,
+      this.#gridOrNull()?.near(pos.x, pos.z, radius) ?? this.#colliders,
       pos,
       radius,
       feetY,
@@ -724,7 +727,7 @@ export class World {
   rayWorld(ox, oy, oz, dx, dy, dz, maxT, skipCollider = null, out = null) {
     if (!this.#generated) return null
     const hit = rayWorld(
-      this.#colliders,
+      this.#gridOrNull()?.along(ox, oz, dx, dz, maxT) ?? this.#colliders,
       ox,
       oy,
       oz,
@@ -802,6 +805,7 @@ export class World {
     if (this.#colliders.includes(collider)) return false
     this.#colliders.push(collider)
     this.#collidersView = null
+    this.#grid = null
     this.#minimap = null
     return true
   }
@@ -879,7 +883,22 @@ export class World {
     return true
   }
 
+  /** Legacy worlds are small enough to scan; scenario maps are not. */
+  #gridOrNull() {
+    if (this.#layout === null) return null
+    if (this.#grid === null) {
+      const moving = new Set(
+        this.#layout.train.cars.map((car) => car.structureId),
+      )
+      this.#grid = new ColliderGrid(this.#colliders, (collider) =>
+        moving.has(collider.structureId),
+      )
+    }
+    return this.#grid
+  }
+
   #adopt(next) {
+    this.#grid = null
     this.#seedStr = next.seedStr
     this.#seed = next.seed
     this.#theme = next.theme
@@ -892,6 +911,7 @@ export class World {
     this.#environmentKinds = next.environmentKinds
     this.#colliders = next.colliders
     this.#collidersView = null
+    this.#grid = null
     this.#spawn = next.spawn
     this.#enemySpawnCandidates = next.enemySpawnCandidates
     this.#chestSpots = next.chestSpots
@@ -917,6 +937,7 @@ export class World {
   }
 
   #disposeContent() {
+    this.#grid = null
     const previous = this.#structures
     this.#structures = EMPTY_LIST
     this.#buildings = EMPTY_LIST
@@ -927,6 +948,7 @@ export class World {
     this.#environmentKinds = EMPTY_LIST
     this.#colliders = []
     this.#collidersView = null
+    this.#grid = null
     this.#spawn = Object.freeze({ x: DEFAULT_SPAWN.x, z: DEFAULT_SPAWN.z })
     this.#enemySpawnCandidates = EMPTY_LIST
     this.#chestSpots = EMPTY_LIST
@@ -957,6 +979,7 @@ export class World {
     }
     if (removed > 0) {
       this.#collidersView = null
+      this.#grid = null
       this.#minimap = null
     }
     return removed

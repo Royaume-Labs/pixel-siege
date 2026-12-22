@@ -28,7 +28,9 @@ import {
 } from './rail.ts'
 import {
   LAKE_HALF_WIDTH,
+  WATER_FROM,
   WATER_LEVEL,
+  WATER_TO,
   carveLake,
   gallery,
   galleryDecor,
@@ -38,14 +40,22 @@ import {
 } from './lake.ts'
 import {
   CELL_SIZE,
+  DISTRICT_RADIUS,
   GRID_SIZE,
   STEPS,
   cellCentre,
   cellKey,
   createRoads,
+  inDistrict,
 } from './roads.ts'
 import { CARS, carColliders, carOffset } from './train.ts'
-import { MAX_RELIEF, type Pad, createTerrain, roadHeights } from './terrain.ts'
+import {
+  MAX_RELIEF,
+  type Pad,
+  createTerrain,
+  noise,
+  roadHeights,
+} from './terrain.ts'
 import type {
   BuildingSpec,
   Doorway,
@@ -63,7 +73,14 @@ const LOT_MARGIN = 2
 const LANDMARK_OPEN_CHANCE = 0.5
 /** Chance that any other enterable building is open. */
 const BUILDING_OPEN_CHANCE = 0.6
-const PROP_CHANCE = 0.45
+/** Chance of a prop on a free cell, inside and outside the districts. */
+const PROP_CHANCE = 0.3
+const FOREST_CHANCE = 0.45
+const MEADOW_CHANCE = 0.03
+/** Share of the noise range above which the wild ground is forest. */
+const FOREST_LEVEL = 0.55
+/** Rows of the two lines of districts, clear of every rail row. */
+const DISTRICT_ROWS = [46, 82]
 const LAMP_CHANCE = 0.2
 /** Distance from the road centre to the lamp posts. */
 const LAMP_OFFSET = 3.5
@@ -211,7 +228,18 @@ export class ScenarioGenerator {
     const stream = (stage: string) =>
       new SeededRandom(hashSeed(`${seedStr}:${stage}`))
 
-    const scenario: ScenarioSpec = stream('scenario').pick([...SCENARIOS])
+    // Six places on a 3 x 2 layout: every scenario once, plus one repeat.
+    const scenarioStream = stream('scenario')
+    const deck: ScenarioSpec[] = [...SCENARIOS]
+    deck.push(scenarioStream.pick(deck))
+    const districtCells = CROSSING_COLUMNS.flatMap((i) =>
+      DISTRICT_ROWS.map((j) => ({
+        i,
+        j: j + scenarioStream.int(-3, 3),
+        scenario: deck.splice(scenarioStream.int(0, deck.length - 1), 1)[0],
+      })),
+    )
+    const scenario = districtCells[0].scenario
     const row = stream('rail').pick([...RAIL_ROWS])
     const railZ = cellCentre(row)
     const side = platformSide(row)
@@ -220,7 +248,7 @@ export class ScenarioGenerator {
       ...stationCells(row),
       ...(lake ? lakeCells(row) : []),
     ])
-    const roads = createRoads(stream('roads'), {
+    const roads = createRoads(stream('roads'), districtCells, {
       row,
       crossings: CROSSING_COLUMNS,
       blocked: reserved,
@@ -251,22 +279,35 @@ export class ScenarioGenerator {
     })
     for (const cell of reserved) taken.add(cell)
     const lots: Lot[] = []
-    const claim = (spec: BuildingSpec, nearCentre: boolean) => {
-      const candidates = findLots(spec, roads, heights, taken, row)
-      if (candidates.length === 0) return
-      const reach = (lot: Lot) => Math.hypot(lot.x, lot.z)
-      const lot = nearCentre
-        ? candidates.reduce((best, next) =>
-            reach(next) < reach(best) ? next : best,
+    const landmarks: Lot[] = []
+    for (const district of districtCells) {
+      const local = roads.filter((road) => inDistrict(road.i, road.j, district))
+      const claim = (spec: BuildingSpec, atCentre: boolean) => {
+        const candidates = findLots(spec, local, heights, taken, row)
+        if (candidates.length === 0) return null
+        const reach = (lot: Lot) =>
+          Math.hypot(
+            lot.x - cellCentre(district.i),
+            lot.z - cellCentre(district.j),
           )
-        : lotStream.pick(candidates)
-      for (const cell of lot.cells) taken.add(cell)
-      lots.push(lot)
-    }
-    claim(BUILDING_SPECS[scenario.landmark], true)
-    const wanted = lotStream.int(18, 28)
-    for (let index = 0; index < wanted; index++) {
-      claim(BUILDING_SPECS[lotStream.pick([...scenario.buildings])], false)
+        const lot = atCentre
+          ? candidates.reduce((best, next) =>
+              reach(next) < reach(best) ? next : best,
+            )
+          : lotStream.pick(candidates)
+        for (const cell of lot.cells) taken.add(cell)
+        lots.push(lot)
+        return lot
+      }
+      const landmark = claim(BUILDING_SPECS[district.scenario.landmark], true)
+      if (landmark) landmarks.push(landmark)
+      const wanted = lotStream.int(18, 28)
+      for (let index = 0; index < wanted; index++) {
+        claim(
+          BUILDING_SPECS[lotStream.pick([...district.scenario.buildings])],
+          false,
+        )
+      }
     }
 
     const pads: Pad[] = lots.map((lot) => {
@@ -333,7 +374,7 @@ export class ScenarioGenerator {
 
     const openStream = stream('doors')
     lots.forEach((lot, index) => {
-      const landmark = index === 0 && lot.spec.id === scenario.landmark
+      const landmark = landmarks.includes(lots[index])
       const roll = openStream.chance(
         landmark ? LANDMARK_OPEN_CHANCE : BUILDING_OPEN_CHANCE,
       )
@@ -443,9 +484,27 @@ export class ScenarioGenerator {
       for (let i = 0; i < GRID_SIZE; i++) {
         const key = cellKey(i, j)
         if (heights.has(key) || taken.has(key)) continue
-        if (!propStream.chance(PROP_CHANCE)) continue
+        const district = districtCells.find(
+          (at) =>
+            Math.hypot(i - at.i, j - at.j) <= DISTRICT_RADIUS &&
+            inDistrict(i, j, at),
+        )
+        const forest =
+          !district &&
+          noise(`${seedStr}:forest`, cellCentre(i), cellCentre(j), 96) >
+            FOREST_LEVEL
+        const chance = district
+          ? PROP_CHANCE
+          : forest
+            ? FOREST_CHANCE
+            : MEADOW_CHANCE
+        if (!propStream.chance(chance)) continue
         addProp(
-          propStream.pick([...scenario.props]),
+          district
+            ? propStream.pick([...district.scenario.props])
+            : forest
+              ? 'tree'
+              : 'rock',
           cellCentre(i) + propStream.range(-1, 1),
           cellCentre(j) + propStream.range(-1, 1),
         )
@@ -460,6 +519,11 @@ export class ScenarioGenerator {
 
     const layout: WorldLayout = {
       halfExtent: HALF_EXTENT,
+      districts: districtCells.map((at) => ({
+        scenario: at.scenario,
+        x: cellCentre(at.i),
+        z: cellCentre(at.j),
+      })),
       groundBase: GROUND_BASE,
       scenario,
       terrain,
@@ -478,8 +542,8 @@ export class ScenarioGenerator {
       },
       water: lake
         ? {
-            minx: -70,
-            maxx: -26,
+            minx: WATER_FROM,
+            maxx: WATER_TO,
             minz: railZ - LAKE_HALF_WIDTH,
             maxz: railZ + LAKE_HALF_WIDTH,
             level: WATER_LEVEL,
@@ -490,7 +554,6 @@ export class ScenarioGenerator {
         ...galleryDecor(railZ),
       ],
     }
-    const landmark = lots[0]
     return {
       seedStr,
       seed,
@@ -504,9 +567,11 @@ export class ScenarioGenerator {
         colliders,
         origin: spawn,
       }),
-      keyLocations: landmark
-        ? [{ id: 'landmark', x: landmark.x, z: landmark.z }]
-        : [],
+      keyLocations: landmarks.map((lot, index) => ({
+        id: index === 0 ? 'landmark' : `landmark-${index}`,
+        x: lot.x,
+        z: lot.z,
+      })),
       layout,
     }
   }

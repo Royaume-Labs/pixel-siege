@@ -38,16 +38,30 @@ function shapeOf(links: number): RoadShape {
   return links === 5 || links === 10 ? 'straight' : 'corner'
 }
 
+/** Cells around a district centre that its streets and lots may use. */
+export const DISTRICT_RADIUS = 15
+
+export interface DistrictCell {
+  i: number
+  j: number
+}
+
+export const inDistrict = (i: number, j: number, district: DistrictCell) =>
+  Math.abs(i - district.i) <= DISTRICT_RADIUS &&
+  Math.abs(j - district.j) <= DISTRICT_RADIUS
+
 /**
  * Carve a connected road network: one bending main road from the west edge to
- * the east edge, then side streets grown from it. Every street starts on an
- * existing road cell, so the network is connected by construction.
+ * the east edge, an avenue from it to every district, then side streets grown
+ * around each district. Every road starts on an existing road cell, so the
+ * network is connected by construction.
  *
  * With a `rail` option, the network keeps off the rows along the line and only
- * crosses it, straight, on the listed columns; at least one road does.
+ * crosses it, straight, on the listed columns.
  */
 export function createRoads(
   rng: SeededRandom,
+  districts: readonly DistrictCell[],
   rail?: {
     row: number
     crossings: readonly number[]
@@ -85,6 +99,23 @@ export function createRoads(
     join(i, j, 'e')
     i += 1
     bent = false
+  }
+
+  /** Straight run from the main road, on a column of its own. */
+  const avenue = (column: number, to: number) => {
+    let row = 0
+    while (!links.has(cellKey(column, row))) row++
+    const side: Side = to > row ? 's' : 'n'
+    while (row !== to) {
+      join(column, row, side)
+      row += STEPS[side][1]
+    }
+  }
+  for (const district of districts) avenue(district.i, district.j)
+  // Past the line on the rail side, so that every avenue has its crossing.
+  if (rail) {
+    const beyond = rail.row + (rail.row < GRID_SIZE / 2 ? -6 : 6)
+    for (const column of rail.crossings) avenue(column, beyond)
   }
 
   const grow = (start: number, side: Side, length: number) => {
@@ -125,37 +156,20 @@ export function createRoads(
     }
   }
 
-  const streets = rng.int(12, 18)
-  for (let street = 0; street < streets; street++) {
-    const start = rng.pick(
-      [...links.keys()].filter(
-        (key) => Math.floor(key / GRID_SIZE) !== rail?.row,
-      ),
-    )
-    const horizontal = (links.get(start)! & 10) !== 0
-    const side: Side = horizontal
-      ? rng.pick<Side>(['n', 's'])
-      : rng.pick<Side>(['e', 'w'])
-    grow(start, side, rng.int(3, 11))
-  }
-
-  if (rail && !rail.crossings.some((i) => links.has(cellKey(i, rail.row)))) {
-    // No street reached the line: run one from the nearest road across it.
-    const column = rng.pick([...rail.crossings])
-    let j = Math.floor(GRID_SIZE / 2)
-    while (!links.has(cellKey(column, j)) && j !== rail.row) {
-      j += Math.sign(rail.row - j)
-    }
-    if (!links.has(cellKey(column, j))) {
-      // The column is empty: start from the main road, which spans the map.
-      for (j = 0; j < GRID_SIZE; j++) {
-        if (links.has(cellKey(column, j))) break
-      }
-    }
-    const side: Side = rail.row > j ? 's' : 'n'
-    while (j !== rail.row + STEPS[side][1]) {
-      join(column, j, side)
-      j += STEPS[side][1]
+  for (const district of districts) {
+    const streets = rng.int(16, 24)
+    for (let street = 0; street < streets; street++) {
+      const start = rng.pick(
+        [...links.keys()].filter((key) => {
+          const row = Math.floor(key / GRID_SIZE)
+          return row !== rail?.row && inDistrict(key % GRID_SIZE, row, district)
+        }),
+      )
+      const horizontal = (links.get(start)! & 10) !== 0
+      const side: Side = horizontal
+        ? rng.pick<Side>(['n', 's'])
+        : rng.pick<Side>(['e', 'w'])
+      grow(start, side, rng.int(3, 11))
     }
   }
 

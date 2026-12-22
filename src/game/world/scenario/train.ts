@@ -16,7 +16,7 @@ const CABIN_HEIGHT = 2.4
 
 export const DWELL_SECONDS = 10
 const ACCELERATION = 1.5
-const MAX_SPEED = 12
+const MAX_SPEED = 20
 
 export interface TrainState {
   /** Centre of the train along the line. */

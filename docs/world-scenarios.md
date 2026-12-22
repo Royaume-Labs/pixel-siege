@@ -13,16 +13,26 @@ A seed picks, each from its own `SeededRandom` stream derived with `hashSeed`:
 1. a theme (the legacy `seed % 5`);
 2. a scenario (abandoned hospital, freight yard, military outpost, lost village,
    market district) with a landmark, a building pool and a prop pool;
-3. a road network on a 30 x 30 grid of 8 m cells (a 240 m map);
+3. a road network on a 128 x 128 grid of 8 m cells (a 1024 m map);
 4. building lots fronting the roads, the landmark closest to the centre;
 5. which enterable buildings are open and which are boarded up;
-6. 4 m of relief above a 6 m datum, flattened under roads and lots;
+6. 8 m of relief above a 6 m datum, flattened under roads and lots;
 7. props and street lamps.
 
 `World.layout` exposes the scenario, terrain, road pieces and doorways;
 `World.chestSpots` holds the loot spots inside open buildings. The collision
 query of the world carries bodies on the relief, so movement systems need no
 terrain knowledge.
+
+## Districts and scale
+
+Six districts stand on a 3 x 2 layout: every scenario once and one of them
+twice, shuffled by the seed. A main road crosses the map, an avenue links it to
+each district and streets grow around it. Outside the districts, noise decides
+forest or meadow.
+
+At this size the world buckets its static colliders in 16 m cells for circle and
+ray queries, and the view splits terrain and boxes into 128 m chunks.
 
 ## Rail line
 

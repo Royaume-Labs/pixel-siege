@@ -10,6 +10,8 @@ import type { RoadPiece, Side, WorldLayout } from '../world/scenario/types.ts'
 import { HALF_EXTENT } from '../world/scenario/bounds.ts'
 
 const ROAD_WIDTH = 5
+/** Side of a render chunk: meshes outside the camera view are skipped. */
+const CHUNK = 128
 /** Lift of the road surface above the ground, against z-fighting. */
 const ROAD_LIFT = 0.04
 const ROAD_SEGMENT = VERTEX_SPACING / 2
@@ -29,13 +31,23 @@ export interface ViewWorld {
   colliders: readonly Collider[]
 }
 
-function terrainGeometry(terrain: Terrain, palette: readonly string[]) {
+/** One terrain mesh per chunk, sharing its border vertices with the next. */
+function terrainGeometry(
+  terrain: Terrain,
+  palette: readonly string[],
+  fromX: number,
+  fromZ: number,
+) {
   const positions: number[] = []
   const colors: number[] = []
   const indices: number[] = []
   const shades = palette.map((hex) => new THREE.Color(hex))
-  for (let iz = 0; iz < VERTEX_COUNT; iz++) {
-    for (let ix = 0; ix < VERTEX_COUNT; ix++) {
+  const cells = CHUNK / VERTEX_SPACING
+  const stride = cells + 1
+  for (let dz = 0; dz <= cells; dz++) {
+    for (let dx = 0; dx <= cells; dx++) {
+      const ix = fromX + dx
+      const iz = fromZ + dz
       positions.push(
         ix * VERTEX_SPACING - HALF_EXTENT,
         terrain.vertex(ix, iz),
@@ -43,11 +55,11 @@ function terrainGeometry(terrain: Terrain, palette: readonly string[]) {
       )
       const shade = shades[(ix * 7 + iz * 13 + ix * iz) % shades.length]
       colors.push(shade.r, shade.g, shade.b)
-      if (ix === VERTEX_COUNT - 1 || iz === VERTEX_COUNT - 1) continue
+      if (dx === cells || dz === cells) continue
       // Same diagonal as `Terrain.heightAt`.
-      const a = iz * VERTEX_COUNT + ix
+      const a = dz * stride + dx
       const b = a + 1
-      const c = a + VERTEX_COUNT
+      const c = a + stride
       indices.push(a, c, b, b, c, c + 1)
     }
   }
@@ -190,9 +202,14 @@ export class WorldView {
     const colliders = world.colliders.filter(
       (c) => !moving.has(c) && c.kind !== 'glass',
     )
-    this.add(terrainGeometry(layout.terrain, theme.ground), {
-      vertexColors: true,
-    })
+    const step = CHUNK / VERTEX_SPACING
+    for (let iz = 0; iz < VERTEX_COUNT - 1; iz += step) {
+      for (let ix = 0; ix < VERTEX_COUNT - 1; ix += step) {
+        this.add(terrainGeometry(layout.terrain, theme.ground, ix, iz), {
+          vertexColors: true,
+        })
+      }
+    }
     this.add(roadGeometry(layout.terrain, layout.roads), { color: theme.road })
 
     this.add(pathGeometry(layout.terrain, layout.paths), {
@@ -218,54 +235,48 @@ export class WorldView {
     }
     const box = this.track(new THREE.BoxGeometry(1, 1, 1))
     const material = this.track(new THREE.MeshLambertMaterial())
-    const solid = layout.decor.filter((d) => d.kind !== 'lamp')
-    const boxes = new THREE.InstancedMesh(
-      box,
-      material,
-      colliders.length + solid.length,
-    )
-    const matrix = new THREE.Matrix4()
-    const color = new THREE.Color()
-    colliders.forEach((c, index) => {
-      matrix.makeScale(c.maxx - c.minx, c.maxy - c.miny, c.maxz - c.minz)
-      matrix.setPosition(
-        (c.minx + c.maxx) / 2,
-        (c.miny + c.maxy) / 2,
-        (c.minz + c.maxz) / 2,
+    // One instanced mesh per chunk, so that far chunks are not drawn.
+    const chunks = new Map<
+      string,
+      { min: readonly number[]; max: readonly number[]; color: THREE.Color }[]
+    >()
+    const place = (
+      min: readonly number[],
+      max: readonly number[],
+      hex: THREE.ColorRepresentation,
+    ) => {
+      const key = `${Math.floor(min[0] / CHUNK)}:${Math.floor(min[2] / CHUNK)}`
+      const entry = { min, max, color: new THREE.Color(hex) }
+      const chunk = chunks.get(key)
+      if (chunk) chunk.push(entry)
+      else chunks.set(key, [entry])
+    }
+    for (const c of colliders) {
+      place(
+        [c.minx, c.miny, c.minz],
+        [c.maxx, c.maxy, c.maxz],
+        colorOf[c.kind] ?? theme.walls[0],
       )
-      boxes.setMatrixAt(index, matrix)
-      boxes.setColorAt(index, color.set(colorOf[c.kind] ?? theme.accent))
-    })
-    solid.forEach(({ kind, min, max }, index) => {
-      matrix.makeScale(max[0] - min[0], max[1] - min[1], max[2] - min[2])
-      matrix.setPosition(
-        (min[0] + max[0]) / 2,
-        (min[1] + max[1]) / 2,
-        (min[2] + max[2]) / 2,
-      )
-      boxes.setMatrixAt(colliders.length + index, matrix)
-      boxes.setColorAt(colliders.length + index, color.set(DECOR_COLORS[kind]))
-    })
-    this.track(boxes)
-    this.group.add(boxes)
+    }
+    for (const { kind, min, max } of layout.decor) {
+      if (kind !== 'lamp') place(min, max, DECOR_COLORS[kind])
+    }
 
-    const pane = this.track(
-      new THREE.MeshLambertMaterial({
-        color: 0x9fe8ff,
-        transparent: true,
-        opacity: 0.18,
-        depthWrite: false,
-      }),
-    )
-    for (const c of glass) {
-      const mesh = new THREE.Mesh(box, pane)
-      mesh.scale.set(c.width, c.height, c.depth)
-      mesh.position.set(
-        (c.minx + c.maxx) / 2,
-        (c.miny + c.maxy) / 2,
-        (c.minz + c.maxz) / 2,
-      )
-      this.group.add(mesh)
+    const matrix = new THREE.Matrix4()
+    for (const entries of chunks.values()) {
+      const boxes = new THREE.InstancedMesh(box, material, entries.length)
+      entries.forEach(({ min, max, color }, index) => {
+        matrix.makeScale(max[0] - min[0], max[1] - min[1], max[2] - min[2])
+        matrix.setPosition(
+          (min[0] + max[0]) / 2,
+          (min[1] + max[1]) / 2,
+          (min[2] + max[2]) / 2,
+        )
+        boxes.setMatrixAt(index, matrix)
+        boxes.setColorAt(index, color)
+      })
+      this.track(boxes)
+      this.group.add(boxes)
     }
 
     // Unlit material: the lamps stay bright inside the dark gallery.
@@ -303,6 +314,25 @@ export class WorldView {
         side: THREE.DoubleSide,
         depthWrite: false,
       })
+    }
+
+    const pane = this.track(
+      new THREE.MeshLambertMaterial({
+        color: 0x9fe8ff,
+        transparent: true,
+        opacity: 0.18,
+        depthWrite: false,
+      }),
+    )
+    for (const c of glass) {
+      const mesh = new THREE.Mesh(box, pane)
+      mesh.scale.set(c.width, c.height, c.depth)
+      mesh.position.set(
+        (c.minx + c.maxx) / 2,
+        (c.miny + c.maxy) / 2,
+        (c.minz + c.maxz) / 2,
+      )
+      this.group.add(mesh)
     }
 
     const materials = new Map<string, THREE.Material>()

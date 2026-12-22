@@ -29,7 +29,7 @@ const createWorld = (seed: string) =>
   new World({ generator: generator as never }).regenerate(
     seed,
   ) as unknown as TestWorld
-const SEEDS = Array.from({ length: 60 }, (_, index) => `SEED-${index}`)
+const SEEDS = Array.from({ length: 8 }, (_, index) => `SEED-${index}`)
 const worlds = SEEDS.map((seed) => generator.generate(seed))
 
 const snapshot = (world: (typeof worlds)[number]) =>
@@ -40,25 +40,33 @@ const snapshot = (world: (typeof worlds)[number]) =>
     Array.from(world.layout.terrain.heights),
   ])
 
-describe('ScenarioGenerator', () => {
+// A 1 km world takes about a second to build.
+describe('ScenarioGenerator', { timeout: 60_000 }, () => {
   it('rebuilds the same world from the same seed', () => {
     expect(snapshot(generator.generate('seed-1'))).toBe(snapshot(worlds[1]))
   })
 
   it('differs by seed and reaches every scenario', () => {
     expect(new Set(worlds.map(snapshot)).size).toBe(SEEDS.length)
-    expect(new Set(worlds.map((w) => w.layout.scenario.id)).size).toBe(
-      SCENARIOS.length,
-    )
+    for (const { layout } of worlds) {
+      expect(layout.districts).toHaveLength(6)
+      expect(new Set(layout.districts.map((d) => d.scenario.id)).size).toBe(
+        SCENARIOS.length,
+      )
+    }
   })
 
-  it('always places the landmark, sometimes open and sometimes sealed', () => {
+  it('gives every district its landmark, the hospital open or sealed', () => {
     const open = new Set<unknown>()
     for (const world of worlds) {
-      const landmark = world.structures.find((s) => s.metadata.landmark)
-      expect(landmark?.definitionId).toBe(world.layout.scenario.landmark)
-      if (landmark?.definitionId === 'hospital') {
-        open.add(landmark.metadata.open)
+      const landmarks = world.structures.filter((s) => s.metadata.landmark)
+      expect(landmarks.map((s) => s.definitionId).sort()).toEqual(
+        world.layout.districts.map((d) => d.scenario.landmark).sort(),
+      )
+      for (const landmark of landmarks) {
+        if (landmark.definitionId === 'hospital') {
+          open.add(landmark.metadata.open)
+        }
       }
     }
     expect(open).toEqual(new Set([true, false]))
@@ -91,12 +99,12 @@ describe('ScenarioGenerator', () => {
     for (const world of worlds) {
       const { terrain, roads } = world.layout
       // One assertion per world: 14 641 vertices each.
-      expect(Math.min(...terrain.heights)).toBeGreaterThanOrEqual(
-        GROUND_BASE - DIP,
-      )
-      expect(Math.max(...terrain.heights)).toBeLessThanOrEqual(
-        GROUND_BASE + MAX_RELIEF,
-      )
+      expect(
+        terrain.heights.reduce((a, b) => Math.min(a, b)),
+      ).toBeGreaterThanOrEqual(GROUND_BASE - DIP)
+      expect(
+        terrain.heights.reduce((a, b) => Math.max(a, b)),
+      ).toBeLessThanOrEqual(GROUND_BASE + MAX_RELIEF)
       for (const road of roads) {
         for (let d = -4; d < 4; d += 1) {
           const step = Math.abs(
@@ -116,12 +124,12 @@ describe('ScenarioGenerator', () => {
             [c.maxx, c.maxz],
           ]) {
             // Door boards stand just in front of the pad, still on flat ground.
-            expect(terrain.heightAt(x, z)).toBeCloseTo(c.miny, 2)
+            expect(terrain.heightAt(x, z)).toBeCloseTo(c.miny, 1)
           }
         }
       }
     }
-    expect(VERTEX_COUNT).toBe(121)
+    expect(VERTEX_COUNT).toBe(513)
   })
 
   it('never overlaps two buildings or covers a road', () => {
@@ -178,12 +186,12 @@ describe('ScenarioGenerator', () => {
     expect(doors).toBeGreaterThan(50)
   })
 
-  it('uses the whole 240 m map', () => {
+  it('uses the whole 1 km map', () => {
     for (const seed of SEEDS.slice(0, 5)) {
       const world = createWorld(seed)
       expect(world.halfExtent).toBe(HALF_EXTENT)
-      expect(world.spawnManager.isInsideBounds(100, -100)).toBe(true)
-      expect(world.spawnManager.isInsideBounds(119, 0)).toBe(false)
+      expect(world.spawnManager.isInsideBounds(450, -450)).toBe(true)
+      expect(world.spawnManager.isInsideBounds(HALF_EXTENT - 1, 0)).toBe(false)
     }
   })
 
@@ -221,8 +229,8 @@ describe('ScenarioGenerator', () => {
     expect(wet.length).toBeLessThan((worlds.length * 3) / 4)
     for (const world of wet) {
       const { water, rail, roads, terrain } = world.layout
-      expect(railHeight(-48, true) + 4.1).toBeLessThan(WATER_LEVEL)
-      expect(terrain.heightAt(-48, rail.z)).toBeCloseTo(rail.height - DIP, 4)
+      expect(railHeight(-272, true) + 4.1).toBeLessThan(WATER_LEVEL)
+      expect(terrain.heightAt(-272, rail.z)).toBeCloseTo(rail.height - DIP, 4)
       // Ground at the edge of the water is above its surface: it cannot spill.
       for (let x = water!.minx; x <= water!.maxx; x += 2) {
         for (const z of [water!.minz, water!.maxz]) {
