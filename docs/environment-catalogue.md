@@ -14,7 +14,7 @@
 - Scope: environmental 3D assets only — no weapons, no character models
 - Export format: GLB (`.glb`), source format: Blockbench (`.bbmodel`)
 - Preview format: PNG, 256×256 px
-- Entries: 770 environmental models in 18 categories
+- Entries: 975 environmental models in 18 categories
 - Target directory: `public/assets/models/environment/` (see
   `docs/asset-pipeline.md`)
 - File naming:
@@ -39,7 +39,7 @@ feeds the GitHub task counter.
 | 01. MODULAR ARCHITECTURE               | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 51    | 0.0%     |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 51    | 0.0%     |
-| 04. INTERIORS                          | 0    | 42    | 0.0%     |
+| 04. INTERIORS                          | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS        | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES           | 1    | 39    | 2.6%     |
@@ -48,7 +48,7 @@ feeds the GitHub task counter.
 | 10. VEHICLES — CIVILIAN                | 0    | 47    | 0.0%     |
 | 11. INFRASTRUCTURE                     | 0    | 53    | 0.0%     |
 | 12. STREET FURNITURE & SIGNAGE         | 0    | 32    | 0.0%     |
-| 13. FURNITURE                          | 9    | 56    | 16.1%    |
+| 13. FURNITURE                          | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT               | 0    | 46    | 0.0%     |
 | 15. MILITARY PROPS                     | 0    | 36    | 0.0%     |
 | 16. DESTRUCTION & DEBRIS               | 0    | 40    | 0.0%     |
@@ -315,6 +315,68 @@ feeds the GitHub task counter.
 - [ ] Skirting board segment — `04-interiors/skirting-board-segment.glb` — Wall base trim segment
 - [ ] Interior door with frame — `04-interiors/interior-door-with-frame.glb` — Door leaf prefitted with frame
 - [ ] Fire door — `04-interiors/fire-door.glb` — Heavy fire-rated interior door
+
+### Room shells (extension)
+
+- [ ] Hallway shell — `04-interiors/hallway-shell.glb` — Entry corridor of a home
+- [ ] Garage interior shell — `04-interiors/garage-interior-shell.glb` — Home garage room
+- [ ] Utility room shell — `04-interiors/utility-room-shell.glb` — Boiler and laundry room
+- [ ] Pantry shell — `04-interiors/pantry-shell.glb` — Small food storage room
+- [ ] Nursery shell — `04-interiors/nursery-shell.glb` — Baby room
+- [ ] Home office shell — `04-interiors/home-office-shell.glb` — Study room
+- [ ] Dining room shell — `04-interiors/dining-room-shell.glb` — Separate dining room
+- [ ] Open-plan loft shell — `04-interiors/open-plan-loft-shell.glb` — Large open apartment room
+- [ ] Studio apartment shell — `04-interiors/studio-apartment-shell.glb` — Single-room flat
+- [ ] Penthouse suite shell — `04-interiors/penthouse-suite-shell.glb` — Luxury top-floor flat
+- [ ] Reception hall shell — `04-interiors/reception-hall-shell.glb` — Office or hotel lobby
+- [ ] Open-plan office shell — `04-interiors/open-plan-office-shell.glb` — Cubicle-based work floor
+- [ ] Break room shell — `04-interiors/break-room-shell.glb` — Staff kitchenette and tables
+- [ ] Restroom shell — `04-interiors/restroom-shell.glb` — Public bathroom room
+- [ ] Janitor closet shell — `04-interiors/janitor-closet-shell.glb` — Cleaning supplies room
+- [ ] Archive room shell — `04-interiors/archive-room-shell.glb` — Rows of shelving
+- [ ] Boardroom shell — `04-interiors/boardroom-shell.glb` — Executive meeting room
+- [ ] Interrogation room shell — `04-interiors/interrogation-room-shell.glb` — Bare room for police
+- [ ] Evidence room shell — `04-interiors/evidence-room-shell.glb` — Cage shelving storage
+- [ ] Briefing room shell — `04-interiors/briefing-room-shell.glb` — Military or police briefing hall
+- [ ] Operating theatre shell — `04-interiors/operating-theatre-shell.glb` — Surgical room
+- [ ] Pharmacy back room shell — `04-interiors/pharmacy-back-room-shell.glb` — Stock and dispensing room
+- [ ] Cold room shell — `04-interiors/cold-room-shell.glb` — Refrigerated storage room
+- [ ] Panic room shell — `04-interiors/panic-room-shell.glb` — Reinforced hidden room
+- [ ] Vault room shell — `04-interiors/vault-room-shell.glb` — Bank vault interior
+- [ ] Workshop interior shell — `04-interiors/workshop-interior-shell.glb` — Mechanics' workshop room
+- [ ] Cellar shell — `04-interiors/cellar-shell.glb` — Wine cellar room
+- [ ] Sauna shell — `04-interiors/sauna-shell.glb` — Wooden sauna room
+- [ ] Elevator lobby shell — `04-interiors/elevator-lobby-shell.glb` — Landing in front of lifts
+- [ ] Parking garage level shell — `04-interiors/parking-garage-level-shell.glb` — Underground car park level
+- [ ] Attic bedroom shell — `04-interiors/attic-bedroom-shell.glb` — Slanted-ceiling room
+- [ ] Staircase hall shell — `04-interiors/staircase-hall-shell.glb` — Large staircase entry hall
+
+### Corridors and circulation (extension)
+
+- [ ] Basement corridor segment — `04-interiors/basement-corridor-segment.glb` — Pipes and bare concrete corridor
+- [ ] Emergency exit corridor segment — `04-interiors/emergency-exit-corridor-segment.glb` — Lit exit route
+- [ ] Service corridor segment — `04-interiors/service-corridor-segment.glb` — Narrow back-of-house corridor
+
+### Interior architecture pieces (extension)
+
+- [ ] Ceiling tile — `04-interiors/ceiling-tile.glb` — Suspended acoustic tile
+- [ ] Ceiling tile with vent — `04-interiors/ceiling-tile-with-vent.glb` — Suspended tile with air vent
+- [ ] Raised floor panel — `04-interiors/raised-floor-panel.glb` — Data room floor tile
+- [ ] Baseboard heating strip — `04-interiors/baseboard-heating-strip.glb` — Low wall heater
+- [ ] Window frame interior — `04-interiors/window-frame-interior.glb` — Indoor window sill and frame
+
+### Doors and openings (extension)
+
+- [ ] Door frame with transom — `04-interiors/door-frame-with-transom.glb` — Upper glass door frame
+- [ ] Double door — `04-interiors/double-door.glb` — Pair of swing doors
+- [ ] Swing saloon door — `04-interiors/swing-saloon-door.glb` — Bar-style half doors
+- [ ] Roller shutter door — `04-interiors/roller-shutter-door.glb` — Rolling steel garage door
+- [ ] Security shutter — `04-interiors/security-shutter.glb` — Shop shutter
+- [ ] Vault door — `04-interiors/vault-door.glb` — Heavy circular or square vault door
+- [ ] Cell door — `04-interiors/cell-door.glb` — Steel door with hatch
+- [ ] Blast door — `04-interiors/blast-door.glb` — Heavy sealed bunker door
+- [ ] Pocket door — `04-interiors/pocket-door.glb` — Sliding door into wall
+- [ ] Dutch door — `04-interiors/dutch-door.glb` — Split horizontal door
 
 ## 05. VEGETATION — TREES & SHRUBS
 
@@ -824,6 +886,173 @@ feeds the GitHub task counter.
 - [ ] Cash register — `13-furniture/cash-register.glb` — Shop cash register counter unit
 - [ ] Office printer — `13-furniture/office-printer.glb` — Floor office printer
 - [ ] Piano — `13-furniture/piano.glb` — Upright piano with keyboard and stool
+
+### Bathroom (extension)
+
+- [ ] Bathroom vanity unit — `13-furniture/bathroom-vanity-unit.glb` — Sink with cabinet underneath
+- [ ] Double vanity unit — `13-furniture/double-vanity-unit.glb` — Two-basin vanity for large bathrooms
+- [ ] Pedestal sink — `13-furniture/pedestal-sink.glb` — Freestanding ceramic basin
+- [ ] Bidet — `13-furniture/bidet.glb` — Ceramic bidet next to the toilet
+- [ ] Wall-hung toilet — `13-furniture/wall-hung-toilet.glb` — Suspended toilet with concealed cistern
+- [ ] Toilet cistern — `13-furniture/toilet-cistern.glb` — High-level water tank
+- [ ] Toilet paper holder — `13-furniture/toilet-paper-holder.glb` — Wall-mounted roll holder
+- [ ] Toilet brush stand — `13-furniture/toilet-brush-stand.glb` — Brush and holder beside toilet
+- [ ] Urinal — `13-furniture/urinal.glb` — Wall urinal for public and office restrooms
+- [ ] Urinal divider — `13-furniture/urinal-divider.glb` — Privacy screen between urinals
+- [ ] Toilet stall partition — `13-furniture/toilet-stall-partition.glb` — Cubicle wall for public restrooms
+- [ ] Handicap grab bar — `13-furniture/handicap-grab-bar.glb` — Steel support rail
+- [ ] Bathroom mirror cabinet — `13-furniture/bathroom-mirror-cabinet.glb` — Mirror with storage behind
+- [ ] Medicine cabinet — `13-furniture/medicine-cabinet.glb` — Small wall cabinet for medicines
+- [ ] Shower tray — `13-furniture/shower-tray.glb` — Low base for walk-in showers
+- [ ] Walk-in shower enclosure — `13-furniture/walk-in-shower-enclosure.glb` — Glass shower without door frame
+- [ ] Shower curtain with rod — `13-furniture/shower-curtain-with-rod.glb` — Tub shower curtain
+- [ ] Shower head and rail — `13-furniture/shower-head-and-rail.glb` — Wall-mounted shower fixture
+- [ ] Freestanding bathtub — `13-furniture/freestanding-bathtub.glb` — Clawfoot style tub
+- [ ] Corner bathtub — `13-furniture/corner-bathtub.glb` — Space-saving corner tub
+- [ ] Towel rail — `13-furniture/towel-rail.glb` — Wall rail for towels
+- [ ] Heated towel radiator — `13-furniture/heated-towel-radiator.glb` — Ladder-style radiator
+- [ ] Towel stack shelf — `13-furniture/towel-stack-shelf.glb` — Folded towels on a shelf
+- [ ] Soap dispenser — `13-furniture/soap-dispenser.glb` — Wall-mounted liquid soap pump
+- [ ] Paper towel dispenser — `13-furniture/paper-towel-dispenser.glb` — Wall dispenser for restrooms
+- [ ] Hand dryer — `13-furniture/hand-dryer.glb` — Wall-mounted electric dryer
+- [ ] Bathroom scale — `13-furniture/bathroom-scale.glb` — Floor scale
+- [ ] Laundry hamper — `13-furniture/laundry-hamper.glb` — Bathroom clothes basket
+- [ ] Bath mat — `13-furniture/bath-mat.glb` — Floor mat in front of tub
+- [ ] Bathroom shelf unit — `13-furniture/bathroom-shelf-unit.glb` — Narrow over-toilet shelf
+- [ ] Toothbrush cup holder — `13-furniture/toothbrush-cup-holder.glb` — Small counter prop
+- [ ] Bathroom trash can — `13-furniture/bathroom-trash-can.glb` — Small pedal bin
+- [ ] Sanitary bin — `13-furniture/sanitary-bin.glb` — Restroom hygiene bin
+- [ ] Mop bucket with wringer — `13-furniture/mop-bucket-with-wringer.glb` — Janitor cleaning cart item
+- [ ] Janitor sink — `13-furniture/janitor-sink.glb` — Deep utility sink for cleaners
+
+### Living room (extension)
+
+- [ ] Corner sofa — `13-furniture/corner-sofa.glb` — L-shaped sectional sofa
+- [ ] Loveseat — `13-furniture/loveseat.glb` — Two-seat sofa
+- [ ] Leather sofa — `13-furniture/leather-sofa.glb` — Worn leather couch
+- [ ] Recliner armchair — `13-furniture/recliner-armchair.glb` — Reclining lounge chair
+- [ ] Rocking chair — `13-furniture/rocking-chair.glb` — Wooden rocking chair
+- [ ] Ottoman — `13-furniture/ottoman.glb` — Footstool and storage pouf
+- [ ] Bean bag — `13-furniture/bean-bag.glb` — Casual floor seat
+- [ ] Coffee table — `13-furniture/coffee-table.glb` — Low table in front of sofa
+- [ ] Side table — `13-furniture/side-table.glb` — Small table beside sofa
+- [ ] Console table — `13-furniture/console-table.glb` — Narrow hallway or wall table
+- [ ] TV stand — `13-furniture/tv-stand.glb` — Low unit holding a television
+- [ ] Entertainment wall unit — `13-furniture/entertainment-wall-unit.glb` — Large shelving unit with TV bay
+- [ ] Bookcase with glass doors — `13-furniture/bookcase-with-glass-doors.glb` — Lockable display bookcase
+- [ ] Fireplace — `13-furniture/fireplace.glb` — Brick or stone indoor fireplace
+- [ ] Fireplace mantel — `13-furniture/fireplace-mantel.glb` — Decorative surround above a fireplace
+- [ ] Wood stove — `13-furniture/wood-stove.glb` — Cast-iron stove for cabins
+- [ ] Fire log rack — `13-furniture/fire-log-rack.glb` — Stacked logs beside a hearth
+- [ ] Floor cushion — `13-furniture/floor-cushion.glb` — Lounge floor seating
+- [ ] Throw blanket — `13-furniture/throw-blanket.glb` — Blanket draped over a sofa
+- [ ] Wall picture frame — `13-furniture/wall-picture-frame.glb` — Framed picture for walls
+- [ ] Wall painting canvas — `13-furniture/wall-painting-canvas.glb` — Large canvas artwork
+- [ ] Curtains pair — `13-furniture/curtains-pair.glb` — Fabric curtains with rod
+- [ ] Venetian blinds — `13-furniture/venetian-blinds.glb` — Slatted window blinds
+- [ ] Roller blind — `13-furniture/roller-blind.glb` — Roll-up window blind
+- [ ] Table lamp — `13-furniture/table-lamp.glb` — Bedside or side-table lamp
+- [ ] Chandelier — `13-furniture/chandelier.glb` — Hanging ceiling light with arms
+- [ ] Vase — `13-furniture/vase.glb` — Ceramic decorative vase
+- [ ] Houseplant in pot — `13-furniture/houseplant-in-pot.glb` — Indoor plant on stand
+- [ ] Stereo system — `13-furniture/stereo-system.glb` — Hi-fi speakers and amplifier
+- [ ] Speaker standing — `13-furniture/speaker-standing.glb` — Floor speaker
+- [ ] Game console — `13-furniture/game-console.glb` — Console under a TV
+- [ ] Record player — `13-furniture/record-player.glb` — Turntable on a cabinet
+- [ ] Grandfather clock — `13-furniture/grandfather-clock.glb` — Tall pendulum clock
+- [ ] Globe on stand — `13-furniture/globe-on-stand.glb` — Desktop or floor globe
+- [ ] Magazine rack — `13-furniture/magazine-rack.glb` — Rack with magazines
+- [ ] Coat and shoe bench — `13-furniture/coat-and-shoe-bench.glb` — Entryway bench with storage
+- [ ] Shoe rack — `13-furniture/shoe-rack.glb` — Shoe shelf near the door
+- [ ] Umbrella stand — `13-furniture/umbrella-stand.glb` — Entryway umbrella bin
+- [ ] Welcome mat — `13-furniture/welcome-mat.glb` — Doormat for entrances
+- [ ] Room divider screen — `13-furniture/room-divider-screen.glb` — Folding screen
+
+### Kitchen and dining (extension)
+
+- [ ] Kitchen island — `13-furniture/kitchen-island.glb` — Central counter with stools
+- [ ] Upper kitchen cabinet — `13-furniture/upper-kitchen-cabinet.glb` — Wall-mounted cupboard
+- [ ] Lower kitchen cabinet — `13-furniture/lower-kitchen-cabinet.glb` — Base cupboard unit
+- [ ] Corner kitchen cabinet — `13-furniture/corner-kitchen-cabinet.glb` — L-shaped corner unit
+- [ ] Extractor hood — `13-furniture/extractor-hood.glb` — Cooker hood above the stove
+- [ ] Built-in oven — `13-furniture/built-in-oven.glb` — Wall-mounted oven
+- [ ] Dishwasher — `13-furniture/dishwasher.glb` — Under-counter dishwasher
+- [ ] Kettle — `13-furniture/kettle.glb` — Electric kettle on a counter
+- [ ] Toaster — `13-furniture/toaster.glb` — Countertop toaster
+- [ ] Coffee machine — `13-furniture/coffee-machine.glb` — Drip coffee maker
+- [ ] Espresso machine — `13-furniture/espresso-machine.glb` — Professional coffee machine
+- [ ] Blender — `13-furniture/blender.glb` — Kitchen blender
+- [ ] Stand mixer — `13-furniture/stand-mixer.glb` — Baking mixer
+- [ ] Rice cooker — `13-furniture/rice-cooker.glb` — Countertop rice cooker
+- [ ] Cutting board — `13-furniture/cutting-board.glb` — Wooden board with knife block (no loose blades)
+- [ ] Knife block — `13-furniture/knife-block.glb` — Kitchen knife holder
+- [ ] Pots and pans rack — `13-furniture/pots-and-pans-rack.glb` — Hanging cookware rail
+- [ ] Cooking pot — `13-furniture/cooking-pot.glb` — Large steel stock pot
+- [ ] Frying pan — `13-furniture/frying-pan.glb` — Cast-iron skillet
+- [ ] Dish rack — `13-furniture/dish-rack.glb` — Sink-side drying rack
+- [ ] Dish set stack — `13-furniture/dish-set-stack.glb` — Plates and bowls stacked
+- [ ] Cutlery tray — `13-furniture/cutlery-tray.glb` — Drawer or counter cutlery holder
+- [ ] Spice rack — `13-furniture/spice-rack.glb` — Wall rack with jars
+- [ ] Bread bin — `13-furniture/bread-bin.glb` — Kitchen bread box
+- [ ] Fruit bowl — `13-furniture/fruit-bowl.glb` — Table centrepiece
+- [ ] Pantry shelf unit — `13-furniture/pantry-shelf-unit.glb` — Shelving filled with food jars
+- [ ] Canned food shelf — `13-furniture/canned-food-shelf.glb` — Shelf with tins
+- [ ] Wine rack — `13-furniture/wine-rack.glb` — Bottle storage rack
+- [ ] Wine barrel table — `13-furniture/wine-barrel-table.glb` — Rustic table from a barrel
+- [ ] Dining table — `13-furniture/dining-table.glb` — Six-seat family table
+- [ ] Round dining table — `13-furniture/round-dining-table.glb` — Round kitchen table
+- [ ] Dining chair — `13-furniture/dining-chair.glb` — Upholstered or wooden dining chair
+- [ ] High chair — `13-furniture/high-chair.glb` — Baby feeding chair
+- [ ] Breakfast bar — `13-furniture/breakfast-bar.glb` — Raised counter with stools
+- [ ] Buffet cabinet — `13-furniture/buffet-cabinet.glb` — Dining room storage buffet
+- [ ] Cake stand — `13-furniture/cake-stand.glb` — Display stand for a cake
+- [ ] Trash drawer unit — `13-furniture/trash-drawer-unit.glb` — Pull-out kitchen bin
+- [ ] Kitchen trolley — `13-furniture/kitchen-trolley.glb` — Mobile serving cart
+- [ ] Water filter jug — `13-furniture/water-filter-jug.glb` — Table water pitcher
+- [ ] Wall-mounted paper roll — `13-furniture/wall-mounted-paper-roll.glb` — Kitchen towel holder
+
+### Bedroom, laundry, children and office (extension)
+
+- [ ] Double bed — `13-furniture/double-bed.glb` — Standard double bed with headboard
+- [ ] Queen bed — `13-furniture/queen-bed.glb` — Large bed with frame
+- [ ] Four-poster bed — `13-furniture/four-poster-bed.glb` — Canopy bed
+- [ ] Bunk bed with ladder — `13-furniture/bunk-bed-with-ladder.glb` — Children or barracks bunk
+- [ ] Crib — `13-furniture/crib.glb` — Baby cot
+- [ ] Child bed — `13-furniture/child-bed.glb` — Small bed with rails
+- [ ] Nightstand — `13-furniture/nightstand.glb` — Bedside cabinet
+- [ ] Dresser — `13-furniture/dresser.glb` — Chest of drawers
+- [ ] Dresser with mirror — `13-furniture/dresser-with-mirror.glb` — Vanity dresser
+- [ ] Vanity table — `13-furniture/vanity-table.glb` — Makeup table and stool
+- [ ] Chest at foot of bed — `13-furniture/chest-at-foot-of-bed.glb` — Storage trunk
+- [ ] Mattress — `13-furniture/mattress.glb` — Bare mattress on floor
+- [ ] Pillow and blanket set — `13-furniture/pillow-and-blanket-set.glb` — Made bed accessories
+- [ ] Closet door pair — `13-furniture/closet-door-pair.glb` — Sliding wardrobe doors
+- [ ] Walk-in closet rack — `13-furniture/walk-in-closet-rack.glb` — Hanging clothes rail
+- [ ] Clothes hanger rail — `13-furniture/clothes-hanger-rail.glb` — Mobile clothing rack
+- [ ] Ironing board — `13-furniture/ironing-board.glb` — Folding ironing board
+- [ ] Iron — `13-furniture/iron.glb` — Household clothes iron
+- [ ] Tumble dryer — `13-furniture/tumble-dryer.glb` — Laundry dryer
+- [ ] Laundry basket — `13-furniture/laundry-basket.glb` — Wicker laundry basket
+- [ ] Laundry sink — `13-furniture/laundry-sink.glb` — Utility room sink
+- [ ] Drying rack — `13-furniture/drying-rack.glb` — Folding clothes rack
+- [ ] Vacuum cleaner — `13-furniture/vacuum-cleaner.glb` — Upright household vacuum
+- [ ] Broom and dustpan — `13-furniture/broom-and-dustpan.glb` — Cleaning set
+- [ ] Cleaning supplies shelf — `13-furniture/cleaning-supplies-shelf.glb` — Bottles and sprays shelf
+- [ ] Toy box — `13-furniture/toy-box.glb` — Children storage chest
+- [ ] Toy shelf — `13-furniture/toy-shelf.glb` — Low shelf with toys
+- [ ] Teddy bear — `13-furniture/teddy-bear.glb` — Plush toy prop
+- [ ] Play mat — `13-furniture/play-mat.glb` — Foam floor tiles
+- [ ] Children desk — `13-furniture/children-desk.glb` — Small study desk
+- [ ] Student desk — `13-furniture/student-desk.glb` — School-style desk with chair
+- [ ] Gaming desk — `13-furniture/gaming-desk.glb` — Desk with multiple monitors
+- [ ] Standing desk — `13-furniture/standing-desk.glb` — Height-adjustable desk
+- [ ] Corner desk — `13-furniture/corner-desk.glb` — L-shaped office desk
+- [ ] Ergonomic chair — `13-furniture/ergonomic-chair.glb` — Mesh office chair
+- [ ] Drafting table — `13-furniture/drafting-table.glb` — Architect's tilted desk
+- [ ] Desk organizer — `13-furniture/desk-organizer.glb` — Pens and paper tray
+- [ ] Paper stack — `13-furniture/paper-stack.glb` — Stacked sheets and folders
+- [ ] Book stack — `13-furniture/book-stack.glb` — Pile of books
+- [ ] Desk phone — `13-furniture/desk-phone.glb` — Landline office phone
 
 ## 14. INDUSTRIAL EQUIPMENT
 
