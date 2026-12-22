@@ -43,7 +43,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
-| 07. ROCKS & TERRAIN FEATURES                    | 33   | 39    | 84.6%    |
+| 07. ROCKS & TERRAIN FEATURES                    | 37   | 39    | 94.9%    |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
@@ -549,11 +549,11 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Sand, soil and craters
 
 - [x] Sand dune — `07-rocks-terrain/sand-dune.glb` — Dune mound for desert terrain
-- [ ] Dirt mound — `07-rocks-terrain/dirt-mound.glb` — Excavated dirt pile
-- [ ] Mud mound — `07-rocks-terrain/mud-mound.glb` — Wet mud heap for trenches
+- [x] Dirt mound — `07-rocks-terrain/dirt-mound.glb` — Excavated dirt pile
+- [x] Mud mound — `07-rocks-terrain/mud-mound.glb` — Wet mud heap for trenches
 - [x] Crater small — `07-rocks-terrain/crater-small.glb` — Small impact crater for terrain scars
-- [ ] Crater large — `07-rocks-terrain/crater-large.glb` — Large shell crater for battlefields
-- [ ] Sinkhole — `07-rocks-terrain/sinkhole.glb` — Collapsed ground opening
+- [x] Crater large — `07-rocks-terrain/crater-large.glb` — Large shell crater for battlefields
+- [x] Sinkhole — `07-rocks-terrain/sinkhole.glb` — Collapsed ground opening
 - [ ] Exposed tree roots — `07-rocks-terrain/exposed-tree-roots.glb` — Root tangle at a tree base
 - [ ] Root arch — `07-rocks-terrain/root-arch.glb` — Arching root bridge over paths
 

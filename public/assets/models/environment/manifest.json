@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 390,
+  "completed": 394,
   "categories": [
     {
       "code": "01",
@@ -50,7 +50,7 @@
       "code": "07",
       "name": "ROCKS & TERRAIN FEATURES",
       "directory": "07-rocks-terrain",
-      "done": 33,
+      "done": 37,
       "total": 39
     },
     {
@@ -4680,7 +4680,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Sand, soil and craters",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/dirt-mound.glb",
       "source": "07-rocks-terrain/sources/dirt-mound.bbmodel",
       "preview": "previews/07-rocks-terrain/dirt-mound.png",
@@ -4692,7 +4692,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Sand, soil and craters",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/mud-mound.glb",
       "source": "07-rocks-terrain/sources/mud-mound.bbmodel",
       "preview": "previews/07-rocks-terrain/mud-mound.png",
@@ -4716,7 +4716,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Sand, soil and craters",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/crater-large.glb",
       "source": "07-rocks-terrain/sources/crater-large.bbmodel",
       "preview": "previews/07-rocks-terrain/crater-large.png",
@@ -4728,7 +4728,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Sand, soil and craters",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/sinkhole.glb",
       "source": "07-rocks-terrain/sources/sinkhole.bbmodel",
       "preview": "previews/07-rocks-terrain/sinkhole.png",
