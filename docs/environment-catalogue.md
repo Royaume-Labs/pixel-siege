@@ -42,7 +42,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
-| 06. VEGETATION — GROUND COVER & PLANTS          | 15   | 35    | 42.9%    |
+| 06. VEGETATION — GROUND COVER & PLANTS          | 19   | 35    | 54.3%    |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
@@ -477,10 +477,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Cattail clump — `06-vegetation-ground-cover/cattail-clump.glb` — Cattail clump for marsh edges
 - [x] Moss patch — `06-vegetation-ground-cover/moss-patch.glb` — Ground moss patch for damp forest floors
 - [x] Moss clump — `06-vegetation-ground-cover/moss-clump.glb` — Raised moss clump for rocks and logs
-- [ ] Lichen patch — `06-vegetation-ground-cover/lichen-patch.glb` — Lichen patch for old rocks and walls
-- [ ] Ivy patch — `06-vegetation-ground-cover/ivy-patch.glb` — Ground ivy patch spreading over walls
-- [ ] Climbing ivy — `06-vegetation-ground-cover/climbing-ivy.glb` — Climbing ivy covering wall sections
-- [ ] Hanging vines — `06-vegetation-ground-cover/hanging-vines.glb` — Hanging vines for trees and overpasses
+- [x] Lichen patch — `06-vegetation-ground-cover/lichen-patch.glb` — Lichen patch for old rocks and walls
+- [x] Ivy patch — `06-vegetation-ground-cover/ivy-patch.glb` — Ground ivy patch spreading over walls
+- [x] Climbing ivy — `06-vegetation-ground-cover/climbing-ivy.glb` — Climbing ivy covering wall sections
+- [x] Hanging vines — `06-vegetation-ground-cover/hanging-vines.glb` — Hanging vines for trees and overpasses
 - [ ] Lily pads — `06-vegetation-ground-cover/lily-pads.glb` — Floating lily pads for ponds
 - [ ] Seaweed cluster — `06-vegetation-ground-cover/seaweed-cluster.glb` — Seaweed cluster for shallow water and shores
 - [ ] Kelp cluster — `06-vegetation-ground-cover/kelp-cluster.glb` — Tall kelp cluster for deeper water

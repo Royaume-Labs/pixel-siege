@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 338,
+  "completed": 342,
   "categories": [
     {
       "code": "01",
@@ -43,7 +43,7 @@
       "code": "06",
       "name": "VEGETATION — GROUND COVER & PLANTS",
       "directory": "06-vegetation-ground-cover",
-      "done": 15,
+      "done": 19,
       "total": 35
     },
     {
@@ -4056,7 +4056,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Ferns, moss and aquatic plants",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/lichen-patch.glb",
       "source": "06-vegetation-ground-cover/sources/lichen-patch.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/lichen-patch.png",
@@ -4068,7 +4068,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Ferns, moss and aquatic plants",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/ivy-patch.glb",
       "source": "06-vegetation-ground-cover/sources/ivy-patch.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/ivy-patch.png",
@@ -4080,7 +4080,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Ferns, moss and aquatic plants",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/climbing-ivy.glb",
       "source": "06-vegetation-ground-cover/sources/climbing-ivy.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/climbing-ivy.png",
@@ -4092,7 +4092,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Ferns, moss and aquatic plants",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/hanging-vines.glb",
       "source": "06-vegetation-ground-cover/sources/hanging-vines.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/hanging-vines.png",
