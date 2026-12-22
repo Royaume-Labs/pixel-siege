@@ -142,6 +142,7 @@ export const SCENARIOS: readonly ScenarioSpec[] = [
 /** Size of each scattered prop: width, height, depth in metres. */
 export const PROP_SIZES: Readonly<Record<string, [number, number, number]>> = {
   tree: [0.8, 5, 0.8],
+  palm: [0.5, 7, 0.5],
   rock: [1.8, 1.1, 1.6],
   barrel: [0.7, 1.1, 0.7],
   crate: [1.2, 1.2, 1.2],

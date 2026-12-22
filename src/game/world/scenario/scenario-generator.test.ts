@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { PLAYER_CONSTANTS } from '../../core/constants.js'
 import { World } from '../world.js'
+import { SeededRandom, hashSeed } from '../../core/rng.js'
+import { BIOMES, SEA_BED } from './biomes.ts'
+import { outline } from './boundary.ts'
 import { GROUND_BASE, HALF_EXTENT } from './bounds.ts'
 import { DIP, WATER_LEVEL, railHeight } from './lake.ts'
 import { DOOR_WIDTH } from './buildings.ts'
@@ -29,7 +32,7 @@ const createWorld = (seed: string) =>
   new World({ generator: generator as never }).regenerate(
     seed,
   ) as unknown as TestWorld
-const SEEDS = Array.from({ length: 8 }, (_, index) => `SEED-${index}`)
+const SEEDS = Array.from({ length: 8 }, (_, index) => `SEED${index}`)
 const worlds = SEEDS.map((seed) => generator.generate(seed))
 
 const snapshot = (world: (typeof worlds)[number]) =>
@@ -43,7 +46,7 @@ const snapshot = (world: (typeof worlds)[number]) =>
 // A 1 km world takes about a second to build.
 describe('ScenarioGenerator', { timeout: 60_000 }, () => {
   it('rebuilds the same world from the same seed', () => {
-    expect(snapshot(generator.generate('seed-1'))).toBe(snapshot(worlds[1]))
+    expect(snapshot(generator.generate('seed1'))).toBe(snapshot(worlds[1]))
   })
 
   it('differs by seed and reaches every scenario', () => {
@@ -70,6 +73,48 @@ describe('ScenarioGenerator', { timeout: 60_000 }, () => {
       }
     }
     expect(open).toEqual(new Set([true, false]))
+  })
+
+  it('takes the world from the first half of the seed only', () => {
+    const [a, b, c] = ['ALPHA-ONE', 'ALPHA-TWO', 'BRAVO-ONE'].map((seed) =>
+      generator.generate(seed),
+    )
+    expect(a.layout.biome.id).toBe(b.layout.biome.id)
+    expect(a.layout.roads).toEqual(b.layout.roads)
+    expect(a.layout.rail).toEqual(b.layout.rail)
+    expect(snapshot(a)).not.toBe(snapshot(b))
+    expect(c.layout.roads).not.toEqual(a.layout.roads)
+  })
+
+  it('draws every kind of world and every building condition', () => {
+    const biomes = new Set(
+      Array.from(
+        { length: 60 },
+        (_, index) =>
+          BIOMES[
+            new SeededRandom(hashSeed(`W${index}:biome`)).int(
+              0,
+              BIOMES.length - 1,
+            )
+          ].id,
+      ),
+    )
+    expect(biomes.size).toBe(BIOMES.length)
+    const conditions = new Set(
+      worlds[0].structures
+        .filter((s) => s.category === 'building')
+        .map((s) => s.metadata.condition)
+        .filter(Boolean),
+    )
+    expect(conditions).toEqual(new Set(['intact', 'burnt', 'ruined']))
+  })
+
+  it('stops the player at the dome', () => {
+    const world = createWorld('SEED0')
+    for (const angle of [0, 0.8, Math.PI / 2, 3.9]) {
+      const { x, z } = outline(angle)
+      expect(world.collideCircle({ x, z }, 0.4, 8, 1.78).hit).toBe(true)
+    }
   })
 
   it('connects every road piece to the same network', () => {
@@ -101,7 +146,7 @@ describe('ScenarioGenerator', { timeout: 60_000 }, () => {
       // One assertion per world: 14 641 vertices each.
       expect(
         terrain.heights.reduce((a, b) => Math.min(a, b)),
-      ).toBeGreaterThanOrEqual(GROUND_BASE - DIP)
+      ).toBeGreaterThanOrEqual(Math.min(SEA_BED, GROUND_BASE - DIP))
       expect(
         terrain.heights.reduce((a, b) => Math.max(a, b)),
       ).toBeLessThanOrEqual(GROUND_BASE + MAX_RELIEF)

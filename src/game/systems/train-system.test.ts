@@ -74,11 +74,11 @@ describe('trainState', () => {
 describe('TrainSystem', { timeout: 60_000 }, () => {
   it('lets the player board, hide and ride to the other station', () => {
     for (const seed of [
-      'SEED-1',
-      'SEED-2',
-      'SEED-3',
-      'SEED-4',
-      'SEED-9',
+      'SEED1',
+      'SEED2',
+      'SEED3',
+      'SEED4',
+      'SEED9',
       'ROYAUME',
     ]) {
       const { train, player, run } = createRide(seed)
@@ -94,7 +94,7 @@ describe('TrainSystem', { timeout: 60_000 }, () => {
   })
 
   it('keeps a rider inside while it moves', () => {
-    const { train, player, run } = createRide('SEED-1')
+    const { train, player, run } = createRide('SEED1')
     run(0, 2, train.z)
     run(2, DWELL_SECONDS + 0.5)
     // Doors are closed now: walking toward the platform stops at them.

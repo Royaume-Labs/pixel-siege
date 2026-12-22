@@ -312,6 +312,11 @@ export class Game {
     this.worldView = new WorldView(this.world)
     this.sceneManager.add(this.worldView.group)
     this.renderer?.applyTheme?.(this.world.theme)
+    if (this.world.layout && this.cameraManager) {
+      // The far side of the dome must not be clipped.
+      this.cameraManager.camera.far = this.world.halfExtent * 2
+      this.cameraManager.camera.updateProjectionMatrix()
+    }
     if (!this.overview || !this.cameraManager) return
     const { camera } = this.cameraManager
     const half = this.world.halfExtent

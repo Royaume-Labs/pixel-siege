@@ -1,9 +1,17 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { attachExploreControls } from './explore-controls.js'
 import { Game } from './game/core/game.js'
 
+/** Two random words of letters and digits: the world, then its details. */
+function randomSeed() {
+  const word = () =>
+    Math.random().toString(36).slice(2, 7).toUpperCase().padEnd(5, '0')
+  return `${word()}-${word()}`
+}
+
 export function App() {
   const canvasRef = useRef(null)
+  const [map, setMap] = useState('')
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -11,11 +19,12 @@ export function App() {
     const height = window.innerHeight
     // Developer helpers until the menu exists: `?seed=ABC&overview`.
     const params = new URLSearchParams(window.location.search)
+    const seed = params.get('seed') || randomSeed()
     const game = new Game({
       canvas,
       width,
       height,
-      seed: params.get('seed') ?? '',
+      seed,
       overview: params.has('overview'),
     })
     const handleResize = () =>
@@ -26,6 +35,8 @@ export function App() {
     // rendered scene and the player character are live. Replace with the
     // menu screen task when it lands.
     game.startRun()
+    const biome = game.world.layout?.biome.name ?? ''
+    setMap(`${biome} · seed ${seed}`)
     const detachControls = import.meta.env.DEV
       ? attachExploreControls(game, canvas)
       : null
@@ -37,5 +48,10 @@ export function App() {
     }
   }, [])
 
-  return <canvas className="app-canvas" ref={canvasRef} />
+  return (
+    <>
+      <canvas className="app-canvas" ref={canvasRef} />
+      <div className="app-seed">{map}</div>
+    </>
+  )
 }

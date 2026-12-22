@@ -34,6 +34,18 @@ forest or meadow.
 At this size the world buckets its static colliders in 16 m cells for circle and
 ray queries, and the view splits terrain and boxes into 128 m chunks.
 
+## Seed, kinds of world and damage
+
+A seed is `WORLD-DETAIL`. The first word decides the kind of world (city,
+forest, desert, beach or desert island), the relief, the roads, the districts'
+places and the rail line. The second decides the buildings, which doors are
+open, the props and the damage: each building is intact, burnt or ruined. A
+seed without a dash uses the same word for both. The development page draws a
+random seed when the URL has none and shows it on screen.
+
+A force dome over a square with rounded corners closes the map. On a beach or
+an island the ground drops under the sea; roads and the line stay on causeways.
+
 ## Rail line
 
 One straight east-west line at a constant height, on a row drawn from the seed,

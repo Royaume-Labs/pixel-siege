@@ -8,10 +8,39 @@ import {
 } from '../world/scenario/terrain.ts'
 import type { RoadPiece, Side, WorldLayout } from '../world/scenario/types.ts'
 import { HALF_EXTENT } from '../world/scenario/bounds.ts'
+import { outline } from '../world/scenario/boundary.ts'
 
 const ROAD_WIDTH = 5
 /** Side of a render chunk: meshes outside the camera view are skipped. */
 const CHUNK = 128
+const DOME_HEIGHT = 260
+const BURNT = new THREE.Color(0x1b1512)
+
+/** Force field over the map: the outline on the ground, closed at the top. */
+function domeGeometry(): THREE.BufferGeometry {
+  const around = 96
+  const up = 12
+  const positions: number[] = []
+  const indices: number[] = []
+  for (let ring = 0; ring <= up; ring++) {
+    const tilt = (ring / up) * (Math.PI / 2)
+    for (let step = 0; step <= around; step++) {
+      const { x, z } = outline((step / around) * Math.PI * 2, Math.cos(tilt))
+      positions.push(x, Math.sin(tilt) * DOME_HEIGHT, z)
+      if (ring === up || step === around) continue
+      const a = ring * (around + 1) + step
+      const b = a + around + 1
+      indices.push(a, a + 1, b, a + 1, b + 1, b)
+    }
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(positions, 3),
+  )
+  geometry.setIndex(indices)
+  return geometry
+}
 /** Lift of the road surface above the ground, against z-fighting. */
 const ROAD_LIFT = 0.04
 const ROAD_SEGMENT = VERTEX_SPACING / 2
@@ -25,7 +54,10 @@ interface ViewTheme {
 }
 
 export interface ViewWorld {
-  getStructure(id: string): { colliders: readonly Collider[] } | null
+  getStructure(id: string): {
+    colliders: readonly Collider[]
+    metadata: Readonly<Record<string, unknown>>
+  } | null
   layout: WorldLayout
   theme: ViewTheme
   colliders: readonly Collider[]
@@ -130,6 +162,7 @@ const DECOR_COLORS: Record<string, number> = {
   rail: 0x9aa0a6,
   earth: 0x6b5a3c,
   lamp: 0xfff2b0,
+  leaves: 0x2f7d3a,
 }
 
 /** Dirt strips between consecutive cell centres of each path. */
@@ -200,7 +233,7 @@ export class WorldView {
     const moving = new Set(train)
     const glass = world.colliders.filter((c) => c.kind === 'glass')
     const colliders = world.colliders.filter(
-      (c) => !moving.has(c) && c.kind !== 'glass',
+      (c) => !moving.has(c) && c.kind !== 'glass' && c.kind !== 'border',
     )
     const step = CHUNK / VERTEX_SPACING
     for (let iz = 0; iz < VERTEX_COUNT - 1; iz += step) {
@@ -252,11 +285,10 @@ export class WorldView {
       else chunks.set(key, [entry])
     }
     for (const c of colliders) {
-      place(
-        [c.minx, c.miny, c.minz],
-        [c.maxx, c.maxy, c.maxz],
-        colorOf[c.kind] ?? theme.walls[0],
-      )
+      const color = new THREE.Color(colorOf[c.kind] ?? theme.walls[0])
+      const owner = c.structureId ? world.getStructure(c.structureId) : null
+      if (owner?.metadata.condition === 'burnt') color.lerp(BURNT, 0.8)
+      place([c.minx, c.miny, c.minz], [c.maxx, c.maxy, c.maxz], color)
     }
     for (const { kind, min, max } of layout.decor) {
       if (kind !== 'lamp') place(min, max, DECOR_COLORS[kind])
@@ -293,6 +325,32 @@ export class WorldView {
         (min[2] + max[2]) / 2,
       )
       this.group.add(mesh)
+    }
+
+    // Two faint passes, a lattice and a sheen, visible through the fog.
+    const field = this.track(domeGeometry())
+    for (const options of [
+      { wireframe: true, opacity: 0.22 },
+      { wireframe: false, opacity: 0.05 },
+    ]) {
+      const material = this.track(
+        new THREE.MeshBasicMaterial({
+          ...options,
+          color: 0xbfeaff,
+          transparent: true,
+          depthWrite: false,
+          fog: false,
+          side: THREE.DoubleSide,
+        }),
+      )
+      this.group.add(new THREE.Mesh(field, material))
+    }
+
+    if (layout.sea !== null) {
+      const sea = new THREE.PlaneGeometry(HALF_EXTENT * 2, HALF_EXTENT * 2)
+      sea.rotateX(-Math.PI / 2)
+      sea.translate(0, layout.sea, 0)
+      this.add(sea, { color: 0x1f8fb8, transparent: true, opacity: 0.75 })
     }
 
     const { water } = layout
