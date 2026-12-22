@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 250,
+  "completed": 254,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 60,
+      "done": 64,
       "total": 92
     },
     {
@@ -3000,7 +3000,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/evidence-room-shell.glb",
       "source": "04-interiors/sources/evidence-room-shell.bbmodel",
       "preview": "previews/04-interiors/evidence-room-shell.png",
@@ -3012,7 +3012,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/briefing-room-shell.glb",
       "source": "04-interiors/sources/briefing-room-shell.bbmodel",
       "preview": "previews/04-interiors/briefing-room-shell.png",
@@ -3024,7 +3024,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/operating-theatre-shell.glb",
       "source": "04-interiors/sources/operating-theatre-shell.bbmodel",
       "preview": "previews/04-interiors/operating-theatre-shell.png",
@@ -3036,7 +3036,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/pharmacy-back-room-shell.glb",
       "source": "04-interiors/sources/pharmacy-back-room-shell.bbmodel",
       "preview": "previews/04-interiors/pharmacy-back-room-shell.png",

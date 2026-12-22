@@ -40,7 +40,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
-| 04. INTERIORS                                   | 60   | 92    | 65.2%    |
+| 04. INTERIORS                                   | 64   | 92    | 69.6%    |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
@@ -355,10 +355,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Archive room shell — `04-interiors/archive-room-shell.glb` — Rows of shelving
 - [x] Boardroom shell — `04-interiors/boardroom-shell.glb` — Executive meeting room
 - [x] Interrogation room shell — `04-interiors/interrogation-room-shell.glb` — Bare room for police
-- [ ] Evidence room shell — `04-interiors/evidence-room-shell.glb` — Cage shelving storage
-- [ ] Briefing room shell — `04-interiors/briefing-room-shell.glb` — Military or police briefing hall
-- [ ] Operating theatre shell — `04-interiors/operating-theatre-shell.glb` — Surgical room
-- [ ] Pharmacy back room shell — `04-interiors/pharmacy-back-room-shell.glb` — Stock and dispensing room
+- [x] Evidence room shell — `04-interiors/evidence-room-shell.glb` — Cage shelving storage
+- [x] Briefing room shell — `04-interiors/briefing-room-shell.glb` — Military or police briefing hall
+- [x] Operating theatre shell — `04-interiors/operating-theatre-shell.glb` — Surgical room
+- [x] Pharmacy back room shell — `04-interiors/pharmacy-back-room-shell.glb` — Stock and dispensing room
 - [ ] Cold room shell — `04-interiors/cold-room-shell.glb` — Refrigerated storage room
 - [ ] Panic room shell — `04-interiors/panic-room-shell.glb` — Reinforced hidden room
 - [ ] Vault room shell — `04-interiors/vault-room-shell.glb` — Bank vault interior
