@@ -41,7 +41,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
-| 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
+| 05. VEGETATION — TREES & SHRUBS                 | 4    | 41    | 9.8%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
@@ -401,10 +401,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Temperate trees
 
-- [ ] Oak tree — `05-vegetation-trees/oak-tree.glb` — Medium broadleaf oak for woodlands and parks
-- [ ] Large oak tree — `05-vegetation-trees/large-oak-tree.glb` — Large landmark oak for map focal points
-- [ ] Birch tree — `05-vegetation-trees/birch-tree.glb` — Slender white-bark birch for mixed forests
-- [ ] Maple tree — `05-vegetation-trees/maple-tree.glb` — Broad maple with autumn-ready crown
+- [x] Oak tree — `05-vegetation-trees/oak-tree.glb` — Medium broadleaf oak for woodlands and parks
+- [x] Large oak tree — `05-vegetation-trees/large-oak-tree.glb` — Large landmark oak for map focal points
+- [x] Birch tree — `05-vegetation-trees/birch-tree.glb` — Slender white-bark birch for mixed forests
+- [x] Maple tree — `05-vegetation-trees/maple-tree.glb` — Broad maple with autumn-ready crown
 - [ ] Beech tree — `05-vegetation-trees/beech-tree.glb` — Dense-crowned beech for temperate forests
 - [ ] Poplar tree — `05-vegetation-trees/poplar-tree.glb` — Tall narrow poplar for roadsides
 - [ ] Rowan tree — `05-vegetation-trees/rowan-tree.glb` — Small mountain rowan with berry clusters

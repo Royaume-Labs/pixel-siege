@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 282,
+  "completed": 286,
   "categories": [
     {
       "code": "01",
@@ -36,7 +36,7 @@
       "code": "05",
       "name": "VEGETATION — TREES & SHRUBS",
       "directory": "05-vegetation-trees",
-      "done": 0,
+      "done": 4,
       "total": 41
     },
     {
@@ -3384,7 +3384,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Temperate trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/oak-tree.glb",
       "source": "05-vegetation-trees/sources/oak-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/oak-tree.png",
@@ -3396,7 +3396,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Temperate trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/large-oak-tree.glb",
       "source": "05-vegetation-trees/sources/large-oak-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/large-oak-tree.png",
@@ -3408,7 +3408,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Temperate trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/birch-tree.glb",
       "source": "05-vegetation-trees/sources/birch-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/birch-tree.png",
@@ -3420,7 +3420,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Temperate trees",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/maple-tree.glb",
       "source": "05-vegetation-trees/sources/maple-tree.bbmodel",
       "preview": "previews/05-vegetation-trees/maple-tree.png",
