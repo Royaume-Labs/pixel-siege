@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 214,
+  "completed": 218,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 24,
+      "done": 28,
       "total": 92
     },
     {
@@ -2568,7 +2568,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Corridors and circulation",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/corridor-t-junction.glb",
       "source": "04-interiors/sources/corridor-t-junction.bbmodel",
       "preview": "previews/04-interiors/corridor-t-junction.png",
@@ -2580,7 +2580,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Corridors and circulation",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/stairwell-module.glb",
       "source": "04-interiors/sources/stairwell-module.bbmodel",
       "preview": "previews/04-interiors/stairwell-module.png",
@@ -2592,7 +2592,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Corridors and circulation",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/elevator-shaft-module.glb",
       "source": "04-interiors/sources/elevator-shaft-module.bbmodel",
       "preview": "previews/04-interiors/elevator-shaft-module.png",
@@ -2604,7 +2604,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Corridors and circulation",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/elevator-cabin.glb",
       "source": "04-interiors/sources/elevator-cabin.bbmodel",
       "preview": "previews/04-interiors/elevator-cabin.png",

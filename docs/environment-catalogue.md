@@ -40,7 +40,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
-| 04. INTERIORS                                   | 24   | 92    | 26.1%    |
+| 04. INTERIORS                                   | 28   | 92    | 30.4%    |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
@@ -313,10 +313,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Corridor segment — `04-interiors/corridor-segment.glb` — Straight interior corridor module
 - [x] Corridor corner — `04-interiors/corridor-corner.glb` — L-shaped corridor junction module
-- [ ] Corridor T-junction — `04-interiors/corridor-t-junction.glb` — T-shaped corridor junction module
-- [ ] Stairwell module — `04-interiors/stairwell-module.glb` — Enclosed stairwell interior module
-- [ ] Elevator shaft module — `04-interiors/elevator-shaft-module.glb` — Interior elevator shaft module
-- [ ] Elevator cabin — `04-interiors/elevator-cabin.glb` — Elevator car interior fixture
+- [x] Corridor T-junction — `04-interiors/corridor-t-junction.glb` — T-shaped corridor junction module
+- [x] Stairwell module — `04-interiors/stairwell-module.glb` — Enclosed stairwell interior module
+- [x] Elevator shaft module — `04-interiors/elevator-shaft-module.glb` — Interior elevator shaft module
+- [x] Elevator cabin — `04-interiors/elevator-cabin.glb` — Elevator car interior fixture
 - [ ] Exterior stairwell — `04-interiors/exterior-stairwell.glb` — Enclosed emergency stairwell structure
 
 ### Interior architecture pieces
