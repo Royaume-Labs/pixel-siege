@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 742,
+  "completed": 746,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 129,
+      "done": 133,
       "total": 154
     },
     {
@@ -9012,7 +9012,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/pipeline-segment.glb",
       "source": "11-infrastructure/sources/pipeline-segment.bbmodel",
       "preview": "previews/11-infrastructure/pipeline-segment.png",
@@ -9024,7 +9024,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/pipeline-support.glb",
       "source": "11-infrastructure/sources/pipeline-support.bbmodel",
       "preview": "previews/11-infrastructure/pipeline-support.png",
@@ -9036,7 +9036,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/pipeline-valve-station.glb",
       "source": "11-infrastructure/sources/pipeline-valve-station.bbmodel",
       "preview": "previews/11-infrastructure/pipeline-valve-station.png",
@@ -9048,7 +9048,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/fuel-pump-island.glb",
       "source": "11-infrastructure/sources/fuel-pump-island.bbmodel",
       "preview": "previews/11-infrastructure/fuel-pump-island.png",
