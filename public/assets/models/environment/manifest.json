@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 410,
+  "completed": 414,
   "categories": [
     {
       "code": "01",
@@ -57,7 +57,7 @@
       "code": "08",
       "name": "ANIMALS & BIRDS",
       "directory": "08-animals-birds",
-      "done": 16,
+      "done": 20,
       "total": 43
     },
     {
@@ -4932,7 +4932,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Farm animals",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/goat.glb",
       "source": "08-animals-birds/sources/goat.bbmodel",
       "preview": "previews/08-animals-birds/goat.png",
@@ -4944,7 +4944,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Farm animals",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/pig.glb",
       "source": "08-animals-birds/sources/pig.bbmodel",
       "preview": "previews/08-animals-birds/pig.png",
@@ -4956,7 +4956,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Farm animals",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/horse.glb",
       "source": "08-animals-birds/sources/horse.bbmodel",
       "preview": "previews/08-animals-birds/horse.png",
@@ -4968,7 +4968,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Farm animals",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/donkey.glb",
       "source": "08-animals-birds/sources/donkey.bbmodel",
       "preview": "previews/08-animals-birds/donkey.png",

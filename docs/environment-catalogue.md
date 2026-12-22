@@ -44,7 +44,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
-| 08. ANIMALS & BIRDS                             | 16   | 43    | 37.2%    |
+| 08. ANIMALS & BIRDS                             | 20   | 43    | 46.5%    |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
@@ -578,10 +578,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Cow — `08-animals-birds/cow.glb` — Dairy cow for pasture scenes
 - [x] Sheep — `08-animals-birds/sheep.glb` — Grazing sheep for fields
-- [ ] Goat — `08-animals-birds/goat.glb` — Mountain goat for rural terrain
-- [ ] Pig — `08-animals-birds/pig.glb` — Farm pig for enclosures
-- [ ] Horse — `08-animals-birds/horse.glb` — Working horse for farms and patrols
-- [ ] Donkey — `08-animals-birds/donkey.glb` — Working donkey for rural maps
+- [x] Goat — `08-animals-birds/goat.glb` — Mountain goat for rural terrain
+- [x] Pig — `08-animals-birds/pig.glb` — Farm pig for enclosures
+- [x] Horse — `08-animals-birds/horse.glb` — Working horse for farms and patrols
+- [x] Donkey — `08-animals-birds/donkey.glb` — Working donkey for rural maps
 
 ### Wild mammals
 
