@@ -418,12 +418,12 @@
       "slug": "heavy-machine-gun",
       "section": "E",
       "role": "Heavy machine gun on a bipod: high damage, heavy movement penalty",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/heavy-machine-gun.glb",
       "source": "public/assets/models/weapons/sources/heavy-machine-gun.bbmodel",
       "textures": "public/assets/textures/weapons/heavy-machine-gun/heavy-machine-gun.png",
       "preview": "public/assets/models/weapons/previews/heavy-machine-gun.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10

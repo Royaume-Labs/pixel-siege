@@ -552,7 +552,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Ammo belt or ammo box feed animation verified
 - [ ] **19. Heavy machine gun** — `heavy-machine-gun` — Heavy machine gun on a bipod: high damage, heavy movement penalty
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (158 cubes, 18 groups), 5 atlases 128x128 (gunmetal painted steel with tan heat shield and ammo box, blued steel, polymer, rubber, brass, amber emissive), materials rules, heavy machine gun with slab-sided reinforced receiver, hinged feed cover, ladder rear sight and winged front post, perforated cooling jacket with barrel change handle, thick long barrel with gas regulator, large three-port muzzle brake, heavy bipod, slung ribbed ammo box with a brass belt, hinged feed cover opened and ammo box dropped and reseated on the reload clip, bolt and charging handle cycled on fire, reload, equip and inspect clips, ejected brass casing on the fire clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created
