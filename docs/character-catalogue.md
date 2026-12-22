@@ -736,7 +736,7 @@ rig, hands and attachment points are prepared for them.
   - [ ] Transition in/out verified in game
 - [ ] **Fall forward** — `anim-fall-forward`
   - [ ] Clip created on the character rig in Blockbench
-  - [ ] Loss of balance and ground contact verified
+  - [x] Loss of balance and ground contact verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Fall backward** — `anim-fall-backward`

@@ -341,6 +341,25 @@ idle pose. FK pass on the exported GLB: lowest skinned vertex on the floor on ev
 (minY 0.000 m on frames 1-19), max vertex travel 0.42 m/frame at the unroll (0.20-0.38 m/frame while
 spinning). In-place clip. The export now carries 71 clips.
 
+Batch 13 (fall, 1 clip) is authored by script into the `.bbmodel` (Blockbench editor not used):
+`anim-fall-forward` (0.83 s, one-shot, 21 frames at 24 fps, 52 keyed bones / 54 tracks). It starts
+exactly on the first key of `anim-idle-standing` (rest pose) and ends exactly on the first key of
+`anim-idle-prone` (bone-by-bone max diff 0): the character trips (frame 1-2: head jerks, knees
+give, hips drop to -0.062 m at frame 3), the arms fly forward to brace (arm_upper 14 -> 62 deg,
+elbow 8-16 deg, fingers splayed) while the right leg trails behind and the toe box stays flat on
+the floor, the hands plant at frame 8 (pitch -68 deg), the chest takes the ground at frame 11-12
+(chest flex -9 deg squash, head lifted to keep the face off the floor), the arms then abduct out
+to 76 deg and slide back along the floor to the sides (frames 13-17), the legs straighten from
+the knee buckle, and the body settles into the prone look-up pose (neck 29, head 20 deg, frames
+15-19). The `root` pitch runs 0 -> -90 deg and its translation is solved per frame so the lowest
+skinned vertex of every key rests on the floor: minY 0.000 m on frames 1-16, then 0.004 / 0.012 /
+0.024 / 0.036 / 0.0435 m on frames 15-19 to blend into the 0.0453 m of the prone anchor (the
+prone idle rests on the toes with the body 6 cm above the floor). The `arm_upper` pitch is solved
+on frames 8-13 so both hands sit exactly on the floor (42.6 -> 4.0 deg) and clamped on frames
+14-17 so they never sink; FK pass on the exported GLB gives minY 0.000 m on frames 1-16 and a max
+vertex travel of 0.31 m/frame at the fall (0.22 m/frame at the hand plant). In-place clip. The
+export now carries 72 clips (7 `pose_hand_*` + 35 in code + 30 in the `.bbmodel`).
+
 | Group        | Clips                                                                                                                                                                                                                                                        |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Idles        | `anim-idle-standing`, `anim-idle-breathing`, `anim-idle-crouched`, `anim-idle-prone`, `anim-idle-post-action`                                                                                                                                                |
@@ -351,7 +370,8 @@ spinning). In-place clip. The export now carries 71 clips.
 | Transitions  | `anim-stand-to-crouch`, `anim-crouch-to-stand`, `anim-crouch-to-prone`, `anim-prone-to-crouch`, `anim-stand-to-prone`, `anim-prone-to-stand`                                                                                                                 |
 | Ground turn  | `anim-ground-rotate`                                                                                                                                                                                                                                         |
 | Slide        | `anim-slide-start`, `anim-slide-drop`, `anim-slide-glide`, `anim-slide-decelerate`, `anim-slide-exit`                                                                                                                                                        |
-| Roll         | `anim-roll-forward`, `anim-roll-backward` `anim-roll-recovery`                                                                                                                                                                                                                     |
+| Roll         | `anim-roll-forward`, `anim-roll-backward`, `anim-roll-recovery`                                                                                                                                                                                              |
+| Fall         | `anim-fall-forward`                                                                                                                                                                                                                                          |
 | Crouch blend | `anim-crouch-idle-to-walk`, `anim-crouch-walk-to-idle`, `anim-crouch-idle-to-strafe-left`, `anim-crouch-idle-to-strafe-right`, `anim-crouch-strafe-left-to-idle`, `anim-crouch-strafe-right-to-idle`, `anim-walk-to-crouch-walk`, `anim-crouch-walk-to-walk` |
 | Start / stop | `anim-accelerate`, `anim-decelerate`, `anim-stop`, `anim-turn-in-place`, `anim-direction-change`                                                                                                                                                             |
 
@@ -364,5 +384,7 @@ spinning). In-place clip. The export now carries 71 clips.
 - Runtime: `CharacterRig.playClip(name, { loop, fade, restart })` cross-fades between clips,
   `hasClip`, `getClipDuration` and `stopClip` expose the clip set. Stop a clip before writing bone
   rotations procedurally: the mixer caches the bone values it found when an action started.
-- Not produced yet (batch 12): slide is complete; roll (forward, backward and recovery done), fall (3), get-up, impact reaction,
+- Not produced yet (batch 13): slide is complete; roll (forward, backward and recovery done); fall forward done,
+  fall backward and fall lateral (2), get-up, impact reaction, head/torso rotation and body tilt remain; the TPS view still
+  uses its procedural poses.
   head/torso rotation and body tilt remain; the TPS view still uses its procedural poses.
