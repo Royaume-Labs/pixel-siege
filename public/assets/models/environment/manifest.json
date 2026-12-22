@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 558,
+  "completed": 562,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 96,
+      "done": 100,
       "total": 154
     },
     {
@@ -6744,7 +6744,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/dumper-truck-articulated.glb",
       "source": "10-vehicles-civilian/sources/dumper-truck-articulated.bbmodel",
       "preview": "previews/10-vehicles-civilian/dumper-truck-articulated.png",
@@ -6756,7 +6756,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/mining-haul-truck.glb",
       "source": "10-vehicles-civilian/sources/mining-haul-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/mining-haul-truck.png",
@@ -6768,7 +6768,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/wheel-loader.glb",
       "source": "10-vehicles-civilian/sources/wheel-loader.bbmodel",
       "preview": "previews/10-vehicles-civilian/wheel-loader.png",
@@ -6780,7 +6780,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/skid-steer-loader.glb",
       "source": "10-vehicles-civilian/sources/skid-steer-loader.bbmodel",
       "preview": "previews/10-vehicles-civilian/skid-steer-loader.png",
