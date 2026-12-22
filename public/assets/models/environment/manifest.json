@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 490,
+  "completed": 494,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 28,
+      "done": 32,
       "total": 154
     },
     {
@@ -5928,7 +5928,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Commercial transport",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/ambulance.glb",
       "source": "10-vehicles-civilian/sources/ambulance.bbmodel",
       "preview": "previews/10-vehicles-civilian/ambulance.png",
@@ -5940,7 +5940,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Commercial transport",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/fire-truck.glb",
       "source": "10-vehicles-civilian/sources/fire-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/fire-truck.png",
@@ -5952,7 +5952,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Construction and agricultural",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/tractor.glb",
       "source": "10-vehicles-civilian/sources/tractor.bbmodel",
       "preview": "previews/10-vehicles-civilian/tractor.png",
@@ -5964,7 +5964,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Construction and agricultural",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/combine-harvester.glb",
       "source": "10-vehicles-civilian/sources/combine-harvester.bbmodel",
       "preview": "previews/10-vehicles-civilian/combine-harvester.png",

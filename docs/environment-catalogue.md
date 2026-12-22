@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 28   | 154   | 18.2%    |
+| 10. VEHICLES — CIVILIAN                         | 32   | 154   | 20.8%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -692,13 +692,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Locomotive — `10-vehicles-civilian/locomotive.glb` — Diesel locomotive
 - [x] Train wagon — `10-vehicles-civilian/train-wagon.glb` — Freight train wagon
 - [x] Subway car — `10-vehicles-civilian/subway-car.glb` — Underground metro carriage
-- [ ] Ambulance — `10-vehicles-civilian/ambulance.glb` — Civilian emergency ambulance van
-- [ ] Fire truck — `10-vehicles-civilian/fire-truck.glb` — Civilian fire engine with ladder and hose bays
+- [x] Ambulance — `10-vehicles-civilian/ambulance.glb` — Civilian emergency ambulance van
+- [x] Fire truck — `10-vehicles-civilian/fire-truck.glb` — Civilian fire engine with ladder and hose bays
 
 ### Construction and agricultural
 
-- [ ] Tractor — `10-vehicles-civilian/tractor.glb` — Farm tractor
-- [ ] Combine harvester — `10-vehicles-civilian/combine-harvester.glb` — Grain combine harvester
+- [x] Tractor — `10-vehicles-civilian/tractor.glb` — Farm tractor
+- [x] Combine harvester — `10-vehicles-civilian/combine-harvester.glb` — Grain combine harvester
 - [ ] Farm trailer — `10-vehicles-civilian/farm-trailer.glb` — Small farm cargo trailer
 - [ ] Excavator — `10-vehicles-civilian/excavator.glb` — Tracked construction excavator
 - [ ] Bulldozer — `10-vehicles-civilian/bulldozer.glb` — Tracked earthmoving bulldozer
