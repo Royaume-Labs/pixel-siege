@@ -117,7 +117,7 @@
       "source": "public/assets/models/weapons/sources/assault-rifle.bbmodel",
       "textures": "public/assets/textures/weapons/assault-rifle/assault-rifle.png",
       "preview": "public/assets/models/weapons/previews/assault-rifle.png",
-      "pullRequest": "[#113](https://github.com/Steellgold/pixel-siege/pull/113) (open)",
+      "pullRequest": "[#113](https://github.com/Royaume-Labs/pixel-siege/pull/113) (open)",
       "checklist": {
         "done": 0,
         "total": 10
