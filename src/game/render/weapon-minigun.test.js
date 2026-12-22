@@ -42,7 +42,6 @@ describe('minigun weapon asset', () => {
       'rotor_index_mark',
       'barrel_clamp_top_1',
       'handguard_top',
-      'handguard_foregrip',
       'handguard_panel_left',
       'sight_rear_ring_top',
       'sight_front_post',
