@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 950,
+  "completed": 954,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 95,
+      "done": 99,
       "total": 211
     },
     {
@@ -11616,7 +11616,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/rocking-chair.glb",
       "source": "13-furniture/sources/rocking-chair.bbmodel",
       "preview": "previews/13-furniture/rocking-chair.png",
@@ -11628,7 +11628,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/ottoman.glb",
       "source": "13-furniture/sources/ottoman.bbmodel",
       "preview": "previews/13-furniture/ottoman.png",
@@ -11640,7 +11640,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/bean-bag.glb",
       "source": "13-furniture/sources/bean-bag.bbmodel",
       "preview": "previews/13-furniture/bean-bag.png",
@@ -11652,7 +11652,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/coffee-table.glb",
       "source": "13-furniture/sources/coffee-table.bbmodel",
       "preview": "previews/13-furniture/coffee-table.png",
