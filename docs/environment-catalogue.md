@@ -14,7 +14,7 @@
 - Scope: environmental 3D assets only — no weapons, no character models
 - Export format: GLB (`.glb`), source format: Blockbench (`.bbmodel`)
 - Preview format: PNG, 256×256 px
-- Entries: 2603 environmental models in 31 categories
+- Entries: 2807 environmental models in 33 categories
 - Target directory: `public/assets/models/environment/` (see
   `docs/asset-pipeline.md`)
 - File naming:
@@ -68,6 +68,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
+| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 
 ## Production notes
 
@@ -3601,3 +3603,283 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Bunkers
 
 - [ ] Cold war bunker hatch — `33-underground-sewers-caves/cold-war-bunker-hatch.glb` — round steel hatch sealing a cold-war bunker entrance
+
+## 34. URBAN LIFE & GTA-STYLE LOCATIONS
+
+### Strip malls and roadside shops
+
+- [ ] Strip mall row — `34-urban-life-gta-style-locations/strip-mall-row.glb` — roadside row of adjoining single-storey shops for commercial strips
+- [ ] Strip mall sign — `34-urban-life-gta-style-locations/strip-mall-sign.glb` — tall shared pylon sign marking a strip mall from the road
+- [ ] Strip mall parking tile — `34-urban-life-gta-style-locations/strip-mall-parking-tile.glb` — parking lot tile with marked bays in front of a strip mall
+- [ ] Liquor store — `34-urban-life-gta-style-locations/liquor-store.glb` — corner liquor shop for urban and suburban street corners
+- [ ] Pawn shop building — `34-urban-life-gta-style-locations/pawn-shop-building.glb` — street-front pawn shop with barred windows for run-down commercial streets
+- [ ] Check cashing shop — `34-urban-life-gta-style-locations/check-cashing-shop.glb` — small cash advance storefront for commercial strips
+- [ ] Tattoo shop building — `34-urban-life-gta-style-locations/tattoo-shop-building.glb` — street-level tattoo parlour storefront for town businesses
+- [ ] Barber shop building — `34-urban-life-gta-style-locations/barber-shop-building.glb` — barber shop front with barber pole for neighbourhood streets
+- [ ] Nail salon building — `34-urban-life-gta-style-locations/nail-salon-building.glb` — small nail salon storefront for suburban shopping rows
+- [ ] Laundromat building — `34-urban-life-gta-style-locations/laundromat-building.glb` — laundromat storefront for residential neighbourhood blocks
+- [ ] Diner building — `34-urban-life-gta-style-locations/diner-building.glb` — classic roadside diner building for highway stops
+- [ ] Diner counter — `34-urban-life-gta-style-locations/diner-counter.glb` — stool counter interior piece for diner scenes
+- [ ] Diner booth — `34-urban-life-gta-style-locations/diner-booth.glb` — vinyl booth seating for diner interiors
+- [ ] Diner jukebox — `34-urban-life-gta-style-locations/diner-jukebox.glb` — classic table jukebox prop for diner interiors
+- [ ] Diner neon sign — `34-urban-life-gta-style-locations/diner-neon-sign.glb` — large neon diner sign for roadside night scenes
+- [ ] Pizza shop building — `34-urban-life-gta-style-locations/pizza-shop-building.glb` — neighbourhood pizza place storefront for street blocks
+- [ ] Burger joint building — `34-urban-life-gta-style-locations/burger-joint-building.glb` — fast-food burger place for commercial strips
+- [ ] Taco truck — `34-urban-life-gta-style-locations/taco-truck.glb` — food truck serving tacos at street corners and events
+- [ ] Kebab shop building — `34-urban-life-gta-style-locations/kebab-shop-building.glb` — late-night kebab shop storefront for urban streets
+- [ ] Donut shop building — `34-urban-life-gta-style-locations/donut-shop-building.glb` — donut shop storefront for roadside and town scenes
+- [ ] Chinese restaurant building — `34-urban-life-gta-style-locations/chinese-restaurant-building.glb` — Chinese takeaway restaurant storefront for high streets
+- [ ] Gas station convenience — `34-urban-life-gta-style-locations/gas-station-convenience.glb` — convenience store with pump island for roadside stops
+
+### Motels and trailer parks
+
+- [ ] Motel building — `34-urban-life-gta-style-locations/motel-building.glb` — roadside motel building with exterior room doors and parking
+- [ ] Check-in office — `34-urban-life-gta-style-locations/check-in-office.glb` — motel check-in office with front desk and canopy
+- [ ] Trailer home — `34-urban-life-gta-style-locations/trailer-home.glb` — single-wide mobile home for trailer park scenes
+- [ ] Trailer park sign — `34-urban-life-gta-style-locations/trailer-park-sign.glb` — entrance sign marking a trailer park
+- [ ] Trailer park pad — `34-urban-life-gta-style-locations/trailer-park-pad.glb` — concrete plot with hookups for a trailer home
+
+### Slums and tenements
+
+- [ ] Shack — `34-urban-life-gta-style-locations/shack.glb` — ramshackle tin shed for poor and rural dwellings
+- [ ] Slum house — `34-urban-life-gta-style-locations/slum-house.glb` — small tin-roofed slum house for shanty town scenes
+- [ ] Tin roof cluster — `34-urban-life-gta-style-locations/tin-roof-cluster.glb` — group of makeshift corrugated roofs for shanty clusters
+- [ ] Tenement block — `34-urban-life-gta-style-locations/tenement-block.glb` — old brick tenement block with repeated windows for dense cities
+- [ ] Fire escape — `34-urban-life-gta-style-locations/fire-escape.glb` — zigzag steel fire escape mounted on a tenement facade
+- [ ] Fire escape ladder — `34-urban-life-gta-style-locations/fire-escape-ladder.glb` — drop ladder at the foot of a fire escape
+
+### Rooftops and balconies
+
+- [ ] Rooftop water tank — `34-urban-life-gta-style-locations/rooftop-water-tank.glb` — wooden water tank on a rooftop tower frame
+- [ ] Rooftop AC unit — `34-urban-life-gta-style-locations/rooftop-ac-unit.glb` — rooftop air conditioning box for commercial roofs
+- [ ] Rooftop antenna cluster — `34-urban-life-gta-style-locations/rooftop-antenna-cluster.glb` — group of TV aerials on a residential rooftop
+- [ ] Rooftop garden — `34-urban-life-gta-style-locations/rooftop-garden.glb` — planted roof garden for urban rooftop scenes
+- [ ] Rooftop access door — `34-urban-life-gta-style-locations/rooftop-access-door.glb` — roof access door and hatch for building tops
+- [ ] Rooftop billboard frame — `34-urban-life-gta-style-locations/rooftop-billboard-frame.glb` — steel frame holding a rooftop billboard
+- [ ] Balcony railing — `34-urban-life-gta-style-locations/balcony-railing.glb` — iron balcony railing for apartment facades
+- [ ] Balcony table — `34-urban-life-gta-style-locations/balcony-table.glb` — small balcony table for apartment exteriors
+- [ ] Window air conditioner — `34-urban-life-gta-style-locations/window-air-conditioner.glb` — window-mounted air conditioner box for apartment walls
+- [ ] Satellite dish small — `34-urban-life-gta-style-locations/satellite-dish-small.glb` — small home satellite dish on roofs and balconies
+- [ ] Clothesline — `34-urban-life-gta-style-locations/clothesline.glb` — laundry line strung between buildings or in yards
+
+### Alleys
+
+- [ ] Alley wall — `34-urban-life-gta-style-locations/alley-wall.glb` — weathered brick alley wall section for back-street scenes
+- [ ] Alley dumpster — `34-urban-life-gta-style-locations/alley-dumpster.glb` — large steel dumpster sitting in an alley
+- [ ] Alley fire escape — `34-urban-life-gta-style-locations/alley-fire-escape.glb` — steel fire escape stair for alley back walls
+- [ ] Alley door — `34-urban-life-gta-style-locations/alley-door.glb` — back door of a building opening onto an alley
+- [ ] Alley graffiti panel — `34-urban-life-gta-style-locations/alley-graffiti-panel.glb` — tagged wall panel with street graffiti for alleys
+- [ ] Alley pipes — `34-urban-life-gta-style-locations/alley-pipes.glb` — building drainpipes running along an alley wall
+
+### Back yards and driveways
+
+- [ ] Back-yard fence — `34-urban-life-gta-style-locations/back-yard-fence.glb` — wooden backyard fence enclosing a residential garden
+- [ ] Back-yard swing — `34-urban-life-gta-style-locations/back-yard-swing.glb` — garden swing bench for backyard family scenes
+- [ ] Back-yard pool — `34-urban-life-gta-style-locations/back-yard-pool.glb` — small swimming pool for backyard scenes
+- [ ] Back-yard barbecue — `34-urban-life-gta-style-locations/back-yard-barbecue.glb` — charcoal barbecue grill for backyard cookouts
+- [ ] Back-yard shed — `34-urban-life-gta-style-locations/back-yard-shed.glb` — small wooden shed for backyard storage
+- [ ] Back-yard trampoline — `34-urban-life-gta-style-locations/back-yard-trampoline.glb` — backyard trampoline with safety net
+- [ ] Back-yard patio set — `34-urban-life-gta-style-locations/back-yard-patio-set.glb` — patio table and chairs for backyard terraces
+- [ ] Back-yard hot tub — `34-urban-life-gta-style-locations/back-yard-hot-tub.glb` — garden hot tub for backyard relaxation scenes
+- [ ] Back-yard garden bed — `34-urban-life-gta-style-locations/back-yard-garden-bed.glb` — raised vegetable bed for backyard gardens
+- [ ] Back-yard compost bin — `34-urban-life-gta-style-locations/back-yard-compost-bin.glb` — compost bin for backyard gardening scenes
+- [ ] Back-yard mailbox — `34-urban-life-gta-style-locations/back-yard-mailbox.glb` — post box at the back gate of a yard
+- [ ] Back-yard garage door — `34-urban-life-gta-style-locations/back-yard-garage-door.glb` — up-and-over garage door for backyard garages
+- [ ] Driveway tile — `34-urban-life-gta-style-locations/driveway-tile.glb` — concrete driveway tile leading to a garage
+- [ ] Driveway basketball hoop — `34-urban-life-gta-style-locations/driveway-basketball-hoop.glb` — basketball hoop mounted over a driveway
+- [ ] Front yard sign — `34-urban-life-gta-style-locations/front-yard-sign.glb` — real estate sale sign standing in a front yard
+
+### Front yards and suburban streets
+
+- [ ] Front porch — `34-urban-life-gta-style-locations/front-porch.glb` — covered front porch for suburban houses
+- [ ] Front porch swing — `34-urban-life-gta-style-locations/front-porch-swing.glb` — hanging bench swing for a front porch
+- [ ] Front steps — `34-urban-life-gta-style-locations/front-steps.glb` — three concrete steps up to a front door
+- [ ] Front door — `34-urban-life-gta-style-locations/front-door.glb` — residential entry door with frame and step
+- [ ] Garage door sectional — `34-urban-life-gta-style-locations/garage-door-sectional.glb` — sectional roll-up garage door for suburban homes
+- [ ] Suburban fence white — `34-urban-life-gta-style-locations/suburban-fence-white.glb` — white picket fence for suburban front yards
+- [ ] Suburban hedge — `34-urban-life-gta-style-locations/suburban-hedge.glb` — clipped hedge lining a suburban front yard
+- [ ] Suburban lawn tile — `34-urban-life-gta-style-locations/suburban-lawn-tile.glb` — grass lawn tile for suburban lots
+- [ ] Suburban sidewalk tile — `34-urban-life-gta-style-locations/suburban-sidewalk-tile.glb` — concrete sidewalk tile for suburban streets
+- [ ] Suburban cul-de-sac tile — `34-urban-life-gta-style-locations/suburban-cul-de-sac-tile.glb` — dead-end cul-de-sac road tile for suburbs
+- [ ] Suburban mailbox row — `34-urban-life-gta-style-locations/suburban-mailbox-row.glb` — cluster of mailboxes on a post for a suburban street
+
+### Downtown skyscrapers and landmarks
+
+- [ ] Skyscraper downtown — `34-urban-life-gta-style-locations/skyscraper-downtown.glb` — tall downtown skyscraper landmark for city centres
+- [ ] Skyscraper art deco — `34-urban-life-gta-style-locations/skyscraper-art-deco.glb` — stepped art deco skyscraper for classic city skylines
+- [ ] Skyscraper glass — `34-urban-life-gta-style-locations/skyscraper-glass.glb` — glass curtain-wall mirror tower for modern downtowns
+- [ ] Skyscraper construction — `34-urban-life-gta-style-locations/skyscraper-construction.glb` — unfinished steel frame tower for construction skylines
+- [ ] Landmark bridge tower — `34-urban-life-gta-style-locations/landmark-bridge-tower.glb` — suspension bridge tower landmark for city waterfronts
+- [ ] City hall — `34-urban-life-gta-style-locations/city-hall.glb` — civic city hall building for municipal plazas
+- [ ] Stock exchange — `34-urban-life-gta-style-locations/stock-exchange.glb` — columned stock exchange building for financial districts
+- [ ] Courthouse steps — `34-urban-life-gta-style-locations/courthouse-steps.glb` — wide stone steps in front of a courthouse
+- [ ] Prison tower tall — `34-urban-life-gta-style-locations/prison-tower-tall.glb` — tall prison guard tower for prison and city scenes
+- [ ] Radio tower downtown — `34-urban-life-gta-style-locations/radio-tower-downtown.glb` — rooftop broadcast mast on a downtown building
+- [ ] Ferry building — `34-urban-life-gta-style-locations/ferry-building.glb` — clock tower ferry terminal building for harbour fronts
+
+### Boardwalk and beach
+
+- [ ] Pier arcade — `34-urban-life-gta-style-locations/pier-arcade.glb` — boardwalk arcade building with storefronts for seaside piers
+- [ ] Boardwalk tile — `34-urban-life-gta-style-locations/boardwalk-tile.glb` — wooden plank tile for boardwalk walkways
+- [ ] Boardwalk stand — `34-urban-life-gta-style-locations/boardwalk-stand.glb` — snack stand kiosk along a boardwalk
+- [ ] Boardwalk railing — `34-urban-life-gta-style-locations/boardwalk-railing.glb` — wooden boardwalk railing along the promenade
+- [ ] Beach hut — `34-urban-life-gta-style-locations/beach-hut.glb` — small wooden beach hut for sandy beach scenes
+- [ ] Beach shower — `34-urban-life-gta-style-locations/beach-shower.glb` — outdoor beach shower post for shower stations
+- [ ] Beach volleyball net — `34-urban-life-gta-style-locations/beach-volleyball-net.glb` — volleyball net on sand for beach sports
+- [ ] Beach lifeguard station — `34-urban-life-gta-style-locations/beach-lifeguard-station.glb` — lifeguard tower on a beach
+- [ ] Beach flag — `34-urban-life-gta-style-locations/beach-flag.glb` — warning flag on a pole for beach safety zones
+- [ ] Surf board rack — `34-urban-life-gta-style-locations/surf-board-rack.glb` — rack holding surfboards on a beach or pier
+- [ ] Surfboard — `34-urban-life-gta-style-locations/surfboard.glb` — single surfboard prop for beach scenes
+- [ ] Beach chair — `34-urban-life-gta-style-locations/beach-chair.glb` — folding beach chair for sunbathing spots
+- [ ] Beach cooler — `34-urban-life-gta-style-locations/beach-cooler.glb` — cool box for beach picnics
+- [ ] Tiki bar — `34-urban-life-gta-style-locations/tiki-bar.glb` — thatched tiki bar for beach and resort scenes
+
+### Pier and marina
+
+- [ ] Pier — `34-urban-life-gta-style-locations/pier.glb` — wooden pier structure reaching into the sea
+- [ ] Pier fishing rod holder — `34-urban-life-gta-style-locations/pier-fishing-rod-holder.glb` — rod rack for anglers on a pier
+- [ ] Pier bench — `34-urban-life-gta-style-locations/pier-bench.glb` — wooden bench along a pier
+- [ ] Fish and chip shop — `34-urban-life-gta-style-locations/fish-and-chip-shop.glb` — seaside fish and chip shop for harbour fronts
+- [ ] Fishing shop — `34-urban-life-gta-style-locations/fishing-shop.glb` — tackle shop with rods and nets for harbour towns
+- [ ] Boat shop — `34-urban-life-gta-style-locations/boat-shop.glb` — boat chandler shop for marinas
+- [ ] Marina office — `34-urban-life-gta-style-locations/marina-office.glb` — small harbour office hut at a marina
+- [ ] Marina fuel dock — `34-urban-life-gta-style-locations/marina-fuel-dock.glb` — fuel pier for refuelling boats at a marina
+- [ ] Marina slip — `34-urban-life-gta-style-locations/marina-slip.glb` — wooden dock slip for mooring a boat
+- [ ] Boat lift — `34-urban-life-gta-style-locations/boat-lift.glb` — boat hoist lifting a boat out of the water
+- [ ] Boat storage rack — `34-urban-life-gta-style-locations/boat-storage-rack.glb` — dry stack rack storing boats at a marina
+
+## 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)
+
+### Automotive and electronics factories
+
+- [ ] Car factory shell — `35-industrial-military-extras/car-factory-shell.glb` — large assembly hall shell for a car factory
+- [ ] Car factory line — `35-industrial-military-extras/car-factory-line.glb` — assembly line conveyor with chassis for car plants
+- [ ] Car factory robot — `35-industrial-military-extras/car-factory-robot.glb` — welding robot arm for automotive assembly lines
+- [ ] Car factory car body — `35-industrial-military-extras/car-factory-car-body.glb` — raw car body shell on the assembly line
+- [ ] Car factory engine cradle — `35-industrial-military-extras/car-factory-engine-cradle.glb` — engine cradle jig on a car production line
+- [ ] Car factory paint line — `35-industrial-military-extras/car-factory-paint-line.glb` — enclosed paint tunnel for car paint shops
+- [ ] Electronics factory line — `35-industrial-military-extras/electronics-factory-line.glb` — PCB assembly line with conveyor for electronics plants
+
+### Textile and drinks production
+
+- [ ] Textile mill — `35-industrial-military-extras/textile-mill.glb` — brick textile mill building for cloth production scenes
+- [ ] Textile loom — `35-industrial-military-extras/textile-loom.glb` — weaving loom machine for textile mill interiors
+- [ ] Textile spool — `35-industrial-military-extras/textile-spool.glb` — thread spool prop for textile production scenes
+- [ ] Food factory line — `35-industrial-military-extras/food-factory-line.glb` — packaging line conveyor for food processing plants
+- [ ] Bottling plant — `35-industrial-military-extras/bottling-plant.glb` — bottling line with bottles for drinks plants
+
+### Breweries and distilleries
+
+- [ ] Brewery — `35-industrial-military-extras/brewery.glb` — brick brewery building with tanks for industrial districts
+- [ ] Brewery tank — `35-industrial-military-extras/brewery-tank.glb` — brewing vessel for brewery interiors
+- [ ] Brewery keg stack — `35-industrial-military-extras/brewery-keg-stack.glb` — stack of beer kegs in a brewery yard
+- [ ] Distillery — `35-industrial-military-extras/distillery.glb` — distillery building for spirit production scenes
+- [ ] Distillery still — `35-industrial-military-extras/distillery-still.glb` — copper pot still for distillery interiors
+
+### Cement, steel and glass works
+
+- [ ] Cement plant — `35-industrial-military-extras/cement-plant.glb` — cement works block for heavy industry zones
+- [ ] Cement kiln — `35-industrial-military-extras/cement-kiln.glb` — rotary kiln drum for cement plants
+- [ ] Cement silo — `35-industrial-military-extras/cement-silo.glb` — tall cement silo beside a plant
+- [ ] Steel mill — `35-industrial-military-extras/steel-mill.glb` — steel works hall for heavy industrial districts
+- [ ] Steel crucible — `35-industrial-military-extras/steel-crucible.glb` — steel ladle crucible for foundries and steel mills
+- [ ] Foundry — `35-industrial-military-extras/foundry.glb` — foundry hall for metal casting scenes
+- [ ] Foundry mould — `35-industrial-military-extras/foundry-mould.glb` — casting mould box for foundry floors
+- [ ] Glass factory — `35-industrial-military-extras/glass-factory.glb` — glassworks furnace hall for industrial zones
+
+### Paper, bricks and plastics
+
+- [ ] Paper mill — `35-industrial-military-extras/paper-mill.glb` — pulp mill building for riverside industry
+- [ ] Paper roll — `35-industrial-military-extras/paper-roll.glb` — jumbo paper reel for paper mill scenes
+- [ ] Pulp pile — `35-industrial-military-extras/pulp-pile.glb` — wood chip pile in a paper mill yard
+- [ ] Brick factory — `35-industrial-military-extras/brick-factory.glb` — brickworks building with drying sheds
+- [ ] Brick kiln — `35-industrial-military-extras/brick-kiln.glb` — tunnel kiln for brick production
+- [ ] Brick stack — `35-industrial-military-extras/brick-stack.glb` — stacked brick pallets in a brickyard
+- [ ] Tile factory — `35-industrial-military-extras/tile-factory.glb` — ceramic tile works hall for industrial zones
+- [ ] Plastic factory — `35-industrial-military-extras/plastic-factory.glb` — plastic injection hall for manufacturing districts
+- [ ] Plastic granule silo — `35-industrial-military-extras/plastic-granule-silo.glb` — plastic granule storage silo beside a plant
+
+### Chemical and explosives plants
+
+- [ ] Chemical plant — `35-industrial-military-extras/chemical-plant.glb` — chemical works with pipe racks for refinery districts
+- [ ] Chemical reactor tower — `35-industrial-military-extras/chemical-reactor-tower.glb` — tall reactor column for chemical plants
+- [ ] Chemical storage sphere — `35-industrial-military-extras/chemical-storage-sphere.glb` — spherical pressure storage tank for chemical plants
+- [ ] Fertiliser plant — `35-industrial-military-extras/fertiliser-plant.glb` — fertiliser production plant for industrial outskirts
+- [ ] Fertiliser bag stack — `35-industrial-military-extras/fertiliser-bag-stack.glb` — stacked fertiliser sacks in a storage yard
+- [ ] Fireworks factory — `35-industrial-military-extras/fireworks-factory.glb` — small fireworks factory shed for back-lot industry
+- [ ] Fireworks crate — `35-industrial-military-extras/fireworks-crate.glb` — sealed fireworks crate prop for fireworks scenes
+- [ ] Gunpowder-free storage shed — `35-industrial-military-extras/gunpowder-free-storage-shed.glb` — empty storage shed for factory compounds
+
+### Mills and food processing
+
+- [ ] Mill wheel — `35-industrial-military-extras/mill-wheel.glb` — wooden waterwheel on a mill wall
+- [ ] Water mill sluice — `35-industrial-military-extras/water-mill-sluice.glb` — wooden sluice gate feeding a mill wheel
+- [ ] Flour mill — `35-industrial-military-extras/flour-mill.glb` — old stone flour mill building for rural towns
+- [ ] Flour sack stack — `35-industrial-military-extras/flour-sack-stack.glb` — stacked flour sacks in a mill or bakery yard
+- [ ] Sugar refinery — `35-industrial-military-extras/sugar-refinery.glb` — sugar refinery block for port and industrial scenes
+- [ ] Cannery — `35-industrial-military-extras/cannery.glb` — fish cannery building for harbour industry
+- [ ] Slaughterhouse — `35-industrial-military-extras/slaughterhouse.glb` — abattoir building for industrial outskirts
+- [ ] Meat hook rail — `35-industrial-military-extras/meat-hook-rail.glb` — overhead meat hook rail for slaughterhouse interiors
+- [ ] Cold store — `35-industrial-military-extras/cold-store.glb` — cold store warehouse with insulated doors
+- [ ] Ice factory — `35-industrial-military-extras/ice-factory.glb` — ice plant building for industrial harbour scenes
+- [ ] Ice block stack — `35-industrial-military-extras/ice-block-stack.glb` — stack of ice blocks outside an ice factory
+
+### Leather, dye and soap works
+
+- [ ] Tannery — `35-industrial-military-extras/tannery.glb` — leather works building for riverside industry
+- [ ] Tannery vat — `35-industrial-military-extras/tannery-vat.glb` — tanning vat for tannery interiors
+- [ ] Dye works — `35-industrial-military-extras/dye-works.glb` — dye house building for old industrial districts
+- [ ] Dye vat — `35-industrial-military-extras/dye-vat.glb` — colour dye vat for dye works interiors
+- [ ] Soap factory — `35-industrial-military-extras/soap-factory.glb` — soap factory building with storage tanks
+
+### Craft workshops
+
+- [ ] Candle workshop — `35-industrial-military-extras/candle-workshop.glb` — small candle making workshop for craft quarters
+- [ ] Pottery workshop — `35-industrial-military-extras/pottery-workshop.glb` — pottery kiln shed for craft scenes
+- [ ] Pottery wheel — `35-industrial-military-extras/pottery-wheel.glb` — potter wheel for pottery workshop interiors
+- [ ] Pottery kiln — `35-industrial-military-extras/pottery-kiln.glb` — pottery kiln for ceramics workshops
+- [ ] Glassblowing furnace — `35-industrial-military-extras/glassblowing-furnace.glb` — glassblowing furnace for glass craft workshops
+- [ ] Blacksmith workshop — `35-industrial-military-extras/blacksmith-workshop.glb` — smithy with forge and anvil for old towns
+- [ ] Carpentry workshop — `35-industrial-military-extras/carpentry-workshop.glb` — timber workshop shed for towns and farms
+- [ ] Carpentry bench — `35-industrial-military-extras/carpentry-bench.glb` — workbench for carpentry interiors
+- [ ] Saw pit — `35-industrial-military-extras/saw-pit.glb` — pit saw frame for timber yards
+- [ ] Boat workshop — `35-industrial-military-extras/boat-workshop.glb` — boatyard shed for coastal towns
+- [ ] Wagon workshop — `35-industrial-military-extras/wagon-workshop.glb` — cart shed workshop for rural towns
+- [ ] Locksmith shop — `35-industrial-military-extras/locksmith-shop.glb` — small locksmith key shop for urban streets
+- [ ] Watch shop — `35-industrial-military-extras/watch-shop.glb` — clock repair shop front for old town streets
+
+### Print and communications workshops
+
+- [ ] Print shop old — `35-industrial-military-extras/print-shop-old.glb` — old letterpress print shop for town streets
+- [ ] Printing press — `35-industrial-military-extras/printing-press.glb` — letterpress printing machine for print shop interiors
+- [ ] Newspaper office — `35-industrial-military-extras/newspaper-office.glb` — newspaper press room office for town scenes
+- [ ] Telegraph office — `35-industrial-military-extras/telegraph-office.glb` — old telegraph office for period town scenes
+
+### Railway and aviation works
+
+- [ ] Railway workshop — `35-industrial-military-extras/railway-workshop.glb` — railway repair hall with tracks for depots
+- [ ] Aircraft factory — `35-industrial-military-extras/aircraft-factory.glb` — plane factory hangar for aviation industry scenes
+- [ ] Aircraft wing jig — `35-industrial-military-extras/aircraft-wing-jig.glb` — wing assembly jig for aircraft factories
+
+### Shipyard
+
+- [ ] Shipyard hull block — `35-industrial-military-extras/shipyard-hull-block.glb` — prefabricated hull section in a shipyard
+- [ ] Shipyard crane — `35-industrial-military-extras/shipyard-crane.glb` — gantry crane straddling a shipyard slipway
+- [ ] Shipyard hall — `35-industrial-military-extras/shipyard-hall.glb` — shipyard building hall with slipway
+
+### Space launch facilities
+
+- [ ] Rocket launch pad — `35-industrial-military-extras/rocket-launch-pad.glb` — launch pad with flame trench for spaceports
+- [ ] Rocket gantry — `35-industrial-military-extras/rocket-gantry.glb` — service tower beside a rocket on the pad
+- [ ] Rocket assembly hall — `35-industrial-military-extras/rocket-assembly-hall.glb` — high bay vertical assembly building for rockets
+- [ ] Rocket engine test stand — `35-industrial-military-extras/rocket-engine-test-stand.glb` — rocket engine test stand for space centre grounds
+- [ ] Launch control bunker — `35-industrial-military-extras/launch-control-bunker.glb` — concrete blockhouse for launch operations
+- [ ] Space centre building — `35-industrial-military-extras/space-centre-building.glb` — space centre headquarters building for spaceport complexes
+- [ ] Satellite dish array — `35-industrial-military-extras/satellite-dish-array.glb` — field of satellite dishes for space centre grounds
+- [ ] Hangar space shuttle — `35-industrial-military-extras/hangar-space-shuttle.glb` — large hangar for shuttles and heavy lifters
+
+### Mission control
+
+- [ ] Mission control room shell — `35-industrial-military-extras/mission-control-room-shell.glb` — consoles room shell for mission control interiors
+- [ ] Mission control console — `35-industrial-military-extras/mission-control-console.glb` — row of control desks for mission control rooms
+- [ ] Giant wall screen — `35-industrial-military-extras/giant-wall-screen.glb` — giant wall display screen for mission control rooms

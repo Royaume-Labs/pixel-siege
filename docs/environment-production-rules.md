@@ -11,8 +11,10 @@ infrastructure, furniture, industrial equipment, military props, destruction,
 debris, clutter, coastal objects, military bases, pharmaceutical or laboratory
 facilities, hospitals, automotive services, retail and commercial spaces,
 restaurant, hotel and entertainment venues, education, civic and religious
-buildings, transport hubs, construction sites, farms and agriculture, and
-parks, playgrounds and sports venues. Weapons, weapon animations, character
+buildings, transport hubs, construction sites, farms and agriculture,
+parks, playgrounds and sports venues, energy, utilities and telecom,
+underground, sewer and cave spaces, urban life and roadside locations, and
+industrial works buildings. Weapons, weapon animations, character
 models and gameplay features are out of scope.
 
 ## Art direction: Pixelated Military Realism
@@ -51,7 +53,7 @@ models and gameplay features are out of scope.
   - generated metadata:
     `public/assets/models/environment/manifest.json`
 - Category directories are numbered (`01-modular-architecture` to
-  `31-parks-playgrounds-sports`) and match the catalogue headings. Do not move an asset
+  `35-industrial-military-extras`) and match the catalogue headings. Do not move an asset
   out of its category directory without updating its catalogue entry.
 - Paths, folders, slugs and categories are English, kebab-case and ASCII.
   Never use French names in paths, `public/` included.
