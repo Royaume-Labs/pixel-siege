@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 438,
+  "completed": 442,
   "categories": [
     {
       "code": "01",
@@ -64,7 +64,7 @@
       "code": "09",
       "name": "VEHICLES — MILITARY",
       "directory": "09-vehicles-military",
-      "done": 1,
+      "done": 5,
       "total": 28
     },
     {
@@ -5292,7 +5292,7 @@
       "category": "VEHICLES — MILITARY",
       "categoryCode": "09",
       "subcategory": "Armoured vehicles",
-      "status": "todo",
+      "status": "done",
       "model": "09-vehicles-military/light-tank.glb",
       "source": "09-vehicles-military/sources/light-tank.bbmodel",
       "preview": "previews/09-vehicles-military/light-tank.png",
@@ -5304,7 +5304,7 @@
       "category": "VEHICLES — MILITARY",
       "categoryCode": "09",
       "subcategory": "Armoured vehicles",
-      "status": "todo",
+      "status": "done",
       "model": "09-vehicles-military/armoured-personnel-carrier.glb",
       "source": "09-vehicles-military/sources/armoured-personnel-carrier.bbmodel",
       "preview": "previews/09-vehicles-military/armoured-personnel-carrier.png",
@@ -5316,7 +5316,7 @@
       "category": "VEHICLES — MILITARY",
       "categoryCode": "09",
       "subcategory": "Armoured vehicles",
-      "status": "todo",
+      "status": "done",
       "model": "09-vehicles-military/infantry-fighting-vehicle.glb",
       "source": "09-vehicles-military/sources/infantry-fighting-vehicle.bbmodel",
       "preview": "previews/09-vehicles-military/infantry-fighting-vehicle.png",
@@ -5328,7 +5328,7 @@
       "category": "VEHICLES — MILITARY",
       "categoryCode": "09",
       "subcategory": "Armoured vehicles",
-      "status": "todo",
+      "status": "done",
       "model": "09-vehicles-military/armoured-reconnaissance-car.glb",
       "source": "09-vehicles-military/sources/armoured-reconnaissance-car.bbmodel",
       "preview": "previews/09-vehicles-military/armoured-reconnaissance-car.png",

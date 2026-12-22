@@ -45,7 +45,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
-| 09. VEHICLES — MILITARY                         | 1    | 28    | 3.6%     |
+| 09. VEHICLES — MILITARY                         | 5    | 28    | 17.9%    |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
@@ -622,10 +622,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Armoured vehicles
 
 - [x] Main battle tank — `09-vehicles-military/main-battle-tank.glb` — Heavy tracked tank prop for battlefields
-- [ ] Light tank — `09-vehicles-military/light-tank.glb` — Light tracked tank prop
-- [ ] Armoured personnel carrier — `09-vehicles-military/armoured-personnel-carrier.glb` — Wheeled or tracked troop carrier
-- [ ] Infantry fighting vehicle — `09-vehicles-military/infantry-fighting-vehicle.glb` — Compact tracked fighting vehicle hull
-- [ ] Armoured reconnaissance car — `09-vehicles-military/armoured-reconnaissance-car.glb` — Light wheeled scout car
+- [x] Light tank — `09-vehicles-military/light-tank.glb` — Light tracked tank prop
+- [x] Armoured personnel carrier — `09-vehicles-military/armoured-personnel-carrier.glb` — Wheeled or tracked troop carrier
+- [x] Infantry fighting vehicle — `09-vehicles-military/infantry-fighting-vehicle.glb` — Compact tracked fighting vehicle hull
+- [x] Armoured reconnaissance car — `09-vehicles-military/armoured-reconnaissance-car.glb` — Light wheeled scout car
 - [ ] Mine-resistant vehicle — `09-vehicles-military/mine-resistant-vehicle.glb` — Heavy wheeled MRAP hull
 - [ ] Armoured recovery vehicle — `09-vehicles-military/armoured-recovery-vehicle.glb` — Tracked recovery and tow vehicle
 
