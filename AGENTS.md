@@ -135,6 +135,11 @@ The layers form a one-way graph. An import that points the wrong way is a bug.
 6. Preserve existing input and camera behavior (pointer lock, automatic pause on lock loss, first/third person, sniper zoom, camera occlusion).
 7. Do not introduce gameplay features that do not exist in the legacy game.
 
+Owner-approved exception to rules 1, 2, 6 and 7: the game's maps come from the
+scenario generator (`docs/world-scenarios.md`), with relief, road networks and
+enterable buildings. The legacy generator keeps its parity rules, and
+`hashSeed` / `mulberry32` stay the only source of randomness.
+
 `docs/audit-legacy.md` documents the legacy formulas, thresholds and quirks that must be kept. When the legacy code and your intuition disagree, the legacy code is right until a task explicitly asks for a change.
 
 ## Performance rules

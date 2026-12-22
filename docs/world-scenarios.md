@@ -1,0 +1,63 @@
+# Scenario worlds
+
+The game generates its maps with `ScenarioGenerator`
+(`src/game/world/scenario/`). This is a deliberate, owner-requested departure
+from the legacy `genWorld`: worlds differ in kind, not only in layout, and some
+buildings can be entered. The legacy `WorldGenerator` and its parity tests stay
+in place as the reference of the migration.
+
+## Pipeline
+
+A seed picks, each from its own `SeededRandom` stream derived with `hashSeed`:
+
+1. a theme (the legacy `seed % 5`);
+2. a scenario (abandoned hospital, freight yard, military outpost, lost village,
+   market district) with a landmark, a building pool and a prop pool;
+3. a road network on a 20 x 20 grid of 8 m cells;
+4. building lots fronting the roads, the landmark closest to the centre;
+5. which enterable buildings are open and which are boarded up;
+6. relief between 0 and 4 m, flattened under roads and lots;
+7. props and street lamps.
+
+`World.layout` exposes the scenario, terrain, road pieces and doorways;
+`World.chestSpots` holds the loot spots inside open buildings. The collision
+query of the world carries bodies on the relief, so movement systems need no
+terrain knowledge.
+
+## Approaches considered
+
+| Topic     | Chosen                               | Rejected                                                                       |
+| --------- | ------------------------------------ | ------------------------------------------------------------------------------ |
+| Roads     | Grid network, piece shape from links | Hand-made districts (little variety); free curves (catalogue tiles do not fit) |
+| Relief    | Heightfield flattened under roads    | Flat playable ground (lifeless)                                                |
+| Legacy    | New generator beside the old one     | Replacing it (loses the parity reference)                                      |
+| Interiors | Hollow shell filled by data per seed | `04-interiors` rooms (none produced); baked interiors (no variety)             |
+
+## Buildings
+
+`catalog.ts` gives every building its real size in metres. `interior: null`
+marks a decorative building: one solid box. An enterable building is open or
+boarded up per seed. Open ones get walls, a roof, a doorway of 1.4 x 2.4 m,
+partitions, furniture and loot spots. Only the ground floor is playable.
+
+Everything is drawn as grey boxes until models are registered.
+
+## What an enterable model must provide
+
+1. A hollow shell: walls in the `walls` group, floor in a `floor` group.
+2. A ground door at least 1.25 m wide and 2.25 m high. The player is 0.8 m
+   wide: some current house doors (0.62 m and 0.76 m clear) are too narrow.
+3. Every door leaf as its own GLB node `door_<name>`, pivot on the hinge.
+4. Steps and floor height in increments of 0.25 m at most.
+5. No furniture, loot or anchors: those are game data.
+
+Decorative models only need to be at real scale.
+
+## Not done yet
+
+- Real models, road tiles and interiors in place of the grey boxes.
+- Upper floors and stairs.
+- Enemy waypoints through doors (`World.layout.doors` provides the points; no
+  enemy system exists yet).
+- World saves for scenario worlds.
+- Horizontal movement input on `main` (delivered by the player systems task).
