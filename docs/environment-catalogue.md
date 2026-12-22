@@ -39,7 +39,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
-| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 2    | 51    | 3.9%     |
+| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 3    | 51    | 5.9%     |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
@@ -226,7 +226,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Factory hall — `03-buildings-industrial-military/factory-hall.glb` — Large production hall with sawtooth roof
 - [x] Assembly hall — `03-buildings-industrial-military/assembly-hall.glb` — Wide assembly building with crane bays
-- [ ] Warehouse building — `03-buildings-industrial-military/warehouse-building.glb` — Storage warehouse with loading bays
+- [x] Warehouse building — `03-buildings-industrial-military/warehouse-building.glb` — Storage warehouse with loading bays
 - [ ] Logistics depot — `03-buildings-industrial-military/logistics-depot.glb` — Distribution depot with truck court
 - [ ] Aircraft hangar — `03-buildings-industrial-military/aircraft-hangar.glb` — Large hangar for aircraft and cargo
 - [ ] Vehicle hangar — `03-buildings-industrial-military/vehicle-hangar.glb` — Covered bay for military vehicles

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2807,
-  "completed": 135,
+  "completed": 136,
   "categories": [
     {
       "code": "01",
@@ -22,7 +22,7 @@
       "code": "03",
       "name": "BUILDINGS — INDUSTRIAL & MILITARY",
       "directory": "03-buildings-industrial-military",
-      "done": 2,
+      "done": 3,
       "total": 51
     },
     {
@@ -1671,7 +1671,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/warehouse-building.glb",
       "source": "03-buildings-industrial-military/sources/warehouse-building.bbmodel",
       "preview": "previews/03-buildings-industrial-military/warehouse-building.png",
