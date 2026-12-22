@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 1982,
-  "completed": 79,
+  "completed": 83,
   "categories": [
     {
       "code": "01",
@@ -15,7 +15,7 @@
       "code": "02",
       "name": "BUILDINGS — RESIDENTIAL & CIVIC",
       "directory": "02-buildings-residential-civic",
-      "done": 1,
+      "done": 5,
       "total": 51
     },
     {
@@ -984,7 +984,7 @@
       "category": "BUILDINGS — RESIDENTIAL & CIVIC",
       "categoryCode": "02",
       "subcategory": "Residential",
-      "status": "todo",
+      "status": "done",
       "model": "02-buildings-residential-civic/two-storey-house.glb",
       "source": "02-buildings-residential-civic/sources/two-storey-house.bbmodel",
       "preview": "previews/02-buildings-residential-civic/two-storey-house.png",
@@ -996,7 +996,7 @@
       "category": "BUILDINGS — RESIDENTIAL & CIVIC",
       "categoryCode": "02",
       "subcategory": "Residential",
-      "status": "todo",
+      "status": "done",
       "model": "02-buildings-residential-civic/terraced-townhouse.glb",
       "source": "02-buildings-residential-civic/sources/terraced-townhouse.bbmodel",
       "preview": "previews/02-buildings-residential-civic/terraced-townhouse.png",
@@ -1008,7 +1008,7 @@
       "category": "BUILDINGS — RESIDENTIAL & CIVIC",
       "categoryCode": "02",
       "subcategory": "Residential",
-      "status": "todo",
+      "status": "done",
       "model": "02-buildings-residential-civic/detached-cottage.glb",
       "source": "02-buildings-residential-civic/sources/detached-cottage.bbmodel",
       "preview": "previews/02-buildings-residential-civic/detached-cottage.png",
@@ -1020,7 +1020,7 @@
       "category": "BUILDINGS — RESIDENTIAL & CIVIC",
       "categoryCode": "02",
       "subcategory": "Residential",
-      "status": "todo",
+      "status": "done",
       "model": "02-buildings-residential-civic/country-farmhouse.glb",
       "source": "02-buildings-residential-civic/sources/country-farmhouse.bbmodel",
       "preview": "previews/02-buildings-residential-civic/country-farmhouse.png",
