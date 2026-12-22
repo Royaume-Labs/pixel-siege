@@ -12,6 +12,9 @@ import { ModelFactory } from '../render/model-factory.js'
 import { ModelLoader } from '../render/model-loader.js'
 import { Renderer } from '../render/renderer.js'
 import { SceneManager } from '../render/scene-manager.js'
+import { WorldView } from '../render/world-view.ts'
+import { ScenarioGenerator } from '../world/scenario/scenario-generator.ts'
+import { World } from '../world/world.js'
 
 /**
  * State machine transitions of the game. Each transition method only runs
@@ -74,6 +77,10 @@ export class Game {
    * @param {CameraManager} [dependencies.cameraManager]
    * @param {AssetManager} [dependencies.assetManager]
    * @param {ModelFactory} [dependencies.modelFactory]
+   * @param {string} [dependencies.seed] World seed of the next runs.
+   * @param {World} [dependencies.world] World override used by tests.
+   * @param {boolean} [dependencies.overview] Look at the whole map from above
+   *   instead of following the player.
    */
   constructor({
     eventBus,
@@ -87,6 +94,9 @@ export class Game {
     cameraManager = null,
     assetManager = null,
     modelFactory = null,
+    seed = '',
+    world = null,
+    overview = false,
   } = {}) {
     this.events = eventBus ?? new EventBus()
     this.loop = loop ?? new GameLoop(this)
@@ -111,6 +121,12 @@ export class Game {
     this.assetManager = stack.assetManager
     this.modelFactory = stack.modelFactory
     this.owned = stack.owned
+
+    this.seed = seed
+    this.overview = overview
+    this.ownsWorld = !world
+    this.world = world ?? new World({ generator: new ScenarioGenerator() })
+    this.worldView = null
 
     this.player = null
     this.movementSystem = null
@@ -150,6 +166,7 @@ export class Game {
     if (this.owned.cameraManager) this.cameraManager?.dispose()
     if (this.owned.modelFactory) this.modelFactory?.dispose()
     if (this.owned.assetManager) this.assetManager?.dispose()
+    if (this.ownsWorld) this.world.dispose()
     this.events.clear()
     this.disposed = true
   }
@@ -247,14 +264,34 @@ export class Game {
   }
 
   #createRunObjects() {
-    this.player = new Player({ id: 1, events: this.events })
-    this.movementSystem = new PlayerMovementSystem({ player: this.player })
-    this.cameraController = this.cameraManager
-      ? new CameraController({
-          player: this.player,
-          cameraManager: this.cameraManager,
-        })
-      : null
+    const world = this.world.regenerate(this.seed)
+    const { x, z } = world.spawn
+    const player = new Player({
+      id: 1,
+      events: this.events,
+      position: { x, y: world.heightAt(x, z), z },
+    })
+    this.player = player
+    this.movementSystem = new PlayerMovementSystem({
+      player,
+      querySupport: () =>
+        world.collideCircle(
+          player.position,
+          player.radius,
+          player.position.y,
+          player.height,
+          true,
+        ).support,
+    })
+    this.cameraController =
+      this.cameraManager && !this.overview
+        ? new CameraController({
+            player,
+            cameraManager: this.cameraManager,
+            rayWorld: (...ray) => world.rayWorld(...ray),
+          })
+        : null
+    this.#showWorld()
     if (this.modelFactory && this.sceneManager) {
       const view = new PlayerCharacterView({ modelFactory: this.modelFactory })
       this.characterView = view
@@ -265,7 +302,22 @@ export class Game {
     }
   }
 
+  #showWorld() {
+    if (!this.sceneManager) return
+    this.worldView = new WorldView(this.world)
+    this.sceneManager.add(this.worldView.group)
+    this.renderer?.applyTheme?.(this.world.theme)
+    if (!this.overview || !this.cameraManager) return
+    const { camera } = this.cameraManager
+    camera.position.set(0, 150, 100)
+    camera.lookAt(0, 0, 8)
+    // The theme fog would hide the map from that far.
+    if (this.renderer?.fog) this.renderer.fog.density = 0
+  }
+
   #teardownRun() {
+    this.worldView?.dispose()
+    this.worldView = null
     this.characterView?.dispose()
     this.characterView = null
     this.characterReady = null

@@ -3,6 +3,7 @@ import {
   TILE_SIZE,
   WORLD_HALF_EXTENT,
 } from './world-constants.js'
+import { CELL_SIZE } from './scenario/roads.ts'
 
 /**
  * Logical minimap data of a generated world: a frozen, plain-data snapshot
@@ -90,6 +91,7 @@ export function createMinimapData({
   enemySpawnCandidates = [],
   chestSpots = [],
   keyLocations = [],
+  roads = null,
 } = {}) {
   const roadColor = theme?.road ?? null
   const roadWidthWorld = MINIMAP_ROAD_TILES * TILE_SIZE
@@ -97,35 +99,49 @@ export function createMinimapData({
   const centre = MINIMAP_SIZE / 2
   const plazaSize = minimapLength(MINIMAP_PLAZA_SIZE)
 
+  const cells = roads?.map((piece) =>
+    Object.freeze({
+      x: worldToMinimap(piece.x - CELL_SIZE / 2),
+      y: worldToMinimap(piece.z - CELL_SIZE / 2),
+      width: minimapLength(CELL_SIZE),
+      height: minimapLength(CELL_SIZE),
+    }),
+  )
+
   const road = Object.freeze({
     color: roadColor,
     tiles: MINIMAP_ROAD_TILES,
     worldWidth: roadWidthWorld,
     minimapWidth: roadWidth,
-    segments: Object.freeze([
-      Object.freeze({
-        x: 0,
-        y: centre - roadWidth / 2,
-        width: MINIMAP_SIZE,
-        height: roadWidth,
-      }),
-      Object.freeze({
-        x: centre - roadWidth / 2,
-        y: 0,
-        width: roadWidth,
-        height: MINIMAP_SIZE,
-      }),
-    ]),
+    segments: Object.freeze(
+      cells ?? [
+        Object.freeze({
+          x: 0,
+          y: centre - roadWidth / 2,
+          width: MINIMAP_SIZE,
+          height: roadWidth,
+        }),
+        Object.freeze({
+          x: centre - roadWidth / 2,
+          y: 0,
+          width: roadWidth,
+          height: MINIMAP_SIZE,
+        }),
+      ],
+    ),
   })
 
-  const plaza = Object.freeze({
-    color: roadColor,
-    worldSize: MINIMAP_PLAZA_SIZE,
-    x: centre - plazaSize / 2,
-    y: centre - plazaSize / 2,
-    width: plazaSize,
-    height: plazaSize,
-  })
+  // A scenario world has its own road network and no central plaza.
+  const plaza = roads
+    ? null
+    : Object.freeze({
+        color: roadColor,
+        worldSize: MINIMAP_PLAZA_SIZE,
+        x: centre - plazaSize / 2,
+        y: centre - plazaSize / 2,
+        width: plazaSize,
+        height: plazaSize,
+      })
 
   const footprints = []
   for (const collider of colliders) {

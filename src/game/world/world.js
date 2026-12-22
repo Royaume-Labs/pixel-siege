@@ -15,6 +15,9 @@ import {
 /** Shared empty list returned when a lookup finds nothing. */
 const EMPTY_LIST = Object.freeze([])
 
+/** Sampling distance of rays against the relief, in metres. */
+const TERRAIN_RAY_STEP = 0.25
+
 /**
  * @typedef {object} WorldPoint
  * @property {number} x
@@ -355,6 +358,7 @@ function normalizeGeneration(generation) {
     environment: environmentState.byKind,
     environmentKinds: environmentState.kinds,
     occupancy,
+    layout: generation.layout ?? null,
   }
 }
 
@@ -389,6 +393,7 @@ export class World {
   #keyLocations = EMPTY_LIST
   #keyLocationsById = new Map()
   #occupancy = null
+  #layout = null
   #spawnManager = new SpawnManager()
   #minimap = null
 
@@ -522,6 +527,7 @@ export class World {
         enemySpawnCandidates: this.#enemySpawnCandidates,
         chestSpots: this.#chestSpots,
         keyLocations: this.#keyLocations,
+        roads: this.#layout?.roads,
       })
     }
     return this.#minimap
@@ -533,6 +539,26 @@ export class World {
    */
   get occupancy() {
     return this.#occupancy === null ? null : this.#occupancy.slice()
+  }
+
+  /**
+   * Roads, terrain and doorways of a scenario world (see
+   * `scenario/types.ts`), or null for a flat world without them.
+   */
+  get layout() {
+    return this.#layout
+  }
+
+  /**
+   * Ground height under `(x, z)`: the relief of the layout, else the legacy
+   * flat ground.
+   *
+   * @param {number} x
+   * @param {number} z
+   * @returns {number}
+   */
+  heightAt(x, z) {
+    return this.#layout?.terrain.heightAt(x, z) ?? 0
   }
 
   /**
@@ -649,7 +675,7 @@ export class World {
         out,
       )
     }
-    return collideCircle(
+    const result = collideCircle(
       this.#colliders,
       pos,
       radius,
@@ -658,6 +684,14 @@ export class World {
       doResolve,
       out,
     )
+    if (this.#layout !== null) {
+      // The relief carries the body wherever no box stands higher.
+      const ground = this.#layout.terrain.heightAt(pos.x, pos.z)
+      if (result.support === null || ground > result.support) {
+        result.support = ground
+      }
+    }
+    return result
   }
 
   /**
@@ -682,7 +716,7 @@ export class World {
    */
   rayWorld(ox, oy, oz, dx, dy, dz, maxT, skipCollider = null, out = null) {
     if (!this.#generated) return null
-    return rayWorld(
+    const hit = rayWorld(
       this.#colliders,
       ox,
       oy,
@@ -694,6 +728,19 @@ export class World {
       skipCollider,
       out,
     )
+    if (this.#layout === null) return hit
+    // March the relief up to the nearest box.
+    const end = hit?.t ?? maxT
+    for (let t = TERRAIN_RAY_STEP; t < end; t += TERRAIN_RAY_STEP) {
+      const ground = this.#layout.terrain.heightAt(ox + dx * t, oz + dz * t)
+      if (oy + dy * t >= ground) continue
+      const result = out ?? {}
+      result.t = t
+      result.col = null
+      result.ground = true
+      return result
+    }
+    return hit
   }
 
   /**
@@ -845,6 +892,7 @@ export class World {
     this.#keyLocationsById = next.keyLocationsById
     this.#occupancy =
       next.occupancy === null ? null : Int8Array.from(next.occupancy)
+    this.#layout = next.layout
     this.#spawnManager = new SpawnManager({
       colliders: this.#colliders,
       spawn: this.#spawn,
@@ -877,6 +925,7 @@ export class World {
     this.#keyLocations = EMPTY_LIST
     this.#keyLocationsById = new Map()
     this.#occupancy = null
+    this.#layout = null
     this.#spawnManager = new SpawnManager()
     this.#minimap = null
     this.#seedStr = ''

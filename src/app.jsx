@@ -8,7 +8,15 @@ export function App() {
     const canvas = canvasRef.current
     const width = window.innerWidth
     const height = window.innerHeight
-    const game = new Game({ canvas, width, height })
+    // Developer helpers until the menu exists: `?seed=ABC&overview`.
+    const params = new URLSearchParams(window.location.search)
+    const game = new Game({
+      canvas,
+      width,
+      height,
+      seed: params.get('seed') ?? '',
+      overview: params.has('overview'),
+    })
     const handleResize = () =>
       game.resize(window.innerWidth, window.innerHeight)
     window.addEventListener('resize', handleResize)

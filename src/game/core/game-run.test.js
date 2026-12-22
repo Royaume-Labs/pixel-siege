@@ -94,9 +94,10 @@ describe('Game player runtime', () => {
     game.startRun()
     await game.characterReady
 
+    const startZ = game.player.position.z
     game.player.moveIntent = { x: 0, z: -1 } // forward in local axes: world +Z at yaw 0
     game.update(0.05)
-    expect(game.player.position.z).toBeGreaterThan(0)
+    expect(game.player.position.z).toBeGreaterThan(startZ)
     expect(game.player.moving).toBe(true)
     expect(game.characterView.thirdPerson.root.position.z).toBeCloseTo(
       game.player.position.z,
@@ -109,7 +110,7 @@ describe('Game player runtime', () => {
     const cameraBefore = cameraManager.camera.position.clone()
     game.pause()
     game.update(0.05)
-    expect(game.player.position.z).toBeGreaterThan(0)
+    expect(game.player.position.z).toBeGreaterThan(startZ)
     expect(cameraManager.camera.position.equals(cameraBefore)).toBe(true)
   })
 

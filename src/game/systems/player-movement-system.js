@@ -122,7 +122,11 @@ export class PlayerMovementSystem {
       player.position.y += velocity.y * dt
     }
 
-    if (player.position.y <= support + 0.001 && velocity.y <= 0) {
+    // Walking down a slope keeps the feet on it.
+    const onSlope =
+      player.grounded &&
+      player.position.y - support <= PLAYER_CONSTANTS.SUPPORT_TOLERANCE
+    if ((onSlope || player.position.y <= support + 0.001) && velocity.y <= 0) {
       player.position.y = support
       velocity.y = 0
       player.grounded = true

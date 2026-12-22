@@ -1,0 +1,185 @@
+import { describe, expect, it } from 'vitest'
+import { PLAYER_CONSTANTS } from '../../core/constants.js'
+import { World } from '../world.js'
+import { WORLD_HALF_EXTENT } from '../world-constants.js'
+import { DOOR_WIDTH } from './buildings.ts'
+import { SCENARIOS } from './catalog.ts'
+import { ScenarioGenerator } from './scenario-generator.ts'
+import { ROAD_LINKS, STEPS, cellKey } from './roads.ts'
+import { MAX_TERRAIN_HEIGHT, VERTEX_COUNT } from './terrain.ts'
+import type { Side, WorldLayout } from './types.ts'
+
+const generator = new ScenarioGenerator()
+/** `World` is still JavaScript: type the parts of it the tests read. */
+interface TestWorld {
+  layout: WorldLayout
+  spawn: { x: number; z: number }
+  heightAt(x: number, z: number): number
+  collideCircle(
+    position: { x: number; z: number },
+    radius: number,
+    feetY: number,
+    bodyHeight: number,
+  ): { hit: boolean; support: number | null }
+}
+const createWorld = (seed: string) =>
+  new World({ generator: generator as never }).regenerate(
+    seed,
+  ) as unknown as TestWorld
+const SEEDS = Array.from({ length: 60 }, (_, index) => `SEED-${index}`)
+const worlds = SEEDS.map((seed) => generator.generate(seed))
+
+const snapshot = (world: (typeof worlds)[number]) =>
+  JSON.stringify([
+    world.layout.scenario.id,
+    world.layout.roads,
+    world.structures.map((s) => [s.id, s.colliders.map((c) => c.minx)]),
+    Array.from(world.layout.terrain.heights),
+  ])
+
+describe('ScenarioGenerator', () => {
+  it('rebuilds the same world from the same seed', () => {
+    expect(snapshot(generator.generate('seed-1'))).toBe(snapshot(worlds[1]))
+  })
+
+  it('differs by seed and reaches every scenario', () => {
+    expect(new Set(worlds.map(snapshot)).size).toBe(SEEDS.length)
+    expect(new Set(worlds.map((w) => w.layout.scenario.id)).size).toBe(
+      SCENARIOS.length,
+    )
+  })
+
+  it('always places the landmark, sometimes open and sometimes sealed', () => {
+    const open = new Set<unknown>()
+    for (const world of worlds) {
+      const landmark = world.structures.find((s) => s.metadata.landmark)
+      expect(landmark?.definitionId).toBe(world.layout.scenario.landmark)
+      if (landmark?.definitionId === 'hospital') {
+        open.add(landmark.metadata.open)
+      }
+    }
+    expect(open).toEqual(new Set([true, false]))
+  })
+
+  it('connects every road piece to the same network', () => {
+    for (const { layout } of worlds) {
+      const pieces = new Map(layout.roads.map((r) => [cellKey(r.i, r.j), r]))
+      const seen = new Set<number>()
+      const queue = [layout.roads[0]]
+      while (queue.length > 0) {
+        const road = queue.pop()!
+        const key = cellKey(road.i, road.j)
+        if (seen.has(key)) continue
+        seen.add(key)
+        for (const side of Object.keys(STEPS) as Side[]) {
+          if (!(road.links & ROAD_LINKS[side])) continue
+          const [di, dj] = STEPS[side]
+          const next = pieces.get(cellKey(road.i + di, road.j + dj))!
+          const back = { n: 's', s: 'n', e: 'w', w: 'e' }[side] as Side
+          expect(next.links & ROAD_LINKS[back]).not.toBe(0)
+          queue.push(next)
+        }
+      }
+      expect(seen.size).toBe(layout.roads.length)
+    }
+  })
+
+  it('keeps the relief bounded, walkable on roads and flat under buildings', () => {
+    for (const world of worlds) {
+      const { terrain, roads } = world.layout
+      for (const height of terrain.heights) {
+        expect(height).toBeGreaterThanOrEqual(0)
+        expect(height).toBeLessThanOrEqual(MAX_TERRAIN_HEIGHT)
+      }
+      for (const road of roads) {
+        for (let d = -4; d < 4; d += 1) {
+          const step = Math.abs(
+            terrain.heightAt(road.x + d + 1, road.z) -
+              terrain.heightAt(road.x + d, road.z),
+          )
+          expect(step).toBeLessThan(0.45)
+        }
+      }
+      for (const structure of world.structures) {
+        if (structure.category !== 'building') continue
+        for (const c of structure.colliders) {
+          if (c.kind === 'roof' || c.miny > structure.colliders[0].miny)
+            continue
+          for (const [x, z] of [
+            [c.minx, c.minz],
+            [c.maxx, c.maxz],
+          ]) {
+            // Door boards stand just in front of the pad, still on flat ground.
+            expect(terrain.heightAt(x, z)).toBeCloseTo(c.miny, 2)
+          }
+        }
+      }
+    }
+    expect(VERTEX_COUNT).toBe(81)
+  })
+
+  it('never overlaps two buildings or covers a road', () => {
+    for (const world of worlds) {
+      const boxes = world.structures
+        .filter((s) => s.category === 'building')
+        .map((s) => ({
+          minx: Math.min(...s.colliders.map((c) => c.minx)),
+          maxx: Math.max(...s.colliders.map((c) => c.maxx)),
+          minz: Math.min(...s.colliders.map((c) => c.minz)),
+          maxz: Math.max(...s.colliders.map((c) => c.maxz)),
+        }))
+      boxes.forEach((a, index) => {
+        expect(Math.abs(a.minx)).toBeLessThan(WORLD_HALF_EXTENT)
+        for (const b of boxes.slice(index + 1)) {
+          const apart =
+            a.maxx < b.minx ||
+            b.maxx < a.minx ||
+            a.maxz < b.minz ||
+            b.maxz < a.minz
+          expect(apart).toBe(true)
+        }
+        for (const road of world.layout.roads) {
+          const apart =
+            a.maxx <= road.x - 4 ||
+            a.minx >= road.x + 4 ||
+            a.maxz <= road.z - 4 ||
+            a.minz >= road.z + 4
+          expect(apart).toBe(true)
+        }
+      })
+    }
+  })
+
+  it('lets the player walk through the door of every open building', () => {
+    const radius = PLAYER_CONSTANTS.RADIUS
+    expect(DOOR_WIDTH).toBeGreaterThan(radius * 2)
+    let doors = 0
+    for (const seed of SEEDS) {
+      const world = createWorld(seed)
+      for (const { outside, inside } of world.layout.doors) {
+        for (let t = 0; t <= 1; t += 0.05) {
+          const position = {
+            x: outside.x + (inside.x - outside.x) * t,
+            z: outside.z + (inside.z - outside.z) * t,
+          }
+          const feet = world.heightAt(position.x, position.z)
+          const { hit } = world.collideCircle(position, radius, feet, 1.78)
+          expect(hit, `${seed} door at ${position.x},${position.z}`).toBe(false)
+        }
+        doors += 1
+      }
+    }
+    expect(doors).toBeGreaterThan(50)
+  })
+
+  it('puts the player on free road ground', () => {
+    for (const seed of SEEDS) {
+      const world = createWorld(seed)
+      const { x, z } = world.spawn
+      const feet = world.heightAt(x, z)
+      const result = world.collideCircle({ x, z }, 0.4, feet, 1.78)
+      expect(result.hit).toBe(false)
+      expect(result.support).toBeCloseTo(feet, 5)
+    }
+  })
+})
