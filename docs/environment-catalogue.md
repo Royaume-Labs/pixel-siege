@@ -38,7 +38,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | Category                                        | Done | Total | Progress |
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
-| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 50   | 51    | 98.0%    |
+| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 0    | 51    | 0.0%     |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
@@ -218,7 +218,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Border post — `02-buildings-residential-civic/border-post.glb` — Roadside border control building
 - [x] Train station building — `02-buildings-residential-civic/train-station-building.glb` — Small town railway station with platform canopy
 - [x] Market stall — `02-buildings-residential-civic/market-stall.glb` — Covered market stall with pitched canvas roof
-- [ ] Public toilet block — `02-buildings-residential-civic/public-toilet-block.glb` — Small public toilet block for parks and town squares
+- [x] Public toilet block — `02-buildings-residential-civic/public-toilet-block.glb` — Small public toilet block for parks and town squares
 
 ## 03. BUILDINGS — INDUSTRIAL & MILITARY
 
