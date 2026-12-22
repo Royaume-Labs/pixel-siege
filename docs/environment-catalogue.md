@@ -34,7 +34,7 @@ the tracking issue shows it next to the preview, the name and the status.
 
 | Category                               | Done | Total | Progress |
 | -------------------------------------- | ---- | ----- | -------- |
-| 01. MODULAR ARCHITECTURE               | 48   | 66    | 72.7%    |
+| 01. MODULAR ARCHITECTURE               | 52   | 66    | 78.8%    |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 51    | 0.0%     |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 51    | 0.0%     |
 | 04. INTERIORS                          | 0    | 42    | 0.0%     |
@@ -121,10 +121,10 @@ the tracking issue shows it next to the preview, the name and the status.
 - [x] Straight concrete staircase — `01-modular-architecture/straight-concrete-staircase.glb` — Modular straight stair between floor levels
 - [x] Straight wooden staircase — `01-modular-architecture/straight-wooden-staircase.glb` — Timber stair segment for residential kits
 - [x] Metal staircase — `01-modular-architecture/metal-staircase.glb` — Industrial metal stair segment
-- [ ] Spiral staircase — `01-modular-architecture/spiral-staircase.glb` — Compact spiral stair for corners and towers
-- [ ] Stair landing — `01-modular-architecture/stair-landing.glb` — Landing platform joining stair flights
-- [ ] Guardrail module — `01-modular-architecture/guardrail-module.glb` — Metal guardrail for landings and mezzanines
-- [ ] Handrail module — `01-modular-architecture/handrail-module.glb` — Wall-mounted handrail for stairways
+- [x] Spiral staircase — `01-modular-architecture/spiral-staircase.glb` — Compact spiral stair for corners and towers
+- [x] Stair landing — `01-modular-architecture/stair-landing.glb` — Landing platform joining stair flights
+- [x] Guardrail module — `01-modular-architecture/guardrail-module.glb` — Metal guardrail for landings and mezzanines
+- [x] Handrail module — `01-modular-architecture/handrail-module.glb` — Wall-mounted handrail for stairways
 - [ ] Fixed ladder module — `01-modular-architecture/fixed-ladder-module.glb` — Fixed metal ladder for roof and catwalk access
 - [ ] Catwalk segment — `01-modular-architecture/catwalk-segment.glb` — Elevated metal walkway segment
 - [ ] External fire escape — `01-modular-architecture/external-fire-escape.glb` — Metal emergency stair and landing fixed to a building facade
