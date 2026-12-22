@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 362,
+  "completed": 366,
   "categories": [
     {
       "code": "01",
@@ -50,7 +50,7 @@
       "code": "07",
       "name": "ROCKS & TERRAIN FEATURES",
       "directory": "07-rocks-terrain",
-      "done": 5,
+      "done": 9,
       "total": 39
     },
     {
@@ -4344,7 +4344,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Boulders and rock clusters",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/rock-spire.glb",
       "source": "07-rocks-terrain/sources/rock-spire.bbmodel",
       "preview": "previews/07-rocks-terrain/rock-spire.png",
@@ -4356,7 +4356,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Boulders and rock clusters",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/flat-rock-slab.glb",
       "source": "07-rocks-terrain/sources/flat-rock-slab.bbmodel",
       "preview": "previews/07-rocks-terrain/flat-rock-slab.png",
@@ -4368,7 +4368,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Boulders and rock clusters",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/cracked-rock.glb",
       "source": "07-rocks-terrain/sources/cracked-rock.bbmodel",
       "preview": "previews/07-rocks-terrain/cracked-rock.png",
@@ -4380,7 +4380,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Boulders and rock clusters",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/mossy-boulder.glb",
       "source": "07-rocks-terrain/sources/mossy-boulder.bbmodel",
       "preview": "previews/07-rocks-terrain/mossy-boulder.png",

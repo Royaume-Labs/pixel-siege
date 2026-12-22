@@ -43,7 +43,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
-| 07. ROCKS & TERRAIN FEATURES                    | 5    | 39    | 12.8%    |
+| 07. ROCKS & TERRAIN FEATURES                    | 9    | 39    | 23.1%    |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
@@ -512,10 +512,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Medium boulder — `07-rocks-terrain/medium-boulder.glb` — Common boulder for scattered cover
 - [x] Small boulder — `07-rocks-terrain/small-boulder.glb` — Small boulder for ground clutter
 - [x] Rock cluster — `07-rocks-terrain/rock-cluster.glb` — Grouped rocks for slope detail
-- [ ] Rock spire — `07-rocks-terrain/rock-spire.glb` — Tall rock spire for dramatic terrain
-- [ ] Flat rock slab — `07-rocks-terrain/flat-rock-slab.glb` — Flat slab for paths and low cover
-- [ ] Cracked rock — `07-rocks-terrain/cracked-rock.glb` — Fractured rock with visible cracks
-- [ ] Mossy boulder — `07-rocks-terrain/mossy-boulder.glb` — Boulder covered in moss for damp forests
+- [x] Rock spire — `07-rocks-terrain/rock-spire.glb` — Tall rock spire for dramatic terrain
+- [x] Flat rock slab — `07-rocks-terrain/flat-rock-slab.glb` — Flat slab for paths and low cover
+- [x] Cracked rock — `07-rocks-terrain/cracked-rock.glb` — Fractured rock with visible cracks
+- [x] Mossy boulder — `07-rocks-terrain/mossy-boulder.glb` — Boulder covered in moss for damp forests
 - [ ] Snow-capped rock — `07-rocks-terrain/snow-capped-rock.glb` — Rock topped with snow for winter maps
 - [ ] Pebble scatter — `07-rocks-terrain/pebble-scatter.glb` — Scattered pebble patch for ground detail
 - [ ] Stepping stones — `07-rocks-terrain/stepping-stones.glb` — Row of flat stones for shallow water crossings
