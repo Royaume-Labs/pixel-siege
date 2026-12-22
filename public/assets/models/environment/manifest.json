@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2807,
-  "completed": 137,
+  "completed": 138,
   "categories": [
     {
       "code": "01",
@@ -22,7 +22,7 @@
       "code": "03",
       "name": "BUILDINGS — INDUSTRIAL & MILITARY",
       "directory": "03-buildings-industrial-military",
-      "done": 4,
+      "done": 5,
       "total": 51
     },
     {
@@ -1707,7 +1707,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/vehicle-hangar.glb",
       "source": "03-buildings-industrial-military/sources/vehicle-hangar.bbmodel",
       "preview": "previews/03-buildings-industrial-military/vehicle-hangar.png",
