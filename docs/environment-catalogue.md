@@ -38,7 +38,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | Category                                        | Done | Total | Progress |
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
-| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 45   | 51    | 88.2%    |
+| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 46   | 51    | 90.2%    |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 0    | 51    | 0.0%     |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
@@ -213,7 +213,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Service station — `02-buildings-residential-civic/service-station.glb` — Roadside fuel station with canopy
 - [x] Car wash — `02-buildings-residential-civic/car-wash.glb` — Drive-through car wash building
 - [x] Repair garage — `02-buildings-residential-civic/repair-garage.glb` — Small vehicle repair garage with two bays
-- [ ] Bus depot — `02-buildings-residential-civic/bus-depot.glb` — Bus parking and maintenance depot
+- [x] Bus depot — `02-buildings-residential-civic/bus-depot.glb` — Bus parking and maintenance depot
 - [ ] Ferry terminal — `02-buildings-residential-civic/ferry-terminal.glb` — Small passenger ferry terminal building
 - [ ] Border post — `02-buildings-residential-civic/border-post.glb` — Roadside border control building
 - [ ] Train station building — `02-buildings-residential-civic/train-station-building.glb` — Small town railway station with platform canopy
