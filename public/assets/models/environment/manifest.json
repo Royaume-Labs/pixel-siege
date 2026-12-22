@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 194,
+  "completed": 198,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 4,
+      "done": 8,
       "total": 92
     },
     {
@@ -2328,7 +2328,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/office-room-shell.glb",
       "source": "04-interiors/sources/office-room-shell.bbmodel",
       "preview": "previews/04-interiors/office-room-shell.png",
@@ -2340,7 +2340,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/meeting-room-shell.glb",
       "source": "04-interiors/sources/meeting-room-shell.bbmodel",
       "preview": "previews/04-interiors/meeting-room-shell.png",
@@ -2352,7 +2352,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/classroom-shell.glb",
       "source": "04-interiors/sources/classroom-shell.bbmodel",
       "preview": "previews/04-interiors/classroom-shell.png",
@@ -2364,7 +2364,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/hospital-room-shell.glb",
       "source": "04-interiors/sources/hospital-room-shell.bbmodel",
       "preview": "previews/04-interiors/hospital-room-shell.png",
