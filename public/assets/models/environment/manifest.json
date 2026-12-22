@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 454,
+  "completed": 458,
   "categories": [
     {
       "code": "01",
@@ -64,7 +64,7 @@
       "code": "09",
       "name": "VEHICLES — MILITARY",
       "directory": "09-vehicles-military",
-      "done": 17,
+      "done": 21,
       "total": 28
     },
     {
@@ -5484,7 +5484,7 @@
       "category": "VEHICLES — MILITARY",
       "categoryCode": "09",
       "subcategory": "Utility and transport",
-      "status": "todo",
+      "status": "done",
       "model": "09-vehicles-military/cargo-trailer.glb",
       "source": "09-vehicles-military/sources/cargo-trailer.bbmodel",
       "preview": "previews/09-vehicles-military/cargo-trailer.png",
@@ -5496,7 +5496,7 @@
       "category": "VEHICLES — MILITARY",
       "categoryCode": "09",
       "subcategory": "Utility and transport",
-      "status": "todo",
+      "status": "done",
       "model": "09-vehicles-military/military-motorcycle.glb",
       "source": "09-vehicles-military/sources/military-motorcycle.bbmodel",
       "preview": "previews/09-vehicles-military/military-motorcycle.png",
@@ -5508,7 +5508,7 @@
       "category": "VEHICLES — MILITARY",
       "categoryCode": "09",
       "subcategory": "Utility and transport",
-      "status": "todo",
+      "status": "done",
       "model": "09-vehicles-military/armoured-bulldozer.glb",
       "source": "09-vehicles-military/sources/armoured-bulldozer.bbmodel",
       "preview": "previews/09-vehicles-military/armoured-bulldozer.png",
@@ -5520,7 +5520,7 @@
       "category": "VEHICLES — MILITARY",
       "categoryCode": "09",
       "subcategory": "Aircraft",
-      "status": "todo",
+      "status": "done",
       "model": "09-vehicles-military/transport-helicopter.glb",
       "source": "09-vehicles-military/sources/transport-helicopter.bbmodel",
       "preview": "previews/09-vehicles-military/transport-helicopter.png",

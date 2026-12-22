@@ -45,7 +45,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
-| 09. VEHICLES — MILITARY                         | 17   | 28    | 60.7%    |
+| 09. VEHICLES — MILITARY                         | 21   | 28    | 75.0%    |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
@@ -641,13 +641,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Mobile workshop truck — `09-vehicles-military/mobile-workshop-truck.glb` — Repair truck with tool body
 - [x] Field kitchen trailer — `09-vehicles-military/field-kitchen-trailer.glb` — Trailer-mounted field kitchen
 - [x] Fuel trailer — `09-vehicles-military/fuel-trailer.glb` — Small fuel bowser trailer
-- [ ] Cargo trailer — `09-vehicles-military/cargo-trailer.glb` — General-purpose military cargo trailer
-- [ ] Military motorcycle — `09-vehicles-military/military-motorcycle.glb` — Military dispatch motorcycle for patrols and convoys
-- [ ] Armoured bulldozer — `09-vehicles-military/armoured-bulldozer.glb` — Armoured combat engineering bulldozer
+- [x] Cargo trailer — `09-vehicles-military/cargo-trailer.glb` — General-purpose military cargo trailer
+- [x] Military motorcycle — `09-vehicles-military/military-motorcycle.glb` — Military dispatch motorcycle for patrols and convoys
+- [x] Armoured bulldozer — `09-vehicles-military/armoured-bulldozer.glb` — Armoured combat engineering bulldozer
 
 ### Aircraft
 
-- [ ] Transport helicopter — `09-vehicles-military/transport-helicopter.glb` — Utility transport helicopter prop
+- [x] Transport helicopter — `09-vehicles-military/transport-helicopter.glb` — Utility transport helicopter prop
 - [ ] Light utility helicopter — `09-vehicles-military/light-utility-helicopter.glb` — Small observation helicopter
 - [ ] Military cargo plane — `09-vehicles-military/military-cargo-plane.glb` — Four-engine transport plane prop
 - [ ] Military light aircraft — `09-vehicles-military/military-light-aircraft.glb` — Small liaison aircraft
