@@ -384,12 +384,12 @@
       "slug": "high-rate-machine-gun",
       "section": "E",
       "role": "Machine gun built for volume of fire, wider spread",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/high-rate-machine-gun.glb",
       "source": "public/assets/models/weapons/sources/high-rate-machine-gun.bbmodel",
       "textures": "public/assets/textures/weapons/high-rate-machine-gun/high-rate-machine-gun.png",
       "preview": "public/assets/models/weapons/previews/high-rate-machine-gun.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10

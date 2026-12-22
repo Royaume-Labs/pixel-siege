@@ -528,7 +528,7 @@ the detailed checklist of the weapon in a collapsible block.
 ## E. Machine guns
 
 - [ ] **17. High-rate machine gun** — `high-rate-machine-gun` — Machine gun built for volume of fire, wider spread
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (147 cubes, 18 groups), 5 atlases, materials (charcoal painted-metal with orange high-rate hazard accents, blued steel with heat-tinted barrel shroud/gas block/muzzle, polymer, rubber, brass, amber emissive rate-gauge and sight dots), high-rate machine gun with a long painted handguard and three pairs of cooling vents, finned cooling jacket over the barrel, gas block with regulator, three-chamber compensator with vertical ports, oversized box-drum magazine, carry handle, top rail, iron sights and folding bipod, box magazine removed and reseated on the reload clip, bolt and charging handle cycled on fire, reload, equip and inspect clips, ejected brass casing on the fire clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview and materials json delivered; asset id, dedicated tests, manifest/issue sync and PR description update still to finish, nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created
