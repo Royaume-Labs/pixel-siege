@@ -39,7 +39,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
-| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 11   | 51    | 21.6%    |
+| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 15   | 51    | 29.4%    |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
@@ -238,10 +238,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Boiler house — `03-buildings-industrial-military/boiler-house.glb` — Standalone boiler building with chimney
 - [x] Power substation building — `03-buildings-industrial-military/power-substation-building.glb` — Walled electrical substation enclosure
 - [x] Power plant hall — `03-buildings-industrial-military/power-plant-hall.glb` — Turbine hall for a power station
-- [ ] Cooling tower — `03-buildings-industrial-military/cooling-tower.glb` — Concrete cooling tower for power plants
-- [ ] Refinery processing unit — `03-buildings-industrial-military/refinery-processing-unit.glb` — Distillation unit with pipework and stacks
-- [ ] Chemical storage building — `03-buildings-industrial-military/chemical-storage-building.glb` — Hazmat storage building with vents
-- [ ] Grain silo — `03-buildings-industrial-military/grain-silo.glb` — Tall cylindrical grain silo
+- [x] Cooling tower — `03-buildings-industrial-military/cooling-tower.glb` — Concrete cooling tower for power plants
+- [x] Refinery processing unit — `03-buildings-industrial-military/refinery-processing-unit.glb` — Distillation unit with pipework and stacks
+- [x] Chemical storage building — `03-buildings-industrial-military/chemical-storage-building.glb` — Hazmat storage building with vents
+- [x] Grain silo — `03-buildings-industrial-military/grain-silo.glb` — Tall cylindrical grain silo
 - [ ] Concrete silo cluster — `03-buildings-industrial-military/concrete-silo-cluster.glb` — Grouped concrete storage silos
 - [ ] Fuel storage tank — `03-buildings-industrial-military/fuel-storage-tank.glb` — Large cylindrical fuel storage tank
 - [ ] Sawmill — `03-buildings-industrial-military/sawmill.glb` — Open-sided timber sawmill building

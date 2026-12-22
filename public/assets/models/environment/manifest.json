@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2886,
-  "completed": 144,
+  "completed": 148,
   "categories": [
     {
       "code": "01",
@@ -22,7 +22,7 @@
       "code": "03",
       "name": "BUILDINGS — INDUSTRIAL & MILITARY",
       "directory": "03-buildings-industrial-military",
-      "done": 11,
+      "done": 15,
       "total": 51
     },
     {
@@ -1800,7 +1800,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/cooling-tower.glb",
       "source": "03-buildings-industrial-military/sources/cooling-tower.bbmodel",
       "preview": "previews/03-buildings-industrial-military/cooling-tower.png",
@@ -1812,7 +1812,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/refinery-processing-unit.glb",
       "source": "03-buildings-industrial-military/sources/refinery-processing-unit.bbmodel",
       "preview": "previews/03-buildings-industrial-military/refinery-processing-unit.png",
@@ -1824,7 +1824,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/chemical-storage-building.glb",
       "source": "03-buildings-industrial-military/sources/chemical-storage-building.bbmodel",
       "preview": "previews/03-buildings-industrial-military/chemical-storage-building.png",
@@ -1836,7 +1836,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/grain-silo.glb",
       "source": "03-buildings-industrial-military/sources/grain-silo.bbmodel",
       "preview": "previews/03-buildings-industrial-military/grain-silo.png",
