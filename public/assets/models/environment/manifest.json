@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 466,
+  "completed": 470,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 4,
+      "done": 8,
       "total": 154
     },
     {
@@ -5628,7 +5628,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Cars",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/hatchback.glb",
       "source": "10-vehicles-civilian/sources/hatchback.bbmodel",
       "preview": "previews/10-vehicles-civilian/hatchback.png",
@@ -5640,7 +5640,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Cars",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/compact-car.glb",
       "source": "10-vehicles-civilian/sources/compact-car.bbmodel",
       "preview": "previews/10-vehicles-civilian/compact-car.png",
@@ -5652,7 +5652,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Cars",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/suv.glb",
       "source": "10-vehicles-civilian/sources/suv.bbmodel",
       "preview": "previews/10-vehicles-civilian/suv.png",
@@ -5664,7 +5664,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Cars",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/station-wagon.glb",
       "source": "10-vehicles-civilian/sources/station-wagon.bbmodel",
       "preview": "previews/10-vehicles-civilian/station-wagon.png",

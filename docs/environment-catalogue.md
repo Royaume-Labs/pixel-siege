@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 4    | 154   | 2.6%     |
+| 10. VEHICLES — CIVILIAN                         | 8    | 154   | 5.2%     |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -664,10 +664,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Cars
 
 - [x] Sedan — `10-vehicles-civilian/sedan.glb` — Standard four-door family car
-- [ ] Hatchback — `10-vehicles-civilian/hatchback.glb` — Compact city hatchback
-- [ ] Compact car — `10-vehicles-civilian/compact-car.glb` — Small urban compact car
-- [ ] SUV — `10-vehicles-civilian/suv.glb` — Large sport utility car
-- [ ] Station wagon — `10-vehicles-civilian/station-wagon.glb` — Long estate car
+- [x] Hatchback — `10-vehicles-civilian/hatchback.glb` — Compact city hatchback
+- [x] Compact car — `10-vehicles-civilian/compact-car.glb` — Small urban compact car
+- [x] SUV — `10-vehicles-civilian/suv.glb` — Large sport utility car
+- [x] Station wagon — `10-vehicles-civilian/station-wagon.glb` — Long estate car
 - [ ] Pickup truck — `10-vehicles-civilian/pickup-truck.glb` — Open-bed civilian pickup
 - [ ] Sports car — `10-vehicles-civilian/sports-car.glb` — Low sports car for urban scenes
 - [ ] Taxi — `10-vehicles-civilian/taxi.glb` — City taxi with roof sign
