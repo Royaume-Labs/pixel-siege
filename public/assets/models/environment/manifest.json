@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 330,
+  "completed": 334,
   "categories": [
     {
       "code": "01",
@@ -43,7 +43,7 @@
       "code": "06",
       "name": "VEGETATION — GROUND COVER & PLANTS",
       "directory": "06-vegetation-ground-cover",
-      "done": 7,
+      "done": 11,
       "total": 35
     },
     {
@@ -3960,7 +3960,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Grasses and flowers",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/thistle-patch.glb",
       "source": "06-vegetation-ground-cover/sources/thistle-patch.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/thistle-patch.png",
@@ -3972,7 +3972,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Grasses and flowers",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/lavender-patch.glb",
       "source": "06-vegetation-ground-cover/sources/lavender-patch.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/lavender-patch.png",
@@ -3984,7 +3984,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Ferns, moss and aquatic plants",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/fern.glb",
       "source": "06-vegetation-ground-cover/sources/fern.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/fern.png",
@@ -3996,7 +3996,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Ferns, moss and aquatic plants",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/fern-cluster.glb",
       "source": "06-vegetation-ground-cover/sources/fern-cluster.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/fern-cluster.png",
