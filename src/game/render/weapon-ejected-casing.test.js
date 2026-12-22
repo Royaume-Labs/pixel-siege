@@ -18,6 +18,14 @@ const WEAPONS = [
     sourceClips: ['fire'],
     scale: 0.05,
   },
+  {
+    slug: 'tactical-carbine',
+    receiver: 'receiver_body',
+    glb: 'public/assets/models/weapons/tactical-carbine.glb',
+    glbClips: ['fp_fire', 'tp_fire'],
+    sourceClips: ['fire'],
+    scale: 0.05,
+  },
 ]
 
 function readGlb(path) {

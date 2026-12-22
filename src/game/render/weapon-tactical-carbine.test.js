@@ -28,8 +28,8 @@ describe('tactical carbine weapon asset', () => {
     const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
     expect(source.meta.model_format).toBe('free')
     expect(source.resolution).toEqual({ width: 128, height: 128 })
-    expect(source.elements.length).toBe(117)
-    expect(source.groups.map((group) => group.name)).toHaveLength(16)
+    expect(source.elements.length).toBe(118)
+    expect(source.groups.map((group) => group.name)).toHaveLength(17)
     const clips = source.animations.map((animation) => animation.name)
     for (const state of [
       'idle',
@@ -70,6 +70,7 @@ describe('tactical carbine weapon asset', () => {
       'sight_front_tip',
       'charging_handle_knob',
       'receiver_charging_pin',
+      'casing_shell',
     ]) {
       expect(names).toContain(part)
     }
@@ -119,6 +120,7 @@ describe('tactical carbine weapon asset', () => {
       `${SLUG}_magazine`,
       `${SLUG}_bolt`,
       `${SLUG}_charging_handle`,
+      `${SLUG}_ejected_casing`,
     ]) {
       expect(groupNames.has(name)).toBe(true)
     }
@@ -160,7 +162,7 @@ describe('tactical carbine weapon asset', () => {
       'polymer',
       'rubber',
     ])
-    expect(json.meshes).toHaveLength(17)
+    expect(json.meshes).toHaveLength(18)
     expect(json.images).toHaveLength(3)
     expect(json.samplers[0].magFilter).toBe(9728)
   })
