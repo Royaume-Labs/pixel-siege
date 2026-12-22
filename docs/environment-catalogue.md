@@ -45,8 +45,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
-| 09. VEHICLES — MILITARY                         | 25   | 28    | 89.3%    |
-| 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
+| 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
+| 10. VEHICLES — CIVILIAN                         | 4    | 154   | 2.6%     |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -655,15 +655,15 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Watercraft
 
 - [x] Patrol boat — `09-vehicles-military/patrol-boat.glb` — Light military patrol boat
-- [ ] Landing craft — `09-vehicles-military/landing-craft.glb` — Beach landing craft for shore maps
-- [ ] Combat inflatable boat — `09-vehicles-military/combat-inflatable-boat.glb` — Rigid inflatable boat for rivers
-- [ ] Military tugboat — `09-vehicles-military/military-tugboat.glb` — Small harbour tugboat
+- [x] Landing craft — `09-vehicles-military/landing-craft.glb` — Beach landing craft for shore maps
+- [x] Combat inflatable boat — `09-vehicles-military/combat-inflatable-boat.glb` — Rigid inflatable boat for rivers
+- [x] Military tugboat — `09-vehicles-military/military-tugboat.glb` — Small harbour tugboat
 
 ## 10. VEHICLES — CIVILIAN
 
 ### Cars
 
-- [ ] Sedan — `10-vehicles-civilian/sedan.glb` — Standard four-door family car
+- [x] Sedan — `10-vehicles-civilian/sedan.glb` — Standard four-door family car
 - [ ] Hatchback — `10-vehicles-civilian/hatchback.glb` — Compact city hatchback
 - [ ] Compact car — `10-vehicles-civilian/compact-car.glb` — Small urban compact car
 - [ ] SUV — `10-vehicles-civilian/suv.glb` — Large sport utility car

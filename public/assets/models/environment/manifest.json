@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 462,
+  "completed": 466,
   "categories": [
     {
       "code": "01",
@@ -64,14 +64,14 @@
       "code": "09",
       "name": "VEHICLES — MILITARY",
       "directory": "09-vehicles-military",
-      "done": 25,
+      "done": 28,
       "total": 28
     },
     {
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 3,
+      "done": 4,
       "total": 154
     },
     {
@@ -5580,7 +5580,7 @@
       "category": "VEHICLES — MILITARY",
       "categoryCode": "09",
       "subcategory": "Watercraft",
-      "status": "todo",
+      "status": "done",
       "model": "09-vehicles-military/landing-craft.glb",
       "source": "09-vehicles-military/sources/landing-craft.bbmodel",
       "preview": "previews/09-vehicles-military/landing-craft.png",
@@ -5592,7 +5592,7 @@
       "category": "VEHICLES — MILITARY",
       "categoryCode": "09",
       "subcategory": "Watercraft",
-      "status": "todo",
+      "status": "done",
       "model": "09-vehicles-military/combat-inflatable-boat.glb",
       "source": "09-vehicles-military/sources/combat-inflatable-boat.bbmodel",
       "preview": "previews/09-vehicles-military/combat-inflatable-boat.png",
@@ -5604,7 +5604,7 @@
       "category": "VEHICLES — MILITARY",
       "categoryCode": "09",
       "subcategory": "Watercraft",
-      "status": "todo",
+      "status": "done",
       "model": "09-vehicles-military/military-tugboat.glb",
       "source": "09-vehicles-military/sources/military-tugboat.bbmodel",
       "preview": "previews/09-vehicles-military/military-tugboat.png",
@@ -5616,7 +5616,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Cars",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/sedan.glb",
       "source": "10-vehicles-civilian/sources/sedan.bbmodel",
       "preview": "previews/10-vehicles-civilian/sedan.png",
