@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2807,
-  "completed": 91,
+  "completed": 92,
   "categories": [
     {
       "code": "01",
@@ -15,7 +15,7 @@
       "code": "02",
       "name": "BUILDINGS — RESIDENTIAL & CIVIC",
       "directory": "02-buildings-residential-civic",
-      "done": 9,
+      "done": 10,
       "total": 51
     },
     {
@@ -1203,7 +1203,7 @@
       "category": "BUILDINGS — RESIDENTIAL & CIVIC",
       "categoryCode": "02",
       "subcategory": "Residential",
-      "status": "todo",
+      "status": "done",
       "model": "02-buildings-residential-civic/static-caravan.glb",
       "source": "02-buildings-residential-civic/sources/static-caravan.bbmodel",
       "preview": "previews/02-buildings-residential-civic/static-caravan.png",

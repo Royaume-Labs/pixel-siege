@@ -38,7 +38,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | Category                                        | Done | Total | Progress |
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
-| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 9    | 51    | 17.6%    |
+| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 10   | 51    | 19.6%    |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 0    | 51    | 0.0%     |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
@@ -179,7 +179,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [ ] Detached garage — `02-buildings-residential-civic/detached-garage.glb` — Single-car garage for residential lots
 - [ ] Carport — `02-buildings-residential-civic/carport.glb` — Open-sided shelter for a parked vehicle
 - [x] Greenhouse — `02-buildings-residential-civic/greenhouse.glb` — Glass greenhouse for gardens and farms
-- [ ] Static caravan — `02-buildings-residential-civic/static-caravan.glb` — Trailer home for campsites and trailer parks
+- [x] Static caravan — `02-buildings-residential-civic/static-caravan.glb` — Trailer home for campsites and trailer parks
 - [ ] Windmill — `02-buildings-residential-civic/windmill.glb` — Traditional rural windmill landmark
 - [ ] Water mill — `02-buildings-residential-civic/water-mill.glb` — Riverside mill building with wheel
 - [ ] Lighthouse — `02-buildings-residential-civic/lighthouse.glb` — Coastal lighthouse landmark
