@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 818,
+  "completed": 822,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 51,
+      "done": 55,
       "total": 97
     },
     {
@@ -9924,7 +9924,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/roadside-billboard.glb",
       "source": "12-street-furniture-signage/sources/roadside-billboard.bbmodel",
       "preview": "previews/12-street-furniture-signage/roadside-billboard.png",
@@ -9936,7 +9936,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/led-display-board.glb",
       "source": "12-street-furniture-signage/sources/led-display-board.bbmodel",
       "preview": "previews/12-street-furniture-signage/led-display-board.png",
@@ -9948,7 +9948,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/menu-board-outdoor.glb",
       "source": "12-street-furniture-signage/sources/menu-board-outdoor.bbmodel",
       "preview": "previews/12-street-furniture-signage/menu-board-outdoor.png",
@@ -9960,7 +9960,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/a-frame-sandwich-board.glb",
       "source": "12-street-furniture-signage/sources/a-frame-sandwich-board.bbmodel",
       "preview": "previews/12-street-furniture-signage/a-frame-sandwich-board.png",
