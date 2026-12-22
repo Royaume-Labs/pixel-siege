@@ -41,8 +41,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
-| 05. VEGETATION — TREES & SHRUBS                 | 40   | 41    | 97.6%    |
-| 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
+| 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
+| 06. VEGETATION — GROUND COVER & PLANTS          | 3    | 35    | 8.6%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
@@ -453,15 +453,15 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Hedge segment — `05-vegetation-trees/hedge-segment.glb` — Straight garden hedge segment
 - [x] Hedge corner — `05-vegetation-trees/hedge-corner.glb` — Corner garden hedge piece
 - [x] Hedge end — `05-vegetation-trees/hedge-end.glb` — Rounded hedge end piece
-- [ ] Overgrown shrub — `05-vegetation-trees/overgrown-shrub.glb` — Wild overgrown shrub for abandoned areas
+- [x] Overgrown shrub — `05-vegetation-trees/overgrown-shrub.glb` — Wild overgrown shrub for abandoned areas
 
 ## 06. VEGETATION — GROUND COVER & PLANTS
 
 ### Grasses and flowers
 
-- [ ] Grass clump — `06-vegetation-ground-cover/grass-clump.glb` — Small grass tuft for natural ground detail
-- [ ] Tall grass clump — `06-vegetation-ground-cover/tall-grass-clump.glb` — Tall grass clump for fields and concealment
-- [ ] Dry grass clump — `06-vegetation-ground-cover/dry-grass-clump.glb` — Dry grass tuft for arid ground
+- [x] Grass clump — `06-vegetation-ground-cover/grass-clump.glb` — Small grass tuft for natural ground detail
+- [x] Tall grass clump — `06-vegetation-ground-cover/tall-grass-clump.glb` — Tall grass clump for fields and concealment
+- [x] Dry grass clump — `06-vegetation-ground-cover/dry-grass-clump.glb` — Dry grass tuft for arid ground
 - [ ] Wildflower patch — `06-vegetation-ground-cover/wildflower-patch.glb` — Mixed wildflower patch for meadows
 - [ ] Daisy cluster — `06-vegetation-ground-cover/daisy-cluster.glb` — Small daisy cluster for lawns
 - [ ] Poppy cluster — `06-vegetation-ground-cover/poppy-cluster.glb` — Red poppy cluster for fields and memorials

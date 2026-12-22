@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 322,
+  "completed": 326,
   "categories": [
     {
       "code": "01",
@@ -36,14 +36,14 @@
       "code": "05",
       "name": "VEGETATION — TREES & SHRUBS",
       "directory": "05-vegetation-trees",
-      "done": 40,
+      "done": 41,
       "total": 41
     },
     {
       "code": "06",
       "name": "VEGETATION — GROUND COVER & PLANTS",
       "directory": "06-vegetation-ground-cover",
-      "done": 0,
+      "done": 3,
       "total": 35
     },
     {
@@ -3864,7 +3864,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Shrubs",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/overgrown-shrub.glb",
       "source": "05-vegetation-trees/sources/overgrown-shrub.bbmodel",
       "preview": "previews/05-vegetation-trees/overgrown-shrub.png",
@@ -3876,7 +3876,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Grasses and flowers",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/grass-clump.glb",
       "source": "06-vegetation-ground-cover/sources/grass-clump.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/grass-clump.png",
@@ -3888,7 +3888,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Grasses and flowers",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/tall-grass-clump.glb",
       "source": "06-vegetation-ground-cover/sources/tall-grass-clump.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/tall-grass-clump.png",
@@ -3900,7 +3900,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Grasses and flowers",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/dry-grass-clump.glb",
       "source": "06-vegetation-ground-cover/sources/dry-grass-clump.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/dry-grass-clump.png",
