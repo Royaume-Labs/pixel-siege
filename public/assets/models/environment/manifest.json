@@ -1275,7 +1275,7 @@
       "category": "BUILDINGS — RESIDENTIAL & CIVIC",
       "categoryCode": "02",
       "subcategory": "Civic and commercial",
-      "status": "todo",
+      "status": "done",
       "model": "02-buildings-residential-civic/corner-shop.glb",
       "source": "02-buildings-residential-civic/sources/corner-shop.bbmodel",
       "preview": "previews/02-buildings-residential-civic/corner-shop.png",

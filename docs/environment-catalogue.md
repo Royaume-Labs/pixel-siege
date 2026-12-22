@@ -188,7 +188,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Civic and commercial
 
-- [ ] Corner shop — `02-buildings-residential-civic/corner-shop.glb` — Small street-corner grocery store
+- [x] Corner shop — `02-buildings-residential-civic/corner-shop.glb` — Small street-corner grocery store
 - [x] Supermarket — `02-buildings-residential-civic/supermarket.glb` — Single-storey grocery store with large frontage
 - [x] Bakery — `02-buildings-residential-civic/bakery.glb` — Small shopfront bakery for town streets
 - [x] Cafe building — `02-buildings-residential-civic/cafe-building.glb` — Small street cafe with terrace frontage
