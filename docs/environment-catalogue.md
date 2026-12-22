@@ -40,7 +40,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
-| 04. INTERIORS                                   | 0    | 92    | 0.0%     |
+| 04. INTERIORS                                   | 4    | 92    | 4.3%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
@@ -286,10 +286,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Room shells
 
-- [ ] Living room shell — `04-interiors/living-room-shell.glb` — Living room module ready for furniture dressing
-- [ ] Kitchen shell — `04-interiors/kitchen-shell.glb` — Kitchen room module with counter footprint
-- [ ] Bedroom shell — `04-interiors/bedroom-shell.glb` — Standard bedroom room module
-- [ ] Bathroom shell — `04-interiors/bathroom-shell.glb` — Small tiled bathroom room module
+- [x] Living room shell — `04-interiors/living-room-shell.glb` — Living room module ready for furniture dressing
+- [x] Kitchen shell — `04-interiors/kitchen-shell.glb` — Kitchen room module with counter footprint
+- [x] Bedroom shell — `04-interiors/bedroom-shell.glb` — Standard bedroom room module
+- [x] Bathroom shell — `04-interiors/bathroom-shell.glb` — Small tiled bathroom room module
 - [ ] Office room shell — `04-interiors/office-room-shell.glb` — Single office room module
 - [ ] Meeting room shell — `04-interiors/meeting-room-shell.glb` — Conference room module
 - [ ] Classroom shell — `04-interiors/classroom-shell.glb` — School classroom module

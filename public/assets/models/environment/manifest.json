@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 190,
+  "completed": 194,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 0,
+      "done": 4,
       "total": 92
     },
     {
@@ -2280,7 +2280,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/living-room-shell.glb",
       "source": "04-interiors/sources/living-room-shell.bbmodel",
       "preview": "previews/04-interiors/living-room-shell.png",
@@ -2292,7 +2292,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/kitchen-shell.glb",
       "source": "04-interiors/sources/kitchen-shell.bbmodel",
       "preview": "previews/04-interiors/kitchen-shell.png",
@@ -2304,7 +2304,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/bedroom-shell.glb",
       "source": "04-interiors/sources/bedroom-shell.bbmodel",
       "preview": "previews/04-interiors/bedroom-shell.png",
@@ -2316,7 +2316,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/bathroom-shell.glb",
       "source": "04-interiors/sources/bathroom-shell.bbmodel",
       "preview": "previews/04-interiors/bathroom-shell.png",
