@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 91   | 211   | 43.1%    |
+| 13. FURNITURE                                   | 95   | 211   | 45.0%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1228,10 +1228,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Living room (extension)
 
-- [ ] Corner sofa — `13-furniture/corner-sofa.glb` — L-shaped sectional sofa
-- [ ] Loveseat — `13-furniture/loveseat.glb` — Two-seat sofa
-- [ ] Leather sofa — `13-furniture/leather-sofa.glb` — Worn leather couch
-- [ ] Recliner armchair — `13-furniture/recliner-armchair.glb` — Reclining lounge chair
+- [x] Corner sofa — `13-furniture/corner-sofa.glb` — L-shaped sectional sofa
+- [x] Loveseat — `13-furniture/loveseat.glb` — Two-seat sofa
+- [x] Leather sofa — `13-furniture/leather-sofa.glb` — Worn leather couch
+- [x] Recliner armchair — `13-furniture/recliner-armchair.glb` — Reclining lounge chair
 - [ ] Rocking chair — `13-furniture/rocking-chair.glb` — Wooden rocking chair
 - [ ] Ottoman — `13-furniture/ottoman.glb` — Footstool and storage pouf
 - [ ] Bean bag — `13-furniture/bean-bag.glb` — Casual floor seat

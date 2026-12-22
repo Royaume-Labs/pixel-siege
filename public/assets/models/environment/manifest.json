@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 946,
+  "completed": 950,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 91,
+      "done": 95,
       "total": 211
     },
     {
@@ -11568,7 +11568,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/corner-sofa.glb",
       "source": "13-furniture/sources/corner-sofa.bbmodel",
       "preview": "previews/13-furniture/corner-sofa.png",
@@ -11580,7 +11580,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/loveseat.glb",
       "source": "13-furniture/sources/loveseat.bbmodel",
       "preview": "previews/13-furniture/loveseat.png",
@@ -11592,7 +11592,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/leather-sofa.glb",
       "source": "13-furniture/sources/leather-sofa.bbmodel",
       "preview": "previews/13-furniture/leather-sofa.png",
@@ -11604,7 +11604,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/recliner-armchair.glb",
       "source": "13-furniture/sources/recliner-armchair.bbmodel",
       "preview": "previews/13-furniture/recliner-armchair.png",
