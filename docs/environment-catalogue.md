@@ -48,7 +48,7 @@ feeds the GitHub task counter.
 | 10. VEHICLES — CIVILIAN                | 0    | 47    | 0.0%     |
 | 11. INFRASTRUCTURE                     | 0    | 53    | 0.0%     |
 | 12. STREET FURNITURE & SIGNAGE         | 0    | 32    | 0.0%     |
-| 13. FURNITURE                          | 0    | 56    | 0.0%     |
+| 13. FURNITURE                          | 9    | 56    | 16.1%    |
 | 14. INDUSTRIAL EQUIPMENT               | 0    | 46    | 0.0%     |
 | 15. MILITARY PROPS                     | 0    | 36    | 0.0%     |
 | 16. DESTRUCTION & DEBRIS               | 0    | 40    | 0.0%     |
@@ -800,15 +800,15 @@ feeds the GitHub task counter.
 
 ### Electronics and lighting
 
-- [ ] Television set — `13-furniture/television-set.glb` — Flat-screen television on stand
-- [ ] Computer monitor — `13-furniture/computer-monitor.glb` — Desktop computer monitor
-- [ ] Computer tower — `13-furniture/computer-tower.glb` — Desktop computer tower
-- [ ] Laptop — `13-furniture/laptop.glb` — Open laptop computer
-- [ ] Desk lamp — `13-furniture/desk-lamp.glb` — Adjustable desk lamp
-- [ ] Floor lamp — `13-furniture/floor-lamp.glb` — Standing floor lamp
-- [ ] Ceiling lamp — `13-furniture/ceiling-lamp.glb` — Hanging ceiling lamp
-- [ ] Fluorescent fixture — `13-furniture/fluorescent-fixture.glb` — Ceiling fluorescent tube fixture
-- [ ] Wall clock — `13-furniture/wall-clock.glb` — Round wall clock
+- [x] Television set — `13-furniture/television-set.glb` — Flat-screen television on stand
+- [x] Computer monitor — `13-furniture/computer-monitor.glb` — Desktop computer monitor
+- [x] Computer tower — `13-furniture/computer-tower.glb` — Desktop computer tower
+- [x] Laptop — `13-furniture/laptop.glb` — Open laptop computer
+- [x] Desk lamp — `13-furniture/desk-lamp.glb` — Adjustable desk lamp
+- [x] Floor lamp — `13-furniture/floor-lamp.glb` — Standing floor lamp
+- [x] Ceiling lamp — `13-furniture/ceiling-lamp.glb` — Hanging ceiling lamp
+- [x] Fluorescent fixture — `13-furniture/fluorescent-fixture.glb` — Ceiling fluorescent tube fixture
+- [x] Wall clock — `13-furniture/wall-clock.glb` — Round wall clock
 
 ### Office and decor
 
