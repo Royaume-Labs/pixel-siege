@@ -33,3 +33,7 @@ detection, connected components).
 ## Update 2026-12-22 06:00 UTC (env-slot-0)
 
 - `spec_office_building.py` (509 cubes, 6108 tris) and `spec_office_tower.py` (369 cubes, 4428 tris): reference specs for glazed commercial buildings — `face()` curtain-wall helper (aluminium corner posts 4x4, mullions in the outer wall half, painted spandrel + glass in the inner half), `ring()` parapets, `band()` cornices. Lesson: face panels must stop at `-HX+4 .. HX-4` (inner face of the corner posts) or the N/S and E/W panels overlap 1 unit at the corner; portal lintels span only between the piers.
+
+## Update 2026-12-22 07:00 UTC (env-slot-0)
+
+- `spec_town_hall.py` (621 cubes, 7452 tris) and `spec_police_station.py` (611 cubes, 7332 tris): reference specs for civic buildings — pilasters with distinct base/shaft/capital y bands, clock faces whose frame/dial/hands sit outside the shaft box, entrance sign flush on the façade, custom emissive material registered via `E.MAT`/`E.TEX` (`14-emissive-effects/blue-emissive` for the police beacon), bollards standing on a pavement slab or apron so everything stays one connected component.
