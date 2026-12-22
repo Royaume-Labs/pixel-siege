@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 422,
+  "completed": 426,
   "categories": [
     {
       "code": "01",
@@ -57,7 +57,7 @@
       "code": "08",
       "name": "ANIMALS & BIRDS",
       "directory": "08-animals-birds",
-      "done": 28,
+      "done": 32,
       "total": 43
     },
     {
@@ -5076,7 +5076,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Wild mammals",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/wolf.glb",
       "source": "08-animals-birds/sources/wolf.bbmodel",
       "preview": "previews/08-animals-birds/wolf.png",
@@ -5088,7 +5088,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Wild mammals",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/wild-boar.glb",
       "source": "08-animals-birds/sources/wild-boar.bbmodel",
       "preview": "previews/08-animals-birds/wild-boar.png",
@@ -5100,7 +5100,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Wild mammals",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/bear.glb",
       "source": "08-animals-birds/sources/bear.bbmodel",
       "preview": "previews/08-animals-birds/bear.png",
@@ -5112,7 +5112,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Wild mammals",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/raccoon.glb",
       "source": "08-animals-birds/sources/raccoon.bbmodel",
       "preview": "previews/08-animals-birds/raccoon.png",

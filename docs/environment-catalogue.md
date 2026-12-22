@@ -44,7 +44,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
-| 08. ANIMALS & BIRDS                             | 28   | 43    | 65.1%    |
+| 08. ANIMALS & BIRDS                             | 32   | 43    | 74.4%    |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
@@ -593,10 +593,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Squirrel — `08-animals-birds/squirrel.glb` — Tree squirrel for parks
 - [x] Rat — `08-animals-birds/rat.glb` — Scavenging rat for alleys and sewers
 - [x] Fox — `08-animals-birds/fox.glb` — Red fox for rural fringes
-- [ ] Wolf — `08-animals-birds/wolf.glb` — Wolf for wilderness areas
-- [ ] Wild boar — `08-animals-birds/wild-boar.glb` — Wild boar for forest undergrowth
-- [ ] Bear — `08-animals-birds/bear.glb` — Large bear for remote wilderness
-- [ ] Raccoon — `08-animals-birds/raccoon.glb` — Raccoon for urban waste areas
+- [x] Wolf — `08-animals-birds/wolf.glb` — Wolf for wilderness areas
+- [x] Wild boar — `08-animals-birds/wild-boar.glb` — Wild boar for forest undergrowth
+- [x] Bear — `08-animals-birds/bear.glb` — Large bear for remote wilderness
+- [x] Raccoon — `08-animals-birds/raccoon.glb` — Raccoon for urban waste areas
 - [ ] Moose — `08-animals-birds/moose.glb` — Large antlered moose for northern woodland maps
 - [ ] Camel — `08-animals-birds/camel.glb` — Desert camel for arid maps and oases
 - [ ] Crocodile — `08-animals-birds/crocodile.glb` — Crocodile lounging on riverbanks and swamps
