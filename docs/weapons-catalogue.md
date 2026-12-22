@@ -790,7 +790,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Remote detonation behaviour verified
 - [ ] **38. Shuriken** — `shuriken` — Thrown shuriken: fast and silent
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (77 cubes, 6 groups: shuriken, blade, handguard, grip, magazine weighted core plug, charging_handle slide lock), 5 atlases 128×128 (base + uncommon/rare/epic/legendary HSV variants), materials (steel, steel-edge, metal, painted-metal, polymer, rubber, brass), rigged glb (character-base rigVersion 1, weaponScale 0.05, 24 `fp_*`/`tp_*` clips, 0 IK warning), rigged bbmodel companion, 256 preview, asset id `WEAPON_SHURIKEN` and tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created

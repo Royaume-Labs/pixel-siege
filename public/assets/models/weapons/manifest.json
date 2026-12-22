@@ -741,12 +741,12 @@
       "slug": "shuriken",
       "section": "I",
       "role": "Thrown shuriken: fast and silent",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/shuriken.glb",
       "source": "public/assets/models/weapons/sources/shuriken.bbmodel",
       "textures": "public/assets/textures/weapons/shuriken/shuriken.png",
       "preview": "public/assets/models/weapons/previews/shuriken.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
