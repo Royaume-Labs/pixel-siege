@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 414,
+  "completed": 418,
   "categories": [
     {
       "code": "01",
@@ -57,7 +57,7 @@
       "code": "08",
       "name": "ANIMALS & BIRDS",
       "directory": "08-animals-birds",
-      "done": 20,
+      "done": 24,
       "total": 43
     },
     {
@@ -4980,7 +4980,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Wild mammals",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/dog.glb",
       "source": "08-animals-birds/sources/dog.bbmodel",
       "preview": "previews/08-animals-birds/dog.png",
@@ -4992,7 +4992,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Wild mammals",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/cat.glb",
       "source": "08-animals-birds/sources/cat.bbmodel",
       "preview": "previews/08-animals-birds/cat.png",
@@ -5004,7 +5004,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Wild mammals",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/deer.glb",
       "source": "08-animals-birds/sources/deer.bbmodel",
       "preview": "previews/08-animals-birds/deer.png",
@@ -5016,7 +5016,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Wild mammals",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/stag.glb",
       "source": "08-animals-birds/sources/stag.bbmodel",
       "preview": "previews/08-animals-birds/stag.png",
