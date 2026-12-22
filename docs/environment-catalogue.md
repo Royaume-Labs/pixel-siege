@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 139  | 211   | 65.9%    |
+| 13. FURNITURE                                   | 143  | 211   | 67.8%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1279,10 +1279,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Built-in oven — `13-furniture/built-in-oven.glb` — Wall-mounted oven
 - [x] Dishwasher — `13-furniture/dishwasher.glb` — Under-counter dishwasher
 - [x] Kettle — `13-furniture/kettle.glb` — Electric kettle on a counter
-- [ ] Toaster — `13-furniture/toaster.glb` — Countertop toaster
-- [ ] Coffee machine — `13-furniture/coffee-machine.glb` — Drip coffee maker
-- [ ] Espresso machine — `13-furniture/espresso-machine.glb` — Professional coffee machine
-- [ ] Blender — `13-furniture/blender.glb` — Kitchen blender
+- [x] Toaster — `13-furniture/toaster.glb` — Countertop toaster
+- [x] Coffee machine — `13-furniture/coffee-machine.glb` — Drip coffee maker
+- [x] Espresso machine — `13-furniture/espresso-machine.glb` — Professional coffee machine
+- [x] Blender — `13-furniture/blender.glb` — Kitchen blender
 - [ ] Stand mixer — `13-furniture/stand-mixer.glb` — Baking mixer
 - [ ] Rice cooker — `13-furniture/rice-cooker.glb` — Countertop rice cooker
 - [ ] Cutting board — `13-furniture/cutting-board.glb` — Wooden board with knife block (no loose blades)

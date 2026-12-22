@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 994,
+  "completed": 998,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 139,
+      "done": 143,
       "total": 211
     },
     {
@@ -12144,7 +12144,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/toaster.glb",
       "source": "13-furniture/sources/toaster.bbmodel",
       "preview": "previews/13-furniture/toaster.png",
@@ -12156,7 +12156,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/coffee-machine.glb",
       "source": "13-furniture/sources/coffee-machine.bbmodel",
       "preview": "previews/13-furniture/coffee-machine.png",
@@ -12168,7 +12168,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/espresso-machine.glb",
       "source": "13-furniture/sources/espresso-machine.bbmodel",
       "preview": "previews/13-furniture/espresso-machine.png",
@@ -12180,7 +12180,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/blender.glb",
       "source": "13-furniture/sources/blender.bbmodel",
       "preview": "previews/13-furniture/blender.png",
