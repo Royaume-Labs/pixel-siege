@@ -56,6 +56,7 @@ export const DEFAULT_ASSET_BASE_PATH = '/assets/'
  */
 export const ASSET_PATHS = Object.freeze({
   [ASSET_IDS.CHARACTER_BASE]: 'models/character/character-base.glb',
+  [ASSET_IDS.WEAPON_PISTOL]: 'models/weapons/pistol.glb',
   [ASSET_IDS.WEAPON_ASSAULT_RIFLE]: 'models/weapons/assault-rifle.glb',
   [ASSET_IDS.WEAPON_HEAVY_ASSAULT_RIFLE]:
     'models/weapons/heavy-assault-rifle.glb',

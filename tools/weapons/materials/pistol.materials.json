@@ -1,0 +1,134 @@
+{
+  "weapon": "pistol",
+  "default": "painted-metal",
+  "rules": [
+    {
+      "material": "emissive",
+      "cubes": [
+        "selector_dot_fire",
+        "sight_front_dot",
+        "sight_rear_dot_left",
+        "sight_rear_dot_right"
+      ]
+    },
+    {
+      "material": "brass",
+      "cubes": ["casing_shell", "mag_round_top"]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "charging_handle_serration_left_1",
+        "charging_handle_serration_left_2",
+        "charging_handle_serration_left_3",
+        "charging_handle_serration_right_1",
+        "charging_handle_serration_right_2",
+        "charging_handle_serration_right_3",
+        "grip_backstrap",
+        "grip_panel_left",
+        "grip_panel_right",
+        "handguard_vent_left",
+        "handguard_vent_right",
+        "mag_baseplate",
+        "muzzle_bore",
+        "receiver_safety_mark_fire",
+        "receiver_safety_mark_safe",
+        "slide_ejection_port",
+        "slide_front_left_serration_1",
+        "slide_front_left_serration_2",
+        "slide_front_left_serration_3",
+        "slide_front_right_serration_1",
+        "slide_front_right_serration_2",
+        "slide_front_right_serration_3"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "grip_heel",
+        "grip_low",
+        "grip_magwell_flare",
+        "grip_mid",
+        "grip_top",
+        "grip_upper"
+      ]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "barrel_collar",
+        "barrel_guide_rod",
+        "barrel_main",
+        "barrel_thread_ring",
+        "charging_handle_block",
+        "charging_handle_racker",
+        "mag_body",
+        "mag_body_rib_left",
+        "mag_body_rib_right",
+        "muzzle_crown",
+        "receiver_mag_release",
+        "receiver_pin_1_left",
+        "receiver_pin_1_right",
+        "receiver_pin_2_left",
+        "receiver_pin_2_right",
+        "receiver_safety_lever",
+        "receiver_serial_plate",
+        "receiver_slide_stop",
+        "receiver_takedown_lever",
+        "sight_front_base",
+        "sight_front_blade",
+        "sight_rear_base",
+        "sight_rear_post_left",
+        "sight_rear_post_right",
+        "slide_body",
+        "slide_breech_block",
+        "slide_rear_plate",
+        "slide_top_rib",
+        "trigger_blade"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": [
+        "handguard_body",
+        "handguard_rail_1",
+        "handguard_rail_2",
+        "handguard_rail_3",
+        "handguard_rail_4",
+        "receiver_beavertail",
+        "receiver_body",
+        "receiver_tang_ramp",
+        "trigger_guard_bottom",
+        "trigger_guard_front",
+        "trigger_guard_rear"
+      ]
+    }
+  ],
+  "materials": {
+    "emissive": {
+      "metallic": 0,
+      "roughness": 0.4,
+      "emissive": [0.95, 0.55, 0.28]
+    },
+    "brass": {
+      "metallic": 0.8,
+      "roughness": 0.42
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.95
+    },
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.86
+    },
+    "metal": {
+      "metallic": 0.85,
+      "roughness": 0.34
+    },
+    "painted-metal": {
+      "metallic": 0.4,
+      "roughness": 0.58
+    }
+  }
+}

@@ -11,6 +11,19 @@ const WEAPONS = [
     scale: 0.05,
   },
   {
+    slug: 'pistol',
+    receiver: 'receiver_body',
+    glb: 'public/assets/models/weapons/pistol.glb',
+    glbClips: ['fp_fire', 'tp_fire'],
+    sourceClips: ['fire'],
+    scale: 0.05,
+  },
+  {
+    glbClips: ['fp_fire', 'tp_fire'],
+    sourceClips: ['fire'],
+    scale: 0.05,
+  },
+  {
     slug: 'belt-fed-machine-gun',
     receiver: 'receiver_body',
     glb: 'public/assets/models/weapons/belt-fed-machine-gun.glb',

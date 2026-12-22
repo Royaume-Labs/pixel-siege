@@ -567,7 +567,7 @@ the detailed checklist of the weapon in a collapsible block.
 ## F. Pistols and revolvers
 
 - [ ] **20. Pistol** — `pistol` — Standard semi-automatic sidearm
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (74 cubes, 14 groups), 5 atlases, materials (charcoal painted frame, blued steel slide and barrel, black polymer grip, rubber accents, brass, amber emissive sights and fire selector mark), semi-automatic sidearm with blued slide and rear serrations, threaded barrel and muzzle crown, recoil guide rod, dust cover with four-slot accessory rail, polymer grip with rubber side panels and backstrap, trigger guard and trigger blade, ghost-ring rear sight and front blade, slide racker charging handle, box magazine removed and reseated on the reload clip, slide and charging handle cycled on fire, reload, inspect, equip and unequip clips, ejected brass casing on the fire clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created

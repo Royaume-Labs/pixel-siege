@@ -435,12 +435,12 @@
       "slug": "pistol",
       "section": "F",
       "role": "Standard semi-automatic sidearm",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/pistol.glb",
       "source": "public/assets/models/weapons/sources/pistol.bbmodel",
       "textures": "public/assets/textures/weapons/pistol/pistol.png",
       "preview": "public/assets/models/weapons/previews/pistol.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
