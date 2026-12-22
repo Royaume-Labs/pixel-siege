@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 27   | 211   | 12.8%    |
+| 13. FURNITURE                                   | 31   | 211   | 14.7%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1140,10 +1140,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Wardrobe — `13-furniture/wardrobe.glb` — Tall wooden wardrobe
 - [x] Metal locker — `13-furniture/metal-locker.glb` — Steel locker with vents
 - [x] Filing cabinet — `13-furniture/filing-cabinet.glb` — Four-drawer office filing cabinet
-- [ ] Bookshelf — `13-furniture/bookshelf.glb` — Tall wooden bookshelf
-- [ ] Shelf unit — `13-furniture/shelf-unit.glb` — Open metal shelf unit
-- [ ] Display cabinet — `13-furniture/display-cabinet.glb` — Glazed display cabinet
-- [ ] Sideboard — `13-furniture/sideboard.glb` — Low storage sideboard
+- [x] Bookshelf — `13-furniture/bookshelf.glb` — Tall wooden bookshelf
+- [x] Shelf unit — `13-furniture/shelf-unit.glb` — Open metal shelf unit
+- [x] Display cabinet — `13-furniture/display-cabinet.glb` — Glazed display cabinet
+- [x] Sideboard — `13-furniture/sideboard.glb` — Low storage sideboard
 - [ ] Safe — `13-furniture/safe.glb` — Heavy floor safe
 
 ### Kitchen and bathroom

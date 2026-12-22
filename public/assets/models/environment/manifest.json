@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 882,
+  "completed": 886,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 27,
+      "done": 31,
       "total": 211
     },
     {
@@ -10692,7 +10692,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Beds and storage",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/bookshelf.glb",
       "source": "13-furniture/sources/bookshelf.bbmodel",
       "preview": "previews/13-furniture/bookshelf.png",
@@ -10704,7 +10704,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Beds and storage",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/shelf-unit.glb",
       "source": "13-furniture/sources/shelf-unit.bbmodel",
       "preview": "previews/13-furniture/shelf-unit.png",
@@ -10716,7 +10716,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Beds and storage",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/display-cabinet.glb",
       "source": "13-furniture/sources/display-cabinet.bbmodel",
       "preview": "previews/13-furniture/display-cabinet.png",
@@ -10728,7 +10728,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Beds and storage",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/sideboard.glb",
       "source": "13-furniture/sources/sideboard.bbmodel",
       "preview": "previews/13-furniture/sideboard.png",
