@@ -4,7 +4,7 @@ Canonical production checklist of the modular character system of Pixel Siege
 3D. It is mirrored in the GitHub character production issue and follows
 `docs/character-production-rules.md`.
 
-Progress: **0 / 55 assets and 0 / 53 animations produced**, 30 / 745 checklist items ticked.
+Progress: **0 / 55 assets and 0 / 53 animations produced**, 33 / 745 checklist items ticked.
 
 A top-level item is ticked only when every applicable sub-item is ticked. A
 non-applicable sub-item is marked `N/A` with a justification, never ticked.
@@ -19,21 +19,26 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 > Previews: `public/assets/models/character/previews/<slug>.png` (256x256,
 > rendered from the exported `.glb` with `npm run character:previews`);
 > `character-base.png` exists.
-> Still open: silhouette validation at gameplay distance, in-browser
-> verification, `character-tps` for other players and animation clips,
-> equipment assets, texture variants, customization system and the remaining
-> integration items. See the GitHub issue for the detailed status.
+> On 2026-12-22 the base was validated at gameplay distance in engine (front,
+> side and app frame captures in `public/assets/models/character/previews/gameplay/`,
+> measurements in `docs/character-base.md`) and verified in a real browser:
+> the built app loads `character-base.glb` and draws the third-person rig.
+> `character-base` is complete.
+> Still open: `character-fps` in-game verification, `character-tps` for other
+> players and animation clips, equipment assets, texture variants,
+> customization system and the remaining integration items. See the GitHub
+> issue for the detailed status.
 
 ### 1. Character foundation
 
-- [ ] **Character base** — `character-base`
+- [x] **Character base** — `character-base`
   - [x] Blockbench model created and editable source saved (`character-base.bbmodel`)
   - [x] Full body geometry verified: head, neck, torso, pelvis, arms, forearms, hands, fingers, thighs, knees, calves, feet
-  - [ ] Proportions and silhouette validated against the semi-realistic pixel art direction
+  - [x] Proportions and silhouette validated against the semi-realistic pixel art direction
   - [x] Textures created, UVs checked, materials applied
   - [x] Modular body parts split so equipment can replace or cover them
   - [x] Origin at the feet, centred X/Z, +Y up, 1.78 m body height and 0.4 m radius respected
-  - [ ] Exported as `.glb`, loaded in game and verified
+  - [x] Exported as `.glb`, loaded in game and verified
 - [x] **Character rig** — `character-rig`
   - [x] Skeleton created in Blockbench on the base model
   - [x] Spine, neck, head, shoulders, arms, forearms, hands, thighs, calves and feet bones verified

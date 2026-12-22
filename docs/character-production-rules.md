@@ -67,6 +67,20 @@ its own animations only.
 - The preview is part of the deliverable: a completed entry shows its preview
   in the Preview column of its tracking issue. Untouched entries keep a dash.
 
+## Gameplay-distance captures
+
+- A validated character asset also ships gameplay-distance captures in
+  `public/assets/models/character/previews/gameplay/`: `<slug>-tps.png` is the
+  frame of the running app on a run (1280×720), `<slug>-front.png` and
+  `<slug>-side.png` are review views at the same third-person camera geometry
+  (vertical FOV 78°, 4.9 m).
+- Refresh them with `npm run character:capture` against a running server
+  (`npm run dev` for every capture, or `npm run build && npm run preview` for
+  the app frame only); the script requires a Chromium/Chrome executable in
+  `CHROME_PATH` or on PATH and prints the silhouette measurements.
+- These captures are verification evidence, not asset previews: the 256×256
+  orthographic `previews/<slug>.png` stays the deliverable preview.
+
 ## Source of truth and directory layout
 
 - `docs/character-catalogue.md` is the canonical checklist of assets and

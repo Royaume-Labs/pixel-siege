@@ -18,8 +18,67 @@ Measured proportions against the 1.78 m gameplay height:
 - Shoulder span 0.61 m → 34.3 % of height; silhouette stays inside
   the 0.4 m collision radius envelope for the torso.
 
-Silhouette and art-direction validation against the semi-realistic pixel direction is still open:
-it needs a gameplay-distance render review in engine once the player runtime exists.
+## Gameplay-distance silhouette review
+
+Captured in the running game (Three.js WebGL renderer, game hemisphere and sun
+lights, game fog, third-person gameplay camera geometry: vertical FOV 78°,
+4.9 m behind the player) with `npm run character:capture`
+(`tools/character/capture-character-gameplay.mjs`):
+
+- `public/assets/models/character/previews/gameplay/character-base-tps.png`:
+  the frame of the built app on a run (`App` → `Game.startRun()`), character
+  seen from the shoulder camera.
+- `character-base-front.png` and `character-base-side.png`: review views of
+  the same asset at the same 4.9 m / 78° camera geometry, aimed at the body
+  centre.
+
+Measured on the rendered 1280×720 frames (11 mm per pixel at 4.9 m):
+
+| Measurement                  | Rendered frame                 | Model / canon                                                                   |
+| ---------------------------- | ------------------------------ | ------------------------------------------------------------------------------- |
+| Silhouette height, front     | 166 px = 1.83 m apparent       | 1.78 m at the centre plane (the 0.13 m front face offset adds 2.9 %), 7.8 heads |
+| Widest row (shoulders)       | 56 px = 0.62 m                 | 0.61 m = 34.3 % of the height (canon about 34 %)                                |
+| Rows above the shoulder line | 28 px = 17 % of the height     | 0.228 m head block (21 px) + neck and trapezius                                 |
+| Legs                         | split from about 55 % downward | legs 49.7 % of the height, boots wider than the calves                          |
+| Material families (front)    | olive 84 %, warm 7 %, dark 8 % | `fabric_olive` / `skin`, `boot_dark` / `glove_dark`, `rubber_sole`, `eye_dark`  |
+| Distinct colours (front)     | 118                            | nearest-neighbour texels, no filter blur at this distance                       |
+
+Art-direction verdict at gameplay distance:
+
+- The silhouette reads as a standing human soldier: separate head, neck,
+  shoulder span with the pauldron caps, tapered torso, arms held clear of the
+  torso by a visible gap, two distinct legs and wider boots. No disconnected
+  limb, no toy proportion, no rounded cartoon mass.
+- Proportions stay in the semi-realistic canon once rendered (7.8 heads,
+  legs about half the height, shoulders about a third of the height), and the
+  slopes of the trapezius, knees and boots are still readable at 165 px tall.
+- Fabric, skin and leather/rubber stay separable by hue at gameplay distance;
+  the texel grid is still crisp, so the pixel-art rendering language survives.
+- Limits: this is the base blockout without equipment (helmets, vests and
+  boots of sections 2–14 will cover parts of it), and the run renders no world
+  geometry yet, so the silhouette was only read against the black scene
+  background; contrast against world textures belongs to the in-game validation
+  of section 21.
+
+## In-game verification
+
+2026-12-22: the exported `.glb` was loaded and drawn by the built app in a real
+browser (headless Chrome 159, SwiftShader WebGL 2, 1280×720):
+
+- `npm run build`, then `npm run preview` and
+  `CHROME_PATH=<chrome> npm run character:capture -- --url http://localhost:4173/`.
+- `character-base.glb` is served `200` (224 376 bytes) and the page reports no
+  error and no failed request.
+- The third-person rig is drawn by `PlayerCharacterView` in the app frame
+  (5317 silhouette pixels, 57 × 164 px, left of the screen centre by the 0.75 m
+  shoulder offset): `previews/gameplay/character-base-tps.png`. The same frame
+  is captured from the dev server, which additionally drives the front and
+  side review views above.
+- The first-person rig is hidden in third-person mode as designed; its browser
+  capture belongs to the `character-fps` in-game verification, which is still
+  open.
+- The run renders no world geometry yet (world systems are produced
+  separately), so the frame is the character over the black scene background.
 
 ## Textures and UVs
 

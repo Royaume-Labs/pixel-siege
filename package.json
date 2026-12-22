@@ -16,7 +16,8 @@
     "textures:issue:check": "node scripts/sync-texture-issue.mjs --check",
     "weapons:issue": "node scripts/sync-weapon-issue.mjs --issue",
     "weapons:issue:check": "node scripts/sync-weapon-issue.mjs --check",
-    "character:previews": "node tools/character/render-character-previews.mjs"
+    "character:previews": "node tools/character/render-character-previews.mjs",
+    "character:capture": "node tools/character/capture-character-gameplay.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
