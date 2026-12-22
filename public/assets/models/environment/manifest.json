@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 626,
+  "completed": 630,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 13,
+      "done": 17,
       "total": 154
     },
     {
@@ -7584,7 +7584,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Roads and pavements",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/kerb-segment.glb",
       "source": "11-infrastructure/sources/kerb-segment.bbmodel",
       "preview": "previews/11-infrastructure/kerb-segment.png",
@@ -7596,7 +7596,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Roads and pavements",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/parking-lot-tile.glb",
       "source": "11-infrastructure/sources/parking-lot-tile.bbmodel",
       "preview": "previews/11-infrastructure/parking-lot-tile.png",
@@ -7608,7 +7608,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Roads and pavements",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/road-ramp-tile.glb",
       "source": "11-infrastructure/sources/road-ramp-tile.bbmodel",
       "preview": "previews/11-infrastructure/road-ramp-tile.png",
@@ -7620,7 +7620,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Roads and pavements",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/culvert.glb",
       "source": "11-infrastructure/sources/culvert.bbmodel",
       "preview": "previews/11-infrastructure/culvert.png",

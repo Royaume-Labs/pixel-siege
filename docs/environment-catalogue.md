@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 13   | 154   | 8.4%     |
+| 11. INFRASTRUCTURE                              | 17   | 154   | 11.0%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -847,10 +847,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Sidewalk tile — `11-infrastructure/sidewalk-tile.glb` — Straight pavement module
 - [x] Sidewalk corner tile — `11-infrastructure/sidewalk-corner-tile.glb` — Corner pavement module
 - [x] Crosswalk tile — `11-infrastructure/crosswalk-tile.glb` — Road tile with pedestrian crossing
-- [ ] Kerb segment — `11-infrastructure/kerb-segment.glb` — Raised pavement kerb segment
-- [ ] Parking lot tile — `11-infrastructure/parking-lot-tile.glb` — Marked parking bay module
-- [ ] Road ramp tile — `11-infrastructure/road-ramp-tile.glb` — Sloped road transition module
-- [ ] Culvert — `11-infrastructure/culvert.glb` — Concrete drainage culvert under a road embankment
+- [x] Kerb segment — `11-infrastructure/kerb-segment.glb` — Raised pavement kerb segment
+- [x] Parking lot tile — `11-infrastructure/parking-lot-tile.glb` — Marked parking bay module
+- [x] Road ramp tile — `11-infrastructure/road-ramp-tile.glb` — Sloped road transition module
+- [x] Culvert — `11-infrastructure/culvert.glb` — Concrete drainage culvert under a road embankment
 
 ### Bridges and overpasses
 
