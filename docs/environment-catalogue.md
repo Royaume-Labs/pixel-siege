@@ -48,7 +48,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
-| 12. STREET FURNITURE & SIGNAGE                  | 7    | 97    | 7.2%     |
+| 12. STREET FURNITURE & SIGNAGE                  | 11   | 97    | 11.3%    |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
@@ -1018,10 +1018,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Road sign post — `12-street-furniture-signage/road-sign-post.glb` — Metal post carrying road signs
 - [x] Warning sign — `12-street-furniture-signage/warning-sign.glb` — Triangular warning sign panel
-- [ ] Street direction sign — `12-street-furniture-signage/street-direction-sign.glb` — Blue direction sign panel on post
-- [ ] Billboard — `12-street-furniture-signage/billboard.glb` — Large advertising billboard frame and panel
-- [ ] Poster board — `12-street-furniture-signage/poster-board.glb` — Wall-mounted advertising poster board
-- [ ] Advertising column — `12-street-furniture-signage/advertising-column.glb` — Rounded advertising column
+- [x] Street direction sign — `12-street-furniture-signage/street-direction-sign.glb` — Blue direction sign panel on post
+- [x] Billboard — `12-street-furniture-signage/billboard.glb` — Large advertising billboard frame and panel
+- [x] Poster board — `12-street-furniture-signage/poster-board.glb` — Wall-mounted advertising poster board
+- [x] Advertising column — `12-street-furniture-signage/advertising-column.glb` — Rounded advertising column
 - [ ] Public notice board — `12-street-furniture-signage/public-notice-board.glb` — Glazed notice board on posts
 - [ ] Street map board — `12-street-furniture-signage/street-map-board.glb` — Illuminated street map board
 - [ ] Information terminal — `12-street-furniture-signage/information-terminal.glb` — Free-standing public information terminal

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 774,
+  "completed": 778,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 7,
+      "done": 11,
       "total": 97
     },
     {
@@ -9396,7 +9396,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs and advertising",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/street-direction-sign.glb",
       "source": "12-street-furniture-signage/sources/street-direction-sign.bbmodel",
       "preview": "previews/12-street-furniture-signage/street-direction-sign.png",
@@ -9408,7 +9408,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs and advertising",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/billboard.glb",
       "source": "12-street-furniture-signage/sources/billboard.bbmodel",
       "preview": "previews/12-street-furniture-signage/billboard.png",
@@ -9420,7 +9420,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs and advertising",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/poster-board.glb",
       "source": "12-street-furniture-signage/sources/poster-board.bbmodel",
       "preview": "previews/12-street-furniture-signage/poster-board.png",
@@ -9432,7 +9432,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs and advertising",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/advertising-column.glb",
       "source": "12-street-furniture-signage/sources/advertising-column.bbmodel",
       "preview": "previews/12-street-furniture-signage/advertising-column.png",
