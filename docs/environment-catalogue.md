@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 0    | 123   | 0.0%     |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2511,10 +2511,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Casino
 
 - [ ] Casino building — `26-restaurant-hotel-entertainment/casino-building.glb` — casino facade
-- [ ] Casino slot machine — `26-restaurant-hotel-entertainment/casino-slot-machine.glb` — slot unit
-- [ ] Casino roulette table — `26-restaurant-hotel-entertainment/casino-roulette-table.glb` — roulette
-- [ ] Casino poker table — `26-restaurant-hotel-entertainment/casino-poker-table.glb` — card table
-- [ ] Casino blackjack table — `26-restaurant-hotel-entertainment/casino-blackjack-table.glb` — card table
+- [x] Casino slot machine — `26-restaurant-hotel-entertainment/casino-slot-machine.glb` — slot unit
+- [x] Casino roulette table — `26-restaurant-hotel-entertainment/casino-roulette-table.glb` — roulette
+- [x] Casino poker table — `26-restaurant-hotel-entertainment/casino-poker-table.glb` — card table
+- [x] Casino blackjack table — `26-restaurant-hotel-entertainment/casino-blackjack-table.glb` — card table
 - [ ] Casino cashier cage — `26-restaurant-hotel-entertainment/casino-cashier-cage.glb` — chip counter
 - [ ] Casino chandelier — `26-restaurant-hotel-entertainment/casino-chandelier.glb` — big chandelier
 - [ ] Casino carpet tile — `26-restaurant-hotel-entertainment/casino-carpet-tile.glb` — patterned floor

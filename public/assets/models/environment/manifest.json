@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2807,
-  "completed": 86,
+  "completed": 90,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 0,
+      "done": 4,
       "total": 123
     },
     {
@@ -23655,7 +23655,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Casino",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/casino-slot-machine.glb",
       "source": "26-restaurant-hotel-entertainment/sources/casino-slot-machine.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/casino-slot-machine.png",
@@ -23667,7 +23667,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Casino",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/casino-roulette-table.glb",
       "source": "26-restaurant-hotel-entertainment/sources/casino-roulette-table.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/casino-roulette-table.png",
@@ -23679,7 +23679,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Casino",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/casino-poker-table.glb",
       "source": "26-restaurant-hotel-entertainment/sources/casino-poker-table.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/casino-poker-table.png",
@@ -23691,7 +23691,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Casino",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/casino-blackjack-table.glb",
       "source": "26-restaurant-hotel-entertainment/sources/casino-blackjack-table.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/casino-blackjack-table.png",
