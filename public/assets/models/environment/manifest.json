@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 858,
+  "completed": 862,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 91,
+      "done": 95,
       "total": 97
     },
     {
@@ -10404,7 +10404,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/newspaper-stand.glb",
       "source": "12-street-furniture-signage/sources/newspaper-stand.bbmodel",
       "preview": "previews/12-street-furniture-signage/newspaper-stand.png",
@@ -10416,7 +10416,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/street-vendor-umbrella.glb",
       "source": "12-street-furniture-signage/sources/street-vendor-umbrella.bbmodel",
       "preview": "previews/12-street-furniture-signage/street-vendor-umbrella.png",
@@ -10428,7 +10428,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/mini-street-fountain.glb",
       "source": "12-street-furniture-signage/sources/mini-street-fountain.bbmodel",
       "preview": "previews/12-street-furniture-signage/mini-street-fountain.png",
@@ -10440,7 +10440,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/street-mural-wall.glb",
       "source": "12-street-furniture-signage/sources/street-mural-wall.bbmodel",
       "preview": "previews/12-street-furniture-signage/street-mural-wall.png",

@@ -48,7 +48,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
-| 12. STREET FURNITURE & SIGNAGE                  | 91   | 97    | 93.8%    |
+| 12. STREET FURNITURE & SIGNAGE                  | 95   | 97    | 97.9%    |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
@@ -1108,10 +1108,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Park kiosk — `12-street-furniture-signage/park-kiosk.glb` — small snack stall
 - [x] Ice cream cart — `12-street-furniture-signage/ice-cream-cart.glb` — street ice cream cart
 - [x] Flower stall — `12-street-furniture-signage/flower-stall.glb` — street florist stall
-- [ ] Newspaper stand — `12-street-furniture-signage/newspaper-stand.glb` — newspaper rack
-- [ ] Street vendor umbrella — `12-street-furniture-signage/street-vendor-umbrella.glb` — market umbrella
-- [ ] Mini street fountain — `12-street-furniture-signage/mini-street-fountain.glb` — small plaza fountain
-- [ ] Street mural wall — `12-street-furniture-signage/street-mural-wall.glb` — decorated wall
+- [x] Newspaper stand — `12-street-furniture-signage/newspaper-stand.glb` — newspaper rack
+- [x] Street vendor umbrella — `12-street-furniture-signage/street-vendor-umbrella.glb` — market umbrella
+- [x] Mini street fountain — `12-street-furniture-signage/mini-street-fountain.glb` — small plaza fountain
+- [x] Street mural wall — `12-street-furniture-signage/street-mural-wall.glb` — decorated wall
 - [ ] Graffiti wall panel — `12-street-furniture-signage/graffiti-wall-panel.glb` — painted wall section
 - [ ] Public art sculpture — `12-street-furniture-signage/public-art-sculpture.glb` — abstract street art
 
