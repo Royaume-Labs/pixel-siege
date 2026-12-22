@@ -690,12 +690,12 @@
       "slug": "molotov-cocktail",
       "section": "I",
       "role": "Thrown bottle that ignites a fire area on impact",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/molotov-cocktail.glb",
       "source": "public/assets/models/weapons/sources/molotov-cocktail.bbmodel",
       "textures": "public/assets/textures/weapons/molotov-cocktail/molotov-cocktail.png",
       "preview": "public/assets/models/weapons/previews/molotov-cocktail.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10

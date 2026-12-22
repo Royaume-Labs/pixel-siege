@@ -754,7 +754,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] World behaviour (fuse, smoke, flash, fire, stick) verified
 - [ ] **35. Molotov cocktail** — `molotov-cocktail` — Thrown bottle that ignites a fire area on impact
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (52 cubes, 5 groups), 5 atlases 128x128 (clear glass body, shoulder and neck, dark glass ridges, lip and base, amber fuel body and surface line, aged paper label with red print band, ink stamp and badge, brass crown cap over the mouth, woven rag collar, knot and tail with scorched ends, orange emissive ember tip and core), materials rules (glass, liquid, label, fabric, brass, emissive), 0.5 L molotov bottle with an octagonal glass body, shouldered neck, paper label, brass crown cap and a burning rag wick tied around the neck (`magazine` group = crown cap, pulled off forward and reseated on the reload clip, popped on the fire clip and twisted on the inspect clip; `charging_handle` group = rag collar, knot and ember tail, tugged on the reload, inspect and equip clips and whipped on the fire clip), throw arc driven by the weapon root track on the fire clip and raised/lowered on the equip and unequip clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and tests delivered; no ejected casing (thrown bottle, N/A); nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created
