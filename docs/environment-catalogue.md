@@ -43,7 +43,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
-| 07. ROCKS & TERRAIN FEATURES                    | 25   | 39    | 64.1%    |
+| 07. ROCKS & TERRAIN FEATURES                    | 29   | 39    | 74.4%    |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
@@ -538,10 +538,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Volcanic, snow and ice shapes
 
-- [ ] Volcanic rock — `07-rocks-terrain/volcanic-rock.glb` — Dark volcanic rock for lava zones
-- [ ] Lava rock pillar — `07-rocks-terrain/lava-rock-pillar.glb` — Basalt pillar for volcanic terrain
-- [ ] Ice block — `07-rocks-terrain/ice-block.glb` — Solid ice block for frozen rivers
-- [ ] Ice floe — `07-rocks-terrain/ice-floe.glb` — Floating ice floe for cold water
+- [x] Volcanic rock — `07-rocks-terrain/volcanic-rock.glb` — Dark volcanic rock for lava zones
+- [x] Lava rock pillar — `07-rocks-terrain/lava-rock-pillar.glb` — Basalt pillar for volcanic terrain
+- [x] Ice block — `07-rocks-terrain/ice-block.glb` — Solid ice block for frozen rivers
+- [x] Ice floe — `07-rocks-terrain/ice-floe.glb` — Floating ice floe for cold water
 - [ ] Iceberg — `07-rocks-terrain/iceberg.glb` — Large iceberg for arctic waters
 - [ ] Icicle cluster — `07-rocks-terrain/icicle-cluster.glb` — Hanging icicles for cliffs and eaves
 - [ ] Snow drift — `07-rocks-terrain/snow-drift.glb` — Wind-blown snow mound

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 382,
+  "completed": 386,
   "categories": [
     {
       "code": "01",
@@ -50,7 +50,7 @@
       "code": "07",
       "name": "ROCKS & TERRAIN FEATURES",
       "directory": "07-rocks-terrain",
-      "done": 25,
+      "done": 29,
       "total": 39
     },
     {
@@ -4584,7 +4584,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Volcanic, snow and ice shapes",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/volcanic-rock.glb",
       "source": "07-rocks-terrain/sources/volcanic-rock.bbmodel",
       "preview": "previews/07-rocks-terrain/volcanic-rock.png",
@@ -4596,7 +4596,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Volcanic, snow and ice shapes",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/lava-rock-pillar.glb",
       "source": "07-rocks-terrain/sources/lava-rock-pillar.bbmodel",
       "preview": "previews/07-rocks-terrain/lava-rock-pillar.png",
@@ -4608,7 +4608,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Volcanic, snow and ice shapes",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/ice-block.glb",
       "source": "07-rocks-terrain/sources/ice-block.bbmodel",
       "preview": "previews/07-rocks-terrain/ice-block.png",
@@ -4620,7 +4620,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Volcanic, snow and ice shapes",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/ice-floe.glb",
       "source": "07-rocks-terrain/sources/ice-floe.bbmodel",
       "preview": "previews/07-rocks-terrain/ice-floe.png",
