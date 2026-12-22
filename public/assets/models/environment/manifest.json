@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 658,
+  "completed": 662,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 45,
+      "done": 49,
       "total": 154
     },
     {
@@ -7968,7 +7968,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Utilities and rail",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/street-cabinet.glb",
       "source": "11-infrastructure/sources/street-cabinet.bbmodel",
       "preview": "previews/11-infrastructure/street-cabinet.png",
@@ -7980,7 +7980,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Utilities and rail",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/manhole-cover.glb",
       "source": "11-infrastructure/sources/manhole-cover.bbmodel",
       "preview": "previews/11-infrastructure/manhole-cover.png",
@@ -7992,7 +7992,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Utilities and rail",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/drain-grate.glb",
       "source": "11-infrastructure/sources/drain-grate.bbmodel",
       "preview": "previews/11-infrastructure/drain-grate.png",
@@ -8004,7 +8004,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Utilities and rail",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/antenna-tower.glb",
       "source": "11-infrastructure/sources/antenna-tower.bbmodel",
       "preview": "previews/11-infrastructure/antenna-tower.png",
