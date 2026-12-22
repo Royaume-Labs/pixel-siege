@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 814,
+  "completed": 818,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 47,
+      "done": 51,
       "total": 97
     },
     {
@@ -9876,7 +9876,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/barber-pole.glb",
       "source": "12-street-furniture-signage/sources/barber-pole.bbmodel",
       "preview": "previews/12-street-furniture-signage/barber-pole.png",
@@ -9888,7 +9888,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/pawn-shop-sign.glb",
       "source": "12-street-furniture-signage/sources/pawn-shop-sign.bbmodel",
       "preview": "previews/12-street-furniture-signage/pawn-shop-sign.png",
@@ -9900,7 +9900,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/motel-sign.glb",
       "source": "12-street-furniture-signage/sources/motel-sign.bbmodel",
       "preview": "previews/12-street-furniture-signage/motel-sign.png",
@@ -9912,7 +9912,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/rooftop-billboard.glb",
       "source": "12-street-furniture-signage/sources/rooftop-billboard.bbmodel",
       "preview": "previews/12-street-furniture-signage/rooftop-billboard.png",

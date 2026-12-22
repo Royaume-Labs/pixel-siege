@@ -48,7 +48,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
-| 12. STREET FURNITURE & SIGNAGE                  | 47   | 97    | 48.5%    |
+| 12. STREET FURNITURE & SIGNAGE                  | 51   | 97    | 52.6%    |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
@@ -1064,10 +1064,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Neon sign open — `12-street-furniture-signage/neon-sign-open.glb` — glowing open sign
 - [x] Neon sign bar — `12-street-furniture-signage/neon-sign-bar.glb` — bar neon sign
 - [x] Pharmacy cross sign — `12-street-furniture-signage/pharmacy-cross-sign.glb` — green cross sign
-- [ ] Barber pole — `12-street-furniture-signage/barber-pole.glb` — rotating striped pole
-- [ ] Pawn shop sign — `12-street-furniture-signage/pawn-shop-sign.glb` — three-ball sign
-- [ ] Motel sign — `12-street-furniture-signage/motel-sign.glb` — tall roadside sign
-- [ ] Rooftop billboard — `12-street-furniture-signage/rooftop-billboard.glb` — building-mounted advert
+- [x] Barber pole — `12-street-furniture-signage/barber-pole.glb` — rotating striped pole
+- [x] Pawn shop sign — `12-street-furniture-signage/pawn-shop-sign.glb` — three-ball sign
+- [x] Motel sign — `12-street-furniture-signage/motel-sign.glb` — tall roadside sign
+- [x] Rooftop billboard — `12-street-furniture-signage/rooftop-billboard.glb` — building-mounted advert
 - [ ] Roadside billboard — `12-street-furniture-signage/roadside-billboard.glb` — highway advertising board
 - [ ] LED display board — `12-street-furniture-signage/led-display-board.glb` — electronic message board
 - [ ] Menu board outdoor — `12-street-furniture-signage/menu-board-outdoor.glb` — restaurant board
