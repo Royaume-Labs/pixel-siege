@@ -1047,12 +1047,12 @@
       "slug": "bubble-gun",
       "section": "J",
       "role": "Gun firing floating bubble projectiles",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/bubble-gun.glb",
       "source": "public/assets/models/weapons/sources/bubble-gun.bbmodel",
       "textures": "public/assets/textures/weapons/bubble-gun/bubble-gun.png",
       "preview": "public/assets/models/weapons/previews/bubble-gun.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
