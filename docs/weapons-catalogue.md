@@ -630,7 +630,7 @@ the detailed checklist of the weapon in a collapsible block.
 ## G. Heavy weapons
 
 - [ ] **25. Rocket launcher** — `rocket-launcher` — Shoulder rocket launcher with explosive splash damage
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (83 cubes, 12 groups), 5 atlases 128x128 (olive-drab painted steel launch tube, blued steel rings and venturi, walnut forend, dark polymer pistol grip and charging knob, rubber grip panels and vents, brass launch cartridge and rocket band, amber emissive sights), materials rules, shoulder-fired rocket launcher with front muzzle bell, vented wooden handguard, trigger group, flip-up iron sights, rear venturi bell and a tail-loading rocket (rocket pulled from the venturi and reseated once on the reload clip, breech block and charging handle cycled on fire, reload, inspect and equip clips, ejected brass launch cartridge on the fire clips), rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and materials json delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created

@@ -520,12 +520,12 @@
       "slug": "rocket-launcher",
       "section": "G",
       "role": "Shoulder rocket launcher with explosive splash damage",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/rocket-launcher.glb",
       "source": "public/assets/models/weapons/sources/rocket-launcher.bbmodel",
       "textures": "public/assets/textures/weapons/rocket-launcher/rocket-launcher.png",
       "preview": "public/assets/models/weapons/previews/rocket-launcher.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
