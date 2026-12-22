@@ -14,6 +14,18 @@ import { CHARACTER_REGIONS, CharacterRig } from './character-rig.js'
  */
 export const CHARACTER_FPS_BACKWARD_OFFSET = 0.16
 
+/**
+ * Dedicated first-person lower-body stance, in radians. The FPS body sits
+ * further back than the eye, so the third-person leg pose leaves the legs
+ * hidden behind the torso faces (`chest_ribcage`, `pelvis`) when looking down.
+ * Rotating the thighs forward and bending the knees back brings the legs and
+ * boots out in front of the torso. The offsets are added on top of the
+ * locomotion leg pose, so the walk swing and the airborne split stay identical
+ * to the TPS representation. Only the FPS representation is posed with them.
+ */
+export const CHARACTER_FPS_STANCE_THIGH = 0.5
+export const CHARACTER_FPS_STANCE_KNEE = -0.1
+
 const WALK_SWING_AMPLITUDE = 0.8
 const KNEE_BEND = 0.6
 const TPS_ARM_SWING = 0.5
@@ -42,20 +54,31 @@ function setArms(rig, upperPitch, lowerPitch = 0) {
 }
 
 function applyLocomotionPose(rig, player, firstPerson) {
+  const thighOffset = firstPerson ? CHARACTER_FPS_STANCE_THIGH : 0
+  const kneeOffset = firstPerson ? CHARACTER_FPS_STANCE_KNEE : 0
   if (!player.grounded) {
-    rig.setBoneRotation('leg_upper_left', LEAP_LEG_LEFT)
-    rig.setBoneRotation('leg_upper_right', LEAP_LEG_RIGHT)
-    rig.setBoneRotation('leg_lower_left', -0.35)
-    rig.setBoneRotation('leg_lower_right', -0.2)
+    rig.setBoneRotation('leg_upper_left', LEAP_LEG_LEFT + thighOffset)
+    rig.setBoneRotation('leg_upper_right', LEAP_LEG_RIGHT + thighOffset)
+    rig.setBoneRotation('leg_lower_left', -0.35 + kneeOffset)
+    rig.setBoneRotation('leg_lower_right', -0.2 + kneeOffset)
     if (!firstPerson) setArms(rig, -0.3, 0.2)
     return
   }
-  if (!player.moving) return
+  if (!player.moving) {
+    setLegs(rig, thighOffset, kneeOffset)
+    return
+  }
   const swing = Math.sin(player.walkPhase) * WALK_SWING_AMPLITUDE
-  rig.setBoneRotation('leg_upper_left', swing)
-  rig.setBoneRotation('leg_upper_right', -swing)
-  rig.setBoneRotation('leg_lower_left', -Math.max(0, -swing) * KNEE_BEND)
-  rig.setBoneRotation('leg_lower_right', -Math.max(0, swing) * KNEE_BEND)
+  rig.setBoneRotation('leg_upper_left', thighOffset + swing)
+  rig.setBoneRotation('leg_upper_right', thighOffset - swing)
+  rig.setBoneRotation(
+    'leg_lower_left',
+    kneeOffset - Math.max(0, -swing) * KNEE_BEND,
+  )
+  rig.setBoneRotation(
+    'leg_lower_right',
+    kneeOffset - Math.max(0, swing) * KNEE_BEND,
+  )
   if (!firstPerson) {
     rig.setBoneRotation('arm_upper_left', -swing * TPS_ARM_SWING)
     rig.setBoneRotation('arm_upper_right', swing * TPS_ARM_SWING)
@@ -143,8 +166,9 @@ function applyPose(rig, player, firstPerson, rollAngle) {
  * from the same character asset and driven by the same player state:
  *
  * - the first-person representation (own body, head region hidden, arms
- *   framed for the camera, anchored so the model face sits at the camera and
- *   the visible body stays readable when looking down);
+ *   framed for the camera, dedicated lower-body stance, anchored so the model
+ *   face sits at the camera and the legs and boots stay readable when looking
+ *   down);
  * - the third-person representation (complete model at the player position,
  *   including the head, used behind the shoulder camera and for other players).
  *

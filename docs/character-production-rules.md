@@ -74,6 +74,9 @@ its own animations only.
   frame of the running app on a run (1280×720), `<slug>-front.png` and
   `<slug>-side.png` are review views at the same third-person camera geometry
   (vertical FOV 78°, 4.9 m).
+- First-person evidence of the running app is `<slug>-fps.png` (forward) and
+  `<slug>-fps-lookdown.png` (looking down at the body); they are captured on a
+  dev server, since the built app has no input system yet.
 - Refresh them with `npm run character:capture` against a running server
   (`npm run dev` for every capture, or `npm run build && npm run preview` for
   the app frame only); the script requires a Chromium/Chrome executable in

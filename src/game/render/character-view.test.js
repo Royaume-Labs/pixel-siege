@@ -8,6 +8,8 @@ import { CameraManager } from './camera-manager.js'
 import { CHARACTER_REGIONS } from './character-rig.js'
 import {
   CHARACTER_FPS_BACKWARD_OFFSET,
+  CHARACTER_FPS_STANCE_KNEE,
+  CHARACTER_FPS_STANCE_THIGH,
   PlayerCharacterView,
 } from './character-view.js'
 import { createCharacterModelFactory } from './character-test-helper.js'
@@ -162,10 +164,24 @@ describe('PlayerCharacterView', () => {
       expect(view.firstPerson.isRegionVisible(region)).toBe(true)
     }
 
+    // The FPS legs carry the dedicated stance on top of the same swing as the
+    // TPS legs, so both representations stay in phase.
     const fpsLeg = view.firstPerson.getBone('leg_upper_left').rotation.x
     const tpsLeg = view.thirdPerson.getBone('leg_upper_left').rotation.x
-    expect(fpsLeg).not.toBe(0)
-    expect(fpsLeg).toBeCloseTo(tpsLeg)
+    expect(tpsLeg).toBeCloseTo(0.8)
+    expect(fpsLeg).toBeCloseTo(tpsLeg + CHARACTER_FPS_STANCE_THIGH)
+    expect(view.firstPerson.getBone('leg_upper_right').rotation.x).toBeCloseTo(
+      CHARACTER_FPS_STANCE_THIGH - 0.8,
+    )
+    expect(view.thirdPerson.getBone('leg_upper_right').rotation.x).toBeCloseTo(
+      -0.8,
+    )
+    expect(view.firstPerson.getBone('leg_lower_right').rotation.x).toBeCloseTo(
+      CHARACTER_FPS_STANCE_KNEE - 0.8 * 0.6,
+    )
+    expect(view.thirdPerson.getBone('leg_lower_right').rotation.x).toBeCloseTo(
+      -0.8 * 0.6,
+    )
   })
 
   it('frames the first-person arms and hands in the lower view, centre clear', async () => {
@@ -196,33 +212,50 @@ describe('PlayerCharacterView', () => {
     expect(centreHits).toHaveLength(0)
   })
 
-  it('shows torso, legs and shoes when looking down in first person without clipping', async () => {
+  it('holds an upright first-person stance that exposes the legs when looking down', async () => {
     const player = createPlayer()
     player.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
     const { view, cameraManager, controller } = await createView(player, {
       withCamera: true,
     })
 
-    const regions = new Set()
-    let closestHit = Number.POSITIVE_INFINITY
-    for (const pitch of [-0.9, -1.0, -1.1, -1.2, -1.3, -1.4]) {
+    view.update(0.016, player)
+    expect(view.firstPerson.getBone('leg_upper_left').rotation.x).toBeCloseTo(
+      CHARACTER_FPS_STANCE_THIGH,
+    )
+    expect(view.firstPerson.getBone('leg_lower_left').rotation.x).toBeCloseTo(
+      CHARACTER_FPS_STANCE_KNEE,
+    )
+    expect(view.thirdPerson.getBone('leg_upper_left').rotation.x).toBeCloseTo(0)
+    expect(view.thirdPerson.getBone('leg_lower_left').rotation.x).toBeCloseTo(0)
+
+    // Measured per pitch: the legs and boots must clear the torso on their
+    // own, not only across a union of pitches.
+    const samples = 61
+    const total = samples * samples
+    for (const pitch of [-1.0, -1.2, -1.3]) {
       player.pitch = pitch
       controller.update(0.016)
       view.update(0.016, player)
-      const hits = castScreen(view, cameraManager.camera, { samples: 61 })
+      const hits = castScreen(view, cameraManager.camera, { samples })
+      const regions = regionsOf(hits)
+      const count = (region) =>
+        hits.filter((hit) => hit.region === region).length
+
+      expect(regions.has(CHARACTER_REGIONS.HEAD)).toBe(false)
+      expect(regions.has(CHARACTER_REGIONS.TORSO)).toBe(true)
+      expect(regions.has(CHARACTER_REGIONS.ARMS)).toBe(true)
+      expect(regions.has(CHARACTER_REGIONS.HANDS)).toBe(true)
+      expect(count(CHARACTER_REGIONS.LEGS) / total).toBeGreaterThanOrEqual(
+        0.015,
+      )
+      expect(count(CHARACTER_REGIONS.FEET) / total).toBeGreaterThanOrEqual(
+        0.002,
+      )
       for (const hit of hits) {
-        regions.add(hit.region)
-        closestHit = Math.min(closestHit, hit.distance)
+        expect(hit.distance).toBeGreaterThanOrEqual(cameraManager.camera.near)
       }
     }
-
-    expect(regions.has(CHARACTER_REGIONS.TORSO)).toBe(true)
-    expect(regions.has(CHARACTER_REGIONS.LEGS)).toBe(true)
-    expect(regions.has(CHARACTER_REGIONS.FEET)).toBe(true)
-    expect(regions.has(CHARACTER_REGIONS.ARMS)).toBe(true)
-    expect(regions.has(CHARACTER_REGIONS.HANDS)).toBe(true)
-    expect(regions.has(CHARACTER_REGIONS.HEAD)).toBe(false)
-    expect(closestHit).toBeGreaterThanOrEqual(cameraManager.camera.near)
   })
 
   it('follows walking, jumping and every posture with the visible body', async () => {

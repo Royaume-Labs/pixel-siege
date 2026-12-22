@@ -74,11 +74,49 @@ browser (headless Chrome 159, SwiftShader WebGL 2, 1280×720):
   shoulder offset): `previews/gameplay/character-base-tps.png`. The same frame
   is captured from the dev server, which additionally drives the front and
   side review views above.
-- The first-person rig is hidden in third-person mode as designed; its browser
-  capture belongs to the `character-fps` in-game verification, which is still
-  open.
+- The first-person rig is captured from the dev server (the built app has no
+  input system yet, so the view is driven through the dev-only
+  `window.__pixelSiegeGame` handle; the handle is stripped from the build):
+  `previews/gameplay/character-base-fps.png` (forward, pitch 0: 8418 px of
+  glove material, rows 664..719 only, columns 425..854, centre clear) and
+  `previews/gameplay/character-base-fps-lookdown.png` (pitch -1.2 rad:
+  341 094 px; the legs wedge between the arms adds 16 396 olive px and
+  201 boot leather px, against 5 px before the FPS stance). Rig state read in
+  the running game: FPS visible, TPS hidden, head region hidden, camera at the
+  eye (y = 1.64), FPS root 0.16 m behind the player, TPS root on the player.
+- Still open for `character-fps`: the built app cannot be switched to first
+  person until the player/input task exposes the legacy view toggle, so the
+  FPS capture only runs on the dev server.
 - The run renders no world geometry yet (world systems are produced
   separately), so the frame is the character over the black scene background.
+
+## First-person stance
+
+`PlayerCharacterView` poses the FPS body 0.16 m behind the eye
+(`CHARACTER_FPS_BACKWARD_OFFSET`) so the model face sits at the camera, hides
+the head region and frames the arms. With the third-person leg pose the legs
+sit in the same plane as the torso faces (`chest_ribcage`, `pelvis`) and stay
+hidden when looking down: raycast over 61x61 screen samples, standing, legs at
+0.32 % of the frame from pitch -1.0 to -1.2 and boots at 0.38 %.
+
+The FPS representation therefore carries its own lower-body stance, added on
+top of the locomotion pose so the walk swing and the airborne split stay in
+phase with TPS (`CHARACTER_FPS_STANCE_THIGH = 0.5`,
+`CHARACTER_FPS_STANCE_KNEE = -0.1` rad, `src/game/render/character-view.js`):
+
+| Pitch (rad) | Legs before | Legs after | Boots before | Boots after |
+| ----------- | ----------- | ---------- | ------------ | ----------- |
+| -0.9        | 0.00 %      | 1.93 %     | 0.11 %       | 0.54 %      |
+| -1.0        | 0.32 %      | 2.79 %     | 0.38 %       | 0.38 %      |
+| -1.2        | 0.32 %      | 2.10 %     | 0.27 %       | 0.32 %      |
+| -1.5        | 0.11 %      | 1.61 %     | 0.16 %       | 0.43 %      |
+
+Walking keeps the swing plus the stance (legs 3.47 % at -1.0, 2.74 % at -1.2)
+and the airborne split gains the same offset (legs 2.45 % at -1.0, 1.91 % at
+-1.2). Crouch, prone, slide and roll keep their own leg poses. The test now
+asserts per-pitch coverage (legs >= 1.5 % and boots >= 0.2 % of the samples at
+pitch -1.0, -1.2 and -1.3) instead of a union of pitches, and the FPS/TPS
+parity test compares the swing with the stance offset removed.
 
 ## Textures and UVs
 
