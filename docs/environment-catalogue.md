@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 167  | 211   | 79.1%    |
+| 13. FURNITURE                                   | 171  | 211   | 81.0%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1307,10 +1307,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Breakfast bar — `13-furniture/breakfast-bar.glb` — Raised counter with stools
 - [x] Buffet cabinet — `13-furniture/buffet-cabinet.glb` — Dining room storage buffet
 - [x] Cake stand — `13-furniture/cake-stand.glb` — Display stand for a cake
-- [ ] Trash drawer unit — `13-furniture/trash-drawer-unit.glb` — Pull-out kitchen bin
-- [ ] Kitchen trolley — `13-furniture/kitchen-trolley.glb` — Mobile serving cart
-- [ ] Water filter jug — `13-furniture/water-filter-jug.glb` — Table water pitcher
-- [ ] Wall-mounted paper roll — `13-furniture/wall-mounted-paper-roll.glb` — Kitchen towel holder
+- [x] Trash drawer unit — `13-furniture/trash-drawer-unit.glb` — Pull-out kitchen bin
+- [x] Kitchen trolley — `13-furniture/kitchen-trolley.glb` — Mobile serving cart
+- [x] Water filter jug — `13-furniture/water-filter-jug.glb` — Table water pitcher
+- [x] Wall-mounted paper roll — `13-furniture/wall-mounted-paper-roll.glb` — Kitchen towel holder
 
 ### Bedroom, laundry, children and office (extension)
 

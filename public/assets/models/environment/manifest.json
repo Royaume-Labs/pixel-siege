@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1022,
+  "completed": 1026,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 167,
+      "done": 171,
       "total": 211
     },
     {
@@ -12480,7 +12480,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/trash-drawer-unit.glb",
       "source": "13-furniture/sources/trash-drawer-unit.bbmodel",
       "preview": "previews/13-furniture/trash-drawer-unit.png",
@@ -12492,7 +12492,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/kitchen-trolley.glb",
       "source": "13-furniture/sources/kitchen-trolley.bbmodel",
       "preview": "previews/13-furniture/kitchen-trolley.png",
@@ -12504,7 +12504,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/water-filter-jug.glb",
       "source": "13-furniture/sources/water-filter-jug.bbmodel",
       "preview": "previews/13-furniture/water-filter-jug.png",
@@ -12516,7 +12516,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/wall-mounted-paper-roll.glb",
       "source": "13-furniture/sources/wall-mounted-paper-roll.bbmodel",
       "preview": "previews/13-furniture/wall-mounted-paper-roll.png",
