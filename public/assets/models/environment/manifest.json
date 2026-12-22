@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 494,
+  "completed": 498,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 32,
+      "done": 36,
       "total": 154
     },
     {
@@ -5976,7 +5976,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Construction and agricultural",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/farm-trailer.glb",
       "source": "10-vehicles-civilian/sources/farm-trailer.bbmodel",
       "preview": "previews/10-vehicles-civilian/farm-trailer.png",
@@ -5988,7 +5988,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Construction and agricultural",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/excavator.glb",
       "source": "10-vehicles-civilian/sources/excavator.bbmodel",
       "preview": "previews/10-vehicles-civilian/excavator.png",
@@ -6000,7 +6000,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Construction and agricultural",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/bulldozer.glb",
       "source": "10-vehicles-civilian/sources/bulldozer.bbmodel",
       "preview": "previews/10-vehicles-civilian/bulldozer.png",
@@ -6012,7 +6012,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Construction and agricultural",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/road-roller.glb",
       "source": "10-vehicles-civilian/sources/road-roller.bbmodel",
       "preview": "previews/10-vehicles-civilian/road-roller.png",
