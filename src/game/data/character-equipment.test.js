@@ -469,4 +469,71 @@ describe('character equipment catalogue', () => {
       'equipment "military-cap" conflicts with equipped equipment "gas-mask"',
     ])
   })
+
+  it('registers the beanie in the head slot on the head mount', () => {
+    const beanie = getCharacterEquipment('beanie')
+
+    expect(beanie).toMatchObject({
+      id: 'beanie',
+      assetId: 'CHARACTER_BEANIE',
+      slot: 'head',
+      attachPoint: 'attach_head',
+      model: 'models/character/beanie.glb',
+      materials: ['cuff_rib', 'knit_olive', 'label_tan'],
+      variants: [],
+      conflictsWith: [
+        'balaclava',
+        'military-cap',
+        'military-helmet',
+        'tactical-helmet',
+        'tactical-goggles',
+        'tactical-headset',
+        'night-vision-goggles',
+        'gas-mask',
+      ],
+    })
+    expect(Object.isFrozen(beanie)).toBe(true)
+  })
+
+  it('wears the beanie with the face mask and the shemagh', () => {
+    expect(validateEquipmentLoadout({ head: 'beanie' })).toEqual([])
+    expect(
+      validateEquipmentLoadout({
+        face: 'face-mask',
+        head: 'beanie',
+        neck: 'shemagh',
+      }),
+    ).toEqual([])
+  })
+
+  it('keeps the beanie out of the other head gear and the cloth covers', () => {
+    for (const head of [
+      'military-cap',
+      'military-helmet',
+      'tactical-helmet',
+      'tactical-goggles',
+      'tactical-headset',
+      'night-vision-goggles',
+    ]) {
+      expect(validateEquipmentLoadout({ head: ['beanie', head] }).length).toBe(
+        2,
+      )
+    }
+    expect(
+      validateEquipmentLoadout({
+        face: 'balaclava',
+        head: 'beanie',
+      }),
+    ).toEqual([
+      'equipment "beanie" conflicts with equipped equipment "balaclava"',
+    ])
+    expect(
+      validateEquipmentLoadout({
+        face: 'gas-mask',
+        head: 'beanie',
+      }),
+    ).toEqual([
+      'equipment "beanie" conflicts with equipped equipment "gas-mask"',
+    ])
+  })
 })

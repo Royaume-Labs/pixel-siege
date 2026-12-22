@@ -4,7 +4,7 @@ Canonical production checklist of the modular character system of Pixel Siege
 3D. It is mirrored in the GitHub character production issue and follows
 `docs/character-production-rules.md`.
 
-Progress: **9 / 86 assets and 0 / 53 animations produced**, 75 / 962 checklist items ticked.
+Progress: **10 / 86 assets and 0 / 53 animations produced**, 80 / 962 checklist items ticked.
 
 A top-level item is ticked only when every applicable sub-item is ticked. A
 non-applicable sub-item is marked `N/A` with a justification, never ticked.
@@ -95,6 +95,16 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 > (`conflictsWith` the balaclava, the helmets, the goggles, the headset, the
 > night vision goggles and the gas mask); FPS/TPS verification stays open for
 > the same runtime reason. See `docs/character-military-cap.md`.
+
+> Status 2026-12-22: `beanie` (section 3, slot `head`, mount `attach_head`)
+> delivered the same day: knitted olive watch cap with a turned-up ribbed cuff
+> and its fold lip, a three-row crown that slouches to the rear, a stepped top
+> knot and a woven label sewn on the cuff front; Blockbench source (24 cubes,
+> 3 materials, 288 triangles), `.glb`, three textures, preview and slot
+> registration (`conflictsWith` the balaclava, the military cap, the helmets,
+> the goggles, the headset, the night vision goggles and the gas mask); FPS/TPS
+> verification stays open for the same runtime reason. See
+> `docs/character-beanie.md`.
 
 ### 1. Character foundation
 
@@ -213,11 +223,11 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
   - [x] Compatibility with the base head verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Beanie** — `beanie`
-  - [ ] Blockbench model created and editable source saved (`beanie.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the head bone
-  - [ ] Compatibility with the base head verified (no clipping)
+  - [x] Blockbench model created and editable source saved (`beanie.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the head bone
+  - [x] Compatibility with the base head verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Field hat** — `field-hat`
   - [ ] Blockbench model created and editable source saved (`field-hat.bbmodel`)
