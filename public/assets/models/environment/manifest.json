@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 758,
+  "completed": 762,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 145,
+      "done": 149,
       "total": 154
     },
     {
@@ -9204,7 +9204,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/airport-taxiway-tile.glb",
       "source": "11-infrastructure/sources/airport-taxiway-tile.bbmodel",
       "preview": "previews/11-infrastructure/airport-taxiway-tile.png",
@@ -9216,7 +9216,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/runway-edge-light.glb",
       "source": "11-infrastructure/sources/runway-edge-light.bbmodel",
       "preview": "previews/11-infrastructure/runway-edge-light.png",
@@ -9228,7 +9228,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/runway-threshold-marking.glb",
       "source": "11-infrastructure/sources/runway-threshold-marking.bbmodel",
       "preview": "previews/11-infrastructure/runway-threshold-marking.png",
@@ -9240,7 +9240,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/airport-apron-tile.glb",
       "source": "11-infrastructure/sources/airport-apron-tile.bbmodel",
       "preview": "previews/11-infrastructure/airport-apron-tile.png",
