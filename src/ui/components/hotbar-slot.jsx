@@ -11,7 +11,7 @@ import { PixelIcon } from './pixel-icon.jsx'
  * }} props
  */
 export function HotbarSlot({ slotNumber, item, active, melee }) {
-  const classNames = ['hotbar-slot']
+  const classNames = ['ui-panel', 'hotbar-slot']
   if (active) classNames.push('hotbar-slot--active')
   if (melee) classNames.push('hotbar-slot--melee')
   if (!item) classNames.push('hotbar-slot--empty')

@@ -13,7 +13,7 @@ export function AbilityBar({ abilities }) {
         return (
           <li
             key={ability.key}
-            className={`ability-bar__item ability-bar__item--${ready ? 'ready' : 'cooling'}`}
+            className={`ui-panel ability-bar__item ability-bar__item--${ready ? 'ready' : 'cooling'}`}
           >
             <kbd className="ability-bar__key">{ability.key}</kbd>
             <span>

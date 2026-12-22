@@ -1,3 +1,5 @@
+import { Panel } from './panel.jsx'
+
 /**
  * Checklist of the current wave's objectives.
  *
@@ -5,7 +7,7 @@
  */
 export function ObjectivesPanel({ tasks }) {
   return (
-    <ul className="objectives-panel" aria-label="Objectifs">
+    <Panel as="ul" className="objectives-panel" aria-label="Objectifs">
       {tasks.map((task) => (
         <li key={task.label} className="objectives-panel__task">
           <input
@@ -18,6 +20,6 @@ export function ObjectivesPanel({ tasks }) {
           <span>{task.label}</span>
         </li>
       ))}
-    </ul>
+    </Panel>
   )
 }

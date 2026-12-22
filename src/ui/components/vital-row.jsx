@@ -1,4 +1,4 @@
-import { toPercent } from '../screens/hud-format.js'
+import { Gauge } from './gauge.jsx'
 import { PixelIcon } from './pixel-icon.jsx'
 
 /**
@@ -17,19 +17,12 @@ export function VitalRow({ icon, label, tone, text, current, max }) {
   return (
     <div className={`vital-row vital-row--${tone}`}>
       <PixelIcon name={icon} className="vital-row__icon" />
-      <div
+      <Gauge
         className="vital-row__bar"
-        role="meter"
-        aria-label={label}
-        aria-valuemin={0}
-        aria-valuemax={max}
-        aria-valuenow={current}
-      >
-        <span
-          className="vital-row__fill"
-          style={{ width: `${toPercent(current, max)}%` }}
-        />
-      </div>
+        label={label}
+        current={current}
+        max={max}
+      />
       <span className="vital-row__text">{text}</span>
     </div>
   )
