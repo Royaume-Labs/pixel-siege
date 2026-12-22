@@ -10,10 +10,15 @@
 
 /** Legacy damage payload: routes `hit.amount` through `Actor.isAttacked`. */
 export const damagePayload = Object.freeze({
-  apply(context, _config, hit) {
-    if (!hit.target) return { applied: 0, killed: false }
+  apply(context, config = {}, hit) {
+    if (!hit.target || !(hit.amount > 0)) return { applied: 0, killed: false }
+    if (typeof hit.target.isImmune === 'function' && hit.target.isImmune()) {
+      return { applied: 0, killed: false }
+    }
+    // Legacy `damageEnemy`: `dmg = Math.max(1, dmg)`.
+    const amount = Math.max(config.minDamage ?? 1, hit.amount)
     const wasAlive = hit.target.alive !== false
-    const applied = context.applyDamage(hit.target, hit.amount, {
+    const applied = context.applyDamage(hit.target, amount, {
       source: hit.source,
       damageType: hit.damageType,
     })

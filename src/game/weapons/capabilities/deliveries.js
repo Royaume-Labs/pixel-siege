@@ -17,9 +17,11 @@
  * - `fx` accumulator (`{ beams: [], particles: [] }`).
  */
 
-const MAX_RANGE = 160
-const PIERCE_STEP = 0.15
-const PIERCE_MAX_ITERATIONS = 6
+import { LEGACY_COMBAT_TUNING } from '../../data/weapon-profiles.js'
+
+const MAX_RANGE = LEGACY_COMBAT_TUNING.maxRange
+const PIERCE_STEP = LEGACY_COMBAT_TUNING.pierceStep
+const PIERCE_MAX_ITERATIONS = LEGACY_COMBAT_TUNING.pierceMaxIterations
 
 const DEFAULT_BEAM = Object.freeze({
   color: 0xffe9a8,
@@ -97,12 +99,7 @@ function handleWorldHit(context, shot, point, worldHit) {
   const collider = worldHit.col
   if (collider && collider.destructible) {
     const factor = shot.pellets > 1 ? 0.5 : 1
-    context.damageCollider(
-      collider,
-      shot.damage * factor,
-      point,
-      shot.source,
-    )
+    context.damageCollider(collider, shot.damage * factor, point, shot.source)
     if (collider.explosive) {
       context.damageCollider(collider, shot.damage * 0.5, point, shot.source)
     }
@@ -165,11 +162,7 @@ function castRay(context, shot, direction) {
       const view = er.e
       const target = view.actor ?? view
       const falloff = shot.falloff
-        ? clamp(
-            1 - er.t / shot.falloff.maxDistance,
-            shot.falloff.minFactor,
-            1,
-          )
+        ? clamp(1 - er.t / shot.falloff.maxDistance, shot.falloff.minFactor, 1)
         : 1
       const point = {
         x: origin.x + direction.x * er.t,
@@ -188,6 +181,7 @@ function castRay(context, shot, direction) {
       })
       hitEnemy = true
       if (result.killed) killed = true
+      if (target.alive === false) view.dead = true
       context.fx.particles.push({
         x: point.x,
         y: point.y,
@@ -284,8 +278,9 @@ export const meleeDelivery = Object.freeze({
       const dot = (ex * fx + ez * fz) / (distance || 1)
       if (dot < cosArc) continue
       hit = true
+      const target = view.actor ?? view
       const result = context.applyPayloads(shot.payload, {
-        target: view.actor ?? view,
+        target,
         point: {
           x: view.x,
           y: view.y + view.height * 0.5,
@@ -302,6 +297,7 @@ export const meleeDelivery = Object.freeze({
         damageType: 'melee',
       })
       if (result.killed) killed = true
+      if (target.alive === false) view.dead = true
     }
 
     for (const collider of context.colliders) {
@@ -311,7 +307,7 @@ export const meleeDelivery = Object.freeze({
       const ex = cx - shooter.position.x
       const ez = cz - shooter.position.z
       const distance = Math.hypot(ex, ez)
-      if (distance > range + 1.0) continue
+      if (distance > range + LEGACY_COMBAT_TUNING.meleeWorldRangeBonus) continue
       if ((ex * fx + ez * fz) / (distance || 1) < cosArc) continue
       context.damageCollider(
         collider,
@@ -328,8 +324,8 @@ export const meleeDelivery = Object.freeze({
       from: { x: shot.muzzle.x, y: shot.muzzle.y, z: shot.muzzle.z },
       to: { x: bx, y: 1.2, z: bz },
       color: beam.color,
-      life: 0.12,
-      thickness: 0.05,
+      life: LEGACY_COMBAT_TUNING.meleeBeamLife,
+      thickness: LEGACY_COMBAT_TUNING.meleeBeamThickness,
     })
 
     return { hit, killed }
@@ -420,27 +416,29 @@ export const flameConeDelivery = Object.freeze({
       const end = er ? er.t : tw
       if (er) {
         const view = er.e
+        const target = view.actor ?? view
         hit = true
         const result = context.applyPayloads(shot.payload, {
-          target: view.actor ?? view,
+          target,
           point: {
             x: origin.x + direction.x * er.t,
             y: origin.y + direction.y * er.t,
             z: origin.z + direction.z * er.t,
           },
           direction: { x: direction.x, y: direction.y, z: direction.z },
-          amount: shot.damage * 0.9,
+          amount: shot.damage * LEGACY_COMBAT_TUNING.flamerEnemyDamageFactor,
           knockback: null,
           source: shot.source,
           weaponId: shot.weaponId,
           damageType: 'fire',
         })
         if (result.killed) killed = true
+        if (target.alive === false) view.dead = true
       }
       if (wr && wr.col && wr.col.destructible) {
         context.damageCollider(
           wr.col,
-          shot.damage * 0.6,
+          shot.damage * LEGACY_COMBAT_TUNING.flamerWorldDamageFactor,
           {
             x: origin.x + direction.x * tw,
             y: origin.y + direction.y * tw,
@@ -472,16 +470,15 @@ export const chainLightningDelivery = Object.freeze({
     const tesla = shot.stats.tesla ?? {}
     const range = config.range ?? tesla.range ?? 11
     const chain = config.chain ?? tesla.chain ?? 4
-    const chainRange = config.chainRange ?? 9.5
-    const chainFalloff = config.chainFalloff ?? 0.72
+    const chainRange = config.chainRange ?? LEGACY_COMBAT_TUNING.teslaChainRange
+    const chainFalloff =
+      config.chainFalloff ?? LEGACY_COMBAT_TUNING.teslaChainFalloff
     const origin = shot.rayOrigin
-    const direction = aimDirection(
-      shot.yaw,
-      shot.pitch,
-      0,
-      context.random,
-      { x: 0, y: 0, z: -1 },
-    )
+    const direction = aimDirection(shot.yaw, shot.pitch, 0, context.random, {
+      x: 0,
+      y: 0,
+      z: -1,
+    })
 
     let primary = null
     let bestScore = -1
@@ -495,7 +492,7 @@ export const chainLightningDelivery = Object.freeze({
       const dot =
         (ex * direction.x + ey * direction.y + ez * direction.z) /
         (distance || 1)
-      if (dot < 0.55) continue
+      if (dot < LEGACY_COMBAT_TUNING.teslaConeDot) continue
       const score = dot * 2 - distance * 0.05
       if (score > bestScore) {
         bestScore = score
@@ -517,8 +514,9 @@ export const chainLightningDelivery = Object.freeze({
       z: prev.z,
     }
 
+    const primaryTarget = primary.actor ?? primary
     const primaryResult = context.applyPayloads(shot.payload, {
-      target: primary.actor ?? primary,
+      target: primaryTarget,
       point: { x: prevPoint.x, y: prevPoint.y, z: prevPoint.z },
       direction: { x: direction.x, y: direction.y, z: direction.z },
       amount: shot.damage,
@@ -528,6 +526,7 @@ export const chainLightningDelivery = Object.freeze({
       damageType: 'chain',
     })
     if (primaryResult.killed) killed = true
+    if (primaryTarget.alive === false) primary.dead = true
     context.fx.beams.push({
       from: { x: shot.muzzle.x, y: shot.muzzle.y, z: shot.muzzle.z },
       to: { x: prevPoint.x, y: prevPoint.y, z: prevPoint.z },
@@ -561,8 +560,9 @@ export const chainLightningDelivery = Object.freeze({
         life: beam.life ?? 0.16,
         thickness: config.chainThickness ?? 0.05,
       })
+      const nextTarget = next.actor ?? next
       const result = context.applyPayloads(shot.payload, {
-        target: next.actor ?? next,
+        target: nextTarget,
         point: nextPoint,
         direction: { x: direction.x, y: direction.y, z: direction.z },
         amount: shot.damage * Math.pow(chainFalloff, c),
@@ -572,6 +572,7 @@ export const chainLightningDelivery = Object.freeze({
         damageType: 'chain',
       })
       if (result.killed) killed = true
+      if (nextTarget.alive === false) next.dead = true
       prev = next
       prevPoint.x = nextPoint.x
       prevPoint.y = nextPoint.y

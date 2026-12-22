@@ -39,7 +39,7 @@ export class Weaponry {
     this.reloadDur = 0
     this.swapT = 0
     this.swingT = 0
-    this.swingDur = 0.22
+    this.swingDur = 0.3
   }
 
   /**
@@ -117,7 +117,13 @@ export class Weaponry {
         equipped = true
       }
     }
-    return { added: true, upgraded: false, ammoAdded: 0, equipped, weapon: runtime }
+    return {
+      added: true,
+      upgraded: false,
+      ammoAdded: 0,
+      equipped,
+      weapon: runtime,
+    }
   }
 
   /**
