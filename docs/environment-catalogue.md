@@ -41,7 +41,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
-| 05. VEGETATION — TREES & SHRUBS                 | 36   | 41    | 87.8%    |
+| 05. VEGETATION — TREES & SHRUBS                 | 40   | 41    | 97.6%    |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
@@ -449,10 +449,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Dry bush — `05-vegetation-trees/dry-bush.glb` — Parched bush for arid and savanna maps
 - [x] Berry bush — `05-vegetation-trees/berry-bush.glb` — Small berry bush for forest margins
 - [x] Flowering bush — `05-vegetation-trees/flowering-bush.glb` — Flowering ornamental bush for towns
-- [ ] Bramble patch — `05-vegetation-trees/bramble-patch.glb` — Thorny bramble clump for rough ground
-- [ ] Hedge segment — `05-vegetation-trees/hedge-segment.glb` — Straight garden hedge segment
-- [ ] Hedge corner — `05-vegetation-trees/hedge-corner.glb` — Corner garden hedge piece
-- [ ] Hedge end — `05-vegetation-trees/hedge-end.glb` — Rounded hedge end piece
+- [x] Bramble patch — `05-vegetation-trees/bramble-patch.glb` — Thorny bramble clump for rough ground
+- [x] Hedge segment — `05-vegetation-trees/hedge-segment.glb` — Straight garden hedge segment
+- [x] Hedge corner — `05-vegetation-trees/hedge-corner.glb` — Corner garden hedge piece
+- [x] Hedge end — `05-vegetation-trees/hedge-end.glb` — Rounded hedge end piece
 - [ ] Overgrown shrub — `05-vegetation-trees/overgrown-shrub.glb` — Wild overgrown shrub for abandoned areas
 
 ## 06. VEGETATION — GROUND COVER & PLANTS

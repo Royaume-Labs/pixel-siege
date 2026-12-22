@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 318,
+  "completed": 322,
   "categories": [
     {
       "code": "01",
@@ -36,7 +36,7 @@
       "code": "05",
       "name": "VEGETATION — TREES & SHRUBS",
       "directory": "05-vegetation-trees",
-      "done": 36,
+      "done": 40,
       "total": 41
     },
     {
@@ -3816,7 +3816,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Shrubs",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/bramble-patch.glb",
       "source": "05-vegetation-trees/sources/bramble-patch.bbmodel",
       "preview": "previews/05-vegetation-trees/bramble-patch.png",
@@ -3828,7 +3828,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Shrubs",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/hedge-segment.glb",
       "source": "05-vegetation-trees/sources/hedge-segment.bbmodel",
       "preview": "previews/05-vegetation-trees/hedge-segment.png",
@@ -3840,7 +3840,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Shrubs",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/hedge-corner.glb",
       "source": "05-vegetation-trees/sources/hedge-corner.bbmodel",
       "preview": "previews/05-vegetation-trees/hedge-corner.png",
@@ -3852,7 +3852,7 @@
       "category": "VEGETATION — TREES & SHRUBS",
       "categoryCode": "05",
       "subcategory": "Shrubs",
-      "status": "todo",
+      "status": "done",
       "model": "05-vegetation-trees/hedge-end.glb",
       "source": "05-vegetation-trees/sources/hedge-end.bbmodel",
       "preview": "previews/05-vegetation-trees/hedge-end.png",
