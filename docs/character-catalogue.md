@@ -4,7 +4,7 @@ Canonical production checklist of the modular character system of Pixel Siege
 3D. It is mirrored in the GitHub character production issue and follows
 `docs/character-production-rules.md`.
 
-Progress: **3 / 86 assets and 0 / 53 animations produced**, 45 / 962 checklist items ticked.
+Progress: **4 / 86 assets and 0 / 53 animations produced**, 50 / 962 checklist items ticked.
 
 A top-level item is ticked only when every applicable sub-item is ticked. A
 non-applicable sub-item is marked `N/A` with a justification, never ticked.
@@ -42,6 +42,14 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 > the base head, the balaclava and the face mask; Blockbench source, `.glb`,
 > textures, preview and slot registration; FPS/TPS verification stays open for
 > the same runtime reason. See `docs/character-tactical-goggles.md`.
+>
+> Status 2026-12-22: `tactical-headset` (section 2, slot `head`, mount
+> `attach_head_ears`) delivered the same day: ear cups with foam cushions,
+> polymer headband with steel yokes and sliders, left microphone boom with foam
+> windscreen, volume wheel and status LED on the right cup; Blockbench source, `.glb`, four textures,
+> preview and slot registration (`conflictsWith: ['tactical-goggles',
+'gas-mask']`); FPS/TPS verification stays open for the same runtime reason.
+> See `docs/character-tactical-headset.md`.
 
 ### 1. Character foundation
 
@@ -101,11 +109,11 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
   - [x] Compatibility with the base head, balaclava and helmets verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Tactical headset** — `tactical-headset`
-  - [ ] Blockbench model created and editable source saved (`tactical-headset.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the head
-  - [ ] Compatibility with the base head and helmets verified (no clipping)
+  - [x] Blockbench model created and editable source saved (`tactical-headset.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the head
+  - [x] Compatibility with the base head and helmets verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Shemagh** — `shemagh`
   - [ ] Blockbench model created and editable source saved (`shemagh.bbmodel`)
