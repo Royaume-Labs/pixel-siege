@@ -138,6 +138,25 @@ function applyPose(rig, player, firstPerson, rollAngle) {
   }
 }
 
+/** Loader of the dyed hair bitmaps, registered by the composition root. */
+export const createTextureLoader = () => new THREE.TextureLoader()
+
+/** Copy of the model's hair material carrying another bitmap, same sampling. */
+function dyedMaterial(material, texture) {
+  const { map } = material
+  texture.flipY = map.flipY
+  texture.colorSpace = map.colorSpace
+  texture.magFilter = map.magFilter
+  texture.minFilter = map.minFilter
+  texture.wrapS = map.wrapS
+  texture.wrapT = map.wrapT
+  texture.generateMipmaps = map.generateMipmaps
+  texture.needsUpdate = true
+  const dyed = material.clone()
+  dyed.map = texture
+  return dyed
+}
+
 /**
  * Renders one player character through two independent rig instances built
  * from the same character asset and driven by the same player state:
@@ -158,13 +177,24 @@ export class PlayerCharacterView {
    * @param {object} dependencies
    * @param {{ create: Function }} dependencies.modelFactory
    * @param {string} [dependencies.modelId]
+   * @param {{ load: Function }} [dependencies.assetManager] Needed with a dye.
+   * @param {string} [dependencies.hairTextureId] Dyed hair bitmap; the model
+   *   keeps its own colour without it.
    */
-  constructor({ modelFactory, modelId = ASSET_IDS.CHARACTER_BASE } = {}) {
+  constructor({
+    modelFactory,
+    modelId = ASSET_IDS.CHARACTER_BASE,
+    assetManager = null,
+    hairTextureId = null,
+  } = {}) {
     if (!modelFactory || typeof modelFactory.create !== 'function') {
       throw new TypeError('PlayerCharacterView requires a model factory')
     }
     this.modelFactory = modelFactory
     this.modelId = modelId
+    this.assetManager = assetManager
+    this.hairTextureId = hairTextureId
+    this.hairMaterial = null
     this.group = new THREE.Group()
     this.group.name = 'player-character'
     this.firstPerson = null
@@ -189,9 +219,10 @@ export class PlayerCharacterView {
   }
 
   async #createRigs() {
-    const [fpsInstance, tpsInstance] = await Promise.all([
+    const [fpsInstance, tpsInstance, hairTexture] = await Promise.all([
       this.modelFactory.create(this.modelId, { castShadow: true }),
       this.modelFactory.create(this.modelId, { castShadow: true }),
+      this.hairTextureId ? this.assetManager.load(this.hairTextureId) : null,
     ])
     if (this.disposed) {
       fpsInstance.dispose()
@@ -201,8 +232,18 @@ export class PlayerCharacterView {
     this.firstPerson = new CharacterRig(fpsInstance)
     this.thirdPerson = new CharacterRig(tpsInstance)
     this.group.add(this.firstPerson.root, this.thirdPerson.root)
+    if (hairTexture) this.#dyeHair(hairTexture)
     this.loaded = true
     return this
+  }
+
+  // Instances share the cached materials: the dye goes on a copy of our own.
+  #dyeHair(texture) {
+    this.group.traverse((node) => {
+      if (node.material?.name !== 'hair') return
+      this.hairMaterial ??= dyedMaterial(node.material, texture)
+      node.material = this.hairMaterial
+    })
   }
 
   /**
@@ -259,6 +300,7 @@ export class PlayerCharacterView {
     if (this.disposed) return
     this.firstPerson?.dispose()
     this.thirdPerson?.dispose()
+    this.hairMaterial?.dispose()
     this.group.removeFromParent()
     this.firstPerson = null
     this.thirdPerson = null

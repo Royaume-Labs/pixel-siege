@@ -8,10 +8,14 @@ import { AssetManager } from '../render/asset-manager.js'
 import {
   ASSET_TYPES,
   CHARACTER_BODY_MODELS,
+  HAIR_DYE_TEXTURES,
   registerKnownAssets,
 } from '../render/asset-registry.js'
 import { CameraManager } from '../render/camera-manager.js'
-import { PlayerCharacterView } from '../render/character-view.js'
+import {
+  createTextureLoader,
+  PlayerCharacterView,
+} from '../render/character-view.js'
 import { ModelFactory } from '../render/model-factory.js'
 import { ModelLoader } from '../render/model-loader.js'
 import { Renderer } from '../render/renderer.js'
@@ -201,12 +205,14 @@ export class Game {
    * @param {object} [options]
    * @param {string} [options.body] Player body, id of a `CHARACTER_BODIES`
    *   entry; the default body when omitted.
+   * @param {string} [options.hairDye] Id of a `HAIR_DYES` entry; the default
+   *   hair colour when omitted.
    */
-  startRun({ body } = {}) {
+  startRun({ body, hairDye } = {}) {
     this.#assertTransition('startRun')
     this.#teardownRun()
     this.time = 0
-    this.#createRunObjects(body)
+    this.#createRunObjects({ body, hairDye })
     this.#applyState(TRANSITIONS.startRun.to)
   }
 
@@ -254,8 +260,8 @@ export class Game {
     this.#teardownRun()
   }
 
-  #createRunObjects(body) {
-    this.player = new Player({ id: 1, events: this.events, body })
+  #createRunObjects({ body, hairDye }) {
+    this.player = new Player({ id: 1, events: this.events, body, hairDye })
     this.movementSystem = new PlayerMovementSystem({ player: this.player })
     this.cameraController = this.cameraManager
       ? new CameraController({
@@ -267,6 +273,8 @@ export class Game {
       const view = new PlayerCharacterView({
         modelFactory: this.modelFactory,
         modelId: CHARACTER_BODY_MODELS[this.player.body],
+        assetManager: this.assetManager,
+        hairTextureId: HAIR_DYE_TEXTURES[this.player.body][this.player.hairDye],
       })
       this.characterView = view
       this.sceneManager.add(view.group)
@@ -371,7 +379,10 @@ function createRenderingStack({
   if (!stack.assetManager) {
     const modelLoader = new ModelLoader()
     stack.assetManager = new AssetManager({
-      loaders: { [ASSET_TYPES.MODEL]: modelLoader },
+      loaders: {
+        [ASSET_TYPES.MODEL]: modelLoader,
+        [ASSET_TYPES.TEXTURE]: createTextureLoader(),
+      },
     })
     registerKnownAssets(stack.assetManager)
     stack.owned.assetManager = true

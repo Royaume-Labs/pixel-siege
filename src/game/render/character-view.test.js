@@ -4,6 +4,7 @@ import { PLAYER_POSTURES, PLAYER_VIEWS } from '../core/constants.js'
 import { EventBus } from '../core/event-bus.js'
 import { Player } from '../entities/player.js'
 import { CameraController } from '../systems/camera-controller.js'
+import { HAIR_DYE_TEXTURES } from './asset-registry.js'
 import { CameraManager } from './camera-manager.js'
 import { CHARACTER_REGIONS } from './character-rig.js'
 import {
@@ -332,5 +333,30 @@ describe('PlayerCharacterView', () => {
     expect(view.firstPerson).toBeNull()
     expect(() => view.update(0.016, player)).toThrow(/disposed/)
     expect(() => view.dispose()).not.toThrow()
+  })
+})
+
+describe('hair dye', () => {
+  const hairMaps = (view) => {
+    const maps = new Set()
+    view.group.traverse((node) => {
+      if (node.material?.name === 'hair') maps.add(node.material.map)
+    })
+    return [...maps]
+  }
+
+  it('puts the dyed bitmap on this view only', async () => {
+    const { view: natural } = await createView(createPlayer())
+    const dyed = new PlayerCharacterView({
+      modelFactory: pipeline.modelFactory,
+      assetManager: pipeline.assetManager,
+      hairTextureId: HAIR_DYE_TEXTURES.male.blond,
+    })
+    views.push(dyed)
+    await dyed.load()
+
+    const texture = pipeline.assetManager.get(HAIR_DYE_TEXTURES.male.blond)
+    expect(hairMaps(dyed)).toEqual([texture])
+    expect(hairMaps(natural)).not.toContain(texture)
   })
 })

@@ -42,6 +42,12 @@ describe('Player', () => {
     expect(() => createPlayer({ body: 'toString' })).toThrow(RangeError)
   })
 
+  it('has brown hair by default, accepts a dye and rejects unknown ones', () => {
+    expect(createPlayer().hairDye).toBe('brown')
+    expect(createPlayer({ hairDye: 'red' }).hairDye).toBe('red')
+    expect(() => createPlayer({ hairDye: 'toString' })).toThrow(RangeError)
+  })
+
   it('toggles between first and third person and rejects unknown views', () => {
     const player = createPlayer()
 

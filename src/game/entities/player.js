@@ -7,6 +7,7 @@ import {
   CHARACTER_BODIES,
   DEFAULT_CHARACTER_BODY,
 } from '../data/character-bodies.js'
+import { DEFAULT_HAIR_DYE, HAIR_DYES } from '../data/hair-dyes.js'
 import { Actor } from './actor.js'
 
 const VALID_VIEWS = new Set(Object.values(PLAYER_VIEWS))
@@ -29,6 +30,7 @@ export class Player extends Actor {
    * @param {{ emit: (eventName: string, payload: unknown) => void }} options.events
    * @param {number} [options.maxHp]
    * @param {string} [options.body] Id of a `CHARACTER_BODIES` entry.
+   * @param {string} [options.hairDye] Id of a `HAIR_DYES` entry.
    */
   constructor({
     id,
@@ -36,12 +38,17 @@ export class Player extends Actor {
     events,
     maxHp = PLAYER_CONSTANTS.MAX_HP,
     body = DEFAULT_CHARACTER_BODY,
+    hairDye = DEFAULT_HAIR_DYE,
   }) {
     if (!Object.hasOwn(CHARACTER_BODIES, body)) {
       throw new RangeError(`Unknown character body: "${body}"`)
     }
     super({ id, type: 'player', position, maxHp, events })
 
+    if (!Object.hasOwn(HAIR_DYES, hairDye)) {
+      throw new RangeError(`Unknown hair dye: "${hairDye}"`)
+    }
+    this.hairDye = hairDye
     /** Appearance only: every body has the same collider and stats. */
     this.body = body
     this.radius = PLAYER_CONSTANTS.RADIUS

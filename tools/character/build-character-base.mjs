@@ -27,6 +27,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { DEFAULT_HAIR_DYE, HAIR_DYES } from '../../src/game/data/hair-dyes.js'
 import { buildCharacterClips } from './character-clips.mjs'
 import { encodePng } from './png.mjs'
 
@@ -45,10 +46,10 @@ const MATERIALS = {
 
 // --- Body description -------------------------------------------------------
 
-const cubes = []
+export const cubes = []
 
 /** Centred cube: bone, name, x/y/z ranges, material, options. */
-function cube(bone, name, x, y, z, material, options = {}) {
+export function cube(bone, name, x, y, z, material, options = {}) {
   cubes.push({
     bone,
     name,
@@ -62,7 +63,7 @@ function cube(bone, name, x, y, z, material, options = {}) {
 }
 
 /** Right-side cube, mirrored to the left. */
-function side(bone, name, x, y, z, material, options = {}) {
+export function side(bone, name, x, y, z, material, options = {}) {
   cube(bone, name, x, y, z, material, options)
   const right = cubes.at(-1)
   right.bone = PAIRED_BONE.test(bone) ? `${bone}_right` : bone
@@ -403,7 +404,7 @@ function buildTorso() {
   )
 }
 
-function buildArms() {
+export function buildArms() {
   const upper = (name, x, y, z, tag, r) =>
     side('arm_upper', name, x, y, z, 'outfit', { tag: tag ?? 'shirt', r })
   upper('deltoid', [0.17, 0.292], [1.35, 1.4225], [-0.066, 0.064])
@@ -478,7 +479,7 @@ const FINGERS = [
   ['pinky', 0.0195, 0.0083, [0.853, 0.818, 0.796, 0.774]],
 ]
 
-function buildHands() {
+export function buildHands() {
   const hand = (name, x, y, z, tag, r) =>
     side('hand', name, x, y, z, 'skin', { tag: tag ?? 'hand', r })
   hand('wrist', [0.207, 0.2525], [0.9, 0.972], [-0.0315, 0.0305])
@@ -559,7 +560,7 @@ function buildHands() {
   )
 }
 
-function buildLegs() {
+export function buildLegs() {
   const upper = (name, x, y, z, tag, r) =>
     side('leg_upper', name, x, y, z, 'outfit', { tag: tag ?? 'trouser', r })
   upper('thigh_top', [0.013, 0.163], [0.735, 0.925], [-0.0885, 0.0865])
@@ -633,7 +634,7 @@ function buildLegs() {
   )
 }
 
-function buildFeet() {
+export function buildFeet() {
   const foot = (name, x, y, z, tag, r) =>
     side('foot', name, x, y, z, 'boots', { tag: tag ?? 'leather', r })
   foot('boot_shaft', [0.049, 0.141], [0.07, 0.156], [-0.0525, 0.0575])
@@ -858,6 +859,16 @@ const RAMPS = {
   lace: ['#2b2720', '#3b362c', '#4d473a', '#5f5848', '#726a57', '#857c67'],
   rubber: ['#0d0e0e', '#151616', '#1e1f1f', '#282a29', '#333534', '#404241'],
 }
+/** Tones of a dye around its mid tone, dark to light. */
+const DYE_TONES = [0.5, 0.66, 0.83, 1, 1.18, 1.4]
+const dyeRamp = (hex) =>
+  DYE_TONES.map(
+    (tone) =>
+      `#${rgb(hex)
+        .map((v) => clamp(Math.round(v * tone + (tone - 0.5) * 8), 0, 255))
+        .map((v) => v.toString(16).padStart(2, '0'))
+        .join('')}`,
+  )
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 
 function shade(ramp, value) {
@@ -974,14 +985,17 @@ const PAINTERS = {
     return ['metal', 4]
   },
 
-  skin(point, texel) {
-    return paintFace(point, texel)
+  skin(point) {
+    return paintFace(point)
   },
   nose(point, texel) {
-    const [ramp, value] = paintFace(point, texel)
+    const [ramp, value] = paintFace(point, !texel.female)
     const nostril =
       texel.normal[1] < -0.8 && Math.abs(Math.abs(point[0]) - 0.009) < 0.005
     return [ramp, nostril ? 0 : value + (texel.normal[1] > 0.8 ? 0.4 : -0.1)]
+  },
+  bare_skin(point) {
+    return paintFace(point, false)
   },
   lip(point) {
     return [
@@ -1067,7 +1081,7 @@ const PAINTERS = {
 }
 
 /** Skin of the head and neck: complexion zones placed in world space. */
-function paintFace(point) {
+function paintFace(point, beard = true) {
   const [px, y, z] = point
   const x = Math.abs(px)
   const front = z < -0.05
@@ -1079,10 +1093,11 @@ function paintFace(point) {
     1.6 + smooth(0.03, 0.07, x) * 0.022 + noise(point, 0.012) * 0.007
   const moustache = front && x < 0.03 && y > 1.594 && y < 1.611
   if (
-    (y < jawLine &&
+    beard &&
+    ((y < jawLine &&
       z < 0.02 &&
       !(front && x < 0.028 && y > 1.572 && y < 1.598)) ||
-    moustache
+      moustache)
   ) {
     return [
       'stubble',
@@ -1189,7 +1204,7 @@ function buildIsland(entry, face, density, all) {
   return { entry, face, w, h, worldNormal, toWorld }
 }
 
-function paintIsland(island, pixels, size, all) {
+function paintIsland(island, pixels, size, all, female) {
   const { entry, face, w, h, worldNormal, toWorld, x, y } = island
   const reach = 0.05
   const neighbours = all.filter(
@@ -1204,7 +1219,7 @@ function paintIsland(island, pixels, size, all) {
   for (let j = 0; j < h; j++) {
     for (let i = 0; i < w; i++) {
       const point = toWorld((i + 0.5) / w, (j + 0.5) / h)
-      const texel = { i, j, w, h, face, normal: worldNormal }
+      const texel = { i, j, w, h, face, normal: worldNormal, female }
       const painted = PAINTERS[entry.tag](point, texel)
       let colour = painted
       if (typeof painted[0] === 'string') {
@@ -1236,6 +1251,26 @@ function packIslands(islands, size, material) {
     shelf = Math.max(shelf, island.h)
   }
   return y + shelf
+}
+
+/**
+ * The hair bitmap repainted for every other dye. Only the hair ramp changes:
+ * the eyes and the clipped scalp that share the bitmap keep their colours.
+ */
+function paintDyes(islands, size, all, female) {
+  const natural = RAMPS.hair
+  const dyes = Object.values(HAIR_DYES)
+    .filter(({ id }) => id !== DEFAULT_HAIR_DYE)
+    .map(({ id, color }) => {
+      RAMPS.hair = dyeRamp(color)
+      const pixels = new Uint8Array(size * size * 4)
+      for (const island of islands) {
+        paintIsland(island, pixels, size, all, female)
+      }
+      return [id, encodePng(size, size, pixels)]
+    })
+  RAMPS.hair = natural
+  return dyes
 }
 
 /** Pairs of visible, overlapping faces on the same plane: they would flicker. */
@@ -1295,7 +1330,10 @@ function describeMaleBody() {
  * variants" in `docs/character-base.md`) only brings its own description: the
  * rig, the materials and the clips are shared.
  */
-export function buildCharacterBase(describeBody = describeMaleBody) {
+export function buildCharacterBase(
+  describeBody = describeMaleBody,
+  { female = false, materials = MATERIALS } = {},
+) {
   cubes.length = 0
   describeBody()
   const all = cubes.flatMap((entry) =>
@@ -1305,7 +1343,7 @@ export function buildCharacterBase(describeBody = describeMaleBody) {
 
   const textures = {}
   const facesOf = new Map()
-  for (const [material, { size, density }] of Object.entries(MATERIALS)) {
+  for (const [material, { size, density }] of Object.entries(materials)) {
     const islands = all
       .filter((entry) => entry.material === material && !entry.source)
       .flatMap((entry) =>
@@ -1316,13 +1354,16 @@ export function buildCharacterBase(describeBody = describeMaleBody) {
     const usedRows = packIslands(islands, size, material)
     const pixels = new Uint8Array(size * size * 4)
     for (const island of islands) {
-      paintIsland(island, pixels, size, all)
+      paintIsland(island, pixels, size, all, female)
       const k = UV_SPACE / size
       const { x, y, w, h, face, entry } = island
       if (!facesOf.has(entry)) facesOf.set(entry, {})
       facesOf.get(entry)[face] = [x * k, y * k, (x + w) * k, (y + h) * k]
     }
     textures[material] = { size, usedRows, png: encodePng(size, size, pixels) }
+    if (material === 'hair') {
+      textures[material].dyes = paintDyes(islands, size, all, female)
+    }
   }
 
   const specs = all.map((entry) => {
@@ -1456,14 +1497,25 @@ function rigSignature(model) {
 }
 
 async function main() {
-  const [sourcePath, texturesDir] = process.argv.slice(2).map((p) => resolve(p))
-  if (!sourcePath || !texturesDir) {
+  const [source, textureFolder, variant] = process.argv.slice(2)
+  if (!source || !textureFolder) {
     console.error(
-      'Usage: build-character-base.mjs <source.bbmodel> <textures-dir>',
+      'Usage: build-character-base.mjs <source.bbmodel> <textures-dir> [female]',
     )
     process.exit(1)
   }
-  const { specs, textures, volumes, coplanar } = buildCharacterBase()
+  const [sourcePath, texturesDir] = [resolve(source), resolve(textureFolder)]
+  const female = variant === 'female'
+  const { specs, textures, volumes, coplanar } = female
+    ? buildCharacterBase(
+        (await import('./female-body.mjs')).describeFemaleBody,
+        // Long hair needs a larger bitmap than the short cut.
+        {
+          female,
+          materials: { ...MATERIALS, hair: { size: 128, density: 128 } },
+        },
+      )
+    : buildCharacterBase()
   const model = JSON.parse(readFileSync(sourcePath, 'utf8'))
   const bones = readBones(model)
   const clips = buildCharacterClips(bones, volumes).map((clip) =>
@@ -1498,7 +1550,10 @@ async function main() {
       code: 'Cube.all.slice().forEach((c) => c.remove()); Texture.all.slice().forEach((t) => t.remove(true)); return true',
     })
     mkdirSync(texturesDir, { recursive: true })
-    for (const [name, { size, png }] of Object.entries(textures)) {
+    for (const [name, { size, png, dyes = [] }] of Object.entries(textures)) {
+      for (const [dye, bitmap] of dyes) {
+        writeFileSync(join(texturesDir, `hair-${dye}.png`), bitmap)
+      }
       writeFileSync(join(texturesDir, `${name.replaceAll('_', '-')}.png`), png)
       await blockbench('create_texture', {
         name,
@@ -1570,4 +1625,5 @@ if (
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 )
-  await main()
+  // Not awaited: `female-body.mjs` imports this module back.
+  main()

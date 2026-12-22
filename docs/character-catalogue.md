@@ -39,12 +39,12 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
   - [x] Modular body parts split so equipment can replace or cover them
   - [x] Origin at the feet, centred X/Z, +Y up, 1.78 m body height and 0.4 m radius respected
   - [ ] Exported as `.glb`, loaded in game and verified
-- [ ] **Female character base** — `character-base-female` (for later, not started)
+- [ ] **Female character base** — `character-base-female`
   - [x] Shared contract documented: same rig, regions and clips as `character-base`
-  - [ ] Distinct female style designed (face, hair, body shape, base outfit)
-  - [ ] Blockbench model created and editable source saved (`character-base-female.bbmodel`)
+  - [x] Distinct female style designed (face, hair, body shape, base outfit)
+  - [x] Blockbench model created and editable source saved (`character-base-female.bbmodel`)
   - [ ] Existing equipment checked on this body
-  - [ ] Exported as `.glb`, loaded in game and verified
+  - [x] Exported as `.glb`, loaded in game and verified
 - [x] **Character rig** — `character-rig`
   - [x] Skeleton created in Blockbench on the base model
   - [x] Spine, neck, head, shoulders, arms, forearms, hands, thighs, calves and feet bones verified

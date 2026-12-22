@@ -94,9 +94,10 @@ describe('Game player runtime', () => {
     expect(() => game.startRun({ body: 'unknown' })).toThrow(RangeError)
     expect(game.state).toBe(GAME_STATES.MENU)
 
-    game.startRun({ body: 'female' })
+    game.startRun({ body: 'female', hairDye: 'red' })
     await game.characterReady
     expect(game.player.body).toBe('female')
+    expect(game.player.hairDye).toBe('red')
     expect(game.characterLoadError).toBeNull()
     expect(game.characterView.loaded).toBe(true)
   })

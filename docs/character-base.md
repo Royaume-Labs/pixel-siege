@@ -50,27 +50,41 @@ coplanar, hidden-cube and side-name findings are not reliable here.
 
 ## Body variants
 
-The game will let the player choose between a male and a female body, and other characters later.
+The player chooses between a male and a female body.
 
-| Variant | Model                       | Status                           |
-| ------- | --------------------------- | -------------------------------- |
-| male    | `character-base.glb`        | delivered, the current character |
-| female  | `character-base-female.glb` | for later, not modelled          |
+| Variant | Model                       | Described in                               |
+| ------- | --------------------------- | ------------------------------------------ |
+| male    | `character-base.glb`        | `tools/character/build-character-base.mjs` |
+| female  | `character-base-female.glb` | `tools/character/female-body.mjs`          |
 
-What is ready: a body is one description function passed to `buildCharacterBase()`, separate from
-the rig, the materials and the clips. What every variant must keep so that weapons, equipment and
-animations work unchanged:
+Every variant keeps what weapons, equipment and animations rely on:
 
 - the 78 bones, their hierarchy and pivots (`rigVersion` 1) and the 1.78 m height;
 - the six region meshes, named `character-base-<region>`;
-- the clip names and the clips themselves, shared by all bodies.
+- the clip names and poses. Each model stores its own copy, with the ground height fitted to
+  its volumes.
 
-To do for the female body: a distinct style of its own, not the male body with longer hair: face,
-hair, shoulder, waist and hip shapes, and the cut of the base outfit. Check the fit of vests, belts
-and headgear on it.
+The female body has its own head (hair tied in a low bun), neck and torso (FR 100E bust, narrow
+waist, wider hips, rounded seat), rolled sleeves, and slimmer arms, hands and boots. Vests, belts
+and headgear have not been checked on it: its chest and hips are larger than the male ones and its
+bun sits where the back of a helmet ends.
 
-In game, `game.startRun({ body })` takes `male` (default) or `female`, ids of
-`src/game/data/character-bodies.js`. The body only changes the appearance. Until the female model
-exists, `female` shows the current one. To plug it in: add its asset id and path in
-`src/game/render/asset-registry.js` and point `CHARACTER_BODY_MODELS.female` to it. The menu that
-offers the choice and the saved choice are still to be written with the menu screen.
+Build it with a copy of the male source, which carries the rig and the hand-made clips:
+
+```sh
+node tools/character/build-character-base.mjs \
+  public/assets/models/character/sources/character-base-female.bbmodel \
+  public/assets/textures/character/character-base-female female
+```
+
+In game, `game.startRun({ body, hairDye })` takes `male` (default) or `female`, ids of
+`src/game/data/character-bodies.js`. Both only change the appearance. The menu that offers the
+choice and the saved choice are still to be written with the menu screen.
+
+## Hair dyes
+
+`src/game/data/hair-dyes.js` lists the dyes: brown (default, embedded in the models), black, blond,
+red, grey, white and green. The builder paints one `hair-<dye>.png` per dye and per
+body, changing only the hair ramp: eyes and clipped scalp keep their colours, eyebrows follow the
+dye. At run start the character view swaps that bitmap on its own copy of the `hair` material.
+Adding a dye means adding its entry and rebuilding both bodies.

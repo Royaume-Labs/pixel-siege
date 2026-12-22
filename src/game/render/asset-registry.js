@@ -1,3 +1,6 @@
+import { CHARACTER_BODIES } from '../data/character-bodies.js'
+import { DEFAULT_HAIR_DYE, HAIR_DYES } from '../data/hair-dyes.js'
+
 /**
  * Asset identifiers used by the rendering layer.
  *
@@ -9,6 +12,7 @@
 export const ASSET_IDS = Object.freeze({
   PLAYER_MODEL: 'PLAYER_MODEL',
   CHARACTER_BASE: 'CHARACTER_BASE',
+  CHARACTER_BASE_FEMALE: 'CHARACTER_BASE_FEMALE',
   ENEMY_GRUNT: 'ENEMY_GRUNT',
   ENEMY_DRONE: 'ENEMY_DRONE',
   WEAPON_PISTOL: 'WEAPON_PISTOL',
@@ -30,6 +34,38 @@ export const ASSET_TYPES = Object.freeze({
  */
 export const DEFAULT_ASSET_BASE_PATH = '/assets/'
 
+const HAIR_TEXTURE_FOLDERS = Object.freeze({
+  male: 'textures/character/character-base',
+  female: 'textures/character/character-base-female',
+})
+
+/**
+ * Hair bitmap asset of each dyed body, `HAIR_DYE_TEXTURES[body][dye]`. The
+ * default dye has none: it is embedded in the model.
+ */
+export const HAIR_DYE_TEXTURES = Object.freeze(
+  Object.fromEntries(
+    Object.keys(CHARACTER_BODIES).map((body) => [
+      body,
+      Object.freeze(
+        Object.fromEntries(
+          Object.keys(HAIR_DYES)
+            .filter((dye) => dye !== DEFAULT_HAIR_DYE)
+            .map((dye) => [dye, `HAIR_${body}_${dye}`.toUpperCase()]),
+        ),
+      ),
+    ]),
+  ),
+)
+
+const HAIR_DYE_PATHS = Object.entries(HAIR_DYE_TEXTURES).flatMap(
+  ([body, textures]) =>
+    Object.entries(textures).map(([dye, id]) => [
+      id,
+      `${HAIR_TEXTURE_FOLDERS[body]}/hair-${dye}.png`,
+    ]),
+)
+
 /**
  * Paths of the assets that are present in the repository, relative to the
  * asset base path. They are registered on the `AssetManager` by the
@@ -37,16 +73,15 @@ export const DEFAULT_ASSET_BASE_PATH = '/assets/'
  */
 export const ASSET_PATHS = Object.freeze({
   [ASSET_IDS.CHARACTER_BASE]: 'models/character/character-base.glb',
+  [ASSET_IDS.CHARACTER_BASE_FEMALE]:
+    'models/character/character-base-female.glb',
+  ...Object.fromEntries(HAIR_DYE_PATHS),
 })
 
-/**
- * Model of each body of `data/character-bodies.js`. The female model is not
- * made yet, so that body shows the shared one: when it lands, add its asset id
- * and path above and point `female` to it here.
- */
+/** Model of each body of `data/character-bodies.js`. */
 export const CHARACTER_BODY_MODELS = Object.freeze({
   male: ASSET_IDS.CHARACTER_BASE,
-  female: ASSET_IDS.CHARACTER_BASE,
+  female: ASSET_IDS.CHARACTER_BASE_FEMALE,
 })
 
 /**
@@ -58,7 +93,10 @@ export const CHARACTER_BODY_MODELS = Object.freeze({
 export function registerKnownAssets(assetManager) {
   for (const [id, path] of Object.entries(ASSET_PATHS)) {
     if (!assetManager.has(id)) {
-      assetManager.register(id, path)
+      const type = path.endsWith('.png')
+        ? ASSET_TYPES.TEXTURE
+        : ASSET_TYPES.MODEL
+      assetManager.register(id, path, { type })
     }
   }
   return assetManager
