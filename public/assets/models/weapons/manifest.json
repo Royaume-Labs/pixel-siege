@@ -724,12 +724,12 @@
       "slug": "remote-explosive",
       "section": "I",
       "role": "Placed explosive detonated remotely",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/remote-explosive.glb",
       "source": "public/assets/models/weapons/sources/remote-explosive.bbmodel",
       "textures": "public/assets/textures/weapons/remote-explosive/remote-explosive.png",
       "preview": "public/assets/models/weapons/previews/remote-explosive.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
