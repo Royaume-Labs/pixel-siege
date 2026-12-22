@@ -42,7 +42,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
-| 06. VEGETATION — GROUND COVER & PLANTS          | 23   | 35    | 65.7%    |
+| 06. VEGETATION — GROUND COVER & PLANTS          | 27   | 35    | 77.1%    |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
@@ -488,10 +488,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Mushrooms and desert plants
 
 - [x] Mushroom cluster — `06-vegetation-ground-cover/mushroom-cluster.glb` — Small forest mushroom cluster
-- [ ] Toadstool cluster — `06-vegetation-ground-cover/toadstool-cluster.glb` — Red toadstool cluster for shaded woods
-- [ ] Small cactus — `06-vegetation-ground-cover/small-cactus.glb` — Small round cactus for desert floors
-- [ ] Barrel cactus — `06-vegetation-ground-cover/barrel-cactus.glb` — Barrel cactus for arid maps
-- [ ] Prickly pear — `06-vegetation-ground-cover/prickly-pear.glb` — Prickly pear cactus clump
+- [x] Toadstool cluster — `06-vegetation-ground-cover/toadstool-cluster.glb` — Red toadstool cluster for shaded woods
+- [x] Small cactus — `06-vegetation-ground-cover/small-cactus.glb` — Small round cactus for desert floors
+- [x] Barrel cactus — `06-vegetation-ground-cover/barrel-cactus.glb` — Barrel cactus for arid maps
+- [x] Prickly pear — `06-vegetation-ground-cover/prickly-pear.glb` — Prickly pear cactus clump
 - [ ] Desert shrub — `06-vegetation-ground-cover/desert-shrub.glb` — Sparse desert shrub for dry maps
 - [ ] Bamboo clump — `06-vegetation-ground-cover/bamboo-clump.glb` — Bamboo clump for tropical groves
 

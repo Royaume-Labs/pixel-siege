@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 346,
+  "completed": 350,
   "categories": [
     {
       "code": "01",
@@ -43,7 +43,7 @@
       "code": "06",
       "name": "VEGETATION — GROUND COVER & PLANTS",
       "directory": "06-vegetation-ground-cover",
-      "done": 23,
+      "done": 27,
       "total": 35
     },
     {
@@ -4152,7 +4152,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Mushrooms and desert plants",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/toadstool-cluster.glb",
       "source": "06-vegetation-ground-cover/sources/toadstool-cluster.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/toadstool-cluster.png",
@@ -4164,7 +4164,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Mushrooms and desert plants",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/small-cactus.glb",
       "source": "06-vegetation-ground-cover/sources/small-cactus.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/small-cactus.png",
@@ -4176,7 +4176,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Mushrooms and desert plants",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/barrel-cactus.glb",
       "source": "06-vegetation-ground-cover/sources/barrel-cactus.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/barrel-cactus.png",
@@ -4188,7 +4188,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Mushrooms and desert plants",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/prickly-pear.glb",
       "source": "06-vegetation-ground-cover/sources/prickly-pear.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/prickly-pear.png",
