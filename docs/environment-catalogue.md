@@ -40,7 +40,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
-| 04. INTERIORS                                   | 8    | 92    | 8.7%     |
+| 04. INTERIORS                                   | 12   | 92    | 13.0%    |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
@@ -294,10 +294,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Meeting room shell — `04-interiors/meeting-room-shell.glb` — Conference room module
 - [x] Classroom shell — `04-interiors/classroom-shell.glb` — School classroom module
 - [x] Hospital room shell — `04-interiors/hospital-room-shell.glb` — Patient room module
-- [ ] Laboratory shell — `04-interiors/laboratory-shell.glb` — Laboratory room module with worktop footprint
-- [ ] Storage room shell — `04-interiors/storage-room-shell.glb` — Small storage room module
-- [ ] Basement shell — `04-interiors/basement-shell.glb` — Concrete basement room module
-- [ ] Attic shell — `04-interiors/attic-shell.glb` — Sloped-roof attic room module
+- [x] Laboratory shell — `04-interiors/laboratory-shell.glb` — Laboratory room module with worktop footprint
+- [x] Storage room shell — `04-interiors/storage-room-shell.glb` — Small storage room module
+- [x] Basement shell — `04-interiors/basement-shell.glb` — Concrete basement room module
+- [x] Attic shell — `04-interiors/attic-shell.glb` — Sloped-roof attic room module
 - [ ] Bunker room shell — `04-interiors/bunker-room-shell.glb` — Reinforced interior bunker room module
 - [ ] Server room shell — `04-interiors/server-room-shell.glb` — Raised-floor server room module
 - [ ] Security room shell — `04-interiors/security-room-shell.glb` — Guard and monitoring room module

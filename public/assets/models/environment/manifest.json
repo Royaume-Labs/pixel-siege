@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 198,
+  "completed": 202,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 8,
+      "done": 12,
       "total": 92
     },
     {
@@ -2376,7 +2376,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/laboratory-shell.glb",
       "source": "04-interiors/sources/laboratory-shell.bbmodel",
       "preview": "previews/04-interiors/laboratory-shell.png",
@@ -2388,7 +2388,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/storage-room-shell.glb",
       "source": "04-interiors/sources/storage-room-shell.bbmodel",
       "preview": "previews/04-interiors/storage-room-shell.png",
@@ -2400,7 +2400,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/basement-shell.glb",
       "source": "04-interiors/sources/basement-shell.bbmodel",
       "preview": "previews/04-interiors/basement-shell.png",
@@ -2412,7 +2412,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/attic-shell.glb",
       "source": "04-interiors/sources/attic-shell.bbmodel",
       "preview": "previews/04-interiors/attic-shell.png",
