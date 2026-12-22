@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 226,
+  "completed": 230,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 36,
+      "done": 40,
       "total": 92
     },
     {
@@ -2712,7 +2712,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Interior architecture pieces",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/ceiling-fan.glb",
       "source": "04-interiors/sources/ceiling-fan.bbmodel",
       "preview": "previews/04-interiors/ceiling-fan.png",
@@ -2724,7 +2724,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Interior architecture pieces",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/recessed-ceiling-light.glb",
       "source": "04-interiors/sources/recessed-ceiling-light.bbmodel",
       "preview": "previews/04-interiors/recessed-ceiling-light.png",
@@ -2736,7 +2736,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Interior architecture pieces",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/wall-sconce.glb",
       "source": "04-interiors/sources/wall-sconce.bbmodel",
       "preview": "previews/04-interiors/wall-sconce.png",
@@ -2748,7 +2748,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Interior architecture pieces",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/skirting-board-segment.glb",
       "source": "04-interiors/sources/skirting-board-segment.bbmodel",
       "preview": "previews/04-interiors/skirting-board-segment.png",

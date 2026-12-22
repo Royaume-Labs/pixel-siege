@@ -40,7 +40,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
-| 04. INTERIORS                                   | 36   | 92    | 39.1%    |
+| 04. INTERIORS                                   | 40   | 92    | 43.5%    |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
@@ -328,10 +328,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Floor drain — `04-interiors/floor-drain.glb` — Metal floor drain fixture
 - [x] Wall vent grille — `04-interiors/wall-vent-grille.glb` — Ventilation grille wall fixture
 - [x] Exposed ductwork segment — `04-interiors/exposed-ductwork-segment.glb` — Ceiling ventilation duct segment
-- [ ] Ceiling fan — `04-interiors/ceiling-fan.glb` — Hanging industrial ceiling fan
-- [ ] Recessed ceiling light — `04-interiors/recessed-ceiling-light.glb` — Flush ceiling light fixture
-- [ ] Wall sconce — `04-interiors/wall-sconce.glb` — Wall-mounted interior light fixture
-- [ ] Skirting board segment — `04-interiors/skirting-board-segment.glb` — Wall base trim segment
+- [x] Ceiling fan — `04-interiors/ceiling-fan.glb` — Hanging industrial ceiling fan
+- [x] Recessed ceiling light — `04-interiors/recessed-ceiling-light.glb` — Flush ceiling light fixture
+- [x] Wall sconce — `04-interiors/wall-sconce.glb` — Wall-mounted interior light fixture
+- [x] Skirting board segment — `04-interiors/skirting-board-segment.glb` — Wall base trim segment
 - [ ] Interior door with frame — `04-interiors/interior-door-with-frame.glb` — Door leaf prefitted with frame
 - [ ] Fire door — `04-interiors/fire-door.glb` — Heavy fire-rated interior door
 
