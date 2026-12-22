@@ -110,13 +110,7 @@
     },
     {
       "material": "polymer",
-      "cubes": [
-        "grip_low",
-        "grip_mid",
-        "grip_top",
-        "pump_body",
-        "stock_comb"
-      ]
+      "cubes": ["grip_low", "grip_mid", "grip_top", "pump_body", "stock_comb"]
     },
     {
       "material": "rubber",
@@ -173,11 +167,7 @@
     "emissive": {
       "metallic": 0,
       "roughness": 0.4,
-      "emissive": [
-        0.95,
-        0.3,
-        0.14
-      ]
+      "emissive": [0.95, 0.3, 0.14]
     }
   }
 }

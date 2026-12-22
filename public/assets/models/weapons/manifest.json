@@ -333,12 +333,12 @@
       "slug": "bolt-action-rifle",
       "section": "D",
       "role": "Bolt-action rifle with high single-shot damage and a slow bolt cycle",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/bolt-action-rifle.glb",
       "source": "public/assets/models/weapons/sources/bolt-action-rifle.bbmodel",
       "textures": "public/assets/textures/weapons/bolt-action-rifle/bolt-action-rifle.png",
       "preview": "public/assets/models/weapons/previews/bolt-action-rifle.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10

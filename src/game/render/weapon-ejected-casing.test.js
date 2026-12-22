@@ -90,6 +90,14 @@ const WEAPONS = [
     sourceClips: ['fire'],
     scale: 0.05,
   },
+  {
+    slug: 'bolt-action-rifle',
+    receiver: 'receiver_body',
+    glb: 'public/assets/models/weapons/bolt-action-rifle.glb',
+    glbClips: ['fp_fire', 'tp_fire'],
+    sourceClips: ['fire'],
+    scale: 0.05,
+  },
 ]
 
 function readGlb(path) {

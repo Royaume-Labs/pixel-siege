@@ -489,7 +489,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Detachable magazine animation (remove, grab, insert) verified
 - [ ] **14. Bolt-action rifle** — `bolt-action-rifle` — Bolt-action rifle with high single-shot damage and a slow bolt cycle
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (98 cubes), 5 atlases, materials (blued steel, walnut wood, black polymer, rubber, brass, amber emissive sights), classic bolt-action rifle with a walnut full stock and handguard, blued receiver with a weaver rail, tangent rear sight and hooded front sight, bolt with locking lug, shroud and bent bolt handle, internal box magazine with a brass round, trigger guard and flag safety, cartridge trap and sling swivels; bolt handle lifted and the bolt pulled back, pushed forward and locked down on the reload, fire, equip and inspect clips, box magazine removed and reseated on the reload clip, ejected brass casing on the fire clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created
