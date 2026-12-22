@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync, existsSync } from 'node:fs'
-import { ASSET_IDS } from './asset-registry.js'
+import { ASSET_IDS, ASSET_PATHS } from './asset-registry.js'
 
 const SLUG = 'belt-fed-machine-gun'
 const GLB_PATH = `public/assets/models/weapons/${SLUG}.glb`
@@ -16,12 +16,15 @@ function readGlbJson(path) {
 }
 
 describe('belt-fed machine gun weapon asset', () => {
-  it('exposes a dedicated asset identifier', () => {
+  it('exposes a dedicated asset identifier and path', () => {
     expect(ASSET_IDS.WEAPON_BELT_FED_MACHINE_GUN).toBe(
       'WEAPON_BELT_FED_MACHINE_GUN',
     )
     expect(ASSET_IDS.WEAPON_HIGH_RATE_MACHINE_GUN).not.toBe(
       ASSET_IDS.WEAPON_BELT_FED_MACHINE_GUN,
+    )
+    expect(ASSET_PATHS[ASSET_IDS.WEAPON_BELT_FED_MACHINE_GUN]).toBe(
+      'models/weapons/belt-fed-machine-gun.glb',
     )
   })
 

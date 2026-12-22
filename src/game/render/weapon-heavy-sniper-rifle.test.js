@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync, existsSync } from 'node:fs'
-import { ASSET_IDS } from './asset-registry.js'
+import { ASSET_IDS, ASSET_PATHS } from './asset-registry.js'
 
 const SLUG = 'heavy-sniper-rifle'
 const GLB_PATH = `public/assets/models/weapons/${SLUG}.glb`
@@ -16,7 +16,7 @@ function readGlbJson(path) {
 }
 
 describe('heavy sniper rifle weapon asset', () => {
-  it('exposes a dedicated asset identifier', () => {
+  it('exposes a dedicated asset identifier and path', () => {
     expect(ASSET_IDS.WEAPON_HEAVY_SNIPER_RIFLE).toBe(
       'WEAPON_HEAVY_SNIPER_RIFLE',
     )
@@ -24,6 +24,9 @@ describe('heavy sniper rifle weapon asset', () => {
       ASSET_IDS.WEAPON_HEAVY_SNIPER_RIFLE,
     )
     expect(Object.isFrozen(ASSET_IDS)).toBe(true)
+    expect(ASSET_PATHS[ASSET_IDS.WEAPON_HEAVY_SNIPER_RIFLE]).toBe(
+      'models/weapons/heavy-sniper-rifle.glb',
+    )
   })
 
   it('keeps the editable Blockbench source and the five rarity atlases', () => {

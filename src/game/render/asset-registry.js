@@ -105,6 +105,9 @@ export const ASSET_PATHS = Object.freeze({
     'models/weapons/high-capacity-machine-gun.glb',
   [ASSET_IDS.WEAPON_HIGH_RATE_MACHINE_GUN]:
     'models/weapons/high-rate-machine-gun.glb',
+  [ASSET_IDS.WEAPON_BELT_FED_MACHINE_GUN]:
+    'models/weapons/belt-fed-machine-gun.glb',
+  [ASSET_IDS.WEAPON_HEAVY_MACHINE_GUN]: 'models/weapons/heavy-machine-gun.glb',
   [ASSET_IDS.WEAPON_SUPPRESSED_MACHINE_GUN]:
     'models/weapons/suppressed-machine-gun.glb',
   [ASSET_IDS.WEAPON_SHOTGUN]: 'models/weapons/shotgun.glb',
@@ -118,6 +121,8 @@ export const ASSET_PATHS = Object.freeze({
   [ASSET_IDS.WEAPON_BOLT_ACTION_RIFLE]: 'models/weapons/bolt-action-rifle.glb',
   [ASSET_IDS.WEAPON_ANTI_MATERIEL_RIFLE]:
     'models/weapons/anti-materiel-rifle.glb',
+  [ASSET_IDS.WEAPON_HEAVY_SNIPER_RIFLE]:
+    'models/weapons/heavy-sniper-rifle.glb',
   [ASSET_IDS.WEAPON_SEMI_AUTOMATIC_PISTOL]:
     'models/weapons/semi-automatic-pistol.glb',
   [ASSET_IDS.WEAPON_COMPACT_PISTOL]: 'models/weapons/compact-pistol.glb',
