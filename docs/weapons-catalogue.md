@@ -921,7 +921,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Sauce liquid materials, projectile colours and impacts verified
   - [ ] System extensible to new sauces without redoing the weapon model
 - [ ] **48. Ketchup launcher** — `ketchup-launcher` — Ketchup launcher with its own model, sharing the sauce liquid and impact resources
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (108 cubes, 15 groups), 5 atlases 128x128 (ketchup-red enameled receiver and shroud, tomato-red squeeze-bottle hopper with a cream label band and stripes, brass nozzle tube, flared cap-bell muzzle with ketchup drips, walnut cheek comb, steel fittings, amber emissive pressure-gauge needle and sight dots), materials rules, ketchup bottle hopper (magazine group) removed and reseated on the reload clip, piston bolt and squeeze charging handle cycled on fire, reload, inspect and equip clips, brass sauce capsule ejected on the fire clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, 256 preview, asset id and tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created

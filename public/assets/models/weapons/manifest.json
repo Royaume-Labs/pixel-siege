@@ -911,12 +911,12 @@
       "slug": "ketchup-launcher",
       "section": "J",
       "role": "Ketchup launcher with its own model, sharing the sauce liquid and impact resources",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/ketchup-launcher.glb",
       "source": "public/assets/models/weapons/sources/ketchup-launcher.bbmodel",
       "textures": "public/assets/textures/weapons/ketchup-launcher/ketchup-launcher.png",
       "preview": "public/assets/models/weapons/previews/ketchup-launcher.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 11

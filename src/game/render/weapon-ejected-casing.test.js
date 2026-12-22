@@ -243,8 +243,10 @@ const WEAPONS = [
     scale: 0.05,
   },
   {
-    slug: 'sauce-launcher',
+    slug: 'ketchup-launcher',
     receiver: 'receiver_body',
+    glb: 'public/assets/models/weapons/ketchup-launcher.glb',
+    slug: 'sauce-launcher',
     glb: 'public/assets/models/weapons/sauce-launcher.glb',
     glbClips: ['fp_fire', 'tp_fire'],
     sourceClips: ['fire'],
