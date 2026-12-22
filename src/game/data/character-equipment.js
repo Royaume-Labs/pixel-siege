@@ -161,6 +161,31 @@ export const CHARACTER_EQUIPMENT = deepFreeze([
       'gas-mask',
     ],
   },
+  {
+    id: 'military-cap',
+    assetId: 'CHARACTER_MILITARY_CAP',
+    slot: CHARACTER_SLOT_IDS.HEAD,
+    attachPoint: 'attach_head',
+    model: 'models/character/military-cap.glb',
+    materials: [
+      'cap_olive',
+      'band_olive',
+      'visor_dark',
+      'strap_webbing',
+      'metal_steel',
+      'badge_brass',
+    ],
+    variants: [],
+    conflictsWith: [
+      'balaclava',
+      'military-helmet',
+      'tactical-helmet',
+      'tactical-goggles',
+      'tactical-headset',
+      'night-vision-goggles',
+      'gas-mask',
+    ],
+  },
 ])
 
 const EQUIPMENT_BY_ID = new Map(

@@ -398,4 +398,75 @@ describe('character equipment catalogue', () => {
       'equipment "tactical-helmet" conflicts with equipped equipment "gas-mask"',
     ])
   })
+  it('registers the military cap in the head slot on the head mount', () => {
+    const cap = getCharacterEquipment('military-cap')
+
+    expect(cap).toMatchObject({
+      id: 'military-cap',
+      assetId: 'CHARACTER_MILITARY_CAP',
+      slot: 'head',
+      attachPoint: 'attach_head',
+      model: 'models/character/military-cap.glb',
+      materials: [
+        'cap_olive',
+        'band_olive',
+        'visor_dark',
+        'strap_webbing',
+        'metal_steel',
+        'badge_brass',
+      ],
+      variants: [],
+      conflictsWith: [
+        'balaclava',
+        'military-helmet',
+        'tactical-helmet',
+        'tactical-goggles',
+        'tactical-headset',
+        'night-vision-goggles',
+        'gas-mask',
+      ],
+    })
+    expect(Object.isFrozen(cap)).toBe(true)
+  })
+
+  it('wears the military cap with the face mask and the shemagh', () => {
+    expect(validateEquipmentLoadout({ head: 'military-cap' })).toEqual([])
+    expect(
+      validateEquipmentLoadout({
+        face: 'face-mask',
+        head: 'military-cap',
+        neck: 'shemagh',
+      }),
+    ).toEqual([])
+  })
+
+  it('keeps the military cap out of the helmets, the head gear and the cloth covers', () => {
+    for (const head of [
+      'military-helmet',
+      'tactical-helmet',
+      'tactical-goggles',
+      'tactical-headset',
+      'night-vision-goggles',
+    ]) {
+      expect(
+        validateEquipmentLoadout({ head: ['military-cap', head] }).length,
+      ).toBe(2)
+    }
+    expect(
+      validateEquipmentLoadout({
+        face: 'balaclava',
+        head: 'military-cap',
+      }),
+    ).toEqual([
+      'equipment "military-cap" conflicts with equipped equipment "balaclava"',
+    ])
+    expect(
+      validateEquipmentLoadout({
+        face: 'gas-mask',
+        head: 'military-cap',
+      }),
+    ).toEqual([
+      'equipment "military-cap" conflicts with equipped equipment "gas-mask"',
+    ])
+  })
 })

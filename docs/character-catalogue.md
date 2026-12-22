@@ -4,7 +4,7 @@ Canonical production checklist of the modular character system of Pixel Siege
 3D. It is mirrored in the GitHub character production issue and follows
 `docs/character-production-rules.md`.
 
-Progress: **8 / 86 assets and 0 / 53 animations produced**, 70 / 962 checklist items ticked.
+Progress: **9 / 86 assets and 0 / 53 animations produced**, 75 / 962 checklist items ticked.
 
 A top-level item is ticked only when every applicable sub-item is ticked. A
 non-applicable sub-item is marked `N/A` with a justification, never ticked.
@@ -85,6 +85,16 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 > military helmet, the goggles, the headset, the night vision goggles and the
 > gas mask); FPS/TPS verification stays open for the same runtime reason. See
 > `docs/character-tactical-helmet.md`.
+>
+> Status 2026-12-22: `military-cap` (section 3, slot `head`, mount
+> `attach_head`) delivered the same day: peaked fabric field cap with a fitted
+> olive headband, a flared crown with a cloth-covered button, a stepped dark
+> peak, a chin strap on steel buttons, four steel crown eyelets, a rear buckle
+> and a brass front badge; Blockbench source (33 cubes, 6 materials, 396
+> triangles), `.glb`, six textures, preview and slot registration
+> (`conflictsWith` the balaclava, the helmets, the goggles, the headset, the
+> night vision goggles and the gas mask); FPS/TPS verification stays open for
+> the same runtime reason. See `docs/character-military-cap.md`.
 
 ### 1. Character foundation
 
@@ -196,11 +206,11 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
   - [x] Compatibility with the base head and face elements verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Military cap** — `military-cap`
-  - [ ] Blockbench model created and editable source saved (`military-cap.bbmodel`)
-  - [ ] Geometry and art direction verified
-  - [ ] Textures created, UVs checked, materials applied
-  - [ ] Pivot and attachment point configured on the head bone
-  - [ ] Compatibility with the base head verified (no clipping)
+  - [x] Blockbench model created and editable source saved (`military-cap.bbmodel`)
+  - [x] Geometry and art direction verified
+  - [x] Textures created, UVs checked, materials applied
+  - [x] Pivot and attachment point configured on the head bone
+  - [x] Compatibility with the base head verified (no clipping)
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Beanie** — `beanie`
   - [ ] Blockbench model created and editable source saved (`beanie.bbmodel`)
