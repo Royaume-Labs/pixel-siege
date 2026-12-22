@@ -36,7 +36,7 @@ export function Vitals({ health, shield, abilities }) {
 }
 
 function getShieldText({ active, cooldown }) {
-  if (active) return 'BOUCLIER ACTIF'
-  if (cooldown > 0) return `BOUCLIER ${cooldown.toFixed(1)}s`
-  return 'BOUCLIER PRÊT'
+  if (active) return 'ACTIF'
+  if (cooldown > 0) return `${cooldown.toFixed(1)}s`
+  return 'PRÊT'
 }

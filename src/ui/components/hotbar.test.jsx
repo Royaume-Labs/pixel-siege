@@ -38,12 +38,13 @@ describe('Hotbar', () => {
     expect(slots[2].style.getPropertyValue('--rarity-color')).toBe('')
   })
 
-  it('keeps nine slots and marks the empty ones', () => {
+  it('keeps two weapon slots and one separate melee slot', () => {
     const slots = renderSlots(0)
 
-    expect(slots).toHaveLength(9)
+    expect(slots).toHaveLength(3)
+    expect(slots[2].classList.contains('hotbar-slot--melee')).toBe(true)
     expect(
       rendered.container.querySelectorAll('.hotbar-slot--empty'),
-    ).toHaveLength(9 - ITEMS.length)
+    ).toHaveLength(3 - ITEMS.length)
   })
 })

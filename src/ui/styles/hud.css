@@ -253,7 +253,7 @@
   position: absolute;
   left: calc(16 * var(--hud-unit));
   bottom: calc(18 * var(--hud-unit));
-  width: calc(290 * var(--hud-unit));
+  width: calc(320 * var(--hud-unit));
   display: flex;
   flex-direction: column;
   gap: calc(9 * var(--hud-unit));
@@ -298,17 +298,14 @@
 }
 
 .vital-row__text {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  flex: none;
+  width: calc(84 * var(--hud-unit));
+  padding: calc(2 * var(--hud-unit)) 0;
+  background: var(--color-hud-panel);
+  border: calc(2 * var(--hud-unit)) solid var(--color-hud-border);
+  text-align: center;
   font-size: calc(17 * var(--hud-unit));
   color: #fff;
-  text-shadow:
-    0 0 3px #000,
-    0 calc(2 * var(--hud-unit)) 0 #000;
 }
 
 .vital-row--high {
@@ -399,9 +396,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: calc(56 * var(--hud-unit));
-  height: calc(52 * var(--hud-unit));
+  width: calc(92 * var(--hud-unit));
+  height: calc(56 * var(--hud-unit));
   border-bottom: calc(6 * var(--hud-unit)) solid var(--rarity-color);
+}
+
+/* The melee slot stands apart from the two weapon slots. */
+.hotbar-slot--melee {
+  margin-left: calc(14 * var(--hud-unit));
 }
 
 .hotbar-slot--empty {
@@ -410,14 +412,13 @@
 }
 
 .hotbar-slot--active {
-  transform: translateY(calc(-8 * var(--hud-unit)));
   border-color: var(--color-hud-yellow);
   border-bottom-color: var(--rarity-color);
   background: #241b47;
 }
 
 .hotbar-slot__icon {
-  width: calc(44 * var(--hud-unit));
+  width: calc(60 * var(--hud-unit));
 }
 
 .hotbar-slot__key {

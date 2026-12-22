@@ -1,8 +1,6 @@
 const COMMON = { name: 'COMMUN', color: '#cfc7e6' }
-const UNCOMMON = { name: 'PEU COMMUN', color: '#5bf08a' }
 const RARE = { name: 'RARE', color: '#5aa9ff' }
 const EPIC = { name: 'ÉPIQUE', color: '#c07dff' }
-const LEGENDARY = { name: 'LÉGENDAIRE', color: '#ffb347' }
 
 /**
  * Placeholder HUD snapshot shown until the game-facing HUD bridge publishes
@@ -33,24 +31,8 @@ export const HUD_PLACEHOLDER_SNAPSHOT = Object.freeze({
     { key: 'ESPACE', label: '×2 SUPER SAUT', cooldown: 0 },
   ],
   weapons: {
-    activeSlot: 2,
+    activeSlot: 0,
     items: [
-      {
-        name: 'PIOCHE-9',
-        type: 'PISTOLET',
-        icon: 'pistol',
-        rarity: COMMON,
-        magazine: 12,
-        reserve: 60,
-      },
-      {
-        name: 'GUÊPE',
-        type: 'MITRAILLETTE',
-        icon: 'smg',
-        rarity: UNCOMMON,
-        magazine: 30,
-        reserve: 90,
-      },
       {
         name: 'PULSE-R',
         type: "FUSIL D'ASSAUT",
@@ -67,14 +49,7 @@ export const HUD_PLACEHOLDER_SNAPSHOT = Object.freeze({
         magazine: 6,
         reserve: 18,
       },
-      {
-        name: 'LONGUE-VUE',
-        type: 'FUSIL DE PRÉCISION',
-        icon: 'sniper',
-        rarity: LEGENDARY,
-        magazine: 5,
-        reserve: 15,
-      },
+      { name: 'TRANCHOIR', type: 'MÊLÉE', icon: 'knife', rarity: COMMON },
     ],
   },
   minimap: {

@@ -8,9 +8,9 @@ import { formatAmmo } from '../screens/hud-format.js'
  *   name: string,
  *   type: string,
  *   rarity: { name: string, color: string },
- *   magazine: number,
- *   reserve: number,
- * }} props
+ *   magazine?: number,
+ *   reserve?: number,
+ * }} props Melee weapons have no `magazine`: the counter is hidden.
  */
 export function WeaponPanel({ name, type, rarity, magazine, reserve }) {
   return (
@@ -19,9 +19,11 @@ export function WeaponPanel({ name, type, rarity, magazine, reserve }) {
       <span className="weapon-panel__rarity" style={{ color: rarity.color }}>
         {rarity.name} · {type}
       </span>
-      <span className="weapon-panel__ammo">
-        {formatAmmo(magazine, reserve)}
-      </span>
+      {magazine !== undefined && (
+        <span className="weapon-panel__ammo">
+          {formatAmmo(magazine, reserve)}
+        </span>
+      )}
     </section>
   )
 }

@@ -2,7 +2,7 @@ import { toPercent } from '../screens/hud-format.js'
 import { PixelIcon } from './pixel-icon.jsx'
 
 /**
- * One segmented gauge: icon, bar filled to current / max and a centred text.
+ * One segmented gauge: icon, bar filled to current / max and its text beside it.
  *
  * @param {{
  *   icon: string,
@@ -29,8 +29,8 @@ export function VitalRow({ icon, label, tone, text, current, max }) {
           className="vital-row__fill"
           style={{ width: `${toPercent(current, max)}%` }}
         />
-        <span className="vital-row__text">{text}</span>
       </div>
+      <span className="vital-row__text">{text}</span>
     </div>
   )
 }

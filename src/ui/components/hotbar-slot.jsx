@@ -7,11 +7,13 @@ import { PixelIcon } from './pixel-icon.jsx'
  *   slotNumber: number,
  *   item: { name: string, icon: string, rarity: { color: string } } | null,
  *   active: boolean,
+ *   melee: boolean,
  * }} props
  */
-export function HotbarSlot({ slotNumber, item, active }) {
+export function HotbarSlot({ slotNumber, item, active, melee }) {
   const classNames = ['hotbar-slot']
   if (active) classNames.push('hotbar-slot--active')
+  if (melee) classNames.push('hotbar-slot--melee')
   if (!item) classNames.push('hotbar-slot--empty')
 
   return (

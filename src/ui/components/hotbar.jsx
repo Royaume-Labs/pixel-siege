@@ -1,15 +1,16 @@
 import { HotbarSlot } from './hotbar-slot.jsx'
 
-export const HOTBAR_SLOT_COUNT = 9
+// Two weapons of any kind, then one melee slot.
+export const HOTBAR_SLOT_COUNT = 3
 
 /**
- * Nine numbered weapon slots along the bottom centre, matching the 1 to 9
- * keys. Empty slots are still drawn so the layout stays fixed.
+ * The loadout along the bottom centre: two weapon slots and one melee slot.
+ * Empty slots are still drawn so the layout stays fixed.
  *
  * @param {{
- *   items: { name: string, icon: string, rarity: { color: string } }[],
+ *   items: ({ name: string, icon: string, rarity: { color: string } } | null)[],
  *   activeSlot: number,
- * }} props `items[i]` fills slot `i + 1`; missing entries are empty slots.
+ * }} props `items[i]` fills slot `i + 1`; the last slot is the melee one.
  */
 export function Hotbar({ items, activeSlot }) {
   return (
@@ -20,6 +21,7 @@ export function Hotbar({ items, activeSlot }) {
           slotNumber={index + 1}
           item={items[index] ?? null}
           active={index === activeSlot}
+          melee={index === HOTBAR_SLOT_COUNT - 1}
         />
       ))}
     </ol>
