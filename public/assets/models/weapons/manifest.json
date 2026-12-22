@@ -775,12 +775,12 @@
       "slug": "toilet-paper-roller",
       "section": "J",
       "role": "Winding roller that wraps paper strips around the target",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/toilet-paper-roller.glb",
       "source": "public/assets/models/weapons/sources/toilet-paper-roller.bbmodel",
       "textures": "public/assets/textures/weapons/toilet-paper-roller/toilet-paper-roller.png",
       "preview": "public/assets/models/weapons/previews/toilet-paper-roller.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 13
@@ -792,12 +792,12 @@
       "slug": "fly-swatter",
       "section": "J",
       "role": "Melee fly swatter with a comedic swing",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/fly-swatter.glb",
       "source": "public/assets/models/weapons/sources/fly-swatter.bbmodel",
       "textures": "public/assets/textures/weapons/fly-swatter/fly-swatter.png",
       "preview": "public/assets/models/weapons/previews/fly-swatter.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 9
