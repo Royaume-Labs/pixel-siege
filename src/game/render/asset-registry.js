@@ -65,6 +65,8 @@ export const ASSET_IDS = Object.freeze({
   WEAPON_PROPULSION_CANNON: 'WEAPON_PROPULSION_CANNON',
   WEAPON_DISCO_RAY: 'WEAPON_DISCO_RAY',
   WEAPON_SNOWBALL_LAUNCHER: 'WEAPON_SNOWBALL_LAUNCHER',
+  WEAPON_FLY_SWATTER: 'WEAPON_FLY_SWATTER',
+  WEAPON_BUBBLE_GUN: 'WEAPON_BUBBLE_GUN',
   ENVIRONMENT_CRATE: 'ENVIRONMENT_CRATE',
   ENVIRONMENT_BARREL: 'ENVIRONMENT_BARREL',
 })
@@ -152,6 +154,8 @@ export const ASSET_PATHS = Object.freeze({
   [ASSET_IDS.WEAPON_PROPULSION_CANNON]: 'models/weapons/propulsion-cannon.glb',
   [ASSET_IDS.WEAPON_DISCO_RAY]: 'models/weapons/disco-ray.glb',
   [ASSET_IDS.WEAPON_SNOWBALL_LAUNCHER]: 'models/weapons/snowball-launcher.glb',
+  [ASSET_IDS.WEAPON_FLY_SWATTER]: 'models/weapons/fly-swatter.glb',
+  [ASSET_IDS.WEAPON_BUBBLE_GUN]: 'models/weapons/bubble-gun.glb',
 })
 
 /**
