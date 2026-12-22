@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2807,
-  "completed": 90,
+  "completed": 91,
   "categories": [
     {
       "code": "01",
@@ -15,7 +15,7 @@
       "code": "02",
       "name": "BUILDINGS — RESIDENTIAL & CIVIC",
       "directory": "02-buildings-residential-civic",
-      "done": 8,
+      "done": 9,
       "total": 51
     },
     {
@@ -1191,7 +1191,7 @@
       "category": "BUILDINGS — RESIDENTIAL & CIVIC",
       "categoryCode": "02",
       "subcategory": "Residential",
-      "status": "todo",
+      "status": "done",
       "model": "02-buildings-residential-civic/greenhouse.glb",
       "source": "02-buildings-residential-civic/sources/greenhouse.bbmodel",
       "preview": "previews/02-buildings-residential-civic/greenhouse.png",
