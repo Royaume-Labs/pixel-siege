@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 526,
+  "completed": 530,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 64,
+      "done": 68,
       "total": 154
     },
     {
@@ -6360,7 +6360,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/armoured-cash-truck.glb",
       "source": "10-vehicles-civilian/sources/armoured-cash-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/armoured-cash-truck.png",
@@ -6372,7 +6372,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/prison-transport-bus.glb",
       "source": "10-vehicles-civilian/sources/prison-transport-bus.bbmodel",
       "preview": "previews/10-vehicles-civilian/prison-transport-bus.png",
@@ -6384,7 +6384,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/police-van.glb",
       "source": "10-vehicles-civilian/sources/police-van.bbmodel",
       "preview": "previews/10-vehicles-civilian/police-van.png",
@@ -6396,7 +6396,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/police-motorcycle.glb",
       "source": "10-vehicles-civilian/sources/police-motorcycle.bbmodel",
       "preview": "previews/10-vehicles-civilian/police-motorcycle.png",

@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 64   | 154   | 41.6%    |
+| 10. VEHICLES — CIVILIAN                         | 68   | 154   | 44.2%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -740,10 +740,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Cement truck chassis — `10-vehicles-civilian/cement-truck-chassis.glb` — heavy construction truck
 - [x] Crane truck — `10-vehicles-civilian/crane-truck.glb` — truck with folding boom
 - [x] Fuel delivery truck — `10-vehicles-civilian/fuel-delivery-truck.glb` — civilian fuel tanker
-- [ ] Armoured cash truck — `10-vehicles-civilian/armoured-cash-truck.glb` — security transport van
-- [ ] Prison transport bus — `10-vehicles-civilian/prison-transport-bus.glb` — barred transport bus
-- [ ] Police van — `10-vehicles-civilian/police-van.glb` — riot and transport van
-- [ ] Police motorcycle — `10-vehicles-civilian/police-motorcycle.glb` — patrol bike
+- [x] Armoured cash truck — `10-vehicles-civilian/armoured-cash-truck.glb` — security transport van
+- [x] Prison transport bus — `10-vehicles-civilian/prison-transport-bus.glb` — barred transport bus
+- [x] Police van — `10-vehicles-civilian/police-van.glb` — riot and transport van
+- [x] Police motorcycle — `10-vehicles-civilian/police-motorcycle.glb` — patrol bike
 - [ ] Unmarked police car — `10-vehicles-civilian/unmarked-police-car.glb` — plain-clothes sedan
 - [ ] SWAT truck — `10-vehicles-civilian/swat-truck.glb` — tactical armoured truck (no weapons)
 - [ ] Sheriff SUV — `10-vehicles-civilian/sheriff-suv.glb` — rural patrol vehicle
