@@ -38,7 +38,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | Category                                        | Done | Total | Progress |
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
-| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 39   | 51    | 76.5%    |
+| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 40   | 51    | 78.4%    |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 0    | 51    | 0.0%     |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
@@ -207,7 +207,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Police station — `02-buildings-residential-civic/police-station.glb` — Local police station building
 - [x] Fire station — `02-buildings-residential-civic/fire-station.glb` — Fire station with engine bay doors
 - [x] Library — `02-buildings-residential-civic/library.glb` — Public library building for town centres
-- [ ] Post office — `02-buildings-residential-civic/post-office.glb` — Small postal office with service windows
+- [x] Post office — `02-buildings-residential-civic/post-office.glb` — Small postal office with service windows
 - [ ] Cinema — `02-buildings-residential-civic/cinema.glb` — Cinema building with marquee front
 - [ ] Museum — `02-buildings-residential-civic/museum.glb` — Neoclassical museum building for plazas
 - [ ] Service station — `02-buildings-residential-civic/service-station.glb` — Roadside fuel station with canopy
