@@ -34,7 +34,7 @@ the tracking issue shows it next to the preview, the name and the status.
 
 | Category                               | Done | Total | Progress |
 | -------------------------------------- | ---- | ----- | -------- |
-| 01. MODULAR ARCHITECTURE               | 36   | 66    | 54.5%    |
+| 01. MODULAR ARCHITECTURE               | 40   | 66    | 60.6%    |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 51    | 0.0%     |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 51    | 0.0%     |
 | 04. INTERIORS                          | 0    | 42    | 0.0%     |
@@ -106,10 +106,10 @@ the tracking issue shows it next to the preview, the name and the status.
 - [x] Pitched roof section — `01-modular-architecture/pitched-roof-section.glb` — Mid-slope roof tile for house kits
 - [x] Pitched roof ridge piece — `01-modular-architecture/pitched-roof-ridge-piece.glb` — Ridge cap joining two roof slopes
 - [x] Pitched roof eave piece — `01-modular-architecture/pitched-roof-eave-piece.glb` — Lower roof edge piece with gutter line
-- [ ] Pitched roof gable end — `01-modular-architecture/pitched-roof-gable-end.glb` — Triangular gable wall closing a roof end
-- [ ] Corrugated roof panel — `01-modular-architecture/corrugated-roof-panel.glb` — Corrugated metal sheet roof tile
-- [ ] Industrial sawtooth roof — `01-modular-architecture/industrial-sawtooth-roof.glb` — Sawtooth factory roof segment
-- [ ] Skylight roof panel — `01-modular-architecture/skylight-roof-panel.glb` — Roof panel with a glazed skylight
+- [x] Pitched roof gable end — `01-modular-architecture/pitched-roof-gable-end.glb` — Triangular gable wall closing a roof end
+- [x] Corrugated roof panel — `01-modular-architecture/corrugated-roof-panel.glb` — Corrugated metal sheet roof tile
+- [x] Industrial sawtooth roof — `01-modular-architecture/industrial-sawtooth-roof.glb` — Sawtooth factory roof segment
+- [x] Skylight roof panel — `01-modular-architecture/skylight-roof-panel.glb` — Roof panel with a glazed skylight
 - [ ] Roof access hatch — `01-modular-architecture/roof-access-hatch.glb` — Hatch giving access to flat rooftops
 - [ ] Suspended ceiling tile — `01-modular-architecture/suspended-ceiling-tile.glb` — Dropped interior ceiling tile
 - [ ] Exposed ceiling beam — `01-modular-architecture/exposed-ceiling-beam.glb` — Structural ceiling beam segment
