@@ -202,3 +202,45 @@ Third per-weapon cleanup of the `coplanar_overlap` findings, on `belt-fed-machin
 - Ammo box and belt: `ammo_box_rib_rear` moved back to z 0.29..0.41 (0.05 u behind the trigger guard face), `ammo_box_latch_front` y -1.30..-1.06 and z -2.13..-2.00, `ammo_box_canvas_flap` x -0.86..-0.64, y -1.02..-0.88, `ammo_box_feed_slot` y -1.06..-0.90, the five `belt_link_*` narrowed to x -0.87..-0.71 and 0.04 thick (y top 0.04 under the round top).
 
 Result on the offline port: 85 -> 0 flagged pairs (0 `proud`, 0 `flush`, 0 `buried`). Re-export: 0 IK warning, 24 clips, 1908 triangles; preview re-rendered (6.7% coverage). `weapon-belt-fed-machine-gun.test.js` gained a regression test replaying the same rule on the source and expecting no visible pair (5 tests). `check_model` / `analyze_animation` themselves were not run on this pass (MCP session held by another slot) and nothing was verified in game.
+
+## Z-fighting manual pass — `sticky-bomb` (22/12/2026, slot 24)
+
+Fourth per-weapon cleanup of the `coplanar_overlap` findings, on `sticky-bomb` (66
+coplanar findings in the audit, 20 of them `proud`). The shared Blockbench MCP session was
+held by another slot, so the pairs were recomputed offline with the same port of the MCP
+`findZFighting` rule (same-direction faces, plane gap <= 0.02 u, overlap area >= 0.004 u2,
+one finding per cube pair): 60 pairs, 20 `proud` / 34 `flush` / 6 `buried` (the `proud`
+count matching the audit). Only the source `sticky-bomb.bbmodel` was edited by hand; the
+rigged `.bbmodel`, the `.glb` and the 256 preview were re-exported from it.
+
+- Goo sphere stack (7 spheres, each a core plus x/y cross slabs): the core and the two
+  slabs shared every face. Kept the y slab as the deepest layer, inset the x slab by
+  0.03 u at both z ends and the core by 0.06 u, and shrank the core cross by 0.06 u so it
+  is buried inside the slabs. The two end spheres (`goo_sphere_3_*` and
+  `goo_sphere_-3_*`) were narrowed to 0.25 / 0.37 and cut to z 0.42..0.66 (mirrored
+  -0.66..-0.42) so they clear the fuze collar and the neck ferrule.
+- Drips and top blob: side drips shortened to z 0..0.09, top blob moved to z -0.30..-0.14
+  so they no longer share the sphere faces (and the fuze base y face).
+- Label band ring re-cut to z 0.12..0.40 (was 0.16..0.36) so it clears `fuze_base_y` and
+  `goo_drip_back`.
+- Handle cross: core ±0.24, slabs ±0.36 × ±0.16 with butt joints (`handle_slab_y` z
+  0.75..1.45), `handle_neck_core` ±0.30, `handle_neck_x` ±0.40 × ±0.20 (z 0.60..0.70),
+  `handle_neck_y` ±0.20 × ±0.40 (z 0.63..0.78), rings ±0.40 × ±0.28 with the y ring
+  extended 0.04 u on each z side, `handle_butt_core` z 1.54..1.72, `handle_butt_x` z
+  1.58..1.66, `handle_butt_y` z 1.62..1.69.
+- Fuze: `fuze_base_y` moved to y 0.68..0.73 (was 0.62..0.74), `fuze_head_y` to y
+  0.82..0.90 (was 0.78..0.92), `fuze_band_back` pulled in to z 0.24..0.27.
+- Safety lever: `lever_hinge` x ±0.22 and z 0.16..0.34, `lever_arm_top` z 0.30..0.56,
+  `lever_arm_mid` y 0.74..0.90, `lever_arm_low` y 0.57..0.70 / z 0.47..0.56, `lever_rib`
+  y 0.96..1.03 and x ±0.16; the arm and tab joints are separated by at least 0.03 u.
+- Pull pin: `pin_shaft` y 0.79..0.85 and x -0.34..0.60, `pin_head` z ±0.075 and x
+  0.59..0.66.
+- Base cap: `base_cap_core` ±0.22, `base_cap_x` z 1.735..1.765 and `base_cap_y` z
+  1.70..1.79 so the two cap arms no longer share a z plane.
+
+Result on the offline port: 60 -> 10 coplanar pairs (all `buried`), 0 `proud`, 0 `flush`.
+Re-export: 0 IK warning, 24 clips, 996 triangles; rigged bbmodel re-exported; preview
+re-rendered (32.0% coverage, silhouette bounding box unchanged). `weapon-sticky-bomb.test.js`
+gained a regression test replaying the same rule on the source and expecting no visible
+pair (4 -> 5 tests). `check_model` / `analyze_animation` themselves were not run on this
+pass (MCP session busy) and nothing was verified in game.
