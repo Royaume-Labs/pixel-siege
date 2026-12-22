@@ -673,12 +673,12 @@
       "slug": "flashbang",
       "section": "I",
       "role": "Thrown flashbang that blinds enemies near the impact",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/flashbang.glb",
       "source": "public/assets/models/weapons/sources/flashbang.bbmodel",
       "textures": "public/assets/textures/weapons/flashbang/flashbang.png",
       "preview": "public/assets/models/weapons/previews/flashbang.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
