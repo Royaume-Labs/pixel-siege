@@ -244,3 +244,79 @@ re-rendered (32.0% coverage, silhouette bounding box unchanged). `weapon-sticky-
 gained a regression test replaying the same rule on the source and expecting no visible
 pair (4 -> 5 tests). `check_model` / `analyze_animation` themselves were not run on this
 pass (MCP session busy) and nothing was verified in game.
+
+## `analyze_animation` pass on the 55 rigged companions (22/12/2026, slot 0)
+
+The previous gap of this audit ("`analyze_animation` was not run") is now closed for the
+character-driven clips. A free Blockbench 5.2.4 instance was opened through the MCP,
+each `public/assets/models/weapons/sources/<slug>-rigged.bbmodel` was loaded with
+`Codecs.project.load` through `execute_script`, then the `analyze_animation` tool was
+called on its clips (10 samples on the 13 models audited on all 12 `tp_*` clips, 8
+samples on the 42 models audited on the 4 core clips). 321 clip runs in total, models
+left untouched, session closed at the end.
+
+Coverage: all 55 rigged companions, `tp_idle`, `tp_ads`, `tp_fire` and `tp_reload` for
+every weapon, plus `tp_run`, `tp_sprint`, `tp_crouch`, `tp_inspect`, `tp_equip`,
+`tp_unequip`, `tp_jump` and `tp_fall` for the 13 first weapons in catalogue order
+(`anti-materiel-rifle` … `confetti-cannon`). The `fp_*` clips and the exported `.glb`
+files were not analysed.
+
+| Clip         | Weapons | Length | Loop | Keyed bones | Keyframes (median) | Hand travel median (min–max) | Generic findings                                                      |
+| ------------ | ------: | -----: | ---- | ----------: | -----------------: | ---------------------------: | --------------------------------------------------------------------- |
+| `tp_idle`    |      55 |  2.0 s | loop |          36 |                246 |                  0 m (0–0 m) | `no_visible_motion`, `all_linear`, `stiff_limbs`, `too_few_keyframes` |
+| `tp_ads`     |      55 |  2.0 s | loop |          36 |                246 |         0.14 m (0.14–0.17 m) | `no_visible_motion`, `all_linear`, `stiff_limbs`, `too_few_keyframes` |
+| `tp_fire`    |      55 |  0.5 s | once |       36–41 |                377 |         0.05 m (0.02–0.13 m) | `no_visible_motion`, `all_linear`, `stiff_limbs`                      |
+| `tp_reload`  |      55 |  2.8 s | once |       38–44 |                566 |         0.06 m (0.02–0.15 m) | `no_visible_motion`, `all_linear`, `stiff_limbs`                      |
+| `tp_run`     |      13 |  0.8 s | loop |          36 |                138 |         0.02 m (0.01–0.03 m) | `no_visible_motion`, `all_linear`, `stiff_limbs`, `too_few_keyframes` |
+| `tp_sprint`  |      13 |  0.7 s | loop |          36 |                150 |         0.04 m (0.02–0.05 m) | `no_visible_motion`, `all_linear`, `stiff_limbs`, `too_few_keyframes` |
+| `tp_crouch`  |      13 |  2.0 s | loop |          36 |                246 |         0.04 m (0.01–0.06 m) | `no_visible_motion`, `all_linear`, `stiff_limbs`, `too_few_keyframes` |
+| `tp_inspect` |      13 |  2.4 s | once |       37–39 |                364 |         0.07 m (0.04–0.10 m) | `no_visible_motion`, `all_linear`, `stiff_limbs`                      |
+| `tp_equip`   |      13 |  0.6 s | once |       37–38 |                274 |         0.06 m (0.03–0.10 m) | `no_visible_motion`, `all_linear`, `stiff_limbs`                      |
+| `tp_unequip` |      13 |  0.5 s | once |       36–38 |                120 |         0.05 m (0.02–0.09 m) | `no_visible_motion`, `all_linear`, `stiff_limbs`                      |
+| `tp_jump`    |      12 |  0.6 s | once |          36 |                126 |         0.05 m (0.02–0.06 m) | `no_visible_motion`, `all_linear`, `stiff_limbs`                      |
+| `tp_fall`    |      12 |  0.6 s | once |          36 |                126 |         0.03 m (0.01–0.04 m) | `no_visible_motion`, `all_linear`, `stiff_limbs`                      |
+
+Hand travel is the `analyze_animation` `motion.hand_left` / `motion.hand_right` `travel`
+value (metres in this rig, since 1 model unit = 1 m: shoulder at 0.61 m, see
+`docs/character-base.md`), taken as the bigger of the two hands.
+
+What the four recurring findings mean:
+
+- `no_visible_motion` (321 / 321 clips): the tool compares the measured travel against a
+  0.5 **model unit** threshold. On this rig 1 unit = 1 m, so a perfectly visible 6–15 cm
+  hand movement reads as 0.06–0.15 and is flagged. In metres the measured travel above
+  is in the expected range for each state: 0 for the static high-ready hold (`tp_idle`),
+  14–17 cm for the shoulder shift into `tp_ads`, 2–15 cm of hand movement in `tp_fire`
+  and `tp_reload`. No clip measured zero travel outside `tp_idle`, so no animation is
+  frozen; the smallest are `semi-automatic-pistol` (`tp_reload` 2 cm, `tp_fire` 2 cm),
+  `shuriken` (`tp_reload` 3 cm) and `compact-pistol` / `pistol` (`tp_fire` 2 cm), the
+  biggest `rocket-launcher` (`tp_reload` 15 cm), `double-pistol` (`tp_reload` 14 cm),
+  `assault-rifle` (`tp_reload` 12 cm) and `magic-wand` (`tp_ads` 17 cm, `tp_fire` 13 cm).
+- `all_linear` (321 / 321): every keyframe of every weapon clip is linear — that is the
+  project rule (the exporter writes linear keys), so the tool's catmull-rom advice does
+  not apply here.
+- `stiff_limbs` (321 / 321): the heuristic only recognises two segments per limb
+  (`arm_upper_*` / `arm_lower_*`) and declares the arms unbendable. The rig actually
+  carries `shoulder_*` → `arm_upper_*` → `arm_lower_*` → `hand_*` → the five finger
+  chains (78 bones, `docs/character-rig.md`), and the clips key 36 to 44 bones each.
+- `too_few_keyframes` (134 / 321, always on the loop clips `tp_idle`, `tp_ads`,
+  `tp_crouch`, `tp_run`, `tp_sprint`): the finger bones hold a 2-key pose during the
+  cyclic body sway, which the tool lists per bone. It is a pose hold, not a cycle.
+
+Objective checks that did pass:
+
+- The orientation reported for all 55 companions is the same as the character rig:
+  model faces `-z`, own right `+x`, own left `-x`.
+- Every loop clip (`tp_idle`, `tp_ads`, `tp_crouch`, `tp_run`, `tp_sprint`) closes with a
+  `loop_gap` of exactly 0 on every tracked part across all 55 weapons.
+- Clip lengths are identical on all 55 weapons: `tp_idle` 2.0 s loop, `tp_ads` 2.0 s
+  loop, `tp_run` 0.8 s loop, `tp_sprint` 0.7 s loop, `tp_crouch` 2.0 s loop, `tp_fire`
+  0.5 s once, `tp_reload` 2.8 s once, `tp_inspect` 2.4 s once, `tp_equip` 0.6 s once,
+  `tp_unequip` 0.5 s once, `tp_jump` 0.6 s once, `tp_fall` 0.6 s once.
+- `analyze_animation` reports `direction_check: null` on all 321 runs (none of the slugs
+  matches its strike/attack naming list), so the tool gives no directional verdict — the
+  per-clip FK checks recorded on the PR (hand on the grip, left hand on the magazine,
+  shoulder reach under 0.50 m) stay the reference for that.
+
+Still not verified: the `fp_*` clips in Blockbench, the exported `.glb` inside Blockbench,
+and anything in game.
