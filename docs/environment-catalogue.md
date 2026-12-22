@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 88   | 154   | 57.1%    |
+| 10. VEHICLES — CIVILIAN                         | 92   | 154   | 59.7%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -764,10 +764,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Dirt bike — `10-vehicles-civilian/dirt-bike.glb` — off-road motorcycle
 - [x] Chopper motorcycle — `10-vehicles-civilian/chopper-motorcycle.glb` — cruiser-style bike
 - [x] Moped — `10-vehicles-civilian/moped.glb` — small scooter
-- [ ] Cargo bike — `10-vehicles-civilian/cargo-bike.glb` — bicycle with front cargo box
-- [ ] Trailer for car — `10-vehicles-civilian/trailer-for-car.glb` — small utility trailer
-- [ ] Boat trailer — `10-vehicles-civilian/boat-trailer.glb` — road trailer with boat cradle
-- [ ] Caravan trailer — `10-vehicles-civilian/caravan-trailer.glb` — towed caravan
+- [x] Cargo bike — `10-vehicles-civilian/cargo-bike.glb` — bicycle with front cargo box
+- [x] Trailer for car — `10-vehicles-civilian/trailer-for-car.glb` — small utility trailer
+- [x] Boat trailer — `10-vehicles-civilian/boat-trailer.glb` — road trailer with boat cradle
+- [x] Caravan trailer — `10-vehicles-civilian/caravan-trailer.glb` — towed caravan
 - [ ] Horse trailer — `10-vehicles-civilian/horse-trailer.glb` — towed livestock trailer
 - [ ] Car transporter — `10-vehicles-civilian/car-transporter.glb` — multi-car carrier truck
 - [ ] Lowboy trailer — `10-vehicles-civilian/lowboy-trailer.glb` — flatbed for heavy machines

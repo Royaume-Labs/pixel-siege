@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 550,
+  "completed": 554,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 88,
+      "done": 92,
       "total": 154
     },
     {
@@ -6648,7 +6648,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/cargo-bike.glb",
       "source": "10-vehicles-civilian/sources/cargo-bike.bbmodel",
       "preview": "previews/10-vehicles-civilian/cargo-bike.png",
@@ -6660,7 +6660,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/trailer-for-car.glb",
       "source": "10-vehicles-civilian/sources/trailer-for-car.bbmodel",
       "preview": "previews/10-vehicles-civilian/trailer-for-car.png",
@@ -6672,7 +6672,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/boat-trailer.glb",
       "source": "10-vehicles-civilian/sources/boat-trailer.bbmodel",
       "preview": "previews/10-vehicles-civilian/boat-trailer.png",
@@ -6684,7 +6684,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/caravan-trailer.glb",
       "source": "10-vehicles-civilian/sources/caravan-trailer.bbmodel",
       "preview": "previews/10-vehicles-civilian/caravan-trailer.png",
