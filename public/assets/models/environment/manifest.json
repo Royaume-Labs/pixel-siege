@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 602,
+  "completed": 606,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 140,
+      "done": 144,
       "total": 154
     },
     {
@@ -7272,7 +7272,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/cable-car-cabin.glb",
       "source": "10-vehicles-civilian/sources/cable-car-cabin.bbmodel",
       "preview": "previews/10-vehicles-civilian/cable-car-cabin.png",
@@ -7284,7 +7284,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/funicular-car.glb",
       "source": "10-vehicles-civilian/sources/funicular-car.bbmodel",
       "preview": "previews/10-vehicles-civilian/funicular-car.png",
@@ -7296,7 +7296,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/monorail-car.glb",
       "source": "10-vehicles-civilian/sources/monorail-car.bbmodel",
       "preview": "previews/10-vehicles-civilian/monorail-car.png",
@@ -7308,7 +7308,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/light-rail-car.glb",
       "source": "10-vehicles-civilian/sources/light-rail-car.bbmodel",
       "preview": "previews/10-vehicles-civilian/light-rail-car.png",

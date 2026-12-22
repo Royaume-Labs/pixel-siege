@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 140  | 154   | 90.9%    |
+| 10. VEHICLES — CIVILIAN                         | 144  | 154   | 93.5%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -816,10 +816,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Barge — `10-vehicles-civilian/barge.glb` — river cargo barge
 - [x] Dredger — `10-vehicles-civilian/dredger.glb` — dredging ship
 - [x] Submarine — `10-vehicles-civilian/submarine.glb` — military or civilian sub (hull only)
-- [ ] Cable car cabin — `10-vehicles-civilian/cable-car-cabin.glb` — ski or city gondola
-- [ ] Funicular car — `10-vehicles-civilian/funicular-car.glb` — hill railway car
-- [ ] Monorail car — `10-vehicles-civilian/monorail-car.glb` — elevated train car
-- [ ] Light rail car — `10-vehicles-civilian/light-rail-car.glb` — city light rail
+- [x] Cable car cabin — `10-vehicles-civilian/cable-car-cabin.glb` — ski or city gondola
+- [x] Funicular car — `10-vehicles-civilian/funicular-car.glb` — hill railway car
+- [x] Monorail car — `10-vehicles-civilian/monorail-car.glb` — elevated train car
+- [x] Light rail car — `10-vehicles-civilian/light-rail-car.glb` — city light rail
 - [x] Freight wagon boxcar — `10-vehicles-civilian/freight-wagon-boxcar.glb` — closed goods wagon
 - [ ] Freight wagon tank — `10-vehicles-civilian/freight-wagon-tank.glb` — rail tank wagon
 - [ ] Freight wagon flatbed — `10-vehicles-civilian/freight-wagon-flatbed.glb` — open flat wagon
