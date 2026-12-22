@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 746,
+  "completed": 750,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 133,
+      "done": 137,
       "total": 154
     },
     {
@@ -9060,7 +9060,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/parking-barrier-gate.glb",
       "source": "11-infrastructure/sources/parking-barrier-gate.bbmodel",
       "preview": "previews/11-infrastructure/parking-barrier-gate.png",
@@ -9072,7 +9072,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/parking-ticket-machine.glb",
       "source": "11-infrastructure/sources/parking-ticket-machine.bbmodel",
       "preview": "previews/11-infrastructure/parking-ticket-machine.png",
@@ -9084,7 +9084,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/parking-garage-ramp.glb",
       "source": "11-infrastructure/sources/parking-garage-ramp.bbmodel",
       "preview": "previews/11-infrastructure/parking-garage-ramp.png",
@@ -9096,7 +9096,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/parking-garage-pillar.glb",
       "source": "11-infrastructure/sources/parking-garage-pillar.bbmodel",
       "preview": "previews/11-infrastructure/parking-garage-pillar.png",

@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 133  | 154   | 86.4%    |
+| 11. INFRASTRUCTURE                              | 137  | 154   | 89.0%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -982,10 +982,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Pipeline support — `11-infrastructure/pipeline-support.glb` — raised pipeline stand
 - [x] Pipeline valve station — `11-infrastructure/pipeline-valve-station.glb` — isolation valve compound
 - [x] Fuel pump island — `11-infrastructure/fuel-pump-island.glb` — petrol pumps with canopy
-- [ ] Parking barrier gate — `11-infrastructure/parking-barrier-gate.glb` — car park arm
-- [ ] Parking ticket machine — `11-infrastructure/parking-ticket-machine.glb` — pay station
-- [ ] Parking garage ramp — `11-infrastructure/parking-garage-ramp.glb` — multi-level car park ramp
-- [ ] Parking garage pillar — `11-infrastructure/parking-garage-pillar.glb` — concrete column with number
+- [x] Parking barrier gate — `11-infrastructure/parking-barrier-gate.glb` — car park arm
+- [x] Parking ticket machine — `11-infrastructure/parking-ticket-machine.glb` — pay station
+- [x] Parking garage ramp — `11-infrastructure/parking-garage-ramp.glb` — multi-level car park ramp
+- [x] Parking garage pillar — `11-infrastructure/parking-garage-pillar.glb` — concrete column with number
 - [ ] Parking space line tile — `11-infrastructure/parking-space-line-tile.glb` — painted bays
 - [ ] Border fence segment — `11-infrastructure/border-fence-segment.glb` — tall security fence
 - [ ] Watch road gate — `11-infrastructure/watch-road-gate.glb` — rural gate
