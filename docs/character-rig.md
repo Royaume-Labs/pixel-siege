@@ -360,6 +360,22 @@ on frames 8-13 so both hands sit exactly on the floor (42.6 -> 4.0 deg) and clam
 vertex travel of 0.31 m/frame at the fall (0.22 m/frame at the hand plant). In-place clip. The
 export now carries 72 clips (7 `pose_hand_*` + 35 in code + 30 in the `.bbmodel`).
 
+Batch 14 (fall, 1 clip) is authored by script into the `.bbmodel` (Blockbench editor not used):
+`anim-fall-backward` (1.0 s, one-shot, 25 frames at 24 fps, 52 keyed bones / 54 tracks). It starts
+exactly on the first key of `anim-idle-standing` (rest pose): the character loses balance backward
+(startle frames 1-4: head snaps back, chest arches, knees buckle, hips drop to -0.10 m at frame 5,
+arms windmill forward-up to 86 deg with splayed fingers), pivots on the heels while the body tips
+(`root` pitch 0 -> 92 -> 90 deg, feet rigid with the shin so the toes lift), the legs kick up
+(thighs 30/25 deg, knees -42/-35 deg), the butt hits the floor at frame 11 and the back settles by
+frame 12-13 (spine/chest squash -7/-9 deg then release), the arms drop out to the sides (abduct
+60 deg) and slap the floor, the head tucks forward while falling (-8 deg) then lays back
+(neck 3.2, head 4.4 deg) and the legs drop back straight (knees -4/-3 deg). It ends in a supine
+rest pose: `root` `[90, 0, 0]` with its translation solved per frame so the lowest skinned vertex
+rests on the floor: FK pass on the exported GLB gives minY 0.000 m on frames 0-24 (contact runs
+heels -> butt -> back -> head), max vertex travel 0.34 m/frame at the fall (frames 4-10). In-place
+clip; no supine idle exists yet in section 16 (terminal supine pose documented above for the next
+`anim-get-up`). The export now carries 73 clips (7 `pose_hand_*` + 35 in code + 31 in the `.bbmodel`).
+
 | Group        | Clips                                                                                                                                                                                                                                                        |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Idles        | `anim-idle-standing`, `anim-idle-breathing`, `anim-idle-crouched`, `anim-idle-prone`, `anim-idle-post-action`                                                                                                                                                |
@@ -371,7 +387,7 @@ export now carries 72 clips (7 `pose_hand_*` + 35 in code + 30 in the `.bbmodel`
 | Ground turn  | `anim-ground-rotate`                                                                                                                                                                                                                                         |
 | Slide        | `anim-slide-start`, `anim-slide-drop`, `anim-slide-glide`, `anim-slide-decelerate`, `anim-slide-exit`                                                                                                                                                        |
 | Roll         | `anim-roll-forward`, `anim-roll-backward`, `anim-roll-recovery`                                                                                                                                                                                              |
-| Fall         | `anim-fall-forward`                                                                                                                                                                                                                                          |
+| Fall         | `anim-fall-forward`, `anim-fall-backward`                                                                                                                                                                                                                    |
 | Crouch blend | `anim-crouch-idle-to-walk`, `anim-crouch-walk-to-idle`, `anim-crouch-idle-to-strafe-left`, `anim-crouch-idle-to-strafe-right`, `anim-crouch-strafe-left-to-idle`, `anim-crouch-strafe-right-to-idle`, `anim-walk-to-crouch-walk`, `anim-crouch-walk-to-walk` |
 | Start / stop | `anim-accelerate`, `anim-decelerate`, `anim-stop`, `anim-turn-in-place`, `anim-direction-change`                                                                                                                                                             |
 
@@ -384,7 +400,6 @@ export now carries 72 clips (7 `pose_hand_*` + 35 in code + 30 in the `.bbmodel`
 - Runtime: `CharacterRig.playClip(name, { loop, fade, restart })` cross-fades between clips,
   `hasClip`, `getClipDuration` and `stopClip` expose the clip set. Stop a clip before writing bone
   rotations procedurally: the mixer caches the bone values it found when an action started.
-- Not produced yet (batch 13): slide is complete; roll (forward, backward and recovery done); fall forward done,
-  fall backward and fall lateral (2), get-up, impact reaction, head/torso rotation and body tilt remain; the TPS view still
-  uses its procedural poses.
-  head/torso rotation and body tilt remain; the TPS view still uses its procedural poses.
+- Not produced yet (batch 14): slide is complete; roll (forward, backward and recovery done); fall forward and
+  fall backward done, fall lateral (1), get-up, impact reaction, head/torso rotation and body tilt remain; the TPS view
+  still uses its procedural poses.
