@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 57   | 154   | 37.0%    |
+| 11. INFRASTRUCTURE                              | 61   | 154   | 39.6%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -905,10 +905,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Motorway segment — `11-infrastructure/motorway-segment.glb` — multi-lane highway tile
 - [x] Motorway on-ramp — `11-infrastructure/motorway-on-ramp.glb` — highway entry ramp
 - [x] Motorway off-ramp — `11-infrastructure/motorway-off-ramp.glb` — highway exit ramp
-- [ ] Motorway barrier segment — `11-infrastructure/motorway-barrier-segment.glb` — central divider
-- [ ] Motorway sign gantry — `11-infrastructure/motorway-sign-gantry.glb` — overhead sign bridge
-- [ ] Roundabout tile — `11-infrastructure/roundabout-tile.glb` — circular junction piece
-- [ ] Roundabout centre island — `11-infrastructure/roundabout-centre-island.glb` — landscaped middle
+- [x] Motorway barrier segment — `11-infrastructure/motorway-barrier-segment.glb` — central divider
+- [x] Motorway sign gantry — `11-infrastructure/motorway-sign-gantry.glb` — overhead sign bridge
+- [x] Roundabout tile — `11-infrastructure/roundabout-tile.glb` — circular junction piece
+- [x] Roundabout centre island — `11-infrastructure/roundabout-centre-island.glb` — landscaped middle
 - [ ] Speed bump — `11-infrastructure/speed-bump.glb` — road hump
 - [ ] Rumble strip — `11-infrastructure/rumble-strip.glb` — road edge warning grooves
 - [ ] Road shoulder tile — `11-infrastructure/road-shoulder-tile.glb` — emergency lane

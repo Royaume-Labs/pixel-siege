@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 670,
+  "completed": 674,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 57,
+      "done": 61,
       "total": 154
     },
     {
@@ -8136,7 +8136,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/motorway-barrier-segment.glb",
       "source": "11-infrastructure/sources/motorway-barrier-segment.bbmodel",
       "preview": "previews/11-infrastructure/motorway-barrier-segment.png",
@@ -8148,7 +8148,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/motorway-sign-gantry.glb",
       "source": "11-infrastructure/sources/motorway-sign-gantry.bbmodel",
       "preview": "previews/11-infrastructure/motorway-sign-gantry.png",
@@ -8160,7 +8160,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/roundabout-tile.glb",
       "source": "11-infrastructure/sources/roundabout-tile.bbmodel",
       "preview": "previews/11-infrastructure/roundabout-tile.png",
@@ -8172,7 +8172,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/roundabout-centre-island.glb",
       "source": "11-infrastructure/sources/roundabout-centre-island.bbmodel",
       "preview": "previews/11-infrastructure/roundabout-centre-island.png",
