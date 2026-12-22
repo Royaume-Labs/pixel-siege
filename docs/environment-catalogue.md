@@ -14,7 +14,7 @@
 - Scope: environmental 3D assets only — no weapons, no character models
 - Export format: GLB (`.glb`), source format: Blockbench (`.bbmodel`)
 - Preview format: PNG, 256×256 px
-- Entries: 1182 environmental models in 18 categories
+- Entries: 1425 environmental models in 18 categories
 - Target directory: `public/assets/models/environment/` (see
   `docs/asset-pipeline.md`)
 - File naming:
@@ -47,10 +47,10 @@ feeds the GitHub task counter.
 | 09. VEHICLES — MILITARY                | 0    | 28    | 0.0%     |
 | 10. VEHICLES — CIVILIAN                | 0    | 153   | 0.0%     |
 | 11. INFRASTRUCTURE                     | 0    | 154   | 0.0%     |
-| 12. STREET FURNITURE & SIGNAGE         | 0    | 32    | 0.0%     |
+| 12. STREET FURNITURE & SIGNAGE         | 0    | 97    | 0.0%     |
 | 13. FURNITURE                          | 9    | 211   | 4.3%     |
-| 14. INDUSTRIAL EQUIPMENT               | 0    | 46    | 0.0%     |
-| 15. MILITARY PROPS                     | 0    | 36    | 0.0%     |
+| 14. INDUSTRIAL EQUIPMENT               | 0    | 135   | 0.0%     |
+| 15. MILITARY PROPS                     | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS               | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER        | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS            | 0    | 25    | 0.0%     |
@@ -1027,6 +1027,74 @@ feeds the GitHub task counter.
 - [ ] ATM — `12-street-furniture-signage/atm.glb` — Wall-side cash dispenser machine
 - [ ] EV charging station — `12-street-furniture-signage/ev-charging-station.glb` — Electric vehicle charging post with charging cable
 
+### Signs, lighting and street furniture (extension)
+
+- [ ] Stop sign — `12-street-furniture-signage/stop-sign.glb` — octagonal road sign
+- [ ] Give way sign — `12-street-furniture-signage/give-way-sign.glb` — yield sign
+- [ ] Speed limit sign — `12-street-furniture-signage/speed-limit-sign.glb` — speed restriction sign
+- [ ] No parking sign — `12-street-furniture-signage/no-parking-sign.glb` — parking restriction
+- [ ] One way sign — `12-street-furniture-signage/one-way-sign.glb` — direction restriction
+- [ ] Pedestrian crossing sign — `12-street-furniture-signage/pedestrian-crossing-sign.glb` — crossing warning
+- [ ] School zone sign — `12-street-furniture-signage/school-zone-sign.glb` — school area warning
+- [ ] Road works sign — `12-street-furniture-signage/road-works-sign.glb` — construction warning
+- [ ] Hospital sign — `12-street-furniture-signage/hospital-sign.glb` — blue hospital direction sign
+- [ ] Police sign — `12-street-furniture-signage/police-sign.glb` — station direction sign
+- [ ] Fuel station price board — `12-street-furniture-signage/fuel-station-price-board.glb` — tall price sign
+- [ ] Shop sign hanging — `12-street-furniture-signage/shop-sign-hanging.glb` — projecting store sign
+- [ ] Neon sign open — `12-street-furniture-signage/neon-sign-open.glb` — glowing open sign
+- [ ] Neon sign bar — `12-street-furniture-signage/neon-sign-bar.glb` — bar neon sign
+- [ ] Pharmacy cross sign — `12-street-furniture-signage/pharmacy-cross-sign.glb` — green cross sign
+- [ ] Barber pole — `12-street-furniture-signage/barber-pole.glb` — rotating striped pole
+- [ ] Pawn shop sign — `12-street-furniture-signage/pawn-shop-sign.glb` — three-ball sign
+- [ ] Motel sign — `12-street-furniture-signage/motel-sign.glb` — tall roadside sign
+- [ ] Rooftop billboard — `12-street-furniture-signage/rooftop-billboard.glb` — building-mounted advert
+- [ ] Roadside billboard — `12-street-furniture-signage/roadside-billboard.glb` — highway advertising board
+- [ ] LED display board — `12-street-furniture-signage/led-display-board.glb` — electronic message board
+- [ ] Menu board outdoor — `12-street-furniture-signage/menu-board-outdoor.glb` — restaurant board
+- [ ] A-frame sandwich board — `12-street-furniture-signage/a-frame-sandwich-board.glb` — sidewalk sign
+- [ ] Street name sign — `12-street-furniture-signage/street-name-sign.glb` — corner sign
+- [ ] Bus stop pole — `12-street-furniture-signage/bus-stop-pole.glb` — bus stop marker
+- [ ] Ticket machine street — `12-street-furniture-signage/ticket-machine-street.glb` — transit ticket kiosk
+- [ ] Public drinking fountain — `12-street-furniture-signage/public-drinking-fountain.glb` — water fountain
+- [ ] Public toilet kiosk — `12-street-furniture-signage/public-toilet-kiosk.glb` — self-cleaning toilet pod
+- [ ] Bike share station — `12-street-furniture-signage/bike-share-station.glb` — rental docking station
+- [ ] Scooter share rack — `12-street-furniture-signage/scooter-share-rack.glb` — rental scooter stand
+- [ ] Public clock pillar — `12-street-furniture-signage/public-clock-pillar.glb` — clock on a pillar
+- [ ] Street banner pole — `12-street-furniture-signage/street-banner-pole.glb` — flag banner lamp
+- [ ] Christmas street lights — `12-street-furniture-signage/christmas-street-lights.glb` — festive overhead lights
+- [ ] Park bench with backrest — `12-street-furniture-signage/park-bench-with-backrest.glb` — classic park bench
+- [ ] Concrete bench — `12-street-furniture-signage/concrete-bench.glb` — modern urban bench
+- [ ] Bench with shelter — `12-street-furniture-signage/bench-with-shelter.glb` — covered bench
+- [ ] Cigarette bin — `12-street-furniture-signage/cigarette-bin.glb` — public ash bin
+- [ ] Dog waste station — `12-street-furniture-signage/dog-waste-station.glb` — bag dispenser and bin
+- [ ] Tree grate — `12-street-furniture-signage/tree-grate.glb` — metal tree surround
+- [ ] Tree guard — `12-street-furniture-signage/tree-guard.glb` — wooden tree protector
+- [ ] Bollard light — `12-street-furniture-signage/bollard-light.glb` — low ground lamp
+- [ ] Wall lamp outdoor — `12-street-furniture-signage/wall-lamp-outdoor.glb` — building-mounted light
+- [ ] Floodlight pole — `12-street-furniture-signage/floodlight-pole.glb` — sports floodlight
+- [ ] Security camera pole — `12-street-furniture-signage/security-camera-pole.glb` — CCTV on a pole
+- [ ] Security camera wall — `12-street-furniture-signage/security-camera-wall.glb` — CCTV on a wall
+- [ ] Speed camera — `12-street-furniture-signage/speed-camera.glb` — roadside enforcement unit
+- [ ] Traffic signal pedestrian — `12-street-furniture-signage/traffic-signal-pedestrian.glb` — crossing light
+- [ ] Traffic light overhead — `12-street-furniture-signage/traffic-light-overhead.glb` — suspended signal
+- [ ] Emergency call pole — `12-street-furniture-signage/emergency-call-pole.glb` — roadside phone
+- [ ] Flag set — `12-street-furniture-signage/flag-set.glb` — set of three flagpoles
+- [ ] War memorial — `12-street-furniture-signage/war-memorial.glb` — monument with plinth
+- [ ] Obelisk — `12-street-furniture-signage/obelisk.glb` — tall stone monument
+- [ ] Sundial — `12-street-furniture-signage/sundial.glb` — garden sundial
+- [ ] Gazebo — `12-street-furniture-signage/gazebo.glb` — open garden pavilion
+- [ ] Pergola — `12-street-furniture-signage/pergola.glb` — garden shade structure
+- [ ] Bandstand — `12-street-furniture-signage/bandstand.glb` — park music stage
+- [ ] Park kiosk — `12-street-furniture-signage/park-kiosk.glb` — small snack stall
+- [ ] Ice cream cart — `12-street-furniture-signage/ice-cream-cart.glb` — street ice cream cart
+- [ ] Flower stall — `12-street-furniture-signage/flower-stall.glb` — street florist stall
+- [ ] Newspaper stand — `12-street-furniture-signage/newspaper-stand.glb` — newspaper rack
+- [ ] Street vendor umbrella — `12-street-furniture-signage/street-vendor-umbrella.glb` — market umbrella
+- [ ] Mini street fountain — `12-street-furniture-signage/mini-street-fountain.glb` — small plaza fountain
+- [ ] Street mural wall — `12-street-furniture-signage/street-mural-wall.glb` — decorated wall
+- [ ] Graffiti wall panel — `12-street-furniture-signage/graffiti-wall-panel.glb` — painted wall section
+- [ ] Public art sculpture — `12-street-furniture-signage/public-art-sculpture.glb` — abstract street art
+
 ## 13. FURNITURE
 
 ### Tables and seating
@@ -1327,6 +1395,98 @@ feeds the GitHub task counter.
 - [ ] Bulk bag — `14-industrial-equipment/bulk-bag.glb` — Large woven bulk material bag
 - [ ] Oil pumpjack — `14-industrial-equipment/oil-pumpjack.glb` — Nodding-donkey oil well pumpjack
 
+### Industrial machinery and plant (extension)
+
+- [ ] Hydraulic press large — `14-industrial-equipment/hydraulic-press-large.glb` — factory press
+- [ ] CNC machine — `14-industrial-equipment/cnc-machine.glb` — computer-controlled mill
+- [ ] Industrial robot arm — `14-industrial-equipment/industrial-robot-arm.glb` — assembly arm
+- [ ] Drill press — `14-industrial-equipment/drill-press.glb` — floor drill
+- [ ] Band saw — `14-industrial-equipment/band-saw.glb` — workshop saw
+- [ ] Table saw — `14-industrial-equipment/table-saw.glb` — woodworking saw
+- [ ] Grinder bench — `14-industrial-equipment/grinder-bench.glb` — bench grinder
+- [ ] Industrial sewing machine — `14-industrial-equipment/industrial-sewing-machine.glb` — textile machine
+- [ ] Forging hammer — `14-industrial-equipment/forging-hammer.glb` — heavy forging machine
+- [ ] Anvil — `14-industrial-equipment/anvil.glb` — blacksmith anvil
+- [ ] Forge hearth — `14-industrial-equipment/forge-hearth.glb` — blacksmith fire
+- [ ] Blast furnace — `14-industrial-equipment/blast-furnace.glb` — steel production furnace
+- [ ] Smelter ladle — `14-industrial-equipment/smelter-ladle.glb` — molten metal ladle
+- [ ] Rolling mill — `14-industrial-equipment/rolling-mill.glb` — steel mill rollers
+- [ ] Steel coil — `14-industrial-equipment/steel-coil.glb` — rolled steel coil
+- [ ] Steel beam stack — `14-industrial-equipment/steel-beam-stack.glb` — stacked I-beams
+- [ ] Rebar bundle — `14-industrial-equipment/rebar-bundle.glb` — bundled reinforcing bars
+- [ ] Lumber stack — `14-industrial-equipment/lumber-stack.glb` — sawn timber stack
+- [ ] Log pile — `14-industrial-equipment/log-pile.glb` — cut tree trunks
+- [ ] Sawdust pile — `14-industrial-equipment/sawdust-pile.glb` — mill waste pile
+- [ ] Pallet stack — `14-industrial-equipment/pallet-stack.glb` — stacked pallets
+- [ ] Pallet with boxes — `14-industrial-equipment/pallet-with-boxes.glb` — wrapped boxes on a pallet
+- [ ] Stretch-wrapped pallet — `14-industrial-equipment/stretch-wrapped-pallet.glb` — shrink-wrapped goods
+- [ ] Warehouse shelf unit — `14-industrial-equipment/warehouse-shelf-unit.glb` — heavy-duty rack
+- [ ] Warehouse aisle rack — `14-industrial-equipment/warehouse-aisle-rack.glb` — tall racking
+- [ ] Order picker lift — `14-industrial-equipment/order-picker-lift.glb` — warehouse lift truck
+- [ ] Barcode scanner station — `14-industrial-equipment/barcode-scanner-station.glb` — logistics station
+- [ ] Conveyor roller segment — `14-industrial-equipment/conveyor-roller-segment.glb` — roller track
+- [ ] Conveyor curve — `14-industrial-equipment/conveyor-curve.glb` — curved conveyor
+- [ ] Sorting machine — `14-industrial-equipment/sorting-machine.glb` — parcel sorter
+- [ ] Packing table — `14-industrial-equipment/packing-table.glb` — workstation for packing
+- [ ] Weighing scale platform — `14-industrial-equipment/weighing-scale-platform.glb` — industrial scale
+- [ ] Truck scale — `14-industrial-equipment/truck-scale.glb` — weigh bridge
+- [ ] Loading ramp — `14-industrial-equipment/loading-ramp.glb` — dock leveller
+- [ ] Hydraulic lift table — `14-industrial-equipment/hydraulic-lift-table.glb` — scissor lift table
+- [ ] Hoist — `14-industrial-equipment/hoist.glb` — overhead chain hoist
+- [ ] Jib crane — `14-industrial-equipment/jib-crane.glb` — wall or pillar crane
+- [ ] Mobile crane small — `14-industrial-equipment/mobile-crane-small.glb` — shop crane
+- [ ] Engine hoist — `14-industrial-equipment/engine-hoist.glb` — garage engine crane
+- [ ] Vacuum tank — `14-industrial-equipment/vacuum-tank.glb` — industrial vacuum vessel
+- [ ] Silo auger — `14-industrial-equipment/silo-auger.glb` — screw conveyor
+- [ ] Grain bucket elevator — `14-industrial-equipment/grain-bucket-elevator.glb` — tall grain lift
+- [ ] Cyclone dust collector — `14-industrial-equipment/cyclone-dust-collector.glb` — industrial air filter
+- [ ] Dust extractor — `14-industrial-equipment/dust-extractor.glb` — workshop dust unit
+- [ ] Spray booth — `14-industrial-equipment/spray-booth.glb` — paint booth
+- [ ] Paint mixing station — `14-industrial-equipment/paint-mixing-station.glb` — paint shop bench
+- [ ] Chemical mixing tank — `14-industrial-equipment/chemical-mixing-tank.glb` — agitator vessel
+- [ ] Distillation column — `14-industrial-equipment/distillation-column.glb` — refinery column
+- [ ] Flare stack — `14-industrial-equipment/flare-stack.glb` — gas flare tower
+- [ ] Cooling fan unit — `14-industrial-equipment/cooling-fan-unit.glb` — industrial cooler
+- [ ] Chiller unit — `14-industrial-equipment/chiller-unit.glb` — rooftop chiller
+- [ ] HVAC rooftop unit — `14-industrial-equipment/hvac-rooftop-unit.glb` — air conditioning unit
+- [ ] Air duct large — `14-industrial-equipment/air-duct-large.glb` — ventilation duct
+- [ ] Water pipe manifold — `14-industrial-equipment/water-pipe-manifold.glb` — valve manifold
+- [ ] Steam pipe insulated — `14-industrial-equipment/steam-pipe-insulated.glb` — lagged pipe
+- [ ] Fire sprinkler pipe — `14-industrial-equipment/fire-sprinkler-pipe.glb` — overhead pipe
+- [ ] Fire hose cabinet — `14-industrial-equipment/fire-hose-cabinet.glb` — wall hose reel
+- [ ] Fire alarm panel — `14-industrial-equipment/fire-alarm-panel.glb` — control panel
+- [ ] Emergency shower — `14-industrial-equipment/emergency-shower.glb` — safety shower and eyewash
+- [ ] Safety cabinet — `14-industrial-equipment/safety-cabinet.glb` — flammable storage cabinet
+- [ ] Chemical spill kit — `14-industrial-equipment/chemical-spill-kit.glb` — spill containment kit
+- [ ] Hazard sign set — `14-industrial-equipment/hazard-sign-set.glb` — industrial warning signs
+- [ ] Lockout box — `14-industrial-equipment/lockout-box.glb` — lock-out tag-out station
+- [ ] Tool wall — `14-industrial-equipment/tool-wall.glb` — peg board of tools
+- [ ] Tool chest — `14-industrial-equipment/tool-chest.glb` — rolling tool box
+- [ ] Parts bin rack — `14-industrial-equipment/parts-bin-rack.glb` — small parts shelving
+- [ ] Welding bench — `14-industrial-equipment/welding-bench.glb` — steel welding table
+- [ ] Welding gas cart — `14-industrial-equipment/welding-gas-cart.glb` — gas cylinder trolley
+- [ ] Air hose reel — `14-industrial-equipment/air-hose-reel.glb` — wall hose reel
+- [ ] Oil drum rack — `14-industrial-equipment/oil-drum-rack.glb` — drum storage rack
+- [ ] Fluid transfer pump — `14-industrial-equipment/fluid-transfer-pump.glb` — drum pump
+- [ ] Generator large — `14-industrial-equipment/generator-large.glb` — containerised power unit
+- [ ] Battery bank — `14-industrial-equipment/battery-bank.glb` — industrial batteries
+- [ ] Transformer large — `14-industrial-equipment/transformer-large.glb` — substation transformer
+- [ ] Circuit breaker cabinet — `14-industrial-equipment/circuit-breaker-cabinet.glb` — high-voltage cabinet
+- [ ] Cable duct — `14-industrial-equipment/cable-duct.glb` — concrete cable channel
+- [ ] Control room console — `14-industrial-equipment/control-room-console.glb` — operator desk
+- [ ] Mimic panel wall — `14-industrial-equipment/mimic-panel-wall.glb` — plant overview board
+- [ ] Industrial server cabinet — `14-industrial-equipment/industrial-server-cabinet.glb` — plant computer rack
+- [ ] Time clock — `14-industrial-equipment/time-clock.glb` — workers' punch clock
+- [ ] Break area vending — `14-industrial-equipment/break-area-vending.glb` — factory vending corner
+- [ ] Industrial locker bench — `14-industrial-equipment/industrial-locker-bench.glb` — changing room unit
+- [ ] Hard hat rack — `14-industrial-equipment/hard-hat-rack.glb` — helmet hook board
+- [ ] Steel stairs industrial — `14-industrial-equipment/steel-stairs-industrial.glb` — plant stairs
+- [ ] Safety railing — `14-industrial-equipment/safety-railing.glb` — industrial guardrail
+- [ ] Mezzanine platform — `14-industrial-equipment/mezzanine-platform.glb` — raised work floor
+- [ ] Pipe bridge — `14-industrial-equipment/pipe-bridge.glb` — overhead pipe rack
+- [ ] Ladder cage — `14-industrial-equipment/ladder-cage.glb` — caged vertical ladder
+- [ ] Tank ladder — `14-industrial-equipment/tank-ladder.glb` — spiral tank ladder
+
 ## 15. MILITARY PROPS
 
 ### Fortifications
@@ -1373,6 +1533,98 @@ feeds the GitHub task counter.
 - [ ] Field map table — `15-military-props/field-map-table.glb` — Folding planning table with map
 - [ ] Footlocker — `15-military-props/footlocker.glb` — Soldier's wooden footlocker
 - [ ] Flare box — `15-military-props/flare-box.glb` — Pyrotechnic signal flare storage box
+
+### Fortifications, shelters and supplies (extension)
+
+- [ ] Watchtower small — `15-military-props/watchtower-small.glb` — wooden or steel tower
+- [ ] Bunker door frame — `15-military-props/bunker-door-frame.glb` — reinforced entrance
+- [ ] Anti-tank ditch segment — `15-military-props/anti-tank-ditch-segment.glb` — tank trap trench
+- [ ] Tank trap block — `15-military-props/tank-trap-block.glb` — concrete tetrahedron
+- [ ] Tank barrier I-beam — `15-military-props/tank-barrier-i-beam.glb` — steel obstacle
+- [ ] Bollard barrier heavy — `15-military-props/bollard-barrier-heavy.glb` — vehicle stopping post
+- [ ] Wire fence military — `15-military-props/wire-fence-military.glb` — high security fence
+- [ ] Gate checkpoint barrier — `15-military-props/gate-checkpoint-barrier.glb` — spiked chicane
+- [ ] Checkpoint booth — `15-military-props/checkpoint-booth.glb` — vehicle control cabin
+- [ ] Checkpoint lane divider — `15-military-props/checkpoint-lane-divider.glb` — chicane block
+- [ ] Guard booth — `15-military-props/guard-booth.glb` — small sentry box
+- [ ] Sentry post sandbag — `15-military-props/sentry-post-sandbag.glb` — guard emplacement
+- [ ] Mortar pit — `15-military-props/mortar-pit.glb` — shallow pit (no weapon)
+- [ ] Gun emplacement base — `15-military-props/gun-emplacement-base.glb` — empty fighting position
+- [ ] Bunker ventilation stack — `15-military-props/bunker-ventilation-stack.glb` — air pipe
+- [ ] Bunker generator room set — `15-military-props/bunker-generator-room-set.glb` — bunker power equipment
+- [ ] Bunker bed — `15-military-props/bunker-bed.glb` — folding bed
+- [ ] Bunker bunk set — `15-military-props/bunker-bunk-set.glb` — triple bunk
+- [ ] Bunker table — `15-military-props/bunker-table.glb` — metal table with maps
+- [ ] Bunker locker — `15-military-props/bunker-locker.glb` — military locker
+- [ ] Bunker shelf — `15-military-props/bunker-shelf.glb` — supply shelf
+- [ ] Radio rack — `15-military-props/radio-rack.glb` — communications rack
+- [ ] Radio operator desk — `15-military-props/radio-operator-desk.glb` — radio table
+- [ ] Situation map table — `15-military-props/situation-map-table.glb` — map with markers
+- [ ] Command console — `15-military-props/command-console.glb` — command post desk
+- [ ] Briefing podium — `15-military-props/briefing-podium.glb` — lectern and screen
+- [ ] Projector screen — `15-military-props/projector-screen.glb` — roll-down screen
+- [ ] Whiteboard map — `15-military-props/whiteboard-map.glb` — map board
+- [ ] Training dummy target — `15-military-props/training-dummy-target.glb` — stationary practice target
+- [ ] Obstacle course wall — `15-military-props/obstacle-course-wall.glb` — climbing wall
+- [ ] Obstacle net — `15-military-props/obstacle-net.glb` — cargo climbing net
+- [ ] Obstacle log — `15-military-props/obstacle-log.glb` — balance log
+- [ ] Rope climb frame — `15-military-props/rope-climb-frame.glb` — training frame
+- [ ] Tire run lane — `15-military-props/tire-run-lane.glb` — tires in rows
+- [ ] Low crawl frame — `15-military-props/low-crawl-frame.glb` — barbed crawl obstacle
+- [ ] Parade ground flagpole — `15-military-props/parade-ground-flagpole.glb` — base flagpole
+- [ ] Parade podium — `15-military-props/parade-podium.glb` — reviewing stand
+- [ ] Mess hall table — `15-military-props/mess-hall-table.glb` — long canteen table
+- [ ] Mess hall bench — `15-military-props/mess-hall-bench.glb` — canteen bench
+- [ ] Serving line counter — `15-military-props/serving-line-counter.glb` — food line
+- [ ] Field shower — `15-military-props/field-shower.glb` — outdoor shower tent
+- [ ] Water bladder — `15-military-props/water-bladder.glb` — field water tank
+- [ ] Water trailer — `15-military-props/water-trailer.glb` — towed water tank
+- [ ] Field generator — `15-military-props/field-generator.glb` — portable generator
+- [ ] Field fuel bladder — `15-military-props/field-fuel-bladder.glb` — flexible fuel tank
+- [ ] Ammo bunker shelf — `15-military-props/ammo-bunker-shelf.glb` — empty storage racks
+- [ ] Pallet of ammo boxes — `15-military-props/pallet-of-ammo-boxes.glb` — stacked boxes (sealed)
+- [ ] Fuel drum stack — `15-military-props/fuel-drum-stack.glb` — stacked drums
+- [ ] Cargo net bundle — `15-military-props/cargo-net-bundle.glb` — net on pallet
+- [ ] Parachute crate — `15-military-props/parachute-crate.glb` — airdrop pallet
+- [ ] Container command — `15-military-props/container-command.glb` — military container office
+- [ ] Container barracks — `15-military-props/container-barracks.glb` — modular living container
+- [ ] Container bunk module — `15-military-props/container-bunk-module.glb` — sleeping container
+- [ ] Container armoury — `15-military-props/container-armoury.glb` — weapon-free storage container
+- [ ] Chain link kennel — `15-military-props/chain-link-kennel.glb` — guard dog enclosure
+- [ ] Helicopter landing marker — `15-military-props/helicopter-landing-marker.glb` — H pad marker
+- [ ] Windsock military — `15-military-props/windsock-military.glb` — airfield wind sock
+- [ ] Flag half-mast — `15-military-props/flag-half-mast.glb` — ceremonial flag
+- [ ] Radar dish small — `15-military-props/radar-dish-small.glb` — field radar
+- [ ] Radar dish large — `15-military-props/radar-dish-large.glb` — base radar
+- [ ] Satellite uplink dish — `15-military-props/satellite-uplink-dish.glb` — field uplink
+- [ ] Antenna array — `15-military-props/antenna-array.glb` — HF antenna
+- [ ] Camouflage tent large — `15-military-props/camouflage-tent-large.glb` — netted tent
+- [ ] Observation bunker slit — `15-military-props/observation-bunker-slit.glb` — bunker with slit
+- [ ] Machine-gun nest base — `15-military-props/machine-gun-nest-base.glb` — empty sandbag nest
+- [ ] Foxhole with sandbags — `15-military-props/foxhole-with-sandbags.glb` — fighting position
+- [ ] Command trench bunker — `15-military-props/command-trench-bunker.glb` — covered trench
+- [ ] Underground bunker hatch — `15-military-props/underground-bunker-hatch.glb` — round hatch
+- [ ] Missile silo door — `15-military-props/missile-silo-door.glb` — large silo lid (empty)
+- [ ] Blast wall corner — `15-military-props/blast-wall-corner.glb` — corner blast wall
+- [ ] HESCO corner — `15-military-props/hesco-corner.glb` — corner barrier
+- [ ] Razor wire gate — `15-military-props/razor-wire-gate.glb` — gated wire
+- [ ] Prisoner holding cage — `15-military-props/prisoner-holding-cage.glb` — field cage
+- [ ] Military signpost — `15-military-props/military-signpost.glb` — base signpost
+- [ ] Unit insignia board — `15-military-props/unit-insignia-board.glb` — base entrance board
+- [ ] Military ID gate scanner — `15-military-props/military-id-gate-scanner.glb` — access terminal
+- [ ] Weapon-free armory cage — `15-military-props/weapon-free-armory-cage.glb` — empty cage unit
+- [ ] Gun-free cleaning bench — `15-military-props/gun-free-cleaning-bench.glb` — maintenance bench
+- [ ] Boot rack — `15-military-props/boot-rack.glb` — drying rack for boots
+- [ ] Gear locker bench — `15-military-props/gear-locker-bench.glb` — kit storage
+- [ ] Army cot stack — `15-military-props/army-cot-stack.glb` — folded cots
+- [ ] Military tent floor — `15-military-props/military-tent-floor.glb` — plywood platform
+- [ ] Pontoon bridge segment — `15-military-props/pontoon-bridge-segment.glb` — military bridging module
+- [ ] Mine field marker — `15-military-props/mine-field-marker.glb` — warning post and tape
+- [ ] Mine warning sign — `15-military-props/mine-warning-sign.glb` — red triangle sign
+- [ ] Evac stretcher stand — `15-military-props/evac-stretcher-stand.glb` — medical stretcher rack
+- [ ] Field hospital bed — `15-military-props/field-hospital-bed.glb` — cot with IV stand
+- [ ] Surgical field table — `15-military-props/surgical-field-table.glb` — folding surgery table
+- [ ] Medical crate — `15-military-props/medical-crate.glb` — stacked boxes
 
 ## 16. DESTRUCTION & DEBRIS
 
