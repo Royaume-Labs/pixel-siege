@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 128  | 154   | 83.1%    |
+| 10. VEHICLES — CIVILIAN                         | 132  | 154   | 85.7%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -804,10 +804,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Jet ski — `10-vehicles-civilian/jet-ski.glb` — personal watercraft
 - [x] Speedboat — `10-vehicles-civilian/speedboat.glb` — fast leisure boat
 - [x] Yacht — `10-vehicles-civilian/yacht.glb` — large luxury yacht
-- [ ] Cargo ship — `10-vehicles-civilian/cargo-ship.glb` — container ship
-- [ ] Bulk carrier — `10-vehicles-civilian/bulk-carrier.glb` — ship for loose cargo
-- [ ] Oil tanker ship — `10-vehicles-civilian/oil-tanker-ship.glb` — crude carrier
-- [ ] Cruise ship — `10-vehicles-civilian/cruise-ship.glb` — passenger liner
+- [x] Cargo ship — `10-vehicles-civilian/cargo-ship.glb` — container ship
+- [x] Bulk carrier — `10-vehicles-civilian/bulk-carrier.glb` — ship for loose cargo
+- [x] Oil tanker ship — `10-vehicles-civilian/oil-tanker-ship.glb` — crude carrier
+- [x] Cruise ship — `10-vehicles-civilian/cruise-ship.glb` — passenger liner
 - [ ] Pilot boat — `10-vehicles-civilian/pilot-boat.glb` — small harbour boat
 - [ ] Lifeboat — `10-vehicles-civilian/lifeboat.glb` — rescue boat
 - [ ] Canoe — `10-vehicles-civilian/canoe.glb` — paddle canoe

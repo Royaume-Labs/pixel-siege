@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 590,
+  "completed": 594,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 128,
+      "done": 132,
       "total": 154
     },
     {
@@ -7128,7 +7128,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/cargo-ship.glb",
       "source": "10-vehicles-civilian/sources/cargo-ship.bbmodel",
       "preview": "previews/10-vehicles-civilian/cargo-ship.png",
@@ -7140,7 +7140,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/bulk-carrier.glb",
       "source": "10-vehicles-civilian/sources/bulk-carrier.bbmodel",
       "preview": "previews/10-vehicles-civilian/bulk-carrier.png",
@@ -7152,7 +7152,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/oil-tanker-ship.glb",
       "source": "10-vehicles-civilian/sources/oil-tanker-ship.bbmodel",
       "preview": "previews/10-vehicles-civilian/oil-tanker-ship.png",
@@ -7164,7 +7164,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/cruise-ship.glb",
       "source": "10-vehicles-civilian/sources/cruise-ship.bbmodel",
       "preview": "previews/10-vehicles-civilian/cruise-ship.png",
