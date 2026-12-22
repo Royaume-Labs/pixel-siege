@@ -51,7 +51,7 @@ describe('energy weapon asset', () => {
       'grip_panel_left',
       'mag_cell_body',
       'mag_cell_window_left',
-      'mag_cell_charge_contact_1',
+      'mag_cell_contact_1',
       'mag_cell_latch',
       'bolt_body',
       'bolt_chamber_core',
