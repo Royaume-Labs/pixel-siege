@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 698,
+  "completed": 702,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 85,
+      "done": 89,
       "total": 154
     },
     {
@@ -8472,7 +8472,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/pontoon-bridge.glb",
       "source": "11-infrastructure/sources/pontoon-bridge.bbmodel",
       "preview": "previews/11-infrastructure/pontoon-bridge.png",
@@ -8484,7 +8484,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/rope-bridge.glb",
       "source": "11-infrastructure/sources/rope-bridge.bbmodel",
       "preview": "previews/11-infrastructure/rope-bridge.png",
@@ -8496,7 +8496,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/stone-arch-bridge.glb",
       "source": "11-infrastructure/sources/stone-arch-bridge.bbmodel",
       "preview": "previews/11-infrastructure/stone-arch-bridge.png",
@@ -8508,7 +8508,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/dam-wall-segment.glb",
       "source": "11-infrastructure/sources/dam-wall-segment.bbmodel",
       "preview": "previews/11-infrastructure/dam-wall-segment.png",

@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 85   | 154   | 55.2%    |
+| 11. INFRASTRUCTURE                              | 89   | 154   | 57.8%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -933,10 +933,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Viaduct deck — `11-infrastructure/viaduct-deck.glb` — elevated road segment
 - [x] Drawbridge — `11-infrastructure/drawbridge.glb` — lifting bridge
 - [x] Swing bridge — `11-infrastructure/swing-bridge.glb` — rotating bridge
-- [ ] Pontoon bridge — `11-infrastructure/pontoon-bridge.glb` — floating bridge
-- [ ] Rope bridge — `11-infrastructure/rope-bridge.glb` — hanging rope walkway
-- [ ] Stone arch bridge — `11-infrastructure/stone-arch-bridge.glb` — historic bridge
-- [ ] Dam wall segment — `11-infrastructure/dam-wall-segment.glb` — concrete dam
+- [x] Pontoon bridge — `11-infrastructure/pontoon-bridge.glb` — floating bridge
+- [x] Rope bridge — `11-infrastructure/rope-bridge.glb` — hanging rope walkway
+- [x] Stone arch bridge — `11-infrastructure/stone-arch-bridge.glb` — historic bridge
+- [x] Dam wall segment — `11-infrastructure/dam-wall-segment.glb` — concrete dam
 - [ ] Spillway — `11-infrastructure/spillway.glb` — dam overflow channel
 - [ ] Canal lock gate — `11-infrastructure/canal-lock-gate.glb` — waterway lock
 - [ ] Canal wall segment — `11-infrastructure/canal-wall-segment.glb` — canal stonework
