@@ -48,7 +48,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
-| 12. STREET FURNITURE & SIGNAGE                  | 39   | 97    | 40.2%    |
+| 12. STREET FURNITURE & SIGNAGE                  | 43   | 97    | 44.3%    |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
@@ -1056,10 +1056,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] One way sign — `12-street-furniture-signage/one-way-sign.glb` — direction restriction
 - [x] Pedestrian crossing sign — `12-street-furniture-signage/pedestrian-crossing-sign.glb` — crossing warning
 - [x] School zone sign — `12-street-furniture-signage/school-zone-sign.glb` — school area warning
-- [ ] Road works sign — `12-street-furniture-signage/road-works-sign.glb` — construction warning
-- [ ] Hospital sign — `12-street-furniture-signage/hospital-sign.glb` — blue hospital direction sign
-- [ ] Police sign — `12-street-furniture-signage/police-sign.glb` — station direction sign
-- [ ] Fuel station price board — `12-street-furniture-signage/fuel-station-price-board.glb` — tall price sign
+- [x] Road works sign — `12-street-furniture-signage/road-works-sign.glb` — construction warning
+- [x] Hospital sign — `12-street-furniture-signage/hospital-sign.glb` — blue hospital direction sign
+- [x] Police sign — `12-street-furniture-signage/police-sign.glb` — station direction sign
+- [x] Fuel station price board — `12-street-furniture-signage/fuel-station-price-board.glb` — tall price sign
 - [ ] Shop sign hanging — `12-street-furniture-signage/shop-sign-hanging.glb` — projecting store sign
 - [ ] Neon sign open — `12-street-furniture-signage/neon-sign-open.glb` — glowing open sign
 - [ ] Neon sign bar — `12-street-furniture-signage/neon-sign-bar.glb` — bar neon sign

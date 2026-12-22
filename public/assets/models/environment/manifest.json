@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 806,
+  "completed": 810,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 39,
+      "done": 43,
       "total": 97
     },
     {
@@ -9780,7 +9780,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/road-works-sign.glb",
       "source": "12-street-furniture-signage/sources/road-works-sign.bbmodel",
       "preview": "previews/12-street-furniture-signage/road-works-sign.png",
@@ -9792,7 +9792,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/hospital-sign.glb",
       "source": "12-street-furniture-signage/sources/hospital-sign.bbmodel",
       "preview": "previews/12-street-furniture-signage/hospital-sign.png",
@@ -9804,7 +9804,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/police-sign.glb",
       "source": "12-street-furniture-signage/sources/police-sign.bbmodel",
       "preview": "previews/12-street-furniture-signage/police-sign.png",
@@ -9816,7 +9816,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/fuel-station-price-board.glb",
       "source": "12-street-furniture-signage/sources/fuel-station-price-board.bbmodel",
       "preview": "previews/12-street-furniture-signage/fuel-station-price-board.png",
