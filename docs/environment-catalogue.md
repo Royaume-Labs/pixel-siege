@@ -34,7 +34,7 @@ the tracking issue shows it next to the preview, the name and the status.
 
 | Category                               | Done | Total | Progress |
 | -------------------------------------- | ---- | ----- | -------- |
-| 01. MODULAR ARCHITECTURE               | 34   | 66    | 51.5%    |
+| 01. MODULAR ARCHITECTURE               | 36   | 66    | 54.5%    |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC    | 0    | 51    | 0.0%     |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 51    | 0.0%     |
 | 04. INTERIORS                          | 0    | 42    | 0.0%     |
@@ -104,8 +104,8 @@ the tracking issue shows it next to the preview, the name and the status.
 - [x] Flat concrete roof tile — `01-modular-architecture/flat-concrete-roof-tile.glb` — Flat roof slab tile for modular buildings
 - [x] Roof parapet segment — `01-modular-architecture/roof-parapet-segment.glb` — Rooftop edge parapet piece
 - [x] Pitched roof section — `01-modular-architecture/pitched-roof-section.glb` — Mid-slope roof tile for house kits
-- [ ] Pitched roof ridge piece — `01-modular-architecture/pitched-roof-ridge-piece.glb` — Ridge cap joining two roof slopes
-- [ ] Pitched roof eave piece — `01-modular-architecture/pitched-roof-eave-piece.glb` — Lower roof edge piece with gutter line
+- [x] Pitched roof ridge piece — `01-modular-architecture/pitched-roof-ridge-piece.glb` — Ridge cap joining two roof slopes
+- [x] Pitched roof eave piece — `01-modular-architecture/pitched-roof-eave-piece.glb` — Lower roof edge piece with gutter line
 - [ ] Pitched roof gable end — `01-modular-architecture/pitched-roof-gable-end.glb` — Triangular gable wall closing a roof end
 - [ ] Corrugated roof panel — `01-modular-architecture/corrugated-roof-panel.glb` — Corrugated metal sheet roof tile
 - [ ] Industrial sawtooth roof — `01-modular-architecture/industrial-sawtooth-roof.glb` — Sawtooth factory roof segment
