@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 846,
+  "completed": 850,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 79,
+      "done": 83,
       "total": 97
     },
     {
@@ -10260,7 +10260,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/traffic-light-overhead.glb",
       "source": "12-street-furniture-signage/sources/traffic-light-overhead.bbmodel",
       "preview": "previews/12-street-furniture-signage/traffic-light-overhead.png",
@@ -10272,7 +10272,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/emergency-call-pole.glb",
       "source": "12-street-furniture-signage/sources/emergency-call-pole.bbmodel",
       "preview": "previews/12-street-furniture-signage/emergency-call-pole.png",
@@ -10284,7 +10284,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/flag-set.glb",
       "source": "12-street-furniture-signage/sources/flag-set.bbmodel",
       "preview": "previews/12-street-furniture-signage/flag-set.png",
@@ -10296,7 +10296,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/war-memorial.glb",
       "source": "12-street-furniture-signage/sources/war-memorial.bbmodel",
       "preview": "previews/12-street-furniture-signage/war-memorial.png",

@@ -48,7 +48,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
-| 12. STREET FURNITURE & SIGNAGE                  | 79   | 97    | 81.4%    |
+| 12. STREET FURNITURE & SIGNAGE                  | 83   | 97    | 85.6%    |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
@@ -1096,10 +1096,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Security camera wall — `12-street-furniture-signage/security-camera-wall.glb` — CCTV on a wall
 - [x] Speed camera — `12-street-furniture-signage/speed-camera.glb` — roadside enforcement unit
 - [x] Traffic signal pedestrian — `12-street-furniture-signage/traffic-signal-pedestrian.glb` — crossing light
-- [ ] Traffic light overhead — `12-street-furniture-signage/traffic-light-overhead.glb` — suspended signal
-- [ ] Emergency call pole — `12-street-furniture-signage/emergency-call-pole.glb` — roadside phone
-- [ ] Flag set — `12-street-furniture-signage/flag-set.glb` — set of three flagpoles
-- [ ] War memorial — `12-street-furniture-signage/war-memorial.glb` — monument with plinth
+- [x] Traffic light overhead — `12-street-furniture-signage/traffic-light-overhead.glb` — suspended signal
+- [x] Emergency call pole — `12-street-furniture-signage/emergency-call-pole.glb` — roadside phone
+- [x] Flag set — `12-street-furniture-signage/flag-set.glb` — set of three flagpoles
+- [x] War memorial — `12-street-furniture-signage/war-memorial.glb` — monument with plinth
 - [ ] Obelisk — `12-street-furniture-signage/obelisk.glb` — tall stone monument
 - [ ] Sundial — `12-street-furniture-signage/sundial.glb` — garden sundial
 - [ ] Gazebo — `12-street-furniture-signage/gazebo.glb` — open garden pavilion
