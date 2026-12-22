@@ -121,4 +121,58 @@ describe('sticky bomb weapon asset', () => {
       expect(targets).toContain(node)
     }
   })
+
+  it('keeps the source free of visible coplanar overlap (check_model z-fighting pass)', () => {
+    // Same rule as the Blockbench MCP check_model coplanar_overlap finding:
+    // two faces pointing the same way, on the same plane within 0.02 u and
+    // overlapping by at least 0.004 u2. A smaller face sitting BEHIND the
+    // bigger one (buried, e.g. the goo sphere cores inside their cross slabs)
+    // cannot flicker and is tolerated; proud / flush overlaps are not.
+    const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
+    const boxes = source.elements.map((cube) => ({
+      name: cube.name,
+      from: cube.from,
+      to: cube.to,
+      volume:
+        (cube.to[0] - cube.from[0]) *
+        (cube.to[1] - cube.from[1]) *
+        (cube.to[2] - cube.from[2]),
+    }))
+    const EPS = 0.02
+    const MIN_AREA = 0.004
+    const visible = []
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i]
+        const b = boxes[j]
+        let best = null
+        for (let ax = 0; ax < 3; ax++) {
+          const a1 = (ax + 1) % 3
+          const a2 = (ax + 2) % 3
+          const overlap = (axis) =>
+            Math.min(a.to[axis], b.to[axis]) -
+            Math.max(a.from[axis], b.from[axis])
+          if (overlap(a1) <= 0 || overlap(a2) <= 0) continue
+          const area = overlap(a1) * overlap(a2)
+          if (area < MIN_AREA) continue
+          for (const side of ['from', 'to']) {
+            const gap = Math.abs(a[side][ax] - b[side][ax])
+            if (gap > EPS) continue
+            if (!best || area > best.area) best = { ax, side, area }
+          }
+        }
+        if (!best) continue
+        const small = a.volume <= b.volume ? a : b
+        const big = small === a ? b : a
+        const outward = best.side === 'to' ? 1 : -1
+        const out =
+          (small[best.side][best.ax] - big[best.side][best.ax]) * outward
+        if (out >= -1e-6)
+          visible.push(
+            `${small.name}|${big.name}|${'xyz'[best.ax]}${best.side}`,
+          )
+      }
+    }
+    expect(visible).toEqual([])
+  })
 })
