@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 370,
+  "completed": 374,
   "categories": [
     {
       "code": "01",
@@ -50,7 +50,7 @@
       "code": "07",
       "name": "ROCKS & TERRAIN FEATURES",
       "directory": "07-rocks-terrain",
-      "done": 13,
+      "done": 17,
       "total": 39
     },
     {
@@ -4440,7 +4440,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Cliffs and mountain shapes",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/cliff-corner.glb",
       "source": "07-rocks-terrain/sources/cliff-corner.bbmodel",
       "preview": "previews/07-rocks-terrain/cliff-corner.png",
@@ -4452,7 +4452,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Cliffs and mountain shapes",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/cliff-overhang.glb",
       "source": "07-rocks-terrain/sources/cliff-overhang.bbmodel",
       "preview": "previews/07-rocks-terrain/cliff-overhang.png",
@@ -4464,7 +4464,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Cliffs and mountain shapes",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/cliff-arch.glb",
       "source": "07-rocks-terrain/sources/cliff-arch.bbmodel",
       "preview": "previews/07-rocks-terrain/cliff-arch.png",
@@ -4476,7 +4476,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Cliffs and mountain shapes",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/mountain-peak.glb",
       "source": "07-rocks-terrain/sources/mountain-peak.bbmodel",
       "preview": "previews/07-rocks-terrain/mountain-peak.png",

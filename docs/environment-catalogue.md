@@ -43,7 +43,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
-| 07. ROCKS & TERRAIN FEATURES                    | 13   | 39    | 33.3%    |
+| 07. ROCKS & TERRAIN FEATURES                    | 17   | 39    | 43.6%    |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
@@ -523,10 +523,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Cliffs and mountain shapes
 
 - [x] Cliff face segment — `07-rocks-terrain/cliff-face-segment.glb` — Modular vertical cliff face segment
-- [ ] Cliff corner — `07-rocks-terrain/cliff-corner.glb` — Corner piece joining cliff faces
-- [ ] Cliff overhang — `07-rocks-terrain/cliff-overhang.glb` — Overhanging cliff piece for ledges
-- [ ] Cliff arch — `07-rocks-terrain/cliff-arch.glb` — Natural rock arch landmark
-- [ ] Mountain peak — `07-rocks-terrain/mountain-peak.glb` — Rocky peak block for distant terrain
+- [x] Cliff corner — `07-rocks-terrain/cliff-corner.glb` — Corner piece joining cliff faces
+- [x] Cliff overhang — `07-rocks-terrain/cliff-overhang.glb` — Overhanging cliff piece for ledges
+- [x] Cliff arch — `07-rocks-terrain/cliff-arch.glb` — Natural rock arch landmark
+- [x] Mountain peak — `07-rocks-terrain/mountain-peak.glb` — Rocky peak block for distant terrain
 - [ ] Rock ledge — `07-rocks-terrain/rock-ledge.glb` — Narrow ledge piece for climbing routes
 - [ ] Scree slope — `07-rocks-terrain/scree-slope.glb` — Loose stone slope piece for mountain bases
 - [ ] Quarry stone block — `07-rocks-terrain/quarry-stone-block.glb` — Cut stone block for quarries and ruins
