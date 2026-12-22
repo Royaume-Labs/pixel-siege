@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 79   | 211   | 37.4%    |
+| 13. FURNITURE                                   | 83   | 211   | 39.3%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1213,10 +1213,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Towel rail — `13-furniture/towel-rail.glb` — Wall rail for towels
 - [x] Heated towel radiator — `13-furniture/heated-towel-radiator.glb` — Ladder-style radiator
 - [x] Towel stack shelf — `13-furniture/towel-stack-shelf.glb` — Folded towels on a shelf
-- [ ] Soap dispenser — `13-furniture/soap-dispenser.glb` — Wall-mounted liquid soap pump
-- [ ] Paper towel dispenser — `13-furniture/paper-towel-dispenser.glb` — Wall dispenser for restrooms
-- [ ] Hand dryer — `13-furniture/hand-dryer.glb` — Wall-mounted electric dryer
-- [ ] Bathroom scale — `13-furniture/bathroom-scale.glb` — Floor scale
+- [x] Soap dispenser — `13-furniture/soap-dispenser.glb` — Wall-mounted liquid soap pump
+- [x] Paper towel dispenser — `13-furniture/paper-towel-dispenser.glb` — Wall dispenser for restrooms
+- [x] Hand dryer — `13-furniture/hand-dryer.glb` — Wall-mounted electric dryer
+- [x] Bathroom scale — `13-furniture/bathroom-scale.glb` — Floor scale
 - [ ] Laundry hamper — `13-furniture/laundry-hamper.glb` — Bathroom clothes basket
 - [ ] Bath mat — `13-furniture/bath-mat.glb` — Floor mat in front of tub
 - [ ] Bathroom shelf unit — `13-furniture/bathroom-shelf-unit.glb` — Narrow over-toilet shelf

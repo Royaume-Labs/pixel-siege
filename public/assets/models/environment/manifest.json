@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 934,
+  "completed": 938,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 79,
+      "done": 83,
       "total": 211
     },
     {
@@ -11424,7 +11424,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/soap-dispenser.glb",
       "source": "13-furniture/sources/soap-dispenser.bbmodel",
       "preview": "previews/13-furniture/soap-dispenser.png",
@@ -11436,7 +11436,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/paper-towel-dispenser.glb",
       "source": "13-furniture/sources/paper-towel-dispenser.bbmodel",
       "preview": "previews/13-furniture/paper-towel-dispenser.png",
@@ -11448,7 +11448,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/hand-dryer.glb",
       "source": "13-furniture/sources/hand-dryer.bbmodel",
       "preview": "previews/13-furniture/hand-dryer.png",
@@ -11460,7 +11460,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/bathroom-scale.glb",
       "source": "13-furniture/sources/bathroom-scale.bbmodel",
       "preview": "previews/13-furniture/bathroom-scale.png",
