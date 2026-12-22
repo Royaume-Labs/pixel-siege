@@ -103,6 +103,8 @@ export const ASSET_PATHS = Object.freeze({
     'models/weapons/compact-machine-gun.glb',
   [ASSET_IDS.WEAPON_HIGH_CAPACITY_MACHINE_GUN]:
     'models/weapons/high-capacity-machine-gun.glb',
+  [ASSET_IDS.WEAPON_HIGH_RATE_MACHINE_GUN]:
+    'models/weapons/high-rate-machine-gun.glb',
   [ASSET_IDS.WEAPON_SUPPRESSED_MACHINE_GUN]:
     'models/weapons/suppressed-machine-gun.glb',
   [ASSET_IDS.WEAPON_SHOTGUN]: 'models/weapons/shotgun.glb',
