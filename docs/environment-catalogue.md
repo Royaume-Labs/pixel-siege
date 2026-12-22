@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 43   | 211   | 20.4%    |
+| 13. FURNITURE                                   | 47   | 211   | 22.3%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1159,7 +1159,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Toilet — `13-furniture/toilet.glb` — Ceramic toilet fixture
 - [x] Bathtub — `13-furniture/bathtub.glb` — Standard bathtub
 - [x] Shower cabin — `13-furniture/shower-cabin.glb` — Glass shower cabin
-- [ ] Water heater — `13-furniture/water-heater.glb` — Wall-mounted water heater
+- [x] Water heater — `13-furniture/water-heater.glb` — Wall-mounted water heater
 
 ### Electronics and lighting
 
@@ -1175,9 +1175,9 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Office and decor
 
-- [ ] Whiteboard — `13-furniture/whiteboard.glb` — Framed dry-erase whiteboard
-- [ ] Notice board — `13-furniture/notice-board.glb` — Cork office notice board
-- [ ] Rug — `13-furniture/rug.glb` — Rectangular floor rug
+- [x] Whiteboard — `13-furniture/whiteboard.glb` — Framed dry-erase whiteboard
+- [x] Notice board — `13-furniture/notice-board.glb` — Cork office notice board
+- [x] Rug — `13-furniture/rug.glb` — Rectangular floor rug
 - [ ] Wall mirror — `13-furniture/wall-mirror.glb` — Framed wall mirror
 - [ ] Coat rack — `13-furniture/coat-rack.glb` — Standing coat rack
 - [ ] Fire extinguisher — `13-furniture/fire-extinguisher.glb` — Wall or floor fire extinguisher

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 898,
+  "completed": 902,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 43,
+      "done": 47,
       "total": 211
     },
     {
@@ -10884,7 +10884,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and bathroom",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/water-heater.glb",
       "source": "13-furniture/sources/water-heater.bbmodel",
       "preview": "previews/13-furniture/water-heater.png",
@@ -11004,7 +11004,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Office and decor",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/whiteboard.glb",
       "source": "13-furniture/sources/whiteboard.bbmodel",
       "preview": "previews/13-furniture/whiteboard.png",
@@ -11016,7 +11016,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Office and decor",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/notice-board.glb",
       "source": "13-furniture/sources/notice-board.bbmodel",
       "preview": "previews/13-furniture/notice-board.png",
@@ -11028,7 +11028,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Office and decor",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/rug.glb",
       "source": "13-furniture/sources/rug.bbmodel",
       "preview": "previews/13-furniture/rug.png",
