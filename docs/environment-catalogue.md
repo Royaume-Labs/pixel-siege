@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 124  | 154   | 80.5%    |
+| 10. VEHICLES — CIVILIAN                         | 128  | 154   | 83.1%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -800,10 +800,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Rescue helicopter — `10-vehicles-civilian/rescue-helicopter.glb` — medical helicopter
 - [x] Hot air balloon — `10-vehicles-civilian/hot-air-balloon.glb` — passenger balloon
 - [x] Blimp — `10-vehicles-civilian/blimp.glb` — advertising airship
-- [ ] Hovercraft — `10-vehicles-civilian/hovercraft.glb` — amphibious passenger craft
-- [ ] Jet ski — `10-vehicles-civilian/jet-ski.glb` — personal watercraft
-- [ ] Speedboat — `10-vehicles-civilian/speedboat.glb` — fast leisure boat
-- [ ] Yacht — `10-vehicles-civilian/yacht.glb` — large luxury yacht
+- [x] Hovercraft — `10-vehicles-civilian/hovercraft.glb` — amphibious passenger craft
+- [x] Jet ski — `10-vehicles-civilian/jet-ski.glb` — personal watercraft
+- [x] Speedboat — `10-vehicles-civilian/speedboat.glb` — fast leisure boat
+- [x] Yacht — `10-vehicles-civilian/yacht.glb` — large luxury yacht
 - [ ] Cargo ship — `10-vehicles-civilian/cargo-ship.glb` — container ship
 - [ ] Bulk carrier — `10-vehicles-civilian/bulk-carrier.glb` — ship for loose cargo
 - [ ] Oil tanker ship — `10-vehicles-civilian/oil-tanker-ship.glb` — crude carrier

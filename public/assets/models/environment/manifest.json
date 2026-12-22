@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 586,
+  "completed": 590,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 124,
+      "done": 128,
       "total": 154
     },
     {
@@ -7080,7 +7080,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/hovercraft.glb",
       "source": "10-vehicles-civilian/sources/hovercraft.bbmodel",
       "preview": "previews/10-vehicles-civilian/hovercraft.png",
@@ -7092,7 +7092,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/jet-ski.glb",
       "source": "10-vehicles-civilian/sources/jet-ski.bbmodel",
       "preview": "previews/10-vehicles-civilian/jet-ski.png",
@@ -7104,7 +7104,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/speedboat.glb",
       "source": "10-vehicles-civilian/sources/speedboat.bbmodel",
       "preview": "previews/10-vehicles-civilian/speedboat.png",
@@ -7116,7 +7116,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/yacht.glb",
       "source": "10-vehicles-civilian/sources/yacht.bbmodel",
       "preview": "previews/10-vehicles-civilian/yacht.png",
