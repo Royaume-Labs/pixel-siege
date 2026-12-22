@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 606,
+  "completed": 610,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 144,
+      "done": 148,
       "total": 154
     },
     {
@@ -7332,7 +7332,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/freight-wagon-tank.glb",
       "source": "10-vehicles-civilian/sources/freight-wagon-tank.bbmodel",
       "preview": "previews/10-vehicles-civilian/freight-wagon-tank.png",
@@ -7344,7 +7344,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/freight-wagon-flatbed.glb",
       "source": "10-vehicles-civilian/sources/freight-wagon-flatbed.bbmodel",
       "preview": "previews/10-vehicles-civilian/freight-wagon-flatbed.png",
@@ -7356,7 +7356,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/freight-wagon-hopper.glb",
       "source": "10-vehicles-civilian/sources/freight-wagon-hopper.bbmodel",
       "preview": "previews/10-vehicles-civilian/freight-wagon-hopper.png",
@@ -7380,7 +7380,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/caboose.glb",
       "source": "10-vehicles-civilian/sources/caboose.bbmodel",
       "preview": "previews/10-vehicles-civilian/caboose.png",

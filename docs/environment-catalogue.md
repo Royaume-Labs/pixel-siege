@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 144  | 154   | 93.5%    |
+| 10. VEHICLES — CIVILIAN                         | 148  | 154   | 96.1%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -821,11 +821,11 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Monorail car — `10-vehicles-civilian/monorail-car.glb` — elevated train car
 - [x] Light rail car — `10-vehicles-civilian/light-rail-car.glb` — city light rail
 - [x] Freight wagon boxcar — `10-vehicles-civilian/freight-wagon-boxcar.glb` — closed goods wagon
-- [ ] Freight wagon tank — `10-vehicles-civilian/freight-wagon-tank.glb` — rail tank wagon
-- [ ] Freight wagon flatbed — `10-vehicles-civilian/freight-wagon-flatbed.glb` — open flat wagon
-- [ ] Freight wagon hopper — `10-vehicles-civilian/freight-wagon-hopper.glb` — bulk wagon
+- [x] Freight wagon tank — `10-vehicles-civilian/freight-wagon-tank.glb` — rail tank wagon
+- [x] Freight wagon flatbed — `10-vehicles-civilian/freight-wagon-flatbed.glb` — open flat wagon
+- [x] Freight wagon hopper — `10-vehicles-civilian/freight-wagon-hopper.glb` — bulk wagon
 - [x] Passenger rail coach — `10-vehicles-civilian/passenger-rail-coach.glb` — walkable regional passenger coach with seats
-- [ ] Caboose — `10-vehicles-civilian/caboose.glb` — rear guard wagon
+- [x] Caboose — `10-vehicles-civilian/caboose.glb` — rear guard wagon
 - [ ] Handcar — `10-vehicles-civilian/handcar.glb` — rail trolley
 - [ ] Steam locomotive — `10-vehicles-civilian/steam-locomotive.glb` — historic steam engine
 - [ ] Diesel shunter — `10-vehicles-civilian/diesel-shunter.glb` — small yard locomotive
