@@ -4,25 +4,15 @@
   "rules": [
     {
       "material": "brass",
-      "cubes": [
-        "axle_nut_l",
-        "axle_nut_r",
-        "motor_cap_ring"
-      ]
+      "cubes": ["axle_nut_l", "axle_nut_r", "motor_cap_ring"]
     },
     {
       "material": "cardboard",
-      "cubes": [
-        "roll_core_l",
-        "roll_core_r"
-      ]
+      "cubes": ["roll_core_l", "roll_core_r"]
     },
     {
       "material": "emissive",
-      "cubes": [
-        "motor_led_l",
-        "motor_led_r"
-      ]
+      "cubes": ["motor_led_l", "motor_led_r"]
     },
     {
       "material": "metal",
@@ -173,11 +163,7 @@
     "emissive": {
       "metallic": 0,
       "roughness": 0.35,
-      "emissive": [
-        1,
-        0.48,
-        0.14
-      ]
+      "emissive": [1, 0.48, 0.14]
     }
   }
 }

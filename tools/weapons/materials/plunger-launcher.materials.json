@@ -4,10 +4,7 @@
   "rules": [
     {
       "material": "accent",
-      "cubes": [
-        "barrel_hazard_band",
-        "receiver_hazard_panel"
-      ]
+      "cubes": ["barrel_hazard_band", "receiver_hazard_panel"]
     },
     {
       "material": "brass",
@@ -158,11 +155,7 @@
     "emissive": {
       "metallic": 0,
       "roughness": 0.35,
-      "emissive": [
-        0.98,
-        0.55,
-        0.12
-      ]
+      "emissive": [0.98, 0.55, 0.12]
     },
     "metal": {
       "metallic": 0.86,

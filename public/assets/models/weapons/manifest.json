@@ -877,12 +877,12 @@
       "slug": "drain-unclogger-cannon",
       "section": "J",
       "role": "Unclogger cannon firing a plunger-like projectile",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/drain-unclogger-cannon.glb",
       "source": "public/assets/models/weapons/sources/drain-unclogger-cannon.bbmodel",
       "textures": "public/assets/textures/weapons/drain-unclogger-cannon/drain-unclogger-cannon.png",
       "preview": "public/assets/models/weapons/previews/drain-unclogger-cannon.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10

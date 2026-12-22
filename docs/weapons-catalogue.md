@@ -894,7 +894,7 @@ the detailed checklist of the weapon in a collapsible block.
   - [ ] Visual variants and rarities configured if applicable
   - [ ] Banana projectile and peel behaviour verified
 - [ ] **46. Drain unclogger cannon** — `drain-unclogger-cannon` — Unclogger cannon firing a plunger-like projectile
-  - PR: none yet
+  - PR: #118 (open) — branch `agent/feat/weapons`; weapon source (119 cubes, 14 groups), 5 atlases 128x128 (verdigris teal painted body, chrome drain-pipe barrel with iron couplings, toxic green side pressure tank and gauge window, brass bands and gauge rim, yellow hazard bands, red rubber plunger projectiles, wood plunger shaft, lime emissive gauge needle and sight dots), drain-bell muzzle with rubber gasket and a loaded plunger cup, front plunger drum magazine, carry handle, top rail, iron sights and folding grip, plunger drum removed and reseated on the reload clip, bolt and charging handle cycled on fire, reload, equip and inspect clips, brass shell ejected on the fire clips, rigged glb (character-base rigVersion 1, 24 `fp_*`/`tp_*` IK clips, 0 warning), rigged bbmodel companion, materials json, 256 preview, asset id and dedicated tests delivered; nothing verified in Blockbench or in game yet
   - [ ] Blockbench model created and editable source saved
   - [ ] Model exported and integrated
   - [ ] Textures created
