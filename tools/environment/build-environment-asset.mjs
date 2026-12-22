@@ -381,7 +381,18 @@ function collectFaces(project, textureInfo) {
       groups.get(groupName).push({ corners, uvs, normal })
     }
   }
-  return { groups, texWidth, texHeight }
+  // Groups that move in game (rotor, door leaves) keep their Blockbench origin
+  // as the node pivot; every other group stays at the model origin.
+  const pivots = new Map()
+  for (const group of project.groups ?? []) {
+    if (/^(rotor|door_)/.test(group.name) && group.origin) {
+      pivots.set(
+        group.name,
+        group.origin.map((value) => value / UNITS_PER_METER),
+      )
+    }
+  }
+  return { groups, pivots, texWidth, texHeight }
 }
 
 // --- GLB ------------------------------------------------------------------
@@ -419,6 +430,7 @@ function buildGlb({ slug, textureInfo, faces }) {
   const materialName = slug.replace(/-/g, '_')
   const childIndices = []
   for (const [groupName, quads] of faces.groups) {
+    const pivot = faces.pivots.get(groupName) ?? [0, 0, 0]
     const positions = []
     const normals = []
     const uvs = []
@@ -426,7 +438,9 @@ function buildGlb({ slug, textureInfo, faces }) {
     let vertex = 0
     for (const quad of quads) {
       for (let corner = 0; corner < 4; corner += 1) {
-        positions.push(...quad.corners[corner])
+        positions.push(
+          ...quad.corners[corner].map((value, axis) => value - pivot[axis]),
+        )
         normals.push(...quad.normal)
         uvs.push(...quad.uvs[corner])
       }
@@ -498,7 +512,11 @@ function buildGlb({ slug, textureInfo, faces }) {
       ],
     })
     childIndices.push(nodes.length)
-    nodes.push({ name: groupName, mesh: meshes.length - 1 })
+    nodes.push({
+      name: groupName,
+      mesh: meshes.length - 1,
+      ...(faces.pivots.has(groupName) ? { translation: pivot } : {}),
+    })
   }
 
   const imageView = push(textureInfo.png)

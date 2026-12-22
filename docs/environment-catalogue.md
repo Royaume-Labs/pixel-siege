@@ -14,7 +14,7 @@
 - Scope: environmental 3D assets only — no weapons, no character models
 - Export format: GLB (`.glb`), source format: Blockbench (`.bbmodel`)
 - Preview format: PNG, 256×256 px
-- Entries: 2886 environmental models in 36 categories
+- Entries: 2887 environmental models in 36 categories
 - Target directory: `public/assets/models/environment/` (see
   `docs/asset-pipeline.md`)
 - File naming:
@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
-| 10. VEHICLES — CIVILIAN                         | 0    | 153   | 0.0%     |
+| 10. VEHICLES — CIVILIAN                         | 0    | 154   | 0.0%     |
 | 11. INFRASTRUCTURE                              | 0    | 154   | 0.0%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -824,6 +824,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [ ] Freight wagon tank — `10-vehicles-civilian/freight-wagon-tank.glb` — rail tank wagon
 - [ ] Freight wagon flatbed — `10-vehicles-civilian/freight-wagon-flatbed.glb` — open flat wagon
 - [ ] Freight wagon hopper — `10-vehicles-civilian/freight-wagon-hopper.glb` — bulk wagon
+- [ ] Passenger rail coach — `10-vehicles-civilian/passenger-rail-coach.glb` — walkable regional passenger coach with seats
 - [ ] Caboose — `10-vehicles-civilian/caboose.glb` — rear guard wagon
 - [ ] Handcar — `10-vehicles-civilian/handcar.glb` — rail trolley
 - [ ] Steam locomotive — `10-vehicles-civilian/steam-locomotive.glb` — historic steam engine

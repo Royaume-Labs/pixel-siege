@@ -1,7 +1,7 @@
 {
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
-  "total": 2886,
+  "total": 2887,
   "completed": 164,
   "categories": [
     {
@@ -72,7 +72,7 @@
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
       "done": 0,
-      "total": 153
+      "total": 154
     },
     {
       "code": "11",
@@ -7361,6 +7361,18 @@
       "source": "10-vehicles-civilian/sources/freight-wagon-hopper.bbmodel",
       "preview": "previews/10-vehicles-civilian/freight-wagon-hopper.png",
       "useCase": "bulk wagon"
+    },
+    {
+      "id": "10-vehicles-civilian/passenger-rail-coach",
+      "name": "Passenger rail coach",
+      "category": "VEHICLES — CIVILIAN",
+      "categoryCode": "10",
+      "subcategory": "Civilian vehicles (extension)",
+      "status": "todo",
+      "model": "10-vehicles-civilian/passenger-rail-coach.glb",
+      "source": "10-vehicles-civilian/sources/passenger-rail-coach.bbmodel",
+      "preview": "previews/10-vehicles-civilian/passenger-rail-coach.png",
+      "useCase": "walkable regional passenger coach with seats"
     },
     {
       "id": "10-vehicles-civilian/caboose",
