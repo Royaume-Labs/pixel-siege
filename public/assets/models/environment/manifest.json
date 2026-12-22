@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 978,
+  "completed": 982,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 123,
+      "done": 127,
       "total": 211
     },
     {
@@ -11952,7 +11952,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/grandfather-clock.glb",
       "source": "13-furniture/sources/grandfather-clock.bbmodel",
       "preview": "previews/13-furniture/grandfather-clock.png",
@@ -11964,7 +11964,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/globe-on-stand.glb",
       "source": "13-furniture/sources/globe-on-stand.bbmodel",
       "preview": "previews/13-furniture/globe-on-stand.png",
@@ -11976,7 +11976,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/magazine-rack.glb",
       "source": "13-furniture/sources/magazine-rack.bbmodel",
       "preview": "previews/13-furniture/magazine-rack.png",
@@ -11988,7 +11988,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/coat-and-shoe-bench.glb",
       "source": "13-furniture/sources/coat-and-shoe-bench.bbmodel",
       "preview": "previews/13-furniture/coat-and-shoe-bench.png",

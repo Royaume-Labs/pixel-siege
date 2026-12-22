@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 123  | 211   | 58.3%    |
+| 13. FURNITURE                                   | 127  | 211   | 60.2%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1260,10 +1260,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Speaker standing — `13-furniture/speaker-standing.glb` — Floor speaker
 - [x] Game console — `13-furniture/game-console.glb` — Console under a TV
 - [x] Record player — `13-furniture/record-player.glb` — Turntable on a cabinet
-- [ ] Grandfather clock — `13-furniture/grandfather-clock.glb` — Tall pendulum clock
-- [ ] Globe on stand — `13-furniture/globe-on-stand.glb` — Desktop or floor globe
-- [ ] Magazine rack — `13-furniture/magazine-rack.glb` — Rack with magazines
-- [ ] Coat and shoe bench — `13-furniture/coat-and-shoe-bench.glb` — Entryway bench with storage
+- [x] Grandfather clock — `13-furniture/grandfather-clock.glb` — Tall pendulum clock
+- [x] Globe on stand — `13-furniture/globe-on-stand.glb` — Desktop or floor globe
+- [x] Magazine rack — `13-furniture/magazine-rack.glb` — Rack with magazines
+- [x] Coat and shoe bench — `13-furniture/coat-and-shoe-bench.glb` — Entryway bench with storage
 - [ ] Shoe rack — `13-furniture/shoe-rack.glb` — Shoe shelf near the door
 - [ ] Umbrella stand — `13-furniture/umbrella-stand.glb` — Entryway umbrella bin
 - [ ] Welcome mat — `13-furniture/welcome-mat.glb` — Doormat for entrances
