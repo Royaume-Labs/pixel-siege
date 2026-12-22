@@ -48,7 +48,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
-| 12. STREET FURNITURE & SIGNAGE                  | 83   | 97    | 85.6%    |
+| 12. STREET FURNITURE & SIGNAGE                  | 87   | 97    | 89.7%    |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
@@ -1100,10 +1100,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Emergency call pole — `12-street-furniture-signage/emergency-call-pole.glb` — roadside phone
 - [x] Flag set — `12-street-furniture-signage/flag-set.glb` — set of three flagpoles
 - [x] War memorial — `12-street-furniture-signage/war-memorial.glb` — monument with plinth
-- [ ] Obelisk — `12-street-furniture-signage/obelisk.glb` — tall stone monument
-- [ ] Sundial — `12-street-furniture-signage/sundial.glb` — garden sundial
-- [ ] Gazebo — `12-street-furniture-signage/gazebo.glb` — open garden pavilion
-- [ ] Pergola — `12-street-furniture-signage/pergola.glb` — garden shade structure
+- [x] Obelisk — `12-street-furniture-signage/obelisk.glb` — tall stone monument
+- [x] Sundial — `12-street-furniture-signage/sundial.glb` — garden sundial
+- [x] Gazebo — `12-street-furniture-signage/gazebo.glb` — open garden pavilion
+- [x] Pergola — `12-street-furniture-signage/pergola.glb` — garden shade structure
 - [ ] Bandstand — `12-street-furniture-signage/bandstand.glb` — park music stage
 - [ ] Park kiosk — `12-street-furniture-signage/park-kiosk.glb` — small snack stall
 - [ ] Ice cream cart — `12-street-furniture-signage/ice-cream-cart.glb` — street ice cream cart

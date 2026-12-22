@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 850,
+  "completed": 854,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 83,
+      "done": 87,
       "total": 97
     },
     {
@@ -10308,7 +10308,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/obelisk.glb",
       "source": "12-street-furniture-signage/sources/obelisk.bbmodel",
       "preview": "previews/12-street-furniture-signage/obelisk.png",
@@ -10320,7 +10320,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/sundial.glb",
       "source": "12-street-furniture-signage/sources/sundial.bbmodel",
       "preview": "previews/12-street-furniture-signage/sundial.png",
@@ -10332,7 +10332,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/gazebo.glb",
       "source": "12-street-furniture-signage/sources/gazebo.bbmodel",
       "preview": "previews/12-street-furniture-signage/gazebo.png",
@@ -10344,7 +10344,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/pergola.glb",
       "source": "12-street-furniture-signage/sources/pergola.bbmodel",
       "preview": "previews/12-street-furniture-signage/pergola.png",
