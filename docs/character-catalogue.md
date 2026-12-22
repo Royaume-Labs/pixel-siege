@@ -691,8 +691,8 @@ rig, hands and attachment points are prepared for them.
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Slide start** — `anim-slide-start`
-  - [ ] Clip created on the character rig in Blockbench
-  - [ ] Trigger from sprint verified, forward throw motion readable
+  - [x] Clip created on the character rig in Blockbench
+  - [x] Trigger from sprint verified, forward throw motion readable
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Slide drop** — `anim-slide-drop`

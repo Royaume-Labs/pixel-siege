@@ -237,6 +237,14 @@ offset compensates the swing so the body pivots in place around the hips, the ch
 propped arms (fingers gripping), the head leads the turn, the right leg lifts and bends; the export now
 carries 63 clips (7 `pose_hand_*` + 35 in code + 21 in the `.bbmodel`).
 
+Batch 5 (slide, 1 clip) is authored in Blockbench through the MCP and stored in the `.bbmodel`:
+`anim-slide-start` (0.42 s, one-shot, 10 frames at 24 fps). It starts on the first key of `anim-sprint`
+(passing pose, forward lean, pumping arms), plants and drives the right knee forward, drops the hips
+(0.035 -> 0.60 m down, overshoot) with the arms flung back, then settles on the slide glide pose
+(`hips` -0.55 m, spine +18 deg back, left leg extended 76 deg, right knee tucked -62 deg, hands open
+and bracing behind, fingers slightly curled). The export now carries 64 clips (7 `pose_hand_*` + 35 in
+code + 22 in the `.bbmodel`).
+
 | Group        | Clips                                                                                                                                                                                                                                                        |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Idles        | `anim-idle-standing`, `anim-idle-breathing`, `anim-idle-crouched`, `anim-idle-prone`, `anim-idle-post-action`                                                                                                                                                |
@@ -246,6 +254,7 @@ carries 63 clips (7 `pose_hand_*` + 35 in code + 21 in the `.bbmodel`).
 | Air          | `anim-jump-prepare-launch`, `anim-jump-airborne`, `anim-jump-descent`, `anim-jump-landing`, `anim-run-to-jump`                                                                                                                                               |
 | Transitions  | `anim-stand-to-crouch`, `anim-crouch-to-stand`, `anim-crouch-to-prone`, `anim-prone-to-crouch`, `anim-stand-to-prone`, `anim-prone-to-stand`                                                                                                                 |
 | Ground turn  | `anim-ground-rotate`                                                                                                                                                                                                                                         |
+| Slide        | `anim-slide-start`                                                                                                                                                                                                                                           |
 | Crouch blend | `anim-crouch-idle-to-walk`, `anim-crouch-walk-to-idle`, `anim-crouch-idle-to-strafe-left`, `anim-crouch-idle-to-strafe-right`, `anim-crouch-strafe-left-to-idle`, `anim-crouch-strafe-right-to-idle`, `anim-walk-to-crouch-walk`, `anim-crouch-walk-to-walk` |
 | Start / stop | `anim-accelerate`, `anim-decelerate`, `anim-stop`, `anim-turn-in-place`, `anim-direction-change`                                                                                                                                                             |
 
@@ -258,5 +267,5 @@ carries 63 clips (7 `pose_hand_*` + 35 in code + 21 in the `.bbmodel`).
 - Runtime: `CharacterRig.playClip(name, { loop, fade, restart })` cross-fades between clips,
   `hasClip`, `getClipDuration` and `stopClip` expose the clip set. Stop a clip before writing bone
   rotations procedurally: the mixer caches the bone values it found when an action started.
-- Not produced yet (batch 4): slide (5), roll (3), fall (3), get-up, impact reaction, head/torso
-  rotation and body tilt; the TPS view still uses its procedural poses.
+- Not produced yet (batch 5): slide (4 remaining: drop, glide, decelerate, exit), roll (3), fall (3),
+  get-up, impact reaction, head/torso rotation and body tilt; the TPS view still uses its procedural poses.

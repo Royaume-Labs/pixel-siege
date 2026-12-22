@@ -46,13 +46,14 @@ describe('CharacterRig', () => {
         expect(mesh.skeleton.bones).toHaveLength(78)
       }
     }
-    expect(rig.clips.size).toBe(63)
+    expect(rig.clips.size).toBe(64)
     expect(rig.hasClip('anim-run-forward')).toBe(true)
     expect(rig.hasClip('anim-idle-standing-to-crouched')).toBe(true)
     expect(rig.hasClip('anim-idle-prone-to-standing')).toBe(true)
     expect(rig.hasClip('anim-crouch-idle-to-walk')).toBe(true)
     expect(rig.hasClip('anim-crouch-walk-to-walk')).toBe(true)
     expect(rig.hasClip('anim-ground-rotate')).toBe(true)
+    expect(rig.hasClip('anim-slide-start')).toBe(true)
     expect(rig.hasClip('anim-crouch-idle-to-strafe-left')).toBe(true)
 
     rig.dispose()
