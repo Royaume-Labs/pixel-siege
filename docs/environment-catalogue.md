@@ -39,7 +39,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
-| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 31   | 51    | 60.8%    |
+| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 35   | 51    | 68.6%    |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
@@ -258,13 +258,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Port warehouse — `03-buildings-industrial-military/port-warehouse.glb` — Dockside warehouse with crane apron
 - [x] Airport control tower — `03-buildings-industrial-military/airport-control-tower.glb` — Civilian airfield control tower
 - [x] Wind turbine — `03-buildings-industrial-military/wind-turbine.glb` — Tall three-blade wind turbine for open farmland
-- [ ] Solar panel array — `03-buildings-industrial-military/solar-panel-array.glb` — Ground-mounted solar panel farm strip
+- [x] Solar panel array — `03-buildings-industrial-military/solar-panel-array.glb` — Ground-mounted solar panel farm strip
 
 ### Military
 
-- [ ] Barracks building — `03-buildings-industrial-military/barracks-building.glb` — Squared military barracks with dormitory windows
-- [ ] Officers' quarters — `03-buildings-industrial-military/officers-quarters.glb` — Smaller military housing building
-- [ ] Prefab barracks — `03-buildings-industrial-military/prefab-barracks.glb` — Prefabricated field barracks hut
+- [x] Barracks building — `03-buildings-industrial-military/barracks-building.glb` — Squared military barracks with dormitory windows
+- [x] Officers' quarters — `03-buildings-industrial-military/officers-quarters.glb` — Smaller military housing building
+- [x] Prefab barracks — `03-buildings-industrial-military/prefab-barracks.glb` — Prefabricated field barracks hut
 - [ ] Concrete command bunker — `03-buildings-industrial-military/concrete-command-bunker.glb` — Reinforced underground command bunker
 - [ ] Bunker entrance — `03-buildings-industrial-military/bunker-entrance.glb` — Armoured entrance block with blast door
 - [ ] Pillbox — `03-buildings-industrial-military/pillbox.glb` — Small concrete defensive pillbox

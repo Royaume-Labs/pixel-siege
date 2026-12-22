@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 170,
+  "completed": 174,
   "categories": [
     {
       "code": "01",
@@ -22,7 +22,7 @@
       "code": "03",
       "name": "BUILDINGS — INDUSTRIAL & MILITARY",
       "directory": "03-buildings-industrial-military",
-      "done": 31,
+      "done": 35,
       "total": 51
     },
     {
@@ -2040,7 +2040,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Industrial",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/solar-panel-array.glb",
       "source": "03-buildings-industrial-military/sources/solar-panel-array.bbmodel",
       "preview": "previews/03-buildings-industrial-military/solar-panel-array.png",
@@ -2052,7 +2052,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Military",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/barracks-building.glb",
       "source": "03-buildings-industrial-military/sources/barracks-building.bbmodel",
       "preview": "previews/03-buildings-industrial-military/barracks-building.png",
@@ -2064,7 +2064,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Military",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/officers-quarters.glb",
       "source": "03-buildings-industrial-military/sources/officers-quarters.bbmodel",
       "preview": "previews/03-buildings-industrial-military/officers-quarters.png",
@@ -2076,7 +2076,7 @@
       "category": "BUILDINGS — INDUSTRIAL & MILITARY",
       "categoryCode": "03",
       "subcategory": "Military",
-      "status": "todo",
+      "status": "done",
       "model": "03-buildings-industrial-military/prefab-barracks.glb",
       "source": "03-buildings-industrial-military/sources/prefab-barracks.bbmodel",
       "preview": "previews/03-buildings-industrial-military/prefab-barracks.png",
