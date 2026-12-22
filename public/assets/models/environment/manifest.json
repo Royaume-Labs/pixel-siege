@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 366,
+  "completed": 370,
   "categories": [
     {
       "code": "01",
@@ -50,7 +50,7 @@
       "code": "07",
       "name": "ROCKS & TERRAIN FEATURES",
       "directory": "07-rocks-terrain",
-      "done": 9,
+      "done": 13,
       "total": 39
     },
     {
@@ -4392,7 +4392,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Boulders and rock clusters",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/snow-capped-rock.glb",
       "source": "07-rocks-terrain/sources/snow-capped-rock.bbmodel",
       "preview": "previews/07-rocks-terrain/snow-capped-rock.png",
@@ -4404,7 +4404,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Boulders and rock clusters",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/pebble-scatter.glb",
       "source": "07-rocks-terrain/sources/pebble-scatter.bbmodel",
       "preview": "previews/07-rocks-terrain/pebble-scatter.png",
@@ -4416,7 +4416,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Boulders and rock clusters",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/stepping-stones.glb",
       "source": "07-rocks-terrain/sources/stepping-stones.bbmodel",
       "preview": "previews/07-rocks-terrain/stepping-stones.png",
@@ -4428,7 +4428,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Cliffs and mountain shapes",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/cliff-face-segment.glb",
       "source": "07-rocks-terrain/sources/cliff-face-segment.bbmodel",
       "preview": "previews/07-rocks-terrain/cliff-face-segment.png",

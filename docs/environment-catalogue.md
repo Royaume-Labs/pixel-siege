@@ -43,7 +43,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
-| 07. ROCKS & TERRAIN FEATURES                    | 9    | 39    | 23.1%    |
+| 07. ROCKS & TERRAIN FEATURES                    | 13   | 39    | 33.3%    |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
@@ -516,13 +516,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Flat rock slab — `07-rocks-terrain/flat-rock-slab.glb` — Flat slab for paths and low cover
 - [x] Cracked rock — `07-rocks-terrain/cracked-rock.glb` — Fractured rock with visible cracks
 - [x] Mossy boulder — `07-rocks-terrain/mossy-boulder.glb` — Boulder covered in moss for damp forests
-- [ ] Snow-capped rock — `07-rocks-terrain/snow-capped-rock.glb` — Rock topped with snow for winter maps
-- [ ] Pebble scatter — `07-rocks-terrain/pebble-scatter.glb` — Scattered pebble patch for ground detail
-- [ ] Stepping stones — `07-rocks-terrain/stepping-stones.glb` — Row of flat stones for shallow water crossings
+- [x] Snow-capped rock — `07-rocks-terrain/snow-capped-rock.glb` — Rock topped with snow for winter maps
+- [x] Pebble scatter — `07-rocks-terrain/pebble-scatter.glb` — Scattered pebble patch for ground detail
+- [x] Stepping stones — `07-rocks-terrain/stepping-stones.glb` — Row of flat stones for shallow water crossings
 
 ### Cliffs and mountain shapes
 
-- [ ] Cliff face segment — `07-rocks-terrain/cliff-face-segment.glb` — Modular vertical cliff face segment
+- [x] Cliff face segment — `07-rocks-terrain/cliff-face-segment.glb` — Modular vertical cliff face segment
 - [ ] Cliff corner — `07-rocks-terrain/cliff-corner.glb` — Corner piece joining cliff faces
 - [ ] Cliff overhang — `07-rocks-terrain/cliff-overhang.glb` — Overhanging cliff piece for ledges
 - [ ] Cliff arch — `07-rocks-terrain/cliff-arch.glb` — Natural rock arch landmark
