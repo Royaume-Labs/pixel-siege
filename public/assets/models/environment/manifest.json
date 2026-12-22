@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 842,
+  "completed": 846,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 75,
+      "done": 79,
       "total": 97
     },
     {
@@ -10212,7 +10212,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/security-camera-pole.glb",
       "source": "12-street-furniture-signage/sources/security-camera-pole.bbmodel",
       "preview": "previews/12-street-furniture-signage/security-camera-pole.png",
@@ -10224,7 +10224,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/security-camera-wall.glb",
       "source": "12-street-furniture-signage/sources/security-camera-wall.bbmodel",
       "preview": "previews/12-street-furniture-signage/security-camera-wall.png",
@@ -10236,7 +10236,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/speed-camera.glb",
       "source": "12-street-furniture-signage/sources/speed-camera.bbmodel",
       "preview": "previews/12-street-furniture-signage/speed-camera.png",
@@ -10248,7 +10248,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/traffic-signal-pedestrian.glb",
       "source": "12-street-furniture-signage/sources/traffic-signal-pedestrian.bbmodel",
       "preview": "previews/12-street-furniture-signage/traffic-signal-pedestrian.png",
