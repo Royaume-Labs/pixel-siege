@@ -28,7 +28,9 @@ distinct models. Produce them one by one, in category order.
 Every entry ends with a short use case describing what the model is for and
 where it is used in game: `- [ ] Name — \`path\` — short use case`. The sync
 script (`npm run environment:issue`) refuses to run when one is missing, and
-the tracking issue shows it next to the preview, the name and the status.
+the tracking issue shows it next to the preview, the name and the status. The
+issue also carries a task list with one checkbox per catalogue entry, which
+feeds the GitHub task counter.
 
 ## Progress
 

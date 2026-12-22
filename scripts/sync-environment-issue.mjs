@@ -11,10 +11,11 @@
 // - Rewrites the catalogue checkboxes and the progress table to match.
 // - Regenerates `public/assets/models/environment/manifest.json` (generated
 //   metadata consumed by the game and tooling).
-// - Regenerates the body of the tracking issue (#111): progress table plus one
-//   block per category with its subcategories, every entry listed with its
-//   preview (produced items only), its name, its status and its short use
-//   case.
+// - Regenerates the body of the tracking issue (#111): progress table, then a
+//   task list with one checkbox per catalogue entry (so GitHub reports the
+//   task count on the issue and its pull requests), then one block per
+//   category with its subcategories, every entry listed with its preview
+//   (produced items only), its name, its status and its short use case.
 // - With `--issue`, pushes the generated body to the issue with `gh issue
 //   edit` and keeps the continuation comments in sync.
 //
@@ -416,9 +417,35 @@ function issuePreamble(categories) {
     '',
     progressTable(categories),
     '',
+    ...taskList(categories),
   )
 
   return normalize(lines)
+}
+
+// One GitHub task list item per catalogue entry, grouped by category. GitHub
+// only counts task lists found in the issue body (not in the continuation
+// comments), so every entry is listed here and the counter follows the number
+// of produced models. Labels are unique across the catalogue, which keeps each
+// item identifiable.
+function taskList(categories) {
+  const lines = [
+    '## Tasks',
+    '',
+    'One task per catalogue entry; a box is ticked once the verified `.glb` export, `.bbmodel` source and preview exist. Detailed entries with their preview and use case follow below and in the continuation comments.',
+    '',
+  ]
+  for (const category of categories) {
+    lines.push(
+      `### ${categoryLabel(category)} — ${category.done} / ${category.items.length}`,
+      '',
+    )
+    for (const item of category.items) {
+      lines.push(`- [${item.done ? 'x' : ' '}] ${item.label}`)
+    }
+    lines.push('')
+  }
+  return lines
 }
 
 function categoryBlock(category) {

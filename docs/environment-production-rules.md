@@ -299,10 +299,11 @@ placeholder, a half-exported model or a preview without its verified model.
   `public/assets/models/environment/`, rewrites the catalogue checkboxes and
   progress table to match, regenerates
   `public/assets/models/environment/manifest.json`, and regenerates the issue
-  body: overall completion, per-category progress table, then one block per
-  category with its subcategories and every entry listed with its preview
-  (produced items only), its name, its status (`Done` / `To do`) and its
-  one-line use case.
+  body: overall completion, per-category progress table, a task list with one
+  checkbox per catalogue entry (grouped by category) so GitHub reports the task
+  count on the issue and on its pull requests, then one block per category with
+  its subcategories and every entry listed with its preview (produced items
+  only), its name, its status (`Done` / `To do`) and its one-line use case.
 - When the generated document no longer fits in a single GitHub issue body
   (65 536 characters), extra categories are posted as continuation comments on
   the same issue, each tagged with a `<!-- environment-catalogue-part:N -->`
