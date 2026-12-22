@@ -269,6 +269,19 @@ wavers (leg_upper_left 84 +/- 1.6 deg, knee -8 +/- 2.2 deg, toe 24 +/- 3 deg), t
 24 +/- 2.4 deg) and the fingers of both hands flutter by ~14% of their curl. The export now carries
 66 clips (7 `pose_hand_*` + 35 in code + 24 in the `.bbmodel`).
 
+Batch 8 (slide deceleration, 1 clip) is authored in Blockbench through the MCP and stored in the
+`.bbmodel`: `anim-slide-decelerate` (0.42 s, one-shot, 10 frames at 24 fps). It starts exactly on the
+last key of `anim-slide-drop` (hips -0.72 m, spine +26 deg back, left leg extended 84 deg, right
+knee tucked -104 deg) and brakes the slide to a compact crouch stop: the lead left knee folds
+-8 -> -96 deg while the trailing right leg swings forward and plants flat (thigh 96 -> 72 deg, knee
+-104 -> -92 deg, foot -22 -> +18 deg), the hips rise -0.72 -> -0.42 m (overshoot -0.405 m at
+frame 4, settle by frame 9), the pelvis tips forward 10 -> 2 deg, the torso comes up and over the
+feet (spine 26 -> -4, chest 14 -> -2, neck -21 -> +6, head -15 -> +4), the braced arms swing
+forward for balance (right upper arm -52 -> +22, left upper arm -10 -> +26, elbows 8/38 -> 42/44)
+and both hands close from splayed fingers to a half-curled ready grip, layered legs -> torso ->
+arms for overlap. The export now carries 66 clips (7 `pose_hand_*` + 35 in code + 25 in the
+`.bbmodel`).
+
 | Group        | Clips                                                                                                                                                                                                                                                        |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Idles        | `anim-idle-standing`, `anim-idle-breathing`, `anim-idle-crouched`, `anim-idle-prone`, `anim-idle-post-action`                                                                                                                                                |
@@ -291,5 +304,5 @@ wavers (leg_upper_left 84 +/- 1.6 deg, knee -8 +/- 2.2 deg, toe 24 +/- 3 deg), t
 - Runtime: `CharacterRig.playClip(name, { loop, fade, restart })` cross-fades between clips,
   `hasClip`, `getClipDuration` and `stopClip` expose the clip set. Stop a clip before writing bone
   rotations procedurally: the mixer caches the bone values it found when an action started.
-- Not produced yet (batch 7): slide (2 remaining: decelerate, exit), roll (3), fall (3),
+- Not produced yet (batch 8): slide (2 remaining: decelerate, exit), roll (3), fall (3),
   get-up, impact reaction, head/torso rotation and body tilt; the TPS view still uses its procedural poses.

@@ -710,8 +710,8 @@ rig, hands and attachment points are prepared for them.
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Slide deceleration** — `anim-slide-decelerate`
-  - [ ] Clip created on the character rig in Blockbench
-  - [ ] Braking motion verified
+  - [x] Clip created on the character rig in Blockbench
+  - [x] Braking motion verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Slide exit** — `anim-slide-exit`
