@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 722,
+  "completed": 726,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 109,
+      "done": 113,
       "total": 154
     },
     {
@@ -8772,7 +8772,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/tram-catenary-pole.glb",
       "source": "11-infrastructure/sources/tram-catenary-pole.bbmodel",
       "preview": "previews/11-infrastructure/tram-catenary-pole.png",
@@ -8784,7 +8784,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/overhead-wire-span.glb",
       "source": "11-infrastructure/sources/overhead-wire-span.bbmodel",
       "preview": "previews/11-infrastructure/overhead-wire-span.png",
@@ -8796,7 +8796,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/high-voltage-tower.glb",
       "source": "11-infrastructure/sources/high-voltage-tower.bbmodel",
       "preview": "previews/11-infrastructure/high-voltage-tower.png",
@@ -8808,7 +8808,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/medium-voltage-pole.glb",
       "source": "11-infrastructure/sources/medium-voltage-pole.bbmodel",
       "preview": "previews/11-infrastructure/medium-voltage-pole.png",

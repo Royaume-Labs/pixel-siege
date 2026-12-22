@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 109  | 154   | 70.8%    |
+| 11. INFRASTRUCTURE                              | 113  | 154   | 73.4%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -958,10 +958,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Rail yard track cluster — `11-infrastructure/rail-yard-track-cluster.glb` — multiple tracks
 - [x] Level crossing barrier — `11-infrastructure/level-crossing-barrier.glb` — railway gate
 - [x] Tram stop — `11-infrastructure/tram-stop.glb` — street tram platform
-- [ ] Tram catenary pole — `11-infrastructure/tram-catenary-pole.glb` — tram wire support
-- [ ] Overhead wire span — `11-infrastructure/overhead-wire-span.glb` — cable between poles
-- [ ] High-voltage tower — `11-infrastructure/high-voltage-tower.glb` — transmission lattice tower
-- [ ] Medium-voltage pole — `11-infrastructure/medium-voltage-pole.glb` — distribution pole
+- [x] Tram catenary pole — `11-infrastructure/tram-catenary-pole.glb` — tram wire support
+- [x] Overhead wire span — `11-infrastructure/overhead-wire-span.glb` — cable between poles
+- [x] High-voltage tower — `11-infrastructure/high-voltage-tower.glb` — transmission lattice tower
+- [x] Medium-voltage pole — `11-infrastructure/medium-voltage-pole.glb` — distribution pole
 - [ ] Pole-mounted transformer — `11-infrastructure/pole-mounted-transformer.glb` — transformer on a pole
 - [ ] Underground cable hatch — `11-infrastructure/underground-cable-hatch.glb` — access cover
 - [ ] Electric substation fence — `11-infrastructure/electric-substation-fence.glb` — protective fence
