@@ -44,7 +44,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
-| 08. ANIMALS & BIRDS                             | 12   | 43    | 27.9%    |
+| 08. ANIMALS & BIRDS                             | 16   | 43    | 37.2%    |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
@@ -571,13 +571,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Owl — `08-animals-birds/owl.glb` — Perched owl for night and forest sets
 - [x] Chicken — `08-animals-birds/chicken.glb` — Farm chicken for rural maps
 - [x] Rooster — `08-animals-birds/rooster.glb` — Farm rooster
-- [ ] Duck — `08-animals-birds/duck.glb` — Farm pond duck
-- [ ] Goose — `08-animals-birds/goose.glb` — Farmyard goose
+- [x] Duck — `08-animals-birds/duck.glb` — Farm pond duck
+- [x] Goose — `08-animals-birds/goose.glb` — Farmyard goose
 
 ### Farm animals
 
-- [ ] Cow — `08-animals-birds/cow.glb` — Dairy cow for pasture scenes
-- [ ] Sheep — `08-animals-birds/sheep.glb` — Grazing sheep for fields
+- [x] Cow — `08-animals-birds/cow.glb` — Dairy cow for pasture scenes
+- [x] Sheep — `08-animals-birds/sheep.glb` — Grazing sheep for fields
 - [ ] Goat — `08-animals-birds/goat.glb` — Mountain goat for rural terrain
 - [ ] Pig — `08-animals-birds/pig.glb` — Farm pig for enclosures
 - [ ] Horse — `08-animals-birds/horse.glb` — Working horse for farms and patrols

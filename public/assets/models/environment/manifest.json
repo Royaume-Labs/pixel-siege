@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 406,
+  "completed": 410,
   "categories": [
     {
       "code": "01",
@@ -57,7 +57,7 @@
       "code": "08",
       "name": "ANIMALS & BIRDS",
       "directory": "08-animals-birds",
-      "done": 12,
+      "done": 16,
       "total": 43
     },
     {
@@ -4884,7 +4884,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Birds",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/duck.glb",
       "source": "08-animals-birds/sources/duck.bbmodel",
       "preview": "previews/08-animals-birds/duck.png",
@@ -4896,7 +4896,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Birds",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/goose.glb",
       "source": "08-animals-birds/sources/goose.bbmodel",
       "preview": "previews/08-animals-birds/goose.png",
@@ -4908,7 +4908,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Farm animals",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/cow.glb",
       "source": "08-animals-birds/sources/cow.bbmodel",
       "preview": "previews/08-animals-birds/cow.png",
@@ -4920,7 +4920,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Farm animals",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/sheep.glb",
       "source": "08-animals-birds/sources/sheep.bbmodel",
       "preview": "previews/08-animals-birds/sheep.png",
