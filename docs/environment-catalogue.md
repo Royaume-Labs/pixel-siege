@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 63   | 211   | 29.9%    |
+| 13. FURNITURE                                   | 67   | 211   | 31.8%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1197,10 +1197,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Wall-hung toilet — `13-furniture/wall-hung-toilet.glb` — Suspended toilet with concealed cistern
 - [x] Toilet cistern — `13-furniture/toilet-cistern.glb` — High-level water tank
 - [x] Toilet paper holder — `13-furniture/toilet-paper-holder.glb` — Wall-mounted roll holder
-- [ ] Toilet brush stand — `13-furniture/toilet-brush-stand.glb` — Brush and holder beside toilet
-- [ ] Urinal — `13-furniture/urinal.glb` — Wall urinal for public and office restrooms
-- [ ] Urinal divider — `13-furniture/urinal-divider.glb` — Privacy screen between urinals
-- [ ] Toilet stall partition — `13-furniture/toilet-stall-partition.glb` — Cubicle wall for public restrooms
+- [x] Toilet brush stand — `13-furniture/toilet-brush-stand.glb` — Brush and holder beside toilet
+- [x] Urinal — `13-furniture/urinal.glb` — Wall urinal for public and office restrooms
+- [x] Urinal divider — `13-furniture/urinal-divider.glb` — Privacy screen between urinals
+- [x] Toilet stall partition — `13-furniture/toilet-stall-partition.glb` — Cubicle wall for public restrooms
 - [ ] Handicap grab bar — `13-furniture/handicap-grab-bar.glb` — Steel support rail
 - [ ] Bathroom mirror cabinet — `13-furniture/bathroom-mirror-cabinet.glb` — Mirror with storage behind
 - [ ] Medicine cabinet — `13-furniture/medicine-cabinet.glb` — Small wall cabinet for medicines

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 918,
+  "completed": 922,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 63,
+      "done": 67,
       "total": 211
     },
     {
@@ -11232,7 +11232,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/toilet-brush-stand.glb",
       "source": "13-furniture/sources/toilet-brush-stand.bbmodel",
       "preview": "previews/13-furniture/toilet-brush-stand.png",
@@ -11244,7 +11244,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/urinal.glb",
       "source": "13-furniture/sources/urinal.bbmodel",
       "preview": "previews/13-furniture/urinal.png",
@@ -11256,7 +11256,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/urinal-divider.glb",
       "source": "13-furniture/sources/urinal-divider.bbmodel",
       "preview": "previews/13-furniture/urinal-divider.png",
@@ -11268,7 +11268,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bathroom (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/toilet-stall-partition.glb",
       "source": "13-furniture/sources/toilet-stall-partition.bbmodel",
       "preview": "previews/13-furniture/toilet-stall-partition.png",
