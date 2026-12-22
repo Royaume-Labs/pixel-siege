@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 218,
+  "completed": 222,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 28,
+      "done": 32,
       "total": 92
     },
     {
@@ -2616,7 +2616,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Corridors and circulation",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/exterior-stairwell.glb",
       "source": "04-interiors/sources/exterior-stairwell.bbmodel",
       "preview": "previews/04-interiors/exterior-stairwell.png",
@@ -2628,7 +2628,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Interior architecture pieces",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/interior-wall-panel.glb",
       "source": "04-interiors/sources/interior-wall-panel.bbmodel",
       "preview": "previews/04-interiors/interior-wall-panel.png",
@@ -2640,7 +2640,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Interior architecture pieces",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/glass-partition.glb",
       "source": "04-interiors/sources/glass-partition.bbmodel",
       "preview": "previews/04-interiors/glass-partition.png",
@@ -2652,7 +2652,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Interior architecture pieces",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/sliding-glass-door.glb",
       "source": "04-interiors/sources/sliding-glass-door.bbmodel",
       "preview": "previews/04-interiors/sliding-glass-door.png",
