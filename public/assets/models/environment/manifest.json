@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 982,
+  "completed": 986,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 127,
+      "done": 131,
       "total": 211
     },
     {
@@ -12000,7 +12000,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/shoe-rack.glb",
       "source": "13-furniture/sources/shoe-rack.bbmodel",
       "preview": "previews/13-furniture/shoe-rack.png",
@@ -12012,7 +12012,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/umbrella-stand.glb",
       "source": "13-furniture/sources/umbrella-stand.bbmodel",
       "preview": "previews/13-furniture/umbrella-stand.png",
@@ -12024,7 +12024,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/welcome-mat.glb",
       "source": "13-furniture/sources/welcome-mat.bbmodel",
       "preview": "previews/13-furniture/welcome-mat.png",
@@ -12036,7 +12036,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/room-divider-screen.glb",
       "source": "13-furniture/sources/room-divider-screen.bbmodel",
       "preview": "previews/13-furniture/room-divider-screen.png",

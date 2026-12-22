@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 127  | 211   | 60.2%    |
+| 13. FURNITURE                                   | 131  | 211   | 62.1%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1264,10 +1264,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Globe on stand — `13-furniture/globe-on-stand.glb` — Desktop or floor globe
 - [x] Magazine rack — `13-furniture/magazine-rack.glb` — Rack with magazines
 - [x] Coat and shoe bench — `13-furniture/coat-and-shoe-bench.glb` — Entryway bench with storage
-- [ ] Shoe rack — `13-furniture/shoe-rack.glb` — Shoe shelf near the door
-- [ ] Umbrella stand — `13-furniture/umbrella-stand.glb` — Entryway umbrella bin
-- [ ] Welcome mat — `13-furniture/welcome-mat.glb` — Doormat for entrances
-- [ ] Room divider screen — `13-furniture/room-divider-screen.glb` — Folding screen
+- [x] Shoe rack — `13-furniture/shoe-rack.glb` — Shoe shelf near the door
+- [x] Umbrella stand — `13-furniture/umbrella-stand.glb` — Entryway umbrella bin
+- [x] Welcome mat — `13-furniture/welcome-mat.glb` — Doormat for entrances
+- [x] Room divider screen — `13-furniture/room-divider-screen.glb` — Folding screen
 
 ### Kitchen and dining (extension)
 
