@@ -48,7 +48,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
-| 12. STREET FURNITURE & SIGNAGE                  | 59   | 97    | 60.8%    |
+| 12. STREET FURNITURE & SIGNAGE                  | 63   | 97    | 64.9%    |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
@@ -1076,10 +1076,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Bus stop pole — `12-street-furniture-signage/bus-stop-pole.glb` — bus stop marker
 - [x] Ticket machine street — `12-street-furniture-signage/ticket-machine-street.glb` — transit ticket kiosk
 - [x] Public drinking fountain — `12-street-furniture-signage/public-drinking-fountain.glb` — water fountain
-- [ ] Public toilet kiosk — `12-street-furniture-signage/public-toilet-kiosk.glb` — self-cleaning toilet pod
-- [ ] Bike share station — `12-street-furniture-signage/bike-share-station.glb` — rental docking station
-- [ ] Scooter share rack — `12-street-furniture-signage/scooter-share-rack.glb` — rental scooter stand
-- [ ] Public clock pillar — `12-street-furniture-signage/public-clock-pillar.glb` — clock on a pillar
+- [x] Public toilet kiosk — `12-street-furniture-signage/public-toilet-kiosk.glb` — self-cleaning toilet pod
+- [x] Bike share station — `12-street-furniture-signage/bike-share-station.glb` — rental docking station
+- [x] Scooter share rack — `12-street-furniture-signage/scooter-share-rack.glb` — rental scooter stand
+- [x] Public clock pillar — `12-street-furniture-signage/public-clock-pillar.glb` — clock on a pillar
 - [ ] Street banner pole — `12-street-furniture-signage/street-banner-pole.glb` — flag banner lamp
 - [ ] Christmas street lights — `12-street-furniture-signage/christmas-street-lights.glb` — festive overhead lights
 - [ ] Park bench with backrest — `12-street-furniture-signage/park-bench-with-backrest.glb` — classic park bench

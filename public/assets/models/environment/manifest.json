@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 826,
+  "completed": 830,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 59,
+      "done": 63,
       "total": 97
     },
     {
@@ -10020,7 +10020,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/public-toilet-kiosk.glb",
       "source": "12-street-furniture-signage/sources/public-toilet-kiosk.bbmodel",
       "preview": "previews/12-street-furniture-signage/public-toilet-kiosk.png",
@@ -10032,7 +10032,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/bike-share-station.glb",
       "source": "12-street-furniture-signage/sources/bike-share-station.bbmodel",
       "preview": "previews/12-street-furniture-signage/bike-share-station.png",
@@ -10044,7 +10044,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/scooter-share-rack.glb",
       "source": "12-street-furniture-signage/sources/scooter-share-rack.bbmodel",
       "preview": "previews/12-street-furniture-signage/scooter-share-rack.png",
@@ -10056,7 +10056,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/public-clock-pillar.glb",
       "source": "12-street-furniture-signage/sources/public-clock-pillar.bbmodel",
       "preview": "previews/12-street-furniture-signage/public-clock-pillar.png",
