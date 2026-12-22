@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { PLAYER_CONSTANTS } from '../../core/constants.js'
 import { World } from '../world.js'
 import { GROUND_BASE, HALF_EXTENT } from './bounds.ts'
+import { DIP, WATER_LEVEL, railHeight } from './lake.ts'
 import { DOOR_WIDTH } from './buildings.ts'
 import { SCENARIOS } from './catalog.ts'
 import { ScenarioGenerator } from './scenario-generator.ts'
@@ -90,7 +91,9 @@ describe('ScenarioGenerator', () => {
     for (const world of worlds) {
       const { terrain, roads } = world.layout
       // One assertion per world: 14 641 vertices each.
-      expect(Math.min(...terrain.heights)).toBeGreaterThanOrEqual(GROUND_BASE)
+      expect(Math.min(...terrain.heights)).toBeGreaterThanOrEqual(
+        GROUND_BASE - DIP,
+      )
       expect(Math.max(...terrain.heights)).toBeLessThanOrEqual(
         GROUND_BASE + MAX_RELIEF,
       )
@@ -192,7 +195,7 @@ describe('ScenarioGenerator', () => {
       for (let x = -HALF_EXTENT; x <= HALF_EXTENT; x += 2) {
         for (const offset of [-3, 0, 3]) {
           expect(terrain.heightAt(x, rail.z + offset)).toBeCloseTo(
-            rail.height,
+            railHeight(x, world.layout.water !== null),
             4,
           )
         }
@@ -210,6 +213,31 @@ describe('ScenarioGenerator', () => {
       }
     }
     expect(rows.size).toBeGreaterThan(1)
+  })
+
+  it('digs a lake on some seeds and keeps the tube under water', () => {
+    const wet = worlds.filter((world) => world.layout.water !== null)
+    expect(wet.length).toBeGreaterThan(worlds.length / 4)
+    expect(wet.length).toBeLessThan((worlds.length * 3) / 4)
+    for (const world of wet) {
+      const { water, rail, roads, terrain } = world.layout
+      expect(railHeight(-48, true) + 4.1).toBeLessThan(WATER_LEVEL)
+      expect(terrain.heightAt(-48, rail.z)).toBeCloseTo(rail.height - DIP, 4)
+      // Ground at the edge of the water is above its surface: it cannot spill.
+      for (let x = water!.minx; x <= water!.maxx; x += 2) {
+        for (const z of [water!.minz, water!.maxz]) {
+          expect(terrain.heightAt(x, z)).toBeGreaterThan(water!.level)
+        }
+      }
+      for (const road of roads) {
+        const wetRoad =
+          road.x > water!.minx &&
+          road.x < water!.maxx &&
+          road.z > water!.minz &&
+          road.z < water!.maxz
+        expect(wetRoad).toBe(false)
+      }
+    }
   })
 
   it('has platform stairs the player can walk up', () => {

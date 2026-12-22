@@ -27,6 +27,16 @@ import {
   trackDecor,
 } from './rail.ts'
 import {
+  LAKE_HALF_WIDTH,
+  WATER_LEVEL,
+  carveLake,
+  gallery,
+  galleryDecor,
+  glassTube,
+  lakeCells,
+  railHeight,
+} from './lake.ts'
+import {
   CELL_SIZE,
   GRID_SIZE,
   STEPS,
@@ -137,6 +147,13 @@ function createRegistry() {
       },
     })
   }
+  for (const id of ['gallery', 'glass-tube']) {
+    registry.register({
+      id,
+      category: STRUCTURE_CATEGORIES.PROP,
+      dimensions: { width: 48, height: 4.1, depth: 5 },
+    })
+  }
   registry.register({
     id: 'train-car',
     category: STRUCTURE_CATEGORIES.PROP,
@@ -198,7 +215,11 @@ export class ScenarioGenerator {
     const row = stream('rail').pick([...RAIL_ROWS])
     const railZ = cellCentre(row)
     const side = platformSide(row)
-    const reserved = new Set(stationCells(row))
+    const lake = stream('lake').chance(0.5)
+    const reserved = new Set([
+      ...stationCells(row),
+      ...(lake ? lakeCells(row) : []),
+    ])
     const roads = createRoads(stream('roads'), {
       row,
       crossings: CROSSING_COLUMNS,
@@ -369,6 +390,15 @@ export class ScenarioGenerator {
       }
     }
 
+    if (lake) carveLake(terrain, railZ)
+    for (const [id, colliders] of [
+      ['gallery', gallery(railZ)],
+      ['glass-tube', lake ? glassTube(railZ) : []],
+    ] as const) {
+      if (colliders.length === 0) continue
+      add(id, { x: 0, y: RAIL_HEIGHT, z: railZ }, colliders, {})
+    }
+
     // The shuttle starts at the west station, doors open.
     const [west, east] = stations(row)
     const cars = CARS.map((kind, index) => ({
@@ -443,9 +473,22 @@ export class ScenarioGenerator {
         z: railZ,
         height: RAIL_HEIGHT,
         side,
+        lake,
         cars,
       },
-      decor: trackDecor(row),
+      water: lake
+        ? {
+            minx: -70,
+            maxx: -26,
+            minz: railZ - LAKE_HALF_WIDTH,
+            maxz: railZ + LAKE_HALF_WIDTH,
+            level: WATER_LEVEL,
+          }
+        : null,
+      decor: [
+        ...trackDecor(row, (x) => railHeight(x, lake)),
+        ...galleryDecor(railZ),
+      ],
     }
     const landmark = lots[0]
     return {

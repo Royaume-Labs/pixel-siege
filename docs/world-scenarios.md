@@ -42,6 +42,14 @@ inside or on the roof. Trains deal no damage.
 A wagon model needs a floor 1 m above the rail, a door at least 1.25 m wide as
 a separate node and 2.4 m of headroom.
 
+## Tunnels
+
+West of the level crossings, about one seed in two digs a lake: the line dips
+5 m into it (about 20 %) inside a glass tube, under the water surface. East of
+them the line runs level through a covered gallery with earth heaped over it and
+lamps inside. The ground datum keeps the lake bed above height zero, so the
+movement code is unchanged. There is no swimming and no underwater fog.
+
 ## Approaches considered
 
 | Topic     | Chosen                               | Rejected                                                                       |

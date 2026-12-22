@@ -48,7 +48,7 @@ const createRide = (seed: string) => {
         1.78,
         true,
       )
-      expect(support).toBeCloseTo(floor, 4)
+      expect(support).toBeCloseTo(player.position.y, 4)
     }
   }
   return { world, train, player, run }
@@ -73,7 +73,14 @@ describe('trainState', () => {
 
 describe('TrainSystem', () => {
   it('lets the player board, hide and ride to the other station', () => {
-    for (const seed of ['SEED-1', 'SEED-4', 'SEED-9', 'ROYAUME']) {
+    for (const seed of [
+      'SEED-1',
+      'SEED-2',
+      'SEED-3',
+      'SEED-4',
+      'SEED-9',
+      'ROYAUME',
+    ]) {
       const { train, player, run } = createRide(seed)
       run(0, 2, train.z)
       expect(player.position.z, seed).toBeCloseTo(train.z, 4)

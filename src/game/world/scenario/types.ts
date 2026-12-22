@@ -103,6 +103,8 @@ export interface Train {
   z: number
   height: number
   side: 1 | -1
+  /** True when the line dips under a lake. */
+  lake: boolean
   cars: readonly TrainCar[]
 }
 
@@ -115,6 +117,14 @@ export interface Decor {
 
 export interface WorldLayout {
   rail: RailLine
+  /** Water surface, or null on maps without a lake. */
+  water: {
+    minx: number
+    maxx: number
+    minz: number
+    maxz: number
+    level: number
+  } | null
   train: Train
   /** Dirt paths from the stations to the roads, as cell centres. */
   paths: readonly (readonly Point[])[]

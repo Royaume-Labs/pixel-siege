@@ -83,22 +83,23 @@ export function platformColliders(station: Station, row: number): Collider[] {
 }
 
 /** Rails and sleepers, seen but never collided with. */
-export function trackDecor(row: number): Decor[] {
+export function trackDecor(row: number, bed: (x: number) => number): Decor[] {
   const z = cellCentre(row)
   const decor: Decor[] = []
-  for (let x = -HALF_EXTENT + 0.5; x < HALF_EXTENT; x += 1.5) {
+  for (let x = -HALF_EXTENT; x < HALF_EXTENT; x += 1.5) {
+    const y = bed(x + 0.75)
     decor.push({
       kind: 'sleeper',
-      min: [x - 0.15, RAIL_HEIGHT, z - 1.2],
-      max: [x + 0.15, RAIL_HEIGHT + 0.06, z + 1.2],
+      min: [x + 0.6, y, z - 1.2],
+      max: [x + 0.9, y + 0.06, z + 1.2],
     })
-  }
-  for (const offset of [-0.75, 0.75]) {
-    decor.push({
-      kind: 'rail',
-      min: [-HALF_EXTENT, RAIL_HEIGHT + 0.06, z + offset - 0.05],
-      max: [HALF_EXTENT, RAIL_HEIGHT + 0.16, z + offset + 0.05],
-    })
+    for (const offset of [-0.75, 0.75]) {
+      decor.push({
+        kind: 'rail',
+        min: [x, y + 0.06, z + offset - 0.05],
+        max: [x + 1.5, y + 0.16, z + offset + 0.05],
+      })
+    }
   }
   return decor
 }

@@ -116,6 +116,8 @@ const DIRT_WIDTH = 2
 const DECOR_COLORS: Record<string, number> = {
   sleeper: 0x4a3426,
   rail: 0x9aa0a6,
+  earth: 0x6b5a3c,
+  lamp: 0xfff2b0,
 }
 
 /** Dirt strips between consecutive cell centres of each path. */
@@ -174,6 +176,7 @@ export class WorldView {
     collider: Collider
     mesh: THREE.Mesh
     start: number
+    lift: number
   }[] = []
 
   constructor(world: ViewWorld) {
@@ -183,7 +186,10 @@ export class WorldView {
       (car) => world.getStructure(car.structureId)!.colliders,
     )
     const moving = new Set(train)
-    const colliders = world.colliders.filter((c) => !moving.has(c))
+    const glass = world.colliders.filter((c) => c.kind === 'glass')
+    const colliders = world.colliders.filter(
+      (c) => !moving.has(c) && c.kind !== 'glass',
+    )
     this.add(terrainGeometry(layout.terrain, theme.ground), {
       vertexColors: true,
     })
@@ -202,6 +208,7 @@ export class WorldView {
       prop: theme.trim,
       border: theme.walls[1],
       platform: theme.walls[2],
+      tunnel: theme.walls[3],
       locomotive: theme.accent,
       train: theme.walls[1],
       'train-floor': theme.walls[3],
@@ -211,10 +218,11 @@ export class WorldView {
     }
     const box = this.track(new THREE.BoxGeometry(1, 1, 1))
     const material = this.track(new THREE.MeshLambertMaterial())
+    const solid = layout.decor.filter((d) => d.kind !== 'lamp')
     const boxes = new THREE.InstancedMesh(
       box,
       material,
-      colliders.length + layout.decor.length,
+      colliders.length + solid.length,
     )
     const matrix = new THREE.Matrix4()
     const color = new THREE.Color()
@@ -228,7 +236,7 @@ export class WorldView {
       boxes.setMatrixAt(index, matrix)
       boxes.setColorAt(index, color.set(colorOf[c.kind] ?? theme.accent))
     })
-    layout.decor.forEach(({ kind, min, max }, index) => {
+    solid.forEach(({ kind, min, max }, index) => {
       matrix.makeScale(max[0] - min[0], max[1] - min[1], max[2] - min[2])
       matrix.setPosition(
         (min[0] + max[0]) / 2,
@@ -240,6 +248,62 @@ export class WorldView {
     })
     this.track(boxes)
     this.group.add(boxes)
+
+    const pane = this.track(
+      new THREE.MeshLambertMaterial({
+        color: 0x9fe8ff,
+        transparent: true,
+        opacity: 0.18,
+        depthWrite: false,
+      }),
+    )
+    for (const c of glass) {
+      const mesh = new THREE.Mesh(box, pane)
+      mesh.scale.set(c.width, c.height, c.depth)
+      mesh.position.set(
+        (c.minx + c.maxx) / 2,
+        (c.miny + c.maxy) / 2,
+        (c.minz + c.maxz) / 2,
+      )
+      this.group.add(mesh)
+    }
+
+    // Unlit material: the lamps stay bright inside the dark gallery.
+    const light = this.track(
+      new THREE.MeshBasicMaterial({ color: DECOR_COLORS.lamp }),
+    )
+    for (const { kind, min, max } of layout.decor) {
+      if (kind !== 'lamp') continue
+      const mesh = new THREE.Mesh(box, light)
+      mesh.scale.set(max[0] - min[0], max[1] - min[1], max[2] - min[2])
+      mesh.position.set(
+        (min[0] + max[0]) / 2,
+        (min[1] + max[1]) / 2,
+        (min[2] + max[2]) / 2,
+      )
+      this.group.add(mesh)
+    }
+
+    const { water } = layout
+    if (water) {
+      const surface = new THREE.PlaneGeometry(
+        water.maxx - water.minx,
+        water.maxz - water.minz,
+      )
+      surface.rotateX(-Math.PI / 2)
+      surface.translate(
+        (water.minx + water.maxx) / 2,
+        water.level,
+        (water.minz + water.maxz) / 2,
+      )
+      this.add(surface, {
+        color: 0x1f6fa8,
+        transparent: true,
+        opacity: 0.55,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      })
+    }
 
     const materials = new Map<string, THREE.Material>()
     for (const c of train) {
@@ -258,15 +322,21 @@ export class WorldView {
         (c.minz + c.maxz) / 2,
       )
       mesh.visible = c.alive
-      this.moving.push({ collider: c, mesh, start: c.minx - mesh.position.x })
+      this.moving.push({
+        collider: c,
+        mesh,
+        start: c.minx - mesh.position.x,
+        lift: c.miny - mesh.position.y,
+      })
       this.group.add(mesh)
     }
   }
 
   /** Follow the colliders that moved since the last frame. */
   update(): void {
-    for (const { collider, mesh, start } of this.moving) {
+    for (const { collider, mesh, start, lift } of this.moving) {
       mesh.position.x = collider.minx - start
+      mesh.position.y = collider.miny - lift
       mesh.visible = collider.alive
     }
   }
