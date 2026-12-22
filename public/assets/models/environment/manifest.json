@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 506,
+  "completed": 510,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 44,
+      "done": 48,
       "total": 154
     },
     {
@@ -6120,7 +6120,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Watercraft",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/motorboat.glb",
       "source": "10-vehicles-civilian/sources/motorboat.bbmodel",
       "preview": "previews/10-vehicles-civilian/motorboat.png",
@@ -6132,7 +6132,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Watercraft",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/fishing-boat.glb",
       "source": "10-vehicles-civilian/sources/fishing-boat.bbmodel",
       "preview": "previews/10-vehicles-civilian/fishing-boat.png",
@@ -6144,7 +6144,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Watercraft",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/sailboat.glb",
       "source": "10-vehicles-civilian/sources/sailboat.bbmodel",
       "preview": "previews/10-vehicles-civilian/sailboat.png",
@@ -6156,7 +6156,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Watercraft",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/tugboat.glb",
       "source": "10-vehicles-civilian/sources/tugboat.bbmodel",
       "preview": "previews/10-vehicles-civilian/tugboat.png",

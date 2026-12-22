@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 44   | 154   | 28.6%    |
+| 10. VEHICLES — CIVILIAN                         | 48   | 154   | 31.2%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -717,10 +717,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Watercraft
 
 - [x] Rowboat — `10-vehicles-civilian/rowboat.glb` — Small wooden rowing boat
-- [ ] Motorboat — `10-vehicles-civilian/motorboat.glb` — Small civilian motorboat
-- [ ] Fishing boat — `10-vehicles-civilian/fishing-boat.glb` — Small coastal fishing boat
-- [ ] Sailboat — `10-vehicles-civilian/sailboat.glb` — Small sailing boat
-- [ ] Tugboat — `10-vehicles-civilian/tugboat.glb` — Civilian harbour tugboat
+- [x] Motorboat — `10-vehicles-civilian/motorboat.glb` — Small civilian motorboat
+- [x] Fishing boat — `10-vehicles-civilian/fishing-boat.glb` — Small coastal fishing boat
+- [x] Sailboat — `10-vehicles-civilian/sailboat.glb` — Small sailing boat
+- [x] Tugboat — `10-vehicles-civilian/tugboat.glb` — Civilian harbour tugboat
 - [ ] Ferry — `10-vehicles-civilian/ferry.glb` — Small passenger ferry
 
 ### Civilian vehicles (extension)
