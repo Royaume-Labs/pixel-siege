@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 202,
+  "completed": 206,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 12,
+      "done": 16,
       "total": 92
     },
     {
@@ -2424,7 +2424,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/bunker-room-shell.glb",
       "source": "04-interiors/sources/bunker-room-shell.bbmodel",
       "preview": "previews/04-interiors/bunker-room-shell.png",
@@ -2436,7 +2436,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/server-room-shell.glb",
       "source": "04-interiors/sources/server-room-shell.bbmodel",
       "preview": "previews/04-interiors/server-room-shell.png",
@@ -2448,7 +2448,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/security-room-shell.glb",
       "source": "04-interiors/sources/security-room-shell.bbmodel",
       "preview": "previews/04-interiors/security-room-shell.png",
@@ -2460,7 +2460,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/holding-cell-shell.glb",
       "source": "04-interiors/sources/holding-cell-shell.bbmodel",
       "preview": "previews/04-interiors/holding-cell-shell.png",
