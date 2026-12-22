@@ -14,7 +14,7 @@
 - Scope: environmental 3D assets only — no weapons, no character models
 - Export format: GLB (`.glb`), source format: Blockbench (`.bbmodel`)
 - Preview format: PNG, 256×256 px
-- Entries: 1982 environmental models in 24 categories
+- Entries: 2212 environmental models in 26 categories
 - Target directory: `public/assets/models/environment/` (see
   `docs/asset-pipeline.md`)
 - File naming:
@@ -34,32 +34,34 @@ feeds the GitHub task counter.
 
 ## Progress
 
-| Category                               | Done | Total | Progress |
-| -------------------------------------- | ---- | ----- | -------- |
-| 01. MODULAR ARCHITECTURE               | 66   | 66    | 100.0%   |
-| 02. BUILDINGS — RESIDENTIAL & CIVIC    | 5    | 51    | 9.8%     |
-| 03. BUILDINGS — INDUSTRIAL & MILITARY  | 0    | 51    | 0.0%     |
-| 04. INTERIORS                          | 0    | 92    | 0.0%     |
-| 05. VEGETATION — TREES & SHRUBS        | 0    | 41    | 0.0%     |
-| 06. VEGETATION — GROUND COVER & PLANTS | 0    | 35    | 0.0%     |
-| 07. ROCKS & TERRAIN FEATURES           | 1    | 39    | 2.6%     |
-| 08. ANIMALS & BIRDS                    | 2    | 43    | 4.7%     |
-| 09. VEHICLES — MILITARY                | 0    | 28    | 0.0%     |
-| 10. VEHICLES — CIVILIAN                | 0    | 153   | 0.0%     |
-| 11. INFRASTRUCTURE                     | 0    | 154   | 0.0%     |
-| 12. STREET FURNITURE & SIGNAGE         | 0    | 97    | 0.0%     |
-| 13. FURNITURE                          | 9    | 211   | 4.3%     |
-| 14. INDUSTRIAL EQUIPMENT               | 0    | 135   | 0.0%     |
-| 15. MILITARY PROPS                     | 0    | 125   | 0.0%     |
-| 16. DESTRUCTION & DEBRIS               | 0    | 40    | 0.0%     |
-| 17. ENVIRONMENT PROPS & CLUTTER        | 0    | 39    | 0.0%     |
-| 18. WATER & COASTAL OBJECTS            | 0    | 25    | 0.0%     |
-| 21. MILITARY BASE & COMPOUND           | 0    | 84    | 0.0%     |
-| 22. PHARMACEUTICAL & LABORATORY        | 0    | 82    | 0.0%     |
-| 23. HOSPITAL & MEDICAL                 | 0    | 80    | 0.0%     |
-| 24. AUTOMOTIVE GARAGE & SERVICE        | 0    | 84    | 0.0%     |
-| 25. RETAIL & COMMERCIAL                | 0    | 104   | 0.0%     |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT  | 0    | 123   | 0.0%     |
+| Category                                        | Done | Total | Progress |
+| ----------------------------------------------- | ---- | ----- | -------- |
+| 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
+| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 5    | 51    | 9.8%     |
+| 03. BUILDINGS — INDUSTRIAL & MILITARY           | 0    | 51    | 0.0%     |
+| 04. INTERIORS                                   | 0    | 92    | 0.0%     |
+| 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
+| 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
+| 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
+| 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
+| 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
+| 10. VEHICLES — CIVILIAN                         | 0    | 153   | 0.0%     |
+| 11. INFRASTRUCTURE                              | 0    | 154   | 0.0%     |
+| 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
+| 13. FURNITURE                                   | 9    | 211   | 4.3%     |
+| 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
+| 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
+| 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
+| 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
+| 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
+| 21. MILITARY BASE & COMPOUND                    | 0    | 84    | 0.0%     |
+| 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
+| 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
+| 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
+| 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 0    | 123   | 0.0%     |
+| 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 
 ## Production notes
 
@@ -2547,3 +2549,363 @@ feeds the GitHub task counter.
 
 - [ ] Circus tent — `26-restaurant-hotel-entertainment/circus-tent.glb` — big top
 - [ ] Circus ring — `26-restaurant-hotel-entertainment/circus-ring.glb` — circus arena
+
+## 27. EDUCATION, CIVIC & RELIGIOUS
+
+### School
+
+- [ ] School classroom desk — `27-education-civic-religious/school-classroom-desk.glb` — single desk
+- [ ] School chair — `27-education-civic-religious/school-chair.glb` — student chair
+- [ ] School blackboard — `27-education-civic-religious/school-blackboard.glb` — chalkboard
+- [ ] School teacher desk — `27-education-civic-religious/school-teacher-desk.glb` — teacher table
+- [ ] School locker row — `27-education-civic-religious/school-locker-row.glb` — hallway lockers
+- [ ] School gym — `27-education-civic-religious/school-gym.glb` — sports hall
+- [ ] School gym basketball hoop — `27-education-civic-religious/school-gym-basketball-hoop.glb` — indoor hoop
+- [ ] School gym bleachers — `27-education-civic-religious/school-gym-bleachers.glb` — fold-out seats
+- [ ] School cafeteria table — `27-education-civic-religious/school-cafeteria-table.glb` — canteen table
+- [ ] School library shelf — `27-education-civic-religious/school-library-shelf.glb` — book shelf
+- [ ] School bus stop sign — `27-education-civic-religious/school-bus-stop-sign.glb` — school stop
+- [ ] School playground — `27-education-civic-religious/school-playground.glb` — yard area
+- [ ] School flagpole — `27-education-civic-religious/school-flagpole.glb` — yard flagpole
+- [ ] School bell — `27-education-civic-religious/school-bell.glb` — hand bell
+- [ ] School lab bench — `27-education-civic-religious/school-lab-bench.glb` — science desk
+- [ ] School projector cart — `27-education-civic-religious/school-projector-cart.glb` — media cart
+- [ ] School music room instruments — `27-education-civic-religious/school-music-room-instruments.glb` — piano and stands
+- [ ] School art table — `27-education-civic-religious/school-art-table.glb` — art room desk
+- [ ] School computer lab desk — `27-education-civic-religious/school-computer-lab-desk.glb` — computer desk row
+
+### University
+
+- [ ] University lecture hall — `27-education-civic-religious/university-lecture-hall.glb` — tiered hall
+- [ ] University lecture seat — `27-education-civic-religious/university-lecture-seat.glb` — fixed seat
+- [ ] University podium — `27-education-civic-religious/university-podium.glb` — lectern
+- [ ] University quad bench — `27-education-civic-religious/university-quad-bench.glb` — campus bench
+- [ ] University library reading table — `27-education-civic-religious/university-library-reading-table.glb` — study table
+- [ ] University dorm room shell — `27-education-civic-religious/university-dorm-room-shell.glb` — student room
+
+### Kindergarten
+
+- [ ] Kindergarten room shell — `27-education-civic-religious/kindergarten-room-shell.glb` — nursery class
+- [ ] Kindergarten kids table — `27-education-civic-religious/kindergarten-kids-table.glb` — small table
+- [ ] Kindergarten mini chair — `27-education-civic-religious/kindergarten-mini-chair.glb` — small chair
+- [ ] Kindergarten shelf — `27-education-civic-religious/kindergarten-shelf.glb` — low shelf
+
+### Library
+
+- [ ] Library shelf tall — `27-education-civic-religious/library-shelf-tall.glb` — big shelf
+- [ ] Library card catalogue — `27-education-civic-religious/library-card-catalogue.glb` — drawer cabinet
+- [ ] Library desk — `27-education-civic-religious/library-desk.glb` — help desk
+- [ ] Library reading chair — `27-education-civic-religious/library-reading-chair.glb` — armchair
+- [ ] Library ladder — `27-education-civic-religious/library-ladder.glb` — rolling ladder
+- [ ] Library return bin — `27-education-civic-religious/library-return-bin.glb` — drop box
+- [ ] Library book trolley — `27-education-civic-religious/library-book-trolley.glb` — cart
+
+### Museum
+
+- [ ] Museum glass case — `27-education-civic-religious/museum-glass-case.glb` — display case
+- [ ] Museum plinth — `27-education-civic-religious/museum-plinth.glb` — statue base
+- [ ] Museum rope barrier — `27-education-civic-religious/museum-rope-barrier.glb` — stanchion line
+- [ ] Museum painting frame — `27-education-civic-religious/museum-painting-frame.glb` — gallery frame
+- [ ] Museum dinosaur skeleton — `27-education-civic-religious/museum-dinosaur-skeleton.glb` — full skeleton
+- [ ] Museum ticket desk — `27-education-civic-religious/museum-ticket-desk.glb` — entrance desk
+- [ ] Museum info sign — `27-education-civic-religious/museum-info-sign.glb` — plaque
+
+### Art gallery
+
+- [ ] Art gallery wall — `27-education-civic-religious/art-gallery-wall.glb` — blank panel
+- [ ] Art gallery bench — `27-education-civic-religious/art-gallery-bench.glb` — viewing bench
+
+### Planetarium
+
+- [ ] Planetarium dome — `27-education-civic-religious/planetarium-dome.glb` — dome shell
+
+### Aquarium
+
+- [ ] Aquarium tank large — `27-education-civic-religious/aquarium-tank-large.glb` — big tank
+- [ ] Aquarium tunnel — `27-education-civic-religious/aquarium-tunnel.glb` — glass tunnel
+
+### Zoo
+
+- [ ] Zoo gate — `27-education-civic-religious/zoo-gate.glb` — entrance gate
+- [ ] Zoo enclosure fence — `27-education-civic-religious/zoo-enclosure-fence.glb` — animal fence
+- [ ] Zoo pond — `27-education-civic-religious/zoo-pond.glb` — enclosure pool
+- [ ] Zoo info sign — `27-education-civic-religious/zoo-info-sign.glb` — animal sign
+- [ ] Zoo food stand — `27-education-civic-religious/zoo-food-stand.glb` — kiosk
+- [ ] Zoo cage — `27-education-civic-religious/zoo-cage.glb` — empty cage
+
+### Church
+
+- [ ] Church altar — `27-education-civic-religious/church-altar.glb` — main altar
+- [ ] Church pew — `27-education-civic-religious/church-pew.glb` — bench
+- [ ] Church pulpit — `27-education-civic-religious/church-pulpit.glb` — lecture stand
+- [ ] Church organ — `27-education-civic-religious/church-organ.glb` — pipe organ
+- [ ] Church bell tower — `27-education-civic-religious/church-bell-tower.glb` — tower
+- [ ] Church bell — `27-education-civic-religious/church-bell.glb` — large bell
+- [ ] Church stained window — `27-education-civic-religious/church-stained-window.glb` — coloured window
+- [ ] Church confessional — `27-education-civic-religious/church-confessional.glb` — booth
+- [ ] Church font — `27-education-civic-religious/church-font.glb` — baptismal basin
+- [ ] Church candle stand — `27-education-civic-religious/church-candle-stand.glb` — votive rack
+- [ ] Church cross — `27-education-civic-religious/church-cross.glb` — standing cross
+
+### Mosque
+
+- [ ] Mosque dome — `27-education-civic-religious/mosque-dome.glb` — dome piece
+- [ ] Mosque minaret — `27-education-civic-religious/mosque-minaret.glb` — tall tower
+- [ ] Mosque prayer rug — `27-education-civic-religious/mosque-prayer-rug.glb` — rug
+
+### Temple
+
+- [ ] Temple gate — `27-education-civic-religious/temple-gate.glb` — gateway
+- [ ] Temple lantern — `27-education-civic-religious/temple-lantern.glb` — hanging lantern
+- [ ] Temple statue — `27-education-civic-religious/temple-statue.glb` — big statue
+- [ ] Temple bell — `27-education-civic-religious/temple-bell.glb` — ceremonial bell
+
+### Synagogue
+
+- [ ] Synagogue shell — `27-education-civic-religious/synagogue-shell.glb` — prayer hall
+
+### Cathedral
+
+- [ ] Cathedral facade — `27-education-civic-religious/cathedral-facade.glb` — large church front
+
+### Cemetery and memorial
+
+- [ ] Cemetery gate — `27-education-civic-religious/cemetery-gate.glb` — gate arch
+- [ ] Cemetery fence — `27-education-civic-religious/cemetery-fence.glb` — iron fence
+- [ ] Gravestone — `27-education-civic-religious/gravestone.glb` — simple stone
+- [ ] Cross gravestone — `27-education-civic-religious/cross-gravestone.glb` — cross marker
+- [ ] Angel statue grave — `27-education-civic-religious/angel-statue-grave.glb` — memorial statue
+- [ ] Mausoleum — `27-education-civic-religious/mausoleum.glb` — small crypt
+- [ ] Crypt entrance — `27-education-civic-religious/crypt-entrance.glb` — underground door
+- [ ] Coffin stand — `27-education-civic-religious/coffin-stand.glb` — funeral stand
+- [ ] Memorial wall — `27-education-civic-religious/memorial-wall.glb` — names wall
+- [ ] Memorial bench — `27-education-civic-religious/memorial-bench.glb` — plaque bench
+
+### Civic
+
+- [ ] Fountain plaza — `27-education-civic-religious/fountain-plaza.glb` — square fountain
+- [ ] Town square statue — `27-education-civic-religious/town-square-statue.glb` — monument
+- [ ] Town hall clock — `27-education-civic-religious/town-hall-clock.glb` — clock tower
+- [ ] City council chamber shell — `27-education-civic-religious/city-council-chamber-shell.glb` — council room
+- [ ] Council chamber desk — `27-education-civic-religious/council-chamber-desk.glb` — semi-circle desk
+- [ ] Voting booth — `27-education-civic-religious/voting-booth.glb` — election booth
+- [ ] Ballot box — `27-education-civic-religious/ballot-box.glb` — clear box
+
+### Diplomatic and border services
+
+- [ ] Embassy gate — `27-education-civic-religious/embassy-gate.glb` — diplomatic gate
+- [ ] Embassy building — `27-education-civic-religious/embassy-building.glb` — embassy
+- [ ] Consulate sign — `27-education-civic-religious/consulate-sign.glb` — brass plate
+- [ ] Customs desk — `27-education-civic-religious/customs-desk.glb` — border control
+- [ ] Passport booth — `27-education-civic-religious/passport-booth.glb` — control booth
+- [ ] Border barrier arm — `27-education-civic-religious/border-barrier-arm.glb` — arm gate
+- [ ] Border crossing canopy — `27-education-civic-religious/border-crossing-canopy.glb` — cover
+- [ ] Immigration queue rope — `27-education-civic-religious/immigration-queue-rope.glb` — line posts
+
+### Public services
+
+- [ ] Lost property office — `27-education-civic-religious/lost-property-office.glb` — counter
+- [ ] Unemployment office — `27-education-civic-religious/unemployment-office.glb` — waiting hall
+- [ ] Tax office counter — `27-education-civic-religious/tax-office-counter.glb` — service counter
+- [ ] Post office counter — `27-education-civic-religious/post-office-counter.glb` — window
+- [ ] Post box — `27-education-civic-religious/post-box.glb` — red mailbox
+- [ ] Parcel locker wall — `27-education-civic-religious/parcel-locker-wall.glb` — automated lockers
+
+## 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)
+
+### Airport terminal
+
+- [ ] Airport terminal building — `28-transport-hubs/airport-terminal-building.glb` — passenger terminal
+- [ ] Airport check-in desk — `28-transport-hubs/airport-check-in-desk.glb` — counter
+- [ ] Airport check-in kiosk — `28-transport-hubs/airport-check-in-kiosk.glb` — self-service
+- [ ] Airport baggage carousel — `28-transport-hubs/airport-baggage-carousel.glb` — belt
+- [ ] Airport security lane — `28-transport-hubs/airport-security-lane.glb` — x-ray lane
+- [ ] Airport body scanner — `28-transport-hubs/airport-body-scanner.glb` — scanner
+- [ ] Airport gate lounge shell — `28-transport-hubs/airport-gate-lounge-shell.glb` — waiting area
+- [ ] Airport gate seat row — `28-transport-hubs/airport-gate-seat-row.glb` — bench row
+- [ ] Airport gate desk — `28-transport-hubs/airport-gate-desk.glb` — boarding desk
+- [ ] Airport gate door — `28-transport-hubs/airport-gate-door.glb` — jet bridge door
+- [ ] Airport information board — `28-transport-hubs/airport-information-board.glb` — flight board
+- [ ] Airport duty free shelf — `28-transport-hubs/airport-duty-free-shelf.glb` — store shelf
+- [ ] Airport lounge sofa — `28-transport-hubs/airport-lounge-sofa.glb` — lounge seat
+- [ ] Airport restaurant shell — `28-transport-hubs/airport-restaurant-shell.glb` — terminal eatery
+
+### Airport control and rescue
+
+- [ ] Airport control room shell — `28-transport-hubs/airport-control-room-shell.glb` — tower cab
+- [ ] Airport radar console — `28-transport-hubs/airport-radar-console.glb` — control desk
+- [ ] Airport tower glass cab — `28-transport-hubs/airport-tower-glass-cab.glb` — cab top
+- [ ] Airport fire station — `28-transport-hubs/airport-fire-station.glb` — crash station
+
+### Airport aprons and hangars
+
+- [ ] Airport hangar large — `28-transport-hubs/airport-hangar-large.glb` — widebody hangar
+- [ ] Airport hangar door — `28-transport-hubs/airport-hangar-door.glb` — big sliding door
+- [ ] Airport maintenance platform — `28-transport-hubs/airport-maintenance-platform.glb` — lift stand
+- [ ] Airport tug — `28-transport-hubs/airport-tug.glb` — aircraft tug
+- [ ] Airport baggage train — `28-transport-hubs/airport-baggage-train.glb` — cart train
+- [ ] Airport apron light — `28-transport-hubs/airport-apron-light.glb` — mast light
+- [ ] Airport fuel depot — `28-transport-hubs/airport-fuel-depot.glb` — tank farm
+- [ ] Airport ground power unit — `28-transport-hubs/airport-ground-power-unit.glb` — mobile power
+- [ ] Airport de-icing truck — `28-transport-hubs/airport-de-icing-truck.glb` — spray truck
+- [ ] Airport windsock — `28-transport-hubs/airport-windsock.glb` — sock
+- [ ] Airport runway sign — `28-transport-hubs/airport-runway-sign.glb` — yellow sign
+- [ ] Airport approach lights — `28-transport-hubs/airport-approach-lights.glb` — lighting row
+
+### Airport cargo
+
+- [ ] Airport cargo terminal — `28-transport-hubs/airport-cargo-terminal.glb` — freight shed
+- [ ] Airport cargo pallet — `28-transport-hubs/airport-cargo-pallet.glb` — ULD pallet
+- [ ] Airport cargo container — `28-transport-hubs/airport-cargo-container.glb` — ULD container
+
+### Airport hotel
+
+- [ ] Airport hotel — `28-transport-hubs/airport-hotel.glb` — runway hotel
+
+### Port container terminal
+
+- [ ] Port crane gantry — `28-transport-hubs/port-crane-gantry.glb` — container crane
+- [ ] Port straddle carrier — `28-transport-hubs/port-straddle-carrier.glb` — container mover
+- [ ] Port reach stacker — `28-transport-hubs/port-reach-stacker.glb` — container lifter
+- [ ] Port container yard tile — `28-transport-hubs/port-container-yard-tile.glb` — container pad
+- [ ] Port container stack row — `28-transport-hubs/port-container-stack-row.glb` — stacks
+- [ ] Port reefer container — `28-transport-hubs/port-reefer-container.glb` — cold container
+- [ ] Port tank container — `28-transport-hubs/port-tank-container.glb` — liquid container
+- [ ] Port bulk loader — `28-transport-hubs/port-bulk-loader.glb` — grain loader
+- [ ] Port conveyor bridge — `28-transport-hubs/port-conveyor-bridge.glb` — raised belt
+
+### Port buildings
+
+- [ ] Port warehouse large — `28-transport-hubs/port-warehouse-large.glb` — cargo shed
+- [ ] Port customs office — `28-transport-hubs/port-customs-office.glb` — harbour office
+- [ ] Port tug berth — `28-transport-hubs/port-tug-berth.glb` — pier
+- [ ] Port pilot house — `28-transport-hubs/port-pilot-house.glb` — office tower
+
+### Port berths
+
+- [ ] Port fuel bunker barge — `28-transport-hubs/port-fuel-bunker-barge.glb` — bunker barge
+- [ ] Port tanker berth — `28-transport-hubs/port-tanker-berth.glb` — oil jetty
+- [ ] Port gantry — `28-transport-hubs/port-gantry.glb` — loading gantry
+- [ ] Port crane base — `28-transport-hubs/port-crane-base.glb` — rail base
+- [ ] Port ro-ro ramp — `28-transport-hubs/port-ro-ro-ramp.glb` — car ferry ramp
+
+### Port passenger terminal
+
+- [ ] Port passenger terminal — `28-transport-hubs/port-passenger-terminal.glb` — ferry hall
+- [ ] Port ticket kiosk — `28-transport-hubs/port-ticket-kiosk.glb` — ticket stand
+
+### Port fish market
+
+- [ ] Port fish market hall — `28-transport-hubs/port-fish-market-hall.glb` — auction hall
+- [ ] Port ice plant — `28-transport-hubs/port-ice-plant.glb` — ice building
+
+### Port shipyard
+
+- [ ] Port shipyard crane — `28-transport-hubs/port-shipyard-crane.glb` — dockyard crane
+- [ ] Port dry dock — `28-transport-hubs/port-dry-dock.glb` — dock basin
+- [ ] Port hull stand — `28-transport-hubs/port-hull-stand.glb` — ship cradle
+- [ ] Port shipyard slipway — `28-transport-hubs/port-shipyard-slipway.glb` — launching ramp
+
+### Port harbour
+
+- [ ] Port lighthouse small — `28-transport-hubs/port-lighthouse-small.glb` — harbour light
+- [ ] Port signal mast — `28-transport-hubs/port-signal-mast.glb` — ship signal
+- [ ] Port bollard row — `28-transport-hubs/port-bollard-row.glb` — mooring line
+- [ ] Port fender tyre — `28-transport-hubs/port-fender-tyre.glb` — rubber fender
+- [ ] Port lifebuoy rack — `28-transport-hubs/port-lifebuoy-rack.glb` — safety rack
+- [ ] Port harbour office — `28-transport-hubs/port-harbour-office.glb` — small office
+
+### Train station hall
+
+- [ ] Train station hall shell — `28-transport-hubs/train-station-hall-shell.glb` — big hall
+- [ ] Train station ticket desk — `28-transport-hubs/train-station-ticket-desk.glb` — counter
+- [ ] Train station ticket machine — `28-transport-hubs/train-station-ticket-machine.glb` — kiosk
+- [ ] Train station turnstile — `28-transport-hubs/train-station-turnstile.glb` — gate
+- [ ] Train station departure board — `28-transport-hubs/train-station-departure-board.glb` — schedule board
+- [ ] Train station clock — `28-transport-hubs/train-station-clock.glb` — hall clock
+- [ ] Train station bench — `28-transport-hubs/train-station-bench.glb` — waiting bench
+- [ ] Train station kiosk — `28-transport-hubs/train-station-kiosk.glb` — snack kiosk
+
+### Train station platform
+
+- [ ] Train station platform sign — `28-transport-hubs/train-station-platform-sign.glb` — platform number
+- [ ] Train station underpass — `28-transport-hubs/train-station-underpass.glb` — pedestrian tunnel
+- [ ] Train station canopy — `28-transport-hubs/train-station-canopy.glb` — roof over platform
+- [ ] Train station lamp — `28-transport-hubs/train-station-lamp.glb` — platform lamp
+- [ ] Train station luggage trolley — `28-transport-hubs/train-station-luggage-trolley.glb` — cart
+- [ ] Train station luggage lockers — `28-transport-hubs/train-station-luggage-lockers.glb` — locker row
+- [ ] Train station waiting room — `28-transport-hubs/train-station-waiting-room.glb` — hall room
+
+### Train station historic buildings
+
+- [ ] Train station signal box — `28-transport-hubs/train-station-signal-box.glb` — control cabin
+- [ ] Train station water tower — `28-transport-hubs/train-station-water-tower.glb` — steam era tower
+- [ ] Train station coal bunker — `28-transport-hubs/train-station-coal-bunker.glb` — steam era
+
+### Train depot
+
+- [ ] Train depot shed — `28-transport-hubs/train-depot-shed.glb` — maintenance shed
+- [ ] Train depot pit — `28-transport-hubs/train-depot-pit.glb` — inspection pit
+- [ ] Train depot crane — `28-transport-hubs/train-depot-crane.glb` — lifting crane
+- [ ] Train depot wash — `28-transport-hubs/train-depot-wash.glb` — wash plant
+- [ ] Train depot fuel point — `28-transport-hubs/train-depot-fuel-point.glb` — fuelling stand
+
+### Metro entrance and gates
+
+- [ ] Metro entrance glass — `28-transport-hubs/metro-entrance-glass.glb` — modern entrance
+- [ ] Metro ticket gate — `28-transport-hubs/metro-ticket-gate.glb` — barrier row
+
+### Metro platform
+
+- [ ] Metro platform — `28-transport-hubs/metro-platform.glb` — underground platform
+- [ ] Metro platform edge — `28-transport-hubs/metro-platform-edge.glb` — safety strip
+- [ ] Metro platform door — `28-transport-hubs/metro-platform-door.glb` — screen door
+- [ ] Metro platform bench — `28-transport-hubs/metro-platform-bench.glb` — station bench
+- [ ] Metro map board — `28-transport-hubs/metro-map-board.glb` — route map
+- [ ] Metro escalator — `28-transport-hubs/metro-escalator.glb` — long escalator
+
+### Metro tunnel
+
+- [ ] Metro tunnel mouth — `28-transport-hubs/metro-tunnel-mouth.glb` — rail tunnel opening
+- [ ] Metro maintenance niche — `28-transport-hubs/metro-maintenance-niche.glb` — side recess
+- [ ] Metro emergency door — `28-transport-hubs/metro-emergency-door.glb` — side door
+- [ ] Metro cable tray — `28-transport-hubs/metro-cable-tray.glb` — wall tray
+- [ ] Metro ventilation shaft — `28-transport-hubs/metro-ventilation-shaft.glb` — air shaft
+- [ ] Metro train front — `28-transport-hubs/metro-train-front.glb` — cab
+
+### Bus terminal and depot
+
+- [ ] Bus terminal shell — `28-transport-hubs/bus-terminal-shell.glb` — bus station
+- [ ] Bus terminal bay — `28-transport-hubs/bus-terminal-bay.glb` — boarding bay
+- [ ] Bus terminal sign — `28-transport-hubs/bus-terminal-sign.glb` — route sign
+- [ ] Bus stop shelter large — `28-transport-hubs/bus-stop-shelter-large.glb` — roof stop
+- [ ] Bus stop bench — `28-transport-hubs/bus-stop-bench.glb` — small seat
+- [ ] Bus depot garage — `28-transport-hubs/bus-depot-garage.glb` — bus shed
+
+### Taxi rank and parking
+
+- [ ] Taxi rank sign — `28-transport-hubs/taxi-rank-sign.glb` — taxi stand
+- [ ] Parking lot attendant booth — `28-transport-hubs/parking-lot-attendant-booth.glb` — booth
+
+### Cable car and funicular
+
+- [ ] Cable car station — `28-transport-hubs/cable-car-station.glb` — base station
+- [ ] Cable car pylon — `28-transport-hubs/cable-car-pylon.glb` — support tower
+- [ ] Cable car cabin small — `28-transport-hubs/cable-car-cabin-small.glb` — gondola
+- [ ] Funicular station — `28-transport-hubs/funicular-station.glb` — hill station
+
+### Ski resort
+
+- [ ] Ski lift chair — `28-transport-hubs/ski-lift-chair.glb` — chairlift seat
+- [ ] Ski lift pylon — `28-transport-hubs/ski-lift-pylon.glb` — lift tower
+- [ ] Ski lift base station — `28-transport-hubs/ski-lift-base-station.glb` — loading area
+- [ ] Ski hut — `28-transport-hubs/ski-hut.glb` — mountain hut
+- [ ] Ski rental rack — `28-transport-hubs/ski-rental-rack.glb` — ski rack (no weapons)
+- [ ] Ski slope marker — `28-transport-hubs/ski-slope-marker.glb` — slope pole
+- [ ] Snow cannon — `28-transport-hubs/snow-cannon.glb` — snow machine
+
+### Ice rink
+
+- [ ] Ice rink — `28-transport-hubs/ice-rink.glb` — ice floor
+- [ ] Hockey goal — `28-transport-hubs/hockey-goal.glb` — ice goal
+- [ ] Hockey boards — `28-transport-hubs/hockey-boards.glb` — rink wall

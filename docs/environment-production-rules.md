@@ -9,9 +9,10 @@ This mission covers environmental assets only: modular architecture,
 buildings, interiors, vegetation, rocks, animals, birds, vehicles,
 infrastructure, furniture, industrial equipment, military props, destruction,
 debris, clutter, coastal objects, military bases, pharmaceutical or laboratory
-facilities, hospitals, automotive services, retail and commercial spaces, and
-restaurant, hotel and entertainment venues. Weapons, weapon animations,
-character models and gameplay features are out of scope.
+facilities, hospitals, automotive services, retail and commercial spaces,
+restaurant, hotel and entertainment venues, education, civic and religious
+buildings, and transport hubs. Weapons, weapon animations, character models
+and gameplay features are out of scope.
 
 ## Art direction: Pixelated Military Realism
 
@@ -49,7 +50,7 @@ character models and gameplay features are out of scope.
   - generated metadata:
     `public/assets/models/environment/manifest.json`
 - Category directories are numbered (`01-modular-architecture` to
-  `26-restaurant-hotel-entertainment`) and match the catalogue headings. Do not move an asset
+  `28-transport-hubs`) and match the catalogue headings. Do not move an asset
   out of its category directory without updating its catalogue entry.
 - Paths, folders, slugs and categories are English, kebab-case and ASCII.
   Never use French names in paths, `public/` included.
