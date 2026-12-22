@@ -14,7 +14,7 @@
 - Scope: environmental 3D assets only — no weapons, no character models
 - Export format: GLB (`.glb`), source format: Blockbench (`.bbmodel`)
 - Preview format: PNG, 256×256 px
-- Entries: 1591 environmental models in 20 categories
+- Entries: 1755 environmental models in 22 categories
 - Target directory: `public/assets/models/environment/` (see
   `docs/asset-pipeline.md`)
 - File naming:
@@ -56,6 +56,8 @@ feeds the GitHub task counter.
 | 18. WATER & COASTAL OBJECTS            | 0    | 25    | 0.0%     |
 | 21. MILITARY BASE & COMPOUND           | 0    | 84    | 0.0%     |
 | 22. PHARMACEUTICAL & LABORATORY        | 0    | 82    | 0.0%     |
+| 23. HOSPITAL & MEDICAL                 | 0    | 80    | 0.0%     |
+| 24. AUTOMOTIVE GARAGE & SERVICE        | 0    | 84    | 0.0%     |
 
 ## Production notes
 
@@ -1961,3 +1963,255 @@ feeds the GitHub task counter.
 - [ ] Research greenhouse — `22-pharmaceutical-laboratory/research-greenhouse.glb` — research glasshouse
 - [ ] Hydroponic rack — `22-pharmaceutical-laboratory/hydroponic-rack.glb` — indoor farming rack
 - [ ] Grow lamp — `22-pharmaceutical-laboratory/grow-lamp.glb` — plant light
+
+## 23. HOSPITAL & MEDICAL
+
+### Hospital entrance and admission
+
+- [ ] Hospital main entrance — `23-hospital-medical/hospital-main-entrance.glb` — emergency and main doors
+- [ ] Hospital reception desk — `23-hospital-medical/hospital-reception-desk.glb` — admissions
+- [ ] Hospital waiting chair row — `23-hospital-medical/hospital-waiting-chair-row.glb` — fixed chairs
+- [ ] Hospital triage room shell — `23-hospital-medical/hospital-triage-room-shell.glb` — triage area
+
+### Wards and patient rooms
+
+- [ ] Hospital ward shell — `23-hospital-medical/hospital-ward-shell.glb` — multi-bed ward
+- [ ] Hospital private room shell — `23-hospital-medical/hospital-private-room-shell.glb` — single room
+- [ ] Hospital ICU room shell — `23-hospital-medical/hospital-icu-room-shell.glb` — intensive care
+- [ ] Hospital ICU bed — `23-hospital-medical/hospital-icu-bed.glb` — intensive care bed
+- [ ] Hospital IV pole — `23-hospital-medical/hospital-iv-pole.glb` — drip stand
+- [ ] Hospital vital monitor — `23-hospital-medical/hospital-vital-monitor.glb` — bedside monitor
+- [ ] Hospital ventilator — `23-hospital-medical/hospital-ventilator.glb` — breathing machine
+
+### Emergency and patient support
+
+- [ ] Hospital crash cart — `23-hospital-medical/hospital-crash-cart.glb` — resuscitation cart
+- [ ] Hospital defibrillator wall — `23-hospital-medical/hospital-defibrillator-wall.glb` — AED cabinet
+- [ ] Hospital wheelchair — `23-hospital-medical/hospital-wheelchair.glb` — folding chair
+- [ ] Hospital gurney — `23-hospital-medical/hospital-gurney.glb` — transport trolley
+- [ ] Hospital stretcher — `23-hospital-medical/hospital-stretcher.glb` — plain stretcher
+- [ ] Hospital bedside table — `23-hospital-medical/hospital-bedside-table.glb` — tray table
+- [ ] Hospital privacy curtain — `23-hospital-medical/hospital-privacy-curtain.glb` — rail curtain
+
+### Nurse station and supplies
+
+- [ ] Hospital nurse station — `23-hospital-medical/hospital-nurse-station.glb` — ward desk
+- [ ] Hospital medication cart — `23-hospital-medical/hospital-medication-cart.glb` — medicine trolley
+- [ ] Hospital supply cart — `23-hospital-medical/hospital-supply-cart.glb` — linen trolley
+- [ ] Hospital linen shelf — `23-hospital-medical/hospital-linen-shelf.glb` — stacked linen
+- [ ] Hospital waste cart — `23-hospital-medical/hospital-waste-cart.glb` — bin cart
+
+### Operating theatre
+
+- [ ] Hospital operating table — `23-hospital-medical/hospital-operating-table.glb` — surgery table
+- [ ] Hospital surgical lamp — `23-hospital-medical/hospital-surgical-lamp.glb` — ceiling lamp
+- [ ] Hospital anesthesia machine — `23-hospital-medical/hospital-anesthesia-machine.glb` — gas machine
+- [ ] Hospital instrument tray — `23-hospital-medical/hospital-instrument-tray.glb` — sealed tray
+- [ ] Hospital scrub sink — `23-hospital-medical/hospital-scrub-sink.glb` — surgical wash
+- [ ] Hospital sterilizer — `23-hospital-medical/hospital-sterilizer.glb` — autoclave
+
+### Diagnostic imaging
+
+- [ ] Hospital X-ray room shell — `23-hospital-medical/hospital-x-ray-room-shell.glb` — radiography
+- [ ] Hospital X-ray machine — `23-hospital-medical/hospital-x-ray-machine.glb` — overhead X-ray
+- [ ] Hospital MRI scanner — `23-hospital-medical/hospital-mri-scanner.glb` — tunnel scanner
+- [ ] Hospital CT scanner — `23-hospital-medical/hospital-ct-scanner.glb` — ring scanner
+- [ ] Hospital ultrasound cart — `23-hospital-medical/hospital-ultrasound-cart.glb` — sonography
+
+### Dental and examination rooms
+
+- [ ] Hospital dental chair — `23-hospital-medical/hospital-dental-chair.glb` — dentist chair
+- [ ] Hospital dental cabinet — `23-hospital-medical/hospital-dental-cabinet.glb` — treatment cabinet
+- [ ] Hospital exam table — `23-hospital-medical/hospital-exam-table.glb` — check-up couch
+- [ ] Hospital exam light — `23-hospital-medical/hospital-exam-light.glb` — examination light
+- [ ] Hospital stool — `23-hospital-medical/hospital-stool.glb` — doctor stool
+- [ ] Hospital eye chart — `23-hospital-medical/hospital-eye-chart.glb` — wall chart
+- [ ] Hospital weight scale — `23-hospital-medical/hospital-weight-scale.glb` — clinic scale
+
+### Maternity and nursery
+
+- [ ] Hospital incubator — `23-hospital-medical/hospital-incubator.glb` — neonatal incubator
+- [ ] Hospital baby cot — `23-hospital-medical/hospital-baby-cot.glb` — nursery crib
+- [ ] Hospital delivery room shell — `23-hospital-medical/hospital-delivery-room-shell.glb` — maternity
+
+### Morgue
+
+- [ ] Hospital morgue shell — `23-hospital-medical/hospital-morgue-shell.glb` — cold room
+- [ ] Hospital morgue drawer wall — `23-hospital-medical/hospital-morgue-drawer-wall.glb` — cold drawers
+- [ ] Hospital morgue table — `23-hospital-medical/hospital-morgue-table.glb` — steel table
+- [ ] Hospital autopsy table — `23-hospital-medical/hospital-autopsy-table.glb` — drained table
+
+### Hospital grounds and support areas
+
+- [ ] Hospital helipad — `23-hospital-medical/hospital-helipad.glb` — roof pad
+- [ ] Hospital ambulance bay — `23-hospital-medical/hospital-ambulance-bay.glb` — covered bay
+- [ ] Hospital oxygen tank rack — `23-hospital-medical/hospital-oxygen-tank-rack.glb` — gas cylinder rack
+- [ ] Hospital isolation tent — `23-hospital-medical/hospital-isolation-tent.glb` — isolation ward
+- [ ] Hospital disinfection station — `23-hospital-medical/hospital-disinfection-station.glb` — wall gel station
+- [ ] Hospital elevator large — `23-hospital-medical/hospital-elevator-large.glb` — bed lift
+- [ ] Hospital corridor handrail — `23-hospital-medical/hospital-corridor-handrail.glb` — wall rail
+- [ ] Hospital signboard — `23-hospital-medical/hospital-signboard.glb` — wayfinding sign
+- [ ] Hospital waiting room shell — `23-hospital-medical/hospital-waiting-room-shell.glb` — patient lounge
+- [ ] Hospital cafeteria shell — `23-hospital-medical/hospital-cafeteria-shell.glb` — canteen
+- [ ] Hospital chapel shell — `23-hospital-medical/hospital-chapel-shell.glb` — small chapel
+
+### Pharmacy and laboratory
+
+- [ ] Hospital pharmacy window — `23-hospital-medical/hospital-pharmacy-window.glb` — hatch
+- [ ] Hospital lab shell — `23-hospital-medical/hospital-lab-shell.glb` — blood lab
+
+### Blood bank
+
+- [ ] Blood bank fridge — `23-hospital-medical/blood-bank-fridge.glb` — blood storage
+- [ ] Blood donation chair — `23-hospital-medical/blood-donation-chair.glb` — donor chair
+- [ ] Blood donation bed — `23-hospital-medical/blood-donation-bed.glb` — donation bed
+
+### Specialist clinics and therapy
+
+- [ ] Dentist office shell — `23-hospital-medical/dentist-office-shell.glb` — dental clinic room
+- [ ] Veterinary clinic shell — `23-hospital-medical/veterinary-clinic-shell.glb` — animal clinic
+- [ ] Veterinary exam table — `23-hospital-medical/veterinary-exam-table.glb` — steel animal table
+- [ ] Veterinary cage rack — `23-hospital-medical/veterinary-cage-rack.glb` — pet cages (empty)
+- [ ] Optician shop shell — `23-hospital-medical/optician-shop-shell.glb` — eyewear shop
+- [ ] Physio gym equipment set — `23-hospital-medical/physio-gym-equipment-set.glb` — rehab bars
+- [ ] Parallel bars — `23-hospital-medical/parallel-bars.glb` — walking rehab
+- [ ] Treadmill clinic — `23-hospital-medical/treadmill-clinic.glb` — rehab treadmill
+
+### Long-term care and accessibility
+
+- [ ] Nursing home room shell — `23-hospital-medical/nursing-home-room-shell.glb` — care room
+- [ ] Nursing home lounge shell — `23-hospital-medical/nursing-home-lounge-shell.glb` — common room
+- [ ] Wheelchair ramp indoor — `23-hospital-medical/wheelchair-ramp-indoor.glb` — accessibility ramp
+
+### Funeral services
+
+- [ ] Funeral home building — `23-hospital-medical/funeral-home-building.glb` — funeral home
+- [ ] Funeral chapel shell — `23-hospital-medical/funeral-chapel-shell.glb` — ceremony room
+- [ ] Casket — `23-hospital-medical/casket.glb` — coffin on stand
+- [ ] Urn display — `23-hospital-medical/urn-display.glb` — ash urn shelf
+- [ ] Crematorium building — `23-hospital-medical/crematorium-building.glb` — crematorium
+
+## 24. AUTOMOTIVE GARAGE & SERVICE
+
+### Garage bays and lifts
+
+- [ ] Garage bay shell — `24-automotive-garage-service/garage-bay-shell.glb` — repair bay
+- [ ] Garage two-post lift — `24-automotive-garage-service/garage-two-post-lift.glb` — vehicle lift
+- [ ] Garage four-post lift — `24-automotive-garage-service/garage-four-post-lift.glb` — drive-on lift
+- [ ] Garage scissor lift — `24-automotive-garage-service/garage-scissor-lift.glb` — low-profile lift
+- [ ] Garage pit — `24-automotive-garage-service/garage-pit.glb` — inspection pit
+
+### Engine and drivetrain
+
+- [ ] Garage engine stand — `24-automotive-garage-service/garage-engine-stand.glb` — engine bracket
+- [ ] Garage engine block — `24-automotive-garage-service/garage-engine-block.glb` — dismantled engine
+- [ ] Garage transmission jack — `24-automotive-garage-service/garage-transmission-jack.glb` — low jack
+- [ ] Garage floor jack — `24-automotive-garage-service/garage-floor-jack.glb` — trolley jack
+
+### Workshop tools
+
+- [ ] Garage tool cart — `24-automotive-garage-service/garage-tool-cart.glb` — mechanic cart
+- [ ] Garage tool chest large — `24-automotive-garage-service/garage-tool-chest-large.glb` — steel chest
+- [ ] Garage workbench — `24-automotive-garage-service/garage-workbench.glb` — heavy bench
+- [ ] Garage vise — `24-automotive-garage-service/garage-vise.glb` — bench vise
+- [ ] Garage air compressor — `24-automotive-garage-service/garage-air-compressor.glb` — tank compressor
+
+### Parts and wheel service
+
+- [ ] Garage parts shelf — `24-automotive-garage-service/garage-parts-shelf.glb` — spare parts rack
+- [ ] Garage tire rack — `24-automotive-garage-service/garage-tire-rack.glb` — stacked tires on rack
+- [ ] Garage tire changer — `24-automotive-garage-service/garage-tire-changer.glb` — tyre machine
+- [ ] Garage wheel balancer — `24-automotive-garage-service/garage-wheel-balancer.glb` — balancing machine
+- [ ] Garage alignment rack — `24-automotive-garage-service/garage-alignment-rack.glb` — four-wheel alignment
+
+### Workshop equipment and body shop
+
+- [ ] Garage oil drain pan — `24-automotive-garage-service/garage-oil-drain-pan.glb` — oil pan
+- [ ] Garage oil drum rack — `24-automotive-garage-service/garage-oil-drum-rack.glb` — bulk oil
+- [ ] Garage battery charger — `24-automotive-garage-service/garage-battery-charger.glb` — cart charger
+- [ ] Garage diagnostic stand — `24-automotive-garage-service/garage-diagnostic-stand.glb` — computer stand
+- [ ] Garage paint booth — `24-automotive-garage-service/garage-paint-booth.glb` — body shop booth
+- [ ] Garage frame puller — `24-automotive-garage-service/garage-frame-puller.glb` — collision frame machine
+- [ ] Garage spray gun rack — `24-automotive-garage-service/garage-spray-gun-rack.glb` — wall rack
+- [ ] Garage creeper — `24-automotive-garage-service/garage-creeper.glb` — mechanic's creeper
+- [ ] Garage wall clock sign — `24-automotive-garage-service/garage-wall-clock-sign.glb` — garage sign
+
+### Customer reception
+
+- [ ] Garage waiting room shell — `24-automotive-garage-service/garage-waiting-room-shell.glb` — customer lounge
+- [ ] Garage reception desk — `24-automotive-garage-service/garage-reception-desk.glb` — service desk
+
+### Car wash
+
+- [ ] Car wash tunnel — `24-automotive-garage-service/car-wash-tunnel.glb` — automated wash
+- [ ] Car wash brush — `24-automotive-garage-service/car-wash-brush.glb` — rotating brush
+- [ ] Car wash bay — `24-automotive-garage-service/car-wash-bay.glb` — self-service bay
+- [ ] Car wash dryer — `24-automotive-garage-service/car-wash-dryer.glb` — blower
+- [ ] Car vacuum station — `24-automotive-garage-service/car-vacuum-station.glb` — vacuum pole
+
+### Fuel station
+
+- [ ] Fuel station building — `24-automotive-garage-service/fuel-station-building.glb` — petrol station shop
+- [ ] Fuel station canopy — `24-automotive-garage-service/fuel-station-canopy.glb` — pump canopy
+- [ ] Fuel pump — `24-automotive-garage-service/fuel-pump.glb` — single pump
+- [ ] Fuel pump double — `24-automotive-garage-service/fuel-pump-double.glb` — double-sided pump
+- [ ] Diesel pump large — `24-automotive-garage-service/diesel-pump-large.glb` — truck diesel pump
+- [ ] Fuel station shop shelf — `24-automotive-garage-service/fuel-station-shop-shelf.glb` — store shelf
+- [ ] Fuel station coffee machine — `24-automotive-garage-service/fuel-station-coffee-machine.glb` — self-serve
+- [ ] Fuel station air pump — `24-automotive-garage-service/fuel-station-air-pump.glb` — tyre air station
+- [ ] Fuel station car wash — `24-automotive-garage-service/fuel-station-car-wash.glb` — automatic wash
+- [ ] Underground fuel tank cap — `24-automotive-garage-service/underground-fuel-tank-cap.glb` — fill point
+
+### Truck stop
+
+- [ ] Truck stop building — `24-automotive-garage-service/truck-stop-building.glb` — roadside diner
+- [ ] Truck stop shower — `24-automotive-garage-service/truck-stop-shower.glb` — trucker facilities
+- [ ] Truck weigh station — `24-automotive-garage-service/truck-weigh-station.glb` — road scale
+
+### Car sales and showroom
+
+- [ ] Used car lot flags — `24-automotive-garage-service/used-car-lot-flags.glb` — bunting string
+- [ ] Used car lot office — `24-automotive-garage-service/used-car-lot-office.glb` — sales cabin
+- [ ] Used car lot sign — `24-automotive-garage-service/used-car-lot-sign.glb` — sale signboard
+- [ ] Car dealership showroom — `24-automotive-garage-service/car-dealership-showroom.glb` — glass showroom
+- [ ] Showroom turntable — `24-automotive-garage-service/showroom-turntable.glb` — rotating display
+- [ ] Showroom car stand — `24-automotive-garage-service/showroom-car-stand.glb` — display plinth
+
+### Two-wheelers and tires
+
+- [ ] Motorcycle shop — `24-automotive-garage-service/motorcycle-shop.glb` — bike dealership
+- [ ] Bicycle shop — `24-automotive-garage-service/bicycle-shop.glb` — bike store
+- [ ] Bicycle repair stand — `24-automotive-garage-service/bicycle-repair-stand.glb` — workshop stand
+- [ ] Tire shop — `24-automotive-garage-service/tire-shop.glb` — tyre dealership
+
+### Scrapyard
+
+- [ ] Scrapyard gate — `24-automotive-garage-service/scrapyard-gate.glb` — scrapyard entrance
+- [ ] Scrapyard crane — `24-automotive-garage-service/scrapyard-crane.glb` — magnet crane
+- [ ] Scrapyard car crusher — `24-automotive-garage-service/scrapyard-car-crusher.glb` — crushing machine
+- [ ] Scrapyard car stack — `24-automotive-garage-service/scrapyard-car-stack.glb` — stacked wrecks
+- [ ] Scrapyard fence — `24-automotive-garage-service/scrapyard-fence.glb` — corrugated fence
+- [ ] Scrapyard shack — `24-automotive-garage-service/scrapyard-shack.glb` — office shed
+- [ ] Scrapyard scale — `24-automotive-garage-service/scrapyard-scale.glb` — weigh station
+- [ ] Junk pile — `24-automotive-garage-service/junk-pile.glb` — mixed scrap pile
+- [ ] Rusty engine — `24-automotive-garage-service/rusty-engine.glb` — discarded engine
+- [ ] Rusty bicycle — `24-automotive-garage-service/rusty-bicycle.glb` — abandoned bike
+- [ ] Abandoned tire pile — `24-automotive-garage-service/abandoned-tire-pile.glb` — tyre heap
+
+### Motorsport and leisure
+
+- [ ] Drive-in cinema screen — `24-automotive-garage-service/drive-in-cinema-screen.glb` — drive-in screen
+- [ ] Drive-in cinema booth — `24-automotive-garage-service/drive-in-cinema-booth.glb` — ticket booth
+- [ ] Drive-in speaker post — `24-automotive-garage-service/drive-in-speaker-post.glb` — car speaker
+- [ ] Racing track curb — `24-automotive-garage-service/racing-track-curb.glb` — circuit kerb
+- [ ] Racing starting grid — `24-automotive-garage-service/racing-starting-grid.glb` — painted grid
+- [ ] Racing pit lane — `24-automotive-garage-service/racing-pit-lane.glb` — pit row
+- [ ] Racing pit garage — `24-automotive-garage-service/racing-pit-garage.glb` — pit bay
+- [ ] Race tyre wall — `24-automotive-garage-service/race-tyre-wall.glb` — safety tyres
+- [ ] Race grandstand — `24-automotive-garage-service/race-grandstand.glb` — stadium seating
+- [ ] Race flag marshals post — `24-automotive-garage-service/race-flag-marshals-post.glb` — marshal tower
+- [ ] Race tower — `24-automotive-garage-service/race-tower.glb` — timing tower
+- [ ] Drag strip lights — `24-automotive-garage-service/drag-strip-lights.glb` — Christmas tree lights
+- [ ] Karting track tile — `24-automotive-garage-service/karting-track-tile.glb` — kart track
+- [ ] Go-kart — `24-automotive-garage-service/go-kart.glb` — small kart
+- [ ] Bumper car — `24-automotive-garage-service/bumper-car.glb` — fairground car
