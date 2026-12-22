@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 148  | 154   | 96.1%    |
+| 10. VEHICLES — CIVILIAN                         | 152  | 154   | 98.7%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -826,10 +826,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Freight wagon hopper — `10-vehicles-civilian/freight-wagon-hopper.glb` — bulk wagon
 - [x] Passenger rail coach — `10-vehicles-civilian/passenger-rail-coach.glb` — walkable regional passenger coach with seats
 - [x] Caboose — `10-vehicles-civilian/caboose.glb` — rear guard wagon
-- [ ] Handcar — `10-vehicles-civilian/handcar.glb` — rail trolley
-- [ ] Steam locomotive — `10-vehicles-civilian/steam-locomotive.glb` — historic steam engine
-- [ ] Diesel shunter — `10-vehicles-civilian/diesel-shunter.glb` — small yard locomotive
-- [ ] Maintenance rail vehicle — `10-vehicles-civilian/maintenance-rail-vehicle.glb` — track inspection car
+- [x] Handcar — `10-vehicles-civilian/handcar.glb` — rail trolley
+- [x] Steam locomotive — `10-vehicles-civilian/steam-locomotive.glb` — historic steam engine
+- [x] Diesel shunter — `10-vehicles-civilian/diesel-shunter.glb` — small yard locomotive
+- [x] Maintenance rail vehicle — `10-vehicles-civilian/maintenance-rail-vehicle.glb` — track inspection car
 - [ ] Horse carriage — `10-vehicles-civilian/horse-carriage.glb` — historic carriage
 - [ ] Wooden cart — `10-vehicles-civilian/wooden-cart.glb` — hand-pulled cart
 
