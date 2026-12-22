@@ -48,7 +48,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
-| 12. STREET FURNITURE & SIGNAGE                  | 35   | 97    | 36.1%    |
+| 12. STREET FURNITURE & SIGNAGE                  | 39   | 97    | 40.2%    |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
@@ -1052,10 +1052,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Stop sign — `12-street-furniture-signage/stop-sign.glb` — octagonal road sign
 - [x] Give way sign — `12-street-furniture-signage/give-way-sign.glb` — yield sign
 - [x] Speed limit sign — `12-street-furniture-signage/speed-limit-sign.glb` — speed restriction sign
-- [ ] No parking sign — `12-street-furniture-signage/no-parking-sign.glb` — parking restriction
-- [ ] One way sign — `12-street-furniture-signage/one-way-sign.glb` — direction restriction
-- [ ] Pedestrian crossing sign — `12-street-furniture-signage/pedestrian-crossing-sign.glb` — crossing warning
-- [ ] School zone sign — `12-street-furniture-signage/school-zone-sign.glb` — school area warning
+- [x] No parking sign — `12-street-furniture-signage/no-parking-sign.glb` — parking restriction
+- [x] One way sign — `12-street-furniture-signage/one-way-sign.glb` — direction restriction
+- [x] Pedestrian crossing sign — `12-street-furniture-signage/pedestrian-crossing-sign.glb` — crossing warning
+- [x] School zone sign — `12-street-furniture-signage/school-zone-sign.glb` — school area warning
 - [ ] Road works sign — `12-street-furniture-signage/road-works-sign.glb` — construction warning
 - [ ] Hospital sign — `12-street-furniture-signage/hospital-sign.glb` — blue hospital direction sign
 - [ ] Police sign — `12-street-furniture-signage/police-sign.glb` — station direction sign

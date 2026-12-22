@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 802,
+  "completed": 806,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 35,
+      "done": 39,
       "total": 97
     },
     {
@@ -9732,7 +9732,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/no-parking-sign.glb",
       "source": "12-street-furniture-signage/sources/no-parking-sign.bbmodel",
       "preview": "previews/12-street-furniture-signage/no-parking-sign.png",
@@ -9744,7 +9744,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/one-way-sign.glb",
       "source": "12-street-furniture-signage/sources/one-way-sign.bbmodel",
       "preview": "previews/12-street-furniture-signage/one-way-sign.png",
@@ -9756,7 +9756,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/pedestrian-crossing-sign.glb",
       "source": "12-street-furniture-signage/sources/pedestrian-crossing-sign.bbmodel",
       "preview": "previews/12-street-furniture-signage/pedestrian-crossing-sign.png",
@@ -9768,7 +9768,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/school-zone-sign.glb",
       "source": "12-street-furniture-signage/sources/school-zone-sign.bbmodel",
       "preview": "previews/12-street-furniture-signage/school-zone-sign.png",
