@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 254,
+  "completed": 258,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 64,
+      "done": 68,
       "total": 92
     },
     {
@@ -3048,7 +3048,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/cold-room-shell.glb",
       "source": "04-interiors/sources/cold-room-shell.bbmodel",
       "preview": "previews/04-interiors/cold-room-shell.png",
@@ -3060,7 +3060,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/panic-room-shell.glb",
       "source": "04-interiors/sources/panic-room-shell.bbmodel",
       "preview": "previews/04-interiors/panic-room-shell.png",
@@ -3072,7 +3072,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/vault-room-shell.glb",
       "source": "04-interiors/sources/vault-room-shell.bbmodel",
       "preview": "previews/04-interiors/vault-room-shell.png",
@@ -3084,7 +3084,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/workshop-interior-shell.glb",
       "source": "04-interiors/sources/workshop-interior-shell.bbmodel",
       "preview": "previews/04-interiors/workshop-interior-shell.png",

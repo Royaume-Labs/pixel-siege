@@ -40,7 +40,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
-| 04. INTERIORS                                   | 64   | 92    | 69.6%    |
+| 04. INTERIORS                                   | 68   | 92    | 73.9%    |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
@@ -359,10 +359,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Briefing room shell — `04-interiors/briefing-room-shell.glb` — Military or police briefing hall
 - [x] Operating theatre shell — `04-interiors/operating-theatre-shell.glb` — Surgical room
 - [x] Pharmacy back room shell — `04-interiors/pharmacy-back-room-shell.glb` — Stock and dispensing room
-- [ ] Cold room shell — `04-interiors/cold-room-shell.glb` — Refrigerated storage room
-- [ ] Panic room shell — `04-interiors/panic-room-shell.glb` — Reinforced hidden room
-- [ ] Vault room shell — `04-interiors/vault-room-shell.glb` — Bank vault interior
-- [ ] Workshop interior shell — `04-interiors/workshop-interior-shell.glb` — Mechanics' workshop room
+- [x] Cold room shell — `04-interiors/cold-room-shell.glb` — Refrigerated storage room
+- [x] Panic room shell — `04-interiors/panic-room-shell.glb` — Reinforced hidden room
+- [x] Vault room shell — `04-interiors/vault-room-shell.glb` — Bank vault interior
+- [x] Workshop interior shell — `04-interiors/workshop-interior-shell.glb` — Mechanics' workshop room
 - [ ] Cellar shell — `04-interiors/cellar-shell.glb` — Wine cellar room
 - [ ] Sauna shell — `04-interiors/sauna-shell.glb` — Wooden sauna room
 - [ ] Elevator lobby shell — `04-interiors/elevator-lobby-shell.glb` — Landing in front of lifts
