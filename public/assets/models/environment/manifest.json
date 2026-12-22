@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 734,
+  "completed": 738,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 121,
+      "done": 125,
       "total": 154
     },
     {
@@ -8916,7 +8916,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/satellite-dish-large.glb",
       "source": "11-infrastructure/sources/satellite-dish-large.bbmodel",
       "preview": "previews/11-infrastructure/satellite-dish-large.png",
@@ -8928,7 +8928,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/radio-telescope.glb",
       "source": "11-infrastructure/sources/radio-telescope.bbmodel",
       "preview": "previews/11-infrastructure/radio-telescope.png",
@@ -8940,7 +8940,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/water-pumping-station.glb",
       "source": "11-infrastructure/sources/water-pumping-station.bbmodel",
       "preview": "previews/11-infrastructure/water-pumping-station.png",
@@ -8952,7 +8952,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/water-treatment-tank.glb",
       "source": "11-infrastructure/sources/water-treatment-tank.bbmodel",
       "preview": "previews/11-infrastructure/water-treatment-tank.png",

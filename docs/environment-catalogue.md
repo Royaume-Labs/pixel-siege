@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 121  | 154   | 78.6%    |
+| 11. INFRASTRUCTURE                              | 125  | 154   | 81.2%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -970,10 +970,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Telephone exchange cabinet — `11-infrastructure/telephone-exchange-cabinet.glb` — telecom street box
 - [x] Fibre junction box — `11-infrastructure/fibre-junction-box.glb` — network cabinet
 - [x] Cell tower — `11-infrastructure/cell-tower.glb` — mobile network mast
-- [ ] Satellite dish large — `11-infrastructure/satellite-dish-large.glb` — communication antenna
-- [ ] Radio telescope — `11-infrastructure/radio-telescope.glb` — large scientific dish
-- [ ] Water pumping station — `11-infrastructure/water-pumping-station.glb` — small pump house
-- [ ] Water treatment tank — `11-infrastructure/water-treatment-tank.glb` — circular treatment basin
+- [x] Satellite dish large — `11-infrastructure/satellite-dish-large.glb` — communication antenna
+- [x] Radio telescope — `11-infrastructure/radio-telescope.glb` — large scientific dish
+- [x] Water pumping station — `11-infrastructure/water-pumping-station.glb` — small pump house
+- [x] Water treatment tank — `11-infrastructure/water-treatment-tank.glb` — circular treatment basin
 - [ ] Sewage clarifier — `11-infrastructure/sewage-clarifier.glb` — large circular settling tank
 - [ ] Storm drain outlet — `11-infrastructure/storm-drain-outlet.glb` — concrete outfall
 - [ ] Sewer manhole shaft — `11-infrastructure/sewer-manhole-shaft.glb` — maintenance shaft
