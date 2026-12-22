@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 954,
+  "completed": 958,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 99,
+      "done": 103,
       "total": 211
     },
     {
@@ -11664,7 +11664,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/side-table.glb",
       "source": "13-furniture/sources/side-table.bbmodel",
       "preview": "previews/13-furniture/side-table.png",
@@ -11676,7 +11676,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/console-table.glb",
       "source": "13-furniture/sources/console-table.bbmodel",
       "preview": "previews/13-furniture/console-table.png",
@@ -11688,7 +11688,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/tv-stand.glb",
       "source": "13-furniture/sources/tv-stand.bbmodel",
       "preview": "previews/13-furniture/tv-stand.png",
@@ -11700,7 +11700,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/entertainment-wall-unit.glb",
       "source": "13-furniture/sources/entertainment-wall-unit.bbmodel",
       "preview": "previews/13-furniture/entertainment-wall-unit.png",

@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 99   | 211   | 46.9%    |
+| 13. FURNITURE                                   | 103  | 211   | 48.8%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1236,10 +1236,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Ottoman — `13-furniture/ottoman.glb` — Footstool and storage pouf
 - [x] Bean bag — `13-furniture/bean-bag.glb` — Casual floor seat
 - [x] Coffee table — `13-furniture/coffee-table.glb` — Low table in front of sofa
-- [ ] Side table — `13-furniture/side-table.glb` — Small table beside sofa
-- [ ] Console table — `13-furniture/console-table.glb` — Narrow hallway or wall table
-- [ ] TV stand — `13-furniture/tv-stand.glb` — Low unit holding a television
-- [ ] Entertainment wall unit — `13-furniture/entertainment-wall-unit.glb` — Large shelving unit with TV bay
+- [x] Side table — `13-furniture/side-table.glb` — Small table beside sofa
+- [x] Console table — `13-furniture/console-table.glb` — Narrow hallway or wall table
+- [x] TV stand — `13-furniture/tv-stand.glb` — Low unit holding a television
+- [x] Entertainment wall unit — `13-furniture/entertainment-wall-unit.glb` — Large shelving unit with TV bay
 - [ ] Bookcase with glass doors — `13-furniture/bookcase-with-glass-doors.glb` — Lockable display bookcase
 - [ ] Fireplace — `13-furniture/fireplace.glb` — Brick or stone indoor fireplace
 - [ ] Fireplace mantel — `13-furniture/fireplace-mantel.glb` — Decorative surround above a fireplace
