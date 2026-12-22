@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 522,
+  "completed": 526,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 60,
+      "done": 64,
       "total": 154
     },
     {
@@ -6312,7 +6312,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/salt-spreader-truck.glb",
       "source": "10-vehicles-civilian/sources/salt-spreader-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/salt-spreader-truck.png",
@@ -6324,7 +6324,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/cement-truck-chassis.glb",
       "source": "10-vehicles-civilian/sources/cement-truck-chassis.bbmodel",
       "preview": "previews/10-vehicles-civilian/cement-truck-chassis.png",
@@ -6336,7 +6336,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/crane-truck.glb",
       "source": "10-vehicles-civilian/sources/crane-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/crane-truck.png",
@@ -6348,7 +6348,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/fuel-delivery-truck.glb",
       "source": "10-vehicles-civilian/sources/fuel-delivery-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/fuel-delivery-truck.png",

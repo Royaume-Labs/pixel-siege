@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 60   | 154   | 39.0%    |
+| 10. VEHICLES — CIVILIAN                         | 64   | 154   | 41.6%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -736,10 +736,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Garbage collection compactor — `10-vehicles-civilian/garbage-collection-compactor.glb` — rear-loading refuse truck
 - [x] Street sweeper — `10-vehicles-civilian/street-sweeper.glb` — cleaning vehicle
 - [x] Snowplow truck — `10-vehicles-civilian/snowplow-truck.glb` — truck with plow blade
-- [ ] Salt spreader truck — `10-vehicles-civilian/salt-spreader-truck.glb` — winter road gritter
-- [ ] Cement truck chassis — `10-vehicles-civilian/cement-truck-chassis.glb` — heavy construction truck
-- [ ] Crane truck — `10-vehicles-civilian/crane-truck.glb` — truck with folding boom
-- [ ] Fuel delivery truck — `10-vehicles-civilian/fuel-delivery-truck.glb` — civilian fuel tanker
+- [x] Salt spreader truck — `10-vehicles-civilian/salt-spreader-truck.glb` — winter road gritter
+- [x] Cement truck chassis — `10-vehicles-civilian/cement-truck-chassis.glb` — heavy construction truck
+- [x] Crane truck — `10-vehicles-civilian/crane-truck.glb` — truck with folding boom
+- [x] Fuel delivery truck — `10-vehicles-civilian/fuel-delivery-truck.glb` — civilian fuel tanker
 - [ ] Armoured cash truck — `10-vehicles-civilian/armoured-cash-truck.glb` — security transport van
 - [ ] Prison transport bus — `10-vehicles-civilian/prison-transport-bus.glb` — barred transport bus
 - [ ] Police van — `10-vehicles-civilian/police-van.glb` — riot and transport van
