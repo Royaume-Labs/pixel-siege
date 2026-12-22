@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 111  | 211   | 52.6%    |
+| 13. FURNITURE                                   | 115  | 211   | 54.5%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1248,10 +1248,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Floor cushion — `13-furniture/floor-cushion.glb` — Lounge floor seating
 - [x] Throw blanket — `13-furniture/throw-blanket.glb` — Blanket draped over a sofa
 - [x] Wall picture frame — `13-furniture/wall-picture-frame.glb` — Framed picture for walls
-- [ ] Wall painting canvas — `13-furniture/wall-painting-canvas.glb` — Large canvas artwork
-- [ ] Curtains pair — `13-furniture/curtains-pair.glb` — Fabric curtains with rod
-- [ ] Venetian blinds — `13-furniture/venetian-blinds.glb` — Slatted window blinds
-- [ ] Roller blind — `13-furniture/roller-blind.glb` — Roll-up window blind
+- [x] Wall painting canvas — `13-furniture/wall-painting-canvas.glb` — Large canvas artwork
+- [x] Curtains pair — `13-furniture/curtains-pair.glb` — Fabric curtains with rod
+- [x] Venetian blinds — `13-furniture/venetian-blinds.glb` — Slatted window blinds
+- [x] Roller blind — `13-furniture/roller-blind.glb` — Roll-up window blind
 - [ ] Table lamp — `13-furniture/table-lamp.glb` — Bedside or side-table lamp
 - [ ] Chandelier — `13-furniture/chandelier.glb` — Hanging ceiling light with arms
 - [ ] Vase — `13-furniture/vase.glb` — Ceramic decorative vase

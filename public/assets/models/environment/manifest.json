@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 966,
+  "completed": 970,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 111,
+      "done": 115,
       "total": 211
     },
     {
@@ -11808,7 +11808,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/wall-painting-canvas.glb",
       "source": "13-furniture/sources/wall-painting-canvas.bbmodel",
       "preview": "previews/13-furniture/wall-painting-canvas.png",
@@ -11820,7 +11820,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/curtains-pair.glb",
       "source": "13-furniture/sources/curtains-pair.bbmodel",
       "preview": "previews/13-furniture/curtains-pair.png",
@@ -11832,7 +11832,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/venetian-blinds.glb",
       "source": "13-furniture/sources/venetian-blinds.bbmodel",
       "preview": "previews/13-furniture/venetian-blinds.png",
@@ -11844,7 +11844,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Living room (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/roller-blind.glb",
       "source": "13-furniture/sources/roller-blind.bbmodel",
       "preview": "previews/13-furniture/roller-blind.png",
