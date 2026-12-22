@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2807,
-  "completed": 104,
+  "completed": 105,
   "categories": [
     {
       "code": "01",
@@ -15,7 +15,7 @@
       "code": "02",
       "name": "BUILDINGS — RESIDENTIAL & CIVIC",
       "directory": "02-buildings-residential-civic",
-      "done": 22,
+      "done": 23,
       "total": 51
     },
     {
@@ -1311,7 +1311,7 @@
       "category": "BUILDINGS — RESIDENTIAL & CIVIC",
       "categoryCode": "02",
       "subcategory": "Civic and commercial",
-      "status": "todo",
+      "status": "done",
       "model": "02-buildings-residential-civic/cafe-building.glb",
       "source": "02-buildings-residential-civic/sources/cafe-building.bbmodel",
       "preview": "previews/02-buildings-residential-civic/cafe-building.png",

@@ -38,7 +38,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | Category                                        | Done | Total | Progress |
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
-| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 22   | 51    | 43.1%    |
+| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 23   | 51    | 45.1%    |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 0    | 51    | 0.0%     |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
@@ -191,7 +191,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [ ] Corner shop — `02-buildings-residential-civic/corner-shop.glb` — Small street-corner grocery store
 - [x] Supermarket — `02-buildings-residential-civic/supermarket.glb` — Single-storey grocery store with large frontage
 - [x] Bakery — `02-buildings-residential-civic/bakery.glb` — Small shopfront bakery for town streets
-- [ ] Cafe building — `02-buildings-residential-civic/cafe-building.glb` — Small street cafe with terrace frontage
+- [x] Cafe building — `02-buildings-residential-civic/cafe-building.glb` — Small street cafe with terrace frontage
 - [ ] Restaurant building — `02-buildings-residential-civic/restaurant-building.glb` — Medium restaurant with large windows
 - [ ] Bar building — `02-buildings-residential-civic/bar-building.glb` — Street bar with dark frontage
 - [ ] Hotel building — `02-buildings-residential-civic/hotel-building.glb` — Multi-storey hotel for urban maps
