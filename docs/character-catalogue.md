@@ -716,7 +716,7 @@ rig, hands and attachment points are prepared for them.
   - [ ] Transition in/out verified in game
 - [ ] **Slide exit** — `anim-slide-exit`
   - [ ] Clip created on the character rig in Blockbench
-  - [ ] Exit to crouch or stand verified
+  - [x] Exit to crouch or stand verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Forward roll** — `anim-roll-forward`

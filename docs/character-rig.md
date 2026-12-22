@@ -282,6 +282,23 @@ and both hands close from splayed fingers to a half-curled ready grip, layered l
 arms for overlap. The export now carries 66 clips (7 `pose_hand_*` + 35 in code + 25 in the
 `.bbmodel`).
 
+Batch 9 (slide exit, 1 clip) is authored by script into the `.bbmodel` (same keyframe format as
+the other clips, Blockbench editor not used): `anim-slide-exit` (0.5 s, one-shot, 13 frames at
+24 fps, 49 keyed bones / 50 tracks). It starts exactly on the last key of `anim-slide-decelerate`
+(hips -0.42 m, thigh 76/72 deg, knee -96/-92 deg, spine -4, braced arms 26/22 deg with elbows
+44/42) and rises from the compact crouch stop onto the crouch idle pose: hips -0.42 -> -0.32 m
+(overshoot -0.294 m at frame 8, settle by frame 11), the thighs drop 76/72 -> 63 deg while the
+knees fold -96/-92 -> -109 deg and the ankles flatten (foot 20/18 -> 0, -0.3 deg overshoot), the
+torso folds forward over the feet (spine -4 -> -14, overshoot -16 at frame 7; chest -2 -> -10,
+overshoot -11.5; neck 6 -> +11.6; head 4 -> +9), the braced arms push off the thighs (upper arm
+26/22 -> 29, elbows 44/42 -> 58/54 at frame 3 then 29) and the hands open from the half-curled
+ready grip back to the rest hand with a ~7 % flare overshoot (ring and thumb lag half a frame,
+pinky one frame). The hips are lifted on frames 1-4 (+2.1 / +4.8 / +4.6 / +1.7 cm, from an FK pass
+on the exported GLB) so the lower boot toe never sinks below the contact line of the previous
+clip: the toe joint rises monotonically -0.055 -> +0.017 m, the ankle 0.018 -> 0.121 m. The clip
+ends exactly on the first key of `anim-idle-crouched` (bone-by-bone max diff 0). The export now
+carries 68 clips (7 `pose_hand_*` + 35 in code + 26 in the `.bbmodel`).
+
 | Group        | Clips                                                                                                                                                                                                                                                        |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Idles        | `anim-idle-standing`, `anim-idle-breathing`, `anim-idle-crouched`, `anim-idle-prone`, `anim-idle-post-action`                                                                                                                                                |
@@ -291,7 +308,7 @@ arms for overlap. The export now carries 66 clips (7 `pose_hand_*` + 35 in code 
 | Air          | `anim-jump-prepare-launch`, `anim-jump-airborne`, `anim-jump-descent`, `anim-jump-landing`, `anim-run-to-jump`                                                                                                                                               |
 | Transitions  | `anim-stand-to-crouch`, `anim-crouch-to-stand`, `anim-crouch-to-prone`, `anim-prone-to-crouch`, `anim-stand-to-prone`, `anim-prone-to-stand`                                                                                                                 |
 | Ground turn  | `anim-ground-rotate`                                                                                                                                                                                                                                         |
-| Slide        | `anim-slide-start`, `anim-slide-drop`, `anim-slide-glide`                                                                                                                                                                                                    |
+| Slide        | `anim-slide-start`, `anim-slide-drop`, `anim-slide-glide`, `anim-slide-decelerate`, `anim-slide-exit`                                                                                                                                                        |
 | Crouch blend | `anim-crouch-idle-to-walk`, `anim-crouch-walk-to-idle`, `anim-crouch-idle-to-strafe-left`, `anim-crouch-idle-to-strafe-right`, `anim-crouch-strafe-left-to-idle`, `anim-crouch-strafe-right-to-idle`, `anim-walk-to-crouch-walk`, `anim-crouch-walk-to-walk` |
 | Start / stop | `anim-accelerate`, `anim-decelerate`, `anim-stop`, `anim-turn-in-place`, `anim-direction-change`                                                                                                                                                             |
 
@@ -304,5 +321,5 @@ arms for overlap. The export now carries 66 clips (7 `pose_hand_*` + 35 in code 
 - Runtime: `CharacterRig.playClip(name, { loop, fade, restart })` cross-fades between clips,
   `hasClip`, `getClipDuration` and `stopClip` expose the clip set. Stop a clip before writing bone
   rotations procedurally: the mixer caches the bone values it found when an action started.
-- Not produced yet (batch 8): slide (2 remaining: decelerate, exit), roll (3), fall (3),
-  get-up, impact reaction, head/torso rotation and body tilt; the TPS view still uses its procedural poses.
+- Not produced yet (batch 9): slide is complete; roll (3), fall (3), get-up, impact reaction,
+  head/torso rotation and body tilt remain; the TPS view still uses its procedural poses.
