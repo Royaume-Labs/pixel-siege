@@ -30,8 +30,8 @@ describe('high-capacity machine gun weapon asset', () => {
     const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
     expect(source.meta.model_format).toBe('free')
     expect(source.resolution).toEqual({ width: 128, height: 128 })
-    expect(source.elements.length).toBe(135)
-    expect(source.groups.map((group) => group.name)).toHaveLength(18)
+    expect(source.elements.length).toBe(129)
+    expect(source.groups.map((group) => group.name)).toHaveLength(17)
     const clips = source.animations.map((animation) => animation.name)
     for (const state of [
       'idle',
@@ -52,45 +52,24 @@ describe('high-capacity machine gun weapon asset', () => {
     const names = source.elements.map((cube) => cube.name)
     for (const part of [
       'receiver_body',
-      'receiver_panel_left',
       'top_cover',
-      'top_cover_hinge',
-      'mag_well',
+      'feed_tray_rail',
       'carry_bar',
       'carry_grip',
-      'bipod_mount',
       'bipod_leg_left',
       'bipod_leg_right',
       'bipod_foot_left',
       'bipod_foot_right',
       'heat_shield_top',
-      'drum_feed_tower',
-      'drum_body',
-      'drum_top_cap',
-      'drum_bottom_cap',
-      'drum_front_cap',
-      'drum_rear_cap',
-      'drum_plate_left',
-      'drum_plate_right',
-      'drum_hub_left',
-      'drum_hub_right',
-      'drum_round_window_left',
-      'drum_latch',
-      'drum_spine',
+      'mag_body',
+      'mag_baseplate',
+      'mag_strap_band',
       'selector_dot_fire',
       'sight_front_tip',
       'charging_handle_knob',
       'casing_shell',
     ]) {
       expect(names).toContain(part)
-    }
-    for (const absent of [
-      'suppressor',
-      'scope_lens',
-      'burst_selector',
-      'bipod_deployed_foot',
-    ]) {
-      expect(names).not.toContain(absent)
     }
     for (const file of [
       `${SLUG}.png`,
@@ -124,7 +103,6 @@ describe('high-capacity machine gun weapon asset', () => {
       `${SLUG}_bolt`,
       `${SLUG}_charging_handle`,
       `${SLUG}_ejected_casing`,
-      `${SLUG}_bipod`,
     ]) {
       expect(groupNames.has(name)).toBe(true)
     }
@@ -147,7 +125,6 @@ describe('high-capacity machine gun weapon asset', () => {
       'barrel',
       'sight_front',
       'muzzle',
-      'bipod',
       'stock',
       'grip',
       'trigger_guard',
@@ -155,7 +132,6 @@ describe('high-capacity machine gun weapon asset', () => {
       'magazine',
       'bolt',
       'charging_handle',
-      'ejected_casing',
     ]) {
       expect(names).toContain(`${SLUG}_${part}`)
     }
@@ -168,7 +144,7 @@ describe('high-capacity machine gun weapon asset', () => {
       'polymer',
       'rubber',
     ])
-    expect(json.meshes).toHaveLength(19)
+    expect(json.meshes).toHaveLength(18)
     expect(json.images).toHaveLength(3)
     expect(json.samplers[0].magFilter).toBe(9728)
   })

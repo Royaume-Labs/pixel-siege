@@ -3,14 +3,61 @@
   "default": "painted-metal",
   "rules": [
     {
+      "material": "emissive",
+      "cubes": [
+        "selector_dot_fire",
+        "sight_front_tip",
+        "sight_rear_dot_left",
+        "sight_rear_dot_right"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "bipod_foot_left",
+        "bipod_foot_right",
+        "carry_grip",
+        "charging_handle_slot",
+        "feed_port_left",
+        "feed_port_right",
+        "grip_texture_panel_left",
+        "grip_texture_panel_right",
+        "handguard_vent_left_1",
+        "handguard_vent_left_2",
+        "handguard_vent_right_1",
+        "handguard_vent_right_2",
+        "mag_baseplate",
+        "muzzle_bore",
+        "muzzle_port_top_1",
+        "muzzle_port_top_2",
+        "muzzle_slot_left",
+        "muzzle_slot_right",
+        "receiver_port_recess",
+        "sight_rear_aperture",
+        "stock_butt_pad"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "grip_low",
+        "grip_mid",
+        "grip_top",
+        "receiver_lower",
+        "stock_body",
+        "stock_cheek_rest",
+        "stock_comb_rise"
+      ]
+    },
+    {
       "material": "metal",
       "cubes": [
+        "barrel_collar",
         "barrel_main",
         "barrel_nut",
-        "barrel_ring_1",
+        "barrel_ring",
         "barrel_ring_2",
-        "barrel_sling_stud",
-        "bipod_collar",
+        "bayonet_lug",
         "bipod_leg_left",
         "bipod_leg_right",
         "bipod_mount",
@@ -22,18 +69,10 @@
         "casing_shell",
         "charging_handle_arm",
         "charging_handle_knob",
-        "drum_feed_lip",
-        "drum_feed_tower",
-        "drum_hub_bolt_left",
-        "drum_hub_bolt_right",
-        "drum_hub_left",
-        "drum_hub_right",
-        "drum_latch",
-        "drum_spine",
         "ejection_port_lip",
+        "feed_tray_rail",
         "gas_block",
         "gas_block_plug",
-        "gas_regulator",
         "gas_regulator_dial",
         "gas_tube",
         "grip_cap",
@@ -45,10 +84,24 @@
         "handguard_sling_loop",
         "handguard_tooth_bottom_1",
         "handguard_tooth_bottom_2",
-        "handguard_tooth_bottom_3",
+        "handguard_tooth_left_1",
+        "handguard_tooth_left_2",
+        "handguard_tooth_right_1",
+        "handguard_tooth_right_2",
+        "handguard_top",
         "heat_shield_top",
-        "mag_release",
-        "mag_well",
+        "mag_front_bevel",
+        "mag_latch",
+        "mag_rear_bevel",
+        "mag_rib_front",
+        "mag_rib_rear",
+        "mag_round_1",
+        "mag_round_2",
+        "mag_round_3",
+        "mag_strap_band",
+        "mag_witness_1",
+        "mag_witness_2",
+        "mag_witness_3",
         "muzzle_base",
         "muzzle_brake",
         "muzzle_crown",
@@ -59,13 +112,15 @@
         "rail_tooth_4",
         "rail_tooth_5",
         "rail_tooth_6",
-        "receiver_charging_pin",
+        "receiver_panel_left",
+        "receiver_panel_right",
         "receiver_qd_socket_left",
         "receiver_qd_socket_right",
         "receiver_rivet_1",
         "receiver_rivet_2",
         "receiver_rivet_3",
         "receiver_rivet_4",
+        "receiver_sling_loop",
         "selector_lever",
         "selector_pin",
         "sight_front_base",
@@ -73,14 +128,14 @@
         "sight_front_wing_left",
         "sight_front_wing_right",
         "sight_rear_base",
-        "sight_rear_knob_left",
-        "sight_rear_knob_right",
+        "sight_rear_knob",
         "sight_rear_post_left",
         "sight_rear_post_right",
-        "stock_adjust_lever",
+        "stock_back_strut",
         "stock_hinge",
-        "stock_qd_socket",
         "stock_sling_loop",
+        "stock_tube_lower",
+        "stock_tube_upper",
         "top_cover_hinge",
         "top_cover_latch",
         "trigger_blade",
@@ -90,76 +145,15 @@
       ]
     },
     {
-      "material": "rubber",
-      "cubes": [
-        "bipod_foot_left",
-        "bipod_foot_right",
-        "carry_grip",
-        "charging_handle_slot",
-        "drum_round_window_left",
-        "drum_round_window_right",
-        "grip_texture_panel_left",
-        "grip_texture_panel_right",
-        "handguard_vent_left_1",
-        "handguard_vent_left_2",
-        "handguard_vent_left_3",
-        "handguard_vent_right_1",
-        "handguard_vent_right_2",
-        "handguard_vent_right_3",
-        "muzzle_bore",
-        "muzzle_port_top_1",
-        "muzzle_port_top_2",
-        "muzzle_slot_left_1",
-        "muzzle_slot_left_2",
-        "muzzle_slot_right_1",
-        "muzzle_slot_right_2",
-        "receiver_port_recess",
-        "receiver_vent_left",
-        "sight_rear_aperture",
-        "stock_butt_pad"
-      ]
-    },
-    {
       "material": "painted-metal",
       "cubes": [
-        "drum_body",
-        "drum_bottom_cap",
-        "drum_front_cap",
-        "drum_plate_left",
-        "drum_plate_right",
-        "drum_rear_cap",
-        "drum_top_cap",
         "handguard_body",
-        "handguard_top_shroud",
+        "mag_body",
+        "mag_top",
         "receiver_body",
-        "receiver_panel_left",
-        "receiver_panel_right",
-        "stock_back_strut",
-        "stock_body_lower",
-        "stock_body_upper",
-        "stock_cheek_rest",
-        "top_cover"
-      ]
-    },
-    {
-      "material": "polymer",
-      "cubes": [
-        "grip_low",
-        "grip_mid",
-        "grip_top",
-        "receiver_lower",
         "selector_mark_fire",
         "selector_mark_safe",
-        "stock_comb_rise"
-      ]
-    },
-    {
-      "material": "emissive",
-      "cubes": [
-        "selector_dot_fire",
-        "sight_front_tip",
-        "sight_rear_dot_left",
-        "sight_rear_dot_right"
+        "top_cover"
       ]
     }
   ],
@@ -173,15 +167,15 @@
       "roughness": 0.34
     },
     "polymer": {
-      "metallic": 0.0,
+      "metallic": 0,
       "roughness": 0.85
     },
     "rubber": {
-      "metallic": 0.0,
+      "metallic": 0,
       "roughness": 0.95
     },
     "emissive": {
-      "metallic": 0.0,
+      "metallic": 0,
       "roughness": 0.4,
       "emissive": [0.95, 0.3, 0.14]
     }
