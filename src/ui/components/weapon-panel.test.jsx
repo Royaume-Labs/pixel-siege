@@ -1,0 +1,34 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it } from 'vitest'
+import { renderElement } from '../test-helpers/render-element.js'
+import { WeaponPanel } from './weapon-panel.jsx'
+
+describe('WeaponPanel', () => {
+  let rendered = null
+
+  afterEach(() => {
+    rendered?.unmount()
+    rendered = null
+  })
+
+  function ammoText(magazine, reserve) {
+    rendered = renderElement(
+      <WeaponPanel
+        name="M4A1"
+        icon="rifle"
+        magazine={magazine}
+        reserve={reserve}
+        fireMode="Auto"
+      />,
+    )
+    return rendered.container.querySelector('.weapon-panel__ammo').textContent
+  }
+
+  it('shows the ammunition as current / reserve', () => {
+    expect(ammoText(30, 120)).toBe('30 / 120')
+  })
+
+  it('shows a zero reserve as 0 instead of hiding the counter', () => {
+    expect(ammoText(12, 0)).toBe('12 / 0')
+  })
+})

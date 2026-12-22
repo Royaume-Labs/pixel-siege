@@ -1,0 +1,646 @@
+/*
+ * HUD overlay. Every length is `calc(N * var(--hud-unit))`: one unit is one
+ * pixel at 1280 x 720 and scales with the viewport up to 2560 x 1440.
+ */
+.hud {
+  --hud-unit: min(calc(100vw / 1280), calc(100vh / 720));
+
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  font-family: var(--font-hud);
+  font-weight: 600;
+  color: var(--color-text);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+  user-select: none;
+}
+
+.hud__top-left {
+  position: absolute;
+  top: calc(16 * var(--hud-unit));
+  left: calc(16 * var(--hud-unit));
+  width: calc(270 * var(--hud-unit));
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--hud-unit));
+}
+
+.hud__top-right {
+  position: absolute;
+  top: calc(16 * var(--hud-unit));
+  right: calc(16 * var(--hud-unit));
+  width: calc(190 * var(--hud-unit));
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--hud-unit));
+}
+
+.svg-icon {
+  display: block;
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+
+/* Compass */
+
+.compass-bar {
+  position: absolute;
+  top: calc(10 * var(--hud-unit));
+  left: 50%;
+  width: calc(520 * var(--hud-unit));
+  height: calc(40 * var(--hud-unit));
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--color-hud-panel) 20%,
+    var(--color-hud-panel) 80%,
+    transparent
+  );
+}
+
+.compass-bar__strip {
+  position: absolute;
+  inset: 0;
+}
+
+.compass-bar__tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: calc(4 * var(--hud-unit));
+  font-size: calc(15 * var(--hud-unit));
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.7);
+}
+
+.compass-bar__tick--cardinal {
+  font-weight: 700;
+  color: var(--color-text);
+  font-size: calc(18 * var(--hud-unit));
+}
+
+.compass-bar__mark {
+  width: calc(1 * var(--hud-unit));
+  height: calc(8 * var(--hud-unit));
+  margin-bottom: calc(2 * var(--hud-unit));
+  background: rgb(255 255 255 / 0.6);
+}
+
+.compass-bar__pointer {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border-left: calc(6 * var(--hud-unit)) solid transparent;
+  border-right: calc(6 * var(--hud-unit)) solid transparent;
+  border-top: calc(8 * var(--hud-unit)) solid var(--color-accent);
+}
+
+/* Time and zone */
+
+.time-zone-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: calc(6 * var(--hud-unit));
+}
+
+.time-zone-bar__panel {
+  padding: calc(4 * var(--hud-unit)) calc(10 * var(--hud-unit));
+  background: var(--color-hud-panel);
+  border: 1px solid var(--color-hud-line);
+  font-size: calc(16 * var(--hud-unit));
+  font-weight: 600;
+}
+
+.time-zone-bar__time {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--hud-unit));
+}
+
+.time-zone-bar__icon {
+  width: calc(16 * var(--hud-unit));
+  height: calc(16 * var(--hud-unit));
+  color: var(--color-accent);
+}
+
+/* Objectives */
+
+.objectives-panel {
+  padding: calc(10 * var(--hud-unit)) calc(14 * var(--hud-unit));
+  background: var(--color-hud-panel);
+  border-left: calc(3 * var(--hud-unit)) solid var(--color-hud-objective);
+}
+
+.objectives-panel__operation {
+  margin: 0 0 calc(8 * var(--hud-unit));
+  font-size: calc(18 * var(--hud-unit));
+  font-weight: 700;
+}
+
+.objectives-panel__main {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--hud-unit));
+  margin: 0 0 calc(6 * var(--hud-unit));
+  font-size: calc(17 * var(--hud-unit));
+  font-weight: 600;
+}
+
+.objectives-panel__diamond {
+  width: calc(14 * var(--hud-unit));
+  height: calc(14 * var(--hud-unit));
+  color: var(--color-hud-objective);
+}
+
+.objectives-panel__tasks {
+  margin: 0;
+  padding: 0 0 0 calc(22 * var(--hud-unit));
+  list-style: none;
+  font-size: calc(15 * var(--hud-unit));
+  color: rgb(255 255 255 / 0.85);
+}
+
+.objectives-panel__task {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--hud-unit));
+  padding: calc(2 * var(--hud-unit)) 0;
+}
+
+.objectives-panel__checkbox {
+  appearance: none;
+  flex: none;
+  width: calc(14 * var(--hud-unit));
+  height: calc(14 * var(--hud-unit));
+  margin: 0;
+  border: calc(1.5 * var(--hud-unit)) solid rgb(255 255 255 / 0.6);
+  background: transparent;
+}
+
+.objectives-panel__checkbox:checked {
+  background: var(--color-hud-objective)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l4 4 8-8' fill='none' stroke='%230d0a1a' stroke-width='3'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  border-color: var(--color-hud-objective);
+}
+
+/* Player card */
+
+.player-card {
+  display: flex;
+  gap: calc(10 * var(--hud-unit));
+  padding: calc(8 * var(--hud-unit)) calc(12 * var(--hud-unit));
+  background: var(--color-hud-panel);
+  border: 1px solid var(--color-hud-line);
+}
+
+.player-card__avatar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(56 * var(--hud-unit));
+  height: calc(56 * var(--hud-unit));
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid var(--color-hud-line);
+  color: var(--color-text);
+  font-size: calc(40 * var(--hud-unit));
+}
+
+.player-card__avatar .svg-icon {
+  width: calc(40 * var(--hud-unit));
+  height: calc(40 * var(--hud-unit));
+}
+
+.player-card__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--hud-unit));
+}
+
+.player-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.player-card__name {
+  font-size: calc(18 * var(--hud-unit));
+  font-weight: 700;
+}
+
+.player-card__rank {
+  display: flex;
+  color: var(--color-accent);
+  font-size: calc(14 * var(--hud-unit));
+}
+
+.player-card__rank .svg-icon {
+  width: calc(14 * var(--hud-unit));
+  height: calc(14 * var(--hud-unit));
+}
+
+.player-card__level {
+  font-size: calc(14 * var(--hud-unit));
+  color: rgb(255 255 255 / 0.75);
+}
+
+.player-card__xp-bar {
+  height: calc(6 * var(--hud-unit));
+  margin-top: calc(4 * var(--hud-unit));
+  background: rgb(255 255 255 / 0.15);
+}
+
+.player-card__xp-fill {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+}
+
+.player-card__xp-value {
+  align-self: flex-end;
+  font-size: calc(13 * var(--hud-unit));
+  color: rgb(255 255 255 / 0.8);
+}
+
+/* Minimap */
+
+.minimap {
+  position: relative;
+  background: var(--color-hud-panel);
+  border: 1px solid var(--color-hud-line);
+  padding: calc(6 * var(--hud-unit));
+}
+
+.minimap__map {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.minimap__terrain {
+  fill: rgb(40 56 40 / 0.85);
+  stroke: var(--color-hud-line);
+  stroke-width: 1;
+}
+
+.minimap__grid {
+  stroke: rgb(255 255 255 / 0.1);
+  stroke-width: 1;
+}
+
+.minimap__objective {
+  fill: var(--color-hud-objective);
+  stroke: #0d0a1a;
+  stroke-width: 1;
+}
+
+.minimap__enemy circle {
+  fill: rgb(229 72 77 / 0.25);
+  stroke: var(--color-hud-enemy);
+  stroke-width: 1.5;
+}
+
+.minimap__enemy path {
+  stroke: var(--color-hud-enemy);
+  stroke-width: 1.5;
+}
+
+.minimap__player {
+  fill: #ffffff;
+  stroke: #0d0a1a;
+  stroke-width: 1;
+}
+
+.minimap__zoom {
+  position: absolute;
+  top: calc(12 * var(--hud-unit));
+  right: calc(12 * var(--hud-unit));
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--hud-unit));
+  pointer-events: auto;
+}
+
+.minimap__zoom-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(22 * var(--hud-unit));
+  height: calc(22 * var(--hud-unit));
+  padding: 0;
+  background: var(--color-hud-panel);
+  border: 1px solid var(--color-hud-line);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.minimap__zoom-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.minimap__zoom-button .svg-icon {
+  width: calc(12 * var(--hud-unit));
+  height: calc(12 * var(--hud-unit));
+}
+
+.minimap__footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: calc(4 * var(--hud-unit));
+  font-size: calc(13 * var(--hud-unit));
+}
+
+.minimap__zone {
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--hud-unit));
+}
+
+.minimap__zone-icon {
+  width: calc(10 * var(--hud-unit));
+  height: calc(10 * var(--hud-unit));
+  color: var(--color-hud-objective);
+}
+
+/* Key legend */
+
+.key-legend {
+  position: absolute;
+  top: 50%;
+  right: calc(16 * var(--hud-unit));
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--hud-unit));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: calc(16 * var(--hud-unit));
+}
+
+.key-legend__entry {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(10 * var(--hud-unit));
+}
+
+.key-legend__key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(26 * var(--hud-unit));
+  height: calc(26 * var(--hud-unit));
+  background: var(--color-hud-panel);
+  border: 1px solid var(--color-hud-line);
+  font-family: inherit;
+  font-size: calc(15 * var(--hud-unit));
+  font-weight: 700;
+}
+
+/* Vitals */
+
+.vitals {
+  position: absolute;
+  bottom: calc(16 * var(--hud-unit));
+  left: calc(16 * var(--hud-unit));
+  width: calc(260 * var(--hud-unit));
+  padding: calc(10 * var(--hud-unit)) calc(12 * var(--hud-unit));
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--hud-unit));
+  background: var(--color-hud-panel);
+  border: 1px solid var(--color-hud-line);
+}
+
+.vital-row {
+  display: grid;
+  grid-template-columns:
+    calc(22 * var(--hud-unit)) calc(56 * var(--hud-unit))
+    1fr;
+  align-items: center;
+  gap: calc(8 * var(--hud-unit));
+  font-size: calc(22 * var(--hud-unit));
+  font-weight: 700;
+}
+
+.vital-row__icon {
+  width: calc(20 * var(--hud-unit));
+  height: calc(20 * var(--hud-unit));
+}
+
+.vital-row--health .vital-row__icon {
+  color: var(--color-hud-health);
+}
+
+.vital-row--armor .vital-row__icon {
+  color: var(--color-hud-armor);
+}
+
+.vital-row__bar {
+  height: calc(8 * var(--hud-unit));
+  background: rgb(255 255 255 / 0.15);
+}
+
+.vital-row__fill {
+  display: block;
+  height: 100%;
+  transition: width 120ms linear;
+}
+
+.vital-row--health .vital-row__fill {
+  background: var(--color-hud-health);
+}
+
+.vital-row--armor .vital-row__fill {
+  background: var(--color-hud-armor);
+}
+
+/* Weapon panel */
+
+.weapon-panel {
+  position: absolute;
+  bottom: calc(16 * var(--hud-unit));
+  right: calc(16 * var(--hud-unit));
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--hud-unit));
+  width: calc(280 * var(--hud-unit));
+  padding: calc(10 * var(--hud-unit)) calc(14 * var(--hud-unit));
+  background: var(--color-hud-panel);
+  border: 1px solid var(--color-hud-line);
+}
+
+.weapon-panel__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  color: var(--color-text);
+  font-size: calc(72 * var(--hud-unit));
+}
+
+.weapon-panel__icon .svg-icon {
+  width: calc(120 * var(--hud-unit));
+  height: calc(60 * var(--hud-unit));
+}
+
+.weapon-panel__details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.weapon-panel__name {
+  font-size: calc(16 * var(--hud-unit));
+  font-weight: 700;
+}
+
+.weapon-panel__ammo {
+  font-size: calc(36 * var(--hud-unit));
+  font-weight: 700;
+  line-height: 1;
+}
+
+.weapon-panel__fire-mode {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--hud-unit));
+  font-size: calc(15 * var(--hud-unit));
+  color: rgb(255 255 255 / 0.8);
+}
+
+.weapon-panel__fire-icon {
+  width: calc(16 * var(--hud-unit));
+  height: calc(16 * var(--hud-unit));
+}
+
+/* Hotbar */
+
+.hotbar {
+  position: absolute;
+  bottom: calc(16 * var(--hud-unit));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: calc(6 * var(--hud-unit));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hotbar-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(60 * var(--hud-unit));
+  height: calc(60 * var(--hud-unit));
+  background: var(--color-hud-panel);
+  border: 1px solid var(--color-hud-line);
+  color: var(--color-text);
+}
+
+.hotbar-slot--active {
+  border: calc(2 * var(--hud-unit)) solid var(--color-hud-objective);
+}
+
+.hotbar-slot__icon {
+  width: calc(40 * var(--hud-unit));
+  height: calc(40 * var(--hud-unit));
+}
+
+.hotbar-slot__count {
+  position: absolute;
+  right: calc(4 * var(--hud-unit));
+  bottom: calc(2 * var(--hud-unit));
+  font-size: calc(14 * var(--hud-unit));
+  font-weight: 700;
+}
+
+.hotbar-slot__key {
+  position: absolute;
+  top: calc(3 * var(--hud-unit));
+  left: calc(3 * var(--hud-unit));
+  min-width: calc(16 * var(--hud-unit));
+  height: calc(16 * var(--hud-unit));
+  padding: 0 calc(3 * var(--hud-unit));
+  background: var(--color-hud-panel);
+  border: 1px solid var(--color-hud-line);
+  font-size: calc(12 * var(--hud-unit));
+  line-height: calc(14 * var(--hud-unit));
+  text-align: center;
+}
+
+/* Crosshair: arms move apart with --crosshair-spread (0 to 1). */
+
+.crosshair {
+  --crosshair-gap: calc((4 + var(--crosshair-spread, 0) * 6) * var(--hud-unit));
+
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+
+.crosshair__arm,
+.crosshair__dot {
+  position: absolute;
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 0 0 calc(1 * var(--hud-unit)) rgb(0 0 0 / 0.5);
+}
+
+.crosshair__arm--top,
+.crosshair__arm--bottom {
+  left: calc(-1 * var(--hud-unit));
+  width: calc(2 * var(--hud-unit));
+  height: calc(8 * var(--hud-unit));
+}
+
+.crosshair__arm--top {
+  top: calc(-1 * (var(--crosshair-gap) + 8 * var(--hud-unit)));
+}
+
+.crosshair__arm--bottom {
+  top: var(--crosshair-gap);
+}
+
+.crosshair__arm--left,
+.crosshair__arm--right {
+  top: calc(-1 * var(--hud-unit));
+  width: calc(8 * var(--hud-unit));
+  height: calc(2 * var(--hud-unit));
+}
+
+.crosshair__arm--left {
+  left: calc(-1 * (var(--crosshair-gap) + 8 * var(--hud-unit)));
+}
+
+.crosshair__arm--right {
+  left: var(--crosshair-gap);
+}
+
+.crosshair__dot {
+  left: calc(-1 * var(--hud-unit));
+  top: calc(-1 * var(--hud-unit));
+  width: calc(2 * var(--hud-unit));
+  height: calc(2 * var(--hud-unit));
+}

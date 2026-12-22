@@ -4,6 +4,13 @@
   --color-background: #0d0a1a;
   --color-text: #f5f0ff;
   --color-accent: #ffc94d;
+  --color-hud-panel: rgb(10 9 20 / 0.72);
+  --color-hud-line: rgb(255 255 255 / 0.16);
+  --color-hud-health: #5fd35f;
+  --color-hud-armor: #3d8bff;
+  --color-hud-objective: var(--color-accent);
+  --color-hud-enemy: #e5484d;
+  --font-hud: 'Barlow Condensed', system-ui, sans-serif;
 }
 
 * {
