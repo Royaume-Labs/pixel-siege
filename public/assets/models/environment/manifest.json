@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 274,
+  "completed": 278,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 84,
+      "done": 88,
       "total": 92
     },
     {
@@ -3288,7 +3288,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Doors and openings (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/swing-saloon-door.glb",
       "source": "04-interiors/sources/swing-saloon-door.bbmodel",
       "preview": "previews/04-interiors/swing-saloon-door.png",
@@ -3300,7 +3300,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Doors and openings (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/roller-shutter-door.glb",
       "source": "04-interiors/sources/roller-shutter-door.bbmodel",
       "preview": "previews/04-interiors/roller-shutter-door.png",
@@ -3312,7 +3312,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Doors and openings (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/security-shutter.glb",
       "source": "04-interiors/sources/security-shutter.bbmodel",
       "preview": "previews/04-interiors/security-shutter.png",
@@ -3324,7 +3324,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Doors and openings (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/vault-door.glb",
       "source": "04-interiors/sources/vault-door.bbmodel",
       "preview": "previews/04-interiors/vault-door.png",

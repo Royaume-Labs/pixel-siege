@@ -40,7 +40,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
 | 02. BUILDINGS — RESIDENTIAL & CIVIC             | 51   | 51    | 100.0%   |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
-| 04. INTERIORS                                   | 84   | 92    | 91.3%    |
+| 04. INTERIORS                                   | 88   | 92    | 95.7%    |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 0    | 35    | 0.0%     |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
@@ -388,10 +388,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Door frame with transom — `04-interiors/door-frame-with-transom.glb` — Upper glass door frame
 - [x] Double door — `04-interiors/double-door.glb` — Pair of swing doors
-- [ ] Swing saloon door — `04-interiors/swing-saloon-door.glb` — Bar-style half doors
-- [ ] Roller shutter door — `04-interiors/roller-shutter-door.glb` — Rolling steel garage door
-- [ ] Security shutter — `04-interiors/security-shutter.glb` — Shop shutter
-- [ ] Vault door — `04-interiors/vault-door.glb` — Heavy circular or square vault door
+- [x] Swing saloon door — `04-interiors/swing-saloon-door.glb` — Bar-style half doors
+- [x] Roller shutter door — `04-interiors/roller-shutter-door.glb` — Rolling steel garage door
+- [x] Security shutter — `04-interiors/security-shutter.glb` — Shop shutter
+- [x] Vault door — `04-interiors/vault-door.glb` — Heavy circular or square vault door
 - [ ] Cell door — `04-interiors/cell-door.glb` — Steel door with hatch
 - [ ] Blast door — `04-interiors/blast-door.glb` — Heavy sealed bunker door
 - [ ] Pocket door — `04-interiors/pocket-door.glb` — Sliding door into wall
