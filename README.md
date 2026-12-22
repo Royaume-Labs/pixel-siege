@@ -29,3 +29,7 @@ detection, connected components).
 - `spec_ranger_hut.py` (217 cubes, 2604 tris) and `spec_hunting_lodge.py`
   (416 cubes, 4992 tris) — reference specs for `02-buildings-residential-civic`.
 - Copy `lodgekit.py` next to `envbuild.py` in `/root` too.
+
+## Update 2026-12-22 06:00 UTC (env-slot-0)
+
+- `spec_office_building.py` (509 cubes, 6108 tris) and `spec_office_tower.py` (369 cubes, 4428 tris): reference specs for glazed commercial buildings — `face()` curtain-wall helper (aluminium corner posts 4x4, mullions in the outer wall half, painted spandrel + glass in the inner half), `ring()` parapets, `band()` cornices. Lesson: face panels must stop at `-HX+4 .. HX-4` (inner face of the corner posts) or the N/S and E/W panels overlap 1 unit at the corner; portal lintels span only between the piers.
