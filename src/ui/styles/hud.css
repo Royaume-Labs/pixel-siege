@@ -501,3 +501,17 @@
     animation: none;
   }
 }
+
+/* Bare text gets a backing plate: the world can be as light as snow. */
+.wave-status,
+.weapon-panel,
+.compass-bar {
+  background: var(--color-hud-panel);
+}
+
+.wave-status,
+.weapon-panel {
+  padding: calc(8 * var(--hud-unit)) calc(12 * var(--hud-unit));
+  border: calc(2 * var(--hud-unit)) solid var(--color-hud-border);
+  box-shadow: 0 calc(4 * var(--hud-unit)) 0 var(--color-hud-shadow);
+}
