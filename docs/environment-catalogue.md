@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 9    | 154   | 5.8%     |
+| 11. INFRASTRUCTURE                              | 13   | 154   | 8.4%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -843,10 +843,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Road crossroad tile — `11-infrastructure/road-crossroad-tile.glb` — Four-way road intersection module
 - [x] Road end tile — `11-infrastructure/road-end-tile.glb` — Road dead-end module with curb return
 - [x] Damaged road tile — `11-infrastructure/damaged-road-tile.glb` — Cracked and patched road module
-- [ ] Dirt road tile — `11-infrastructure/dirt-road-tile.glb` — Unpaved country road module
-- [ ] Sidewalk tile — `11-infrastructure/sidewalk-tile.glb` — Straight pavement module
-- [ ] Sidewalk corner tile — `11-infrastructure/sidewalk-corner-tile.glb` — Corner pavement module
-- [ ] Crosswalk tile — `11-infrastructure/crosswalk-tile.glb` — Road tile with pedestrian crossing
+- [x] Dirt road tile — `11-infrastructure/dirt-road-tile.glb` — Unpaved country road module
+- [x] Sidewalk tile — `11-infrastructure/sidewalk-tile.glb` — Straight pavement module
+- [x] Sidewalk corner tile — `11-infrastructure/sidewalk-corner-tile.glb` — Corner pavement module
+- [x] Crosswalk tile — `11-infrastructure/crosswalk-tile.glb` — Road tile with pedestrian crossing
 - [ ] Kerb segment — `11-infrastructure/kerb-segment.glb` — Raised pavement kerb segment
 - [ ] Parking lot tile — `11-infrastructure/parking-lot-tile.glb` — Marked parking bay module
 - [ ] Road ramp tile — `11-infrastructure/road-ramp-tile.glb` — Sloped road transition module

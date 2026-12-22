@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 622,
+  "completed": 626,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 9,
+      "done": 13,
       "total": 154
     },
     {
@@ -7536,7 +7536,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Roads and pavements",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/dirt-road-tile.glb",
       "source": "11-infrastructure/sources/dirt-road-tile.bbmodel",
       "preview": "previews/11-infrastructure/dirt-road-tile.png",
@@ -7548,7 +7548,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Roads and pavements",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/sidewalk-tile.glb",
       "source": "11-infrastructure/sources/sidewalk-tile.bbmodel",
       "preview": "previews/11-infrastructure/sidewalk-tile.png",
@@ -7560,7 +7560,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Roads and pavements",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/sidewalk-corner-tile.glb",
       "source": "11-infrastructure/sources/sidewalk-corner-tile.bbmodel",
       "preview": "previews/11-infrastructure/sidewalk-corner-tile.png",
@@ -7572,7 +7572,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Roads and pavements",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/crosswalk-tile.glb",
       "source": "11-infrastructure/sources/crosswalk-tile.bbmodel",
       "preview": "previews/11-infrastructure/crosswalk-tile.png",
