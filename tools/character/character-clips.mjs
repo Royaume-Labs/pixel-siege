@@ -150,6 +150,41 @@ function easedClip(
 }
 
 /**
+ * Body tilt pose: an additive movement lean split between the root (rotating
+ * about the ground pivot like an ankle lean) and the spine chain. `forward`
+ * > 0 leans towards -Z (running forward), `side` > 0 leans towards -X (left
+ * strafe). Legs and feet tip with the body as one piece over the ankle, the
+ * head counter-pitches to keep the gaze near level and the arms
+ * counter-balance the lean. The root lifts by the solved `BODY_TILT_LIFT_*`
+ * values so the lowest foot edge just touches the floor.
+ */
+function bodyTiltPose({ forward = 0, side = 0 }) {
+  const lean = Math.abs(forward) + Math.abs(side)
+  return pose(
+    {
+      root: [-BODY_TILT_ROOT * forward, 0, BODY_TILT_ROOT * side],
+      spine: [-4 * forward, 0, 4 * side],
+      chest: [-3 * forward, 0, 3 * side],
+      neck: [4.5 * forward, 0, -3.5 * side],
+      head: [3.5 * forward, 0, -3 * side],
+      arm_upper_left: [4 * forward, 0, -7 * side],
+      arm_upper_right: [4 * forward, 0, 7 * side],
+      arm_lower_left: [6 * lean, 0, 0],
+      arm_lower_right: [6 * lean, 0, 0],
+    },
+    {
+      root: [
+        0,
+        (forward >= 0 ? BODY_TILT_LIFT_FORWARD : BODY_TILT_LIFT_BACKWARD) *
+          Math.abs(forward) +
+          BODY_TILT_LIFT_SIDE * Math.abs(side),
+        0,
+      ],
+    },
+  )
+}
+
+/**
  * Head look pose: a total yaw / pitch / tilt in degrees split down the neck
  * chain so every joint keeps its natural share (spine 3 %, chest 10 %,
  * neck 32 %, head 55 % of the yaw; spine 4 %, chest 8 %, neck 36 %, head
@@ -592,6 +627,13 @@ const IMPACT_RECOVER = mergePose(
  * layered additively on the locomotion and posture clips.
  */
 const TORSO_ROTATION_TWIST = 38
+// Body tilt (batch 19): root lean in degrees; the spine chain adds 7 more
+// degrees and the head counter-rotates so the gaze stays near level.
+const BODY_TILT_ROOT = 8
+// Root lift (metres per unit of lean) that keeps the tilted feet on the floor.
+const BODY_TILT_LIFT_FORWARD = 0.0245
+const BODY_TILT_LIFT_BACKWARD = 0.0125
+const BODY_TILT_LIFT_SIDE = 0.0212
 
 export const CHARACTER_ANIMATION_CLIPS = Object.freeze([
   // --- Idles -------------------------------------------------------------
@@ -1079,6 +1121,27 @@ export const CHARACTER_ANIMATION_CLIPS = Object.freeze([
       { time: 2.5417, pose: headLookPose({ tilt: 14 }) },
       { time: 2.7083, pose: REST },
       { time: 2.8333, pose: headLookPose({ tilt: -13 }) },
+      { time: 3, pose: REST },
+    ],
+  }),
+  // --- Body tilt (batch 19) ----------------------------------------------
+  easedClip('anim-body-tilt', {
+    length: 3,
+    loop: true,
+    step: 2,
+    controls: [
+      { time: 0, pose: REST },
+      { time: 0.375, pose: bodyTiltPose({ forward: 1 }) },
+      { time: 0.5625, pose: bodyTiltPose({ forward: 0.92 }) },
+      { time: 0.75, pose: REST },
+      { time: 1.125, pose: bodyTiltPose({ side: 1 }) },
+      { time: 1.3125, pose: bodyTiltPose({ side: 0.92 }) },
+      { time: 1.5, pose: REST },
+      { time: 1.875, pose: bodyTiltPose({ forward: -1 }) },
+      { time: 2.0625, pose: bodyTiltPose({ forward: -0.92 }) },
+      { time: 2.25, pose: REST },
+      { time: 2.625, pose: bodyTiltPose({ side: -1 }) },
+      { time: 2.8125, pose: bodyTiltPose({ side: -0.92 }) },
       { time: 3, pose: REST },
     ],
   }),

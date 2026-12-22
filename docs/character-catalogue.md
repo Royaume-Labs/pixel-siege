@@ -40,6 +40,8 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 > `anim-slide-glide` extend the slide / ground-turn set; `character-base.glb` now holds 66 clips.
 > `anim-slide-glide` (0.5 s loop starting on the last key of `anim-slide-drop`) was written by
 > script into `character-base.bbmodel` (Blockbench editor not used for that one).
+> Clips batch 19 (2026-12-22): `anim-body-tilt` is written by script in `tools/character/character-clips.mjs`
+> (Blockbench editor not used); `character-base.glb` now holds 79 clips and section 16 is complete.
 > Still open: silhouette validation at gameplay distance, in-browser
 > verification, `character-tps` for other players and animation clips,
 > equipment assets, texture variants, customization system and the remaining
@@ -770,8 +772,8 @@ rig, hands and attachment points are prepared for them.
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Body tilt** — `anim-body-tilt`
-  - [ ] Clip or additive body lean added on the root and spine
-  - [ ] Movement lean verified with strafes and turns
+  - [x] Clip or additive body lean added on the root and spine
+  - [x] Movement lean verified with strafes and turns
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 

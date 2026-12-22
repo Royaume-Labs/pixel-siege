@@ -457,6 +457,29 @@ seam never opens. In-place clip, no root motion. The export now carries 78 clips
 38 in code + 33 in the `.bbmodel`). Not verified: FPS/TPS playback and in-game transitions stay
 unticked; the engine verifier was not run.
 
+Batch 19 (body tilt, 1 clip) is authored in `tools/character/character-clips.mjs` (rest-relative
+Euler keys, Blockbench editor not used): `anim-body-tilt` (3.0 s, looping, 72 intervals / 73 keys
+sampled every 2 frames at 24 fps, 9 keyed bones / 10 tracks: `root` rotation + position, `spine`,
+`chest`, `neck`, `head`, `arm_upper_left`, `arm_upper_right`, `arm_lower_left`, `arm_lower_right`).
+Additive movement lean that starts and ends exactly on the rest pose (first key of
+`anim-idle-standing`), with the four lean directions in turn, each held ~0.19 s after a small
+overshoot: forward (+Z movement, frames 3-15, peak 0.375 s), left strafe (-X, frames 21-33, peak
+1.125 s), backward (frames 39-51, peak 1.875 s), right strafe (+X, frames 57-69, peak 2.625 s),
+rest at the loop seam. The lean is split between the `root` (8 deg pitch / roll about the ground
+pivot, like an ankle lean) and the spine chain (`spine` 4 deg + `chest` 3 deg, 15 deg total at the
+head of the torso), the `neck` and `head` counter-pitch (7 deg back) and counter-roll (6.5 deg)
+so the gaze stays near level and the arms counter-balance the lean (`arm_upper_*` 7 deg
+abduction, `arm_lower_*` 6 deg elbow flex). Legs and feet tip with the body as one piece; the
+`root` lifts per key (solved: 0.0245 m forward, 0.0125 m backward, 0.0212 m sideways) so the
+outer foot edge just touches the floor. FK pass on the exported GLB: minY 0.000 m on all 73
+frames, max vertex travel 0.081 m/frame, head bone displaced 0.26 m from rest at each peak
+(forward/back in Z, left/right in X, direction matches the strafe side: left = -X), first and
+last frame equal rest (seam diff 0). In-place clip, no forward root motion, so it can be layered
+additively on the locomotion clips. The export now carries 79 clips (7 `pose_hand_*` + 39 in code
+
+- 33 in the `.bbmodel`). Not verified: FPS/TPS playback and in-game transitions stay unticked; the
+  engine verifier was not run.
+
 | Group           | Clips                                                                                                                                                                                                                                                        |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Idles           | `anim-idle-standing`, `anim-idle-breathing`, `anim-idle-crouched`, `anim-idle-prone`, `anim-idle-post-action`                                                                                                                                                |
@@ -473,6 +496,7 @@ unticked; the engine verifier was not run.
 | Impact reaction | `anim-impact-reaction`                                                                                                                                                                                                                                       |
 | Head rotation   | `anim-head-rotation`                                                                                                                                                                                                                                         |
 | Torso rotation  | `anim-torso-rotation`                                                                                                                                                                                                                                        |
+| Body tilt       | `anim-body-tilt`                                                                                                                                                                                                                                             |
 | Crouch blend    | `anim-crouch-idle-to-walk`, `anim-crouch-walk-to-idle`, `anim-crouch-idle-to-strafe-left`, `anim-crouch-idle-to-strafe-right`, `anim-crouch-strafe-left-to-idle`, `anim-crouch-strafe-right-to-idle`, `anim-walk-to-crouch-walk`, `anim-crouch-walk-to-walk` |
 | Start / stop    | `anim-accelerate`, `anim-decelerate`, `anim-stop`, `anim-turn-in-place`, `anim-direction-change`                                                                                                                                                             |
 
@@ -485,6 +509,7 @@ unticked; the engine verifier was not run.
 - Runtime: `CharacterRig.playClip(name, { loop, fade, restart })` cross-fades between clips,
   `hasClip`, `getClipDuration` and `stopClip` expose the clip set. Stop a clip before writing bone
   rotations procedurally: the mixer caches the bone values it found when an action started.
-- Not produced yet (batch 18): slide is complete; roll (forward, backward and recovery done); fall forward, fall
-  backward and fall lateral done; get-up done; impact reaction done; head rotation done; body tilt remains; the
-  TPS view still uses its procedural poses.
+- Section 16 is complete as of batch 19: every `anim-*` entry of the catalogue now has its clip in
+  `character-base.glb` (slide, roll, fall, get-up, impact reaction, head/torso rotation, body tilt);
+  the TPS view still uses its procedural poses and FPS/TPS playback plus in-game transitions are
+  still to be verified.
