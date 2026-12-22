@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 80   | 154   | 51.9%    |
+| 10. VEHICLES — CIVILIAN                         | 84   | 154   | 54.5%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -756,10 +756,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Mail truck — `10-vehicles-civilian/mail-truck.glb` — postal delivery van
 - [x] Limousine — `10-vehicles-civilian/limousine.glb` — stretch limousine
 - [x] Hearse — `10-vehicles-civilian/hearse.glb` — funeral vehicle
-- [ ] Taxi minivan — `10-vehicles-civilian/taxi-minivan.glb` — large taxi
-- [ ] Pedicab — `10-vehicles-civilian/pedicab.glb` — cycle rickshaw
-- [ ] Golf cart — `10-vehicles-civilian/golf-cart.glb` — small electric cart
-- [ ] Mobility scooter — `10-vehicles-civilian/mobility-scooter.glb` — electric disability scooter
+- [x] Taxi minivan — `10-vehicles-civilian/taxi-minivan.glb` — large taxi
+- [x] Pedicab — `10-vehicles-civilian/pedicab.glb` — cycle rickshaw
+- [x] Golf cart — `10-vehicles-civilian/golf-cart.glb` — small electric cart
+- [x] Mobility scooter — `10-vehicles-civilian/mobility-scooter.glb` — electric disability scooter
 - [ ] Quad bike — `10-vehicles-civilian/quad-bike.glb` — four-wheel ATV
 - [ ] Dirt bike — `10-vehicles-civilian/dirt-bike.glb` — off-road motorcycle
 - [ ] Chopper motorcycle — `10-vehicles-civilian/chopper-motorcycle.glb` — cruiser-style bike

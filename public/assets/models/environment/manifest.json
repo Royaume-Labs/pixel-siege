@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 542,
+  "completed": 546,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 80,
+      "done": 84,
       "total": 154
     },
     {
@@ -6552,7 +6552,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/taxi-minivan.glb",
       "source": "10-vehicles-civilian/sources/taxi-minivan.bbmodel",
       "preview": "previews/10-vehicles-civilian/taxi-minivan.png",
@@ -6564,7 +6564,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/pedicab.glb",
       "source": "10-vehicles-civilian/sources/pedicab.bbmodel",
       "preview": "previews/10-vehicles-civilian/pedicab.png",
@@ -6576,7 +6576,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/golf-cart.glb",
       "source": "10-vehicles-civilian/sources/golf-cart.bbmodel",
       "preview": "previews/10-vehicles-civilian/golf-cart.png",
@@ -6588,7 +6588,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/mobility-scooter.glb",
       "source": "10-vehicles-civilian/sources/mobility-scooter.bbmodel",
       "preview": "previews/10-vehicles-civilian/mobility-scooter.png",
