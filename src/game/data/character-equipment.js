@@ -154,6 +154,7 @@ export const CHARACTER_EQUIPMENT = deepFreeze([
     ],
     variants: [],
     conflictsWith: [
+      'military-helmet',
       'tactical-goggles',
       'tactical-headset',
       'night-vision-goggles',
