@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 714,
+  "completed": 718,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 101,
+      "done": 105,
       "total": 154
     },
     {
@@ -8664,7 +8664,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/subway-tunnel-segment.glb",
       "source": "11-infrastructure/sources/subway-tunnel-segment.bbmodel",
       "preview": "previews/11-infrastructure/subway-tunnel-segment.png",
@@ -8688,7 +8688,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/train-station-footbridge.glb",
       "source": "11-infrastructure/sources/train-station-footbridge.bbmodel",
       "preview": "previews/11-infrastructure/train-station-footbridge.png",
@@ -8700,7 +8700,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/train-signal-gantry.glb",
       "source": "11-infrastructure/sources/train-signal-gantry.bbmodel",
       "preview": "previews/11-infrastructure/train-signal-gantry.png",
@@ -8712,7 +8712,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/train-signal-post.glb",
       "source": "11-infrastructure/sources/train-signal-post.bbmodel",
       "preview": "previews/11-infrastructure/train-signal-post.png",
