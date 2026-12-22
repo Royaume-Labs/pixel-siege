@@ -756,7 +756,7 @@ rig, hands and attachment points are prepared for them.
   - [ ] Transition in/out verified in game
 - [ ] **Impact reaction** — `anim-impact-reaction`
   - [ ] Clip created on the character rig in Blockbench
-  - [ ] Hit reaction readable and short enough for gameplay
+  - [x] Hit reaction readable and short enough for gameplay
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Head rotation** — `anim-head-rotation`

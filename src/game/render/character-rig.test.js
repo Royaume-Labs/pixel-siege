@@ -27,7 +27,7 @@ describe('CharacterRig', () => {
   it('resolves the 78 bones and the six region meshes of the exported rig', async () => {
     const rig = await createRig()
 
-    expect(rig.bones.size).toBe(79)
+    expect(rig.bones.size).toBe(78)
     for (const bone of CHARACTER_REQUIRED_BONES) {
       const node = rig.getBone(bone)
       expect(node, bone).not.toBeNull()
@@ -46,7 +46,7 @@ describe('CharacterRig', () => {
         expect(mesh.skeleton.bones).toHaveLength(78)
       }
     }
-    expect(rig.clips.size).toBe(74)
+    expect(rig.clips.size).toBe(76)
     expect(rig.hasClip('anim-run-forward')).toBe(true)
     expect(rig.hasClip('anim-idle-standing-to-crouched')).toBe(true)
     expect(rig.hasClip('anim-idle-prone-to-standing')).toBe(true)
@@ -63,6 +63,7 @@ describe('CharacterRig', () => {
     expect(rig.hasClip('anim-fall-forward')).toBe(true)
     expect(rig.hasClip('anim-fall-backward')).toBe(true)
     expect(rig.hasClip('anim-fall-lateral')).toBe(true)
+    expect(rig.hasClip('anim-impact-reaction')).toBe(true)
     expect(rig.hasClip('anim-slide-glide')).toBe(true)
     expect(rig.hasClip('anim-crouch-idle-to-strafe-left')).toBe(true)
 

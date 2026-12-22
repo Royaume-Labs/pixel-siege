@@ -402,6 +402,142 @@ const RUN_STRIDE_POSE = strideSampler({
   bob: 0.03,
 })(0.25)
 
+/**
+ * Finger curl (positive, degrees on the phalanges) or splay (negative), applied
+ * symmetrically on both hands: the right hand curls on +Z, the left on -Z.
+ */
+function fingerPose(curl, spread = 0) {
+  const rot = {}
+  for (const side of ['left', 'right']) {
+    const sign = side === 'right' ? 1 : -1
+    for (const [finger, fan] of [
+      ['f_index', 1],
+      ['f_middle', 0.35],
+      ['f_ring', -0.35],
+      ['f_pinky', -1],
+    ]) {
+      for (const [joint, scale] of [
+        ['1', 1],
+        ['2', 1.1],
+        ['3', 0.9],
+      ]) {
+        const splay = joint === '1' ? spread * fan : 0
+        rot[`${finger}_${joint}_${side}`] = [
+          0,
+          0,
+          sign * (curl * scale + splay),
+        ]
+      }
+    }
+    rot[`thumb_1_${side}`] = [-curl * 0.4, 0, -sign * curl * 0.5]
+    rot[`thumb_2_${side}`] = [0, 0, -sign * curl * 0.7]
+    rot[`thumb_3_${side}`] = [0, 0, -sign * curl * 0.6]
+  }
+  return rot
+}
+
+/**
+ * Impact reaction key: rotations on top of an explicit hips offset. The hips
+ * height is solved per key so the planted foot stays on the floor.
+ */
+function impactKey(time, base, [hipsY, hipsZ]) {
+  return {
+    time,
+    pose: mergePose(base, { pos: { hips: [0, hipsY, hipsZ] } }),
+  }
+}
+
+/** Impact reaction: the shot lands on the chest, the torso snaps back. */
+const IMPACT_SNAP = pose({
+  hips: [1, 0, 0],
+  spine: [3, 0, -1],
+  chest: [5, -2, 0],
+  neck: [1, 0, 0],
+  head: [2, -3, 0],
+  arm_upper_left: [7, 0, -6],
+  arm_lower_left: [12, 0, 0],
+  hand_left: [-4, 0, 0],
+  arm_upper_right: [6, 0, 5],
+  arm_lower_right: [10, 0, 0],
+  hand_right: [-3, 0, 0],
+  leg_upper_left: [5, 0, 0],
+  leg_lower_left: [-10, 0, 0],
+  foot_left: [5, 0, 0],
+  leg_upper_right: [-4, 0, 0],
+  leg_lower_right: [-8, 0, 0],
+  foot_right: [12, 0, 0],
+})
+
+const IMPACT_PEAK = mergePose(
+  pose({
+    hips: [3, 0, 0],
+    spine: [7, 0, -2],
+    chest: [9, -4, 0],
+    neck: [5, 2, 0],
+    head: [8, 4, 0],
+    arm_upper_left: [-2, 0, -16],
+    arm_lower_left: [20, 0, 0],
+    hand_left: [-10, 0, 0],
+    arm_upper_right: [-4, 0, 15],
+    arm_lower_right: [18, 0, 0],
+    hand_right: [-8, 0, 0],
+    leg_upper_left: [12, 0, -2],
+    leg_lower_left: [-26, 0, 0],
+    foot_left: [12, 0, 0],
+    leg_upper_right: [-9, 0, 2],
+    leg_lower_right: [-16, 0, 0],
+    foot_right: [22, 0, 0],
+  }),
+  { rot: fingerPose(16) },
+)
+
+/** Head and hands keep travelling after the torso has reached its peak. */
+const IMPACT_WHIP = mergePose(IMPACT_PEAK, {
+  rot: {
+    hips: [2, 0, 0],
+    spine: [6, 0, -1],
+    chest: [8, -3, 0],
+    neck: [10, 3, 0],
+    head: [12, 5, 0],
+    arm_upper_left: [-6, 0, -20],
+    arm_lower_left: [16, 0, 0],
+    hand_left: [-9, 0, 0],
+    arm_upper_right: [-7, 0, 18],
+    arm_lower_right: [15, 0, 0],
+    hand_right: [-7, 0, 0],
+    leg_upper_left: [10, 0, -2],
+    leg_lower_left: [-22, 0, 0],
+    foot_left: [10, 0, 0],
+    leg_upper_right: [-6, 0, 2],
+    leg_lower_right: [-12, 0, 0],
+    foot_right: [18, 0, 0],
+  },
+})
+
+/** Recovery overshoot: the body folds slightly forward before settling. */
+const IMPACT_RECOVER = mergePose(
+  pose({
+    hips: [-1, 0, 0],
+    spine: [-3, 0, 0],
+    chest: [-5, 0, 0],
+    neck: [-8, 0, 0],
+    head: [-10, 0, 0],
+    arm_upper_left: [4, 0, -1],
+    arm_lower_left: [6, 0, 0],
+    hand_left: [-2, 0, 0],
+    arm_upper_right: [4, 0, 1],
+    arm_lower_right: [5, 0, 0],
+    hand_right: [-2, 0, 0],
+    leg_upper_left: [1.5, 0, 0],
+    leg_lower_left: [-3, 0, 0],
+    foot_left: [1.5, 0, 0],
+    leg_upper_right: [-0.8, 0, 0],
+    leg_lower_right: [-1.6, 0, 0],
+    foot_right: [2.4, 0, 0],
+  }),
+  { rot: fingerPose(0) },
+)
+
 export const CHARACTER_ANIMATION_CLIPS = Object.freeze([
   // --- Idles -------------------------------------------------------------
   cyclicClip('anim-idle-standing', {
@@ -805,6 +941,34 @@ export const CHARACTER_ANIMATION_CLIPS = Object.freeze([
         ),
       },
       { time: 0.4, pose: REST },
+    ],
+  }),
+  // --- Impact reaction (batch 17) ---------------------------------------
+  keyedClip('anim-impact-reaction', {
+    length: 0.5,
+    loop: false,
+    keys: [
+      { time: 0, pose: REST },
+      impactKey(0.04167, IMPACT_SNAP, [-0.0017, 0.012]),
+      impactKey(0.08333, IMPACT_PEAK, [-0.0181, 0.05]),
+      impactKey(0.125, IMPACT_WHIP, [-0.012, 0.042]),
+      impactKey(0.16667, blendPose(IMPACT_PEAK, REST, 0.35), [-0.0069, 0.0325]),
+      impactKey(0.20833, blendPose(IMPACT_PEAK, REST, 0.6), [-0.0021, 0.03]),
+      impactKey(0.25, blendPose(IMPACT_PEAK, REST, 0.78), [-0.0003, 0.011]),
+      impactKey(0.29167, blendPose(REST, IMPACT_RECOVER, 0.55), [0.0014, 0]),
+      impactKey(0.33333, IMPACT_RECOVER, [0.0021, -0.006]),
+      impactKey(0.375, blendPose(REST, IMPACT_RECOVER, 0.65), [0.0016, -0.004]),
+      impactKey(
+        0.41667,
+        blendPose(REST, IMPACT_RECOVER, 0.32),
+        [0.0009, -0.002],
+      ),
+      impactKey(
+        0.45833,
+        blendPose(REST, IMPACT_RECOVER, 0.08),
+        [0.0002, -0.0005],
+      ),
+      { time: 0.5, pose: REST },
     ],
   }),
 ])
