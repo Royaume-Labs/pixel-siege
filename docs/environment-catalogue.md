@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 191  | 211   | 90.5%    |
+| 13. FURNITURE                                   | 195  | 211   | 92.4%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1334,10 +1334,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Iron — `13-furniture/iron.glb` — Household clothes iron
 - [x] Tumble dryer — `13-furniture/tumble-dryer.glb` — Laundry dryer
 - [x] Laundry basket — `13-furniture/laundry-basket.glb` — Wicker laundry basket
-- [ ] Laundry sink — `13-furniture/laundry-sink.glb` — Utility room sink
-- [ ] Drying rack — `13-furniture/drying-rack.glb` — Folding clothes rack
-- [ ] Vacuum cleaner — `13-furniture/vacuum-cleaner.glb` — Upright household vacuum
-- [ ] Broom and dustpan — `13-furniture/broom-and-dustpan.glb` — Cleaning set
+- [x] Laundry sink — `13-furniture/laundry-sink.glb` — Utility room sink
+- [x] Drying rack — `13-furniture/drying-rack.glb` — Folding clothes rack
+- [x] Vacuum cleaner — `13-furniture/vacuum-cleaner.glb` — Upright household vacuum
+- [x] Broom and dustpan — `13-furniture/broom-and-dustpan.glb` — Cleaning set
 - [ ] Cleaning supplies shelf — `13-furniture/cleaning-supplies-shelf.glb` — Bottles and sprays shelf
 - [ ] Toy box — `13-furniture/toy-box.glb` — Children storage chest
 - [ ] Toy shelf — `13-furniture/toy-shelf.glb` — Low shelf with toys

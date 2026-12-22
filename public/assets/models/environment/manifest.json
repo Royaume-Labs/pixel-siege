@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1046,
+  "completed": 1050,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 191,
+      "done": 195,
       "total": 211
     },
     {
@@ -12768,7 +12768,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/laundry-sink.glb",
       "source": "13-furniture/sources/laundry-sink.bbmodel",
       "preview": "previews/13-furniture/laundry-sink.png",
@@ -12780,7 +12780,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/drying-rack.glb",
       "source": "13-furniture/sources/drying-rack.bbmodel",
       "preview": "previews/13-furniture/drying-rack.png",
@@ -12792,7 +12792,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/vacuum-cleaner.glb",
       "source": "13-furniture/sources/vacuum-cleaner.bbmodel",
       "preview": "previews/13-furniture/vacuum-cleaner.png",
@@ -12804,7 +12804,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/broom-and-dustpan.glb",
       "source": "13-furniture/sources/broom-and-dustpan.bbmodel",
       "preview": "previews/13-furniture/broom-and-dustpan.png",
