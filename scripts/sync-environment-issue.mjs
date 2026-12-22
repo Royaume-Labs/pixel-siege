@@ -641,7 +641,8 @@ function pushParts(parts) {
       }
     }
     for (const [number, id] of existing) {
-      if (number >= parts.length) {
+      // Continuation comments are numbered from 2 (part 1 is the issue body).
+      if (number > parts.length) {
         gh(['api', '-X', 'DELETE', `repos/${REPO}/issues/comments/${id}`])
       }
     }
