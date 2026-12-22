@@ -311,8 +311,24 @@ then unrolls (frames 15-18), lands in a deep crouch and settles with a 1.7 cm ov
 onto the crouch idle pose. The `root` translation is solved per frame so the lowest skinned vertex
 of every key rests on the floor (minY 0.000 m on frames 1-19; the two anchor frames keep their
 natural contact), and the largest vertex travel is 0.46 m/frame during the dive and 0.18-0.25
-m/frame while spinning. The export now carries 69 clips (7 `pose_hand_*` + 35 in code + 27 in the
+m/frame while spinning. The export now carries 70 clips (7 `pose_hand_*` + 35 in code + 27 in the
 `.bbmodel`).
+
+Batch 11 (roll recovery, 1 clip) is authored by script into the `.bbmodel` (same keyframe format as
+the other scripted clips, Blockbench editor not used): `anim-roll-recovery` (0.5 s, one-shot,
+13 frames at 24 fps, 51 keyed bones / 52 tracks). It starts exactly on the first key of
+`anim-idle-crouched` and ends exactly on the first key of `anim-idle-standing` (rest pose,
+bone-by-bone max diff 0): the character dips onto the balls of the feet while the arms press down
+on the knees (frames 1-4), pushes up (hips -0.32 -> 0 m, knees -109 -> 0 deg), the arms swing
+down and slightly back past the rest line (frame 9), the torso overshoots into extension (spine
++3.5, chest +3.8 deg at frame 9) and the head leads the look-up (head -9.2 deg at frame 8)
+before everything settles back to rest. Legs are solved with a two-bone sagittal IK (L1 = L2 =
+0.40 m, hip joint 0.05 m below `hips`) on ankle targets so the feet stay planted; the feet roll
+from the balls (-46 deg absolute pitch in the crouch pose) to flat, with the toe bones flexing up
+to keep the toe box on the floor and a 2.5 deg heel slap at frame 10. An FK pass on the exported
+GLB gives a monotone lowest-vertex line from -0.075 m (the sunk contact inherited from the
+`anim-idle-crouched` anchor) to 0.000 m from frame 6 on, with the sole contact pinned to the floor
+afterwards. The export now carries 70 clips (7 `pose_hand_*` + 35 in code + 28 in the `.bbmodel`).
 
 | Group        | Clips                                                                                                                                                                                                                                                        |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -324,7 +340,7 @@ m/frame while spinning. The export now carries 69 clips (7 `pose_hand_*` + 35 in
 | Transitions  | `anim-stand-to-crouch`, `anim-crouch-to-stand`, `anim-crouch-to-prone`, `anim-prone-to-crouch`, `anim-stand-to-prone`, `anim-prone-to-stand`                                                                                                                 |
 | Ground turn  | `anim-ground-rotate`                                                                                                                                                                                                                                         |
 | Slide        | `anim-slide-start`, `anim-slide-drop`, `anim-slide-glide`, `anim-slide-decelerate`, `anim-slide-exit`                                                                                                                                                        |
-| Roll         | `anim-roll-forward`                                                                                                                                                                                                                                          |
+| Roll         | `anim-roll-forward` `anim-roll-recovery`                                                                                                                                                                                                                     |
 | Crouch blend | `anim-crouch-idle-to-walk`, `anim-crouch-walk-to-idle`, `anim-crouch-idle-to-strafe-left`, `anim-crouch-idle-to-strafe-right`, `anim-crouch-strafe-left-to-idle`, `anim-crouch-strafe-right-to-idle`, `anim-walk-to-crouch-walk`, `anim-crouch-walk-to-walk` |
 | Start / stop | `anim-accelerate`, `anim-decelerate`, `anim-stop`, `anim-turn-in-place`, `anim-direction-change`                                                                                                                                                             |
 
@@ -337,5 +353,5 @@ m/frame while spinning. The export now carries 69 clips (7 `pose_hand_*` + 35 in
 - Runtime: `CharacterRig.playClip(name, { loop, fade, restart })` cross-fades between clips,
   `hasClip`, `getClipDuration` and `stopClip` expose the clip set. Stop a clip before writing bone
   rotations procedurally: the mixer caches the bone values it found when an action started.
-- Not produced yet (batch 10): slide is complete; roll (forward done, 2 remain), fall (3), get-up, impact reaction,
+- Not produced yet (batch 11): slide is complete; roll (forward and recovery done, 1 left: backward), fall (3), get-up, impact reaction,
   head/torso rotation and body tilt remain; the TPS view still uses its procedural poses.

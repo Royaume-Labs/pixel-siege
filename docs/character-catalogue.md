@@ -731,7 +731,7 @@ rig, hands and attachment points are prepared for them.
   - [ ] Transition in/out verified in game
 - [ ] **Roll recovery** — `anim-roll-recovery`
   - [ ] Clip created on the character rig in Blockbench
-  - [ ] Return to standing verified
+  - [x] Return to standing verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Fall forward** — `anim-fall-forward`
