@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 990,
+  "completed": 994,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 135,
+      "done": 139,
       "total": 211
     },
     {
@@ -12096,7 +12096,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/extractor-hood.glb",
       "source": "13-furniture/sources/extractor-hood.bbmodel",
       "preview": "previews/13-furniture/extractor-hood.png",
@@ -12108,7 +12108,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/built-in-oven.glb",
       "source": "13-furniture/sources/built-in-oven.bbmodel",
       "preview": "previews/13-furniture/built-in-oven.png",
@@ -12120,7 +12120,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/dishwasher.glb",
       "source": "13-furniture/sources/dishwasher.bbmodel",
       "preview": "previews/13-furniture/dishwasher.png",
@@ -12132,7 +12132,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and dining (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/kettle.glb",
       "source": "13-furniture/sources/kettle.bbmodel",
       "preview": "previews/13-furniture/kettle.png",
