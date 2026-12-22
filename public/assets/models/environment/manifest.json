@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 886,
+  "completed": 890,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 31,
+      "done": 35,
       "total": 211
     },
     {
@@ -10740,7 +10740,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Beds and storage",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/safe.glb",
       "source": "13-furniture/sources/safe.bbmodel",
       "preview": "previews/13-furniture/safe.png",
@@ -10752,7 +10752,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and bathroom",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/kitchen-counter.glb",
       "source": "13-furniture/sources/kitchen-counter.bbmodel",
       "preview": "previews/13-furniture/kitchen-counter.png",
@@ -10764,7 +10764,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and bathroom",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/kitchen-sink.glb",
       "source": "13-furniture/sources/kitchen-sink.bbmodel",
       "preview": "previews/13-furniture/kitchen-sink.png",
@@ -10776,7 +10776,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Kitchen and bathroom",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/kitchen-stove.glb",
       "source": "13-furniture/sources/kitchen-stove.bbmodel",
       "preview": "previews/13-furniture/kitchen-stove.png",
