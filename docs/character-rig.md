@@ -230,6 +230,13 @@ starts on the first key of the loop it leaves and ends on the first key of the l
 and settle keys in between. The export now carries 62 clips (7 `pose_hand_*` + 35 in code + 20 in
 the `.bbmodel`).
 
+Batch 4 (ground rotation, 1 clip) is authored in Blockbench through the MCP and stored in the
+`.bbmodel`: `anim-ground-rotate` (0.83 s, one-shot, 24 fps). It starts on `anim-idle-prone` and ends on
+the prone pose turned 180 degrees: the root yaws 0 -> 180 deg about the vertical while its position
+offset compensates the swing so the body pivots in place around the hips, the chest arches up on the
+propped arms (fingers gripping), the head leads the turn, the right leg lifts and bends; the export now
+carries 63 clips (7 `pose_hand_*` + 35 in code + 21 in the `.bbmodel`).
+
 | Group        | Clips                                                                                                                                                                                                                                                        |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Idles        | `anim-idle-standing`, `anim-idle-breathing`, `anim-idle-crouched`, `anim-idle-prone`, `anim-idle-post-action`                                                                                                                                                |
@@ -238,6 +245,7 @@ the `.bbmodel`).
 | Crawl        | `anim-crawl-forward`, `anim-crawl-backward`, `anim-crawl-strafe`                                                                                                                                                                                             |
 | Air          | `anim-jump-prepare-launch`, `anim-jump-airborne`, `anim-jump-descent`, `anim-jump-landing`, `anim-run-to-jump`                                                                                                                                               |
 | Transitions  | `anim-stand-to-crouch`, `anim-crouch-to-stand`, `anim-crouch-to-prone`, `anim-prone-to-crouch`, `anim-stand-to-prone`, `anim-prone-to-stand`                                                                                                                 |
+| Ground turn  | `anim-ground-rotate`                                                                                                                                                                                                                                         |
 | Crouch blend | `anim-crouch-idle-to-walk`, `anim-crouch-walk-to-idle`, `anim-crouch-idle-to-strafe-left`, `anim-crouch-idle-to-strafe-right`, `anim-crouch-strafe-left-to-idle`, `anim-crouch-strafe-right-to-idle`, `anim-walk-to-crouch-walk`, `anim-crouch-walk-to-walk` |
 | Start / stop | `anim-accelerate`, `anim-decelerate`, `anim-stop`, `anim-turn-in-place`, `anim-direction-change`                                                                                                                                                             |
 
@@ -250,5 +258,5 @@ the `.bbmodel`).
 - Runtime: `CharacterRig.playClip(name, { loop, fade, restart })` cross-fades between clips,
   `hasClip`, `getClipDuration` and `stopClip` expose the clip set. Stop a clip before writing bone
   rotations procedurally: the mixer caches the bone values it found when an action started.
-- Not produced yet (batch 3): slide (5), roll (3), fall (3), get-up, impact reaction, head/torso
-  rotation, body tilt and ground rotation; the TPS view still uses its procedural poses.
+- Not produced yet (batch 4): slide (5), roll (3), fall (3), get-up, impact reaction, head/torso
+  rotation and body tilt; the TPS view still uses its procedural poses.

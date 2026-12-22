@@ -676,8 +676,8 @@ rig, hands and attachment points are prepared for them.
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Ground rotation** — `anim-ground-rotate`
-  - [ ] Clip created on the character rig in Blockbench
-  - [ ] Turn while prone verified
+  - [x] Clip created on the character rig in Blockbench
+  - [x] Turn while prone verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Prone to crouch** — `anim-prone-to-crouch`
