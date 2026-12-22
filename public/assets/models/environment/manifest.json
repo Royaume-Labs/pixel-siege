@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 242,
+  "completed": 246,
   "categories": [
     {
       "code": "01",
@@ -29,7 +29,7 @@
       "code": "04",
       "name": "INTERIORS",
       "directory": "04-interiors",
-      "done": 52,
+      "done": 56,
       "total": 92
     },
     {
@@ -2904,7 +2904,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/reception-hall-shell.glb",
       "source": "04-interiors/sources/reception-hall-shell.bbmodel",
       "preview": "previews/04-interiors/reception-hall-shell.png",
@@ -2916,7 +2916,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/open-plan-office-shell.glb",
       "source": "04-interiors/sources/open-plan-office-shell.bbmodel",
       "preview": "previews/04-interiors/open-plan-office-shell.png",
@@ -2928,7 +2928,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/break-room-shell.glb",
       "source": "04-interiors/sources/break-room-shell.bbmodel",
       "preview": "previews/04-interiors/break-room-shell.png",
@@ -2940,7 +2940,7 @@
       "category": "INTERIORS",
       "categoryCode": "04",
       "subcategory": "Room shells (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "04-interiors/restroom-shell.glb",
       "source": "04-interiors/sources/restroom-shell.bbmodel",
       "preview": "previews/04-interiors/restroom-shell.png",
