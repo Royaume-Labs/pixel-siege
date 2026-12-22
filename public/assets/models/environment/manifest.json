@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 426,
+  "completed": 430,
   "categories": [
     {
       "code": "01",
@@ -57,7 +57,7 @@
       "code": "08",
       "name": "ANIMALS & BIRDS",
       "directory": "08-animals-birds",
-      "done": 32,
+      "done": 36,
       "total": 43
     },
     {
@@ -5124,7 +5124,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Wild mammals",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/moose.glb",
       "source": "08-animals-birds/sources/moose.bbmodel",
       "preview": "previews/08-animals-birds/moose.png",
@@ -5136,7 +5136,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Wild mammals",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/camel.glb",
       "source": "08-animals-birds/sources/camel.bbmodel",
       "preview": "previews/08-animals-birds/camel.png",
@@ -5148,7 +5148,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Wild mammals",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/crocodile.glb",
       "source": "08-animals-birds/sources/crocodile.bbmodel",
       "preview": "previews/08-animals-birds/crocodile.png",
@@ -5160,7 +5160,7 @@
       "category": "ANIMALS & BIRDS",
       "categoryCode": "08",
       "subcategory": "Small creatures",
-      "status": "todo",
+      "status": "done",
       "model": "08-animals-birds/frog.glb",
       "source": "08-animals-birds/sources/frog.bbmodel",
       "preview": "previews/08-animals-birds/frog.png",
