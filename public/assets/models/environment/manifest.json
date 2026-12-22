@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 866,
+  "completed": 870,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 11,
+      "done": 15,
       "total": 211
     },
     {
@@ -10500,7 +10500,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Tables and seating",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/metal-desk.glb",
       "source": "13-furniture/sources/metal-desk.bbmodel",
       "preview": "previews/13-furniture/metal-desk.png",
@@ -10512,7 +10512,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Tables and seating",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/conference-table.glb",
       "source": "13-furniture/sources/conference-table.bbmodel",
       "preview": "previews/13-furniture/conference-table.png",
@@ -10524,7 +10524,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Tables and seating",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/office-chair.glb",
       "source": "13-furniture/sources/office-chair.bbmodel",
       "preview": "previews/13-furniture/office-chair.png",
@@ -10536,7 +10536,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Tables and seating",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/wooden-chair.glb",
       "source": "13-furniture/sources/wooden-chair.bbmodel",
       "preview": "previews/13-furniture/wooden-chair.png",
