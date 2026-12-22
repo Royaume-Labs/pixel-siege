@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 350,
+  "completed": 354,
   "categories": [
     {
       "code": "01",
@@ -43,7 +43,7 @@
       "code": "06",
       "name": "VEGETATION — GROUND COVER & PLANTS",
       "directory": "06-vegetation-ground-cover",
-      "done": 27,
+      "done": 31,
       "total": 35
     },
     {
@@ -4200,7 +4200,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Mushrooms and desert plants",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/desert-shrub.glb",
       "source": "06-vegetation-ground-cover/sources/desert-shrub.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/desert-shrub.png",
@@ -4212,7 +4212,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Mushrooms and desert plants",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/bamboo-clump.glb",
       "source": "06-vegetation-ground-cover/sources/bamboo-clump.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/bamboo-clump.png",
@@ -4224,7 +4224,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Farm crops and hay",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/wheat-crop-patch.glb",
       "source": "06-vegetation-ground-cover/sources/wheat-crop-patch.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/wheat-crop-patch.png",
@@ -4236,7 +4236,7 @@
       "category": "VEGETATION — GROUND COVER & PLANTS",
       "categoryCode": "06",
       "subcategory": "Farm crops and hay",
-      "status": "todo",
+      "status": "done",
       "model": "06-vegetation-ground-cover/corn-stalk-cluster.glb",
       "source": "06-vegetation-ground-cover/sources/corn-stalk-cluster.bbmodel",
       "preview": "previews/06-vegetation-ground-cover/corn-stalk-cluster.png",

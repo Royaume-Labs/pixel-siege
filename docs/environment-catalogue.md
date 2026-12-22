@@ -42,7 +42,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 51   | 51    | 100.0%   |
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
-| 06. VEGETATION — GROUND COVER & PLANTS          | 27   | 35    | 77.1%    |
+| 06. VEGETATION — GROUND COVER & PLANTS          | 31   | 35    | 88.6%    |
 | 07. ROCKS & TERRAIN FEATURES                    | 1    | 39    | 2.6%     |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
@@ -492,13 +492,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Small cactus — `06-vegetation-ground-cover/small-cactus.glb` — Small round cactus for desert floors
 - [x] Barrel cactus — `06-vegetation-ground-cover/barrel-cactus.glb` — Barrel cactus for arid maps
 - [x] Prickly pear — `06-vegetation-ground-cover/prickly-pear.glb` — Prickly pear cactus clump
-- [ ] Desert shrub — `06-vegetation-ground-cover/desert-shrub.glb` — Sparse desert shrub for dry maps
-- [ ] Bamboo clump — `06-vegetation-ground-cover/bamboo-clump.glb` — Bamboo clump for tropical groves
+- [x] Desert shrub — `06-vegetation-ground-cover/desert-shrub.glb` — Sparse desert shrub for dry maps
+- [x] Bamboo clump — `06-vegetation-ground-cover/bamboo-clump.glb` — Bamboo clump for tropical groves
 
 ### Farm crops and hay
 
-- [ ] Wheat crop patch — `06-vegetation-ground-cover/wheat-crop-patch.glb` — Wheat crop patch for farm fields
-- [ ] Corn stalk cluster — `06-vegetation-ground-cover/corn-stalk-cluster.glb` — Corn stalk cluster for farm plots
+- [x] Wheat crop patch — `06-vegetation-ground-cover/wheat-crop-patch.glb` — Wheat crop patch for farm fields
+- [x] Corn stalk cluster — `06-vegetation-ground-cover/corn-stalk-cluster.glb` — Corn stalk cluster for farm plots
 - [ ] Pumpkin patch — `06-vegetation-ground-cover/pumpkin-patch.glb` — Pumpkin patch for farm and autumn maps
 - [ ] Hay bale — `06-vegetation-ground-cover/hay-bale.glb` — Round hay bale for fields and farms
 - [ ] Straw pile — `06-vegetation-ground-cover/straw-pile.glb` — Loose straw pile for barns and farms
