@@ -197,7 +197,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Hotel building — `02-buildings-residential-civic/hotel-building.glb` — Multi-storey hotel for urban maps
 - [x] Office building — `02-buildings-residential-civic/office-building.glb` — Mid-rise office block with glazed front
 - [x] Office tower — `02-buildings-residential-civic/office-tower.glb` — High-rise office tower for city skylines
-- [ ] Bank building — `02-buildings-residential-civic/bank-building.glb` — Institutional bank building with columned front
+- [x] Bank building — `02-buildings-residential-civic/bank-building.glb` — Institutional bank building with columned front
 - [x] School building — `02-buildings-residential-civic/school-building.glb` — Two-storey school with yard entrance
 - [x] Hospital building — `02-buildings-residential-civic/hospital-building.glb` — Multi-storey hospital block with emergency entrance
 - [x] Clinic — `02-buildings-residential-civic/clinic.glb` — Small neighbourhood medical clinic
