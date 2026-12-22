@@ -1,0 +1,17 @@
+name: Test
+description: Test coverage or verification work
+title: "[Test] test(scope): short description"
+labels: ["type:test", "order:free", "priority:p2"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+    validations:
+      required: true
+  - type: textarea
+    id: cases
+    attributes:
+      label: Cases to cover
+    validations:
+      required: true
