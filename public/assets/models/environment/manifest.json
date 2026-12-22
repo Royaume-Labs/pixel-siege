@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2807,
-  "completed": 99,
+  "completed": 100,
   "categories": [
     {
       "code": "01",
@@ -15,7 +15,7 @@
       "code": "02",
       "name": "BUILDINGS — RESIDENTIAL & CIVIC",
       "directory": "02-buildings-residential-civic",
-      "done": 17,
+      "done": 18,
       "total": 51
     },
     {
@@ -1251,7 +1251,7 @@
       "category": "BUILDINGS — RESIDENTIAL & CIVIC",
       "categoryCode": "02",
       "subcategory": "Residential",
-      "status": "todo",
+      "status": "done",
       "model": "02-buildings-residential-civic/ranger-hut.glb",
       "source": "02-buildings-residential-civic/sources/ranger-hut.bbmodel",
       "preview": "previews/02-buildings-residential-civic/ranger-hut.png",

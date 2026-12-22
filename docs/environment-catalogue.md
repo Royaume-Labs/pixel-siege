@@ -38,7 +38,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | Category                                        | Done | Total | Progress |
 | ----------------------------------------------- | ---- | ----- | -------- |
 | 01. MODULAR ARCHITECTURE                        | 66   | 66    | 100.0%   |
-| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 17   | 51    | 33.3%    |
+| 02. BUILDINGS — RESIDENTIAL & CIVIC             | 18   | 51    | 35.3%    |
 | 03. BUILDINGS — INDUSTRIAL & MILITARY           | 0    | 51    | 0.0%     |
 | 04. INTERIORS                                   | 0    | 92    | 0.0%     |
 | 05. VEGETATION — TREES & SHRUBS                 | 0    | 41    | 0.0%     |
@@ -183,7 +183,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Windmill — `02-buildings-residential-civic/windmill.glb` — Traditional rural windmill landmark
 - [ ] Water mill — `02-buildings-residential-civic/water-mill.glb` — Riverside mill building with wheel
 - [x] Lighthouse — `02-buildings-residential-civic/lighthouse.glb` — Coastal lighthouse landmark
-- [ ] Ranger hut — `02-buildings-residential-civic/ranger-hut.glb` — Small forest station for park and woodland maps
+- [x] Ranger hut — `02-buildings-residential-civic/ranger-hut.glb` — Small forest station for park and woodland maps
 - [ ] Hunting lodge — `02-buildings-residential-civic/hunting-lodge.glb` — Remote timber lodge for forest maps
 
 ### Civic and commercial
