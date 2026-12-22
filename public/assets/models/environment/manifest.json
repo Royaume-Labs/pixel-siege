@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 798,
+  "completed": 802,
   "categories": [
     {
       "code": "01",
@@ -85,7 +85,7 @@
       "code": "12",
       "name": "STREET FURNITURE & SIGNAGE",
       "directory": "12-street-furniture-signage",
-      "done": 31,
+      "done": 35,
       "total": 97
     },
     {
@@ -9684,7 +9684,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Street furniture",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/ev-charging-station.glb",
       "source": "12-street-furniture-signage/sources/ev-charging-station.bbmodel",
       "preview": "previews/12-street-furniture-signage/ev-charging-station.png",
@@ -9696,7 +9696,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/stop-sign.glb",
       "source": "12-street-furniture-signage/sources/stop-sign.bbmodel",
       "preview": "previews/12-street-furniture-signage/stop-sign.png",
@@ -9708,7 +9708,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/give-way-sign.glb",
       "source": "12-street-furniture-signage/sources/give-way-sign.bbmodel",
       "preview": "previews/12-street-furniture-signage/give-way-sign.png",
@@ -9720,7 +9720,7 @@
       "category": "STREET FURNITURE & SIGNAGE",
       "categoryCode": "12",
       "subcategory": "Signs, lighting and street furniture (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "12-street-furniture-signage/speed-limit-sign.glb",
       "source": "12-street-furniture-signage/sources/speed-limit-sign.bbmodel",
       "preview": "previews/12-street-furniture-signage/speed-limit-sign.png",

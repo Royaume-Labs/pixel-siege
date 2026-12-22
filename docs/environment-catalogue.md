@@ -48,7 +48,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
-| 12. STREET FURNITURE & SIGNAGE                  | 31   | 97    | 32.0%    |
+| 12. STREET FURNITURE & SIGNAGE                  | 35   | 97    | 36.1%    |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
@@ -1045,13 +1045,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Picnic table — `12-street-furniture-signage/picnic-table.glb` — Outdoor wooden picnic table with benches
 - [x] Food cart — `12-street-furniture-signage/food-cart.glb` — Street food vendor cart with awning and wheels
 - [x] ATM — `12-street-furniture-signage/atm.glb` — Wall-side cash dispenser machine
-- [ ] EV charging station — `12-street-furniture-signage/ev-charging-station.glb` — Electric vehicle charging post with charging cable
+- [x] EV charging station — `12-street-furniture-signage/ev-charging-station.glb` — Electric vehicle charging post with charging cable
 
 ### Signs, lighting and street furniture (extension)
 
-- [ ] Stop sign — `12-street-furniture-signage/stop-sign.glb` — octagonal road sign
-- [ ] Give way sign — `12-street-furniture-signage/give-way-sign.glb` — yield sign
-- [ ] Speed limit sign — `12-street-furniture-signage/speed-limit-sign.glb` — speed restriction sign
+- [x] Stop sign — `12-street-furniture-signage/stop-sign.glb` — octagonal road sign
+- [x] Give way sign — `12-street-furniture-signage/give-way-sign.glb` — yield sign
+- [x] Speed limit sign — `12-street-furniture-signage/speed-limit-sign.glb` — speed restriction sign
 - [ ] No parking sign — `12-street-furniture-signage/no-parking-sign.glb` — parking restriction
 - [ ] One way sign — `12-street-furniture-signage/one-way-sign.glb` — direction restriction
 - [ ] Pedestrian crossing sign — `12-street-furniture-signage/pedestrian-crossing-sign.glb` — crossing warning
