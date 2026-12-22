@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 386,
+  "completed": 390,
   "categories": [
     {
       "code": "01",
@@ -50,7 +50,7 @@
       "code": "07",
       "name": "ROCKS & TERRAIN FEATURES",
       "directory": "07-rocks-terrain",
-      "done": 29,
+      "done": 33,
       "total": 39
     },
     {
@@ -4632,7 +4632,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Volcanic, snow and ice shapes",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/iceberg.glb",
       "source": "07-rocks-terrain/sources/iceberg.bbmodel",
       "preview": "previews/07-rocks-terrain/iceberg.png",
@@ -4644,7 +4644,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Volcanic, snow and ice shapes",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/icicle-cluster.glb",
       "source": "07-rocks-terrain/sources/icicle-cluster.bbmodel",
       "preview": "previews/07-rocks-terrain/icicle-cluster.png",
@@ -4656,7 +4656,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Volcanic, snow and ice shapes",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/snow-drift.glb",
       "source": "07-rocks-terrain/sources/snow-drift.bbmodel",
       "preview": "previews/07-rocks-terrain/snow-drift.png",
@@ -4668,7 +4668,7 @@
       "category": "ROCKS & TERRAIN FEATURES",
       "categoryCode": "07",
       "subcategory": "Sand, soil and craters",
-      "status": "todo",
+      "status": "done",
       "model": "07-rocks-terrain/sand-dune.glb",
       "source": "07-rocks-terrain/sources/sand-dune.bbmodel",
       "preview": "previews/07-rocks-terrain/sand-dune.png",

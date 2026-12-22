@@ -43,7 +43,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 04. INTERIORS                                   | 92   | 92    | 100.0%   |
 | 05. VEGETATION — TREES & SHRUBS                 | 41   | 41    | 100.0%   |
 | 06. VEGETATION — GROUND COVER & PLANTS          | 35   | 35    | 100.0%   |
-| 07. ROCKS & TERRAIN FEATURES                    | 29   | 39    | 74.4%    |
+| 07. ROCKS & TERRAIN FEATURES                    | 33   | 39    | 84.6%    |
 | 08. ANIMALS & BIRDS                             | 2    | 43    | 4.7%     |
 | 09. VEHICLES — MILITARY                         | 0    | 28    | 0.0%     |
 | 10. VEHICLES — CIVILIAN                         | 3    | 154   | 1.9%     |
@@ -542,13 +542,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Lava rock pillar — `07-rocks-terrain/lava-rock-pillar.glb` — Basalt pillar for volcanic terrain
 - [x] Ice block — `07-rocks-terrain/ice-block.glb` — Solid ice block for frozen rivers
 - [x] Ice floe — `07-rocks-terrain/ice-floe.glb` — Floating ice floe for cold water
-- [ ] Iceberg — `07-rocks-terrain/iceberg.glb` — Large iceberg for arctic waters
-- [ ] Icicle cluster — `07-rocks-terrain/icicle-cluster.glb` — Hanging icicles for cliffs and eaves
-- [ ] Snow drift — `07-rocks-terrain/snow-drift.glb` — Wind-blown snow mound
+- [x] Iceberg — `07-rocks-terrain/iceberg.glb` — Large iceberg for arctic waters
+- [x] Icicle cluster — `07-rocks-terrain/icicle-cluster.glb` — Hanging icicles for cliffs and eaves
+- [x] Snow drift — `07-rocks-terrain/snow-drift.glb` — Wind-blown snow mound
 
 ### Sand, soil and craters
 
-- [ ] Sand dune — `07-rocks-terrain/sand-dune.glb` — Dune mound for desert terrain
+- [x] Sand dune — `07-rocks-terrain/sand-dune.glb` — Dune mound for desert terrain
 - [ ] Dirt mound — `07-rocks-terrain/dirt-mound.glb` — Excavated dirt pile
 - [ ] Mud mound — `07-rocks-terrain/mud-mound.glb` — Wet mud heap for trenches
 - [x] Crater small — `07-rocks-terrain/crater-small.glb` — Small impact crater for terrain scars
