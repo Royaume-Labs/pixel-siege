@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2807,
-  "completed": 130,
+  "completed": 131,
   "categories": [
     {
       "code": "01",
@@ -15,7 +15,7 @@
       "code": "02",
       "name": "BUILDINGS — RESIDENTIAL & CIVIC",
       "directory": "02-buildings-residential-civic",
-      "done": 48,
+      "done": 49,
       "total": 51
     },
     {
@@ -1611,7 +1611,7 @@
       "category": "BUILDINGS — RESIDENTIAL & CIVIC",
       "categoryCode": "02",
       "subcategory": "Civic and commercial",
-      "status": "todo",
+      "status": "done",
       "model": "02-buildings-residential-civic/train-station-building.glb",
       "source": "02-buildings-residential-civic/sources/train-station-building.bbmodel",
       "preview": "previews/02-buildings-residential-civic/train-station-building.png",
