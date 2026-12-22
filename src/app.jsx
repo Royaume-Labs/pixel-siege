@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { attachExploreControls } from './explore-controls.js'
 import { Game } from './game/core/game.js'
 
 export function App() {
@@ -25,8 +26,12 @@ export function App() {
     // rendered scene and the player character are live. Replace with the
     // menu screen task when it lands.
     game.startRun()
+    const detachControls = import.meta.env.DEV
+      ? attachExploreControls(game, canvas)
+      : null
 
     return () => {
+      detachControls?.()
       window.removeEventListener('resize', handleResize)
       game.dispose()
     }
