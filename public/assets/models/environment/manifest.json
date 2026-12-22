@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 750,
+  "completed": 754,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 137,
+      "done": 141,
       "total": 154
     },
     {
@@ -9108,7 +9108,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/parking-space-line-tile.glb",
       "source": "11-infrastructure/sources/parking-space-line-tile.bbmodel",
       "preview": "previews/11-infrastructure/parking-space-line-tile.png",
@@ -9120,7 +9120,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/border-fence-segment.glb",
       "source": "11-infrastructure/sources/border-fence-segment.bbmodel",
       "preview": "previews/11-infrastructure/border-fence-segment.png",
@@ -9132,7 +9132,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/watch-road-gate.glb",
       "source": "11-infrastructure/sources/watch-road-gate.bbmodel",
       "preview": "previews/11-infrastructure/watch-road-gate.png",
@@ -9144,7 +9144,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/cattle-grid.glb",
       "source": "11-infrastructure/sources/cattle-grid.bbmodel",
       "preview": "previews/11-infrastructure/cattle-grid.png",

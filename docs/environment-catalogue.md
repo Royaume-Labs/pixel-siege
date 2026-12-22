@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 137  | 154   | 89.0%    |
+| 11. INFRASTRUCTURE                              | 141  | 154   | 91.6%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -986,10 +986,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Parking ticket machine — `11-infrastructure/parking-ticket-machine.glb` — pay station
 - [x] Parking garage ramp — `11-infrastructure/parking-garage-ramp.glb` — multi-level car park ramp
 - [x] Parking garage pillar — `11-infrastructure/parking-garage-pillar.glb` — concrete column with number
-- [ ] Parking space line tile — `11-infrastructure/parking-space-line-tile.glb` — painted bays
-- [ ] Border fence segment — `11-infrastructure/border-fence-segment.glb` — tall security fence
-- [ ] Watch road gate — `11-infrastructure/watch-road-gate.glb` — rural gate
-- [ ] Cattle grid — `11-infrastructure/cattle-grid.glb` — road grate for livestock
+- [x] Parking space line tile — `11-infrastructure/parking-space-line-tile.glb` — painted bays
+- [x] Border fence segment — `11-infrastructure/border-fence-segment.glb` — tall security fence
+- [x] Watch road gate — `11-infrastructure/watch-road-gate.glb` — rural gate
+- [x] Cattle grid — `11-infrastructure/cattle-grid.glb` — road grate for livestock
 - [ ] Stone wall segment — `11-infrastructure/stone-wall-segment.glb` — dry-stone field wall
 - [ ] Hedge wall fence — `11-infrastructure/hedge-wall-fence.glb` — mixed hedge and wire
 - [ ] Electric fence post — `11-infrastructure/electric-fence-post.glb` — farm fence post
