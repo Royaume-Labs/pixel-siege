@@ -46,7 +46,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 07. ROCKS & TERRAIN FEATURES                    | 39   | 39    | 100.0%   |
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
-| 10. VEHICLES — CIVILIAN                         | 72   | 154   | 46.8%    |
+| 10. VEHICLES — CIVILIAN                         | 76   | 154   | 49.4%    |
 | 11. INFRASTRUCTURE                              | 3    | 154   | 1.9%     |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
@@ -748,10 +748,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] SWAT truck — `10-vehicles-civilian/swat-truck.glb` — tactical armoured truck (no weapons)
 - [x] Sheriff SUV — `10-vehicles-civilian/sheriff-suv.glb` — rural patrol vehicle
 - [x] Ambulance van — `10-vehicles-civilian/ambulance-van.glb` — small medical transport
-- [ ] Paramedic bike — `10-vehicles-civilian/paramedic-bike.glb` — fast response bicycle
-- [ ] Fire engine ladder truck — `10-vehicles-civilian/fire-engine-ladder-truck.glb` — aerial ladder fire truck
-- [ ] Fire rescue van — `10-vehicles-civilian/fire-rescue-van.glb` — small rescue vehicle
-- [ ] Airport fire truck — `10-vehicles-civilian/airport-fire-truck.glb` — large crash tender
+- [x] Paramedic bike — `10-vehicles-civilian/paramedic-bike.glb` — fast response bicycle
+- [x] Fire engine ladder truck — `10-vehicles-civilian/fire-engine-ladder-truck.glb` — aerial ladder fire truck
+- [x] Fire rescue van — `10-vehicles-civilian/fire-rescue-van.glb` — small rescue vehicle
+- [x] Airport fire truck — `10-vehicles-civilian/airport-fire-truck.glb` — large crash tender
 - [ ] Courier van — `10-vehicles-civilian/courier-van.glb` — parcel delivery van
 - [ ] Mail truck — `10-vehicles-civilian/mail-truck.glb` — postal delivery van
 - [ ] Limousine — `10-vehicles-civilian/limousine.glb` — stretch limousine

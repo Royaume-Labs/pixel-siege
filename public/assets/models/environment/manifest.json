@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 534,
+  "completed": 538,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 72,
+      "done": 76,
       "total": 154
     },
     {
@@ -6456,7 +6456,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/paramedic-bike.glb",
       "source": "10-vehicles-civilian/sources/paramedic-bike.bbmodel",
       "preview": "previews/10-vehicles-civilian/paramedic-bike.png",
@@ -6468,7 +6468,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/fire-engine-ladder-truck.glb",
       "source": "10-vehicles-civilian/sources/fire-engine-ladder-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/fire-engine-ladder-truck.png",
@@ -6480,7 +6480,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/fire-rescue-van.glb",
       "source": "10-vehicles-civilian/sources/fire-rescue-van.bbmodel",
       "preview": "previews/10-vehicles-civilian/fire-rescue-van.png",
@@ -6492,7 +6492,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/airport-fire-truck.glb",
       "source": "10-vehicles-civilian/sources/airport-fire-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/airport-fire-truck.png",
