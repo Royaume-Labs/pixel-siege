@@ -3,6 +3,14 @@ import { readFileSync } from 'node:fs'
 
 const WEAPONS = [
   {
+    slug: 'belt-fed-machine-gun',
+    receiver: 'receiver_body',
+    glb: 'public/assets/models/weapons/belt-fed-machine-gun.glb',
+    glbClips: ['fp_fire', 'tp_fire'],
+    sourceClips: ['fire'],
+    scale: 0.05,
+  },
+  {
     slug: 'assault-rifle',
     receiver: 'receiver_upper',
     glb: 'public/assets/models/weapons/assault-rifle.glb',

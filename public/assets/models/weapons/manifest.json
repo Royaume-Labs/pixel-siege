@@ -401,12 +401,12 @@
       "slug": "belt-fed-machine-gun",
       "section": "E",
       "role": "Belt-fed machine gun with a long ammo belt and a long reload",
-      "status": "todo",
+      "status": "in-progress",
       "model": "public/assets/models/weapons/belt-fed-machine-gun.glb",
       "source": "public/assets/models/weapons/sources/belt-fed-machine-gun.bbmodel",
       "textures": "public/assets/textures/weapons/belt-fed-machine-gun/belt-fed-machine-gun.png",
       "preview": "public/assets/models/weapons/previews/belt-fed-machine-gun.png",
-      "pullRequest": "—",
+      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
