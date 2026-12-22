@@ -2,13 +2,13 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 770,
-  "completed": 44,
+  "completed": 45,
   "categories": [
     {
       "code": "01",
       "name": "MODULAR ARCHITECTURE",
       "directory": "01-modular-architecture",
-      "done": 41,
+      "done": 42,
       "total": 66
     },
     {
@@ -630,7 +630,7 @@
       "category": "MODULAR ARCHITECTURE",
       "categoryCode": "01",
       "subcategory": "Roofs and ceilings",
-      "status": "todo",
+      "status": "done",
       "model": "01-modular-architecture/suspended-ceiling-tile.glb",
       "source": "01-modular-architecture/sources/suspended-ceiling-tile.bbmodel",
       "preview": "previews/01-modular-architecture/suspended-ceiling-tile.png",
