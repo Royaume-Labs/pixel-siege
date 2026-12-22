@@ -3,6 +3,14 @@ import { readFileSync } from 'node:fs'
 
 const WEAPONS = [
   {
+    slug: 'banana-launcher',
+    receiver: 'receiver_body',
+    glb: 'public/assets/models/weapons/banana-launcher.glb',
+    glbClips: ['fp_fire', 'tp_fire'],
+    sourceClips: ['fire'],
+    scale: 0.05,
+  },
+  {
     slug: 'heavy-assault-rifle',
     receiver: 'receiver_body',
     glb: 'public/assets/models/weapons/heavy-assault-rifle.glb',
