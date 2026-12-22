@@ -70,6 +70,7 @@
         "burst_selector_detent_1",
         "burst_selector_detent_2",
         "burst_selector_detent_3",
+        "casing_shell",
         "charging_handle_arm",
         "charging_handle_knob",
         "dust_cover_rib_1",
@@ -148,15 +149,15 @@
       "roughness": 0.36
     },
     "polymer": {
-      "metallic": 0.0,
+      "metallic": 0,
       "roughness": 0.84
     },
     "rubber": {
-      "metallic": 0.0,
+      "metallic": 0,
       "roughness": 0.94
     },
     "emissive": {
-      "metallic": 0.0,
+      "metallic": 0,
       "roughness": 0.4,
       "emissive": [0.78, 0.42, 0.08]
     }

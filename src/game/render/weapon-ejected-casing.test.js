@@ -187,6 +187,14 @@ const WEAPONS = [
     scale: 0.05,
   },
   {
+    slug: 'burst-rifle',
+    receiver: 'receiver_body',
+    glb: 'public/assets/models/weapons/burst-rifle.glb',
+    glbClips: ['fp_fire', 'tp_fire'],
+    sourceClips: ['fire'],
+    scale: 0.05,
+  },
+  {
     slug: 'explosive-grenade-launcher',
     receiver: 'receiver_body',
     glb: 'public/assets/models/weapons/explosive-grenade-launcher.glb',
