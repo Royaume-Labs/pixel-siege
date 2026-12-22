@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 762,
+  "completed": 766,
   "categories": [
     {
       "code": "01",
@@ -78,7 +78,7 @@
       "code": "11",
       "name": "INFRASTRUCTURE",
       "directory": "11-infrastructure",
-      "done": 149,
+      "done": 153,
       "total": 154
     },
     {
@@ -9252,7 +9252,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/airport-jet-bridge.glb",
       "source": "11-infrastructure/sources/airport-jet-bridge.bbmodel",
       "preview": "previews/11-infrastructure/airport-jet-bridge.png",
@@ -9264,7 +9264,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/windsock.glb",
       "source": "11-infrastructure/sources/windsock.bbmodel",
       "preview": "previews/11-infrastructure/windsock.png",
@@ -9276,7 +9276,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/heliport-platform.glb",
       "source": "11-infrastructure/sources/heliport-platform.bbmodel",
       "preview": "previews/11-infrastructure/heliport-platform.png",
@@ -9288,7 +9288,7 @@
       "category": "INFRASTRUCTURE",
       "categoryCode": "11",
       "subcategory": "Infrastructure (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "11-infrastructure/harbour-quay-wall.glb",
       "source": "11-infrastructure/sources/harbour-quay-wall.bbmodel",
       "preview": "previews/11-infrastructure/harbour-quay-wall.png",

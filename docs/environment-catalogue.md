@@ -47,7 +47,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 08. ANIMALS & BIRDS                             | 43   | 43    | 100.0%   |
 | 09. VEHICLES — MILITARY                         | 28   | 28    | 100.0%   |
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
-| 11. INFRASTRUCTURE                              | 149  | 154   | 96.8%    |
+| 11. INFRASTRUCTURE                              | 153  | 154   | 99.4%    |
 | 12. STREET FURNITURE & SIGNAGE                  | 0    | 97    | 0.0%     |
 | 13. FURNITURE                                   | 9    | 211   | 4.3%     |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
@@ -998,10 +998,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Runway edge light — `11-infrastructure/runway-edge-light.glb` — ground light
 - [x] Runway threshold marking — `11-infrastructure/runway-threshold-marking.glb` — painted strip
 - [x] Airport apron tile — `11-infrastructure/airport-apron-tile.glb` — parking area
-- [ ] Airport jet bridge — `11-infrastructure/airport-jet-bridge.glb` — passenger boarding bridge
-- [ ] Windsock — `11-infrastructure/windsock.glb` — wind direction indicator
-- [ ] Heliport platform — `11-infrastructure/heliport-platform.glb` — rooftop landing pad
-- [ ] Harbour quay wall — `11-infrastructure/harbour-quay-wall.glb` — port side wall
+- [x] Airport jet bridge — `11-infrastructure/airport-jet-bridge.glb` — passenger boarding bridge
+- [x] Windsock — `11-infrastructure/windsock.glb` — wind direction indicator
+- [x] Heliport platform — `11-infrastructure/heliport-platform.glb` — rooftop landing pad
+- [x] Harbour quay wall — `11-infrastructure/harbour-quay-wall.glb` — port side wall
 - [ ] Container stack — `11-infrastructure/container-stack.glb` — stacked shipping containers
 
 ## 12. STREET FURNITURE & SIGNAGE
