@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 574,
+  "completed": 578,
   "categories": [
     {
       "code": "01",
@@ -71,7 +71,7 @@
       "code": "10",
       "name": "VEHICLES — CIVILIAN",
       "directory": "10-vehicles-civilian",
-      "done": 112,
+      "done": 116,
       "total": 154
     },
     {
@@ -6936,7 +6936,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/airport-catering-truck.glb",
       "source": "10-vehicles-civilian/sources/airport-catering-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/airport-catering-truck.png",
@@ -6948,7 +6948,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/airport-fuel-truck.glb",
       "source": "10-vehicles-civilian/sources/airport-fuel-truck.bbmodel",
       "preview": "previews/10-vehicles-civilian/airport-fuel-truck.png",
@@ -6960,7 +6960,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/passenger-airliner.glb",
       "source": "10-vehicles-civilian/sources/passenger-airliner.bbmodel",
       "preview": "previews/10-vehicles-civilian/passenger-airliner.png",
@@ -6972,7 +6972,7 @@
       "category": "VEHICLES — CIVILIAN",
       "categoryCode": "10",
       "subcategory": "Civilian vehicles (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "10-vehicles-civilian/regional-turboprop.glb",
       "source": "10-vehicles-civilian/sources/regional-turboprop.bbmodel",
       "preview": "previews/10-vehicles-civilian/regional-turboprop.png",
