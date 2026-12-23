@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2810,
+  "completed": 2814,
   "categories": [
     {
       "code": "01",
@@ -239,7 +239,7 @@
       "code": "36",
       "name": "VEHICLE WRECKS & ABANDONED ZONES",
       "directory": "36-vehicle-wrecks-abandoned",
-      "done": 2,
+      "done": 6,
       "total": 37
     },
     {
@@ -33984,7 +33984,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Abandoned vehicles",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/abandoned-delivery-van.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/abandoned-delivery-van.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/abandoned-delivery-van.png",
@@ -33996,7 +33996,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Abandoned vehicles",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/abandoned-cargo-truck.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/abandoned-cargo-truck.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/abandoned-cargo-truck.png",
@@ -34008,7 +34008,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Abandoned vehicles",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/abandoned-semi-trailer.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/abandoned-semi-trailer.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/abandoned-semi-trailer.png",
@@ -34020,7 +34020,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Abandoned vehicles",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/abandoned-coach.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/abandoned-coach.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/abandoned-coach.png",

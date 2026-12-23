@@ -70,7 +70,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 92   | 92    | 100.0%   |
-| 36. VEHICLE WRECKS & ABANDONED ZONES            | 2    | 37    | 5.4%     |
+| 36. VEHICLE WRECKS & ABANDONED ZONES            | 6    | 37    | 16.2%    |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
 
@@ -3894,10 +3894,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Abandoned rusted sedan — `36-vehicle-wrecks-abandoned/abandoned-rusted-sedan.glb` — rusted sedan left on flat tyres for abandoned zones
 - [x] Abandoned stripped pickup — `36-vehicle-wrecks-abandoned/abandoned-stripped-pickup.glb` — pickup missing wheels and panels for wasteland yards
-- [ ] Abandoned delivery van — `36-vehicle-wrecks-abandoned/abandoned-delivery-van.glb` — forgotten van with open rear doors for derelict streets
-- [ ] Abandoned cargo truck — `36-vehicle-wrecks-abandoned/abandoned-cargo-truck.glb` — dusty freight truck left on a deserted road
-- [ ] Abandoned semi trailer — `36-vehicle-wrecks-abandoned/abandoned-semi-trailer.glb` — detached trailer left behind for truck graveyards
-- [ ] Abandoned coach — `36-vehicle-wrecks-abandoned/abandoned-coach.glb` — empty coach with broken windows for deserted highways
+- [x] Abandoned delivery van — `36-vehicle-wrecks-abandoned/abandoned-delivery-van.glb` — forgotten van with open rear doors for derelict streets
+- [x] Abandoned cargo truck — `36-vehicle-wrecks-abandoned/abandoned-cargo-truck.glb` — dusty freight truck left on a deserted road
+- [x] Abandoned semi trailer — `36-vehicle-wrecks-abandoned/abandoned-semi-trailer.glb` — detached trailer left behind for truck graveyards
+- [x] Abandoned coach — `36-vehicle-wrecks-abandoned/abandoned-coach.glb` — empty coach with broken windows for deserted highways
 - [ ] Abandoned car on blocks — `36-vehicle-wrecks-abandoned/abandoned-car-on-blocks.glb` — wheelless car resting on blocks for derelict lots
 - [ ] Overgrown car wreck — `36-vehicle-wrecks-abandoned/overgrown-car-wreck.glb` — car swallowed by weeds for long-abandoned areas
 
