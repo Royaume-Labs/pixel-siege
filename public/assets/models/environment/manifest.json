@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2246,
+  "completed": 2250,
   "categories": [
     {
       "code": "01",
@@ -190,7 +190,7 @@
       "code": "29",
       "name": "CONSTRUCTION SITE",
       "directory": "29-construction-site",
-      "done": 33,
+      "done": 37,
       "total": 56
     },
     {
@@ -27216,7 +27216,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Site circulation and barriers",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-temporary-stairs.glb",
       "source": "29-construction-site/sources/construction-temporary-stairs.bbmodel",
       "preview": "previews/29-construction-site/construction-temporary-stairs.png",
@@ -27228,7 +27228,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Site circulation and barriers",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-barrier-red-white.glb",
       "source": "29-construction-site/sources/construction-barrier-red-white.bbmodel",
       "preview": "previews/29-construction-site/construction-barrier-red-white.png",
@@ -27240,7 +27240,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Trenching and excavation",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-trench-plate.glb",
       "source": "29-construction-site/sources/construction-trench-plate.bbmodel",
       "preview": "previews/29-construction-site/construction-trench-plate.png",
@@ -27252,7 +27252,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Trenching and excavation",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-trench-box.glb",
       "source": "29-construction-site/sources/construction-trench-box.bbmodel",
       "preview": "previews/29-construction-site/construction-trench-box.png",

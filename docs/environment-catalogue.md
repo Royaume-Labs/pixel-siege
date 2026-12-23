@@ -63,7 +63,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
-| 29. CONSTRUCTION SITE                           | 33   | 56    | 58.9%    |
+| 29. CONSTRUCTION SITE                           | 37   | 56    | 66.1%    |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
@@ -2986,13 +2986,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Site circulation and barriers
 
-- [ ] Construction temporary stairs — `29-construction-site/construction-temporary-stairs.glb` — site stairs
-- [ ] Construction barrier red-white — `29-construction-site/construction-barrier-red-white.glb` — road barrier
+- [x] Construction temporary stairs — `29-construction-site/construction-temporary-stairs.glb` — site stairs
+- [x] Construction barrier red-white — `29-construction-site/construction-barrier-red-white.glb` — road barrier
 
 ### Trenching and excavation
 
-- [ ] Construction trench plate — `29-construction-site/construction-trench-plate.glb` — steel cover
-- [ ] Construction trench box — `29-construction-site/construction-trench-box.glb` — trench support
+- [x] Construction trench plate — `29-construction-site/construction-trench-plate.glb` — steel cover
+- [x] Construction trench box — `29-construction-site/construction-trench-box.glb` — trench support
 - [ ] Construction pit excavation tile — `29-construction-site/construction-pit-excavation-tile.glb` — open pit
 
 ### Heavy site machinery
