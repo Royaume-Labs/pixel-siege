@@ -43,6 +43,8 @@ Shared responsibilities stay in `Actor`: hit validation, hit-point clamping, the
 `Player extends Actor`. Additional responsibilities:
 
 - player-owned resources and state: shield, dash, jump / super-jump / slam state, invulnerability and damage timers;
+- the `PlayerMovement` component (`components/player/player-movement.js`) for movement state and its transitions (grounded, jump chain, dash timers, super-jump boost, speed multiplier, walk cycle);
+- `position.y` is the height of the feet (alias `feetY`); yaw/pitch follow the legacy convention (forward = `(-sin yaw, -cos yaw)`);
 - `weaponry` component: weapon inventory, current weapon, ammo, reload and fire timers, mods affecting the player;
 - view state (first/third person, aim, recoil, zoom timers) as values read by camera and render systems;
 - the rules the player alone has: weapon upgrade/merge on pickup, mod applications, chest interaction, pickup collection.
