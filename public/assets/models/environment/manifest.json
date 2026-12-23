@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1370,
+  "completed": 1374,
   "categories": [
     {
       "code": "01",
@@ -120,7 +120,7 @@
       "code": "17",
       "name": "ENVIRONMENT PROPS & CLUTTER",
       "directory": "17-environment-props",
-      "done": 4,
+      "done": 8,
       "total": 39
     },
     {
@@ -16656,7 +16656,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Containers and storage",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/cardboard-box-stack.glb",
       "source": "17-environment-props/sources/cardboard-box-stack.bbmodel",
       "preview": "previews/17-environment-props/cardboard-box-stack.png",
@@ -16668,7 +16668,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Containers and storage",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/wooden-barrel.glb",
       "source": "17-environment-props/sources/wooden-barrel.bbmodel",
       "preview": "previews/17-environment-props/wooden-barrel.png",
@@ -16680,7 +16680,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Containers and storage",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/metal-barrel.glb",
       "source": "17-environment-props/sources/metal-barrel.bbmodel",
       "preview": "previews/17-environment-props/metal-barrel.png",
@@ -16692,7 +16692,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Containers and storage",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/rusted-barrel.glb",
       "source": "17-environment-props/sources/rusted-barrel.bbmodel",
       "preview": "previews/17-environment-props/rusted-barrel.png",
