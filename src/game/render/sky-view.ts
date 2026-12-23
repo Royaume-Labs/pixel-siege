@@ -188,7 +188,7 @@ export class SkyView {
       (0.25 + day * 1.7) * (1 - sky.cloud * 0.55) + flash
     target.hemisphereLight.color.copy(horizon.value).lerp(top.value, 0.4)
     target.hemisphereLight.groundColor.set(0x4a4438)
-    target.hemisphereLight.intensity = 0.45 + day * 0.75 + flash
+    target.hemisphereLight.intensity = 0.7 + day * 0.6 + flash
 
     this.dome.position.copy(camera.position)
     this.dome.scale.setScalar(camera.far * 0.5)

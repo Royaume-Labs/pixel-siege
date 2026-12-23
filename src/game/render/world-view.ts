@@ -345,7 +345,7 @@ export class WorldView {
   }[] = []
 
   private disposed = false
-  private lattice: THREE.Material | null = null
+  private readonly field: { material: THREE.Material; opacity: number }[] = []
 
   constructor(world: ViewWorld, assets?: ViewAssets) {
     const { layout, theme } = world
@@ -550,7 +550,7 @@ export class WorldView {
         }),
       )
       this.group.add(new THREE.Mesh(field, material))
-      if (options.wireframe) this.lattice = material
+      this.field.push({ material, opacity: options.opacity })
     }
 
     if (layout.sea !== null) {
@@ -662,9 +662,14 @@ export class WorldView {
     }
   }
 
-  /** The force field glows less at night, so the stars stay visible. */
-  dim(night: number): void {
-    if (this.lattice) this.lattice.opacity = 0.22 - night * 0.17
+  /**
+   * The force field is plain by day and barely there once it gets dark.
+   * @param dark 0 in full daylight, 1 at night.
+   */
+  dim(dark: number): void {
+    for (const { material, opacity } of this.field) {
+      material.opacity = opacity * (1 - 0.94 * dark)
+    }
   }
 
   dispose(): void {

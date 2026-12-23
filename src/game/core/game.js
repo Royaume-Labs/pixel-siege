@@ -481,7 +481,8 @@ export class Game {
       : null
     const night = Math.min(1, Math.max(0, 0.6 - sky.sun * 3))
     this.lightsView.update(night, position, muzzle, dt)
-    this.worldView?.dim(night)
+    // Fades sooner than the lamps light up: thin lines glare on a dim sky.
+    this.worldView?.dim(Math.min(1, Math.max(0, 1 - sky.sun * 2)))
   }
 
   #teardownRun() {
