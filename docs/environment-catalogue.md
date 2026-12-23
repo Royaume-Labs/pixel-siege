@@ -63,7 +63,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
-| 29. CONSTRUCTION SITE                           | 1    | 56    | 1.8%     |
+| 29. CONSTRUCTION SITE                           | 5    | 56    | 8.9%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
@@ -2927,13 +2927,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Site fencing and hoarding
 
 - [x] Construction fence panel — `29-construction-site/construction-fence-panel.glb` — temporary fence
-- [ ] Construction fence gate — `29-construction-site/construction-fence-gate.glb` — site gate
-- [ ] Construction hoarding — `29-construction-site/construction-hoarding.glb` — plywood wall
+- [x] Construction fence gate — `29-construction-site/construction-fence-gate.glb` — site gate
+- [x] Construction hoarding — `29-construction-site/construction-hoarding.glb` — plywood wall
 
 ### Site cabins and storage
 
-- [ ] Construction site office cabin — `29-construction-site/construction-site-office-cabin.glb` — site cabin
-- [ ] Construction site toilet cabin — `29-construction-site/construction-site-toilet-cabin.glb` — portable toilet
+- [x] Construction site office cabin — `29-construction-site/construction-site-office-cabin.glb` — site cabin
+- [x] Construction site toilet cabin — `29-construction-site/construction-site-toilet-cabin.glb` — portable toilet
 - [ ] Construction site container — `29-construction-site/construction-site-container.glb` — storage
 
 ### Cranes and hoists

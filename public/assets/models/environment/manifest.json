@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2214,
+  "completed": 2218,
   "categories": [
     {
       "code": "01",
@@ -190,7 +190,7 @@
       "code": "29",
       "name": "CONSTRUCTION SITE",
       "directory": "29-construction-site",
-      "done": 1,
+      "done": 5,
       "total": 56
     },
     {
@@ -26832,7 +26832,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Site fencing and hoarding",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-fence-gate.glb",
       "source": "29-construction-site/sources/construction-fence-gate.bbmodel",
       "preview": "previews/29-construction-site/construction-fence-gate.png",
@@ -26844,7 +26844,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Site fencing and hoarding",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-hoarding.glb",
       "source": "29-construction-site/sources/construction-hoarding.bbmodel",
       "preview": "previews/29-construction-site/construction-hoarding.png",
@@ -26856,7 +26856,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Site cabins and storage",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-site-office-cabin.glb",
       "source": "29-construction-site/sources/construction-site-office-cabin.bbmodel",
       "preview": "previews/29-construction-site/construction-site-office-cabin.png",
@@ -26868,7 +26868,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Site cabins and storage",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-site-toilet-cabin.glb",
       "source": "29-construction-site/sources/construction-site-toilet-cabin.bbmodel",
       "preview": "previews/29-construction-site/construction-site-toilet-cabin.png",
