@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 20   | 135   | 14.8%    |
+| 14. INDUSTRIAL EQUIPMENT                        | 24   | 135   | 17.8%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1385,10 +1385,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Diesel generator — `14-industrial-equipment/diesel-generator.glb` — Skid-mounted diesel generator set
 - [x] Air compressor — `14-industrial-equipment/air-compressor.glb` — Industrial air compressor unit
 - [x] Boiler — `14-industrial-equipment/boiler.glb` — Industrial boiler unit
-- [ ] Furnace — `14-industrial-equipment/furnace.glb` — Industrial furnace unit
-- [ ] Power transformer — `14-industrial-equipment/power-transformer.glb` — Large oil-filled power transformer
-- [ ] Electrical cabinet — `14-industrial-equipment/electrical-cabinet.glb` — Floor electrical distribution cabinet
-- [ ] Switchgear box — `14-industrial-equipment/switchgear-box.glb` — Industrial switchgear unit
+- [x] Furnace — `14-industrial-equipment/furnace.glb` — Industrial furnace unit
+- [x] Power transformer — `14-industrial-equipment/power-transformer.glb` — Large oil-filled power transformer
+- [x] Electrical cabinet — `14-industrial-equipment/electrical-cabinet.glb` — Floor electrical distribution cabinet
+- [x] Switchgear box — `14-industrial-equipment/switchgear-box.glb` — Industrial switchgear unit
 - [ ] Control panel — `14-industrial-equipment/control-panel.glb` — Machine control panel console
 - [ ] Cable reel — `14-industrial-equipment/cable-reel.glb` — Large wooden cable reel
 - [ ] Cable tray segment — `14-industrial-equipment/cable-tray-segment.glb` — Overhead cable tray segment

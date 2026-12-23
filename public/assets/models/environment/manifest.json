@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1086,
+  "completed": 1090,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 20,
+      "done": 24,
       "total": 135
     },
     {
@@ -13248,7 +13248,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Power and heat",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/furnace.glb",
       "source": "14-industrial-equipment/sources/furnace.bbmodel",
       "preview": "previews/14-industrial-equipment/furnace.png",
@@ -13260,7 +13260,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Power and heat",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/power-transformer.glb",
       "source": "14-industrial-equipment/sources/power-transformer.bbmodel",
       "preview": "previews/14-industrial-equipment/power-transformer.png",
@@ -13272,7 +13272,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Power and heat",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/electrical-cabinet.glb",
       "source": "14-industrial-equipment/sources/electrical-cabinet.bbmodel",
       "preview": "previews/14-industrial-equipment/electrical-cabinet.png",
@@ -13284,7 +13284,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Power and heat",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/switchgear-box.glb",
       "source": "14-industrial-equipment/sources/switchgear-box.bbmodel",
       "preview": "previews/14-industrial-equipment/switchgear-box.png",
