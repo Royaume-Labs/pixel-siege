@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2878,
+  "completed": 2882,
   "categories": [
     {
       "code": "01",
@@ -253,7 +253,7 @@
       "code": "38",
       "name": "NIGHTLIFE & STRIP CLUBS",
       "directory": "38-nightlife-strip-clubs",
-      "done": 7,
+      "done": 11,
       "total": 16
     }
   ],
@@ -34800,7 +34800,7 @@
       "category": "NIGHTLIFE & STRIP CLUBS",
       "categoryCode": "38",
       "subcategory": "Interior",
-      "status": "todo",
+      "status": "done",
       "model": "38-nightlife-strip-clubs/strip-club-runway-stage.glb",
       "source": "38-nightlife-strip-clubs/sources/strip-club-runway-stage.bbmodel",
       "preview": "previews/38-nightlife-strip-clubs/strip-club-runway-stage.png",
@@ -34812,7 +34812,7 @@
       "category": "NIGHTLIFE & STRIP CLUBS",
       "categoryCode": "38",
       "subcategory": "Interior",
-      "status": "todo",
+      "status": "done",
       "model": "38-nightlife-strip-clubs/strip-club-bar-counter.glb",
       "source": "38-nightlife-strip-clubs/sources/strip-club-bar-counter.bbmodel",
       "preview": "previews/38-nightlife-strip-clubs/strip-club-bar-counter.png",
@@ -34824,7 +34824,7 @@
       "category": "NIGHTLIFE & STRIP CLUBS",
       "categoryCode": "38",
       "subcategory": "Interior",
-      "status": "todo",
+      "status": "done",
       "model": "38-nightlife-strip-clubs/strip-club-vip-booth.glb",
       "source": "38-nightlife-strip-clubs/sources/strip-club-vip-booth.bbmodel",
       "preview": "previews/38-nightlife-strip-clubs/strip-club-vip-booth.png",
@@ -34836,7 +34836,7 @@
       "category": "NIGHTLIFE & STRIP CLUBS",
       "categoryCode": "38",
       "subcategory": "Interior",
-      "status": "todo",
+      "status": "done",
       "model": "38-nightlife-strip-clubs/strip-club-private-room-shell.glb",
       "source": "38-nightlife-strip-clubs/sources/strip-club-private-room-shell.bbmodel",
       "preview": "previews/38-nightlife-strip-clubs/strip-club-private-room-shell.png",

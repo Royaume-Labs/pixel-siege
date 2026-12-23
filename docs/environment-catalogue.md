@@ -72,7 +72,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 92   | 92    | 100.0%   |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 37   | 37    | 100.0%   |
 | 37. CRIME SCENES & FORENSICS                    | 26   | 26    | 100.0%   |
-| 38. NIGHTLIFE & STRIP CLUBS                     | 7    | 16    | 43.8%    |
+| 38. NIGHTLIFE & STRIP CLUBS                     | 11   | 16    | 68.8%    |
 
 ## Production notes
 
@@ -3993,10 +3993,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Interior
 
 - [x] Strip club pole stage — `38-nightlife-strip-clubs/strip-club-pole-stage.glb` — raised stage with a dance pole
-- [ ] Strip club runway stage — `38-nightlife-strip-clubs/strip-club-runway-stage.glb` — long catwalk stage with two poles
-- [ ] Strip club bar counter — `38-nightlife-strip-clubs/strip-club-bar-counter.glb` — back-lit bar for the club floor
-- [ ] Strip club VIP booth — `38-nightlife-strip-clubs/strip-club-vip-booth.glb` — curved sofa booth with low table
-- [ ] Strip club private room shell — `38-nightlife-strip-clubs/strip-club-private-room-shell.glb` — small curtained room shell
+- [x] Strip club runway stage — `38-nightlife-strip-clubs/strip-club-runway-stage.glb` — long catwalk stage with two poles
+- [x] Strip club bar counter — `38-nightlife-strip-clubs/strip-club-bar-counter.glb` — back-lit bar for the club floor
+- [x] Strip club VIP booth — `38-nightlife-strip-clubs/strip-club-vip-booth.glb` — curved sofa booth with low table
+- [x] Strip club private room shell — `38-nightlife-strip-clubs/strip-club-private-room-shell.glb` — small curtained room shell
 - [ ] Strip club DJ booth — `38-nightlife-strip-clubs/strip-club-dj-booth.glb` — raised booth with decks
 - [ ] Strip club stage curtain — `38-nightlife-strip-clubs/strip-club-stage-curtain.glb` — heavy curtain backing the stage
 - [ ] Strip club light rig — `38-nightlife-strip-clubs/strip-club-light-rig.glb` — coloured spot truss above the stage
