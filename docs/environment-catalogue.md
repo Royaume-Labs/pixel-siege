@@ -52,7 +52,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
 | 15. MILITARY PROPS                              | 125  | 125   | 100.0%   |
-| 16. DESTRUCTION & DEBRIS                        | 32   | 40    | 80.0%    |
+| 16. DESTRUCTION & DEBRIS                        | 36   | 40    | 90.0%    |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
 | 21. MILITARY BASE & COMPOUND                    | 0    | 84    | 0.0%     |
@@ -1688,10 +1688,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Broken door — `16-destruction-debris/broken-door.glb` — Loose door hanging from hinges
 - [x] Broken window frame — `16-destruction-debris/broken-window-frame.glb` — Window frame with shattered glass
 - [x] Broken fence segment — `16-destruction-debris/broken-fence-segment.glb` — Leaning damaged fence panel
-- [ ] Broken streetlight — `16-destruction-debris/broken-streetlight.glb` — Bent street lamp with broken head
-- [ ] Bent road sign — `16-destruction-debris/bent-road-sign.glb` — Wrecked and twisted road sign
-- [ ] Shattered glass pile — `16-destruction-debris/shattered-glass-pile.glb` — Heap of broken window glass
-- [ ] Collapsed pipe segment — `16-destruction-debris/collapsed-pipe-segment.glb` — Bent broken industrial pipe
+- [x] Broken streetlight — `16-destruction-debris/broken-streetlight.glb` — Bent street lamp with broken head
+- [x] Bent road sign — `16-destruction-debris/bent-road-sign.glb` — Wrecked and twisted road sign
+- [x] Shattered glass pile — `16-destruction-debris/shattered-glass-pile.glb` — Heap of broken window glass
+- [x] Collapsed pipe segment — `16-destruction-debris/collapsed-pipe-segment.glb` — Bent broken industrial pipe
 - [ ] Plank debris pile — `16-destruction-debris/plank-debris-pile.glb` — Scattered broken planks
 - [ ] Scrap metal pile — `16-destruction-debris/scrap-metal-pile.glb` — Heap of twisted scrap metal
 - [ ] Concrete slab debris — `16-destruction-debris/concrete-slab-debris.glb` — Broken floor slab pieces
