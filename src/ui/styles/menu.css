@@ -1,0 +1,40 @@
+.menu-screen__controls {
+  margin: calc(12 * var(--ui-unit)) 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.6;
+}
+
+.menu-screen__control {
+  display: inline-block;
+  margin-right: calc(14 * var(--ui-unit));
+}
+
+.menu-screen__seed {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(8 * var(--ui-unit));
+}
+
+.menu-screen__seed .ui-field {
+  flex: 1;
+}
+
+.menu-screen__seed .ui-field__input {
+  text-transform: uppercase;
+}
+
+.menu-screen__seed .ui-button {
+  /* Lines up with the input, which casts a 4 unit shadow. */
+  margin-bottom: calc(5 * var(--ui-unit));
+}
+
+.menu-screen__play {
+  width: 100%;
+}
+
+.menu-screen__scores {
+  margin: calc(14 * var(--ui-unit)) 0 0;
+  text-align: center;
+  color: var(--color-hud-muted);
+}
