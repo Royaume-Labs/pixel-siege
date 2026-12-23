@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2198,
+  "completed": 2202,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 110,
+      "done": 114,
       "total": 125
     },
     {
@@ -26640,7 +26640,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Taxi rank and parking",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/parking-lot-attendant-booth.glb",
       "source": "28-transport-hubs/sources/parking-lot-attendant-booth.bbmodel",
       "preview": "previews/28-transport-hubs/parking-lot-attendant-booth.png",
@@ -26652,7 +26652,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Cable car and funicular",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/cable-car-station.glb",
       "source": "28-transport-hubs/sources/cable-car-station.bbmodel",
       "preview": "previews/28-transport-hubs/cable-car-station.png",
@@ -26664,7 +26664,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Cable car and funicular",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/cable-car-pylon.glb",
       "source": "28-transport-hubs/sources/cable-car-pylon.bbmodel",
       "preview": "previews/28-transport-hubs/cable-car-pylon.png",
@@ -26676,7 +26676,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Cable car and funicular",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/cable-car-cabin-small.glb",
       "source": "28-transport-hubs/sources/cable-car-cabin-small.bbmodel",
       "preview": "previews/28-transport-hubs/cable-car-cabin-small.png",
