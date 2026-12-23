@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1418,
+  "completed": 1422,
   "categories": [
     {
       "code": "01",
@@ -127,7 +127,7 @@
       "code": "18",
       "name": "WATER & COASTAL OBJECTS",
       "directory": "18-water-coastal",
-      "done": 13,
+      "done": 17,
       "total": 25
     },
     {
@@ -17232,7 +17232,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Waterfront fittings",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/anchor.glb",
       "source": "18-water-coastal/sources/anchor.bbmodel",
       "preview": "previews/18-water-coastal/anchor.png",
@@ -17244,7 +17244,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Waterfront fittings",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/breakwater-rock.glb",
       "source": "18-water-coastal/sources/breakwater-rock.bbmodel",
       "preview": "previews/18-water-coastal/breakwater-rock.png",
@@ -17256,7 +17256,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Waterfront fittings",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/sea-wall-segment.glb",
       "source": "18-water-coastal/sources/sea-wall-segment.bbmodel",
       "preview": "previews/18-water-coastal/sea-wall-segment.png",
@@ -17268,7 +17268,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Waterfront fittings",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/lifebuoy.glb",
       "source": "18-water-coastal/sources/lifebuoy.bbmodel",
       "preview": "previews/18-water-coastal/lifebuoy.png",
