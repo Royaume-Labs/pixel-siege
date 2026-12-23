@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2230,
+  "completed": 2234,
   "categories": [
     {
       "code": "01",
@@ -190,7 +190,7 @@
       "code": "29",
       "name": "CONSTRUCTION SITE",
       "directory": "29-construction-site",
-      "done": 17,
+      "done": 21,
       "total": 56
     },
     {
@@ -27024,7 +27024,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Concrete work",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-concrete-pump.glb",
       "source": "29-construction-site/sources/construction-concrete-pump.bbmodel",
       "preview": "previews/29-construction-site/construction-concrete-pump.png",
@@ -27036,7 +27036,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Concrete work",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-concrete-mixer-small.glb",
       "source": "29-construction-site/sources/construction-concrete-mixer-small.bbmodel",
       "preview": "previews/29-construction-site/construction-concrete-mixer-small.png",
@@ -27048,7 +27048,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Concrete work",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-wheelbarrow-filled.glb",
       "source": "29-construction-site/sources/construction-wheelbarrow-filled.bbmodel",
       "preview": "previews/29-construction-site/construction-wheelbarrow-filled.png",
@@ -27060,7 +27060,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Materials and supplies",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-sand-heap.glb",
       "source": "29-construction-site/sources/construction-sand-heap.bbmodel",
       "preview": "previews/29-construction-site/construction-sand-heap.png",

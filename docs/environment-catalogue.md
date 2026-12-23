@@ -63,7 +63,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
-| 29. CONSTRUCTION SITE                           | 17   | 56    | 30.4%    |
+| 29. CONSTRUCTION SITE                           | 21   | 56    | 37.5%    |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
@@ -2958,13 +2958,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Concrete work
 
-- [ ] Construction concrete pump — `29-construction-site/construction-concrete-pump.glb` — pump truck
-- [ ] Construction concrete mixer small — `29-construction-site/construction-concrete-mixer-small.glb` — drum mixer
-- [ ] Construction wheelbarrow filled — `29-construction-site/construction-wheelbarrow-filled.glb` — barrow with mix
+- [x] Construction concrete pump — `29-construction-site/construction-concrete-pump.glb` — pump truck
+- [x] Construction concrete mixer small — `29-construction-site/construction-concrete-mixer-small.glb` — drum mixer
+- [x] Construction wheelbarrow filled — `29-construction-site/construction-wheelbarrow-filled.glb` — barrow with mix
 
 ### Materials and supplies
 
-- [ ] Construction sand heap — `29-construction-site/construction-sand-heap.glb` — sand pile
+- [x] Construction sand heap — `29-construction-site/construction-sand-heap.glb` — sand pile
 - [ ] Construction brick pallet — `29-construction-site/construction-brick-pallet.glb` — stacked bricks
 - [ ] Construction cement bag stack — `29-construction-site/construction-cement-bag-stack.glb` — bags
 - [ ] Construction paint cans — `29-construction-site/construction-paint-cans.glb` — paint bucket group
