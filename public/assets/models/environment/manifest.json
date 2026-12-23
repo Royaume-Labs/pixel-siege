@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1334,
+  "completed": 1338,
   "categories": [
     {
       "code": "01",
@@ -113,7 +113,7 @@
       "code": "16",
       "name": "DESTRUCTION & DEBRIS",
       "directory": "16-destruction-debris",
-      "done": 8,
+      "done": 12,
       "total": 40
     },
     {
@@ -16224,7 +16224,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Structural damage",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/bombed-building-corner.glb",
       "source": "16-destruction-debris/sources/bombed-building-corner.bbmodel",
       "preview": "previews/16-destruction-debris/bombed-building-corner.png",
@@ -16236,7 +16236,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Structural damage",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/damaged-roof-section.glb",
       "source": "16-destruction-debris/sources/damaged-roof-section.bbmodel",
       "preview": "previews/16-destruction-debris/damaged-roof-section.png",
@@ -16248,7 +16248,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Structural damage",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/collapsed-roof.glb",
       "source": "16-destruction-debris/sources/collapsed-roof.bbmodel",
       "preview": "previews/16-destruction-debris/collapsed-roof.png",
@@ -16260,7 +16260,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Structural damage",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/collapsed-bridge-span.glb",
       "source": "16-destruction-debris/sources/collapsed-bridge-span.bbmodel",
       "preview": "previews/16-destruction-debris/collapsed-bridge-span.png",

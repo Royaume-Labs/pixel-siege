@@ -52,7 +52,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
 | 15. MILITARY PROPS                              | 125  | 125   | 100.0%   |
-| 16. DESTRUCTION & DEBRIS                        | 8    | 40    | 20.0%    |
+| 16. DESTRUCTION & DEBRIS                        | 12   | 40    | 30.0%    |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
 | 21. MILITARY BASE & COMPOUND                    | 0    | 84    | 0.0%     |
@@ -1658,10 +1658,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Ruined apartment shell — `16-destruction-debris/ruined-apartment-shell.glb` — Partially collapsed apartment block section
 - [x] Ruined factory shell — `16-destruction-debris/ruined-factory-shell.glb` — Destroyed factory hall skeleton
 - [x] Ruined bunker shell — `16-destruction-debris/ruined-bunker-shell.glb` — Breached concrete bunker ruin
-- [ ] Bombed building corner — `16-destruction-debris/bombed-building-corner.glb` — Blown building corner piece
-- [ ] Damaged roof section — `16-destruction-debris/damaged-roof-section.glb` — Roof section with missing panels
-- [ ] Collapsed roof — `16-destruction-debris/collapsed-roof.glb` — Fallen roof structure with beams
-- [ ] Collapsed bridge span — `16-destruction-debris/collapsed-bridge-span.glb` — Broken bridge deck segment in water
+- [x] Bombed building corner — `16-destruction-debris/bombed-building-corner.glb` — Blown building corner piece
+- [x] Damaged roof section — `16-destruction-debris/damaged-roof-section.glb` — Roof section with missing panels
+- [x] Collapsed roof — `16-destruction-debris/collapsed-roof.glb` — Fallen roof structure with beams
+- [x] Collapsed bridge span — `16-destruction-debris/collapsed-bridge-span.glb` — Broken bridge deck segment in water
 - [ ] Broken wall with rebar — `16-destruction-debris/broken-wall-with-rebar.glb` — Broken concrete wall showing rebar
 - [ ] Twisted steel beam — `16-destruction-debris/twisted-steel-beam.glb` — Bent girders for wrecked structures
 - [ ] Ruined stairway — `16-destruction-debris/ruined-stairway.glb` — Broken staircase fragment
