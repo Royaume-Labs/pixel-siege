@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2786,
+  "completed": 2790,
   "categories": [
     {
       "code": "01",
@@ -232,7 +232,7 @@
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 70,
+      "done": 74,
       "total": 92
     },
     {
@@ -33696,7 +33696,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Craft workshops",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/watch-shop.glb",
       "source": "35-industrial-military-extras/sources/watch-shop.bbmodel",
       "preview": "previews/35-industrial-military-extras/watch-shop.png",
@@ -33708,7 +33708,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Print and communications workshops",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/print-shop-old.glb",
       "source": "35-industrial-military-extras/sources/print-shop-old.bbmodel",
       "preview": "previews/35-industrial-military-extras/print-shop-old.png",
@@ -33720,7 +33720,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Print and communications workshops",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/printing-press.glb",
       "source": "35-industrial-military-extras/sources/printing-press.bbmodel",
       "preview": "previews/35-industrial-military-extras/printing-press.png",
@@ -33732,7 +33732,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Print and communications workshops",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/newspaper-office.glb",
       "source": "35-industrial-military-extras/sources/newspaper-office.bbmodel",
       "preview": "previews/35-industrial-military-extras/newspaper-office.png",
