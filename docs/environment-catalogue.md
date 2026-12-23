@@ -68,7 +68,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 90   | 112   | 80.4%    |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 94   | 112   | 83.9%    |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3726,10 +3726,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Pier arcade — `34-urban-life-gta-style-locations/pier-arcade.glb` — boardwalk arcade building with storefronts for seaside piers
 - [x] Boardwalk tile — `34-urban-life-gta-style-locations/boardwalk-tile.glb` — wooden plank tile for boardwalk walkways
 - [x] Boardwalk stand — `34-urban-life-gta-style-locations/boardwalk-stand.glb` — snack stand kiosk along a boardwalk
-- [ ] Boardwalk railing — `34-urban-life-gta-style-locations/boardwalk-railing.glb` — wooden boardwalk railing along the promenade
-- [ ] Beach hut — `34-urban-life-gta-style-locations/beach-hut.glb` — small wooden beach hut for sandy beach scenes
-- [ ] Beach shower — `34-urban-life-gta-style-locations/beach-shower.glb` — outdoor beach shower post for shower stations
-- [ ] Beach volleyball net — `34-urban-life-gta-style-locations/beach-volleyball-net.glb` — volleyball net on sand for beach sports
+- [x] Boardwalk railing — `34-urban-life-gta-style-locations/boardwalk-railing.glb` — wooden boardwalk railing along the promenade
+- [x] Beach hut — `34-urban-life-gta-style-locations/beach-hut.glb` — small wooden beach hut for sandy beach scenes
+- [x] Beach shower — `34-urban-life-gta-style-locations/beach-shower.glb` — outdoor beach shower post for shower stations
+- [x] Beach volleyball net — `34-urban-life-gta-style-locations/beach-volleyball-net.glb` — volleyball net on sand for beach sports
 - [ ] Beach lifeguard station — `34-urban-life-gta-style-locations/beach-lifeguard-station.glb` — lifeguard tower on a beach
 - [ ] Beach flag — `34-urban-life-gta-style-locations/beach-flag.glb` — warning flag on a pole for beach safety zones
 - [ ] Surf board rack — `34-urban-life-gta-style-locations/surf-board-rack.glb` — rack holding surfboards on a beach or pier

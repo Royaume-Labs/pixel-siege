@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2694,
+  "completed": 2698,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 90,
+      "done": 94,
       "total": 112
     },
     {
@@ -32592,7 +32592,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Boardwalk and beach",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/boardwalk-railing.glb",
       "source": "34-urban-life-gta-style-locations/sources/boardwalk-railing.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/boardwalk-railing.png",
@@ -32604,7 +32604,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Boardwalk and beach",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/beach-hut.glb",
       "source": "34-urban-life-gta-style-locations/sources/beach-hut.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/beach-hut.png",
@@ -32616,7 +32616,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Boardwalk and beach",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/beach-shower.glb",
       "source": "34-urban-life-gta-style-locations/sources/beach-shower.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/beach-shower.png",
@@ -32628,7 +32628,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Boardwalk and beach",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/beach-volleyball-net.glb",
       "source": "34-urban-life-gta-style-locations/sources/beach-volleyball-net.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/beach-volleyball-net.png",
