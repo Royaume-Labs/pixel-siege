@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2882,
+  "completed": 2886,
   "categories": [
     {
       "code": "01",
@@ -253,7 +253,7 @@
       "code": "38",
       "name": "NIGHTLIFE & STRIP CLUBS",
       "directory": "38-nightlife-strip-clubs",
-      "done": 11,
+      "done": 15,
       "total": 16
     }
   ],
@@ -34848,7 +34848,7 @@
       "category": "NIGHTLIFE & STRIP CLUBS",
       "categoryCode": "38",
       "subcategory": "Interior",
-      "status": "todo",
+      "status": "done",
       "model": "38-nightlife-strip-clubs/strip-club-dj-booth.glb",
       "source": "38-nightlife-strip-clubs/sources/strip-club-dj-booth.bbmodel",
       "preview": "previews/38-nightlife-strip-clubs/strip-club-dj-booth.png",
@@ -34860,7 +34860,7 @@
       "category": "NIGHTLIFE & STRIP CLUBS",
       "categoryCode": "38",
       "subcategory": "Interior",
-      "status": "todo",
+      "status": "done",
       "model": "38-nightlife-strip-clubs/strip-club-stage-curtain.glb",
       "source": "38-nightlife-strip-clubs/sources/strip-club-stage-curtain.bbmodel",
       "preview": "previews/38-nightlife-strip-clubs/strip-club-stage-curtain.png",
@@ -34872,7 +34872,7 @@
       "category": "NIGHTLIFE & STRIP CLUBS",
       "categoryCode": "38",
       "subcategory": "Interior",
-      "status": "todo",
+      "status": "done",
       "model": "38-nightlife-strip-clubs/strip-club-light-rig.glb",
       "source": "38-nightlife-strip-clubs/sources/strip-club-light-rig.bbmodel",
       "preview": "previews/38-nightlife-strip-clubs/strip-club-light-rig.png",
@@ -34884,7 +34884,7 @@
       "category": "NIGHTLIFE & STRIP CLUBS",
       "categoryCode": "38",
       "subcategory": "Interior",
-      "status": "todo",
+      "status": "done",
       "model": "38-nightlife-strip-clubs/strip-club-tip-bucket.glb",
       "source": "38-nightlife-strip-clubs/sources/strip-club-tip-bucket.bbmodel",
       "preview": "previews/38-nightlife-strip-clubs/strip-club-tip-bucket.png",
