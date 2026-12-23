@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1306,
+  "completed": 1310,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 105,
+      "done": 109,
       "total": 125
     },
     {
@@ -15888,7 +15888,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/blast-wall-corner.glb",
       "source": "15-military-props/sources/blast-wall-corner.bbmodel",
       "preview": "previews/15-military-props/blast-wall-corner.png",
@@ -15900,7 +15900,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/hesco-corner.glb",
       "source": "15-military-props/sources/hesco-corner.bbmodel",
       "preview": "previews/15-military-props/hesco-corner.png",
@@ -15912,7 +15912,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/razor-wire-gate.glb",
       "source": "15-military-props/sources/razor-wire-gate.bbmodel",
       "preview": "previews/15-military-props/razor-wire-gate.png",
@@ -15924,7 +15924,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/prisoner-holding-cage.glb",
       "source": "15-military-props/sources/prisoner-holding-cage.bbmodel",
       "preview": "previews/15-military-props/prisoner-holding-cage.png",

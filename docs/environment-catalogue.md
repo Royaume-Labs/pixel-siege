@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 105  | 125   | 84.0%    |
+| 15. MILITARY PROPS                              | 109  | 125   | 87.2%    |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1625,10 +1625,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Command trench bunker — `15-military-props/command-trench-bunker.glb` — covered trench
 - [x] Underground bunker hatch — `15-military-props/underground-bunker-hatch.glb` — round hatch
 - [x] Missile silo door — `15-military-props/missile-silo-door.glb` — large silo lid (empty)
-- [ ] Blast wall corner — `15-military-props/blast-wall-corner.glb` — corner blast wall
-- [ ] HESCO corner — `15-military-props/hesco-corner.glb` — corner barrier
-- [ ] Razor wire gate — `15-military-props/razor-wire-gate.glb` — gated wire
-- [ ] Prisoner holding cage — `15-military-props/prisoner-holding-cage.glb` — field cage
+- [x] Blast wall corner — `15-military-props/blast-wall-corner.glb` — corner blast wall
+- [x] HESCO corner — `15-military-props/hesco-corner.glb` — corner barrier
+- [x] Razor wire gate — `15-military-props/razor-wire-gate.glb` — gated wire
+- [x] Prisoner holding cage — `15-military-props/prisoner-holding-cage.glb` — field cage
 - [ ] Military signpost — `15-military-props/military-signpost.glb` — base signpost
 - [ ] Unit insignia board — `15-military-props/unit-insignia-board.glb` — base entrance board
 - [ ] Military ID gate scanner — `15-military-props/military-id-gate-scanner.glb` — access terminal
