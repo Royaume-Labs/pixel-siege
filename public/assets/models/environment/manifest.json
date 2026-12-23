@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1470,
+  "completed": 1474,
   "categories": [
     {
       "code": "01",
@@ -134,7 +134,7 @@
       "code": "21",
       "name": "MILITARY BASE & COMPOUND",
       "directory": "21-military-base-compound",
-      "done": 40,
+      "done": 44,
       "total": 84
     },
     {
@@ -17856,7 +17856,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-antenna-farm.glb",
       "source": "21-military-base-compound/sources/base-antenna-farm.bbmodel",
       "preview": "previews/21-military-base-compound/base-antenna-farm.png",
@@ -17868,7 +17868,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-missile-defence-launcher-bay.glb",
       "source": "21-military-base-compound/sources/base-missile-defence-launcher-bay.bbmodel",
       "preview": "previews/21-military-base-compound/base-missile-defence-launcher-bay.png",
@@ -17880,7 +17880,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-anti-air-emplacement-base.glb",
       "source": "21-military-base-compound/sources/base-anti-air-emplacement-base.bbmodel",
       "preview": "previews/21-military-base-compound/base-anti-air-emplacement-base.png",
@@ -17892,7 +17892,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Underground bunkers and tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/underground-command-bunker-shell.glb",
       "source": "21-military-base-compound/sources/underground-command-bunker-shell.bbmodel",
       "preview": "previews/21-military-base-compound/underground-command-bunker-shell.png",

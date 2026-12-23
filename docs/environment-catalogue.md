@@ -55,7 +55,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
-| 21. MILITARY BASE & COMPOUND                    | 40   | 84    | 47.6%    |
+| 21. MILITARY BASE & COMPOUND                    | 44   | 84    | 52.4%    |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
@@ -1830,13 +1830,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Base airstrip tile — `21-military-base-compound/base-airstrip-tile.glb` — gravel runway
 - [x] Base hangar small — `21-military-base-compound/base-hangar-small.glb` — single hangar
 - [x] Base radar dome — `21-military-base-compound/base-radar-dome.glb` — radar sphere
-- [ ] Base antenna farm — `21-military-base-compound/base-antenna-farm.glb` — cluster of masts
-- [ ] Base missile defence launcher bay — `21-military-base-compound/base-missile-defence-launcher-bay.glb` — empty launch rail
-- [ ] Base anti-air emplacement base — `21-military-base-compound/base-anti-air-emplacement-base.glb` — empty sandbag ring
+- [x] Base antenna farm — `21-military-base-compound/base-antenna-farm.glb` — cluster of masts
+- [x] Base missile defence launcher bay — `21-military-base-compound/base-missile-defence-launcher-bay.glb` — empty launch rail
+- [x] Base anti-air emplacement base — `21-military-base-compound/base-anti-air-emplacement-base.glb` — empty sandbag ring
 
 ### Underground bunkers and tunnels
 
-- [ ] Underground command bunker shell — `21-military-base-compound/underground-command-bunker-shell.glb` — deep bunker room
+- [x] Underground command bunker shell — `21-military-base-compound/underground-command-bunker-shell.glb` — deep bunker room
 - [ ] Underground bunker corridor — `21-military-base-compound/underground-bunker-corridor.glb` — long bunker passage
 - [ ] Underground bunker junction — `21-military-base-compound/underground-bunker-junction.glb` — corridor crossing
 - [ ] Underground bunker stair — `21-military-base-compound/underground-bunker-stair.glb` — spiral stair
