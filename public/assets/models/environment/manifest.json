@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1386,
+  "completed": 1390,
   "categories": [
     {
       "code": "01",
@@ -120,7 +120,7 @@
       "code": "17",
       "name": "ENVIRONMENT PROPS & CLUTTER",
       "directory": "17-environment-props",
-      "done": 20,
+      "done": 24,
       "total": 39
     },
     {
@@ -16848,7 +16848,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Waste and recycling",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/tire-stack.glb",
       "source": "17-environment-props/sources/tire-stack.bbmodel",
       "preview": "previews/17-environment-props/tire-stack.png",
@@ -16860,7 +16860,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Waste and recycling",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/newspaper-stack.glb",
       "source": "17-environment-props/sources/newspaper-stack.bbmodel",
       "preview": "previews/17-environment-props/newspaper-stack.png",
@@ -16872,7 +16872,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Roadside and garden clutter",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/traffic-cone.glb",
       "source": "17-environment-props/sources/traffic-cone.bbmodel",
       "preview": "previews/17-environment-props/traffic-cone.png",
@@ -16884,7 +16884,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Roadside and garden clutter",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/road-barrel.glb",
       "source": "17-environment-props/sources/road-barrel.bbmodel",
       "preview": "previews/17-environment-props/road-barrel.png",

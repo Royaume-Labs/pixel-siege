@@ -53,7 +53,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
 | 15. MILITARY PROPS                              | 125  | 125   | 100.0%   |
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
-| 17. ENVIRONMENT PROPS & CLUTTER                 | 20   | 39    | 51.3%    |
+| 17. ENVIRONMENT PROPS & CLUTTER                 | 24   | 39    | 61.5%    |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
 | 21. MILITARY BASE & COMPOUND                    | 0    | 84    | 0.0%     |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
@@ -1724,13 +1724,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Wheelie bin — `17-environment-props/wheelie-bin.glb` — Household wheeled bin
 - [x] Skip container — `17-environment-props/skip-container.glb` — Metal builders' skip container
 - [x] Tire — `17-environment-props/tire.glb` — Loose vehicle tire
-- [ ] Tire stack — `17-environment-props/tire-stack.glb` — Stack of vehicle tires
-- [ ] Newspaper stack — `17-environment-props/newspaper-stack.glb` — Stack of bundled newspapers
+- [x] Tire stack — `17-environment-props/tire-stack.glb` — Stack of vehicle tires
+- [x] Newspaper stack — `17-environment-props/newspaper-stack.glb` — Stack of bundled newspapers
 
 ### Roadside and garden clutter
 
-- [ ] Traffic cone — `17-environment-props/traffic-cone.glb` — Plastic traffic cone
-- [ ] Road barrel — `17-environment-props/road-barrel.glb` — Striped plastic road barrel
+- [x] Traffic cone — `17-environment-props/traffic-cone.glb` — Plastic traffic cone
+- [x] Road barrel — `17-environment-props/road-barrel.glb` — Striped plastic road barrel
 - [ ] Wheelbarrow — `17-environment-props/wheelbarrow.glb` — Construction wheelbarrow
 - [ ] Bucket — `17-environment-props/bucket.glb` — Galvanised metal bucket
 - [ ] Ceramic pot — `17-environment-props/ceramic-pot.glb` — Empty ceramic plant pot
