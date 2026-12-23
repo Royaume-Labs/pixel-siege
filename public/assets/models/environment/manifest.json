@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1110,
+  "completed": 1114,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 44,
+      "done": 48,
       "total": 135
     },
     {
@@ -13536,7 +13536,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Production and handling",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/bulk-bag.glb",
       "source": "14-industrial-equipment/sources/bulk-bag.bbmodel",
       "preview": "previews/14-industrial-equipment/bulk-bag.png",
@@ -13548,7 +13548,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Production and handling",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/oil-pumpjack.glb",
       "source": "14-industrial-equipment/sources/oil-pumpjack.bbmodel",
       "preview": "previews/14-industrial-equipment/oil-pumpjack.png",
@@ -13560,7 +13560,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/hydraulic-press-large.glb",
       "source": "14-industrial-equipment/sources/hydraulic-press-large.bbmodel",
       "preview": "previews/14-industrial-equipment/hydraulic-press-large.png",
@@ -13572,7 +13572,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/cnc-machine.glb",
       "source": "14-industrial-equipment/sources/cnc-machine.bbmodel",
       "preview": "previews/14-industrial-equipment/cnc-machine.png",

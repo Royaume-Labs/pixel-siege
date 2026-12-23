@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 44   | 135   | 32.6%    |
+| 14. INDUSTRIAL EQUIPMENT                        | 48   | 135   | 35.6%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1412,13 +1412,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Scaffolding segment — `14-industrial-equipment/scaffolding-segment.glb` — Steel scaffolding frame segment
 - [x] Shipping container — `14-industrial-equipment/shipping-container.glb` — Closed standard shipping container
 - [x] Open shipping container — `14-industrial-equipment/open-shipping-container.glb` — Shipping container with open doors
-- [ ] Bulk bag — `14-industrial-equipment/bulk-bag.glb` — Large woven bulk material bag
-- [ ] Oil pumpjack — `14-industrial-equipment/oil-pumpjack.glb` — Nodding-donkey oil well pumpjack
+- [x] Bulk bag — `14-industrial-equipment/bulk-bag.glb` — Large woven bulk material bag
+- [x] Oil pumpjack — `14-industrial-equipment/oil-pumpjack.glb` — Nodding-donkey oil well pumpjack
 
 ### Industrial machinery and plant (extension)
 
-- [ ] Hydraulic press large — `14-industrial-equipment/hydraulic-press-large.glb` — factory press
-- [ ] CNC machine — `14-industrial-equipment/cnc-machine.glb` — computer-controlled mill
+- [x] Hydraulic press large — `14-industrial-equipment/hydraulic-press-large.glb` — factory press
+- [x] CNC machine — `14-industrial-equipment/cnc-machine.glb` — computer-controlled mill
 - [ ] Industrial robot arm — `14-industrial-equipment/industrial-robot-arm.glb` — assembly arm
 - [ ] Drill press — `14-industrial-equipment/drill-press.glb` — floor drill
 - [ ] Band saw — `14-industrial-equipment/band-saw.glb` — workshop saw
