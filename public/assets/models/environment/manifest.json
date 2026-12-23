@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2622,
+  "completed": 2626,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 18,
+      "done": 22,
       "total": 112
     },
     {
@@ -31728,7 +31728,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/kebab-shop-building.glb",
       "source": "34-urban-life-gta-style-locations/sources/kebab-shop-building.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/kebab-shop-building.png",
@@ -31740,7 +31740,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/donut-shop-building.glb",
       "source": "34-urban-life-gta-style-locations/sources/donut-shop-building.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/donut-shop-building.png",
@@ -31752,7 +31752,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/chinese-restaurant-building.glb",
       "source": "34-urban-life-gta-style-locations/sources/chinese-restaurant-building.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/chinese-restaurant-building.png",
@@ -31764,7 +31764,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/gas-station-convenience.glb",
       "source": "34-urban-life-gta-style-locations/sources/gas-station-convenience.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/gas-station-convenience.png",

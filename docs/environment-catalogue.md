@@ -68,7 +68,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 18   | 112   | 16.1%    |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 22   | 112   | 19.6%    |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3630,10 +3630,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Pizza shop building — `34-urban-life-gta-style-locations/pizza-shop-building.glb` — neighbourhood pizza place storefront for street blocks
 - [x] Burger joint building — `34-urban-life-gta-style-locations/burger-joint-building.glb` — fast-food burger place for commercial strips
 - [x] Taco truck — `34-urban-life-gta-style-locations/taco-truck.glb` — food truck serving tacos at street corners and events
-- [ ] Kebab shop building — `34-urban-life-gta-style-locations/kebab-shop-building.glb` — late-night kebab shop storefront for urban streets
-- [ ] Donut shop building — `34-urban-life-gta-style-locations/donut-shop-building.glb` — donut shop storefront for roadside and town scenes
-- [ ] Chinese restaurant building — `34-urban-life-gta-style-locations/chinese-restaurant-building.glb` — Chinese takeaway restaurant storefront for high streets
-- [ ] Gas station convenience — `34-urban-life-gta-style-locations/gas-station-convenience.glb` — convenience store with pump island for roadside stops
+- [x] Kebab shop building — `34-urban-life-gta-style-locations/kebab-shop-building.glb` — late-night kebab shop storefront for urban streets
+- [x] Donut shop building — `34-urban-life-gta-style-locations/donut-shop-building.glb` — donut shop storefront for roadside and town scenes
+- [x] Chinese restaurant building — `34-urban-life-gta-style-locations/chinese-restaurant-building.glb` — Chinese takeaway restaurant storefront for high streets
+- [x] Gas station convenience — `34-urban-life-gta-style-locations/gas-station-convenience.glb` — convenience store with pump island for roadside stops
 
 ### Motels and trailer parks
 
