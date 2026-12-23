@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 86   | 123   | 69.9%    |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 90   | 123   | 73.2%    |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2499,10 +2499,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Theatre
 
-- [ ] Theatre stage — `26-restaurant-hotel-entertainment/theatre-stage.glb` — stage shell
-- [ ] Theatre curtain — `26-restaurant-hotel-entertainment/theatre-curtain.glb` — heavy stage curtain
-- [ ] Theatre seat row — `26-restaurant-hotel-entertainment/theatre-seat-row.glb` — stalls seating
-- [ ] Theatre balcony — `26-restaurant-hotel-entertainment/theatre-balcony.glb` — box seats
+- [x] Theatre stage — `26-restaurant-hotel-entertainment/theatre-stage.glb` — stage shell
+- [x] Theatre curtain — `26-restaurant-hotel-entertainment/theatre-curtain.glb` — heavy stage curtain
+- [x] Theatre seat row — `26-restaurant-hotel-entertainment/theatre-seat-row.glb` — stalls seating
+- [x] Theatre balcony — `26-restaurant-hotel-entertainment/theatre-balcony.glb` — box seats
 - [ ] Theatre prop rack — `26-restaurant-hotel-entertainment/theatre-prop-rack.glb` — backstage rack
 - [ ] Opera house building — `26-restaurant-hotel-entertainment/opera-house-building.glb` — opera facade
 

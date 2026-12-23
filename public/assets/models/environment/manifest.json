@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1946,
+  "completed": 1950,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 86,
+      "done": 90,
       "total": 123
     },
     {
@@ -23568,7 +23568,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Theatre",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/theatre-stage.glb",
       "source": "26-restaurant-hotel-entertainment/sources/theatre-stage.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/theatre-stage.png",
@@ -23580,7 +23580,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Theatre",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/theatre-curtain.glb",
       "source": "26-restaurant-hotel-entertainment/sources/theatre-curtain.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/theatre-curtain.png",
@@ -23592,7 +23592,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Theatre",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/theatre-seat-row.glb",
       "source": "26-restaurant-hotel-entertainment/sources/theatre-seat-row.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/theatre-seat-row.png",
@@ -23604,7 +23604,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Theatre",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/theatre-balcony.glb",
       "source": "26-restaurant-hotel-entertainment/sources/theatre-balcony.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/theatre-balcony.png",
