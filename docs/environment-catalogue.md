@@ -56,7 +56,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
-| 22. PHARMACEUTICAL & LABORATORY                 | 64   | 82    | 78.0%    |
+| 22. PHARMACEUTICAL & LABORATORY                 | 68   | 82    | 82.9%    |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
@@ -1958,10 +1958,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Biosafety, quarantine and hazmat
 
 - [x] Biosafety lab shell — `22-pharmaceutical-laboratory/biosafety-lab-shell.glb` — BSL room
-- [ ] Quarantine airlock — `22-pharmaceutical-laboratory/quarantine-airlock.glb` — sealed entry
-- [ ] Quarantine corridor — `22-pharmaceutical-laboratory/quarantine-corridor.glb` — decontamination hall
-- [ ] Hazmat suit rack — `22-pharmaceutical-laboratory/hazmat-suit-rack.glb` — rack of suits
-- [ ] Hazmat shower — `22-pharmaceutical-laboratory/hazmat-shower.glb` — decon shower
+- [x] Quarantine airlock — `22-pharmaceutical-laboratory/quarantine-airlock.glb` — sealed entry
+- [x] Quarantine corridor — `22-pharmaceutical-laboratory/quarantine-corridor.glb` — decontamination hall
+- [x] Hazmat suit rack — `22-pharmaceutical-laboratory/hazmat-suit-rack.glb` — rack of suits
+- [x] Hazmat shower — `22-pharmaceutical-laboratory/hazmat-shower.glb` — decon shower
 - [ ] Hazmat tent — `22-pharmaceutical-laboratory/hazmat-tent.glb` — temporary lab
 
 ### Research and laboratories
