@@ -59,7 +59,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
-| 25. RETAIL & COMMERCIAL                         | 26   | 104   | 25.0%    |
+| 25. RETAIL & COMMERCIAL                         | 30   | 104   | 28.8%    |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
@@ -2268,10 +2268,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Clothing and footwear
 
 - [x] Clothing store rack — `25-retail-commercial/clothing-store-rack.glb` — hanging rack
-- [ ] Clothing store table — `25-retail-commercial/clothing-store-table.glb` — folded display
-- [ ] Mannequin — `25-retail-commercial/mannequin.glb` — shop mannequin (non-character display)
-- [ ] Fitting room — `25-retail-commercial/fitting-room.glb` — changing booth
-- [ ] Shoe store shelf — `25-retail-commercial/shoe-store-shelf.glb` — wall shelf
+- [x] Clothing store table — `25-retail-commercial/clothing-store-table.glb` — folded display
+- [x] Mannequin — `25-retail-commercial/mannequin.glb` — shop mannequin (non-character display)
+- [x] Fitting room — `25-retail-commercial/fitting-room.glb` — changing booth
+- [x] Shoe store shelf — `25-retail-commercial/shoe-store-shelf.glb` — wall shelf
 - [ ] Shoe store bench — `25-retail-commercial/shoe-store-bench.glb` — fitting bench
 
 ### Electronics, books and toys

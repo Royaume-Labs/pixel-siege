@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1786,
+  "completed": 1790,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 26,
+      "done": 30,
       "total": 104
     },
     {
@@ -21648,7 +21648,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Clothing and footwear",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/clothing-store-table.glb",
       "source": "25-retail-commercial/sources/clothing-store-table.bbmodel",
       "preview": "previews/25-retail-commercial/clothing-store-table.png",
@@ -21660,7 +21660,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Clothing and footwear",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/mannequin.glb",
       "source": "25-retail-commercial/sources/mannequin.bbmodel",
       "preview": "previews/25-retail-commercial/mannequin.png",
@@ -21672,7 +21672,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Clothing and footwear",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/fitting-room.glb",
       "source": "25-retail-commercial/sources/fitting-room.bbmodel",
       "preview": "previews/25-retail-commercial/fitting-room.png",
@@ -21684,7 +21684,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Clothing and footwear",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/shoe-store-shelf.glb",
       "source": "25-retail-commercial/sources/shoe-store-shelf.bbmodel",
       "preview": "previews/25-retail-commercial/shoe-store-shelf.png",
