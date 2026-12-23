@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2774,
+  "completed": 2778,
   "categories": [
     {
       "code": "01",
@@ -232,7 +232,7 @@
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 58,
+      "done": 62,
       "total": 92
     },
     {
@@ -33552,7 +33552,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Craft workshops",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/candle-workshop.glb",
       "source": "35-industrial-military-extras/sources/candle-workshop.bbmodel",
       "preview": "previews/35-industrial-military-extras/candle-workshop.png",
@@ -33564,7 +33564,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Craft workshops",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/pottery-workshop.glb",
       "source": "35-industrial-military-extras/sources/pottery-workshop.bbmodel",
       "preview": "previews/35-industrial-military-extras/pottery-workshop.png",
@@ -33576,7 +33576,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Craft workshops",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/pottery-wheel.glb",
       "source": "35-industrial-military-extras/sources/pottery-wheel.bbmodel",
       "preview": "previews/35-industrial-military-extras/pottery-wheel.png",
@@ -33588,7 +33588,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Craft workshops",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/pottery-kiln.glb",
       "source": "35-industrial-military-extras/sources/pottery-kiln.bbmodel",
       "preview": "previews/35-industrial-military-extras/pottery-kiln.png",

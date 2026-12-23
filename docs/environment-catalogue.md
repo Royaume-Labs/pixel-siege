@@ -69,7 +69,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
-| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 58   | 92    | 63.0%    |
+| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 62   | 92    | 67.4%    |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
@@ -3838,10 +3838,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Craft workshops
 
-- [ ] Candle workshop — `35-industrial-military-extras/candle-workshop.glb` — small candle making workshop for craft quarters
-- [ ] Pottery workshop — `35-industrial-military-extras/pottery-workshop.glb` — pottery kiln shed for craft scenes
-- [ ] Pottery wheel — `35-industrial-military-extras/pottery-wheel.glb` — potter wheel for pottery workshop interiors
-- [ ] Pottery kiln — `35-industrial-military-extras/pottery-kiln.glb` — pottery kiln for ceramics workshops
+- [x] Candle workshop — `35-industrial-military-extras/candle-workshop.glb` — small candle making workshop for craft quarters
+- [x] Pottery workshop — `35-industrial-military-extras/pottery-workshop.glb` — pottery kiln shed for craft scenes
+- [x] Pottery wheel — `35-industrial-military-extras/pottery-wheel.glb` — potter wheel for pottery workshop interiors
+- [x] Pottery kiln — `35-industrial-military-extras/pottery-kiln.glb` — pottery kiln for ceramics workshops
 - [ ] Glassblowing furnace — `35-industrial-military-extras/glassblowing-furnace.glb` — glassblowing furnace for glass craft workshops
 - [ ] Blacksmith workshop — `35-industrial-military-extras/blacksmith-workshop.glb` — smithy with forge and anvil for old towns
 - [ ] Carpentry workshop — `35-industrial-military-extras/carpentry-workshop.glb` — timber workshop shed for towns and farms
