@@ -68,7 +68,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 78   | 112   | 69.6%    |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 82   | 112   | 73.2%    |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3711,10 +3711,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Skyscraper downtown — `34-urban-life-gta-style-locations/skyscraper-downtown.glb` — tall downtown skyscraper landmark for city centres
 - [x] Skyscraper art deco — `34-urban-life-gta-style-locations/skyscraper-art-deco.glb` — stepped art deco skyscraper for classic city skylines
-- [ ] Skyscraper glass — `34-urban-life-gta-style-locations/skyscraper-glass.glb` — glass curtain-wall mirror tower for modern downtowns
-- [ ] Skyscraper construction — `34-urban-life-gta-style-locations/skyscraper-construction.glb` — unfinished steel frame tower for construction skylines
-- [ ] Landmark bridge tower — `34-urban-life-gta-style-locations/landmark-bridge-tower.glb` — suspension bridge tower landmark for city waterfronts
-- [ ] City hall — `34-urban-life-gta-style-locations/city-hall.glb` — civic city hall building for municipal plazas
+- [x] Skyscraper glass — `34-urban-life-gta-style-locations/skyscraper-glass.glb` — glass curtain-wall mirror tower for modern downtowns
+- [x] Skyscraper construction — `34-urban-life-gta-style-locations/skyscraper-construction.glb` — unfinished steel frame tower for construction skylines
+- [x] Landmark bridge tower — `34-urban-life-gta-style-locations/landmark-bridge-tower.glb` — suspension bridge tower landmark for city waterfronts
+- [x] City hall — `34-urban-life-gta-style-locations/city-hall.glb` — civic city hall building for municipal plazas
 - [ ] Stock exchange — `34-urban-life-gta-style-locations/stock-exchange.glb` — columned stock exchange building for financial districts
 - [ ] Courthouse steps — `34-urban-life-gta-style-locations/courthouse-steps.glb` — wide stone steps in front of a courthouse
 - [ ] Prison tower tall — `34-urban-life-gta-style-locations/prison-tower-tall.glb` — tall prison guard tower for prison and city scenes

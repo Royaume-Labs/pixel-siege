@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2682,
+  "completed": 2686,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 78,
+      "done": 82,
       "total": 112
     },
     {
@@ -32448,7 +32448,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Downtown skyscrapers and landmarks",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/skyscraper-glass.glb",
       "source": "34-urban-life-gta-style-locations/sources/skyscraper-glass.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/skyscraper-glass.png",
@@ -32460,7 +32460,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Downtown skyscrapers and landmarks",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/skyscraper-construction.glb",
       "source": "34-urban-life-gta-style-locations/sources/skyscraper-construction.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/skyscraper-construction.png",
@@ -32472,7 +32472,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Downtown skyscrapers and landmarks",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/landmark-bridge-tower.glb",
       "source": "34-urban-life-gta-style-locations/sources/landmark-bridge-tower.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/landmark-bridge-tower.png",
@@ -32484,7 +32484,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Downtown skyscrapers and landmarks",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/city-hall.glb",
       "source": "34-urban-life-gta-style-locations/sources/city-hall.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/city-hall.png",
