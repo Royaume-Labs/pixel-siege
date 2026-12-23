@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2778,
+  "completed": 2782,
   "categories": [
     {
       "code": "01",
@@ -232,7 +232,7 @@
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 62,
+      "done": 66,
       "total": 92
     },
     {
@@ -33600,7 +33600,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Craft workshops",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/glassblowing-furnace.glb",
       "source": "35-industrial-military-extras/sources/glassblowing-furnace.bbmodel",
       "preview": "previews/35-industrial-military-extras/glassblowing-furnace.png",
@@ -33612,7 +33612,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Craft workshops",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/blacksmith-workshop.glb",
       "source": "35-industrial-military-extras/sources/blacksmith-workshop.bbmodel",
       "preview": "previews/35-industrial-military-extras/blacksmith-workshop.png",
@@ -33624,7 +33624,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Craft workshops",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/carpentry-workshop.glb",
       "source": "35-industrial-military-extras/sources/carpentry-workshop.bbmodel",
       "preview": "previews/35-industrial-military-extras/carpentry-workshop.png",
@@ -33636,7 +33636,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Craft workshops",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/carpentry-bench.glb",
       "source": "35-industrial-military-extras/sources/carpentry-bench.bbmodel",
       "preview": "previews/35-industrial-military-extras/carpentry-bench.png",
