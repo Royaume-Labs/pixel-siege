@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2242,
+  "completed": 2246,
   "categories": [
     {
       "code": "01",
@@ -190,7 +190,7 @@
       "code": "29",
       "name": "CONSTRUCTION SITE",
       "directory": "29-construction-site",
-      "done": 29,
+      "done": 33,
       "total": 56
     },
     {
@@ -27168,7 +27168,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Material stacks",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-plasterboard-stack.glb",
       "source": "29-construction-site/sources/construction-plasterboard-stack.bbmodel",
       "preview": "previews/29-construction-site/construction-plasterboard-stack.png",
@@ -27180,7 +27180,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Material stacks",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-window-crate.glb",
       "source": "29-construction-site/sources/construction-window-crate.bbmodel",
       "preview": "previews/29-construction-site/construction-window-crate.png",
@@ -27192,7 +27192,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Material stacks",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-door-stack.glb",
       "source": "29-construction-site/sources/construction-door-stack.bbmodel",
       "preview": "previews/29-construction-site/construction-door-stack.png",
@@ -27204,7 +27204,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Material stacks",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-tile-box-stack.glb",
       "source": "29-construction-site/sources/construction-tile-box-stack.bbmodel",
       "preview": "previews/29-construction-site/construction-tile-box-stack.png",
