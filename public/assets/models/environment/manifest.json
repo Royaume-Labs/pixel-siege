@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1342,
+  "completed": 1346,
   "categories": [
     {
       "code": "01",
@@ -113,7 +113,7 @@
       "code": "16",
       "name": "DESTRUCTION & DEBRIS",
       "directory": "16-destruction-debris",
-      "done": 16,
+      "done": 20,
       "total": 40
     },
     {
@@ -16320,7 +16320,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Vehicle and aircraft wrecks",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/car-wreck.glb",
       "source": "16-destruction-debris/sources/car-wreck.bbmodel",
       "preview": "previews/16-destruction-debris/car-wreck.png",
@@ -16332,7 +16332,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Vehicle and aircraft wrecks",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/burnt-car-wreck.glb",
       "source": "16-destruction-debris/sources/burnt-car-wreck.bbmodel",
       "preview": "previews/16-destruction-debris/burnt-car-wreck.png",
@@ -16344,7 +16344,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Vehicle and aircraft wrecks",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/truck-wreck.glb",
       "source": "16-destruction-debris/sources/truck-wreck.bbmodel",
       "preview": "previews/16-destruction-debris/truck-wreck.png",
@@ -16356,7 +16356,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Vehicle and aircraft wrecks",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/bus-wreck.glb",
       "source": "16-destruction-debris/sources/bus-wreck.bbmodel",
       "preview": "previews/16-destruction-debris/bus-wreck.png",

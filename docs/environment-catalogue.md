@@ -52,7 +52,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
 | 15. MILITARY PROPS                              | 125  | 125   | 100.0%   |
-| 16. DESTRUCTION & DEBRIS                        | 16   | 40    | 40.0%    |
+| 16. DESTRUCTION & DEBRIS                        | 20   | 40    | 50.0%    |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
 | 21. MILITARY BASE & COMPOUND                    | 0    | 84    | 0.0%     |
@@ -1669,10 +1669,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Vehicle and aircraft wrecks
 
-- [ ] Car wreck — `16-destruction-debris/car-wreck.glb` — Damaged abandoned car shell
-- [ ] Burnt car wreck — `16-destruction-debris/burnt-car-wreck.glb` — Fire-destroyed car hulk
-- [ ] Truck wreck — `16-destruction-debris/truck-wreck.glb` — Overturned freight truck wreck
-- [ ] Bus wreck — `16-destruction-debris/bus-wreck.glb` — Damaged abandoned bus shell
+- [x] Car wreck — `16-destruction-debris/car-wreck.glb` — Damaged abandoned car shell
+- [x] Burnt car wreck — `16-destruction-debris/burnt-car-wreck.glb` — Fire-destroyed car hulk
+- [x] Truck wreck — `16-destruction-debris/truck-wreck.glb` — Overturned freight truck wreck
+- [x] Bus wreck — `16-destruction-debris/bus-wreck.glb` — Damaged abandoned bus shell
 - [ ] Tank wreck — `16-destruction-debris/tank-wreck.glb` — Destroyed burned-out tank hull
 - [ ] Helicopter wreck — `16-destruction-debris/helicopter-wreck.glb` — Crashed helicopter wreckage
 - [ ] Plane wreck — `16-destruction-debris/plane-wreck.glb` — Crashed aircraft fuselage section
