@@ -67,7 +67,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
-| 33. UNDERGROUND, SEWERS & CAVES                 | 43   | 57    | 75.4%    |
+| 33. UNDERGROUND, SEWERS & CAVES                 | 47   | 57    | 82.5%    |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
@@ -3581,10 +3581,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Cave stalagmite cluster — `33-underground-sewers-caves/cave-stalagmite-cluster.glb` — group of stalagmites rising from a cave floor
 - [x] Cave stalactite cluster — `33-underground-sewers-caves/cave-stalactite-cluster.glb` — group of stalactites hanging from a cave ceiling
 - [x] Cave crystal cluster — `33-underground-sewers-caves/cave-crystal-cluster.glb` — glowing crystal cluster as a cave point of interest
-- [ ] Cave bridge — `33-underground-sewers-caves/cave-bridge.glb` — natural rock bridge crossing a cave gap
-- [ ] Cave bat roost — `33-underground-sewers-caves/cave-bat-roost.glb` — empty ceiling roost for bat encounters
-- [ ] Cave root hang — `33-underground-sewers-caves/cave-root-hang.glb` — hanging roots dangling from a cave ceiling
-- [ ] Cave mushroom patch — `33-underground-sewers-caves/cave-mushroom-patch.glb` — patch of glowing mushrooms on a cave floor
+- [x] Cave bridge — `33-underground-sewers-caves/cave-bridge.glb` — natural rock bridge crossing a cave gap
+- [x] Cave bat roost — `33-underground-sewers-caves/cave-bat-roost.glb` — empty ceiling roost for bat encounters
+- [x] Cave root hang — `33-underground-sewers-caves/cave-root-hang.glb` — hanging roots dangling from a cave ceiling
+- [x] Cave mushroom patch — `33-underground-sewers-caves/cave-mushroom-patch.glb` — patch of glowing mushrooms on a cave floor
 
 ### Catacombs
 
