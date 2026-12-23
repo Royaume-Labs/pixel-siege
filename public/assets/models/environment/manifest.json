@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2550,
+  "completed": 2554,
   "categories": [
     {
       "code": "01",
@@ -218,7 +218,7 @@
       "code": "33",
       "name": "UNDERGROUND, SEWERS & CAVES",
       "directory": "33-underground-sewers-caves",
-      "done": 3,
+      "done": 7,
       "total": 57
     },
     {
@@ -30864,7 +30864,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Sewer tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/sewer-tunnel-corner.glb",
       "source": "33-underground-sewers-caves/sources/sewer-tunnel-corner.bbmodel",
       "preview": "previews/33-underground-sewers-caves/sewer-tunnel-corner.png",
@@ -30876,7 +30876,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Sewer tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/sewer-ladder-shaft.glb",
       "source": "33-underground-sewers-caves/sources/sewer-ladder-shaft.bbmodel",
       "preview": "previews/33-underground-sewers-caves/sewer-ladder-shaft.png",
@@ -30888,7 +30888,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Sewer tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/sewer-walkway.glb",
       "source": "33-underground-sewers-caves/sources/sewer-walkway.bbmodel",
       "preview": "previews/33-underground-sewers-caves/sewer-walkway.png",
@@ -30900,7 +30900,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Sewer tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/sewer-overhead-grate.glb",
       "source": "33-underground-sewers-caves/sources/sewer-overhead-grate.bbmodel",
       "preview": "previews/33-underground-sewers-caves/sewer-overhead-grate.png",

@@ -67,7 +67,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
-| 33. UNDERGROUND, SEWERS & CAVES                 | 3    | 57    | 5.3%     |
+| 33. UNDERGROUND, SEWERS & CAVES                 | 7    | 57    | 12.3%    |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
@@ -3523,10 +3523,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Round sewer pipe — `33-underground-sewers-caves/round-sewer-pipe.glb` — large round concrete pipe segment for sewer runs
 - [x] Oval sewer pipe — `33-underground-sewers-caves/oval-sewer-pipe.glb` — oval sewer tunnel segment for main collectors
 - [x] Sewer tunnel junction — `33-underground-sewers-caves/sewer-tunnel-junction.glb` — Y junction between sewer tunnel segments
-- [ ] Sewer tunnel corner — `33-underground-sewers-caves/sewer-tunnel-corner.glb` — bend piece for turning a sewer tunnel
-- [ ] Sewer ladder shaft — `33-underground-sewers-caves/sewer-ladder-shaft.glb` — vertical access shaft with ladder for sewers
-- [ ] Sewer walkway — `33-underground-sewers-caves/sewer-walkway.glb` — raised walkway ledge along a sewer tunnel wall
-- [ ] Sewer overhead grate — `33-underground-sewers-caves/sewer-overhead-grate.glb` — grate cover over a sewer channel
+- [x] Sewer tunnel corner — `33-underground-sewers-caves/sewer-tunnel-corner.glb` — bend piece for turning a sewer tunnel
+- [x] Sewer ladder shaft — `33-underground-sewers-caves/sewer-ladder-shaft.glb` — vertical access shaft with ladder for sewers
+- [x] Sewer walkway — `33-underground-sewers-caves/sewer-walkway.glb` — raised walkway ledge along a sewer tunnel wall
+- [x] Sewer overhead grate — `33-underground-sewers-caves/sewer-overhead-grate.glb` — grate cover over a sewer channel
 - [ ] Sewer valve — `33-underground-sewers-caves/sewer-valve.glb` — large gate valve in a sewer pipe run
 - [ ] Sewer pump — `33-underground-sewers-caves/sewer-pump.glb` — pump unit installed in a sewer chamber
 - [ ] Sewer chamber — `33-underground-sewers-caves/sewer-chamber.glb` — inspection chamber between sewer tunnel segments
