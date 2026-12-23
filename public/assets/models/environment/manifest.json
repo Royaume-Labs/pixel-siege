@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2586,
+  "completed": 2590,
   "categories": [
     {
       "code": "01",
@@ -218,7 +218,7 @@
       "code": "33",
       "name": "UNDERGROUND, SEWERS & CAVES",
       "directory": "33-underground-sewers-caves",
-      "done": 39,
+      "done": 43,
       "total": 57
     },
     {
@@ -31296,7 +31296,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Caves",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/cave-pool.glb",
       "source": "33-underground-sewers-caves/sources/cave-pool.bbmodel",
       "preview": "previews/33-underground-sewers-caves/cave-pool.png",
@@ -31308,7 +31308,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Caves",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/cave-stalagmite-cluster.glb",
       "source": "33-underground-sewers-caves/sources/cave-stalagmite-cluster.bbmodel",
       "preview": "previews/33-underground-sewers-caves/cave-stalagmite-cluster.png",
@@ -31320,7 +31320,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Caves",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/cave-stalactite-cluster.glb",
       "source": "33-underground-sewers-caves/sources/cave-stalactite-cluster.bbmodel",
       "preview": "previews/33-underground-sewers-caves/cave-stalactite-cluster.png",
@@ -31332,7 +31332,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Caves",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/cave-crystal-cluster.glb",
       "source": "33-underground-sewers-caves/sources/cave-crystal-cluster.bbmodel",
       "preview": "previews/33-underground-sewers-caves/cave-crystal-cluster.png",
