@@ -67,7 +67,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
-| 33. UNDERGROUND, SEWERS & CAVES                 | 31   | 57    | 54.4%    |
+| 33. UNDERGROUND, SEWERS & CAVES                 | 35   | 57    | 61.4%    |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
@@ -3563,10 +3563,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Mine shaft and machinery
 
 - [x] Mine shaft cage — `33-underground-sewers-caves/mine-shaft-cage.glb` — lift cage running down a mine shaft
-- [ ] Mine pump — `33-underground-sewers-caves/mine-pump.glb` — drainage pump removing water from mine levels
-- [ ] Mine ventilator — `33-underground-sewers-caves/mine-ventilator.glb` — ventilation fan for underground mine air
-- [ ] Mine lamp rack — `33-underground-sewers-caves/mine-lamp-rack.glb` — rack of lamps for mine staging areas
-- [ ] Mine drill rig — `33-underground-sewers-caves/mine-drill-rig.glb` — drilling jumbo working a mine face
+- [x] Mine pump — `33-underground-sewers-caves/mine-pump.glb` — drainage pump removing water from mine levels
+- [x] Mine ventilator — `33-underground-sewers-caves/mine-ventilator.glb` — ventilation fan for underground mine air
+- [x] Mine lamp rack — `33-underground-sewers-caves/mine-lamp-rack.glb` — rack of lamps for mine staging areas
+- [x] Mine drill rig — `33-underground-sewers-caves/mine-drill-rig.glb` — drilling jumbo working a mine face
 
 ### Mine surface
 

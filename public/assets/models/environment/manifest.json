@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2578,
+  "completed": 2582,
   "categories": [
     {
       "code": "01",
@@ -218,7 +218,7 @@
       "code": "33",
       "name": "UNDERGROUND, SEWERS & CAVES",
       "directory": "33-underground-sewers-caves",
-      "done": 31,
+      "done": 35,
       "total": 57
     },
     {
@@ -31200,7 +31200,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Mine shaft and machinery",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/mine-pump.glb",
       "source": "33-underground-sewers-caves/sources/mine-pump.bbmodel",
       "preview": "previews/33-underground-sewers-caves/mine-pump.png",
@@ -31212,7 +31212,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Mine shaft and machinery",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/mine-ventilator.glb",
       "source": "33-underground-sewers-caves/sources/mine-ventilator.bbmodel",
       "preview": "previews/33-underground-sewers-caves/mine-ventilator.png",
@@ -31224,7 +31224,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Mine shaft and machinery",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/mine-lamp-rack.glb",
       "source": "33-underground-sewers-caves/sources/mine-lamp-rack.bbmodel",
       "preview": "previews/33-underground-sewers-caves/mine-lamp-rack.png",
@@ -31236,7 +31236,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Mine shaft and machinery",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/mine-drill-rig.glb",
       "source": "33-underground-sewers-caves/sources/mine-drill-rig.bbmodel",
       "preview": "previews/33-underground-sewers-caves/mine-drill-rig.png",
