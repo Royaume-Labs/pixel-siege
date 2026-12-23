@@ -10,13 +10,14 @@ import {
 import { CombatSystem } from '../systems/combat/combat-system.ts'
 import { StatusEffectSystem } from '../systems/combat/status-effect-system.ts'
 import { INPUT_ACTIONS } from '../systems/input/input-bindings.ts'
-import { CAPABILITY_KINDS } from './capability-registry.ts'
+import { CAPABILITY_KINDS, CapabilityRegistry } from './capability-registry.ts'
 import { defineWeapon } from './weapon-definition.ts'
 import { WEAPON_EVENTS } from './weapon-events.ts'
 import {
   createDefaultCapabilityRegistry,
   createWeaponRegistry,
 } from './weapon-arsenal.ts'
+import { WeaponRegistry } from './weapon-registry.ts'
 
 /**
  * Example custom delivery: a stream of toilet paper that reaches the first
@@ -24,7 +25,7 @@ import {
  * hit detection through the combat context, like every built-in delivery.
  */
 const toiletPaperStream = {
-  execute(context, config, shot) {
+  execute(context: { shooter: { position: any }; enemies: any; applyPayloads: (arg0: any, arg1: { target: any; point: { x: any; y: any; z: any }; direction: { x: number; y: number; z: number }; amount: any; knockback: null; source: any; weaponId: any; damageType: any }) => void }, config: { range: number }, shot: { payload: any; damage: any; source: any; weaponId: any; damageType: any }) {
     const range = config.range ?? 20
     const origin = context.shooter.position
     let targetView = null
@@ -64,7 +65,7 @@ const toiletPaperStream = {
  * the weapon definition.
  */
 const wrapPayload = {
-  apply(context, config = {}, hit) {
+  apply(context: { applyStatus: (arg0: any, arg1: any, arg2: {}, arg3: { buildup: any; source: any; weaponId: any }) => void }, config = {}, hit: { target: any; source: any; weaponId: any }) {
     if (!hit.target) return { statusApplied: false }
     context.applyStatus(hit.target, config.status ?? 'bind', config, {
       buildup: config.buildup,
@@ -80,14 +81,14 @@ const wrapPayload = {
  * in the per-runtime trigger state.
  */
 const doublePressTrigger = {
-  fire(state, input) {
+  fire(state: { presses: number }, input: { pressed: any }) {
     if (!input.pressed) return 0
     state.presses = (state.presses ?? 0) + 1
     return state.presses % 2 === 0 ? 1 : 0
   },
 }
 
-function registerCustomCapabilities(capabilities) {
+function registerCustomCapabilities(capabilities: CapabilityRegistry) {
   capabilities.register(
     CAPABILITY_KINDS.DELIVERY,
     'toilet-paper-stream',
@@ -137,9 +138,9 @@ function setup({
   enemyDistance = 3,
 } = {}) {
   const events = new EventBus()
-  const fired = []
-  const statusApplied = []
-  const statusRemoved = []
+  const fired: unknown[] = []
+  const statusApplied: unknown[] = []
+  const statusRemoved: unknown[] = []
   events.on(WEAPON_EVENTS.FIRED, (payload) => fired.push(payload))
   events.on(WEAPON_EVENTS.STATUS_APPLIED, (payload) =>
     statusApplied.push(payload),
@@ -204,7 +205,7 @@ function setup({
   }
 }
 
-function fire(ctx, dt = 0.016) {
+function fire(ctx: { events?: EventBus; capabilities?: any; registry?: WeaponRegistry; definition?: object; player?: Player; input: any; target?: Actor; statuses?: StatusEffectSystem; system: any; fired?: any[]; statusApplied?: any[]; statusRemoved?: any[] }, dt = 0.016) {
   ctx.input.pressed.add(INPUT_ACTIONS.FIRE)
   ctx.input.down.add(INPUT_ACTIONS.FIRE)
   ctx.system.update(dt)

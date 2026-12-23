@@ -56,7 +56,7 @@ describe('Weaponry', () => {
 
     expect(outcome.dropped.id).toBe('pistol')
     expect(outcome.equipped).toBe(true)
-    expect(weaponry.weapons.map((weapon) => weapon?.id)).toEqual([
+    expect(weaponry.weapons.map((weapon: { id: any }) => weapon?.id)).toEqual([
       'shotgun',
       'smg',
       undefined,

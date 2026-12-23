@@ -5,7 +5,7 @@ export function BaseMenu({
   trigger,
   items,
   className = 'ui-button ui-button--secondary',
-}) {
+}: { trigger: string; items: string[]; className?: string }) {
   return (
     <Menu.Root>
       <Menu.Trigger className={className}>{trigger}</Menu.Trigger>

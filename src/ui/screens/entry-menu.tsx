@@ -33,7 +33,17 @@ export function EntryMenu({
   veil,
   hints = [],
   children,
-}) {
+}: {
+    label: string
+    title: React.ReactNode
+    subtitle: string
+    level?: 1 | 2
+    entries: { label: string; brief?: string; onSelect?: () => void }[]
+    onBack?: () => void
+    veil?: 'menu' | 'blur' | 'dim'
+    hints?: { keys: string; label: string }[]
+    children?: React.ReactNode
+  }) {
   const [focused, setFocused] = useState(entries[0].label)
   const columnRef = useRef(null)
   const current = entries.find((entry) => entry.label === focused)
@@ -69,7 +79,7 @@ export function EntryMenu({
               disabled={!entry.onSelect}
               onClick={entry.onSelect}
               onFocus={() => setFocused(entry.label)}
-              onMouseEnter={(event) => event.currentTarget.focus()}
+              onMouseEnter={(event: { currentTarget: { focus: () => any } }) => event.currentTarget.focus()}
             >
               {entry.label}
               {!entry.onSelect && (

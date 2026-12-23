@@ -35,7 +35,7 @@ export const MOD_EFFECTS = Object.freeze({
   DUPLICATE_AMMO_REFILL_FACTOR: 0.35,
 })
 
-function clamp(value, min, max) {
+function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
 }
 
@@ -44,7 +44,7 @@ function clamp(value, min, max) {
  * @param {string} id
  * @returns {boolean}
  */
-export function hasMod(mods, id) {
+export function hasMod(mods: readonly string[], id: string): boolean {
   return Array.isArray(mods) && mods.includes(id)
 }
 
@@ -54,7 +54,7 @@ export function hasMod(mods, id) {
  * @param {readonly string[]} mods
  * @returns {number}
  */
-export function reloadMultiplier(mods) {
+export function reloadMultiplier(mods: readonly string[]): number {
   return hasMod(mods, 'fastreload') ? MOD_EFFECTS.FAST_RELOAD_MULTIPLIER : 1
 }
 
@@ -64,7 +64,7 @@ export function reloadMultiplier(mods) {
  * @param {readonly string[]} mods
  * @returns {number}
  */
-export function fireRateMultiplier(mods) {
+export function fireRateMultiplier(mods: readonly string[]): number {
   return hasMod(mods, 'rapidfire') ? 1 / MOD_EFFECTS.RAPID_FIRE_FACTOR : 1
 }
 
@@ -74,7 +74,7 @@ export function fireRateMultiplier(mods) {
  * @param {readonly string[]} mods
  * @returns {number}
  */
-export function damageMultiplier(mods) {
+export function damageMultiplier(mods: readonly string[]): number {
   return hasMod(mods, 'hawk') ? MOD_EFFECTS.HAWK_DAMAGE_MULTIPLIER : 1
 }
 
@@ -84,7 +84,7 @@ export function damageMultiplier(mods) {
  * @param {readonly string[]} mods
  * @returns {number}
  */
-export function spreadMultiplier(mods) {
+export function spreadMultiplier(mods: readonly string[]): number {
   return hasMod(mods, 'hawk') ? MOD_EFFECTS.HAWK_SPREAD_MULTIPLIER : 1
 }
 
@@ -97,7 +97,7 @@ export function spreadMultiplier(mods) {
  * @param {readonly string[]} mods
  * @returns {number}
  */
-export function magazineSize(baseMag, rarity, mods) {
+export function magazineSize(baseMag: number, rarity: { mul: number }, mods: readonly string[]): number {
   if (baseMag === Infinity) return Infinity
   const bigMag = hasMod(mods, 'bigmag') ? MOD_EFFECTS.BIG_MAG_MULTIPLIER : 1
   return Math.round(baseMag * bigMag * Math.max(1, rarity.mul * 0.5 + 0.5))
@@ -112,7 +112,7 @@ export function magazineSize(baseMag, rarity, mods) {
  * @param {readonly string[]} mods
  * @returns {number}
  */
-export function startingAmmo(baseAmmoMax, startAmmo, mods) {
+export function startingAmmo(baseAmmoMax: number, startAmmo: number, mods: readonly string[]): number {
   if (baseAmmoMax === Infinity) return Infinity
   const bigMag = hasMod(mods, 'bigmag') ? MOD_EFFECTS.BIG_MAG_MULTIPLIER : 1
   return Math.round(baseAmmoMax * startAmmo * bigMag)
@@ -125,7 +125,7 @@ export function startingAmmo(baseAmmoMax, startAmmo, mods) {
  * @param {readonly string[]} mods
  * @returns {number}
  */
-export function weaponDamage(runtime, mods) {
+export function weaponDamage(runtime: { definition: { stats: { damage: number } }; damageMul: number }, mods: readonly string[]): number {
   return (
     runtime.definition.stats.damage * runtime.damageMul * damageMultiplier(mods)
   )
@@ -139,7 +139,7 @@ export function weaponDamage(runtime, mods) {
  * @param {number} distance
  * @returns {number}
  */
-export function pelletsFalloff(shot, distance) {
+export function pelletsFalloff(shot: { pellets: number }, distance: number): number {
   if (!shot.pellets || shot.pellets <= 1) return 1
   return clamp(
     1 - distance / MOD_EFFECTS.PELLET_FALLOFF_DISTANCE,
@@ -154,7 +154,7 @@ export function pelletsFalloff(shot, distance) {
  * @param {number} ammoMax
  * @returns {number}
  */
-export function duplicateAmmoRefill(ammoMax) {
+export function duplicateAmmoRefill(ammoMax: number): number {
   if (ammoMax === Infinity) return Infinity
   return Math.round(ammoMax * MOD_EFFECTS.DUPLICATE_AMMO_REFILL_FACTOR)
 }

@@ -11,7 +11,11 @@ import { VitalRow } from './vital-row.tsx'
  *   abilities: { key: string, label: string, cooldown: number }[],
  * }} props `shield.charge` goes from 0 to 1.
  */
-export function Vitals({ health, shield, abilities }) {
+export function Vitals({ health, shield, abilities }: {
+    health: { current: number; max: number }
+    shield: { active: boolean; cooldown: number; charge: number }
+    abilities: { key: string; label: string; cooldown: number }[]
+  }) {
   return (
     <section className="vitals" aria-label="Vitalité">
       <VitalRow

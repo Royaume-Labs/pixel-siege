@@ -9,6 +9,8 @@
  * frame and exposes the resulting `movementScale` to movement code.
  */
 export class StatusEffects {
+  declare removedScratch: any
+  declare effects: any
   constructor() {
     /** @type {Map<string, { capability: object, config: object, state: object }>} */
     this.effects = new Map()
@@ -24,7 +26,7 @@ export class StatusEffects {
    * @param {object} [application] Per-application values (`{ buildup, source, weaponId }`).
    * @returns {object} The effect state after the application.
    */
-  apply(id, capability, config = {}, application = {}) {
+  apply(id: string, capability: object, config: object = {}, application: object = {}): object {
     let entry = this.effects.get(id)
     if (!entry) {
       entry = {
@@ -44,7 +46,7 @@ export class StatusEffects {
    * @param {string} id
    * @returns {boolean}
    */
-  has(id) {
+  has(id: string): boolean {
     return this.effects.has(id)
   }
 
@@ -52,7 +54,7 @@ export class StatusEffects {
    * @param {string} id
    * @returns {object|null} Effect state or `null`.
    */
-  get(id) {
+  get(id: string): object | null {
     return this.effects.get(id)?.state ?? null
   }
 
@@ -62,7 +64,7 @@ export class StatusEffects {
    * @param {string} id
    * @returns {boolean}
    */
-  remove(id) {
+  remove(id: string): boolean {
     return this.effects.delete(id)
   }
 
@@ -72,7 +74,7 @@ export class StatusEffects {
    * @param {number} dt
    * @returns {string[]} Identifiers removed during this tick.
    */
-  tick(dt) {
+  tick(dt: number): string[] {
     const removed = this.removedScratch
     removed.length = 0
     for (const [id, entry] of this.effects) {
@@ -96,7 +98,7 @@ export class StatusEffects {
    *
    * @returns {number}
    */
-  get movementScale() {
+  get movementScale(): number {
     let scale = 1
     for (const entry of this.effects.values()) {
       const value = entry.capability.movementScale(entry.state, entry.config)
@@ -110,14 +112,14 @@ export class StatusEffects {
    *
    * @returns {boolean}
    */
-  get immobilized() {
+  get immobilized(): boolean {
     return this.movementScale <= 0
   }
 
   /**
    * @returns {number}
    */
-  get size() {
+  get size(): number {
     return this.effects.size
   }
 

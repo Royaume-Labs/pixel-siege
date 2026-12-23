@@ -6,7 +6,7 @@ import { PauseScreen } from './pause-screen.tsx'
 import { DEFAULT_SETTINGS } from './default-settings.ts'
 
 describe('PauseScreen', () => {
-  let rendered = null
+  let rendered: { unmount: any; container?: HTMLElement } | null = null
 
   afterEach(() => {
     rendered?.unmount()
@@ -28,7 +28,7 @@ describe('PauseScreen', () => {
     return handlers
   }
 
-  const click = (text) =>
+  const click = (text: string) =>
     act(() =>
       [...document.querySelectorAll('button')]
         .find((element) => element.textContent === text)

@@ -1,7 +1,7 @@
 import { NumberField } from '@base-ui/react/number-field'
 
 /** @param {{ label: string, defaultValue: number }} props */
-export function BaseNumberField({ label, defaultValue }) {
+export function BaseNumberField({ label, defaultValue }: { label: string; defaultValue: number }) {
   return (
     <NumberField.Root defaultValue={defaultValue} min={0} max={120}>
       <NumberField.Group className="bui-inline">

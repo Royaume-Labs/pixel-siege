@@ -44,7 +44,7 @@ export const WEAPON_CLIP_PREFIX = Object.freeze({
 
 const STATE_VALUES = new Set(Object.values(WEAPON_ANIMATION_STATES))
 
-function assertState(state) {
+function assertState(state: string) {
   if (!STATE_VALUES.has(state)) {
     throw new RangeError(`Unknown weapon animation state: "${state}"`)
   }
@@ -57,7 +57,7 @@ function assertState(state) {
  * @param {{ firstPerson: boolean }} perspective
  * @returns {string}
  */
-export function weaponClipName(state, { firstPerson }) {
+export function weaponClipName(state: string, { firstPerson }: { firstPerson: boolean }): string {
   assertState(state)
   const prefix = firstPerson
     ? WEAPON_CLIP_PREFIX.FIRST_PERSON
@@ -71,7 +71,7 @@ export function weaponClipName(state, { firstPerson }) {
  * @param {string} state
  * @returns {boolean}
  */
-export function isWeaponLoopState(state) {
+export function isWeaponLoopState(state: string): boolean {
   assertState(state)
   return WEAPON_ANIMATION_LOOP_STATES.has(state)
 }
@@ -92,9 +92,9 @@ export function isWeaponLoopState(state) {
  * @returns {string}
  */
 export function resolveWeaponAnimationState(
-  player,
-  { action = null, aiming = false, sprinting = false } = {},
-) {
+  player: import('../entities/player/player.ts').Player,
+  { action = null, aiming = false, sprinting = false }: { action?: string | null; aiming?: boolean; sprinting?: boolean } = {},
+): string {
   if (!player) {
     throw new TypeError('resolveWeaponAnimationState requires a player')
   }
@@ -132,12 +132,24 @@ const CROSS_FADE_SECONDS = 0.12
  * then returns to the current base state.
  */
 export class WeaponAnimationPlayer {
+  declare actions: any
+  declare disposed: any
+  declare actionState: any
+  declare currentAction: any
+  declare currentClipName: any
+  declare clips: any
+  declare baseState: string
+  declare handleFinished: any
+  declare root: Object3D<Object3DEventMap> | AnimationObjectGroup
+  declare mixer: THREE.AnimationMixer<THREE.AnimationMixerEventMap>
+  declare firstPerson: boolean
+  declare instance: { object: THREE.Object3D; animations?: object[] }
   /**
    * @param {object} options
    * @param {{ object: THREE.Object3D, animations?: object[] }} options.instance
    * @param {boolean} options.firstPerson
    */
-  constructor({ instance, firstPerson }) {
+  constructor({ instance, firstPerson }: { instance: { object: THREE.Object3D; animations?: object[] }; firstPerson: boolean }) {
     if (!instance || !instance.object?.isObject3D) {
       throw new TypeError('WeaponAnimationPlayer requires a model instance')
     }
@@ -154,7 +166,7 @@ export class WeaponAnimationPlayer {
     this.currentClipName = null
     this.currentAction = null
     this.disposed = false
-    this.handleFinished = (event) => {
+    this.handleFinished = (event: { action: any }) => {
       if (this.actionState && event.action === this.currentAction) {
         this.actionState = null
         this.#applyState()
@@ -168,7 +180,7 @@ export class WeaponAnimationPlayer {
    *
    * @param {string} state One of `WEAPON_ANIMATION_STATES`.
    */
-  play(state) {
+  play(state: string) {
     this.#assertNotDisposed()
     assertState(state)
     this.baseState = state
@@ -180,7 +192,7 @@ export class WeaponAnimationPlayer {
    *
    * @param {string} action One of `WEAPON_ANIMATION_ACTIONS`.
    */
-  playAction(action) {
+  playAction(action: string) {
     this.#assertNotDisposed()
     if (!WEAPON_ANIMATION_ACTIONS.has(action)) {
       throw new RangeError(`Unknown weapon animation action: "${action}"`)
@@ -195,7 +207,7 @@ export class WeaponAnimationPlayer {
    * @param {string} name Clip name, for example `fp_idle`.
    * @returns {boolean}
    */
-  isPlayingClip(name) {
+  isPlayingClip(name: string): boolean {
     return this.currentClipName === name
   }
 
@@ -206,7 +218,7 @@ export class WeaponAnimationPlayer {
     this.#startClip(name, isWeaponLoopState(state))
   }
 
-  #startClip(name, loop) {
+  #startClip(name: any, loop: any) {
     if (this.currentClipName === name) return
     const clip = this.clips.get(name)
     if (!clip) {
@@ -240,7 +252,7 @@ export class WeaponAnimationPlayer {
    *
    * @param {number} dt Frame delta in seconds.
    */
-  update(dt) {
+  update(dt: number) {
     if (this.disposed) return
     this.mixer.update(dt)
   }

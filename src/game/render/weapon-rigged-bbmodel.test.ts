@@ -22,9 +22,9 @@ const CHARACTER_SOURCE =
   'public/assets/models/character/sources/character-base.bbmodel'
 
 /** Parent lookup of the outliner: group or cube uuid -> owning group uuid. */
-function parentMap(model) {
+function parentMap(model: { outliner: any }) {
   const parentOf = new Map()
-  const walk = (entries, parent) => {
+  const walk = (entries: any, parent: null) => {
     for (const entry of entries ?? []) {
       const key = typeof entry === 'string' ? entry : entry.uuid
       parentOf.set(key, parent)
@@ -35,8 +35,8 @@ function parentMap(model) {
   return parentOf
 }
 
-function restDisplayPoint(model, parentOf, cubeUuid, point) {
-  const groupsByUuid = new Map(model.groups.map((group) => [group.uuid, group]))
+function restDisplayPoint(model: { groups: { map: (arg0: (group: any) => any[]) => Iterable<readonly [unknown, unknown]> | null | undefined } }, parentOf: Map<any, any>, cubeUuid: any, point: any[]) {
+  const groupsByUuid = new Map(model.groups.map((group: { uuid: any }) => [group.uuid, group]))
   // Blockbench: every group rotates its whole subtree about its own origin.
   let p = [...point]
   let current = parentOf.get(cubeUuid)
@@ -63,7 +63,7 @@ function restDisplayPoint(model, parentOf, cubeUuid, point) {
   return p
 }
 
-function bbox(points) {
+function bbox(points: any[][]) {
   const min = [Infinity, Infinity, Infinity]
   const max = [-Infinity, -Infinity, -Infinity]
   for (const p of points) {
@@ -84,12 +84,12 @@ describe('weapon rigged bbmodel companion', () => {
   const characterModel = JSON.parse(readFileSync(CHARACTER_SOURCE, 'utf8'))
 
   it('keeps the character skeleton and attaches the weapon under hand_right', () => {
-    const characterNames = characterModel.groups.map((group) => group.name)
-    const groupNames = new Set(model.groups.map((group) => group.name))
+    const characterNames = characterModel.groups.map((group: { name: any }) => group.name)
+    const groupNames = new Set(model.groups.map((group: { name: any }) => group.name))
     for (const name of characterNames) expect(groupNames.has(name)).toBe(true)
 
-    const hand = model.groups.find((group) => group.name === 'hand_right')
-    const weapon = model.groups.find((group) => group.name === `${SLUG}-weapon`)
+    const hand = model.groups.find((group: { name: string }) => group.name === 'hand_right')
+    const weapon = model.groups.find((group: { name: string }) => group.name === `${SLUG}-weapon`)
     expect(weapon).toBeDefined()
     expect(weapon.rotation).toEqual([-90, 0, 0])
     const handEntry = (function find(entries, uuid) {
@@ -107,11 +107,11 @@ describe('weapon rigged bbmodel companion', () => {
   })
 
   it('references every group, cube and texture from the outliner', () => {
-    const cubeUuids = new Set(model.elements.map((cube) => cube.uuid))
-    const groupUuids = new Set(model.groups.map((group) => group.uuid))
+    const cubeUuids = new Set(model.elements.map((cube: { uuid: any }) => cube.uuid))
+    const groupUuids = new Set(model.groups.map((group: { uuid: any }) => group.uuid))
     const seenCubes = new Set()
     const seenGroups = new Set()
-    const walk = (entries) => {
+    const walk = (entries: any) => {
       for (const entry of entries ?? []) {
         if (typeof entry === 'string') {
           expect(cubeUuids.has(entry)).toBe(true)
@@ -139,7 +139,7 @@ describe('weapon rigged bbmodel companion', () => {
     // Blockbench applies `entry` data over the group template on load, so an
     // outliner entry must not carry an origin, rotation or name of its own:
     // they are only valid in `model.groups`, scaled with the project.
-    const walk = (entries) => {
+    const walk = (entries: any) => {
       for (const entry of entries ?? []) {
         if (typeof entry === 'string') continue
         expect(entry.origin).toBeUndefined()
@@ -166,7 +166,7 @@ describe('weapon rigged bbmodel companion', () => {
     // The Blockbench project opens in the High Ready hold, so the reference is
     // the glTF pose of `tp_idle` at t = 0, not the bare bind pose.
     const idle = json.animations.find(
-      (animation) => animation.name === 'tp_idle',
+      (animation: { name: string }) => animation.name === 'tp_idle',
     )
     expect(idle).toBeDefined()
     const poseOf = new Map()
@@ -189,13 +189,13 @@ describe('weapon rigged bbmodel companion', () => {
       [0, 0, 1, 0],
       [0, 0, 0, 1],
     ]
-    const multiply = (a, b) =>
-      a.map((row) =>
+    const multiply = (a: any[], b: any[][]) =>
+      a.map((row: number[]) =>
         [0, 1, 2, 3].map((j) =>
           [0, 1, 2, 3].reduce((sum, k) => sum + row[k] * b[k][j], 0),
         ),
       )
-    const visit = (index, parent) => {
+    const visit = (index: string | number, parent: number[][]) => {
       const node = { ...json.nodes[index], ...(poseOf.get(index) ?? {}) }
       const [x, y, z, w] = node.rotation ?? [0, 0, 0, 1]
       const [tx, ty, tz] = node.translation ?? [0, 0, 0]
@@ -242,10 +242,10 @@ describe('weapon rigged bbmodel companion', () => {
     // Weapon cubes of the bbmodel: every cube whose owning group sits below
     // the weapon root.
     const parentOf = parentMap(model)
-    const inWeaponTree = (uuid) => {
+    const inWeaponTree = (uuid: any) => {
       let current = parentOf.get(uuid)
       while (current) {
-        const group = model.groups.find((g) => g.uuid === current)
+        const group = model.groups.find((g: { uuid: any }) => g.uuid === current)
         if (group.name === `${SLUG}-weapon`) return true
         current = parentOf.get(current)
       }
@@ -279,12 +279,12 @@ describe('weapon rigged bbmodel companion', () => {
     // The rest pose is the first frame of `tp_idle`: arms raised, weapon held
     // high in front of the chest instead of the arms-down bind pose.
     for (const name of ['arm_upper_right', 'arm_lower_right', 'hand_right']) {
-      const group = model.groups.find((candidate) => candidate.name === name)
-      expect(group.rotation.some((value) => Math.abs(value) > 1)).toBe(true)
+      const group = model.groups.find((candidate: { name: string }) => candidate.name === name)
+      expect(group.rotation.some((value: number) => Math.abs(value) > 1)).toBe(true)
     }
     // `fp_idle` has its own viewmodel framing, so only `tp_idle` starts at rest.
     const idle = model.animations.find(
-      (animation) => animation.name === 'tp_idle',
+      (animation: { name: string }) => animation.name === 'tp_idle',
     )
     for (const animator of Object.values(idle.animators)) {
       for (const keyframe of animator.keyframes) {
@@ -293,13 +293,13 @@ describe('weapon rigged bbmodel companion', () => {
       }
     }
     // The weapon itself stays under `hand_right` with its attachment rotation.
-    const weapon = model.groups.find((group) => group.name === `${SLUG}-weapon`)
+    const weapon = model.groups.find((group: { name: string }) => group.name === `${SLUG}-weapon`)
     expect(weapon.rotation).toEqual([-90, 0, 0])
   })
 
   it('writes the 24 fp/tp clips with keyframes', () => {
     expect(model.animations).toHaveLength(24)
-    const names = model.animations.map((animation) => animation.name)
+    const names = model.animations.map((animation: { name: any }) => animation.name)
     for (const state of [
       'idle',
       'run',
@@ -333,13 +333,13 @@ describe('weapon rigged bbmodel companion', () => {
   it('writes the project in Blockbench units so it is not tiny on open', () => {
     // 16 units per metre: a 1.78 m character is ~28.5 units tall, like a
     // Minecraft player (32 units) instead of 1.78 units in a 16-unit grid.
-    const ys = model.elements.flatMap((cube) =>
+    const ys = model.elements.flatMap((cube: { from: any[]; to: any[] }) =>
       cube.from && cube.to ? [cube.from[1], cube.to[1]] : [],
     )
     expect(Math.max(...ys)).toBeCloseTo(1.78 * BB_UNITS_PER_METER, 1)
-    const hips = model.groups.find((group) => group.name === 'hips')
+    const hips = model.groups.find((group: { name: string }) => group.name === 'hips')
     expect(hips.origin).toEqual([0, 0.95 * BB_UNITS_PER_METER, 0])
-    const weapon = model.groups.find((group) => group.name === `${SLUG}-weapon`)
+    const weapon = model.groups.find((group: { name: string }) => group.name === `${SLUG}-weapon`)
     // Rotation stays in degrees, untouched by the unit change.
     expect(weapon.rotation).toEqual([-90, 0, 0])
 
@@ -387,9 +387,9 @@ describe('weapon rigged bbmodel companion', () => {
       [-14.96, 2.29, 17.32],
     ]) {
       const quat = eulerDegToQuat(angles)
-      const norm = (d) => (((d % 360) + 540) % 360) - 180
+      const norm = (d: number) => (((d % 360) + 540) % 360) - 180
       const error = Math.min(
-        ...quatToEulerCandidates(quat).map((candidate) =>
+        ...quatToEulerCandidates(quat).map((candidate: number[]) =>
           Math.max(
             ...[0, 1, 2].map((i) => Math.abs(norm(candidate[i] - angles[i]))),
           ),

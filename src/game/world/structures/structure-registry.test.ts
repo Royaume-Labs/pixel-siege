@@ -277,7 +277,7 @@ describe('StructureRegistry', () => {
       expect(house.openings).toHaveLength(2)
       expect(house.metadata).toEqual({ family: 'civilian' })
       expect(house.position).toEqual({ x: -8, y: 0, z: 6 })
-      expect(house.entrances.map((entry) => entry.id)).toEqual(['door-S-0'])
+      expect(house.entrances.map((entry: { id: any }) => entry.id)).toEqual(['door-S-0'])
 
       expect(barrel).toBeInstanceOf(Prop)
       expect(barrel.definitionId).toBe('barrel')
@@ -312,7 +312,7 @@ describe('StructureRegistry', () => {
       expect(house.assetId).toBe('house-b')
       expect(house.metadata).toEqual({ family: 'military' })
       expect(house.openings).toHaveLength(1)
-      expect(house.entrances.map((entry) => entry.id)).toEqual(['door-E-0'])
+      expect(house.entrances.map((entry: { id: any }) => entry.id)).toEqual(['door-E-0'])
       expect(house.colliders).toHaveLength(1)
       expect(registry.get('house').openings).toHaveLength(2)
       expect(registry.get('house').assetId).toBeNull()

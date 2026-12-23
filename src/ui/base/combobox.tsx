@@ -1,7 +1,7 @@
 import { Combobox } from '@base-ui/react/combobox'
 
 /** @param {{ label: string, items: string[] }} props */
-export function BaseCombobox({ label, items }) {
+export function BaseCombobox({ label, items }: { label: string; items: string[] }) {
   return (
     <Combobox.Root items={items}>
       <Combobox.Input

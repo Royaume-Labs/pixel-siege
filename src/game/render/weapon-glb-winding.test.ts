@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 
 const SLUGS = ['assault-rifle', 'heavy-assault-rifle', 'burst-rifle']
 
-function readGlb(path) {
+function readGlb(path: string) {
   const buffer = readFileSync(path)
   const jsonLength = buffer.readUInt32LE(12)
   const json = JSON.parse(buffer.subarray(20, 20 + jsonLength).toString('utf8'))
@@ -11,7 +11,7 @@ function readGlb(path) {
   return { json, bin }
 }
 
-function readAccessor({ json, bin }, index) {
+function readAccessor({ json, bin }: { json: any; bin: any }, index: string | number) {
   const accessor = json.accessors[index]
   const view = json.bufferViews[accessor.bufferView]
   const start = view.byteOffset ?? 0

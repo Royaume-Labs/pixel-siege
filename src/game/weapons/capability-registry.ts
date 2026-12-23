@@ -29,7 +29,7 @@ const CONTRACTS = Object.freeze({
   [CAPABILITY_KINDS.STATUS]: ['create', 'apply', 'tick', 'movementScale'],
 })
 
-function assertNonEmptyString(value, label) {
+function assertNonEmptyString(value: string | any[], label: string) {
   if (typeof value !== 'string' || value.length === 0) {
     throw new TypeError(`${label} must be a non-empty string`)
   }
@@ -39,6 +39,8 @@ function assertNonEmptyString(value, label) {
  * Registry of composable weapon capabilities.
  */
 export class CapabilityRegistry {
+  declare disposed: any
+  declare kinds: any
   constructor() {
     /** @type {Map<string, Map<string, object>>} */
     this.kinds = new Map()
@@ -56,7 +58,7 @@ export class CapabilityRegistry {
    * @param {object} capability Object implementing the contract of `kind`.
    * @returns {() => boolean} Unregister function.
    */
-  register(kind, id, capability) {
+  register(kind: string, id: string, capability: object): () => boolean {
     this.#assertNotDisposed()
     assertNonEmptyString(kind, 'Capability kind')
     assertNonEmptyString(id, 'Capability id')
@@ -91,7 +93,7 @@ export class CapabilityRegistry {
    * @param {string} id
    * @returns {boolean}
    */
-  unregister(kind, id) {
+  unregister(kind: string, id: string): boolean {
     const bucket = this.kinds.get(kind)
     if (!bucket) return false
     return bucket.delete(id)
@@ -104,7 +106,7 @@ export class CapabilityRegistry {
    * @param {string} id
    * @returns {boolean}
    */
-  has(kind, id) {
+  has(kind: string, id: string): boolean {
     return Boolean(this.kinds.get(kind)?.has(id))
   }
 
@@ -115,7 +117,7 @@ export class CapabilityRegistry {
    * @param {string} id
    * @returns {object|undefined}
    */
-  get(kind, id) {
+  get(kind: string, id: string): object | undefined {
     return this.kinds.get(kind)?.get(id)
   }
 
@@ -126,7 +128,7 @@ export class CapabilityRegistry {
    * @param {string} id
    * @returns {object}
    */
-  require(kind, id) {
+  require(kind: string, id: string): object {
     const capability = this.get(kind, id)
     if (!capability) {
       throw new RangeError(`Capability "${kind}:${id}" is not registered`)
@@ -140,7 +142,7 @@ export class CapabilityRegistry {
    * @param {string} kind
    * @returns {string[]}
    */
-  list(kind) {
+  list(kind: string): string[] {
     const bucket = this.kinds.get(kind)
     return bucket ? [...bucket.keys()] : []
   }

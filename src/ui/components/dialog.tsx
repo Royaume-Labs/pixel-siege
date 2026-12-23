@@ -29,7 +29,15 @@ export function Dialog({
   wide = false,
   onClose,
   children,
-}) {
+}: {
+    title: React.ReactNode
+    subtitle?: React.ReactNode
+    tone?: 'default' | 'victory' | 'defeat'
+    placement?: 'center' | 'right' | 'left' | 'bottom'
+    wide?: boolean
+    onClose?: () => void
+    children?: React.ReactNode
+  }) {
   const popupRef = useRef(null)
 
   return (

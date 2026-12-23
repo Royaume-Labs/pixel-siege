@@ -9,11 +9,30 @@ import { PLAYER_MOVEMENT } from '../../entities/player/player-state.ts'
  * entity: `PlayerMovementSystem` and `PlayerPhysicsSystem` drive it.
  */
 export class PlayerMovement {
+  declare bobT: number
+  declare walkPhase: number
+  declare moving: boolean
+  declare speedMultiplier: number
+  declare airTime: number
+  declare forwardBoostDir: any
+  declare forwardBoost: any
+  declare dashCooldown: any
+  declare dashDir: any
+  declare dashCd: any
+  declare dashT: any
+  declare slamming: any
+  declare superUsed: any
+  declare jumps: any
+  declare onGround: any
+  declare config: any
+  declare breach: null
+  declare sprintTime: number
+  declare sprinting: boolean
   /**
    * @param {Partial<typeof PLAYER_MOVEMENT>} [config] Constant overrides
    *   (tests, future movement modifiers such as the reduced dash cooldown).
    */
-  constructor(config = {}) {
+  constructor(config: Partial<typeof PLAYER_MOVEMENT> = {}) {
     this.config = Object.freeze({ ...PLAYER_MOVEMENT, ...config })
     this.reset()
   }
@@ -53,7 +72,7 @@ export class PlayerMovement {
    *
    * @param {number} dt
    */
-  tick(dt) {
+  tick(dt: number) {
     if (this.dashT > 0) this.dashT = Math.max(0, this.dashT - dt)
     if (this.dashCd > 0) this.dashCd = Math.max(0, this.dashCd - dt)
   }
@@ -74,7 +93,7 @@ export class PlayerMovement {
    * @param {number} dx
    * @param {number} dz
    */
-  startDash(dx, dz) {
+  startDash(dx: number, dz: number) {
     this.dashDir.x = dx
     this.dashDir.z = dz
     this.dashT = this.config.dashDuration
@@ -97,7 +116,7 @@ export class PlayerMovement {
    * @param {number} dx
    * @param {number} dz
    */
-  beginSuperJump(dx, dz) {
+  beginSuperJump(dx: number, dz: number) {
     this.superUsed = true
     this.jumps = 2
     this.slamming = true

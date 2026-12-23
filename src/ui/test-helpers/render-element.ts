@@ -8,7 +8,7 @@ import { createRoot } from 'react-dom/client'
  * @param {import('react').ReactElement} element
  * @returns {{ container: HTMLElement, unmount: () => void }}
  */
-export function renderElement(element) {
+export function renderElement(element: import('react').ReactElement): { container: HTMLElement; unmount: () => void } {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
   const container = document.createElement('div')
   document.body.appendChild(container)

@@ -331,7 +331,7 @@ describe('createBuildingDecor prop-stash', () => {
   })
 
   it('fails loudly on a malformed prop-stash module', () => {
-    const build = (patch) =>
+    const build = (patch: { prop?: string; count?: number; inset?: string }) =>
       createBuildingDecor(
         { ...definition, modules: [{ ...module, ...patch }] },
         new SeededRandom(5),

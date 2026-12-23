@@ -6,10 +6,11 @@ import { Player } from '../entities/player/player.ts'
 import { CHARACTER_FPS_BACKWARD_OFFSET } from './character-view.ts'
 import { createCharacterModelFactory } from './character-test-helper.ts'
 import { PlayerWeaponView } from './weapon-view.ts'
+import { ModelLoader } from './model-loader.ts'
 
 describe('PlayerWeaponView', () => {
-  let pipeline
-  const views = []
+  let pipeline: { assetManager: any; modelFactory: any; modelLoader?: ModelLoader }
+  const views: PlayerWeaponView[] = []
 
   beforeAll(async () => {
     pipeline = await createCharacterModelFactory()

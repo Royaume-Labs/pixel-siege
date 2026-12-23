@@ -28,7 +28,7 @@ const SUN_POSITION = Object.freeze({ x: 40, y: 80, z: 25 })
  * @param {number} pixelRatio
  * @returns {number}
  */
-export function clampPixelRatio(pixelRatio) {
+export function clampPixelRatio(pixelRatio: number): number {
   const value = Number.isFinite(pixelRatio) && pixelRatio > 0 ? pixelRatio : 1
   return Math.min(value, MAX_PIXEL_RATIO)
 }
@@ -37,7 +37,7 @@ function defaultPixelRatio() {
   return typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
 }
 
-function defaultCreateWebGLRenderer(options) {
+function defaultCreateWebGLRenderer(options: THREE.WebGLRendererParameters | undefined) {
   return new THREE.WebGLRenderer(options)
 }
 
@@ -49,6 +49,14 @@ function defaultCreateWebGLRenderer(options) {
  * never updates entities and never reads input.
  */
 export class Renderer {
+  declare ownsSceneManager: any
+  declare disposed: any
+  declare sceneManager: any
+  declare sunLight: any
+  declare hemisphereLight: any
+  declare fog: any
+  declare scene: any
+  declare webgl: object
   /**
    * @param {object} [options]
    * @param {HTMLCanvasElement} [options.canvas]
@@ -67,7 +75,7 @@ export class Renderer {
     pixelRatio = defaultPixelRatio(),
     sceneManager,
     createWebGLRenderer = defaultCreateWebGLRenderer,
-  } = {}) {
+  }: { canvas?: HTMLCanvasElement; width?: number; height?: number; pixelRatio?: number; sceneManager?: SceneManager; createWebGLRenderer?: (options: object) => object } = {}) {
     this.ownsSceneManager = !sceneManager
     this.sceneManager = sceneManager ?? new SceneManager()
     this.scene = this.sceneManager.scene
@@ -101,7 +109,7 @@ export class Renderer {
    * @param {THREE.Camera | { camera: THREE.Camera }} camera Camera or
    *   `CameraManager` exposing one.
    */
-  render(camera) {
+  render(camera: THREE.Camera | { camera: THREE.Camera }) {
     this.#assertNotDisposed()
     const target = camera?.camera ?? camera
     if (!target) {
@@ -117,7 +125,7 @@ export class Renderer {
    * @param {number} height Positive viewport height.
    * @param {number} [pixelRatio]
    */
-  resize(width, height, pixelRatio) {
+  resize(width: number, height: number, pixelRatio: number) {
     this.#assertNotDisposed()
     if (!(width > 0) || !(height > 0)) {
       throw new RangeError('Renderer viewport dimensions must be positive')
@@ -134,7 +142,7 @@ export class Renderer {
    *
    * @param {{ sky: number, fog: number, fogD: number, sun: number, sunI: number, hemi: number }} theme
    */
-  applyTheme(theme) {
+  applyTheme(theme: { sky: number; fog: number; fogD: number; sun: number; sunI: number; hemi: number }) {
     this.#assertNotDisposed()
     if (!theme) {
       throw new TypeError('Renderer.applyTheme requires a theme definition')

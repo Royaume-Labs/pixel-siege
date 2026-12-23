@@ -4,7 +4,7 @@
  *
  * @param {{ spread: number }} props
  */
-export function Crosshair({ spread }) {
+export function Crosshair({ spread }: { spread: number }) {
   const clampedSpread = Math.min(Math.max(spread, 0), 1)
 
   return (

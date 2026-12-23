@@ -19,7 +19,7 @@ import { TILE_SIZE, WORLD_HALF_EXTENT } from './world-constants.ts'
 import { World } from './world.ts'
 import { WorldGenerator } from './world-generator.ts'
 
-const legacyW2m = (value) =>
+const legacyW2m = (value: number) =>
   ((value + WORLD_HALF_EXTENT) / (WORLD_HALF_EXTENT * 2)) * 128
 
 function mapCollider(overrides = {}) {
@@ -132,7 +132,7 @@ describe('createMinimapData', () => {
     const snapshot = createMinimapData({ colliders, theme })
 
     expect(snapshot.footprints).toHaveLength(3)
-    expect(snapshot.footprints.map((entry) => entry.kind)).toEqual([
+    expect(snapshot.footprints.map((entry: { kind: any }) => entry.kind)).toEqual([
       'wall',
       'roof',
       'prop',
@@ -196,17 +196,17 @@ describe('World minimap data', () => {
     const snapshot = world.minimap
     expect(snapshot.road.color).toBe(world.theme.road)
     expect(snapshot.footprints.length).toBeGreaterThan(0)
-    expect(snapshot.footprints.every((entry) => entry.kind !== 'border')).toBe(
+    expect(snapshot.footprints.every((entry: { kind: string }) => entry.kind !== 'border')).toBe(
       true,
     )
     expect(
-      snapshot.footprints.filter((entry) => entry.group === 'wall').length,
+      snapshot.footprints.filter((entry: { group: string }) => entry.group === 'wall').length,
     ).toBeGreaterThan(0)
     expect(snapshot.spawn).toEqual({
       x: worldToMinimap(world.spawn.x),
       y: worldToMinimap(world.spawn.z),
     })
-    expect(snapshot.keyLocations.map((entry) => entry.id)).toEqual(['plaza'])
+    expect(snapshot.keyLocations.map((entry: { id: any }) => entry.id)).toEqual(['plaza'])
     expect(snapshot.chestSpots).toHaveLength(world.chestSpots.length)
     expect(snapshot.enemySpawnCandidates).toHaveLength(
       world.enemySpawnCandidates.length,
@@ -220,14 +220,14 @@ describe('World minimap data', () => {
     const before = world.minimap
     const building = world.buildings[0]
     expect(
-      before.footprints.some((entry) => entry.structureId === building.id),
+      before.footprints.some((entry: { structureId: any }) => entry.structureId === building.id),
     ).toBe(true)
 
     world.removeStructure(building)
     const afterRemove = world.minimap
     expect(afterRemove).not.toBe(before)
     expect(
-      afterRemove.footprints.some((entry) => entry.structureId === building.id),
+      afterRemove.footprints.some((entry: { structureId: any }) => entry.structureId === building.id),
     ).toBe(false)
 
     const extra = mapCollider({

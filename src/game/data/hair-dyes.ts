@@ -14,7 +14,7 @@ import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
  *
  * @type {Readonly<Record<string, HairDyeDefinition>>}
  */
-export const HAIR_DYES = deepFreeze({
+export const HAIR_DYES: Readonly<Record<string, HairDyeDefinition>> = deepFreeze({
   brown: { id: 'brown', label: 'Châtain', color: '#392b21' },
   black: { id: 'black', label: 'Noir', color: '#1c1a1c' },
   blond: { id: 'blond', label: 'Blond', color: '#c29b58' },

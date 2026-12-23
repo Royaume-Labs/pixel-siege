@@ -10,7 +10,7 @@ const ABSOLUTE_PATH = /^[a-z][a-z0-9+.-]*:/i
  * @param {string} [basePath]
  * @returns {string}
  */
-export function resolveAssetPath(path, basePath = DEFAULT_ASSET_BASE_PATH) {
+export function resolveAssetPath(path: string, basePath: string = DEFAULT_ASSET_BASE_PATH): string {
   if (typeof path !== 'string' || path.length === 0) {
     throw new TypeError('Asset path must be a non-empty string')
   }
@@ -33,12 +33,18 @@ export function resolveAssetPath(path, basePath = DEFAULT_ASSET_BASE_PATH) {
  * promise of the loaded resource.
  */
 export class AssetManager {
+  declare loaders: any
+  declare disposed: any
+  declare pending: any
+  declare cache: any
+  declare basePath: string | undefined
+  declare registry: any
   /**
    * @param {object} [options]
    * @param {string} [options.basePath] Base path used for relative asset paths.
    * @param {Record<string, object>} [options.loaders] Loaders keyed by asset type.
    */
-  constructor({ basePath = DEFAULT_ASSET_BASE_PATH, loaders = {} } = {}) {
+  constructor({ basePath = DEFAULT_ASSET_BASE_PATH, loaders = {} }: { basePath?: string; loaders?: Record<string, object> } = {}) {
     this.basePath = basePath
     this.loaders = new Map(Object.entries(loaders))
     this.registry = new Map()
@@ -56,7 +62,7 @@ export class AssetManager {
    * @param {string} [options.type] One of `ASSET_TYPES`.
    * @returns {string} The identifier.
    */
-  register(id, path, { type = ASSET_TYPES.MODEL } = {}) {
+  register(id: string, path: string, { type = ASSET_TYPES.MODEL }: { type?: string } = {}): string {
     this.#assertNotDisposed()
     if (typeof id !== 'string' || id.length === 0) {
       throw new TypeError('Asset identifier must be a non-empty string')
@@ -76,7 +82,7 @@ export class AssetManager {
    * @param {string} id
    * @returns {boolean} `true` when the identifier was registered.
    */
-  unregister(id) {
+  unregister(id: string): boolean {
     this.#assertNotDisposed()
     if (!this.registry.has(id)) return false
     this.unload(id)
@@ -90,7 +96,7 @@ export class AssetManager {
    * @param {string} type One of `ASSET_TYPES`.
    * @param {{ load?: (url: string) => Promise<unknown>, loadAsync?: (url: string) => Promise<unknown> }} loader
    */
-  setLoader(type, loader) {
+  setLoader(type: string, loader: { load?: (url: string) => Promise<unknown>; loadAsync?: (url: string) => Promise<unknown> }) {
     this.#assertNotDisposed()
     if (
       !loader ||
@@ -110,7 +116,7 @@ export class AssetManager {
    * @param {string} id
    * @returns {boolean}
    */
-  has(id) {
+  has(id: string): boolean {
     return this.registry.has(id)
   }
 
@@ -119,7 +125,7 @@ export class AssetManager {
    *
    * @returns {string[]}
    */
-  ids() {
+  ids(): string[] {
     return [...this.registry.keys()]
   }
 
@@ -129,7 +135,7 @@ export class AssetManager {
    * @param {string} id
    * @returns {string}
    */
-  getPath(id) {
+  getPath(id: string): string {
     const entry = this.registry.get(id)
     if (!entry) {
       throw new Error(`Unknown asset id: "${id}"`)
@@ -143,7 +149,7 @@ export class AssetManager {
    * @param {string} path
    * @returns {string}
    */
-  resolvePath(path) {
+  resolvePath(path: string): string {
     return resolveAssetPath(path, this.basePath)
   }
 
@@ -153,7 +159,7 @@ export class AssetManager {
    * @param {string} id
    * @returns {boolean}
    */
-  isLoaded(id) {
+  isLoaded(id: string): boolean {
     return this.cache.has(id)
   }
 
@@ -163,7 +169,7 @@ export class AssetManager {
    * @param {string} id
    * @returns {boolean}
    */
-  isLoading(id) {
+  isLoading(id: string): boolean {
     return this.pending.has(id)
   }
 
@@ -173,7 +179,7 @@ export class AssetManager {
    * @param {string} id
    * @returns {unknown}
    */
-  get(id) {
+  get(id: string): unknown {
     return this.cache.get(id)
   }
 
@@ -187,7 +193,7 @@ export class AssetManager {
    * @param {string} id
    * @returns {Promise<unknown>}
    */
-  load(id) {
+  load(id: string): Promise<unknown> {
     if (this.disposed) {
       return Promise.reject(new Error('Cannot use a disposed asset manager'))
     }
@@ -227,7 +233,7 @@ export class AssetManager {
    * @param {string[]} ids
    * @returns {Promise<unknown[]>}
    */
-  loadAll(ids) {
+  loadAll(ids: string[]): Promise<unknown[]> {
     return Promise.all(ids.map((id) => this.load(id)))
   }
 
@@ -237,7 +243,7 @@ export class AssetManager {
    * @param {string} id
    * @returns {boolean} `true` when a cached resource was released.
    */
-  unload(id) {
+  unload(id: string): boolean {
     if (!this.cache.has(id)) return false
     const asset = this.cache.get(id)
     this.cache.delete(id)
@@ -261,7 +267,7 @@ export class AssetManager {
     this.disposed = true
   }
 
-  async #loadEntry(entry) {
+  async #loadEntry(entry: { type: any; id: any; path: any }) {
     const loader = this.loaders.get(entry.type)
     if (!loader) {
       throw new Error(
@@ -298,7 +304,7 @@ export class AssetManager {
   }
 }
 
-function disposeResource(asset) {
+function disposeResource(asset: { dispose: () => void; scene: { traverse: (arg0: (node: any) => void) => void } }) {
   if (!asset || typeof asset !== 'object') return
   if (typeof asset.dispose === 'function') {
     asset.dispose()
@@ -309,7 +315,7 @@ function disposeResource(asset) {
   // shares them is gone.
   if (typeof asset.scene?.traverse !== 'function') return
   const materials = new Set()
-  asset.scene.traverse((node) => {
+  asset.scene.traverse((node: { geometry: { dispose: () => void }; material: any }) => {
     node.geometry?.dispose()
     const material = node.material
     if (Array.isArray(material))

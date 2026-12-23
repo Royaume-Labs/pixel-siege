@@ -15,6 +15,7 @@ import {
   resolveWeaponAnimationState,
   weaponClipName,
 } from './weapon-animation.ts'
+import { ModelLoader } from './model-loader.ts'
 
 const STATES = Object.values(WEAPON_ANIMATION_STATES)
 const ALL_CLIP_NAMES = STATES.flatMap((state) => [`fp_${state}`, `tp_${state}`])
@@ -145,8 +146,8 @@ describe('resolveWeaponAnimationState', () => {
 })
 
 describe('WeaponAnimationPlayer', () => {
-  const players = []
-  const instances = []
+  const players: WeaponAnimationPlayer[] = []
+  const instances: { (): any; new(): any; object: { (): any; new(): any; removeFromParent: { (): void; new(): any } } }[] = []
 
   function createPlayerAnimator(options = {}) {
     const instance = options.instance ?? createInstance()
@@ -278,9 +279,9 @@ describe('WeaponAnimationPlayer', () => {
 })
 
 describe('WeaponAnimationPlayer on the assault rifle asset', () => {
-  let pipeline
-  const players = []
-  const instances = []
+  let pipeline: { assetManager: any; modelFactory: any; modelLoader?: ModelLoader }
+  const players: WeaponAnimationPlayer[] = []
+  const instances: { (): any; new(): any; dispose: { (): void; new(): any } }[] = []
 
   beforeAll(async () => {
     pipeline = await createCharacterModelFactory()
@@ -313,7 +314,7 @@ describe('WeaponAnimationPlayer on the assault rifle asset', () => {
     }
 
     animator.play('idle')
-    const fireClip = instance.animations.find((clip) => clip.name === 'fp_fire')
+    const fireClip = instance.animations.find((clip: { name: string }) => clip.name === 'fp_fire')
     animator.playAction('fire')
     expect(animator.isPlayingClip('fp_fire')).toBe(true)
     animator.update(fireClip.duration + 0.1)

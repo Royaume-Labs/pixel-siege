@@ -29,8 +29,8 @@ function collider(overrides = {}) {
   }
 }
 
-function sequenceRng(values) {
-  const calls = []
+function sequenceRng(values: string | any[]) {
+  const calls: any[] = []
   const rng = () => {
     const value = calls.length < values.length ? values[calls.length] : 0
     calls.push(value)
@@ -97,7 +97,7 @@ describe('randomFreeSpot', () => {
   it('retries with two new draws and returns the first accepted spot', () => {
     const origin = { x: 0, z: 0 }
     const rng = sequenceRng([0, 0, 0.5, 1])
-    const seen = []
+    const seen: any[] = []
     const spot = randomFreeSpot(rng, origin, 10, 20, (x, z) => {
       seen.push([x, z])
       return seen.length === 2
@@ -163,7 +163,7 @@ describe('randomFreeSpot', () => {
 
 describe('SpawnManager', () => {
   it('exposes frozen copies of the spawn data', () => {
-    const colliders = []
+    const colliders: never[] = []
     const candidates = [{ x: 1, z: 2 }]
     const chestSpots = [{ x: 3, z: 4, inside: true }]
     const keyLocations = [{ id: 'plaza', x: 0, z: 0 }]
@@ -197,7 +197,7 @@ describe('SpawnManager', () => {
   })
 
   it('reads the live collider collection for its queries', () => {
-    const colliders = []
+    const colliders: { minx: number; maxx: number; miny: number; maxy: number; minz: number; maxz: number; alive: boolean; solid: boolean }[] = []
     const manager = new SpawnManager({ colliders })
     expect(manager.isFreeSpot(1, 1)).toBe(true)
     colliders.push(collider())

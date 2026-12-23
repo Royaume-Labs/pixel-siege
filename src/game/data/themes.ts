@@ -26,7 +26,7 @@ import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
  *
  * @type {readonly ThemeDefinition[]}
  */
-export const THEMES = deepFreeze([
+export const THEMES: readonly ThemeDefinition[] = deepFreeze([
   {
     id: 'ruins',
     name: 'CITÉ EN RUINE',

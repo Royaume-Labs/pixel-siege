@@ -80,13 +80,13 @@ const TERRAIN_RAY_STEP = 0.25
  * @property {(seedInput: unknown, options: object) => WorldGeneration} generate
  */
 
-function assertNonEmptyString(value, label) {
+function assertNonEmptyString(value: string | any[], label: string) {
   if (typeof value !== 'string' || value.length === 0) {
     throw new TypeError(`${label} must be a non-empty string`)
   }
 }
 
-function assertPoint(value, label) {
+function assertPoint(value: { x: unknown; z: unknown } | null, label: string) {
   if (
     value === null ||
     typeof value !== 'object' ||
@@ -97,7 +97,7 @@ function assertPoint(value, label) {
   }
 }
 
-function assertStructure(structure, colliderSet) {
+function assertStructure(structure: { id: any; definitionId: any; category: string; colliders: any; dispose: any } | null, colliderSet: { has: (arg0: any) => any }) {
   if (structure === null || typeof structure !== 'object') {
     throw new TypeError('Generated structures must be objects')
   }
@@ -128,7 +128,7 @@ function assertStructure(structure, colliderSet) {
   }
 }
 
-function collectColliders(colliders) {
+function collectColliders(colliders: any) {
   if (!Array.isArray(colliders)) {
     throw new TypeError('Generated colliders must be an array')
   }
@@ -145,7 +145,7 @@ function collectColliders(colliders) {
   return colliderSet
 }
 
-function collectStructures(structures, colliderSet) {
+function collectStructures(structures: any[], colliderSet: Set<unknown>) {
   if (!Array.isArray(structures)) {
     throw new TypeError('Generated structures must be an array')
   }
@@ -187,9 +187,9 @@ function collectStructures(structures, colliderSet) {
   }
 }
 
-function collectEnvironment(environment, structuresById) {
+function collectEnvironment(environment: { [s: string]: unknown } | ArrayLike<unknown> | null | undefined, structuresById: Map<any, any>) {
   const byKind = new Map()
-  const kinds = []
+  const kinds: any[] = []
 
   if (environment === undefined || environment === null) {
     return { byKind, kinds: Object.freeze(kinds) }
@@ -225,7 +225,7 @@ function collectEnvironment(environment, structuresById) {
   return { byKind, kinds: Object.freeze(kinds) }
 }
 
-function collectChestSpots(chestSpots) {
+function collectChestSpots(chestSpots: any[] | null | undefined) {
   if (chestSpots === undefined || chestSpots === null) return EMPTY_LIST
   if (!Array.isArray(chestSpots)) {
     throw new TypeError('Generated chestSpots must be an array')
@@ -247,7 +247,7 @@ function collectChestSpots(chestSpots) {
   )
 }
 
-function collectPoints(points, label) {
+function collectPoints(points: any[] | null | undefined, label: string) {
   if (points === undefined || points === null) return EMPTY_LIST
   if (!Array.isArray(points)) {
     throw new TypeError(`Generated ${label} must be an array`)
@@ -260,7 +260,7 @@ function collectPoints(points, label) {
   )
 }
 
-function collectKeyLocations(keyLocations) {
+function collectKeyLocations(keyLocations: any[] | null | undefined) {
   if (keyLocations === undefined || keyLocations === null) {
     return { list: EMPTY_LIST, byId: new Map() }
   }
@@ -296,7 +296,7 @@ function collectKeyLocations(keyLocations) {
  * @param {WorldGeneration} generation
  * @returns {object} Normalized world state.
  */
-function normalizeGeneration(generation) {
+function normalizeGeneration(generation: WorldGeneration): object {
   if (generation === null || typeof generation !== 'object') {
     throw new TypeError('World generation must return an object')
   }
@@ -406,7 +406,7 @@ export class World {
    * @param {WorldGeneratorLike|null} [options.generator] Producer used by
    *   `regenerate()`. Without one the world stays empty and cannot regenerate.
    */
-  constructor({ generator = null } = {}) {
+  constructor({ generator = null }: { generator?: WorldGeneratorLike | null } = {}) {
     if (generator !== null && typeof generator.generate !== 'function') {
       throw new TypeError(
         'World generator must expose a generate(seedInput, options) method',
@@ -567,7 +567,7 @@ export class World {
    * @param {number} z
    * @returns {number}
    */
-  heightAt(x, z) {
+  heightAt(x: number, z: number): number {
     return this.#layout?.terrain.heightAt(x, z) ?? 0
   }
 
@@ -585,7 +585,7 @@ export class World {
    * @param {object} [options] Generator options.
    * @returns {World} This world, for chaining.
    */
-  regenerate(seedInput, options = {}) {
+  regenerate(seedInput: unknown, options: object = {}): World {
     this.#assertNotDisposed()
     if (this.#generator === null) {
       throw new Error(
@@ -619,7 +619,7 @@ export class World {
    * @param {string} instanceId
    * @returns {StructureInstance|null}
    */
-  getStructure(instanceId) {
+  getStructure(instanceId: string): StructureInstance | null {
     return this.#structuresById.get(instanceId) ?? null
   }
 
@@ -629,7 +629,7 @@ export class World {
    * @param {string} definitionId
    * @returns {readonly StructureInstance[]}
    */
-  getStructuresByDefinition(definitionId) {
+  getStructuresByDefinition(definitionId: string): readonly StructureInstance[] {
     return this.#structuresByDefinition.get(definitionId) ?? EMPTY_LIST
   }
 
@@ -639,7 +639,7 @@ export class World {
    * @param {string} kind
    * @returns {readonly StructureInstance[]}
    */
-  getEnvironment(kind) {
+  getEnvironment(kind: string): readonly StructureInstance[] {
     return this.#environment.get(kind) ?? EMPTY_LIST
   }
 
@@ -649,7 +649,7 @@ export class World {
    * @param {string} id
    * @returns {WorldLocation|null}
    */
-  getKeyLocation(id) {
+  getKeyLocation(id: string): WorldLocation | null {
     return this.#keyLocationsById.get(id) ?? null
   }
 
@@ -673,7 +673,7 @@ export class World {
    * @returns {{ hit: boolean, support: number|null }} `hit` is true when a box
    *   overlaps the circle, `support` is the highest top the feet rest on.
    */
-  collideCircle(pos, radius, feetY, bodyHeight, doResolve = false, out = null) {
+  collideCircle(pos: { x: number; z: number }, radius: number, feetY: number, bodyHeight: number, doResolve: boolean = false, out: { hit: boolean; support: number | null } | null = null): { hit: boolean; support: number | null } {
     if (!this.#generated) {
       return collideCircle(
         EMPTY_LIST,
@@ -724,7 +724,7 @@ export class World {
    *   is true when the hit is the ground plane (`col` is then null), or null
    *   on a miss.
    */
-  rayWorld(ox, oy, oz, dx, dy, dz, maxT, skipCollider = null, out = null) {
+  rayWorld(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, maxT: number, skipCollider: object | null = null, out: { t: number; col: object | null; ground: boolean } | null = null): { t: number; col: object | null; ground: boolean } | null {
     if (!this.#generated) return null
     const hit = rayWorld(
       this.#gridOrNull()?.along(ox, oz, dx, dz, maxT) ?? this.#colliders,
@@ -772,7 +772,7 @@ export class World {
    * @param {{ t: number, e: object }|null} [out]
    * @returns {{ t: number, e: object }|null} Nearest hit or null.
    */
-  rayEnemies(enemies, ox, oy, oz, dx, dy, dz, maxT, ignore = null, out = null) {
+  rayEnemies(enemies: readonly object[], ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, maxT: number, ignore: readonly object[] | null = null, out: { t: number; e: object } | null = null): { t: number; e: object } | null {
     if (!this.#generated) return null
     return rayEnemies(enemies, ox, oy, oz, dx, dy, dz, maxT, ignore, out)
   }
@@ -785,7 +785,7 @@ export class World {
    * @param {string} kind Legacy collider kind (`wall`, `roof`, `border`…).
    * @returns {readonly object[]}
    */
-  collidersOfKind(kind) {
+  collidersOfKind(kind: string): readonly object[] {
     if (!this.#generated) return EMPTY_LIST
     const matches = collidersOfKind(this.#colliders, kind)
     return matches.length === 0 ? EMPTY_LIST : Object.freeze(matches)
@@ -797,7 +797,7 @@ export class World {
    * @param {object} collider
    * @returns {boolean} True when the collider was added.
    */
-  addCollider(collider) {
+  addCollider(collider: object): boolean {
     if (this.#disposed) return false
     if (collider === null || typeof collider !== 'object') {
       throw new TypeError('Collider must be an object')
@@ -816,7 +816,7 @@ export class World {
    * @param {object} collider
    * @returns {boolean} True when the collider was registered and removed.
    */
-  removeCollider(collider) {
+  removeCollider(collider: object): boolean {
     if (this.#disposed) return false
     if (collider === null || typeof collider !== 'object') return false
     return this.#removeColliders([collider]) > 0
@@ -831,7 +831,7 @@ export class World {
    * @param {StructureInstance} structure
    * @returns {boolean} True when the structure belonged to the world.
    */
-  removeStructure(structure) {
+  removeStructure(structure: StructureInstance): boolean {
     if (this.#disposed || structure === null || typeof structure !== 'object') {
       return false
     }
@@ -856,7 +856,7 @@ export class World {
       structure.definitionId,
     )
     if (sameDefinition) {
-      const remaining = sameDefinition.filter((entry) => entry !== structure)
+      const remaining = sameDefinition.filter((entry: any) => entry !== structure)
       if (remaining.length === 0) {
         this.#structuresByDefinition.delete(structure.definitionId)
       } else {
@@ -869,7 +869,7 @@ export class World {
 
     for (const [kind, list] of this.#environment) {
       if (!list.includes(structure)) continue
-      const remaining = list.filter((entry) => entry !== structure)
+      const remaining = list.filter((entry: any) => entry !== structure)
       if (remaining.length === 0) {
         this.#environment.delete(kind)
         this.#environmentKinds = Object.freeze(
@@ -888,7 +888,7 @@ export class World {
     if (this.#layout === null) return null
     if (this.#grid === null) {
       const moving = new Set(
-        this.#layout.train.cars.map((car) => car.structureId),
+        this.#layout.train.cars.map((car: { structureId: any }) => car.structureId),
       )
       this.#grid = new ColliderGrid(this.#colliders, (collider) =>
         moving.has(collider.structureId),
@@ -897,7 +897,7 @@ export class World {
     return this.#grid
   }
 
-  #adopt(next) {
+  #adopt(next: { seedStr: string; seed: number; theme: null; structures: readonly never[]; buildings: readonly never[]; props: readonly never[]; structuresById: Map<any, any>; structuresByDefinition: Map<any, any>; environment: Map<any, any>; environmentKinds: readonly never[]; colliders: never[]; spawn: Readonly<{ x: 0; z: 0 }>; enemySpawnCandidates: readonly never[]; chestSpots: readonly never[]; keyLocations: readonly never[]; keyLocationsById: Map<any, any>; occupancy: Iterable<number> | null; layout: null }) {
     this.#grid = null
     this.#seedStr = next.seedStr
     this.#seed = next.seed
@@ -969,7 +969,7 @@ export class World {
     }
   }
 
-  #removeColliders(colliders) {
+  #removeColliders(colliders: any) {
     let removed = 0
     for (const collider of colliders) {
       const index = this.#colliders.indexOf(collider)

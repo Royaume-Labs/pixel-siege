@@ -15,7 +15,7 @@
  * expires or is removed.
  */
 
-function clamp(value, min, max) {
+function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
 }
 
@@ -29,7 +29,7 @@ export const bindStatus = Object.freeze({
     }
   },
 
-  apply(state, config = {}, application = {}) {
+  apply(state: { buildup: any; remaining: any; immobilized: any; strength: any }, config = {}, application = {}) {
     const threshold = config.threshold ?? 1
     const amount = application.buildup ?? config.buildup ?? 0.25
     state.buildup = clamp(state.buildup + amount, 0, threshold)
@@ -45,7 +45,7 @@ export const bindStatus = Object.freeze({
     return state
   },
 
-  tick(state, config = {}, dt) {
+  tick(state: { buildup: any; remaining: any; immobilized: any; strength: any }, config = {}, dt: number) {
     if (state.remaining <= 0 && state.buildup <= 0) return state
     const escapeRate = config.escapeRate ?? 0
 
@@ -79,7 +79,7 @@ export const bindStatus = Object.freeze({
     return state
   },
 
-  movementScale(state, config = {}) {
+  movementScale(state: { buildup: any; remaining?: number; immobilized: any; strength?: number }, config = {}) {
     if (state.buildup <= 0 && !state.immobilized) return 1
     if (state.immobilized) return config.immobilizedScale ?? 0
     const threshold = config.threshold ?? 1
@@ -88,7 +88,7 @@ export const bindStatus = Object.freeze({
     return 1 - (1 - minScale) * ratio
   },
 
-  active(state) {
+  active(state: { buildup: any; remaining: any; immobilized: any; strength?: number }) {
     return state.buildup > 0 || state.remaining > 0 || state.immobilized
   },
 })

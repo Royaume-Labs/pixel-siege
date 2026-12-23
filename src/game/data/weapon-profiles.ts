@@ -8,7 +8,7 @@ import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
  *
  * @type {Readonly<Record<string, { trigger: { type: string }, delivery: { type: string, [key: string]: unknown }, modifiers?: object[], payload?: object[] }>>}
  */
-export const LEGACY_WEAPON_PROFILES = deepFreeze({
+export const LEGACY_WEAPON_PROFILES: Readonly<Record<string, { trigger: { type: string }; delivery: { type: string;[key: string]: unknown }; modifiers?: object[]; payload?: object[] }>> = deepFreeze({
   pistol: {
     trigger: { type: 'tap' },
     delivery: { type: 'hitscan' },

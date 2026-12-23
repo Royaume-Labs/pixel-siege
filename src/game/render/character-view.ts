@@ -6,6 +6,7 @@ import {
   RigEquipment,
 } from './character-equipment-view.ts'
 import { CHARACTER_REGIONS, CharacterRig } from './character-rig.ts'
+import { Player } from '../entities/player/player.ts'
 
 /**
  * Backward offset of the dedicated first-person body relative to the player
@@ -34,7 +35,7 @@ const STRAFE_THRESHOLD = 0.1
  * Gait direction of a moving player, from its velocity in its own frame:
  * `forward`, `backward`, `left` or `right`. Forward wins on diagonals.
  */
-function gaitDirection({ yaw }, velocity) {
+function gaitDirection({ yaw }: Player, velocity: { x: any; z: any }) {
   const sin = Math.sin(yaw)
   const cos = Math.cos(yaw)
   const forward = -velocity.x * sin - velocity.z * cos
@@ -72,10 +73,10 @@ const PRONE_GAITS = Object.freeze({
  * @param {{ x: number, z: number }} [velocity] Ground velocity in m/s.
  * @returns {{ name: string, loop: boolean }}
  */
-export function selectCharacterClip(player, velocity = { x: 0, z: 0 }) {
+export function selectCharacterClip(player: import('../entities/player/player.ts').Player, velocity: { x: number; z: number } = { x: 0, z: 0 }): { name: string; loop: boolean } {
   const { posture, moving, grounded } = player
-  const loop = (name) => ({ name, loop: true })
-  const once = (name) => ({ name, loop: false })
+  const loop = (name: string) => ({ name, loop: true })
+  const once = (name: string) => ({ name, loop: false })
   if (player.movement?.breach) return once('anim-door-breach')
   switch (posture) {
     case PLAYER_POSTURES.CROUCHED:
@@ -116,14 +117,14 @@ const FPS_ARM_UPPER_PITCH = 0.9
 const FPS_ARM_LOWER_PITCH = 0.6
 const FPS_ARM_INWARD = 0.15
 
-function setLegs(rig, upperPitch, lowerPitch = 0) {
+function setLegs(rig: { setBoneRotation: (arg0: string, arg1: number) => void }, upperPitch: number, lowerPitch = 0) {
   rig.setBoneRotation('leg_upper_left', upperPitch)
   rig.setBoneRotation('leg_upper_right', upperPitch)
   rig.setBoneRotation('leg_lower_left', lowerPitch)
   rig.setBoneRotation('leg_lower_right', lowerPitch)
 }
 
-function applyLocomotionPose(rig, player) {
+function applyLocomotionPose(rig: { setBoneRotation: (arg0: string, arg1: number) => void }, player: { grounded: any; moving: any; walkPhase: number }) {
   if (!player.grounded) {
     rig.setBoneRotation('leg_upper_left', LEAP_LEG_LEFT)
     rig.setBoneRotation('leg_upper_right', LEAP_LEG_RIGHT)
@@ -139,7 +140,7 @@ function applyLocomotionPose(rig, player) {
   rig.setBoneRotation('leg_lower_right', -Math.max(0, swing) * KNEE_BEND)
 }
 
-function applyCrouchPose(rig) {
+function applyCrouchPose(rig: { setBoneOffset: (arg0: string, arg1: number, arg2: number, arg3: number) => void; setBoneRotation: (arg0: string, arg1: number) => void }) {
   rig.setBoneOffset('hips', 0, -0.32, 0)
   setLegs(rig, 1.1, -1.9)
   rig.setBoneRotation('spine', -0.25)
@@ -148,7 +149,7 @@ function applyCrouchPose(rig) {
   rig.setBoneRotation('head', 0.15)
 }
 
-function applyPronePose(rig) {
+function applyPronePose(rig: { setBoneOffset: (arg0: string, arg1: number, arg2: number, arg3: number) => void; setBoneRotation: (arg0: string, arg1: number) => void }) {
   rig.setBoneOffset('root', 0, 0.176, 0)
   rig.setBoneRotation('root', -Math.PI / 2)
   rig.setBoneRotation('neck', 0.5)
@@ -157,7 +158,7 @@ function applyPronePose(rig) {
   rig.setBoneRotation('leg_upper_right', -0.05)
 }
 
-function applySlidePose(rig) {
+function applySlidePose(rig: { setBoneOffset: (arg0: string, arg1: number, arg2: number, arg3: number) => void; setBoneRotation: (arg0: string, arg1: number) => void }) {
   rig.setBoneOffset('hips', 0, -0.55, 0)
   setLegs(rig, 1.35, -0.35)
   rig.setBoneRotation('spine', 0.35)
@@ -165,7 +166,7 @@ function applySlidePose(rig) {
   rig.setBoneRotation('neck', -0.3)
 }
 
-function applyRollPose(rig, rollAngle) {
+function applyRollPose(rig: { setBoneOffset: (arg0: string, arg1: number, arg2: number, arg3: number) => void; setBoneRotation: (arg0: string, arg1: number) => void }, rollAngle: any) {
   rig.setBoneOffset('root', 0, ROLL_PIVOT_HEIGHT, 0)
   rig.setBoneRotation('root', rollAngle)
   rig.setBoneOffset('hips', 0, -ROLL_HIP_DROP, 0)
@@ -174,7 +175,7 @@ function applyRollPose(rig, rollAngle) {
   rig.setBoneRotation('neck', -0.4)
 }
 
-function applyFirstPersonArms(rig) {
+function applyFirstPersonArms(rig: { setBoneRotation: (arg0: string, arg1: number, arg2: number | undefined, arg3: number | undefined) => void }) {
   rig.setBoneRotation('arm_upper_left', FPS_ARM_UPPER_PITCH, 0, FPS_ARM_INWARD)
   rig.setBoneRotation(
     'arm_upper_right',
@@ -186,7 +187,7 @@ function applyFirstPersonArms(rig) {
   rig.setBoneRotation('arm_lower_right', FPS_ARM_LOWER_PITCH)
 }
 
-function applyFirstPersonPose(rig, player, rollAngle, armsVisible) {
+function applyFirstPersonPose(rig: { resetPose: () => void; setRegionVisible: (arg0: string, arg1: boolean) => void }, player: Player, rollAngle: any, armsVisible: any) {
   rig.resetPose()
   rig.setRegionVisible(CHARACTER_REGIONS.HEAD, false)
   rig.setRegionVisible(CHARACTER_REGIONS.ARMS, armsVisible)
@@ -216,7 +217,7 @@ function applyFirstPersonPose(rig, player, rollAngle, armsVisible) {
 export const createTextureLoader = () => new THREE.TextureLoader()
 
 /** Copy of the model's hair material carrying another bitmap, same sampling. */
-function dyedMaterial(material, texture) {
+function dyedMaterial(material: { clone?: any; map?: any }, texture: { flipY: any; colorSpace: any; magFilter: any; minFilter: any; wrapS: any; wrapT: any; generateMipmaps: any; needsUpdate: boolean }) {
   const { map } = material
   texture.flipY = map.flipY
   texture.colorSpace = map.colorSpace
@@ -247,6 +248,23 @@ function dyedMaterial(material, texture) {
  * state and never writes it.
  */
 export class PlayerCharacterView {
+  declare group: any
+  declare equipment: [any, any]
+  declare thirdPerson: any
+  declare disposed: any
+  declare firstPerson: any
+  declare loaded: any
+  declare body: string
+  declare loading: Promise<PlayerCharacterView>
+  declare lastPosition: null
+  declare equipmentRequest: number
+  declare armsVisible: boolean
+  declare rollAngle: number
+  declare hairMaterial: null
+  declare hairTextureId: string
+  declare assetManager: { load: Function }
+  declare modelId: string
+  declare modelFactory: { create: Function }
   /**
    * @param {object} dependencies
    * @param {{ create: Function }} dependencies.modelFactory
@@ -260,7 +278,7 @@ export class PlayerCharacterView {
     modelId = ASSET_IDS.CHARACTER_BASE,
     assetManager = null,
     hairTextureId = null,
-  } = {}) {
+  }: { modelFactory: { create: Function }; modelId?: string; assetManager?: { load: Function }; hairTextureId?: string } = {}) {
     if (!modelFactory || typeof modelFactory.create !== 'function') {
       throw new TypeError('PlayerCharacterView requires a model factory')
     }
@@ -288,7 +306,7 @@ export class PlayerCharacterView {
    *
    * @returns {Promise<PlayerCharacterView>}
    */
-  load() {
+  load(): Promise<PlayerCharacterView> {
     this.#assertNotDisposed()
     if (!this.loading) {
       this.loading = this.#createRigs()
@@ -316,8 +334,8 @@ export class PlayerCharacterView {
   }
 
   // Instances share the cached materials: the dye goes on a copy of our own.
-  #dyeHair(texture) {
-    this.group.traverse((node) => {
+  #dyeHair(texture: any) {
+    this.group.traverse((node: { material: { name: string } }) => {
       if (node.material?.name !== 'hair') return
       this.hairMaterial ??= dyedMaterial(node.material, texture)
       node.material = this.hairMaterial
@@ -330,7 +348,7 @@ export class PlayerCharacterView {
    * @param {number} dt Frame delta in seconds.
    * @param {import('../entities/player/player.ts').Player} player
    */
-  update(dt, player) {
+  update(dt: number, player: import('../entities/player/player.ts').Player) {
     this.#assertNotDisposed()
     if (!this.loaded || !player) return
 
@@ -382,7 +400,7 @@ export class PlayerCharacterView {
   }
 
   // The player keeps no horizontal velocity: read it from its displacement.
-  #velocity(dt, { position }) {
+  #velocity(dt: number, { position }: any) {
     const last = this.lastPosition
     const velocity =
       last && dt > 0
@@ -398,7 +416,7 @@ export class PlayerCharacterView {
    *
    * @param {readonly string[]} ids A valid combination of equipment ids.
    */
-  async setEquipment(ids) {
+  async setEquipment(ids: readonly string[]) {
     const request = ++this.equipmentRequest
     await this.load()
     const rigs = [this.firstPerson, this.thirdPerson]
@@ -424,7 +442,7 @@ export class PlayerCharacterView {
    *
    * @param {boolean} visible
    */
-  setArmsVisible(visible) {
+  setArmsVisible(visible: boolean) {
     this.#assertNotDisposed()
     this.armsVisible = Boolean(visible)
   }

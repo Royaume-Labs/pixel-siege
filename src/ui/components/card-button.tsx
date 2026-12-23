@@ -7,7 +7,7 @@ import { Panel } from './panel.tsx'
  * @param {{ title: string, description: string }} props Other props go to the
  *   native `<button>`.
  */
-export function CardButton({ title, description, ...rest }) {
+export function CardButton({ title, description, ...rest }: { title: string; description: string }) {
   return (
     <Panel as="button" type="button" className="ui-card" {...rest}>
       <span className="ui-card__title">{title}</span>

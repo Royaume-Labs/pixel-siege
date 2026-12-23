@@ -239,7 +239,9 @@ export const CHARACTER_BODY_MODELS = Object.freeze({
  * @param {{ register: (id: string, path: string) => string }} assetManager
  * @returns The asset manager.
  */
-export function registerKnownAssets(assetManager) {
+export function registerKnownAssets(assetManager: {
+  has: any; register: (id: string, path: string) => string 
+}) {
   for (const [id, path] of Object.entries(ASSET_PATHS)) {
     if (!assetManager.has(id)) {
       const type = path.endsWith('.png')

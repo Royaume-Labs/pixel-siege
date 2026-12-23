@@ -56,7 +56,7 @@ function createPropDefinition(overrides = {}) {
   }
 }
 
-function expectDeeplyFrozen(value) {
+function expectDeeplyFrozen(value: object) {
   expect(Object.isFrozen(value)).toBe(true)
   for (const entry of Object.values(value)) {
     if (entry !== null && typeof entry === 'object') {
@@ -333,7 +333,7 @@ describe('createStructureDefinition', () => {
     })
 
     it('validates the opening spec at definition time', () => {
-      const withOpenings = (openings) =>
+      const withOpenings = (openings: { windows: number; sill?: number; head?: number }) =>
         createBuildingDefinition({
           generation: { placement: { openings } },
         })

@@ -9,7 +9,7 @@ const RIGGED_SOURCE_PATH = `public/assets/models/weapons/sources/${SLUG}-rigged.
 const PREVIEW_PATH = `public/assets/models/weapons/previews/${SLUG}.png`
 const TEXTURE_DIR = `public/assets/textures/weapons/${SLUG}`
 
-function readGlbJson(path) {
+function readGlbJson(path: string) {
   const buffer = readFileSync(path)
   const jsonLength = buffer.readUInt32LE(12)
   return JSON.parse(buffer.subarray(20, 20 + jsonLength).toString('utf8'))
@@ -30,7 +30,7 @@ describe('minigun weapon asset', () => {
     expect(source.meta.model_format).toBe('free')
     expect(source.resolution).toEqual({ width: 128, height: 128 })
     expect(source.elements.length).toBe(164)
-    const names = source.elements.map((cube) => cube.name)
+    const names = source.elements.map((cube: { name: any }) => cube.name)
     for (const part of [
       'receiver_body',
       'receiver_motor_1',
@@ -63,7 +63,7 @@ describe('minigun weapon asset', () => {
     ]) {
       expect(names).toContain(part)
     }
-    const clips = source.animations.map((animation) => animation.name)
+    const clips = source.animations.map((animation: { name: any }) => animation.name)
     expect(clips).toHaveLength(12)
     for (const file of [
       `${SLUG}.png`,
@@ -86,11 +86,11 @@ describe('minigun weapon asset', () => {
   it('ships the rigged Blockbench project of the character-rigged weapon', () => {
     expect(existsSync(RIGGED_SOURCE_PATH)).toBe(true)
     const model = JSON.parse(readFileSync(RIGGED_SOURCE_PATH, 'utf8'))
-    const groupNames = new Set(model.groups.map((group) => group.name))
+    const groupNames = new Set(model.groups.map((group: { name: any }) => group.name))
     for (const name of ['hand_right', 'hand_left', `${SLUG}-weapon`]) {
       expect(groupNames.has(name)).toBe(true)
     }
-    expect(model.animations.map((animation) => animation.name)).toHaveLength(24)
+    expect(model.animations.map((animation: { name: any }) => animation.name)).toHaveLength(24)
   })
 
   it('embeds the weapon tree, 24 character-rig clips and part tracks', () => {
@@ -98,7 +98,7 @@ describe('minigun weapon asset', () => {
     expect(json.asset.extras.weapon).toBe(SLUG)
     expect(json.asset.extras.rigVersion).toBe(1)
     expect(json.nodes[0].name).toBe(SLUG)
-    const names = json.nodes.map((node) => node.name)
+    const names = json.nodes.map((node: { name: any }) => node.name)
     for (const part of [
       'receiver',
       'barrel',
@@ -116,7 +116,7 @@ describe('minigun weapon asset', () => {
     ]) {
       expect(names).toContain(`${SLUG}_${part}`)
     }
-    expect(json.materials.map((m) => m.name).sort()).toEqual([
+    expect(json.materials.map((m: { name: any }) => m.name).sort()).toEqual([
       'brass',
       'emissive',
       'fabric_olive',
@@ -126,8 +126,8 @@ describe('minigun weapon asset', () => {
       'polymer',
       'rubber',
     ])
-    expect(json.animations.map((a) => a.name)).toHaveLength(24)
-    const names24 = json.animations.map((a) => a.name)
+    expect(json.animations.map((a: { name: any }) => a.name)).toHaveLength(24)
+    const names24 = json.animations.map((a: { name: any }) => a.name)
     for (const state of [
       'idle',
       'run',
@@ -146,9 +146,9 @@ describe('minigun weapon asset', () => {
       expect(names24).toContain(`tp_${state}`)
     }
     for (const clip of ['fp_reload', 'tp_reload']) {
-      const reload = json.animations.find((a) => a.name === clip)
+      const reload = json.animations.find((a: { name: string }) => a.name === clip)
       const targets = reload.channels.map(
-        (channel) => json.nodes[channel.target.node].name,
+        (channel: { target: { node: string | number } }) => json.nodes[channel.target.node].name,
       )
       for (const node of [
         'hand_left',
@@ -162,9 +162,9 @@ describe('minigun weapon asset', () => {
       }
     }
     for (const clip of ['fp_fire', 'tp_fire']) {
-      const fire = json.animations.find((a) => a.name === clip)
+      const fire = json.animations.find((a: { name: string }) => a.name === clip)
       const targets = fire.channels.map(
-        (channel) => json.nodes[channel.target.node].name,
+        (channel: { target: { node: string | number } }) => json.nodes[channel.target.node].name,
       )
       for (const node of [
         'hand_right',

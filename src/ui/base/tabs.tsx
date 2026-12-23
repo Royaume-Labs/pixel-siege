@@ -1,7 +1,7 @@
 import { Tabs } from '@base-ui/react/tabs'
 
 /** @param {{ tabs: { label: string, content: string }[] }} props */
-export function BaseTabs({ tabs }) {
+export function BaseTabs({ tabs }: { tabs: { label: string; content: string }[] }) {
   return (
     <Tabs.Root defaultValue={tabs[0].label}>
       <Tabs.List className="bui-bar ui-panel">

@@ -7,8 +7,9 @@ import {
   CharacterRig,
 } from './character-rig.ts'
 import { createCharacterModelFactory } from './character-test-helper.ts'
+import { ModelLoader } from './model-loader.ts'
 
-let pipeline
+let pipeline: { assetManager: any; modelFactory: any; modelLoader?: ModelLoader }
 
 beforeAll(async () => {
   pipeline = await createCharacterModelFactory()

@@ -4,7 +4,7 @@ import { renderElement } from '../test-helpers/render-element.ts'
 import { ObjectivesPanel } from './objectives-panel.tsx'
 
 describe('ObjectivesPanel', () => {
-  let rendered = null
+  let rendered: { unmount: any; container: any } | null = null
 
   afterEach(() => {
     rendered?.unmount()

@@ -35,12 +35,12 @@ export const WEAPON_ASSET_SOURCES = Object.freeze({
 
 const RARITY_IDS = new Set(RARITIES.map((rarity) => rarity.id))
 
-function assetPath(assetManager, assetId) {
+function assetPath(assetManager: { getPath: (arg0: any) => any; has: (arg0: any) => any }, assetId: any) {
   if (!assetManager || typeof assetManager.getPath !== 'function') return null
   return assetManager.has(assetId) ? assetManager.getPath(assetId) : null
 }
 
-function isUsable(assetManager, assetId) {
+function isUsable(assetManager: { has: (arg0: string) => any }, assetId: string | any[]) {
   if (typeof assetId !== 'string' || assetId.length === 0) return false
   if (assetManager && typeof assetManager.has === 'function') {
     return assetManager.has(assetId)
@@ -48,7 +48,7 @@ function isUsable(assetManager, assetId) {
   return true
 }
 
-function resolveSlot(slot, override, presentation, assetManager) {
+function resolveSlot(slot: string, override: { [x: string]: any }, presentation: { [x: string]: any }, assetManager: { has?: (id: string) => boolean; getPath?: (id: string) => string } | null) {
   const key = `${slot}AssetId`
   const candidates = [
     { assetId: override?.[key], source: WEAPON_ASSET_SOURCES.RARITY },
@@ -83,9 +83,9 @@ function resolveSlot(slot, override, presentation, assetManager) {
  * @returns {{ weaponId: string|null, rarityId: string|null, assets: Readonly<Record<string, { assetId: string|null, source: string, path: string|null }>>, usesFallback: boolean }}
  */
 export function resolveWeaponPresentation(
-  definition,
-  { rarityId = null, assetManager = null } = {},
-) {
+  definition: object | null | undefined,
+  { rarityId = null, assetManager = null }: { rarityId?: string | null; assetManager?: { has?: (id: string) => boolean; getPath?: (id: string) => string } | null } = {},
+): { weaponId: string | null; rarityId: string | null; assets: Readonly<Record<string, { assetId: string | null; source: string; path: string | null }>>; usesFallback: boolean } {
   const presentation = definition?.presentation ?? {}
   const rarity = RARITY_IDS.has(rarityId) ? rarityId : null
   const override = rarity ? (presentation.rarityAssets?.[rarity] ?? null) : null

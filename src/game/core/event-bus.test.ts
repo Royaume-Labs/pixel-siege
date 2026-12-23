@@ -118,7 +118,7 @@ describe('EventBus', () => {
 
   it('handles a listener removing another one during emission', () => {
     const bus = new EventBus()
-    const calls = []
+    const calls: any[] = []
     const removed = vi.fn(() => calls.push('removed'))
     const remover = vi.fn(() => {
       calls.push('remover')

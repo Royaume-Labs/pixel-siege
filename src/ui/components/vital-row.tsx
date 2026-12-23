@@ -13,7 +13,14 @@ import { PixelIcon } from './pixel-icon.tsx'
  *   max: number,
  * }} props
  */
-export function VitalRow({ icon, label, tone, text, current, max }) {
+export function VitalRow({ icon, label, tone, text, current, max }: {
+    icon: string
+    label: string
+    tone: string
+    text: string
+    current: number
+    max: number
+  }) {
   return (
     <div className={`vital-row vital-row--${tone}`}>
       <PixelIcon name={icon} className="vital-row__icon" />

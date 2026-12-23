@@ -1,7 +1,7 @@
 import { Accordion } from '@base-ui/react/accordion'
 
 /** @param {{ items: { title: string, content: string }[] }} props */
-export function BaseAccordion({ items }) {
+export function BaseAccordion({ items }: { items: { title: string; content: string }[] }) {
   return (
     <Accordion.Root className="bui-stack">
       {items.map((item) => (

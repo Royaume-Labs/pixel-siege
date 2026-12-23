@@ -6,7 +6,7 @@ import {
 } from '../../weapons/damage.ts'
 import { WEAPON_EVENTS } from '../../weapons/weapon-events.ts'
 
-function clamp(value, min, max) {
+function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
 }
 
@@ -31,6 +31,13 @@ const EMPTY_LIST = Object.freeze([])
  * injected hook, it never mutates colliders itself.
  */
 export class ExplosionSystem {
+  declare disposed: any
+  declare damageCollider: null
+  declare getPlayer: () => null
+  declare world: null
+  declare events: null
+  declare hitScratch: Set<unknown>
+  declare getEnemies: () => Iterable<object>
   /**
    * @param {object} [options]
    * @param {{ emit: (eventName: string, payload: unknown) => void }} [options.events]
@@ -48,7 +55,7 @@ export class ExplosionSystem {
     getEnemies = () => EMPTY_LIST,
     getPlayer = () => null,
     damageCollider = null,
-  } = {}) {
+  }: { events?: { emit: (eventName: string, payload: unknown) => void }; world?: { colliders: readonly object[] } | null; getEnemies?: () => Iterable<object>; getPlayer?: () => object | null; damageCollider?: (collider: object, damage: number, point: { x: number; y: number; z: number }, source: unknown) => void } = {}) {
     if (damageCollider !== null && typeof damageCollider !== 'function') {
       throw new TypeError('ExplosionSystem damageCollider must be a function')
     }
@@ -84,7 +91,7 @@ export class ExplosionSystem {
     damagePlayer = 0,
     damageWorld = 0,
     source = null,
-  }) {
+  }: { x: number; y: number; z: number; radius: number; damageEnemies?: number; damagePlayer?: number; damageWorld?: number; source?: object | null }): { hits: object[]; playerHit: object | null; colliders: object[] } {
     if (!Number.isFinite(radius) || radius <= 0) {
       throw new RangeError('Explosion radius must be a positive finite number')
     }

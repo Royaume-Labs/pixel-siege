@@ -36,11 +36,11 @@ export const RAY_EPSILON = 1e-8
 export const GROUND_Y = 0
 
 /** Legacy `clamp`. */
-function clamp(value, min, max) {
+function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
 }
 
-function fill(out, t, col, ground) {
+function fill(out: { t: number; col: object | null; ground: boolean } | null | undefined, t: number, col: object | null, ground: boolean) {
   if (out === null || out === undefined) return { t, col, ground }
   out.t = t
   out.col = col
@@ -48,7 +48,7 @@ function fill(out, t, col, ground) {
   return out
 }
 
-function fillEnemy(out, t, enemy) {
+function fillEnemy(out: { t: number; e: object } | null | undefined, t: number, enemy: object) {
   if (out === null || out === undefined) return { t, e: enemy }
   out.t = t
   out.e = enemy
@@ -74,14 +74,14 @@ function fillEnemy(out, t, enemy) {
  *   when nothing supports them).
  */
 export function collideCircle(
-  colliders,
-  pos,
-  radius,
-  feetY,
-  bodyHeight,
-  doResolve = false,
-  out = null,
-) {
+  colliders: readonly object[],
+  pos: { x: number; z: number },
+  radius: number,
+  feetY: number,
+  bodyHeight: number,
+  doResolve: boolean = false,
+  out: { hit: boolean; support: number | null } | null = null,
+): { hit: boolean; support: number | null } {
   const result =
     out === null || out === undefined ? { hit: false, support: null } : out
   result.hit = false
@@ -158,7 +158,7 @@ export function collideCircle(
  * @param {object} collider
  * @returns {number} Entry `t` (>= 0), or `-1` on a miss.
  */
-export function rayAABB(ox, oy, oz, dx, dy, dz, collider) {
+export function rayAABB(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, collider: object): number {
   const c = collider
   let tmin = 0
   let tmax = 1e9
@@ -234,17 +234,17 @@ export function rayAABB(ox, oy, oz, dx, dy, dz, collider) {
  *   a miss.
  */
 export function rayWorld(
-  colliders,
-  ox,
-  oy,
-  oz,
-  dx,
-  dy,
-  dz,
-  maxT,
-  skipCollider = null,
-  out = null,
-) {
+  colliders: readonly object[],
+  ox: number,
+  oy: number,
+  oz: number,
+  dx: number,
+  dy: number,
+  dz: number,
+  maxT: number,
+  skipCollider: object | null = null,
+  out: { t: number; col: object | null; ground: boolean } | null = null,
+): { t: number; col: object | null; ground: boolean } | null {
   let bestT = maxT
   let best = null
   for (let k = 0; k < colliders.length; k++) {
@@ -284,17 +284,17 @@ export function rayWorld(
  * @returns {{ t: number, e: object }|null} Nearest hit or null.
  */
 export function rayEnemies(
-  enemies,
-  ox,
-  oy,
-  oz,
-  dx,
-  dy,
-  dz,
-  maxT,
-  ignore = null,
-  out = null,
-) {
+  enemies: readonly object[],
+  ox: number,
+  oy: number,
+  oz: number,
+  dx: number,
+  dy: number,
+  dz: number,
+  maxT: number,
+  ignore: readonly object[] | null = null,
+  out: { t: number; e: object } | null = null,
+): { t: number; e: object } | null {
   let bestT = maxT
   let best = null
   for (const e of enemies) {
@@ -330,7 +330,7 @@ export function rayEnemies(
  * @param {string} kind Legacy collider kind (`wall`, `roof`, `border`, `prop`…).
  * @returns {object[]} Fresh array of the matching colliders.
  */
-export function collidersOfKind(colliders, kind) {
+export function collidersOfKind(colliders: readonly object[], kind: string): object[] {
   const matches = []
   for (let k = 0; k < colliders.length; k++) {
     if (colliders[k].kind === kind) matches.push(colliders[k])
@@ -349,11 +349,11 @@ export function collidersOfKind(colliders, kind) {
  * @returns {boolean}
  */
 export function isInsideWorldBounds(
-  x,
-  z,
-  margin = 0,
+  x: number,
+  z: number,
+  margin: number = 0,
   halfExtent = WORLD_HALF_EXTENT,
-) {
+): boolean {
   const limit = halfExtent - margin
   return !(Math.abs(x) > limit || Math.abs(z) > limit)
 }

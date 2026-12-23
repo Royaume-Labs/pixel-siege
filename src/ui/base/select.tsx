@@ -1,7 +1,7 @@
 import { Select } from '@base-ui/react/select'
 
 /** @param {{ label: string, items: { value: string, label: string }[] }} props */
-export function BaseSelect({ label, items, ...rest }) {
+export function BaseSelect({ label, items, ...rest }: { label: string; items: { value: string; label: string }[] }) {
   return (
     <Select.Root items={items} defaultValue={items[0].value} {...rest}>
       <Select.Trigger

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act } from 'react'
+import { act, JSX } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderElement } from '../test-helpers/render-element.ts'
 import { MenuScreen } from './menu-screen.tsx'
@@ -12,14 +12,14 @@ const DIFFICULTIES = [
 ]
 
 describe('MenuScreen', () => {
-  let rendered = null
+  let rendered: { unmount: any; container: any } | null = null
 
   afterEach(() => {
     rendered?.unmount()
     rendered = null
   })
 
-  function render(props) {
+  function render(props: (JSX.IntrinsicAttributes & { difficulties: { id: string; label: string; weapons: string[]; count: number; health: number; damage: number; loot: number; score: number }[]; onPlay: (choice: { seed: string; difficulty: string }) => void; multiplayer?: { onHost?: () => void; onJoin?: (code: string) => void }; bestScores?: { difficulty: string; score: number }[]; settings: object; onSettingsChange: (settings: object) => void; wardrobe: object; appearance: object; onAppearanceChange: (appearance: object) => void }) | undefined) {
     rendered = renderElement(
       <MenuScreen
         difficulties={DIFFICULTIES}
@@ -32,12 +32,12 @@ describe('MenuScreen', () => {
     return rendered.container
   }
 
-  const click = (element) => act(() => element.click())
-  const button = (container, text) =>
+  const click = (element: Element) => act(() => element.click())
+  const button = (container: HTMLElement, text: string) =>
     [...container.querySelectorAll('button')].find(
       (element) => element.textContent === text,
     )
-  const press = (key) =>
+  const press = (key: string) =>
     act(() => {
       document.activeElement.dispatchEvent(
         new KeyboardEvent('keydown', { key, bubbles: true }),

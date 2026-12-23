@@ -10,7 +10,7 @@ import { World } from './world.ts'
 
 let colliderSequence = 0
 
-function createCollider(label) {
+function createCollider(label: string) {
   colliderSequence += 1
   return {
     id: `collider-${colliderSequence}`,
@@ -90,10 +90,10 @@ function createGeneration(overrides = {}) {
 }
 
 function createGenerator(produce = () => createGeneration()) {
-  const calls = []
+  const calls: { seedInput: any; options: any }[] = []
   return {
     calls,
-    generate(seedInput, options) {
+    generate(seedInput: any, options: any) {
       calls.push({ seedInput, options })
       return produce()
     },
@@ -273,42 +273,42 @@ describe('World', () => {
       ['a non-object output', () => null, /must return an object/],
       [
         'an empty seed string',
-        (generation) => ({ ...generation, seedStr: '' }),
+        (generation: any) => ({ ...generation, seedStr: '' }),
         /seedStr/,
       ],
       [
         'a non-integer seed',
-        (generation) => ({ ...generation, seed: 1.5 }),
+        (generation: any) => ({ ...generation, seed: 1.5 }),
         /seed/,
       ],
       [
         'a negative seed',
-        (generation) => ({ ...generation, seed: -1 }),
+        (generation: any) => ({ ...generation, seed: -1 }),
         /seed/,
       ],
       [
         'a seed outside the 32-bit range',
-        (generation) => ({ ...generation, seed: 0x100000000 }),
+        (generation: any) => ({ ...generation, seed: 0x100000000 }),
         /seed/,
       ],
       [
         'a theme without id',
-        (generation) => ({ ...generation, theme: {} }),
+        (generation: any) => ({ ...generation, theme: {} }),
         /theme/,
       ],
       [
         'missing structures',
-        (generation) => ({ ...generation, structures: null }),
+        (generation: any) => ({ ...generation, structures: null }),
         /structures/,
       ],
       [
         'missing colliders',
-        (generation) => ({ ...generation, colliders: undefined }),
+        (generation: any) => ({ ...generation, colliders: undefined }),
         /colliders/,
       ],
       [
         'a duplicate collider',
-        (generation) => ({
+        (generation: { colliders: any[] }) => ({
           ...generation,
           colliders: [...generation.colliders, generation.colliders[0]],
         }),
@@ -316,7 +316,7 @@ describe('World', () => {
       ],
       [
         'a non-object collider',
-        (generation) => ({
+        (generation: { colliders: any }) => ({
           ...generation,
           colliders: [...generation.colliders, 'wall'],
         }),
@@ -324,7 +324,7 @@ describe('World', () => {
       ],
       [
         'a structure without id',
-        (generation) => {
+        (generation: { structures: { id: string }[] }) => {
           generation.structures[0].id = ''
           return generation
         },
@@ -332,7 +332,7 @@ describe('World', () => {
       ],
       [
         'a structure without definitionId',
-        (generation) => {
+        (generation: { structures: { definitionId: string }[] }) => {
           generation.structures[0].definitionId = ''
           return generation
         },
@@ -340,7 +340,7 @@ describe('World', () => {
       ],
       [
         'a structure with an unknown category',
-        (generation) => {
+        (generation: { structures: { category: string }[] }) => {
           generation.structures[0].category = 'npc'
           return generation
         },
@@ -348,7 +348,7 @@ describe('World', () => {
       ],
       [
         'a structure without colliders',
-        (generation) => {
+        (generation: { structures: { colliders: null }[] }) => {
           generation.structures[0].colliders = null
           return generation
         },
@@ -356,7 +356,7 @@ describe('World', () => {
       ],
       [
         'a structure without dispose()',
-        (generation) => {
+        (generation: { structures: { dispose: null }[] }) => {
           generation.structures[0].dispose = null
           return generation
         },
@@ -364,7 +364,7 @@ describe('World', () => {
       ],
       [
         'a structure collider missing from the flat collection',
-        (generation) => {
+        (generation: { structures: { colliders: { id: string; label: any; alive: boolean; solid: boolean }[] }[] }) => {
           generation.structures[0].colliders.push(createCollider('orphan'))
           return generation
         },
@@ -372,7 +372,7 @@ describe('World', () => {
       ],
       [
         'a duplicate structure id',
-        (generation) => {
+        (generation: { structures: { id: any }[] }) => {
           generation.structures[1].id = generation.structures[0].id
           return generation
         },
@@ -380,17 +380,17 @@ describe('World', () => {
       ],
       [
         'an invalid spawn point',
-        (generation) => ({ ...generation, spawn: { x: Number.NaN, z: 0 } }),
+        (generation: any) => ({ ...generation, spawn: { x: Number.NaN, z: 0 } }),
         /spawn/,
       ],
       [
         'non-array enemy spawn candidates',
-        (generation) => ({ ...generation, enemySpawnCandidates: 'near' }),
+        (generation: any) => ({ ...generation, enemySpawnCandidates: 'near' }),
         /enemySpawnCandidates/,
       ],
       [
         'an invalid enemy spawn candidate',
-        (generation) => ({
+        (generation: any) => ({
           ...generation,
           enemySpawnCandidates: [{ x: 1 }],
         }),
@@ -398,7 +398,7 @@ describe('World', () => {
       ],
       [
         'a chest spot with a non-boolean inside flag',
-        (generation) => ({
+        (generation: any) => ({
           ...generation,
           chestSpots: [{ x: 1, z: 2, inside: 'yes' }],
         }),
@@ -406,7 +406,7 @@ describe('World', () => {
       ],
       [
         'duplicate key location ids',
-        (generation) => ({
+        (generation: any) => ({
           ...generation,
           keyLocations: [
             { id: 'plaza', x: 0, z: 0 },
@@ -417,17 +417,17 @@ describe('World', () => {
       ],
       [
         'an environment that is not a map',
-        (generation) => ({ ...generation, environment: [] }),
+        (generation: any) => ({ ...generation, environment: [] }),
         /environment/,
       ],
       [
         'an environment kind that is not an array',
-        (generation) => ({ ...generation, environment: { barrels: 'many' } }),
+        (generation: any) => ({ ...generation, environment: { barrels: 'many' } }),
         /Environment "barrels"/,
       ],
       [
         'an environment object unknown to the world',
-        (generation) => ({
+        (generation: { structures: any[] }) => ({
           ...generation,
           environment: { barrels: [{ ...generation.structures[2] }] },
         }),
@@ -435,7 +435,7 @@ describe('World', () => {
       ],
       [
         'a wrong occupancy type',
-        (generation) => ({
+        (generation: any) => ({
           ...generation,
           occupancy: new Float32Array(MAP_SIZE * MAP_SIZE),
         }),
@@ -443,7 +443,7 @@ describe('World', () => {
       ],
       [
         'a wrong occupancy length',
-        (generation) => ({ ...generation, occupancy: new Int8Array(4) }),
+        (generation: any) => ({ ...generation, occupancy: new Int8Array(4) }),
         /occupancy/,
       ],
     ]
@@ -502,7 +502,7 @@ describe('World', () => {
     })
 
     it('disposes previous structures and drops every stale reference on regeneration', () => {
-      const generations = []
+      const generations: any[] = []
       const generator = createGenerator(() => {
         const generation = createGeneration({
           seedStr: `SEED-${generations.length}`,
@@ -520,10 +520,10 @@ describe('World', () => {
       world.regenerate('SECOND')
       const second = generations[1]
 
-      expect(first.structures.every((entry) => entry.disposeCalls === 1)).toBe(
+      expect(first.structures.every((entry: { disposeCalls: number }) => entry.disposeCalls === 1)).toBe(
         true,
       )
-      expect(second.structures.every((entry) => entry.disposeCalls === 0)).toBe(
+      expect(second.structures.every((entry: { disposeCalls: number }) => entry.disposeCalls === 0)).toBe(
         true,
       )
       expect(world.structures).not.toBe(first.structures)
@@ -540,7 +540,7 @@ describe('World', () => {
     })
 
     it('replaces and clears world-owned colliders on regenerate and dispose', () => {
-      const owned = []
+      const owned: any[] = []
       const generator = createGenerator(() => {
         const structure = createStructure({ id: `house-${owned.length}` })
         const worldOwned = createCollider('border')
@@ -927,7 +927,7 @@ describe('World', () => {
 
     it('disposes previous structures and their colliders on regeneration', () => {
       let generation = 0
-      const generations = []
+      const generations: any[][] = []
       const generator = createGenerator(() => {
         generation += 1
         const building = new Building(
@@ -954,8 +954,8 @@ describe('World', () => {
       expect(firstProp.isDisposed).toBe(true)
       expect(firstProp.colliders).toEqual([])
       expect(world.colliders).toHaveLength(2)
-      expect(generations[1].every((entry) => !entry.isDisposed)).toBe(true)
-      expect(generations[1].every((entry) => entry.isAlive)).toBe(true)
+      expect(generations[1].every((entry: { isDisposed: any }) => !entry.isDisposed)).toBe(true)
+      expect(generations[1].every((entry: { isAlive: any }) => entry.isAlive)).toBe(true)
     })
 
     it('disposes and detaches every structure when the world is disposed', () => {

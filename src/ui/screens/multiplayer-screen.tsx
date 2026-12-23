@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { SetStateAction, useState } from 'react'
 import { Button } from '../components/button.tsx'
 import { Heading } from '../components/heading.tsx'
 import { Panel } from '../components/panel.tsx'
@@ -16,13 +16,17 @@ import { useEscape } from '../hooks/use-escape.ts'
  *   onBack: () => void,
  * }} props
  */
-export function MultiplayerScreen({ onHost, onJoin, onBack }) {
+export function MultiplayerScreen({ onHost, onJoin, onBack }: {
+    onHost?: () => void
+    onJoin?: (code: string) => void
+    onBack: () => void
+  }) {
   const [code, setCode] = useState('')
   const trimmed = code.trim().toUpperCase()
 
   useEscape(onBack)
 
-  function handleJoin(event) {
+  function handleJoin(event: { preventDefault: () => void }) {
     event.preventDefault()
     if (trimmed) onJoin?.(trimmed)
   }
@@ -42,7 +46,7 @@ export function MultiplayerScreen({ onHost, onJoin, onBack }) {
           <TextField
             label="Code de la partie"
             value={code}
-            onChange={(event) => setCode(event.target.value)}
+            onChange={(event: { target: { value: SetStateAction<string> } }) => setCode(event.target.value)}
           />
           <Button type="submit" disabled={!onJoin || !trimmed}>
             REJOINDRE

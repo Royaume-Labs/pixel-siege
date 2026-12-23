@@ -10,7 +10,7 @@
 
 /** Legacy damage payload: routes `hit.amount` through `Actor.isAttacked`. */
 export const damagePayload = Object.freeze({
-  apply(context, config = {}, hit) {
+  apply(context, config = {}, hit: { target: any; amount: any; source?: any; damageType?: any }) {
     if (!hit.target || !(hit.amount > 0)) return { applied: 0, killed: false }
     if (typeof hit.target.isImmune === 'function' && hit.target.isImmune()) {
       return { applied: 0, killed: false }
@@ -35,7 +35,7 @@ export const damagePayload = Object.freeze({
  * point.
  */
 export const explodePayload = Object.freeze({
-  apply(context, config = {}, hit) {
+  apply(context, config = {}, hit: { point: any; amount: any; source?: any }) {
     const point = hit.point
     if (!point) return { exploded: false }
     context.explode({
@@ -58,7 +58,7 @@ export const explodePayload = Object.freeze({
  * rules; the definition only chooses how much buildup each hit adds.
  */
 export const bindPayload = Object.freeze({
-  apply(context, config = {}, hit) {
+  apply(context, config = {}, hit: { target: any; source?: any; weaponId?: any }) {
     if (!hit.target) return { statusApplied: false }
     context.applyStatus(hit.target, config.status ?? 'bind', config, {
       buildup: config.buildup,
@@ -74,7 +74,7 @@ export const bindPayload = Object.freeze({
  * the legacy melee arc (`melee.knock = 9`, `t = 0.18`).
  */
 export const knockbackPayload = Object.freeze({
-  apply(context, config = {}, hit) {
+  apply(context, config = {}, hit: { target: any; knockback?: any }) {
     if (!hit.target || !hit.knockback) return { knocked: false }
     const strength = config.strength ?? 0
     context.knockback(

@@ -8,7 +8,7 @@ const CREDITS = [
 ]
 
 /** @param {{ onBack: () => void }} props */
-export function CreditsScreen({ onBack }) {
+export function CreditsScreen({ onBack }: { onBack: () => void }) {
   return (
     <PageScreen title="CRÉDITS" subtitle="Pixel Siege 3D" onBack={onBack}>
       <dl className="ui-list">

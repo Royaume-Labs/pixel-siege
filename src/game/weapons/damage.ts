@@ -43,7 +43,7 @@ export function createDamageSource({
   weaponId = null,
   rarity = null,
   damageType = DAMAGE_TYPES.HITSCAN,
-} = {}) {
+}: { attacker?: object | null; weaponId?: string | null; rarity?: string | null; damageType?: string } = {}): DamageSource {
   return Object.freeze({ attacker, weaponId, rarity, damageType })
 }
 
@@ -54,7 +54,7 @@ export function createDamageSource({
  * @param {object|null|undefined} source
  * @returns {object|null}
  */
-export function resolveDamageAttacker(source) {
+export function resolveDamageAttacker(source: object | null | undefined): object | null {
   if (!source) return null
   if (Object.prototype.hasOwnProperty.call(source, 'attacker')) {
     return source.attacker ?? null
@@ -70,7 +70,7 @@ export function resolveDamageAttacker(source) {
  * @param {object|null} source Structured damage source or actor.
  * @returns {number} Damage actually applied.
  */
-export function applyDamage(target, amount, source = null) {
+export function applyDamage(target: { isAttacked: (damage: number, source: unknown) => number }, amount: number, source: object | null = null): number {
   if (!target || typeof target.isAttacked !== 'function') {
     throw new TypeError('Damage target must expose isAttacked(damage, source)')
   }

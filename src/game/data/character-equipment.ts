@@ -37,7 +37,7 @@ import {
  *
  * @type {readonly CharacterEquipmentDefinition[]}
  */
-const HAND_WRITTEN = [
+const HAND_WRITTEN: readonly CharacterEquipmentDefinition[] = [
   {
     id: 'balaclava',
     assetId: 'CHARACTER_BALACLAVA',
@@ -260,7 +260,7 @@ function fromCatalogue({ id, slot, attachPoints, materials, conflictsWith }) {
  *
  * @type {readonly CharacterEquipmentDefinition[]}
  */
-export const CHARACTER_EQUIPMENT = deepFreeze(
+export const CHARACTER_EQUIPMENT: readonly CharacterEquipmentDefinition[] = deepFreeze(
   [...HAND_WRITTEN, ...EQUIPMENT_CATALOGUE.map(fromCatalogue)].map((item) =>
     FEMALE_FITS.includes(item.id)
       ? { ...item, femaleModel: `models/character/female/${item.id}.glb` }
@@ -278,7 +278,7 @@ const EQUIPMENT_BY_ID = new Map(
  * @param {string} equipmentId
  * @returns {CharacterEquipmentDefinition}
  */
-export function getCharacterEquipment(equipmentId) {
+export function getCharacterEquipment(equipmentId: string): CharacterEquipmentDefinition {
   const equipment = EQUIPMENT_BY_ID.get(equipmentId)
   if (!equipment) {
     throw new RangeError(`Unknown character equipment: "${equipmentId}"`)
@@ -308,7 +308,7 @@ const ON_PACK = { bedroll: [0, 0.56, 0.008], 'folding-shovel': [0, 0, 0.186] }
  * @param {readonly string[]} equippedIds
  * @returns {number[]}
  */
-export function getMountOffset(equipmentId, equippedIds) {
+export function getMountOffset(equipmentId: string, equippedIds: readonly string[]): number[] {
   if (ON_PACK[equipmentId] && equippedIds.some((id) => PACKS.has(id))) {
     return ON_PACK[equipmentId]
   }
@@ -327,7 +327,7 @@ export function getMountOffset(equipmentId, equippedIds) {
  * @param {readonly string[]} equipmentIds
  * @returns {string[]}
  */
-export function validateEquipmentList(equipmentIds) {
+export function validateEquipmentList(equipmentIds: readonly string[]): string[] {
   const loadout = {}
   for (const id of equipmentIds) {
     const { slot } = getCharacterEquipment(id)
@@ -344,7 +344,7 @@ export function validateEquipmentList(equipmentIds) {
  * @param {string} equipmentId
  * @returns {string[]}
  */
-export function toggleEquipment(equipmentIds, equipmentId) {
+export function toggleEquipment(equipmentIds: readonly string[], equipmentId: string): string[] {
   if (equipmentIds.includes(equipmentId)) {
     return equipmentIds.filter((id) => id !== equipmentId)
   }
@@ -368,7 +368,7 @@ export function toggleEquipment(equipmentIds, equipmentId) {
  * @param {Record<string, string | readonly string[]>} loadout
  * @returns {string[]}
  */
-export function validateEquipmentLoadout(loadout) {
+export function validateEquipmentLoadout(loadout: Record<string, string | readonly string[]>): string[] {
   return validateCharacterLoadout(loadout, CHARACTER_EQUIPMENT)
 }
 
@@ -379,7 +379,7 @@ export function validateEquipmentLoadout(loadout) {
  * @param {Record<string, string | readonly string[]>} loadout
  * @returns {CharacterEquipmentDefinition[]}
  */
-export function getEquippedEquipment(loadout) {
+export function getEquippedEquipment(loadout: Record<string, string | readonly string[]>): CharacterEquipmentDefinition[] {
   if (!loadout || typeof loadout !== 'object') return []
   const equipped = []
   for (const slotId of Object.keys(loadout)) {

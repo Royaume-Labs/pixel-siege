@@ -46,8 +46,8 @@ describe('trigger capabilities', () => {
   it('spaces a burst by its interval after a single press', () => {
     const state = {}
     const config = { count: 3, interval: 0.08 }
-    const shots = []
-    const frame = (input) => {
+    const shots: number[] = []
+    const frame = (input: { pressed: boolean; held: boolean; dt: number }) => {
       const requested = burstTrigger.fire(state, input, config)
       shots.push(requested)
       return requested

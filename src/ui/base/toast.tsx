@@ -31,7 +31,7 @@ function ToastButton({ trigger, title, description }) {
 }
 
 /** @param {{ trigger: string, title: string, description: string }} props */
-export function BaseToast(props) {
+export function BaseToast(props: { trigger: string; title: string; description: string }) {
   return (
     <Toast.Provider>
       <ToastButton {...props} />

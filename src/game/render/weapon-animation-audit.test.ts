@@ -25,8 +25,8 @@ describe('weapon animation audit', () => {
 
   it('exposes the 24 fp/tp clips with closed loops, coherent fp/tp pieces and inert carry clips', () => {
     const failures = reports
-      .filter((report) => report.errors.length)
-      .map((report) => `${report.slug}: ${report.errors.join('; ')}`)
+      .filter((report: { errors: string | any[] }) => report.errors.length)
+      .map((report: { slug: any; errors: any[] }) => `${report.slug}: ${report.errors.join('; ')}`)
     expect(failures).toEqual([])
   })
 

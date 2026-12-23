@@ -5,6 +5,6 @@ import { classNames } from './class-names.ts'
  *
  * @param {{ as?: React.ElementType, className?: string }} props
  */
-export function Panel({ as: Element = 'div', className, ...rest }) {
+export function Panel({ as: Element = 'div', className, ...rest }: { as?: React.ElementType; className?: string }) {
   return <Element className={classNames('ui-panel', className)} {...rest} />
 }

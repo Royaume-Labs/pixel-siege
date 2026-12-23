@@ -9,15 +9,15 @@ const RIGGED_SOURCE_PATH = `public/assets/models/weapons/sources/${SLUG}-rigged.
 const PREVIEW_PATH = `public/assets/models/weapons/previews/${SLUG}.png`
 const TEXTURE_DIR = `public/assets/textures/weapons/${SLUG}`
 
-function readGlbJson(path) {
+function readGlbJson(path: string) {
   const buffer = readFileSync(path)
   const jsonLength = buffer.readUInt32LE(12)
   return JSON.parse(buffer.subarray(20, 20 + jsonLength).toString('utf8'))
 }
 
-function partKeyframes(source, clipName, groupName) {
-  const group = source.groups.find((entry) => entry.name === groupName)
-  const clip = source.animations.find((entry) => entry.name === clipName)
+function partKeyframes(source: { groups: any[]; animations: any[] }, clipName: string, groupName: string) {
+  const group = source.groups.find((entry: { name: any }) => entry.name === groupName)
+  const clip = source.animations.find((entry: { name: any }) => entry.name === clipName)
   return clip.animators[group.uuid].keyframes
 }
 
@@ -39,8 +39,8 @@ describe('assault rifle weapon asset', () => {
     expect(source.resolution).toEqual({ width: 128, height: 128 })
     expect(source.elements.length).toBe(89)
     expect(source.groups).toHaveLength(17)
-    expect(source.outliner.map((node) => node.name)).toEqual([SLUG])
-    const names = source.elements.map((cube) => cube.name)
+    expect(source.outliner.map((node: { name: any }) => node.name)).toEqual([SLUG])
+    const names = source.elements.map((cube: { name: any }) => cube.name)
     for (const part of [
       'receiver_upper',
       'receiver_lower',
@@ -65,7 +65,7 @@ describe('assault rifle weapon asset', () => {
     ]) {
       expect(names).toContain(part)
     }
-    expect(source.animations.map((animation) => animation.name)).toHaveLength(
+    expect(source.animations.map((animation: { name: any }) => animation.name)).toHaveLength(
       12,
     )
     for (const file of [
@@ -90,17 +90,17 @@ describe('assault rifle weapon asset', () => {
     const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
     const trigger = partKeyframes(source, 'fire', 'trigger')
     expect(
-      Math.min(...trigger.map((keyframe) => Number(keyframe.data_points[0].x))),
+      Math.min(...trigger.map((keyframe: { data_points: { x: any }[] }) => Number(keyframe.data_points[0].x))),
     ).toBeCloseTo(-15, 5)
     const bolt = partKeyframes(source, 'fire', 'bolt')
     expect(
-      Math.max(...bolt.map((keyframe) => Number(keyframe.data_points[0].z))),
+      Math.max(...bolt.map((keyframe: { data_points: { z: any }[] }) => Number(keyframe.data_points[0].z))),
     ).toBeCloseTo(0.72, 5)
     const root = partKeyframes(source, 'fire', SLUG).filter(
-      (keyframe) => keyframe.channel === 'position',
+      (keyframe: { channel: string }) => keyframe.channel === 'position',
     )
     expect(
-      Math.max(...root.map((keyframe) => Number(keyframe.data_points[0].z))),
+      Math.max(...root.map((keyframe: { data_points: { z: any }[] }) => Number(keyframe.data_points[0].z))),
     ).toBeGreaterThanOrEqual(1.1)
   })
 
@@ -109,29 +109,29 @@ describe('assault rifle weapon asset', () => {
     const magazine = partKeyframes(source, 'reload', 'magazine')
     expect(
       Math.min(
-        ...magazine.map((keyframe) => Number(keyframe.data_points[0].y)),
+        ...magazine.map((keyframe: { data_points: { y: any }[] }) => Number(keyframe.data_points[0].y)),
       ),
     ).toBeLessThanOrEqual(-2.6)
     const charging = partKeyframes(source, 'reload', 'charging_handle')
     expect(
       Math.max(
-        ...charging.map((keyframe) => Number(keyframe.data_points[0].z)),
+        ...charging.map((keyframe: { data_points: { z: any }[] }) => Number(keyframe.data_points[0].z)),
       ),
     ).toBeCloseTo(0.95, 5)
     const bolt = partKeyframes(source, 'reload', 'bolt')
     expect(
-      Math.max(...bolt.map((keyframe) => Number(keyframe.data_points[0].z))),
+      Math.max(...bolt.map((keyframe: { data_points: { z: any }[] }) => Number(keyframe.data_points[0].z))),
     ).toBeCloseTo(0.88, 5)
   })
 
   it('ships the rigged Blockbench project of the character-rigged weapon', () => {
     expect(existsSync(RIGGED_SOURCE_PATH)).toBe(true)
     const model = JSON.parse(readFileSync(RIGGED_SOURCE_PATH, 'utf8'))
-    const groupNames = new Set(model.groups.map((group) => group.name))
+    const groupNames = new Set(model.groups.map((group: { name: any }) => group.name))
     for (const name of ['hand_right', 'hand_left', `${SLUG}-weapon`]) {
       expect(groupNames.has(name)).toBe(true)
     }
-    expect(model.animations.map((animation) => animation.name)).toHaveLength(24)
+    expect(model.animations.map((animation: { name: any }) => animation.name)).toHaveLength(24)
   })
 
   it('embeds the weapon tree, 24 character-rig clips and part tracks', () => {
@@ -139,7 +139,7 @@ describe('assault rifle weapon asset', () => {
     expect(json.asset.extras.weapon).toBe(SLUG)
     expect(json.asset.extras.rigVersion).toBe(1)
     expect(json.nodes[0].name).toBe(SLUG)
-    const names = json.nodes.map((node) => node.name)
+    const names = json.nodes.map((node: { name: any }) => node.name)
     for (const part of [
       'receiver',
       'handguard',
@@ -160,7 +160,7 @@ describe('assault rifle weapon asset', () => {
     ]) {
       expect(names).toContain(`${SLUG}_${part}`)
     }
-    expect(json.materials.map((m) => m.name).sort()).toEqual([
+    expect(json.materials.map((m: { name: any }) => m.name).sort()).toEqual([
       'emissive',
       'fabric_olive',
       'glove_dark',
@@ -169,10 +169,10 @@ describe('assault rifle weapon asset', () => {
       'polymer',
       'rubber',
     ])
-    expect(json.animations.map((a) => a.name)).toHaveLength(24)
-    const reload = json.animations.find((a) => a.name === 'tp_reload')
+    expect(json.animations.map((a: { name: any }) => a.name)).toHaveLength(24)
+    const reload = json.animations.find((a: { name: string }) => a.name === 'tp_reload')
     const targets = reload.channels.map(
-      (channel) => json.nodes[channel.target.node].name,
+      (channel: { target: { node: string | number } }) => json.nodes[channel.target.node].name,
     )
     for (const node of [
       'hand_left',

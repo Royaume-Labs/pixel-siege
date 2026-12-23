@@ -42,17 +42,17 @@ function createStructure(overrides = {}) {
 }
 
 function createOwner() {
-  const added = []
-  const removed = []
+  const added: any[] = []
+  const removed: any[] = []
   return {
     added,
     removed,
-    addCollider(collider) {
+    addCollider(collider: any) {
       if (added.includes(collider)) return false
       added.push(collider)
       return true
     },
-    removeCollider(collider) {
+    removeCollider(collider: any) {
       const index = added.indexOf(collider)
       if (index === -1) return false
       added.splice(index, 1)

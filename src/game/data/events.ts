@@ -34,7 +34,7 @@ export const EVENT_KINDS = deepFreeze([
  */
 
 /** @type {EventSchedulingDefinition} */
-export const EVENT_SCHEDULING = deepFreeze({
+export const EVENT_SCHEDULING: EventSchedulingDefinition = deepFreeze({
   defaultTimer: 20,
   startTimer: 18,
   intervalMin: 17,
@@ -91,7 +91,7 @@ const METEOR_FALL = deepFreeze({
  *
  * @type {Readonly<Record<'meteor'|'shower'|'supply'|'storm'|'quake', EventDefinition>>}
  */
-export const EVENTS = deepFreeze({
+export const EVENTS: Readonly<Record<'meteor' | 'shower' | 'supply' | 'storm' | 'quake', EventDefinition>> = deepFreeze({
   meteor: {
     id: 'meteor',
     count: 1,

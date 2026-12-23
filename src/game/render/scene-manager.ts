@@ -9,11 +9,13 @@ import * as THREE from 'three'
  * the `MaterialManager`, the `ParticlePool` or the `WeatherRenderer`.
  */
 export class SceneManager {
+  declare scene: any
+  declare disposed: any
   /**
    * @param {object} [options]
    * @param {THREE.Scene} [options.scene] Optional scene override used by tests.
    */
-  constructor({ scene = new THREE.Scene() } = {}) {
+  constructor({ scene = new THREE.Scene() }: { scene?: THREE.Scene } = {}) {
     this.scene = scene
     this.disposed = false
   }
@@ -24,7 +26,7 @@ export class SceneManager {
    * @param {THREE.Object3D} object
    * @returns {THREE.Object3D} The attached object.
    */
-  add(object) {
+  add(object: THREE.Object3D): THREE.Object3D {
     this.#assertNotDisposed()
     if (!object || typeof object !== 'object') {
       throw new TypeError('SceneManager.add requires a Three.js object')
@@ -39,7 +41,7 @@ export class SceneManager {
    * @param {THREE.Object3D} object
    * @returns {THREE.Object3D} The detached object.
    */
-  remove(object) {
+  remove(object: THREE.Object3D): THREE.Object3D {
     this.#assertNotDisposed()
     if (!object || typeof object !== 'object') {
       throw new TypeError('SceneManager.remove requires a Three.js object')
@@ -54,7 +56,7 @@ export class SceneManager {
    * @param {THREE.Object3D} object
    * @returns {boolean}
    */
-  has(object) {
+  has(object: THREE.Object3D): boolean {
     return this.scene.children.includes(object)
   }
 
@@ -63,7 +65,7 @@ export class SceneManager {
    *
    * @returns {THREE.Object3D[]}
    */
-  get children() {
+  get children(): THREE.Object3D[] {
     return this.scene.children
   }
 

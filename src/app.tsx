@@ -31,7 +31,7 @@ const MENU_DIFFICULTIES = Object.values(DIFFICULTIES).map((difficulty) => ({
   id: difficulty.id,
   label: difficulty.label,
   weapons: difficulty.start.map(
-    (id) => WEAPONS.find((weapon) => weapon.id === id).name,
+    (id: any) => WEAPONS.find((weapon) => weapon.id === id).name,
   ),
   count: difficulty.count,
   health: difficulty.hp,
@@ -58,7 +58,7 @@ function initialAppearance() {
 }
 
 /** The placeholder snapshot with what the run publishes laid over it. */
-function withLive(snapshot, live) {
+function withLive(snapshot: Readonly<{ heading: 345; run: { wave: number; waveCount: number; score: number; kills: number; difficulty: string; seed: string }; objectives: { label: string; done: boolean }[]; vitals: { health: { current: number; max: number }; shield: { active: boolean; cooldown: number; charge: number } }; abilities: { key: string; label: string; cooldown: number }[]; weapons: { activeSlot: number; items: ({ name: string; type: string; model: string; rarity: { name: string; color: string }; magazine: number; reserve: number } | { name: string; type: string; model: string; rarity: { name: string; color: string }; magazine?: undefined; reserve?: undefined })[] }; minimap: { walls: { x: number; y: number; width: number; height: number }[]; chests: { x: number; y: number; content: string }[]; enemies: { x: number; y: number; type: string }[] }; crosshair: { spread: number } }>, live: { heading: any; position: any; health: any; dead: any; launcher: any; weapons: any } | null) {
   if (!live) return snapshot
   const { heading, position, health, dead, launcher, weapons } = live
   return {
@@ -142,7 +142,7 @@ export function App() {
   }, [game, state])
 
   // The game has no difficulty runtime yet: only the seed reaches it.
-  function play(seed) {
+  function play(seed: string) {
     setLive(null)
     game.setEquipment(appearance.equipment)
     game.startRun(seed, appearance)

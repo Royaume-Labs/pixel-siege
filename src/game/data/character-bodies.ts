@@ -13,7 +13,7 @@ import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
  *
  * @type {Readonly<Record<'male'|'female', CharacterBodyDefinition>>}
  */
-export const CHARACTER_BODIES = deepFreeze({
+export const CHARACTER_BODIES: Readonly<Record<'male' | 'female', CharacterBodyDefinition>> = deepFreeze({
   male: { id: 'male', label: 'Homme' },
   female: { id: 'female', label: 'Femme' },
 })

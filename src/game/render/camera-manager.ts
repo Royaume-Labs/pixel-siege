@@ -29,6 +29,9 @@ const VALID_VIEWS = new Set(Object.values(CAMERA_VIEWS))
  * never owns gameplay state.
  */
 export class CameraManager {
+  declare camera: any
+  declare disposed: any
+  declare viewMode: any
   /**
    * @param {object} [options]
    * @param {number} [options.fov]
@@ -45,7 +48,7 @@ export class CameraManager {
     far = CAMERA_DEFAULTS.far,
     viewMode = CAMERA_VIEWS.THIRD_PERSON,
     camera,
-  } = {}) {
+  }: { fov?: number; aspect?: number; near?: number; far?: number; viewMode?: string; camera?: THREE.PerspectiveCamera } = {}) {
     this.#validateViewMode(viewMode)
 
     this.camera = camera ?? new THREE.PerspectiveCamera(fov, aspect, near, far)
@@ -59,7 +62,7 @@ export class CameraManager {
    *
    * @param {string} mode One of `CAMERA_VIEWS`.
    */
-  setViewMode(mode) {
+  setViewMode(mode: string) {
     this.#assertNotDisposed()
     this.#validateViewMode(mode)
     this.viewMode = mode
@@ -71,7 +74,7 @@ export class CameraManager {
    * @param {number} width Positive viewport width.
    * @param {number} height Positive viewport height.
    */
-  resize(width, height) {
+  resize(width: number, height: number) {
     this.#assertNotDisposed()
     if (!(width > 0) || !(height > 0)) {
       throw new RangeError('Camera viewport dimensions must be positive')
@@ -85,7 +88,7 @@ export class CameraManager {
    *
    * @param {number} fov Positive field of view in degrees.
    */
-  setFov(fov) {
+  setFov(fov: number) {
     this.#assertNotDisposed()
     if (!Number.isFinite(fov) || fov <= 0) {
       throw new RangeError('Camera fov must be a positive finite number')
@@ -104,7 +107,7 @@ export class CameraManager {
     this.disposed = true
   }
 
-  #validateViewMode(mode) {
+  #validateViewMode(mode: string) {
     if (!VALID_VIEWS.has(mode)) {
       throw new RangeError(`Unknown camera view mode: "${mode}"`)
     }

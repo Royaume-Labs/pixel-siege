@@ -15,13 +15,13 @@ import {
 const SEED_HEX = 'a079f804'
 const THEME_ID = 'ruins'
 
-function definitionById(id) {
+function definitionById(id: string) {
   const definition = LEGACY_PROP_DEFINITIONS.find((entry) => entry.id === id)
   if (definition === undefined) throw new Error(`Missing prop "${id}"`)
   return definition
 }
 
-function entryOf(id) {
+function entryOf(id: string) {
   const definition = definitionById(id)
   return {
     definition,
@@ -75,33 +75,33 @@ function createScriptedRng({
   chances = [],
   picks = [],
 }) {
-  const calls = []
+  const calls: any[][] = []
   return {
     calls,
-    int(min, max) {
+    int(min: any, max: any) {
       calls.push(['int', min, max])
       const value = ints.shift()
       if (value === undefined) throw new Error('int queue exhausted')
       return value
     },
-    range(min, max) {
+    range(min: any, max: any) {
       calls.push(['range', min, max])
       const value = ranges.shift()
       if (value === undefined) return (min + max) / 2
       return value
     },
-    chance(probability) {
+    chance(probability: any) {
       calls.push(['chance', probability])
       const value = chances.shift()
       if (value === undefined) return false
       return value
     },
-    pick(array) {
+    pick(array: string | any[]) {
       calls.push(['pick', array.length])
       const value = picks.shift()
       return value === undefined ? array[0] : value
     },
-    shuffle(array) {
+    shuffle(array: string | any[]) {
       calls.push(['shuffle', array.length])
       return array.slice()
     },
@@ -139,7 +139,7 @@ describe('readPropSteps', () => {
   })
 
   it('fails loudly on an unknown pattern, field or malformed range', () => {
-    const withSteps = (step) => ({
+    const withSteps = (step: { order: number; pattern: string; minRadius?: number; count?: number | { min: number; max: number }; colour?: string; radius?: number; startAngle?: number; angleStep?: number; rerollCount?: string }) => ({
       id: 'broken',
       generation: { placement: { steps: [step] } },
     })

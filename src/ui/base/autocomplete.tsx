@@ -1,7 +1,7 @@
 import { Autocomplete } from '@base-ui/react/autocomplete'
 
 /** @param {{ label: string, items: string[] }} props */
-export function BaseAutocomplete({ label, items }) {
+export function BaseAutocomplete({ label, items }: { label: string; items: string[] }) {
   return (
     <Autocomplete.Root items={items}>
       <Autocomplete.Input

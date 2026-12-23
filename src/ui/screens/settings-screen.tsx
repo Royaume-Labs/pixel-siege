@@ -34,8 +34,13 @@ const QUALITIES = [
  *   onBack: () => void,
  * }} props
  */
-export function SettingsScreen({ settings, onChange, veil, onBack }) {
-  const set = (key) => (value) => onChange({ ...settings, [key]: value })
+export function SettingsScreen({ settings, onChange, veil, onBack }: {
+    settings: object
+    onChange: (settings: object) => void
+    veil?: 'menu' | 'blur' | 'dim'
+    onBack: () => void
+  }) {
+  const set = (key: string) => (value: any) => onChange({ ...settings, [key]: value })
 
   const audio = (
     <div className="ui-form">

@@ -21,7 +21,14 @@ export function WaveStatus({
   kills,
   difficulty,
   seed,
-}) {
+}: {
+    wave: number
+    waveCount: number
+    score: number
+    kills: number
+    difficulty: string
+    seed: string
+  }) {
   return (
     <Panel as="section" className="wave-status" aria-label="Partie en cours">
       <h2 className="wave-status__title ui-title">

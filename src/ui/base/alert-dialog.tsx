@@ -1,7 +1,7 @@
 import { AlertDialog } from '@base-ui/react/alert-dialog'
 
 /** @param {{ trigger: string, title: string, description: string, confirm: string }} props */
-export function BaseAlertDialog({ trigger, title, description, confirm }) {
+export function BaseAlertDialog({ trigger, title, description, confirm }: { trigger: string; title: string; description: string; confirm: string }) {
   return (
     <AlertDialog.Root>
       <AlertDialog.Trigger className="ui-button ui-button--secondary">

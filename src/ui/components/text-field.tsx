@@ -5,7 +5,7 @@ import { Field } from '@base-ui/react/field'
  *
  * @param {{ label: string }} props
  */
-export function TextField({ label, type = 'text', ...rest }) {
+export function TextField({ label, type = 'text', ...rest }: { label: string }) {
   return (
     <Field.Root className="ui-field">
       <Field.Label>{label}</Field.Label>

@@ -19,7 +19,18 @@ import { formatNumber, formatTime } from './hud-format.ts'
  *   onMenu: () => void,
  * }} props `time` is in seconds.
  */
-export function EndScreen({ result, onReplay, onMenu }) {
+export function EndScreen({ result, onReplay, onMenu }: {
+    result: {
+      victory: boolean
+      wave: number
+      waveCount: number
+      score: number
+      kills: number
+      time: number
+    }
+    onReplay: () => void
+    onMenu: () => void
+  }) {
   const { victory } = result
   const stats = [
     ['Vague', `${result.wave} / ${result.waveCount}`],

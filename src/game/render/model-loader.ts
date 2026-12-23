@@ -10,12 +10,13 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
  * cached model, while transforms, bones and animations are instance-specific.
  */
 export class ModelLoader {
+  declare loader: { loadAsync?: (url: string) => Promise<object>; load?: Function } | GLTFLoader
   /**
    * @param {object} [options]
    * @param {{ loadAsync?: (url: string) => Promise<object>, load?: Function }} [options.loader]
    *   Optional GLTF loader override used by tests.
    */
-  constructor({ loader } = {}) {
+  constructor({ loader }: { loader?: { loadAsync?: (url: string) => Promise<object>; load?: Function } } = {}) {
     this.loader = loader ?? new GLTFLoader()
   }
 
@@ -25,7 +26,7 @@ export class ModelLoader {
    * @param {string} url
    * @returns {Promise<{ scene: object, animations?: object[] }>}
    */
-  async load(url) {
+  async load(url: string): Promise<{ scene: object; animations?: object[] }> {
     if (typeof url !== 'string' || url.length === 0) {
       throw new TypeError('ModelLoader.load requires a non-empty url')
     }
@@ -54,7 +55,7 @@ export class ModelLoader {
    * @param {{ scene: object, animations?: object[] }} gltf
    * @returns {{ object: object, animations: object[] }}
    */
-  instantiate(gltf) {
+  instantiate(gltf: { scene: object; animations?: object[] }): { object: object; animations: object[] } {
     if (!gltf || !gltf.scene) {
       throw new TypeError('Cannot instantiate a model without a scene')
     }

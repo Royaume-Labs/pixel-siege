@@ -7,22 +7,22 @@ function createTarget(extra = {}) {
   const listeners = new Map()
   return {
     pointerLockElement: null,
-    addEventListener(type, handler) {
+    addEventListener(type: any, handler: any) {
       const list = listeners.get(type) ?? []
       list.push(handler)
       listeners.set(type, list)
     },
-    removeEventListener(type, handler) {
+    removeEventListener(type: any, handler: any) {
       const list = listeners.get(type) ?? []
       listeners.set(
         type,
-        list.filter((entry) => entry !== handler),
+        list.filter((entry: any) => entry !== handler),
       )
     },
-    dispatch(type, event = {}) {
+    dispatch(type: string, event = {}) {
       for (const handler of listeners.get(type) ?? []) handler(event)
     },
-    listenerCount(type) {
+    listenerCount(type: any) {
       return (listeners.get(type) ?? []).length
     },
     totalListeners() {
@@ -36,7 +36,7 @@ function createTarget(extra = {}) {
   }
 }
 
-function createKeyEvent(code, extra = {}) {
+function createKeyEvent(code: string, extra = {}) {
   return {
     code,
     repeat: false,

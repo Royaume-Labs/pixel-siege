@@ -28,7 +28,7 @@ export const CAMERA = Object.freeze({
   shoulderFocusFactor: THIRD_PERSON_CAMERA.LOOK_SHOULDER_FACTOR,
 })
 
-function lerp(from, to, t) {
+function lerp(from: number, to: number, t: number) {
   return from + (to - from) * t
 }
 
@@ -48,6 +48,21 @@ function lerp(from, to, t) {
  * the legacy smoothing in first person.
  */
 export class CameraController {
+  declare cameraManager: any
+  declare camera: any
+  declare player: any
+  declare shakeY: any
+  declare shakeX: any
+  declare collision: any
+  declare pose: any
+  declare disposed: any
+  declare view: any
+  declare zoomT: any
+  declare zoom: any
+  declare shake: any
+  declare world: null
+  declare appliedFov: null
+  declare random: () => number
   /**
    * @param {object} [options]
    * @param {import('../../entities/player/player.ts').Player|null} [options.player]
@@ -66,7 +81,7 @@ export class CameraController {
     camera = null,
     cameraManager = null,
     random = Math.random,
-  } = {}) {
+  }: { player?: import('../../entities/player/player.ts').Player | null; world?: { rayWorld?: Function } | null; camera?: object | null; cameraManager?: import('../../render/camera-manager.ts').CameraManager | null; random?: () => number } = {}) {
     this.player = player
     this.world = world
     this.camera = camera
@@ -105,7 +120,7 @@ export class CameraController {
    *
    * @param {object|null} camera
    */
-  setCamera(camera) {
+  setCamera(camera: object | null) {
     this.#assertNotDisposed()
     this.camera = camera
     this.appliedFov = null
@@ -116,7 +131,7 @@ export class CameraController {
    *
    * @param {import('../../render/camera-manager.ts').CameraManager|null} cameraManager
    */
-  setCameraManager(cameraManager) {
+  setCameraManager(cameraManager: import('../../render/camera-manager.ts').CameraManager | null) {
     this.#assertNotDisposed()
     this.cameraManager = cameraManager
     this.appliedFov = null
@@ -127,7 +142,7 @@ export class CameraController {
    *
    * @param {{ rayWorld?: Function }|null} world
    */
-  setWorld(world) {
+  setWorld(world: { rayWorld?: Function } | null) {
     this.#assertNotDisposed()
     this.world = world
   }
@@ -137,7 +152,7 @@ export class CameraController {
    *
    * @param {import('../../entities/player/player.ts').Player|null} player
    */
-  setPlayer(player) {
+  setPlayer(player: import('../../entities/player/player.ts').Player | null) {
     this.#assertNotDisposed()
     this.player = player
   }
@@ -147,7 +162,7 @@ export class CameraController {
    *
    * @param {number} zoom Positive zoom factor.
    */
-  setZoom(zoom) {
+  setZoom(zoom: number) {
     this.#assertNotDisposed()
     if (!Number.isFinite(zoom) || zoom <= 0) {
       throw new RangeError('Camera zoom must be a positive finite number')
@@ -161,7 +176,7 @@ export class CameraController {
    *
    * @param {number} amount Non-negative shake intensity.
    */
-  addShake(amount) {
+  addShake(amount: number) {
     this.#assertNotDisposed()
     if (!Number.isFinite(amount) || amount < 0) {
       throw new RangeError('Camera shake must be a non-negative finite number')
@@ -188,7 +203,7 @@ export class CameraController {
    * @param {import('../../entities/player/player.ts').Player} [player]
    * @returns {object|null} The applied pose, or `null` without a player.
    */
-  update(dt = 0, player = this.player) {
+  update(dt: number = 0, player: import('../../entities/player/player.ts').Player = this.player): object | null {
     if (this.disposed || !player) return null
 
     // Legacy: `G.view === 0 || P.dead` renders in first person.
@@ -334,13 +349,13 @@ export class CameraController {
     return this.camera ?? this.cameraManager?.camera ?? null
   }
 
-  #syncManagerView(view) {
+  #syncManagerView(view: any) {
     const manager = this.cameraManager
     if (!manager || typeof manager.setViewMode !== 'function') return
     if (manager.viewMode !== view) manager.setViewMode(view)
   }
 
-  #applyFov(fov) {
+  #applyFov(fov: any) {
     const manager = this.cameraManager
     if (manager && typeof manager.setFov === 'function') {
       if (this.appliedFov === fov && manager.camera?.fov === fov) return

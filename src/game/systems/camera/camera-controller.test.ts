@@ -215,7 +215,7 @@ describe('CameraController', () => {
     player.position.z = 2
     player.yaw = 0
     const before = { ...player.position }
-    const views = []
+    const views: any[] = []
     events.on('player-view-changed', ({ view }) => views.push(view))
 
     controller.update(0.016)

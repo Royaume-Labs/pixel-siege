@@ -18,7 +18,13 @@ export function ConfirmDialog({
   confirmLabel,
   onConfirm,
   onCancel,
-}) {
+}: {
+    title: string
+    message: string
+    confirmLabel: string
+    onConfirm: () => void
+    onCancel: () => void
+  }) {
   return (
     <Dialog title={title} subtitle={message} onClose={onCancel}>
       <div className="ui-actions">

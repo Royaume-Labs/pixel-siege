@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { SetStateAction, useState } from 'react'
 import { Button } from '../components/button.tsx'
 import { Dialog } from '../components/dialog.tsx'
 import { TextField } from '../components/text-field.tsx'
@@ -13,13 +13,18 @@ import { TextField } from '../components/text-field.tsx'
  *   onCancel: () => void,
  * }} props `limit` is the largest coordinate of the map, either way.
  */
-export function MissileTargeting({ limit, position, onFire, onCancel }) {
+export function MissileTargeting({ limit, position, onFire, onCancel }: {
+    limit: number
+    position: { x: number; z: number }
+    onFire: (target: { x: number; z: number }) => void
+    onCancel: () => void
+  }) {
   const [x, setX] = useState('')
   const [z, setZ] = useState('')
   const bounds = { type: 'number', min: -limit, max: limit, required: true }
 
   // The native `required`, `min` and `max` block anything off the map.
-  function handleSubmit(event) {
+  function handleSubmit(event: { preventDefault: () => void }) {
     event.preventDefault()
     onFire({ x: Number(x), z: Number(z) })
   }
@@ -35,14 +40,14 @@ export function MissileTargeting({ limit, position, onFire, onCancel }) {
           label="X"
           {...bounds}
           value={x}
-          onChange={(event) => setX(event.target.value)}
+          onChange={(event: { target: { value: SetStateAction<string> } }) => setX(event.target.value)}
           data-autofocus
         />
         <TextField
           label="Z"
           {...bounds}
           value={z}
-          onChange={(event) => setZ(event.target.value)}
+          onChange={(event: { target: { value: SetStateAction<string> } }) => setZ(event.target.value)}
         />
         <Button type="submit" variant="primary">
           Tirer

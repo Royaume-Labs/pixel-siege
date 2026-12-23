@@ -5,8 +5,8 @@ import { Actor, ACTOR_EVENTS } from './actor.ts'
 
 function createActor({ maxHp = 100, id = 1 } = {}) {
   const events = new EventBus()
-  const hits = []
-  const kills = []
+  const hits: unknown[] = []
+  const kills: unknown[] = []
   events.on(ACTOR_EVENTS.HIT, (payload) => hits.push(payload))
   events.on(ACTOR_EVENTS.KILLED, (payload) => kills.push(payload))
   const actor = new Actor({ id, type: 'enemy', maxHp, events })
@@ -66,7 +66,7 @@ describe('Actor', () => {
 
     it('emits actor-killed once, after actor-hit, then dies', () => {
       const { actor, events, kills } = createActor({ maxHp: 10 })
-      const order = []
+      const order: any[] = []
       events.on(ACTOR_EVENTS.HIT, () => order.push('hit'))
       events.on(ACTOR_EVENTS.KILLED, ({ actor: killed }) =>
         order.push(killed.alive ? 'killed-before-die' : 'killed-after-die'),
@@ -127,12 +127,13 @@ describe('Actor', () => {
 
     it('ignores damage while immune', () => {
       class ProtectedActor extends Actor {
+        declare hp: any
         isImmune() {
           return true
         }
       }
       const events = new EventBus()
-      const hits = []
+      const hits: any[] = []
       events.on(ACTOR_EVENTS.HIT, (payload) => hits.push(payload))
       const actor = new ProtectedActor({
         id: 1,

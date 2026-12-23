@@ -18,7 +18,13 @@ export function Screen({
   veil = 'menu',
   className,
   children,
-}) {
+}: {
+    label: string
+    hints?: { keys: string; label: string }[]
+    veil?: 'menu' | 'blur' | 'dim'
+    className?: string
+    children: React.ReactNode
+  }) {
   return (
     <main
       className={classNames(

@@ -11,7 +11,7 @@ import { Collider } from '../collision/collider.ts'
  * mutable object.
  */
 
-function isPlainObject(value) {
+function isPlainObject(value: null) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
     return false
   }
@@ -20,7 +20,7 @@ function isPlainObject(value) {
 }
 
 /** Validate a non-empty string and return it. */
-export function assertNonEmptyString(value, label) {
+export function assertNonEmptyString(value: unknown, label: string) {
   if (typeof value !== 'string' || value.length === 0) {
     throw new TypeError(`${label} must be a non-empty string`)
   }
@@ -28,7 +28,7 @@ export function assertNonEmptyString(value, label) {
 }
 
 /** Validate a plain object (literals and null-prototype records only). */
-export function assertPlainObject(value, label) {
+export function assertPlainObject(value: unknown, label: string) {
   if (!isPlainObject(value)) {
     throw new TypeError(`${label} must be a plain object`)
   }
@@ -36,7 +36,7 @@ export function assertPlainObject(value, label) {
 }
 
 /** Refuse any key of `value` that is not part of the allowed field list. */
-export function assertKnownFields(value, allowed, label) {
+export function assertKnownFields(value: { solid?: undefined; kind?: undefined; map?: undefined; min?: any; max?: any; chance?: any; start?: any; length?: any; spacing?: any; edge?: undefined; stop?: undefined; offsetX?: any; offsetZ?: any; size?: any; margin?: any; road?: any; pattern?: any; order?: any; minRadius?: any; count?: any; alongXChance?: undefined; variant?: undefined; scale?: undefined; companion?: undefined; rerollCount?: any; rows?: any; line?: { from: any; to: any; step: any }; placements?: any[]; radius?: any; startAngle?: any; angleStep?: any; source?: any; from?: any; to?: any; step?: any; x?: any; z?: any; width?: undefined; depth?: undefined; inset?: undefined; centerGap?: undefined; theme?: string | undefined }, allowed: string | readonly string[], label: string) {
   for (const key of Object.keys(value)) {
     if (!allowed.includes(key)) {
       throw new TypeError(`${label} has an unknown field "${key}"`)
@@ -45,7 +45,7 @@ export function assertKnownFields(value, allowed, label) {
 }
 
 /** Validate a finite number and return it. */
-export function assertFiniteNumber(value, label) {
+export function assertFiniteNumber(value: unknown, label: string) {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
     throw new TypeError(`${label} must be a finite number`)
   }
@@ -53,7 +53,7 @@ export function assertFiniteNumber(value, label) {
 }
 
 /** Validate a strictly positive finite number and return it. */
-export function assertPositiveNumber(value, label) {
+export function assertPositiveNumber(value: number, label: string) {
   assertFiniteNumber(value, label)
   if (value <= 0) {
     throw new RangeError(`${label} must be greater than 0`)
@@ -62,7 +62,7 @@ export function assertPositiveNumber(value, label) {
 }
 
 /** Validate a finite number greater than or equal to zero and return it. */
-export function assertNonNegativeNumber(value, label) {
+export function assertNonNegativeNumber(value: number, label: string) {
   assertFiniteNumber(value, label)
   if (value < 0) {
     throw new RangeError(`${label} must be greater than or equal to 0`)
@@ -75,8 +75,8 @@ export function assertNonNegativeNumber(value, label) {
  * lower bound being inclusive unless `exclusiveMinimum` is set.
  */
 export function readBoundedNumber(
-  value,
-  label,
+  value: unknown,
+  label: string,
   { integer = false, minimum = 0, exclusiveMinimum = false } = {},
 ) {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
@@ -95,7 +95,7 @@ export function readBoundedNumber(
 }
 
 /** Deep clone plain data (primitives, arrays and plain objects). */
-export function clonePlainData(value, label) {
+export function clonePlainData(value: unknown, label: string) {
   if (value === null || typeof value !== 'object') {
     if (typeof value === 'function' || typeof value === 'symbol') {
       throw new TypeError(`${label} must contain plain data only`)
@@ -118,26 +118,26 @@ export function clonePlainData(value, label) {
 }
 
 /** Clone plain data into a deeply frozen read-only value. */
-export function readPlainData(value, label) {
+export function readPlainData(value: any, label: string) {
   return deepFreeze(clonePlainData(value, label))
 }
 
 /** Read a read-only data record, empty by default. */
-export function readRecord(value, label) {
+export function readRecord(value: object | null | undefined, label: string) {
   if (value === undefined || value === null) return deepFreeze({})
   assertPlainObject(value, label)
   return readPlainData(value, label)
 }
 
 /** Read an optional read-only data record, null by default. */
-export function readOptionalRecord(value, label) {
+export function readOptionalRecord(value: null | undefined, label: string) {
   if (value === undefined || value === null) return null
   assertPlainObject(value, label)
   return readPlainData(value, label)
 }
 
 /** Read a world position `{ x, y, z }`; `y` defaults to 0. */
-export function readPosition(value, label) {
+export function readPosition(value: { x: any; y: any; z: any }, label: string) {
   assertPlainObject(value, label)
   if (!Number.isFinite(value.x) || !Number.isFinite(value.z)) {
     throw new TypeError(`${label} must expose finite x and z coordinates`)
@@ -148,13 +148,13 @@ export function readPosition(value, label) {
 }
 
 /** Read a rotation around the vertical axis, in radians. */
-export function readRotation(value, label) {
+export function readRotation(value: number | null | undefined, label: string) {
   if (value === undefined || value === null) return 0
   return assertFiniteNumber(value, label)
 }
 
 /** Read structure dimensions `{ width, height, depth }`, all positive. */
-export function readDimensions(value, label) {
+export function readDimensions(value: { width: any; height: any; depth: any }, label: string) {
   assertPlainObject(value, label)
   return Object.freeze({
     width: assertPositiveNumber(value.width, `${label}.width`),
@@ -164,7 +164,7 @@ export function readDimensions(value, label) {
 }
 
 /** Read a ground footprint `{ width, depth }`, defaulting to dimensions. */
-export function readFootprint(value, label, dimensions) {
+export function readFootprint(value: { width: number; depth: number } | null | undefined, label: string, dimensions: Readonly<{ width: any; height: any; depth: any }>) {
   if (value === undefined || value === null) {
     return Object.freeze({
       width: dimensions.width,
@@ -179,13 +179,13 @@ export function readFootprint(value, label, dimensions) {
 }
 
 /** Read an optional visual asset id: a non-empty string, or null. */
-export function readAssetId(value, label) {
+export function readAssetId(value: string | null | undefined, label: string) {
   if (value === undefined || value === null) return null
   return assertNonEmptyString(value, label)
 }
 
 /** Validate a single collider object and return it. */
-export function assertColliderObject(value, label) {
+export function assertColliderObject(value: object | null, label: string) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
     throw new TypeError(`${label} must be an object`)
   }
@@ -198,7 +198,7 @@ export function assertColliderObject(value, label) {
  * the same mutable collider: a plain descriptor becomes a plain clone, and a
  * `Collider` instance becomes an independent `Collider` instance.
  */
-export function readConfigColliders(value, label) {
+export function readConfigColliders(value: any[] | null | undefined, label: string) {
   if (value === undefined || value === null) return []
   if (!Array.isArray(value)) {
     throw new TypeError(`${label} must be an array of colliders`)

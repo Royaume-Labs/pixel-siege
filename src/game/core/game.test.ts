@@ -12,7 +12,7 @@ function createGame() {
   return { game, loop }
 }
 
-function reachState(game, state) {
+function reachState(game: Game, state: string) {
   if (state === GAME_STATES.MENU) return
   game.startRun()
   if (state === GAME_STATES.PLAYING) return
@@ -273,7 +273,7 @@ describe('Game', () => {
     game.start()
     expect(pendingFrames.size).toBe(1)
 
-    const runFrame = (offsetMs) => {
+    const runFrame = (offsetMs: number) => {
       const [frameId, callback] = [...pendingFrames.entries()][0]
       pendingFrames.delete(frameId)
       callback(game.loop.lastTime + offsetMs)

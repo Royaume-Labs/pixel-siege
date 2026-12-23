@@ -24,7 +24,14 @@ export function Minimap({
   enemies,
   position,
   launcher,
-}) {
+}: {
+    heading: number
+    walls: { x: number; y: number; width: number; height: number }[]
+    chests: { x: number; y: number; content: 'weapon' | 'supply' }[]
+    enemies: { x: number; y: number; type: string }[]
+    position?: { x: number; z: number }
+    launcher?: { x: number; z: number } | null
+  }) {
   const roadOffset = (SIZE - ROAD_WIDTH) / 2
 
   return (

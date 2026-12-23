@@ -7,19 +7,19 @@ import { CHARACTER_RIG_VERSION } from './character-rig.ts'
 
 const CHARACTER_DIR = 'public/assets/models/character/'
 
-function characterPath(relative) {
+function characterPath(relative: string) {
   return fileURLToPath(
     new URL(`../../../${CHARACTER_DIR}${relative}`, import.meta.url),
   )
 }
 
-function readGlbJson(fileName) {
+function readGlbJson(fileName: string) {
   const buffer = readFileSync(characterPath(fileName))
   const jsonLength = buffer.readUInt32LE(12)
   return JSON.parse(buffer.slice(20, 20 + jsonLength).toString('utf8'))
 }
 
-function readPngSize(path) {
+function readPngSize(path: string | undefined) {
   const buffer = readFileSync(path)
   expect(buffer.subarray(1, 4).toString('ascii'), path).toBe('PNG')
   return {
@@ -32,7 +32,7 @@ function readPngSize(path) {
 }
 
 const baseGlb = readGlbJson('character-base.glb')
-const baseNodeNames = new Set(baseGlb.nodes.map((node) => node.name))
+const baseNodeNames = new Set(baseGlb.nodes.map((node: { name: any }) => node.name))
 
 describe('character equipment assets', () => {
   it('registers every equipment model in the asset registry', () => {
@@ -63,12 +63,12 @@ describe('character equipment assets', () => {
         expect(gltf.scenes[0].extras?.attachPoint).toBe(equipment.attachPoint)
         expect(root.extras?.attachPoint).toBe(equipment.attachPoint)
         const mount = gltf.nodes.find(
-          (node) => node.name === equipment.attachPoint,
+          (node: { name: any }) => node.name === equipment.attachPoint,
         )
         expect(mount, 'mount node').toBeDefined()
         // Clothing and paired items hold one segment per rig target.
         const mesh = gltf.nodes.find(
-          (node) =>
+          (node: { name: string }) =>
             node.name.startsWith(`${equipment.id}-`) &&
             node.name.endsWith('mesh'),
         )
@@ -85,7 +85,7 @@ describe('character equipment assets', () => {
         if (!equipment.femaleModel) return
         const fit = readGlbJson(equipment.femaleModel.split('character/')[1])
 
-        expect(fit.materials.map((item) => item.name)).toEqual([
+        expect(fit.materials.map((item: { name: any }) => item.name)).toEqual([
           ...equipment.materials,
         ])
       })
@@ -99,7 +99,7 @@ describe('character equipment assets', () => {
       })
 
       it('embeds one nearest-filtered texture per declared material', () => {
-        const materialNames = gltf.materials.map((item) => item.name)
+        const materialNames = gltf.materials.map((item: { name: any }) => item.name)
 
         expect(materialNames).toEqual([...equipment.materials])
         expect(gltf.images).toHaveLength(equipment.materials.length)
@@ -117,7 +117,7 @@ describe('character equipment assets', () => {
         const source = JSON.parse(readFileSync(sourcePath, 'utf8'))
         expect(source.meta?.format_version).toBeTypeOf('string')
         expect(Array.isArray(source.elements)).toBe(true)
-        expect(source.groups.map((group) => group.name)).toContain(
+        expect(source.groups.map((group: { name: any }) => group.name)).toContain(
           equipment.attachPoint,
         )
 

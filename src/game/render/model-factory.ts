@@ -7,13 +7,17 @@
  * shared resources; the `AssetManager` and `MaterialManager` own those.
  */
 export class ModelInstance {
+  declare disposed: any
+  declare animations: any
+  declare id: any
+  declare object: Object3D<Object3DEventMap>
   /**
    * @param {object} options
    * @param {string} options.id Registered asset identifier.
    * @param {object} options.object Cloned Three.js object.
    * @param {object[]} [options.animations] Animation clips of the source model.
    */
-  constructor({ id, object, animations = [] }) {
+  constructor({ id, object, animations = [] }: { id: string; object: object; animations?: object[] }) {
     this.id = id
     this.object = object
     this.animations = animations
@@ -39,12 +43,15 @@ export class ModelInstance {
  * receive the resulting `ModelInstance` without importing any loading code.
  */
 export class ModelFactory {
+  declare disposed: boolean
+  declare modelLoader: { instantiate: Function }
+  declare assetManager: { has: Function; load: Function }
   /**
    * @param {object} dependencies
    * @param {{ has: Function, load: Function }} dependencies.assetManager
    * @param {{ instantiate: Function }} dependencies.modelLoader
    */
-  constructor({ assetManager, modelLoader } = {}) {
+  constructor({ assetManager, modelLoader }: { assetManager: { has: Function; load: Function }; modelLoader: { instantiate: Function } } = {}) {
     if (
       !assetManager ||
       typeof assetManager.load !== 'function' ||
@@ -66,7 +73,7 @@ export class ModelFactory {
    * @param {string} id
    * @returns {boolean}
    */
-  hasModel(id) {
+  hasModel(id: string): boolean {
     return this.assetManager.has(id)
   }
 
@@ -84,7 +91,7 @@ export class ModelFactory {
    * @returns {Promise<ModelInstance>}
    */
   async create(
-    id,
+    id: string,
     {
       visible = true,
       castShadow = false,
@@ -92,8 +99,8 @@ export class ModelFactory {
       position,
       rotation,
       scale,
-    } = {},
-  ) {
+    }: { visible?: boolean; castShadow?: boolean; receiveShadow?: boolean; position?: { x?: number; y?: number; z?: number }; rotation?: { x?: number; y?: number; z?: number }; scale?: { x?: number; y?: number; z?: number } | number } = {},
+  ): Promise<ModelInstance> {
     this.#assertNotDisposed()
     if (!this.assetManager.has(id)) {
       throw new Error(`Model "${id}" is not registered`)
@@ -103,7 +110,7 @@ export class ModelFactory {
     const { object, animations } = this.modelLoader.instantiate(source)
 
     object.visible = visible
-    object.traverse((child) => {
+    object.traverse((child: { isMesh: any; isSkinnedMesh: any; castShadow: boolean; receiveShadow: boolean }) => {
       if (child.isMesh || child.isSkinnedMesh) {
         child.castShadow = castShadow
         child.receiveShadow = receiveShadow

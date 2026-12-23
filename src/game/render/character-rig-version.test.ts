@@ -6,7 +6,7 @@ import {
   CHARACTER_RIG_VERSION,
 } from './character-rig.ts'
 
-function readGlbJson(fileName) {
+function readGlbJson(fileName: string) {
   const path = fileURLToPath(
     new URL(
       `../../../public/assets/models/character/${fileName}`,
@@ -28,7 +28,7 @@ describe('character-base.glb rig version', () => {
 
   it('keeps the bones the runtime requires on the same version', () => {
     const gltf = readGlbJson('character-base.glb')
-    const names = new Set(gltf.nodes.map((node) => node.name))
+    const names = new Set(gltf.nodes.map((node: { name: any }) => node.name))
 
     for (const bone of CHARACTER_REQUIRED_BONES) {
       expect(names.has(bone), bone).toBe(true)

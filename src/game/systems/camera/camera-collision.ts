@@ -38,16 +38,16 @@ export const CAMERA_COLLISION = Object.freeze({
  * @returns {{ distance: number, x: number, y: number, z: number, hit: boolean, t: number|null }}
  */
 export function resolveCameraCollision(
-  world,
-  ox,
-  oy,
-  oz,
-  bx,
-  by,
-  bz,
-  out = null,
-  options = CAMERA_COLLISION,
-) {
+  world: { rayWorld?: Function } | null,
+  ox: number,
+  oy: number,
+  oz: number,
+  bx: number,
+  by: number,
+  bz: number,
+  out: { distance: number; x: number; y: number; z: number; hit: boolean; t: number | null } = null,
+  options: typeof CAMERA_COLLISION = CAMERA_COLLISION,
+): { distance: number; x: number; y: number; z: number; hit: boolean; t: number | null } {
   const result =
     out ?? (out = { distance: 0, x: 0, y: 0, z: 0, hit: false, t: null })
   const { maxDistance, minDistance, margin, floorY } = options

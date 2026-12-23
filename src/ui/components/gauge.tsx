@@ -12,7 +12,12 @@ import { Panel } from './panel.tsx'
  *   className?: string,
  * }} props `label` is the French accessible name.
  */
-export function Gauge({ label, current, max, className }) {
+export function Gauge({ label, current, max, className }: {
+    label: string
+    current: number
+    max: number
+    className?: string
+  }) {
   return (
     <Panel
       className={classNames('ui-gauge', className)}

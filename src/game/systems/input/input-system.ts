@@ -31,6 +31,32 @@ export const INPUT_EVENTS = Object.freeze({
  * without a DOM. When no target is available, `attach()` is a no-op.
  */
 export class InputSystem {
+  declare hadLock: any
+  declare pointerLocked: any
+  declare disposed: any
+  declare selectedWeaponSlot: number
+  declare eventBus: null
+  declare canvas: null
+  declare windowTarget: null
+  declare documentTarget: null
+  declare wheelHandler: any
+  declare mouseUpHandler: any
+  declare contextMenuHandler: any
+  declare mouseDownHandler: any
+  declare mouseMoveHandler: any
+  declare keyUpHandler: any
+  declare keyDownHandler: any
+  declare listeners: any
+  declare blurHandler: () => void
+  declare pointerLockHandler: () => void
+  declare wheelSteps: number
+  declare lookY: number
+  declare lookX: number
+  declare pressed: Set<unknown>
+  declare mouseButtons: Set<unknown>
+  declare heldCodes: Set<unknown>
+  declare attached: boolean
+  declare active: boolean
   /**
    * @param {object} [options]
    * @param {object} [options.documentTarget] Document-like target (defaults
@@ -50,7 +76,7 @@ export class InputSystem {
       : null,
     canvas = null,
     eventBus = null,
-  } = {}) {
+  }: { documentTarget?: object; windowTarget?: object; canvas?: object; eventBus?: { emit: (eventName: string, payload: unknown) => void } } = {}) {
     this.documentTarget = documentTarget
     this.windowTarget = windowTarget
     this.canvas = canvas
@@ -72,13 +98,13 @@ export class InputSystem {
 
     this.listeners = []
 
-    this.keyDownHandler = (event) => this.#onKeyDown(event)
-    this.keyUpHandler = (event) => this.#onKeyUp(event)
-    this.mouseDownHandler = (event) => this.#onMouseDown(event)
-    this.mouseUpHandler = (event) => this.#onMouseUp(event)
-    this.mouseMoveHandler = (event) => this.#onMouseMove(event)
-    this.wheelHandler = (event) => this.#onWheel(event)
-    this.contextMenuHandler = (event) => event?.preventDefault?.()
+    this.keyDownHandler = (event: any) => this.#onKeyDown(event)
+    this.keyUpHandler = (event: any) => this.#onKeyUp(event)
+    this.mouseDownHandler = (event: any) => this.#onMouseDown(event)
+    this.mouseUpHandler = (event: any) => this.#onMouseUp(event)
+    this.mouseMoveHandler = (event: any) => this.#onMouseMove(event)
+    this.wheelHandler = (event: any) => this.#onWheel(event)
+    this.contextMenuHandler = (event: { preventDefault: () => any }) => event?.preventDefault?.()
     this.pointerLockHandler = () => this.#onPointerLockChange()
     this.blurHandler = () => this.#onBlur()
   }
@@ -89,7 +115,7 @@ export class InputSystem {
    *
    * @returns {boolean} Whether listeners are attached.
    */
-  attach() {
+  attach(): boolean {
     if (this.disposed) {
       throw new Error('Cannot attach a disposed input system')
     }
@@ -100,7 +126,7 @@ export class InputSystem {
     const mouseTarget = this.canvas ?? doc
     if (!doc && !mouseTarget && !win) return false
 
-    const add = (target, type, handler) => {
+    const add = (target: { addEventListener: (arg0: any, arg1: any) => void } | null, type: string, handler: any) => {
       if (!target || typeof target.addEventListener !== 'function') return
       target.addEventListener(type, handler)
       this.listeners.push({ target, type, handler })
@@ -127,7 +153,7 @@ export class InputSystem {
    *
    * @param {boolean} active
    */
-  setActive(active) {
+  setActive(active: boolean) {
     this.active = Boolean(active)
     // Edges never cross a state change: an Escape typed on the menu must not
     // pause the run that starts afterwards.
@@ -146,7 +172,7 @@ export class InputSystem {
    * @param {string} action One of `INPUT_ACTIONS`.
    * @returns {boolean}
    */
-  isDown(action) {
+  isDown(action: string): boolean {
     for (const button of this.mouseButtons) {
       if (MOUSE_BINDINGS[button] === action) return true
     }
@@ -162,7 +188,7 @@ export class InputSystem {
    * @param {string} action One of `INPUT_ACTIONS`.
    * @returns {boolean}
    */
-  wasPressed(action) {
+  wasPressed(action: string): boolean {
     return this.pressed.has(action)
   }
 
@@ -173,7 +199,7 @@ export class InputSystem {
    * @param {{ x: number, y: number }} [out]
    * @returns {{ x: number, y: number }}
    */
-  consumeLook(out = { x: 0, y: 0 }) {
+  consumeLook(out: { x: number; y: number } = { x: 0, y: 0 }): { x: number; y: number } {
     out.x = this.lookX
     out.y = this.lookY
     this.lookX = 0
@@ -187,7 +213,7 @@ export class InputSystem {
    *
    * @returns {number}
    */
-  consumeWheelSteps() {
+  consumeWheelSteps(): number {
     const steps = this.wheelSteps
     this.wheelSteps = 0
     return steps
@@ -198,7 +224,7 @@ export class InputSystem {
    *
    * @returns {number|null}
    */
-  consumeWeaponSlot() {
+  consumeWeaponSlot(): number | null {
     const slot = this.selectedWeaponSlot
     this.selectedWeaponSlot = null
     return slot
@@ -261,7 +287,7 @@ export class InputSystem {
     this.eventBus = null
   }
 
-  #onKeyDown(event) {
+  #onKeyDown(event: { defaultPrevented: any; target: { tagName: string }; code: any; preventDefault: () => void; repeat: any }) {
     if (this.disposed || !event) return
     // A key the interface already used (Escape on a dialog) is not ours.
     if (event.defaultPrevented || event.target?.tagName === 'INPUT') return
@@ -297,12 +323,12 @@ export class InputSystem {
     if (action) this.pressed.add(action)
   }
 
-  #onKeyUp(event) {
+  #onKeyUp(event: { code: any }) {
     if (this.disposed || !event) return
     this.heldCodes.delete(event.code)
   }
 
-  #onMouseDown(event) {
+  #onMouseDown(event: { button: string | number }) {
     if (this.disposed || !event || !this.active) return
     // Legacy: `if (!document.pointerLockElement) requestLock()`.
     if (!this.documentTarget?.pointerLockElement) this.requestPointerLock()
@@ -313,19 +339,19 @@ export class InputSystem {
     if (HELD_ACTIONS.has(action)) this.mouseButtons.add(event.button)
   }
 
-  #onMouseUp(event) {
+  #onMouseUp(event: { button: any }) {
     if (this.disposed || !event) return
     this.mouseButtons.delete(event.button)
   }
 
-  #onMouseMove(event) {
+  #onMouseMove(event: { movementX: any; movementY: any }) {
     if (this.disposed || !event || !this.active) return
     if (!this.#isPointerLocked()) return
     this.lookX += event.movementX ?? 0
     this.lookY += event.movementY ?? 0
   }
 
-  #onWheel(event) {
+  #onWheel(event: { deltaY: number }) {
     if (this.disposed || !event || !this.active) return
     if (WHEEL_ACTION !== INPUT_ACTIONS.SWITCH_WEAPON) return
     this.wheelSteps += event.deltaY > 0 ? 1 : -1
@@ -361,7 +387,7 @@ export class InputSystem {
     return this.canvas ? element === this.canvas : true
   }
 
-  #emit(eventName, payload) {
+  #emit(eventName: any, payload: any) {
     this.eventBus?.emit(eventName, payload)
   }
 }

@@ -9,13 +9,13 @@ const RIGGED_SOURCE_PATH = `public/assets/models/weapons/sources/${SLUG}-rigged.
 const PREVIEW_PATH = `public/assets/models/weapons/previews/${SLUG}.png`
 const TEXTURE_DIR = `public/assets/textures/weapons/${SLUG}`
 
-function readGlbJson(path) {
+function readGlbJson(path: string) {
   const buffer = readFileSync(path)
   const jsonLength = buffer.readUInt32LE(12)
   return JSON.parse(buffer.subarray(20, 20 + jsonLength).toString('utf8'))
 }
 
-function readGlb(path) {
+function readGlb(path: string) {
   const buffer = readFileSync(path)
   const jsonLength = buffer.readUInt32LE(12)
   const json = JSON.parse(buffer.subarray(20, 20 + jsonLength).toString('utf8'))
@@ -23,7 +23,7 @@ function readGlb(path) {
   return { json, bin }
 }
 
-function readFloats({ json, bin }, index) {
+function readFloats({ json, bin }: any, index: string | number) {
   const accessor = json.accessors[index]
   const view = json.bufferViews[accessor.bufferView]
   const start = view.byteOffset ?? 0
@@ -34,8 +34,8 @@ function readFloats({ json, bin }, index) {
 }
 
 /** Channels of one clip, keyed by `<node>|<path>`. */
-function clipChannels(glb, clipName) {
-  const clip = glb.json.animations.find((a) => a.name === clipName)
+function clipChannels(glb: { json: any; bin?: any }, clipName: string | number[]) {
+  const clip = glb.json.animations.find((a: { name: any }) => a.name === clipName)
   const channels = {}
   for (const channel of clip.channels) {
     const node = glb.json.nodes[channel.target.node].name
@@ -60,8 +60,8 @@ describe('battle rifle weapon asset', () => {
     expect(source.meta.model_format).toBe('free')
     expect(source.resolution).toEqual({ width: 128, height: 128 })
     expect(source.elements.length).toBe(113)
-    expect(source.groups.map((group) => group.name)).toHaveLength(17)
-    const clips = source.animations.map((animation) => animation.name)
+    expect(source.groups.map((group: { name: any }) => group.name)).toHaveLength(17)
+    const clips = source.animations.map((animation: { name: any }) => animation.name)
     for (const state of [
       'idle',
       'run',
@@ -78,7 +78,7 @@ describe('battle rifle weapon asset', () => {
     ]) {
       expect(clips).toContain(state)
     }
-    const names = source.elements.map((cube) => cube.name)
+    const names = source.elements.map((cube: { name: any }) => cube.name)
     for (const part of [
       'barrel_ring_front',
       'gas_regulator',
@@ -133,7 +133,7 @@ describe('battle rifle weapon asset', () => {
   it('ships the rigged Blockbench project of the character-rigged weapon', () => {
     expect(existsSync(RIGGED_SOURCE_PATH)).toBe(true)
     const model = JSON.parse(readFileSync(RIGGED_SOURCE_PATH, 'utf8'))
-    const groupNames = new Set(model.groups.map((group) => group.name))
+    const groupNames = new Set(model.groups.map((group: { name: any }) => group.name))
     for (const name of [
       'hand_right',
       'hand_left',
@@ -147,7 +147,7 @@ describe('battle rifle weapon asset', () => {
     ]) {
       expect(groupNames.has(name)).toBe(true)
     }
-    expect(model.animations.map((animation) => animation.name)).toHaveLength(24)
+    expect(model.animations.map((animation: { name: any }) => animation.name)).toHaveLength(24)
   })
 
   it('ships one glb with the root node, part pivots and material families', () => {
@@ -156,7 +156,7 @@ describe('battle rifle weapon asset', () => {
     expect(json.asset.extras.weapon).toBe(SLUG)
     expect(json.asset.extras.rigVersion).toBe(1)
     expect(json.nodes[0].name).toBe(SLUG)
-    const names = json.nodes.map((node) => node.name)
+    const names = json.nodes.map((node: { name: any }) => node.name)
     for (const part of [
       'receiver',
       'top_rail',
@@ -176,7 +176,7 @@ describe('battle rifle weapon asset', () => {
     ]) {
       expect(names).toContain(`${SLUG}_${part}`)
     }
-    expect(json.materials.map((m) => m.name).sort()).toEqual([
+    expect(json.materials.map((m: { name: any }) => m.name).sort()).toEqual([
       'emissive',
       'fabric_olive',
       'glove_dark',
@@ -207,15 +207,15 @@ describe('battle rifle weapon asset', () => {
       'jump',
       'fall',
     ]
-    const clips = json.animations.map((a) => a.name)
+    const clips = json.animations.map((a: { name: any }) => a.name)
     for (const state of states) {
       expect(clips).toContain(`fp_${state}`)
       expect(clips).toContain(`tp_${state}`)
     }
     expect(clips).toHaveLength(24)
-    const reload = json.animations.find((a) => a.name === 'tp_reload')
+    const reload = json.animations.find((a: { name: string }) => a.name === 'tp_reload')
     const targets = reload.channels.map(
-      (channel) => json.nodes[channel.target.node].name,
+      (channel: { target: { node: string | number } }) => json.nodes[channel.target.node].name,
     )
     for (const node of [
       'hand_left',
@@ -231,7 +231,7 @@ describe('battle rifle weapon asset', () => {
 
   it('drives linked parts in one window and pulls the trigger with the hand', () => {
     const glb = readGlb(GLB_PATH)
-    const peak = ({ times, values }, component) => {
+    const peak = ({ times, values }: any, component: number) => {
       const base = values[component]
       let best = { time: 0, delta: 0 }
       for (let i = 0; i < times.length; i += 1) {

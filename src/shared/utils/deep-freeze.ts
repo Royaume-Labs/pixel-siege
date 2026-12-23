@@ -1,4 +1,4 @@
-function freeze(value, seen) {
+function freeze(value: { [x: string]: any } | null, seen: WeakSet<WeakKey>) {
   if (value === null || typeof value !== 'object' || seen.has(value)) {
     return value
   }
@@ -17,7 +17,7 @@ function freeze(value, seen) {
  * Plain objects and arrays are frozen in place, nested values first, so a
  * definition table cannot be mutated at any depth.
  */
-export function deepFreeze(value) {
+export function deepFreeze(value: string | number | any[] | null | undefined) {
   if (value === null || typeof value !== 'object') {
     return value
   }

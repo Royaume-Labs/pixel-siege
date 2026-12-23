@@ -41,7 +41,7 @@ export const MINIMAP_COLORS = Object.freeze({
  * @param {number} value World coordinate in `[-WORLD_HALF_EXTENT, WORLD_HALF_EXTENT]`.
  * @returns {number} Pixel coordinate in `[0, MINIMAP_SIZE]`.
  */
-export function worldToMinimap(value, halfExtent = WORLD_HALF_EXTENT) {
+export function worldToMinimap(value: number, halfExtent = WORLD_HALF_EXTENT): number {
   return ((value + halfExtent) / (halfExtent * 2)) * MINIMAP_SIZE
 }
 
@@ -51,17 +51,17 @@ export function worldToMinimap(value, halfExtent = WORLD_HALF_EXTENT) {
  * @param {number} length
  * @returns {number}
  */
-export function minimapLength(length, halfExtent = WORLD_HALF_EXTENT) {
+export function minimapLength(length: number, halfExtent = WORLD_HALF_EXTENT): number {
   return (length / (halfExtent * 2)) * MINIMAP_SIZE
 }
 
-function footprintGroup(kind) {
+function footprintGroup(kind: string) {
   if (kind === 'wall') return 'wall'
   if (kind === 'roof') return 'roof'
   return 'prop'
 }
 
-function freezePoint(x, z, halfExtent) {
+function freezePoint(x: number, z: number, halfExtent: number | undefined) {
   return Object.freeze({
     x: worldToMinimap(x, halfExtent),
     y: worldToMinimap(z, halfExtent),
@@ -96,16 +96,16 @@ export function createMinimapData({
   keyLocations = [],
   roads = null,
   halfExtent = WORLD_HALF_EXTENT,
-} = {}) {
-  const project = (value) => worldToMinimap(value, halfExtent)
-  const scale = (length) => minimapLength(length, halfExtent)
+}: { colliders?: readonly object[]; theme?: { road?: string } | null; spawn?: { x: number; z: number }; enemySpawnCandidates?: readonly { x: number; z: number }[]; chestSpots?: readonly { x: number; z: number; inside?: boolean }[]; keyLocations?: readonly { id: string; x: number; z: number }[] } = {}): object {
+  const project = (value: number) => worldToMinimap(value, halfExtent)
+  const scale = (length: number) => minimapLength(length, halfExtent)
   const roadColor = theme?.road ?? null
   const roadWidthWorld = MINIMAP_ROAD_TILES * TILE_SIZE
   const roadWidth = scale(roadWidthWorld)
   const centre = MINIMAP_SIZE / 2
   const plazaSize = scale(MINIMAP_PLAZA_SIZE)
 
-  const cells = roads?.map((piece) =>
+  const cells = roads?.map((piece: { x: number; z: number }) =>
     Object.freeze({
       x: project(piece.x - CELL_SIZE / 2),
       y: project(piece.z - CELL_SIZE / 2),

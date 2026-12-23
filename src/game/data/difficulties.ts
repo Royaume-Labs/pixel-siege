@@ -20,7 +20,7 @@ import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
  *
  * @type {Readonly<Record<'easy'|'normal'|'hard'|'nightmare', DifficultyDefinition>>}
  */
-export const DIFFICULTIES = deepFreeze({
+export const DIFFICULTIES: Readonly<Record<'easy' | 'normal' | 'hard' | 'nightmare', DifficultyDefinition>> = deepFreeze({
   easy: {
     id: 'easy',
     label: 'FACILE',

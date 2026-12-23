@@ -24,7 +24,7 @@ function launcherPrompt({ phase, rearmSeconds }) {
  *
  * @param {{ snapshot: object }} props Shape: see `hud-placeholder-snapshot.js`.
  */
-export function Hud({ snapshot }) {
+export function Hud({ snapshot }: { snapshot: object }) {
   const { heading, run, objectives, vitals, abilities, weapons, minimap } =
     snapshot
   const equipped = weapons.items[weapons.activeSlot]

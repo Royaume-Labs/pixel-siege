@@ -1,7 +1,7 @@
 import { PreviewCard } from '@base-ui/react/preview-card'
 
 /** @param {{ trigger: string, description: string }} props */
-export function BasePreviewCard({ trigger, description }) {
+export function BasePreviewCard({ trigger, description }: { trigger: string; description: string }) {
   return (
     <PreviewCard.Root>
       <PreviewCard.Trigger href="#" className="bui-link">

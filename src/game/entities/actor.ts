@@ -21,6 +21,16 @@ export const ACTOR_EVENTS = Object.freeze({
  * never by the actor itself.
  */
 export class Actor extends Entity {
+  declare alive: any
+  declare maxHp: any
+  declare hp: any
+  declare knock: null
+  declare statusEffects: StatusEffects
+  declare events: {
+    on: any; emit: (eventName: string, payload: unknown) => void 
+}
+  declare height: number
+  declare radius: number
   /**
    * @param {object} options
    * @param {number} options.id
@@ -30,7 +40,7 @@ export class Actor extends Entity {
    * @param {{ emit: (eventName: string, payload: unknown) => void }} options.events
    *   Event bus used to publish the actor facts.
    */
-  constructor({ id, type, position, maxHp, events }) {
+  constructor({ id, type, position, maxHp, events }: { id: number; type: string; position?: { x: number; y: number; z: number }; maxHp: number; events: { emit: (eventName: string, payload: unknown) => void } }) {
     super({ id, type, position })
 
     if (!Number.isFinite(maxHp) || maxHp <= 0) {
@@ -54,7 +64,7 @@ export class Actor extends Entity {
    *
    * @returns {number}
    */
-  get movementScale() {
+  get movementScale(): number {
     return this.statusEffects ? this.statusEffects.movementScale : 1
   }
 
@@ -75,7 +85,7 @@ export class Actor extends Entity {
    * @returns {number} Damage actually applied: `0` when the actor is dead,
    *   immune or the damage is zero.
    */
-  isAttacked(damage, source = null) {
+  isAttacked(damage: number, source: Actor | { attacker: Actor | null; weaponId?: string | null; rarity?: string | null; damageType?: string } | null = null): number {
     if (!Number.isFinite(damage) || damage < 0) {
       throw new RangeError('Damage must be a non-negative finite number')
     }
@@ -102,7 +112,7 @@ export class Actor extends Entity {
    * @param {number} amount Non-negative amount of health to restore.
    * @returns {number} Health actually restored.
    */
-  heal(amount) {
+  heal(amount: number): number {
     if (!Number.isFinite(amount) || amount < 0) {
       throw new RangeError('Heal amount must be a non-negative finite number')
     }
@@ -120,7 +130,7 @@ export class Actor extends Entity {
    *
    * @returns {boolean}
    */
-  isImmune() {
+  isImmune(): boolean {
     return false
   }
 

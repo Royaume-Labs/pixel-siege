@@ -35,8 +35,8 @@ function setup({
   ...rest
 } = {}) {
   const events = new EventBus()
-  const impacts = []
-  const impacted = []
+  const impacts: { projectile: any; record: any }[] = []
+  const impacted: unknown[] = []
   events.on(WEAPON_EVENTS.PROJECTILE_IMPACTED, (payload) =>
     impacted.push(payload),
   )

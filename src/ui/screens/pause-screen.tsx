@@ -30,7 +30,16 @@ export function PauseScreen({
   onSettingsChange,
   onResume,
   onQuit,
-}) {
+}: {
+    run: { wave: number; waveCount: number; difficulty: string }
+    multiplayer?: boolean
+    weapons: object[]
+    mods: object[]
+    settings: object
+    onSettingsChange: (settings: object) => void
+    onResume: () => void
+    onQuit: () => void
+  }) {
   // `null`, or the page or dialog opened from the menu.
   const [open, setOpen] = useState(null)
   const veil = multiplayer ? 'dim' : 'blur'

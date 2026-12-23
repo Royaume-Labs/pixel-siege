@@ -7,8 +7,9 @@ import { SceneManager } from '../render/scene-manager.ts'
 import { CameraManager } from '../render/camera-manager.ts'
 import { CHARACTER_REGIONS } from '../render/character-rig.ts'
 import { createCharacterModelFactory } from '../render/character-test-helper.ts'
+import { ModelLoader } from '../render/model-loader.ts'
 
-let pipeline
+let pipeline: { assetManager: any; modelFactory: any; modelLoader?: ModelLoader }
 
 beforeAll(async () => {
   pipeline = await createCharacterModelFactory()
@@ -22,7 +23,7 @@ function createStubInput() {
   const state = { forward: false, aim: false, slot: null, pressed: new Set() }
   return {
     state,
-    isDown: (action) =>
+    isDown: (action: string) =>
       (action === 'move-forward' && state.forward) ||
       (action === INPUT_ACTIONS.AIM && state.aim),
     consumeWheelSteps: () => 0,
@@ -31,7 +32,7 @@ function createStubInput() {
       state.slot = null
       return slot
     },
-    wasPressed: (action) => state.pressed.has(action),
+    wasPressed: (action: unknown) => state.pressed.has(action),
     consumeLook: (out = { x: 0, y: 0 }) => {
       out.x = 0
       out.y = 0
@@ -112,8 +113,8 @@ describe('Game player runtime', { timeout: 60_000 }, () => {
 
     expect(game.characterLoadError).toBeNull()
     expect(game.characterView.loaded).toBe(true)
-    const names = []
-    sceneManager.scene.traverse((node) => {
+    const names: any[] = []
+    sceneManager.scene.traverse((node: { name: any }) => {
       names.push(node.name)
     })
     expect(names).toContain('character-base-torso')
@@ -154,8 +155,8 @@ describe('Game player runtime', { timeout: 60_000 }, () => {
       expect(rig.isRegionVisible(CHARACTER_REGIONS.HANDS)).toBe(false)
       expect(rig.isRegionVisible(CHARACTER_REGIONS.LEGS)).toBe(true)
     }
-    const names = []
-    sceneManager.scene.traverse((node) => {
+    const names: any[] = []
+    sceneManager.scene.traverse((node: { name: any }) => {
       names.push(node.name)
     })
     expect(names).toContain('character-base-arms')

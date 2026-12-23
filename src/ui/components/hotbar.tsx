@@ -12,7 +12,10 @@ export const HOTBAR_SLOT_COUNT = 3
  *   activeSlot: number,
  * }} props `items[i]` fills slot `i + 1`; the last slot is the melee one.
  */
-export function Hotbar({ items, activeSlot }) {
+export function Hotbar({ items, activeSlot }: {
+    items: ({ name: string; model: string; rarity: { color: string } } | null)[]
+    activeSlot: number
+  }) {
   return (
     <ol className="hotbar" aria-label="Armes">
       {Array.from({ length: HOTBAR_SLOT_COUNT }, (_, index) => (

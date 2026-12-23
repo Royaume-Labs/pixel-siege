@@ -23,14 +23,14 @@ const DEFAULTS = Object.freeze({
   score: 0,
 })
 
-function assertFiniteNumber(value, label) {
+function assertFiniteNumber(value: unknown, label: string) {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
     throw new TypeError(`${label} must be a finite number`)
   }
   return value
 }
 
-function assertNonNegativeNumber(value, label) {
+function assertNonNegativeNumber(value: number, label: string) {
   assertFiniteNumber(value, label)
   if (value < 0) {
     throw new RangeError(`${label} must be greater than or equal to 0`)
@@ -38,21 +38,21 @@ function assertNonNegativeNumber(value, label) {
   return value
 }
 
-function assertBoolean(value, label) {
+function assertBoolean(value: boolean, label: string) {
   if (typeof value !== 'boolean') {
     throw new TypeError(`${label} must be a boolean`)
   }
   return value
 }
 
-function readKind(value, label) {
+function readKind(value: string | any[], label: string) {
   if (typeof value !== 'string' || value.length === 0) {
     throw new TypeError(`${label} must be a non-empty string`)
   }
   return value
 }
 
-function readStructureId(value, label) {
+function readStructureId(value: string | any[] | null, label: string) {
   if (value === null) return null
   if (typeof value !== 'string' || value.length === 0) {
     throw new TypeError(`${label} must be a non-empty string or null`)
@@ -61,7 +61,7 @@ function readStructureId(value, label) {
 }
 
 /** Read the six AABB bounds of a collider descriptor and check they form a box. */
-function readBounds(config, label) {
+function readBounds(config: { minx: any; maxx: any; miny: any; maxy: any; minz: any; maxz: any; kind?: string | undefined; map?: boolean | undefined; structureId?: string | null | undefined; alive?: boolean | undefined; solid?: boolean | undefined; destructible?: boolean | undefined; explosive?: boolean | undefined; hp?: number | undefined; maxhp?: number | undefined; score?: number | undefined }, label: string) {
   const minx = assertFiniteNumber(config.minx, `${label} minx`)
   const maxx = assertFiniteNumber(config.maxx, `${label} maxx`)
   const miny = assertFiniteNumber(config.miny, `${label} miny`)
@@ -80,7 +80,7 @@ function readBounds(config, label) {
   return { minx, maxx, miny, maxy, minz, maxz }
 }
 
-function readPositiveSize(value, label) {
+function readPositiveSize(value: number, label: string) {
   assertFiniteNumber(value, label)
   if (value <= 0) {
     throw new RangeError(`${label} must be greater than 0`)
@@ -96,6 +96,22 @@ function readPositiveSize(value, label) {
  * explicit `setAlive`, `setSolid`, `deactivate` and `setStructureId` methods.
  */
 export class Collider {
+  declare kind: string
+  declare maxz: number
+  declare minz: number
+  declare maxy: number
+  declare miny: number
+  declare maxx: number
+  declare minx: number
+  declare alive: boolean
+  declare structureId: string
+  declare hp: number
+  declare score: any
+  declare maxhp: any
+  declare explosive: any
+  declare destructible: any
+  declare solid: any
+  declare map: any
   /**
    * @param {object} config Legacy collider fields.
    * @param {number} config.minx
@@ -117,7 +133,7 @@ export class Collider {
    * @param {number} [config.maxhp] Maximum hit points.
    * @param {number} [config.score] Score granted when destroyed.
    */
-  constructor(config) {
+  constructor(config: { minx: number; maxx: number; miny: number; maxy: number; minz: number; maxz: number; kind?: string; map?: boolean; structureId?: string | null; alive?: boolean; solid?: boolean; destructible?: boolean; explosive?: boolean; hp?: number; maxhp?: number; score?: number }) {
     if (
       config === null ||
       typeof config !== 'object' ||
@@ -184,7 +200,7 @@ export class Collider {
    *   plus the optional legacy collider fields.
    * @returns {Collider}
    */
-  static fromBox(box) {
+  static fromBox(box: object): Collider {
     if (box === null || typeof box !== 'object' || Array.isArray(box)) {
       throw new TypeError('Collider box must be an object')
     }
@@ -249,13 +265,13 @@ export class Collider {
   }
 
   /** Mark the collider alive or dead. Returns this collider, for chaining. */
-  setAlive(alive) {
+  setAlive(alive: number | boolean) {
     this.alive = assertBoolean(alive, 'Collider alive')
     return this
   }
 
   /** Mark the collider solid or not. Returns this collider, for chaining. */
-  setSolid(solid) {
+  setSolid(solid: string | boolean) {
     this.solid = assertBoolean(solid, 'Collider solid')
     return this
   }
@@ -271,7 +287,7 @@ export class Collider {
   }
 
   /** Attach the collider to a structure instance. Returns this, for chaining. */
-  setStructureId(structureId) {
+  setStructureId(structureId: string | null) {
     this.structureId = readStructureId(structureId, 'Collider structureId')
     return this
   }

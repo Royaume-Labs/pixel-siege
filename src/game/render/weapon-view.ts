@@ -22,6 +22,18 @@ import {
  * hides its own procedural arms while it is loaded.
  */
 export class PlayerWeaponView {
+  declare loaded: any
+  declare group: any
+  declare thirdPerson: any
+  declare firstPerson: any
+  declare modelId: any
+  declare disposed: any
+  declare state: any
+  declare anchor: any
+  declare rigs: any
+  declare loading: Promise<PlayerWeaponView>
+  declare modelIds: string[]
+  declare modelFactory: { create: Function }
   /**
    * @param {object} dependencies
    * @param {{ create: Function }} dependencies.modelFactory
@@ -32,7 +44,7 @@ export class PlayerWeaponView {
     modelFactory,
     modelId = ASSET_IDS.WEAPON_ASSAULT_RIFLE,
     modelIds = [modelId],
-  } = {}) {
+  }: { modelFactory: { create: Function }; modelId?: string; modelIds?: string[] } = {}) {
     if (!modelFactory || typeof modelFactory.create !== 'function') {
       throw new TypeError('PlayerWeaponView requires a model factory')
     }
@@ -59,7 +71,7 @@ export class PlayerWeaponView {
    *
    * @returns {Promise<PlayerWeaponView>}
    */
-  load() {
+  load(): Promise<PlayerWeaponView> {
     this.#assertNotDisposed()
     if (!this.loading) {
       this.loading = this.#createRigs()
@@ -69,7 +81,7 @@ export class PlayerWeaponView {
 
   async #createRigs() {
     const instances = await Promise.all(
-      this.modelIds.flatMap((id) => [
+      this.modelIds.flatMap((id: any) => [
         this.modelFactory.create(id, { castShadow: true }),
         this.modelFactory.create(id, { castShadow: true }),
       ]),
@@ -78,7 +90,7 @@ export class PlayerWeaponView {
       for (const instance of instances) instance.dispose()
       return this
     }
-    this.modelIds.forEach((id, index) => {
+    this.modelIds.forEach((id: any, index: number) => {
       const [fpsInstance, tpsInstance] = instances.slice(index * 2)
       const fps = new WeaponAnimationPlayer({
         instance: fpsInstance,
@@ -109,7 +121,7 @@ export class PlayerWeaponView {
    *
    * @param {string} modelId One of the constructor `modelIds`.
    */
-  equip(modelId) {
+  equip(modelId: string) {
     this.#assertNotDisposed()
     if (modelId === this.modelId) return
     this.modelId = modelId
@@ -120,7 +132,7 @@ export class PlayerWeaponView {
     this.playAction('equip')
   }
 
-  #show(modelId) {
+  #show(modelId: any) {
     if (this.firstPerson) {
       this.firstPerson.root.visible = false
       this.thirdPerson.root.visible = false
@@ -136,7 +148,7 @@ export class PlayerWeaponView {
    *
    * @param {string} action
    */
-  playAction(action) {
+  playAction(action: string) {
     this.#assertNotDisposed()
     if (!this.loaded) return
     this.firstPerson.playAction(action)
@@ -152,7 +164,7 @@ export class PlayerWeaponView {
    *   `resolveWeaponAnimationState` (`action`, `aiming`, `sprinting`).
    * @param {THREE.Object3D} [camera] Camera the first-person arms follow.
    */
-  update(dt, player, weaponState = {}, camera = null) {
+  update(dt: number, player: import('../entities/player/player.ts').Player, weaponState: object = {}, camera: THREE.Object3D = null) {
     this.#assertNotDisposed()
     if (!this.loaded || !player) return
 

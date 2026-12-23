@@ -31,7 +31,7 @@ import { STRUCTURE_CATEGORIES } from '../world-constants.ts'
  * registered yet.
  */
 
-function unitEdge(size) {
+function unitEdge(size: number) {
   return { width: size, height: size, depth: size }
 }
 

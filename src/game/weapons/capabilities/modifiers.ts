@@ -12,7 +12,7 @@
  * (`clamp(1 - dist / 26, 0.35, 1)`).
  */
 export const pelletFalloffModifier = Object.freeze({
-  apply(shot, config = {}) {
+  apply(shot: { pierce?: number; falloff: any; explosiveRound?: null }, config = {}) {
     shot.falloff = {
       maxDistance: config.maxDistance ?? 26,
       minFactor: config.minFactor ?? 0.35,
@@ -22,7 +22,7 @@ export const pelletFalloffModifier = Object.freeze({
 
 /** Adds extra pierced targets to a hitscan shot (`shot.pierce += count`). */
 export const pierceModifier = Object.freeze({
-  apply(shot, config = {}) {
+  apply(shot: { pierce: any; falloff?: null; explosiveRound?: null }, config = {}) {
     shot.pierce += config.count ?? 1
   },
 })
@@ -33,7 +33,7 @@ export const pierceModifier = Object.freeze({
  * legacy `hasMod('explosive') && !w.def.melee`.
  */
 export const explosiveRoundModifier = Object.freeze({
-  apply(shot, config = {}) {
+  apply(shot: { pierce?: number; falloff?: null; explosiveRound: any }, config = {}) {
     if (config.melee) return
     shot.explosiveRound = {
       radius: config.radius ?? 2.4,

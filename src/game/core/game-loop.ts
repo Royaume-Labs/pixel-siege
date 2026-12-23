@@ -10,6 +10,13 @@ const MILLISECONDS_PER_SECOND = 1000
  * reads the game state; the game decides what to update.
  */
 export class GameLoop {
+  declare frameId: any
+  declare lastTime: any
+  declare running: any
+  declare now: () => number
+  declare cancelFrame: (frameId: number) => void
+  declare requestFrame: (callback: (timestamp: number) => void) => number
+  declare game: { update: (dt: number) => void; render: () => void }
   /**
    * @param {{ update: (dt: number) => void, render: () => void }} game
    * @param {object} [timers] Optional overrides used by tests.
@@ -17,7 +24,7 @@ export class GameLoop {
    * @param {(frameId: number) => void} [timers.cancelFrame]
    * @param {() => number} [timers.now]
    */
-  constructor(game, { requestFrame, cancelFrame, now } = {}) {
+  constructor(game: { update: (dt: number) => void; render: () => void }, { requestFrame, cancelFrame, now }: { requestFrame?: (callback: (timestamp: number) => void) => number; cancelFrame?: (frameId: number) => void; now?: () => number } = {}) {
     if (
       !game ||
       typeof game.update !== 'function' ||
@@ -30,9 +37,9 @@ export class GameLoop {
 
     this.game = game
     this.requestFrame =
-      requestFrame ?? ((callback) => globalThis.requestAnimationFrame(callback))
+      requestFrame ?? ((callback: FrameRequestCallback) => globalThis.requestAnimationFrame(callback))
     this.cancelFrame =
-      cancelFrame ?? ((frameId) => globalThis.cancelAnimationFrame(frameId))
+      cancelFrame ?? ((frameId: number) => globalThis.cancelAnimationFrame(frameId))
     this.now = now ?? (() => globalThis.performance.now())
     this.running = false
     this.frameId = null
@@ -71,7 +78,7 @@ export class GameLoop {
    *
    * @param {number} timestamp
    */
-  frame = (timestamp) => {
+  frame = (timestamp: number) => {
     if (!this.running) return
 
     this.frameId = null
@@ -85,7 +92,7 @@ export class GameLoop {
     this.frameId = this.requestFrame(this.frame)
   }
 
-  #computeDelta(timestamp) {
+  #computeDelta(timestamp: unknown) {
     let dt = (timestamp - this.lastTime) / MILLISECONDS_PER_SECOND
     if (Number.isFinite(timestamp)) {
       this.lastTime = timestamp

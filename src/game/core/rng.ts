@@ -10,7 +10,7 @@ const UINT32_RANGE = 4294967296
  * @param {string} value
  * @returns {number}
  */
-export function hashSeed(value) {
+export function hashSeed(value: string): number {
   let hash = FNV_OFFSET_BASIS >>> 0
   for (let i = 0; i < value.length; i++) {
     hash ^= value.charCodeAt(i)
@@ -26,7 +26,7 @@ export function hashSeed(value) {
  * @param {number} seed
  * @returns {() => number}
  */
-export function mulberry32(seed) {
+export function mulberry32(seed: number): () => number {
   let state = seed
   return function next() {
     state = (state + MULBERRY_INCREMENT) | 0
@@ -49,7 +49,7 @@ export class SeededRandom {
   /**
    * @param {number} seed
    */
-  constructor(seed = 0) {
+  constructor(seed: number = 0) {
     this.#generator = mulberry32(seed >>> 0)
   }
 
@@ -58,7 +58,7 @@ export class SeededRandom {
    *
    * @returns {number}
    */
-  next = () => this.#generator()
+  next = (): number => this.#generator()
 
   /**
    * Draw an integer in [min, max], both inclusive.
@@ -67,7 +67,7 @@ export class SeededRandom {
    * @param {number} max
    * @returns {number}
    */
-  int(min, max) {
+  int(min: number, max: number): number {
     return Math.floor(this.next() * (max - min + 1)) + min
   }
 
@@ -78,7 +78,7 @@ export class SeededRandom {
    * @param {T[]} array
    * @returns {T}
    */
-  pick(array) {
+  pick<T>(array: T[]): T {
     return array[Math.floor(this.next() * array.length)]
   }
 
@@ -88,7 +88,7 @@ export class SeededRandom {
    * @param {number} probability
    * @returns {boolean}
    */
-  chance(probability) {
+  chance(probability: number): boolean {
     return this.next() < probability
   }
 
@@ -99,7 +99,7 @@ export class SeededRandom {
    * @param {number} max
    * @returns {number}
    */
-  range(min, max) {
+  range(min: number, max: number): number {
     return min + this.next() * (max - min)
   }
 
@@ -111,7 +111,7 @@ export class SeededRandom {
    * @param {T[]} array
    * @returns {T[]}
    */
-  shuffle(array) {
+  shuffle<T>(array: T[]): T[] {
     const shuffled = array.slice()
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(this.next() * (i + 1))

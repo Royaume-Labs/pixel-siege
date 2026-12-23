@@ -112,7 +112,7 @@ export const MAX_WEAPON_SLOT = 9
  * @param {string} code
  * @returns {number|null}
  */
-export function parseWeaponSlot(code) {
+export function parseWeaponSlot(code: string): number | null {
   if (typeof code !== 'string' || !code.startsWith(WEAPON_SLOT_PREFIX)) {
     return null
   }

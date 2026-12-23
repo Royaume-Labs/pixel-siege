@@ -1,7 +1,7 @@
 import { ContextMenu } from '@base-ui/react/context-menu'
 
 /** @param {{ trigger: string, items: string[] }} props */
-export function BaseContextMenu({ trigger, items }) {
+export function BaseContextMenu({ trigger, items }: { trigger: string; items: string[] }) {
   return (
     <ContextMenu.Root>
       <ContextMenu.Trigger className="bui-dropzone ui-panel">

@@ -69,10 +69,21 @@ export const CHARACTER_REQUIRED_BONES = Object.freeze([
  * cached asset and are released by the `AssetManager`.
  */
 export class CharacterRig {
+  declare mixer: any
+  declare disposed: any
+  declare root: Object3D<Object3DEventMap>
+  declare activeAction: any
+  declare clips: any
+  declare bones: any
+  declare rest: any
+  declare regions: any
+  declare instance: {
+    dispose: any; object: THREE.Object3D; animations?: object[] 
+}
   /**
    * @param {{ object: THREE.Object3D, animations?: object[] }} instance
    */
-  constructor(instance) {
+  constructor(instance: { object: THREE.Object3D; animations?: object[] }) {
     if (!instance || !instance.object?.isObject3D) {
       throw new TypeError('CharacterRig requires a model instance')
     }
@@ -87,7 +98,7 @@ export class CharacterRig {
       this.regions.set(region, [])
     }
 
-    this.root.traverse((node) => {
+    this.root.traverse((node: { isMesh: any; isSkinnedMesh: any; name: string; isBone: any; position: { clone: () => any }; quaternion: { clone: () => any } }) => {
       if (node.isMesh || node.isSkinnedMesh) {
         for (const [region, baseName] of Object.entries(
           CHARACTER_REGION_MESHES,
@@ -131,7 +142,7 @@ export class CharacterRig {
    * @param {string} name
    * @returns {THREE.Bone | null}
    */
-  getBone(name) {
+  getBone(name: string): THREE.Bone | null {
     return this.bones.get(name) ?? null
   }
 
@@ -141,7 +152,7 @@ export class CharacterRig {
    * @param {string} region One of `CHARACTER_REGIONS`.
    * @returns {THREE.Mesh[]}
    */
-  getRegionMeshes(region) {
+  getRegionMeshes(region: string): THREE.Mesh[] {
     const meshes = this.regions.get(region)
     if (!meshes) {
       throw new RangeError(`Unknown character region: "${region}"`)
@@ -155,7 +166,7 @@ export class CharacterRig {
    * @param {string} region One of `CHARACTER_REGIONS`.
    * @param {boolean} visible
    */
-  setRegionVisible(region, visible) {
+  setRegionVisible(region: string, visible: boolean) {
     for (const mesh of this.getRegionMeshes(region)) {
       mesh.visible = visible
     }
@@ -167,7 +178,7 @@ export class CharacterRig {
    * @param {string} region One of `CHARACTER_REGIONS`.
    * @returns {boolean}
    */
-  isRegionVisible(region) {
+  isRegionVisible(region: string): boolean {
     const meshes = this.getRegionMeshes(region)
     return meshes.length > 0 && meshes.every((mesh) => mesh.visible)
   }
@@ -198,7 +209,7 @@ export class CharacterRig {
    * @param {number} [y]
    * @param {number} [z]
    */
-  setBoneRotation(name, x, y = 0, z = 0) {
+  setBoneRotation(name: string, x: number, y: number = 0, z: number = 0) {
     const bone = this.bones.get(name)
     if (!bone) {
       throw new Error(`Unknown character bone: "${name}"`)
@@ -214,7 +225,7 @@ export class CharacterRig {
    * @param {number} y
    * @param {number} z
    */
-  setBoneOffset(name, x, y, z) {
+  setBoneOffset(name: string, x: number, y: number, z: number) {
     const bone = this.bones.get(name)
     if (!bone) {
       throw new Error(`Unknown character bone: "${name}"`)
@@ -233,7 +244,7 @@ export class CharacterRig {
    * @param {string} name
    * @returns {boolean}
    */
-  hasClip(name) {
+  hasClip(name: string): boolean {
     return this.clips.has(name)
   }
 
@@ -244,7 +255,7 @@ export class CharacterRig {
    * @param {string} name
    * @returns {number}
    */
-  getClipDuration(name) {
+  getClipDuration(name: string): number {
     return this.clips.get(name)?.duration ?? 0
   }
 
@@ -262,7 +273,7 @@ export class CharacterRig {
    * @param {boolean} [options.restart]
    * @returns {THREE.AnimationAction}
    */
-  playClip(name, { loop = false, fade = 0, restart = false } = {}) {
+  playClip(name: string, { loop = false, fade = 0, restart = false }: { loop?: boolean; fade?: number; restart?: boolean } = {}): THREE.AnimationAction {
     const clip = this.clips.get(name)
     if (!clip) {
       throw new Error(`Unknown character clip: "${name}"`)
@@ -300,7 +311,7 @@ export class CharacterRig {
    *
    * @param {number} dt
    */
-  update(dt) {
+  update(dt: number) {
     this.mixer.update(dt)
   }
 

@@ -38,7 +38,7 @@ function weaponPresentation({ modelAssetId, sfx, beam }) {
 /**
  * @type {Readonly<Record<string, object>>}
  */
-export const LEGACY_WEAPON_PRESENTATION = deepFreeze({
+export const LEGACY_WEAPON_PRESENTATION: Readonly<Record<string, object>> = deepFreeze({
   pistol: weaponPresentation({ modelAssetId: 'WEAPON_PISTOL', sfx: 'pistol' }),
   smg: weaponPresentation({ modelAssetId: 'WEAPON_SMG', sfx: 'smg' }),
   shotgun: weaponPresentation({

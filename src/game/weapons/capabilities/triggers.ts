@@ -12,14 +12,14 @@
 
 /** Legacy `auto: false`: one shot per mouse press. */
 export const tapTrigger = Object.freeze({
-  fire(_state, input) {
+  fire(_state: {}, input: { pressed: any; held?: boolean; dt?: number }) {
     return input.pressed ? 1 : 0
   },
 })
 
 /** Legacy `auto: true` (and legacy melee): one shot while the trigger is held. */
 export const automaticTrigger = Object.freeze({
-  fire(_state, input) {
+  fire(_state: {}, input: { pressed?: boolean; held: any; dt?: number }) {
     return input.held ? 1 : 0
   },
 })
@@ -29,7 +29,7 @@ export const automaticTrigger = Object.freeze({
  * `config.interval` seconds. Demonstrates a stateful trigger capability.
  */
 export const burstTrigger = Object.freeze({
-  fire(state, input, config = {}) {
+  fire(state: { remaining?: any; timer?: any }, input: { pressed: any; held?: boolean; dt: any }, config = {}) {
     const count = config.count ?? 3
     const interval = config.interval ?? 0.08
     if (state.remaining === undefined) {

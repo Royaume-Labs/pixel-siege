@@ -19,7 +19,7 @@ function createBox({
   return new Collider({ minx, maxx, miny, maxy, minz, maxz, ...rest })
 }
 
-function createGeneration(box, overrides = {}) {
+function createGeneration(box: Collider, overrides = {}) {
   const structure = {
     id: 'box-1',
     definitionId: 'house',
@@ -299,7 +299,7 @@ describe('World collision queries', () => {
     it('is deterministic for a given seed', () => {
       const first = createRealWorld('ROYAUME')
       const second = createRealWorld('ROYAUME')
-      const cast = (world) => world.rayWorld(0, 1.5, 0, 0.3, -0.05, 1, 200)?.t
+      const cast = (world: World) => world.rayWorld(0, 1.5, 0, 0.3, -0.05, 1, 200)?.t
       expect(cast(first)).toBe(cast(second))
     })
   })

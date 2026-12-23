@@ -34,7 +34,7 @@ function createGame() {
   return { game, loop, input, cameraController }
 }
 
-function pressFire(game, input, dt = 0.016) {
+function pressFire(game: Game, input: object, dt = 0.016) {
   input.pressed.add(INPUT_ACTIONS.FIRE)
   input.down.add(INPUT_ACTIONS.FIRE)
   game.update(dt)
@@ -105,8 +105,8 @@ describe('Game combat runtime', () => {
   it('fires the starting pistol through input during game.update()', () => {
     const { game, input } = createGame()
     game.startRun()
-    const fired = []
-    game.events.on(WEAPON_EVENTS.FIRED, (payload) => fired.push(payload))
+    const fired: any[] = []
+    game.events.on(WEAPON_EVENTS.FIRED, (payload: any) => fired.push(payload))
 
     game.update(0.016)
     expect(fired).toHaveLength(0)
@@ -148,14 +148,14 @@ describe('Game combat runtime', () => {
   it('spawns a rocket and resolves its impact through game.update()', () => {
     const { game, input, cameraController } = createGame()
     game.startRun()
-    const fired = []
-    const impacts = []
-    const explosions = []
-    game.events.on(WEAPON_EVENTS.FIRED, (payload) => fired.push(payload))
-    game.events.on(WEAPON_EVENTS.PROJECTILE_IMPACTED, (payload) =>
+    const fired: any[] = []
+    const impacts: any[] = []
+    const explosions: any[] = []
+    game.events.on(WEAPON_EVENTS.FIRED, (payload: any) => fired.push(payload))
+    game.events.on(WEAPON_EVENTS.PROJECTILE_IMPACTED, (payload: any) =>
       impacts.push(payload),
     )
-    game.events.on(WEAPON_EVENTS.EXPLOSION, (payload) =>
+    game.events.on(WEAPON_EVENTS.EXPLOSION, (payload: any) =>
       explosions.push(payload),
     )
 
@@ -171,7 +171,7 @@ describe('Game combat runtime', () => {
     expect(game.projectileSystem.projectiles).toHaveLength(1)
     const projectile = game.projectileSystem.projectiles[0]
     expect(projectile.weaponId).toBe('rocket')
-    expect(projectile.payloads.map((payload) => payload.type)).toEqual([
+    expect(projectile.payloads.map((payload: { type: any }) => payload.type)).toEqual([
       'damage',
       'explode',
     ])

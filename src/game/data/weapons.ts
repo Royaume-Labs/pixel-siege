@@ -33,7 +33,7 @@ import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
  *
  * @type {readonly WeaponDefinition[]}
  */
-export const WEAPONS = deepFreeze([
+export const WEAPONS: readonly WeaponDefinition[] = deepFreeze([
   {
     id: 'pistol',
     name: 'PIOCHE-9',

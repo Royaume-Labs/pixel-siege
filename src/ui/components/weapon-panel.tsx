@@ -13,7 +13,13 @@ import { Panel } from './panel.tsx'
  *   reserve?: number,
  * }} props Melee weapons have no `magazine`: the counter is hidden.
  */
-export function WeaponPanel({ name, type, rarity, magazine, reserve }) {
+export function WeaponPanel({ name, type, rarity, magazine, reserve }: {
+    name: string
+    type: string
+    rarity: { name: string; color: string }
+    magazine?: number
+    reserve?: number
+  }) {
   return (
     <Panel as="section" className="weapon-panel" aria-label={name}>
       <span className="weapon-panel__name">{name}</span>

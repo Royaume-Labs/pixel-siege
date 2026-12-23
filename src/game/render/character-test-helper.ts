@@ -35,7 +35,7 @@ export function ensureGlbNodeEnvironment() {
   environmentInstalled = true
 }
 
-function readAssetBytes(assetPath) {
+function readAssetBytes(assetPath: string) {
   const relative = assetPath.replace(/^\/+/, '')
   const filePath = fileURLToPath(
     new URL(`../../../public/${relative}`, import.meta.url),
@@ -52,7 +52,7 @@ function readAssetBytes(assetPath) {
  *
  * @param {string} assetPath Resolved asset path, for example `/assets/models/character/character-base.glb`.
  */
-export async function parseAssetGlb(assetPath) {
+export async function parseAssetGlb(assetPath: string) {
   ensureGlbNodeEnvironment()
   const loader = new GLTFLoader()
   return loader.parseAsync(readAssetBytes(assetPath), '')
@@ -67,7 +67,7 @@ export async function createCharacterModelFactory() {
   const assetManager = new AssetManager({
     loaders: {
       [ASSET_TYPES.MODEL]: {
-        loadAsync: (path) => parseAssetGlb(path),
+        loadAsync: (path: string) => parseAssetGlb(path),
       },
       [ASSET_TYPES.TEXTURE]: { load: async () => new THREE.Texture() },
     },

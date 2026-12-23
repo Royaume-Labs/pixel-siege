@@ -5,7 +5,7 @@ import { Panel } from './panel.tsx'
  *
  * @param {{ tasks: { label: string, done: boolean }[] }} props
  */
-export function ObjectivesPanel({ tasks }) {
+export function ObjectivesPanel({ tasks }: { tasks: { label: string; done: boolean }[] }) {
   return (
     <Panel as="ul" className="objectives-panel" aria-label="Objectifs">
       {tasks.map((task) => (

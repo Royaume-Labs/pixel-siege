@@ -47,7 +47,7 @@ const ENEMY_SPAWN_STREAM_TAG = ':enemy-spawn'
 /** Legacy `TAU`. */
 const TAU = Math.PI * 2
 
-function resolveDraw(rng) {
+function resolveDraw(rng: { next: () => number } | (() => number) | null) {
   if (typeof rng === 'function') return rng
   if (
     rng !== null &&
@@ -59,7 +59,7 @@ function resolveDraw(rng) {
   throw new TypeError('Spawn RNG must be a callable or expose next()')
 }
 
-function assertOrigin(origin) {
+function assertOrigin(origin: { x: any; z: any } | null) {
   if (
     origin === null ||
     typeof origin !== 'object' ||
@@ -82,12 +82,12 @@ function assertOrigin(origin) {
  * @returns {boolean}
  */
 export function isFreeSpot(
-  colliders,
-  x,
-  z,
-  radius = SPOT_RADIUS,
+  colliders: readonly object[],
+  x: number,
+  z: number,
+  radius: number = SPOT_RADIUS,
   halfExtent = undefined,
-) {
+): boolean {
   if (!isInsideWorldBounds(x, z, FREE_SPOT_BOUND_MARGIN, halfExtent)) {
     return false
   }
@@ -125,12 +125,12 @@ export function isFreeSpot(
  * @returns {{ x: number, z: number }|null}
  */
 export function randomFreeSpot(
-  rng,
-  origin,
-  minDistance,
-  maxDistance,
-  isFree = (x, z) => isFreeSpot([], x, z),
-) {
+  rng: (() => number) | { next: () => number },
+  origin: { x: number; z: number },
+  minDistance: number,
+  maxDistance: number,
+  isFree: (x: number, z: number) => boolean = (x, z) => isFreeSpot([], x, z),
+): { x: number; z: number } | null {
   const draw = resolveDraw(rng)
   assertOrigin(origin)
   if (typeof isFree !== 'function') {
@@ -175,11 +175,11 @@ export function createEnemySpawnCandidates({
   origin = DEFAULT_SPAWN,
   minDistance = ENEMY_SPAWN_MIN_DISTANCE,
   maxDistance = ENEMY_SPAWN_MAX_DISTANCE,
-}) {
+}: { seedStr: string; colliders: readonly object[]; count?: number; origin?: { x: number; z: number }; minDistance?: number; maxDistance?: number }): { x: number; z: number }[] {
   const stream = new SeededRandom(
     hashSeed(`${seedStr}${ENEMY_SPAWN_STREAM_TAG}`),
   )
-  const isFree = (x, z) => isFreeSpot(colliders, x, z, SPOT_RADIUS)
+  const isFree = (x: number, z: number) => isFreeSpot(colliders, x, z, SPOT_RADIUS)
   const candidates = []
   for (let index = 0; index < count; index++) {
     const spot = randomFreeSpot(
@@ -195,23 +195,23 @@ export function createEnemySpawnCandidates({
   return candidates
 }
 
-function freezePoints(points) {
+function freezePoints(points: any[] | readonly { x: number; z: number }[]) {
   return Object.freeze(
-    points.map((point) => Object.freeze({ x: point.x, z: point.z })),
+    points.map((point: { x: any; z: any }) => Object.freeze({ x: point.x, z: point.z })),
   )
 }
 
-function freezeChestSpots(spots) {
+function freezeChestSpots(spots: any[] | readonly { x: number; z: number; inside?: boolean }[]) {
   return Object.freeze(
-    spots.map((spot) =>
+    spots.map((spot: { x: any; z: any; inside: boolean }) =>
       Object.freeze({ x: spot.x, z: spot.z, inside: spot.inside === true }),
     ),
   )
 }
 
-function freezeKeyLocations(locations) {
+function freezeKeyLocations(locations: any[] | readonly { id: string; x: number; z: number }[]) {
   return Object.freeze(
-    locations.map((location) =>
+    locations.map((location: { id: any; x: any; z: any }) =>
       Object.freeze({ id: location.id, x: location.x, z: location.z }),
     ),
   )
@@ -248,7 +248,7 @@ export class SpawnManager {
     chestSpots = [],
     keyLocations = [],
     halfExtent = undefined,
-  } = {}) {
+  }: { colliders?: readonly object[]; spawn?: { x: number; z: number }; enemySpawnCandidates?: readonly { x: number; z: number }[]; chestSpots?: readonly { x: number; z: number; inside?: boolean }[]; keyLocations?: readonly { id: string; x: number; z: number }[] } = {}) {
     this.#halfExtent = halfExtent
     this.#colliders = colliders
     this.#spawn = Object.freeze({ x: spawn.x, z: spawn.z })
@@ -285,7 +285,7 @@ export class SpawnManager {
    * @param {number} [radius]
    * @returns {boolean}
    */
-  isFreeSpot(x, z, radius = SPOT_RADIUS) {
+  isFreeSpot(x: number, z: number, radius: number = SPOT_RADIUS): boolean {
     return isFreeSpot(this.#colliders, x, z, radius, this.#halfExtent)
   }
 
@@ -301,11 +301,11 @@ export class SpawnManager {
    * @returns {{ x: number, z: number }|null}
    */
   randomFreeSpot(
-    rng,
-    origin = this.#spawn,
-    minDistance = ENEMY_SPAWN_MIN_DISTANCE,
-    maxDistance = ENEMY_SPAWN_MAX_DISTANCE,
-  ) {
+    rng: (() => number) | { next: () => number },
+    origin: { x: number; z: number } = this.#spawn,
+    minDistance: number = ENEMY_SPAWN_MIN_DISTANCE,
+    maxDistance: number = ENEMY_SPAWN_MAX_DISTANCE,
+  ): { x: number; z: number } | null {
     return randomFreeSpot(rng, origin, minDistance, maxDistance, (x, z) =>
       this.isFreeSpot(x, z, SPOT_RADIUS),
     )
@@ -321,7 +321,7 @@ export class SpawnManager {
    * @param {number} [margin]
    * @returns {boolean}
    */
-  isInsideBounds(x, z, margin = FREE_SPOT_BOUND_MARGIN) {
+  isInsideBounds(x: number, z: number, margin: number = FREE_SPOT_BOUND_MARGIN): boolean {
     return isInsideWorldBounds(x, z, margin, this.#halfExtent)
   }
 }

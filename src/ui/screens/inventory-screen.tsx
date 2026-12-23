@@ -17,7 +17,18 @@ import { Panel } from '../components/panel.tsx'
  *   onBack: () => void,
  * }} props
  */
-export function InventoryScreen({ weapons, mods, veil, onBack }) {
+export function InventoryScreen({ weapons, mods, veil, onBack }: {
+    weapons: {
+      name: string
+      type: string
+      rarity: { name: string; color: string }
+      magazine?: number
+      reserve?: number
+    }[]
+    mods: { id: string; name: string; desc: string }[]
+    veil?: 'menu' | 'blur' | 'dim'
+    onBack: () => void
+  }) {
   return (
     <PageScreen
       title="INVENTAIRE"

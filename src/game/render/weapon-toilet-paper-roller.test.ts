@@ -9,7 +9,7 @@ const RIGGED_SOURCE_PATH = `public/assets/models/weapons/sources/${SLUG}-rigged.
 const PREVIEW_PATH = `public/assets/models/weapons/previews/${SLUG}.png`
 const TEXTURE_DIR = `public/assets/textures/weapons/${SLUG}`
 
-function readGlbJson(path) {
+function readGlbJson(path: string) {
   const buffer = readFileSync(path)
   const jsonLength = buffer.readUInt32LE(12)
   return JSON.parse(buffer.subarray(20, 20 + jsonLength).toString('utf8'))
@@ -31,7 +31,7 @@ describe('toilet paper roller weapon asset', () => {
     expect(source.meta.model_format).toBe('free')
     expect(source.resolution).toEqual({ width: 128, height: 128 })
     expect(source.elements.length).toBe(98)
-    const names = source.elements.map((cube) => cube.name)
+    const names = source.elements.map((cube: { name: any }) => cube.name)
     for (const part of [
       'grip_body_core',
       'trigger_blade',
@@ -58,7 +58,7 @@ describe('toilet paper roller weapon asset', () => {
     ]) {
       expect(names).toContain(part)
     }
-    const clips = source.animations.map((animation) => animation.name)
+    const clips = source.animations.map((animation: { name: any }) => animation.name)
     expect(clips).toHaveLength(12)
     for (const file of [
       `${SLUG}.png`,
@@ -81,11 +81,11 @@ describe('toilet paper roller weapon asset', () => {
   it('ships the rigged Blockbench project of the character-rigged weapon', () => {
     expect(existsSync(RIGGED_SOURCE_PATH)).toBe(true)
     const model = JSON.parse(readFileSync(RIGGED_SOURCE_PATH, 'utf8'))
-    const groupNames = new Set(model.groups.map((group) => group.name))
+    const groupNames = new Set(model.groups.map((group: { name: any }) => group.name))
     for (const name of ['hand_right', 'hand_left', `${SLUG}-weapon`]) {
       expect(groupNames.has(name)).toBe(true)
     }
-    expect(model.animations.map((animation) => animation.name)).toHaveLength(24)
+    expect(model.animations.map((animation: { name: any }) => animation.name)).toHaveLength(24)
   })
 
   it('embeds the weapon tree, 24 character-rig clips and the material families', () => {
@@ -93,7 +93,7 @@ describe('toilet paper roller weapon asset', () => {
     expect(json.asset.extras.weapon).toBe(SLUG)
     expect(json.asset.extras.rigVersion).toBe(1)
     expect(json.nodes[0].name).toBe(SLUG)
-    const names = json.nodes.map((node) => node.name)
+    const names = json.nodes.map((node: { name: any }) => node.name)
     for (const part of [
       'grip',
       'trigger_guard',
@@ -107,7 +107,7 @@ describe('toilet paper roller weapon asset', () => {
     ]) {
       expect(names).toContain(`${SLUG}_${part}`)
     }
-    expect(json.materials.map((m) => m.name).sort()).toEqual([
+    expect(json.materials.map((m: { name: any }) => m.name).sort()).toEqual([
       'brass',
       'cardboard',
       'emissive',
@@ -119,7 +119,7 @@ describe('toilet paper roller weapon asset', () => {
       'polymer',
       'rubber',
     ])
-    expect(json.animations.map((a) => a.name)).toHaveLength(24)
+    expect(json.animations.map((a: { name: any }) => a.name)).toHaveLength(24)
   })
 })
 
@@ -131,7 +131,7 @@ describe('toilet paper roller weapon-part animation audit', () => {
       buffer.subarray(20, 20 + jsonLength).toString('utf8'),
     )
     const bin = buffer.subarray(20 + jsonLength + 8)
-    const floats = (index) => {
+    const floats = (index: string | number) => {
       const accessor = json.accessors[index]
       const view = json.bufferViews[accessor.bufferView]
       const start = (view.byteOffset ?? 0) + (accessor.byteOffset ?? 0)
@@ -145,8 +145,8 @@ describe('toilet paper roller weapon-part animation audit', () => {
     return { json, floats }
   }
 
-  const channelsOf = (json, floats, clipName) => {
-    const clip = json.animations.find((a) => a.name === clipName)
+  const channelsOf = (json: { animations: any[]; nodes: { [x: string]: { name: any } } }, floats: { (index: any): Float32Array<ArrayBuffer>; (index: any): Float32Array<ArrayBuffer>; (index: any): Float32Array<ArrayBuffer>; (arg0: any): any }, clipName: string) => {
+    const clip = json.animations.find((a: { name: any }) => a.name === clipName)
     const out = {}
     for (const channel of clip.channels) {
       const node = json.nodes[channel.target.node].name
@@ -159,7 +159,7 @@ describe('toilet paper roller weapon-part animation audit', () => {
     return out
   }
 
-  const peak = ({ times, values }, component) => {
+  const peak = ({ times, values }: any, component: number) => {
     const base = values[component]
     let best = { time: 0, delta: 0 }
     for (let i = 0; i < times.length; i += 1) {
@@ -183,7 +183,7 @@ describe('toilet paper roller weapon-part animation audit', () => {
 
   it('drives the charging handle, the winding drum and the feed roll from the source channels', () => {
     const { json, floats } = readBuffer()
-    const tp = (clip) => channelsOf(json, floats, `tp_${clip}`)
+    const tp = (clip: string | number[]) => channelsOf(json, floats, `tp_${clip}`)
     // 1 unit = 0.05 m: charging handle pull 0.42 unit, magazine travel 1.7 units.
     const PULL = 0.42 * 0.05
 
@@ -237,8 +237,8 @@ describe('toilet paper roller weapon-part animation audit', () => {
     const { json, floats } = readBuffer()
     const parts = new Set(
       json.nodes
-        .map((node) => node.name)
-        .filter((name) => name.startsWith(`${SLUG}_`)),
+        .map((node: { name: any }) => node.name)
+        .filter((name: string) => name.startsWith(`${SLUG}_`)),
     )
     for (const state of [
       'idle',
@@ -256,7 +256,7 @@ describe('toilet paper roller weapon-part animation audit', () => {
     ]) {
       const fp = channelsOf(json, floats, `fp_${state}`)
       const tp = channelsOf(json, floats, `tp_${state}`)
-      const pieceTracks = (channels) =>
+      const pieceTracks = (channels: { [s: string]: unknown } | ArrayLike<unknown>) =>
         Object.fromEntries(
           Object.entries(channels)
             .filter(([key]) => parts.has(key.split('|')[0]))

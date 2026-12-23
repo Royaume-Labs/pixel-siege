@@ -17,7 +17,7 @@ const WORDS = [
  *
  * @param {() => number} [random] Returns a number in [0, 1).
  */
-export function randomSeed(random = Math.random) {
+export function randomSeed(random: () => number = Math.random) {
   const word = WORDS[Math.floor(random() * WORDS.length)]
   return `${word}-${Math.floor(100 + random() * 900)}`
 }

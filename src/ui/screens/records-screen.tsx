@@ -10,7 +10,11 @@ import { formatNumber } from './hud-format.ts'
  *   onBack: () => void,
  * }} props
  */
-export function RecordsScreen({ difficulties, bestScores, onBack }) {
+export function RecordsScreen({ difficulties, bestScores, onBack }: {
+    difficulties: { id: string; label: string }[]
+    bestScores: { difficulty: string; score: number }[]
+    onBack: () => void
+  }) {
   return (
     <PageScreen title="RECORDS" subtitle="Vos meilleurs scores" onBack={onBack}>
       <dl className="ui-list">

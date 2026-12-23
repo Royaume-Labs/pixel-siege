@@ -7,14 +7,14 @@ import {
 import { createCharacterModelFactory } from './character-test-helper.ts'
 import { PlayerCharacterView } from './character-view.ts'
 
-async function dressed(ids) {
+async function dressed(ids: readonly string[]) {
   const { modelFactory } = await createCharacterModelFactory()
   const view = new PlayerCharacterView({ modelFactory })
   await view.setEquipment(ids)
   return view
 }
 
-function centre(node) {
+function centre(node: THREE.Object3D<THREE.Object3DEventMap>) {
   return new THREE.Box3().setFromObject(node).getCenter(new THREE.Vector3())
 }
 
@@ -52,7 +52,7 @@ describe('character equipment view', () => {
     fps.update(true, true)
     tps.update(false, true)
 
-    const head = (worn) =>
+    const head = (worn: { segments: any[] }) =>
       worn.segments.find(({ bone }) => bone === 'attach_head').node
     expect(head(fps).visible).toBe(false)
     expect(head(tps).visible).toBe(true)

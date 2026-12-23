@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SeededRandom, hashSeed, mulberry32 } from './rng.ts'
 
-const drawNext = (rng, count) => Array.from({ length: count }, () => rng.next())
+const drawNext = (rng: SeededRandom, count: number) => Array.from({ length: count }, () => rng.next())
 
 afterEach(() => {
   vi.restoreAllMocks()

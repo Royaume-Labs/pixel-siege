@@ -23,7 +23,7 @@ export function createBox({
   minz = 1,
   maxz = 3,
   ...rest
-} = {}) {
+}: object = {}): Collider {
   return new Collider({ minx, maxx, miny, maxy, minz, maxz, ...rest })
 }
 
@@ -38,7 +38,7 @@ export function createBox({
 export function createBoxWorld({
   box = null,
   category = STRUCTURE_CATEGORIES.BUILDING,
-} = {}) {
+}: { box?: Collider | null; category?: string } = {}): World {
   const colliders = box ? [box] : []
   const structure = {
     id: 'box-1',
@@ -70,7 +70,7 @@ export function createBoxWorld({
  *
  * @returns {object}
  */
-export function createStubInput() {
+export function createStubInput(): object {
   const down = new Set()
   const pressed = new Set()
   const look = { x: 0, y: 0 }
@@ -78,8 +78,8 @@ export function createStubInput() {
     down,
     pressed,
     look,
-    isDown: (action) => down.has(action),
-    wasPressed: (action) => pressed.has(action),
+    isDown: (action: unknown) => down.has(action),
+    wasPressed: (action: unknown) => pressed.has(action),
     consumeLook(out = { x: 0, y: 0 }) {
       out.x = look.x
       out.y = look.y

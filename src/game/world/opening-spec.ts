@@ -40,7 +40,7 @@ const GAPS_FIELDS = Object.freeze([
 ])
 const WINDOW_COUNT_FIELDS = Object.freeze(['min', 'max'])
 
-function readRange(value, label, options = {}) {
+function readRange(value: { min: any; max: any }, label: string, options = {}) {
   assertPlainObject(value, label)
   assertKnownFields(value, RANGE_FIELDS, label)
   const min = readBoundedNumber(value.min, `${label} min`, options)
@@ -51,7 +51,7 @@ function readRange(value, label, options = {}) {
   return Object.freeze({ min, max })
 }
 
-function readWindowCount(raw, label) {
+function readWindowCount(raw: { min: undefined; max: undefined } | null | undefined, label: string) {
   if (raw === undefined || raw === null) return null
   if (typeof raw === 'number') {
     return Object.freeze({
@@ -78,7 +78,7 @@ function readWindowCount(raw, label) {
   return Object.freeze({ min, max })
 }
 
-function readGaps(raw, label) {
+function readGaps(raw: { chance: undefined; start: any; length: any; spacing: any; edge: undefined; stop: undefined } | null | undefined, label: string) {
   if (raw === undefined || raw === null) return null
   assertPlainObject(raw, label)
   assertKnownFields(raw, GAPS_FIELDS, label)
@@ -89,7 +89,7 @@ function readGaps(raw, label) {
   if (chance > 1) {
     throw new RangeError(`${label} chance must be between 0 and 1`)
   }
-  const range = (value, name, fallback, options = { minimum: 0 }) =>
+  const range = (value: undefined, name: string, fallback: number, options = { minimum: 0 }) =>
     value === undefined
       ? Object.freeze({ min: fallback, max: fallback })
       : readRange(value, `${label} ${name}`, options)
@@ -120,7 +120,7 @@ function readGaps(raw, label) {
  * @returns {object|null} Frozen normalized spec, or null when absent.
  * @throws {TypeError|RangeError} When the spec is malformed or `head <= sill`.
  */
-export function readOpeningSpec(raw, label) {
+export function readOpeningSpec(raw: unknown, label: string): object | null {
   if (raw === undefined || raw === null) return null
   assertPlainObject(raw, label)
   assertKnownFields(raw, OPENINGS_FIELDS, label)
@@ -152,7 +152,7 @@ export function readOpeningSpec(raw, label) {
   if (doors > 4) {
     throw new RangeError(`${label} doors must be at most 4`)
   }
-  const optional = (value, name, options) =>
+  const optional = (value: undefined, name: string, options: { integer?: boolean | undefined; minimum?: number | undefined; exclusiveMinimum?: boolean | undefined } | undefined) =>
     value === undefined
       ? null
       : readBoundedNumber(value, `${label} ${name}`, options)

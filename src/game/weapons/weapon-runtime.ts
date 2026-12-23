@@ -19,6 +19,18 @@ const RARITY_INDEX = new Map(
  * (`def`, `rar`, `magSize`, `mag`, `ammo`, `dmgMulV`, `level`).
  */
 export class WeaponRuntime {
+  declare ammo: any
+  declare mag: number
+  declare definition: any
+  declare magSize: any
+  declare rarity: any
+  declare id: any
+  declare damageMul: any
+  declare triggerState: any
+  declare initialAmmo: any
+  declare ammoMax: number
+  declare level: number
+  declare rarityIdx: number
   /**
    * @param {object} options
    * @param {object} options.definition Frozen weapon definition.
@@ -26,7 +38,7 @@ export class WeaponRuntime {
    * @param {number} [options.ammoFactor] Difficulty starting ammo multiplier.
    * @param {readonly string[]} [options.mods] Mods applied at creation.
    */
-  constructor({ definition, rarityIdx = 0, ammoFactor = 1, mods = [] }) {
+  constructor({ definition, rarityIdx = 0, ammoFactor = 1, mods = [] }: { definition: object; rarityIdx?: number; ammoFactor?: number; mods?: readonly string[] }) {
     if (!definition || typeof definition !== 'object') {
       throw new TypeError('WeaponRuntime requires a definition')
     }
@@ -71,7 +83,7 @@ export class WeaponRuntime {
    * @param {number} rarityIdx
    * @returns {boolean} Whether the rarity was upgraded.
    */
-  upgradeRarity(rarityIdx) {
+  upgradeRarity(rarityIdx: number): boolean {
     const rarity = RARITIES[rarityIdx]
     if (!rarity) {
       throw new RangeError(`Unknown rarity index: ${rarityIdx}`)
@@ -89,7 +101,7 @@ export class WeaponRuntime {
    *
    * @returns {number} Ammunition actually added.
    */
-  refillDuplicateAmmo() {
+  refillDuplicateAmmo(): number {
     if (this.ammoMax === Infinity) return 0
     const before = this.ammo
     this.ammo = Math.min(
@@ -105,7 +117,7 @@ export class WeaponRuntime {
    * @param {number} amount
    * @returns {number} Ammunition actually added.
    */
-  addAmmo(amount) {
+  addAmmo(amount: number): number {
     if (this.ammoMax === Infinity) return 0
     if (!Number.isFinite(amount) || amount < 0) {
       throw new RangeError('Ammo amount must be a non-negative finite number')
@@ -121,7 +133,7 @@ export class WeaponRuntime {
    * @param {readonly string[]} mods
    * @returns {number}
    */
-  shotCooldown(mods) {
+  shotCooldown(mods: readonly string[]): number {
     return this.definition.stats.cooldown * fireRateMultiplier(mods)
   }
 
@@ -131,7 +143,7 @@ export class WeaponRuntime {
    * @param {readonly string[]} mods
    * @returns {number}
    */
-  reloadDuration(mods) {
+  reloadDuration(mods: readonly string[]): number {
     return (this.definition.stats.reload || 1) * reloadMultiplier(mods)
   }
 
@@ -140,7 +152,7 @@ export class WeaponRuntime {
    *
    * @returns {number}
    */
-  consumeRound() {
+  consumeRound(): number {
     if (this.mag !== Infinity) this.mag -= 1
     return this.mag
   }
@@ -151,7 +163,7 @@ export class WeaponRuntime {
    * @param {string} rarityId
    * @returns {boolean}
    */
-  static rarityIndex(rarityId) {
+  static rarityIndex(rarityId: string): boolean {
     const index = RARITY_INDEX.get(rarityId)
     if (index === undefined) {
       throw new RangeError(`Unknown rarity identifier: "${rarityId}"`)

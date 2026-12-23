@@ -20,7 +20,14 @@ export function Heading({
   tone = 'default',
   titleId,
   subtitleId,
-}) {
+}: {
+    title: React.ReactNode
+    subtitle?: React.ReactNode
+    level?: 1 | 2 | 3
+    tone?: 'default' | 'victory' | 'defeat'
+    titleId?: string
+    subtitleId?: string
+  }) {
   const Title = `h${level}`
 
   return (

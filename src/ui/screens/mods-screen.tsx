@@ -13,7 +13,11 @@ import { Screen } from '../components/screen.tsx'
  *   onPick: (id: string) => void,
  * }} props
  */
-export function ModsScreen({ mods, multiplayer = false, onPick }) {
+export function ModsScreen({ mods, multiplayer = false, onPick }: {
+    mods: { id: string; name: string; desc: string; col: string }[]
+    multiplayer?: boolean
+    onPick: (id: string) => void
+  }) {
   const gridRef = useRef(null)
 
   useEffect(() => gridRef.current.querySelector('button').focus(), [])

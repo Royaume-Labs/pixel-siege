@@ -21,7 +21,7 @@ const DEFAULT_DESTRUCTIBILITY = Object.freeze({
   score: 0,
 })
 
-function readCollision(value, label) {
+function readCollision(value: { solid: undefined; kind: undefined; map: undefined } | null | undefined, label: string) {
   if (value === undefined || value === null) return DEFAULT_COLLISION
   assertPlainObject(value, label)
   assertKnownFields(value, COLLISION_FIELDS, label)
@@ -40,7 +40,7 @@ function readCollision(value, label) {
   return Object.freeze({ solid, kind, map })
 }
 
-function readDestructibility(value, label) {
+function readDestructibility(value: { destructible: undefined; maxHp: undefined; score: undefined } | null | undefined, label: string) {
   if (value === undefined || value === null) return DEFAULT_DESTRUCTIBILITY
   assertPlainObject(value, label)
   const destructible =
@@ -64,7 +64,7 @@ function readDestructibility(value, label) {
   return Object.freeze({ destructible, maxHp, score })
 }
 
-function readExplosive(value, label) {
+function readExplosive(value: null | undefined, label: string) {
   if (value === undefined || value === null) return false
   if (typeof value !== 'boolean') {
     throw new TypeError(`${label} must be a boolean`)
@@ -72,7 +72,7 @@ function readExplosive(value, label) {
   return value
 }
 
-function readExplosion(value, label, explosive) {
+function readExplosion(value: { radius: any } | null | undefined, label: string, explosive: boolean) {
   if (value === undefined || value === null) return null
   assertPlainObject(value, label)
   if (!explosive) {
@@ -80,7 +80,7 @@ function readExplosion(value, label, explosive) {
       `${label} cannot be defined when the prop is not explosive`,
     )
   }
-  const readDamage = (entry, key) =>
+  const readDamage = (entry: { [x: string]: any }, key: string) =>
     entry[key] === undefined
       ? 0
       : assertNonNegativeNumber(entry[key], `${label} ${key}`)
@@ -92,7 +92,7 @@ function readExplosion(value, label, explosive) {
   })
 }
 
-function readEnvironmentKind(value, label) {
+function readEnvironmentKind(value: null | undefined, label: string) {
   if (value === undefined || value === null) return null
   return assertNonEmptyString(value, label)
 }
@@ -106,7 +106,7 @@ function readEnvironmentKind(value, label) {
  * @param {string} label
  * @returns {object} Frozen normalized prop fields.
  */
-export function readPropFields(config, label) {
+export function readPropFields(config: object, label: string): object {
   const explosive = readExplosive(config.explosive, `${label} explosive`)
   return Object.freeze({
     collision: readCollision(config.collision, `${label} collision`),
@@ -142,6 +142,7 @@ export class Prop extends Structure {
   #explosion
   #environmentKind
   #hp
+  declare adaptation: any
 
   /**
    * @param {object} config Common structure config plus the prop fields.
@@ -159,7 +160,7 @@ export class Prop extends Structure {
    * @param {string|null} [config.environmentKind] Environment category the prop
    *   is tracked under (e.g. `barrel`, `crate`, `lamp`).
    */
-  constructor(config) {
+  constructor(config: { collision?: { solid?: boolean; kind?: string; map?: boolean }; interaction?: object; destructibility?: { destructible?: boolean; maxHp?: number; score?: number }; explosive?: boolean; explosion?: { radius: number; enemyDamage?: number; playerDamage?: number; structureDamage?: number }; environmentKind?: string | null }) {
     super(config)
     const fields = readPropFields(config, `Prop "${this.id}"`)
 
@@ -225,7 +226,7 @@ export class Prop extends Structure {
    * @param {number} amount Already validated damage amount.
    * @returns {boolean} True when the integrity reached zero.
    */
-  consumeDamage(amount) {
+  consumeDamage(amount: number): boolean {
     if (!this.#destructibility.destructible) return false
     this.#hp = Math.max(0, this.#hp - amount)
     return this.#hp === 0

@@ -13,9 +13,10 @@ import {
   selectCharacterClip,
 } from './character-view.ts'
 import { createCharacterModelFactory } from './character-test-helper.ts'
+import { ModelLoader } from './model-loader.ts'
 
-let pipeline
-const views = []
+let pipeline: { assetManager: any; modelFactory: any; modelLoader?: ModelLoader }
+const views: PlayerCharacterView[] = []
 
 beforeAll(async () => {
   pipeline = await createCharacterModelFactory()
@@ -36,7 +37,7 @@ function createPlayer() {
   return player
 }
 
-async function createView(player, { withCamera = false } = {}) {
+async function createView(player: Player, { withCamera = false } = {}) {
   const view = new PlayerCharacterView({ modelFactory: pipeline.modelFactory })
   views.push(view)
   await view.load()
@@ -53,7 +54,7 @@ async function createView(player, { withCamera = false } = {}) {
  * and report the region hit at each NDC coordinate along with the hit
  * distance. Mirrors what the camera sees, including the current bone pose.
  */
-function castScreen(view, camera, { samples = 41 } = {}) {
+function castScreen(view: PlayerCharacterView, camera: THREE.Camera, { samples = 41 } = {}) {
   view.group.updateMatrixWorld(true)
   camera.updateMatrixWorld(true)
 
@@ -95,8 +96,8 @@ function castScreen(view, camera, { samples = 41 } = {}) {
   return hits
 }
 
-function regionsOf(hits) {
-  return new Set(hits.map((hit) => hit.region))
+function regionsOf(hits: any[]) {
+  return new Set(hits.map((hit: { region: any }) => hit.region))
 }
 
 describe('PlayerCharacterView', () => {
@@ -191,7 +192,7 @@ describe('PlayerCharacterView', () => {
     const player = createPlayer()
     const { view } = await createView(player)
     player.yaw = 0
-    const clip = (state, { x = 0, y = 0, z = 0 } = {}) => {
+    const clip = (state: { moving?: boolean; grounded?: boolean; posture?: any }, { x = 0, y = 0, z = 0 } = {}) => {
       Object.assign(player, { moving: false, grounded: true, vy: y }, state)
       player.setPosture(state.posture ?? PLAYER_POSTURES.STANDING)
       view.update(0.1, player)
@@ -282,7 +283,7 @@ describe('PlayerCharacterView', () => {
     const player = createPlayer()
     const { view } = await createView(player)
     const head = view.thirdPerson.getBone('head')
-    const headHeight = (posture) => {
+    const headHeight = (posture: string) => {
       player.setPosture(posture)
       // Long enough for the cross-fade to finish.
       view.update(0.016, player)
@@ -348,9 +349,9 @@ describe('PlayerCharacterView', () => {
 })
 
 describe('hair dye', () => {
-  const hairMaps = (view) => {
+  const hairMaps = (view: PlayerCharacterView) => {
     const maps = new Set()
-    view.group.traverse((node) => {
+    view.group.traverse((node: { material: { name: string; map: unknown } }) => {
       if (node.material?.name === 'hair') maps.add(node.material.map)
     })
     return [...maps]

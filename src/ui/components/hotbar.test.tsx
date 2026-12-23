@@ -9,14 +9,14 @@ const ITEMS = [
 ]
 
 describe('Hotbar', () => {
-  let rendered = null
+  let rendered: { unmount: any; container: any } | null = null
 
   afterEach(() => {
     rendered?.unmount()
     rendered = null
   })
 
-  function renderSlots(activeSlot) {
+  function renderSlots(activeSlot: number) {
     rendered = renderElement(<Hotbar items={ITEMS} activeSlot={activeSlot} />)
     return rendered.container.querySelectorAll('.hotbar-slot')
   }

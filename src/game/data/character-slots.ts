@@ -37,7 +37,7 @@ export const CHARACTER_SLOT_IDS = Object.freeze({
  *
  * @type {readonly {id: string, attachPoints: readonly string[], capacity: number}[]}
  */
-export const CHARACTER_SLOTS = deepFreeze([
+export const CHARACTER_SLOTS: readonly { id: string; attachPoints: readonly string[]; capacity: number }[] = deepFreeze([
   {
     id: CHARACTER_SLOT_IDS.HEAD,
     attachPoints: ['attach_head', 'attach_head_ears'],
@@ -223,7 +223,7 @@ const SLOTS_BY_ID = new Map(CHARACTER_SLOTS.map((slot) => [slot.id, slot]))
  * @param {string} slotId
  * @returns {{id: string, attachPoints: readonly string[], capacity: number}}
  */
-export function getCharacterSlot(slotId) {
+export function getCharacterSlot(slotId: string): { id: string; attachPoints: readonly string[]; capacity: number } {
   const slot = SLOTS_BY_ID.get(slotId)
   if (!slot) {
     throw new RangeError(`Unknown character slot: "${slotId}"`)
@@ -237,7 +237,7 @@ export function getCharacterSlot(slotId) {
  * @param {string | readonly string[] | undefined} value
  * @returns {string[]}
  */
-function toEquipmentIds(value) {
+function toEquipmentIds(value: string | readonly string[] | undefined): string[] {
   if (value === undefined || value === null) return []
   return Array.isArray(value) ? [...value] : [value]
 }
@@ -260,7 +260,7 @@ function toEquipmentIds(value) {
  * @param {readonly {id: string, slot: string, attachPoint: string, conflictsWith?: readonly string[]}[]} equipmentList
  * @returns {string[]}
  */
-export function validateCharacterLoadout(loadout, equipmentList) {
+export function validateCharacterLoadout(loadout: Record<string, string | readonly string[]>, equipmentList: readonly { id: string; slot: string; attachPoint: string; conflictsWith?: readonly string[] }[]): string[] {
   if (!loadout || typeof loadout !== 'object' || Array.isArray(loadout)) {
     return ['loadout must be an object keyed by slot id']
   }
@@ -327,7 +327,7 @@ export function validateCharacterLoadout(loadout, equipmentList) {
  * @param {string} equipmentId
  * @returns {boolean}
  */
-export function isEquipmentEquipped(loadout, equipmentId) {
+export function isEquipmentEquipped(loadout: Record<string, string | readonly string[]>, equipmentId: string): boolean {
   if (!loadout || typeof loadout !== 'object') return false
   return Object.values(loadout).some((value) =>
     toEquipmentIds(value).includes(equipmentId),
@@ -340,7 +340,7 @@ export function isEquipmentEquipped(loadout, equipmentId) {
  * @param {Record<string, string | readonly string[]>} loadout
  * @returns {string[]}
  */
-export function getFilledSlots(loadout) {
+export function getFilledSlots(loadout: Record<string, string | readonly string[]>): string[] {
   if (!loadout || typeof loadout !== 'object') return []
   return CHARACTER_SLOTS.filter((slot) => {
     const ids = toEquipmentIds(loadout[slot.id])

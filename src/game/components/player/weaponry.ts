@@ -1,11 +1,12 @@
 import { LEGACY_COMBAT_TUNING } from '../../data/weapon-profiles.ts'
+import { WeaponRuntime } from '../../weapons/weapon-runtime.ts'
 
 /** Weapons the player carries besides the melee weapon, pistol included. */
 export const GUN_SLOTS = 2
 /** Slot index of the melee weapon; it does not count as a weapon. */
 export const MELEE_SLOT = GUN_SLOTS
 
-const isMelee = (runtime) => runtime.definition.delivery.type === 'melee'
+const isMelee = (runtime: WeaponRuntime) => runtime.definition.delivery.type === 'melee'
 
 /**
  * Weapon inventory and firing state owned by the player.
@@ -25,6 +26,17 @@ const isMelee = (runtime) => runtime.definition.delivery.type === 'melee'
  * drives it and publishes the resulting facts.
  */
 export class Weaponry {
+  declare curW: number
+  declare swingT: number
+  declare swapT: number
+  declare reloadDur: any
+  declare fireCd: number
+  declare reloadT: number
+  declare switchDelay: any
+  declare swingDur: any
+  declare weapons: any
+  declare lastGun: number | null
+  declare switchFireCooldown: number
   /**
    * @param {object} [options]
    * @param {number} [options.switchDelay]
@@ -33,7 +45,7 @@ export class Weaponry {
   constructor({
     switchDelay = LEGACY_COMBAT_TUNING.switchDelay,
     switchFireCooldown = LEGACY_COMBAT_TUNING.switchFireCooldown,
-  } = {}) {
+  }: { switchDelay?: number; switchFireCooldown?: number } = {}) {
     this.switchDelay = switchDelay
     this.switchFireCooldown = switchFireCooldown
     this.reset()
@@ -61,7 +73,7 @@ export class Weaponry {
    *
    * @returns {import('../../weapons/weapon-runtime.ts').WeaponRuntime|null}
    */
-  get current() {
+  get current(): import('../../weapons/weapon-runtime.ts').WeaponRuntime | null {
     return this.weapons[this.curW] ?? null
   }
 
@@ -87,11 +99,11 @@ export class Weaponry {
    * @returns {{ added: boolean, upgraded: boolean, ammoAdded: number, equipped: boolean, weapon: object, dropped: object|null }}
    */
   giveWeapon(
-    registry,
-    definitionId,
-    { rarityIdx = 0, ammoFactor = 1, mods = [] } = {},
-  ) {
-    const existing = this.weapons.find((weapon) => weapon?.id === definitionId)
+    registry: import('../../weapons/weapon-registry.ts').WeaponRegistry,
+    definitionId: string,
+    { rarityIdx = 0, ammoFactor = 1, mods = [] }: { rarityIdx?: number; ammoFactor?: number; mods?: readonly string[] } = {},
+  ): { added: boolean; upgraded: boolean; ammoAdded: number; equipped: boolean; weapon: object; dropped: object | null } {
+    const existing = this.weapons.find((weapon: { id: string }) => weapon?.id === definitionId)
     if (existing) {
       if (existing.upgradeRarity(rarityIdx)) {
         return {
@@ -132,7 +144,7 @@ export class Weaponry {
     this.weapons[slot] = runtime
 
     const bestTier = this.weapons.every(
-      (other) =>
+      (other: WeaponRuntime) =>
         !other ||
         other === runtime ||
         runtime.definition.stats.tier > other.definition.stats.tier,
@@ -161,7 +173,7 @@ export class Weaponry {
    * @param {import('../../weapons/weapon-runtime.ts').WeaponRuntime} runtime
    * @returns {boolean} `false` when no slot is free for it.
    */
-  pushStartingWeapon(runtime) {
+  pushStartingWeapon(runtime: import('../../weapons/weapon-runtime.ts').WeaponRuntime): boolean {
     const slot = this.#freeSlot(runtime)
     if (slot === null) return false
     this.weapons[slot] = runtime
@@ -169,7 +181,7 @@ export class Weaponry {
     return true
   }
 
-  #freeSlot(runtime) {
+  #freeSlot(runtime: any) {
     if (isMelee(runtime)) {
       return this.weapons[MELEE_SLOT] ? null : MELEE_SLOT
     }
@@ -179,7 +191,7 @@ export class Weaponry {
     return null
   }
 
-  #hold(slot) {
+  #hold(slot: number) {
     this.curW = slot
     if (slot !== MELEE_SLOT) this.lastGun = slot
   }
@@ -192,7 +204,7 @@ export class Weaponry {
    * @param {boolean} [options.silent]
    * @returns {boolean} Whether the current weapon changed.
    */
-  select(index, { silent = false } = {}) {
+  select(index: number, { silent = false }: { silent?: boolean } = {}): boolean {
     if (!this.weapons[index]) return false
     if (index === this.curW && !silent) return false
     this.#hold(index)
@@ -208,7 +220,7 @@ export class Weaponry {
    * @param {number} direction `+1` next, `-1` previous.
    * @returns {boolean}
    */
-  cycle(direction) {
+  cycle(direction: number): boolean {
     const count = this.weapons.length
     for (let step = 1; step < count; step++) {
       const next = (this.curW + direction * step + count) % count
@@ -224,7 +236,7 @@ export class Weaponry {
    * @param {readonly string[]} [mods]
    * @returns {{ started: boolean, empty: boolean, instant: boolean }}
    */
-  beginReload(mods = []) {
+  beginReload(mods: readonly string[] = []): { started: boolean; empty: boolean; instant: boolean } {
     const weapon = this.current
     if (!weapon) return { started: false, empty: false, instant: false }
     if (this.reloadT > 0 || weapon.mag >= weapon.magSize) {
@@ -247,7 +259,7 @@ export class Weaponry {
    *
    * @returns {boolean} Whether a weapon was reloaded.
    */
-  finishReload() {
+  finishReload(): boolean {
     const weapon = this.current
     if (!weapon) return false
     const need = weapon.magSize - weapon.mag
@@ -264,7 +276,7 @@ export class Weaponry {
    * @param {number} dt
    * @returns {{ reloadFinished: boolean }}
    */
-  tick(dt) {
+  tick(dt: number): { reloadFinished: boolean } {
     if (this.fireCd > 0) this.fireCd = Math.max(0, this.fireCd - dt)
     if (this.swapT > 0) this.swapT = Math.max(0, this.swapT - dt)
     if (this.swingT > 0) this.swingT = Math.max(0, this.swingT - dt)
@@ -285,7 +297,7 @@ export class Weaponry {
    *
    * @param {number} cooldown Already modified by the fire rate mod.
    */
-  consumeShot(cooldown) {
+  consumeShot(cooldown: number) {
     const weapon = this.current
     if (!weapon) return
     weapon.consumeRound()

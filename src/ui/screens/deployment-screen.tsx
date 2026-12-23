@@ -52,7 +52,16 @@ export function DeploymentScreen({
   bestScores,
   onBack,
   onDeploy,
-}) {
+}: {
+    difficulties: object[]
+    difficulty: string
+    onDifficultyChange: (id: string) => void
+    seed: string
+    onSeedChange: (seed: string) => void
+    bestScores: { difficulty: string; score: number }[]
+    onBack: () => void
+    onDeploy: () => void
+  }) {
   const formRef = useRef(null)
   const picked = difficulties.find((entry) => entry.id === difficulty)
   const best = bestScores.find((entry) => entry.difficulty === difficulty)
@@ -61,13 +70,13 @@ export function DeploymentScreen({
   useEscape(onBack)
 
   // A radio tile is not a native field: Enter has to submit by hand.
-  function handleKeyDown(event) {
+  function handleKeyDown(event: { key: string; target: { role: string }; preventDefault: () => void }) {
     if (event.key !== 'Enter' || event.target.role !== 'radio') return
     event.preventDefault()
     formRef.current.requestSubmit()
   }
 
-  function handleSubmit(event) {
+  function handleSubmit(event: { preventDefault: () => void }) {
     event.preventDefault()
     onDeploy()
   }
@@ -104,7 +113,7 @@ export function DeploymentScreen({
             placeholder="vide = aléatoire"
             maxLength={16}
             value={seed}
-            onChange={(event) => onSeedChange(event.target.value)}
+            onChange={(event: { target: { value: string } }) => onSeedChange(event.target.value)}
           />
           <Button onClick={() => onSeedChange(randomSeed())}>ALÉATOIRE</Button>
         </div>

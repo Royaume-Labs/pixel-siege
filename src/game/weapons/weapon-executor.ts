@@ -31,11 +31,12 @@ export const DELIVERY_DAMAGE_TYPES = Object.freeze({
  * class.
  */
 export class WeaponExecutor {
+  declare registry: import("C:/Users/steel/Documents/Developpement/misc/pixel-siege/.claude/worktrees/ts/src/game/weapons/weapon-registry").WeaponRegistry
   /**
    * @param {object} options
    * @param {import('./weapon-registry.ts').WeaponRegistry} options.registry
    */
-  constructor({ registry } = {}) {
+  constructor({ registry }: { registry: import('./weapon-registry.ts').WeaponRegistry } = {}) {
     if (!registry) {
       throw new TypeError('WeaponExecutor requires a weapon registry')
     }
@@ -49,7 +50,7 @@ export class WeaponExecutor {
    * @param {object} context Combat context.
    * @returns {object}
    */
-  buildShot(runtime, context) {
+  buildShot(runtime: import('./weapon-runtime.ts').WeaponRuntime, context: object): object {
     const definition = runtime.definition
     const stats = definition.stats
     const mods = context.mods ?? []
@@ -99,7 +100,9 @@ export class WeaponExecutor {
    * @param {object} context Combat context built by the combat system.
    * @returns {{ hit: boolean, killed: boolean, shot: object }}
    */
-  execute(runtime, context) {
+  execute(runtime: import('./weapon-runtime.ts').WeaponRuntime, context: object): {
+    seen: any; hit: boolean; killed: boolean; shot: object 
+} {
     const shot = this.buildShot(runtime, context)
     const delivery = this.registry.capabilities.require(
       CAPABILITY_KINDS.DELIVERY,
@@ -125,7 +128,7 @@ export class WeaponExecutor {
    * @param {object} hit Hit descriptor.
    * @returns {{ applied: number, killed: boolean, any: boolean, exploded: boolean, statusApplied: boolean, knocked: boolean }}
    */
-  applyPayloads(payloads, context, hit) {
+  applyPayloads(payloads: readonly object[], context: object, hit: object): { applied: number; killed: boolean; any: boolean; exploded: boolean; statusApplied: boolean; knocked: boolean } {
     let applied = 0
     let killed = false
     let any = false

@@ -184,7 +184,7 @@ const GOLDEN_CASES = Object.freeze([
  * change to the draw order, the placement loop, the occupancy rules or the id
  * derivation moves at least one line.
  */
-function fingerprint(caseInput, registry = createGoldenRegistry()) {
+function fingerprint(caseInput: Readonly<{ name: `theme:${any}`; seed: "GOLDEN"; theme: any; settings: Readonly<{ buildingCount: 9; buildingCountSpread: 3 }> }> | Readonly<{ name: "settings:count=4,spread=0"; seed: "GOLDEN"; theme: null; settings: Readonly<{ buildingCount: 4; buildingCountSpread: 0 }> }> | Readonly<{ name: "settings:count=6,spread=4,theme=neon"; seed: "SIEGE"; theme: "neon"; settings: Readonly<{ buildingCount: 6; buildingCountSpread: 4 }> }> | { settings: { buildingCount: number; buildingCountSpread: number }; name: `theme:${any}`; seed: "GOLDEN"; theme: any } | { settings: { buildingCount: number; buildingCountSpread: number }; name: "settings:count=4,spread=0"; seed: "GOLDEN"; theme: null } | { settings: { buildingCount: number; buildingCountSpread: number }; name: "settings:count=6,spread=4,theme=neon"; seed: "SIEGE"; theme: "neon" } | { seed: string; name: `theme:${any}`; theme: any; settings: Readonly<{ buildingCount: 9; buildingCountSpread: 3 }> } | { seed: string; name: "settings:count=4,spread=0"; theme: null; settings: Readonly<{ buildingCount: 4; buildingCountSpread: 0 }> } | { seed: string; name: "settings:count=6,spread=4,theme=neon"; theme: "neon"; settings: Readonly<{ buildingCount: 6; buildingCountSpread: 4 }> }, registry = createGoldenRegistry()) {
   const generator = new WorldGenerator({ registry, ...caseInput.settings })
   const options = caseInput.theme === null ? {} : { theme: caseInput.theme }
   const generation = generator.generate(caseInput.seed, options)
@@ -192,7 +192,7 @@ function fingerprint(caseInput, registry = createGoldenRegistry()) {
     themeId: generation.theme.id,
     structures: Object.freeze(
       generation.structures.map(
-        (structure) =>
+        (structure: { id: any; definitionId: any; position: { x: any; y: any; z: any }; dimensions: { width: any; height: any; depth: any } }) =>
           `${structure.id}|${structure.definitionId}|${structure.position.x},${structure.position.y},${structure.position.z}|${structure.dimensions.width},${structure.dimensions.height},${structure.dimensions.depth}`,
       ),
     ),

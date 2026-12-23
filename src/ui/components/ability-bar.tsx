@@ -5,7 +5,9 @@
  *   abilities: { key: string, label: string, cooldown: number }[],
  * }} props `cooldown` is the remaining time in seconds, 0 when ready.
  */
-export function AbilityBar({ abilities }) {
+export function AbilityBar({ abilities }: {
+    abilities: { key: string; label: string; cooldown: number }[]
+  }) {
   return (
     <ul className="ability-bar" aria-label="Capacités">
       {abilities.map((ability) => {

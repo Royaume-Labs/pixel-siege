@@ -4,11 +4,11 @@ import {
   PLAYER_LOOK,
 } from '../../entities/player/player-state.ts'
 
-function clamp(value, min, max) {
+function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
 }
 
-function lerp(from, to, t) {
+function lerp(from: number, to: number, t: number) {
   return from + (to - from) * t
 }
 
@@ -26,6 +26,12 @@ function lerp(from, to, t) {
  * `World.collideCircle` via the physics system.
  */
 export class PlayerMovementSystem {
+  declare player: any
+  declare disposed: any
+  declare events: null
+  declare physics: null
+  declare input: null
+  declare look: { x: number; y: number }
   /**
    * @param {object} options
    * @param {import('../../entities/player/player.ts').Player} options.player
@@ -33,7 +39,7 @@ export class PlayerMovementSystem {
    * @param {import('./player-physics-system.ts').PlayerPhysicsSystem} options.physics
    * @param {{ emit: (eventName: string, payload: unknown) => void }} options.events
    */
-  constructor({ player, input, physics, events } = {}) {
+  constructor({ player, input, physics, events }: { player: import('../../entities/player/player.ts').Player; input: import('../input/input-system.ts').InputSystem; physics: import('./player-physics-system.ts').PlayerPhysicsSystem; events: { emit: (eventName: string, payload: unknown) => void } } = {}) {
     if (!player) {
       throw new TypeError('PlayerMovementSystem requires a player')
     }
@@ -60,7 +66,7 @@ export class PlayerMovementSystem {
    *
    * @param {number} dt Clamped frame delta in seconds.
    */
-  update(dt) {
+  update(dt: number) {
     const player = this.player
     if (this.disposed || !player || !player.alive) return
 
@@ -87,7 +93,7 @@ export class PlayerMovementSystem {
    *
    * @returns {{ mx: number, mz: number }}
    */
-  readAxes() {
+  readAxes(): { mx: number; mz: number } {
     const mx =
       (this.input.isDown(INPUT_ACTIONS.RIGHT) ? 1 : 0) -
       (this.input.isDown(INPUT_ACTIONS.LEFT) ? 1 : 0)
@@ -106,7 +112,7 @@ export class PlayerMovementSystem {
     this.disposed = true
   }
 
-  #applyLook(player) {
+  #applyLook(player: { yaw: number; pitch: number }) {
     const look = this.input.consumeLook(this.look)
     if (look.x === 0 && look.y === 0) return
     player.yaw -= look.x * PLAYER_LOOK.sensitivity
@@ -117,13 +123,13 @@ export class PlayerMovementSystem {
     )
   }
 
-  #handleViewToggle(player) {
+  #handleViewToggle(player: { toggleView: () => void }) {
     if (this.input.wasPressed(INPUT_ACTIONS.TOGGLE_VIEW)) {
       player.toggleView()
     }
   }
 
-  #handleDash(player) {
+  #handleDash(player: { movement: any; alive: any; yaw: number; invuln: number }) {
     if (!this.input.wasPressed(INPUT_ACTIONS.DASH)) return
     const movement = player.movement
     if (!player.alive || !movement.canDash) return
@@ -150,13 +156,13 @@ export class PlayerMovementSystem {
     })
   }
 
-  #handleJump(player) {
+  #handleJump(player: any) {
     if (!this.input.wasPressed(INPUT_ACTIONS.JUMP)) return
     this.physics.jump(player)
   }
 
   // A blocked player is not running: the run-up starts over.
-  #updateSprint(player, dt, advanced) {
+  #updateSprint(player: { movement: any }, dt: any, advanced: any) {
     const movement = player.movement
     movement.sprintTime =
       movement.sprinting && advanced ? movement.sprintTime + dt : 0
@@ -177,7 +183,7 @@ export class PlayerMovementSystem {
   }
 
   // Start the charge early enough for the shoulder to land on the door.
-  #lookForDoor(player, x, z, speed) {
+  #lookForDoor(player: { movement?: any; radius?: any; position?: any }, x: any, z: any, speed: number) {
     const movement = player.movement
     const config = movement.config
     if (movement.breach || movement.sprintTime < config.sprintRunUp) return
@@ -195,7 +201,7 @@ export class PlayerMovementSystem {
     movement.breach = { door: hit.col, time: 0, x, z }
   }
 
-  #tickTimers(player, dt) {
+  #tickTimers(player: { invuln: number; hurtT: number; recoil: any; movement: { config: { recoilDecay: number }; tick: (arg0: any) => void }; landingTimer: number }, dt: number) {
     player.invuln = Math.max(0, player.invuln - dt)
     player.hurtT = Math.max(0, player.hurtT - dt)
     player.recoil = lerp(
@@ -207,7 +213,7 @@ export class PlayerMovementSystem {
     player.movement.tick(dt)
   }
 
-  #moveHorizontal(player, dt) {
+  #moveHorizontal(player: { movement: any; yaw: number; position: { x: number; z: number } }, dt: number) {
     const movement = player.movement
     const config = movement.config
     const { mx, mz } = this.readAxes()

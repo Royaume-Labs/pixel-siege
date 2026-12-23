@@ -4,7 +4,7 @@ import {
   getMountOffset,
 } from '../data/character-equipment.ts'
 import { ASSET_IDS } from './asset-registry.ts'
-import { CHARACTER_REGIONS } from './character-rig.ts'
+import { CHARACTER_REGIONS, CharacterRig } from './character-rig.ts'
 
 /** Footwear that covers the base feet; flip-flops leave them visible. */
 const CLOSED_FOOTWEAR = new Set([
@@ -18,7 +18,7 @@ const ARM_BONE = /^(attach_(wrist|arm|shoulder)|arm_|hand_|f_|thumb_)/
 const HEAD_BONE = /^(attach_head|attach_neck|head$|neck$)/
 
 /** World rest position of a rig node, relative to the rig root. */
-function restPosition(rig, node) {
+function restPosition(rig: { resetPose: () => void; root: { updateMatrixWorld: (arg0: boolean) => void; worldToLocal: (arg0: any) => any } }, node: { getWorldPosition: (arg0: THREE.Vector3) => any }) {
   rig.resetPose()
   rig.root.updateMatrixWorld(true)
   return rig.root.worldToLocal(node.getWorldPosition(new THREE.Vector3()))
@@ -28,7 +28,7 @@ function restPosition(rig, node) {
  * Mount equipment instances on one rig: each segment of a model moves onto the
  * rig node it is named after, so it follows the poses of that node.
  */
-function mount(rig, id, instance, equippedIds) {
+function mount(rig: CharacterRig, id: string, instance: { object: any; animations?: THREE.AnimationClip[] | undefined; dispose?: Function }, equippedIds: readonly string[]) {
   // The scene carries the slug too, so GLTFLoader renames the root node.
   const source =
     instance.object.getObjectByName(`${id}_1`) ??
@@ -53,13 +53,17 @@ function mount(rig, id, instance, equippedIds) {
  * materials stay shared with the cached assets.
  */
 export class RigEquipment {
+  declare segments: any
+  declare coversFeet: boolean
+  declare instances: { object: THREE.Object3D; animations?: THREE.AnimationClip[]; dispose: Function }[]
+  declare rig: import("C:/Users/steel/Documents/Developpement/misc/pixel-siege/.claude/worktrees/ts/src/game/render/character-rig").CharacterRig
   /**
    * @param {import('./character-rig.ts').CharacterRig} rig
    * @param {readonly string[]} ids
    * @param {{ object: THREE.Object3D, animations?: THREE.AnimationClip[], dispose: Function }[]} instances
    *   One per id, in order.
    */
-  constructor(rig, ids, instances) {
+  constructor(rig: import('./character-rig.ts').CharacterRig, ids: readonly string[], instances: { object: THREE.Object3D; animations?: THREE.AnimationClip[]; dispose: Function }[]) {
     this.rig = rig
     this.instances = instances
     this.segments = ids.flatMap((id, i) => mount(rig, id, instances[i], ids))
@@ -73,7 +77,7 @@ export class RigEquipment {
   }
 
   /** Apply the view rules after the pose of the frame. */
-  update(firstPerson, armsVisible) {
+  update(firstPerson: any, armsVisible: any) {
     for (const { node, bone } of this.segments) {
       node.visible =
         !(firstPerson && HEAD_BONE.test(bone)) &&
@@ -99,7 +103,7 @@ export class RigEquipment {
  * @param {readonly string[]} ids
  * @param {string} [body] Id of the body the items are fitted to.
  */
-export function createEquipmentInstances(modelFactory, ids, body) {
+export function createEquipmentInstances(modelFactory: { create: Function }, ids: readonly string[], body: string) {
   return Promise.all(
     ids.map((id) => {
       const { assetId, femaleModel } = getCharacterEquipment(id)

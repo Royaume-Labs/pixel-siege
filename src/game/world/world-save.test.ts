@@ -78,7 +78,7 @@ describe('world save', () => {
       const source = new WorldGenerator({ registry })
       const world = new World({
         generator: {
-          generate: (seed, options) => source.generate(seed, options),
+          generate: (seed: unknown, options: { theme?: string } | undefined) => source.generate(seed, options),
         },
       })
       world.regenerate('ROYAUME')
@@ -114,7 +114,7 @@ describe('world save', () => {
 
       const save = createWorldSave(world, registry)
 
-      expect(save.definitionPool.map((entry) => entry.id)).toEqual([
+      expect(save.definitionPool.map((entry: { id: any }) => entry.id)).toEqual([
         'house',
         'warehouse',
         'lab',
@@ -151,7 +151,7 @@ describe('world save', () => {
       const world = createWorld(registry)
 
       const ids = createWorldSave(world, registry).definitionPool.map(
-        (entry) => entry.id,
+        (entry: { id: any }) => entry.id,
       )
 
       expect(ids).not.toContain('oasis-stall')
@@ -514,8 +514,8 @@ describe('world save', () => {
 
       restoreWorldFromSave(save, registry, loaded)
 
-      const signature = (world) =>
-        world.structures.map((entry) => ({
+      const signature = (world: World) =>
+        world.structures.map((entry: { id: any; definitionId: any; position: { x: any; y: any; z: any }; dimensions: { width: any; height: any; depth: any } }) => ({
           id: entry.id,
           definitionId: entry.definitionId,
           x: entry.position.x,
@@ -630,8 +630,8 @@ describe('world save', () => {
       const config = { buildingCount: 4, buildingCountSpread: 1 }
       const saved = createWorld(registry, 'SIEGE', config)
       const save = JSON.parse(JSON.stringify(createWorldSave(saved, registry)))
-      const signature = (world) =>
-        world.structures.map((entry) => ({
+      const signature = (world: World) =>
+        world.structures.map((entry: { id: any; definitionId: any; position: { x: any; z: any } }) => ({
           id: entry.id,
           definitionId: entry.definitionId,
           x: entry.position.x,
@@ -687,7 +687,7 @@ describe('world save', () => {
  * Definition cloned from the legacy tower with overridden generation data
  * (`themes` and `weight` live inside `generation`), optionally drifting it.
  */
-function towerVariant(registry, { id, themes = null, weight = 1, ...changes }) {
+function towerVariant(registry: StructureRegistry, { id, themes = null, weight = 1, ...changes }: { id: string; themes: string[] | string[] | null; weight: number; dimensions?: { width: number; height: number; depth: number } }) {
   const { version: _version, ...tower } = registry.get('tower')
   return {
     ...tower,
@@ -698,7 +698,7 @@ function towerVariant(registry, { id, themes = null, weight = 1, ...changes }) {
 }
 
 /** Copy of a registry with extra definitions appended, in order. */
-function withDefinitions(registry, definitions) {
+function withDefinitions(registry: StructureRegistry, definitions: any[]) {
   const extended = new StructureRegistry()
   for (const definition of registry.list()) extended.register(definition)
   for (const definition of definitions) extended.register(definition)
@@ -709,7 +709,7 @@ function withDefinitions(registry, definitions) {
  * Copy of a legacy registry with an extra `unused-tower` definition that is
  * never picked (weight 0), optionally drifting it.
  */
-function addUnusedTower(registry, changes = {}) {
+function addUnusedTower(registry: StructureRegistry, changes = {}) {
   const extended = new StructureRegistry()
   for (const definition of registry.list()) extended.register(definition)
   const { version: _version, ...tower } = registry.get('tower')
@@ -723,7 +723,7 @@ function addUnusedTower(registry, changes = {}) {
 }
 
 /** A legacy registry where one definition carries different content. */
-function createDriftedRegistry(changedId, changes) {
+function createDriftedRegistry(changedId: string, changes: object) {
   const registry = new StructureRegistry()
   for (const definition of createLegacyStructureRegistry().list()) {
     const { version: _version, ...data } = definition

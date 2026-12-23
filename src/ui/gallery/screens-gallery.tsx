@@ -38,7 +38,7 @@ const MODS = [
   },
 ]
 
-function pause(multiplayer) {
+function pause(multiplayer: boolean | undefined) {
   return (
     <PauseScreen
       multiplayer={multiplayer}

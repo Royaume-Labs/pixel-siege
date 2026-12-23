@@ -8,7 +8,7 @@ function createRegistry() {
   return new WeaponRegistry({ capabilities: createDefaultCapabilityRegistry() })
 }
 
-function simpleDefinition(id, overrides = {}) {
+function simpleDefinition(id: string, overrides = {}) {
   return defineWeapon({
     id,
     stats: { damage: 10, cooldown: 0.2, mag: 10, ammoMax: 40, reload: 1 },

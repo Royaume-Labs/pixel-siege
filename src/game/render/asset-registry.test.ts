@@ -13,7 +13,7 @@ import {
 
 const GLB_PATH = 'public/assets/models/weapons/assault-rifle.glb'
 
-function readGlbJson(path) {
+function readGlbJson(path: string) {
   const buffer = readFileSync(path)
   const jsonLength = buffer.readUInt32LE(12)
   return JSON.parse(buffer.subarray(20, 20 + jsonLength).toString('utf8'))
@@ -72,7 +72,7 @@ describe('assault rifle weapon asset', () => {
     expect(json.asset.extras.weapon).toBe('assault-rifle')
     expect(json.asset.extras.rigVersion).toBe(1)
     expect(json.nodes[0].name).toBe('assault-rifle')
-    const names = json.nodes.map((node) => node.name)
+    const names = json.nodes.map((node: { name: any }) => node.name)
     for (const group of [
       'magazine',
       'bolt',
@@ -83,7 +83,7 @@ describe('assault rifle weapon asset', () => {
     ]) {
       expect(names).toContain(`assault-rifle_${group}`)
     }
-    expect(json.materials.map((m) => m.name).sort()).toEqual([
+    expect(json.materials.map((m: { name: any }) => m.name).sort()).toEqual([
       'emissive',
       'fabric_olive',
       'glove_dark',
@@ -97,7 +97,7 @@ describe('assault rifle weapon asset', () => {
   })
 
   it('embeds the first-person and third-person clips on the character rig', () => {
-    const clips = json.animations.map((a) => a.name)
+    const clips = json.animations.map((a: { name: any }) => a.name)
     for (const state of [
       'idle',
       'run',

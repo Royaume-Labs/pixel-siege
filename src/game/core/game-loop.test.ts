@@ -27,10 +27,10 @@ function createLoopHarness() {
     cancelFrame,
     now,
     pendingFrames,
-    setTime(time) {
+    setTime(time: number) {
       currentTime = time
     },
-    runFrame(timestamp) {
+    runFrame(timestamp: number) {
       const callbacks = [...pendingFrames.values()]
       pendingFrames.clear()
       currentTime = timestamp

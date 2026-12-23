@@ -128,13 +128,21 @@ export function WardrobeScreen({
   appearance,
   onChange,
   onBack,
-}) {
+}: {
+    bodies: { id: string; label: string }[]
+    hairDyes: { id: string; label: string }[]
+    items: { id: string; slot: string }[]
+    toggle: (worn: string[], id: string) => string[]
+    appearance: { body: string; hairDye: string; equipment: string[] }
+    onChange: (appearance: object) => void
+    onBack: () => void
+  }) {
   const slots = Object.keys(SLOT_LABELS).filter((slot) =>
     items.some((item) => item.slot === slot),
   )
   const [slot, setSlot] = useState(slots[0])
   const { body, hairDye, equipment } = appearance
-  const set = (changes) => onChange({ ...appearance, ...changes })
+  const set = (changes: object) => onChange({ ...appearance, ...changes })
 
   return (
     <PageScreen

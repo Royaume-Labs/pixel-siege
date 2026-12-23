@@ -3,7 +3,7 @@ import { Children } from 'react'
 const STEPS = { ArrowUp: -1, ArrowDown: 1 }
 
 // Arrow keys move between the enabled actions and wrap around.
-function handleKeyDown(event) {
+function handleKeyDown(event: { key: string | number; currentTarget: { querySelectorAll: (arg0: string) => any }; preventDefault: () => void }) {
   const step = STEPS[event.key]
   if (!step) return
 
@@ -20,7 +20,7 @@ function handleKeyDown(event) {
  *
  * @param {{ label?: string, children: React.ReactNode }} props
  */
-export function MenuList({ label, children }) {
+export function MenuList({ label, children }: { label?: string; children: React.ReactNode }) {
   return (
     <ul className="ui-menu" aria-label={label} onKeyDown={handleKeyDown}>
       {Children.toArray(children).map((child) => (

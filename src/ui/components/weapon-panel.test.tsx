@@ -4,14 +4,14 @@ import { renderElement } from '../test-helpers/render-element.ts'
 import { WeaponPanel } from './weapon-panel.tsx'
 
 describe('WeaponPanel', () => {
-  let rendered = null
+  let rendered: { unmount: any; container: any } | null = null
 
   afterEach(() => {
     rendered?.unmount()
     rendered = null
   })
 
-  function ammoText(magazine, reserve) {
+  function ammoText(magazine: number | undefined, reserve: number | undefined) {
     rendered = renderElement(
       <WeaponPanel
         name="PULSE-R"

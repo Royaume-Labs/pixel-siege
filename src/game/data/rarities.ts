@@ -16,7 +16,7 @@ import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
  *
  * @type {readonly RarityDefinition[]}
  */
-export const RARITIES = deepFreeze([
+export const RARITIES: readonly RarityDefinition[] = deepFreeze([
   { id: 'common', name: 'COMMUN', mul: 1.0, col: 0xcfc7e6, css: '#cfc7e6' },
   {
     id: 'uncommon',

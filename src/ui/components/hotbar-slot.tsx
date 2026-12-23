@@ -10,7 +10,12 @@ const PREVIEW_PATH = '/assets/models/weapons/previews'
  *   melee: boolean,
  * }} props
  */
-export function HotbarSlot({ slotNumber, item, active, melee }) {
+export function HotbarSlot({ slotNumber, item, active, melee }: {
+    slotNumber: number
+    item: { name: string; model: string; rarity: { color: string } } | null
+    active: boolean
+    melee: boolean
+  }) {
   const classNames = ['ui-panel', 'hotbar-slot']
   if (active) classNames.push('hotbar-slot--active')
   if (melee) classNames.push('hotbar-slot--melee')

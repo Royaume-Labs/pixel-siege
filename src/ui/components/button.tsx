@@ -17,7 +17,11 @@ export function Button({
   className,
   type = 'button',
   ...rest
-}) {
+}: {
+    variant?: 'primary' | 'secondary' | 'nav'
+    size?: 'medium' | 'small'
+    className?: string
+  }) {
   return (
     <BaseButton
       type={type}

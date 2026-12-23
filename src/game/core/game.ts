@@ -125,7 +125,7 @@ const EMPTY_ENEMIES = Object.freeze([])
 /** Camera shake of a shoulder charge breaking a door. */
 const DOOR_BREACH_SHAKE = 0.35
 
-function clamp(value, min, max) {
+function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
 }
 
@@ -159,6 +159,57 @@ function clamp(value, min, max) {
  * runnable in a plain Node test environment.
  */
 export class Game {
+  declare events: any
+  declare disposed: any
+  declare movementSystem: any
+  declare state: any
+  declare weaponRegistry: any
+  declare player: any
+  declare rng: any
+  declare statusEffectSystem: any
+  declare explosionSystem: any
+  declare projectileSystem: any
+  declare combatSystem: any
+  declare interaction: any
+  declare weaponLoadError: any
+  declare weaponReady: any
+  declare characterLoadError: any
+  declare characterReady: any
+  declare cameraController: any
+  declare weaponView: any
+  declare characterView: any
+  declare cameraManager: any
+  declare renderer: any
+  declare loop: any
+  declare time: any
+  declare lightsView: LightsView
+  declare forcedSky: Forced | undefined
+  declare skyView: SkyView
+  declare missileView: MissileView
+  declare destructionSystem: { blast(x: number, y: number, z: number, radius: number, levelRadius: number): void } | null | undefined
+  declare missileSystem: MissileSystem
+  declare destructionView: DestructionView
+  declare world: DestructibleWorld
+  declare assets: undefined
+  declare worldView: WorldView
+  declare assetManager: { load: Function } | undefined
+  declare modelFactory: {
+    dispose: any; create: Function 
+}
+  declare trainSystem: TrainSystem | null
+  declare seed: unknown
+  declare equipment: string[]
+  declare weaponState: { action: null; aiming: boolean; sprinting: boolean }
+  declare deadTimer: number
+  declare hudTimer: number
+  declare physics: PlayerPhysicsSystem
+  declare input: InputSystem
+  declare overview: boolean
+  declare startingWeapons: readonly string[]
+  declare owned: {
+    world: boolean; renderer: boolean; sceneManager: boolean; cameraManager: boolean; assetManager: boolean; modelFactory: boolean; weaponRegistry: boolean 
+}
+  declare sceneManager: any
   /**
    * @param {object} [dependencies] Optional overrides used by tests.
    * @param {EventBus} [dependencies.eventBus]
@@ -215,7 +266,7 @@ export class Game {
     cameraController,
     camera = null,
     weaponRegistry = null,
-  } = {}) {
+  }: { eventBus?: EventBus; loop?: { start: () => void; stop: () => void }; canvas?: HTMLCanvasElement; width?: number; height?: number; pixelRatio?: number; renderer?: Renderer; sceneManager?: SceneManager; cameraManager?: CameraManager; assetManager?: AssetManager; modelFactory?: ModelFactory; seed?: string; loadout?: readonly string[]; world?: World; overview?: boolean; sky?: { hour?: number; weather?: string }; input?: InputSystem; physics?: PlayerPhysicsSystem; interaction?: PlayerInteractionSystem; cameraController?: CameraController; camera?: object; weaponRegistry?: import('../weapons/weapon-registry.ts').WeaponRegistry } = {}) {
     this.events = eventBus ?? new EventBus()
     this.loop = loop ?? new GameLoop(this)
     this.state = GAME_STATES.MENU
@@ -342,7 +393,7 @@ export class Game {
     this.events.on(WEAPON_EVENTS.RELOAD_STARTED, () =>
       this.playWeaponAction('reload'),
     )
-    this.events.on(WEAPON_EVENTS.EXPLOSION, (payload) => {
+    this.events.on(WEAPON_EVENTS.EXPLOSION, (payload: { radius: number }) => {
       if (!this.cameraController || payload.radius <= 2.5) return
       this.cameraController.addShake(clamp(payload.radius / 7, 0.25, 1.1))
     })
@@ -400,7 +451,7 @@ export class Game {
    *
    * @param {number} dt Clamped frame delta in seconds.
    */
-  update(dt) {
+  update(dt: number) {
     if (this.disposed || this.state !== GAME_STATES.PLAYING) return
 
     if (
@@ -465,7 +516,7 @@ export class Game {
    *
    * @param {string} action One of `WEAPON_ANIMATION_ACTIONS`.
    */
-  playWeaponAction(action) {
+  playWeaponAction(action: string) {
     this.#assertNotDisposed()
     if (!this.weaponView || !this.weaponView.loaded) return
     this.weaponView.playAction(action)
@@ -477,7 +528,7 @@ export class Game {
    * @param {readonly string[]} ids
    * @throws {RangeError} On an unknown id or items that cannot be worn together.
    */
-  setEquipment(ids) {
+  setEquipment(ids: readonly string[]) {
     this.#assertNotDisposed()
     const errors = validateEquipmentList(ids)
     if (errors.length > 0) throw new RangeError(errors.join('; '))
@@ -502,7 +553,7 @@ export class Game {
    * @param {number} height Positive viewport height in pixels.
    * @param {number} [pixelRatio]
    */
-  resize(width, height, pixelRatio) {
+  resize(width: number, height: number, pixelRatio: number) {
     this.#assertNotDisposed()
     if (this.renderer) this.renderer.resize(width, height, pixelRatio)
     if (this.cameraManager) this.cameraManager.resize(width, height)
@@ -520,7 +571,7 @@ export class Game {
    * @param {string} [appearance.hairDye] Id of a `HAIR_DYES` entry; the default
    *   hair colour when omitted.
    */
-  startRun(seed = this.seed, { body, hairDye } = {}) {
+  startRun(seed: unknown = this.seed, { body, hairDye }: { body?: string; hairDye?: string } = {}) {
     this.#assertTransition('startRun')
     this.seed = seed
     this.#teardownRun()
@@ -578,7 +629,7 @@ export class Game {
    * @returns {boolean} False when the launcher refused the coordinates; the
    *   prompt then stays open.
    */
-  closeTargeting(target) {
+  closeTargeting(target: { x: number; z: number }): boolean {
     this.#assertTransition('closeTargeting')
     if (target && !this.missileSystem?.launch(target.x, target.z)) return false
     this.input?.endFrame?.()
@@ -602,7 +653,7 @@ export class Game {
     this.#transition('returnToMenu')
   }
 
-  #prepareRun(seed, { body, hairDye }) {
+  #prepareRun(seed: any, { body, hairDye }: any) {
     if (this.world?.generator && typeof this.world.regenerate === 'function') {
       this.world.regenerate(seed)
     }
@@ -777,7 +828,7 @@ export class Game {
   #armMissile() {
     const launcher = this.world?.layout?.launcher
     if (!launcher) return
-    const heightAt = (x, z) => this.world.heightAt(x, z)
+    const heightAt = (x: any, z: any) => this.world.heightAt(x, z)
     this.missileSystem = new MissileSystem({
       launcher,
       halfExtent: this.world.halfExtent,
@@ -796,7 +847,7 @@ export class Game {
   }
 
   // ponytail: comes back at the spawn, until the end screen exists.
-  #updateRespawn(dt) {
+  #updateRespawn(dt: any) {
     if (this.player.alive) return
     this.deadTimer += dt
     if (this.deadTimer < RESPAWN_SECONDS) return
@@ -831,7 +882,7 @@ export class Game {
       dead: !player.alive,
       weapons: {
         activeSlot: player.weaponry.curW,
-        items: player.weaponry.weapons.map((weapon) => {
+        items: player.weaponry.weapons.map((weapon: { id: string | number; mag: number; rarity: { name: any; css: any }; ammo: any }) => {
           if (!weapon) return null
           const { name, type } = WEAPONS.find(({ id }) => id === weapon.id)
           // The melee weapon has no ammunition counter.
@@ -857,7 +908,7 @@ export class Game {
     })
   }
 
-  #updateSky(dt) {
+  #updateSky(dt: number) {
     // No sky over the map seen from above: it would hide it in fog.
     if (!this.renderer?.sunLight || !this.cameraManager || this.overview) return
     if (!this.world.layout) return
@@ -883,13 +934,13 @@ export class Game {
     this.#updateLights(sky, dt)
   }
 
-  #updateLights(sky, dt) {
+  #updateLights(sky: { hour: number; sun: number }, dt: number) {
     if (!this.lightsView) {
       this.lightsView = new LightsView(this.worldView?.emitters ?? [])
       this.sceneManager.add(this.lightsView.group)
       // The character loads later than the world and casts a shadow too.
       this.characterReady?.then(() =>
-        this.characterView?.group.traverse((node) => {
+        this.characterView?.group.traverse((node: { castShadow: boolean; receiveShadow: boolean }) => {
           node.castShadow = node.receiveShadow = true
         }),
       )
@@ -913,7 +964,7 @@ export class Game {
 
   #dressCharacter() {
     if (!this.characterView) return
-    this.characterView.setEquipment?.(this.equipment).catch((error) => {
+    this.characterView.setEquipment?.(this.equipment).catch((error: any) => {
       this.characterLoadError = error
     })
   }
@@ -957,12 +1008,12 @@ export class Game {
     this.cameraController?.reset?.()
   }
 
-  #transition(name) {
+  #transition(name: string | number) {
     this.#assertTransition(name)
     this.#applyState(TRANSITIONS[name].to)
   }
 
-  #assertTransition(name) {
+  #assertTransition(name: string | number) {
     this.#assertNotDisposed()
     if (this.state !== TRANSITIONS[name].from) {
       throw new Error(
@@ -971,7 +1022,7 @@ export class Game {
     }
   }
 
-  #applyState(nextState) {
+  #applyState(nextState: string) {
     const previousState = this.state
     this.state = nextState
     this.input?.setActive?.(nextState === GAME_STATES.PLAYING)

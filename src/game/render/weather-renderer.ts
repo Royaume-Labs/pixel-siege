@@ -79,6 +79,18 @@ const VISUAL_RANDOM_SEED = 0x3ea74e2f
  * weather is active, the renderer only displays it.
  */
 export class WeatherRenderer {
+  declare config: any
+  declare material: any
+  declare kind: string
+  declare points: Object3D<Object3DEventMap>
+  declare disposed: any
+  declare time: any
+  declare geometry: any
+  declare particles: any
+  declare count: any
+  declare positions: TypedArray
+  declare positionAttribute: THREE.BufferAttribute<THREE.BufferAttributeEventMap>
+  declare random: () => number
   /**
    * @param {object} [options]
    * @param {number} [options.count]
@@ -87,7 +99,7 @@ export class WeatherRenderer {
   constructor({
     count = WEATHER_PARTICLE_COUNT,
     random = new SeededRandom(VISUAL_RANDOM_SEED).next,
-  } = {}) {
+  }: { count?: number; random?: () => number } = {}) {
     if (!Number.isInteger(count) || count <= 0) {
       throw new RangeError('Weather particle count must be a positive integer')
     }
@@ -140,7 +152,7 @@ export class WeatherRenderer {
    *
    * @param {string} kind One of the `WEATHER_VARIANTS` keys.
    */
-  setWeather(kind) {
+  setWeather(kind: string) {
     this.#assertNotDisposed()
     const config = Object.hasOwn(WEATHER_VARIANTS, kind)
       ? WEATHER_VARIANTS[kind]
@@ -157,7 +169,7 @@ export class WeatherRenderer {
    *
    * @param {{ weather: string }} theme
    */
-  applyTheme(theme) {
+  applyTheme(theme: { weather: string }) {
     this.#assertNotDisposed()
     if (!theme || typeof theme.weather !== 'string') {
       throw new TypeError('WeatherRenderer.applyTheme requires a theme')
@@ -171,7 +183,7 @@ export class WeatherRenderer {
    * @param {number} dt Elapsed seconds.
    * @param {THREE.Camera | { camera: THREE.Camera } | { position: { x: number, y: number, z: number } }} camera
    */
-  update(dt, camera) {
+  update(dt: number, camera: THREE.Camera | { camera: THREE.Camera } | { position: { x: number; y: number; z: number } }) {
     this.#assertNotDisposed()
     const position = camera?.camera?.position ?? camera?.position
     if (!position) {
@@ -229,12 +241,12 @@ export class WeatherRenderer {
     this.disposed = true
   }
 
-  #respawnAroundCamera(particle, cx, cz) {
+  #respawnAroundCamera(particle: { x: any; z: any }, cx: any, cz: any) {
     particle.x = cx + this.#range(-RESPAWN_SPREAD, RESPAWN_SPREAD)
     particle.z = cz + this.#range(-RESPAWN_SPREAD, RESPAWN_SPREAD)
   }
 
-  #range(min, max) {
+  #range(min: number, max: number) {
     return min + this.random() * (max - min)
   }
 

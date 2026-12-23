@@ -31,7 +31,7 @@ import { StructureRegistry } from './structure-registry.ts'
 
 const LEGACY_BODY_INSET = 1.2
 
-function bodyDimensions(widthTiles, depthTiles, height) {
+function bodyDimensions(widthTiles: number, depthTiles: number, height: number) {
   return {
     width: widthTiles * 2.5 - LEGACY_BODY_INSET,
     height,
@@ -39,11 +39,11 @@ function bodyDimensions(widthTiles, depthTiles, height) {
   }
 }
 
-function tileFootprint(widthTiles, depthTiles) {
+function tileFootprint(widthTiles: number, depthTiles: number) {
   return { width: widthTiles * 2.5, depth: depthTiles * 2.5 }
 }
 
-function roof(expand, thickness, { beforeDecor = false } = {}) {
+function roof(expand: number, thickness: number, { beforeDecor = false } = {}) {
   return {
     expand: { width: expand, depth: expand },
     thickness,
@@ -325,7 +325,7 @@ export const LEGACY_BUILDING_DEFINITIONS = Object.freeze([
  *
  * @returns {StructureRegistry}
  */
-export function createLegacyStructureRegistry() {
+export function createLegacyStructureRegistry(): StructureRegistry {
   const registry = new StructureRegistry()
   for (const definition of LEGACY_BUILDING_DEFINITIONS) {
     registry.register(definition)

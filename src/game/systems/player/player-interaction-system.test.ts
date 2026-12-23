@@ -60,7 +60,7 @@ describe('PlayerInteractionSystem', () => {
     const chest = vi.fn(() => true)
     const pickup = vi.fn(() => true)
     system.register('chest', {
-      interact: (context) => {
+      interact: (context: { player: any; world: any; events: any }) => {
         expect(context.player).toBe(player)
         expect(context.world).toBe(world)
         expect(context.events).toBe(events)

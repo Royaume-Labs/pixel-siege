@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, Mock, vi } from 'vitest'
 import { CAPABILITY_KINDS, CapabilityRegistry } from './capability-registry.ts'
 import { DAMAGE_TYPES, createDamageSource } from './damage.ts'
 import { defineWeapon } from './weapon-definition.ts'
@@ -15,7 +15,7 @@ function createExecutor(extra = null) {
   return { capabilities, registry, executor }
 }
 
-function createRuntime(registry, overrides = {}, options = {}) {
+function createRuntime(registry: WeaponRegistry, overrides = {}, options = {}) {
   const definition = defineWeapon({
     id: 'test-gun',
     stats: {
@@ -76,14 +76,14 @@ describe('WeaponExecutor', () => {
   })
 
   it('runs definition modifiers then dynamic modifiers in order', () => {
-    const { registry, executor } = createExecutor((capabilities) => {
+    const { registry, executor } = createExecutor((capabilities: { register: (arg0: string, arg1: string, arg2: { apply: ((shot: any) => void) | ((shot: any) => void) }) => void }) => {
       capabilities.register(CAPABILITY_KINDS.MODIFIER, 'first', {
-        apply(shot) {
+        apply(shot: { pierce: number }) {
           shot.pierce += 1
         },
       })
       capabilities.register(CAPABILITY_KINDS.MODIFIER, 'second', {
-        apply(shot) {
+        apply(shot: { pierce: number }) {
           shot.pierce *= 10
         },
       })
@@ -145,7 +145,7 @@ describe('WeaponExecutor', () => {
   })
 
   it('executes the delivery capability and returns its result with the shot', () => {
-    const { registry, executor } = createExecutor((capabilities) => {
+    const { registry, executor } = createExecutor((capabilities: { register: (arg0: string, arg1: string, arg2: { execute: Mock<(context: any, config: any, shot: any) => { hit: boolean; killed: boolean; seen: { config: any; shot: any } }> }) => void }) => {
       capabilities.register(CAPABILITY_KINDS.DELIVERY, 'probe', {
         execute: vi.fn((context, config, shot) => ({
           hit: true,
@@ -168,7 +168,7 @@ describe('WeaponExecutor', () => {
   })
 
   it('treats a delivery without a result as a miss', () => {
-    const { registry, executor } = createExecutor((capabilities) => {
+    const { registry, executor } = createExecutor((capabilities: { register: (arg0: string, arg1: string, arg2: { execute: () => undefined }) => void }) => {
       capabilities.register(CAPABILITY_KINDS.DELIVERY, 'silent', {
         execute: () => undefined,
       })
@@ -184,7 +184,7 @@ describe('WeaponExecutor', () => {
   })
 
   it('aggregates the results of every payload capability', () => {
-    const { registry, executor } = createExecutor((capabilities) => {
+    const { registry, executor } = createExecutor((capabilities: { register: (arg0: string, arg1: string, arg2: { apply: (() => { applied: number; killed: boolean }) | (() => { exploded: boolean }) | (() => { statusApplied: boolean }) | (() => { knocked: boolean }) | (() => null) }) => void }) => {
       capabilities.register(CAPABILITY_KINDS.PAYLOAD, 'p-damage', {
         apply: () => ({ applied: 12, killed: true }),
       })
@@ -227,7 +227,7 @@ describe('WeaponExecutor', () => {
   })
 
   it('reports no effect when no payload applied', () => {
-    const { registry, executor } = createExecutor((capabilities) => {
+    const { registry, executor } = createExecutor((capabilities: { register: (arg0: string, arg1: string, arg2: { apply: () => { applied: number; killed: boolean } }) => void }) => {
       capabilities.register(CAPABILITY_KINDS.PAYLOAD, 'p-none', {
         apply: () => ({ applied: 0, killed: false }),
       })

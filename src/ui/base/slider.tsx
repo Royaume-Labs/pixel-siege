@@ -1,7 +1,7 @@
 import { Slider } from '@base-ui/react/slider'
 
 /** @param {{ label: string, value?: number }} props Other props go to the root. */
-export function BaseSlider({ label, ...rest }) {
+export function BaseSlider({ label, ...rest }: { label: string; value?: number }) {
   return (
     <Slider.Root className="bui-measure" {...rest}>
       <Slider.Label>{label}</Slider.Label>

@@ -14,7 +14,7 @@ export class EventBus {
    * @param {(payload: unknown) => void} listener
    * @returns {() => void} Unsubscribe function for this subscription.
    */
-  on(eventName, listener) {
+  on(eventName: string, listener: (payload: unknown) => void): () => void {
     return this.#subscribe(eventName, listener, false)
   }
 
@@ -25,7 +25,7 @@ export class EventBus {
    * @param {(payload: unknown) => void} listener
    * @returns {() => void} Unsubscribe function for this subscription.
    */
-  once(eventName, listener) {
+  once(eventName: string, listener: (payload: unknown) => void): () => void {
     return this.#subscribe(eventName, listener, true)
   }
 
@@ -36,7 +36,7 @@ export class EventBus {
    * @param {(payload: unknown) => void} listener
    * @returns {boolean} Whether a subscription was removed.
    */
-  off(eventName, listener) {
+  off(eventName: string, listener: (payload: unknown) => void): boolean {
     const records = this.#listeners.get(eventName)
     if (!records) return false
 
@@ -59,7 +59,7 @@ export class EventBus {
    * @param {string} eventName
    * @param {unknown} [payload]
    */
-  emit(eventName, payload) {
+  emit(eventName: string, payload: unknown) {
     const records = this.#listeners.get(eventName)
     if (!records) return
 
@@ -81,7 +81,7 @@ export class EventBus {
     this.#listeners.clear()
   }
 
-  #subscribe(eventName, listener, once) {
+  #subscribe(eventName: string | any[], listener: any, once: any) {
     if (typeof eventName !== 'string' || eventName.length === 0) {
       throw new TypeError('Event name must be a non-empty string')
     }
@@ -107,7 +107,7 @@ export class EventBus {
     return () => this.#removeRecord(eventName, record)
   }
 
-  #removeRecord(eventName, record) {
+  #removeRecord(eventName: any, record: any) {
     const records = this.#listeners.get(eventName)
     if (!records || !records.delete(record)) return
     if (records.size === 0) this.#listeners.delete(eventName)

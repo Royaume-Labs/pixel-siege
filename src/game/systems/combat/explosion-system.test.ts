@@ -38,7 +38,7 @@ function setup({
   damageCollider = null,
 } = {}) {
   const events = new EventBus()
-  const explosions = []
+  const explosions: unknown[] = []
   events.on(WEAPON_EVENTS.EXPLOSION, (payload) => explosions.push(payload))
   const system = new ExplosionSystem({
     events,
@@ -70,8 +70,8 @@ describe('ExplosionSystem', () => {
 
   it('damages enemies in radius with falloff and knockback', () => {
     const { actor } = createActor({ position: { x: 1, y: 0, z: 0 } })
-    const hits = []
-    actor.events.on(ACTOR_EVENTS.HIT, (payload) => hits.push(payload))
+    const hits: any[] = []
+    actor.events.on(ACTOR_EVENTS.HIT, (payload: any) => hits.push(payload))
     const { system } = setup({ enemies: [actor] })
 
     const summary = system.explode({
@@ -204,7 +204,7 @@ describe('ExplosionSystem', () => {
       position: { x: 1.99, y: 0, z: 0 },
       alive: true,
       hp: 10,
-      isAttacked(damage) {
+      isAttacked(damage: number) {
         this.hp = Math.max(0, this.hp - damage)
         if (this.hp === 0) this.alive = false
         return damage

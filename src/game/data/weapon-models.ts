@@ -1,6 +1,6 @@
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
-function weaponModel(model) {
+function weaponModel(model: string) {
   const assetId = `WEAPON_${model.toUpperCase().replaceAll('-', '_')}`
   return { model, assetId }
 }

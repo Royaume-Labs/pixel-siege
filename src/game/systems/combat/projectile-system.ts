@@ -17,6 +17,13 @@ const EMPTY_LIST = Object.freeze([])
  *   while the collection is being iterated.
  */
 export class ProjectileSystem {
+  declare projectiles: any
+  declare onImpact: null
+  declare world: null
+  declare events: null
+  declare disposed: boolean
+  declare worldHalfExtent: number
+  declare getEnemyViews: () => readonly object[]
   /**
    * @param {object} [options]
    * @param {{ emit: (eventName: string, payload: unknown) => void }} [options.events]
@@ -32,7 +39,7 @@ export class ProjectileSystem {
     getEnemyViews = () => EMPTY_LIST,
     onImpact = null,
     worldHalfExtent = WORLD_HALF_EXTENT,
-  } = {}) {
+  }: { events?: { emit: (eventName: string, payload: unknown) => void }; world?: { rayWorld: Function; rayEnemies: Function } | null; getEnemyViews?: () => readonly object[]; onImpact?: (projectile: object, record: object) => void; worldHalfExtent?: number } = {}) {
     if (onImpact !== null && typeof onImpact !== 'function') {
       throw new TypeError('ProjectileSystem onImpact must be a function')
     }
@@ -53,7 +60,7 @@ export class ProjectileSystem {
    * @param {object} spec
    * @returns {object} The runtime projectile record.
    */
-  spawn(spec) {
+  spawn(spec: object): object {
     if (this.disposed) {
       throw new Error('Cannot spawn a projectile on a disposed system')
     }
@@ -95,7 +102,7 @@ export class ProjectileSystem {
    *
    * @param {number} dt
    */
-  update(dt) {
+  update(dt: number) {
     if (this.disposed) return
     const remaining = this.projectiles
     for (let i = remaining.length - 1; i >= 0; i--) {

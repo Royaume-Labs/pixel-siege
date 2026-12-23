@@ -27,7 +27,7 @@ import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
  *
  * @type {Readonly<Record<'grunt'|'runner'|'spitter'|'brute'|'drone', EnemyDefinition>>}
  */
-export const ENEMIES = deepFreeze({
+export const ENEMIES: Readonly<Record<'grunt' | 'runner' | 'spitter' | 'brute' | 'drone', EnemyDefinition>> = deepFreeze({
   grunt: {
     label: 'Rôdeur',
     hp: 62,

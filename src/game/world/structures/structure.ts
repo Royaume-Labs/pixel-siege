@@ -15,7 +15,7 @@ import {
 
 const KNOWN_CATEGORIES = new Set(Object.values(STRUCTURE_CATEGORIES))
 
-function readDefinitionVersion(value, label) {
+function readDefinitionVersion(value: unknown, label: string) {
   if (value === undefined || value === null) return null
   return assertNonEmptyString(value, label)
 }
@@ -34,7 +34,6 @@ function readDefinitionVersion(value, label) {
  */
 export class Structure {
   /** Category declared by each concrete subclass. */
-  static category = null
 
   #id
   #definitionId
@@ -69,7 +68,9 @@ export class Structure {
    * @param {object[]} [config.colliders] Collider descriptors owned by the
    *   instance; they are cloned so instances never share a collider.
    */
-  constructor(config) {
+  constructor(config: {
+    definitionVersion: any; id: string; definitionId: string; position: { x: number; y?: number; z: number }; rotation?: number; dimensions: { width: number; height: number; depth: number }; footprint?: { width: number; depth: number }; metadata?: object; assetId?: string | null; colliders?: object[] 
+}) {
     if (new.target === Structure) {
       throw new TypeError(
         'Structure is abstract; instantiate Building or Prop instead',
@@ -237,7 +238,7 @@ export class Structure {
    * @param {number} amount Positive finite damage amount.
    * @returns {boolean} True when this call destroyed the structure.
    */
-  applyDamage(amount) {
+  applyDamage(amount: number): boolean {
     assertPositiveNumber(amount, 'Damage amount')
     this.#assertNotDisposed()
     if (this.#destroyed) return false
@@ -258,7 +259,7 @@ export class Structure {
    * @param {number} _amount Already validated damage amount.
    * @returns {boolean} True when the structure must be destroyed.
    */
-  consumeDamage(_amount) {
+  consumeDamage(_amount: number): boolean {
     return false
   }
 
@@ -274,7 +275,7 @@ export class Structure {
    *
    * @returns {boolean} True when the structure was alive and is now destroyed.
    */
-  destroy() {
+  destroy(): boolean {
     this.#assertNotDisposed()
     if (this.#destroyed) return false
     this.#destroyed = true
@@ -290,7 +291,7 @@ export class Structure {
    *
    * @returns {number} Number of colliders currently owned.
    */
-  refreshColliders() {
+  refreshColliders(): number {
     this.#assertNotDisposed()
     if (this.#destroyed) this.#deactivateColliders()
     return this.#colliders.length
@@ -321,7 +322,7 @@ export class Structure {
    * @param {object} collider
    * @returns {boolean} True when the collider was added.
    */
-  addCollider(collider) {
+  addCollider(collider: object): boolean {
     this.#assertNotDisposed()
     this.#assertNotDestroyed('add colliders to')
     assertColliderObject(collider, 'Collider')
@@ -342,7 +343,7 @@ export class Structure {
    * @param {object} collider
    * @returns {boolean} True when the collider belonged to the structure.
    */
-  removeCollider(collider) {
+  removeCollider(collider: object): boolean {
     this.#assertNotDisposed()
     if (collider === null || typeof collider !== 'object') return false
     const index = this.#colliders.indexOf(collider)
@@ -364,7 +365,7 @@ export class Structure {
    * @param {object[]} colliders
    * @returns {Structure} This structure, for chaining.
    */
-  replaceColliders(colliders) {
+  replaceColliders(colliders: object[]): Structure {
     this.#assertNotDisposed()
     this.#assertNotDestroyed('replace the colliders of')
     if (!Array.isArray(colliders)) {
@@ -407,7 +408,7 @@ export class Structure {
    * @param {object} owner
    * @returns {Structure} This structure, for chaining.
    */
-  attachColliderOwner(owner) {
+  attachColliderOwner(owner: object): Structure {
     this.#assertNotDisposed()
     this.#assertNotDestroyed('attach a collider owner to')
     if (
@@ -459,7 +460,7 @@ export class Structure {
     }
   }
 
-  #releaseCollider(collider) {
+  #releaseCollider(collider: { alive: boolean; solid: boolean }) {
     collider.alive = false
     collider.solid = false
     if (this.#colliderOwner !== null) {
@@ -473,7 +474,7 @@ export class Structure {
     }
   }
 
-  #assertNotDestroyed(action) {
+  #assertNotDestroyed(action: any) {
     if (this.#destroyed) {
       throw new Error(`Cannot ${action} a destroyed structure`)
     }

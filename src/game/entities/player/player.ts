@@ -19,7 +19,7 @@ import {
 const VALID_VIEWS = new Set(Object.values(PLAYER_VIEWS))
 const VALID_POSTURES = new Set(Object.values(PLAYER_POSTURES))
 
-function validateView(view) {
+function validateView(view: string) {
   if (!VALID_VIEWS.has(view)) {
     throw new RangeError(`Unknown player view: "${String(view)}"`)
   }
@@ -40,6 +40,25 @@ function validateView(view) {
  * Health changes only go through `Actor.isAttacked()` and `Actor.heal()`.
  */
 export class Player extends Actor {
+  declare disposed: any
+  declare landingTimer: number
+  declare shieldCd: number
+  declare shieldT: number
+  declare recoil: number
+  declare hurtT: number
+  declare invuln: number
+  declare vy: number
+  declare pitch: number
+  declare yaw: number
+  declare movement: any
+  declare posture: any
+  declare view: any
+  declare height: any
+  declare radius: any
+  declare hairDye: any
+  declare body: any
+  declare mods: never[]
+  declare weaponry: Weaponry
   /**
    * @param {object} [options]
    * @param {number} [options.id] Run-unique id, defaults to `1`.
@@ -67,7 +86,7 @@ export class Player extends Actor {
     movement,
     body = DEFAULT_CHARACTER_BODY,
     hairDye = DEFAULT_HAIR_DYE,
-  } = {}) {
+  }: { id?: number; position?: { x: number; y?: number; z: number }; maxHp?: number; events: { emit: (eventName: string, payload: unknown) => void }; yaw?: number; pitch?: number; view?: string; posture?: string; movement?: PlayerMovement; body?: string; hairDye?: string } = {}) {
     if (!Object.hasOwn(CHARACTER_BODIES, body)) {
       throw new RangeError(`Unknown character body: "${body}"`)
     }
@@ -183,7 +202,7 @@ export class Player extends Actor {
    *
    * @returns {string|null}
    */
-  get animationState() {
+  get animationState(): string | null {
     if (!this.alive) return null
     const movement = this.movement
     if (movement.isDashing) return PLAYER_ANIMATION_STATES.DASHING
@@ -218,7 +237,7 @@ export class Player extends Actor {
     yaw = Math.PI,
     pitch = 0,
     view = this.view,
-  } = {}) {
+  }: { position?: { x: number; y?: number; z: number }; yaw?: number; pitch?: number; view?: string } = {}) {
     this.position.x = position.x ?? 0
     this.position.y = position.y ?? 0
     this.position.z = position.z ?? 0
@@ -247,7 +266,7 @@ export class Player extends Actor {
    *
    * @param {string} mode One of `PLAYER_VIEWS`.
    */
-  setViewMode(mode) {
+  setViewMode(mode: string) {
     this.view = validateView(mode)
   }
 
@@ -258,7 +277,7 @@ export class Player extends Actor {
    *
    * @returns {boolean}
    */
-  isFirstPersonView() {
+  isFirstPersonView(): boolean {
     return this.view === PLAYER_VIEWS.FIRST_PERSON || !this.alive
   }
 
@@ -268,7 +287,7 @@ export class Player extends Actor {
    *
    * @returns {string} The new view.
    */
-  toggleView() {
+  toggleView(): string {
     this.view =
       this.view === PLAYER_VIEWS.FIRST_PERSON
         ? PLAYER_VIEWS.THIRD_PERSON
@@ -285,7 +304,7 @@ export class Player extends Actor {
    *
    * @param {string} posture One of `PLAYER_POSTURES`.
    */
-  setPosture(posture) {
+  setPosture(posture: string) {
     if (!VALID_POSTURES.has(posture)) {
       throw new RangeError(`Unknown player posture: "${String(posture)}"`)
     }
@@ -298,7 +317,7 @@ export class Player extends Actor {
    *
    * @returns {boolean}
    */
-  isImmune() {
+  isImmune(): boolean {
     return !this.alive || this.invuln > 0 || this.shieldT > 0
   }
 

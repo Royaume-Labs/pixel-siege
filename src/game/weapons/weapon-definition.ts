@@ -40,13 +40,13 @@ const NUMBER_FIELDS = Object.freeze([
   'reload',
 ])
 
-function assertNonEmptyString(value, label) {
+function assertNonEmptyString(value: string | any[], label: string) {
   if (typeof value !== 'string' || value.length === 0) {
     throw new TypeError(`${label} must be a non-empty string`)
   }
 }
 
-function assertCapabilityDescriptor(descriptor, label) {
+function assertCapabilityDescriptor(descriptor: { type: any }, label: string) {
   if (!descriptor || typeof descriptor !== 'object') {
     throw new TypeError(`${label} must be a capability descriptor object`)
   }
@@ -59,7 +59,7 @@ function assertCapabilityDescriptor(descriptor, label) {
  * @param {object|object[]|undefined} payload
  * @returns {object[]}
  */
-export function normalizePayloads(payload) {
+export function normalizePayloads(payload: object | object[] | undefined): object[] {
   if (payload === undefined || payload === null) {
     return [{ type: 'damage' }]
   }
@@ -79,7 +79,7 @@ export function normalizePayloads(payload) {
  * @param {object} config
  * @returns {Readonly<object>} Frozen weapon definition.
  */
-export function defineWeapon(config) {
+export function defineWeapon(config: object): Readonly<object> {
   if (!config || typeof config !== 'object') {
     throw new TypeError('Weapon definition must be an object')
   }

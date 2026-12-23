@@ -1,19 +1,19 @@
 // @vitest-environment jsdom
-import { act } from 'react'
+import { act, JSX } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderElement } from '../test-helpers/render-element.ts'
 import { Button } from './button.tsx'
 import { Dialog } from './dialog.tsx'
 
 describe('Dialog', () => {
-  let rendered = null
+  let rendered: { unmount: any; container?: HTMLElement } | null = null
 
   afterEach(() => {
     rendered?.unmount()
     rendered = null
   })
 
-  function renderDialog(props) {
+  function renderDialog(props: (JSX.IntrinsicAttributes & { title: React.ReactNode; subtitle?: React.ReactNode; tone?: "default" | "victory" | "defeat"; placement?: "center" | "right" | "left" | "bottom"; wide?: boolean; onClose?: () => void; children?: React.ReactNode }) | undefined) {
     rendered = renderElement(
       <Dialog title="PAUSE" subtitle="Partie en cours" {...props}>
         <Button>RECOMMENCER</Button>
@@ -23,7 +23,7 @@ describe('Dialog', () => {
     return document.querySelector('[role="dialog"]')
   }
 
-  function press(dialog, init) {
+  function press(dialog: Element | null, init: KeyboardEventInit | undefined) {
     const event = new KeyboardEvent('keydown', {
       bubbles: true,
       cancelable: true,
@@ -37,7 +37,7 @@ describe('Dialog', () => {
 
   it('opens as a modal named and described by its heading', () => {
     const dialog = renderDialog()
-    const textOf = (attribute) =>
+    const textOf = (attribute: string) =>
       document.getElementById(dialog.getAttribute(attribute)).textContent
 
     expect(dialog.getAttribute('aria-modal')).toBe('true')

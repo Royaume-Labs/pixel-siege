@@ -15,8 +15,8 @@ function createTarget({ id = 2, alive = true } = {}) {
 
 function setup(capabilities = createDefaultCapabilityRegistry()) {
   const events = new EventBus()
-  const applied = []
-  const removed = []
+  const applied: unknown[] = []
+  const removed: unknown[] = []
   events.on(WEAPON_EVENTS.STATUS_APPLIED, (payload) => applied.push(payload))
   events.on(WEAPON_EVENTS.STATUS_REMOVED, (payload) => removed.push(payload))
   const system = new StatusEffectSystem({ capabilities, events })
@@ -129,14 +129,14 @@ describe('StatusEffectSystem', () => {
     const capabilities = createDefaultCapabilityRegistry()
     capabilities.register(CAPABILITY_KINDS.STATUS, 'chill', {
       create: () => ({ remaining: 0 }),
-      apply(state, config) {
+      apply(state: { remaining: any }, config: { duration: number }) {
         state.remaining = config.duration ?? 3
       },
-      tick(state, _config, dt) {
+      tick(state: { remaining: number }, _config: any, dt: number) {
         state.remaining -= dt
       },
       movementScale: () => 0.6,
-      active: (state) => state.remaining > 0,
+      active: (state: { remaining: number }) => state.remaining > 0,
     })
     const { system, removed } = setup(capabilities)
     const target = createTarget()

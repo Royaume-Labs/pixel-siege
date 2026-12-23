@@ -547,7 +547,7 @@ describe('toggleEquipment', () => {
   })
 
   it('keeps every reachable loadout valid', () => {
-    let worn = []
+    let worn: readonly string[] = []
     for (const { id } of CHARACTER_EQUIPMENT) {
       worn = toggleEquipment(worn, id)
       expect(validateEquipmentList(worn)).toEqual([])

@@ -10,7 +10,7 @@ const OPTIONS = [
 ]
 
 describe('OptionGroup', () => {
-  let rendered = null
+  let rendered: { unmount: any; container: any } | null = null
 
   afterEach(() => {
     rendered?.unmount()

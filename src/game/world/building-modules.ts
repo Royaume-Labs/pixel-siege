@@ -7,6 +7,7 @@ import {
 } from './opening-spec.ts'
 import { Collider } from './collision/collider.ts'
 import { OPENING_SIDES, OPENING_TYPES } from './world-constants.ts'
+import { SeededRandom } from '../core/rng.ts'
 
 /**
  * Building modules: the openings rolled from a definition, the wall segments
@@ -55,12 +56,12 @@ const SIDE_LENGTHS = Object.freeze({
 })
 
 /** Draw an integer range; a fixed range consumes no random draw. */
-function drawInt(rng, min, max) {
+function drawInt(rng: SeededRandom, min: any, max: any) {
   return min === max ? min : rng.int(min, max)
 }
 
 /** Legacy `clamp`. */
-function clamp(value, min, max) {
+function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
 }
 
@@ -75,7 +76,7 @@ function clamp(value, min, max) {
  * @param {{ width: number, depth: number }} body Body size in world units.
  * @returns {{ side: string, start: number, end: number, type: string, height: number|null, sill: number|null, head: number|null }[]}
  */
-export function rollOpenings(spec, rng, body) {
+export function rollOpenings(spec: object, rng: import('../core/rng.ts').SeededRandom, body: { width: number; depth: number }): { side: string; start: number; end: number; type: string; height: number | null; sill: number | null; head: number | null }[] {
   const openings = []
 
   if (spec.gaps !== null) {
@@ -157,7 +158,7 @@ export function rollOpenings(spec, rng, body) {
  * @param {import('../core/rng.ts').SeededRandom} rng
  * @param {number} length Wall length in world units.
  */
-function rollGaps(gaps, rng, length) {
+function rollGaps(gaps: object, rng: import('../core/rng.ts').SeededRandom, length: number) {
   const openings = []
   let cursor = rng.range(gaps.start.min, gaps.start.max)
   while (cursor < length - gaps.stop) {
@@ -187,7 +188,7 @@ function rollGaps(gaps, rng, length) {
  * @param {object[]} openings Openings of the whole building.
  * @returns {{ side: string, start: number, end: number, bottom: number, top: number }[]}
  */
-export function segmentWall(wall, openings) {
+export function segmentWall(wall: object, openings: object[]): { side: string; start: number; end: number; bottom: number; top: number }[] {
   const { side, length, height } = wall
   const relevant = openings
     .filter(
@@ -272,7 +273,7 @@ export function segmentWall(wall, openings) {
  * @param {object[]} openings Openings rolled for the instance.
  * @returns {object[]} Wall collider descriptors.
  */
-export function createWallColliders(definition, bounds, openings) {
+export function createWallColliders(definition: object, bounds: { x: number; z: number; width: number; depth: number; height: number; id: string }, openings: object[]): object[] {
   const { id, x, z, width, height, depth } = bounds
   const halfWidth = width / 2
   const halfDepth = depth / 2
@@ -323,7 +324,7 @@ export function createWallColliders(definition, bounds, openings) {
  * @param {{ z: number, depth: number }} bounds Building bounds.
  * @returns {{ z: number, depth: number }[]} Bands in build order.
  */
-export function roofBands(roof, bounds) {
+export function roofBands(roof: { strip: number; middle: number; overhang: number }, bounds: { z: number; depth: number }): { z: number; depth: number }[] {
   const outer = bounds.depth / 2 + roof.overhang - roof.strip / 2
   return [
     { z: bounds.z - outer, depth: roof.strip },
@@ -343,7 +344,7 @@ export function roofBands(roof, bounds) {
  * @param {object|null} roof Normalized roof spec, or null.
  * @returns {object[]} Module descriptors.
  */
-export function createBuildingModules(definition, bounds, openings, roof) {
+export function createBuildingModules(definition: object, bounds: { x: number; z: number; width: number; depth: number; height: number }, openings: object[], roof: object | null): object[] {
   const { width, height, depth, x, z } = bounds
   const modules = []
   const walls = [
@@ -395,7 +396,7 @@ export function createBuildingModules(definition, bounds, openings, roof) {
 }
 
 /** Box collider shared by every solid module (legacy `worldBox`). */
-function boxCollider(kind, map, structureId, box) {
+function boxCollider(kind: string, map: boolean, structureId: string, box: { bottom: any; height: any; x: any; z: any; width: any; depth: any }) {
   return Collider.fromBox({
     kind,
     map,
@@ -409,7 +410,7 @@ function boxCollider(kind, map, structureId, box) {
   })
 }
 
-function readDecorNumber(module, key, label) {
+function readDecorNumber(module: { [x: string]: any }, key: string, label: string) {
   const value = module[key]
   if (typeof value !== 'number' || !Number.isFinite(value)) {
     throw new TypeError(`${label} ${key} must be a finite number`)
@@ -447,12 +448,12 @@ function readDecorNumber(module, key, label) {
  * @param {{ thickness: number }|null} [roof] Normalized roof spec, or null.
  * @returns {{ colliders: object[], modules: object[], pendingProps: object[] }}
  */
-export function createBuildingDecor(definition, rng, bounds, roof = null) {
+export function createBuildingDecor(definition: object, rng: import('../core/rng.ts').SeededRandom, bounds: { x: number; z: number; width: number; depth: number; height: number; id: string }, roof: { thickness: number } | null = null): { colliders: object[]; modules: object[]; pendingProps: object[] } {
   const { id, x, z, width, height, depth } = bounds
   const roofTop = height + (roof === null ? 0 : roof.thickness)
-  const colliders = []
-  const modules = []
-  const pendingProps = []
+  const colliders: Collider[] = []
+  const modules: { kind: string; height?: number; thickness?: number; offset?: number; x?: number; z?: number; width?: number; size?: number; start?: number; end?: number; bottom?: number; top?: number; depth?: number }[] = []
+  const pendingProps: { source: string; definitionId: string; x: number; z: number; size: number }[] = []
   if (!Array.isArray(definition.modules)) {
     return { colliders, modules, pendingProps }
   }

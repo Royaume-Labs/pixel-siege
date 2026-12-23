@@ -18,7 +18,7 @@ const CARDINAL_LABELS = Object.freeze({
  * @param {number} heading Heading in degrees.
  * @returns {{ key: number, left: number, label: string, cardinal: boolean }[]}
  */
-function getCompassTicks(heading) {
+function getCompassTicks(heading: number): { key: number; left: number; label: string; cardinal: boolean }[] {
   const halfRange = VISIBLE_RANGE_DEGREES / 2
   const first =
     Math.ceil((heading - halfRange) / TICK_STEP_DEGREES) * TICK_STEP_DEGREES
@@ -48,7 +48,7 @@ function getCompassTicks(heading) {
  *
  * @param {{ heading: number }} props
  */
-export function CompassBar({ heading }) {
+export function CompassBar({ heading }: { heading: number }) {
   const normalizedHeading = ((Math.round(heading) % 360) + 360) % 360
 
   return (

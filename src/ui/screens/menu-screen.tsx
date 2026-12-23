@@ -44,7 +44,26 @@ export function MenuScreen({
   wardrobe,
   appearance,
   onAppearanceChange,
-}) {
+}: {
+    difficulties: {
+      id: string
+      label: string
+      weapons: string[]
+      count: number
+      health: number
+      damage: number
+      loot: number
+      score: number
+    }[]
+    onPlay: (choice: { seed: string; difficulty: string }) => void
+    multiplayer?: { onHost?: () => void; onJoin?: (code: string) => void }
+    bestScores?: { difficulty: string; score: number }[]
+    settings: object
+    onSettingsChange: (settings: object) => void
+    wardrobe: object
+    appearance: object
+    onAppearanceChange: (appearance: object) => void
+  }) {
   const [view, setView] = useState('home')
   const [difficulty, setDifficulty] = useState('normal')
   const [seed, setSeed] = useState('')

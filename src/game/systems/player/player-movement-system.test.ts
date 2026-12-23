@@ -572,7 +572,7 @@ describe('sprinting into a door', () => {
   const { sprintMultiplier, baseSpeed } = PLAYER_MOVEMENT
   const DT = 1 / 60
 
-  function charge(keys, { seconds = 1.5 } = {}) {
+  function charge(keys: ("move-backward" | "dash")[] | ("move-forward" | "dash" | "aim")[], { seconds = 1.5 } = {}) {
     const door = createBox({
       kind: 'door',
       minx: -0.7,
@@ -583,7 +583,7 @@ describe('sprinting into a door', () => {
       maxz: 8.1,
     })
     const context = setup({ box: door })
-    const breaches = []
+    const breaches: unknown[] = []
     context.events.on(PLAYER_EVENTS.DOOR_BREACHED, (payload) =>
       breaches.push(payload),
     )

@@ -17,6 +17,8 @@ import { CombatSystem } from './combat-system.ts'
 import { ExplosionSystem } from './explosion-system.ts'
 import { ProjectileSystem } from './projectile-system.ts'
 import { StatusEffectSystem } from './status-effect-system.ts'
+import { WeaponRegistry } from '../../weapons/weapon-registry.ts'
+import { World } from '../../world/world.ts'
 
 function createEnemy({
   id = 2,
@@ -45,12 +47,12 @@ function setup({
   playerPosition = { x: 0, y: 0, z: 0 },
 } = {}) {
   const events = new EventBus()
-  const fired = []
-  const switched = []
-  const emptied = []
-  const reloadStarted = []
-  const reloadFinished = []
-  const explosionEvents = []
+  const fired: unknown[] = []
+  const switched: unknown[] = []
+  const emptied: unknown[] = []
+  const reloadStarted: unknown[] = []
+  const reloadFinished: unknown[] = []
+  const explosionEvents: unknown[] = []
   events.on(WEAPON_EVENTS.FIRED, (payload) => fired.push(payload))
   events.on(WEAPON_EVENTS.SWITCHED, (payload) => switched.push(payload))
   events.on(WEAPON_EVENTS.EMPTY, (payload) => emptied.push(payload))
@@ -79,7 +81,7 @@ function setup({
   }
 
   const input = createStubInput()
-  let pendingSlot = null
+  let pendingSlot: null = null
   let pendingWheel = 0
   input.consumeWeaponSlot = () => {
     const slot = pendingSlot
@@ -142,16 +144,16 @@ function setup({
     reloadStarted,
     reloadFinished,
     explosionEvents,
-    setSlot: (slot) => {
+    setSlot: (slot: any) => {
       pendingSlot = slot
     },
-    setWheel: (steps) => {
+    setWheel: (steps: number) => {
       pendingWheel = steps
     },
   }
 }
 
-function pressFire(ctx, dt = 0.016) {
+function pressFire(ctx: { events?: EventBus; player?: Player; input: any; world?: World; registry?: WeaponRegistry; explosions?: ExplosionSystem; statuses?: StatusEffectSystem; projectiles?: any; system: any; enemies?: never[]; fired?: any[]; switched?: any[]; emptied?: any[]; reloadStarted?: any[]; reloadFinished?: any[]; explosionEvents?: any[]; setSlot?: (slot: any) => void; setWheel?: (steps: any) => void }, dt = 0.016) {
   ctx.input.pressed.add(INPUT_ACTIONS.FIRE)
   ctx.input.down.add(INPUT_ACTIONS.FIRE)
   ctx.system.update(dt)
@@ -159,12 +161,12 @@ function pressFire(ctx, dt = 0.016) {
   ctx.input.down.delete(INPUT_ACTIONS.FIRE)
 }
 
-function holdFire(ctx, dt) {
+function holdFire(ctx: { events?: EventBus; player?: Player; input: any; world?: World; registry?: WeaponRegistry; explosions?: ExplosionSystem; statuses?: StatusEffectSystem; projectiles?: any; system: any; enemies?: never[]; fired?: any[]; switched?: any[]; emptied?: any[]; reloadStarted?: any[]; reloadFinished?: any[]; explosionEvents?: any[]; setSlot?: (slot: any) => void; setWheel?: (steps: any) => void }, dt: number) {
   ctx.input.down.add(INPUT_ACTIONS.FIRE)
   ctx.system.update(dt)
 }
 
-function releaseFire(ctx) {
+function releaseFire(ctx: { events?: EventBus; player?: Player; input: any; world?: World; registry?: WeaponRegistry; explosions?: ExplosionSystem; statuses?: StatusEffectSystem; projectiles?: any; system?: any; enemies?: never[]; fired?: any[]; switched?: any[]; emptied?: any[]; reloadStarted?: any[]; reloadFinished?: any[]; explosionEvents?: any[]; setSlot?: (slot: any) => void; setWheel?: (steps: any) => void }) {
   ctx.input.down.delete(INPUT_ACTIONS.FIRE)
 }
 
@@ -488,8 +490,8 @@ describe('CombatSystem', () => {
   describe('hitscan', () => {
     it('routes the hit through Actor.isAttacked with a structured damage source', () => {
       const enemy = createEnemy({ position: { x: 0, y: 0, z: 5 } })
-      const hits = []
-      enemy.events.on(ACTOR_EVENTS.HIT, (payload) => hits.push(payload))
+      const hits: any[] = []
+      enemy.events.on(ACTOR_EVENTS.HIT, (payload: any) => hits.push(payload))
       const ctx = setup({ weapons: ['pistol'], enemies: [enemy] })
 
       pressFire(ctx)
@@ -531,8 +533,8 @@ describe('CombatSystem', () => {
         position: { x: 0, y: 0, z: 5 },
         maxHp: 20,
       })
-      const kills = []
-      enemy.events.on(ACTOR_EVENTS.KILLED, (payload) => kills.push(payload))
+      const kills: any[] = []
+      enemy.events.on(ACTOR_EVENTS.KILLED, (payload: any) => kills.push(payload))
       const ctx = setup({ weapons: ['pistol'], enemies: [enemy] })
 
       pressFire(ctx)
@@ -708,7 +710,7 @@ describe('CombatSystem', () => {
       const ctx = setup({
         weapons: ['pistol'],
         view: PLAYER_VIEWS.THIRD_PERSON,
-        getMuzzle: (_player, out) => {
+        getMuzzle: (_player: any, out: { x: number; y: number; z: number }) => {
           out.x = 1
           out.y = 2
           out.z = 3

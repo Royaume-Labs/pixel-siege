@@ -19,13 +19,18 @@ import { PLAYER_EVENTS } from '../../entities/player/player-state.ts'
  * ```
  */
 export class PlayerInteractionSystem {
+  declare world: any
+  declare events: any
+  declare input: any
+  declare disposed: any
+  declare handlers: any
   /**
    * @param {object} options
    * @param {import('../input/input-system.ts').InputSystem} options.input
    * @param {{ emit: (eventName: string, payload: unknown) => void }} [options.events]
    * @param {object} [options.world] World passed to the handlers.
    */
-  constructor({ input, events = null, world = null } = {}) {
+  constructor({ input, events = null, world = null }: { input: import('../input/input-system.ts').InputSystem; events?: { emit: (eventName: string, payload: unknown) => void }; world?: object } = {}) {
     if (!input) {
       throw new TypeError('PlayerInteractionSystem requires an input system')
     }
@@ -44,7 +49,7 @@ export class PlayerInteractionSystem {
    * @param {{ enabled?: Function, interact: Function }} handler
    * @returns {() => boolean} Unregister function.
    */
-  register(id, handler) {
+  register(id: string, handler: { enabled?: Function; interact: Function }): () => boolean {
     if (this.disposed) {
       throw new Error('Cannot register an interaction on a disposed system')
     }
@@ -69,7 +74,7 @@ export class PlayerInteractionSystem {
    * @param {string} id
    * @returns {boolean}
    */
-  unregister(id) {
+  unregister(id: string): boolean {
     return this.handlers.delete(id)
   }
 
@@ -81,7 +86,7 @@ export class PlayerInteractionSystem {
    * @param {import('../../entities/player/player.ts').Player} player
    * @returns {{ id: string, result: unknown }|null}
    */
-  update(_dt, player) {
+  update(_dt: number, player: import('../../entities/player/player.ts').Player): { id: string; result: unknown } | null {
     if (this.disposed || !player || !player.alive) return null
     if (!this.input.wasPressed(INPUT_ACTIONS.INTERACT)) return null
     return this.interact(player)
@@ -94,7 +99,7 @@ export class PlayerInteractionSystem {
    * @param {import('../../entities/player/player.ts').Player} player
    * @returns {{ id: string, result: unknown }|null}
    */
-  interact(player) {
+  interact(player: import('../../entities/player/player.ts').Player): { id: string; result: unknown } | null {
     if (this.disposed || !player) return null
     const context = { player, world: this.world, events: this.events }
 

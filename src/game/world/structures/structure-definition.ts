@@ -65,7 +65,7 @@ export const PROP_DEFINITION_FIELDS = Object.freeze([
  * arrays kept in order, `undefined` entries dropped like `JSON.stringify`.
  * Two definitions with the same data always serialize to the same string.
  */
-function canonicalize(value) {
+function canonicalize(value: any[] | null) {
   if (value === null || typeof value !== 'object') return JSON.stringify(value)
   if (Array.isArray(value)) {
     return `[${value.map((entry) => (entry === undefined ? 'null' : canonicalize(entry))).join(',')}]`
@@ -86,7 +86,7 @@ function canonicalize(value) {
  * @param {object} definition Normalized definition data (without `version`).
  * @returns {string} `v1-<hex>` version string.
  */
-export function computeDefinitionVersion(definition) {
+export function computeDefinitionVersion(definition: object): string {
   const { version: _ignored, ...rest } = definition
   return `${DEFINITION_VERSION_PREFIX}${hashSeed(canonicalize(rest)).toString(16).padStart(8, '0')}`
 }
@@ -99,7 +99,7 @@ export function computeDefinitionVersion(definition) {
  * @returns {object} The definition when the versions match.
  * @throws {Error} When the definition drifted since the save was written.
  */
-export function verifyDefinitionVersion(definition, expectedVersion) {
+export function verifyDefinitionVersion(definition: object, expectedVersion: string): object {
   assertPlainObject(definition, 'Structure definition')
   const id = assertNonEmptyString(definition.id, 'Structure definition id')
   const expected = assertNonEmptyString(
@@ -122,7 +122,7 @@ export function verifyDefinitionVersion(definition, expectedVersion) {
  * themes allowed to pick it (null means every theme) and read-only placement
  * constraints the future generator will honour.
  */
-function readGeneration(value, label) {
+function readGeneration(value: unknown, label: string) {
   if (value === undefined || value === null) {
     return deepFreeze({ weight: 1, themes: null, placement: DEFAULT_PLACEMENT })
   }
@@ -139,7 +139,7 @@ function readGeneration(value, label) {
       throw new TypeError(`${label} themes must be an array of theme ids`)
     }
     const seen = new Set()
-    themes = value.themes.map((theme, index) => {
+    themes = value.themes.map((theme: unknown, index: any) => {
       const id = assertNonEmptyString(theme, `${label} themes[${index}]`)
       if (seen.has(id)) {
         throw new Error(`${label} themes must not contain duplicates`)
@@ -178,7 +178,7 @@ function readGeneration(value, label) {
  * @param {object} input Raw definition data.
  * @returns {object} Frozen definition.
  */
-export function createStructureDefinition(input) {
+export function createStructureDefinition(input: object): object {
   assertPlainObject(input, 'Structure definition')
   const id = assertNonEmptyString(input.id, 'Structure definition id')
   const label = `Structure definition "${id}"`

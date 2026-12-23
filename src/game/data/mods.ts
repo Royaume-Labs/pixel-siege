@@ -18,7 +18,7 @@ import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
  *
  * @type {readonly ModDefinition[]}
  */
-export const MODS = deepFreeze([
+export const MODS: readonly ModDefinition[] = deepFreeze([
   {
     id: 'fastreload',
     name: 'RECHARGE ÉCLAIR',

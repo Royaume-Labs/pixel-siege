@@ -6,7 +6,7 @@ const NUMBER_FORMAT = new Intl.NumberFormat('fr-FR')
  * @param {number} value
  * @returns {string}
  */
-export function formatNumber(value) {
+export function formatNumber(value: number): string {
   return NUMBER_FORMAT.format(value)
 }
 
@@ -18,7 +18,7 @@ export function formatNumber(value) {
  * @param {number} reserve Rounds left in reserve.
  * @returns {string}
  */
-export function formatAmmo(magazine, reserve) {
+export function formatAmmo(magazine: number, reserve: number): string {
   return `${formatNumber(magazine)} / ${formatNumber(reserve)}`
 }
 
@@ -30,7 +30,7 @@ export function formatAmmo(magazine, reserve) {
  * @param {number} max
  * @returns {number}
  */
-export function toPercent(current, max) {
+export function toPercent(current: number, max: number): number {
   if (max <= 0) return 0
   const ratio = Math.min(Math.max(current / max, 0), 1)
   return ratio * 100
@@ -43,7 +43,7 @@ export function toPercent(current, max) {
  * @param {number} max
  * @returns {'low' | 'mid' | 'high'}
  */
-export function getHealthTone(current, max) {
+export function getHealthTone(current: number, max: number): 'low' | 'mid' | 'high' {
   const percent = toPercent(current, max)
   if (percent < 30) return 'low'
   if (percent < 60) return 'mid'
@@ -51,7 +51,7 @@ export function getHealthTone(current, max) {
 }
 
 /** Seconds as `m:ss`. */
-export function formatTime(seconds) {
+export function formatTime(seconds: number) {
   const whole = Math.floor(seconds)
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
 }

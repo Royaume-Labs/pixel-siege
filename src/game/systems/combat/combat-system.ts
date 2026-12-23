@@ -33,7 +33,7 @@ const THIRD_PERSON_MUZZLE = Object.freeze({
   forward: 1.2,
 })
 
-function clamp(value, min, max) {
+function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
 }
 
@@ -63,6 +63,29 @@ function clamp(value, min, max) {
  * capability plugs in through the registry, not through this file.
  */
 export class CombatSystem {
+  declare context: null
+  declare getMuzzle: null
+  declare damageCollider: null
+  declare statuses: null
+  declare projectiles: null
+  declare explosions: null
+  declare executor: null
+  declare events: null
+  declare capabilities: null
+  declare registry: null
+  declare world: null
+  declare input: null
+  declare player: null
+  declare dynamicModifiers: any
+  declare fx: any
+  declare enemyViews: any
+  declare disposed: boolean
+  declare impactHit: { target: null; point: null; direction: null; amount: number; knockback: null; source: null; weaponId: null; damageType: "projectile" }
+  declare rayOrigin: { x: number; y: number; z: number }
+  declare muzzle: { x: number; y: number; z: number }
+  declare triggerInput: { pressed: boolean; held: boolean; dt: number }
+  declare random: () => number
+  declare getEnemies: () => Iterable<object>
   /**
    * @param {object} options
    * @param {import('../../entities/player/player.ts').Player} options.player
@@ -97,7 +120,7 @@ export class CombatSystem {
     random = Math.random,
     damageCollider = null,
     getMuzzle = null,
-  } = {}) {
+  }: { player: import('../../entities/player/player.ts').Player; input: import('../input/input-system.ts').InputSystem; world?: object | null; registry: import('../../weapons/weapon-registry.ts').WeaponRegistry; events?: { emit: (eventName: string, payload: unknown) => void }; executor?: import('../../weapons/weapon-executor.ts').WeaponExecutor; explosions?: import('./explosion-system.ts').ExplosionSystem | null; projectiles?: import('./projectile-system.ts').ProjectileSystem | null; statuses?: import('./status-effect-system.ts').StatusEffectSystem | null; getEnemies?: () => Iterable<object>; random?: () => number; damageCollider?: (collider: object, damage: number, point: object, source: unknown) => void; getMuzzle?: (player: object, out: { x: number; y: number; z: number }) => object } = {}) {
     if (!player) {
       throw new TypeError('CombatSystem requires a player')
     }
@@ -158,7 +181,7 @@ export class CombatSystem {
    *
    * @param {number} dt Clamped frame delta in seconds.
    */
-  update(dt) {
+  update(dt: number) {
     if (this.disposed) return
     const player = this.player
     if (!player || !player.alive) return
@@ -210,7 +233,7 @@ export class CombatSystem {
    *
    * @returns {object[]} `{ actor, x, y, z, radius, height, dead }` views.
    */
-  collectEnemyViews() {
+  collectEnemyViews(): object[] {
     const enemies = this.getEnemies() ?? EMPTY_LIST
     const views = this.enemyViews
     let count = 0
@@ -252,7 +275,7 @@ export class CombatSystem {
    * @param {{ target: object|null, point: object, direction: object }} record
    * @returns {{ applied: number, killed: boolean, any: boolean, exploded: boolean, statusApplied: boolean, knocked: boolean }}
    */
-  handleProjectileImpact(projectile, record) {
+  handleProjectileImpact(projectile: object, record: { target: object | null; point: object; direction: object }): { applied: number; killed: boolean; any: boolean; exploded: boolean; statusApplied: boolean; knocked: boolean } {
     const hit = this.impactHit
     hit.target = record.target ?? null
     hit.point = record.point
@@ -316,25 +339,25 @@ export class CombatSystem {
       dynamicModifiers: this.dynamicModifiers,
       fx: this.fx,
       random: () => this.random(),
-      applyDamage: (target, amount, meta) =>
+      applyDamage: (target: { isAttacked: (damage: number, source: unknown) => number }, amount: number, meta: { source: any }) =>
         applyDamage(target, amount, meta?.source ?? null),
-      applyPayloads: (payloads, hit) =>
+      applyPayloads: (payloads: any, hit: any) =>
         this.executor.applyPayloads(payloads, context, hit),
-      explode: (spec) => this.explosions.explode(spec),
-      spawnProjectile: (spec) => this.projectiles.spawn(spec),
-      damageCollider: (collider, damage, point, source) => {
+      explode: (spec: any) => this.explosions.explode(spec),
+      spawnProjectile: (spec: any) => this.projectiles.spawn(spec),
+      damageCollider: (collider: any, damage: any, point: any, source: any) => {
         this.damageCollider?.(collider, damage, point, source)
       },
-      applyStatus: (target, statusId, config, application) =>
+      applyStatus: (target: any, statusId: any, config: any, application: any) =>
         this.statuses.apply(target, statusId, config, application),
-      knockback: (target, x, z, duration) => {
+      knockback: (target: { knock: { x: any; z: any; t: any } }, x: any, z: any, duration: any) => {
         target.knock = { x, z, t: duration }
       },
     }
     return context
   }
 
-  #handleSelection(weaponry) {
+  #handleSelection(weaponry: any) {
     const slot = this.input.consumeWeaponSlot?.()
     if (slot !== null && slot !== undefined) {
       this.#select(weaponry, slot - 1)
@@ -352,7 +375,7 @@ export class CombatSystem {
     }
   }
 
-  #select(weaponry, index, { silent = false } = {}) {
+  #select(weaponry: { select: (arg0: any, arg1: { silent: boolean }) => any; current: { id: any }; curW: any }, index: any, { silent = false } = {}) {
     const changed = weaponry.select(index, { silent })
     if (changed) {
       this.events?.emit(WEAPON_EVENTS.SWITCHED, {
@@ -365,7 +388,7 @@ export class CombatSystem {
     return changed
   }
 
-  #cycle(weaponry, direction) {
+  #cycle(weaponry: { cycle: (arg0: any) => any; current: { id: any }; curW: any }, direction: any) {
     const changed = weaponry.cycle(direction)
     if (changed) {
       this.events?.emit(WEAPON_EVENTS.SWITCHED, {
@@ -378,7 +401,7 @@ export class CombatSystem {
     return changed
   }
 
-  #beginReload(mods) {
+  #beginReload(mods: any) {
     const player = this.player
     const weaponry = player.weaponry
     const weapon = weaponry.current
@@ -399,7 +422,7 @@ export class CombatSystem {
     }
   }
 
-  #tryFire(mods) {
+  #tryFire(mods: any) {
     const player = this.player
     const weaponry = player.weaponry
     const weapon = weaponry.current
@@ -463,7 +486,7 @@ export class CombatSystem {
     return 'fired'
   }
 
-  #applyRecoil(player, recoil) {
+  #applyRecoil(player: { recoil: number; pitch: number }, recoil: number) {
     player.recoil = Math.min(
       LEGACY_COMBAT_TUNING.recoilCap,
       player.recoil + recoil * LEGACY_COMBAT_TUNING.recoilVisualFactor,
@@ -479,7 +502,7 @@ export class CombatSystem {
     )
   }
 
-  #prepareShot(player, weapon, mods) {
+  #prepareShot(player: { yaw: any; pitch: any }, weapon: { definition: any; rarity: { id: any } }, mods: string | string[]) {
     const definition = weapon.definition
     const context = this.context
 
@@ -537,7 +560,7 @@ export class CombatSystem {
    * (`fpGun` base in first person, `(0.22, 1.06, -1.2)` mesh local in third
    * person); the render layer can override it with `getMuzzle`.
    */
-  #computeOrigins(player) {
+  #computeOrigins(player: { position: any; yaw: any; pitch: any; view: string }) {
     const position = player.position
     const yaw = player.yaw
     const pitch = player.pitch

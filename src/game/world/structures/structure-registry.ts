@@ -33,7 +33,7 @@ const LOCKED_OVERRIDE_FIELDS = Object.freeze([
 /** Filter keys accepted by `list()`. */
 const LIST_FILTER_FIELDS = Object.freeze(['category', 'theme'])
 
-function allowedOverrideFields(category) {
+function allowedOverrideFields(category: string) {
   return new Set([
     ...COMMON_OVERRIDE_FIELDS,
     ...(category === STRUCTURE_CATEGORIES.BUILDING
@@ -42,7 +42,7 @@ function allowedOverrideFields(category) {
   ])
 }
 
-function matchesTheme(definition, theme) {
+function matchesTheme(definition: { generation: { themes: any } }, theme: string) {
   const { themes } = definition.generation
   return themes === null || themes.includes(theme)
 }
@@ -53,7 +53,7 @@ function matchesTheme(definition, theme) {
  * structure constructors clone what they own per instance, so two instances
  * built from the same definition never share a mutable object.
  */
-function buildInstanceConfig(definition, overrides, generateId) {
+function buildInstanceConfig(definition: { [x: string]: any; category: string; id: any; version: any; dimensions: any; footprint: any; assetId: any; metadata: any; colliders: any }, overrides: unknown, generateId: { (): string; (): any }) {
   assertPlainObject(overrides, 'Structure overrides')
   const allowed = allowedOverrideFields(definition.category)
 
@@ -127,7 +127,7 @@ export class StructureRegistry {
    * @returns {object} The frozen registered definition.
    * @throws {Error} When a definition with the same id is already registered.
    */
-  register(definition) {
+  register(definition: object): object {
     const normalized = createStructureDefinition(definition)
     if (this.#definitions.has(normalized.id)) {
       throw new Error(
@@ -144,13 +144,13 @@ export class StructureRegistry {
    * @param {string} definitionId
    * @returns {object|null} The frozen definition, or null when unknown.
    */
-  get(definitionId) {
+  get(definitionId: string): object | null {
     if (typeof definitionId !== 'string') return null
     return this.#definitions.get(definitionId) ?? null
   }
 
   /** True when a definition with this id is registered. */
-  has(definitionId) {
+  has(definitionId: string | undefined) {
     return typeof definitionId === 'string'
       ? this.#definitions.has(definitionId)
       : false
@@ -165,7 +165,7 @@ export class StructureRegistry {
    *   (definitions without a theme restriction match every theme).
    * @returns {readonly object[]} Frozen list of frozen definitions.
    */
-  list(filters = {}) {
+  list(filters: { category?: 'building' | 'prop'; theme?: string } = {}): readonly object[] {
     assertPlainObject(filters, 'Structure registry filters')
     for (const key of Object.keys(filters)) {
       if (!LIST_FILTER_FIELDS.includes(key)) {
@@ -200,7 +200,7 @@ export class StructureRegistry {
    * @throws {RangeError} When a saved definition is not registered anymore.
    * @throws {Error} When a definition changed since the save.
    */
-  verifyVersions(versions) {
+  verifyVersions(versions: object): true {
     assertPlainObject(versions, 'Saved definition versions')
     for (const [definitionId, expectedVersion] of Object.entries(versions)) {
       const definition = this.#definitions.get(definitionId)
@@ -220,7 +220,7 @@ export class StructureRegistry {
    *
    * @returns {Readonly<Record<string, string>>} Frozen `{ id: version }` map.
    */
-  versions() {
+  versions(): Readonly<Record<string, string>> {
     const versions = {}
     for (const definition of this.#definitions.values()) {
       versions[definition.id] = definition.version
@@ -240,7 +240,7 @@ export class StructureRegistry {
    * @param {object} [overrides]
    * @returns {Building|Prop} A fresh structure instance.
    */
-  create(definitionId, overrides = {}) {
+  create(definitionId: string, overrides: object = {}): Building | Prop {
     assertNonEmptyString(definitionId, 'Structure definition id')
     const definition = this.#definitions.get(definitionId)
     if (definition === undefined) {

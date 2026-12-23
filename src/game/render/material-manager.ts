@@ -15,7 +15,7 @@ const TEXTURE_FILTERS = Object.freeze({
  * @param {number} factor
  * @returns {number}
  */
-export function shadeHex(hex, factor) {
+export function shadeHex(hex: number, factor: number): number {
   const color = new THREE.Color(hex)
   color.multiplyScalar(factor)
   return color.getHex()
@@ -31,6 +31,10 @@ export function shadeHex(hex, factor) {
  * never disposes them.
  */
 export class MaterialManager {
+  declare disposed: any
+  declare textureIds: any
+  declare cache: any
+  declare nextTextureId: number
   constructor() {
     this.cache = new Map()
     this.textureIds = new WeakMap()
@@ -43,7 +47,7 @@ export class MaterialManager {
    *
    * @returns {number}
    */
-  get size() {
+  get size(): number {
     return this.cache.size
   }
 
@@ -60,7 +64,7 @@ export class MaterialManager {
    * @param {number[]} [options.repeat] Optional texture repeat `[x, y]`.
    * @returns {THREE.Material}
    */
-  getMaterial(color, options = {}) {
+  getMaterial(color: number, options: { basic?: boolean; texture?: THREE.Texture; pixelArt?: boolean; repeat?: number[] } = {}): THREE.Material {
     this.#assertNotDisposed()
     if (!Number.isFinite(color)) {
       throw new TypeError('Material color must be a numeric hex value')
@@ -97,7 +101,7 @@ export class MaterialManager {
    * @param {number} color Hex colour.
    * @returns {THREE.MeshBasicMaterial}
    */
-  getEmissive(color) {
+  getEmissive(color: number): THREE.MeshBasicMaterial {
     this.#assertNotDisposed()
     if (!Number.isFinite(color)) {
       throw new TypeError('Emissive color must be a numeric hex value')
@@ -121,7 +125,7 @@ export class MaterialManager {
    * @param {number[]} [options.repeat]
    * @returns {THREE.Texture}
    */
-  configurePixelTexture(texture, { repeat } = {}) {
+  configurePixelTexture(texture: THREE.Texture, { repeat }: { repeat?: number[] } = {}): THREE.Texture {
     this.#assertNotDisposed()
     if (!texture || typeof texture !== 'object') {
       throw new TypeError('configurePixelTexture requires a texture')
@@ -152,7 +156,7 @@ export class MaterialManager {
     this.disposed = true
   }
 
-  #buildKey(color, basic, texture, options, pixelArt) {
+  #buildKey(color: any, basic: any, texture: any, options: { [x: string]: any }, pixelArt: any) {
     const optionKey = Object.keys(options)
       .sort()
       .map((name) => `${name}:${String(options[name])}`)
@@ -161,7 +165,7 @@ export class MaterialManager {
     return `${basic ? 'basic' : 'lambert'}|${color}|${textureKey}|${pixelArt ? 'pixel' : 'raw'}|${optionKey}`
   }
 
-  #textureKey(texture) {
+  #textureKey(texture: { uuid: any }) {
     if (typeof texture.uuid === 'string') return texture.uuid
     if (!this.textureIds.has(texture)) {
       this.textureIds.set(texture, this.nextTextureId++)

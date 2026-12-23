@@ -13,12 +13,16 @@ const EMPTY_LIST = Object.freeze([])
  * ticks them each frame; expired effects are dropped and reported.
  */
 export class StatusEffectSystem {
+  declare disposed: any
+  declare hosts: any
+  declare events: null
+  declare capabilities: null
   /**
    * @param {object} options
    * @param {import('../../weapons/capability-registry.ts').CapabilityRegistry} options.capabilities
    * @param {{ emit: (eventName: string, payload: unknown) => void }} [options.events]
    */
-  constructor({ capabilities, events = null } = {}) {
+  constructor({ capabilities, events = null }: { capabilities: import('../../weapons/capability-registry.ts').CapabilityRegistry; events?: { emit: (eventName: string, payload: unknown) => void } } = {}) {
     if (!capabilities) {
       throw new TypeError('StatusEffectSystem requires a capability registry')
     }
@@ -38,7 +42,7 @@ export class StatusEffectSystem {
    * @param {object} [application] `{ buildup, source, weaponId }`.
    * @returns {object} The effect state after the application.
    */
-  apply(target, statusId, config = {}, application = {}) {
+  apply(target: object, statusId: string, config: object = {}, application: object = {}): object {
     if (this.disposed) {
       throw new Error('Cannot apply a status on a disposed system')
     }
@@ -72,7 +76,7 @@ export class StatusEffectSystem {
    * @param {string} statusId
    * @returns {boolean}
    */
-  remove(target, statusId) {
+  remove(target: object, statusId: string): boolean {
     if (!target?.statusEffects) return false
     const removed = target.statusEffects.remove(statusId)
     if (removed) {
@@ -87,7 +91,7 @@ export class StatusEffectSystem {
    *
    * @param {number} dt
    */
-  update(dt) {
+  update(dt: number) {
     if (this.disposed) return
     for (const host of this.hosts) {
       if (host.alive === false) {

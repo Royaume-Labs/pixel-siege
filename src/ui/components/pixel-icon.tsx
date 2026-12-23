@@ -5,12 +5,12 @@ import { PIXEL_ICON_MAPS } from './pixel-icon-maps.ts'
  *
  * @param {{ name: string, className?: string }} props
  */
-export function PixelIcon({ name, className = '' }) {
+export function PixelIcon({ name, className = '' }: { name: string; className?: string }) {
   const rows = PIXEL_ICON_MAPS[name]
   if (!rows) return null
 
   const path = rows
-    .flatMap((row, y) =>
+    .flatMap((row: any, y: any) =>
       [...row].map((pixel, x) => (pixel === '#' ? `M${x} ${y}h1v1h-1z` : '')),
     )
     .join('')

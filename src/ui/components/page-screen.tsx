@@ -16,7 +16,14 @@ import { Screen } from './screen.tsx'
  *   children: React.ReactNode,
  * }} props
  */
-export function PageScreen({ title, subtitle, veil, wide, onBack, children }) {
+export function PageScreen({ title, subtitle, veil, wide, onBack, children }: {
+    title: string
+    subtitle: string
+    veil?: 'menu' | 'blur' | 'dim'
+    wide?: boolean
+    onBack: () => void
+    children: React.ReactNode
+  }) {
   useEscape(onBack)
 
   return (

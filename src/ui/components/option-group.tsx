@@ -13,7 +13,12 @@ import { useId } from 'react'
  *   onChange: (value: string) => void,
  * }} props
  */
-export function OptionGroup({ legend, options, value, onChange }) {
+export function OptionGroup({ legend, options, value, onChange }: {
+    legend: string
+    options: { value: string; label: string; description?: string }[]
+    value: string
+    onChange: (value: string) => void
+  }) {
   const legendId = useId()
 
   return (
