@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1622,
+  "completed": 1626,
   "categories": [
     {
       "code": "01",
@@ -148,7 +148,7 @@
       "code": "23",
       "name": "HOSPITAL & MEDICAL",
       "directory": "23-hospital-medical",
-      "done": 26,
+      "done": 30,
       "total": 80
     },
     {
@@ -19680,7 +19680,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Operating theatre",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-instrument-tray.glb",
       "source": "23-hospital-medical/sources/hospital-instrument-tray.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-instrument-tray.png",
@@ -19692,7 +19692,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Operating theatre",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-scrub-sink.glb",
       "source": "23-hospital-medical/sources/hospital-scrub-sink.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-scrub-sink.png",
@@ -19704,7 +19704,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Operating theatre",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-sterilizer.glb",
       "source": "23-hospital-medical/sources/hospital-sterilizer.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-sterilizer.png",
@@ -19716,7 +19716,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Diagnostic imaging",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-x-ray-room-shell.glb",
       "source": "23-hospital-medical/sources/hospital-x-ray-room-shell.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-x-ray-room-shell.png",

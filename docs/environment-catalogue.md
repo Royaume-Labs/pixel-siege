@@ -57,7 +57,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
-| 23. HOSPITAL & MEDICAL                          | 26   | 80    | 32.5%    |
+| 23. HOSPITAL & MEDICAL                          | 30   | 80    | 37.5%    |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
@@ -2022,13 +2022,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Hospital operating table — `23-hospital-medical/hospital-operating-table.glb` — surgery table
 - [x] Hospital surgical lamp — `23-hospital-medical/hospital-surgical-lamp.glb` — ceiling lamp
 - [x] Hospital anesthesia machine — `23-hospital-medical/hospital-anesthesia-machine.glb` — gas machine
-- [ ] Hospital instrument tray — `23-hospital-medical/hospital-instrument-tray.glb` — sealed tray
-- [ ] Hospital scrub sink — `23-hospital-medical/hospital-scrub-sink.glb` — surgical wash
-- [ ] Hospital sterilizer — `23-hospital-medical/hospital-sterilizer.glb` — autoclave
+- [x] Hospital instrument tray — `23-hospital-medical/hospital-instrument-tray.glb` — sealed tray
+- [x] Hospital scrub sink — `23-hospital-medical/hospital-scrub-sink.glb` — surgical wash
+- [x] Hospital sterilizer — `23-hospital-medical/hospital-sterilizer.glb` — autoclave
 
 ### Diagnostic imaging
 
-- [ ] Hospital X-ray room shell — `23-hospital-medical/hospital-x-ray-room-shell.glb` — radiography
+- [x] Hospital X-ray room shell — `23-hospital-medical/hospital-x-ray-room-shell.glb` — radiography
 - [ ] Hospital X-ray machine — `23-hospital-medical/hospital-x-ray-machine.glb` — overhead X-ray
 - [ ] Hospital MRI scanner — `23-hospital-medical/hospital-mri-scanner.glb` — tunnel scanner
 - [ ] Hospital CT scanner — `23-hospital-medical/hospital-ct-scanner.glb` — ring scanner
