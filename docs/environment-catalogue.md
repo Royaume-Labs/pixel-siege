@@ -59,7 +59,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
-| 25. RETAIL & COMMERCIAL                         | 98   | 104   | 94.2%    |
+| 25. RETAIL & COMMERCIAL                         | 102  | 104   | 98.1%    |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
@@ -2376,10 +2376,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Gym dumbbell rack — `25-retail-commercial/gym-dumbbell-rack.glb` — weights rack
 - [x] Gym mirror wall — `25-retail-commercial/gym-mirror-wall.glb` — mirrors
 - [x] Gym locker row — `25-retail-commercial/gym-locker-row.glb` — locker bank
-- [ ] Gym mat — `25-retail-commercial/gym-mat.glb` — floor mat
-- [ ] Gym exercise bike — `25-retail-commercial/gym-exercise-bike.glb` — stationary bike
-- [ ] Gym cable machine — `25-retail-commercial/gym-cable-machine.glb` — machine stack
-- [ ] Gym punching bag — `25-retail-commercial/gym-punching-bag.glb` — hanging bag
+- [x] Gym mat — `25-retail-commercial/gym-mat.glb` — floor mat
+- [x] Gym exercise bike — `25-retail-commercial/gym-exercise-bike.glb` — stationary bike
+- [x] Gym cable machine — `25-retail-commercial/gym-cable-machine.glb` — machine stack
+- [x] Gym punching bag — `25-retail-commercial/gym-punching-bag.glb` — hanging bag
 - [ ] Boxing ring — `25-retail-commercial/boxing-ring.glb` — corner ring
 - [ ] Yoga mat — `25-retail-commercial/yoga-mat.glb` — floor mat
 
