@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1302,
+  "completed": 1306,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 101,
+      "done": 105,
       "total": 125
     },
     {
@@ -15840,7 +15840,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/foxhole-with-sandbags.glb",
       "source": "15-military-props/sources/foxhole-with-sandbags.bbmodel",
       "preview": "previews/15-military-props/foxhole-with-sandbags.png",
@@ -15852,7 +15852,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/command-trench-bunker.glb",
       "source": "15-military-props/sources/command-trench-bunker.bbmodel",
       "preview": "previews/15-military-props/command-trench-bunker.png",
@@ -15864,7 +15864,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/underground-bunker-hatch.glb",
       "source": "15-military-props/sources/underground-bunker-hatch.bbmodel",
       "preview": "previews/15-military-props/underground-bunker-hatch.png",
@@ -15876,7 +15876,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/missile-silo-door.glb",
       "source": "15-military-props/sources/missile-silo-door.bbmodel",
       "preview": "previews/15-military-props/missile-silo-door.png",
