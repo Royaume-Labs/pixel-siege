@@ -85,6 +85,16 @@ describe('LightsView', () => {
     expect(Math.min(...levels)).toBeGreaterThan(0)
   })
 
+  it('sweeps the light of a moving spot', () => {
+    const view = new LightsView([{ ...source(), sweep: [0, 2] }])
+    const depths = new Set<number>()
+    for (let frame = 0; frame < 30; frame++) {
+      view.update(23, viewer, null, 0.1)
+      depths.add(view.group.children[0].position.z)
+    }
+    expect(depths.size).toBeGreaterThan(10)
+  })
+
   it('flashes while the trigger is held and goes dark after', () => {
     const view = new LightsView([])
     view.update(12, viewer, viewer, 0.01)

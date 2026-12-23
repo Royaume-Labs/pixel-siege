@@ -26,6 +26,8 @@ export interface Position {
 const flickering = (time: number) =>
   Math.sin(time * 37) * Math.sin(time * 13) > -0.2 ? 1 : 0.1
 
+const SWEEP_SPEED = 0.9
+
 /** A flame never holds still. */
 const burning = (time: number, phase: number) =>
   0.8 + 0.2 * Math.sin(time * 11 + phase * 40) * Math.sin(time * 7 + phase * 13)
@@ -41,6 +43,8 @@ export interface Emitter extends Position {
   phase: number
   /** Fire: burns day and night, and its light wavers. */
   flame?: boolean
+  /** Ground the light of a moving spot travels, both ways from `x, z`. */
+  sweep?: readonly [number, number]
   /** It stops emitting once all of these are destroyed. */
   colliders: readonly Collider[]
 }
@@ -139,7 +143,9 @@ export class LightsView {
         light.intensity = 0
         continue
       }
-      light.position.set(source.x, source.y, source.z)
+      const [dx, dz] = source.sweep ?? [0, 0]
+      const swing = Math.sin(this.time * SWEEP_SPEED)
+      light.position.set(source.x + dx * swing, source.y, source.z + dz * swing)
       light.color.setHex(source.color)
       light.distance = source.range
       light.intensity =

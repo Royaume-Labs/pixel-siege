@@ -354,6 +354,9 @@ export const GLOW = { hour: { value: 12 } }
  */
 export const GLOW_CODE = Object.freeze({
   dark: 0,
+  /** First of the swinging spots; each one adds `SPOT_STEP`. */
+  spot: 0.1,
+  chase: 0.75,
   lamp: 1,
   flame: 1.25,
   left: 2,
@@ -362,6 +365,13 @@ export const GLOW_CODE = Object.freeze({
 })
 /** Metres off the middle from which a vehicle light belongs to one side. */
 const SIDE = 0.15
+/** Parts whose bulbs light one after the other. */
+const CHASING = new Set(['bulbs', 'border'])
+/** Stage spots: width of one head, how many there are, height they hang from. */
+const SPOT_PITCH = 0.93
+const SPOT_COUNT = 6
+const SPOT_STEP = 0.05
+const SPOT_PIVOT = 3.7
 /** Panes: `lit` instances only, and not all of them. Plus a share below 1. */
 const PANE = 3
 /** Side in metres of the cells that switch panes on together. */
@@ -371,7 +381,13 @@ const CUBE = 24
 const PANE_COLOR = 0xffc98a
 
 /** How a lamp cube centred `x` metres off the middle of its model shines. */
-export function glowCode(kind: string, x: number): number {
+export function glowCode(kind: string, x: number, part = ''): number {
+  if (part === 'spots') {
+    const head = Math.floor(x / SPOT_PITCH + SPOT_COUNT / 2)
+    const clamped = Math.min(Math.max(head, 0), SPOT_COUNT - 1)
+    return GLOW_CODE.spot + clamped * SPOT_STEP
+  }
+  if (CHASING.has(part)) return GLOW_CODE.chase
   if (kind === 'fire' || kind === 'candle') return GLOW_CODE.flame
   if (kind !== 'vehicle') return GLOW_CODE.lamp
   if (x < -SIDE) return GLOW_CODE.left
@@ -392,7 +408,7 @@ function glowOf(
   for (let at = 0; lamp && at < position.count; at += CUBE) {
     let x = 0
     for (let i = at; i < at + CUBE; i++) x += position.getX(i) / CUBE
-    glow.fill(glowCode(source!.kind, x), at, at + CUBE)
+    glow.fill(glowCode(source!.kind, x, name), at, at + CUBE)
   }
   for (let at = 0; pane && at < position.count; at += CUBE) {
     const cell = [position.getX(at), position.getY(at), position.getZ(at)].map(
@@ -438,7 +454,7 @@ function glowing(material: THREE.Material, source: LightSource) {
          float side = floor(fract(lit * 5.3) * 3.0);
          float sideOn = glow < 2.05 ? step(0.5, abs(side - 1.0))
            : glow > 2.15 ? step(0.5, side) : 1.0;
-         vLamp = glow > 2.5 ? 0.0 : glow > 1.5 ? on * sideOn : step(0.5, glow);
+         vLamp = glow > 2.5 ? 0.0 : glow > 1.5 ? on * sideOn : step(0.05, glow);
          vPane = glow > 2.5 ? on * step(fract(glow * 7.31 + lit * 13.7), 0.6) : 0.0;
          float flame = step(1.1, glow) * step(glow, 1.4);
          float wave = position.x * 9.0 + position.z * 7.0 + phase * 40.0;
@@ -446,6 +462,16 @@ function glowing(material: THREE.Material, source: LightSource) {
          transformed.y += flame * 0.07 * sin(lampTime * 13.0 + wave * 1.7);
          float flicker = 0.75 + 0.25 * sin(lampTime * 11.0 + wave) * sin(lampTime * 7.0 + phase);
          vLamp *= mix(switched, flicker, flame) * step(-0.5, lit);
+         // Bulbs round a frame run one after the other.
+         float chase = step(0.6, glow) * step(glow, 0.9);
+         float run = step(0.0, sin(lampTime * 6.0 - (position.x + position.y) * 7.0));
+         vLamp *= mix(1.0, 0.15 + 0.85 * run, chase);
+         // Each stage spot tips back and forth under the truss while on.
+         float spot = step(0.05, glow) * step(glow, 0.45);
+         float tip = spot * switched * 0.6 * sin(lampTime * 0.9 + glow * 40.0);
+         vec2 arm = transformed.yz - vec2(${SPOT_PIVOT.toFixed(2)}, 0.0);
+         transformed.y += spot * (arm.x * cos(tip) - arm.y * sin(tip) - arm.x);
+         transformed.z += spot * (arm.x * sin(tip) + arm.y * cos(tip) - arm.y);
          vPane *= switched;`,
       )
     shader.fragmentShader = shader.fragmentShader

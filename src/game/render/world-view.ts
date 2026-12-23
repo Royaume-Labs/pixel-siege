@@ -35,6 +35,9 @@ export interface ViewAssets {
 }
 
 /** Change of an instance, from the ground point it stands on. */
+/** Metres the pool of a swinging stage spot travels each way. */
+const SPOT_REACH = 2
+
 export type Reshape = (foot: THREE.Vector3) => THREE.Matrix4
 
 const ROAD_WIDTH = 5
@@ -587,6 +590,13 @@ export class WorldView {
                   range,
                   phase: item.phase,
                   flame: source.kind === 'fire' || source.kind === 'candle',
+                  // Across the truss, whichever way the rig is turned.
+                  sweep: source.lamps.includes('spots')
+                    ? [
+                        SPOT_REACH * Math.sin(item.yaw),
+                        SPOT_REACH * Math.cos(item.yaw),
+                      ]
+                    : undefined,
                   colliders,
                 })
               }

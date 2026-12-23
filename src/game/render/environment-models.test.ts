@@ -45,4 +45,14 @@ describe('glowCode', () => {
     expect(glowCode('fire', 0.6)).toBe(GLOW_CODE.flame)
     expect(glowCode('street', 0.6)).toBe(GLOW_CODE.lamp)
   })
+
+  it('chases the bulbs of a frame and swings each spot on its own', () => {
+    expect(glowCode('lamp', 0.6, 'bulbs')).toBe(GLOW_CODE.chase)
+    const spots = [-2.3, -1.4, -0.5, 0.5, 1.4, 2.3].map((x) =>
+      glowCode('neon', x, 'spots'),
+    )
+    expect(new Set(spots).size).toBe(6)
+    for (const code of spots) expect(code).toBeLessThan(0.5)
+    for (const code of spots) expect(code).toBeGreaterThan(0.05)
+  })
 })
