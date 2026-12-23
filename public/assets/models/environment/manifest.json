@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1154,
+  "completed": 1158,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 88,
+      "done": 92,
       "total": 135
     },
     {
@@ -14064,7 +14064,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/cyclone-dust-collector.glb",
       "source": "14-industrial-equipment/sources/cyclone-dust-collector.bbmodel",
       "preview": "previews/14-industrial-equipment/cyclone-dust-collector.png",
@@ -14076,7 +14076,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/dust-extractor.glb",
       "source": "14-industrial-equipment/sources/dust-extractor.bbmodel",
       "preview": "previews/14-industrial-equipment/dust-extractor.png",
@@ -14088,7 +14088,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/spray-booth.glb",
       "source": "14-industrial-equipment/sources/spray-booth.bbmodel",
       "preview": "previews/14-industrial-equipment/spray-booth.png",
@@ -14100,7 +14100,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/paint-mixing-station.glb",
       "source": "14-industrial-equipment/sources/paint-mixing-station.bbmodel",
       "preview": "previews/14-industrial-equipment/paint-mixing-station.png",

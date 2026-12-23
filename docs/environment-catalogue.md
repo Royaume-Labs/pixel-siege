@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 88   | 135   | 65.2%    |
+| 14. INDUSTRIAL EQUIPMENT                        | 92   | 135   | 68.1%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1459,10 +1459,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Vacuum tank — `14-industrial-equipment/vacuum-tank.glb` — industrial vacuum vessel
 - [x] Silo auger — `14-industrial-equipment/silo-auger.glb` — screw conveyor
 - [x] Grain bucket elevator — `14-industrial-equipment/grain-bucket-elevator.glb` — tall grain lift
-- [ ] Cyclone dust collector — `14-industrial-equipment/cyclone-dust-collector.glb` — industrial air filter
-- [ ] Dust extractor — `14-industrial-equipment/dust-extractor.glb` — workshop dust unit
-- [ ] Spray booth — `14-industrial-equipment/spray-booth.glb` — paint booth
-- [ ] Paint mixing station — `14-industrial-equipment/paint-mixing-station.glb` — paint shop bench
+- [x] Cyclone dust collector — `14-industrial-equipment/cyclone-dust-collector.glb` — industrial air filter
+- [x] Dust extractor — `14-industrial-equipment/dust-extractor.glb` — workshop dust unit
+- [x] Spray booth — `14-industrial-equipment/spray-booth.glb` — paint booth
+- [x] Paint mixing station — `14-industrial-equipment/paint-mixing-station.glb` — paint shop bench
 - [ ] Chemical mixing tank — `14-industrial-equipment/chemical-mixing-tank.glb` — agitator vessel
 - [ ] Distillation column — `14-industrial-equipment/distillation-column.glb` — refinery column
 - [ ] Flare stack — `14-industrial-equipment/flare-stack.glb` — gas flare tower
