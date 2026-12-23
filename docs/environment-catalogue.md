@@ -62,7 +62,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
-| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 94   | 125   | 75.2%    |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 98   | 125   | 78.4%    |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
@@ -2872,13 +2872,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Metro platform — `28-transport-hubs/metro-platform.glb` — underground platform
 - [x] Metro platform edge — `28-transport-hubs/metro-platform-edge.glb` — safety strip
 - [x] Metro platform door — `28-transport-hubs/metro-platform-door.glb` — screen door
-- [ ] Metro platform bench — `28-transport-hubs/metro-platform-bench.glb` — station bench
-- [ ] Metro map board — `28-transport-hubs/metro-map-board.glb` — route map
-- [ ] Metro escalator — `28-transport-hubs/metro-escalator.glb` — long escalator
+- [x] Metro platform bench — `28-transport-hubs/metro-platform-bench.glb` — station bench
+- [x] Metro map board — `28-transport-hubs/metro-map-board.glb` — route map
+- [x] Metro escalator — `28-transport-hubs/metro-escalator.glb` — long escalator
 
 ### Metro tunnel
 
-- [ ] Metro tunnel mouth — `28-transport-hubs/metro-tunnel-mouth.glb` — rail tunnel opening
+- [x] Metro tunnel mouth — `28-transport-hubs/metro-tunnel-mouth.glb` — rail tunnel opening
 - [ ] Metro maintenance niche — `28-transport-hubs/metro-maintenance-niche.glb` — side recess
 - [ ] Metro emergency door — `28-transport-hubs/metro-emergency-door.glb` — side door
 - [ ] Metro cable tray — `28-transport-hubs/metro-cable-tray.glb` — wall tray

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2182,
+  "completed": 2186,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 94,
+      "done": 98,
       "total": 125
     },
     {
@@ -26448,7 +26448,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Metro platform",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/metro-platform-bench.glb",
       "source": "28-transport-hubs/sources/metro-platform-bench.bbmodel",
       "preview": "previews/28-transport-hubs/metro-platform-bench.png",
@@ -26460,7 +26460,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Metro platform",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/metro-map-board.glb",
       "source": "28-transport-hubs/sources/metro-map-board.bbmodel",
       "preview": "previews/28-transport-hubs/metro-map-board.png",
@@ -26472,7 +26472,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Metro platform",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/metro-escalator.glb",
       "source": "28-transport-hubs/sources/metro-escalator.bbmodel",
       "preview": "previews/28-transport-hubs/metro-escalator.png",
@@ -26484,7 +26484,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Metro tunnel",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/metro-tunnel-mouth.glb",
       "source": "28-transport-hubs/sources/metro-tunnel-mouth.bbmodel",
       "preview": "previews/28-transport-hubs/metro-tunnel-mouth.png",
