@@ -1,4 +1,5 @@
 import { formatAmmo } from '../screens/hud-format.js'
+import { Panel } from './panel.jsx'
 
 /**
  * Equipped weapon: name, rarity and type, ammunition counter, at the bottom
@@ -14,7 +15,7 @@ import { formatAmmo } from '../screens/hud-format.js'
  */
 export function WeaponPanel({ name, type, rarity, magazine, reserve }) {
   return (
-    <section className="weapon-panel" aria-label={name}>
+    <Panel as="section" className="weapon-panel" aria-label={name}>
       <span className="weapon-panel__name">{name}</span>
       <span className="weapon-panel__rarity" style={{ color: rarity.color }}>
         {rarity.name} · {type}
@@ -24,6 +25,6 @@ export function WeaponPanel({ name, type, rarity, magazine, reserve }) {
           {formatAmmo(magazine, reserve)}
         </span>
       )}
-    </section>
+    </Panel>
   )
 }

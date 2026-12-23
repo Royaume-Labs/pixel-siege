@@ -17,6 +17,7 @@ The UI is a thin presentation layer: it renders what the game publishes and send
 
 - `screens/` contains the full-screen views, one per legacy screen: `menu-screen.jsx`, `hud.jsx`, `pause-screen.jsx`, `mod-picker.jsx`, `end-screen.jsx`. A screen composes components and a hook; it owns its French copy. Do not implement the actual screens before the task that introduces them.
 - `components/` contains reusable presentational pieces (buttons, resource bar, minimap canvas wrapper, weapon slot). They receive props and call the callbacks they are given; they do not subscribe to the game directly.
+- Build screens from the shared library (panel, button, dialog, sheet, menu list, heading, gauge, option group, card, text field): read `components/README.md` first and extend it instead of restyling in a screen. `gallery/` is its dev-only showcase (`/gallery.html`).
 - `hooks/` contains the React glue to the game: subscribing to HUD snapshots, reading the current screen state, sending a command. Only hooks may call the game-facing interface.
 - `styles/` contains CSS. `global.css` is imported once from `src/main.jsx`. Use kebab-case class names, prefix with the screen or component name (`menu-screen__button`) to avoid collisions, and reuse the CSS variables in `global.css` for the palette instead of hardcoding colors.
 - Do not keep unused template files or demo assets; `public/` only holds assets that are actually served.

@@ -1,4 +1,5 @@
 import { formatNumber } from '../screens/hud-format.js'
+import { Panel } from './panel.jsx'
 
 /**
  * Wave counter with one pip per wave, score, kills, difficulty and seed, at
@@ -22,8 +23,8 @@ export function WaveStatus({
   seed,
 }) {
   return (
-    <section className="wave-status" aria-label="Partie en cours">
-      <h2 className="wave-status__title">
+    <Panel as="section" className="wave-status" aria-label="Partie en cours">
+      <h2 className="wave-status__title ui-title">
         VAGUE {wave}
         <span className="wave-status__total"> / {waveCount}</span>
       </h2>
@@ -47,6 +48,6 @@ export function WaveStatus({
         <span className="wave-status__tag">{difficulty}</span>
         <span className="wave-status__tag">SEED {seed}</span>
       </p>
-    </section>
+    </Panel>
   )
 }

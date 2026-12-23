@@ -11,6 +11,9 @@
   --color-hud-yellow: #ffd447;
   --color-hud-green: #5bf08a;
   --color-hud-cyan: #8fe4ff;
+  --color-hud-yellow-shadow: #8a4b12;
+  --color-ui-button-shadow: #1c1538;
+  --color-ui-button-hover: #55449a;
   --font-hud: 'VT323', ui-monospace, 'Courier New', monospace;
 }
 

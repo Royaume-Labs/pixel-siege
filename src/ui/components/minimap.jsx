@@ -1,3 +1,5 @@
+import { Panel } from './panel.jsx'
+
 const SIZE = 128
 const ROAD_WIDTH = 12
 
@@ -17,7 +19,7 @@ export function Minimap({ heading, walls, chests, enemies }) {
   const roadOffset = (SIZE - ROAD_WIDTH) / 2
 
   return (
-    <div className="minimap">
+    <Panel as="div" className="minimap">
       <svg
         className="minimap__map"
         viewBox={`0 0 ${SIZE} ${SIZE}`}
@@ -63,6 +65,6 @@ export function Minimap({ heading, walls, chests, enemies }) {
           d="M0 -6L4.5 5L0 2.5L-4.5 5Z"
         />
       </svg>
-    </div>
+    </Panel>
   )
 }

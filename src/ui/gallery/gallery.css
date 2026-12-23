@@ -1,0 +1,36 @@
+/* The game page never scrolls; the gallery does. */
+html,
+body,
+#root {
+  height: auto;
+}
+
+.gallery {
+  --ui-unit: 1px;
+
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px;
+  font-family: var(--font-hud);
+  font-size: 18px;
+}
+
+.gallery > section {
+  margin-top: 32px;
+}
+
+.gallery__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.gallery .ui-heading {
+  margin-bottom: 12px;
+}
+
+.gallery .ui-panel.gallery__row {
+  margin-bottom: 12px;
+  padding: 12px;
+}
