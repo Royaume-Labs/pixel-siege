@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2530,
+  "completed": 2534,
   "categories": [
     {
       "code": "01",
@@ -211,7 +211,7 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 70,
+      "done": 74,
       "total": 87
     },
     {
@@ -30624,7 +30624,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Telecom",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/monopole-telecom-tower.glb",
       "source": "32-energy-utilities-telecom/sources/monopole-telecom-tower.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/monopole-telecom-tower.png",
@@ -30636,7 +30636,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Telecom",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/telecom-antenna-panel.glb",
       "source": "32-energy-utilities-telecom/sources/telecom-antenna-panel.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/telecom-antenna-panel.png",
@@ -30648,7 +30648,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Telecom",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/microwave-dish.glb",
       "source": "32-energy-utilities-telecom/sources/microwave-dish.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/microwave-dish.png",
@@ -30660,7 +30660,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Telecom",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/telecom-hut.glb",
       "source": "32-energy-utilities-telecom/sources/telecom-hut.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/telecom-hut.png",

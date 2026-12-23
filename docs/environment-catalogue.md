@@ -66,7 +66,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
-| 32. ENERGY, UTILITIES & TELECOM                 | 70   | 87    | 80.5%    |
+| 32. ENERGY, UTILITIES & TELECOM                 | 74   | 87    | 85.1%    |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
@@ -3489,10 +3489,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Telecom exchange building — `32-energy-utilities-telecom/telecom-exchange-building.glb` — local telephone exchange for urban blocks
 - [x] Telecom cabinet — `32-energy-utilities-telecom/telecom-cabinet.glb` — street telecom cabinet for sidewalk scenes
 - [x] Lattice telecom tower — `32-energy-utilities-telecom/lattice-telecom-tower.glb` — lattice transmission tower for regional coverage
-- [ ] Monopole telecom tower — `32-energy-utilities-telecom/monopole-telecom-tower.glb` — single-pole telecom tower for suburban sites
-- [ ] Telecom antenna panel — `32-energy-utilities-telecom/telecom-antenna-panel.glb` — sector antenna panel mounted on a telecom mast
-- [ ] Microwave dish — `32-energy-utilities-telecom/microwave-dish.glb` — microwave relay dish for tower and roof mounts
-- [ ] Telecom hut — `32-energy-utilities-telecom/telecom-hut.glb` — base equipment hut at the foot of a telecom tower
+- [x] Monopole telecom tower — `32-energy-utilities-telecom/monopole-telecom-tower.glb` — single-pole telecom tower for suburban sites
+- [x] Telecom antenna panel — `32-energy-utilities-telecom/telecom-antenna-panel.glb` — sector antenna panel mounted on a telecom mast
+- [x] Microwave dish — `32-energy-utilities-telecom/microwave-dish.glb` — microwave relay dish for tower and roof mounts
+- [x] Telecom hut — `32-energy-utilities-telecom/telecom-hut.glb` — base equipment hut at the foot of a telecom tower
 
 ### Satellite and broadcast
 
