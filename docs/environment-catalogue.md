@@ -68,7 +68,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 2    | 112   | 1.8%     |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 6    | 112   | 5.4%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3614,10 +3614,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Strip mall row — `34-urban-life-gta-style-locations/strip-mall-row.glb` — roadside row of adjoining single-storey shops for commercial strips
 - [x] Strip mall sign — `34-urban-life-gta-style-locations/strip-mall-sign.glb` — tall shared pylon sign marking a strip mall from the road
-- [ ] Strip mall parking tile — `34-urban-life-gta-style-locations/strip-mall-parking-tile.glb` — parking lot tile with marked bays in front of a strip mall
-- [ ] Liquor store — `34-urban-life-gta-style-locations/liquor-store.glb` — corner liquor shop for urban and suburban street corners
-- [ ] Pawn shop building — `34-urban-life-gta-style-locations/pawn-shop-building.glb` — street-front pawn shop with barred windows for run-down commercial streets
-- [ ] Check cashing shop — `34-urban-life-gta-style-locations/check-cashing-shop.glb` — small cash advance storefront for commercial strips
+- [x] Strip mall parking tile — `34-urban-life-gta-style-locations/strip-mall-parking-tile.glb` — parking lot tile with marked bays in front of a strip mall
+- [x] Liquor store — `34-urban-life-gta-style-locations/liquor-store.glb` — corner liquor shop for urban and suburban street corners
+- [x] Pawn shop building — `34-urban-life-gta-style-locations/pawn-shop-building.glb` — street-front pawn shop with barred windows for run-down commercial streets
+- [x] Check cashing shop — `34-urban-life-gta-style-locations/check-cashing-shop.glb` — small cash advance storefront for commercial strips
 - [ ] Tattoo shop building — `34-urban-life-gta-style-locations/tattoo-shop-building.glb` — street-level tattoo parlour storefront for town businesses
 - [ ] Barber shop building — `34-urban-life-gta-style-locations/barber-shop-building.glb` — barber shop front with barber pole for neighbourhood streets
 - [ ] Nail salon building — `34-urban-life-gta-style-locations/nail-salon-building.glb` — small nail salon storefront for suburban shopping rows

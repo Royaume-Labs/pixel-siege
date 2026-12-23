@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2606,
+  "completed": 2610,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 2,
+      "done": 6,
       "total": 112
     },
     {
@@ -31536,7 +31536,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/strip-mall-parking-tile.glb",
       "source": "34-urban-life-gta-style-locations/sources/strip-mall-parking-tile.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/strip-mall-parking-tile.png",
@@ -31548,7 +31548,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/liquor-store.glb",
       "source": "34-urban-life-gta-style-locations/sources/liquor-store.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/liquor-store.png",
@@ -31560,7 +31560,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/pawn-shop-building.glb",
       "source": "34-urban-life-gta-style-locations/sources/pawn-shop-building.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/pawn-shop-building.png",
@@ -31572,7 +31572,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/check-cashing-shop.glb",
       "source": "34-urban-life-gta-style-locations/sources/check-cashing-shop.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/check-cashing-shop.png",
