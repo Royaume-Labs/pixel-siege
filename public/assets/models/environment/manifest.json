@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1290,
+  "completed": 1294,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 89,
+      "done": 93,
       "total": 125
     },
     {
@@ -15696,7 +15696,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/container-armoury.glb",
       "source": "15-military-props/sources/container-armoury.bbmodel",
       "preview": "previews/15-military-props/container-armoury.png",
@@ -15708,7 +15708,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/chain-link-kennel.glb",
       "source": "15-military-props/sources/chain-link-kennel.bbmodel",
       "preview": "previews/15-military-props/chain-link-kennel.png",
@@ -15720,7 +15720,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/helicopter-landing-marker.glb",
       "source": "15-military-props/sources/helicopter-landing-marker.bbmodel",
       "preview": "previews/15-military-props/helicopter-landing-marker.png",
@@ -15732,7 +15732,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/windsock-military.glb",
       "source": "15-military-props/sources/windsock-military.bbmodel",
       "preview": "previews/15-military-props/windsock-military.png",

@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 89   | 125   | 71.2%    |
+| 15. MILITARY PROPS                              | 93   | 125   | 74.4%    |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1609,10 +1609,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Container command — `15-military-props/container-command.glb` — military container office
 - [x] Container barracks — `15-military-props/container-barracks.glb` — modular living container
 - [x] Container bunk module — `15-military-props/container-bunk-module.glb` — sleeping container
-- [ ] Container armoury — `15-military-props/container-armoury.glb` — weapon-free storage container
-- [ ] Chain link kennel — `15-military-props/chain-link-kennel.glb` — guard dog enclosure
-- [ ] Helicopter landing marker — `15-military-props/helicopter-landing-marker.glb` — H pad marker
-- [ ] Windsock military — `15-military-props/windsock-military.glb` — airfield wind sock
+- [x] Container armoury — `15-military-props/container-armoury.glb` — weapon-free storage container
+- [x] Chain link kennel — `15-military-props/chain-link-kennel.glb` — guard dog enclosure
+- [x] Helicopter landing marker — `15-military-props/helicopter-landing-marker.glb` — H pad marker
+- [x] Windsock military — `15-military-props/windsock-military.glb` — airfield wind sock
 - [ ] Flag half-mast — `15-military-props/flag-half-mast.glb` — ceremonial flag
 - [ ] Radar dish small — `15-military-props/radar-dish-small.glb` — field radar
 - [ ] Radar dish large — `15-military-props/radar-dish-large.glb` — base radar
