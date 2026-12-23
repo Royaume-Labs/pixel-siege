@@ -65,7 +65,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
-| 31. PARKS, PLAYGROUNDS & SPORTS                 | 40   | 110   | 36.4%    |
+| 31. PARKS, PLAYGROUNDS & SPORTS                 | 44   | 110   | 40.0%    |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
@@ -3254,13 +3254,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Tennis
 
-- [ ] Park tennis court tile — `31-parks-playgrounds-sports/park-tennis-court-tile.glb` — court
-- [ ] Park tennis net — `31-parks-playgrounds-sports/park-tennis-net.glb` — net
-- [ ] Park tennis umpire chair — `31-parks-playgrounds-sports/park-tennis-umpire-chair.glb` — high chair
+- [x] Park tennis court tile — `31-parks-playgrounds-sports/park-tennis-court-tile.glb` — court
+- [x] Park tennis net — `31-parks-playgrounds-sports/park-tennis-net.glb` — net
+- [x] Park tennis umpire chair — `31-parks-playgrounds-sports/park-tennis-umpire-chair.glb` — high chair
 
 ### Football
 
-- [ ] Park football pitch tile — `31-parks-playgrounds-sports/park-football-pitch-tile.glb` — pitch
+- [x] Park football pitch tile — `31-parks-playgrounds-sports/park-football-pitch-tile.glb` — pitch
 - [ ] Park football goal — `31-parks-playgrounds-sports/park-football-goal.glb` — goal posts
 - [ ] Park football dugout — `31-parks-playgrounds-sports/park-football-dugout.glb` — bench shelter
 
