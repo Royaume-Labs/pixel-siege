@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2802,
+  "completed": 2806,
   "categories": [
     {
       "code": "01",
@@ -232,7 +232,7 @@
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 86,
+      "done": 90,
       "total": 92
     },
     {
@@ -33888,7 +33888,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Space launch facilities",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/space-centre-building.glb",
       "source": "35-industrial-military-extras/sources/space-centre-building.bbmodel",
       "preview": "previews/35-industrial-military-extras/space-centre-building.png",
@@ -33900,7 +33900,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Space launch facilities",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/satellite-dish-array.glb",
       "source": "35-industrial-military-extras/sources/satellite-dish-array.bbmodel",
       "preview": "previews/35-industrial-military-extras/satellite-dish-array.png",
@@ -33912,7 +33912,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Space launch facilities",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/hangar-space-shuttle.glb",
       "source": "35-industrial-military-extras/sources/hangar-space-shuttle.bbmodel",
       "preview": "previews/35-industrial-military-extras/hangar-space-shuttle.png",
@@ -33924,7 +33924,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Mission control",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/mission-control-room-shell.glb",
       "source": "35-industrial-military-extras/sources/mission-control-room-shell.bbmodel",
       "preview": "previews/35-industrial-military-extras/mission-control-room-shell.png",
