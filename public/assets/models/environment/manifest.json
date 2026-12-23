@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2502,
+  "completed": 2506,
   "categories": [
     {
       "code": "01",
@@ -211,7 +211,7 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 42,
+      "done": 46,
       "total": 87
     },
     {
@@ -30288,7 +30288,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Gas supply",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/gas-compressor-station.glb",
       "source": "32-energy-utilities-telecom/sources/gas-compressor-station.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/gas-compressor-station.png",
@@ -30300,7 +30300,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Gas supply",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/gas-meter-box.glb",
       "source": "32-energy-utilities-telecom/sources/gas-meter-box.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/gas-meter-box.png",
@@ -30312,7 +30312,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Water supply",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/tall-water-tower.glb",
       "source": "32-energy-utilities-telecom/sources/tall-water-tower.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/tall-water-tower.png",
@@ -30324,7 +30324,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Water supply",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/small-water-tower.glb",
       "source": "32-energy-utilities-telecom/sources/small-water-tower.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/small-water-tower.png",
