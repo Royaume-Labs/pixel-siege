@@ -56,7 +56,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
-| 22. PHARMACEUTICAL & LABORATORY                 | 68   | 82    | 82.9%    |
+| 22. PHARMACEUTICAL & LABORATORY                 | 72   | 82    | 87.8%    |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
@@ -1962,13 +1962,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Quarantine corridor — `22-pharmaceutical-laboratory/quarantine-corridor.glb` — decontamination hall
 - [x] Hazmat suit rack — `22-pharmaceutical-laboratory/hazmat-suit-rack.glb` — rack of suits
 - [x] Hazmat shower — `22-pharmaceutical-laboratory/hazmat-shower.glb` — decon shower
-- [ ] Hazmat tent — `22-pharmaceutical-laboratory/hazmat-tent.glb` — temporary lab
+- [x] Hazmat tent — `22-pharmaceutical-laboratory/hazmat-tent.glb` — temporary lab
 
 ### Research and laboratories
 
-- [ ] Research lab building — `22-pharmaceutical-laboratory/research-lab-building.glb` — biology lab building
-- [ ] Chemical lab shell — `22-pharmaceutical-laboratory/chemical-lab-shell.glb` — wet lab
-- [ ] Physics lab shell — `22-pharmaceutical-laboratory/physics-lab-shell.glb` — workshop lab
+- [x] Research lab building — `22-pharmaceutical-laboratory/research-lab-building.glb` — biology lab building
+- [x] Chemical lab shell — `22-pharmaceutical-laboratory/chemical-lab-shell.glb` — wet lab
+- [x] Physics lab shell — `22-pharmaceutical-laboratory/physics-lab-shell.glb` — workshop lab
 - [ ] Particle accelerator ring segment — `22-pharmaceutical-laboratory/particle-accelerator-ring-segment.glb` — large ring
 - [ ] Electron microscope — `22-pharmaceutical-laboratory/electron-microscope.glb` — tall instrument
 - [ ] Telescope observatory dome — `22-pharmaceutical-laboratory/telescope-observatory-dome.glb` — observatory

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1582,
+  "completed": 1586,
   "categories": [
     {
       "code": "01",
@@ -141,7 +141,7 @@
       "code": "22",
       "name": "PHARMACEUTICAL & LABORATORY",
       "directory": "22-pharmaceutical-laboratory",
-      "done": 68,
+      "done": 72,
       "total": 82
     },
     {
@@ -19200,7 +19200,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Biosafety, quarantine and hazmat",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/hazmat-tent.glb",
       "source": "22-pharmaceutical-laboratory/sources/hazmat-tent.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/hazmat-tent.png",
@@ -19212,7 +19212,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Research and laboratories",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/research-lab-building.glb",
       "source": "22-pharmaceutical-laboratory/sources/research-lab-building.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/research-lab-building.png",
@@ -19224,7 +19224,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Research and laboratories",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/chemical-lab-shell.glb",
       "source": "22-pharmaceutical-laboratory/sources/chemical-lab-shell.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/chemical-lab-shell.png",
@@ -19236,7 +19236,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Research and laboratories",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/physics-lab-shell.glb",
       "source": "22-pharmaceutical-laboratory/sources/physics-lab-shell.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/physics-lab-shell.png",
