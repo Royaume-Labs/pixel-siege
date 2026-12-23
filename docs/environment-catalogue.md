@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 116  | 135   | 85.9%    |
+| 14. INDUSTRIAL EQUIPMENT                        | 120  | 135   | 88.9%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1487,10 +1487,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Welding gas cart — `14-industrial-equipment/welding-gas-cart.glb` — gas cylinder trolley
 - [x] Air hose reel — `14-industrial-equipment/air-hose-reel.glb` — wall hose reel
 - [x] Oil drum rack — `14-industrial-equipment/oil-drum-rack.glb` — drum storage rack
-- [ ] Fluid transfer pump — `14-industrial-equipment/fluid-transfer-pump.glb` — drum pump
-- [ ] Generator large — `14-industrial-equipment/generator-large.glb` — containerised power unit
-- [ ] Battery bank — `14-industrial-equipment/battery-bank.glb` — industrial batteries
-- [ ] Transformer large — `14-industrial-equipment/transformer-large.glb` — substation transformer
+- [x] Fluid transfer pump — `14-industrial-equipment/fluid-transfer-pump.glb` — drum pump
+- [x] Generator large — `14-industrial-equipment/generator-large.glb` — containerised power unit
+- [x] Battery bank — `14-industrial-equipment/battery-bank.glb` — industrial batteries
+- [x] Transformer large — `14-industrial-equipment/transformer-large.glb` — substation transformer
 - [ ] Circuit breaker cabinet — `14-industrial-equipment/circuit-breaker-cabinet.glb` — high-voltage cabinet
 - [ ] Cable duct — `14-industrial-equipment/cable-duct.glb` — concrete cable channel
 - [ ] Control room console — `14-industrial-equipment/control-room-console.glb` — operator desk

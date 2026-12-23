@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1182,
+  "completed": 1186,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 116,
+      "done": 120,
       "total": 135
     },
     {
@@ -14400,7 +14400,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/fluid-transfer-pump.glb",
       "source": "14-industrial-equipment/sources/fluid-transfer-pump.bbmodel",
       "preview": "previews/14-industrial-equipment/fluid-transfer-pump.png",
@@ -14412,7 +14412,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/generator-large.glb",
       "source": "14-industrial-equipment/sources/generator-large.bbmodel",
       "preview": "previews/14-industrial-equipment/generator-large.png",
@@ -14424,7 +14424,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/battery-bank.glb",
       "source": "14-industrial-equipment/sources/battery-bank.bbmodel",
       "preview": "previews/14-industrial-equipment/battery-bank.png",
@@ -14436,7 +14436,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/transformer-large.glb",
       "source": "14-industrial-equipment/sources/transformer-large.bbmodel",
       "preview": "previews/14-industrial-equipment/transformer-large.png",
