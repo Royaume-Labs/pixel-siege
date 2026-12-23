@@ -68,7 +68,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 42   | 112   | 37.5%    |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 46   | 112   | 41.1%    |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3663,13 +3663,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Balcony railing — `34-urban-life-gta-style-locations/balcony-railing.glb` — iron balcony railing for apartment facades
 - [x] Balcony table — `34-urban-life-gta-style-locations/balcony-table.glb` — small balcony table for apartment exteriors
 - [x] Window air conditioner — `34-urban-life-gta-style-locations/window-air-conditioner.glb` — window-mounted air conditioner box for apartment walls
-- [ ] Satellite dish small — `34-urban-life-gta-style-locations/satellite-dish-small.glb` — small home satellite dish on roofs and balconies
-- [ ] Clothesline — `34-urban-life-gta-style-locations/clothesline.glb` — laundry line strung between buildings or in yards
+- [x] Satellite dish small — `34-urban-life-gta-style-locations/satellite-dish-small.glb` — small home satellite dish on roofs and balconies
+- [x] Clothesline — `34-urban-life-gta-style-locations/clothesline.glb` — laundry line strung between buildings or in yards
 
 ### Alleys
 
-- [ ] Alley wall — `34-urban-life-gta-style-locations/alley-wall.glb` — weathered brick alley wall section for back-street scenes
-- [ ] Alley dumpster — `34-urban-life-gta-style-locations/alley-dumpster.glb` — large steel dumpster sitting in an alley
+- [x] Alley wall — `34-urban-life-gta-style-locations/alley-wall.glb` — weathered brick alley wall section for back-street scenes
+- [x] Alley dumpster — `34-urban-life-gta-style-locations/alley-dumpster.glb` — large steel dumpster sitting in an alley
 - [ ] Alley fire escape — `34-urban-life-gta-style-locations/alley-fire-escape.glb` — steel fire escape stair for alley back walls
 - [ ] Alley door — `34-urban-life-gta-style-locations/alley-door.glb` — back door of a building opening onto an alley
 - [ ] Alley graffiti panel — `34-urban-life-gta-style-locations/alley-graffiti-panel.glb` — tagged wall panel with street graffiti for alleys

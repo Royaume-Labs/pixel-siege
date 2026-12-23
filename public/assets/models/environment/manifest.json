@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2646,
+  "completed": 2650,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 42,
+      "done": 46,
       "total": 112
     },
     {
@@ -32016,7 +32016,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Rooftops and balconies",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/satellite-dish-small.glb",
       "source": "34-urban-life-gta-style-locations/sources/satellite-dish-small.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/satellite-dish-small.png",
@@ -32028,7 +32028,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Rooftops and balconies",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/clothesline.glb",
       "source": "34-urban-life-gta-style-locations/sources/clothesline.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/clothesline.png",
@@ -32040,7 +32040,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Alleys",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/alley-wall.glb",
       "source": "34-urban-life-gta-style-locations/sources/alley-wall.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/alley-wall.png",
@@ -32052,7 +32052,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Alleys",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/alley-dumpster.glb",
       "source": "34-urban-life-gta-style-locations/sources/alley-dumpster.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/alley-dumpster.png",
