@@ -74,6 +74,17 @@ describe('LightsView', () => {
     expect(levels.size).toBe(2)
   })
 
+  it('lets a fire burn by day, its light never steady', () => {
+    const view = new LightsView([{ ...source(), flame: true }])
+    const levels = new Set<number>()
+    for (let frame = 0; frame < 30; frame++) {
+      view.update(12, viewer, null, 0.05)
+      levels.add((view.group.children[0] as PointLight).intensity)
+    }
+    expect(levels.size).toBeGreaterThan(10)
+    expect(Math.min(...levels)).toBeGreaterThan(0)
+  })
+
   it('flashes while the trigger is held and goes dark after', () => {
     const view = new LightsView([])
     view.update(12, viewer, viewer, 0.01)

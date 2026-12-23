@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { BIOMES } from '../world/scenario/biomes.ts'
 import { ScenarioGenerator } from '../world/scenario/scenario-generator.ts'
 import { World } from '../world/world.js'
-import { planModels } from './environment-models.ts'
+import { GLOW_CODE, glowCode, planModels } from './environment-models.ts'
 
 describe('planModels', { timeout: 60_000 }, () => {
   const world = new World({ generator: new ScenarioGenerator() })
@@ -34,5 +34,15 @@ describe('planModels', { timeout: 60_000 }, () => {
       .flatMap((structure) => structure.colliders)
       .filter((collider) => collider.kind === 'wall')
     expect(walls.some((collider) => covered.has(collider))).toBe(false)
+  })
+})
+
+describe('glowCode', () => {
+  it('tells the two sides of a vehicle apart, and flames from lamps', () => {
+    expect(glowCode('vehicle', -0.6)).toBe(GLOW_CODE.left)
+    expect(glowCode('vehicle', 0.6)).toBe(GLOW_CODE.right)
+    expect(glowCode('vehicle', 0)).toBe(GLOW_CODE.parked)
+    expect(glowCode('fire', 0.6)).toBe(GLOW_CODE.flame)
+    expect(glowCode('street', 0.6)).toBe(GLOW_CODE.lamp)
   })
 })

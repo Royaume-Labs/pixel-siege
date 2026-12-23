@@ -26,6 +26,10 @@ export interface Position {
 const flickering = (time: number) =>
   Math.sin(time * 37) * Math.sin(time * 13) > -0.2 ? 1 : 0.1
 
+/** A flame never holds still. */
+const burning = (time: number, phase: number) =>
+  0.8 + 0.2 * Math.sin(time * 11 + phase * 40) * Math.sin(time * 7 + phase * 13)
+
 /** Glass this close to a source is its bulb or screen. */
 const BULB_REACH = 0.6
 
@@ -35,6 +39,8 @@ export interface Emitter extends Position {
   range: number
   /** When it switches on and off: see `switchPhase`. */
   phase: number
+  /** Fire: burns day and night, and its light wavers. */
+  flame?: boolean
   /** It stops emitting once all of these are destroyed. */
   colliders: readonly Collider[]
 }
@@ -82,6 +88,10 @@ export class LightsView {
     this.refresh = 0
   }
 
+  private on(hour: number, { flame, phase }: Emitter): boolean {
+    return flame || isSwitchedOn(hour, phase)
+  }
+
   private working(source: Emitter): boolean {
     const { x, y, z, colliders } = source
     if (colliders.length > 0 && !colliders.some((c) => c.alive)) return false
@@ -116,7 +126,7 @@ export class LightsView {
       this.chosen.length = 0
       this.chosen.push(
         ...this.emitters
-          .filter((at) => isSwitchedOn(hour, at.phase) && this.working(at))
+          .filter((at) => this.on(hour, at) && this.working(at))
           .sort((a, b) => away(a) - away(b))
           .slice(0, POOL),
       )
@@ -125,20 +135,17 @@ export class LightsView {
     for (let index = 0; index < POOL; index++) {
       const light = this.pool[index]
       const source = this.chosen[index]
-      if (
-        !source ||
-        !this.working(source) ||
-        !isSwitchedOn(hour, source.phase)
-      ) {
+      if (!source || !this.working(source) || !this.on(hour, source)) {
         light.intensity = 0
         continue
       }
       light.position.set(source.x, source.y, source.z)
       light.color.setHex(source.color)
       light.distance = source.range
-      light.intensity = this.failing.has(ownerOf(source))
-        ? source.intensity * flickering(this.time)
-        : source.intensity
+      light.intensity =
+        source.intensity *
+        (source.flame ? burning(this.time, source.phase) : 1) *
+        (this.failing.has(ownerOf(source)) ? flickering(this.time) : 1)
     }
 
     this.cooldown -= dt

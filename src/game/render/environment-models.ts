@@ -347,11 +347,21 @@ function swaying(material: THREE.Material) {
 /** Time of day, 0 to 24; the game sets it each frame. */
 export const GLOW = { hour: { value: 12 } }
 
-/** Value of the `glow` attribute of a vertex. */
-const DARK = 0
-const LAMP = 1
-/** Vehicle lights: only on the instances that are `lit`. */
-const PARKED = 2
+/**
+ * Value of the `glow` attribute of a vertex. `flame` burns day and night;
+ * `parked`, `left` and `right` are vehicle lights, only on the instances
+ * that are `lit`, and each of those has one side on, or both.
+ */
+export const GLOW_CODE = Object.freeze({
+  dark: 0,
+  lamp: 1,
+  flame: 1.25,
+  left: 2,
+  parked: 2.1,
+  right: 2.2,
+})
+/** Metres off the middle from which a vehicle light belongs to one side. */
+const SIDE = 0.15
 /** Panes: `lit` instances only, and not all of them. Plus a share below 1. */
 const PANE = 3
 /** Side in metres of the cells that switch panes on together. */
@@ -359,6 +369,14 @@ const PANE_CELL = 1.2
 /** Vertices of one Blockbench cube. */
 const CUBE = 24
 const PANE_COLOR = 0xffc98a
+
+/** How a lamp cube centred `x` metres off the middle of its model shines. */
+export function glowCode(kind: string, x: number): number {
+  if (kind === 'fire' || kind === 'candle') return GLOW_CODE.flame
+  if (kind !== 'vehicle') return GLOW_CODE.lamp
+  if (x < -SIDE) return GLOW_CODE.left
+  return x > SIDE ? GLOW_CODE.right : GLOW_CODE.parked
+}
 
 /** Marks each vertex of a part with the way it shines. */
 function glowOf(
@@ -370,9 +388,12 @@ function glowOf(
   const lamp = source?.lamps.includes(name)
   const pane = source?.windows.includes(name)
   const position = geometry.getAttribute('position')
-  const glow = new Float32Array(position.count).fill(
-    lamp ? (source!.kind === 'vehicle' ? PARKED : LAMP) : DARK,
-  )
+  const glow = new Float32Array(position.count).fill(GLOW_CODE.dark)
+  for (let at = 0; lamp && at < position.count; at += CUBE) {
+    let x = 0
+    for (let i = at; i < at + CUBE; i++) x += position.getX(i) / CUBE
+    glow.fill(glowCode(source!.kind, x), at, at + CUBE)
+  }
   for (let at = 0; pane && at < position.count; at += CUBE) {
     const cell = [position.getX(at), position.getY(at), position.getZ(at)].map(
       (value) => Math.round(value / PANE_CELL),
@@ -390,6 +411,7 @@ function glowing(material: THREE.Material, source: LightSource) {
   material.onBeforeCompile = (shader, renderer) => {
     bend(shader, renderer)
     shader.uniforms.lampHour = GLOW.hour
+    shader.uniforms.lampTime = WIND.time
     shader.uniforms.lampColor = { value: new THREE.Color(source.color) }
     shader.uniforms.paneColor = { value: new THREE.Color(PANE_COLOR) }
     shader.vertexShader = shader.vertexShader
@@ -400,6 +422,7 @@ function glowing(material: THREE.Material, source: LightSource) {
          attribute float lit;
          attribute float phase;
          uniform float lampHour;
+         uniform float lampTime;
          varying float vLamp;
          varying float vPane;`,
       )
@@ -411,9 +434,18 @@ function glowing(material: THREE.Material, source: LightSource) {
            1.0 - step(${DAWN.from.toFixed(2)} + ${DAWN.spread.toFixed(2)} * phase, lampHour)
          );
          float on = step(0.001, lit);
-         vLamp = glow > 2.5 ? 0.0 : glow > 1.5 ? on : step(0.5, glow);
+         // 0 left light only, 1 right only, 2 both.
+         float side = floor(fract(lit * 5.3) * 3.0);
+         float sideOn = glow < 2.05 ? step(0.5, abs(side - 1.0))
+           : glow > 2.15 ? step(0.5, side) : 1.0;
+         vLamp = glow > 2.5 ? 0.0 : glow > 1.5 ? on * sideOn : step(0.5, glow);
          vPane = glow > 2.5 ? on * step(fract(glow * 7.31 + lit * 13.7), 0.6) : 0.0;
-         vLamp *= switched * step(-0.5, lit);
+         float flame = step(1.1, glow) * step(glow, 1.4);
+         float wave = position.x * 9.0 + position.z * 7.0 + phase * 40.0;
+         transformed.x += flame * 0.04 * sin(lampTime * 9.0 + wave);
+         transformed.y += flame * 0.07 * sin(lampTime * 13.0 + wave * 1.7);
+         float flicker = 0.75 + 0.25 * sin(lampTime * 11.0 + wave) * sin(lampTime * 7.0 + phase);
+         vLamp *= mix(switched, flicker, flame) * step(-0.5, lit);
          vPane *= switched;`,
       )
     shader.fragmentShader = shader.fragmentShader

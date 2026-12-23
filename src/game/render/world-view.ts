@@ -586,6 +586,7 @@ export class WorldView {
                   intensity,
                   range,
                   phase: item.phase,
+                  flame: source.kind === 'fire' || source.kind === 'candle',
                   colliders,
                 })
               }
