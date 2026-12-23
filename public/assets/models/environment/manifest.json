@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2514,
+  "completed": 2518,
   "categories": [
     {
       "code": "01",
@@ -211,7 +211,7 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 54,
+      "done": 58,
       "total": 87
     },
     {
@@ -30432,7 +30432,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Waste and incineration",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/garbage-dump-pile.glb",
       "source": "32-energy-utilities-telecom/sources/garbage-dump-pile.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/garbage-dump-pile.png",
@@ -30444,7 +30444,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Waste and incineration",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/garbage-tip-bay.glb",
       "source": "32-energy-utilities-telecom/sources/garbage-tip-bay.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/garbage-tip-bay.png",
@@ -30456,7 +30456,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Recycling",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/recycling-plant.glb",
       "source": "32-energy-utilities-telecom/sources/recycling-plant.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/recycling-plant.png",
@@ -30468,7 +30468,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Recycling",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/recycling-bin-station.glb",
       "source": "32-energy-utilities-telecom/sources/recycling-bin-station.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/recycling-bin-station.png",

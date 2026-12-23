@@ -66,7 +66,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
-| 32. ENERGY, UTILITIES & TELECOM                 | 54   | 87    | 62.1%    |
+| 32. ENERGY, UTILITIES & TELECOM                 | 58   | 87    | 66.7%    |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
@@ -3461,13 +3461,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Waste and incineration
 
 - [x] Garbage incinerator — `32-energy-utilities-telecom/garbage-incinerator.glb` — incineration plant block for waste disposal scenes
-- [ ] Garbage dump pile — `32-energy-utilities-telecom/garbage-dump-pile.glb` — heap of mixed refuse for illegal dump scenes
-- [ ] Garbage tip bay — `32-energy-utilities-telecom/garbage-tip-bay.glb` — tip bay where refuse trucks unload
+- [x] Garbage dump pile — `32-energy-utilities-telecom/garbage-dump-pile.glb` — heap of mixed refuse for illegal dump scenes
+- [x] Garbage tip bay — `32-energy-utilities-telecom/garbage-tip-bay.glb` — tip bay where refuse trucks unload
 
 ### Recycling
 
-- [ ] Recycling plant — `32-energy-utilities-telecom/recycling-plant.glb` — sorting hall for recycling facility scenes
-- [ ] Recycling bin station — `32-energy-utilities-telecom/recycling-bin-station.glb` — row of sorted recycling bins for street corners
+- [x] Recycling plant — `32-energy-utilities-telecom/recycling-plant.glb` — sorting hall for recycling facility scenes
+- [x] Recycling bin station — `32-energy-utilities-telecom/recycling-bin-station.glb` — row of sorted recycling bins for street corners
 - [ ] Recycling baler — `32-energy-utilities-telecom/recycling-baler.glb` — baling press for cardboard and plastic bales
 - [ ] Recycling conveyor — `32-energy-utilities-telecom/recycling-conveyor.glb` — sorting belt conveyor inside a recycling hall
 
