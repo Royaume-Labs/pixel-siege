@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 16   | 135   | 11.9%    |
+| 14. INDUSTRIAL EQUIPMENT                        | 20   | 135   | 14.8%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1378,13 +1378,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Pump unit — `14-industrial-equipment/pump-unit.glb` — Industrial centrifugal pump unit
 - [x] Heat exchanger — `14-industrial-equipment/heat-exchanger.glb` — Plate heat exchanger unit
 - [x] Exhaust fan — `14-industrial-equipment/exhaust-fan.glb` — Wall-mounted exhaust fan
-- [ ] Ventilation fan — `14-industrial-equipment/ventilation-fan.glb` — Large industrial ventilation fan
+- [x] Ventilation fan — `14-industrial-equipment/ventilation-fan.glb` — Large industrial ventilation fan
 
 ### Power and heat
 
-- [ ] Diesel generator — `14-industrial-equipment/diesel-generator.glb` — Skid-mounted diesel generator set
-- [ ] Air compressor — `14-industrial-equipment/air-compressor.glb` — Industrial air compressor unit
-- [ ] Boiler — `14-industrial-equipment/boiler.glb` — Industrial boiler unit
+- [x] Diesel generator — `14-industrial-equipment/diesel-generator.glb` — Skid-mounted diesel generator set
+- [x] Air compressor — `14-industrial-equipment/air-compressor.glb` — Industrial air compressor unit
+- [x] Boiler — `14-industrial-equipment/boiler.glb` — Industrial boiler unit
 - [ ] Furnace — `14-industrial-equipment/furnace.glb` — Industrial furnace unit
 - [ ] Power transformer — `14-industrial-equipment/power-transformer.glb` — Large oil-filled power transformer
 - [ ] Electrical cabinet — `14-industrial-equipment/electrical-cabinet.glb` — Floor electrical distribution cabinet

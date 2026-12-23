@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1082,
+  "completed": 1086,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 16,
+      "done": 20,
       "total": 135
     },
     {
@@ -13200,7 +13200,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Pipes and flow",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/ventilation-fan.glb",
       "source": "14-industrial-equipment/sources/ventilation-fan.bbmodel",
       "preview": "previews/14-industrial-equipment/ventilation-fan.png",
@@ -13212,7 +13212,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Power and heat",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/diesel-generator.glb",
       "source": "14-industrial-equipment/sources/diesel-generator.bbmodel",
       "preview": "previews/14-industrial-equipment/diesel-generator.png",
@@ -13224,7 +13224,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Power and heat",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/air-compressor.glb",
       "source": "14-industrial-equipment/sources/air-compressor.bbmodel",
       "preview": "previews/14-industrial-equipment/air-compressor.png",
@@ -13236,7 +13236,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Power and heat",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/boiler.glb",
       "source": "14-industrial-equipment/sources/boiler.bbmodel",
       "preview": "previews/14-industrial-equipment/boiler.png",
