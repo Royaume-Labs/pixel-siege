@@ -41,8 +41,9 @@ body {
 
 .app-seed {
   position: fixed;
-  top: 8px;
-  left: 8px;
+  top: 9%;
+  left: 50%;
+  transform: translateX(-50%);
   padding: 2px 8px;
   border-radius: 4px;
   background: rgb(0 0 0 / 50%);

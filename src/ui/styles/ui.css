@@ -359,6 +359,7 @@
 }
 
 .ui-options__legend {
+  grid-column: 1 / -1;
   padding: 0;
   margin-bottom: calc(6 * var(--ui-unit));
   color: var(--color-hud-muted);
@@ -463,6 +464,11 @@
 
 .ui-page__back {
   align-self: flex-start;
+}
+
+/* The victory banner zooms in from wider than the window. */
+.ui-screen--centered {
+  overflow-x: hidden;
 }
 
 .ui-screen--centered .ui-screen__body {
