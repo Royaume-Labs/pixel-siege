@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1142,
+  "completed": 1146,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 76,
+      "done": 80,
       "total": 135
     },
     {
@@ -13920,7 +13920,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/packing-table.glb",
       "source": "14-industrial-equipment/sources/packing-table.bbmodel",
       "preview": "previews/14-industrial-equipment/packing-table.png",
@@ -13932,7 +13932,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/weighing-scale-platform.glb",
       "source": "14-industrial-equipment/sources/weighing-scale-platform.bbmodel",
       "preview": "previews/14-industrial-equipment/weighing-scale-platform.png",
@@ -13944,7 +13944,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/truck-scale.glb",
       "source": "14-industrial-equipment/sources/truck-scale.bbmodel",
       "preview": "previews/14-industrial-equipment/truck-scale.png",
@@ -13956,7 +13956,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/loading-ramp.glb",
       "source": "14-industrial-equipment/sources/loading-ramp.bbmodel",
       "preview": "previews/14-industrial-equipment/loading-ramp.png",

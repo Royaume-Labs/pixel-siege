@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 76   | 135   | 56.3%    |
+| 14. INDUSTRIAL EQUIPMENT                        | 80   | 135   | 59.3%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1447,10 +1447,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Conveyor roller segment — `14-industrial-equipment/conveyor-roller-segment.glb` — roller track
 - [x] Conveyor curve — `14-industrial-equipment/conveyor-curve.glb` — curved conveyor
 - [x] Sorting machine — `14-industrial-equipment/sorting-machine.glb` — parcel sorter
-- [ ] Packing table — `14-industrial-equipment/packing-table.glb` — workstation for packing
-- [ ] Weighing scale platform — `14-industrial-equipment/weighing-scale-platform.glb` — industrial scale
-- [ ] Truck scale — `14-industrial-equipment/truck-scale.glb` — weigh bridge
-- [ ] Loading ramp — `14-industrial-equipment/loading-ramp.glb` — dock leveller
+- [x] Packing table — `14-industrial-equipment/packing-table.glb` — workstation for packing
+- [x] Weighing scale platform — `14-industrial-equipment/weighing-scale-platform.glb` — industrial scale
+- [x] Truck scale — `14-industrial-equipment/truck-scale.glb` — weigh bridge
+- [x] Loading ramp — `14-industrial-equipment/loading-ramp.glb` — dock leveller
 - [ ] Hydraulic lift table — `14-industrial-equipment/hydraulic-lift-table.glb` — scissor lift table
 - [ ] Hoist — `14-industrial-equipment/hoist.glb` — overhead chain hoist
 - [ ] Jib crane — `14-industrial-equipment/jib-crane.glb` — wall or pillar crane
