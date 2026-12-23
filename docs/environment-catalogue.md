@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 203  | 211   | 96.2%    |
+| 13. FURNITURE                                   | 207  | 211   | 98.1%    |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1346,10 +1346,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Children desk — `13-furniture/children-desk.glb` — Small study desk
 - [x] Student desk — `13-furniture/student-desk.glb` — School-style desk with chair
 - [x] Gaming desk — `13-furniture/gaming-desk.glb` — Desk with multiple monitors
-- [ ] Standing desk — `13-furniture/standing-desk.glb` — Height-adjustable desk
-- [ ] Corner desk — `13-furniture/corner-desk.glb` — L-shaped office desk
-- [ ] Ergonomic chair — `13-furniture/ergonomic-chair.glb` — Mesh office chair
-- [ ] Drafting table — `13-furniture/drafting-table.glb` — Architect's tilted desk
+- [x] Standing desk — `13-furniture/standing-desk.glb` — Height-adjustable desk
+- [x] Corner desk — `13-furniture/corner-desk.glb` — L-shaped office desk
+- [x] Ergonomic chair — `13-furniture/ergonomic-chair.glb` — Mesh office chair
+- [x] Drafting table — `13-furniture/drafting-table.glb` — Architect's tilted desk
 - [ ] Desk organizer — `13-furniture/desk-organizer.glb` — Pens and paper tray
 - [ ] Paper stack — `13-furniture/paper-stack.glb` — Stacked sheets and folders
 - [ ] Book stack — `13-furniture/book-stack.glb` — Pile of books

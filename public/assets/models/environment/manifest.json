@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1058,
+  "completed": 1062,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 203,
+      "done": 207,
       "total": 211
     },
     {
@@ -12912,7 +12912,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/standing-desk.glb",
       "source": "13-furniture/sources/standing-desk.bbmodel",
       "preview": "previews/13-furniture/standing-desk.png",
@@ -12924,7 +12924,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/corner-desk.glb",
       "source": "13-furniture/sources/corner-desk.bbmodel",
       "preview": "previews/13-furniture/corner-desk.png",
@@ -12936,7 +12936,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/ergonomic-chair.glb",
       "source": "13-furniture/sources/ergonomic-chair.bbmodel",
       "preview": "previews/13-furniture/ergonomic-chair.png",
@@ -12948,7 +12948,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/drafting-table.glb",
       "source": "13-furniture/sources/drafting-table.bbmodel",
       "preview": "previews/13-furniture/drafting-table.png",
