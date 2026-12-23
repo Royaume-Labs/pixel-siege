@@ -18,6 +18,8 @@ export const DESTRUCTION_EVENTS = Object.freeze({
   PROP_DESTROYED: 'prop-destroyed',
   /** `{ structureId, box, direction }`; `direction` is null for a blast. */
   GLASS_BROKEN: 'glass-broken',
+  /** `{ x, z, radius }`: a blast levelled the scenery there. */
+  AREA_LEVELLED: 'area-levelled',
 })
 
 /** Seconds between two shots of a held trigger, as long as the muzzle flash. */
@@ -61,6 +63,8 @@ interface DestructibleWorld {
   buildings: readonly Structure[]
   getStructure(id: string): Structure | null
   removeStructure(structure: Structure): boolean
+  collidersOfKind(kind: string): readonly object[]
+  removeCollider(collider: Collider): boolean
   rayWorld(
     ox: number,
     oy: number,
@@ -168,6 +172,15 @@ export class DestructionSystem {
       for (const structure of levelled) {
         this.destroy(structure, 'collapse', null)
       }
+      // Site items are not structures: their colliders go one by one.
+      const sites = this.world.collidersOfKind('site') as readonly Collider[]
+      const items = sites.filter((c) => gap(c, x, y, z) <= levelRadius)
+      for (const item of items) this.world.removeCollider(item)
+      this.events.emit(DESTRUCTION_EVENTS.AREA_LEVELLED, {
+        x,
+        z,
+        radius: levelRadius,
+      })
     }
     for (const bounds of this.grid.near(x, z, radius)) {
       const { pane } = this.byBounds.get(bounds)!

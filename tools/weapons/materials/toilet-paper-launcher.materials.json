@@ -1,0 +1,44 @@
+{
+  "weapon": "toilet-paper-launcher",
+  "default": "painted-metal",
+  "rules": [
+    {
+      "material": "paper",
+      "match": "^(paper_|roll_core)"
+    },
+    {
+      "material": "wood",
+      "match": "^(foregrip_(body|belly)|stock_(body|cheek)$)"
+    },
+    {
+      "material": "polymer",
+      "match": "^(grip_(core|backstrap|panel)|butt_pad|stock_cheek_pad)"
+    },
+    {
+      "material": "metal",
+      "match": "^(barrel_|muzzle_bore|spindle_|plunger_|receiver_bolt|receiver_top_rail|rail_tooth|trigger_|feed_roller|cradle_hinge|safety_|stock_sling|grip_screw)"
+    }
+  ],
+  "materials": {
+    "painted-metal": {
+      "metallic": 0.4,
+      "roughness": 0.55
+    },
+    "paper": {
+      "metallic": 0,
+      "roughness": 0.88
+    },
+    "wood": {
+      "metallic": 0,
+      "roughness": 0.82
+    },
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.86
+    },
+    "metal": {
+      "metallic": 0.86,
+      "roughness": 0.32
+    }
+  }
+}

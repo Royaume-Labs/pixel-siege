@@ -58,6 +58,7 @@ export interface DestructionViewOptions {
   world: {
     reshape(id: string, change: Reshape): void
     darken(id: string): void
+    levelSites(x: number, z: number, radius: number): void
   }
   lights: () => {
     remove(id: string): void
@@ -129,6 +130,7 @@ export class DestructionView {
       events.on(DESTRUCTION_EVENTS.GLASS_BROKEN, this.glassBroken),
       events.on(DESTRUCTION_EVENTS.PROP_DAMAGED, this.damaged),
       events.on(DESTRUCTION_EVENTS.PROP_DESTROYED, this.destroyed),
+      events.on(DESTRUCTION_EVENTS.AREA_LEVELLED, this.levelled),
     ]
   }
 
@@ -263,6 +265,18 @@ export class DestructionView {
     const slots = this.holesOf.get(structureId)
     if (slots) slots.push(slot)
     else this.holesOf.set(structureId, [slot])
+  }
+
+  private readonly levelled = ({
+    x,
+    z,
+    radius,
+  }: {
+    x: number
+    z: number
+    radius: number
+  }) => {
+    this.options.world.levelSites(x, z, radius)
   }
 
   private readonly damaged = ({ structureId }: { structureId: string }) => {

@@ -1,0 +1,142 @@
+{
+  "weapon": "semi-automatic-pistol",
+  "default": "painted-metal",
+  "rules": [
+    {
+      "material": "emissive",
+      "cubes": [
+        "safety_dot_left",
+        "sight_front_dot",
+        "sight_rear_dot_left",
+        "sight_rear_dot_right"
+      ]
+    },
+    {
+      "material": "brass",
+      "cubes": ["casing_shell", "mag_round_top"]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "compensator_port_left_1",
+        "compensator_port_right_1",
+        "compensator_port_top_1",
+        "compensator_port_top_2",
+        "ejection_port",
+        "grip_groove_lower",
+        "grip_groove_upper",
+        "grip_texture_panel_left",
+        "grip_texture_panel_right",
+        "handguard_rail_slot_1",
+        "handguard_rail_slot_2",
+        "handguard_rail_slot_3",
+        "mag_floorplate",
+        "mag_witness_left_1",
+        "mag_witness_left_2",
+        "muzzle_bore",
+        "slide_lightening_cut_left",
+        "slide_lightening_cut_right",
+        "trigger_safety"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "frame_body",
+        "frame_upper_rail_left",
+        "frame_upper_rail_right",
+        "grip_backstrap_lower",
+        "grip_backstrap_upper",
+        "grip_low",
+        "grip_mid",
+        "grip_top",
+        "handguard_dust_cover",
+        "handguard_front_flare",
+        "mag_basepad",
+        "mag_basepad_lip",
+        "magwell_flare",
+        "magwell_front_lip",
+        "slide_stop_pad",
+        "trigger_guard_bottom",
+        "trigger_guard_front",
+        "trigger_guard_rear",
+        "trigger_guard_undercut"
+      ]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "barrel_chamber",
+        "barrel_muzzle",
+        "charging_handle_left",
+        "charging_handle_right",
+        "charging_handle_top",
+        "compensator_baffle_front",
+        "compensator_lock_ring",
+        "extractor",
+        "frame_front_block",
+        "handguard_rail",
+        "mag_body",
+        "mag_follower",
+        "mag_release_button",
+        "receiver_serial_plate",
+        "recoil_guide_rod",
+        "recoil_spring_ring_1",
+        "recoil_spring_ring_2",
+        "recoil_spring_ring_3",
+        "safety_lever_left",
+        "safety_lever_right",
+        "sight_front_base",
+        "sight_front_post",
+        "sight_rear_base",
+        "sight_rear_post_left",
+        "sight_rear_post_right",
+        "slide_forward_serration_left_1",
+        "slide_forward_serration_left_2",
+        "slide_forward_serration_right_1",
+        "slide_forward_serration_right_2",
+        "slide_rear_plate",
+        "slide_stop_lever",
+        "takedown_pin_left",
+        "takedown_pin_right",
+        "trigger_blade"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": [
+        "compensator_body",
+        "slide_body",
+        "slide_front_underside",
+        "slide_top_bevel"
+      ]
+    }
+  ],
+  "materials": {
+    "painted-metal": {
+      "metallic": 0.45,
+      "roughness": 0.55
+    },
+    "metal": {
+      "metallic": 0.85,
+      "roughness": 0.34
+    },
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.86
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.95
+    },
+    "brass": {
+      "metallic": 0.8,
+      "roughness": 0.42
+    },
+    "emissive": {
+      "metallic": 0,
+      "roughness": 0.4,
+      "emissive": [0.95, 0.32, 0.12]
+    }
+  }
+}

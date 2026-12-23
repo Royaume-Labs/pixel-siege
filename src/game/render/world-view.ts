@@ -19,6 +19,7 @@ import {
   type Placed,
 } from './environment-models.ts'
 import type { Emitter } from './lights-view.ts'
+import { SiteView } from './site-view.ts'
 import {
   BOXES,
   GROUNDS,
@@ -390,6 +391,7 @@ export class WorldView {
   private readonly darkened = new Set<string>()
 
   private disposed = false
+  private sites: SiteView | null = null
   private readonly field: { material: THREE.Material; opacity: number }[] = []
 
   constructor(world: ViewWorld, assets?: ViewAssets) {
@@ -413,8 +415,14 @@ export class WorldView {
     const glass = world.colliders.filter((c) => c.kind === 'glass')
     const colliders = world.colliders.filter(
       (c) =>
-        !moving.has(c) && !['glass', 'border', 'launcher'].includes(c.kind),
+        !moving.has(c) &&
+        // `site` colliders are drawn by their models alone.
+        !['glass', 'border', 'launcher', 'site'].includes(c.kind),
     )
+    if (assets) {
+      this.sites = new SiteView(layout.sites, (id) => assets.model(id))
+      this.group.add(this.sites.group)
+    }
     const surfaces = GROUNDS[layout.biome.id] ?? GROUNDS.city
     const textured = <T extends THREE.Material>(
       mesh: { material: T },
@@ -752,6 +760,7 @@ export class WorldView {
    */
   update(viewer?: { x: number; y: number; z: number }): void {
     if (viewer) {
+      this.sites?.update(viewer, performance.now() / 1000)
       for (const { mesh, x, z, range } of this.chunks) {
         mesh.visible =
           viewer.y > OVERVIEW_HEIGHT ||
@@ -800,6 +809,11 @@ export class WorldView {
     for (const [phase, material] of this.panes) {
       material.emissiveIntensity = isSwitchedOn(hour, phase) ? 1 : 0
     }
+  }
+
+  /** Flatten the site models a blast reaches; structures are reshaped. */
+  levelSites(x: number, z: number, radius: number): void {
+    this.sites?.level(x, z, radius)
   }
 
   /** Put out what glows on the models of a structure. */
@@ -860,6 +874,7 @@ export class WorldView {
 
   dispose(): void {
     this.disposed = true
+    this.sites?.dispose()
     this.group.removeFromParent()
     for (const resource of this.disposables) resource.dispose()
     this.disposables.length = 0

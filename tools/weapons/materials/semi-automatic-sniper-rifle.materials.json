@@ -1,0 +1,187 @@
+{
+  "weapon": "semi-automatic-sniper-rifle",
+  "default": "painted-metal",
+  "rules": [
+    {
+      "material": "brass",
+      "cubes": ["casing_shell", "casing_tip", "mag_round_case", "mag_round_tip"]
+    },
+    {
+      "material": "lens-blue",
+      "cubes": ["scope_lens_front", "scope_lens_rear"]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "barrel_chamber",
+        "barrel_link",
+        "barrel_main",
+        "barrel_ring_mid",
+        "barrel_ring_rear",
+        "barrel_thread",
+        "bolt_body",
+        "bolt_cam_pin",
+        "bolt_extractor",
+        "bolt_lug",
+        "charging_handle_bar",
+        "ejection_port_lip",
+        "gas_block",
+        "gas_piston_rod",
+        "handguard_cap_front",
+        "handguard_cap_rear",
+        "handguard_rail_top",
+        "handguard_screw_1",
+        "handguard_screw_2",
+        "mag_body",
+        "mag_well_cuff",
+        "mag_well_lip",
+        "muzzle_brake",
+        "muzzle_collar",
+        "rail_base",
+        "rail_tooth_1",
+        "rail_tooth_2",
+        "rail_tooth_3",
+        "rail_tooth_4",
+        "rail_tooth_5",
+        "rail_tooth_6",
+        "receiver_charging_track",
+        "receiver_deflector",
+        "receiver_panel_left",
+        "receiver_panel_right",
+        "receiver_qd_socket_left",
+        "receiver_qd_socket_right",
+        "receiver_rail_base",
+        "receiver_rivet_1",
+        "receiver_rivet_2",
+        "receiver_rivet_3",
+        "receiver_rivet_4",
+        "receiver_sling_loop",
+        "safety_button",
+        "scope_eyepiece_ring",
+        "scope_mount_front",
+        "scope_mount_rear",
+        "scope_objective_ring",
+        "scope_ring_front",
+        "scope_ring_front_bolt",
+        "scope_ring_rear",
+        "scope_ring_rear_bolt",
+        "scope_tube",
+        "scope_turret_left",
+        "scope_turret_right",
+        "scope_turret_top",
+        "stock_adjust_lever",
+        "stock_bridge",
+        "stock_cheek_cam",
+        "stock_cheek_screw_left",
+        "stock_cheek_screw_right",
+        "stock_sling_loop",
+        "trigger_blade",
+        "trigger_guard_bottom",
+        "trigger_guard_front",
+        "trigger_guard_rear",
+        "trigger_safety_blade"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": [
+        "receiver_body",
+        "receiver_lower",
+        "scope_eyepiece_bell",
+        "scope_objective_bell",
+        "stock_body"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "bolt_release_button",
+        "charging_handle_knob_right",
+        "grip_low",
+        "grip_mid",
+        "grip_top",
+        "handguard_body",
+        "mag_base_plate",
+        "mag_latch",
+        "mag_rib_front",
+        "mag_rib_rear",
+        "safety_collar",
+        "scope_sunshade",
+        "scope_turret_cap_left",
+        "scope_turret_cap_right",
+        "scope_turret_cap_top",
+        "stock_comb",
+        "stock_wrist"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "barrel_flute_left",
+        "barrel_flute_right",
+        "barrel_flute_top",
+        "charging_handle_knurl_right",
+        "ejection_port_recess",
+        "grip_cap",
+        "grip_texture_panel_left",
+        "grip_texture_panel_right",
+        "handguard_panel_left",
+        "handguard_panel_right",
+        "handguard_rib_1",
+        "handguard_rib_2",
+        "handguard_rib_3",
+        "handguard_vent_left_1",
+        "handguard_vent_left_2",
+        "handguard_vent_left_3",
+        "handguard_vent_left_4",
+        "handguard_vent_right_1",
+        "handguard_vent_right_2",
+        "handguard_vent_right_3",
+        "handguard_vent_right_4",
+        "mag_well_recess",
+        "mag_witness_left",
+        "muzzle_bore",
+        "muzzle_port_left_1",
+        "muzzle_port_left_2",
+        "muzzle_port_right_1",
+        "muzzle_port_right_2",
+        "muzzle_port_top_1",
+        "muzzle_port_top_2",
+        "safety_detent",
+        "scope_eyepiece_focus",
+        "stock_butt_pad",
+        "stock_cheek_pad",
+        "stock_cutout_left",
+        "stock_cutout_right",
+        "stock_pad_rib"
+      ]
+    }
+  ],
+  "materials": {
+    "brass": {
+      "metallic": 0.9,
+      "roughness": 0.35
+    },
+    "lens-blue": {
+      "metallic": 0,
+      "roughness": 0.2,
+      "emissive": [0.22, 0.5, 0.95]
+    },
+    "metal": {
+      "metallic": 0.85,
+      "roughness": 0.34
+    },
+    "painted-metal": {
+      "metallic": 0.35,
+      "roughness": 0.62
+    },
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.85
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.95
+    }
+  }
+}

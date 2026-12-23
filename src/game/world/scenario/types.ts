@@ -117,6 +117,25 @@ export interface Decor {
   max: readonly [number, number, number]
 }
 
+/** One environment model standing on a site. */
+export interface SiteItem {
+  /** `<category>/<slug>` of the environment manifest. */
+  model: string
+  x: number
+  y: number
+  z: number
+  yaw: number
+  /** Its light bar flashes. */
+  flash?: boolean
+}
+
+export interface Site {
+  id: string
+  x: number
+  z: number
+  items: readonly SiteItem[]
+}
+
 export interface District {
   scenario: ScenarioSpec
   /** World centre, where its landmark stands nearby. */
@@ -143,6 +162,8 @@ export interface WorldLayout {
   /** Dirt paths from the stations to the roads, as cell centres. */
   paths: readonly (readonly Point[])[]
   decor: readonly Decor[]
+  /** Crime scenes, themed compounds and police patrols. */
+  sites: readonly Site[]
   /** Foot of the missile launcher, null when no site was free. */
   launcher: { x: number; y: number; z: number } | null
   /** Half side of the square map, in metres. */
