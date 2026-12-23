@@ -62,7 +62,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
-| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 38   | 125   | 30.4%    |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 42   | 125   | 33.6%    |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
@@ -2780,10 +2780,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Port straddle carrier — `28-transport-hubs/port-straddle-carrier.glb` — container mover
 - [x] Port reach stacker — `28-transport-hubs/port-reach-stacker.glb` — container lifter
 - [x] Port container yard tile — `28-transport-hubs/port-container-yard-tile.glb` — container pad
-- [ ] Port container stack row — `28-transport-hubs/port-container-stack-row.glb` — stacks
-- [ ] Port reefer container — `28-transport-hubs/port-reefer-container.glb` — cold container
-- [ ] Port tank container — `28-transport-hubs/port-tank-container.glb` — liquid container
-- [ ] Port bulk loader — `28-transport-hubs/port-bulk-loader.glb` — grain loader
+- [x] Port container stack row — `28-transport-hubs/port-container-stack-row.glb` — stacks
+- [x] Port reefer container — `28-transport-hubs/port-reefer-container.glb` — cold container
+- [x] Port tank container — `28-transport-hubs/port-tank-container.glb` — liquid container
+- [x] Port bulk loader — `28-transport-hubs/port-bulk-loader.glb` — grain loader
 - [ ] Port conveyor bridge — `28-transport-hubs/port-conveyor-bridge.glb` — raised belt
 
 ### Port buildings

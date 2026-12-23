@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2126,
+  "completed": 2130,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 38,
+      "done": 42,
       "total": 125
     },
     {
@@ -25776,7 +25776,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port container terminal",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-container-stack-row.glb",
       "source": "28-transport-hubs/sources/port-container-stack-row.bbmodel",
       "preview": "previews/28-transport-hubs/port-container-stack-row.png",
@@ -25788,7 +25788,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port container terminal",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-reefer-container.glb",
       "source": "28-transport-hubs/sources/port-reefer-container.bbmodel",
       "preview": "previews/28-transport-hubs/port-reefer-container.png",
@@ -25800,7 +25800,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port container terminal",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-tank-container.glb",
       "source": "28-transport-hubs/sources/port-tank-container.bbmodel",
       "preview": "previews/28-transport-hubs/port-tank-container.png",
@@ -25812,7 +25812,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port container terminal",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-bulk-loader.glb",
       "source": "28-transport-hubs/sources/port-bulk-loader.bbmodel",
       "preview": "previews/28-transport-hubs/port-bulk-loader.png",
