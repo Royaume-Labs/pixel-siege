@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1586,
+  "completed": 1590,
   "categories": [
     {
       "code": "01",
@@ -141,7 +141,7 @@
       "code": "22",
       "name": "PHARMACEUTICAL & LABORATORY",
       "directory": "22-pharmaceutical-laboratory",
-      "done": 72,
+      "done": 76,
       "total": 82
     },
     {
@@ -19248,7 +19248,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Research and laboratories",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/particle-accelerator-ring-segment.glb",
       "source": "22-pharmaceutical-laboratory/sources/particle-accelerator-ring-segment.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/particle-accelerator-ring-segment.png",
@@ -19260,7 +19260,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Research and laboratories",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/electron-microscope.glb",
       "source": "22-pharmaceutical-laboratory/sources/electron-microscope.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/electron-microscope.png",
@@ -19272,7 +19272,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Research and laboratories",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/telescope-observatory-dome.glb",
       "source": "22-pharmaceutical-laboratory/sources/telescope-observatory-dome.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/telescope-observatory-dome.png",
@@ -19284,7 +19284,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Research and laboratories",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/observatory-telescope.glb",
       "source": "22-pharmaceutical-laboratory/sources/observatory-telescope.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/observatory-telescope.png",

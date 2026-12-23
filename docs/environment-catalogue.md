@@ -56,7 +56,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
-| 22. PHARMACEUTICAL & LABORATORY                 | 72   | 82    | 87.8%    |
+| 22. PHARMACEUTICAL & LABORATORY                 | 76   | 82    | 92.7%    |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
@@ -1969,10 +1969,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Research lab building — `22-pharmaceutical-laboratory/research-lab-building.glb` — biology lab building
 - [x] Chemical lab shell — `22-pharmaceutical-laboratory/chemical-lab-shell.glb` — wet lab
 - [x] Physics lab shell — `22-pharmaceutical-laboratory/physics-lab-shell.glb` — workshop lab
-- [ ] Particle accelerator ring segment — `22-pharmaceutical-laboratory/particle-accelerator-ring-segment.glb` — large ring
-- [ ] Electron microscope — `22-pharmaceutical-laboratory/electron-microscope.glb` — tall instrument
-- [ ] Telescope observatory dome — `22-pharmaceutical-laboratory/telescope-observatory-dome.glb` — observatory
-- [ ] Observatory telescope — `22-pharmaceutical-laboratory/observatory-telescope.glb` — large telescope
+- [x] Particle accelerator ring segment — `22-pharmaceutical-laboratory/particle-accelerator-ring-segment.glb` — large ring
+- [x] Electron microscope — `22-pharmaceutical-laboratory/electron-microscope.glb` — tall instrument
+- [x] Telescope observatory dome — `22-pharmaceutical-laboratory/telescope-observatory-dome.glb` — observatory
+- [x] Observatory telescope — `22-pharmaceutical-laboratory/observatory-telescope.glb` — large telescope
 - [ ] Weather station — `22-pharmaceutical-laboratory/weather-station.glb` — small meteorological station
 - [ ] Weather balloon launcher — `22-pharmaceutical-laboratory/weather-balloon-launcher.glb` — launch pad
 - [ ] Seed vault entrance — `22-pharmaceutical-laboratory/seed-vault-entrance.glb` — concrete portal
