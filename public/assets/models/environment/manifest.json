@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2078,
+  "completed": 2082,
   "categories": [
     {
       "code": "01",
@@ -176,7 +176,7 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 95,
+      "done": 99,
       "total": 105
     },
     {
@@ -25200,7 +25200,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Diplomatic and border services",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/passport-booth.glb",
       "source": "27-education-civic-religious/sources/passport-booth.bbmodel",
       "preview": "previews/27-education-civic-religious/passport-booth.png",
@@ -25212,7 +25212,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Diplomatic and border services",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/border-barrier-arm.glb",
       "source": "27-education-civic-religious/sources/border-barrier-arm.bbmodel",
       "preview": "previews/27-education-civic-religious/border-barrier-arm.png",
@@ -25224,7 +25224,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Diplomatic and border services",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/border-crossing-canopy.glb",
       "source": "27-education-civic-religious/sources/border-crossing-canopy.bbmodel",
       "preview": "previews/27-education-civic-religious/border-crossing-canopy.png",
@@ -25236,7 +25236,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Diplomatic and border services",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/immigration-queue-rope.glb",
       "source": "27-education-civic-religious/sources/immigration-queue-rope.bbmodel",
       "preview": "previews/27-education-civic-religious/immigration-queue-rope.png",
