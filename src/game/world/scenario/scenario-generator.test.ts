@@ -109,6 +109,15 @@ describe('ScenarioGenerator', { timeout: 60_000 }, () => {
     expect(conditions).toEqual(new Set(['intact', 'burnt', 'ruined']))
   })
 
+  it('builds towns, not scattered houses', () => {
+    for (const world of worlds) {
+      const buildings = world.structures.filter(
+        (s) => s.category === 'building',
+      )
+      expect(buildings.length).toBeGreaterThan(300)
+    }
+  })
+
   it('stops the player at the dome', () => {
     const world = createWorld('SEED0')
     for (const angle of [0, 0.8, Math.PI / 2, 3.9]) {

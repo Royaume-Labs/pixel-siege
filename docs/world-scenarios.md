@@ -13,8 +13,9 @@ A seed picks, each from its own `SeededRandom` stream derived with `hashSeed`:
 1. a theme (the legacy `seed % 5`);
 2. a scenario (abandoned hospital, freight yard, military outpost, lost village,
    market district) with a landmark, a building pool and a prop pool;
-3. a road network on a 448 x 448 grid of 8 m cells (a 3584 m playable map);
-4. building lots fronting the roads, the landmark closest to the centre;
+3. a road network on a 448 x 448 grid of 8 m cells (a 3584 m playable map):
+   a main road, avenues, and the street grid of every town;
+4. the blocks of the towns, lined with buildings (see Towns);
 5. which enterable buildings are open and which are boarded up;
 6. 8 m of relief above a 6 m datum, flattened under roads and lots;
 7. props and street lamps.
@@ -24,18 +25,27 @@ A seed picks, each from its own `SeededRandom` stream derived with `hashSeed`:
 query of the world carries bodies on the relief, so movement systems need no
 terrain knowledge.
 
-## Districts and scale
+## Towns
 
-Twenty-four districts stand on a 6 x 4 layout, their scenarios dealt from a
-shuffled deck. A main road crosses the map, an avenue links it to
-each district and streets grow around it. Outside the districts, noise decides
-forest or meadow.
+`town.ts` builds streets first, then fills them. Streets cut a town into blocks
+of 64 m by 40 m. Each block is lined on its four sides with buildings that touch
+or leave a 3 m alley, with a pavement, street lamps, benches, bins and parked
+cars along it, and trees and clutter in the yard behind. Some blocks are parks
+or car parks. Towns are flat, at the height of the rail line.
+
+One large town stands in the middle of the map and a smaller one around each of
+the 24 districts (6 x 4, scenarios dealt from a shuffled deck), each with the
+landmark of its scenario. Size, spacing and architecture follow the biome: a
+dense city with towers and shops downtown, a port on the coast, small hamlets on
+an island, in the forest or in the snow. Outside the towns, noise decides forest
+or meadow.
 
 Past the playable square, 256 m of scenery (mountains, or sea) are drawn and
 cannot be reached: 4096 m are rendered in all.
 
 At this size the world buckets its static colliders in 16 m cells for circle and
-ray queries, and the view splits terrain and boxes into 128 m chunks, of which only those within 700 m of the camera are drawn.
+ray queries, and the view splits terrain and boxes into 128 m chunks, of which only those within 700 m of the camera are drawn (450 m for models,
+120 m for furniture and street clutter).
 
 ## Seed, kinds of world and damage
 
@@ -56,7 +66,7 @@ The view dresses the map with the environment catalogue
 containers, street lights, closed buildings, and the furniture of open ones.
 Colliders stay the generator's boxes and no random number is drawn; the variant
 comes from the structure id. Only the models a map uses are loaded, and a box
-stands in until then. Walls of enterable buildings, ruined buildings, the rail
+stands in until then. Walls of enterable buildings, ruined buildings, pavements, the rail
 line and the train are still boxes.
 
 ## Surfaces, sky and weather
@@ -112,7 +122,8 @@ marks a decorative building: one solid box. An enterable building is open or
 boarded up per seed. Open ones get walls, a roof, a doorway of 1.4 x 2.4 m,
 partitions, furniture and loot spots. Only the ground floor is playable.
 
-Everything is drawn as grey boxes until models are registered.
+Closed buildings are drawn with a catalogue model. Open ones are textured boxes
+with window panes, furnished from the catalogue: home, ward, depot or shop plan.
 
 ## What an enterable model must provide
 
@@ -127,7 +138,7 @@ Decorative models only need to be at real scale.
 
 ## Not done yet
 
-- Real models, road tiles and interiors in place of the grey boxes.
+- Road tiles and models for the walls of open buildings.
 - Upper floors and stairs.
 - Enemy waypoints through doors (`World.layout.doors` provides the points; no
   enemy system exists yet).

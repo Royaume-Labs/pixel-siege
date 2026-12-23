@@ -23,12 +23,39 @@ const SHELF: [number, number, number] = [2.4, 0.6, 1.9]
 const DESK: [number, number, number] = [1.6, 0.8, 0.8]
 const CRATE: [number, number, number] = [1.2, 1.2, 1.2]
 
+const SOFA: [number, number, number] = [2.1, 0.9, 0.95]
+const COUNTER: [number, number, number] = [2, 0.6, 0.9]
+const FRIDGE: [number, number, number] = [0.7, 0.7, 1.75]
+const WARDROBE: [number, number, number] = [1.2, 0.6, 2.05]
+const CHAIR: [number, number, number] = [0.6, 0.6, 1.05]
+
+/** A shop, a cafe or an office: counter in front, shelves and seats behind. */
+const SHOP: InteriorPlan = {
+  partitions: [{ axis: 'v', at: 0.72, door: 0.8 }],
+  furniture: [
+    item('counter', COUNTER, 0.22, 0.35),
+    item('cabinet', SHELF, 0.3, 0.64),
+    item('table', DESK, 0.74, 0.4),
+    item('chair', CHAIR, 0.74, 0.25),
+    item('fridge', FRIDGE, 0.1, 0.9),
+    item('crate', CRATE, 0.82, 0.86),
+  ],
+  loot: [
+    { u: 0.45, v: 0.88 },
+    { u: 0.9, v: 0.15 },
+  ],
+}
+
 const HOME: InteriorPlan = {
   partitions: [{ axis: 'u', at: 0.55, door: 0.3 }],
   furniture: [
     item('bed', BED, 0.82, 0.8),
     item('table', DESK, 0.75, 0.25),
-    item('cabinet', SHELF, 0.3, 0.92),
+    item('chair', CHAIR, 0.75, 0.4),
+    item('sofa', SOFA, 0.25, 0.45),
+    item('counter', COUNTER, 0.2, 0.92),
+    item('fridge', FRIDGE, 0.45, 0.92),
+    item('wardrobe', WARDROBE, 0.68, 0.92),
   ],
   loot: [
     { u: 0.12, v: 0.85 },
@@ -98,6 +125,28 @@ export const BUILDING_SPECS: Readonly<Record<string, BuildingSpec>> =
       building('factory', 'Usine', [17, 12, 8]),
       building('bunker', 'Bunker', [6, 6, 3]),
       building('train-station', 'Gare', [12, 8, 4], HOME),
+      // Sizes of the models, so that none is stretched.
+      building('tower', 'Tour', [12.2, 11.5, 28]),
+      building('office-building', 'Bureaux', [7.2, 6.6, 12]),
+      building('office-tower', 'Tour de bureaux', [6, 6, 26]),
+      building('bank', 'Banque', [12.5, 10.6, 9.5], SHOP),
+      building('hotel', 'Hôtel', [10.5, 9.7, 13], SHOP),
+      building('corner-shop', 'Épicerie', [7.9, 7.4, 8.5], SHOP),
+      building('bakery', 'Boulangerie', [6.7, 6.5, 8], SHOP),
+      building('cafe', 'Café', [8, 9.6, 6.7], SHOP),
+      building('restaurant', 'Restaurant', [10.8, 12, 6.6], SHOP),
+      building('bar', 'Bar', [9.4, 8.2, 7.6], SHOP),
+      building('cinema', 'Cinéma', [13, 12.8, 13.4]),
+      building('library', 'Bibliothèque', [12, 14.4, 9.1], SHOP),
+      building('post-office', 'Poste', [9, 9.1, 9.4], SHOP),
+      building('two-storey-house', 'Maison à étage', [7.5, 7.8, 9.3], HOME),
+      building('townhouse', 'Maison de ville', [7.2, 10, 12.7], HOME),
+      building('semi-house', 'Maison jumelée', [12, 8.8, 9.9], HOME),
+      building('farmhouse', 'Ferme', [11.8, 6, 8], HOME),
+      building('barn', 'Grange', [7.8, 9.3, 8.1], DEPOT),
+      building('cabin', 'Cabane', [8.8, 7.9, 6.1], HOME),
+      building('church', 'Église', [9, 19.7, 21.6]),
+      building('repair-garage', 'Garage', [9.7, 8.6, 6.1], DEPOT),
     ].map((spec) => [spec.id, spec]),
   )
 
@@ -149,4 +198,11 @@ export const PROP_SIZES: Readonly<Record<string, [number, number, number]>> = {
   container: [6, 2.6, 2.4],
   wreck: [4.2, 1.5, 1.9],
   lamp: [0.25, 4.5, 0.25],
+  bush: [0.9, 1, 0.9],
+  car: [4.4, 1.5, 1.9],
+  bench: [1.8, 0.9, 0.6],
+  bin: [0.6, 1, 0.6],
+  hydrant: [0.4, 0.8, 0.4],
+  mailbox: [0.5, 1.2, 0.5],
+  'bus-shelter': [3, 2.4, 1],
 }

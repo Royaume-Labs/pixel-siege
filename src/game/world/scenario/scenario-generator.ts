@@ -11,7 +11,20 @@ import { resolveThemeId, themeForSeed } from '../world-generator.js'
 import { BIOMES, SEA_BED, SEA_LEVEL, offshore } from './biomes.ts'
 import { boundaryColliders } from './boundary.ts'
 import { GROUND_BASE, HALF_EXTENT } from './bounds.ts'
-import { createBuildingColliders, localFrame } from './buildings.ts'
+import {
+  createBuildingColliders,
+  localFrame,
+  type Placement,
+} from './buildings.ts'
+import {
+  BLOCK_COLUMNS,
+  BLOCK_ROWS,
+  buildTowns,
+  planTowns,
+  rectCells,
+  townCells,
+  type Rect,
+} from './town.ts'
 import { BUILDING_SPECS, PROP_SIZES, SCENARIOS } from './catalog.ts'
 import {
   CROSSING_COLUMNS,
@@ -41,13 +54,10 @@ import {
 } from './lake.ts'
 import {
   CELL_SIZE,
-  DISTRICT_RADIUS,
   GRID_SIZE,
-  STEPS,
   cellCentre,
   cellKey,
   createRoads,
-  inDistrict,
 } from './roads.ts'
 import { CARS, carColliders, carOffset } from './train.ts'
 import {
@@ -65,38 +75,25 @@ import type {
   Doorway,
   GeneratedStructure,
   Point,
-  RoadPiece,
   ScenarioSpec,
   Side,
   WorldLayout,
 } from './types.ts'
 
-/** Ground kept free between a footprint and the edge of its cells. */
-const LOT_MARGIN = 2
 /** Chance that the landmark of a scenario can be entered. */
 const LANDMARK_OPEN_CHANCE = 0.5
 /** Chance that any other enterable building is open. */
-const BUILDING_OPEN_CHANCE = 0.6
-/** Chance of a prop on a free cell, inside and outside the districts. */
-const PROP_CHANCE = 0.3
+const BUILDING_OPEN_CHANCE = 0.3
+/** Chance of a rock on a free cell outside the woods. */
 const MEADOW_CHANCE = 0.03
 /** Rows of the two lines of districts, clear of every rail row. */
 const DISTRICT_ROWS = [128, 192, 256, 320]
 const LAMP_CHANCE = 0.2
 /** Share of burnt and of ruined buildings and wrecks. */
-const BURNT_CHANCE = 0.22
-const RUINED_CHANCE = 0.2
+const BURNT_CHANCE = 0.05
+const RUINED_CHANCE = 0.07
 /** Distance from the road centre to the lamp posts. */
 const LAMP_OFFSET = 3.5
-
-interface Lot {
-  spec: BuildingSpec
-  x: number
-  z: number
-  side: Side
-  height: number
-  cells: number[]
-}
 
 /** Road-grid cell under a world position. */
 const cellAt = (x: number, z: number) =>
@@ -104,62 +101,6 @@ const cellAt = (x: number, z: number) =>
     Math.floor((x + HALF_EXTENT) / CELL_SIZE),
     Math.floor((z + HALF_EXTENT) / CELL_SIZE),
   )
-
-/** Every way to fit `spec` with its front on a road, on still free cells. */
-function findLots(
-  spec: BuildingSpec,
-  roads: readonly RoadPiece[],
-  heights: ReadonlyMap<number, number>,
-  taken: ReadonlySet<number>,
-  railRow: number,
-): Lot[] {
-  const along = Math.ceil((spec.width + LOT_MARGIN * 2) / CELL_SIZE)
-  const away = Math.ceil((spec.depth + LOT_MARGIN * 2) / CELL_SIZE)
-  const lots: Lot[] = []
-  for (const road of roads) {
-    for (const side of Object.keys(STEPS) as Side[]) {
-      // The building faces `side`, so it stands on the other side of the road.
-      const [fx, fz] = STEPS[side]
-      const cells: number[] = []
-      let frontage = 0
-      let fits = true
-      for (let a = 0; a < along && fits; a++) {
-        const ri = road.i + Math.abs(fz) * a
-        const rj = road.j + Math.abs(fx) * a
-        const height = heights.get(cellKey(ri, rj))
-        if (height === undefined || rj === railRow) fits = false
-        else frontage += height / along
-        for (let b = 1; b <= away && fits; b++) {
-          const i = ri - fx * b
-          const j = rj - fz * b
-          const key = cellKey(i, j)
-          if (
-            i < 0 ||
-            j < 0 ||
-            i >= GRID_SIZE ||
-            j >= GRID_SIZE ||
-            heights.has(key) ||
-            taken.has(key)
-          ) {
-            fits = false
-          } else cells.push(key)
-        }
-      }
-      if (!fits) continue
-      const span = ((along - 1) * CELL_SIZE) / 2
-      const set = CELL_SIZE / 2 + LOT_MARGIN + spec.depth / 2
-      lots.push({
-        spec,
-        x: road.x + Math.abs(fz) * span - fx * set,
-        z: road.z + Math.abs(fx) * span - fz * set,
-        side,
-        height: frontage,
-        cells,
-      })
-    }
-  }
-  return lots
-}
 
 function createRegistry() {
   const registry = new StructureRegistry()
@@ -220,6 +161,34 @@ function weather(
     collider.maxy = Math.min(collider.maxy, top)
     return true
   })
+}
+
+/** Dark panes on the four walls of an enterable building, floor by floor. */
+function windowsOf(spec: BuildingSpec, at: Placement): Decor[] {
+  const { box } = localFrame(spec, at)
+  const { width: w, depth: d, height: h } = spec
+  const panes: Decor[] = []
+  const pane = (u: [number, number], v: [number, number], y: number) => {
+    const c = box(u, v, [y, y + 1.1], 'window')
+    panes.push({
+      kind: 'window',
+      min: [c.minx, c.miny, c.minz],
+      max: [c.maxx, c.maxy, c.maxz],
+    })
+  }
+  for (let y = 1; y + 1.4 <= h; y += 3) {
+    for (let u = 0.8; u + 1 <= w - 0.6; u += 2.4) {
+      // The ground floor keeps its doorway clear.
+      const door = y === 1 && Math.abs(u + 0.5 - w / 2) < 1.4
+      if (!door) pane([u, u + 1], [-0.04, 0], y)
+      pane([u, u + 1], [d, d + 0.04], y)
+    }
+    for (let v = 1.2; v + 1 <= d - 0.8; v += 2.8) {
+      pane([-0.04, 0], [v, v + 1], y)
+      pane([w, w + 0.04], [v, v + 1], y)
+    }
+  }
+  return panes
 }
 
 /** Leaves on top of each palm trunk. */
@@ -290,23 +259,47 @@ export class ScenarioGenerator {
       ...stationCells(row),
       ...(lake ? lakeCells(row) : []),
     ])
-    const roads = createRoads(stream('roads'), districtCells, {
-      row,
-      crossings: CROSSING_COLUMNS,
-      blocked: reserved,
+    const towns = planTowns(biome.id, districtCells)
+    const roads = createRoads(
+      stream('roads'),
+      districtCells,
+      { row, crossings: CROSSING_COLUMNS },
+      towns.map((town) => ({
+        ...townCells(town),
+        stepI: BLOCK_COLUMNS,
+        stepJ: BLOCK_ROWS,
+      })),
+    )
+    // Towns are flat, at the height of the line.
+    const townRects = towns.map((town) => {
+      const cells = townCells(town)
+      const edge = (cell: number) => -HALF_EXTENT + cell * CELL_SIZE
+      return {
+        minx: edge(cells.fromI),
+        maxx: edge(cells.toI + 1),
+        minz: edge(cells.fromJ),
+        maxz: edge(cells.toJ + 1),
+        height: RAIL_HEIGHT,
+      }
     })
+    const townKeys = new Set(townRects.flatMap(rectCells))
     const heights = roadHeights(
       worldKey,
       roads,
-      // A crossing and the cells on both sides of it are level with the line.
-      new Map(
-        CROSSING_COLUMNS.flatMap((i) =>
-          [-1, 0, 1].map((offset) => [cellKey(i, row + offset), RAIL_HEIGHT]),
+      new Map([
+        ...roads
+          .map((road) => cellKey(road.i, road.j))
+          .filter((key) => townKeys.has(key))
+          .map((key) => [key, RAIL_HEIGHT] as const),
+        // A crossing and the cells on both sides of it are level with the line.
+        ...CROSSING_COLUMNS.flatMap((i) =>
+          [-1, 0, 1].map(
+            (offset) => [cellKey(i, row + offset), RAIL_HEIGHT] as const,
+          ),
         ),
-      ),
+      ]),
     )
 
-    const lotStream = detail('lots')
     const taken = new Set<number>(reserved)
     for (let i = 0; i < GRID_SIZE; i++) taken.add(cellKey(i, row))
     const roadCells = new Set(heights.keys())
@@ -320,50 +313,29 @@ export class ScenarioGenerator {
       return cells.map(cellPoint)
     })
     for (const cell of reserved) taken.add(cell)
-    const lots: Lot[] = []
-    const landmarks: Lot[] = []
-    for (const district of districtCells) {
-      const local = roads.filter((road) => inDistrict(road.i, road.j, district))
-      const claim = (spec: BuildingSpec, atCentre: boolean) => {
-        const candidates = findLots(spec, local, heights, taken, row)
-        if (candidates.length === 0) return null
-        const reach = (lot: Lot) =>
-          Math.hypot(
-            lot.x - cellCentre(district.i),
-            lot.z - cellCentre(district.j),
-          )
-        const lot = atCentre
-          ? candidates.reduce((best, next) =>
-              reach(next) < reach(best) ? next : best,
-            )
-          : lotStream.pick(candidates)
-        for (const cell of lot.cells) taken.add(cell)
-        lots.push(lot)
-        return lot
-      }
-      const landmark = claim(BUILDING_SPECS[district.scenario.landmark], true)
-      if (landmark) landmarks.push(landmark)
-      const wanted = lotStream.int(...biome.buildings)
-      for (let index = 0; index < wanted; index++) {
-        claim(
-          BUILDING_SPECS[lotStream.pick([...district.scenario.buildings])],
-          false,
-        )
-      }
-    }
 
-    const pads: Pad[] = lots.map((lot) => {
-      const turned = lot.side === 'e' || lot.side === 'w'
-      const halfX = (turned ? lot.spec.depth : lot.spec.width) / 2
-      const halfZ = (turned ? lot.spec.width : lot.spec.depth) / 2
-      return {
-        minx: lot.x - halfX,
-        maxx: lot.x + halfX,
-        minz: lot.z - halfZ,
-        maxz: lot.z + halfZ,
-        height: lot.height,
-      }
+    const railSide = Math.sign(railZ) || 1
+    const atSea = (x: number, z: number) =>
+      offshore(biome, worldKey, x, z, railSide)
+    const free = (rect: Rect) =>
+      rectCells(rect).every(
+        (cell) => !taken.has(cell) && !roadCells.has(cell),
+      ) &&
+      [rect.minx, rect.maxx].every((x) =>
+        [rect.minz, rect.maxz].every((z) => atSea(x, z) < -8),
+      )
+    const town = buildTowns({
+      rng: detail('lots'),
+      biome: biome.id,
+      towns,
+      districts: districtCells,
+      height: RAIL_HEIGHT,
+      free,
     })
+    const lots = town.lots
+    const landmarks = [...town.landmarks.keys()]
+    for (const cell of townKeys) taken.add(cell)
+
     const stationLots = stations(row).map((station) => ({
       station,
       x: station.x,
@@ -380,7 +352,7 @@ export class ScenarioGenerator {
       height: RAIL_HEIGHT,
     })
     const terrain = createTerrain(worldKey, roads, heights, [
-      ...pads,
+      ...townRects,
       ...stationLots.map((at) =>
         flat(at.x, at.z, station.width, station.depth),
       ),
@@ -416,6 +388,7 @@ export class ScenarioGenerator {
       return id
     }
 
+    const windows: Decor[] = []
     const openStream = detail('doors')
     const conditions = detail('condition')
     const conditionStream = {
@@ -427,12 +400,12 @@ export class ScenarioGenerator {
       },
     }
     lots.forEach((lot, index) => {
-      const landmark = landmarks.includes(lots[index])
+      const landmark = town.landmarks.has(lots[index])
       const roll = openStream.chance(
         landmark ? LANDMARK_OPEN_CHANCE : BUILDING_OPEN_CHANCE,
       )
       const open = lot.spec.interior !== null && roll
-      const at = { x: lot.x, y: lot.height, z: lot.z, side: lot.side }
+      const at = { x: lot.x, y: RAIL_HEIGHT, z: lot.z, side: lot.side }
       const condition = conditionStream.pickCondition()
       const id = add(
         lot.spec.id,
@@ -445,6 +418,9 @@ export class ScenarioGenerator {
         ),
         { open, landmark, side: lot.side, condition },
       )
+      if (open && condition !== 'ruined') {
+        windows.push(...windowsOf(lot.spec, at))
+      }
       if (!open) return
       const { point } = localFrame(lot.spec, at)
       const middle = lot.spec.width / 2
@@ -491,9 +467,6 @@ export class ScenarioGenerator {
     }
 
     if (lake) carveLake(terrain, railZ)
-    const railSide = Math.sign(railZ) || 1
-    const atSea = (x: number, z: number) =>
-      offshore(biome, worldKey, x, z, railSide)
     if (biome.sea !== 'none') {
       // Roads and the line stay on causeways above the water.
       const dry = new Set<number>()
@@ -538,7 +511,7 @@ export class ScenarioGenerator {
     const spawn = { x: spawnRoad.x, z: spawnRoad.z }
 
     const propStream = detail('props')
-    const addProp = (kind: string, x: number, z: number) => {
+    const addProp = (kind: string, x: number, z: number, yaw = 0) => {
       const [width, height, depth] = PROP_SIZES[kind]
       const y = terrain.heightAt(x, z)
       add(
@@ -557,8 +530,8 @@ export class ScenarioGenerator {
           }),
         ],
         kind === 'wreck'
-          ? { condition: propStream.chance(0.5) ? 'burnt' : 'intact' }
-          : {},
+          ? { condition: propStream.chance(0.5) ? 'burnt' : 'intact', yaw }
+          : { yaw },
       )
     }
     for (let j = 0; j < GRID_SIZE; j++) {
@@ -566,35 +539,24 @@ export class ScenarioGenerator {
         const key = cellKey(i, j)
         if (heights.has(key) || taken.has(key)) continue
         if (atSea(cellCentre(i), cellCentre(j)) > -6) continue
-        const district = districtCells.find(
-          (at) =>
-            Math.hypot(i - at.i, j - at.j) <= DISTRICT_RADIUS &&
-            inDistrict(i, j, at),
-        )
         const forest =
-          !district &&
           noise(`${worldKey}:forest`, cellCentre(i), cellCentre(j), 96) <
-            biome.wooded
-        const chance = district
-          ? PROP_CHANCE
-          : forest
-            ? biome.forest
-            : MEADOW_CHANCE
-        if (!propStream.chance(chance)) continue
+          biome.wooded
+        if (!propStream.chance(forest ? biome.forest : MEADOW_CHANCE)) continue
         addProp(
-          district
-            ? propStream
-                .pick([...district.scenario.props])
-                .replace('tree', biome.tree)
-            : forest
-              ? biome.tree
-              : 'rock',
+          forest ? biome.tree : 'rock',
           cellCentre(i) + propStream.range(-1, 1),
           cellCentre(j) + propStream.range(-1, 1),
         )
       }
     }
+    for (const { kind, x, z, yaw } of town.fixtures) {
+      if (atSea(x, z) > -6) continue
+      if (Math.hypot(x - spawn.x, z - spawn.z) < 8) continue
+      addProp(kind === 'tree' ? biome.tree : kind, x, z, yaw)
+    }
     for (const road of roads) {
+      if (townKeys.has(cellKey(road.i, road.j))) continue
       if (road === spawnRoad || Math.abs(road.j - row) <= 1) continue
       if (!propStream.chance(LAMP_CHANCE)) continue
       // A corner of the cell is never on the carriageway of any piece.
@@ -640,6 +602,8 @@ export class ScenarioGenerator {
         ...trackDecor(row, (x) => railHeight(x, lake)),
         ...galleryDecor(railZ),
         ...palmCrowns(structures),
+        ...town.pavements,
+        ...windows,
       ],
     }
     return {

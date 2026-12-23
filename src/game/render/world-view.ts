@@ -39,11 +39,17 @@ const DOME_HEIGHT = HALF_EXTENT * 0.74
 const DOME_DETAIL = 29
 /** Ground chunks farther than this are lost in the fog: not drawn. */
 const DRAW_DISTANCE = 700
+/** Buildings and trees, then furniture and street clutter, end sooner. */
+const MODEL_DISTANCE = 450
+const DETAIL_DISTANCE = 120
+const DETAIL = /furniture\/|street-furniture|environment-props/
 /** Above this height the whole map is looked at, as in the overview. */
 const OVERVIEW_HEIGHT = 200
 /** Vertex spacing of the scenery past the playable map. */
 const APRON_STEP = 32
 const BURNT = new THREE.Color(0x1b1512)
+/** A tint over the model texture: darkened, still readable. */
+const BURNT_MODEL = 0x6b5d52
 
 /**
  * Geodesic force field: a subdivided icosahedron (near equal triangles), its
@@ -259,6 +265,8 @@ const DECOR_COLORS: Record<string, number> = {
   earth: 0x6b5a3c,
   lamp: 0xfff2b0,
   leaves: 0x2f7d3a,
+  window: 0x1c2b3a,
+  sidewalk: 0x9a9a96,
 }
 
 /** Dirt strips between consecutive cell centres of each path. */
@@ -336,7 +344,12 @@ function boxEntry(
 export class WorldView {
   readonly group = new THREE.Group()
   private readonly disposables: { dispose(): void }[] = []
-  private chunks: { mesh: THREE.Object3D; x: number; z: number }[] = []
+  private chunks: {
+    mesh: THREE.Object3D
+    x: number
+    z: number
+    range: number
+  }[] = []
   private readonly moving: {
     collider: Collider
     mesh: THREE.Mesh
@@ -508,8 +521,9 @@ export class WorldView {
               x: item.x,
               z: item.z,
               matrix: placement(model, item),
-              color: new THREE.Color(item.burnt ? BURNT : 0xffffff),
+              color: new THREE.Color(item.burnt ? BURNT_MODEL : 0xffffff),
             })),
+            DETAIL.test(id) ? DETAIL_DISTANCE : MODEL_DISTANCE,
           )
         },
         // The placeholders stay: the map remains playable without the model.
@@ -649,10 +663,10 @@ export class WorldView {
    */
   update(viewer?: { x: number; y: number; z: number }): void {
     if (viewer) {
-      for (const { mesh, x, z } of this.chunks) {
+      for (const { mesh, x, z, range } of this.chunks) {
         mesh.visible =
           viewer.y > OVERVIEW_HEIGHT ||
-          Math.hypot(x - viewer.x, z - viewer.z) < DRAW_DISTANCE
+          Math.hypot(x - viewer.x, z - viewer.z) < range
       }
     }
     for (const { collider, mesh, start, lift } of this.moving) {
@@ -689,6 +703,7 @@ export class WorldView {
       matrix: THREE.Matrix4
       color: THREE.Color
     }[],
+    range = DRAW_DISTANCE,
   ): THREE.InstancedMesh[] {
     const byChunk = new Map<string, (typeof entries)[number][]>()
     for (const entry of entries) {
@@ -707,7 +722,7 @@ export class WorldView {
       this.track(mesh)
       this.group.add(mesh)
       const [i, j] = key.split(':').map(Number)
-      this.chunked(mesh, i * CHUNK, j * CHUNK)
+      this.chunked(mesh, i * CHUNK, j * CHUNK, range)
       return mesh
     })
   }
@@ -730,8 +745,13 @@ export class WorldView {
   }
 
   /** Register what lies in the chunk starting at `(x, z)`. */
-  private chunked(mesh: THREE.Object3D, x: number, z: number) {
-    this.chunks.push({ mesh, x: x + CHUNK / 2, z: z + CHUNK / 2 })
+  private chunked(
+    mesh: THREE.Object3D,
+    x: number,
+    z: number,
+    range = DRAW_DISTANCE,
+  ) {
+    this.chunks.push({ mesh, x: x + CHUNK / 2, z: z + CHUNK / 2, range })
   }
 
   private track<T extends { dispose(): void }>(resource: T): T {

@@ -28,8 +28,6 @@ export const cellCentre = (index: number) =>
 
 export const cellKey = (i: number, j: number) => j * GRID_SIZE + i
 
-const inRange = (value: number) => value >= 1 && value <= GRID_SIZE - 2
-
 function shapeOf(links: number): RoadShape {
   const count = SIDES.filter((side) => links & ROAD_LINKS[side]).length
   if (count === 4) return 'cross'
@@ -38,22 +36,25 @@ function shapeOf(links: number): RoadShape {
   return links === 5 || links === 10 ? 'straight' : 'corner'
 }
 
-/** Cells around a district centre that its streets and lots may use. */
-export const DISTRICT_RADIUS = 15
-
 export interface DistrictCell {
   i: number
   j: number
 }
 
-export const inDistrict = (i: number, j: number, district: DistrictCell) =>
-  Math.abs(i - district.i) <= DISTRICT_RADIUS &&
-  Math.abs(j - district.j) <= DISTRICT_RADIUS
+/** A town street grid, in cells. */
+export interface StreetGrid {
+  fromI: number
+  toI: number
+  fromJ: number
+  toJ: number
+  stepI: number
+  stepJ: number
+}
 
 /**
  * Carve a connected road network: one bending main road from the west edge to
- * the east edge, an avenue from it to every district, then side streets grown
- * around each district. Every road starts on an existing road cell, so the
+ * the east edge, an avenue from it to every district, then the street grid of
+ * every town. Every road starts on an existing road cell, so the
  * network is connected by construction.
  *
  * With a `rail` option, the network keeps off the rows along the line and only
@@ -65,12 +66,9 @@ export function createRoads(
   rail?: {
     row: number
     crossings: readonly number[]
-    blocked: ReadonlySet<number>
   },
+  grids: readonly StreetGrid[] = [],
 ): RoadPiece[] {
-  const beside = (j: number) => rail && Math.abs(j - rail.row) === 1
-  const crossable = (i: number) =>
-    rail !== undefined && rail.crossings.includes(i)
   const links = new Map<number, number>()
 
   const join = (i: number, j: number, side: Side) => {
@@ -118,58 +116,13 @@ export function createRoads(
     for (const column of rail.crossings) avenue(column, beyond)
   }
 
-  const grow = (start: number, side: Side, length: number) => {
-    let ci = start % GRID_SIZE
-    let cj = Math.floor(start / GRID_SIZE)
-    const [di, dj] = STEPS[side]
-    for (let step = 0; step < length; step++) {
-      const ni = ci + di
-      const nj = cj + dj
-      if (!inRange(ni) || !inRange(nj)) return
-      if (rail) {
-        const vertical = di === 0
-        if (rail.blocked.has(cellKey(ni, nj))) return
-        if (beside(nj) && !(vertical && crossable(ni))) return
-        if (nj === rail.row) {
-          // Cross in one go: the line never carries a junction or a corner.
-          if (!vertical || !crossable(ni)) return
-          join(ci, cj, side)
-          join(ni, nj, side)
-          cj = nj + dj
-          continue
-        }
-      }
-      if (links.has(cellKey(ni, nj))) {
-        join(ci, cj, side)
-        return
-      }
-      // Never run alongside another street: that would merge into a slab.
-      const crowded = SIDES.some((other) => {
-        const oi = ni + STEPS[other][0]
-        const oj = nj + STEPS[other][1]
-        return (oi !== ci || oj !== cj) && links.has(cellKey(oi, oj))
-      })
-      if (crowded) return
-      join(ci, cj, side)
-      ci = ni
-      cj = nj
+  // Town grids: every street from one corner to the other.
+  for (const grid of grids) {
+    for (let jj = grid.fromJ; jj <= grid.toJ; jj += grid.stepJ) {
+      for (let ii = grid.fromI; ii < grid.toI; ii++) join(ii, jj, 'e')
     }
-  }
-
-  for (const district of districts) {
-    const streets = rng.int(16, 24)
-    for (let street = 0; street < streets; street++) {
-      const start = rng.pick(
-        [...links.keys()].filter((key) => {
-          const row = Math.floor(key / GRID_SIZE)
-          return row !== rail?.row && inDistrict(key % GRID_SIZE, row, district)
-        }),
-      )
-      const horizontal = (links.get(start)! & 10) !== 0
-      const side: Side = horizontal
-        ? rng.pick<Side>(['n', 's'])
-        : rng.pick<Side>(['e', 'w'])
-      grow(start, side, rng.int(3, 11))
+    for (let ii = grid.fromI; ii <= grid.toI; ii += grid.stepI) {
+      for (let jj = grid.fromJ; jj < grid.toJ; jj++) join(ii, jj, 's')
     }
   }
 

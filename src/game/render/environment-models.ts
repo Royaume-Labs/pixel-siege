@@ -17,6 +17,7 @@ const WORKS = '03-buildings-industrial-military/'
 const PROPS = '17-environment-props/'
 const WRECKS = '36-vehicle-wrecks-abandoned/'
 const FURNITURE = '13-furniture/'
+const STREET = '12-street-furniture-signage/'
 
 const list = (folder: string, ...slugs: string[]) =>
   slugs.map((slug) => folder + slug)
@@ -50,6 +51,13 @@ const PROP_MODELS: Record<string, string[]> = {
   container: ['14-industrial-equipment/shipping-container'],
   wreck: list(WRECKS, 'abandoned-rusted-sedan', 'abandoned-stripped-pickup'),
   lamp: ['12-street-furniture-signage/streetlight'],
+  bush: list(CITY, 'leafy-bush', 'dense-bush', 'flowering-bush'),
+  car: list('10-vehicles-civilian/', 'sedan', 'hatchback', 'suv', 'taxi'),
+  bench: [`${STREET}public-bench`],
+  bin: list(STREET, 'litter-bin', 'recycling-bin'),
+  hydrant: [`${STREET}fire-hydrant`],
+  mailbox: [`${STREET}mailbox`],
+  'bus-shelter': [`${STREET}bus-shelter`],
 }
 const BURNT_WRECKS = list(
   WRECKS,
@@ -71,6 +79,27 @@ const BUILDING_MODELS: Record<string, string[]> = {
   'water-tower': [`${WORKS}water-tower`],
   factory: [`${WORKS}factory-hall`],
   bunker: [`${WORKS}concrete-command-bunker`],
+  tower: [`${HOUSES}high-rise-apartment-tower`],
+  'office-building': [`${HOUSES}office-building`],
+  'office-tower': [`${HOUSES}office-tower`],
+  bank: [`${HOUSES}bank-building`],
+  hotel: [`${HOUSES}hotel-building`],
+  'corner-shop': [`${HOUSES}corner-shop`],
+  bakery: [`${HOUSES}bakery`],
+  cafe: [`${HOUSES}cafe-building`],
+  restaurant: [`${HOUSES}restaurant-building`],
+  bar: [`${HOUSES}bar-building`],
+  cinema: [`${HOUSES}cinema`],
+  library: [`${HOUSES}library`],
+  'post-office': [`${HOUSES}post-office`],
+  'two-storey-house': [`${HOUSES}two-storey-house`],
+  townhouse: [`${HOUSES}terraced-townhouse`],
+  'semi-house': [`${HOUSES}semi-detached-house`],
+  farmhouse: [`${HOUSES}country-farmhouse`],
+  barn: [`${HOUSES}wooden-barn`],
+  cabin: [`${HOUSES}holiday-cabin`],
+  church: [`${HOUSES}church`],
+  'repair-garage': [`${HOUSES}repair-garage`],
 }
 
 /** Furniture model of an enterable building, by the height of its box. */
@@ -85,6 +114,11 @@ const FURNITURE_MODELS: readonly {
     medical: [`${FURNITURE}medical-bed`],
   },
   { height: 0.8, models: list(FURNITURE, 'wooden-table', 'office-desk') },
+  { height: 0.9, models: [`${FURNITURE}kitchen-counter`] },
+  { height: 0.95, models: list(FURNITURE, 'sofa', 'leather-sofa') },
+  { height: 1.05, models: list(FURNITURE, 'wooden-chair', 'office-chair') },
+  { height: 1.75, models: [`${FURNITURE}fridge`] },
+  { height: 2.05, models: list(FURNITURE, 'wardrobe', 'metal-locker') },
   { height: 1.9, models: list(FURNITURE, 'shelf-unit', 'bookshelf') },
   { height: 1.2, models: [`${PROPS}wooden-crate`] },
 ]
@@ -99,6 +133,15 @@ const YAW: Record<Side, number> = {
 }
 /** Props kept at the size they were modelled; the rest is fitted to its box. */
 const NATURAL = new Set(['tree', 'palm', 'lamp'])
+/** Natural size too, turned along the street; the value fixes the model axis. */
+const ALIGNED: Record<string, number> = {
+  car: Math.PI / 2,
+  bench: 0,
+  bin: 0,
+  hydrant: 0,
+  mailbox: 0,
+  'bus-shelter': 0,
+}
 
 export interface Placed {
   /** `<category>/<slug>` of the environment manifest. */
@@ -166,14 +209,18 @@ export function planModels(
           : PROP_MODELS[definitionId]
     if (props) {
       const model = pick(props, id)
-      if (trees || NATURAL.has(definitionId)) {
+      const aligned = ALIGNED[definitionId]
+      if (trees || NATURAL.has(definitionId) || aligned !== undefined) {
         const [c] = colliders
         placed.push({
           model,
           x: (c.minx + c.maxx) / 2,
           y: c.miny,
           z: (c.minz + c.maxz) / 2,
-          yaw: ((hashSeed(id) % 360) * Math.PI) / 180,
+          yaw:
+            aligned === undefined
+              ? ((hashSeed(id) % 360) * Math.PI) / 180
+              : aligned + Number(metadata.yaw ?? 0),
           size: null,
           burnt,
           colliders,
@@ -190,7 +237,7 @@ export function planModels(
       colliders.forEach((c, index) => {
         if (c.kind !== 'furniture') return
         const piece = FURNITURE_MODELS.find(
-          (entry) => Math.abs(c.maxy - c.miny - entry.height) < 0.05,
+          (entry) => Math.abs(c.maxy - c.miny - entry.height) < 0.02,
         )
         if (!piece) return
         const models =

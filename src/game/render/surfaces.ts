@@ -49,7 +49,8 @@ export const GROUNDS: Record<
 
 /** Texture of a box by collider or decor kind; others keep a flat colour. */
 export const BOXES: Record<string, string> = {
-  wall: `${MASONRY}painted-brick`,
+  wall: `${MASONRY}wall-render`,
+  sidewalk: `${ROADS}concrete-sidewalk`,
   'wall-burnt': `${MASONRY}burnt-concrete`,
   'wall-ruined': `${MASONRY}destroyed-brick`,
   roof: `${METAL}corrugated-sheet`,
