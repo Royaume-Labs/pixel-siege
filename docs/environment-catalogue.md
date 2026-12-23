@@ -57,7 +57,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
-| 23. HOSPITAL & MEDICAL                          | 58   | 80    | 72.5%    |
+| 23. HOSPITAL & MEDICAL                          | 62   | 80    | 77.5%    |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
@@ -2069,16 +2069,16 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Hospital signboard — `23-hospital-medical/hospital-signboard.glb` — wayfinding sign
 - [x] Hospital waiting room shell — `23-hospital-medical/hospital-waiting-room-shell.glb` — patient lounge
 - [x] Hospital cafeteria shell — `23-hospital-medical/hospital-cafeteria-shell.glb` — canteen
-- [ ] Hospital chapel shell — `23-hospital-medical/hospital-chapel-shell.glb` — small chapel
+- [x] Hospital chapel shell — `23-hospital-medical/hospital-chapel-shell.glb` — small chapel
 
 ### Pharmacy and laboratory
 
-- [ ] Hospital pharmacy window — `23-hospital-medical/hospital-pharmacy-window.glb` — hatch
-- [ ] Hospital lab shell — `23-hospital-medical/hospital-lab-shell.glb` — blood lab
+- [x] Hospital pharmacy window — `23-hospital-medical/hospital-pharmacy-window.glb` — hatch
+- [x] Hospital lab shell — `23-hospital-medical/hospital-lab-shell.glb` — blood lab
 
 ### Blood bank
 
-- [ ] Blood bank fridge — `23-hospital-medical/blood-bank-fridge.glb` — blood storage
+- [x] Blood bank fridge — `23-hospital-medical/blood-bank-fridge.glb` — blood storage
 - [ ] Blood donation chair — `23-hospital-medical/blood-donation-chair.glb` — donor chair
 - [ ] Blood donation bed — `23-hospital-medical/blood-donation-bed.glb` — donation bed
 

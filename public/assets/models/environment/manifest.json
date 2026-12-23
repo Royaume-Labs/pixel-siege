@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1654,
+  "completed": 1658,
   "categories": [
     {
       "code": "01",
@@ -148,7 +148,7 @@
       "code": "23",
       "name": "HOSPITAL & MEDICAL",
       "directory": "23-hospital-medical",
-      "done": 58,
+      "done": 62,
       "total": 80
     },
     {
@@ -20064,7 +20064,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Hospital grounds and support areas",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-chapel-shell.glb",
       "source": "23-hospital-medical/sources/hospital-chapel-shell.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-chapel-shell.png",
@@ -20076,7 +20076,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Pharmacy and laboratory",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-pharmacy-window.glb",
       "source": "23-hospital-medical/sources/hospital-pharmacy-window.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-pharmacy-window.png",
@@ -20088,7 +20088,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Pharmacy and laboratory",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-lab-shell.glb",
       "source": "23-hospital-medical/sources/hospital-lab-shell.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-lab-shell.png",
@@ -20100,7 +20100,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Blood bank",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/blood-bank-fridge.glb",
       "source": "23-hospital-medical/sources/blood-bank-fridge.bbmodel",
       "preview": "previews/23-hospital-medical/blood-bank-fridge.png",
