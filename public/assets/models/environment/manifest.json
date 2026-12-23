@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2674,
+  "completed": 2678,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 70,
+      "done": 74,
       "total": 112
     },
     {
@@ -32352,7 +32352,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Front yards and suburban streets",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/suburban-fence-white.glb",
       "source": "34-urban-life-gta-style-locations/sources/suburban-fence-white.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/suburban-fence-white.png",
@@ -32364,7 +32364,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Front yards and suburban streets",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/suburban-hedge.glb",
       "source": "34-urban-life-gta-style-locations/sources/suburban-hedge.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/suburban-hedge.png",
@@ -32376,7 +32376,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Front yards and suburban streets",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/suburban-lawn-tile.glb",
       "source": "34-urban-life-gta-style-locations/sources/suburban-lawn-tile.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/suburban-lawn-tile.png",
@@ -32388,7 +32388,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Front yards and suburban streets",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/suburban-sidewalk-tile.glb",
       "source": "34-urban-life-gta-style-locations/sources/suburban-sidewalk-tile.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/suburban-sidewalk-tile.png",
