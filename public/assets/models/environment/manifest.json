@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2206,
+  "completed": 2210,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 118,
+      "done": 122,
       "total": 125
     },
     {
@@ -26736,7 +26736,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Ski resort",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/ski-hut.glb",
       "source": "28-transport-hubs/sources/ski-hut.bbmodel",
       "preview": "previews/28-transport-hubs/ski-hut.png",
@@ -26748,7 +26748,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Ski resort",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/ski-rental-rack.glb",
       "source": "28-transport-hubs/sources/ski-rental-rack.bbmodel",
       "preview": "previews/28-transport-hubs/ski-rental-rack.png",
@@ -26760,7 +26760,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Ski resort",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/ski-slope-marker.glb",
       "source": "28-transport-hubs/sources/ski-slope-marker.bbmodel",
       "preview": "previews/28-transport-hubs/ski-slope-marker.png",
@@ -26772,7 +26772,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Ski resort",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/snow-cannon.glb",
       "source": "28-transport-hubs/sources/snow-cannon.bbmodel",
       "preview": "previews/28-transport-hubs/snow-cannon.png",

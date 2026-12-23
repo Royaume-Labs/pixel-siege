@@ -62,7 +62,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
-| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 118  | 125   | 94.4%    |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 122  | 125   | 97.6%    |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
@@ -2911,10 +2911,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Ski lift chair — `28-transport-hubs/ski-lift-chair.glb` — chairlift seat
 - [x] Ski lift pylon — `28-transport-hubs/ski-lift-pylon.glb` — lift tower
 - [x] Ski lift base station — `28-transport-hubs/ski-lift-base-station.glb` — loading area
-- [ ] Ski hut — `28-transport-hubs/ski-hut.glb` — mountain hut
-- [ ] Ski rental rack — `28-transport-hubs/ski-rental-rack.glb` — ski rack (no weapons)
-- [ ] Ski slope marker — `28-transport-hubs/ski-slope-marker.glb` — slope pole
-- [ ] Snow cannon — `28-transport-hubs/snow-cannon.glb` — snow machine
+- [x] Ski hut — `28-transport-hubs/ski-hut.glb` — mountain hut
+- [x] Ski rental rack — `28-transport-hubs/ski-rental-rack.glb` — ski rack (no weapons)
+- [x] Ski slope marker — `28-transport-hubs/ski-slope-marker.glb` — slope pole
+- [x] Snow cannon — `28-transport-hubs/snow-cannon.glb` — snow machine
 
 ### Ice rink
 
