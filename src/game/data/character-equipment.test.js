@@ -4,6 +4,8 @@ import {
   getCharacterEquipment,
   getEquippedEquipment,
   validateEquipmentLoadout,
+  toggleEquipment,
+  validateEquipmentList,
 } from './character-equipment.js'
 import { CHARACTER_SLOTS, getCharacterSlot } from './character-slots.js'
 
@@ -535,5 +537,21 @@ describe('character equipment catalogue', () => {
     ).toEqual([
       'equipment "beanie" conflicts with equipped equipment "gas-mask"',
     ])
+  })
+})
+
+describe('toggleEquipment', () => {
+  it('puts an item on and takes it off', () => {
+    expect(toggleEquipment([], 'balaclava')).toEqual(['balaclava'])
+    expect(toggleEquipment(['balaclava'], 'balaclava')).toEqual([])
+  })
+
+  it('keeps every reachable loadout valid', () => {
+    let worn = []
+    for (const { id } of CHARACTER_EQUIPMENT) {
+      worn = toggleEquipment(worn, id)
+      expect(validateEquipmentList(worn)).toEqual([])
+      expect(worn).toContain(id)
+    }
   })
 })

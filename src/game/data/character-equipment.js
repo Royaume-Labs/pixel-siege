@@ -1,6 +1,7 @@
 import { deepFreeze } from '../../shared/utils/deep-freeze.js'
 import {
   CHARACTER_SLOT_IDS,
+  getCharacterSlot,
   validateCharacterLoadout,
 } from './character-slots.js'
 import {
@@ -333,6 +334,32 @@ export function validateEquipmentList(equipmentIds) {
     ;(loadout[slot] ??= []).push(id)
   }
   return validateEquipmentLoadout(loadout)
+}
+
+/**
+ * Put an item on, or take it off when it is already worn. Items that cannot be
+ * worn with it come off, then the oldest ones of a slot that is full.
+ *
+ * @param {readonly string[]} equipmentIds Items worn, in the order put on.
+ * @param {string} equipmentId
+ * @returns {string[]}
+ */
+export function toggleEquipment(equipmentIds, equipmentId) {
+  if (equipmentIds.includes(equipmentId)) {
+    return equipmentIds.filter((id) => id !== equipmentId)
+  }
+  const item = getCharacterEquipment(equipmentId)
+  const worn = equipmentIds.filter(
+    (id) =>
+      !item.conflictsWith.includes(id) &&
+      !getCharacterEquipment(id).conflictsWith.includes(equipmentId),
+  )
+  const sameSlot = worn.filter(
+    (id) => getCharacterEquipment(id).slot === item.slot,
+  )
+  const excess = sameSlot.length + 1 - getCharacterSlot(item.slot).capacity
+  const dropped = sameSlot.slice(0, Math.max(0, excess))
+  return [...worn.filter((id) => !dropped.includes(id)), equipmentId]
 }
 
 /**

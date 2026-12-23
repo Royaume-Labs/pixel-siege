@@ -12,6 +12,12 @@ import { DEFAULT_HAIR_DYE, HAIR_DYES } from '../data/hair-dyes.js'
  */
 export const ASSET_IDS = Object.freeze({
   ...Object.fromEntries(CHARACTER_EQUIPMENT.map((e) => [e.assetId, e.assetId])),
+  ...Object.fromEntries(
+    CHARACTER_EQUIPMENT.filter((e) => e.femaleModel).map((e) => [
+      `${e.assetId}_FEMALE`,
+      `${e.assetId}_FEMALE`,
+    ]),
+  ),
   PLAYER_MODEL: 'PLAYER_MODEL',
   CHARACTER_BASE: 'CHARACTER_BASE',
   CHARACTER_BASE_FEMALE: 'CHARACTER_BASE_FEMALE',
@@ -137,6 +143,12 @@ const HAIR_DYE_PATHS = Object.entries(HAIR_DYE_TEXTURES).flatMap(
  */
 export const ASSET_PATHS = Object.freeze({
   ...Object.fromEntries(CHARACTER_EQUIPMENT.map((e) => [e.assetId, e.model])),
+  ...Object.fromEntries(
+    CHARACTER_EQUIPMENT.filter((e) => e.femaleModel).map((e) => [
+      `${e.assetId}_FEMALE`,
+      e.femaleModel,
+    ]),
+  ),
   [ASSET_IDS.CHARACTER_BASE]: 'models/character/character-base.glb',
   [ASSET_IDS.CHARACTER_BASE_FEMALE]:
     'models/character/character-base-female.glb',

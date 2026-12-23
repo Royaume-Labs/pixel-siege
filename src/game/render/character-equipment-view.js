@@ -97,13 +97,15 @@ export class RigEquipment {
  *
  * @param {{ create: Function }} modelFactory
  * @param {readonly string[]} ids
+ * @param {string} [body] Id of the body the items are fitted to.
  */
-export function createEquipmentInstances(modelFactory, ids) {
+export function createEquipmentInstances(modelFactory, ids, body) {
   return Promise.all(
-    ids.map((id) =>
-      modelFactory.create(ASSET_IDS[getCharacterEquipment(id).assetId], {
-        castShadow: true,
-      }),
-    ),
+    ids.map((id) => {
+      const { assetId, femaleModel } = getCharacterEquipment(id)
+      const fit =
+        body === 'female' && femaleModel ? `${assetId}_FEMALE` : assetId
+      return modelFactory.create(ASSET_IDS[fit], { castShadow: true })
+    }),
   )
 }

@@ -184,3 +184,35 @@
     animation: none;
   }
 }
+
+.wardrobe__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(8 * var(--ui-unit));
+  margin-top: calc(12 * var(--ui-unit));
+}
+
+.wardrobe__items {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(calc(130 * var(--ui-unit)), 1fr)
+  );
+  gap: calc(8 * var(--ui-unit));
+  max-height: calc(220 * var(--ui-unit));
+  margin-top: calc(12 * var(--ui-unit));
+  overflow-y: auto;
+}
+
+.wardrobe__item img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.wardrobe__item[aria-pressed='true'],
+.wardrobe__row [aria-pressed='true'] {
+  border-color: var(--color-hud-yellow);
+  color: var(--color-hud-yellow);
+}

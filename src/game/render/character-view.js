@@ -403,7 +403,9 @@ export class PlayerCharacterView {
     await this.load()
     const rigs = [this.firstPerson, this.thirdPerson]
     const instances = await Promise.all(
-      rigs.map(() => createEquipmentInstances(this.modelFactory, ids)),
+      rigs.map(() =>
+        createEquipmentInstances(this.modelFactory, ids, this.body),
+      ),
     )
     if (this.disposed || request !== this.equipmentRequest) {
       for (const instance of instances.flat()) instance.dispose()

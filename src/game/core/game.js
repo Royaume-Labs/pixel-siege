@@ -641,6 +641,7 @@ export class Game {
     if (this.modelFactory && this.sceneManager) {
       const view = new PlayerCharacterView({
         modelFactory: this.modelFactory,
+        body: this.player.body,
         modelId: CHARACTER_BODY_MODELS[this.player.body],
         assetManager: this.assetManager,
         hairTextureId: HAIR_DYE_TEXTURES[this.player.body][this.player.hairDye],
@@ -911,7 +912,7 @@ export class Game {
   }
 
   #dressCharacter() {
-    if (!this.characterView || this.equipment.length === 0) return
+    if (!this.characterView) return
     this.characterView.setEquipment?.(this.equipment).catch((error) => {
       this.characterLoadError = error
     })
