@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2826,
+  "completed": 2830,
   "categories": [
     {
       "code": "01",
@@ -239,7 +239,7 @@
       "code": "36",
       "name": "VEHICLE WRECKS & ABANDONED ZONES",
       "directory": "36-vehicle-wrecks-abandoned",
-      "done": 18,
+      "done": 22,
       "total": 37
     },
     {
@@ -34176,7 +34176,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Exploded wrecks",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/exploded-military-truck-wreck.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/exploded-military-truck-wreck.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/exploded-military-truck-wreck.png",
@@ -34188,7 +34188,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Exploded wrecks",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/flipped-exploded-car.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/flipped-exploded-car.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/flipped-exploded-car.png",
@@ -34200,7 +34200,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Scattered vehicle parts",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/torn-off-car-door.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/torn-off-car-door.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/torn-off-car-door.png",
@@ -34212,7 +34212,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Scattered vehicle parts",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/torn-off-car-hood.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/torn-off-car-hood.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/torn-off-car-hood.png",

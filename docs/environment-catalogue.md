@@ -70,7 +70,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 92   | 92    | 100.0%   |
-| 36. VEHICLE WRECKS & ABANDONED ZONES            | 18   | 37    | 48.6%    |
+| 36. VEHICLE WRECKS & ABANDONED ZONES            | 22   | 37    | 59.5%    |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
 
@@ -3916,13 +3916,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Exploded SUV shell — `36-vehicle-wrecks-abandoned/exploded-suv-shell.glb` — blown-apart off-road car for combat zones
 - [x] Exploded truck cab — `36-vehicle-wrecks-abandoned/exploded-truck-cab.glb` — split truck cab after a direct hit
 - [x] Exploded tanker wreck — `36-vehicle-wrecks-abandoned/exploded-tanker-wreck.glb` — ruptured fuel tanker for large blast sites
-- [ ] Exploded military truck wreck — `36-vehicle-wrecks-abandoned/exploded-military-truck-wreck.glb` — army transport destroyed by a mine
-- [ ] Flipped exploded car — `36-vehicle-wrecks-abandoned/flipped-exploded-car.glb` — car thrown on its roof by an explosion
+- [x] Exploded military truck wreck — `36-vehicle-wrecks-abandoned/exploded-military-truck-wreck.glb` — army transport destroyed by a mine
+- [x] Flipped exploded car — `36-vehicle-wrecks-abandoned/flipped-exploded-car.glb` — car thrown on its roof by an explosion
 
 ### Scattered vehicle parts
 
-- [ ] Torn-off car door — `36-vehicle-wrecks-abandoned/torn-off-car-door.glb` — loose door lying on the road
-- [ ] Torn-off car hood — `36-vehicle-wrecks-abandoned/torn-off-car-hood.glb` — bent hood thrown clear of a wreck
+- [x] Torn-off car door — `36-vehicle-wrecks-abandoned/torn-off-car-door.glb` — loose door lying on the road
+- [x] Torn-off car hood — `36-vehicle-wrecks-abandoned/torn-off-car-hood.glb` — bent hood thrown clear of a wreck
 - [ ] Torn-off bumper — `36-vehicle-wrecks-abandoned/torn-off-bumper.glb` — broken bumper on the asphalt
 - [ ] Detached vehicle wheel — `36-vehicle-wrecks-abandoned/detached-vehicle-wheel.glb` — single wheel lying near a wreck
 - [ ] Burnt tyre remains — `36-vehicle-wrecks-abandoned/burnt-tyre-remains.glb` — charred tyre with exposed wire
