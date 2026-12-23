@@ -117,7 +117,7 @@
       "source": "public/assets/models/weapons/sources/assault-rifle.bbmodel",
       "textures": "public/assets/textures/weapons/assault-rifle/assault-rifle.png",
       "preview": "public/assets/models/weapons/previews/assault-rifle.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -134,7 +134,7 @@
       "source": "public/assets/models/weapons/sources/heavy-assault-rifle.bbmodel",
       "textures": "public/assets/textures/weapons/heavy-assault-rifle/heavy-assault-rifle.png",
       "preview": "public/assets/models/weapons/previews/heavy-assault-rifle.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -151,7 +151,7 @@
       "source": "public/assets/models/weapons/sources/burst-rifle.bbmodel",
       "textures": "public/assets/textures/weapons/burst-rifle/burst-rifle.png",
       "preview": "public/assets/models/weapons/previews/burst-rifle.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -168,7 +168,7 @@
       "source": "public/assets/models/weapons/sources/battle-rifle.bbmodel",
       "textures": "public/assets/textures/weapons/battle-rifle/battle-rifle.png",
       "preview": "public/assets/models/weapons/previews/battle-rifle.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -185,7 +185,7 @@
       "source": "public/assets/models/weapons/sources/tactical-carbine.bbmodel",
       "textures": "public/assets/textures/weapons/tactical-carbine/tactical-carbine.png",
       "preview": "public/assets/models/weapons/previews/tactical-carbine.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -202,7 +202,7 @@
       "source": "public/assets/models/weapons/sources/compact-machine-gun.bbmodel",
       "textures": "public/assets/textures/weapons/compact-machine-gun/compact-machine-gun.png",
       "preview": "public/assets/models/weapons/previews/compact-machine-gun.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -219,7 +219,7 @@
       "source": "public/assets/models/weapons/sources/high-capacity-machine-gun.bbmodel",
       "textures": "public/assets/textures/weapons/high-capacity-machine-gun/high-capacity-machine-gun.png",
       "preview": "public/assets/models/weapons/previews/high-capacity-machine-gun.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -236,7 +236,7 @@
       "source": "public/assets/models/weapons/sources/suppressed-machine-gun.bbmodel",
       "textures": "public/assets/textures/weapons/suppressed-machine-gun/suppressed-machine-gun.png",
       "preview": "public/assets/models/weapons/previews/suppressed-machine-gun.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -253,7 +253,7 @@
       "source": "public/assets/models/weapons/sources/shotgun.bbmodel",
       "textures": "public/assets/textures/weapons/shotgun/shotgun.png",
       "preview": "public/assets/models/weapons/previews/shotgun.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -270,7 +270,7 @@
       "source": "public/assets/models/weapons/sources/double-barrel-shotgun.bbmodel",
       "textures": "public/assets/textures/weapons/double-barrel-shotgun/double-barrel-shotgun.png",
       "preview": "public/assets/models/weapons/previews/double-barrel-shotgun.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -287,7 +287,7 @@
       "source": "public/assets/models/weapons/sources/semi-automatic-shotgun.bbmodel",
       "textures": "public/assets/textures/weapons/semi-automatic-shotgun/semi-automatic-shotgun.png",
       "preview": "public/assets/models/weapons/previews/semi-automatic-shotgun.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -304,7 +304,7 @@
       "source": "public/assets/models/weapons/sources/automatic-shotgun.bbmodel",
       "textures": "public/assets/textures/weapons/automatic-shotgun/automatic-shotgun.png",
       "preview": "public/assets/models/weapons/previews/automatic-shotgun.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -321,7 +321,7 @@
       "source": "public/assets/models/weapons/sources/semi-automatic-sniper-rifle.bbmodel",
       "textures": "public/assets/textures/weapons/semi-automatic-sniper-rifle/semi-automatic-sniper-rifle.png",
       "preview": "public/assets/models/weapons/previews/semi-automatic-sniper-rifle.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -338,7 +338,7 @@
       "source": "public/assets/models/weapons/sources/bolt-action-rifle.bbmodel",
       "textures": "public/assets/textures/weapons/bolt-action-rifle/bolt-action-rifle.png",
       "preview": "public/assets/models/weapons/previews/bolt-action-rifle.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -355,7 +355,7 @@
       "source": "public/assets/models/weapons/sources/anti-materiel-rifle.bbmodel",
       "textures": "public/assets/textures/weapons/anti-materiel-rifle/anti-materiel-rifle.png",
       "preview": "public/assets/models/weapons/previews/anti-materiel-rifle.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -372,7 +372,7 @@
       "source": "public/assets/models/weapons/sources/heavy-sniper-rifle.bbmodel",
       "textures": "public/assets/textures/weapons/heavy-sniper-rifle/heavy-sniper-rifle.png",
       "preview": "public/assets/models/weapons/previews/heavy-sniper-rifle.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -389,7 +389,7 @@
       "source": "public/assets/models/weapons/sources/high-rate-machine-gun.bbmodel",
       "textures": "public/assets/textures/weapons/high-rate-machine-gun/high-rate-machine-gun.png",
       "preview": "public/assets/models/weapons/previews/high-rate-machine-gun.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -406,7 +406,7 @@
       "source": "public/assets/models/weapons/sources/belt-fed-machine-gun.bbmodel",
       "textures": "public/assets/textures/weapons/belt-fed-machine-gun/belt-fed-machine-gun.png",
       "preview": "public/assets/models/weapons/previews/belt-fed-machine-gun.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -423,7 +423,7 @@
       "source": "public/assets/models/weapons/sources/heavy-machine-gun.bbmodel",
       "textures": "public/assets/textures/weapons/heavy-machine-gun/heavy-machine-gun.png",
       "preview": "public/assets/models/weapons/previews/heavy-machine-gun.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -440,7 +440,7 @@
       "source": "public/assets/models/weapons/sources/pistol.bbmodel",
       "textures": "public/assets/textures/weapons/pistol/pistol.png",
       "preview": "public/assets/models/weapons/previews/pistol.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -457,7 +457,7 @@
       "source": "public/assets/models/weapons/sources/semi-automatic-pistol.bbmodel",
       "textures": "public/assets/textures/weapons/semi-automatic-pistol/semi-automatic-pistol.png",
       "preview": "public/assets/models/weapons/previews/semi-automatic-pistol.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -474,7 +474,7 @@
       "source": "public/assets/models/weapons/sources/magnum-revolver.bbmodel",
       "textures": "public/assets/textures/weapons/magnum-revolver/magnum-revolver.png",
       "preview": "public/assets/models/weapons/previews/magnum-revolver.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -491,7 +491,7 @@
       "source": "public/assets/models/weapons/sources/double-pistol.bbmodel",
       "textures": "public/assets/textures/weapons/double-pistol/double-pistol.png",
       "preview": "public/assets/models/weapons/previews/double-pistol.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -508,7 +508,7 @@
       "source": "public/assets/models/weapons/sources/compact-pistol.bbmodel",
       "textures": "public/assets/textures/weapons/compact-pistol/compact-pistol.png",
       "preview": "public/assets/models/weapons/previews/compact-pistol.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -525,7 +525,7 @@
       "source": "public/assets/models/weapons/sources/rocket-launcher.bbmodel",
       "textures": "public/assets/textures/weapons/rocket-launcher/rocket-launcher.png",
       "preview": "public/assets/models/weapons/previews/rocket-launcher.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -542,7 +542,7 @@
       "source": "public/assets/models/weapons/sources/rotary-grenade-launcher.bbmodel",
       "textures": "public/assets/textures/weapons/rotary-grenade-launcher/rotary-grenade-launcher.png",
       "preview": "public/assets/models/weapons/previews/rotary-grenade-launcher.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -559,7 +559,7 @@
       "source": "public/assets/models/weapons/sources/flamethrower.bbmodel",
       "textures": "public/assets/textures/weapons/flamethrower/flamethrower.png",
       "preview": "public/assets/models/weapons/previews/flamethrower.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -576,7 +576,7 @@
       "source": "public/assets/models/weapons/sources/energy-weapon.bbmodel",
       "textures": "public/assets/textures/weapons/energy-weapon/energy-weapon.png",
       "preview": "public/assets/models/weapons/previews/energy-weapon.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -593,7 +593,7 @@
       "source": "public/assets/models/weapons/sources/minigun.bbmodel",
       "textures": "public/assets/textures/weapons/minigun/minigun.png",
       "preview": "public/assets/models/weapons/previews/minigun.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -610,7 +610,7 @@
       "source": "public/assets/models/weapons/sources/knife.bbmodel",
       "textures": "public/assets/textures/weapons/knife/knife.png",
       "preview": "public/assets/models/weapons/previews/knife.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 9
@@ -627,7 +627,7 @@
       "source": "public/assets/models/weapons/sources/baseball-bat.bbmodel",
       "textures": "public/assets/textures/weapons/baseball-bat/baseball-bat.png",
       "preview": "public/assets/models/weapons/previews/baseball-bat.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 9
@@ -644,7 +644,7 @@
       "source": "public/assets/models/weapons/sources/explosive-grenade-launcher.bbmodel",
       "textures": "public/assets/textures/weapons/explosive-grenade-launcher/explosive-grenade-launcher.png",
       "preview": "public/assets/models/weapons/previews/explosive-grenade-launcher.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -661,7 +661,7 @@
       "source": "public/assets/models/weapons/sources/smoke-grenade.bbmodel",
       "textures": "public/assets/textures/weapons/smoke-grenade/smoke-grenade.png",
       "preview": "public/assets/models/weapons/previews/smoke-grenade.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -678,7 +678,7 @@
       "source": "public/assets/models/weapons/sources/flashbang.bbmodel",
       "textures": "public/assets/textures/weapons/flashbang/flashbang.png",
       "preview": "public/assets/models/weapons/previews/flashbang.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -695,7 +695,7 @@
       "source": "public/assets/models/weapons/sources/molotov-cocktail.bbmodel",
       "textures": "public/assets/textures/weapons/molotov-cocktail/molotov-cocktail.png",
       "preview": "public/assets/models/weapons/previews/molotov-cocktail.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -712,7 +712,7 @@
       "source": "public/assets/models/weapons/sources/sticky-bomb.bbmodel",
       "textures": "public/assets/textures/weapons/sticky-bomb/sticky-bomb.png",
       "preview": "public/assets/models/weapons/previews/sticky-bomb.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -729,7 +729,7 @@
       "source": "public/assets/models/weapons/sources/remote-explosive.bbmodel",
       "textures": "public/assets/textures/weapons/remote-explosive/remote-explosive.png",
       "preview": "public/assets/models/weapons/previews/remote-explosive.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -746,7 +746,7 @@
       "source": "public/assets/models/weapons/sources/shuriken.bbmodel",
       "textures": "public/assets/textures/weapons/shuriken/shuriken.png",
       "preview": "public/assets/models/weapons/previews/shuriken.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -763,7 +763,7 @@
       "source": "public/assets/models/weapons/sources/toilet-paper-launcher.bbmodel",
       "textures": "public/assets/textures/weapons/toilet-paper-launcher/toilet-paper-launcher.png",
       "preview": "public/assets/models/weapons/previews/toilet-paper-launcher.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 4,
         "total": 13
@@ -780,7 +780,7 @@
       "source": "public/assets/models/weapons/sources/toilet-paper-roller.bbmodel",
       "textures": "public/assets/textures/weapons/toilet-paper-roller/toilet-paper-roller.png",
       "preview": "public/assets/models/weapons/previews/toilet-paper-roller.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 13
@@ -797,7 +797,7 @@
       "source": "public/assets/models/weapons/sources/fly-swatter.bbmodel",
       "textures": "public/assets/textures/weapons/fly-swatter/fly-swatter.png",
       "preview": "public/assets/models/weapons/previews/fly-swatter.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 9
@@ -814,7 +814,7 @@
       "source": "public/assets/models/weapons/sources/plunger-launcher.bbmodel",
       "textures": "public/assets/textures/weapons/plunger-launcher/plunger-launcher.png",
       "preview": "public/assets/models/weapons/previews/plunger-launcher.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -831,7 +831,7 @@
       "source": "public/assets/models/weapons/sources/water-balloon-launcher.bbmodel",
       "textures": "public/assets/textures/weapons/water-balloon-launcher/water-balloon-launcher.png",
       "preview": "public/assets/models/weapons/previews/water-balloon-launcher.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -848,7 +848,7 @@
       "source": "public/assets/models/weapons/sources/magic-wand.bbmodel",
       "textures": "public/assets/textures/weapons/magic-wand/magic-wand.png",
       "preview": "public/assets/models/weapons/previews/magic-wand.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -865,7 +865,7 @@
       "source": "public/assets/models/weapons/sources/banana-launcher.bbmodel",
       "textures": "public/assets/textures/weapons/banana-launcher/banana-launcher.png",
       "preview": "public/assets/models/weapons/previews/banana-launcher.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -882,7 +882,7 @@
       "source": "public/assets/models/weapons/sources/drain-unclogger-cannon.bbmodel",
       "textures": "public/assets/textures/weapons/drain-unclogger-cannon/drain-unclogger-cannon.png",
       "preview": "public/assets/models/weapons/previews/drain-unclogger-cannon.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -899,7 +899,7 @@
       "source": "public/assets/models/weapons/sources/sauce-launcher.bbmodel",
       "textures": "public/assets/textures/weapons/sauce-launcher/sauce-launcher.png",
       "preview": "public/assets/models/weapons/previews/sauce-launcher.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 13
@@ -916,7 +916,7 @@
       "source": "public/assets/models/weapons/sources/ketchup-launcher.bbmodel",
       "textures": "public/assets/textures/weapons/ketchup-launcher/ketchup-launcher.png",
       "preview": "public/assets/models/weapons/previews/ketchup-launcher.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 11
@@ -933,7 +933,7 @@
       "source": "public/assets/models/weapons/sources/snowball-launcher.bbmodel",
       "textures": "public/assets/textures/weapons/snowball-launcher/snowball-launcher.png",
       "preview": "public/assets/models/weapons/previews/snowball-launcher.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -950,7 +950,7 @@
       "source": "public/assets/models/weapons/sources/confetti-cannon.bbmodel",
       "textures": "public/assets/textures/weapons/confetti-cannon/confetti-cannon.png",
       "preview": "public/assets/models/weapons/previews/confetti-cannon.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -967,7 +967,7 @@
       "source": "public/assets/models/weapons/sources/fart-cannon.bbmodel",
       "textures": "public/assets/textures/weapons/fart-cannon/fart-cannon.png",
       "preview": "public/assets/models/weapons/previews/fart-cannon.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -984,7 +984,7 @@
       "source": "public/assets/models/weapons/sources/duck-launcher.bbmodel",
       "textures": "public/assets/textures/weapons/duck-launcher/duck-launcher.png",
       "preview": "public/assets/models/weapons/previews/duck-launcher.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 14
@@ -1001,7 +1001,7 @@
       "source": "public/assets/models/weapons/sources/shrink-ray-cannon.bbmodel",
       "textures": "public/assets/textures/weapons/shrink-ray-cannon/shrink-ray-cannon.png",
       "preview": "public/assets/models/weapons/previews/shrink-ray-cannon.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -1018,7 +1018,7 @@
       "source": "public/assets/models/weapons/sources/propulsion-cannon.bbmodel",
       "textures": "public/assets/textures/weapons/propulsion-cannon/propulsion-cannon.png",
       "preview": "public/assets/models/weapons/previews/propulsion-cannon.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -1035,7 +1035,7 @@
       "source": "public/assets/models/weapons/sources/disco-ray.bbmodel",
       "textures": "public/assets/textures/weapons/disco-ray/disco-ray.png",
       "preview": "public/assets/models/weapons/previews/disco-ray.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
@@ -1052,7 +1052,7 @@
       "source": "public/assets/models/weapons/sources/bubble-gun.bbmodel",
       "textures": "public/assets/textures/weapons/bubble-gun/bubble-gun.png",
       "preview": "public/assets/models/weapons/previews/bubble-gun.png",
-      "pullRequest": "[#118](https://github.com/Steellgold/pixel-siege/pull/118) (open)",
+      "pullRequest": "[#118](https://github.com/Royaume-Labs/pixel-siege/pull/118) (open)",
       "checklist": {
         "done": 0,
         "total": 10
