@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1134,
+  "completed": 1138,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 68,
+      "done": 72,
       "total": 135
     },
     {
@@ -13824,7 +13824,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/stretch-wrapped-pallet.glb",
       "source": "14-industrial-equipment/sources/stretch-wrapped-pallet.bbmodel",
       "preview": "previews/14-industrial-equipment/stretch-wrapped-pallet.png",
@@ -13836,7 +13836,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/warehouse-shelf-unit.glb",
       "source": "14-industrial-equipment/sources/warehouse-shelf-unit.bbmodel",
       "preview": "previews/14-industrial-equipment/warehouse-shelf-unit.png",
@@ -13848,7 +13848,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/warehouse-aisle-rack.glb",
       "source": "14-industrial-equipment/sources/warehouse-aisle-rack.bbmodel",
       "preview": "previews/14-industrial-equipment/warehouse-aisle-rack.png",
@@ -13860,7 +13860,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/order-picker-lift.glb",
       "source": "14-industrial-equipment/sources/order-picker-lift.bbmodel",
       "preview": "previews/14-industrial-equipment/order-picker-lift.png",

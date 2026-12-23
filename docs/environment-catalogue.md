@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 68   | 135   | 50.4%    |
+| 14. INDUSTRIAL EQUIPMENT                        | 72   | 135   | 53.3%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1439,10 +1439,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Sawdust pile — `14-industrial-equipment/sawdust-pile.glb` — mill waste pile
 - [x] Pallet stack — `14-industrial-equipment/pallet-stack.glb` — stacked pallets
 - [x] Pallet with boxes — `14-industrial-equipment/pallet-with-boxes.glb` — wrapped boxes on a pallet
-- [ ] Stretch-wrapped pallet — `14-industrial-equipment/stretch-wrapped-pallet.glb` — shrink-wrapped goods
-- [ ] Warehouse shelf unit — `14-industrial-equipment/warehouse-shelf-unit.glb` — heavy-duty rack
-- [ ] Warehouse aisle rack — `14-industrial-equipment/warehouse-aisle-rack.glb` — tall racking
-- [ ] Order picker lift — `14-industrial-equipment/order-picker-lift.glb` — warehouse lift truck
+- [x] Stretch-wrapped pallet — `14-industrial-equipment/stretch-wrapped-pallet.glb` — shrink-wrapped goods
+- [x] Warehouse shelf unit — `14-industrial-equipment/warehouse-shelf-unit.glb` — heavy-duty rack
+- [x] Warehouse aisle rack — `14-industrial-equipment/warehouse-aisle-rack.glb` — tall racking
+- [x] Order picker lift — `14-industrial-equipment/order-picker-lift.glb` — warehouse lift truck
 - [ ] Barcode scanner station — `14-industrial-equipment/barcode-scanner-station.glb` — logistics station
 - [ ] Conveyor roller segment — `14-industrial-equipment/conveyor-roller-segment.glb` — roller track
 - [ ] Conveyor curve — `14-industrial-equipment/conveyor-curve.glb` — curved conveyor
