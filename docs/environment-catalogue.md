@@ -69,7 +69,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
-| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 46   | 92    | 50.0%    |
+| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 50   | 92    | 54.3%    |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
@@ -3820,10 +3820,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Water mill sluice — `35-industrial-military-extras/water-mill-sluice.glb` — wooden sluice gate feeding a mill wheel
 - [x] Flour mill — `35-industrial-military-extras/flour-mill.glb` — old stone flour mill building for rural towns
 - [x] Flour sack stack — `35-industrial-military-extras/flour-sack-stack.glb` — stacked flour sacks in a mill or bakery yard
-- [ ] Sugar refinery — `35-industrial-military-extras/sugar-refinery.glb` — sugar refinery block for port and industrial scenes
-- [ ] Cannery — `35-industrial-military-extras/cannery.glb` — fish cannery building for harbour industry
-- [ ] Slaughterhouse — `35-industrial-military-extras/slaughterhouse.glb` — abattoir building for industrial outskirts
-- [ ] Meat hook rail — `35-industrial-military-extras/meat-hook-rail.glb` — overhead meat hook rail for slaughterhouse interiors
+- [x] Sugar refinery — `35-industrial-military-extras/sugar-refinery.glb` — sugar refinery block for port and industrial scenes
+- [x] Cannery — `35-industrial-military-extras/cannery.glb` — fish cannery building for harbour industry
+- [x] Slaughterhouse — `35-industrial-military-extras/slaughterhouse.glb` — abattoir building for industrial outskirts
+- [x] Meat hook rail — `35-industrial-military-extras/meat-hook-rail.glb` — overhead meat hook rail for slaughterhouse interiors
 - [ ] Cold store — `35-industrial-military-extras/cold-store.glb` — cold store warehouse with insulated doors
 - [ ] Ice factory — `35-industrial-military-extras/ice-factory.glb` — ice plant building for industrial harbour scenes
 - [ ] Ice block stack — `35-industrial-military-extras/ice-block-stack.glb` — stack of ice blocks outside an ice factory

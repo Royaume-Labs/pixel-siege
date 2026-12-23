@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2762,
+  "completed": 2766,
   "categories": [
     {
       "code": "01",
@@ -232,7 +232,7 @@
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 46,
+      "done": 50,
       "total": 92
     },
     {
@@ -33408,7 +33408,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Mills and food processing",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/sugar-refinery.glb",
       "source": "35-industrial-military-extras/sources/sugar-refinery.bbmodel",
       "preview": "previews/35-industrial-military-extras/sugar-refinery.png",
@@ -33420,7 +33420,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Mills and food processing",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/cannery.glb",
       "source": "35-industrial-military-extras/sources/cannery.bbmodel",
       "preview": "previews/35-industrial-military-extras/cannery.png",
@@ -33432,7 +33432,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Mills and food processing",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/slaughterhouse.glb",
       "source": "35-industrial-military-extras/sources/slaughterhouse.bbmodel",
       "preview": "previews/35-industrial-military-extras/slaughterhouse.png",
@@ -33444,7 +33444,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Mills and food processing",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/meat-hook-rail.glb",
       "source": "35-industrial-military-extras/sources/meat-hook-rail.bbmodel",
       "preview": "previews/35-industrial-military-extras/meat-hook-rail.png",
