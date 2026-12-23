@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1822,
+  "completed": 1826,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 62,
+      "done": 66,
       "total": 104
     },
     {
@@ -22080,7 +22080,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Hardware, garden and pets",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/pet-store-aquarium.glb",
       "source": "25-retail-commercial/sources/pet-store-aquarium.bbmodel",
       "preview": "previews/25-retail-commercial/pet-store-aquarium.png",
@@ -22092,7 +22092,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Hardware, garden and pets",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/pet-store-shelf.glb",
       "source": "25-retail-commercial/sources/pet-store-shelf.bbmodel",
       "preview": "previews/25-retail-commercial/pet-store-shelf.png",
@@ -22104,7 +22104,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Jewellery and second-hand goods",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/jewellery-counter.glb",
       "source": "25-retail-commercial/sources/jewellery-counter.bbmodel",
       "preview": "previews/25-retail-commercial/jewellery-counter.png",
@@ -22116,7 +22116,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Jewellery and second-hand goods",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/jewellery-display.glb",
       "source": "25-retail-commercial/sources/jewellery-display.bbmodel",
       "preview": "previews/25-retail-commercial/jewellery-display.png",

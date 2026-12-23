@@ -59,7 +59,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
-| 25. RETAIL & COMMERCIAL                         | 62   | 104   | 59.6%    |
+| 25. RETAIL & COMMERCIAL                         | 66   | 104   | 63.5%    |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
@@ -2322,13 +2322,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Garden centre rack — `25-retail-commercial/garden-centre-rack.glb` — plant shelves
 - [x] Garden centre trolley — `25-retail-commercial/garden-centre-trolley.glb` — plant cart
 - [x] Pet store cage wall — `25-retail-commercial/pet-store-cage-wall.glb` — empty cages
-- [ ] Pet store aquarium — `25-retail-commercial/pet-store-aquarium.glb` — fish tank
-- [ ] Pet store shelf — `25-retail-commercial/pet-store-shelf.glb` — pet food rack
+- [x] Pet store aquarium — `25-retail-commercial/pet-store-aquarium.glb` — fish tank
+- [x] Pet store shelf — `25-retail-commercial/pet-store-shelf.glb` — pet food rack
 
 ### Jewellery and second-hand goods
 
-- [ ] Jewellery counter — `25-retail-commercial/jewellery-counter.glb` — glass counter
-- [ ] Jewellery display — `25-retail-commercial/jewellery-display.glb` — display bust
+- [x] Jewellery counter — `25-retail-commercial/jewellery-counter.glb` — glass counter
+- [x] Jewellery display — `25-retail-commercial/jewellery-display.glb` — display bust
 - [ ] Pawn shop counter — `25-retail-commercial/pawn-shop-counter.glb` — barred counter
 - [ ] Pawn shop shelf — `25-retail-commercial/pawn-shop-shelf.glb` — mixed goods
 - [ ] Antique shop shelf — `25-retail-commercial/antique-shop-shelf.glb` — old goods
