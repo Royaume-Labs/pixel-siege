@@ -67,7 +67,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
-| 33. UNDERGROUND, SEWERS & CAVES                 | 23   | 57    | 40.4%    |
+| 33. UNDERGROUND, SEWERS & CAVES                 | 27   | 57    | 47.4%    |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
@@ -3549,13 +3549,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Mine tunnel segment — `33-underground-sewers-caves/mine-tunnel-segment.glb` — timbered tunnel segment for underground mine levels
 - [x] Mine tunnel junction — `33-underground-sewers-caves/mine-tunnel-junction.glb` — crossing between two mine tunnel segments
 - [x] Mine tunnel end — `33-underground-sewers-caves/mine-tunnel-end.glb` — dead-end wall closing a mine tunnel
-- [ ] Mine timber support — `33-underground-sewers-caves/mine-timber-support.glb` — wooden frame support set for mine tunnels
+- [x] Mine timber support — `33-underground-sewers-caves/mine-timber-support.glb` — wooden frame support set for mine tunnels
 
 ### Mine haulage and ore
 
-- [ ] Mine cart — `33-underground-sewers-caves/mine-cart.glb` — ore wagon for mine rail tracks
-- [ ] Mine cart rail — `33-underground-sewers-caves/mine-cart-rail.glb` — narrow-gauge rail section for mine carts
-- [ ] Mine ore pile — `33-underground-sewers-caves/mine-ore-pile.glb` — heap of extracted ore inside a mine area
+- [x] Mine cart — `33-underground-sewers-caves/mine-cart.glb` — ore wagon for mine rail tracks
+- [x] Mine cart rail — `33-underground-sewers-caves/mine-cart-rail.glb` — narrow-gauge rail section for mine carts
+- [x] Mine ore pile — `33-underground-sewers-caves/mine-ore-pile.glb` — heap of extracted ore inside a mine area
 - [ ] Mine ore chute — `33-underground-sewers-caves/mine-ore-chute.glb` — chute dropping ore from a higher level
 - [ ] Mine ore crusher — `33-underground-sewers-caves/mine-ore-crusher.glb` — crusher unit for processing ore underground
 - [ ] Mine conveyor — `33-underground-sewers-caves/mine-conveyor.glb` — belt conveyor moving ore inside a mine

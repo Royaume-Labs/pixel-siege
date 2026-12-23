@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2570,
+  "completed": 2574,
   "categories": [
     {
       "code": "01",
@@ -218,7 +218,7 @@
       "code": "33",
       "name": "UNDERGROUND, SEWERS & CAVES",
       "directory": "33-underground-sewers-caves",
-      "done": 23,
+      "done": 27,
       "total": 57
     },
     {
@@ -31104,7 +31104,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Mine tunnels and supports",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/mine-timber-support.glb",
       "source": "33-underground-sewers-caves/sources/mine-timber-support.bbmodel",
       "preview": "previews/33-underground-sewers-caves/mine-timber-support.png",
@@ -31116,7 +31116,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Mine haulage and ore",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/mine-cart.glb",
       "source": "33-underground-sewers-caves/sources/mine-cart.bbmodel",
       "preview": "previews/33-underground-sewers-caves/mine-cart.png",
@@ -31128,7 +31128,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Mine haulage and ore",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/mine-cart-rail.glb",
       "source": "33-underground-sewers-caves/sources/mine-cart-rail.bbmodel",
       "preview": "previews/33-underground-sewers-caves/mine-cart-rail.png",
@@ -31140,7 +31140,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Mine haulage and ore",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/mine-ore-pile.glb",
       "source": "33-underground-sewers-caves/sources/mine-ore-pile.bbmodel",
       "preview": "previews/33-underground-sewers-caves/mine-ore-pile.png",
