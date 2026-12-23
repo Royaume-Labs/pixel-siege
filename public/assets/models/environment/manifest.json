@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1394,
+  "completed": 1398,
   "categories": [
     {
       "code": "01",
@@ -120,7 +120,7 @@
       "code": "17",
       "name": "ENVIRONMENT PROPS & CLUTTER",
       "directory": "17-environment-props",
-      "done": 28,
+      "done": 32,
       "total": 39
     },
     {
@@ -16944,7 +16944,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Roadside and garden clutter",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/watering-can.glb",
       "source": "17-environment-props/sources/watering-can.bbmodel",
       "preview": "previews/17-environment-props/watering-can.png",
@@ -16956,7 +16956,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Roadside and garden clutter",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/doghouse.glb",
       "source": "17-environment-props/sources/doghouse.bbmodel",
       "preview": "previews/17-environment-props/doghouse.png",
@@ -16968,7 +16968,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Roadside and garden clutter",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/birdhouse.glb",
       "source": "17-environment-props/sources/birdhouse.bbmodel",
       "preview": "previews/17-environment-props/birdhouse.png",
@@ -16980,7 +16980,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Roadside and garden clutter",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/sand-pile.glb",
       "source": "17-environment-props/sources/sand-pile.bbmodel",
       "preview": "previews/17-environment-props/sand-pile.png",

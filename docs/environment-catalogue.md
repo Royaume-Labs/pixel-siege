@@ -53,7 +53,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
 | 15. MILITARY PROPS                              | 125  | 125   | 100.0%   |
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
-| 17. ENVIRONMENT PROPS & CLUTTER                 | 28   | 39    | 71.8%    |
+| 17. ENVIRONMENT PROPS & CLUTTER                 | 32   | 39    | 82.1%    |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
 | 21. MILITARY BASE & COMPOUND                    | 0    | 84    | 0.0%     |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
@@ -1735,10 +1735,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Bucket — `17-environment-props/bucket.glb` — Galvanised metal bucket
 - [x] Ceramic pot — `17-environment-props/ceramic-pot.glb` — Empty ceramic plant pot
 - [x] Flower pot — `17-environment-props/flower-pot.glb` — Potted flowering plant
-- [ ] Watering can — `17-environment-props/watering-can.glb` — Garden watering can
-- [ ] Doghouse — `17-environment-props/doghouse.glb` — Small wooden doghouse
-- [ ] Birdhouse — `17-environment-props/birdhouse.glb` — Garden birdhouse on post
-- [ ] Sand pile — `17-environment-props/sand-pile.glb` — Pile of building sand
+- [x] Watering can — `17-environment-props/watering-can.glb` — Garden watering can
+- [x] Doghouse — `17-environment-props/doghouse.glb` — Small wooden doghouse
+- [x] Birdhouse — `17-environment-props/birdhouse.glb` — Garden birdhouse on post
+- [x] Sand pile — `17-environment-props/sand-pile.glb` — Pile of building sand
 - [ ] Gravel pile — `17-environment-props/gravel-pile.glb` — Pile of loose gravel
 - [ ] Folding ladder — `17-environment-props/folding-ladder.glb` — Folded step ladder leaning for utility clutter
 
