@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1950,
+  "completed": 1954,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 90,
+      "done": 94,
       "total": 123
     },
     {
@@ -23616,7 +23616,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Theatre",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/theatre-prop-rack.glb",
       "source": "26-restaurant-hotel-entertainment/sources/theatre-prop-rack.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/theatre-prop-rack.png",
@@ -23628,7 +23628,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Theatre",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/opera-house-building.glb",
       "source": "26-restaurant-hotel-entertainment/sources/opera-house-building.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/opera-house-building.png",
@@ -23640,7 +23640,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Concert venue",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/concert-hall-shell.glb",
       "source": "26-restaurant-hotel-entertainment/sources/concert-hall-shell.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/concert-hall-shell.png",
@@ -23652,7 +23652,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Concert venue",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/concert-stage-rig.glb",
       "source": "26-restaurant-hotel-entertainment/sources/concert-stage-rig.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/concert-stage-rig.png",
