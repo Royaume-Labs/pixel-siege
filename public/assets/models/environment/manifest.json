@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1782,
+  "completed": 1786,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 22,
+      "done": 26,
       "total": 104
     },
     {
@@ -21600,7 +21600,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Shopping mall",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/mall-bench.glb",
       "source": "25-retail-commercial/sources/mall-bench.bbmodel",
       "preview": "previews/25-retail-commercial/mall-bench.png",
@@ -21612,7 +21612,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Shopping mall",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/mall-food-court-table.glb",
       "source": "25-retail-commercial/sources/mall-food-court-table.bbmodel",
       "preview": "previews/25-retail-commercial/mall-food-court-table.png",
@@ -21624,7 +21624,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Shopping mall",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/mall-store-front.glb",
       "source": "25-retail-commercial/sources/mall-store-front.bbmodel",
       "preview": "previews/25-retail-commercial/mall-store-front.png",
@@ -21636,7 +21636,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Clothing and footwear",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/clothing-store-rack.glb",
       "source": "25-retail-commercial/sources/clothing-store-rack.bbmodel",
       "preview": "previews/25-retail-commercial/clothing-store-rack.png",

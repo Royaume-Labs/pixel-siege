@@ -59,7 +59,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
-| 25. RETAIL & COMMERCIAL                         | 22   | 104   | 21.2%    |
+| 25. RETAIL & COMMERCIAL                         | 26   | 104   | 25.0%    |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
@@ -2261,13 +2261,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Mall directory — `25-retail-commercial/mall-directory.glb` — mall map
 - [x] Mall kiosk — `25-retail-commercial/mall-kiosk.glb` — small booth
 - [x] Mall fountain — `25-retail-commercial/mall-fountain.glb` — indoor fountain
-- [ ] Mall bench — `25-retail-commercial/mall-bench.glb` — seating
-- [ ] Mall food court table — `25-retail-commercial/mall-food-court-table.glb` — table set
-- [ ] Mall store front — `25-retail-commercial/mall-store-front.glb` — shop front
+- [x] Mall bench — `25-retail-commercial/mall-bench.glb` — seating
+- [x] Mall food court table — `25-retail-commercial/mall-food-court-table.glb` — table set
+- [x] Mall store front — `25-retail-commercial/mall-store-front.glb` — shop front
 
 ### Clothing and footwear
 
-- [ ] Clothing store rack — `25-retail-commercial/clothing-store-rack.glb` — hanging rack
+- [x] Clothing store rack — `25-retail-commercial/clothing-store-rack.glb` — hanging rack
 - [ ] Clothing store table — `25-retail-commercial/clothing-store-table.glb` — folded display
 - [ ] Mannequin — `25-retail-commercial/mannequin.glb` — shop mannequin (non-character display)
 - [ ] Fitting room — `25-retail-commercial/fitting-room.glb` — changing booth
