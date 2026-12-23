@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2142,
+  "completed": 2146,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 54,
+      "done": 58,
       "total": 125
     },
     {
@@ -25968,7 +25968,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port fish market",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-fish-market-hall.glb",
       "source": "28-transport-hubs/sources/port-fish-market-hall.bbmodel",
       "preview": "previews/28-transport-hubs/port-fish-market-hall.png",
@@ -25980,7 +25980,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port fish market",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-ice-plant.glb",
       "source": "28-transport-hubs/sources/port-ice-plant.bbmodel",
       "preview": "previews/28-transport-hubs/port-ice-plant.png",
@@ -25992,7 +25992,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port shipyard",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-shipyard-crane.glb",
       "source": "28-transport-hubs/sources/port-shipyard-crane.bbmodel",
       "preview": "previews/28-transport-hubs/port-shipyard-crane.png",
@@ -26004,7 +26004,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port shipyard",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-dry-dock.glb",
       "source": "28-transport-hubs/sources/port-dry-dock.bbmodel",
       "preview": "previews/28-transport-hubs/port-dry-dock.png",

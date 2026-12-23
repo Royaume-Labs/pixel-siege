@@ -62,7 +62,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
-| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 54   | 125   | 43.2%    |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 58   | 125   | 46.4%    |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
@@ -2808,13 +2808,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Port fish market
 
-- [ ] Port fish market hall — `28-transport-hubs/port-fish-market-hall.glb` — auction hall
-- [ ] Port ice plant — `28-transport-hubs/port-ice-plant.glb` — ice building
+- [x] Port fish market hall — `28-transport-hubs/port-fish-market-hall.glb` — auction hall
+- [x] Port ice plant — `28-transport-hubs/port-ice-plant.glb` — ice building
 
 ### Port shipyard
 
-- [ ] Port shipyard crane — `28-transport-hubs/port-shipyard-crane.glb` — dockyard crane
-- [ ] Port dry dock — `28-transport-hubs/port-dry-dock.glb` — dock basin
+- [x] Port shipyard crane — `28-transport-hubs/port-shipyard-crane.glb` — dockyard crane
+- [x] Port dry dock — `28-transport-hubs/port-dry-dock.glb` — dock basin
 - [ ] Port hull stand — `28-transport-hubs/port-hull-stand.glb` — ship cradle
 - [ ] Port shipyard slipway — `28-transport-hubs/port-shipyard-slipway.glb` — launching ramp
 
