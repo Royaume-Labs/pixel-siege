@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1566,
+  "completed": 1570,
   "categories": [
     {
       "code": "01",
@@ -141,7 +141,7 @@
       "code": "22",
       "name": "PHARMACEUTICAL & LABORATORY",
       "directory": "22-pharmaceutical-laboratory",
-      "done": 52,
+      "done": 56,
       "total": 82
     },
     {
@@ -19008,7 +19008,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-lab-stool.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-lab-stool.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-lab-stool.png",
@@ -19020,7 +19020,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-lab-shell.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-lab-shell.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-lab-shell.png",
@@ -19032,7 +19032,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-research-office.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-research-office.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-research-office.png",
@@ -19044,7 +19044,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-animal-lab-cage-rack.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-animal-lab-cage-rack.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-animal-lab-cage-rack.png",

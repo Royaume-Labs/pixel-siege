@@ -56,7 +56,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
-| 22. PHARMACEUTICAL & LABORATORY                 | 52   | 82    | 63.4%    |
+| 22. PHARMACEUTICAL & LABORATORY                 | 56   | 82    | 68.3%    |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
@@ -1940,10 +1940,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Pharma safety shower — `22-pharmaceutical-laboratory/pharma-safety-shower.glb` — emergency shower
 - [x] Pharma lab coat hook — `22-pharmaceutical-laboratory/pharma-lab-coat-hook.glb` — coat rack
 - [x] Pharma lab sink — `22-pharmaceutical-laboratory/pharma-lab-sink.glb` — deep sink with gooseneck
-- [ ] Pharma lab stool — `22-pharmaceutical-laboratory/pharma-lab-stool.glb` — height stool
-- [ ] Pharma lab shell — `22-pharmaceutical-laboratory/pharma-lab-shell.glb` — laboratory room
-- [ ] Pharma research office — `22-pharmaceutical-laboratory/pharma-research-office.glb` — lab-adjacent office
-- [ ] Pharma animal lab cage rack — `22-pharmaceutical-laboratory/pharma-animal-lab-cage-rack.glb` — cage rack (no animals)
+- [x] Pharma lab stool — `22-pharmaceutical-laboratory/pharma-lab-stool.glb` — height stool
+- [x] Pharma lab shell — `22-pharmaceutical-laboratory/pharma-lab-shell.glb` — laboratory room
+- [x] Pharma research office — `22-pharmaceutical-laboratory/pharma-research-office.glb` — lab-adjacent office
+- [x] Pharma animal lab cage rack — `22-pharmaceutical-laboratory/pharma-animal-lab-cage-rack.glb` — cage rack (no animals)
 - [ ] Pharma sterile packaging station — `22-pharmaceutical-laboratory/pharma-sterile-packaging-station.glb` — pack bench
 - [ ] Pharma delivery dock — `22-pharmaceutical-laboratory/pharma-delivery-dock.glb` — drug loading dock
 
