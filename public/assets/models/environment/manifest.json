@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2386,
+  "completed": 2390,
   "categories": [
     {
       "code": "01",
@@ -204,7 +204,7 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 36,
+      "done": 40,
       "total": 110
     },
     {
@@ -28896,7 +28896,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Outdoor gym",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-pull-up-bar.glb",
       "source": "31-parks-playgrounds-sports/sources/park-pull-up-bar.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-pull-up-bar.png",
@@ -28908,7 +28908,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Outdoor gym",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-parallel-bars.glb",
       "source": "31-parks-playgrounds-sports/sources/park-parallel-bars.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-parallel-bars.png",
@@ -28920,7 +28920,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Basketball",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-basketball-court-tile.glb",
       "source": "31-parks-playgrounds-sports/sources/park-basketball-court-tile.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-basketball-court-tile.png",
@@ -28932,7 +28932,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Basketball",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-basketball-hoop.glb",
       "source": "31-parks-playgrounds-sports/sources/park-basketball-hoop.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-basketball-hoop.png",

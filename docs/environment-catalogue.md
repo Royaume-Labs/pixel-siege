@@ -65,7 +65,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
-| 31. PARKS, PLAYGROUNDS & SPORTS                 | 36   | 110   | 32.7%    |
+| 31. PARKS, PLAYGROUNDS & SPORTS                 | 40   | 110   | 36.4%    |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
@@ -3244,13 +3244,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Outdoor gym
 
 - [x] Park workout station — `31-parks-playgrounds-sports/park-workout-station.glb` — outdoor gym
-- [ ] Park pull-up bar — `31-parks-playgrounds-sports/park-pull-up-bar.glb` — bar
-- [ ] Park parallel bars — `31-parks-playgrounds-sports/park-parallel-bars.glb` — bars
+- [x] Park pull-up bar — `31-parks-playgrounds-sports/park-pull-up-bar.glb` — bar
+- [x] Park parallel bars — `31-parks-playgrounds-sports/park-parallel-bars.glb` — bars
 
 ### Basketball
 
-- [ ] Park basketball court tile — `31-parks-playgrounds-sports/park-basketball-court-tile.glb` — court
-- [ ] Park basketball hoop — `31-parks-playgrounds-sports/park-basketball-hoop.glb` — hoop
+- [x] Park basketball court tile — `31-parks-playgrounds-sports/park-basketball-court-tile.glb` — court
+- [x] Park basketball hoop — `31-parks-playgrounds-sports/park-basketball-hoop.glb` — hoop
 
 ### Tennis
 
