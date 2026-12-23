@@ -67,7 +67,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
-| 33. UNDERGROUND, SEWERS & CAVES                 | 11   | 57    | 19.3%    |
+| 33. UNDERGROUND, SEWERS & CAVES                 | 15   | 57    | 26.3%    |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
@@ -3531,10 +3531,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Sewer pump — `33-underground-sewers-caves/sewer-pump.glb` — pump unit installed in a sewer chamber
 - [x] Sewer chamber — `33-underground-sewers-caves/sewer-chamber.glb` — inspection chamber between sewer tunnel segments
 - [x] Sewer outlet — `33-underground-sewers-caves/sewer-outlet.glb` — outfall mouth where a sewer pipe discharges
-- [ ] Sewer overflow — `33-underground-sewers-caves/sewer-overflow.glb` — overflow weir for combined sewer discharge
-- [ ] Sewer water floor — `33-underground-sewers-caves/sewer-water-floor.glb` — polluted water floor tile for sewer tunnels
-- [ ] Sewer sludge floor — `33-underground-sewers-caves/sewer-sludge-floor.glb` — sludge floor tile for sewer tunnel bottoms
-- [ ] Sewer pipe cluster — `33-underground-sewers-caves/sewer-pipe-cluster.glb` — bundle of pipes running along a sewer wall
+- [x] Sewer overflow — `33-underground-sewers-caves/sewer-overflow.glb` — overflow weir for combined sewer discharge
+- [x] Sewer water floor — `33-underground-sewers-caves/sewer-water-floor.glb` — polluted water floor tile for sewer tunnels
+- [x] Sewer sludge floor — `33-underground-sewers-caves/sewer-sludge-floor.glb` — sludge floor tile for sewer tunnel bottoms
+- [x] Sewer pipe cluster — `33-underground-sewers-caves/sewer-pipe-cluster.glb` — bundle of pipes running along a sewer wall
 
 ### Utility tunnels
 

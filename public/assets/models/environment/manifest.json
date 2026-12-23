@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2558,
+  "completed": 2562,
   "categories": [
     {
       "code": "01",
@@ -218,7 +218,7 @@
       "code": "33",
       "name": "UNDERGROUND, SEWERS & CAVES",
       "directory": "33-underground-sewers-caves",
-      "done": 11,
+      "done": 15,
       "total": 57
     },
     {
@@ -30960,7 +30960,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Sewer tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/sewer-overflow.glb",
       "source": "33-underground-sewers-caves/sources/sewer-overflow.bbmodel",
       "preview": "previews/33-underground-sewers-caves/sewer-overflow.png",
@@ -30972,7 +30972,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Sewer tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/sewer-water-floor.glb",
       "source": "33-underground-sewers-caves/sources/sewer-water-floor.bbmodel",
       "preview": "previews/33-underground-sewers-caves/sewer-water-floor.png",
@@ -30984,7 +30984,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Sewer tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/sewer-sludge-floor.glb",
       "source": "33-underground-sewers-caves/sources/sewer-sludge-floor.bbmodel",
       "preview": "previews/33-underground-sewers-caves/sewer-sludge-floor.png",
@@ -30996,7 +30996,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Sewer tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/sewer-pipe-cluster.glb",
       "source": "33-underground-sewers-caves/sources/sewer-pipe-cluster.bbmodel",
       "preview": "previews/33-underground-sewers-caves/sewer-pipe-cluster.png",
