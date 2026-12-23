@@ -70,8 +70,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 92   | 92    | 100.0%   |
-| 36. VEHICLE WRECKS & ABANDONED ZONES            | 34   | 37    | 91.9%    |
-| 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
+| 36. VEHICLE WRECKS & ABANDONED ZONES            | 37   | 37    | 100.0%   |
+| 37. CRIME SCENES & FORENSICS                    | 1    | 26    | 3.8%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
 
 ## Production notes
@@ -3938,15 +3938,15 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Zone set pieces
 
-- [ ] Highway pile-up — `36-vehicle-wrecks-abandoned/highway-pile-up.glb` — cluster of crashed cars blocking a road
-- [ ] Wreck barricade — `36-vehicle-wrecks-abandoned/wreck-barricade.glb` — stacked wrecks used as a makeshift roadblock
-- [ ] Ambushed convoy segment — `36-vehicle-wrecks-abandoned/ambushed-convoy-segment.glb` — line of destroyed trucks for ambush scenes
+- [x] Highway pile-up — `36-vehicle-wrecks-abandoned/highway-pile-up.glb` — cluster of crashed cars blocking a road
+- [x] Wreck barricade — `36-vehicle-wrecks-abandoned/wreck-barricade.glb` — stacked wrecks used as a makeshift roadblock
+- [x] Ambushed convoy segment — `36-vehicle-wrecks-abandoned/ambushed-convoy-segment.glb` — line of destroyed trucks for ambush scenes
 
 ## 37. CRIME SCENES & FORENSICS
 
 ### Shot-up vehicles
 
-- [ ] Bullet-riddled sedan — `37-crime-scenes-forensics/bullet-riddled-sedan.glb` — sedan covered in bullet holes with shattered glass
+- [x] Bullet-riddled sedan — `37-crime-scenes-forensics/bullet-riddled-sedan.glb` — sedan covered in bullet holes with shattered glass
 - [ ] Bullet-riddled SUV — `37-crime-scenes-forensics/bullet-riddled-suv.glb` — off-road car shot up after an ambush
 - [ ] Bullet-riddled van — `37-crime-scenes-forensics/bullet-riddled-van.glb` — van pierced along its side panels
 - [ ] Bullet-riddled police car — `37-crime-scenes-forensics/bullet-riddled-police-car.glb` — patrol car shot up with broken light bar
