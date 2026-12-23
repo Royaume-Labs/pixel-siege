@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1122,
+  "completed": 1126,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 56,
+      "done": 60,
       "total": 135
     },
     {
@@ -13680,7 +13680,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/forge-hearth.glb",
       "source": "14-industrial-equipment/sources/forge-hearth.bbmodel",
       "preview": "previews/14-industrial-equipment/forge-hearth.png",
@@ -13692,7 +13692,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/blast-furnace.glb",
       "source": "14-industrial-equipment/sources/blast-furnace.bbmodel",
       "preview": "previews/14-industrial-equipment/blast-furnace.png",
@@ -13704,7 +13704,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/smelter-ladle.glb",
       "source": "14-industrial-equipment/sources/smelter-ladle.bbmodel",
       "preview": "previews/14-industrial-equipment/smelter-ladle.png",
@@ -13716,7 +13716,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/rolling-mill.glb",
       "source": "14-industrial-equipment/sources/rolling-mill.bbmodel",
       "preview": "previews/14-industrial-equipment/rolling-mill.png",

@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 56   | 135   | 41.5%    |
+| 14. INDUSTRIAL EQUIPMENT                        | 60   | 135   | 44.4%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1427,10 +1427,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Industrial sewing machine — `14-industrial-equipment/industrial-sewing-machine.glb` — textile machine
 - [x] Forging hammer — `14-industrial-equipment/forging-hammer.glb` — heavy forging machine
 - [x] Anvil — `14-industrial-equipment/anvil.glb` — blacksmith anvil
-- [ ] Forge hearth — `14-industrial-equipment/forge-hearth.glb` — blacksmith fire
-- [ ] Blast furnace — `14-industrial-equipment/blast-furnace.glb` — steel production furnace
-- [ ] Smelter ladle — `14-industrial-equipment/smelter-ladle.glb` — molten metal ladle
-- [ ] Rolling mill — `14-industrial-equipment/rolling-mill.glb` — steel mill rollers
+- [x] Forge hearth — `14-industrial-equipment/forge-hearth.glb` — blacksmith fire
+- [x] Blast furnace — `14-industrial-equipment/blast-furnace.glb` — steel production furnace
+- [x] Smelter ladle — `14-industrial-equipment/smelter-ladle.glb` — molten metal ladle
+- [x] Rolling mill — `14-industrial-equipment/rolling-mill.glb` — steel mill rollers
 - [ ] Steel coil — `14-industrial-equipment/steel-coil.glb` — rolled steel coil
 - [ ] Steel beam stack — `14-industrial-equipment/steel-beam-stack.glb` — stacked I-beams
 - [ ] Rebar bundle — `14-industrial-equipment/rebar-bundle.glb` — bundled reinforcing bars
