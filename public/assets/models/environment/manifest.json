@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2730,
+  "completed": 2734,
   "categories": [
     {
       "code": "01",
@@ -232,7 +232,7 @@
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 14,
+      "done": 18,
       "total": 92
     },
     {
@@ -33024,7 +33024,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Breweries and distilleries",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/brewery-keg-stack.glb",
       "source": "35-industrial-military-extras/sources/brewery-keg-stack.bbmodel",
       "preview": "previews/35-industrial-military-extras/brewery-keg-stack.png",
@@ -33036,7 +33036,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Breweries and distilleries",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/distillery.glb",
       "source": "35-industrial-military-extras/sources/distillery.bbmodel",
       "preview": "previews/35-industrial-military-extras/distillery.png",
@@ -33048,7 +33048,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Breweries and distilleries",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/distillery-still.glb",
       "source": "35-industrial-military-extras/sources/distillery-still.bbmodel",
       "preview": "previews/35-industrial-military-extras/distillery-still.png",
@@ -33060,7 +33060,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Cement, steel and glass works",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/cement-plant.glb",
       "source": "35-industrial-military-extras/sources/cement-plant.bbmodel",
       "preview": "previews/35-industrial-military-extras/cement-plant.png",

@@ -69,7 +69,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
-| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 14   | 92    | 15.2%    |
+| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 18   | 92    | 19.6%    |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
@@ -3776,13 +3776,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Brewery — `35-industrial-military-extras/brewery.glb` — brick brewery building with tanks for industrial districts
 - [x] Brewery tank — `35-industrial-military-extras/brewery-tank.glb` — brewing vessel for brewery interiors
-- [ ] Brewery keg stack — `35-industrial-military-extras/brewery-keg-stack.glb` — stack of beer kegs in a brewery yard
-- [ ] Distillery — `35-industrial-military-extras/distillery.glb` — distillery building for spirit production scenes
-- [ ] Distillery still — `35-industrial-military-extras/distillery-still.glb` — copper pot still for distillery interiors
+- [x] Brewery keg stack — `35-industrial-military-extras/brewery-keg-stack.glb` — stack of beer kegs in a brewery yard
+- [x] Distillery — `35-industrial-military-extras/distillery.glb` — distillery building for spirit production scenes
+- [x] Distillery still — `35-industrial-military-extras/distillery-still.glb` — copper pot still for distillery interiors
 
 ### Cement, steel and glass works
 
-- [ ] Cement plant — `35-industrial-military-extras/cement-plant.glb` — cement works block for heavy industry zones
+- [x] Cement plant — `35-industrial-military-extras/cement-plant.glb` — cement works block for heavy industry zones
 - [ ] Cement kiln — `35-industrial-military-extras/cement-kiln.glb` — rotary kiln drum for cement plants
 - [ ] Cement silo — `35-industrial-military-extras/cement-silo.glb` — tall cement silo beside a plant
 - [ ] Steel mill — `35-industrial-military-extras/steel-mill.glb` — steel works hall for heavy industrial districts
