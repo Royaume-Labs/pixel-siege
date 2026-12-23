@@ -64,7 +64,7 @@ const CORRECTIONS = Object.assign(
     .filter((file) => file.endsWith('.json'))
     .map((file) => JSON.parse(readFileSync(join(OVERRIDES, file)))),
 )
-const GLASS_NAME = /glass|pane|glow|^lights_|^lamp_/
+const GLASS_NAME = /glass|pane(?!l)|glow|^lights_|^lamp_/
 
 function decodePng(buffer) {
   let offset = 8
