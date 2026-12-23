@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1062,
+  "completed": 1066,
   "categories": [
     {
       "code": "01",
@@ -92,7 +92,7 @@
       "code": "13",
       "name": "FURNITURE",
       "directory": "13-furniture",
-      "done": 207,
+      "done": 211,
       "total": 211
     },
     {
@@ -12960,7 +12960,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/desk-organizer.glb",
       "source": "13-furniture/sources/desk-organizer.bbmodel",
       "preview": "previews/13-furniture/desk-organizer.png",
@@ -12972,7 +12972,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/paper-stack.glb",
       "source": "13-furniture/sources/paper-stack.bbmodel",
       "preview": "previews/13-furniture/paper-stack.png",
@@ -12984,7 +12984,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/book-stack.glb",
       "source": "13-furniture/sources/book-stack.bbmodel",
       "preview": "previews/13-furniture/book-stack.png",
@@ -12996,7 +12996,7 @@
       "category": "FURNITURE",
       "categoryCode": "13",
       "subcategory": "Bedroom, laundry, children and office (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "13-furniture/desk-phone.glb",
       "source": "13-furniture/sources/desk-phone.bbmodel",
       "preview": "previews/13-furniture/desk-phone.png",

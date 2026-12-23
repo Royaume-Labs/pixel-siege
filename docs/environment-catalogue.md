@@ -49,7 +49,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 10. VEHICLES — CIVILIAN                         | 154  | 154   | 100.0%   |
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
-| 13. FURNITURE                                   | 207  | 211   | 98.1%    |
+| 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
@@ -1350,10 +1350,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Corner desk — `13-furniture/corner-desk.glb` — L-shaped office desk
 - [x] Ergonomic chair — `13-furniture/ergonomic-chair.glb` — Mesh office chair
 - [x] Drafting table — `13-furniture/drafting-table.glb` — Architect's tilted desk
-- [ ] Desk organizer — `13-furniture/desk-organizer.glb` — Pens and paper tray
-- [ ] Paper stack — `13-furniture/paper-stack.glb` — Stacked sheets and folders
-- [ ] Book stack — `13-furniture/book-stack.glb` — Pile of books
-- [ ] Desk phone — `13-furniture/desk-phone.glb` — Landline office phone
+- [x] Desk organizer — `13-furniture/desk-organizer.glb` — Pens and paper tray
+- [x] Paper stack — `13-furniture/paper-stack.glb` — Stacked sheets and folders
+- [x] Book stack — `13-furniture/book-stack.glb` — Pile of books
+- [x] Desk phone — `13-furniture/desk-phone.glb` — Landline office phone
 
 ## 14. INDUSTRIAL EQUIPMENT
 
