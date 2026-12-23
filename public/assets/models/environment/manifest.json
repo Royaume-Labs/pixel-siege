@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2686,
+  "completed": 2690,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 82,
+      "done": 86,
       "total": 112
     },
     {
@@ -32496,7 +32496,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Downtown skyscrapers and landmarks",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/stock-exchange.glb",
       "source": "34-urban-life-gta-style-locations/sources/stock-exchange.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/stock-exchange.png",
@@ -32508,7 +32508,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Downtown skyscrapers and landmarks",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/courthouse-steps.glb",
       "source": "34-urban-life-gta-style-locations/sources/courthouse-steps.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/courthouse-steps.png",
@@ -32520,7 +32520,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Downtown skyscrapers and landmarks",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/prison-tower-tall.glb",
       "source": "34-urban-life-gta-style-locations/sources/prison-tower-tall.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/prison-tower-tall.png",
@@ -32532,7 +32532,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Downtown skyscrapers and landmarks",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/radio-tower-downtown.glb",
       "source": "34-urban-life-gta-style-locations/sources/radio-tower-downtown.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/radio-tower-downtown.png",
