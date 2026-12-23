@@ -62,7 +62,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
-| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 90   | 125   | 72.0%    |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 94   | 125   | 75.2%    |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
@@ -2865,13 +2865,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Metro entrance and gates
 
 - [x] Metro entrance glass — `28-transport-hubs/metro-entrance-glass.glb` — modern entrance
-- [ ] Metro ticket gate — `28-transport-hubs/metro-ticket-gate.glb` — barrier row
+- [x] Metro ticket gate — `28-transport-hubs/metro-ticket-gate.glb` — barrier row
 
 ### Metro platform
 
-- [ ] Metro platform — `28-transport-hubs/metro-platform.glb` — underground platform
-- [ ] Metro platform edge — `28-transport-hubs/metro-platform-edge.glb` — safety strip
-- [ ] Metro platform door — `28-transport-hubs/metro-platform-door.glb` — screen door
+- [x] Metro platform — `28-transport-hubs/metro-platform.glb` — underground platform
+- [x] Metro platform edge — `28-transport-hubs/metro-platform-edge.glb` — safety strip
+- [x] Metro platform door — `28-transport-hubs/metro-platform-door.glb` — screen door
 - [ ] Metro platform bench — `28-transport-hubs/metro-platform-bench.glb` — station bench
 - [ ] Metro map board — `28-transport-hubs/metro-map-board.glb` — route map
 - [ ] Metro escalator — `28-transport-hubs/metro-escalator.glb` — long escalator
