@@ -55,7 +55,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
-| 21. MILITARY BASE & COMPOUND                    | 80   | 84    | 95.2%    |
+| 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
@@ -1876,10 +1876,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Training camp rope tower — `21-military-base-compound/training-camp-rope-tower.glb` — rope frame
 - [x] Training camp rifle range hut — `21-military-base-compound/training-camp-rifle-range-hut.glb` — small range hut
 - [x] Quarantine tent — `21-military-base-compound/quarantine-tent.glb` — isolation tent
-- [ ] Disinfection arch — `21-military-base-compound/disinfection-arch.glb` — decon arch
-- [ ] Biohazard container — `21-military-base-compound/biohazard-container.glb` — sealed bin
-- [ ] Radiation warning sign — `21-military-base-compound/radiation-warning-sign.glb` — nuclear sign
-- [ ] Chemical shelter — `21-military-base-compound/chemical-shelter.glb` — sealed building
+- [x] Disinfection arch — `21-military-base-compound/disinfection-arch.glb` — decon arch
+- [x] Biohazard container — `21-military-base-compound/biohazard-container.glb` — sealed bin
+- [x] Radiation warning sign — `21-military-base-compound/radiation-warning-sign.glb` — nuclear sign
+- [x] Chemical shelter — `21-military-base-compound/chemical-shelter.glb` — sealed building
 
 ## 22. PHARMACEUTICAL & LABORATORY
 
