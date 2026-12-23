@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2222,
+  "completed": 2226,
   "categories": [
     {
       "code": "01",
@@ -190,7 +190,7 @@
       "code": "29",
       "name": "CONSTRUCTION SITE",
       "directory": "29-construction-site",
-      "done": 9,
+      "done": 13,
       "total": 56
     },
     {
@@ -26928,7 +26928,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Cranes and hoists",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-hoist.glb",
       "source": "29-construction-site/sources/construction-hoist.bbmodel",
       "preview": "previews/29-construction-site/construction-hoist.png",
@@ -26940,7 +26940,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Scaffolding",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-scaffolding-corner.glb",
       "source": "29-construction-site/sources/construction-scaffolding-corner.bbmodel",
       "preview": "previews/29-construction-site/construction-scaffolding-corner.png",
@@ -26952,7 +26952,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Scaffolding",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-scaffolding-stair.glb",
       "source": "29-construction-site/sources/construction-scaffolding-stair.bbmodel",
       "preview": "previews/29-construction-site/construction-scaffolding-stair.png",
@@ -26964,7 +26964,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Scaffolding",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-scaffolding-platform.glb",
       "source": "29-construction-site/sources/construction-scaffolding-platform.bbmodel",
       "preview": "previews/29-construction-site/construction-scaffolding-platform.png",

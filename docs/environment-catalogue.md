@@ -63,7 +63,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
-| 29. CONSTRUCTION SITE                           | 9    | 56    | 16.1%    |
+| 29. CONSTRUCTION SITE                           | 13   | 56    | 23.2%    |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
@@ -2941,13 +2941,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Construction crane tower base — `29-construction-site/construction-crane-tower-base.glb` — base
 - [x] Construction crane counterweight — `29-construction-site/construction-crane-counterweight.glb` — ballast
 - [x] Construction crane hook — `29-construction-site/construction-crane-hook.glb` — lifting hook
-- [ ] Construction hoist — `29-construction-site/construction-hoist.glb` — material lift
+- [x] Construction hoist — `29-construction-site/construction-hoist.glb` — material lift
 
 ### Scaffolding
 
-- [ ] Construction scaffolding corner — `29-construction-site/construction-scaffolding-corner.glb` — scaffold corner
-- [ ] Construction scaffolding stair — `29-construction-site/construction-scaffolding-stair.glb` — scaffold stairs
-- [ ] Construction scaffolding platform — `29-construction-site/construction-scaffolding-platform.glb` — deck
+- [x] Construction scaffolding corner — `29-construction-site/construction-scaffolding-corner.glb` — scaffold corner
+- [x] Construction scaffolding stair — `29-construction-site/construction-scaffolding-stair.glb` — scaffold stairs
+- [x] Construction scaffolding platform — `29-construction-site/construction-scaffolding-platform.glb` — deck
 - [ ] Construction scaffolding net — `29-construction-site/construction-scaffolding-net.glb` — safety mesh
 
 ### Formwork and rebar
