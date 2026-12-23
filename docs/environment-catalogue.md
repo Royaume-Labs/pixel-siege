@@ -57,7 +57,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
-| 23. HOSPITAL & MEDICAL                          | 66   | 80    | 82.5%    |
+| 23. HOSPITAL & MEDICAL                          | 70   | 80    | 87.5%    |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
@@ -2086,10 +2086,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Dentist office shell — `23-hospital-medical/dentist-office-shell.glb` — dental clinic room
 - [x] Veterinary clinic shell — `23-hospital-medical/veterinary-clinic-shell.glb` — animal clinic
-- [ ] Veterinary exam table — `23-hospital-medical/veterinary-exam-table.glb` — steel animal table
-- [ ] Veterinary cage rack — `23-hospital-medical/veterinary-cage-rack.glb` — pet cages (empty)
-- [ ] Optician shop shell — `23-hospital-medical/optician-shop-shell.glb` — eyewear shop
-- [ ] Physio gym equipment set — `23-hospital-medical/physio-gym-equipment-set.glb` — rehab bars
+- [x] Veterinary exam table — `23-hospital-medical/veterinary-exam-table.glb` — steel animal table
+- [x] Veterinary cage rack — `23-hospital-medical/veterinary-cage-rack.glb` — pet cages (empty)
+- [x] Optician shop shell — `23-hospital-medical/optician-shop-shell.glb` — eyewear shop
+- [x] Physio gym equipment set — `23-hospital-medical/physio-gym-equipment-set.glb` — rehab bars
 - [ ] Parallel bars — `23-hospital-medical/parallel-bars.glb` — walking rehab
 - [ ] Treadmill clinic — `23-hospital-medical/treadmill-clinic.glb` — rehab treadmill
 

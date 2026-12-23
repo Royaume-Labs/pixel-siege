@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1662,
+  "completed": 1666,
   "categories": [
     {
       "code": "01",
@@ -148,7 +148,7 @@
       "code": "23",
       "name": "HOSPITAL & MEDICAL",
       "directory": "23-hospital-medical",
-      "done": 66,
+      "done": 70,
       "total": 80
     },
     {
@@ -20160,7 +20160,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Specialist clinics and therapy",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/veterinary-exam-table.glb",
       "source": "23-hospital-medical/sources/veterinary-exam-table.bbmodel",
       "preview": "previews/23-hospital-medical/veterinary-exam-table.png",
@@ -20172,7 +20172,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Specialist clinics and therapy",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/veterinary-cage-rack.glb",
       "source": "23-hospital-medical/sources/veterinary-cage-rack.bbmodel",
       "preview": "previews/23-hospital-medical/veterinary-cage-rack.png",
@@ -20184,7 +20184,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Specialist clinics and therapy",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/optician-shop-shell.glb",
       "source": "23-hospital-medical/sources/optician-shop-shell.bbmodel",
       "preview": "previews/23-hospital-medical/optician-shop-shell.png",
@@ -20196,7 +20196,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Specialist clinics and therapy",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/physio-gym-equipment-set.glb",
       "source": "23-hospital-medical/sources/physio-gym-equipment-set.bbmodel",
       "preview": "previews/23-hospital-medical/physio-gym-equipment-set.png",
