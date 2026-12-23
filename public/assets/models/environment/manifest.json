@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1206,
+  "completed": 1210,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 5,
+      "done": 9,
       "total": 125
     },
     {
@@ -14688,7 +14688,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/dragons-teeth.glb",
       "source": "15-military-props/sources/dragons-teeth.bbmodel",
       "preview": "previews/15-military-props/dragons-teeth.png",
@@ -14700,7 +14700,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/czech-hedgehog.glb",
       "source": "15-military-props/sources/czech-hedgehog.bbmodel",
       "preview": "previews/15-military-props/czech-hedgehog.png",
@@ -14712,7 +14712,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/concrete-road-block.glb",
       "source": "15-military-props/sources/concrete-road-block.bbmodel",
       "preview": "previews/15-military-props/concrete-road-block.png",
@@ -14724,7 +14724,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/barbed-wire-segment.glb",
       "source": "15-military-props/sources/barbed-wire-segment.bbmodel",
       "preview": "previews/15-military-props/barbed-wire-segment.png",
