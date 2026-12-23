@@ -41,6 +41,8 @@ its own animations only.
   32 texels per metre (8 UV units per bitmap texel on Blockbench's 256-unit UV
   space, i.e. roughly 256 UV units per metre), so every face is mapped with an
   explicit UV rectangle at the same density.
+- Exception: `character-base` uses larger bitmaps with one UV island per face
+  (table in `docs/character-base.md`), because the face needs the detail.
 - Filtering: nearest-neighbour (`THREE.NearestFilter`, glTF sampler
   `nearest`), clamp-to-edge wrapping, no mipmap blending; pixel art stays
   crisp at gameplay distance and in both FPS and TPS views.

@@ -20,6 +20,18 @@ function createPlayer(options = {}) {
 }
 
 describe('Player', () => {
+  it('is male by default, accepts a female body and rejects unknown ones', () => {
+    expect(createPlayer().player.body).toBe('male')
+    expect(createPlayer({ body: 'female' }).player.body).toBe('female')
+    expect(() => createPlayer({ body: 'toString' })).toThrow(RangeError)
+  })
+
+  it('has brown hair by default, accepts a dye and rejects unknown ones', () => {
+    expect(createPlayer().player.hairDye).toBe('brown')
+    expect(createPlayer({ hairDye: 'red' }).player.hairDye).toBe('red')
+    expect(() => createPlayer({ hairDye: 'toString' })).toThrow(RangeError)
+  })
+
   it('initializes as an Actor with the legacy dimensions and state', () => {
     const { player } = createPlayer({ position: { x: 2, y: 0, z: -3 } })
 

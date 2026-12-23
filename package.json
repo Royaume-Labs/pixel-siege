@@ -19,7 +19,8 @@
     "weapons:issue": "node scripts/sync-weapon-issue.mjs --issue",
     "weapons:issue:check": "node scripts/sync-weapon-issue.mjs --check",
     "weapons:anim-audit": "node tools/weapons/audit-weapon-animations.mjs",
-    "character:previews": "node tools/character/render-character-previews.mjs"
+    "character:previews": "node tools/character/render-character-previews.mjs",
+    "character:verify": "node tools/character/verify-character-in-engine.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -35,6 +36,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "^31.3.0",
     "oxlint": "^1.97.0",
+    "playwright": "^1.66.1",
     "prettier": "^3.10.3",
     "typescript": "^7.1.2",
     "vite": "^8.4.3",

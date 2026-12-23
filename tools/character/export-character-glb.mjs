@@ -36,6 +36,13 @@ const REGIONS = ['torso', 'head', 'arms', 'hands', 'legs', 'feet']
 
 const DEG = Math.PI / 180
 
+/** Blockbench keyframe channel -> glTF animation channel target path. */
+const GLTF_CHANNEL_PATHS = Object.freeze({
+  rotation: 'rotation',
+  position: 'translation',
+  scale: 'scale',
+})
+
 /** Euler degrees in Blockbench bone order (ZYX) to glTF quaternion [x, y, z, w]. */
 function eulerDegToQuat([rx, ry, rz]) {
   const cx = Math.cos(rx * DEG * 0.5)
@@ -196,6 +203,13 @@ function faceCorners(direction, x0, y0, z0, x1, y1, z1) {
     default:
       throw new Error(`Unknown face direction "${direction}"`)
   }
+}
+
+/** Rotate a vector by a quaternion. */
+function rotateVector(v, [x, y, z, w]) {
+  const t = cross([x, y, z], v).map((value) => value * 2)
+  const u = cross([x, y, z], t)
+  return v.map((value, i) => value + w * t[i] + u[i])
 }
 
 const FACE_NORMALS = {
@@ -445,6 +459,8 @@ function buildModel(model) {
     const jointIndex = joints.indexOf(boneIndexOf(boneUuid))
     const [x0, y0, z0] = cube.from
     const [x1, y1, z1] = cube.to
+    const cubeRotation = eulerDegToQuat(cube.rotation ?? [0, 0, 0])
+    const pivot = cube.origin ?? [0, 0, 0]
     for (const direction of Object.keys(cube.faces)) {
       const face = cube.faces[direction]
       if (!face || face.enabled === false) continue
@@ -486,7 +502,16 @@ function buildModel(model) {
       if (steps) {
         for (let i = 0; i < steps; i++) uvs = [uvs[1], uvs[2], uvs[3], uvs[0]]
       }
-      bucket.faces.push({ corners, normal, uvs, jointIndex })
+      bucket.faces.push({
+        corners: corners.map((corner) =>
+          rotateVector(sub(corner, pivot), cubeRotation).map(
+            (value, i) => value + pivot[i],
+          ),
+        ),
+        normal: rotateVector(normal, cubeRotation),
+        uvs,
+        jointIndex,
+      })
     }
   }
 
@@ -607,7 +632,8 @@ function buildModel(model) {
     },
   ]
 
-  // Pose animations (static poses keyed on the rig, exported as named clips).
+  // Animations: every clip of the `.bbmodel` (hand poses, section 16 of the
+  // character catalogue and gestures), all keyed on the same rig.
   const animations = []
   const boneUuidByName = new Map(
     model.groups.map((group) => [group.name, group.uuid]),
@@ -648,8 +674,11 @@ function buildModel(model) {
               outputs = outputs.concat(quaternion)
             }
           } else if (channel === 'position') {
+            // Position keyframes are offsets from the rest pose of the bone;
+            // glTF translation channels are absolute local translations.
+            const rest = nodes[nodeIndex].translation ?? [0, 0, 0]
             times.push(keyframe.time)
-            outputs = outputs.concat([x, y, z])
+            outputs = outputs.concat([rest[0] + x, rest[1] + y, rest[2] + z])
           } else if (channel === 'scale') {
             times.push(keyframe.time)
             outputs = outputs.concat([x, y, z])
@@ -681,7 +710,7 @@ function buildModel(model) {
         })
         channels.push({
           sampler: samplersList.length - 1,
-          target: { node: nodeIndex, path: channel },
+          target: { node: nodeIndex, path: GLTF_CHANNEL_PATHS[channel] },
         })
       }
     }

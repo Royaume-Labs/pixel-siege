@@ -121,6 +121,19 @@ describe('Game player runtime', { timeout: 60_000 }, () => {
     expect(names).toContain('hand_right')
   })
 
+  it('starts a run with the chosen body and refuses an unknown one', async () => {
+    const { game } = createRenderingGame()
+    expect(() => game.startRun('seed', { body: 'unknown' })).toThrow(RangeError)
+    expect(game.state).toBe(GAME_STATES.MENU)
+
+    game.startRun('seed', { body: 'female', hairDye: 'red' })
+    await game.characterReady
+    expect(game.player.body).toBe('female')
+    expect(game.player.hairDye).toBe('red')
+    expect(game.characterLoadError).toBeNull()
+    expect(game.characterView.loaded).toBe(true)
+  })
+
   it('loads the assault rifle weapon view and hides the character arms', async () => {
     const { game, sceneManager } = createRenderingGame()
     game.startRun()

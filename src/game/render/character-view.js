@@ -16,12 +16,92 @@ export const CHARACTER_FPS_BACKWARD_OFFSET = 0.16
 
 const WALK_SWING_AMPLITUDE = 0.8
 const KNEE_BEND = 0.6
-const TPS_ARM_SWING = 0.5
 const LEAP_LEG_LEFT = -0.5
 const LEAP_LEG_RIGHT = 0.4
 const ROLL_DURATION = 0.6
 const ROLL_PIVOT_HEIGHT = 0.55
 const ROLL_HIP_DROP = 1.0
+
+const CLIP_FADE = 0.15
+/** Intention below this share of a direction does not pick a sideways gait. */
+const STRAFE_THRESHOLD = 0.1
+
+/**
+ * Gait direction of a moving player, from its velocity in its own frame:
+ * `forward`, `backward`, `left` or `right`. Forward wins on diagonals.
+ */
+function gaitDirection({ yaw }, velocity) {
+  const sin = Math.sin(yaw)
+  const cos = Math.cos(yaw)
+  const forward = -velocity.x * sin - velocity.z * cos
+  const right = velocity.x * cos - velocity.z * sin
+  if (Math.abs(forward) >= Math.abs(right) - STRAFE_THRESHOLD) {
+    return forward < 0 ? 'backward' : 'forward'
+  }
+  return right < 0 ? 'left' : 'right'
+}
+
+// The legacy run speed is the only ground speed, so upright gaits run.
+const STANDING_GAITS = Object.freeze({
+  forward: 'anim-run-forward',
+  backward: 'anim-walk-backward',
+  left: 'anim-run-strafe-left',
+  right: 'anim-run-strafe-right',
+})
+const CROUCHED_GAITS = Object.freeze({
+  forward: 'anim-crouch-walk',
+  backward: 'anim-crouch-walk',
+  left: 'anim-crouch-strafe-left',
+  right: 'anim-crouch-strafe-right',
+})
+const PRONE_GAITS = Object.freeze({
+  forward: 'anim-crawl-forward',
+  backward: 'anim-crawl-backward',
+  left: 'anim-crawl-strafe',
+  right: 'anim-crawl-strafe',
+})
+
+/**
+ * Clip the third-person representation plays for a player state.
+ *
+ * @param {import('../entities/player/player.js').Player} player
+ * @param {{ x: number, z: number }} [velocity] Ground velocity in m/s.
+ * @returns {{ name: string, loop: boolean }}
+ */
+export function selectCharacterClip(player, velocity = { x: 0, z: 0 }) {
+  const { posture, moving, grounded } = player
+  const loop = (name) => ({ name, loop: true })
+  const once = (name) => ({ name, loop: false })
+  switch (posture) {
+    case PLAYER_POSTURES.CROUCHED:
+      return loop(
+        moving
+          ? CROUCHED_GAITS[gaitDirection(player, velocity)]
+          : 'anim-idle-crouched',
+      )
+    case PLAYER_POSTURES.PRONE:
+      return loop(
+        moving
+          ? PRONE_GAITS[gaitDirection(player, velocity)]
+          : 'anim-idle-prone',
+      )
+    case PLAYER_POSTURES.SLIDING:
+      return loop('anim-slide-glide')
+    case PLAYER_POSTURES.ROLLING:
+      return once('anim-roll-forward')
+    default:
+      if (!grounded) {
+        return player.vy > 0
+          ? loop('anim-jump-airborne')
+          : once('anim-jump-descent')
+      }
+      return loop(
+        moving
+          ? STANDING_GAITS[gaitDirection(player, velocity)]
+          : 'anim-idle-breathing',
+      )
+  }
+}
 
 const FPS_ARM_UPPER_PITCH = 0.9
 const FPS_ARM_LOWER_PITCH = 0.6
@@ -34,20 +114,12 @@ function setLegs(rig, upperPitch, lowerPitch = 0) {
   rig.setBoneRotation('leg_lower_right', lowerPitch)
 }
 
-function setArms(rig, upperPitch, lowerPitch = 0) {
-  rig.setBoneRotation('arm_upper_left', upperPitch)
-  rig.setBoneRotation('arm_upper_right', upperPitch)
-  rig.setBoneRotation('arm_lower_left', lowerPitch)
-  rig.setBoneRotation('arm_lower_right', lowerPitch)
-}
-
-function applyLocomotionPose(rig, player, firstPerson) {
+function applyLocomotionPose(rig, player) {
   if (!player.grounded) {
     rig.setBoneRotation('leg_upper_left', LEAP_LEG_LEFT)
     rig.setBoneRotation('leg_upper_right', LEAP_LEG_RIGHT)
     rig.setBoneRotation('leg_lower_left', -0.35)
     rig.setBoneRotation('leg_lower_right', -0.2)
-    if (!firstPerson) setArms(rig, -0.3, 0.2)
     return
   }
   if (!player.moving) return
@@ -56,20 +128,15 @@ function applyLocomotionPose(rig, player, firstPerson) {
   rig.setBoneRotation('leg_upper_right', -swing)
   rig.setBoneRotation('leg_lower_left', -Math.max(0, -swing) * KNEE_BEND)
   rig.setBoneRotation('leg_lower_right', -Math.max(0, swing) * KNEE_BEND)
-  if (!firstPerson) {
-    rig.setBoneRotation('arm_upper_left', -swing * TPS_ARM_SWING)
-    rig.setBoneRotation('arm_upper_right', swing * TPS_ARM_SWING)
-  }
 }
 
-function applyCrouchPose(rig, firstPerson) {
+function applyCrouchPose(rig) {
   rig.setBoneOffset('hips', 0, -0.32, 0)
   setLegs(rig, 1.1, -1.9)
   rig.setBoneRotation('spine', -0.25)
   rig.setBoneRotation('chest', -0.15)
   rig.setBoneRotation('neck', 0.2)
   rig.setBoneRotation('head', 0.15)
-  if (!firstPerson) setArms(rig, 0.5, 0.5)
 }
 
 function applyPronePose(rig) {
@@ -81,23 +148,21 @@ function applyPronePose(rig) {
   rig.setBoneRotation('leg_upper_right', -0.05)
 }
 
-function applySlidePose(rig, firstPerson) {
+function applySlidePose(rig) {
   rig.setBoneOffset('hips', 0, -0.55, 0)
   setLegs(rig, 1.35, -0.35)
   rig.setBoneRotation('spine', 0.35)
   rig.setBoneRotation('chest', 0.15)
   rig.setBoneRotation('neck', -0.3)
-  if (!firstPerson) setArms(rig, -0.5, 0.3)
 }
 
-function applyRollPose(rig, rollAngle, firstPerson) {
+function applyRollPose(rig, rollAngle) {
   rig.setBoneOffset('root', 0, ROLL_PIVOT_HEIGHT, 0)
   rig.setBoneRotation('root', rollAngle)
   rig.setBoneOffset('hips', 0, -ROLL_HIP_DROP, 0)
   setLegs(rig, 1.7, -2.1)
   rig.setBoneRotation('spine', -0.6)
   rig.setBoneRotation('neck', -0.4)
-  if (!firstPerson) setArms(rig, 1.0, 1.3)
 }
 
 function applyFirstPersonArms(rig) {
@@ -112,32 +177,49 @@ function applyFirstPersonArms(rig) {
   rig.setBoneRotation('arm_lower_right', FPS_ARM_LOWER_PITCH)
 }
 
-function applyPose(rig, player, firstPerson, rollAngle, armsVisible) {
+function applyFirstPersonPose(rig, player, rollAngle, armsVisible) {
   rig.resetPose()
-  rig.setRegionVisible(CHARACTER_REGIONS.HEAD, !firstPerson)
+  rig.setRegionVisible(CHARACTER_REGIONS.HEAD, false)
   rig.setRegionVisible(CHARACTER_REGIONS.ARMS, armsVisible)
   rig.setRegionVisible(CHARACTER_REGIONS.HANDS, armsVisible)
 
   switch (player.posture) {
     case PLAYER_POSTURES.CROUCHED:
-      applyCrouchPose(rig, firstPerson)
+      applyCrouchPose(rig)
       break
     case PLAYER_POSTURES.PRONE:
       applyPronePose(rig)
       break
     case PLAYER_POSTURES.SLIDING:
-      applySlidePose(rig, firstPerson)
+      applySlidePose(rig)
       break
     case PLAYER_POSTURES.ROLLING:
-      applyRollPose(rig, rollAngle, firstPerson)
+      applyRollPose(rig, rollAngle)
       break
     default:
-      applyLocomotionPose(rig, player, firstPerson)
+      applyLocomotionPose(rig, player)
   }
 
-  if (firstPerson) {
-    applyFirstPersonArms(rig)
-  }
+  applyFirstPersonArms(rig)
+}
+
+/** Loader of the dyed hair bitmaps, registered by the composition root. */
+export const createTextureLoader = () => new THREE.TextureLoader()
+
+/** Copy of the model's hair material carrying another bitmap, same sampling. */
+function dyedMaterial(material, texture) {
+  const { map } = material
+  texture.flipY = map.flipY
+  texture.colorSpace = map.colorSpace
+  texture.magFilter = map.magFilter
+  texture.minFilter = map.minFilter
+  texture.wrapS = map.wrapS
+  texture.wrapT = map.wrapT
+  texture.generateMipmaps = map.generateMipmaps
+  texture.needsUpdate = true
+  const dyed = material.clone()
+  dyed.map = texture
+  return dyed
 }
 
 /**
@@ -150,23 +232,34 @@ function applyPose(rig, player, firstPerson, rollAngle, armsVisible) {
  * - the third-person representation (complete model at the player position,
  *   including the head, used behind the shoulder camera and for other players).
  *
- * Locomotion and posture poses are procedural bone rotations until the
- * animation clips of section 16 of the character catalogue are produced; the
- * hand pose clips already exported with the rig stay available through
- * `CharacterRig.playClip`. The view only reads player state and never writes it.
+ * The third-person representation plays the exported clips chosen by
+ * `selectCharacterClip`. The first-person one keeps procedural bone rotations,
+ * which frame the arms and the body for the camera. The view only reads player
+ * state and never writes it.
  */
 export class PlayerCharacterView {
   /**
    * @param {object} dependencies
    * @param {{ create: Function }} dependencies.modelFactory
    * @param {string} [dependencies.modelId]
+   * @param {{ load: Function }} [dependencies.assetManager] Needed with a dye.
+   * @param {string} [dependencies.hairTextureId] Dyed hair bitmap; the model
+   *   keeps its own colour without it.
    */
-  constructor({ modelFactory, modelId = ASSET_IDS.CHARACTER_BASE } = {}) {
+  constructor({
+    modelFactory,
+    modelId = ASSET_IDS.CHARACTER_BASE,
+    assetManager = null,
+    hairTextureId = null,
+  } = {}) {
     if (!modelFactory || typeof modelFactory.create !== 'function') {
       throw new TypeError('PlayerCharacterView requires a model factory')
     }
     this.modelFactory = modelFactory
     this.modelId = modelId
+    this.assetManager = assetManager
+    this.hairTextureId = hairTextureId
+    this.hairMaterial = null
     this.group = new THREE.Group()
     this.group.name = 'player-character'
     this.firstPerson = null
@@ -176,6 +269,7 @@ export class PlayerCharacterView {
     this.disposed = false
     this.rollAngle = 0
     this.armsVisible = true
+    this.lastPosition = null
   }
 
   /**
@@ -192,9 +286,10 @@ export class PlayerCharacterView {
   }
 
   async #createRigs() {
-    const [fpsInstance, tpsInstance] = await Promise.all([
+    const [fpsInstance, tpsInstance, hairTexture] = await Promise.all([
       this.modelFactory.create(this.modelId, { castShadow: true }),
       this.modelFactory.create(this.modelId, { castShadow: true }),
+      this.hairTextureId ? this.assetManager.load(this.hairTextureId) : null,
     ])
     if (this.disposed) {
       fpsInstance.dispose()
@@ -204,8 +299,18 @@ export class PlayerCharacterView {
     this.firstPerson = new CharacterRig(fpsInstance)
     this.thirdPerson = new CharacterRig(tpsInstance)
     this.group.add(this.firstPerson.root, this.thirdPerson.root)
+    if (hairTexture) this.#dyeHair(hairTexture)
     this.loaded = true
     return this
+  }
+
+  // Instances share the cached materials: the dye goes on a copy of our own.
+  #dyeHair(texture) {
+    this.group.traverse((node) => {
+      if (node.material?.name !== 'hair') return
+      this.hairMaterial ??= dyedMaterial(node.material, texture)
+      node.material = this.hairMaterial
+    })
   }
 
   /**
@@ -248,11 +353,29 @@ export class PlayerCharacterView {
       this.rollAngle = 0
     }
 
-    applyPose(fps, player, true, this.rollAngle, this.armsVisible)
-    applyPose(tps, player, false, this.rollAngle, this.armsVisible)
+    applyFirstPersonPose(fps, player, this.rollAngle, this.armsVisible)
+    tps.setRegionVisible(CHARACTER_REGIONS.ARMS, this.armsVisible)
+    tps.setRegionVisible(CHARACTER_REGIONS.HANDS, this.armsVisible)
+    // No `resetPose` here: the mixer owns every bone of this rig.
+    const { name, loop } = selectCharacterClip(
+      player,
+      this.#velocity(dt, player),
+    )
+    tps.playClip(name, { loop, fade: CLIP_FADE })
 
     fps.update(dt)
     tps.update(dt)
+  }
+
+  // The player keeps no horizontal velocity: read it from its displacement.
+  #velocity(dt, { position }) {
+    const last = this.lastPosition
+    const velocity =
+      last && dt > 0
+        ? { x: (position.x - last.x) / dt, z: (position.z - last.z) / dt }
+        : { x: 0, z: 0 }
+    this.lastPosition = { x: position.x, z: position.z }
+    return velocity
   }
 
   /**
@@ -274,6 +397,7 @@ export class PlayerCharacterView {
     if (this.disposed) return
     this.firstPerson?.dispose()
     this.thirdPerson?.dispose()
+    this.hairMaterial?.dispose()
     this.group.removeFromParent()
     this.firstPerson = null
     this.thirdPerson = null
