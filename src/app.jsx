@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { GAME_STATES } from './game/core/constants.js'
+import { CORE_EVENTS, GAME_STATES } from './game/core/constants.js'
 import { Game } from './game/core/game.js'
 import { DIFFICULTIES } from './game/data/difficulties.js'
 import { MODS } from './game/data/mods.js'
@@ -11,6 +11,7 @@ import { Hud } from './ui/screens/hud.jsx'
 import { HUD_PLACEHOLDER_SNAPSHOT } from './ui/screens/hud-placeholder-snapshot.js'
 import { LoadingScreen } from './ui/screens/loading-screen.jsx'
 import { MenuScreen } from './ui/screens/menu-screen.jsx'
+import { MissileTargeting } from './ui/screens/missile-targeting.jsx'
 import { ModsScreen } from './ui/screens/mods-screen.jsx'
 import { PauseScreen } from './ui/screens/pause-screen.jsx'
 import { DEFAULT_SETTINGS } from './ui/screens/default-settings.js'
@@ -30,12 +31,27 @@ const MENU_DIFFICULTIES = Object.values(DIFFICULTIES).map((difficulty) => ({
   score: difficulty.scoreMul,
 }))
 
+/** The placeholder snapshot with what the run publishes laid over it. */
+function withLive(snapshot, live) {
+  if (!live) return snapshot
+  const { heading, position, health, dead, launcher } = live
+  return {
+    ...snapshot,
+    heading,
+    position,
+    dead,
+    launcher,
+    vitals: { ...snapshot.vitals, health },
+  }
+}
+
 export function App() {
   const canvasRef = useRef(null)
   const [game, setGame] = useState(null)
   const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(false)
   const [map, setMap] = useState('')
+  const [live, setLive] = useState(null)
   const [settings, setSettings] = useState(DEFAULT_SETTINGS)
   const state = useGameState(game)
 
@@ -60,6 +76,7 @@ export function App() {
       setFailed(true)
       return undefined
     }
+    const unsubscribe = created.events.on(CORE_EVENTS.HUD_UPDATED, setLive)
     const handleResize = () =>
       created.resize(window.innerWidth, window.innerHeight)
     window.addEventListener('resize', handleResize)
@@ -69,6 +86,7 @@ export function App() {
 
     return () => {
       window.removeEventListener('resize', handleResize)
+      unsubscribe()
       created.dispose()
     }
   }, [])
@@ -82,6 +100,7 @@ export function App() {
 
   // The game has no difficulty runtime yet: only the seed reaches it.
   function play(seed) {
+    setLive(null)
     game.startRun(seed)
     game.input.requestPointerLock()
     const biome = game.world.layout?.biome.name ?? ''
@@ -102,18 +121,27 @@ export function App() {
   const inRun =
     state === GAME_STATES.PLAYING ||
     state === GAME_STATES.PAUSED ||
-    state === GAME_STATES.MODS
-  const snapshot = HUD_PLACEHOLDER_SNAPSHOT
+    state === GAME_STATES.MODS ||
+    state === GAME_STATES.TARGETING
+  const snapshot = withLive(HUD_PLACEHOLDER_SNAPSHOT, live)
 
   return (
     <>
       <canvas className="app-canvas" ref={canvasRef} />
-      {/* Placeholder data until the game-facing HUD bridge publishes snapshots. */}
+      {/* Placeholder data for what the game does not publish yet. */}
       {inRun && (
         <>
           <div className="app-seed">{map}</div>
           <Hud snapshot={snapshot} />
         </>
+      )}
+      {state === GAME_STATES.TARGETING && live && (
+        <MissileTargeting
+          limit={live.mapLimit}
+          position={live.position}
+          onFire={(target) => game.closeTargeting(target)}
+          onCancel={() => game.closeTargeting()}
+        />
       )}
       {state === GAME_STATES.MENU && game && (
         <MenuScreen

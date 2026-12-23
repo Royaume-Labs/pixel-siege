@@ -217,7 +217,8 @@ export class InputSystem {
    */
   requestPointerLock() {
     const target = this.canvas ?? this.documentTarget
-    target?.requestPointerLock?.()
+    // Refused right after an exit: the next click on the canvas asks again.
+    target?.requestPointerLock?.()?.catch?.(() => {})
   }
 
   /**
@@ -256,7 +257,8 @@ export class InputSystem {
 
   #onKeyDown(event) {
     if (this.disposed || !event) return
-    if (event.target && event.target.tagName === 'INPUT') return
+    // A key the interface already used (Escape on a dialog) is not ours.
+    if (event.defaultPrevented || event.target?.tagName === 'INPUT') return
 
     const code = event.code
     const action = KEY_BINDINGS[code] ?? null
