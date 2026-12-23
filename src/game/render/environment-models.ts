@@ -1,7 +1,16 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { hashSeed } from '../core/rng.js'
+import { LIGHT_SOURCES, type LightSource } from '../data/light-sources.ts'
 import type { Collider } from '../world/collision/collider.js'
+import {
+  DAWN,
+  DUSK,
+  OCCUPIED_PERCENT,
+  VEHICLE_PERCENT,
+  litSeed,
+  switchPhase,
+} from '../world/scenario/occupancy.ts'
 import type { Side } from '../world/scenario/types.ts'
 import { ModelLoader } from './model-loader.js'
 
@@ -58,6 +67,13 @@ const PROP_MODELS: Record<string, string[]> = {
   hydrant: [`${STREET}fire-hydrant`],
   mailbox: [`${STREET}mailbox`],
   'bus-shelter': [`${STREET}bus-shelter`],
+  'traffic-light': [`${STREET}traffic-light`],
+  'park-lamp': [`${STREET}decorative-lamppost`],
+  floodlight: [`${STREET}floodlight-pole`],
+  atm: [`${STREET}atm`],
+  'neon-sign': ['38-nightlife-strip-clubs/strip-club-pylon-sign'],
+  'burning-barrel': [`${PROPS}burning-barrel`],
+  campfire: ['31-parks-playgrounds-sports/camp-site-fire-pit'],
 }
 const BURNT_WRECKS = list(
   WRECKS,
@@ -121,6 +137,9 @@ const FURNITURE_MODELS: readonly {
   { height: 2.05, models: list(FURNITURE, 'wardrobe', 'metal-locker') },
   { height: 1.9, models: list(FURNITURE, 'shelf-unit', 'bookshelf') },
   { height: 1.2, models: [`${PROPS}wooden-crate`] },
+  { height: 1.6, models: [`${FURNITURE}floor-lamp`] },
+  { height: 1.4, models: [`${FURNITURE}television-set`] },
+  { height: 1.85, models: [`${FURNITURE}vending-machine`] },
 ]
 
 const MEDICAL = new Set(['hospital', 'clinic'])
@@ -132,7 +151,15 @@ const YAW: Record<Side, number> = {
   e: -Math.PI / 2,
 }
 /** Props kept at the size they were modelled; the rest is fitted to its box. */
-const NATURAL = new Set(['tree', 'palm', 'lamp'])
+const NATURAL = new Set([
+  'tree',
+  'palm',
+  'lamp',
+  'park-lamp',
+  'floodlight',
+  'burning-barrel',
+  'campfire',
+])
 /** Natural size too, turned along the street; the value fixes the model axis. */
 const ALIGNED: Record<string, number> = {
   car: Math.PI / 2,
@@ -141,6 +168,9 @@ const ALIGNED: Record<string, number> = {
   hydrant: 0,
   mailbox: 0,
   'bus-shelter': 0,
+  'traffic-light': 0,
+  atm: 0,
+  'neon-sign': 0,
 }
 
 export interface Placed {
@@ -154,6 +184,10 @@ export interface Placed {
   /** Box the model is stretched into, or null for its own size. */
   size: readonly [number, number, number] | null
   burnt: boolean
+  /** 0 when no one left a light on: see `litSeed`. */
+  lit: number
+  /** When its lights switch: see `switchPhase`. */
+  phase: number
   /** Colliders the model stands for. */
   colliders: readonly Collider[]
 }
@@ -187,6 +221,8 @@ function fitted(
     yaw,
     size: [x1 - x0, y1 - y0, z1 - z0],
     burnt,
+    lit: 0,
+    phase: 0,
     colliders,
   }
 }
@@ -223,11 +259,16 @@ export function planModels(
               : aligned + Number(metadata.yaw ?? 0),
           size: null,
           burnt,
+          lit: burnt ? 0 : litSeed(id, VEHICLE_PERCENT),
+          phase: switchPhase(id),
           colliders,
         })
       } else {
         const turn = hashSeed(id) % 2 ? Math.PI : 0
-        placed.push(fitted(model, colliders, turn, burnt))
+        placed.push({
+          ...fitted(model, colliders, turn, burnt),
+          phase: switchPhase(id),
+        })
       }
       continue
     }
@@ -245,7 +286,11 @@ export function planModels(
         // Furniture is modelled wider than deep, beds the other way round.
         const wide = c.maxx - c.minx >= c.maxz - c.minz
         const yaw = wide === piece.height > 0.6 ? 0 : Math.PI / 2
-        placed.push(fitted(pick(models, `${id}:${index}`), [c], yaw, burnt))
+        const key = `${id}:${index}`
+        placed.push({
+          ...fitted(pick(models, key), [c], yaw, burnt),
+          phase: switchPhase(key),
+        })
       })
     } else if (building && metadata.condition !== 'ruined') {
       // A ruined block keeps its broken boxes: a whole model would hide them.
@@ -257,6 +302,8 @@ export function planModels(
           YAW[metadata.side as Side] ?? 0,
           burnt,
         ),
+        lit: burnt ? 0 : litSeed(id, OCCUPIED_PERCENT),
+        phase: switchPhase(id),
         colliders,
       })
     }
@@ -297,15 +344,115 @@ function swaying(material: THREE.Material) {
   return material
 }
 
+/** Time of day, 0 to 24; the game sets it each frame. */
+export const GLOW = { hour: { value: 12 } }
+
+/** Value of the `glow` attribute of a vertex. */
+const DARK = 0
+const LAMP = 1
+/** Vehicle lights: only on the instances that are `lit`. */
+const PARKED = 2
+/** Panes: `lit` instances only, and not all of them. Plus a share below 1. */
+const PANE = 3
+/** Side in metres of the cells that switch panes on together. */
+const PANE_CELL = 1.2
+/** Vertices of one Blockbench cube. */
+const CUBE = 24
+const PANE_COLOR = 0xffc98a
+
+/** Marks each vertex of a part with the way it shines. */
+function glowOf(
+  geometry: THREE.BufferGeometry,
+  part: string,
+  source: LightSource | undefined,
+) {
+  const name = part.replace(/[-_ ]?\d+$/, '')
+  const lamp = source?.lamps.includes(name)
+  const pane = source?.windows.includes(name)
+  const position = geometry.getAttribute('position')
+  const glow = new Float32Array(position.count).fill(
+    lamp ? (source!.kind === 'vehicle' ? PARKED : LAMP) : DARK,
+  )
+  for (let at = 0; pane && at < position.count; at += CUBE) {
+    const cell = [position.getX(at), position.getY(at), position.getZ(at)].map(
+      (value) => Math.round(value / PANE_CELL),
+    )
+    const share = (hashSeed(cell.join(':')) % 1000) / 1000
+    glow.fill(PANE + share * 0.9, at, at + CUBE)
+  }
+  geometry.setAttribute('glow', new THREE.BufferAttribute(glow, 1))
+}
+
+/** Lets the marked parts shine at night, on top of what already bends them. */
+function glowing(material: THREE.Material, source: LightSource) {
+  const bend = material.onBeforeCompile.bind(material)
+  const key = material.customProgramCacheKey()
+  material.onBeforeCompile = (shader, renderer) => {
+    bend(shader, renderer)
+    shader.uniforms.lampHour = GLOW.hour
+    shader.uniforms.lampColor = { value: new THREE.Color(source.color) }
+    shader.uniforms.paneColor = { value: new THREE.Color(PANE_COLOR) }
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+         attribute float glow;
+         attribute float lit;
+         attribute float phase;
+         uniform float lampHour;
+         varying float vLamp;
+         varying float vPane;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+         float switched = max(
+           step(${DUSK.from.toFixed(2)} + ${DUSK.spread.toFixed(2)} * phase, lampHour),
+           1.0 - step(${DAWN.from.toFixed(2)} + ${DAWN.spread.toFixed(2)} * phase, lampHour)
+         );
+         float on = step(0.001, lit);
+         vLamp = glow > 2.5 ? 0.0 : glow > 1.5 ? on : step(0.5, glow);
+         vPane = glow > 2.5 ? on * step(fract(glow * 7.31 + lit * 13.7), 0.6) : 0.0;
+         vLamp *= switched * step(-0.5, lit);
+         vPane *= switched;`,
+      )
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+         uniform vec3 lampColor;
+         uniform vec3 paneColor;
+         varying float vLamp;
+         varying float vPane;`,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+         totalEmissiveRadiance += (
+           vLamp * (diffuseColor.rgb * (1.0 + lampColor) + lampColor * 0.15) +
+           vPane * paneColor * (0.3 + diffuseColor.rgb)
+         );`,
+      )
+  }
+  material.customProgramCacheKey = () => `glowing:${key}`
+  return material
+}
+
 /** One geometry and one material out of a loaded glTF scene. */
-function flatten(scene: THREE.Object3D, grows: boolean): Model {
+function flatten(
+  scene: THREE.Object3D,
+  grows: boolean,
+  light: LightSource | undefined,
+): Model {
   const geometries: THREE.BufferGeometry[] = []
   let source: THREE.MeshStandardMaterial | null = null
   scene.updateMatrixWorld(true)
   scene.traverse((node) => {
     const mesh = node as THREE.Mesh
     if (!mesh.isMesh) return
-    geometries.push(mesh.geometry.clone().applyMatrix4(mesh.matrixWorld))
+    const part = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld)
+    if (light) glowOf(part, mesh.name, light)
+    geometries.push(part)
     source ??= mesh.material as THREE.MeshStandardMaterial
   })
   const geometry = mergeGeometries(geometries)
@@ -318,7 +465,8 @@ function flatten(scene: THREE.Object3D, grows: boolean): Model {
     side,
     color,
   })
-  return { geometry, material: grows ? swaying(material) : material }
+  const bent = grows ? swaying(material) : material
+  return { geometry, material: light ? glowing(bent, light) : bent }
 }
 
 /** Loads each model once; the cache lives as long as the game. */
@@ -330,7 +478,11 @@ export function createModelSource(loader = new ModelLoader()) {
       model = loader
         .load(`/assets/models/environment/${id}.glb`)
         .then((gltf) =>
-          flatten(gltf.scene as THREE.Object3D, id.startsWith(CITY)),
+          flatten(
+            gltf.scene as THREE.Object3D,
+            id.startsWith(CITY),
+            LIGHT_SOURCES[id],
+          ),
         )
       cache.set(id, model)
     }

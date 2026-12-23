@@ -21,6 +21,7 @@ import { SceneManager } from '../render/scene-manager.js'
 import { DestructionView } from '../render/destruction-view.ts'
 import {
   createModelSource,
+  GLOW,
   planModels,
   WIND,
 } from '../render/environment-models.ts'
@@ -495,18 +496,7 @@ export class Game {
 
   #updateLights(sky, dt) {
     if (!this.lightsView) {
-      const posts = this.world.structures
-        .filter((structure) => structure.definitionId === 'lamp')
-        .flatMap(({ id, colliders: [c] }) => {
-          // The bulb hangs where the glass of the model is; a lamp whose
-          // glass is already broken gives no light.
-          const bulb = this.destructionSystem?.glassOf(id)
-          if (!bulb) return [{ id, x: c.minx, y: c.maxy, z: c.minz }]
-          if (!this.destructionSystem.isWhole(bulb)) return []
-          const [minx, miny, minz, maxx, , maxz] = bulb.box
-          return [{ id, x: (minx + maxx) / 2, y: miny, z: (minz + maxz) / 2 }]
-        })
-      this.lightsView = new LightsView(posts)
+      this.lightsView = new LightsView(this.worldView?.emitters ?? [])
       this.sceneManager.add(this.lightsView.group)
       // The character loads later than the world and casts a shadow too.
       this.characterReady?.then(() =>
@@ -525,8 +515,9 @@ export class Game {
           z: position.z - Math.cos(yaw) * 0.9,
         }
       : null
-    const night = Math.min(1, Math.max(0, 0.6 - sky.sun * 3))
-    this.lightsView.update(night, position, muzzle, dt)
+    this.lightsView.update(sky.hour, position, muzzle, dt)
+    GLOW.hour.value = sky.hour
+    this.worldView?.switchPanes(sky.hour)
     // Fades sooner than the lamps light up: thin lines glare on a dim sky.
     this.worldView?.dim(Math.min(1, Math.max(0, 1 - sky.sun * 2)))
   }

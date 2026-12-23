@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 // Writes the glass of every environment model the game places into
 // `src/game/data/model-glass.json`: model bounds and pane boxes, in metres,
-// read from the Blockbench sources. A cube is glass when its name says so or
-// when its atlas swatch has the glass tint (car cabins, shelter walls).
+// read from the Blockbench sources. A cube is glass when its name says so,
+// when its atlas swatch has the glass tint (car cabins, shelter walls), or
+// when it belongs to a part that shines (`data/light-sources.ts`): bulbs,
+// screens, signs. `glass-overrides/*.json` corrects single models:
+// `{ "<category>/<slug>": { "add": [part], "remove": [part] } }`, where a
+// part is a Blockbench group or cube name without its number.
 //
 // Usage: node tools/environment/extract-glass.mjs
 
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { inflateSync } from 'node:zlib'
@@ -14,7 +18,52 @@ import { inflateSync } from 'node:zlib'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const MODELS = join(ROOT, 'public', 'assets', 'models', 'environment')
 const OUTPUT = join(ROOT, 'src', 'game', 'data', 'model-glass.json')
+const OVERRIDES = join(ROOT, 'tools', 'environment', 'glass-overrides')
 const UNITS_PER_METER = 16
+/** Flames and molten rock shine but do not break. */
+const NOT_GLASS = new Set(['fire', 'lava', 'candle'])
+
+const base = (name) => name.replace(/[-_ ]?\d+$/, '')
+
+/** Names of the groups each cube of a model sits in. */
+function groupsOf(model) {
+  const names = new Map(model.groups?.map((group) => [group.uuid, group.name]))
+  const found = new Map()
+  const walk = (node, above) => {
+    if (typeof node === 'string') return found.set(node, above)
+    const own = [...above, base(node.name ?? names.get(node.uuid) ?? '')]
+    for (const child of node.children ?? []) walk(child, own)
+  }
+  for (const node of model.outliner ?? []) walk(node, [])
+  return found
+}
+
+/** `lamps` of each light source, read from the generated data module. */
+function shiningParts() {
+  const module = readFileSync(
+    join(ROOT, 'src', 'game', 'data', 'light-sources.ts'),
+    'utf8',
+  )
+  const parts = new Map()
+  const entry =
+    /'(\d\d-[^']+)': source\(\s*'(\w+)',\s*\[[^\]]*\],\s*\[([^\]]*)\]/g
+  for (const [, id, kind, lamps] of module.matchAll(entry)) {
+    if (NOT_GLASS.has(kind)) continue
+    parts.set(
+      id,
+      [...lamps.matchAll(/'([^']+)'/g)].map((match) => match[1]),
+    )
+  }
+  return parts
+}
+
+const SHINING = shiningParts()
+const CORRECTIONS = Object.assign(
+  {},
+  ...readdirSync(OVERRIDES)
+    .filter((file) => file.endsWith('.json'))
+    .map((file) => JSON.parse(readFileSync(join(OVERRIDES, file)))),
+)
 const GLASS_NAME = /glass|pane|glow|^lights_|^lamp_/
 
 function decodePng(buffer) {
@@ -79,6 +128,9 @@ function glassOf(id) {
   const min = [Infinity, Infinity, Infinity]
   const max = [-Infinity, -Infinity, -Infinity]
   const glass = []
+  const groups = groupsOf(model)
+  const { add = [], remove = [] } = CORRECTIONS[id] ?? {}
+  const shines = [...(SHINING.get(id) ?? []), ...add]
   for (const cube of model.elements) {
     for (let axis = 0; axis < 3; axis += 1) {
       min[axis] = Math.min(min[axis], cube.from[axis])
@@ -92,7 +144,10 @@ function glassOf(id) {
     )
     // Furniture has teal books and fabric: only its named glass counts.
     const swatch = category !== '13-furniture' && tinted(color)
-    if (GLASS_NAME.test(cube.name) || swatch) {
+    const names = [base(cube.name), ...(groups.get(cube.uuid) ?? [])]
+    const listed = (list) => names.some((name) => list.includes(name))
+    if (listed(remove)) continue
+    if (listed(shines) || GLASS_NAME.test(cube.name) || swatch) {
       glass.push([...cube.from, ...cube.to].map(metres))
     }
   }

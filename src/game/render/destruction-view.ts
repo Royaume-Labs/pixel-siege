@@ -4,6 +4,7 @@
  * Purely visual: no gameplay state and no gameplay random draw.
  */
 import * as THREE from 'three'
+import { TOPPLING_PROPS } from '../data/fragile-props.js'
 import { DESTRUCTION_EVENTS } from '../systems/destruction-system.ts'
 import type { Box } from '../world/glass-panes.ts'
 import type { Reshape } from './world-view.ts'
@@ -52,8 +53,15 @@ export interface DestructionViewOptions {
   events: {
     on(name: string, listener: (fact: never) => void): () => void
   }
-  world: { reshape(id: string, change: Reshape): void }
-  lights: () => { remove(id: string): void; flicker(id: string): void } | null
+  world: {
+    reshape(id: string, change: Reshape): void
+    darken(id: string): void
+  }
+  lights: () => {
+    remove(id: string): void
+    flicker(id: string): void
+    shatter(box: Box): void
+  } | null
   heightAt: (x: number, z: number) => number
 }
 
@@ -230,7 +238,7 @@ export class DestructionView {
       const scale = 0.05 + (i % 4) * 0.025
       piece.size.set(scale, scale * 1.6, 0.015)
     }
-    if (structureId) this.options.lights()?.remove(structureId)
+    this.options.lights()?.shatter(box)
   }
 
   private addHole(
@@ -278,7 +286,8 @@ export class DestructionView {
       this.holes.instanceMatrix.needsUpdate = true
     }
     const { world } = this.options
-    if (cause === 'shot' && definitionId === 'lamp') {
+    world.darken(structureId)
+    if (cause === 'shot' && TOPPLING_PROPS.includes(definitionId)) {
       const away = new THREE.Vector3(direction!.x, 0, direction!.z).normalize()
       const axis = new THREE.Vector3().crossVectors(UP, away)
       this.falling.push({ id: structureId, axis, age: 0 })

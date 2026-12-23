@@ -80,6 +80,8 @@ export interface SkyTarget {
 const SHADOW_RANGE = 70
 const SHADOW_STEP = 2
 
+const MOONLIGHT = new THREE.Color(0x8296cc)
+
 export class SkyView {
   readonly group = new THREE.Group()
   private readonly precipitation = new WeatherRenderer({ count: 1500 })
@@ -187,6 +189,8 @@ export class SkyView {
     target.sunLight.intensity =
       (0.25 + day * 1.7) * (1 - sky.cloud * 0.55) + flash
     target.hemisphereLight.color.copy(horizon.value).lerp(top.value, 0.4)
+    // Moonlit air: without it the walls away from any lamp are pure black.
+    target.hemisphereLight.color.lerp(MOONLIGHT, (1 - day) * 0.8)
     target.hemisphereLight.groundColor.set(0x4a4438)
     target.hemisphereLight.intensity = 0.7 + day * 0.6 + flash
 

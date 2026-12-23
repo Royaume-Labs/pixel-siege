@@ -2,7 +2,7 @@
  * What shots and explosions break: fragile props wear down then disappear
  * from the world, and glass shatters. Facts only; the render layer shows them.
  */
-import { FRAGILE_PROPS } from '../data/fragile-props.js'
+import { FRAGILE_PROPS, TOPPLING_PROPS } from '../data/fragile-props.js'
 import { rayAABB } from '../world/collision/collision-queries.js'
 import { ColliderGrid } from '../world/collision/collider-grid.ts'
 import type { Collider } from '../world/collision/collider.js'
@@ -165,10 +165,12 @@ export class DestructionSystem {
     if (glass) {
       const { structureId } = glass
       // A lamp head is two nested boxes of glass: they give way together.
-      const lamp =
+      const post =
         structureId !== null &&
-        this.world.getStructure(structureId)?.definitionId === 'lamp'
-      if (!lamp) this.shatter(glass, direction)
+        TOPPLING_PROPS.includes(
+          this.world.getStructure(structureId)?.definitionId ?? '',
+        )
+      if (!post) this.shatter(glass, direction)
       else this.shatterAll(structureId, direction)
       return
     }
@@ -188,10 +190,12 @@ export class DestructionSystem {
   }
 
   private destroy(
-    { id, definitionId }: Structure,
+    { id, definitionId, colliders }: Structure,
     cause: 'shot' | 'blast',
     direction: Vector | null,
   ): void {
+    // Whatever still holds them, a light source above all, sees them gone.
+    for (const collider of colliders) collider.alive = false
     this.world.removeStructure(this.world.getStructure(id)!)
     this.damage.delete(id)
     this.events.emit(DESTRUCTION_EVENTS.PROP_DESTROYED, {
