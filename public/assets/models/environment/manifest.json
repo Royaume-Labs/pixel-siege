@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2630,
+  "completed": 2634,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 26,
+      "done": 30,
       "total": 112
     },
     {
@@ -31824,7 +31824,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Motels and trailer parks",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/trailer-park-pad.glb",
       "source": "34-urban-life-gta-style-locations/sources/trailer-park-pad.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/trailer-park-pad.png",
@@ -31836,7 +31836,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Slums and tenements",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/shack.glb",
       "source": "34-urban-life-gta-style-locations/sources/shack.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/shack.png",
@@ -31848,7 +31848,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Slums and tenements",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/slum-house.glb",
       "source": "34-urban-life-gta-style-locations/sources/slum-house.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/slum-house.png",
@@ -31860,7 +31860,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Slums and tenements",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/tin-roof-cluster.glb",
       "source": "34-urban-life-gta-style-locations/sources/tin-roof-cluster.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/tin-roof-cluster.png",

@@ -68,7 +68,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 26   | 112   | 23.2%    |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 30   | 112   | 26.8%    |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3641,13 +3641,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Check-in office — `34-urban-life-gta-style-locations/check-in-office.glb` — motel check-in office with front desk and canopy
 - [x] Trailer home — `34-urban-life-gta-style-locations/trailer-home.glb` — single-wide mobile home for trailer park scenes
 - [x] Trailer park sign — `34-urban-life-gta-style-locations/trailer-park-sign.glb` — entrance sign marking a trailer park
-- [ ] Trailer park pad — `34-urban-life-gta-style-locations/trailer-park-pad.glb` — concrete plot with hookups for a trailer home
+- [x] Trailer park pad — `34-urban-life-gta-style-locations/trailer-park-pad.glb` — concrete plot with hookups for a trailer home
 
 ### Slums and tenements
 
-- [ ] Shack — `34-urban-life-gta-style-locations/shack.glb` — ramshackle tin shed for poor and rural dwellings
-- [ ] Slum house — `34-urban-life-gta-style-locations/slum-house.glb` — small tin-roofed slum house for shanty town scenes
-- [ ] Tin roof cluster — `34-urban-life-gta-style-locations/tin-roof-cluster.glb` — group of makeshift corrugated roofs for shanty clusters
+- [x] Shack — `34-urban-life-gta-style-locations/shack.glb` — ramshackle tin shed for poor and rural dwellings
+- [x] Slum house — `34-urban-life-gta-style-locations/slum-house.glb` — small tin-roofed slum house for shanty town scenes
+- [x] Tin roof cluster — `34-urban-life-gta-style-locations/tin-roof-cluster.glb` — group of makeshift corrugated roofs for shanty clusters
 - [ ] Tenement block — `34-urban-life-gta-style-locations/tenement-block.glb` — old brick tenement block with repeated windows for dense cities
 - [ ] Fire escape — `34-urban-life-gta-style-locations/fire-escape.glb` — zigzag steel fire escape mounted on a tenement facade
 - [ ] Fire escape ladder — `34-urban-life-gta-style-locations/fire-escape-ladder.glb` — drop ladder at the foot of a fire escape
