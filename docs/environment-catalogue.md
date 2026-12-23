@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 22   | 123   | 17.9%    |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 26   | 123   | 21.1%    |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2408,10 +2408,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Fast food
 
 - [x] Pizza oven — `26-restaurant-hotel-entertainment/pizza-oven.glb` — wood-fired oven
-- [ ] Burger counter — `26-restaurant-hotel-entertainment/burger-counter.glb` — fast food counter
-- [ ] Fast food menu board — `26-restaurant-hotel-entertainment/fast-food-menu-board.glb` — lit menu
-- [ ] Fast food drive-through window — `26-restaurant-hotel-entertainment/fast-food-drive-through-window.glb` — service window
-- [ ] Fast food drive-through lane tile — `26-restaurant-hotel-entertainment/fast-food-drive-through-lane-tile.glb` — lane marking
+- [x] Burger counter — `26-restaurant-hotel-entertainment/burger-counter.glb` — fast food counter
+- [x] Fast food menu board — `26-restaurant-hotel-entertainment/fast-food-menu-board.glb` — lit menu
+- [x] Fast food drive-through window — `26-restaurant-hotel-entertainment/fast-food-drive-through-window.glb` — service window
+- [x] Fast food drive-through lane tile — `26-restaurant-hotel-entertainment/fast-food-drive-through-lane-tile.glb` — lane marking
 - [ ] Fast food tray rack — `26-restaurant-hotel-entertainment/fast-food-tray-rack.glb` — tray stack
 - [ ] Fast food table fixed — `26-restaurant-hotel-entertainment/fast-food-table-fixed.glb` — bolted table
 - [ ] Fast food soda machine — `26-restaurant-hotel-entertainment/fast-food-soda-machine.glb` — drinks dispenser
