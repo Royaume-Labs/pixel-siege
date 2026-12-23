@@ -69,7 +69,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
-| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 30   | 92    | 32.6%    |
+| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 34   | 92    | 37.0%    |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
@@ -3798,10 +3798,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Pulp pile — `35-industrial-military-extras/pulp-pile.glb` — wood chip pile in a paper mill yard
 - [x] Brick factory — `35-industrial-military-extras/brick-factory.glb` — brickworks building with drying sheds
 - [x] Brick kiln — `35-industrial-military-extras/brick-kiln.glb` — tunnel kiln for brick production
-- [ ] Brick stack — `35-industrial-military-extras/brick-stack.glb` — stacked brick pallets in a brickyard
-- [ ] Tile factory — `35-industrial-military-extras/tile-factory.glb` — ceramic tile works hall for industrial zones
-- [ ] Plastic factory — `35-industrial-military-extras/plastic-factory.glb` — plastic injection hall for manufacturing districts
-- [ ] Plastic granule silo — `35-industrial-military-extras/plastic-granule-silo.glb` — plastic granule storage silo beside a plant
+- [x] Brick stack — `35-industrial-military-extras/brick-stack.glb` — stacked brick pallets in a brickyard
+- [x] Tile factory — `35-industrial-military-extras/tile-factory.glb` — ceramic tile works hall for industrial zones
+- [x] Plastic factory — `35-industrial-military-extras/plastic-factory.glb` — plastic injection hall for manufacturing districts
+- [x] Plastic granule silo — `35-industrial-military-extras/plastic-granule-silo.glb` — plastic granule storage silo beside a plant
 
 ### Chemical and explosives plants
 
