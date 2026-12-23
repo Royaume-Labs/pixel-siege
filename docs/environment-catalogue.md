@@ -71,7 +71,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 92   | 92    | 100.0%   |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 37   | 37    | 100.0%   |
-| 37. CRIME SCENES & FORENSICS                    | 17   | 26    | 65.4%    |
+| 37. CRIME SCENES & FORENSICS                    | 21   | 26    | 80.8%    |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
 
 ## Production notes
@@ -3969,10 +3969,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Police tape line — `37-crime-scenes-forensics/police-tape-line.glb` — stretched cordon tape on posts
 - [x] Forensic evidence markers — `37-crime-scenes-forensics/forensic-evidence-markers.glb` — numbered markers placed beside clues
-- [ ] Forensic tent — `37-crime-scenes-forensics/forensic-tent.glb` — white tent shielding a victim
-- [ ] Forensic privacy screen — `37-crime-scenes-forensics/forensic-privacy-screen.glb` — folding screen hiding a scene from view
-- [ ] Forensic field case — `37-crime-scenes-forensics/forensic-field-case.glb` — open kit with swabs and bags
-- [ ] Forensic evidence table — `37-crime-scenes-forensics/forensic-evidence-table.glb` — folding table with sealed evidence bags
+- [x] Forensic tent — `37-crime-scenes-forensics/forensic-tent.glb` — white tent shielding a victim
+- [x] Forensic privacy screen — `37-crime-scenes-forensics/forensic-privacy-screen.glb` — folding screen hiding a scene from view
+- [x] Forensic field case — `37-crime-scenes-forensics/forensic-field-case.glb` — open kit with swabs and bags
+- [x] Forensic evidence table — `37-crime-scenes-forensics/forensic-evidence-table.glb` — folding table with sealed evidence bags
 - [ ] Forensic camera tripod — `37-crime-scenes-forensics/forensic-camera-tripod.glb` — scene photography camera on a tripod
 - [ ] Forensic floodlight — `37-crime-scenes-forensics/forensic-floodlight.glb` — portable work light for night investigations
 - [ ] Forensic stretcher — `37-crime-scenes-forensics/forensic-stretcher.glb` — wheeled stretcher for body removal

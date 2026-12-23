@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2862,
+  "completed": 2866,
   "categories": [
     {
       "code": "01",
@@ -246,7 +246,7 @@
       "code": "37",
       "name": "CRIME SCENES & FORENSICS",
       "directory": "37-crime-scenes-forensics",
-      "done": 17,
+      "done": 21,
       "total": 26
     },
     {
@@ -34608,7 +34608,7 @@
       "category": "CRIME SCENES & FORENSICS",
       "categoryCode": "37",
       "subcategory": "Forensic equipment",
-      "status": "todo",
+      "status": "done",
       "model": "37-crime-scenes-forensics/forensic-tent.glb",
       "source": "37-crime-scenes-forensics/sources/forensic-tent.bbmodel",
       "preview": "previews/37-crime-scenes-forensics/forensic-tent.png",
@@ -34620,7 +34620,7 @@
       "category": "CRIME SCENES & FORENSICS",
       "categoryCode": "37",
       "subcategory": "Forensic equipment",
-      "status": "todo",
+      "status": "done",
       "model": "37-crime-scenes-forensics/forensic-privacy-screen.glb",
       "source": "37-crime-scenes-forensics/sources/forensic-privacy-screen.bbmodel",
       "preview": "previews/37-crime-scenes-forensics/forensic-privacy-screen.png",
@@ -34632,7 +34632,7 @@
       "category": "CRIME SCENES & FORENSICS",
       "categoryCode": "37",
       "subcategory": "Forensic equipment",
-      "status": "todo",
+      "status": "done",
       "model": "37-crime-scenes-forensics/forensic-field-case.glb",
       "source": "37-crime-scenes-forensics/sources/forensic-field-case.bbmodel",
       "preview": "previews/37-crime-scenes-forensics/forensic-field-case.png",
@@ -34644,7 +34644,7 @@
       "category": "CRIME SCENES & FORENSICS",
       "categoryCode": "37",
       "subcategory": "Forensic equipment",
-      "status": "todo",
+      "status": "done",
       "model": "37-crime-scenes-forensics/forensic-evidence-table.glb",
       "source": "37-crime-scenes-forensics/sources/forensic-evidence-table.bbmodel",
       "preview": "previews/37-crime-scenes-forensics/forensic-evidence-table.png",
