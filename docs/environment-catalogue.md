@@ -64,7 +64,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
-| 30. FARM & AGRICULTURE                          | 41   | 81    | 50.6%    |
+| 30. FARM & AGRICULTURE                          | 45   | 81    | 55.6%    |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
@@ -3097,13 +3097,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Farm irrigation pivot — `30-farm-agriculture/farm-irrigation-pivot.glb` — centre pivot
 - [x] Farm irrigation pipe — `30-farm-agriculture/farm-irrigation-pipe.glb` — roll pipe
-- [ ] Farm sprinkler — `30-farm-agriculture/farm-sprinkler.glb` — field sprinkler
-- [ ] Farm scarecrow — `30-farm-agriculture/farm-scarecrow.glb` — field scarecrow
+- [x] Farm sprinkler — `30-farm-agriculture/farm-sprinkler.glb` — field sprinkler
+- [x] Farm scarecrow — `30-farm-agriculture/farm-scarecrow.glb` — field scarecrow
 
 ### Beekeeping
 
-- [ ] Farm beehive — `30-farm-agriculture/farm-beehive.glb` — beehive box
-- [ ] Farm beehive stack — `30-farm-agriculture/farm-beehive-stack.glb` — hive row
+- [x] Farm beehive — `30-farm-agriculture/farm-beehive.glb` — beehive box
+- [x] Farm beehive stack — `30-farm-agriculture/farm-beehive-stack.glb` — hive row
 
 ### Greenhouses
 

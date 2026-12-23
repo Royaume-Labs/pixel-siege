@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2310,
+  "completed": 2314,
   "categories": [
     {
       "code": "01",
@@ -197,7 +197,7 @@
       "code": "30",
       "name": "FARM & AGRICULTURE",
       "directory": "30-farm-agriculture",
-      "done": 41,
+      "done": 45,
       "total": 81
     },
     {
@@ -27984,7 +27984,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Irrigation and field protection",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-sprinkler.glb",
       "source": "30-farm-agriculture/sources/farm-sprinkler.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-sprinkler.png",
@@ -27996,7 +27996,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Irrigation and field protection",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-scarecrow.glb",
       "source": "30-farm-agriculture/sources/farm-scarecrow.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-scarecrow.png",
@@ -28008,7 +28008,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Beekeeping",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-beehive.glb",
       "source": "30-farm-agriculture/sources/farm-beehive.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-beehive.png",
@@ -28020,7 +28020,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Beekeeping",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-beehive-stack.glb",
       "source": "30-farm-agriculture/sources/farm-beehive-stack.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-beehive-stack.png",
