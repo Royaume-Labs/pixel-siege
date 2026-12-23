@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1658,
+  "completed": 1662,
   "categories": [
     {
       "code": "01",
@@ -148,7 +148,7 @@
       "code": "23",
       "name": "HOSPITAL & MEDICAL",
       "directory": "23-hospital-medical",
-      "done": 62,
+      "done": 66,
       "total": 80
     },
     {
@@ -20112,7 +20112,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Blood bank",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/blood-donation-chair.glb",
       "source": "23-hospital-medical/sources/blood-donation-chair.bbmodel",
       "preview": "previews/23-hospital-medical/blood-donation-chair.png",
@@ -20124,7 +20124,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Blood bank",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/blood-donation-bed.glb",
       "source": "23-hospital-medical/sources/blood-donation-bed.bbmodel",
       "preview": "previews/23-hospital-medical/blood-donation-bed.png",
@@ -20136,7 +20136,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Specialist clinics and therapy",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/dentist-office-shell.glb",
       "source": "23-hospital-medical/sources/dentist-office-shell.bbmodel",
       "preview": "previews/23-hospital-medical/dentist-office-shell.png",
@@ -20148,7 +20148,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Specialist clinics and therapy",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/veterinary-clinic-shell.glb",
       "source": "23-hospital-medical/sources/veterinary-clinic-shell.bbmodel",
       "preview": "previews/23-hospital-medical/veterinary-clinic-shell.png",
