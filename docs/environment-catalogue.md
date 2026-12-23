@@ -71,8 +71,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 92   | 92    | 100.0%   |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 37   | 37    | 100.0%   |
-| 37. CRIME SCENES & FORENSICS                    | 25   | 26    | 96.2%    |
-| 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
+| 37. CRIME SCENES & FORENSICS                    | 26   | 26    | 100.0%   |
+| 38. NIGHTLIFE & STRIP CLUBS                     | 3    | 16    | 18.8%    |
 
 ## Production notes
 
@@ -3977,15 +3977,15 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Forensic floodlight — `37-crime-scenes-forensics/forensic-floodlight.glb` — portable work light for night investigations
 - [x] Forensic stretcher — `37-crime-scenes-forensics/forensic-stretcher.glb` — wheeled stretcher for body removal
 - [x] Coroner van — `37-crime-scenes-forensics/coroner-van.glb` — dark transport van for the morgue
-- [ ] Forensic lab van — `37-crime-scenes-forensics/forensic-lab-van.glb` — investigation team van with open rear doors
+- [x] Forensic lab van — `37-crime-scenes-forensics/forensic-lab-van.glb` — investigation team van with open rear doors
 
 ## 38. NIGHTLIFE & STRIP CLUBS
 
 ### Exterior
 
-- [ ] Strip club building — `38-nightlife-strip-clubs/strip-club-building.glb` — windowless street club with a neon frontage
-- [ ] Strip club neon sign — `38-nightlife-strip-clubs/strip-club-neon-sign.glb` — large neon roof sign for night streets
-- [ ] Strip club entrance canopy — `38-nightlife-strip-clubs/strip-club-entrance-canopy.glb` — awning and double doors for the front
+- [x] Strip club building — `38-nightlife-strip-clubs/strip-club-building.glb` — windowless street club with a neon frontage
+- [x] Strip club neon sign — `38-nightlife-strip-clubs/strip-club-neon-sign.glb` — large neon roof sign for night streets
+- [x] Strip club entrance canopy — `38-nightlife-strip-clubs/strip-club-entrance-canopy.glb` — awning and double doors for the front
 - [ ] Strip club pylon sign — `38-nightlife-strip-clubs/strip-club-pylon-sign.glb` — roadside sign on a tall post
 - [ ] Strip club bouncer podium — `38-nightlife-strip-clubs/strip-club-bouncer-podium.glb` — door staff stand by the entrance
 - [ ] Strip club queue rope — `38-nightlife-strip-clubs/strip-club-queue-rope.glb` — velvet rope posts for the queue

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2870,
+  "completed": 2874,
   "categories": [
     {
       "code": "01",
@@ -246,14 +246,14 @@
       "code": "37",
       "name": "CRIME SCENES & FORENSICS",
       "directory": "37-crime-scenes-forensics",
-      "done": 25,
+      "done": 26,
       "total": 26
     },
     {
       "code": "38",
       "name": "NIGHTLIFE & STRIP CLUBS",
       "directory": "38-nightlife-strip-clubs",
-      "done": 0,
+      "done": 3,
       "total": 16
     }
   ],
@@ -34704,7 +34704,7 @@
       "category": "CRIME SCENES & FORENSICS",
       "categoryCode": "37",
       "subcategory": "Forensic equipment",
-      "status": "todo",
+      "status": "done",
       "model": "37-crime-scenes-forensics/forensic-lab-van.glb",
       "source": "37-crime-scenes-forensics/sources/forensic-lab-van.bbmodel",
       "preview": "previews/37-crime-scenes-forensics/forensic-lab-van.png",
@@ -34716,7 +34716,7 @@
       "category": "NIGHTLIFE & STRIP CLUBS",
       "categoryCode": "38",
       "subcategory": "Exterior",
-      "status": "todo",
+      "status": "done",
       "model": "38-nightlife-strip-clubs/strip-club-building.glb",
       "source": "38-nightlife-strip-clubs/sources/strip-club-building.bbmodel",
       "preview": "previews/38-nightlife-strip-clubs/strip-club-building.png",
@@ -34728,7 +34728,7 @@
       "category": "NIGHTLIFE & STRIP CLUBS",
       "categoryCode": "38",
       "subcategory": "Exterior",
-      "status": "todo",
+      "status": "done",
       "model": "38-nightlife-strip-clubs/strip-club-neon-sign.glb",
       "source": "38-nightlife-strip-clubs/sources/strip-club-neon-sign.bbmodel",
       "preview": "previews/38-nightlife-strip-clubs/strip-club-neon-sign.png",
@@ -34740,7 +34740,7 @@
       "category": "NIGHTLIFE & STRIP CLUBS",
       "categoryCode": "38",
       "subcategory": "Exterior",
-      "status": "todo",
+      "status": "done",
       "model": "38-nightlife-strip-clubs/strip-club-entrance-canopy.glb",
       "source": "38-nightlife-strip-clubs/sources/strip-club-entrance-canopy.bbmodel",
       "preview": "previews/38-nightlife-strip-clubs/strip-club-entrance-canopy.png",
