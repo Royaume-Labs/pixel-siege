@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2226,
+  "completed": 2230,
   "categories": [
     {
       "code": "01",
@@ -190,7 +190,7 @@
       "code": "29",
       "name": "CONSTRUCTION SITE",
       "directory": "29-construction-site",
-      "done": 13,
+      "done": 17,
       "total": 56
     },
     {
@@ -26976,7 +26976,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Scaffolding",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-scaffolding-net.glb",
       "source": "29-construction-site/sources/construction-scaffolding-net.bbmodel",
       "preview": "previews/29-construction-site/construction-scaffolding-net.png",
@@ -26988,7 +26988,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Formwork and rebar",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-formwork.glb",
       "source": "29-construction-site/sources/construction-formwork.bbmodel",
       "preview": "previews/29-construction-site/construction-formwork.png",
@@ -27000,7 +27000,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Formwork and rebar",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-rebar-cage.glb",
       "source": "29-construction-site/sources/construction-rebar-cage.bbmodel",
       "preview": "previews/29-construction-site/construction-rebar-cage.png",
@@ -27012,7 +27012,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Formwork and rebar",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-column-rebar.glb",
       "source": "29-construction-site/sources/construction-column-rebar.bbmodel",
       "preview": "previews/29-construction-site/construction-column-rebar.png",

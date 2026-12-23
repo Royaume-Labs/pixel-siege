@@ -63,7 +63,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
-| 29. CONSTRUCTION SITE                           | 13   | 56    | 23.2%    |
+| 29. CONSTRUCTION SITE                           | 17   | 56    | 30.4%    |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
@@ -2948,13 +2948,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Construction scaffolding corner — `29-construction-site/construction-scaffolding-corner.glb` — scaffold corner
 - [x] Construction scaffolding stair — `29-construction-site/construction-scaffolding-stair.glb` — scaffold stairs
 - [x] Construction scaffolding platform — `29-construction-site/construction-scaffolding-platform.glb` — deck
-- [ ] Construction scaffolding net — `29-construction-site/construction-scaffolding-net.glb` — safety mesh
+- [x] Construction scaffolding net — `29-construction-site/construction-scaffolding-net.glb` — safety mesh
 
 ### Formwork and rebar
 
-- [ ] Construction formwork — `29-construction-site/construction-formwork.glb` — wall formwork
-- [ ] Construction rebar cage — `29-construction-site/construction-rebar-cage.glb` — reinforcement
-- [ ] Construction column rebar — `29-construction-site/construction-column-rebar.glb` — column cage
+- [x] Construction formwork — `29-construction-site/construction-formwork.glb` — wall formwork
+- [x] Construction rebar cage — `29-construction-site/construction-rebar-cage.glb` — reinforcement
+- [x] Construction column rebar — `29-construction-site/construction-column-rebar.glb` — column cage
 
 ### Concrete work
 
