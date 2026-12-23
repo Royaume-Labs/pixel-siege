@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1594,
+  "completed": 1598,
   "categories": [
     {
       "code": "01",
@@ -141,14 +141,14 @@
       "code": "22",
       "name": "PHARMACEUTICAL & LABORATORY",
       "directory": "22-pharmaceutical-laboratory",
-      "done": 80,
+      "done": 82,
       "total": 82
     },
     {
       "code": "23",
       "name": "HOSPITAL & MEDICAL",
       "directory": "23-hospital-medical",
-      "done": 0,
+      "done": 2,
       "total": 80
     },
     {
@@ -19344,7 +19344,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Research and laboratories",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/hydroponic-rack.glb",
       "source": "22-pharmaceutical-laboratory/sources/hydroponic-rack.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/hydroponic-rack.png",
@@ -19356,7 +19356,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Research and laboratories",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/grow-lamp.glb",
       "source": "22-pharmaceutical-laboratory/sources/grow-lamp.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/grow-lamp.png",
@@ -19368,7 +19368,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Hospital entrance and admission",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-main-entrance.glb",
       "source": "23-hospital-medical/sources/hospital-main-entrance.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-main-entrance.png",
@@ -19380,7 +19380,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Hospital entrance and admission",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-reception-desk.glb",
       "source": "23-hospital-medical/sources/hospital-reception-desk.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-reception-desk.png",

@@ -56,8 +56,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
-| 22. PHARMACEUTICAL & LABORATORY                 | 80   | 82    | 97.6%    |
-| 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
+| 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
+| 23. HOSPITAL & MEDICAL                          | 2    | 80    | 2.5%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
@@ -1977,15 +1977,15 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Weather balloon launcher — `22-pharmaceutical-laboratory/weather-balloon-launcher.glb` — launch pad
 - [x] Seed vault entrance — `22-pharmaceutical-laboratory/seed-vault-entrance.glb` — concrete portal
 - [x] Research greenhouse — `22-pharmaceutical-laboratory/research-greenhouse.glb` — research glasshouse
-- [ ] Hydroponic rack — `22-pharmaceutical-laboratory/hydroponic-rack.glb` — indoor farming rack
-- [ ] Grow lamp — `22-pharmaceutical-laboratory/grow-lamp.glb` — plant light
+- [x] Hydroponic rack — `22-pharmaceutical-laboratory/hydroponic-rack.glb` — indoor farming rack
+- [x] Grow lamp — `22-pharmaceutical-laboratory/grow-lamp.glb` — plant light
 
 ## 23. HOSPITAL & MEDICAL
 
 ### Hospital entrance and admission
 
-- [ ] Hospital main entrance — `23-hospital-medical/hospital-main-entrance.glb` — emergency and main doors
-- [ ] Hospital reception desk — `23-hospital-medical/hospital-reception-desk.glb` — admissions
+- [x] Hospital main entrance — `23-hospital-medical/hospital-main-entrance.glb` — emergency and main doors
+- [x] Hospital reception desk — `23-hospital-medical/hospital-reception-desk.glb` — admissions
 - [ ] Hospital waiting chair row — `23-hospital-medical/hospital-waiting-chair-row.glb` — fixed chairs
 - [ ] Hospital triage room shell — `23-hospital-medical/hospital-triage-room-shell.glb` — triage area
 
