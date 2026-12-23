@@ -55,7 +55,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
-| 21. MILITARY BASE & COMPOUND                    | 56   | 84    | 66.7%    |
+| 21. MILITARY BASE & COMPOUND                    | 60   | 84    | 71.4%    |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
@@ -1849,10 +1849,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Underground bunker mess — `21-military-base-compound/underground-bunker-mess.glb` — tables and hot plates
 - [x] Underground bunker bunk room — `21-military-base-compound/underground-bunker-bunk-room.glb` — dorm
 - [x] Underground bunker generator room — `21-military-base-compound/underground-bunker-generator-room.glb` — engine room
-- [ ] Underground bunker ventilation room — `21-military-base-compound/underground-bunker-ventilation-room.glb` — air scrubbers
-- [ ] Underground bunker water tank — `21-military-base-compound/underground-bunker-water-tank.glb` — bunker tank
-- [ ] Underground bunker storage hall — `21-military-base-compound/underground-bunker-storage-hall.glb` — pallets and crates
-- [ ] Underground bunker map room — `21-military-base-compound/underground-bunker-map-room.glb` — walls of maps
+- [x] Underground bunker ventilation room — `21-military-base-compound/underground-bunker-ventilation-room.glb` — air scrubbers
+- [x] Underground bunker water tank — `21-military-base-compound/underground-bunker-water-tank.glb` — bunker tank
+- [x] Underground bunker storage hall — `21-military-base-compound/underground-bunker-storage-hall.glb` — pallets and crates
+- [x] Underground bunker map room — `21-military-base-compound/underground-bunker-map-room.glb` — walls of maps
 - [ ] Underground silo shaft — `21-military-base-compound/underground-silo-shaft.glb` — vertical silo shell
 - [ ] Underground tunnel segment military — `21-military-base-compound/underground-tunnel-segment-military.glb` — rock tunnel
 

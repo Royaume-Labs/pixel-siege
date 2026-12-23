@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1486,
+  "completed": 1490,
   "categories": [
     {
       "code": "01",
@@ -134,7 +134,7 @@
       "code": "21",
       "name": "MILITARY BASE & COMPOUND",
       "directory": "21-military-base-compound",
-      "done": 56,
+      "done": 60,
       "total": 84
     },
     {
@@ -18048,7 +18048,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Underground bunkers and tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/underground-bunker-ventilation-room.glb",
       "source": "21-military-base-compound/sources/underground-bunker-ventilation-room.bbmodel",
       "preview": "previews/21-military-base-compound/underground-bunker-ventilation-room.png",
@@ -18060,7 +18060,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Underground bunkers and tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/underground-bunker-water-tank.glb",
       "source": "21-military-base-compound/sources/underground-bunker-water-tank.bbmodel",
       "preview": "previews/21-military-base-compound/underground-bunker-water-tank.png",
@@ -18072,7 +18072,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Underground bunkers and tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/underground-bunker-storage-hall.glb",
       "source": "21-military-base-compound/sources/underground-bunker-storage-hall.bbmodel",
       "preview": "previews/21-military-base-compound/underground-bunker-storage-hall.png",
@@ -18084,7 +18084,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Underground bunkers and tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/underground-bunker-map-room.glb",
       "source": "21-military-base-compound/sources/underground-bunker-map-room.bbmodel",
       "preview": "previews/21-military-base-compound/underground-bunker-map-room.png",
