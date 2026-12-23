@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1838,
+  "completed": 1842,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 78,
+      "done": 82,
       "total": 104
     },
     {
@@ -22272,7 +22272,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Laundry and dry cleaning",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/laundromat-washer-row.glb",
       "source": "25-retail-commercial/sources/laundromat-washer-row.bbmodel",
       "preview": "previews/25-retail-commercial/laundromat-washer-row.png",
@@ -22284,7 +22284,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Laundry and dry cleaning",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/laundromat-dryer-row.glb",
       "source": "25-retail-commercial/sources/laundromat-dryer-row.bbmodel",
       "preview": "previews/25-retail-commercial/laundromat-dryer-row.png",
@@ -22296,7 +22296,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Laundry and dry cleaning",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/laundromat-folding-table.glb",
       "source": "25-retail-commercial/sources/laundromat-folding-table.bbmodel",
       "preview": "previews/25-retail-commercial/laundromat-folding-table.png",
@@ -22308,7 +22308,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Laundry and dry cleaning",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/dry-cleaner-counter.glb",
       "source": "25-retail-commercial/sources/dry-cleaner-counter.bbmodel",
       "preview": "previews/25-retail-commercial/dry-cleaner-counter.png",

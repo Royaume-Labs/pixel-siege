@@ -59,7 +59,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
-| 25. RETAIL & COMMERCIAL                         | 78   | 104   | 75.0%    |
+| 25. RETAIL & COMMERCIAL                         | 82   | 104   | 78.8%    |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
@@ -2350,10 +2350,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Laundry and dry cleaning
 
-- [ ] Laundromat washer row — `25-retail-commercial/laundromat-washer-row.glb` — coin machines
-- [ ] Laundromat dryer row — `25-retail-commercial/laundromat-dryer-row.glb` — coin dryers
-- [ ] Laundromat folding table — `25-retail-commercial/laundromat-folding-table.glb` — folding bench
-- [ ] Dry cleaner counter — `25-retail-commercial/dry-cleaner-counter.glb` — cleaner counter
+- [x] Laundromat washer row — `25-retail-commercial/laundromat-washer-row.glb` — coin machines
+- [x] Laundromat dryer row — `25-retail-commercial/laundromat-dryer-row.glb` — coin dryers
+- [x] Laundromat folding table — `25-retail-commercial/laundromat-folding-table.glb` — folding bench
+- [x] Dry cleaner counter — `25-retail-commercial/dry-cleaner-counter.glb` — cleaner counter
 - [ ] Dry cleaner conveyor — `25-retail-commercial/dry-cleaner-conveyor.glb` — garment rail
 
 ### Personal care and spa
