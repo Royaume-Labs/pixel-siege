@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2518,
+  "completed": 2522,
   "categories": [
     {
       "code": "01",
@@ -211,7 +211,7 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 58,
+      "done": 62,
       "total": 87
     },
     {
@@ -30480,7 +30480,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Recycling",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/recycling-baler.glb",
       "source": "32-energy-utilities-telecom/sources/recycling-baler.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/recycling-baler.png",
@@ -30492,7 +30492,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Recycling",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/recycling-conveyor.glb",
       "source": "32-energy-utilities-telecom/sources/recycling-conveyor.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/recycling-conveyor.png",
@@ -30504,7 +30504,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Landfill",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/landfill-excavator.glb",
       "source": "32-energy-utilities-telecom/sources/landfill-excavator.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/landfill-excavator.png",
@@ -30516,7 +30516,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Data centres",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/data-centre-building.glb",
       "source": "32-energy-utilities-telecom/sources/data-centre-building.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/data-centre-building.png",

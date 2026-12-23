@@ -66,7 +66,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
-| 32. ENERGY, UTILITIES & TELECOM                 | 58   | 87    | 66.7%    |
+| 32. ENERGY, UTILITIES & TELECOM                 | 62   | 87    | 71.3%    |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
@@ -3468,16 +3468,16 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Recycling plant — `32-energy-utilities-telecom/recycling-plant.glb` — sorting hall for recycling facility scenes
 - [x] Recycling bin station — `32-energy-utilities-telecom/recycling-bin-station.glb` — row of sorted recycling bins for street corners
-- [ ] Recycling baler — `32-energy-utilities-telecom/recycling-baler.glb` — baling press for cardboard and plastic bales
-- [ ] Recycling conveyor — `32-energy-utilities-telecom/recycling-conveyor.glb` — sorting belt conveyor inside a recycling hall
+- [x] Recycling baler — `32-energy-utilities-telecom/recycling-baler.glb` — baling press for cardboard and plastic bales
+- [x] Recycling conveyor — `32-energy-utilities-telecom/recycling-conveyor.glb` — sorting belt conveyor inside a recycling hall
 
 ### Landfill
 
-- [ ] Landfill excavator — `32-energy-utilities-telecom/landfill-excavator.glb` — heavy compactor and excavator on a landfill cell
+- [x] Landfill excavator — `32-energy-utilities-telecom/landfill-excavator.glb` — heavy compactor and excavator on a landfill cell
 
 ### Data centres
 
-- [ ] Data centre building — `32-energy-utilities-telecom/data-centre-building.glb` — server hall building for tech campus scenery
+- [x] Data centre building — `32-energy-utilities-telecom/data-centre-building.glb` — server hall building for tech campus scenery
 - [ ] Data centre rack row — `32-energy-utilities-telecom/data-centre-rack-row.glb` — row of server racks forming a cold aisle
 - [ ] Data centre cooling unit — `32-energy-utilities-telecom/data-centre-cooling-unit.glb` — chiller unit cooling a data centre
 - [ ] Data centre generator — `32-energy-utilities-telecom/data-centre-generator.glb` — backup generator set for data centre power
