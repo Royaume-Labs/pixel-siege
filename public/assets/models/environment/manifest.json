@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2490,
+  "completed": 2494,
   "categories": [
     {
       "code": "01",
@@ -211,7 +211,7 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 30,
+      "done": 34,
       "total": 87
     },
     {
@@ -30144,7 +30144,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Hydroelectric",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/hydro-penstock.glb",
       "source": "32-energy-utilities-telecom/sources/hydro-penstock.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/hydro-penstock.png",
@@ -30156,7 +30156,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Hydroelectric",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/hydro-intake-gate.glb",
       "source": "32-energy-utilities-telecom/sources/hydro-intake-gate.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/hydro-intake-gate.png",
@@ -30168,7 +30168,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Biogas, biomass and geothermal",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/biogas-plant-dome.glb",
       "source": "32-energy-utilities-telecom/sources/biogas-plant-dome.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/biogas-plant-dome.png",
@@ -30180,7 +30180,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Biogas, biomass and geothermal",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/biomass-boiler-plant.glb",
       "source": "32-energy-utilities-telecom/sources/biomass-boiler-plant.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/biomass-boiler-plant.png",

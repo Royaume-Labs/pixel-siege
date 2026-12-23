@@ -66,7 +66,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
-| 32. ENERGY, UTILITIES & TELECOM                 | 30   | 87    | 34.5%    |
+| 32. ENERGY, UTILITIES & TELECOM                 | 34   | 87    | 39.1%    |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
@@ -3419,13 +3419,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Hydroelectric
 
 - [x] Hydro dam — `32-energy-utilities-telecom/hydro-dam.glb` — concrete dam wall for river and reservoir scenes
-- [ ] Hydro penstock — `32-energy-utilities-telecom/hydro-penstock.glb` — pressure pipe running down from a dam
-- [ ] Hydro intake gate — `32-energy-utilities-telecom/hydro-intake-gate.glb` — intake gate structure at the dam reservoir
+- [x] Hydro penstock — `32-energy-utilities-telecom/hydro-penstock.glb` — pressure pipe running down from a dam
+- [x] Hydro intake gate — `32-energy-utilities-telecom/hydro-intake-gate.glb` — intake gate structure at the dam reservoir
 
 ### Biogas, biomass and geothermal
 
-- [ ] Biogas plant dome — `32-energy-utilities-telecom/biogas-plant-dome.glb` — dome digester for biogas plant scenes
-- [ ] Biomass boiler plant — `32-energy-utilities-telecom/biomass-boiler-plant.glb` — wood-chip boiler plant for rural energy sites
+- [x] Biogas plant dome — `32-energy-utilities-telecom/biogas-plant-dome.glb` — dome digester for biogas plant scenes
+- [x] Biomass boiler plant — `32-energy-utilities-telecom/biomass-boiler-plant.glb` — wood-chip boiler plant for rural energy sites
 - [ ] Geothermal plant — `32-energy-utilities-telecom/geothermal-plant.glb` — steam plant block for geothermal energy fields
 
 ### Oil extraction and refining
