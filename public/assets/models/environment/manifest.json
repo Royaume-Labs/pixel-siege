@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1162,
+  "completed": 1166,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 96,
+      "done": 100,
       "total": 135
     },
     {
@@ -14160,7 +14160,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/chiller-unit.glb",
       "source": "14-industrial-equipment/sources/chiller-unit.bbmodel",
       "preview": "previews/14-industrial-equipment/chiller-unit.png",
@@ -14172,7 +14172,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/hvac-rooftop-unit.glb",
       "source": "14-industrial-equipment/sources/hvac-rooftop-unit.bbmodel",
       "preview": "previews/14-industrial-equipment/hvac-rooftop-unit.png",
@@ -14184,7 +14184,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/air-duct-large.glb",
       "source": "14-industrial-equipment/sources/air-duct-large.bbmodel",
       "preview": "previews/14-industrial-equipment/air-duct-large.png",
@@ -14196,7 +14196,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/water-pipe-manifold.glb",
       "source": "14-industrial-equipment/sources/water-pipe-manifold.bbmodel",
       "preview": "previews/14-industrial-equipment/water-pipe-manifold.png",

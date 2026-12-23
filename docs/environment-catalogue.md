@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 96   | 135   | 71.1%    |
+| 14. INDUSTRIAL EQUIPMENT                        | 100  | 135   | 74.1%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1467,10 +1467,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Distillation column — `14-industrial-equipment/distillation-column.glb` — refinery column
 - [x] Flare stack — `14-industrial-equipment/flare-stack.glb` — gas flare tower
 - [x] Cooling fan unit — `14-industrial-equipment/cooling-fan-unit.glb` — industrial cooler
-- [ ] Chiller unit — `14-industrial-equipment/chiller-unit.glb` — rooftop chiller
-- [ ] HVAC rooftop unit — `14-industrial-equipment/hvac-rooftop-unit.glb` — air conditioning unit
-- [ ] Air duct large — `14-industrial-equipment/air-duct-large.glb` — ventilation duct
-- [ ] Water pipe manifold — `14-industrial-equipment/water-pipe-manifold.glb` — valve manifold
+- [x] Chiller unit — `14-industrial-equipment/chiller-unit.glb` — rooftop chiller
+- [x] HVAC rooftop unit — `14-industrial-equipment/hvac-rooftop-unit.glb` — air conditioning unit
+- [x] Air duct large — `14-industrial-equipment/air-duct-large.glb` — ventilation duct
+- [x] Water pipe manifold — `14-industrial-equipment/water-pipe-manifold.glb` — valve manifold
 - [ ] Steam pipe insulated — `14-industrial-equipment/steam-pipe-insulated.glb` — lagged pipe
 - [ ] Fire sprinkler pipe — `14-industrial-equipment/fire-sprinkler-pipe.glb` — overhead pipe
 - [ ] Fire hose cabinet — `14-industrial-equipment/fire-hose-cabinet.glb` — wall hose reel
