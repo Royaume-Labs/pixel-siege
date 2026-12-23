@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1350,
+  "completed": 1354,
   "categories": [
     {
       "code": "01",
@@ -113,7 +113,7 @@
       "code": "16",
       "name": "DESTRUCTION & DEBRIS",
       "directory": "16-destruction-debris",
-      "done": 24,
+      "done": 28,
       "total": 40
     },
     {
@@ -16416,7 +16416,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Small debris",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/broken-chair.glb",
       "source": "16-destruction-debris/sources/broken-chair.bbmodel",
       "preview": "previews/16-destruction-debris/broken-chair.png",
@@ -16428,7 +16428,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Small debris",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/broken-table.glb",
       "source": "16-destruction-debris/sources/broken-table.bbmodel",
       "preview": "previews/16-destruction-debris/broken-table.png",
@@ -16440,7 +16440,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Small debris",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/broken-cabinet.glb",
       "source": "16-destruction-debris/sources/broken-cabinet.bbmodel",
       "preview": "previews/16-destruction-debris/broken-cabinet.png",
@@ -16452,7 +16452,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Small debris",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/shattered-crate.glb",
       "source": "16-destruction-debris/sources/shattered-crate.bbmodel",
       "preview": "previews/16-destruction-debris/shattered-crate.png",
