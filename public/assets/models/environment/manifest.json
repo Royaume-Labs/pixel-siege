@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2738,
+  "completed": 2742,
   "categories": [
     {
       "code": "01",
@@ -232,7 +232,7 @@
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 22,
+      "done": 26,
       "total": 92
     },
     {
@@ -33120,7 +33120,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Cement, steel and glass works",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/foundry.glb",
       "source": "35-industrial-military-extras/sources/foundry.bbmodel",
       "preview": "previews/35-industrial-military-extras/foundry.png",
@@ -33132,7 +33132,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Cement, steel and glass works",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/foundry-mould.glb",
       "source": "35-industrial-military-extras/sources/foundry-mould.bbmodel",
       "preview": "previews/35-industrial-military-extras/foundry-mould.png",
@@ -33144,7 +33144,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Cement, steel and glass works",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/glass-factory.glb",
       "source": "35-industrial-military-extras/sources/glass-factory.bbmodel",
       "preview": "previews/35-industrial-military-extras/glass-factory.png",
@@ -33156,7 +33156,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Paper, bricks and plastics",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/paper-mill.glb",
       "source": "35-industrial-military-extras/sources/paper-mill.bbmodel",
       "preview": "previews/35-industrial-military-extras/paper-mill.png",

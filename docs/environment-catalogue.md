@@ -69,7 +69,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
-| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 22   | 92    | 23.9%    |
+| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 26   | 92    | 28.3%    |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
@@ -3787,13 +3787,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Cement silo — `35-industrial-military-extras/cement-silo.glb` — tall cement silo beside a plant
 - [x] Steel mill — `35-industrial-military-extras/steel-mill.glb` — steel works hall for heavy industrial districts
 - [x] Steel crucible — `35-industrial-military-extras/steel-crucible.glb` — steel ladle crucible for foundries and steel mills
-- [ ] Foundry — `35-industrial-military-extras/foundry.glb` — foundry hall for metal casting scenes
-- [ ] Foundry mould — `35-industrial-military-extras/foundry-mould.glb` — casting mould box for foundry floors
-- [ ] Glass factory — `35-industrial-military-extras/glass-factory.glb` — glassworks furnace hall for industrial zones
+- [x] Foundry — `35-industrial-military-extras/foundry.glb` — foundry hall for metal casting scenes
+- [x] Foundry mould — `35-industrial-military-extras/foundry-mould.glb` — casting mould box for foundry floors
+- [x] Glass factory — `35-industrial-military-extras/glass-factory.glb` — glassworks furnace hall for industrial zones
 
 ### Paper, bricks and plastics
 
-- [ ] Paper mill — `35-industrial-military-extras/paper-mill.glb` — pulp mill building for riverside industry
+- [x] Paper mill — `35-industrial-military-extras/paper-mill.glb` — pulp mill building for riverside industry
 - [ ] Paper roll — `35-industrial-military-extras/paper-roll.glb` — jumbo paper reel for paper mill scenes
 - [ ] Pulp pile — `35-industrial-military-extras/pulp-pile.glb` — wood chip pile in a paper mill yard
 - [ ] Brick factory — `35-industrial-military-extras/brick-factory.glb` — brickworks building with drying sheds
