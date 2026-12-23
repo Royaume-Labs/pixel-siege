@@ -69,7 +69,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
-| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 10   | 92    | 10.9%    |
+| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 14   | 92    | 15.2%    |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
@@ -3769,13 +3769,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Textile mill — `35-industrial-military-extras/textile-mill.glb` — brick textile mill building for cloth production scenes
 - [x] Textile loom — `35-industrial-military-extras/textile-loom.glb` — weaving loom machine for textile mill interiors
 - [x] Textile spool — `35-industrial-military-extras/textile-spool.glb` — thread spool prop for textile production scenes
-- [ ] Food factory line — `35-industrial-military-extras/food-factory-line.glb` — packaging line conveyor for food processing plants
-- [ ] Bottling plant — `35-industrial-military-extras/bottling-plant.glb` — bottling line with bottles for drinks plants
+- [x] Food factory line — `35-industrial-military-extras/food-factory-line.glb` — packaging line conveyor for food processing plants
+- [x] Bottling plant — `35-industrial-military-extras/bottling-plant.glb` — bottling line with bottles for drinks plants
 
 ### Breweries and distilleries
 
-- [ ] Brewery — `35-industrial-military-extras/brewery.glb` — brick brewery building with tanks for industrial districts
-- [ ] Brewery tank — `35-industrial-military-extras/brewery-tank.glb` — brewing vessel for brewery interiors
+- [x] Brewery — `35-industrial-military-extras/brewery.glb` — brick brewery building with tanks for industrial districts
+- [x] Brewery tank — `35-industrial-military-extras/brewery-tank.glb` — brewing vessel for brewery interiors
 - [ ] Brewery keg stack — `35-industrial-military-extras/brewery-keg-stack.glb` — stack of beer kegs in a brewery yard
 - [ ] Distillery — `35-industrial-military-extras/distillery.glb` — distillery building for spirit production scenes
 - [ ] Distillery still — `35-industrial-military-extras/distillery-still.glb` — copper pot still for distillery interiors

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2726,
+  "completed": 2730,
   "categories": [
     {
       "code": "01",
@@ -232,7 +232,7 @@
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 10,
+      "done": 14,
       "total": 92
     },
     {
@@ -32976,7 +32976,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Textile and drinks production",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/food-factory-line.glb",
       "source": "35-industrial-military-extras/sources/food-factory-line.bbmodel",
       "preview": "previews/35-industrial-military-extras/food-factory-line.png",
@@ -32988,7 +32988,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Textile and drinks production",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/bottling-plant.glb",
       "source": "35-industrial-military-extras/sources/bottling-plant.bbmodel",
       "preview": "previews/35-industrial-military-extras/bottling-plant.png",
@@ -33000,7 +33000,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Breweries and distilleries",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/brewery.glb",
       "source": "35-industrial-military-extras/sources/brewery.bbmodel",
       "preview": "previews/35-industrial-military-extras/brewery.png",
@@ -33012,7 +33012,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Breweries and distilleries",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/brewery-tank.glb",
       "source": "35-industrial-military-extras/sources/brewery-tank.bbmodel",
       "preview": "previews/35-industrial-military-extras/brewery-tank.png",
