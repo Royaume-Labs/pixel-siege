@@ -61,7 +61,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
-| 27. EDUCATION, CIVIC & RELIGIOUS                | 47   | 105   | 44.8%    |
+| 27. EDUCATION, CIVIC & RELIGIOUS                | 51   | 105   | 48.6%    |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
@@ -2634,13 +2634,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Aquarium
 
 - [x] Aquarium tank large — `27-education-civic-religious/aquarium-tank-large.glb` — big tank
-- [ ] Aquarium tunnel — `27-education-civic-religious/aquarium-tunnel.glb` — glass tunnel
+- [x] Aquarium tunnel — `27-education-civic-religious/aquarium-tunnel.glb` — glass tunnel
 
 ### Zoo
 
-- [ ] Zoo gate — `27-education-civic-religious/zoo-gate.glb` — entrance gate
-- [ ] Zoo enclosure fence — `27-education-civic-religious/zoo-enclosure-fence.glb` — animal fence
-- [ ] Zoo pond — `27-education-civic-religious/zoo-pond.glb` — enclosure pool
+- [x] Zoo gate — `27-education-civic-religious/zoo-gate.glb` — entrance gate
+- [x] Zoo enclosure fence — `27-education-civic-religious/zoo-enclosure-fence.glb` — animal fence
+- [x] Zoo pond — `27-education-civic-religious/zoo-pond.glb` — enclosure pool
 - [ ] Zoo info sign — `27-education-civic-religious/zoo-info-sign.glb` — animal sign
 - [ ] Zoo food stand — `27-education-civic-religious/zoo-food-stand.glb` — kiosk
 - [ ] Zoo cage — `27-education-civic-religious/zoo-cage.glb` — empty cage
