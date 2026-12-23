@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1558,
+  "completed": 1562,
   "categories": [
     {
       "code": "01",
@@ -141,7 +141,7 @@
       "code": "22",
       "name": "PHARMACEUTICAL & LABORATORY",
       "directory": "22-pharmaceutical-laboratory",
-      "done": 44,
+      "done": 48,
       "total": 82
     },
     {
@@ -18912,7 +18912,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-chemical-fridge.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-chemical-fridge.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-chemical-fridge.png",
@@ -18924,7 +18924,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-gas-bottle-rack.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-gas-bottle-rack.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-gas-bottle-rack.png",
@@ -18936,7 +18936,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-waste-bin-biohazard.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-waste-bin-biohazard.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-waste-bin-biohazard.png",
@@ -18948,7 +18948,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-sharps-container.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-sharps-container.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-sharps-container.png",
