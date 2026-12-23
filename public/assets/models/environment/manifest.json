@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1538,
+  "completed": 1542,
   "categories": [
     {
       "code": "01",
@@ -141,7 +141,7 @@
       "code": "22",
       "name": "PHARMACEUTICAL & LABORATORY",
       "directory": "22-pharmaceutical-laboratory",
-      "done": 24,
+      "done": 28,
       "total": 82
     },
     {
@@ -18672,7 +18672,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-fume-hood.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-fume-hood.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-fume-hood.png",
@@ -18684,7 +18684,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-laminar-flow-hood.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-laminar-flow-hood.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-laminar-flow-hood.png",
@@ -18696,7 +18696,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-stainless-table.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-stainless-table.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-stainless-table.png",
@@ -18708,7 +18708,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-storage-drum.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-storage-drum.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-storage-drum.png",

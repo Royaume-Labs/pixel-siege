@@ -56,7 +56,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
-| 22. PHARMACEUTICAL & LABORATORY                 | 24   | 82    | 29.3%    |
+| 22. PHARMACEUTICAL & LABORATORY                 | 28   | 82    | 34.1%    |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
@@ -1912,10 +1912,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Pharma lyophilizer — `22-pharmaceutical-laboratory/pharma-lyophilizer.glb` — freeze dryer
 - [x] Pharma autoclave — `22-pharmaceutical-laboratory/pharma-autoclave.glb` — large steam sterilizer
 - [x] Pharma washer — `22-pharmaceutical-laboratory/pharma-washer.glb` — glassware washer
-- [ ] Pharma fume hood — `22-pharmaceutical-laboratory/pharma-fume-hood.glb` — ventilated cabinet
-- [ ] Pharma laminar flow hood — `22-pharmaceutical-laboratory/pharma-laminar-flow-hood.glb` — clean bench
-- [ ] Pharma stainless table — `22-pharmaceutical-laboratory/pharma-stainless-table.glb` — steel prep table
-- [ ] Pharma storage drum — `22-pharmaceutical-laboratory/pharma-storage-drum.glb` — labeled drum
+- [x] Pharma fume hood — `22-pharmaceutical-laboratory/pharma-fume-hood.glb` — ventilated cabinet
+- [x] Pharma laminar flow hood — `22-pharmaceutical-laboratory/pharma-laminar-flow-hood.glb` — clean bench
+- [x] Pharma stainless table — `22-pharmaceutical-laboratory/pharma-stainless-table.glb` — steel prep table
+- [x] Pharma storage drum — `22-pharmaceutical-laboratory/pharma-storage-drum.glb` — labeled drum
 - [ ] Pharma pallet — `22-pharmaceutical-laboratory/pharma-pallet.glb` — medicine pallet
 - [ ] Pharma cold storage unit — `22-pharmaceutical-laboratory/pharma-cold-storage-unit.glb` — walk-in freezer
 - [ ] Pharma cold chain box — `22-pharmaceutical-laboratory/pharma-cold-chain-box.glb` — insulated shipping box
