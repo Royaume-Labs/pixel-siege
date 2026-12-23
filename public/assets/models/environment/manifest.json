@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2194,
+  "completed": 2198,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 106,
+      "done": 110,
       "total": 125
     },
     {
@@ -26592,7 +26592,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Bus terminal and depot",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/bus-stop-shelter-large.glb",
       "source": "28-transport-hubs/sources/bus-stop-shelter-large.bbmodel",
       "preview": "previews/28-transport-hubs/bus-stop-shelter-large.png",
@@ -26604,7 +26604,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Bus terminal and depot",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/bus-stop-bench.glb",
       "source": "28-transport-hubs/sources/bus-stop-bench.bbmodel",
       "preview": "previews/28-transport-hubs/bus-stop-bench.png",
@@ -26616,7 +26616,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Bus terminal and depot",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/bus-depot-garage.glb",
       "source": "28-transport-hubs/sources/bus-depot-garage.bbmodel",
       "preview": "previews/28-transport-hubs/bus-depot-garage.png",
@@ -26628,7 +26628,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Taxi rank and parking",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/taxi-rank-sign.glb",
       "source": "28-transport-hubs/sources/taxi-rank-sign.bbmodel",
       "preview": "previews/28-transport-hubs/taxi-rank-sign.png",

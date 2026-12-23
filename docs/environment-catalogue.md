@@ -62,7 +62,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
-| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 106  | 125   | 84.8%    |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 110  | 125   | 88.0%    |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
@@ -2890,13 +2890,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Bus terminal shell — `28-transport-hubs/bus-terminal-shell.glb` — bus station
 - [x] Bus terminal bay — `28-transport-hubs/bus-terminal-bay.glb` — boarding bay
 - [x] Bus terminal sign — `28-transport-hubs/bus-terminal-sign.glb` — route sign
-- [ ] Bus stop shelter large — `28-transport-hubs/bus-stop-shelter-large.glb` — roof stop
-- [ ] Bus stop bench — `28-transport-hubs/bus-stop-bench.glb` — small seat
-- [ ] Bus depot garage — `28-transport-hubs/bus-depot-garage.glb` — bus shed
+- [x] Bus stop shelter large — `28-transport-hubs/bus-stop-shelter-large.glb` — roof stop
+- [x] Bus stop bench — `28-transport-hubs/bus-stop-bench.glb` — small seat
+- [x] Bus depot garage — `28-transport-hubs/bus-depot-garage.glb` — bus shed
 
 ### Taxi rank and parking
 
-- [ ] Taxi rank sign — `28-transport-hubs/taxi-rank-sign.glb` — taxi stand
+- [x] Taxi rank sign — `28-transport-hubs/taxi-rank-sign.glb` — taxi stand
 - [ ] Parking lot attendant booth — `28-transport-hubs/parking-lot-attendant-booth.glb` — booth
 
 ### Cable car and funicular
