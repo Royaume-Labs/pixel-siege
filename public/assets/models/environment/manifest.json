@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2094,
+  "completed": 2098,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 6,
+      "done": 10,
       "total": 125
     },
     {
@@ -25392,7 +25392,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport terminal",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-gate-lounge-shell.glb",
       "source": "28-transport-hubs/sources/airport-gate-lounge-shell.bbmodel",
       "preview": "previews/28-transport-hubs/airport-gate-lounge-shell.png",
@@ -25404,7 +25404,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport terminal",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-gate-seat-row.glb",
       "source": "28-transport-hubs/sources/airport-gate-seat-row.bbmodel",
       "preview": "previews/28-transport-hubs/airport-gate-seat-row.png",
@@ -25416,7 +25416,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport terminal",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-gate-desk.glb",
       "source": "28-transport-hubs/sources/airport-gate-desk.bbmodel",
       "preview": "previews/28-transport-hubs/airport-gate-desk.png",
@@ -25428,7 +25428,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport terminal",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-gate-door.glb",
       "source": "28-transport-hubs/sources/airport-gate-door.bbmodel",
       "preview": "previews/28-transport-hubs/airport-gate-door.png",

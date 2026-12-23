@@ -62,7 +62,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
-| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 6    | 125   | 4.8%     |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 10   | 125   | 8.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
@@ -2733,10 +2733,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Airport baggage carousel — `28-transport-hubs/airport-baggage-carousel.glb` — belt
 - [x] Airport security lane — `28-transport-hubs/airport-security-lane.glb` — x-ray lane
 - [x] Airport body scanner — `28-transport-hubs/airport-body-scanner.glb` — scanner
-- [ ] Airport gate lounge shell — `28-transport-hubs/airport-gate-lounge-shell.glb` — waiting area
-- [ ] Airport gate seat row — `28-transport-hubs/airport-gate-seat-row.glb` — bench row
-- [ ] Airport gate desk — `28-transport-hubs/airport-gate-desk.glb` — boarding desk
-- [ ] Airport gate door — `28-transport-hubs/airport-gate-door.glb` — jet bridge door
+- [x] Airport gate lounge shell — `28-transport-hubs/airport-gate-lounge-shell.glb` — waiting area
+- [x] Airport gate seat row — `28-transport-hubs/airport-gate-seat-row.glb` — bench row
+- [x] Airport gate desk — `28-transport-hubs/airport-gate-desk.glb` — boarding desk
+- [x] Airport gate door — `28-transport-hubs/airport-gate-door.glb` — jet bridge door
 - [ ] Airport information board — `28-transport-hubs/airport-information-board.glb` — flight board
 - [ ] Airport duty free shelf — `28-transport-hubs/airport-duty-free-shelf.glb` — store shelf
 - [ ] Airport lounge sofa — `28-transport-hubs/airport-lounge-sofa.glb` — lounge seat
