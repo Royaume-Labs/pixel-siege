@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1254,
+  "completed": 1258,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 53,
+      "done": 57,
       "total": 125
     },
     {
@@ -15264,7 +15264,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/bunker-bunk-set.glb",
       "source": "15-military-props/sources/bunker-bunk-set.bbmodel",
       "preview": "previews/15-military-props/bunker-bunk-set.png",
@@ -15276,7 +15276,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/bunker-table.glb",
       "source": "15-military-props/sources/bunker-table.bbmodel",
       "preview": "previews/15-military-props/bunker-table.png",
@@ -15288,7 +15288,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/bunker-locker.glb",
       "source": "15-military-props/sources/bunker-locker.bbmodel",
       "preview": "previews/15-military-props/bunker-locker.png",
@@ -15300,7 +15300,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/bunker-shelf.glb",
       "source": "15-military-props/sources/bunker-shelf.bbmodel",
       "preview": "previews/15-military-props/bunker-shelf.png",

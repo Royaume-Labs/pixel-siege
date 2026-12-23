@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 53   | 125   | 42.4%    |
+| 15. MILITARY PROPS                              | 57   | 125   | 45.6%    |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1573,10 +1573,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Bunker ventilation stack — `15-military-props/bunker-ventilation-stack.glb` — air pipe
 - [x] Bunker generator room set — `15-military-props/bunker-generator-room-set.glb` — bunker power equipment
 - [x] Bunker bed — `15-military-props/bunker-bed.glb` — folding bed
-- [ ] Bunker bunk set — `15-military-props/bunker-bunk-set.glb` — triple bunk
-- [ ] Bunker table — `15-military-props/bunker-table.glb` — metal table with maps
-- [ ] Bunker locker — `15-military-props/bunker-locker.glb` — military locker
-- [ ] Bunker shelf — `15-military-props/bunker-shelf.glb` — supply shelf
+- [x] Bunker bunk set — `15-military-props/bunker-bunk-set.glb` — triple bunk
+- [x] Bunker table — `15-military-props/bunker-table.glb` — metal table with maps
+- [x] Bunker locker — `15-military-props/bunker-locker.glb` — military locker
+- [x] Bunker shelf — `15-military-props/bunker-shelf.glb` — supply shelf
 - [ ] Radio rack — `15-military-props/radio-rack.glb` — communications rack
 - [ ] Radio operator desk — `15-military-props/radio-operator-desk.glb` — radio table
 - [ ] Situation map table — `15-military-props/situation-map-table.glb` — map with markers
