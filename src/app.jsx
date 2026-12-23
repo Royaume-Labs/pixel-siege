@@ -34,13 +34,14 @@ const MENU_DIFFICULTIES = Object.values(DIFFICULTIES).map((difficulty) => ({
 /** The placeholder snapshot with what the run publishes laid over it. */
 function withLive(snapshot, live) {
   if (!live) return snapshot
-  const { heading, position, health, dead, launcher } = live
+  const { heading, position, health, dead, launcher, weapons } = live
   return {
     ...snapshot,
     heading,
     position,
     dead,
     launcher,
+    weapons,
     vitals: { ...snapshot.vitals, health },
   }
 }
@@ -65,6 +66,8 @@ export function App() {
         width: window.innerWidth,
         height: window.innerHeight,
         seed: params.get('seed') || randomSeed(),
+        // Playtest loadout until pickups exist: two guns and the melee weapon.
+        loadout: ['rifle', 'shotgun', 'axe'],
         overview: params.has('overview'),
         sky: {
           hour: params.has('hour') ? Number(params.get('hour')) : undefined,
@@ -154,7 +157,8 @@ export function App() {
       {state === GAME_STATES.PAUSED && (
         <PauseScreen
           run={snapshot.run}
-          weapons={snapshot.weapons.items}
+          // Empty weapon slots are not listed.
+          weapons={snapshot.weapons.items.filter(Boolean)}
           mods={[]}
           settings={settings}
           onSettingsChange={setSettings}

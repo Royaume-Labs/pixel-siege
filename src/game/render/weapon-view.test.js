@@ -67,19 +67,21 @@ describe('PlayerWeaponView', () => {
     player.position = { x: 1, y: 0, z: -2 }
     player.yaw = 0.5
 
-    view.update(0.016, player)
+    const camera = new THREE.PerspectiveCamera()
+    camera.position.set(1, 1.64, -2)
+    camera.rotation.set(0.7, player.yaw, 0, 'YXZ')
+
+    view.update(0.016, player, {}, camera)
     expect(view.firstPerson.root.visible).toBe(true)
     expect(view.thirdPerson.root.visible).toBe(false)
-    const offset = CHARACTER_FPS_BACKWARD_OFFSET
-    expect(view.firstPerson.root.position.x).toBeCloseTo(
-      player.position.x + Math.sin(player.yaw) * offset,
-      6,
-    )
-    expect(view.firstPerson.root.position.z).toBeCloseTo(
-      player.position.z + Math.cos(player.yaw) * offset,
-      6,
-    )
-    expect(view.firstPerson.root.rotation.y).toBeCloseTo(player.yaw, 6)
+    // The arms keep their place in camera space, looking up included.
+    view.group.updateMatrixWorld(true)
+    expect(view.anchor.quaternion.angleTo(camera.quaternion)).toBeCloseTo(0, 6)
+    expect(view.firstPerson.root.position.toArray()).toEqual([
+      0,
+      -1.64,
+      CHARACTER_FPS_BACKWARD_OFFSET,
+    ])
     expect(view.thirdPerson.root.position.x).toBeCloseTo(player.position.x, 6)
     expect(view.thirdPerson.root.rotation.y).toBeCloseTo(player.yaw, 6)
 

@@ -141,13 +141,15 @@ export class InputSystem {
   }
 
   /**
-   * Whether an action is currently held (movement keys or fire button).
+   * Whether an action is currently held (movement keys or mouse buttons).
    *
    * @param {string} action One of `INPUT_ACTIONS`.
    * @returns {boolean}
    */
   isDown(action) {
-    if (action === INPUT_ACTIONS.FIRE) return this.mouseButtons.has(0)
+    for (const button of this.mouseButtons) {
+      if (MOUSE_BINDINGS[button] === action) return true
+    }
     for (const code of this.heldCodes) {
       if (KEY_BINDINGS[code] === action) return true
     }

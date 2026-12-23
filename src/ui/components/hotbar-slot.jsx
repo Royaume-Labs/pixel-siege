@@ -1,11 +1,11 @@
-import { PixelIcon } from './pixel-icon.jsx'
+const PREVIEW_PATH = '/assets/models/weapons/previews'
 
 /**
  * One numbered weapon slot, underlined with the weapon's rarity colour.
  *
  * @param {{
  *   slotNumber: number,
- *   item: { name: string, icon: string, rarity: { color: string } } | null,
+ *   item: { name: string, model: string, rarity: { color: string } } | null,
  *   active: boolean,
  *   melee: boolean,
  * }} props
@@ -25,7 +25,13 @@ export function HotbarSlot({ slotNumber, item, active, melee }) {
         item ? `${slotNumber} : ${item.name}` : `${slotNumber} : vide`
       }
     >
-      {item && <PixelIcon name={item.icon} className="hotbar-slot__icon" />}
+      {item && (
+        <img
+          className="hotbar-slot__icon"
+          src={`${PREVIEW_PATH}/${item.model}.png`}
+          alt=""
+        />
+      )}
       <span className="hotbar-slot__key">{slotNumber}</span>
     </li>
   )

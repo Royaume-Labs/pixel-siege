@@ -413,8 +413,11 @@
   background: #241b47;
 }
 
+/* The previews are square with wide margins: crop them to the slot. */
 .hotbar-slot__icon {
-  width: calc(60 * var(--hud-unit));
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .hotbar-slot__key {

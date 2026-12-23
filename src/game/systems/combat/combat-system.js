@@ -339,6 +339,9 @@ export class CombatSystem {
     if (slot !== null && slot !== undefined) {
       this.#select(weaponry, slot - 1)
     }
+    if (this.input.wasPressed?.(INPUT_ACTIONS.SWITCH_WEAPON)) {
+      this.#cycle(weaponry, 1)
+    }
     const steps = this.input.consumeWheelSteps?.() ?? 0
     if (steps !== 0) {
       const direction = steps > 0 ? 1 : -1
