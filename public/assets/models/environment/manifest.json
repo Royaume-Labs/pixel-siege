@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1442,
+  "completed": 1446,
   "categories": [
     {
       "code": "01",
@@ -134,7 +134,7 @@
       "code": "21",
       "name": "MILITARY BASE & COMPOUND",
       "directory": "21-military-base-compound",
-      "done": 12,
+      "done": 16,
       "total": 84
     },
     {
@@ -17520,7 +17520,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-showers-building.glb",
       "source": "21-military-base-compound/sources/base-showers-building.bbmodel",
       "preview": "previews/21-military-base-compound/base-showers-building.png",
@@ -17532,7 +17532,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-latrine-building.glb",
       "source": "21-military-base-compound/sources/base-latrine-building.bbmodel",
       "preview": "previews/21-military-base-compound/base-latrine-building.png",
@@ -17544,7 +17544,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-chapel.glb",
       "source": "21-military-base-compound/sources/base-chapel.bbmodel",
       "preview": "previews/21-military-base-compound/base-chapel.png",
@@ -17556,7 +17556,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-clinic.glb",
       "source": "21-military-base-compound/sources/base-clinic.bbmodel",
       "preview": "previews/21-military-base-compound/base-clinic.png",

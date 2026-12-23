@@ -55,7 +55,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
-| 21. MILITARY BASE & COMPOUND                    | 12   | 84    | 14.3%    |
+| 21. MILITARY BASE & COMPOUND                    | 16   | 84    | 19.0%    |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
@@ -1802,10 +1802,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Base mess hall — `21-military-base-compound/base-mess-hall.glb` — canteen building
 - [x] Base kitchen building — `21-military-base-compound/base-kitchen-building.glb` — field kitchen
 - [x] Base laundry building — `21-military-base-compound/base-laundry-building.glb` — laundry
-- [ ] Base showers building — `21-military-base-compound/base-showers-building.glb` — shower block
-- [ ] Base latrine building — `21-military-base-compound/base-latrine-building.glb` — toilet block
-- [ ] Base chapel — `21-military-base-compound/base-chapel.glb` — small base chapel
-- [ ] Base clinic — `21-military-base-compound/base-clinic.glb` — medical building
+- [x] Base showers building — `21-military-base-compound/base-showers-building.glb` — shower block
+- [x] Base latrine building — `21-military-base-compound/base-latrine-building.glb` — toilet block
+- [x] Base chapel — `21-military-base-compound/base-chapel.glb` — small base chapel
+- [x] Base clinic — `21-military-base-compound/base-clinic.glb` — medical building
 - [ ] Base gym — `21-military-base-compound/base-gym.glb` — sports building
 - [ ] Base library — `21-military-base-compound/base-library.glb` — small library
 - [ ] Base PX store — `21-military-base-compound/base-px-store.glb` — base shop
