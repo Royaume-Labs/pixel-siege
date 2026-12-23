@@ -31,7 +31,7 @@ Cannot be worn with: `decorative-grenade`.
 
 ## Bodies
 
-Registered in `character-equipment.js`; fits the female body with the shared model. Worn previews:
+Registered in `character-equipment.ts`; fits the female body with the shared model. Worn previews:
 `public/assets/models/character/previews/worn/carabiners-male.png` and
 `carabiners-female.png`.
 

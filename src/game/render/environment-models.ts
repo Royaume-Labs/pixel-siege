@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { hashSeed } from '../core/rng.js'
+import { hashSeed } from '../core/rng.ts'
 import { LIGHT_SOURCES, type LightSource } from '../data/light-sources.ts'
-import type { Collider } from '../world/collision/collider.js'
+import type { Collider } from '../world/collision/collider.ts'
 import {
   DAWN,
   DUSK,
@@ -12,7 +12,7 @@ import {
   switchPhase,
 } from '../world/scenario/occupancy.ts'
 import type { Side } from '../world/scenario/types.ts'
-import { ModelLoader } from './model-loader.js'
+import { ModelLoader } from './model-loader.ts'
 
 /*
  * Which environment model dresses which part of a generated map. Rendering

@@ -786,7 +786,7 @@ describe('WorldGenerator', () => {
   })
 
   describe('legacy world border colliders', () => {
-    // One seed per theme of `data/themes.js`, plus the default seed.
+    // One seed per theme of `data/themes.ts`, plus the default seed.
     const BORDER_SEEDS = ['ROYAUME', 'PIXEL', 'BOREAL', 'DESERT', 'TOXIC-3']
 
     // Same arithmetic as the legacy `genWorld` worldBox calls (L851-856).

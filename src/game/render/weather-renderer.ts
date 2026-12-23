@@ -180,7 +180,7 @@ export class WeatherRenderer {
   }
 
   /**
-   * Apply the weather of a theme definition (from `data/themes.js`).
+   * Apply the weather of a theme definition (from `data/themes.ts`).
    */
   applyTheme(theme: { weather: string }) {
     this.#assertNotDisposed()

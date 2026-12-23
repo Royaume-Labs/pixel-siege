@@ -84,14 +84,14 @@ military-cap (root, extras.attachPoint = attach_head)
 
 - `asset.extras.rigVersion` and `scenes[0].extras.rigVersion` are `1`.
 - Asset id `CHARACTER_MILITARY_CAP` → `models/character/military-cap.glb`
-  in `src/game/render/asset-registry.js`.
+  in `src/game/render/asset-registry.ts`.
 - Preview rendered from the exported `.glb` with
   `node tools/character/render-character-previews.ts military-cap`
   (256×256 transparent PNG).
 
 ## Slot system registration
 
-- `src/game/data/character-equipment.js`: entry `military-cap`, slot `head`
+- `src/game/data/character-equipment.ts`: entry `military-cap`, slot `head`
   (capacity 1, the slot of the helmets, the goggles, the headset and the
   night vision goggles), attach point `attach_head`.
 - `conflictsWith: ['balaclava', 'military-helmet', 'tactical-helmet',

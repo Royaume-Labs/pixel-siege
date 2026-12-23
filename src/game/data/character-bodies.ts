@@ -12,7 +12,7 @@ export interface CharacterBodyDefinition {
 /**
  * Bodies the player can choose from. Every body shares the character rig, its
  * regions and its clips; the model of each one is mapped in
- * `render/asset-registry.js`.
+ * `render/asset-registry.ts`.
  */
 export const CHARACTER_BODIES: Readonly<
   Record<CharacterBodyId, CharacterBodyDefinition>

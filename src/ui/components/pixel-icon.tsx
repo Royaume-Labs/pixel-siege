@@ -6,7 +6,7 @@ export interface PixelIconProps {
 }
 
 /**
- * Inline SVG pixel-art icon looked up by name in `pixel-icon-maps.js`.
+ * Inline SVG pixel-art icon looked up by name in `pixel-icon-maps.ts`.
  */
 export function PixelIcon({ name, className = '' }: PixelIconProps) {
   const rows = (PIXEL_ICON_MAPS as Readonly<Record<string, string[]>>)[name]

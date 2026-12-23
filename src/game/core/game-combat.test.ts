@@ -113,8 +113,8 @@ describe('Game combat runtime', () => {
   it('fires the starting pistol through input during game.update()', () => {
     const { game, input } = createGame()
     game.startRun()
-    const fired: any[] = []
-    game.events.on(WEAPON_EVENTS.FIRED, (payload: any) => fired.push(payload))
+    const fired: Record<string, unknown>[] = []
+    game.events.on(WEAPON_EVENTS.FIRED, (payload: Record<string, unknown>) => fired.push(payload))
 
     game.update(0.016)
     expect(fired).toHaveLength(0)
@@ -156,14 +156,14 @@ describe('Game combat runtime', () => {
   it('spawns a rocket and resolves its impact through game.update()', () => {
     const { game, input, cameraController } = createGame()
     game.startRun()
-    const fired: any[] = []
-    const impacts: any[] = []
-    const explosions: any[] = []
-    game.events.on(WEAPON_EVENTS.FIRED, (payload: any) => fired.push(payload))
-    game.events.on(WEAPON_EVENTS.PROJECTILE_IMPACTED, (payload: any) =>
+    const fired: Record<string, unknown>[] = []
+    const impacts: Record<string, unknown>[] = []
+    const explosions: Record<string, unknown>[] = []
+    game.events.on(WEAPON_EVENTS.FIRED, (payload: Record<string, unknown>) => fired.push(payload))
+    game.events.on(WEAPON_EVENTS.PROJECTILE_IMPACTED, (payload: Record<string, unknown>) =>
       impacts.push(payload),
     )
-    game.events.on(WEAPON_EVENTS.EXPLOSION, (payload: any) =>
+    game.events.on(WEAPON_EVENTS.EXPLOSION, (payload: Record<string, unknown>) =>
       explosions.push(payload),
     )
 
@@ -180,7 +180,7 @@ describe('Game combat runtime', () => {
     const projectile = game.projectileSystem!.projectiles[0]
     expect(projectile.weaponId).toBe('rocket')
     expect(
-      projectile.payloads.map((payload: { type: any }) => payload.type),
+      projectile.payloads.map((payload: { type: string }) => payload.type),
     ).toEqual(['damage', 'explode'])
 
     for (let i = 0; i < 200 && explosions.length === 0; i++) {
@@ -200,7 +200,7 @@ describe('Game combat runtime', () => {
       rarity: 'common',
       damageType: 'explosion',
     })
-    expect(explosions[0].source.attacker).toBe(game.player)
+    expect((explosions[0].source as { attacker: unknown }).attacker).toBe(game.player)
     expect(game.projectileSystem!.projectiles).toHaveLength(0)
     expect(cameraController.addShake).toHaveBeenCalledWith(5.5 / 7)
   })

@@ -27,7 +27,7 @@ Pixel Siege 3D is a 3D pixel-art arena shooter: ten waves, twelve weapons, five 
 
 ## Stack and commands
 
-Vite 8, ES Modules (`"type": "module"`), React 19 for the interface, Three.js installed from npm (`three`) instead of the embedded global build. npm is the only package manager (`package-lock.json` is committed); do not introduce another one. oxlint lints, Prettier formats, Vitest tests.
+TypeScript (strict, see `docs/typescript-migration.md`), Vite 8, ES Modules (`"type": "module"`), React 19 for the interface, Three.js installed from npm (`three`) instead of the embedded global build. npm is the only package manager (`package-lock.json` is committed); do not introduce another one. oxlint lints, Prettier formats, Vitest tests.
 
 | Command                | Purpose                             |
 | ---------------------- | ----------------------------------- |
@@ -38,14 +38,15 @@ Vite 8, ES Modules (`"type": "module"`), React 19 for the interface, Three.js in
 | `npm run lint`         | oxlint                              |
 | `npm run format`       | format the repository with Prettier |
 | `npm run format:check` | verify formatting without writing   |
+| `npm run typecheck`    | TypeScript check (app and tools)    |
 | `npm test`             | run the Vitest suite once           |
 
 ## Repository layout
 
 ```text
 src/
-├── main.jsx            # browser entry point, mounts React
-├── app.jsx             # root React component
+├── main.tsx            # browser entry point, mounts React
+├── app.tsx             # root React component
 ├── game/               # game engine, independent from React and the DOM
 │   ├── core/           # infrastructure: game loop, EventBus, RNG, constants, Game orchestrator
 │   ├── data/           # frozen data tables: themes, difficulties, weapons, enemies, mods, events
@@ -61,6 +62,7 @@ src/
 │   └── styles/         # CSS
 └── shared/
     ├── constants/      # values shared between layers
+    ├── types/          # types shared between layers
     └── utils/          # pure helpers with no game rule
 docs/                   # architecture references
 ```
@@ -69,13 +71,13 @@ Empty directories are tracked with a `.gitkeep` file. Do not leave dead modules 
 
 ## Naming conventions
 
-- Files and directories: English, kebab-case only (`game-loop.js`, `event-bus.js`, `enemy-ai-system.js`, `model-factory.js`, `menu-screen.jsx`).
+- Files and directories: English, kebab-case only (`game-loop.ts`, `event-bus.ts`, `enemy-ai-system.js`, `model-factory.ts`, `menu-screen.tsx`).
 - Classes: PascalCase, in English (`Player`, `EnemyAiSystem`).
 - Functions, methods and variables: camelCase, in English.
 - Constants: UPPER_SNAKE_CASE (`MAX_HEALTH`).
 - Comments, documentation, identifiers, event names, developer logs and error messages: English.
 - Everything displayed to the player: French.
-- Tests: `*.test.js` next to the code they cover (`rng.test.js` beside `rng.js`).
+- Tests: `*.test.ts` / `*.test.tsx` next to the code they cover (`rng.test.ts` beside `rng.ts`).
 
 ## General development rules
 
@@ -117,10 +119,10 @@ The layers form a one-way graph. An import that points the wrong way is a bug.
 | `src/game/world/`       | `shared/`, `core/`, `data/`, `entities/`, `components/`                         | systems, `ui/`, React                                                                                        |
 | `src/game/render/`      | `shared/`, `core/`, `data/`, Three.js                                           | systems, `ui/`, React; it reads entity state and never mutates it                                            |
 | `src/game/systems/`     | everything in `game/` except the `Game` orchestrator                            | `ui/`, React, DOM (the input system alone owns DOM input listeners)                                          |
-| `src/ui/`               | React, `shared/`, the game-facing interface (HUD bridge, commands, event names) | entities, systems internals, world, render, components, `core/game.js`, Three.js, direct game state mutation |
-| `src/game/core/game.js` | the whole `game/` tree                                                          | `ui/`, React, DOM                                                                                            |
+| `src/ui/`               | React, `shared/`, the game-facing interface (HUD bridge, commands, event names) | entities, systems internals, world, render, components, `core/game.ts`, Three.js, direct game state mutation |
+| `src/game/core/game.ts` | the whole `game/` tree                                                          | `ui/`, React, DOM                                                                                            |
 
-`src/game/core/game.js` is the composition root: it is the only core file allowed to know and wire the other game layers. `src/game/` must never import React or anything from `src/ui/`, and must be runnable in a plain Node environment (Vitest) without a DOM.
+`src/game/core/game.ts` is the composition root: it is the only core file allowed to know and wire the other game layers. `src/game/` must never import React or anything from `src/ui/`, and must be runnable in a plain Node environment (Vitest) without a DOM.
 
 ## Gameplay rules
 
@@ -157,7 +159,7 @@ Formulas, thresholds and quirks pinned by tests stay as they are until a task ex
 6. Keep functions and classes independently testable.
 7. Add tests for important behavior and regression-sensitive logic.
 
-Tests run with Vitest (`npm test`) in a Node environment by default, because game logic must not need a DOM. The configuration lives in `vite.config.ts` (`test` block) and picks up `src/**/*.test.{js,jsx}`. UI tests that need a DOM must opt in explicitly per file rather than switching the global environment.
+Tests run with Vitest (`npm test`) in a Node environment by default, because game logic must not need a DOM. The configuration lives in `vite.config.ts` (`test` block) and picks up `src/**/*.test.{ts,tsx}`. UI tests that need a DOM must opt in explicitly per file rather than switching the global environment.
 
 ## Localization rules
 
@@ -172,6 +174,6 @@ Every asset delivered in the Discord channel (weapon, character, texture, enviro
 
 ## Validation and git workflow
 
-Before considering a task complete, run `npm run lint`, `npm run format:check`, `npm test` and `npm run build`. Report what could not be verified.
+Before considering a task complete, run `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm test` and `npm run build`. Report what could not be verified.
 
 Work on a dedicated branch and open or update a pull request. Use focused commits with clear messages (`feat:`, `fix:`, `refactor:`, `chore:`, `docs:`, `test:`). Rebase your branch onto `main` whenever the root or a scoped `AGENTS.md` file changes, so every open pull request follows the current rules. Never force-push a shared branch or rewrite shared history; rebasing your own feature branch onto `main` is expected.

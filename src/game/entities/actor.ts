@@ -98,7 +98,7 @@ export class Actor extends Entity {
    *
    * @param damage Non-negative damage after the caller's modifiers.
    *   Structured damage source created by the combat layer (see
-   *   `weapons/damage.js`), or the actor responsible, `null` for
+   *   `weapons/damage.ts`), or the actor responsible, `null` for
    *   environmental or unknown sources. Listeners read the attacker with
    *   `resolveDamageAttacker(source)`.
    * @returns Damage actually applied: `0` when the actor is dead,

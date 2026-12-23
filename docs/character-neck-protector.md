@@ -31,7 +31,7 @@ Cannot be worn with: `back-plate`, `hoodie`, `name-tape`.
 
 ## Bodies
 
-Registered in `character-equipment.js`; fits the female body with the shared model. Worn previews:
+Registered in `character-equipment.ts`; fits the female body with the shared model. Worn previews:
 `public/assets/models/character/previews/worn/neck-protector-male.png` and
 `neck-protector-female.png`.
 

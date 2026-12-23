@@ -34,7 +34,7 @@ Cannot be worn with: `back-plate`.
 
 ## Bodies
 
-Registered in `character-equipment.js`; fits the female body with the shared model. Worn previews:
+Registered in `character-equipment.ts`; fits the female body with the shared model. Worn previews:
 `public/assets/models/character/previews/worn/patrol-pack-male.png` and
 `patrol-pack-female.png`.
 

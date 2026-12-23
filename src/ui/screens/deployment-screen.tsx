@@ -59,7 +59,7 @@ export interface DeploymentScreenProps {
 /**
  * Setup of a solo run: difficulty, map seed and their briefing.
  *
- * `difficulties`: see `menu-screen.jsx`.
+ * `difficulties`: see `menu-screen.tsx`.
  */
 export function DeploymentScreen({
   difficulties,

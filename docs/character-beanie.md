@@ -71,14 +71,14 @@ beanie (root, extras.attachPoint = attach_head)
 
 - `asset.extras.rigVersion` and `scenes[0].extras.rigVersion` are `1`.
 - Asset id `CHARACTER_BEANIE` → `models/character/beanie.glb` in
-  `src/game/render/asset-registry.js`.
+  `src/game/render/asset-registry.ts`.
 - Preview rendered from the exported `.glb` with
   `node tools/character/render-character-previews.ts beanie`
   (256×256 transparent PNG).
 
 ## Slot system registration
 
-- `src/game/data/character-equipment.js`: entry `beanie`, slot `head`
+- `src/game/data/character-equipment.ts`: entry `beanie`, slot `head`
   (capacity 1, the slot of the caps, the helmets, the goggles, the headset and
   the night vision goggles), attach point `attach_head`, materials listed in
   the `.glb` primitive order.

@@ -14,13 +14,13 @@ The layer does not own scheduling, random draws, formulas or behaviour. Those be
 
 | Module            | Export                                      | Owns                                                                                                                                                                |
 | ----------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `themes.js`       | `THEMES`                                    | The five environment themes (ruins, desert, neon, boreal, toxic): colours, lighting, fog, ground/wall palettes, weather kind.                                       |
-| `difficulties.js` | `DIFFICULTIES`                              | The four difficulties keyed by id: enemy count/hp/damage/speed multipliers, score and loot multipliers, starting weapons and ammunition.                            |
-| `weapons.js`      | `WEAPONS`                                   | The twelve weapon definitions with their firing, magazine, spread, recoil, zoom, movement and weapon-specific (`rocket`, `flamer`, `tesla`, `melee`) configuration. |
-| `rarities.js`     | `RARITIES`                                  | The five rarities: identifier, name, damage multiplier, hex and CSS colours.                                                                                        |
-| `mods.js`         | `MODS`                                      | The twelve mods: identifier, name, description and CSS colour.                                                                                                      |
-| `enemies.js`      | `ENEMIES`                                   | The five enemy archetypes keyed by kind: health, speed, damage, dimensions, score, colours and AI flags (ranged, heavy, flying, range, cooldown, projectile speed). |
-| `events.js`       | `EVENT_KINDS`, `EVENTS`, `EVENT_SCHEDULING` | The five world events keyed by kind (meteor, shower, supply, storm, quake) plus the shared scheduling parameters.                                                   |
+| `themes.ts`       | `THEMES`                                    | The five environment themes (ruins, desert, neon, boreal, toxic): colours, lighting, fog, ground/wall palettes, weather kind.                                       |
+| `difficulties.ts` | `DIFFICULTIES`                              | The four difficulties keyed by id: enemy count/hp/damage/speed multipliers, score and loot multipliers, starting weapons and ammunition.                            |
+| `weapons.ts`      | `WEAPONS`                                   | The twelve weapon definitions with their firing, magazine, spread, recoil, zoom, movement and weapon-specific (`rocket`, `flamer`, `tesla`, `melee`) configuration. |
+| `rarities.ts`     | `RARITIES`                                  | The five rarities: identifier, name, damage multiplier, hex and CSS colours.                                                                                        |
+| `mods.ts`         | `MODS`                                      | The twelve mods: identifier, name, description and CSS colour.                                                                                                      |
+| `enemies.ts`      | `ENEMIES`                                   | The five enemy archetypes keyed by kind: health, speed, damage, dimensions, score, colours and AI flags (ranged, heavy, flying, range, cooldown, projectile speed). |
+| `events.ts`       | `EVENT_KINDS`, `EVENTS`, `EVENT_SCHEDULING` | The five world events keyed by kind (meteor, shower, supply, storm, quake) plus the shared scheduling parameters.                                                   |
 
 `EVENT_KINDS` keeps the legacy order used for the uniform random pick; `EVENTS` holds the per-kind configuration and `EVENT_SCHEDULING` the delay, first wave and early-wave substitution rules.
 
@@ -38,9 +38,9 @@ A definition describes an archetype; a runtime instance describes one entity dur
 ## Consuming definitions
 
 ```js
-import { WEAPONS } from './weapons.js'
-import { ENEMIES } from './enemies.js'
-import { DIFFICULTIES } from './difficulties.js'
+import { WEAPONS } from './weapons.ts'
+import { ENEMIES } from './enemies.ts'
+import { DIFFICULTIES } from './difficulties.ts'
 ```
 
 - Import the module that owns the table, not a central index.
@@ -69,8 +69,8 @@ The extraction is faithful, so the following legacy quirks are preserved rather 
 | `MODS` numeric effects          | The legacy mod table only stores `id`, `name`, `desc` and `col`. Effect values are hardcoded in helpers (`reloadMul`, `fireRateMul`, `dmgMul`, `spreadMul`, `shieldDur`, `shieldCD`, `dashCD`, `lootMul`) and inline `hasMod()` checks; they stay in the future mods system. |
 | `WEAPONS[].color` and `sfx`     | Presentational hooks embedded in the legacy table: the colour feeds the procedural model builder, `sfx` feeds the audio family. Kept verbatim.                                                                                                                               |
 | `axe`                           | Uses `mag: Infinity`, `ammoMax: Infinity` and `pellets: 0`; the legacy code special-cases it through `melee`. Infinite values are preserved.                                                                                                                                 |
-| `themes.js` colour formats      | `sky`, `fog`, `sun`, `trim` and `accent` are numeric `0xRRGGBB` values while `ground`, `road` and `walls` are CSS strings, as in the legacy table.                                                                                                                           |
-| `events.js` has no legacy table | There is no `EVENTS` object in the legacy file; values were gathered from `startEvent`, `updateEvents`, `addMeteor`, `updateMeteors`, `addSupplyChest` and `updateChests`.                                                                                                   |
+| `themes.ts` colour formats      | `sky`, `fog`, `sun`, `trim` and `accent` are numeric `0xRRGGBB` values while `ground`, `road` and `walls` are CSS strings, as in the legacy table.                                                                                                                           |
+| `events.ts` has no legacy table | There is no `EVENTS` object in the legacy file; values were gathered from `startEvent`, `updateEvents`, `addMeteor`, `updateMeteors`, `addSupplyChest` and `updateChests`.                                                                                                   |
 | `EVENT_SCHEDULING.defaultTimer` | The initial `G.eventTimer` literal is `20`, but `startGame` immediately resets it to `18`. Both values are recorded.                                                                                                                                                         |
 | `supply` spawn position         | Unlike `meteor` and `shower`, supply chests are not clamped to the arena bounds in the legacy code; only a free-spot retry loop applies. Kept as-is.                                                                                                                         |
 | `quake` collider damage         | Only colliders flagged `destructible` within `18` units are damaged, for `55`.                                                                                                                                                                                               |

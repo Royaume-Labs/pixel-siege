@@ -1,4 +1,4 @@
-import { Collider } from '../collision/collider.js'
+import { Collider } from '../collision/collider.ts'
 import { CAR_FLOOR, CAR_HALF_WIDTH } from './rail.ts'
 import type { TrainCar } from './types.ts'
 

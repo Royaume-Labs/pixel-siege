@@ -25,7 +25,7 @@ import type { StructureDefinitionInput } from './structure-definition.ts'
  * - `generation.placement.steps` lists the legacy placement blocks that emit
  *   this prop, each with its legacy `order` in the accessory block. The
  *   generator sorts every step of every prop definition by `order`, so the
- *   draw sequence of `genWorld` is reproduced exactly (`prop-placement.js`
+ *   draw sequence of `genWorld` is reproduced exactly (`prop-placement.ts`
  *   validates the step data).
  *
  * None of the legacy props declares a visual asset id: no render asset is

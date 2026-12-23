@@ -35,7 +35,7 @@ export class WeaponRuntime {
   /**
    * @param {object} options
    * @param {object} options.definition Frozen weapon definition.
-   * @param {number} [options.rarityIdx] Index in `data/rarities.js`.
+   * @param {number} [options.rarityIdx] Index in `data/rarities.ts`.
    * @param {number} [options.ammoFactor] Difficulty starting ammo multiplier.
    * @param {readonly string[]} [options.mods] Mods applied at creation.
    */

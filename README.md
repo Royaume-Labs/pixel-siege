@@ -27,7 +27,7 @@ npm test             # run Vitest once
 
 | Path                          | Role                                                                                                                 |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `src/main.jsx`, `src/app.jsx` | entry point and root React component                                                                                 |
+| `src/main.tsx`, `src/app.tsx` | entry point and root React component                                                                                 |
 | `src/game/`                   | game engine, ES modules without React: `core/`, `data/`, `entities/`, `components/`, `systems/`, `world/`, `render/` |
 | `src/ui/`                     | React interface: `components/`, `screens/`, `hooks/`, `styles/`                                                      |
 | `src/shared/`                 | shared constants and utilities                                                                                       |

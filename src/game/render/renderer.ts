@@ -61,7 +61,7 @@ export interface RendererOptions {
   ) => WebGLRendererLike
 }
 
-/** Theme values the renderer applies (from `data/themes.js`). */
+/** Theme values the renderer applies (from `data/themes.ts`). */
 export interface RendererTheme {
   sky: number
   fog: number
@@ -156,7 +156,7 @@ export class Renderer {
   }
 
   /**
-   * Apply a theme definition (from `data/themes.js`) to the background, the
+   * Apply a theme definition (from `data/themes.ts`) to the background, the
    * fog and the lights, preserving the legacy `applyTheme` values.
    */
   applyTheme(theme: RendererTheme) {

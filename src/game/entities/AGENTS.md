@@ -43,7 +43,7 @@ Shared responsibilities stay in `Actor`: hit validation, hit-point clamping, the
 `Player extends Actor`. Additional responsibilities:
 
 - player-owned resources and state: shield, dash, jump / super-jump / slam state, invulnerability and damage timers;
-- the `PlayerMovement` component (`components/player/player-movement.js`) for movement state and its transitions (grounded, jump chain, dash timers, super-jump boost, speed multiplier, walk cycle);
+- the `PlayerMovement` component (`components/player/player-movement.ts`) for movement state and its transitions (grounded, jump chain, dash timers, super-jump boost, speed multiplier, walk cycle);
 - `position.y` is the height of the feet (alias `feetY`); yaw/pitch follow this convention (forward = `(-sin yaw, -cos yaw)`);
 - `weaponry` component: weapon inventory, current weapon, ammo, reload and fire timers, mods affecting the player;
 - view state (first/third person, aim, recoil, zoom timers) as values read by camera and render systems;
@@ -55,7 +55,7 @@ The player never reads the keyboard or the mouse, never owns the camera, never w
 
 `Enemy extends Actor`. Additional responsibilities:
 
-- a frozen definition from `data/enemies.js` and the scaling applied for the current difficulty and wave (max health, speed, damage, score);
+- a frozen definition from `data/enemies.ts` and the scaling applied for the current difficulty and wave (max health, speed, damage, score);
 - spawn protection timer and hit state (flash timer, knockback) owned by the actor;
 - an `ai` profile component describing behavior parameters (melee, ranged, heavy, flying), not the behavior logic;
 - loot and score contribution declared as data, applied by the systems that handle death.

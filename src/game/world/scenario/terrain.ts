@@ -1,4 +1,4 @@
-import { hashSeed } from '../../core/rng.js'
+import { hashSeed } from '../../core/rng.ts'
 import { GROUND_BASE, HALF_EXTENT } from './bounds.ts'
 import { CELL_SIZE, STEPS, cellCentre, cellKey } from './roads.ts'
 import type { RoadPiece } from './types.ts'

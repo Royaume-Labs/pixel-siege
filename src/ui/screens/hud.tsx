@@ -29,7 +29,7 @@ export interface HudProps {
  * In-game HUD overlay. Renders a read-only HUD snapshot; it never mutates the
  * snapshot or calls the game. The overlay does not block pointer input.
  *
- * Shape: see `hud-placeholder-snapshot.js`.
+ * Shape: see `hud-placeholder-snapshot.ts`.
  */
 export function Hud({ snapshot }: HudProps) {
   const { heading, run, objectives, vitals, abilities, weapons, minimap } =

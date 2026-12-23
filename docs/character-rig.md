@@ -8,7 +8,7 @@ source when the rig changes: the `.bbmodel` is the source of truth.
 ## Conventions
 
 - Origin at the feet, centred X/Z, +Y up, body facing -Z, model's own right is +X.
-- Height 1.78 m, collision radius 0.4 m (`src/game/core/constants.js` gameplay constants).
+- Height 1.78 m, collision radius 0.4 m (`src/game/core/constants.ts` gameplay constants).
 - Units are metres. Bone origins are stored world-space in Blockbench and exported as
   parent-relative glTF node translations; skin inverse bind matrices are recomputed from the
   same local offsets so the rest pose has zero drift.
@@ -18,14 +18,14 @@ source when the rig changes: the `.bbmodel` is the source of truth.
 ## Rig version
 
 The exported `.glb` carries `rigVersion: 1` in `asset.extras` and in the scene
-`extras` (`CHARACTER_RIG_VERSION` in `src/game/render/character-rig.js`). That number is
+`extras` (`CHARACTER_RIG_VERSION` in `src/game/render/character-rig.ts`). That number is
 the contract for every asset that targets the skeleton: bone names, hierarchy and pivots
 of `root`, `hips`, `spine`, `chest`, `neck`, `head`, the `shoulder_*` / `arm_upper_*` /
 `arm_lower_*` / `hand_*` / finger chains and the mounts `weapon_grip_left`,
 `weapon_grip_right`, `weapon_trigger_right`. It stays at 1 as long as those do not change;
 it is bumped only when a bone is renamed, added, removed in a chain or moved, together with
 the exporter and this document. The exporter (`tools/character/export-character-glb.ts`)
-writes it, `character-rig-version.test.js` checks the committed `.glb` against the runtime
+writes it, `character-rig-version.test.ts` checks the committed `.glb` against the runtime
 constant.
 
 ## Skeleton (78 bones)
@@ -261,6 +261,6 @@ key and the playback are game code.
 
 ## Clips in game
 
-`selectCharacterClip` (`src/game/render/character-view.js`) picks the clip of the third-person rig from the
+`selectCharacterClip` (`src/game/render/character-view.ts`) picks the clip of the third-person rig from the
 player posture, movement and vertical velocity. The first-person rig keeps procedural poses. Sprint, door
 breach, swimming and gesture clips have no gameplay trigger yet.

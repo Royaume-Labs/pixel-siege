@@ -8,7 +8,7 @@ import {
  * Player constants and state identifiers mirrored from the legacy game.
  *
  * Values shared with the other layers (`PLAYER_CONSTANTS`, `PLAYER_VIEWS`,
- * `THIRD_PERSON_CAMERA`) live in `core/constants.js` and are reused here, so
+ * `THIRD_PERSON_CAMERA`) live in `core/constants.ts` and are reused here, so
  * this module only adds the player-specific constants that have no other
  * owner. Every numeric value is the legacy formula constant that must stay
  * bit-for-bit identical until the migration is validated.

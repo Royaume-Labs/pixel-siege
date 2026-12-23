@@ -131,7 +131,7 @@ export function App() {
     setGame(created)
     if (import.meta.env.DEV) {
       // Dev-only handle read by the in-engine character verification tool
-      // (tools/character/verify-character-in-engine.mjs). The production
+      // (tools/character/verify-character-in-engine.ts). The production
       // build drops the branch.
       window.__pixelSiegeGame = created
     }

@@ -4,7 +4,7 @@ import { RARITIES } from '../data/rarities.ts'
  * Weapon presentation resolver of the render layer.
  *
  * Gameplay never reads the `presentation` block of a weapon definition
- * (`data/weapon-presentation.js` and the `rarityAssets` overrides a weapon may
+ * (`data/weapon-presentation.ts` and the `rarityAssets` overrides a weapon may
  * declare): this module is the single place that turns it into asset
  * identifiers the renderer can load through the `AssetManager`.
  *
@@ -19,7 +19,7 @@ import { RARITIES } from '../data/rarities.ts'
  *
  * An override that is declared but not registered on the `AssetManager` is
  * skipped, so a missing optional rarity texture never breaks weapon loading.
- * Rarity gameplay data (`data/rarities.js`) and weapon definitions stay
+ * Rarity gameplay data (`data/rarities.ts`) and weapon definitions stay
  * untouched: everything rarity-specific here is presentation configuration.
  */
 
@@ -120,7 +120,7 @@ function resolveSlot(
  *
  * @param definition Weapon definition (`defineWeapon()` result) or any object
  *   exposing `id` and `presentation`.
- * @param [options.rarityId] Rarity identifier from `data/rarities.js`; unknown
+ * @param [options.rarityId] Rarity identifier from `data/rarities.ts`; unknown
  *   values resolve to the default assets only.
  * @param [options.assetManager] When supplied, asset identifiers missing from
  *   the manager are skipped.

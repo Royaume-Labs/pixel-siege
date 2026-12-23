@@ -111,7 +111,7 @@ function buildLegacyModifiers(profile: LegacyProfile) {
 }
 
 /**
- * Build the SDK definition of one legacy weapon row from `data/weapons.js`.
+ * Build the SDK definition of one legacy weapon row from `data/weapons.ts`.
  *
  * @param row A frozen row of `WEAPONS`.
  */

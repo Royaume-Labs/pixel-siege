@@ -31,8 +31,8 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 >
 > Status 2026-12-22: first equipment asset delivered, `balaclava` (section 2,
 > slot `face`, mount `attach_head`): Blockbench source, `.glb` export, knit
-> textures, preview and slot registration (`character-slots.js`,
-> `character-equipment.js`, `asset-registry.js`). In-game FPS/TPS verification
+> textures, preview and slot registration (`character-slots.ts`,
+> `character-equipment.ts`, `asset-registry.ts`). In-game FPS/TPS verification
 > stays open until an equipment runtime mounts models on the character rig.
 > See `docs/character-balaclava.md`.
 >
@@ -1097,12 +1097,12 @@ rig, hands and attachment points are prepared for them.
 
 ### 17. Modular customization system
 
-- [ ] **Slot model** — `src/game/data/character-slots.js`
+- [ ] **Slot model** — `src/game/data/character-slots.ts`
   - [ ] Slot list defined (head, face, torso, vest, back, belt, arms, hands, legs, knees, feet, patches)
   - [ ] Stable identifiers and default configuration defined
   - [ ] Slot compatibility and conflict rules declared as data
   - [ ] Unit tests written
-- [ ] **Equipment catalogue data** — `src/game/data/character-equipment.js`
+- [ ] **Equipment catalogue data** — `src/game/data/character-equipment.ts`
   - [ ] One entry per produced asset with stable slug, slot and asset path
   - [ ] Variant entries declared separately from models
   - [ ] Unit tests written
@@ -1132,7 +1132,7 @@ rig, hands and attachment points are prepared for them.
 ### 19. Integration
 
 - [ ] **Asset pipeline registration**
-  - [x] Character model registered in `asset-registry.js` and `AssetManager`
+  - [x] Character model registered in `asset-registry.ts` and `AssetManager`
   - [ ] Equipment registered by identifier, loaded through the existing pipeline
   - [x] No path hardcoded in gameplay code
 - [ ] **FPS/TPS rendering integration**

@@ -227,7 +227,7 @@ export const ASSET_PATHS = Object.freeze({
   ...Object.fromEntries(HAIR_DYE_PATHS),
 })
 
-/** Model of each body of `data/character-bodies.js`. */
+/** Model of each body of `data/character-bodies.ts`. */
 export const CHARACTER_BODY_MODELS = Object.freeze({
   male: ASSET_IDS.CHARACTER_BASE,
   female: ASSET_IDS.CHARACTER_BASE_FEMALE,

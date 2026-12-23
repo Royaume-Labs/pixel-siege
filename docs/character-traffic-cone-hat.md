@@ -31,7 +31,7 @@ Cannot be worn with: `balaclava`, `gas-mask`, `helmet-cover`, `night-vision-gogg
 
 ## Bodies
 
-Registered in `character-equipment.js`; fits the female body with the shared model. Worn previews:
+Registered in `character-equipment.ts`; fits the female body with the shared model. Worn previews:
 `public/assets/models/character/previews/worn/traffic-cone-hat-male.png` and
 `traffic-cone-hat-female.png`.
 

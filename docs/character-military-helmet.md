@@ -92,14 +92,14 @@ military-helmet (root, extras.attachPoint = attach_head)
 
 - `asset.extras.rigVersion` and `scenes[0].extras.rigVersion` are `1`.
 - Asset id `CHARACTER_MILITARY_HELMET` → `models/character/military-helmet.glb`
-  in `src/game/render/asset-registry.js`.
+  in `src/game/render/asset-registry.ts`.
 - Preview rendered from the exported `.glb` with
   `node tools/character/render-character-previews.ts military-helmet`
   (256×256 transparent PNG).
 
 ## Slot system registration
 
-- `src/game/data/character-equipment.js`: entry `military-helmet`, slot `head`
+- `src/game/data/character-equipment.ts`: entry `military-helmet`, slot `head`
   (capacity 1, the slot of the goggles, the headset and the night vision
   goggles), attach point `attach_head`.
 - `conflictsWith: ['tactical-goggles', 'tactical-headset',

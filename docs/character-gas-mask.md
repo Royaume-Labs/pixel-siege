@@ -78,11 +78,11 @@ gas-mask (root, extras.attachPoint = attach_head)
 
 - `asset.extras.rigVersion` and `scenes[0].extras.rigVersion` are `1`.
 - Asset id `CHARACTER_GAS_MASK` → `models/character/gas-mask.glb` in
-  `src/game/render/asset-registry.js`.
+  `src/game/render/asset-registry.ts`.
 
 ## Slot system registration
 
-- `src/game/data/character-equipment.js`: entry `gas-mask`, slot `face`
+- `src/game/data/character-equipment.ts`: entry `gas-mask`, slot `face`
   (capacity 1, the slot of the balaclava and the face mask), attach point
   `attach_head`.
 - `conflictsWith: ['balaclava', 'face-mask', 'tactical-goggles',

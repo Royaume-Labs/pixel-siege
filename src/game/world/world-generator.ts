@@ -381,7 +381,7 @@ function normalizeSeed(seedInput: unknown) {
  * Legacy theme selection: `themeFor(seed) = THEMES[seed % THEMES.length]`.
  *
  * @param seed Unsigned 32-bit numeric seed.
- * @returns Frozen theme from `data/themes.js`.
+ * @returns Frozen theme from `data/themes.ts`.
  */
 export function themeForSeed(seed: number): ThemeDefinition {
   return THEMES[seed % THEMES.length]
@@ -390,8 +390,8 @@ export function themeForSeed(seed: number): ThemeDefinition {
 /**
  * Resolve a forced theme id against the theme table.
  *
- * @param themeId Theme id from `data/themes.js`.
- * @returns Frozen theme from `data/themes.js`.
+ * @param themeId Theme id from `data/themes.ts`.
+ * @returns Frozen theme from `data/themes.ts`.
  * @throws TypeError When the theme id is not a non-empty string.
  * @throws RangeError When the theme id is unknown.
  */
@@ -447,7 +447,7 @@ function listPoolEntries(registry: StructureRegistry, themeId: string) {
  * and the version of every definition in it are part of what determines the
  * generated structures.
  *
- * @param themeId Theme id from `data/themes.js`.
+ * @param themeId Theme id from `data/themes.ts`.
  * @returns Frozen list of frozen definitions, in draw order.
  */
 export function drawPoolFor(

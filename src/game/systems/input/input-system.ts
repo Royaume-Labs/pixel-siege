@@ -1,3 +1,4 @@
+import type { GameEventName } from '../../../shared/types/events.ts'
 import {
   GLOBAL_EDGE_ACTIONS,
   HELD_ACTIONS,
@@ -418,7 +419,7 @@ export class InputSystem {
     return this.canvas ? element === this.canvas : true
   }
 
-  #emit(eventName: string, payload: unknown) {
+  #emit(eventName: GameEventName, payload: unknown) {
     this.eventBus?.emit(eventName, payload)
   }
 }

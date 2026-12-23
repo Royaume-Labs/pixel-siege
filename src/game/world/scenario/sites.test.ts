@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SeededRandom } from '../../core/rng.js'
+import { SeededRandom } from '../../core/rng.ts'
 import { CATALOGUE, placeable, planSites } from './sites.ts'
 
 const BLOCKS = Array.from({ length: 30 }, (_, index) => ({

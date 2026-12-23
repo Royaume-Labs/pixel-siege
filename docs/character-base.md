@@ -78,12 +78,12 @@ node tools/character/build-character-base.ts \
 ```
 
 In game, `game.startRun({ body, hairDye })` takes `male` (default) or `female`, ids of
-`src/game/data/character-bodies.js`. Both only change the appearance. The menu that offers the
+`src/game/data/character-bodies.ts`. Both only change the appearance. The menu that offers the
 choice and the saved choice are still to be written with the menu screen.
 
 ## Hair dyes
 
-`src/game/data/hair-dyes.js` lists the dyes: brown (default, embedded in the models), black, blond,
+`src/game/data/hair-dyes.ts` lists the dyes: brown (default, embedded in the models), black, blond,
 red, grey, white and green. The builder paints one `hair-<dye>.png` per dye and per
 body, changing only the hair ramp: eyes and clipped scalp keep their colours, eyebrows follow the
 dye. At run start the character view swaps that bitmap on its own copy of the `hair` material.

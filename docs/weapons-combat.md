@@ -1,4 +1,4 @@
-# Weapons and combat architecture — `src/game/weapons/`, `components/`, `systems/combat/`, `render/weapon-presentation.js`
+# Weapons and combat architecture — `src/game/weapons/`, `components/`, `systems/combat/`, `render/weapon-presentation.ts`
 
 This document describes the weapon SDK and the combat stack delivered by Task
 08 and its addendum. It covers the capability-based architecture, how to define
@@ -25,37 +25,37 @@ Related documents:
 
 | Module                                   | Exports                                                                                                                                                                      | Role                                                                                                                                                                                                                          |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `weapons/capability-registry.js`         | `CAPABILITY_KINDS`, `CapabilityRegistry`                                                                                                                                     | Open registry of composable capabilities, one bucket per kind (`trigger`, `delivery`, `modifier`, `payload`, `status`); validates the contract of each kind at registration.                                                  |
-| `weapons/weapon-definition.js`           | `defineWeapon`, `normalizePayloads`                                                                                                                                          | Validates and deeply freezes a weapon definition: `stats`, `trigger`, `delivery`, `modifiers`, `payload`, `presentation`, `legacy`, `tags`.                                                                                   |
-| `weapons/weapon-registry.js`             | `WeaponRegistry`                                                                                                                                                             | Registers definitions, validates every capability reference at registration, creates runtime instances (`createInstance`), exposes `damageOf`.                                                                                |
-| `weapons/weapon-runtime.js`              | `WeaponRuntime`                                                                                                                                                              | Per-instance runtime state: rarity, magazine, reserve ammunition, trigger state, `reset`, `upgradeRarity`, `consumeRound`, cooldown helpers.                                                                                  |
-| `weapons/weapon-modifiers.js`            | `MOD_EFFECTS`, `hasMod`, `damageMultiplier`, `spreadMultiplier`, `reloadMultiplier`, `fireRateMultiplier`, `magazineSize`, `startingAmmo`, `weaponDamage`, `pelletsFalloff`… | Legacy mod formulas recovered from `legacy/pixel-siege-3d.html`.                                                                                                                                                              |
-| `weapons/weapon-executor.js`             | `WeaponExecutor`, `DELIVERY_DAMAGE_TYPES`                                                                                                                                    | Stateless pipeline: builds the shot descriptor, runs modifiers, runs the delivery, applies payload lists.                                                                                                                     |
-| `weapons/weapon-arsenal.js`              | `createDefaultCapabilityRegistry`, `createWeaponRegistry`, `buildLegacyWeaponDefinition`, `buildLegacyWeaponDefinitions`                                                     | Registers the built-in capabilities and builds the 12 legacy weapon definitions from `data/weapons.js`.                                                                                                                       |
-| `weapons/damage.js`                      | `DAMAGE_TYPES`, `createDamageSource`, `resolveDamageAttacker`, `applyDamage`                                                                                                 | Structured damage sources and the single routing helper to `Actor.isAttacked`.                                                                                                                                                |
-| `weapons/weapon-events.js`               | `WEAPON_EVENTS`                                                                                                                                                              | Combat facts emitted on the `EventBus` (`weapon-fired`, `weapon-reload-started`, `weapon-reload-finished`, `weapon-switched`, `weapon-empty`, `weapon-projectile-impacted`, `explosion`, `status-applied`, `status-removed`). |
-| `weapons/capabilities/triggers.js`       | `BUILTIN_TRIGGERS` (`tap`, `automatic`, `burst`)                                                                                                                             | Trigger capabilities: how many shots are requested this frame.                                                                                                                                                                |
-| `weapons/capabilities/deliveries.js`     | `BUILTIN_DELIVERIES` (`hitscan`, `melee`, `projectile`, `flame-cone`, `chain-lightning`), `aimDirection`                                                                     | Hit detection strategies and their FX requests.                                                                                                                                                                               |
-| `weapons/capabilities/modifiers.js`      | `BUILTIN_MODIFIERS` (`pellet-falloff`, `pierce`, `explosive-round`)                                                                                                          | Shot descriptor modifiers run before the delivery.                                                                                                                                                                            |
-| `weapons/capabilities/payloads.js`       | `BUILTIN_PAYLOADS` (`damage`, `explode`, `bind`, `knockback`)                                                                                                                | Gameplay effects applied to every hit through the combat context.                                                                                                                                                             |
-| `weapons/capabilities/status.js`         | `BUILTIN_STATUSES` (`bind`)                                                                                                                                                  | Status capability contract and the reusable binding/wrapping capability (buildup, movement restriction, expiry).                                                                                                              |
-| `data/weapon-profiles.js`                | `LEGACY_WEAPON_PROFILES`, `LEGACY_COMBAT_TUNING`                                                                                                                             | Structural capability composition of the 12 legacy weapons and the legacy tuning constants.                                                                                                                                   |
-| `data/weapon-presentation.js`            | `LEGACY_WEAPON_PRESENTATION`                                                                                                                                                 | Declarative presentation block of the legacy weapons (`modelAssetId`, optional `rarityAssets`, `sfx`, `beam`). Never read by gameplay.                                                                                        |
-| `components/player/weaponry.js`          | `Weaponry`                                                                                                                                                                   | Player-owned weapon inventory and firing timers (`weapons`, `curW`, `fireCd`, `reloadT`, `swapT`, `swingT`) with the legacy `giveWeapon` / `switchWeapon` rules.                                                              |
-| `components/status-effects.js`           | `StatusEffects`                                                                                                                                                              | Per-actor map of active statuses; delegates every rule to the registered status capability and exposes `movementScale` / `immobilized`.                                                                                       |
-| `systems/combat/combat-system.js`        | `CombatSystem`                                                                                                                                                               | Run-scoped combat pipeline: weapon timers, selection, reload, trigger capability, `#tryFire`, shot context, projectile impacts, speed multiplier.                                                                             |
-| `systems/combat/projectile-system.js`    | `ProjectileSystem`                                                                                                                                                           | Player-fired projectiles (rockets and custom projectile deliveries): motion, gravity, world/actor collision, impact, cleanup.                                                                                                 |
-| `systems/combat/explosion-system.js`     | `ExplosionSystem`                                                                                                                                                            | Area damage with falloff, duplicate-hit guard, player damage, collider damage extension point and `explosion` fact.                                                                                                           |
-| `systems/combat/status-effect-system.js` | `StatusEffectSystem`                                                                                                                                                         | Applies and ticks statuses on host actors, removes expired effects and reports them.                                                                                                                                          |
-| `render/weapon-presentation.js`          | `resolveWeaponPresentation`, `PRESENTATION_SLOTS`, `WEAPON_ASSET_SOURCES`                                                                                                    | Render-layer resolver turning the `presentation` block into asset identifiers and paths through the `AssetManager`.                                                                                                           |
+| `weapons/capability-registry.ts`         | `CAPABILITY_KINDS`, `CapabilityRegistry`                                                                                                                                     | Open registry of composable capabilities, one bucket per kind (`trigger`, `delivery`, `modifier`, `payload`, `status`); validates the contract of each kind at registration.                                                  |
+| `weapons/weapon-definition.ts`           | `defineWeapon`, `normalizePayloads`                                                                                                                                          | Validates and deeply freezes a weapon definition: `stats`, `trigger`, `delivery`, `modifiers`, `payload`, `presentation`, `legacy`, `tags`.                                                                                   |
+| `weapons/weapon-registry.ts`             | `WeaponRegistry`                                                                                                                                                             | Registers definitions, validates every capability reference at registration, creates runtime instances (`createInstance`), exposes `damageOf`.                                                                                |
+| `weapons/weapon-runtime.ts`              | `WeaponRuntime`                                                                                                                                                              | Per-instance runtime state: rarity, magazine, reserve ammunition, trigger state, `reset`, `upgradeRarity`, `consumeRound`, cooldown helpers.                                                                                  |
+| `weapons/weapon-modifiers.ts`            | `MOD_EFFECTS`, `hasMod`, `damageMultiplier`, `spreadMultiplier`, `reloadMultiplier`, `fireRateMultiplier`, `magazineSize`, `startingAmmo`, `weaponDamage`, `pelletsFalloff`… | Legacy mod formulas recovered from `legacy/pixel-siege-3d.html`.                                                                                                                                                              |
+| `weapons/weapon-executor.ts`             | `WeaponExecutor`, `DELIVERY_DAMAGE_TYPES`                                                                                                                                    | Stateless pipeline: builds the shot descriptor, runs modifiers, runs the delivery, applies payload lists.                                                                                                                     |
+| `weapons/weapon-arsenal.ts`              | `createDefaultCapabilityRegistry`, `createWeaponRegistry`, `buildLegacyWeaponDefinition`, `buildLegacyWeaponDefinitions`                                                     | Registers the built-in capabilities and builds the 12 legacy weapon definitions from `data/weapons.ts`.                                                                                                                       |
+| `weapons/damage.ts`                      | `DAMAGE_TYPES`, `createDamageSource`, `resolveDamageAttacker`, `applyDamage`                                                                                                 | Structured damage sources and the single routing helper to `Actor.isAttacked`.                                                                                                                                                |
+| `weapons/weapon-events.ts`               | `WEAPON_EVENTS`                                                                                                                                                              | Combat facts emitted on the `EventBus` (`weapon-fired`, `weapon-reload-started`, `weapon-reload-finished`, `weapon-switched`, `weapon-empty`, `weapon-projectile-impacted`, `explosion`, `status-applied`, `status-removed`). |
+| `weapons/capabilities/triggers.ts`       | `BUILTIN_TRIGGERS` (`tap`, `automatic`, `burst`)                                                                                                                             | Trigger capabilities: how many shots are requested this frame.                                                                                                                                                                |
+| `weapons/capabilities/deliveries.ts`     | `BUILTIN_DELIVERIES` (`hitscan`, `melee`, `projectile`, `flame-cone`, `chain-lightning`), `aimDirection`                                                                     | Hit detection strategies and their FX requests.                                                                                                                                                                               |
+| `weapons/capabilities/modifiers.ts`      | `BUILTIN_MODIFIERS` (`pellet-falloff`, `pierce`, `explosive-round`)                                                                                                          | Shot descriptor modifiers run before the delivery.                                                                                                                                                                            |
+| `weapons/capabilities/payloads.ts`       | `BUILTIN_PAYLOADS` (`damage`, `explode`, `bind`, `knockback`)                                                                                                                | Gameplay effects applied to every hit through the combat context.                                                                                                                                                             |
+| `weapons/capabilities/status.ts`         | `BUILTIN_STATUSES` (`bind`)                                                                                                                                                  | Status capability contract and the reusable binding/wrapping capability (buildup, movement restriction, expiry).                                                                                                              |
+| `data/weapon-profiles.ts`                | `LEGACY_WEAPON_PROFILES`, `LEGACY_COMBAT_TUNING`                                                                                                                             | Structural capability composition of the 12 legacy weapons and the legacy tuning constants.                                                                                                                                   |
+| `data/weapon-presentation.ts`            | `LEGACY_WEAPON_PRESENTATION`                                                                                                                                                 | Declarative presentation block of the legacy weapons (`modelAssetId`, optional `rarityAssets`, `sfx`, `beam`). Never read by gameplay.                                                                                        |
+| `components/player/weaponry.ts`          | `Weaponry`                                                                                                                                                                   | Player-owned weapon inventory and firing timers (`weapons`, `curW`, `fireCd`, `reloadT`, `swapT`, `swingT`) with the legacy `giveWeapon` / `switchWeapon` rules.                                                              |
+| `components/status-effects.ts`           | `StatusEffects`                                                                                                                                                              | Per-actor map of active statuses; delegates every rule to the registered status capability and exposes `movementScale` / `immobilized`.                                                                                       |
+| `systems/combat/combat-system.ts`        | `CombatSystem`                                                                                                                                                               | Run-scoped combat pipeline: weapon timers, selection, reload, trigger capability, `#tryFire`, shot context, projectile impacts, speed multiplier.                                                                             |
+| `systems/combat/projectile-system.ts`    | `ProjectileSystem`                                                                                                                                                           | Player-fired projectiles (rockets and custom projectile deliveries): motion, gravity, world/actor collision, impact, cleanup.                                                                                                 |
+| `systems/combat/explosion-system.ts`     | `ExplosionSystem`                                                                                                                                                            | Area damage with falloff, duplicate-hit guard, player damage, collider damage extension point and `explosion` fact.                                                                                                           |
+| `systems/combat/status-effect-system.ts` | `StatusEffectSystem`                                                                                                                                                         | Applies and ticks statuses on host actors, removes expired effects and reports them.                                                                                                                                          |
+| `render/weapon-presentation.ts`          | `resolveWeaponPresentation`, `PRESENTATION_SLOTS`, `WEAPON_ASSET_SOURCES`                                                                                                    | Render-layer resolver turning the `presentation` block into asset identifiers and paths through the `AssetManager`.                                                                                                           |
 
-Tests sit next to the modules: `capability-registry.test.js`,
-`weapon-definition.test.js`, `weapon-registry.test.js`, `weapon-runtime.test.js`,
-`weapon-modifiers.test.js`, `weapon-executor.test.js`, `weapon-arsenal.test.js`,
-`damage.test.js`, `capabilities/*.test.js`, `components/status-effects.test.js`,
-`components/player/weaponry.test.js`, `systems/combat/*.test.js`,
-`render/weapon-presentation.test.js`, `weapons/weapon-sdk.test.js` and
-`core/game-combat.test.js`.
+Tests sit next to the modules: `capability-registry.test.ts`,
+`weapon-definition.test.ts`, `weapon-registry.test.ts`, `weapon-runtime.test.ts`,
+`weapon-modifiers.test.ts`, `weapon-executor.test.ts`, `weapon-arsenal.test.ts`,
+`damage.test.ts`, `capabilities/*.test.js`, `components/status-effects.test.ts`,
+`components/player/weaponry.test.ts`, `systems/combat/*.test.js`,
+`render/weapon-presentation.test.ts`, `weapons/weapon-sdk.test.ts` and
+`core/game-combat.test.ts`.
 
 ## 2. Capability model
 
@@ -97,8 +97,8 @@ through those context callbacks.
 ## 3. Defining and registering a weapon
 
 ```js
-import { defineWeapon } from './weapon-definition.js'
-import { createWeaponRegistry } from './weapon-arsenal.js'
+import { defineWeapon } from './weapon-definition.ts'
+import { createWeaponRegistry } from './weapon-arsenal.ts'
 
 const registry = createWeaponRegistry() // 12 legacy weapons + built-in capabilities
 
@@ -128,12 +128,12 @@ player.weaponry.giveWeapon(registry, 'sticky-bomb', {
 capability, a duplicate identifier or a malformed definition. Runtime instances
 are created from a definition with `registry.createInstance(id, { rarityIdx,
 ammoFactor, mods })`; rarity multipliers, magazine scaling and starting
-ammunition are applied by `WeaponRuntime` from `data/rarities.js` and
-`weapon-modifiers.js`.
+ammunition are applied by `WeaponRuntime` from `data/rarities.ts` and
+`weapon-modifiers.ts`.
 
 The 12 legacy weapons are built by `buildLegacyWeaponDefinitions()` from the
-frozen `data/weapons.js` rows and the capability compositions of
-`data/weapon-profiles.js`: `pistol`, `smg`, `shotgun`, `rifle`, `sniper`,
+frozen `data/weapons.ts` rows and the capability compositions of
+`data/weapon-profiles.ts`: `pistol`, `smg`, `shotgun`, `rifle`, `sniper`,
 `railgun`, `minigun`, `rocket`, `flamer`, `tesla`, `axe` and `duals`. No
 weapon-specific conditional exists in `CombatSystem` or `WeaponExecutor`.
 
@@ -143,11 +143,11 @@ A developer adds a behaviour by registering a new capability object and
 referencing it from a definition. No combat core file changes.
 
 ```js
-import { CAPABILITY_KINDS } from './capability-registry.js'
+import { CAPABILITY_KINDS } from './capability-registry.ts'
 import {
   createDefaultCapabilityRegistry,
   createWeaponRegistry,
-} from './weapon-arsenal.js'
+} from './weapon-arsenal.ts'
 
 const capabilities = createDefaultCapabilityRegistry()
 
@@ -214,7 +214,7 @@ registry.register(
 )
 ```
 
-Behaviour of the example (covered by `weapons/weapon-sdk.test.js`): each hit
+Behaviour of the example (covered by `weapons/weapon-sdk.test.ts`): each hit
 adds `buildup` to the `bind` status; movement slows linearly with buildup
 (`movementScale = 1 - (1 - minMoveScale) * buildup / threshold`, default
 `minMoveScale = 0.25`), and the target is immobilized (`movementScale = 0`)
@@ -294,7 +294,7 @@ emit `status-removed`. Dead hosts are cleared without emitting.
 
 ## 6. Rarity and asset presentation
 
-Rarity gameplay data stays in `data/rarities.js` (5 frozen rarities:
+Rarity gameplay data stays in `data/rarities.ts` (5 frozen rarities:
 `common`, `uncommon`, `rare`, `epic`, `legendary`). Rarity scaling is applied
 by `WeaponRuntime` (`damageMul`, magazine size) and never coupled to
 presentation.
@@ -302,7 +302,7 @@ presentation.
 Weapon visuals are declared separately in the definition `presentation` block:
 
 - `modelAssetId`: default model identifier (legacy weapons use the
-  `WEAPON_*` ids from `render/asset-registry.js` `ASSET_IDS`, currently
+  `WEAPON_*` ids from `render/asset-registry.ts` `ASSET_IDS`, currently
   declared but not yet present in `ASSET_PATHS`);
 - `textureAssetId`: optional default texture identifier;
 - `rarityAssets`: optional per-rarity overrides,
@@ -312,7 +312,7 @@ Weapon visuals are declared separately in the definition `presentation` block:
 - `sfx` and `beam`: SFX family key and beam presentation used by FX requests.
 
 `resolveWeaponPresentation(definition, { rarityId, assetManager })` in
-`render/weapon-presentation.js` applies the fallback order per slot
+`render/weapon-presentation.ts` applies the fallback order per slot
 (`PRESENTATION_SLOTS = ['model', 'texture']`):
 
 1. weapon-specific override for the current rarity
@@ -346,7 +346,7 @@ The same mechanism accepts future rarity-specific models
 
 ## 7. Game lifecycle integration
 
-`Game` (`core/game.js`) owns the weapon registry for the lifetime of the game
+`Game` (`core/game.ts`) owns the weapon registry for the lifetime of the game
 (disposed with the game when it created it) and creates the run-scoped combat
 stack in `startRun()`:
 
@@ -367,7 +367,7 @@ disposes every combat system and clears the run RNG and player.
 Facts published on the bus for future consumers (FX, audio, HUD bridge,
 progression): `weapon-fired`, `weapon-reload-started`, `weapon-reload-finished`,
 `weapon-switched`, `weapon-empty`, `weapon-projectile-impacted`, `explosion`,
-`status-applied`, `status-removed` (see `weapons/weapon-events.js`).
+`status-applied`, `status-removed` (see `weapons/weapon-events.ts`).
 
 ## 8. Known limitations and deferred work
 

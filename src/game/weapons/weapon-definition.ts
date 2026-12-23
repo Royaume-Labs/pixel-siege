@@ -28,7 +28,7 @@ import type {
  *   including optional per-rarity assets (`rarityAssets`). Gameplay never
  *   reads this block; the render layer resolves it.
  * - `legacy`: optional reference to the frozen legacy data row this weapon
- *   was built from (`data/weapons.js`).
+ *   was built from (`data/weapons.ts`).
  */
 
 const NUMBER_FIELDS: readonly Exclude<

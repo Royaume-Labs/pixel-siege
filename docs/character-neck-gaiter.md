@@ -39,7 +39,7 @@ Cannot be worn with: `baby-bonnet-propeller`, `balaclava`, `face-mask`, `gas-mas
 
 ## Bodies
 
-Registered in `character-equipment.js`; has its own female fit in `models/character/female/`. Worn previews:
+Registered in `character-equipment.ts`; has its own female fit in `models/character/female/`. Worn previews:
 `public/assets/models/character/previews/worn/neck-gaiter-male.png` and
 `neck-gaiter-female.png`.
 

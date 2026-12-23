@@ -1,4 +1,4 @@
-import { Collider } from '../collision/collider.js'
+import { Collider } from '../collision/collider.ts'
 import { GROUND_BASE, HALF_EXTENT } from './bounds.ts'
 import { CELL_SIZE, GRID_SIZE, STEPS, cellCentre, cellKey } from './roads.ts'
 import type { Decor, Point, Station } from './types.ts'

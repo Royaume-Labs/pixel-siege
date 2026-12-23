@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Collider } from '../world/collision/collider.js'
+import type { Collider } from '../world/collision/collider.ts'
 import { ScenarioGenerator } from '../world/scenario/scenario-generator.ts'
 import { CAR_FLOOR } from '../world/scenario/rail.ts'
 import {
@@ -8,8 +8,8 @@ import {
   tripSeconds,
 } from '../world/scenario/train.ts'
 import type { WorldLayout } from '../world/scenario/types.ts'
-import { World } from '../world/world.js'
-import type { WorldGeneratorLike } from '../world/world.js'
+import { World } from '../world/world.ts'
+import type { WorldGeneratorLike } from '../world/world.ts'
 import { TrainSystem } from './train-system.ts'
 
 interface TestWorld {

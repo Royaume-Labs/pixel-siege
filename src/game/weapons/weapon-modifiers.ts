@@ -3,10 +3,10 @@
  * `reloadMul`, `fireRateMul`, `makeWeaponInstance`, `weaponDmg`,
  * `pelletsFalloff`).
  *
- * The values live outside `data/mods.js` because the legacy mod table carries
+ * The values live outside `data/mods.ts` because the legacy mod table carries
  * no numeric configuration; each effect is computed here, in the combat
  * domain, exactly like the legacy helpers. Mods are ordinary identifiers from
- * `data/mods.js`.
+ * `data/mods.ts`.
  */
 
 /** Legacy effect constants, traced one by one to the legacy source. */

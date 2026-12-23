@@ -4,7 +4,7 @@ import bounds from '../data/model-bounds.json'
 import { BIOMES } from '../world/scenario/biomes.ts'
 import { BUILDING_SPECS } from '../world/scenario/catalog.ts'
 import { ScenarioGenerator } from '../world/scenario/scenario-generator.ts'
-import { World } from '../world/world.js'
+import { World } from '../world/world.ts'
 import {
   BUILDING_MODELS,
   GLOW_CODE,

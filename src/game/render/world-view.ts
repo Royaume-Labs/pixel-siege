@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { LIGHT_SOURCES } from '../data/light-sources.ts'
-import type { Collider } from '../world/collision/collider.js'
+import type { Collider } from '../world/collision/collider.ts'
 import { CELL_SIZE, ROAD_LINKS, STEPS } from '../world/scenario/roads.ts'
 import {
   VERTEX_COUNT,

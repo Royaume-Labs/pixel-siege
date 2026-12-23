@@ -26,7 +26,7 @@ import type { Dimensions } from './structures/structure-config.ts'
 
 /**
  * Validation and deterministic placement of the legacy prop definitions
- * (`structures/legacy-props.js`) on the free tiles of the occupancy grid.
+ * (`structures/legacy-props.ts`) on the free tiles of the occupancy grid.
  *
  * A prop definition describes where its instances come from through
  * `generation.placement.steps`: a list of placement blocks, each with a

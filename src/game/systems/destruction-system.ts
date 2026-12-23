@@ -2,10 +2,10 @@
  * What shots and explosions break: fragile props wear down then disappear
  * from the world, and glass shatters. Facts only; the render layer shows them.
  */
-import { FRAGILE_PROPS, TOPPLING_PROPS } from '../data/fragile-props.js'
-import { rayAABB } from '../world/collision/collision-queries.js'
+import { FRAGILE_PROPS, TOPPLING_PROPS } from '../data/fragile-props.ts'
+import { rayAABB } from '../world/collision/collision-queries.ts'
 import { ColliderGrid } from '../world/collision/collider-grid.ts'
-import type { Collider } from '../world/collision/collider.js'
+import type { Collider } from '../world/collision/collider.ts'
 import type { Box, Pane } from '../world/glass-panes.ts'
 
 export const DESTRUCTION_EVENTS = Object.freeze({

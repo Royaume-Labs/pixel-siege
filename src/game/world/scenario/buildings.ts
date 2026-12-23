@@ -1,4 +1,4 @@
-import { Collider } from '../collision/collider.js'
+import { Collider } from '../collision/collider.ts'
 import type { BuildingSpec, Point, Side } from './types.ts'
 import { STEPS } from './roads.ts'
 

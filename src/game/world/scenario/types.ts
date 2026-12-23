@@ -1,4 +1,4 @@
-import type { Collider } from '../collision/collider.js'
+import type { Collider } from '../collision/collider.ts'
 import type { Terrain } from './terrain.ts'
 
 /** Side of the map a building front faces. North is `-z`. */

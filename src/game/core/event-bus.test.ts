@@ -3,7 +3,7 @@ import { EventBus } from './event-bus.ts'
 
 describe('EventBus', () => {
   it('calls every listener registered for an event with the payload', () => {
-    const bus = new EventBus()
+    const bus = new EventBus<string>()
     const first = vi.fn()
     const second = vi.fn()
 
@@ -18,7 +18,7 @@ describe('EventBus', () => {
   })
 
   it('does not call listeners of other events', () => {
-    const bus = new EventBus()
+    const bus = new EventBus<string>()
     const listener = vi.fn()
 
     bus.on('actor-hit', listener)
@@ -28,13 +28,13 @@ describe('EventBus', () => {
   })
 
   it('is safe to emit an event without listeners', () => {
-    const bus = new EventBus()
+    const bus = new EventBus<string>()
 
     expect(() => bus.emit('wave-started', { wave: 1 })).not.toThrow()
   })
 
   it('returns an unsubscribe function from on()', () => {
-    const bus = new EventBus()
+    const bus = new EventBus<string>()
     const listener = vi.fn()
     const unsubscribe = bus.on('wave-started', listener)
 
@@ -47,7 +47,7 @@ describe('EventBus', () => {
   })
 
   it('removes a listener with off()', () => {
-    const bus = new EventBus()
+    const bus = new EventBus<string>()
     const kept = vi.fn()
     const removed = vi.fn()
 
@@ -61,7 +61,7 @@ describe('EventBus', () => {
   })
 
   it('ignores off() for unknown events or listeners', () => {
-    const bus = new EventBus()
+    const bus = new EventBus<string>()
     const listener = vi.fn()
 
     bus.on('weapon-fired', listener)
@@ -71,7 +71,7 @@ describe('EventBus', () => {
   })
 
   it('ignores duplicate registration of the same listener on an event', () => {
-    const bus = new EventBus()
+    const bus = new EventBus<string>()
     const listener = vi.fn()
 
     bus.on('actor-hit', listener)
@@ -82,7 +82,7 @@ describe('EventBus', () => {
   })
 
   it('executes once() listeners only once', () => {
-    const bus = new EventBus()
+    const bus = new EventBus<string>()
     const listener = vi.fn()
 
     bus.once('run-ended', listener)
@@ -94,7 +94,7 @@ describe('EventBus', () => {
   })
 
   it('allows unsubscribing a once() listener before it fires', () => {
-    const bus = new EventBus()
+    const bus = new EventBus<string>()
     const listener = vi.fn()
     const unsubscribe = bus.once('run-ended', listener)
 
@@ -105,7 +105,7 @@ describe('EventBus', () => {
   })
 
   it('can register the same listener again after a once() emission', () => {
-    const bus = new EventBus()
+    const bus = new EventBus<string>()
     const listener = vi.fn()
 
     bus.once('run-ended', listener)
@@ -117,7 +117,7 @@ describe('EventBus', () => {
   })
 
   it('handles a listener removing another one during emission', () => {
-    const bus = new EventBus()
+    const bus = new EventBus<string>()
     const calls: unknown[] = []
     const removed = vi.fn(() => calls.push('removed'))
     const remover = vi.fn(() => {
@@ -137,7 +137,7 @@ describe('EventBus', () => {
   })
 
   it('keeps calling the other listeners when one removes itself', () => {
-    const bus = new EventBus()
+    const bus = new EventBus<string>()
     let unsubscribe = () => {}
     const selfRemoving = vi.fn(() => unsubscribe())
     const other = vi.fn()
@@ -152,7 +152,7 @@ describe('EventBus', () => {
   })
 
   it('does not call listeners added during the same emission', () => {
-    const bus = new EventBus()
+    const bus = new EventBus<string>()
     const added = vi.fn()
     const adder = vi.fn(() => bus.on('wave-started', added))
 
@@ -167,7 +167,7 @@ describe('EventBus', () => {
   })
 
   it('stops calling listeners when clear() is called during emission', () => {
-    const bus = new EventBus()
+    const bus = new EventBus<string>()
     const after = vi.fn()
     const clearing = vi.fn(() => bus.clear())
 
@@ -180,7 +180,7 @@ describe('EventBus', () => {
   })
 
   it('clears every listener of every event with clear()', () => {
-    const bus = new EventBus()
+    const bus = new EventBus<string>()
     const first = vi.fn()
     const second = vi.fn()
 
@@ -195,7 +195,7 @@ describe('EventBus', () => {
   })
 
   it('rejects invalid event names and listeners', () => {
-    const bus = new EventBus()
+    const bus = new EventBus<string>()
 
     expect(() => bus.on('', vi.fn())).toThrow(TypeError)
     // @ts-expect-error -- deliberately invalid input

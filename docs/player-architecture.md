@@ -23,23 +23,23 @@ Related documents:
 
 | Module                                        | Exports                                                                                              | Role                                                                                                                                                             |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entities/player/player-state.js`             | `PLAYER_DIMENSIONS`, `PLAYER_MOVEMENT`, `PLAYER_LOOK`, `PLAYER_ANIMATION_STATES`, `PLAYER_EVENTS`    | Player constants derived from `core/constants.js`, look, dash, jump, slam and boundary values, animation state labels, event names.                              |
-| `entities/player/player.js`                   | `Player`                                                                                             | Logical player state and rules: health through `Actor`, dimensions, view, posture, timers, animation state label, reset and disposal.                            |
-| `components/player/player-movement.js`        | `PlayerMovement`                                                                                     | Movement capability owned by the player: grounded state, jump chain, dash timers, super-jump forward boost, speed multiplier, walk cycle values.                 |
-| `systems/input/input-bindings.js`             | `INPUT_ACTIONS`, `KEY_BINDINGS`, `MOUSE_BINDINGS`, `WHEEL_ACTION`, `HELD_ACTIONS`, `parseWeaponSlot` | Frozen legacy bindings recovered from the former single-file game.                                                                                               |
-| `systems/input/input-system.js`               | `InputSystem`, `INPUT_EVENTS`                                                                        | The only DOM input owner: keyboard, mouse, wheel, pointer lock, focus loss; exposes held state, edges, look delta and wheel steps.                               |
-| `systems/player/player-movement-system.js`    | `PlayerMovementSystem`                                                                               | One frame of player movement: mouse look, view toggle, dash and jump edges, timers, horizontal displacement, then horizontal collision and vertical physics.     |
-| `systems/player/player-physics-system.js`     | `PlayerPhysicsSystem`                                                                                | Gravity, ground support, jumps, landings, slam impact facts, collision resolution through `World.collideCircle` and world bound clamping.                        |
-| `systems/player/player-interaction-system.js` | `PlayerInteractionSystem`                                                                            | Registry of interaction handlers invoked on the `interact` edge. No chest, pickup or inventory logic lives here.                                                 |
-| `systems/camera/camera-collision.js`          | `CAMERA_COLLISION`, `resolveCameraCollision`                                                         | Third-person backward ray through `World.rayWorld` with the legacy distances, margin and floor clamp.                                                            |
-| `systems/camera/camera-controller.js`         | `CameraController`, `CAMERA`                                                                         | First- and third-person camera poses, zoom FOV smoothing, recoil pitch, shake offset, view mode synchronization with `CameraManager`.                            |
-| `render/character-view.js`                    | `PlayerCharacterView`                                                                                | Existing render integration (Task 05/character runtime): mirrors `Player` state on the `character-base.glb` rig in first and third person, including animations. |
+| `entities/player/player-state.ts`             | `PLAYER_DIMENSIONS`, `PLAYER_MOVEMENT`, `PLAYER_LOOK`, `PLAYER_ANIMATION_STATES`, `PLAYER_EVENTS`    | Player constants derived from `core/constants.ts`, look, dash, jump, slam and boundary values, animation state labels, event names.                              |
+| `entities/player/player.ts`                   | `Player`                                                                                             | Logical player state and rules: health through `Actor`, dimensions, view, posture, timers, animation state label, reset and disposal.                            |
+| `components/player/player-movement.ts`        | `PlayerMovement`                                                                                     | Movement capability owned by the player: grounded state, jump chain, dash timers, super-jump forward boost, speed multiplier, walk cycle values.                 |
+| `systems/input/input-bindings.ts`             | `INPUT_ACTIONS`, `KEY_BINDINGS`, `MOUSE_BINDINGS`, `WHEEL_ACTION`, `HELD_ACTIONS`, `parseWeaponSlot` | Frozen legacy bindings recovered from the former single-file game.                                                                                               |
+| `systems/input/input-system.ts`               | `InputSystem`, `INPUT_EVENTS`                                                                        | The only DOM input owner: keyboard, mouse, wheel, pointer lock, focus loss; exposes held state, edges, look delta and wheel steps.                               |
+| `systems/player/player-movement-system.ts`    | `PlayerMovementSystem`                                                                               | One frame of player movement: mouse look, view toggle, dash and jump edges, timers, horizontal displacement, then horizontal collision and vertical physics.     |
+| `systems/player/player-physics-system.ts`     | `PlayerPhysicsSystem`                                                                                | Gravity, ground support, jumps, landings, slam impact facts, collision resolution through `World.collideCircle` and world bound clamping.                        |
+| `systems/player/player-interaction-system.ts` | `PlayerInteractionSystem`                                                                            | Registry of interaction handlers invoked on the `interact` edge. No chest, pickup or inventory logic lives here.                                                 |
+| `systems/camera/camera-collision.ts`          | `CAMERA_COLLISION`, `resolveCameraCollision`                                                         | Third-person backward ray through `World.rayWorld` with the legacy distances, margin and floor clamp.                                                            |
+| `systems/camera/camera-controller.ts`         | `CameraController`, `CAMERA`                                                                         | First- and third-person camera poses, zoom FOV smoothing, recoil pitch, shake offset, view mode synchronization with `CameraManager`.                            |
+| `render/character-view.ts`                    | `PlayerCharacterView`                                                                                | Existing render integration (Task 05/character runtime): mirrors `Player` state on the `character-base.glb` rig in first and third person, including animations. |
 
-Tests sit next to the modules (`player.test.js`, `player-movement.test.js`,
-`input-system.test.js`, `player-movement-system.test.js`,
-`player-physics-system.test.js`, `player-interaction-system.test.js`,
-`camera-controller.test.js`, `camera-collision.test.js`, `game-run.test.js`).
-`systems/player/player-test-world.js` is a test-only helper that builds a real
+Tests sit next to the modules (`player.test.ts`, `player-movement.test.ts`,
+`input-system.test.ts`, `player-movement-system.test.ts`,
+`player-physics-system.test.ts`, `player-interaction-system.test.ts`,
+`camera-controller.test.ts`, `camera-collision.test.ts`, `game-run.test.ts`).
+`systems/player/player-test-world.ts` is a test-only helper that builds a real
 `World` around one collider box; application code never imports it.
 
 ## 2. Player entity and Actor responsibilities
@@ -86,8 +86,8 @@ values. Its transitions are explicit (`beginJump`, `beginSuperJump`,
 `startDash`, `tick`, `markGrounded`, `reset`).
 
 ```js
-import { Player } from './player.js'
-import { PLAYER_VIEWS } from './player-state.js'
+import { Player } from './player.ts'
+import { PLAYER_VIEWS } from './player-state.ts'
 
 const player = new Player({
   id: 1,
@@ -105,7 +105,7 @@ moves the player and never touches React. Every browser target is injectable
 (`documentTarget`, `windowTarget`, `canvas`, `eventBus`) so it runs in Node
 tests; without targets `attach()` is a no-op.
 
-Bindings (`input-bindings.js`), recovered from the legacy control section:
+Bindings (`input-bindings.ts`), recovered from the legacy control section:
 
 | Action                   | Binding                                                               |
 | ------------------------ | --------------------------------------------------------------------- |

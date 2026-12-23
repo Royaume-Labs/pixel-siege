@@ -6,26 +6,26 @@ The UI is a thin presentation layer: it renders what the game publishes and send
 
 ## React component organization
 
-- Function components only. Files are `.jsx`, kebab-case, one component per file, named after the component: `PlaceholderScreen` → `placeholder-screen.jsx`, `MenuScreen` → `menu-screen.jsx`.
+- Function components only. Files are `.jsx`, kebab-case, one component per file, named after the component: `PlaceholderScreen` → `placeholder-screen.jsx`, `MenuScreen` → `menu-screen.tsx`.
 - Components are exported as named exports (`export function MenuScreen() {}`), with the same PascalCase name as the file. Hooks are named `use-something.js` and export `useSomething`.
 - No class components, no legacy React context, no new state library. Only React itself and the game-facing interface: do not add a dependency for state that a hook and `useSyncExternalStore` or `useEffect` can handle.
 - React 19 `StrictMode` is enabled: every effect runs mount → unmount → mount in development. Subscriptions, listeners and timers must be created and cleaned symmetrically.
-- `src/app.jsx` is the root: it decides which screen is displayed from the game state and nothing else.
+- `src/app.tsx` is the root: it decides which screen is displayed from the game state and nothing else.
 - Keep components small. A component that needs several unrelated states is split.
 
 ### Screens, components and hooks
 
-- `screens/` contains the full-screen views (`menu-screen.jsx`, `hud.jsx`, `pause-screen.jsx`, …; the list lives in issue #181). Design them like a modern game's menus (large navigation, briefing panels, key hint bar), not as copies of the legacy HTML screens. A screen composes components and a hook; it owns its French copy.
+- `screens/` contains the full-screen views (`menu-screen.tsx`, `hud.tsx`, `pause-screen.tsx`, …; the list lives in issue #181). Design them like a modern game's menus (large navigation, briefing panels, key hint bar), not as copies of the legacy HTML screens. A screen composes components and a hook; it owns its French copy.
 - `components/` contains reusable presentational pieces (buttons, resource bar, minimap canvas wrapper, weapon slot). They receive props and call the callbacks they are given; they do not subscribe to the game directly.
 - Build screens from the shared library (panel, button, dialog, sheet, menu list, heading, gauge, option group, card, text field): read `components/README.md` first and extend it instead of restyling in a screen. `gallery/` is its dev-only showcase (`/gallery.html`).
 - `hooks/` contains the React glue to the game: subscribing to HUD snapshots, reading the current screen state, sending a command. Only hooks may call the game-facing interface.
-- `styles/` contains CSS. `global.css` is imported once from `src/main.jsx`. Use kebab-case class names, prefix with the screen or component name (`menu-screen__button`) to avoid collisions, and reuse the CSS variables in `global.css` for the palette instead of hardcoding colors.
+- `styles/` contains CSS. `global.css` is imported once from `src/main.tsx`. Use kebab-case class names, prefix with the screen or component name (`menu-screen__button`) to avoid collisions, and reuse the CSS variables in `global.css` for the palette instead of hardcoding colors.
 - Do not keep unused template files or demo assets; `public/` only holds assets that are actually served.
 
 ## Separation of concerns
 
 - Screens and templates never contain gameplay logic: no damage or cooldown computation, no rarity rolls, no wave thresholds, no scoring rules, no physics, no RNG, no `Math.random()`.
-- The UI never imports `three`, `src/game/entities/`, `src/game/systems/`, `src/game/world/`, `src/game/render/`, `src/game/components/` or `src/game/core/game.js`. It only imports the game-facing interface: the HUD snapshot bridge, the command functions, the screen-state hook and the event names exposed alongside them.
+- The UI never imports `three`, `src/game/entities/`, `src/game/systems/`, `src/game/world/`, `src/game/render/`, `src/game/components/` or `src/game/core/game.ts`. It only imports the game-facing interface: the HUD snapshot bridge, the command functions, the screen-state hook and the event names exposed alongside them.
 - UI state (open dropdown, hovered slot, selected tab) lives in React. Game state (health, ammo, wave, score, run state) belongs to the game and reaches the UI only as an immutable snapshot.
 - Presentational components receive plain serializable props. Do not pass entity instances, Three.js objects or mutable game objects to components.
 

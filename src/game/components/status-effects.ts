@@ -9,7 +9,7 @@ export interface StatusState {
   strength?: number
 }
 
-/** Rules of one status, see `weapons/capabilities/status.js`. */
+/** Rules of one status, see `weapons/capabilities/status.ts`. */
 export interface StatusCapability {
   create(config: object): StatusState
   apply(state: StatusState, config: object, application: object): unknown
@@ -29,7 +29,7 @@ export interface StatusEntry {
  *
  * The component stores active effects by identifier. Each effect is applied
  * through a registered status capability object (contract in
- * `weapons/capabilities/status.js`), which owns the buildup, expiry and
+ * `weapons/capabilities/status.ts`), which owns the buildup, expiry and
  * movement-restriction rules. The component itself has no gameplay rule and
  * never imports the status registry: `StatusEffectSystem` ticks it every
  * frame and exposes the resulting `movementScale` to movement code.

@@ -1,4 +1,4 @@
-import type { Collider } from '../world/collision/collider.js'
+import type { Collider } from '../world/collision/collider.ts'
 import { railHeight } from '../world/scenario/lake.ts'
 import { CAR_FLOOR, CAR_HALF_WIDTH } from '../world/scenario/rail.ts'
 import { CAR_LENGTH, trainState } from '../world/scenario/train.ts'

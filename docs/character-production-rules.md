@@ -80,7 +80,7 @@ its own animations only.
   - character textures: `public/assets/textures/character/<slug>/`
 - Paths, folders, slugs and categories are English, kebab-case and ASCII.
 - Origin at the feet, centred X/Z, +Y up, body height 1.78 m and collision
-  radius 0.4 m matching the gameplay constants in `src/game/core/constants.js`.
+  radius 0.4 m matching the gameplay constants in `src/game/core/constants.ts`.
 - Do not create empty speculative folders.
 
 ## Modularity rules

@@ -62,11 +62,11 @@ night-vision-goggles (root, extras.attachPoint = attach_head)
 
 - `asset.extras.rigVersion` and `scenes[0].extras.rigVersion` are `1`.
 - Asset id `CHARACTER_NIGHT_VISION_GOGGLES` → `models/character/night-vision-goggles.glb`
-  in `src/game/render/asset-registry.js`.
+  in `src/game/render/asset-registry.ts`.
 
 ## Slot system registration
 
-- `src/game/data/character-equipment.js`: entry `night-vision-goggles`, slot `head`
+- `src/game/data/character-equipment.ts`: entry `night-vision-goggles`, slot `head`
   (capacity 1), attach point `attach_head`.
 - `conflictsWith: ['tactical-goggles', 'tactical-headset', 'gas-mask']`: the
   goggles and the headset share the single `head` slot and both occupy the brow

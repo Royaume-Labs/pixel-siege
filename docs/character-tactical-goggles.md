@@ -54,11 +54,11 @@ tactical-goggles (root, extras.attachPoint = attach_head_ears)
 
 - `asset.extras.rigVersion` and `scenes[0].extras.rigVersion` are `1`.
 - Asset id `CHARACTER_TACTICAL_GOGGLES` → `models/character/tactical-goggles.glb`
-  in `src/game/render/asset-registry.js`.
+  in `src/game/render/asset-registry.ts`.
 
 ## Slot system registration
 
-- `src/game/data/character-equipment.js`: entry `tactical-goggles`, slot `head`
+- `src/game/data/character-equipment.ts`: entry `tactical-goggles`, slot `head`
   (capacity 1), attach point `attach_head_ears`.
 - It sits in `head`, so it coexists with the `face` slot (`balaclava`,
   `face-mask`): `{ face: 'balaclava', head: 'tactical-goggles' }` validates.

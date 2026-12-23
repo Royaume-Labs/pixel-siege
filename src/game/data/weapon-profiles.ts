@@ -17,7 +17,7 @@ export interface WeaponProfile {
  * Behaviour profiles of the 12 legacy weapons, expressed as compositions of
  * SDK capabilities. Only the structural choice of capabilities lives here;
  * every numeric value is read from the legacy `WEAPONS` rows in
- * `data/weapons.js` when the arsenal definitions are built.
+ * `data/weapons.ts` when the arsenal definitions are built.
  */
 export const LEGACY_WEAPON_PROFILES: Readonly<Record<string, WeaponProfile>> =
   deepFreeze({

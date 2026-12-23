@@ -9,7 +9,7 @@ import {
   MISSILE_EVENTS,
   type MissileSystem,
 } from '../systems/missile-system.ts'
-import { ModelLoader } from './model-loader.js'
+import { ModelLoader } from './model-loader.ts'
 
 const MODEL =
   '/assets/models/environment/35-industrial-military-extras/rocket-launch-pad.glb'

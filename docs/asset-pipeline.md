@@ -51,7 +51,7 @@ the category directories stay tracked with `.gitkeep` until their first model.
 
 ## 2. Asset naming conventions
 
-Identifiers are stable names exposed by `src/game/render/asset-registry.js`,
+Identifiers are stable names exposed by `src/game/render/asset-registry.ts`,
 separate from file paths and from gameplay data:
 
 | Identifier                     | Asset type | Purpose               |
@@ -77,9 +77,9 @@ loads. It is not a singleton: the composition root creates one instance.
 
 ```js
 import { TextureLoader } from 'three'
-import { ASSET_IDS, ASSET_TYPES } from '../game/render/asset-registry.js'
-import { AssetManager } from '../game/render/asset-manager.js'
-import { ModelLoader } from '../game/render/model-loader.js'
+import { ASSET_IDS, ASSET_TYPES } from '../game/render/asset-registry.ts'
+import { AssetManager } from '../game/render/asset-manager.ts'
+import { ModelLoader } from '../game/render/model-loader.ts'
 
 const modelLoader = new ModelLoader()
 
@@ -128,8 +128,8 @@ initial transform). Entities later receive the resulting `ModelInstance`
 without importing any loading code.
 
 ```js
-import { SceneManager } from '../game/render/scene-manager.js'
-import { ModelFactory } from '../game/render/model-factory.js'
+import { SceneManager } from '../game/render/scene-manager.ts'
+import { ModelFactory } from '../game/render/model-factory.ts'
 
 const sceneManager = new SceneManager()
 const modelFactory = new ModelFactory({ assetManager, modelLoader })
@@ -171,7 +171,7 @@ colour space. Textures can be loaded through the `AssetManager` with the
 materials it creates.
 
 Legacy palette colours stay available from the static theme definitions in
-`src/game/data/themes.js`; they are read as-is and never modified for
+`src/game/data/themes.ts`; they are read as-is and never modified for
 rendering concerns.
 
 ## 7. Animation integration

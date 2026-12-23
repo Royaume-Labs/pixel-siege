@@ -16,7 +16,7 @@ import { WORLD_GENERATOR_VERSION, WorldGenerator } from './world-generator.ts'
  * own `version` and is refused by the save pool, not by this test.
  *
  * When the algorithm changes on purpose: bump `WORLD_GENERATOR_VERSION` in
- * `world-generator.js`, then record the new fingerprint under the new version
+ * `world-generator.ts`, then record the new fingerprint under the new version
  * (see `src/game/world/AGENTS.md`). Bumping without recording breaks the
  * "records a snapshot for the current version" test; recording without
  * bumping breaks this one.
@@ -152,7 +152,7 @@ const DEFAULT_SETTINGS = Object.freeze({
 
 /**
  * Fixed inputs of the golden test: one forced-theme seed per theme of
- * `data/themes.js`, plus two seeds in non-default generator settings (the
+ * `data/themes.ts`, plus two seeds in non-default generator settings (the
  * building target is part of what the algorithm draws, so it is locked too).
  */
 const GOLDEN_CASES = Object.freeze([

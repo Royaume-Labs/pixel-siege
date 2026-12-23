@@ -1,3 +1,5 @@
+import type { GameEventName } from '../../shared/types/events.ts'
+
 /**
  * Minimal synchronous event emitter used to decouple the game layers.
  *
@@ -12,22 +14,21 @@ interface ListenerRecord {
 }
 
 /** The publishing side of the bus, all an emitter needs. */
-export interface EventEmitter {
-  emit(eventName: string, payload?: unknown): void
+export interface EventEmitter<Name extends string = GameEventName> {
+  emit(eventName: Name, payload?: unknown): void
 }
 
-export class EventBus implements EventEmitter {
-  #listeners = new Map<string, Set<ListenerRecord>>()
+export class EventBus<
+  Name extends string = GameEventName,
+> implements EventEmitter<Name> {
+  #listeners = new Map<Name, Set<ListenerRecord>>()
 
   /**
    * Subscribe to an event for every emission.
    *
    * @returns Unsubscribe function for this subscription.
    */
-  on<P = unknown>(
-    eventName: string,
-    listener: (payload: P) => void,
-  ): () => void {
+  on<P = unknown>(eventName: Name, listener: (payload: P) => void): () => void {
     return this.#subscribe(eventName, listener as Listener, false)
   }
 
@@ -37,7 +38,7 @@ export class EventBus implements EventEmitter {
    * @returns Unsubscribe function for this subscription.
    */
   once<P = unknown>(
-    eventName: string,
+    eventName: Name,
     listener: (payload: P) => void,
   ): () => void {
     return this.#subscribe(eventName, listener as Listener, true)
@@ -48,7 +49,7 @@ export class EventBus implements EventEmitter {
    *
    * @returns Whether a subscription was removed.
    */
-  off<P = unknown>(eventName: string, listener: (payload: P) => void): boolean {
+  off<P = unknown>(eventName: Name, listener: (payload: P) => void): boolean {
     const records = this.#listeners.get(eventName)
     if (!records) return false
 
@@ -68,7 +69,7 @@ export class EventBus implements EventEmitter {
    * The listener list is snapshotted so subscriptions added during emission
    * only start on the next emission, and removed subscriptions are skipped.
    */
-  emit(eventName: string, payload?: unknown) {
+  emit(eventName: Name, payload?: unknown) {
     const records = this.#listeners.get(eventName)
     if (!records) return
 
@@ -90,7 +91,7 @@ export class EventBus implements EventEmitter {
     this.#listeners.clear()
   }
 
-  #subscribe(eventName: string, listener: Listener, once: boolean) {
+  #subscribe(eventName: Name, listener: Listener, once: boolean) {
     if (typeof eventName !== 'string' || eventName.length === 0) {
       throw new TypeError('Event name must be a non-empty string')
     }
@@ -116,7 +117,7 @@ export class EventBus implements EventEmitter {
     return () => this.#removeRecord(eventName, record)
   }
 
-  #removeRecord(eventName: string, record: ListenerRecord) {
+  #removeRecord(eventName: Name, record: ListenerRecord) {
     const records = this.#listeners.get(eventName)
     if (!records || !records.delete(record)) return
     if (records.size === 0) this.#listeners.delete(eventName)

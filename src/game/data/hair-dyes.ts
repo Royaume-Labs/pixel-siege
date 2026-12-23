@@ -11,7 +11,7 @@ export interface HairDyeDefinition {
 
 /**
  * Hair colours the player can choose, for every body. `brown` is the bitmap
- * embedded in the models; `tools/character/build-character-base.mjs` paints one
+ * embedded in the models; `tools/character/build-character-base.ts` paints one
  * `hair-<id>.png` per other dye and per body.
  */
 export const HAIR_DYES: Readonly<Record<string, HairDyeDefinition>> =

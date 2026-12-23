@@ -47,11 +47,11 @@ face-mask (root, extras.attachPoint = attach_head)
 
 - `asset.extras.rigVersion` and `scenes[0].extras.rigVersion` are `1`.
 - Asset id `CHARACTER_FACE_MASK` → `models/character/face-mask.glb` in
-  `src/game/render/asset-registry.js`.
+  `src/game/render/asset-registry.ts`.
 
 ## Slot system registration
 
-- `src/game/data/character-equipment.js`: entry `face-mask`, slot `face`
+- `src/game/data/character-equipment.ts`: entry `face-mask`, slot `face`
   (capacity 1), attach point `attach_head`.
 - The `face` slot already holds `balaclava`; its capacity of one item makes the
   two mutually exclusive (a mask replaces the lower-face cloth), while the mask

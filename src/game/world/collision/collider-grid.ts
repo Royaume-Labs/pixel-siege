@@ -1,4 +1,4 @@
-import type { Collider } from './collider.js'
+import type { Collider } from './collider.ts'
 
 /** Side of a bucket in metres. */
 const BUCKET = 16

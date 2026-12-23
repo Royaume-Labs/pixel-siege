@@ -67,7 +67,7 @@ variants are declared but not swapped at runtime.
 ## Refused combinations
 
 Beyond one item per slot and the `conflictsWith` lists already in
-`character-equipment.js`:
+`character-equipment.ts`:
 
 - `military-cap`, `beanie`, `field-hat`, `baby-bonnet-propeller`, `beret`, `bandana`, `ushanka`, `traffic-cone-hat` with `balaclava`, `gas-mask`, `tactical-headset`, `tactical-goggles`, `night-vision-goggles`
 - `baby-bonnet-propeller` with `face-mask`, `neck-gaiter`, `shemagh`
