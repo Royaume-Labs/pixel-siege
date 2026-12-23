@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2790,
+  "completed": 2794,
   "categories": [
     {
       "code": "01",
@@ -232,7 +232,7 @@
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 74,
+      "done": 78,
       "total": 92
     },
     {
@@ -33744,7 +33744,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Print and communications workshops",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/telegraph-office.glb",
       "source": "35-industrial-military-extras/sources/telegraph-office.bbmodel",
       "preview": "previews/35-industrial-military-extras/telegraph-office.png",
@@ -33756,7 +33756,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Railway and aviation works",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/railway-workshop.glb",
       "source": "35-industrial-military-extras/sources/railway-workshop.bbmodel",
       "preview": "previews/35-industrial-military-extras/railway-workshop.png",
@@ -33768,7 +33768,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Railway and aviation works",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/aircraft-factory.glb",
       "source": "35-industrial-military-extras/sources/aircraft-factory.bbmodel",
       "preview": "previews/35-industrial-military-extras/aircraft-factory.png",
@@ -33780,7 +33780,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Railway and aviation works",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/aircraft-wing-jig.glb",
       "source": "35-industrial-military-extras/sources/aircraft-wing-jig.bbmodel",
       "preview": "previews/35-industrial-military-extras/aircraft-wing-jig.png",

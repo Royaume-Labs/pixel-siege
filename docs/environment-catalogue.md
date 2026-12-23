@@ -69,7 +69,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
-| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 74   | 92    | 80.4%    |
+| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 78   | 92    | 84.8%    |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
@@ -3857,13 +3857,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Print shop old — `35-industrial-military-extras/print-shop-old.glb` — old letterpress print shop for town streets
 - [x] Printing press — `35-industrial-military-extras/printing-press.glb` — letterpress printing machine for print shop interiors
 - [x] Newspaper office — `35-industrial-military-extras/newspaper-office.glb` — newspaper press room office for town scenes
-- [ ] Telegraph office — `35-industrial-military-extras/telegraph-office.glb` — old telegraph office for period town scenes
+- [x] Telegraph office — `35-industrial-military-extras/telegraph-office.glb` — old telegraph office for period town scenes
 
 ### Railway and aviation works
 
-- [ ] Railway workshop — `35-industrial-military-extras/railway-workshop.glb` — railway repair hall with tracks for depots
-- [ ] Aircraft factory — `35-industrial-military-extras/aircraft-factory.glb` — plane factory hangar for aviation industry scenes
-- [ ] Aircraft wing jig — `35-industrial-military-extras/aircraft-wing-jig.glb` — wing assembly jig for aircraft factories
+- [x] Railway workshop — `35-industrial-military-extras/railway-workshop.glb` — railway repair hall with tracks for depots
+- [x] Aircraft factory — `35-industrial-military-extras/aircraft-factory.glb` — plane factory hangar for aviation industry scenes
+- [x] Aircraft wing jig — `35-industrial-military-extras/aircraft-wing-jig.glb` — wing assembly jig for aircraft factories
 
 ### Shipyard
 
