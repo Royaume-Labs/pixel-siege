@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 46   | 123   | 37.4%    |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 50   | 123   | 40.7%    |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2441,10 +2441,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Nightclub
 
-- [ ] Nightclub dance floor — `26-restaurant-hotel-entertainment/nightclub-dance-floor.glb` — lit floor
-- [ ] Nightclub DJ booth — `26-restaurant-hotel-entertainment/nightclub-dj-booth.glb` — decks and stand
-- [ ] Nightclub bar — `26-restaurant-hotel-entertainment/nightclub-bar.glb` — back-lit bar
-- [ ] Nightclub stage — `26-restaurant-hotel-entertainment/nightclub-stage.glb` — small stage
+- [x] Nightclub dance floor — `26-restaurant-hotel-entertainment/nightclub-dance-floor.glb` — lit floor
+- [x] Nightclub DJ booth — `26-restaurant-hotel-entertainment/nightclub-dj-booth.glb` — decks and stand
+- [x] Nightclub bar — `26-restaurant-hotel-entertainment/nightclub-bar.glb` — back-lit bar
+- [x] Nightclub stage — `26-restaurant-hotel-entertainment/nightclub-stage.glb` — small stage
 - [ ] Nightclub light rig — `26-restaurant-hotel-entertainment/nightclub-light-rig.glb` — disco rig
 - [ ] Nightclub sofa booth — `26-restaurant-hotel-entertainment/nightclub-sofa-booth.glb` — VIP seating
 - [ ] Nightclub velvet rope — `26-restaurant-hotel-entertainment/nightclub-velvet-rope.glb` — queue ropes

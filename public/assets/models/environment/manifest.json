@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1906,
+  "completed": 1910,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 46,
+      "done": 50,
       "total": 123
     },
     {
@@ -23088,7 +23088,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Nightclub",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/nightclub-dance-floor.glb",
       "source": "26-restaurant-hotel-entertainment/sources/nightclub-dance-floor.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/nightclub-dance-floor.png",
@@ -23100,7 +23100,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Nightclub",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/nightclub-dj-booth.glb",
       "source": "26-restaurant-hotel-entertainment/sources/nightclub-dj-booth.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/nightclub-dj-booth.png",
@@ -23112,7 +23112,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Nightclub",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/nightclub-bar.glb",
       "source": "26-restaurant-hotel-entertainment/sources/nightclub-bar.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/nightclub-bar.png",
@@ -23124,7 +23124,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Nightclub",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/nightclub-stage.glb",
       "source": "26-restaurant-hotel-entertainment/sources/nightclub-stage.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/nightclub-stage.png",
