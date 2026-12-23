@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1902,
+  "completed": 1906,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 42,
+      "done": 46,
       "total": 123
     },
     {
@@ -23040,7 +23040,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Pub",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/pub-jukebox.glb",
       "source": "26-restaurant-hotel-entertainment/sources/pub-jukebox.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/pub-jukebox.png",
@@ -23052,7 +23052,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Pub",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/pub-stool-row.glb",
       "source": "26-restaurant-hotel-entertainment/sources/pub-stool-row.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/pub-stool-row.png",
@@ -23064,7 +23064,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Pub",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/pub-fireplace.glb",
       "source": "26-restaurant-hotel-entertainment/sources/pub-fireplace.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/pub-fireplace.png",
@@ -23076,7 +23076,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Pub",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/pub-sign-hanging.glb",
       "source": "26-restaurant-hotel-entertainment/sources/pub-sign-hanging.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/pub-sign-hanging.png",
