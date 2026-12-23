@@ -52,7 +52,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
 | 15. MILITARY PROPS                              | 125  | 125   | 100.0%   |
-| 16. DESTRUCTION & DEBRIS                        | 28   | 40    | 70.0%    |
+| 16. DESTRUCTION & DEBRIS                        | 32   | 40    | 80.0%    |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
 | 21. MILITARY BASE & COMPOUND                    | 0    | 84    | 0.0%     |
@@ -1684,10 +1684,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Broken table — `16-destruction-debris/broken-table.glb` — Shattered table with loose legs
 - [x] Broken cabinet — `16-destruction-debris/broken-cabinet.glb` — Splintered cabinet door and frame
 - [x] Shattered crate — `16-destruction-debris/shattered-crate.glb` — Exploded wooden crate debris
-- [ ] Broken barrel — `16-destruction-debris/broken-barrel.glb` — Dented and split metal barrel
-- [ ] Broken door — `16-destruction-debris/broken-door.glb` — Loose door hanging from hinges
-- [ ] Broken window frame — `16-destruction-debris/broken-window-frame.glb` — Window frame with shattered glass
-- [ ] Broken fence segment — `16-destruction-debris/broken-fence-segment.glb` — Leaning damaged fence panel
+- [x] Broken barrel — `16-destruction-debris/broken-barrel.glb` — Dented and split metal barrel
+- [x] Broken door — `16-destruction-debris/broken-door.glb` — Loose door hanging from hinges
+- [x] Broken window frame — `16-destruction-debris/broken-window-frame.glb` — Window frame with shattered glass
+- [x] Broken fence segment — `16-destruction-debris/broken-fence-segment.glb` — Leaning damaged fence panel
 - [ ] Broken streetlight — `16-destruction-debris/broken-streetlight.glb` — Bent street lamp with broken head
 - [ ] Bent road sign — `16-destruction-debris/bent-road-sign.glb` — Wrecked and twisted road sign
 - [ ] Shattered glass pile — `16-destruction-debris/shattered-glass-pile.glb` — Heap of broken window glass
