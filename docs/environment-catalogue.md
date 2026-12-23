@@ -65,7 +65,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
-| 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
+| 31. PARKS, PLAYGROUNDS & SPORTS                 | 4    | 110   | 3.6%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
@@ -3184,10 +3184,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Playground equipment
 
-- [ ] Playground swing set — `31-parks-playgrounds-sports/playground-swing-set.glb` — swings
-- [ ] Playground slide — `31-parks-playgrounds-sports/playground-slide.glb` — slide
-- [ ] Playground seesaw — `31-parks-playgrounds-sports/playground-seesaw.glb` — see-saw
-- [ ] Playground climbing frame — `31-parks-playgrounds-sports/playground-climbing-frame.glb` — frame
+- [x] Playground swing set — `31-parks-playgrounds-sports/playground-swing-set.glb` — swings
+- [x] Playground slide — `31-parks-playgrounds-sports/playground-slide.glb` — slide
+- [x] Playground seesaw — `31-parks-playgrounds-sports/playground-seesaw.glb` — see-saw
+- [x] Playground climbing frame — `31-parks-playgrounds-sports/playground-climbing-frame.glb` — frame
 - [ ] Playground sandbox — `31-parks-playgrounds-sports/playground-sandbox.glb` — sand pit
 - [ ] Playground spring rider — `31-parks-playgrounds-sports/playground-spring-rider.glb` — spring toy
 - [ ] Playground merry-go-round — `31-parks-playgrounds-sports/playground-merry-go-round.glb` — spinning disc
