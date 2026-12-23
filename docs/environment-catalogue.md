@@ -68,7 +68,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 10   | 112   | 8.9%     |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 14   | 112   | 12.5%    |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3622,10 +3622,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Barber shop building — `34-urban-life-gta-style-locations/barber-shop-building.glb` — barber shop front with barber pole for neighbourhood streets
 - [x] Nail salon building — `34-urban-life-gta-style-locations/nail-salon-building.glb` — small nail salon storefront for suburban shopping rows
 - [x] Laundromat building — `34-urban-life-gta-style-locations/laundromat-building.glb` — laundromat storefront for residential neighbourhood blocks
-- [ ] Diner building — `34-urban-life-gta-style-locations/diner-building.glb` — classic roadside diner building for highway stops
-- [ ] Diner counter — `34-urban-life-gta-style-locations/diner-counter.glb` — stool counter interior piece for diner scenes
-- [ ] Diner booth — `34-urban-life-gta-style-locations/diner-booth.glb` — vinyl booth seating for diner interiors
-- [ ] Diner jukebox — `34-urban-life-gta-style-locations/diner-jukebox.glb` — classic table jukebox prop for diner interiors
+- [x] Diner building — `34-urban-life-gta-style-locations/diner-building.glb` — classic roadside diner building for highway stops
+- [x] Diner counter — `34-urban-life-gta-style-locations/diner-counter.glb` — stool counter interior piece for diner scenes
+- [x] Diner booth — `34-urban-life-gta-style-locations/diner-booth.glb` — vinyl booth seating for diner interiors
+- [x] Diner jukebox — `34-urban-life-gta-style-locations/diner-jukebox.glb` — classic table jukebox prop for diner interiors
 - [ ] Diner neon sign — `34-urban-life-gta-style-locations/diner-neon-sign.glb` — large neon diner sign for roadside night scenes
 - [ ] Pizza shop building — `34-urban-life-gta-style-locations/pizza-shop-building.glb` — neighbourhood pizza place storefront for street blocks
 - [ ] Burger joint building — `34-urban-life-gta-style-locations/burger-joint-building.glb` — fast-food burger place for commercial strips

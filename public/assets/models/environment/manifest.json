@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2614,
+  "completed": 2618,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 10,
+      "done": 14,
       "total": 112
     },
     {
@@ -31632,7 +31632,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/diner-building.glb",
       "source": "34-urban-life-gta-style-locations/sources/diner-building.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/diner-building.png",
@@ -31644,7 +31644,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/diner-counter.glb",
       "source": "34-urban-life-gta-style-locations/sources/diner-counter.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/diner-counter.png",
@@ -31656,7 +31656,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/diner-booth.glb",
       "source": "34-urban-life-gta-style-locations/sources/diner-booth.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/diner-booth.png",
@@ -31668,7 +31668,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/diner-jukebox.glb",
       "source": "34-urban-life-gta-style-locations/sources/diner-jukebox.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/diner-jukebox.png",
