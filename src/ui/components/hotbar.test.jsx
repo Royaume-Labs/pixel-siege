@@ -4,8 +4,8 @@ import { renderElement } from '../test-helpers/render-element.js'
 import { Hotbar } from './hotbar.jsx'
 
 const ITEMS = [
-  { name: 'PIOCHE-9', icon: 'pistol', rarity: { color: '#cfc7e6' } },
-  { name: 'PULSE-R', icon: 'rifle', rarity: { color: '#5aa9ff' } },
+  { name: 'PIOCHE-9', model: 'pistol', rarity: { color: '#cfc7e6' } },
+  { name: 'PULSE-R', model: 'assault-rifle', rarity: { color: '#5aa9ff' } },
 ]
 
 describe('Hotbar', () => {
