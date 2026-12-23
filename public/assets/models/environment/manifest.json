@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2754,
+  "completed": 2758,
   "categories": [
     {
       "code": "01",
@@ -232,7 +232,7 @@
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 38,
+      "done": 42,
       "total": 92
     },
     {
@@ -33312,7 +33312,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Chemical and explosives plants",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/fertiliser-bag-stack.glb",
       "source": "35-industrial-military-extras/sources/fertiliser-bag-stack.bbmodel",
       "preview": "previews/35-industrial-military-extras/fertiliser-bag-stack.png",
@@ -33324,7 +33324,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Chemical and explosives plants",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/fireworks-factory.glb",
       "source": "35-industrial-military-extras/sources/fireworks-factory.bbmodel",
       "preview": "previews/35-industrial-military-extras/fireworks-factory.png",
@@ -33336,7 +33336,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Chemical and explosives plants",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/fireworks-crate.glb",
       "source": "35-industrial-military-extras/sources/fireworks-crate.bbmodel",
       "preview": "previews/35-industrial-military-extras/fireworks-crate.png",
@@ -33348,7 +33348,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Chemical and explosives plants",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/gunpowder-free-storage-shed.glb",
       "source": "35-industrial-military-extras/sources/gunpowder-free-storage-shed.bbmodel",
       "preview": "previews/35-industrial-military-extras/gunpowder-free-storage-shed.png",
