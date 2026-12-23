@@ -416,10 +416,8 @@ export class WorldView {
     const colliders = world.colliders.filter(
       (c) =>
         !moving.has(c) &&
-        c.kind !== 'glass' &&
-        c.kind !== 'border' &&
-        // Drawn by their models alone.
-        c.kind !== 'site',
+        // `site` colliders are drawn by their models alone.
+        !['glass', 'border', 'launcher', 'site'].includes(c.kind),
     )
     if (assets) {
       this.sites = new SiteView(layout.sites, (id) => assets.model(id))
@@ -553,9 +551,10 @@ export class WorldView {
         c.structureId,
       )
     }
-    for (const { kind, min, max } of layout.decor) {
+    for (const { kind, min, max, structureId } of layout.decor) {
       // A lit pane takes its colour from its material.
-      if (kind !== 'lamp') place(min, max, kind, DECOR_COLORS[kind] ?? 0xffffff)
+      if (kind === 'lamp') continue
+      place(min, max, kind, DECOR_COLORS[kind] ?? 0xffffff, structureId)
     }
     this.decorEmitters(layout)
     for (const [look, entries] of groups) this.instanced(box, look, entries)
@@ -810,6 +809,11 @@ export class WorldView {
     for (const [phase, material] of this.panes) {
       material.emissiveIntensity = isSwitchedOn(hour, phase) ? 1 : 0
     }
+  }
+
+  /** Flatten the site models a blast reaches; structures are reshaped. */
+  levelSites(x: number, z: number, radius: number): void {
+    this.sites?.level(x, z, radius)
   }
 
   /** Put out what glows on the models of a structure. */
