@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2594,
+  "completed": 2598,
   "categories": [
     {
       "code": "01",
@@ -218,7 +218,7 @@
       "code": "33",
       "name": "UNDERGROUND, SEWERS & CAVES",
       "directory": "33-underground-sewers-caves",
-      "done": 47,
+      "done": 51,
       "total": 57
     },
     {
@@ -31392,7 +31392,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Catacombs",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/catacomb-corridor.glb",
       "source": "33-underground-sewers-caves/sources/catacomb-corridor.bbmodel",
       "preview": "previews/33-underground-sewers-caves/catacomb-corridor.png",
@@ -31404,7 +31404,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Catacombs",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/catacomb-niche.glb",
       "source": "33-underground-sewers-caves/sources/catacomb-niche.bbmodel",
       "preview": "previews/33-underground-sewers-caves/catacomb-niche.png",
@@ -31416,7 +31416,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Catacombs",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/catacomb-skull-pile.glb",
       "source": "33-underground-sewers-caves/sources/catacomb-skull-pile.bbmodel",
       "preview": "previews/33-underground-sewers-caves/catacomb-skull-pile.png",
@@ -31428,7 +31428,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Crypts",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/crypt-tomb.glb",
       "source": "33-underground-sewers-caves/sources/crypt-tomb.bbmodel",
       "preview": "previews/33-underground-sewers-caves/crypt-tomb.png",

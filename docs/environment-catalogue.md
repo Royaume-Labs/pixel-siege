@@ -67,7 +67,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
-| 33. UNDERGROUND, SEWERS & CAVES                 | 47   | 57    | 82.5%    |
+| 33. UNDERGROUND, SEWERS & CAVES                 | 51   | 57    | 89.5%    |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
@@ -3588,13 +3588,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Catacombs
 
-- [ ] Catacomb corridor — `33-underground-sewers-caves/catacomb-corridor.glb` — bone-lined corridor for catacomb layouts
-- [ ] Catacomb niche — `33-underground-sewers-caves/catacomb-niche.glb` — wall shelf niche for burials in catacombs
-- [ ] Catacomb skull pile — `33-underground-sewers-caves/catacomb-skull-pile.glb` — ossuary pile of skulls and bones
+- [x] Catacomb corridor — `33-underground-sewers-caves/catacomb-corridor.glb` — bone-lined corridor for catacomb layouts
+- [x] Catacomb niche — `33-underground-sewers-caves/catacomb-niche.glb` — wall shelf niche for burials in catacombs
+- [x] Catacomb skull pile — `33-underground-sewers-caves/catacomb-skull-pile.glb` — ossuary pile of skulls and bones
 
 ### Crypts
 
-- [ ] Crypt tomb — `33-underground-sewers-caves/crypt-tomb.glb` — stone tomb for crypt chambers
+- [x] Crypt tomb — `33-underground-sewers-caves/crypt-tomb.glb` — stone tomb for crypt chambers
 - [ ] Crypt door — `33-underground-sewers-caves/crypt-door.glb` — heavy stone door for crypt entrances
 - [ ] Crypt stairs — `33-underground-sewers-caves/crypt-stairs.glb` — stone stairs descending into a crypt
 
