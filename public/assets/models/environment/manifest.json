@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1346,
+  "completed": 1350,
   "categories": [
     {
       "code": "01",
@@ -113,7 +113,7 @@
       "code": "16",
       "name": "DESTRUCTION & DEBRIS",
       "directory": "16-destruction-debris",
-      "done": 20,
+      "done": 24,
       "total": 40
     },
     {
@@ -16368,7 +16368,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Vehicle and aircraft wrecks",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/tank-wreck.glb",
       "source": "16-destruction-debris/sources/tank-wreck.bbmodel",
       "preview": "previews/16-destruction-debris/tank-wreck.png",
@@ -16380,7 +16380,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Vehicle and aircraft wrecks",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/helicopter-wreck.glb",
       "source": "16-destruction-debris/sources/helicopter-wreck.bbmodel",
       "preview": "previews/16-destruction-debris/helicopter-wreck.png",
@@ -16392,7 +16392,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Vehicle and aircraft wrecks",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/plane-wreck.glb",
       "source": "16-destruction-debris/sources/plane-wreck.bbmodel",
       "preview": "previews/16-destruction-debris/plane-wreck.png",
@@ -16404,7 +16404,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Vehicle and aircraft wrecks",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/train-wreck.glb",
       "source": "16-destruction-debris/sources/train-wreck.bbmodel",
       "preview": "previews/16-destruction-debris/train-wreck.png",
