@@ -69,7 +69,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
-| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 2    | 92    | 2.2%     |
+| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 6    | 92    | 6.5%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
@@ -3758,10 +3758,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Car factory shell — `35-industrial-military-extras/car-factory-shell.glb` — large assembly hall shell for a car factory
 - [x] Car factory line — `35-industrial-military-extras/car-factory-line.glb` — assembly line conveyor with chassis for car plants
-- [ ] Car factory robot — `35-industrial-military-extras/car-factory-robot.glb` — welding robot arm for automotive assembly lines
-- [ ] Car factory car body — `35-industrial-military-extras/car-factory-car-body.glb` — raw car body shell on the assembly line
-- [ ] Car factory engine cradle — `35-industrial-military-extras/car-factory-engine-cradle.glb` — engine cradle jig on a car production line
-- [ ] Car factory paint line — `35-industrial-military-extras/car-factory-paint-line.glb` — enclosed paint tunnel for car paint shops
+- [x] Car factory robot — `35-industrial-military-extras/car-factory-robot.glb` — welding robot arm for automotive assembly lines
+- [x] Car factory car body — `35-industrial-military-extras/car-factory-car-body.glb` — raw car body shell on the assembly line
+- [x] Car factory engine cradle — `35-industrial-military-extras/car-factory-engine-cradle.glb` — engine cradle jig on a car production line
+- [x] Car factory paint line — `35-industrial-military-extras/car-factory-paint-line.glb` — enclosed paint tunnel for car paint shops
 - [ ] Electronics factory line — `35-industrial-military-extras/electronics-factory-line.glb` — PCB assembly line with conveyor for electronics plants
 
 ### Textile and drinks production

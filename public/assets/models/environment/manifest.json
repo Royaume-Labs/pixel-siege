@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2718,
+  "completed": 2722,
   "categories": [
     {
       "code": "01",
@@ -232,7 +232,7 @@
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 2,
+      "done": 6,
       "total": 92
     },
     {
@@ -32880,7 +32880,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Automotive and electronics factories",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/car-factory-robot.glb",
       "source": "35-industrial-military-extras/sources/car-factory-robot.bbmodel",
       "preview": "previews/35-industrial-military-extras/car-factory-robot.png",
@@ -32892,7 +32892,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Automotive and electronics factories",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/car-factory-car-body.glb",
       "source": "35-industrial-military-extras/sources/car-factory-car-body.bbmodel",
       "preview": "previews/35-industrial-military-extras/car-factory-car-body.png",
@@ -32904,7 +32904,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Automotive and electronics factories",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/car-factory-engine-cradle.glb",
       "source": "35-industrial-military-extras/sources/car-factory-engine-cradle.bbmodel",
       "preview": "previews/35-industrial-military-extras/car-factory-engine-cradle.png",
@@ -32916,7 +32916,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Automotive and electronics factories",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/car-factory-paint-line.glb",
       "source": "35-industrial-military-extras/sources/car-factory-paint-line.bbmodel",
       "preview": "previews/35-industrial-military-extras/car-factory-paint-line.png",
