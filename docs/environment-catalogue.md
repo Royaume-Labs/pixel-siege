@@ -61,7 +61,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
-| 27. EDUCATION, CIVIC & RELIGIOUS                | 83   | 105   | 79.0%    |
+| 27. EDUCATION, CIVIC & RELIGIOUS                | 87   | 105   | 82.9%    |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
@@ -2691,13 +2691,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Crypt entrance — `27-education-civic-religious/crypt-entrance.glb` — underground door
 - [x] Coffin stand — `27-education-civic-religious/coffin-stand.glb` — funeral stand
 - [x] Memorial wall — `27-education-civic-religious/memorial-wall.glb` — names wall
-- [ ] Memorial bench — `27-education-civic-religious/memorial-bench.glb` — plaque bench
+- [x] Memorial bench — `27-education-civic-religious/memorial-bench.glb` — plaque bench
 
 ### Civic
 
-- [ ] Fountain plaza — `27-education-civic-religious/fountain-plaza.glb` — square fountain
-- [ ] Town square statue — `27-education-civic-religious/town-square-statue.glb` — monument
-- [ ] Town hall clock — `27-education-civic-religious/town-hall-clock.glb` — clock tower
+- [x] Fountain plaza — `27-education-civic-religious/fountain-plaza.glb` — square fountain
+- [x] Town square statue — `27-education-civic-religious/town-square-statue.glb` — monument
+- [x] Town hall clock — `27-education-civic-religious/town-hall-clock.glb` — clock tower
 - [ ] City council chamber shell — `27-education-civic-religious/city-council-chamber-shell.glb` — council room
 - [ ] Council chamber desk — `27-education-civic-religious/council-chamber-desk.glb` — semi-circle desk
 - [ ] Voting booth — `27-education-civic-religious/voting-booth.glb` — election booth

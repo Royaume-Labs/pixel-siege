@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2066,
+  "completed": 2070,
   "categories": [
     {
       "code": "01",
@@ -176,7 +176,7 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 83,
+      "done": 87,
       "total": 105
     },
     {
@@ -25056,7 +25056,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Cemetery and memorial",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/memorial-bench.glb",
       "source": "27-education-civic-religious/sources/memorial-bench.bbmodel",
       "preview": "previews/27-education-civic-religious/memorial-bench.png",
@@ -25068,7 +25068,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Civic",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/fountain-plaza.glb",
       "source": "27-education-civic-religious/sources/fountain-plaza.bbmodel",
       "preview": "previews/27-education-civic-religious/fountain-plaza.png",
@@ -25080,7 +25080,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Civic",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/town-square-statue.glb",
       "source": "27-education-civic-religious/sources/town-square-statue.bbmodel",
       "preview": "previews/27-education-civic-religious/town-square-statue.png",
@@ -25092,7 +25092,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Civic",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/town-hall-clock.glb",
       "source": "27-education-civic-religious/sources/town-hall-clock.bbmodel",
       "preview": "previews/27-education-civic-religious/town-hall-clock.png",
