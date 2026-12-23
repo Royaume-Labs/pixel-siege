@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1210,
+  "completed": 1214,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 9,
+      "done": 13,
       "total": 125
     },
     {
@@ -14736,7 +14736,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/razor-wire-coil.glb",
       "source": "15-military-props/sources/razor-wire-coil.bbmodel",
       "preview": "previews/15-military-props/razor-wire-coil.png",
@@ -14748,7 +14748,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/concertina-wire-roll.glb",
       "source": "15-military-props/sources/concertina-wire-roll.bbmodel",
       "preview": "previews/15-military-props/concertina-wire-roll.png",
@@ -14760,7 +14760,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/trench-segment.glb",
       "source": "15-military-props/sources/trench-segment.bbmodel",
       "preview": "previews/15-military-props/trench-segment.png",
@@ -14772,7 +14772,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/trench-corner.glb",
       "source": "15-military-props/sources/trench-corner.bbmodel",
       "preview": "previews/15-military-props/trench-corner.png",

@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 9    | 125   | 7.2%     |
+| 15. MILITARY PROPS                              | 13   | 125   | 10.4%    |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1520,10 +1520,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Czech hedgehog — `15-military-props/czech-hedgehog.glb` — Steel anti-tank hedgehog obstacle
 - [x] Concrete road block — `15-military-props/concrete-road-block.glb` — Heavy concrete roadblock module
 - [x] Barbed wire segment — `15-military-props/barbed-wire-segment.glb` — Wooden post barbed wire segment
-- [ ] Razor wire coil — `15-military-props/razor-wire-coil.glb` — Coiled razor wire obstacle
-- [ ] Concertina wire roll — `15-military-props/concertina-wire-roll.glb` — Extended concertina wire roll
-- [ ] Trench segment — `15-military-props/trench-segment.glb` — Modular earth trench wall and floor segment
-- [ ] Trench corner — `15-military-props/trench-corner.glb` — Corner module for earth trenches
+- [x] Razor wire coil — `15-military-props/razor-wire-coil.glb` — Coiled razor wire obstacle
+- [x] Concertina wire roll — `15-military-props/concertina-wire-roll.glb` — Extended concertina wire roll
+- [x] Trench segment — `15-military-props/trench-segment.glb` — Modular earth trench wall and floor segment
+- [x] Trench corner — `15-military-props/trench-corner.glb` — Corner module for earth trenches
 - [ ] Trench duckboard — `15-military-props/trench-duckboard.glb` — Wooden trench floor walkway
 - [ ] Foxhole cover — `15-military-props/foxhole-cover.glb` — Low covered foxhole position
 - [ ] Firing pit — `15-military-props/firing-pit.glb` — Circular sandbag firing position
