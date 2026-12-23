@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2366,
+  "completed": 2370,
   "categories": [
     {
       "code": "01",
@@ -204,7 +204,7 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 16,
+      "done": 20,
       "total": 110
     },
     {
@@ -28656,7 +28656,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Park shelters and picnic areas",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-bbq-grill.glb",
       "source": "31-parks-playgrounds-sports/sources/park-bbq-grill.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-bbq-grill.png",
@@ -28668,7 +28668,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Park shelters and picnic areas",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-picnic-bench.glb",
       "source": "31-parks-playgrounds-sports/sources/park-picnic-bench.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-picnic-bench.png",
@@ -28680,7 +28680,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Park amenities",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-trash-can.glb",
       "source": "31-parks-playgrounds-sports/sources/park-trash-can.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-trash-can.png",
@@ -28692,7 +28692,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Park amenities",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-drinking-fountain.glb",
       "source": "31-parks-playgrounds-sports/sources/park-drinking-fountain.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-drinking-fountain.png",
