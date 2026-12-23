@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1814,
+  "completed": 1818,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 54,
+      "done": 58,
       "total": 104
     },
     {
@@ -21984,7 +21984,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Cafe",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/cafe-umbrella.glb",
       "source": "25-retail-commercial/sources/cafe-umbrella.bbmodel",
       "preview": "previews/25-retail-commercial/cafe-umbrella.png",
@@ -21996,7 +21996,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Cafe",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/cafe-menu-board.glb",
       "source": "25-retail-commercial/sources/cafe-menu-board.bbmodel",
       "preview": "previews/25-retail-commercial/cafe-menu-board.png",
@@ -22008,7 +22008,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Cafe",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/cafe-display-fridge.glb",
       "source": "25-retail-commercial/sources/cafe-display-fridge.bbmodel",
       "preview": "previews/25-retail-commercial/cafe-display-fridge.png",
@@ -22020,7 +22020,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Hardware, garden and pets",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/hardware-store-shelf.glb",
       "source": "25-retail-commercial/sources/hardware-store-shelf.bbmodel",
       "preview": "previews/25-retail-commercial/hardware-store-shelf.png",

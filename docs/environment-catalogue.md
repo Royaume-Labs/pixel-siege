@@ -59,7 +59,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
-| 25. RETAIL & COMMERCIAL                         | 54   | 104   | 51.9%    |
+| 25. RETAIL & COMMERCIAL                         | 58   | 104   | 55.8%    |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
@@ -2311,13 +2311,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Cafe counter — `25-retail-commercial/cafe-counter.glb` — coffee bar
 - [x] Cafe table round — `25-retail-commercial/cafe-table-round.glb` — small round table
 - [x] Cafe chair bistro — `25-retail-commercial/cafe-chair-bistro.glb` — wicker chair
-- [ ] Cafe umbrella — `25-retail-commercial/cafe-umbrella.glb` — sidewalk umbrella
-- [ ] Cafe menu board — `25-retail-commercial/cafe-menu-board.glb` — chalkboard
-- [ ] Cafe display fridge — `25-retail-commercial/cafe-display-fridge.glb` — cake case
+- [x] Cafe umbrella — `25-retail-commercial/cafe-umbrella.glb` — sidewalk umbrella
+- [x] Cafe menu board — `25-retail-commercial/cafe-menu-board.glb` — chalkboard
+- [x] Cafe display fridge — `25-retail-commercial/cafe-display-fridge.glb` — cake case
 
 ### Hardware, garden and pets
 
-- [ ] Hardware store shelf — `25-retail-commercial/hardware-store-shelf.glb` — tools shelf
+- [x] Hardware store shelf — `25-retail-commercial/hardware-store-shelf.glb` — tools shelf
 - [ ] Hardware store paint wall — `25-retail-commercial/hardware-store-paint-wall.glb` — paint mixing station
 - [ ] Garden centre rack — `25-retail-commercial/garden-centre-rack.glb` — plant shelves
 - [ ] Garden centre trolley — `25-retail-commercial/garden-centre-trolley.glb` — plant cart
