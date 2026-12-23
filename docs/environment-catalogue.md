@@ -68,7 +68,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 22   | 112   | 19.6%    |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 26   | 112   | 23.2%    |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3637,10 +3637,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Motels and trailer parks
 
-- [ ] Motel building — `34-urban-life-gta-style-locations/motel-building.glb` — roadside motel building with exterior room doors and parking
-- [ ] Check-in office — `34-urban-life-gta-style-locations/check-in-office.glb` — motel check-in office with front desk and canopy
-- [ ] Trailer home — `34-urban-life-gta-style-locations/trailer-home.glb` — single-wide mobile home for trailer park scenes
-- [ ] Trailer park sign — `34-urban-life-gta-style-locations/trailer-park-sign.glb` — entrance sign marking a trailer park
+- [x] Motel building — `34-urban-life-gta-style-locations/motel-building.glb` — roadside motel building with exterior room doors and parking
+- [x] Check-in office — `34-urban-life-gta-style-locations/check-in-office.glb` — motel check-in office with front desk and canopy
+- [x] Trailer home — `34-urban-life-gta-style-locations/trailer-home.glb` — single-wide mobile home for trailer park scenes
+- [x] Trailer park sign — `34-urban-life-gta-style-locations/trailer-park-sign.glb` — entrance sign marking a trailer park
 - [ ] Trailer park pad — `34-urban-life-gta-style-locations/trailer-park-pad.glb` — concrete plot with hookups for a trailer home
 
 ### Slums and tenements
