@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 121  | 125   | 96.8%    |
+| 15. MILITARY PROPS                              | 125  | 125   | 100.0%   |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1641,10 +1641,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Pontoon bridge segment — `15-military-props/pontoon-bridge-segment.glb` — military bridging module
 - [x] Mine field marker — `15-military-props/mine-field-marker.glb` — warning post and tape
 - [x] Mine warning sign — `15-military-props/mine-warning-sign.glb` — red triangle sign
-- [ ] Evac stretcher stand — `15-military-props/evac-stretcher-stand.glb` — medical stretcher rack
-- [ ] Field hospital bed — `15-military-props/field-hospital-bed.glb` — cot with IV stand
-- [ ] Surgical field table — `15-military-props/surgical-field-table.glb` — folding surgery table
-- [ ] Medical crate — `15-military-props/medical-crate.glb` — stacked boxes
+- [x] Evac stretcher stand — `15-military-props/evac-stretcher-stand.glb` — medical stretcher rack
+- [x] Field hospital bed — `15-military-props/field-hospital-bed.glb` — cot with IV stand
+- [x] Surgical field table — `15-military-props/surgical-field-table.glb` — folding surgery table
+- [x] Medical crate — `15-military-props/medical-crate.glb` — stacked boxes
 
 ## 16. DESTRUCTION & DEBRIS
 

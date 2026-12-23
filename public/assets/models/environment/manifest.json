@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1322,
+  "completed": 1326,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 121,
+      "done": 125,
       "total": 125
     },
     {
@@ -16080,7 +16080,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/evac-stretcher-stand.glb",
       "source": "15-military-props/sources/evac-stretcher-stand.bbmodel",
       "preview": "previews/15-military-props/evac-stretcher-stand.png",
@@ -16092,7 +16092,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/field-hospital-bed.glb",
       "source": "15-military-props/sources/field-hospital-bed.bbmodel",
       "preview": "previews/15-military-props/field-hospital-bed.png",
@@ -16104,7 +16104,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/surgical-field-table.glb",
       "source": "15-military-props/sources/surgical-field-table.bbmodel",
       "preview": "previews/15-military-props/surgical-field-table.png",
@@ -16116,7 +16116,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/medical-crate.glb",
       "source": "15-military-props/sources/medical-crate.bbmodel",
       "preview": "previews/15-military-props/medical-crate.png",
