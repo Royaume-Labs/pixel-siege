@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1398,
+  "completed": 1402,
   "categories": [
     {
       "code": "01",
@@ -120,7 +120,7 @@
       "code": "17",
       "name": "ENVIRONMENT PROPS & CLUTTER",
       "directory": "17-environment-props",
-      "done": 32,
+      "done": 36,
       "total": 39
     },
     {
@@ -16992,7 +16992,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Roadside and garden clutter",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/gravel-pile.glb",
       "source": "17-environment-props/sources/gravel-pile.bbmodel",
       "preview": "previews/17-environment-props/gravel-pile.png",
@@ -17004,7 +17004,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Roadside and garden clutter",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/folding-ladder.glb",
       "source": "17-environment-props/sources/folding-ladder.bbmodel",
       "preview": "previews/17-environment-props/folding-ladder.png",
@@ -17016,7 +17016,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Personal and misc items",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/shopping-cart.glb",
       "source": "17-environment-props/sources/shopping-cart.bbmodel",
       "preview": "previews/17-environment-props/shopping-cart.png",
@@ -17028,7 +17028,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Personal and misc items",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/suitcase.glb",
       "source": "17-environment-props/sources/suitcase.bbmodel",
       "preview": "previews/17-environment-props/suitcase.png",

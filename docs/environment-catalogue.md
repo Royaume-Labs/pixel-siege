@@ -53,7 +53,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
 | 15. MILITARY PROPS                              | 125  | 125   | 100.0%   |
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
-| 17. ENVIRONMENT PROPS & CLUTTER                 | 32   | 39    | 82.1%    |
+| 17. ENVIRONMENT PROPS & CLUTTER                 | 36   | 39    | 92.3%    |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
 | 21. MILITARY BASE & COMPOUND                    | 0    | 84    | 0.0%     |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
@@ -1739,13 +1739,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Doghouse — `17-environment-props/doghouse.glb` — Small wooden doghouse
 - [x] Birdhouse — `17-environment-props/birdhouse.glb` — Garden birdhouse on post
 - [x] Sand pile — `17-environment-props/sand-pile.glb` — Pile of building sand
-- [ ] Gravel pile — `17-environment-props/gravel-pile.glb` — Pile of loose gravel
-- [ ] Folding ladder — `17-environment-props/folding-ladder.glb` — Folded step ladder leaning for utility clutter
+- [x] Gravel pile — `17-environment-props/gravel-pile.glb` — Pile of loose gravel
+- [x] Folding ladder — `17-environment-props/folding-ladder.glb` — Folded step ladder leaning for utility clutter
 
 ### Personal and misc items
 
-- [ ] Shopping cart — `17-environment-props/shopping-cart.glb` — Abandoned shopping cart
-- [ ] Suitcase — `17-environment-props/suitcase.glb` — Discarded travel suitcase
+- [x] Shopping cart — `17-environment-props/shopping-cart.glb` — Abandoned shopping cart
+- [x] Suitcase — `17-environment-props/suitcase.glb` — Discarded travel suitcase
 - [ ] Backpack — `17-environment-props/backpack.glb` — Dropped field backpack
 - [ ] Rope coil — `17-environment-props/rope-coil.glb` — Coiled utility rope
 - [ ] Tarp bundle — `17-environment-props/tarp-bundle.glb` — Folded tarp bundle
