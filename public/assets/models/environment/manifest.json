@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1810,
+  "completed": 1814,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 50,
+      "done": 54,
       "total": 104
     },
     {
@@ -21936,7 +21936,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Butcher and bakery",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/bakery-proofing-cabinet.glb",
       "source": "25-retail-commercial/sources/bakery-proofing-cabinet.bbmodel",
       "preview": "previews/25-retail-commercial/bakery-proofing-cabinet.png",
@@ -21948,7 +21948,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Cafe",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/cafe-counter.glb",
       "source": "25-retail-commercial/sources/cafe-counter.bbmodel",
       "preview": "previews/25-retail-commercial/cafe-counter.png",
@@ -21960,7 +21960,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Cafe",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/cafe-table-round.glb",
       "source": "25-retail-commercial/sources/cafe-table-round.bbmodel",
       "preview": "previews/25-retail-commercial/cafe-table-round.png",
@@ -21972,7 +21972,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Cafe",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/cafe-chair-bistro.glb",
       "source": "25-retail-commercial/sources/cafe-chair-bistro.bbmodel",
       "preview": "previews/25-retail-commercial/cafe-chair-bistro.png",

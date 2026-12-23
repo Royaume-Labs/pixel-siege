@@ -59,7 +59,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
-| 25. RETAIL & COMMERCIAL                         | 50   | 104   | 48.1%    |
+| 25. RETAIL & COMMERCIAL                         | 54   | 104   | 51.9%    |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
@@ -2304,13 +2304,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Bakery oven — `25-retail-commercial/bakery-oven.glb` — baker's oven
 - [x] Bakery display case — `25-retail-commercial/bakery-display-case.glb` — glass cabinet
 - [x] Bakery rack — `25-retail-commercial/bakery-rack.glb` — cooling rack
-- [ ] Bakery proofing cabinet — `25-retail-commercial/bakery-proofing-cabinet.glb` — tall cabinet
+- [x] Bakery proofing cabinet — `25-retail-commercial/bakery-proofing-cabinet.glb` — tall cabinet
 
 ### Cafe
 
-- [ ] Cafe counter — `25-retail-commercial/cafe-counter.glb` — coffee bar
-- [ ] Cafe table round — `25-retail-commercial/cafe-table-round.glb` — small round table
-- [ ] Cafe chair bistro — `25-retail-commercial/cafe-chair-bistro.glb` — wicker chair
+- [x] Cafe counter — `25-retail-commercial/cafe-counter.glb` — coffee bar
+- [x] Cafe table round — `25-retail-commercial/cafe-table-round.glb` — small round table
+- [x] Cafe chair bistro — `25-retail-commercial/cafe-chair-bistro.glb` — wicker chair
 - [ ] Cafe umbrella — `25-retail-commercial/cafe-umbrella.glb` — sidewalk umbrella
 - [ ] Cafe menu board — `25-retail-commercial/cafe-menu-board.glb` — chalkboard
 - [ ] Cafe display fridge — `25-retail-commercial/cafe-display-fridge.glb` — cake case
