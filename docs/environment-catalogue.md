@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 92   | 135   | 68.1%    |
+| 14. INDUSTRIAL EQUIPMENT                        | 96   | 135   | 71.1%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1463,10 +1463,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Dust extractor — `14-industrial-equipment/dust-extractor.glb` — workshop dust unit
 - [x] Spray booth — `14-industrial-equipment/spray-booth.glb` — paint booth
 - [x] Paint mixing station — `14-industrial-equipment/paint-mixing-station.glb` — paint shop bench
-- [ ] Chemical mixing tank — `14-industrial-equipment/chemical-mixing-tank.glb` — agitator vessel
-- [ ] Distillation column — `14-industrial-equipment/distillation-column.glb` — refinery column
-- [ ] Flare stack — `14-industrial-equipment/flare-stack.glb` — gas flare tower
-- [ ] Cooling fan unit — `14-industrial-equipment/cooling-fan-unit.glb` — industrial cooler
+- [x] Chemical mixing tank — `14-industrial-equipment/chemical-mixing-tank.glb` — agitator vessel
+- [x] Distillation column — `14-industrial-equipment/distillation-column.glb` — refinery column
+- [x] Flare stack — `14-industrial-equipment/flare-stack.glb` — gas flare tower
+- [x] Cooling fan unit — `14-industrial-equipment/cooling-fan-unit.glb` — industrial cooler
 - [ ] Chiller unit — `14-industrial-equipment/chiller-unit.glb` — rooftop chiller
 - [ ] HVAC rooftop unit — `14-industrial-equipment/hvac-rooftop-unit.glb` — air conditioning unit
 - [ ] Air duct large — `14-industrial-equipment/air-duct-large.glb` — ventilation duct
