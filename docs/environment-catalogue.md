@@ -69,7 +69,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
-| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 6    | 92    | 6.5%     |
+| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 10   | 92    | 10.9%    |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
@@ -3762,13 +3762,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Car factory car body — `35-industrial-military-extras/car-factory-car-body.glb` — raw car body shell on the assembly line
 - [x] Car factory engine cradle — `35-industrial-military-extras/car-factory-engine-cradle.glb` — engine cradle jig on a car production line
 - [x] Car factory paint line — `35-industrial-military-extras/car-factory-paint-line.glb` — enclosed paint tunnel for car paint shops
-- [ ] Electronics factory line — `35-industrial-military-extras/electronics-factory-line.glb` — PCB assembly line with conveyor for electronics plants
+- [x] Electronics factory line — `35-industrial-military-extras/electronics-factory-line.glb` — PCB assembly line with conveyor for electronics plants
 
 ### Textile and drinks production
 
-- [ ] Textile mill — `35-industrial-military-extras/textile-mill.glb` — brick textile mill building for cloth production scenes
-- [ ] Textile loom — `35-industrial-military-extras/textile-loom.glb` — weaving loom machine for textile mill interiors
-- [ ] Textile spool — `35-industrial-military-extras/textile-spool.glb` — thread spool prop for textile production scenes
+- [x] Textile mill — `35-industrial-military-extras/textile-mill.glb` — brick textile mill building for cloth production scenes
+- [x] Textile loom — `35-industrial-military-extras/textile-loom.glb` — weaving loom machine for textile mill interiors
+- [x] Textile spool — `35-industrial-military-extras/textile-spool.glb` — thread spool prop for textile production scenes
 - [ ] Food factory line — `35-industrial-military-extras/food-factory-line.glb` — packaging line conveyor for food processing plants
 - [ ] Bottling plant — `35-industrial-military-extras/bottling-plant.glb` — bottling line with bottles for drinks plants
 

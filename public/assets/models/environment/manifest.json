@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2722,
+  "completed": 2726,
   "categories": [
     {
       "code": "01",
@@ -232,7 +232,7 @@
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 6,
+      "done": 10,
       "total": 92
     },
     {
@@ -32928,7 +32928,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Automotive and electronics factories",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/electronics-factory-line.glb",
       "source": "35-industrial-military-extras/sources/electronics-factory-line.bbmodel",
       "preview": "previews/35-industrial-military-extras/electronics-factory-line.png",
@@ -32940,7 +32940,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Textile and drinks production",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/textile-mill.glb",
       "source": "35-industrial-military-extras/sources/textile-mill.bbmodel",
       "preview": "previews/35-industrial-military-extras/textile-mill.png",
@@ -32952,7 +32952,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Textile and drinks production",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/textile-loom.glb",
       "source": "35-industrial-military-extras/sources/textile-loom.bbmodel",
       "preview": "previews/35-industrial-military-extras/textile-loom.png",
@@ -32964,7 +32964,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Textile and drinks production",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/textile-spool.glb",
       "source": "35-industrial-military-extras/sources/textile-spool.bbmodel",
       "preview": "previews/35-industrial-military-extras/textile-spool.png",
