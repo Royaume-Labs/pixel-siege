@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1998,
+  "completed": 2002,
   "categories": [
     {
       "code": "01",
@@ -176,7 +176,7 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 15,
+      "done": 19,
       "total": 105
     },
     {
@@ -24240,7 +24240,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "School",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/school-projector-cart.glb",
       "source": "27-education-civic-religious/sources/school-projector-cart.bbmodel",
       "preview": "previews/27-education-civic-religious/school-projector-cart.png",
@@ -24252,7 +24252,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "School",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/school-music-room-instruments.glb",
       "source": "27-education-civic-religious/sources/school-music-room-instruments.bbmodel",
       "preview": "previews/27-education-civic-religious/school-music-room-instruments.png",
@@ -24264,7 +24264,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "School",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/school-art-table.glb",
       "source": "27-education-civic-religious/sources/school-art-table.bbmodel",
       "preview": "previews/27-education-civic-religious/school-art-table.png",
@@ -24276,7 +24276,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "School",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/school-computer-lab-desk.glb",
       "source": "27-education-civic-religious/sources/school-computer-lab-desk.bbmodel",
       "preview": "previews/27-education-civic-religious/school-computer-lab-desk.png",

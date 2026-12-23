@@ -61,7 +61,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
-| 27. EDUCATION, CIVIC & RELIGIOUS                | 15   | 105   | 14.3%    |
+| 27. EDUCATION, CIVIC & RELIGIOUS                | 19   | 105   | 18.1%    |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
@@ -2581,10 +2581,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] School flagpole — `27-education-civic-religious/school-flagpole.glb` — yard flagpole
 - [x] School bell — `27-education-civic-religious/school-bell.glb` — hand bell
 - [x] School lab bench — `27-education-civic-religious/school-lab-bench.glb` — science desk
-- [ ] School projector cart — `27-education-civic-religious/school-projector-cart.glb` — media cart
-- [ ] School music room instruments — `27-education-civic-religious/school-music-room-instruments.glb` — piano and stands
-- [ ] School art table — `27-education-civic-religious/school-art-table.glb` — art room desk
-- [ ] School computer lab desk — `27-education-civic-religious/school-computer-lab-desk.glb` — computer desk row
+- [x] School projector cart — `27-education-civic-religious/school-projector-cart.glb` — media cart
+- [x] School music room instruments — `27-education-civic-religious/school-music-room-instruments.glb` — piano and stands
+- [x] School art table — `27-education-civic-religious/school-art-table.glb` — art room desk
+- [x] School computer lab desk — `27-education-civic-religious/school-computer-lab-desk.glb` — computer desk row
 
 ### University
 
