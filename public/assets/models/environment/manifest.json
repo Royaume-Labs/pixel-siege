@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1570,
+  "completed": 1574,
   "categories": [
     {
       "code": "01",
@@ -141,7 +141,7 @@
       "code": "22",
       "name": "PHARMACEUTICAL & LABORATORY",
       "directory": "22-pharmaceutical-laboratory",
-      "done": 56,
+      "done": 60,
       "total": 82
     },
     {
@@ -19056,7 +19056,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-sterile-packaging-station.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-sterile-packaging-station.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-sterile-packaging-station.png",
@@ -19068,7 +19068,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-delivery-dock.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-delivery-dock.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-delivery-dock.png",
@@ -19080,7 +19080,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Hospital pharmacy and dispensing",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/hospital-pharmacy-room.glb",
       "source": "22-pharmaceutical-laboratory/sources/hospital-pharmacy-room.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/hospital-pharmacy-room.png",
@@ -19092,7 +19092,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Hospital pharmacy and dispensing",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/compounding-station.glb",
       "source": "22-pharmaceutical-laboratory/sources/compounding-station.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/compounding-station.png",
