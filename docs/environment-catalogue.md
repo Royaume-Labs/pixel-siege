@@ -64,7 +64,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
-| 30. FARM & AGRICULTURE                          | 49   | 81    | 60.5%    |
+| 30. FARM & AGRICULTURE                          | 53   | 81    | 65.4%    |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
@@ -3114,13 +3114,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Farm vegetable crate stack — `30-farm-agriculture/farm-vegetable-crate-stack.glb` — crates
 - [x] Farm apple crate — `30-farm-agriculture/farm-apple-crate.glb` — orchard crate
-- [ ] Farm orchard ladder — `30-farm-agriculture/farm-orchard-ladder.glb` — fruit ladder
+- [x] Farm orchard ladder — `30-farm-agriculture/farm-orchard-ladder.glb` — fruit ladder
 
 ### Vineyard and wine making
 
-- [ ] Farm vineyard post — `30-farm-agriculture/farm-vineyard-post.glb` — vine post
-- [ ] Farm vineyard row — `30-farm-agriculture/farm-vineyard-row.glb` — grape vines
-- [ ] Farm vineyard press — `30-farm-agriculture/farm-vineyard-press.glb` — wine press
+- [x] Farm vineyard post — `30-farm-agriculture/farm-vineyard-post.glb` — vine post
+- [x] Farm vineyard row — `30-farm-agriculture/farm-vineyard-row.glb` — grape vines
+- [x] Farm vineyard press — `30-farm-agriculture/farm-vineyard-press.glb` — wine press
 - [ ] Farm wine barrel stack — `30-farm-agriculture/farm-wine-barrel-stack.glb` — cellar barrels
 - [ ] Farm wine cellar shell — `30-farm-agriculture/farm-wine-cellar-shell.glb` — barrel hall
 

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2318,
+  "completed": 2322,
   "categories": [
     {
       "code": "01",
@@ -197,7 +197,7 @@
       "code": "30",
       "name": "FARM & AGRICULTURE",
       "directory": "30-farm-agriculture",
-      "done": 49,
+      "done": 53,
       "total": 81
     },
     {
@@ -28080,7 +28080,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Orchard and harvest crates",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-orchard-ladder.glb",
       "source": "30-farm-agriculture/sources/farm-orchard-ladder.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-orchard-ladder.png",
@@ -28092,7 +28092,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Vineyard and wine making",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-vineyard-post.glb",
       "source": "30-farm-agriculture/sources/farm-vineyard-post.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-vineyard-post.png",
@@ -28104,7 +28104,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Vineyard and wine making",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-vineyard-row.glb",
       "source": "30-farm-agriculture/sources/farm-vineyard-row.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-vineyard-row.png",
@@ -28116,7 +28116,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Vineyard and wine making",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-vineyard-press.glb",
       "source": "30-farm-agriculture/sources/farm-vineyard-press.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-vineyard-press.png",
