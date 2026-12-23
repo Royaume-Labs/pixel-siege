@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 73   | 125   | 58.4%    |
+| 15. MILITARY PROPS                              | 77   | 125   | 61.6%    |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1593,10 +1593,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Low crawl frame — `15-military-props/low-crawl-frame.glb` — barbed crawl obstacle
 - [x] Parade ground flagpole — `15-military-props/parade-ground-flagpole.glb` — base flagpole
 - [x] Parade podium — `15-military-props/parade-podium.glb` — reviewing stand
-- [ ] Mess hall table — `15-military-props/mess-hall-table.glb` — long canteen table
-- [ ] Mess hall bench — `15-military-props/mess-hall-bench.glb` — canteen bench
-- [ ] Serving line counter — `15-military-props/serving-line-counter.glb` — food line
-- [ ] Field shower — `15-military-props/field-shower.glb` — outdoor shower tent
+- [x] Mess hall table — `15-military-props/mess-hall-table.glb` — long canteen table
+- [x] Mess hall bench — `15-military-props/mess-hall-bench.glb` — canteen bench
+- [x] Serving line counter — `15-military-props/serving-line-counter.glb` — food line
+- [x] Field shower — `15-military-props/field-shower.glb` — outdoor shower tent
 - [ ] Water bladder — `15-military-props/water-bladder.glb` — field water tank
 - [ ] Water trailer — `15-military-props/water-trailer.glb` — towed water tank
 - [ ] Field generator — `15-military-props/field-generator.glb` — portable generator

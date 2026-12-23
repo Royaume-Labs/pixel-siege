@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1274,
+  "completed": 1278,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 73,
+      "done": 77,
       "total": 125
     },
     {
@@ -15504,7 +15504,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/mess-hall-table.glb",
       "source": "15-military-props/sources/mess-hall-table.bbmodel",
       "preview": "previews/15-military-props/mess-hall-table.png",
@@ -15516,7 +15516,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/mess-hall-bench.glb",
       "source": "15-military-props/sources/mess-hall-bench.bbmodel",
       "preview": "previews/15-military-props/mess-hall-bench.png",
@@ -15528,7 +15528,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/serving-line-counter.glb",
       "source": "15-military-props/sources/serving-line-counter.bbmodel",
       "preview": "previews/15-military-props/serving-line-counter.png",
@@ -15540,7 +15540,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/field-shower.glb",
       "source": "15-military-props/sources/field-shower.bbmodel",
       "preview": "previews/15-military-props/field-shower.png",
