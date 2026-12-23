@@ -27,7 +27,9 @@ import { fileURLToPath } from 'node:url'
 import { decodePng, encodePng } from './png.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
-const MODELS_DIR = join(ROOT, 'public', 'assets', 'models', 'character')
+const MODELS_DIR =
+  process.env.PREVIEW_MODELS_DIR ??
+  join(ROOT, 'public', 'assets', 'models', 'character')
 const PREVIEWS_DIR = join(MODELS_DIR, 'previews')
 const PREVIEW_SIZE = 256
 const PREVIEW_FILL = 0.9

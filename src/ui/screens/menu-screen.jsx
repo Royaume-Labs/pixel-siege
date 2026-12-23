@@ -7,6 +7,7 @@ import { EntryMenu } from './entry-menu.jsx'
 import { MultiplayerScreen } from './multiplayer-screen.jsx'
 import { RecordsScreen } from './records-screen.jsx'
 import { SettingsScreen } from './settings-screen.jsx'
+import { WardrobeScreen } from './wardrobe-screen.jsx'
 
 /**
  * Main menu flow: home, mode choice, then solo deployment or multiplayer.
@@ -27,6 +28,9 @@ import { SettingsScreen } from './settings-screen.jsx'
  *   bestScores?: { difficulty: string, score: number }[],
  *   settings: object,
  *   onSettingsChange: (settings: object) => void,
+ *   wardrobe: object,
+ *   appearance: object,
+ *   onAppearanceChange: (appearance: object) => void,
  * }} props Stats are multipliers of the normal difficulty. `multiplayer`
  *   stays empty until the session layer exists.
  */
@@ -37,6 +41,9 @@ export function MenuScreen({
   bestScores = [],
   settings,
   onSettingsChange,
+  wardrobe,
+  appearance,
+  onAppearanceChange,
 }) {
   const [view, setView] = useState('home')
   const [difficulty, setDifficulty] = useState('normal')
@@ -50,6 +57,17 @@ export function MenuScreen({
       <SettingsScreen
         settings={settings}
         onChange={onSettingsChange}
+        onBack={home}
+      />
+    )
+  }
+
+  if (view === 'wardrobe') {
+    return (
+      <WardrobeScreen
+        {...wardrobe}
+        appearance={appearance}
+        onChange={onAppearanceChange}
         onBack={home}
       />
     )
@@ -136,6 +154,11 @@ export function MenuScreen({
           label: 'COMMANDES',
           brief: 'Clavier et souris : tout savoir avant le combat.',
           onSelect: () => setControlsOpen(true),
+        },
+        {
+          label: 'VESTIAIRE',
+          brief: 'Silhouette, cheveux et équipement de votre soldat.',
+          onSelect: () => setView('wardrobe'),
         },
         {
           label: 'PARAMÈTRES',

@@ -1,7 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { CORE_EVENTS, GAME_STATES } from './game/core/constants.js'
 import { Game } from './game/core/game.js'
+import {
+  CHARACTER_BODIES,
+  DEFAULT_CHARACTER_BODY,
+} from './game/data/character-bodies.js'
+import {
+  CHARACTER_EQUIPMENT,
+  toggleEquipment,
+} from './game/data/character-equipment.js'
 import { DIFFICULTIES } from './game/data/difficulties.js'
+import { DEFAULT_HAIR_DYE, HAIR_DYES } from './game/data/hair-dyes.js'
 import { MODS } from './game/data/mods.js'
 import { WEAPONS } from './game/data/weapons.js'
 import { randomSeed } from './shared/utils/random-seed.js'
@@ -31,6 +40,23 @@ const MENU_DIFFICULTIES = Object.values(DIFFICULTIES).map((difficulty) => ({
   score: difficulty.scoreMul,
 }))
 
+const MENU_WARDROBE = {
+  bodies: Object.values(CHARACTER_BODIES),
+  hairDyes: Object.values(HAIR_DYES),
+  items: CHARACTER_EQUIPMENT.map(({ id, slot }) => ({ id, slot })),
+  toggle: toggleEquipment,
+}
+
+/** `?equipment=balaclava,hoodie`, developer helper. */
+function initialAppearance() {
+  const list = new URLSearchParams(window.location.search).get('equipment')
+  return {
+    body: DEFAULT_CHARACTER_BODY,
+    hairDye: DEFAULT_HAIR_DYE,
+    equipment: list ? list.split(',') : [],
+  }
+}
+
 /** The placeholder snapshot with what the run publishes laid over it. */
 function withLive(snapshot, live) {
   if (!live) return snapshot
@@ -54,10 +80,11 @@ export function App() {
   const [map, setMap] = useState('')
   const [live, setLive] = useState(null)
   const [settings, setSettings] = useState(DEFAULT_SETTINGS)
+  const [appearance, setAppearance] = useState(initialAppearance)
   const state = useGameState(game)
 
   useEffect(() => {
-    // Developer helpers: `?seed=ABC&overview&hour=22&weather=storm`.
+    // Developer helpers: `?seed=ABC&overview&hour=22&weather=storm&equipment=balaclava,hoodie`.
     const params = new URLSearchParams(window.location.search)
     let created
     try {
@@ -84,7 +111,11 @@ export function App() {
       created.resize(window.innerWidth, window.innerHeight)
     window.addEventListener('resize', handleResize)
     created.start()
-    if (params.has('overview')) created.startRun()
+    if (params.has('overview')) {
+      const { equipment } = initialAppearance()
+      created.setEquipment(equipment)
+      created.startRun()
+    }
     setGame(created)
     if (import.meta.env.DEV) {
       // Dev-only handle read by the in-engine character verification tool
@@ -113,7 +144,8 @@ export function App() {
   // The game has no difficulty runtime yet: only the seed reaches it.
   function play(seed) {
     setLive(null)
-    game.startRun(seed)
+    game.setEquipment(appearance.equipment)
+    game.startRun(seed, appearance)
     game.input.requestPointerLock()
     const biome = game.world.layout?.biome.name ?? ''
     setMap(`${biome} · seed ${seed}`)
@@ -161,6 +193,9 @@ export function App() {
           settings={settings}
           onSettingsChange={setSettings}
           onPlay={({ seed }) => play(seed)}
+          wardrobe={MENU_WARDROBE}
+          appearance={appearance}
+          onAppearanceChange={setAppearance}
         />
       )}
       {state === GAME_STATES.PAUSED && (
