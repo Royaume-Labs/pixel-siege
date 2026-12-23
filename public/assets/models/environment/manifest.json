@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2866,
+  "completed": 2870,
   "categories": [
     {
       "code": "01",
@@ -246,7 +246,7 @@
       "code": "37",
       "name": "CRIME SCENES & FORENSICS",
       "directory": "37-crime-scenes-forensics",
-      "done": 21,
+      "done": 25,
       "total": 26
     },
     {
@@ -34656,7 +34656,7 @@
       "category": "CRIME SCENES & FORENSICS",
       "categoryCode": "37",
       "subcategory": "Forensic equipment",
-      "status": "todo",
+      "status": "done",
       "model": "37-crime-scenes-forensics/forensic-camera-tripod.glb",
       "source": "37-crime-scenes-forensics/sources/forensic-camera-tripod.bbmodel",
       "preview": "previews/37-crime-scenes-forensics/forensic-camera-tripod.png",
@@ -34668,7 +34668,7 @@
       "category": "CRIME SCENES & FORENSICS",
       "categoryCode": "37",
       "subcategory": "Forensic equipment",
-      "status": "todo",
+      "status": "done",
       "model": "37-crime-scenes-forensics/forensic-floodlight.glb",
       "source": "37-crime-scenes-forensics/sources/forensic-floodlight.bbmodel",
       "preview": "previews/37-crime-scenes-forensics/forensic-floodlight.png",
@@ -34680,7 +34680,7 @@
       "category": "CRIME SCENES & FORENSICS",
       "categoryCode": "37",
       "subcategory": "Forensic equipment",
-      "status": "todo",
+      "status": "done",
       "model": "37-crime-scenes-forensics/forensic-stretcher.glb",
       "source": "37-crime-scenes-forensics/sources/forensic-stretcher.bbmodel",
       "preview": "previews/37-crime-scenes-forensics/forensic-stretcher.png",
@@ -34692,7 +34692,7 @@
       "category": "CRIME SCENES & FORENSICS",
       "categoryCode": "37",
       "subcategory": "Forensic equipment",
-      "status": "todo",
+      "status": "done",
       "model": "37-crime-scenes-forensics/coroner-van.glb",
       "source": "37-crime-scenes-forensics/sources/coroner-van.bbmodel",
       "preview": "previews/37-crime-scenes-forensics/coroner-van.png",
