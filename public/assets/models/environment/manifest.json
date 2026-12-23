@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2058,
+  "completed": 2062,
   "categories": [
     {
       "code": "01",
@@ -176,7 +176,7 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 75,
+      "done": 79,
       "total": 105
     },
     {
@@ -24960,7 +24960,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Cemetery and memorial",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/cemetery-fence.glb",
       "source": "27-education-civic-religious/sources/cemetery-fence.bbmodel",
       "preview": "previews/27-education-civic-religious/cemetery-fence.png",
@@ -24972,7 +24972,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Cemetery and memorial",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/gravestone.glb",
       "source": "27-education-civic-religious/sources/gravestone.bbmodel",
       "preview": "previews/27-education-civic-religious/gravestone.png",
@@ -24984,7 +24984,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Cemetery and memorial",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/cross-gravestone.glb",
       "source": "27-education-civic-religious/sources/cross-gravestone.bbmodel",
       "preview": "previews/27-education-civic-religious/cross-gravestone.png",
@@ -24996,7 +24996,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Cemetery and memorial",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/angel-statue-grave.glb",
       "source": "27-education-civic-religious/sources/angel-statue-grave.bbmodel",
       "preview": "previews/27-education-civic-religious/angel-statue-grave.png",
