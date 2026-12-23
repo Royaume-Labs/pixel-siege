@@ -62,7 +62,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
-| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 22   | 125   | 17.6%    |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 26   | 125   | 20.8%    |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
@@ -2755,10 +2755,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Airport hangar door — `28-transport-hubs/airport-hangar-door.glb` — big sliding door
 - [x] Airport maintenance platform — `28-transport-hubs/airport-maintenance-platform.glb` — lift stand
 - [x] Airport tug — `28-transport-hubs/airport-tug.glb` — aircraft tug
-- [ ] Airport baggage train — `28-transport-hubs/airport-baggage-train.glb` — cart train
-- [ ] Airport apron light — `28-transport-hubs/airport-apron-light.glb` — mast light
-- [ ] Airport fuel depot — `28-transport-hubs/airport-fuel-depot.glb` — tank farm
-- [ ] Airport ground power unit — `28-transport-hubs/airport-ground-power-unit.glb` — mobile power
+- [x] Airport baggage train — `28-transport-hubs/airport-baggage-train.glb` — cart train
+- [x] Airport apron light — `28-transport-hubs/airport-apron-light.glb` — mast light
+- [x] Airport fuel depot — `28-transport-hubs/airport-fuel-depot.glb` — tank farm
+- [x] Airport ground power unit — `28-transport-hubs/airport-ground-power-unit.glb` — mobile power
 - [ ] Airport de-icing truck — `28-transport-hubs/airport-de-icing-truck.glb` — spray truck
 - [ ] Airport windsock — `28-transport-hubs/airport-windsock.glb` — sock
 - [ ] Airport runway sign — `28-transport-hubs/airport-runway-sign.glb` — yellow sign

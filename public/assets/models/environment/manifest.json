@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2110,
+  "completed": 2114,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 22,
+      "done": 26,
       "total": 125
     },
     {
@@ -25584,7 +25584,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport aprons and hangars",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-baggage-train.glb",
       "source": "28-transport-hubs/sources/airport-baggage-train.bbmodel",
       "preview": "previews/28-transport-hubs/airport-baggage-train.png",
@@ -25596,7 +25596,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport aprons and hangars",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-apron-light.glb",
       "source": "28-transport-hubs/sources/airport-apron-light.bbmodel",
       "preview": "previews/28-transport-hubs/airport-apron-light.png",
@@ -25608,7 +25608,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport aprons and hangars",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-fuel-depot.glb",
       "source": "28-transport-hubs/sources/airport-fuel-depot.bbmodel",
       "preview": "previews/28-transport-hubs/airport-fuel-depot.png",
@@ -25620,7 +25620,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport aprons and hangars",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-ground-power-unit.glb",
       "source": "28-transport-hubs/sources/airport-ground-power-unit.bbmodel",
       "preview": "previews/28-transport-hubs/airport-ground-power-unit.png",
