@@ -12,6 +12,8 @@ const NEAR = 180
 const UP = new THREE.Vector3(0, 1, 0)
 /** Flashes per second of a light bar, one side then the other. */
 const FLASH_RATE = 3
+/** Share of its height a levelled item keeps. */
+const RUBBLE_HEIGHT = 0.1
 
 interface Loaded {
   site: Site
@@ -22,7 +24,10 @@ export class SiteView {
   readonly group = new THREE.Group()
   private readonly sites: Loaded[]
   private readonly loaded = new Set<Loaded>()
-  private readonly meshes: THREE.InstancedMesh[] = []
+  private readonly meshes: { mesh: THREE.InstancedMesh; items: SiteItem[] }[] =
+    []
+  private readonly levelled = new Set<SiteItem>()
+  private readonly bars = new Map<SiteItem, THREE.Group>()
   private readonly bulb = new THREE.BoxGeometry(1, 1, 1)
   private readonly red = new THREE.MeshBasicMaterial({ color: 0xff3030 })
   private readonly blue = new THREE.MeshBasicMaterial({ color: 0x3070ff })
@@ -53,10 +58,37 @@ export class SiteView {
   dispose(): void {
     this.disposed = true
     this.group.removeFromParent()
-    for (const mesh of this.meshes) mesh.dispose()
+    for (const { mesh } of this.meshes) mesh.dispose()
     this.bulb.dispose()
     this.red.dispose()
     this.blue.dispose()
+  }
+
+  /** A blast flattens what stands within `radius`, loaded or not yet. */
+  level(x: number, z: number, radius: number): void {
+    for (const { site } of this.sites) {
+      for (const item of site.items) {
+        if (Math.hypot(item.x - x, item.z - z) > radius) continue
+        this.levelled.add(item)
+        this.bars.get(item)?.removeFromParent()
+      }
+    }
+    for (const { mesh, items } of this.meshes) this.arrange(mesh, items)
+  }
+
+  private arrange(mesh: THREE.InstancedMesh, items: readonly SiteItem[]) {
+    const matrix = new THREE.Matrix4()
+    const position = new THREE.Vector3()
+    const turn = new THREE.Quaternion()
+    const scale = new THREE.Vector3()
+    items.forEach((item, index) => {
+      position.set(item.x, item.y, item.z)
+      turn.setFromAxisAngle(UP, item.yaw)
+      scale.set(1, this.levelled.has(item) ? RUBBLE_HEIGHT : 1, 1)
+      mesh.setMatrixAt(index, matrix.compose(position, turn, scale))
+    })
+    mesh.instanceMatrix.needsUpdate = true
+    mesh.computeBoundingSphere()
   }
 
   /** One lit block over each half of the light bar of a flashing vehicle. */
@@ -79,6 +111,7 @@ export class SiteView {
         }
       }
       group.add(car)
+      this.bars.set(item, car)
     }
   }
 
@@ -99,19 +132,9 @@ export class SiteView {
             model.material,
             items.length,
           )
-          const matrix = new THREE.Matrix4()
-          const turn = new THREE.Quaternion()
-          const one = new THREE.Vector3(1, 1, 1)
-          items.forEach((item, index) => {
-            matrix.compose(
-              new THREE.Vector3(item.x, item.y, item.z),
-              turn.setFromAxisAngle(UP, item.yaw),
-              one,
-            )
-            mesh.setMatrixAt(index, matrix)
-          })
+          this.arrange(mesh, items)
           mesh.castShadow = mesh.receiveShadow = true
-          this.meshes.push(mesh)
+          this.meshes.push({ mesh, items })
           entry.group.add(mesh)
         },
         (error: unknown) => console.warn(error),

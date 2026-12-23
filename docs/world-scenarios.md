@@ -168,3 +168,10 @@ model. A site loads its models only when the viewer is within 180 m.
 Never placed on their own: modular architecture, interior wall, corridor and
 door pieces, road, ground and bridge pieces. A few models are too large for a
 block (airliner, cargo plane, hangars) or rarely fit a room.
+
+## Missile launcher
+
+Every map gets one launcher on the nearest free square around the spawn
+(`layout.launcher`), flattened like a building lot. Its coordinates show under
+the minimap. `F` next to it asks for target coordinates; `MissileSystem` flies
+the missile and damages actors and scenery (`data/missile.ts` holds the tuning).
