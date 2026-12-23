@@ -68,7 +68,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 86   | 112   | 76.8%    |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 90   | 112   | 80.4%    |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3719,13 +3719,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Courthouse steps — `34-urban-life-gta-style-locations/courthouse-steps.glb` — wide stone steps in front of a courthouse
 - [x] Prison tower tall — `34-urban-life-gta-style-locations/prison-tower-tall.glb` — tall prison guard tower for prison and city scenes
 - [x] Radio tower downtown — `34-urban-life-gta-style-locations/radio-tower-downtown.glb` — rooftop broadcast mast on a downtown building
-- [ ] Ferry building — `34-urban-life-gta-style-locations/ferry-building.glb` — clock tower ferry terminal building for harbour fronts
+- [x] Ferry building — `34-urban-life-gta-style-locations/ferry-building.glb` — clock tower ferry terminal building for harbour fronts
 
 ### Boardwalk and beach
 
-- [ ] Pier arcade — `34-urban-life-gta-style-locations/pier-arcade.glb` — boardwalk arcade building with storefronts for seaside piers
-- [ ] Boardwalk tile — `34-urban-life-gta-style-locations/boardwalk-tile.glb` — wooden plank tile for boardwalk walkways
-- [ ] Boardwalk stand — `34-urban-life-gta-style-locations/boardwalk-stand.glb` — snack stand kiosk along a boardwalk
+- [x] Pier arcade — `34-urban-life-gta-style-locations/pier-arcade.glb` — boardwalk arcade building with storefronts for seaside piers
+- [x] Boardwalk tile — `34-urban-life-gta-style-locations/boardwalk-tile.glb` — wooden plank tile for boardwalk walkways
+- [x] Boardwalk stand — `34-urban-life-gta-style-locations/boardwalk-stand.glb` — snack stand kiosk along a boardwalk
 - [ ] Boardwalk railing — `34-urban-life-gta-style-locations/boardwalk-railing.glb` — wooden boardwalk railing along the promenade
 - [ ] Beach hut — `34-urban-life-gta-style-locations/beach-hut.glb` — small wooden beach hut for sandy beach scenes
 - [ ] Beach shower — `34-urban-life-gta-style-locations/beach-shower.glb` — outdoor beach shower post for shower stations

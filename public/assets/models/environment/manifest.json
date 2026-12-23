@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2690,
+  "completed": 2694,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 86,
+      "done": 90,
       "total": 112
     },
     {
@@ -32544,7 +32544,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Downtown skyscrapers and landmarks",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/ferry-building.glb",
       "source": "34-urban-life-gta-style-locations/sources/ferry-building.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/ferry-building.png",
@@ -32556,7 +32556,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Boardwalk and beach",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/pier-arcade.glb",
       "source": "34-urban-life-gta-style-locations/sources/pier-arcade.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/pier-arcade.png",
@@ -32568,7 +32568,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Boardwalk and beach",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/boardwalk-tile.glb",
       "source": "34-urban-life-gta-style-locations/sources/boardwalk-tile.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/boardwalk-tile.png",
@@ -32580,7 +32580,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Boardwalk and beach",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/boardwalk-stand.glb",
       "source": "34-urban-life-gta-style-locations/sources/boardwalk-stand.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/boardwalk-stand.png",
