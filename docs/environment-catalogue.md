@@ -66,7 +66,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
-| 32. ENERGY, UTILITIES & TELECOM                 | 66   | 87    | 75.9%    |
+| 32. ENERGY, UTILITIES & TELECOM                 | 70   | 87    | 80.5%    |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
@@ -3482,13 +3482,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Data centre cooling unit — `32-energy-utilities-telecom/data-centre-cooling-unit.glb` — chiller unit cooling a data centre
 - [x] Data centre generator — `32-energy-utilities-telecom/data-centre-generator.glb` — backup generator set for data centre power
 - [x] Data centre fuel tank — `32-energy-utilities-telecom/data-centre-fuel-tank.glb` — fuel tank storing diesel for backup generators
-- [ ] Data centre fence — `32-energy-utilities-telecom/data-centre-fence.glb` — security fence around a data centre compound
+- [x] Data centre fence — `32-energy-utilities-telecom/data-centre-fence.glb` — security fence around a data centre compound
 
 ### Telecom
 
-- [ ] Telecom exchange building — `32-energy-utilities-telecom/telecom-exchange-building.glb` — local telephone exchange for urban blocks
-- [ ] Telecom cabinet — `32-energy-utilities-telecom/telecom-cabinet.glb` — street telecom cabinet for sidewalk scenes
-- [ ] Lattice telecom tower — `32-energy-utilities-telecom/lattice-telecom-tower.glb` — lattice transmission tower for regional coverage
+- [x] Telecom exchange building — `32-energy-utilities-telecom/telecom-exchange-building.glb` — local telephone exchange for urban blocks
+- [x] Telecom cabinet — `32-energy-utilities-telecom/telecom-cabinet.glb` — street telecom cabinet for sidewalk scenes
+- [x] Lattice telecom tower — `32-energy-utilities-telecom/lattice-telecom-tower.glb` — lattice transmission tower for regional coverage
 - [ ] Monopole telecom tower — `32-energy-utilities-telecom/monopole-telecom-tower.glb` — single-pole telecom tower for suburban sites
 - [ ] Telecom antenna panel — `32-energy-utilities-telecom/telecom-antenna-panel.glb` — sector antenna panel mounted on a telecom mast
 - [ ] Microwave dish — `32-energy-utilities-telecom/microwave-dish.glb` — microwave relay dish for tower and roof mounts

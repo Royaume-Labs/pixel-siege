@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2526,
+  "completed": 2530,
   "categories": [
     {
       "code": "01",
@@ -211,7 +211,7 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 66,
+      "done": 70,
       "total": 87
     },
     {
@@ -30576,7 +30576,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Data centres",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/data-centre-fence.glb",
       "source": "32-energy-utilities-telecom/sources/data-centre-fence.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/data-centre-fence.png",
@@ -30588,7 +30588,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Telecom",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/telecom-exchange-building.glb",
       "source": "32-energy-utilities-telecom/sources/telecom-exchange-building.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/telecom-exchange-building.png",
@@ -30600,7 +30600,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Telecom",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/telecom-cabinet.glb",
       "source": "32-energy-utilities-telecom/sources/telecom-cabinet.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/telecom-cabinet.png",
@@ -30612,7 +30612,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Telecom",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/lattice-telecom-tower.glb",
       "source": "32-energy-utilities-telecom/sources/lattice-telecom-tower.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/lattice-telecom-tower.png",
