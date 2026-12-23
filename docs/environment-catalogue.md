@@ -63,7 +63,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
-| 29. CONSTRUCTION SITE                           | 37   | 56    | 66.1%    |
+| 29. CONSTRUCTION SITE                           | 41   | 56    | 73.2%    |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
@@ -2993,13 +2993,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Construction trench plate — `29-construction-site/construction-trench-plate.glb` — steel cover
 - [x] Construction trench box — `29-construction-site/construction-trench-box.glb` — trench support
-- [ ] Construction pit excavation tile — `29-construction-site/construction-pit-excavation-tile.glb` — open pit
+- [x] Construction pit excavation tile — `29-construction-site/construction-pit-excavation-tile.glb` — open pit
 
 ### Heavy site machinery
 
-- [ ] Construction pile driver — `29-construction-site/construction-pile-driver.glb` — rig
-- [ ] Construction drilling rig — `29-construction-site/construction-drilling-rig.glb` — rig
-- [ ] Construction compactor — `29-construction-site/construction-compactor.glb` — plate compactor
+- [x] Construction pile driver — `29-construction-site/construction-pile-driver.glb` — rig
+- [x] Construction drilling rig — `29-construction-site/construction-drilling-rig.glb` — rig
+- [x] Construction compactor — `29-construction-site/construction-compactor.glb` — plate compactor
 
 ### Site tools and utilities
 

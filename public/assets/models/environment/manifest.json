@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2250,
+  "completed": 2254,
   "categories": [
     {
       "code": "01",
@@ -190,7 +190,7 @@
       "code": "29",
       "name": "CONSTRUCTION SITE",
       "directory": "29-construction-site",
-      "done": 37,
+      "done": 41,
       "total": 56
     },
     {
@@ -27264,7 +27264,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Trenching and excavation",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-pit-excavation-tile.glb",
       "source": "29-construction-site/sources/construction-pit-excavation-tile.bbmodel",
       "preview": "previews/29-construction-site/construction-pit-excavation-tile.png",
@@ -27276,7 +27276,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Heavy site machinery",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-pile-driver.glb",
       "source": "29-construction-site/sources/construction-pile-driver.bbmodel",
       "preview": "previews/29-construction-site/construction-pile-driver.png",
@@ -27288,7 +27288,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Heavy site machinery",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-drilling-rig.glb",
       "source": "29-construction-site/sources/construction-drilling-rig.bbmodel",
       "preview": "previews/29-construction-site/construction-drilling-rig.png",
@@ -27300,7 +27300,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Heavy site machinery",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-compactor.glb",
       "source": "29-construction-site/sources/construction-compactor.bbmodel",
       "preview": "previews/29-construction-site/construction-compactor.png",
