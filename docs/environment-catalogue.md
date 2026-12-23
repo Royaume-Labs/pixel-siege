@@ -69,7 +69,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
-| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 42   | 92    | 45.7%    |
+| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 46   | 92    | 50.0%    |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
@@ -3816,10 +3816,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Mills and food processing
 
-- [ ] Mill wheel — `35-industrial-military-extras/mill-wheel.glb` — wooden waterwheel on a mill wall
-- [ ] Water mill sluice — `35-industrial-military-extras/water-mill-sluice.glb` — wooden sluice gate feeding a mill wheel
-- [ ] Flour mill — `35-industrial-military-extras/flour-mill.glb` — old stone flour mill building for rural towns
-- [ ] Flour sack stack — `35-industrial-military-extras/flour-sack-stack.glb` — stacked flour sacks in a mill or bakery yard
+- [x] Mill wheel — `35-industrial-military-extras/mill-wheel.glb` — wooden waterwheel on a mill wall
+- [x] Water mill sluice — `35-industrial-military-extras/water-mill-sluice.glb` — wooden sluice gate feeding a mill wheel
+- [x] Flour mill — `35-industrial-military-extras/flour-mill.glb` — old stone flour mill building for rural towns
+- [x] Flour sack stack — `35-industrial-military-extras/flour-sack-stack.glb` — stacked flour sacks in a mill or bakery yard
 - [ ] Sugar refinery — `35-industrial-military-extras/sugar-refinery.glb` — sugar refinery block for port and industrial scenes
 - [ ] Cannery — `35-industrial-military-extras/cannery.glb` — fish cannery building for harbour industry
 - [ ] Slaughterhouse — `35-industrial-military-extras/slaughterhouse.glb` — abattoir building for industrial outskirts
