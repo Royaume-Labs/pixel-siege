@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1090,
+  "completed": 1094,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 24,
+      "done": 28,
       "total": 135
     },
     {
@@ -13296,7 +13296,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Power and heat",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/control-panel.glb",
       "source": "14-industrial-equipment/sources/control-panel.bbmodel",
       "preview": "previews/14-industrial-equipment/control-panel.png",
@@ -13308,7 +13308,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Power and heat",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/cable-reel.glb",
       "source": "14-industrial-equipment/sources/cable-reel.bbmodel",
       "preview": "previews/14-industrial-equipment/cable-reel.png",
@@ -13320,7 +13320,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Power and heat",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/cable-tray-segment.glb",
       "source": "14-industrial-equipment/sources/cable-tray-segment.bbmodel",
       "preview": "previews/14-industrial-equipment/cable-tray-segment.png",
@@ -13332,7 +13332,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Production and handling",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/tower-crane.glb",
       "source": "14-industrial-equipment/sources/tower-crane.bbmodel",
       "preview": "previews/14-industrial-equipment/tower-crane.png",
