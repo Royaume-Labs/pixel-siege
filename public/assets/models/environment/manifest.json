@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1674,
+  "completed": 1678,
   "categories": [
     {
       "code": "01",
@@ -148,14 +148,14 @@
       "code": "23",
       "name": "HOSPITAL & MEDICAL",
       "directory": "23-hospital-medical",
-      "done": 78,
+      "done": 80,
       "total": 80
     },
     {
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 0,
+      "done": 2,
       "total": 84
     },
     {
@@ -20304,7 +20304,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Funeral services",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/urn-display.glb",
       "source": "23-hospital-medical/sources/urn-display.bbmodel",
       "preview": "previews/23-hospital-medical/urn-display.png",
@@ -20316,7 +20316,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Funeral services",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/crematorium-building.glb",
       "source": "23-hospital-medical/sources/crematorium-building.bbmodel",
       "preview": "previews/23-hospital-medical/crematorium-building.png",
@@ -20328,7 +20328,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Garage bays and lifts",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-bay-shell.glb",
       "source": "24-automotive-garage-service/sources/garage-bay-shell.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-bay-shell.png",
@@ -20340,7 +20340,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Garage bays and lifts",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-two-post-lift.glb",
       "source": "24-automotive-garage-service/sources/garage-two-post-lift.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-two-post-lift.png",

@@ -57,8 +57,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
-| 23. HOSPITAL & MEDICAL                          | 78   | 80    | 97.5%    |
-| 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
+| 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
+| 24. AUTOMOTIVE GARAGE & SERVICE                 | 2    | 84    | 2.4%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
@@ -2104,15 +2104,15 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Funeral home building — `23-hospital-medical/funeral-home-building.glb` — funeral home
 - [x] Funeral chapel shell — `23-hospital-medical/funeral-chapel-shell.glb` — ceremony room
 - [x] Casket — `23-hospital-medical/casket.glb` — coffin on stand
-- [ ] Urn display — `23-hospital-medical/urn-display.glb` — ash urn shelf
-- [ ] Crematorium building — `23-hospital-medical/crematorium-building.glb` — crematorium
+- [x] Urn display — `23-hospital-medical/urn-display.glb` — ash urn shelf
+- [x] Crematorium building — `23-hospital-medical/crematorium-building.glb` — crematorium
 
 ## 24. AUTOMOTIVE GARAGE & SERVICE
 
 ### Garage bays and lifts
 
-- [ ] Garage bay shell — `24-automotive-garage-service/garage-bay-shell.glb` — repair bay
-- [ ] Garage two-post lift — `24-automotive-garage-service/garage-two-post-lift.glb` — vehicle lift
+- [x] Garage bay shell — `24-automotive-garage-service/garage-bay-shell.glb` — repair bay
+- [x] Garage two-post lift — `24-automotive-garage-service/garage-two-post-lift.glb` — vehicle lift
 - [ ] Garage four-post lift — `24-automotive-garage-service/garage-four-post-lift.glb` — drive-on lift
 - [ ] Garage scissor lift — `24-automotive-garage-service/garage-scissor-lift.glb` — low-profile lift
 - [ ] Garage pit — `24-automotive-garage-service/garage-pit.glb` — inspection pit
