@@ -62,7 +62,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
-| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 58   | 125   | 46.4%    |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 62   | 125   | 49.6%    |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
@@ -2815,13 +2815,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Port shipyard crane — `28-transport-hubs/port-shipyard-crane.glb` — dockyard crane
 - [x] Port dry dock — `28-transport-hubs/port-dry-dock.glb` — dock basin
-- [ ] Port hull stand — `28-transport-hubs/port-hull-stand.glb` — ship cradle
-- [ ] Port shipyard slipway — `28-transport-hubs/port-shipyard-slipway.glb` — launching ramp
+- [x] Port hull stand — `28-transport-hubs/port-hull-stand.glb` — ship cradle
+- [x] Port shipyard slipway — `28-transport-hubs/port-shipyard-slipway.glb` — launching ramp
 
 ### Port harbour
 
-- [ ] Port lighthouse small — `28-transport-hubs/port-lighthouse-small.glb` — harbour light
-- [ ] Port signal mast — `28-transport-hubs/port-signal-mast.glb` — ship signal
+- [x] Port lighthouse small — `28-transport-hubs/port-lighthouse-small.glb` — harbour light
+- [x] Port signal mast — `28-transport-hubs/port-signal-mast.glb` — ship signal
 - [ ] Port bollard row — `28-transport-hubs/port-bollard-row.glb` — mooring line
 - [ ] Port fender tyre — `28-transport-hubs/port-fender-tyre.glb` — rubber fender
 - [ ] Port lifebuoy rack — `28-transport-hubs/port-lifebuoy-rack.glb` — safety rack
