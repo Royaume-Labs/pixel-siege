@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2370,
+  "completed": 2374,
   "categories": [
     {
       "code": "01",
@@ -204,7 +204,7 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 20,
+      "done": 24,
       "total": 110
     },
     {
@@ -28704,7 +28704,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Park water features",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-pond.glb",
       "source": "31-parks-playgrounds-sports/sources/park-pond.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-pond.png",
@@ -28716,7 +28716,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Park water features",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-duck.glb",
       "source": "31-parks-playgrounds-sports/sources/park-duck.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-duck.png",
@@ -28728,7 +28728,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Park features",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-bridge-small.glb",
       "source": "31-parks-playgrounds-sports/sources/park-bridge-small.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-bridge-small.png",
@@ -28740,7 +28740,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Park features",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-lantern.glb",
       "source": "31-parks-playgrounds-sports/sources/park-lantern.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-lantern.png",
