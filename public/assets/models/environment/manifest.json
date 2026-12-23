@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2282,
+  "completed": 2286,
   "categories": [
     {
       "code": "01",
@@ -197,7 +197,7 @@
       "code": "30",
       "name": "FARM & AGRICULTURE",
       "directory": "30-farm-agriculture",
-      "done": 13,
+      "done": 17,
       "total": 81
     },
     {
@@ -27648,7 +27648,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Silos and feed storage",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-silo-tower.glb",
       "source": "30-farm-agriculture/sources/farm-silo-tower.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-silo-tower.png",
@@ -27660,7 +27660,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Silos and feed storage",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-silo-bag.glb",
       "source": "30-farm-agriculture/sources/farm-silo-bag.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-silo-bag.png",
@@ -27672,7 +27672,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Silos and feed storage",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-silage-pit.glb",
       "source": "30-farm-agriculture/sources/farm-silage-pit.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-silage-pit.png",
@@ -27684,7 +27684,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Silos and feed storage",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-hay-barn.glb",
       "source": "30-farm-agriculture/sources/farm-hay-barn.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-hay-barn.png",
