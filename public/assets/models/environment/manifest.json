@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2106,
+  "completed": 2110,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 18,
+      "done": 22,
       "total": 125
     },
     {
@@ -25536,7 +25536,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport aprons and hangars",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-hangar-large.glb",
       "source": "28-transport-hubs/sources/airport-hangar-large.bbmodel",
       "preview": "previews/28-transport-hubs/airport-hangar-large.png",
@@ -25548,7 +25548,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport aprons and hangars",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-hangar-door.glb",
       "source": "28-transport-hubs/sources/airport-hangar-door.bbmodel",
       "preview": "previews/28-transport-hubs/airport-hangar-door.png",
@@ -25560,7 +25560,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport aprons and hangars",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-maintenance-platform.glb",
       "source": "28-transport-hubs/sources/airport-maintenance-platform.bbmodel",
       "preview": "previews/28-transport-hubs/airport-maintenance-platform.png",
@@ -25572,7 +25572,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport aprons and hangars",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-tug.glb",
       "source": "28-transport-hubs/sources/airport-tug.bbmodel",
       "preview": "previews/28-transport-hubs/airport-tug.png",
