@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1746,
+  "completed": 1750,
   "categories": [
     {
       "code": "01",
@@ -155,7 +155,7 @@
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 70,
+      "done": 74,
       "total": 84
     },
     {
@@ -21168,7 +21168,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Motorsport and leisure",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/drive-in-cinema-booth.glb",
       "source": "24-automotive-garage-service/sources/drive-in-cinema-booth.bbmodel",
       "preview": "previews/24-automotive-garage-service/drive-in-cinema-booth.png",
@@ -21180,7 +21180,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Motorsport and leisure",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/drive-in-speaker-post.glb",
       "source": "24-automotive-garage-service/sources/drive-in-speaker-post.bbmodel",
       "preview": "previews/24-automotive-garage-service/drive-in-speaker-post.png",
@@ -21192,7 +21192,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Motorsport and leisure",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/racing-track-curb.glb",
       "source": "24-automotive-garage-service/sources/racing-track-curb.bbmodel",
       "preview": "previews/24-automotive-garage-service/racing-track-curb.png",
@@ -21204,7 +21204,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Motorsport and leisure",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/racing-starting-grid.glb",
       "source": "24-automotive-garage-service/sources/racing-starting-grid.bbmodel",
       "preview": "previews/24-automotive-garage-service/racing-starting-grid.png",
