@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1626,
+  "completed": 1630,
   "categories": [
     {
       "code": "01",
@@ -148,7 +148,7 @@
       "code": "23",
       "name": "HOSPITAL & MEDICAL",
       "directory": "23-hospital-medical",
-      "done": 30,
+      "done": 34,
       "total": 80
     },
     {
@@ -19728,7 +19728,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Diagnostic imaging",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-x-ray-machine.glb",
       "source": "23-hospital-medical/sources/hospital-x-ray-machine.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-x-ray-machine.png",
@@ -19740,7 +19740,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Diagnostic imaging",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-mri-scanner.glb",
       "source": "23-hospital-medical/sources/hospital-mri-scanner.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-mri-scanner.png",
@@ -19752,7 +19752,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Diagnostic imaging",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-ct-scanner.glb",
       "source": "23-hospital-medical/sources/hospital-ct-scanner.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-ct-scanner.png",
@@ -19764,7 +19764,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Diagnostic imaging",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-ultrasound-cart.glb",
       "source": "23-hospital-medical/sources/hospital-ultrasound-cart.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-ultrasound-cart.png",

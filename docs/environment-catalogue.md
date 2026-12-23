@@ -57,7 +57,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
-| 23. HOSPITAL & MEDICAL                          | 30   | 80    | 37.5%    |
+| 23. HOSPITAL & MEDICAL                          | 34   | 80    | 42.5%    |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
@@ -2029,10 +2029,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Diagnostic imaging
 
 - [x] Hospital X-ray room shell — `23-hospital-medical/hospital-x-ray-room-shell.glb` — radiography
-- [ ] Hospital X-ray machine — `23-hospital-medical/hospital-x-ray-machine.glb` — overhead X-ray
-- [ ] Hospital MRI scanner — `23-hospital-medical/hospital-mri-scanner.glb` — tunnel scanner
-- [ ] Hospital CT scanner — `23-hospital-medical/hospital-ct-scanner.glb` — ring scanner
-- [ ] Hospital ultrasound cart — `23-hospital-medical/hospital-ultrasound-cart.glb` — sonography
+- [x] Hospital X-ray machine — `23-hospital-medical/hospital-x-ray-machine.glb` — overhead X-ray
+- [x] Hospital MRI scanner — `23-hospital-medical/hospital-mri-scanner.glb` — tunnel scanner
+- [x] Hospital CT scanner — `23-hospital-medical/hospital-ct-scanner.glb` — ring scanner
+- [x] Hospital ultrasound cart — `23-hospital-medical/hospital-ultrasound-cart.glb` — sonography
 
 ### Dental and examination rooms
 
