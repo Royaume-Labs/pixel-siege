@@ -69,7 +69,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
-| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 54   | 92    | 58.7%    |
+| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 58   | 92    | 63.0%    |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
@@ -3831,10 +3831,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Leather, dye and soap works
 
 - [x] Tannery — `35-industrial-military-extras/tannery.glb` — leather works building for riverside industry
-- [ ] Tannery vat — `35-industrial-military-extras/tannery-vat.glb` — tanning vat for tannery interiors
-- [ ] Dye works — `35-industrial-military-extras/dye-works.glb` — dye house building for old industrial districts
-- [ ] Dye vat — `35-industrial-military-extras/dye-vat.glb` — colour dye vat for dye works interiors
-- [ ] Soap factory — `35-industrial-military-extras/soap-factory.glb` — soap factory building with storage tanks
+- [x] Tannery vat — `35-industrial-military-extras/tannery-vat.glb` — tanning vat for tannery interiors
+- [x] Dye works — `35-industrial-military-extras/dye-works.glb` — dye house building for old industrial districts
+- [x] Dye vat — `35-industrial-military-extras/dye-vat.glb` — colour dye vat for dye works interiors
+- [x] Soap factory — `35-industrial-military-extras/soap-factory.glb` — soap factory building with storage tanks
 
 ### Craft workshops
 

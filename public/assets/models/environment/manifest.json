@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2770,
+  "completed": 2774,
   "categories": [
     {
       "code": "01",
@@ -232,7 +232,7 @@
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 54,
+      "done": 58,
       "total": 92
     },
     {
@@ -33504,7 +33504,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Leather, dye and soap works",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/tannery-vat.glb",
       "source": "35-industrial-military-extras/sources/tannery-vat.bbmodel",
       "preview": "previews/35-industrial-military-extras/tannery-vat.png",
@@ -33516,7 +33516,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Leather, dye and soap works",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/dye-works.glb",
       "source": "35-industrial-military-extras/sources/dye-works.bbmodel",
       "preview": "previews/35-industrial-military-extras/dye-works.png",
@@ -33528,7 +33528,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Leather, dye and soap works",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/dye-vat.glb",
       "source": "35-industrial-military-extras/sources/dye-vat.bbmodel",
       "preview": "previews/35-industrial-military-extras/dye-vat.png",
@@ -33540,7 +33540,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Leather, dye and soap works",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/soap-factory.glb",
       "source": "35-industrial-military-extras/sources/soap-factory.bbmodel",
       "preview": "previews/35-industrial-military-extras/soap-factory.png",
