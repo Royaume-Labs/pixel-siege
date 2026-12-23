@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1926,
+  "completed": 1930,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 66,
+      "done": 70,
       "total": 123
     },
     {
@@ -23328,7 +23328,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Hotel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/hotel-door.glb",
       "source": "26-restaurant-hotel-entertainment/sources/hotel-door.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/hotel-door.png",
@@ -23340,7 +23340,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Hotel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/hotel-cleaning-cart.glb",
       "source": "26-restaurant-hotel-entertainment/sources/hotel-cleaning-cart.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/hotel-cleaning-cart.png",
@@ -23352,7 +23352,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Hotel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/hotel-elevator.glb",
       "source": "26-restaurant-hotel-entertainment/sources/hotel-elevator.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/hotel-elevator.png",
@@ -23364,7 +23364,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Hotel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/hotel-pool.glb",
       "source": "26-restaurant-hotel-entertainment/sources/hotel-pool.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/hotel-pool.png",
