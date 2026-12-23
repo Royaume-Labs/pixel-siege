@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1714,
+  "completed": 1718,
   "categories": [
     {
       "code": "01",
@@ -155,7 +155,7 @@
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 38,
+      "done": 42,
       "total": 84
     },
     {
@@ -20784,7 +20784,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Fuel station",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/fuel-pump-double.glb",
       "source": "24-automotive-garage-service/sources/fuel-pump-double.bbmodel",
       "preview": "previews/24-automotive-garage-service/fuel-pump-double.png",
@@ -20796,7 +20796,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Fuel station",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/diesel-pump-large.glb",
       "source": "24-automotive-garage-service/sources/diesel-pump-large.bbmodel",
       "preview": "previews/24-automotive-garage-service/diesel-pump-large.png",
@@ -20808,7 +20808,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Fuel station",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/fuel-station-shop-shelf.glb",
       "source": "24-automotive-garage-service/sources/fuel-station-shop-shelf.bbmodel",
       "preview": "previews/24-automotive-garage-service/fuel-station-shop-shelf.png",
@@ -20820,7 +20820,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Fuel station",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/fuel-station-coffee-machine.glb",
       "source": "24-automotive-garage-service/sources/fuel-station-coffee-machine.bbmodel",
       "preview": "previews/24-automotive-garage-service/fuel-station-coffee-machine.png",
