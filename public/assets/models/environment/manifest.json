@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2742,
+  "completed": 2746,
   "categories": [
     {
       "code": "01",
@@ -232,7 +232,7 @@
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 26,
+      "done": 30,
       "total": 92
     },
     {
@@ -33168,7 +33168,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Paper, bricks and plastics",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/paper-roll.glb",
       "source": "35-industrial-military-extras/sources/paper-roll.bbmodel",
       "preview": "previews/35-industrial-military-extras/paper-roll.png",
@@ -33180,7 +33180,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Paper, bricks and plastics",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/pulp-pile.glb",
       "source": "35-industrial-military-extras/sources/pulp-pile.bbmodel",
       "preview": "previews/35-industrial-military-extras/pulp-pile.png",
@@ -33192,7 +33192,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Paper, bricks and plastics",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/brick-factory.glb",
       "source": "35-industrial-military-extras/sources/brick-factory.bbmodel",
       "preview": "previews/35-industrial-military-extras/brick-factory.png",
@@ -33204,7 +33204,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Paper, bricks and plastics",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/brick-kiln.glb",
       "source": "35-industrial-military-extras/sources/brick-kiln.bbmodel",
       "preview": "previews/35-industrial-military-extras/brick-kiln.png",
