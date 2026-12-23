@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1598,
+  "completed": 1602,
   "categories": [
     {
       "code": "01",
@@ -148,7 +148,7 @@
       "code": "23",
       "name": "HOSPITAL & MEDICAL",
       "directory": "23-hospital-medical",
-      "done": 2,
+      "done": 6,
       "total": 80
     },
     {
@@ -19392,7 +19392,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Hospital entrance and admission",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-waiting-chair-row.glb",
       "source": "23-hospital-medical/sources/hospital-waiting-chair-row.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-waiting-chair-row.png",
@@ -19404,7 +19404,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Hospital entrance and admission",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-triage-room-shell.glb",
       "source": "23-hospital-medical/sources/hospital-triage-room-shell.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-triage-room-shell.png",
@@ -19416,7 +19416,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Wards and patient rooms",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-ward-shell.glb",
       "source": "23-hospital-medical/sources/hospital-ward-shell.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-ward-shell.png",
@@ -19428,7 +19428,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Wards and patient rooms",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-private-room-shell.glb",
       "source": "23-hospital-medical/sources/hospital-private-room-shell.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-private-room-shell.png",
