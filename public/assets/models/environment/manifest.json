@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2818,
+  "completed": 2822,
   "categories": [
     {
       "code": "01",
@@ -239,7 +239,7 @@
       "code": "36",
       "name": "VEHICLE WRECKS & ABANDONED ZONES",
       "directory": "36-vehicle-wrecks-abandoned",
-      "done": 10,
+      "done": 14,
       "total": 37
     },
     {
@@ -34080,7 +34080,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Burning wrecks",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/burning-truck-wreck.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/burning-truck-wreck.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/burning-truck-wreck.png",
@@ -34092,7 +34092,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Burning wrecks",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/burning-bus-wreck.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/burning-bus-wreck.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/burning-bus-wreck.png",
@@ -34104,7 +34104,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Burning wrecks",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/burning-military-truck-wreck.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/burning-military-truck-wreck.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/burning-military-truck-wreck.png",
@@ -34116,7 +34116,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Burning wrecks",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/smouldering-car-hulk.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/smouldering-car-hulk.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/smouldering-car-hulk.png",

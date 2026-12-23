@@ -70,7 +70,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 92   | 92    | 100.0%   |
-| 36. VEHICLE WRECKS & ABANDONED ZONES            | 10   | 37    | 27.0%    |
+| 36. VEHICLE WRECKS & ABANDONED ZONES            | 14   | 37    | 37.8%    |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
 
@@ -3905,10 +3905,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Burning sedan wreck — `36-vehicle-wrecks-abandoned/burning-sedan-wreck.glb` — sedan on fire for fresh combat or riot scenes
 - [x] Burning van wreck — `36-vehicle-wrecks-abandoned/burning-van-wreck.glb` — van on fire blocking a street
-- [ ] Burning truck wreck — `36-vehicle-wrecks-abandoned/burning-truck-wreck.glb` — freight truck with flaming cab and cargo
-- [ ] Burning bus wreck — `36-vehicle-wrecks-abandoned/burning-bus-wreck.glb` — bus on fire as a large street obstacle
-- [ ] Burning military truck wreck — `36-vehicle-wrecks-abandoned/burning-military-truck-wreck.glb` — army truck on fire after an ambush
-- [ ] Smouldering car hulk — `36-vehicle-wrecks-abandoned/smouldering-car-hulk.glb` — burnt-out car with embers for the aftermath of a fire
+- [x] Burning truck wreck — `36-vehicle-wrecks-abandoned/burning-truck-wreck.glb` — freight truck with flaming cab and cargo
+- [x] Burning bus wreck — `36-vehicle-wrecks-abandoned/burning-bus-wreck.glb` — bus on fire as a large street obstacle
+- [x] Burning military truck wreck — `36-vehicle-wrecks-abandoned/burning-military-truck-wreck.glb` — army truck on fire after an ambush
+- [x] Smouldering car hulk — `36-vehicle-wrecks-abandoned/smouldering-car-hulk.glb` — burnt-out car with embers for the aftermath of a fire
 
 ### Exploded wrecks
 
