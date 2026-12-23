@@ -61,7 +61,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
-| 27. EDUCATION, CIVIC & RELIGIOUS                | 79   | 105   | 75.2%    |
+| 27. EDUCATION, CIVIC & RELIGIOUS                | 83   | 105   | 79.0%    |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
@@ -2687,10 +2687,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Gravestone — `27-education-civic-religious/gravestone.glb` — simple stone
 - [x] Cross gravestone — `27-education-civic-religious/cross-gravestone.glb` — cross marker
 - [x] Angel statue grave — `27-education-civic-religious/angel-statue-grave.glb` — memorial statue
-- [ ] Mausoleum — `27-education-civic-religious/mausoleum.glb` — small crypt
-- [ ] Crypt entrance — `27-education-civic-religious/crypt-entrance.glb` — underground door
-- [ ] Coffin stand — `27-education-civic-religious/coffin-stand.glb` — funeral stand
-- [ ] Memorial wall — `27-education-civic-religious/memorial-wall.glb` — names wall
+- [x] Mausoleum — `27-education-civic-religious/mausoleum.glb` — small crypt
+- [x] Crypt entrance — `27-education-civic-religious/crypt-entrance.glb` — underground door
+- [x] Coffin stand — `27-education-civic-religious/coffin-stand.glb` — funeral stand
+- [x] Memorial wall — `27-education-civic-religious/memorial-wall.glb` — names wall
 - [ ] Memorial bench — `27-education-civic-religious/memorial-bench.glb` — plaque bench
 
 ### Civic

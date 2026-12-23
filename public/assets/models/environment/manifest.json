@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2062,
+  "completed": 2066,
   "categories": [
     {
       "code": "01",
@@ -176,7 +176,7 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 79,
+      "done": 83,
       "total": 105
     },
     {
@@ -25008,7 +25008,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Cemetery and memorial",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/mausoleum.glb",
       "source": "27-education-civic-religious/sources/mausoleum.bbmodel",
       "preview": "previews/27-education-civic-religious/mausoleum.png",
@@ -25020,7 +25020,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Cemetery and memorial",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/crypt-entrance.glb",
       "source": "27-education-civic-religious/sources/crypt-entrance.bbmodel",
       "preview": "previews/27-education-civic-religious/crypt-entrance.png",
@@ -25032,7 +25032,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Cemetery and memorial",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/coffin-stand.glb",
       "source": "27-education-civic-religious/sources/coffin-stand.bbmodel",
       "preview": "previews/27-education-civic-religious/coffin-stand.png",
@@ -25044,7 +25044,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Cemetery and memorial",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/memorial-wall.glb",
       "source": "27-education-civic-religious/sources/memorial-wall.bbmodel",
       "preview": "previews/27-education-civic-religious/memorial-wall.png",
