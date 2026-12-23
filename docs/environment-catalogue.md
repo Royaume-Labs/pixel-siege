@@ -72,7 +72,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 92   | 92    | 100.0%   |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 37   | 37    | 100.0%   |
 | 37. CRIME SCENES & FORENSICS                    | 26   | 26    | 100.0%   |
-| 38. NIGHTLIFE & STRIP CLUBS                     | 3    | 16    | 18.8%    |
+| 38. NIGHTLIFE & STRIP CLUBS                     | 7    | 16    | 43.8%    |
 
 ## Production notes
 
@@ -3986,13 +3986,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Strip club building — `38-nightlife-strip-clubs/strip-club-building.glb` — windowless street club with a neon frontage
 - [x] Strip club neon sign — `38-nightlife-strip-clubs/strip-club-neon-sign.glb` — large neon roof sign for night streets
 - [x] Strip club entrance canopy — `38-nightlife-strip-clubs/strip-club-entrance-canopy.glb` — awning and double doors for the front
-- [ ] Strip club pylon sign — `38-nightlife-strip-clubs/strip-club-pylon-sign.glb` — roadside sign on a tall post
-- [ ] Strip club bouncer podium — `38-nightlife-strip-clubs/strip-club-bouncer-podium.glb` — door staff stand by the entrance
-- [ ] Strip club queue rope — `38-nightlife-strip-clubs/strip-club-queue-rope.glb` — velvet rope posts for the queue
+- [x] Strip club pylon sign — `38-nightlife-strip-clubs/strip-club-pylon-sign.glb` — roadside sign on a tall post
+- [x] Strip club bouncer podium — `38-nightlife-strip-clubs/strip-club-bouncer-podium.glb` — door staff stand by the entrance
+- [x] Strip club queue rope — `38-nightlife-strip-clubs/strip-club-queue-rope.glb` — velvet rope posts for the queue
 
 ### Interior
 
-- [ ] Strip club pole stage — `38-nightlife-strip-clubs/strip-club-pole-stage.glb` — raised stage with a dance pole
+- [x] Strip club pole stage — `38-nightlife-strip-clubs/strip-club-pole-stage.glb` — raised stage with a dance pole
 - [ ] Strip club runway stage — `38-nightlife-strip-clubs/strip-club-runway-stage.glb` — long catwalk stage with two poles
 - [ ] Strip club bar counter — `38-nightlife-strip-clubs/strip-club-bar-counter.glb` — back-lit bar for the club floor
 - [ ] Strip club VIP booth — `38-nightlife-strip-clubs/strip-club-vip-booth.glb` — curved sofa booth with low table

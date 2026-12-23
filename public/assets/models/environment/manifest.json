@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2874,
+  "completed": 2878,
   "categories": [
     {
       "code": "01",
@@ -253,7 +253,7 @@
       "code": "38",
       "name": "NIGHTLIFE & STRIP CLUBS",
       "directory": "38-nightlife-strip-clubs",
-      "done": 3,
+      "done": 7,
       "total": 16
     }
   ],
@@ -34752,7 +34752,7 @@
       "category": "NIGHTLIFE & STRIP CLUBS",
       "categoryCode": "38",
       "subcategory": "Exterior",
-      "status": "todo",
+      "status": "done",
       "model": "38-nightlife-strip-clubs/strip-club-pylon-sign.glb",
       "source": "38-nightlife-strip-clubs/sources/strip-club-pylon-sign.bbmodel",
       "preview": "previews/38-nightlife-strip-clubs/strip-club-pylon-sign.png",
@@ -34764,7 +34764,7 @@
       "category": "NIGHTLIFE & STRIP CLUBS",
       "categoryCode": "38",
       "subcategory": "Exterior",
-      "status": "todo",
+      "status": "done",
       "model": "38-nightlife-strip-clubs/strip-club-bouncer-podium.glb",
       "source": "38-nightlife-strip-clubs/sources/strip-club-bouncer-podium.bbmodel",
       "preview": "previews/38-nightlife-strip-clubs/strip-club-bouncer-podium.png",
@@ -34776,7 +34776,7 @@
       "category": "NIGHTLIFE & STRIP CLUBS",
       "categoryCode": "38",
       "subcategory": "Exterior",
-      "status": "todo",
+      "status": "done",
       "model": "38-nightlife-strip-clubs/strip-club-queue-rope.glb",
       "source": "38-nightlife-strip-clubs/sources/strip-club-queue-rope.bbmodel",
       "preview": "previews/38-nightlife-strip-clubs/strip-club-queue-rope.png",
@@ -34788,7 +34788,7 @@
       "category": "NIGHTLIFE & STRIP CLUBS",
       "categoryCode": "38",
       "subcategory": "Interior",
-      "status": "todo",
+      "status": "done",
       "model": "38-nightlife-strip-clubs/strip-club-pole-stage.glb",
       "source": "38-nightlife-strip-clubs/sources/strip-club-pole-stage.bbmodel",
       "preview": "previews/38-nightlife-strip-clubs/strip-club-pole-stage.png",
