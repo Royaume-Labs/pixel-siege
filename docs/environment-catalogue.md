@@ -69,7 +69,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
-| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 82   | 92    | 89.1%    |
+| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 86   | 92    | 93.5%    |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
@@ -3874,10 +3874,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Space launch facilities
 
 - [x] Rocket launch pad — `35-industrial-military-extras/rocket-launch-pad.glb` — launch pad with flame trench for spaceports
-- [ ] Rocket gantry — `35-industrial-military-extras/rocket-gantry.glb` — service tower beside a rocket on the pad
-- [ ] Rocket assembly hall — `35-industrial-military-extras/rocket-assembly-hall.glb` — high bay vertical assembly building for rockets
-- [ ] Rocket engine test stand — `35-industrial-military-extras/rocket-engine-test-stand.glb` — rocket engine test stand for space centre grounds
-- [ ] Launch control bunker — `35-industrial-military-extras/launch-control-bunker.glb` — concrete blockhouse for launch operations
+- [x] Rocket gantry — `35-industrial-military-extras/rocket-gantry.glb` — service tower beside a rocket on the pad
+- [x] Rocket assembly hall — `35-industrial-military-extras/rocket-assembly-hall.glb` — high bay vertical assembly building for rockets
+- [x] Rocket engine test stand — `35-industrial-military-extras/rocket-engine-test-stand.glb` — rocket engine test stand for space centre grounds
+- [x] Launch control bunker — `35-industrial-military-extras/launch-control-bunker.glb` — concrete blockhouse for launch operations
 - [ ] Space centre building — `35-industrial-military-extras/space-centre-building.glb` — space centre headquarters building for spaceport complexes
 - [ ] Satellite dish array — `35-industrial-military-extras/satellite-dish-array.glb` — field of satellite dishes for space centre grounds
 - [ ] Hangar space shuttle — `35-industrial-military-extras/hangar-space-shuttle.glb` — large hangar for shuttles and heavy lifters

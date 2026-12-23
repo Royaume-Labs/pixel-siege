@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2798,
+  "completed": 2802,
   "categories": [
     {
       "code": "01",
@@ -232,7 +232,7 @@
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 82,
+      "done": 86,
       "total": 92
     },
     {
@@ -33840,7 +33840,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Space launch facilities",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/rocket-gantry.glb",
       "source": "35-industrial-military-extras/sources/rocket-gantry.bbmodel",
       "preview": "previews/35-industrial-military-extras/rocket-gantry.png",
@@ -33852,7 +33852,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Space launch facilities",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/rocket-assembly-hall.glb",
       "source": "35-industrial-military-extras/sources/rocket-assembly-hall.bbmodel",
       "preview": "previews/35-industrial-military-extras/rocket-assembly-hall.png",
@@ -33864,7 +33864,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Space launch facilities",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/rocket-engine-test-stand.glb",
       "source": "35-industrial-military-extras/sources/rocket-engine-test-stand.bbmodel",
       "preview": "previews/35-industrial-military-extras/rocket-engine-test-stand.png",
@@ -33876,7 +33876,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Space launch facilities",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/launch-control-bunker.glb",
       "source": "35-industrial-military-extras/sources/launch-control-bunker.bbmodel",
       "preview": "previews/35-industrial-military-extras/launch-control-bunker.png",
