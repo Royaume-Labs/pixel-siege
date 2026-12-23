@@ -34,7 +34,7 @@ const VENDING: [number, number, number] = [1.1, 0.75, 1.85]
 
 /** A shop, a cafe or an office: counter in front, shelves and seats behind. */
 const SHOP: InteriorPlan = {
-  partitions: [{ axis: 'v', at: 0.72, door: 0.8 }],
+  partitions: [{ axis: 'v', at: 0.72, doors: [0.8] }],
   furniture: [
     item('counter', COUNTER, 0.22, 0.35),
     item('cabinet', SHELF, 0.3, 0.64),
@@ -51,7 +51,7 @@ const SHOP: InteriorPlan = {
 }
 
 const HOME: InteriorPlan = {
-  partitions: [{ axis: 'u', at: 0.55, door: 0.3 }],
+  partitions: [{ axis: 'u', at: 0.55, doors: [0.3] }],
   furniture: [
     item('bed', BED, 0.82, 0.8),
     item('table', DESK, 0.75, 0.25),
@@ -71,8 +71,8 @@ const HOME: InteriorPlan = {
 
 const WARD: InteriorPlan = {
   partitions: [
-    { axis: 'u', at: 0.45, door: 0.5 },
-    { axis: 'v', at: 0.66, door: 0.8 },
+    { axis: 'u', at: 0.45, doors: [0.4] },
+    { axis: 'v', at: 0.66, doors: [0.2, 0.8] },
   ],
   furniture: [
     item('bed', BED, 0.12, 0.62),
@@ -118,18 +118,18 @@ function building(
 export const BUILDING_SPECS: Readonly<Record<string, BuildingSpec>> =
   Object.fromEntries(
     [
-      building('hospital', 'Hôpital', [12, 12, 8], WARD),
-      building('clinic', 'Clinique', [10, 8, 4], WARD),
-      building('police-station', 'Commissariat', [11.5, 10, 7], WARD),
-      building('house', 'Maison', [8.6, 7.2, 3.2], HOME),
-      building('cottage', 'Chaumière', [7, 6, 3], HOME),
-      building('supermarket', 'Supermarché', [14.5, 12, 5], DEPOT),
-      building('warehouse', 'Entrepôt', [17, 12, 6], DEPOT),
-      building('hangar', 'Hangar', [17.5, 11.5, 7], DEPOT),
-      building('apartment-block', 'Immeuble', [12, 10, 12]),
-      building('water-tower', 'Château d’eau', [4, 4, 12]),
-      building('factory', 'Usine', [17, 12, 8]),
-      building('bunker', 'Bunker', [6, 6, 3]),
+      building('hospital', 'Hôpital', [12.2, 13.1, 18.1], WARD),
+      building('clinic', 'Clinique', [7.2, 9.3, 4.3], WARD),
+      building('police-station', 'Commissariat', [11.5, 9.9, 12.8], WARD),
+      building('house', 'Maison', [8.6, 7.3, 6], HOME),
+      building('cottage', 'Chaumière', [6.8, 5.8, 6.6], HOME),
+      building('supermarket', 'Supermarché', [14.5, 16.4, 8.5], DEPOT),
+      building('warehouse', 'Entrepôt', [17.3, 14.6, 6.8], DEPOT),
+      building('hangar', 'Hangar', [17.3, 14.6, 6.8], DEPOT),
+      building('apartment-block', 'Immeuble', [12.6, 11.7, 13.6]),
+      building('water-tower', 'Château d’eau', [6, 6, 12]),
+      building('factory', 'Usine', [16.7, 16.9, 8.8]),
+      building('bunker', 'Bunker', [6.8, 5.2, 3.5]),
       building('train-station', 'Gare', [12, 8, 4], HOME),
       // Sizes of the models, so that none is stretched.
       building('tower', 'Tour', [12.2, 11.5, 28]),
