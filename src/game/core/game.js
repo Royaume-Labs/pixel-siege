@@ -6,8 +6,16 @@ import {
 } from './constants.js'
 import { EventBus } from './event-bus.js'
 import { GameLoop } from './game-loop.js'
+import { hashSeed, SeededRandom } from './rng.js'
+import { DIFFICULTIES } from '../data/difficulties.js'
 import { Player } from '../entities/player/player.js'
+import { createWeaponRegistry } from '../weapons/weapon-arsenal.js'
+import { WEAPON_EVENTS } from '../weapons/weapon-events.js'
 import { CameraController } from '../systems/camera/camera-controller.js'
+import { CombatSystem } from '../systems/combat/combat-system.js'
+import { ExplosionSystem } from '../systems/combat/explosion-system.js'
+import { ProjectileSystem } from '../systems/combat/projectile-system.js'
+import { StatusEffectSystem } from '../systems/combat/status-effect-system.js'
 import { INPUT_ACTIONS } from '../systems/input/input-bindings.js'
 import { INPUT_EVENTS, InputSystem } from '../systems/input/input-system.js'
 import { PlayerInteractionSystem } from '../systems/player/player-interaction-system.js'
@@ -97,6 +105,12 @@ const TRANSITIONS = Object.freeze({
   }),
 })
 
+const EMPTY_ENEMIES = Object.freeze([])
+
+function clamp(value, min, max) {
+  return value < min ? min : value > max ? max : value
+}
+
 /**
  * Game orchestrator and state machine.
  *
@@ -112,6 +126,11 @@ const TRANSITIONS = Object.freeze({
  *   collision resolution through the `World` collision API;
  * - `PlayerMovementSystem` turns input into look, view, dash, jump and
  *   horizontal movement;
+ * - `CombatSystem` turns input into weapon selection, reloads and shots
+ *   through the weapon SDK, spawns projectiles and explosions and applies
+ *   damage and status effects;
+ * - `ProjectileSystem`, `ExplosionSystem` and `StatusEffectSystem` resolve
+ *   projectile impacts, area damage and active status effects;
  * - `PlayerInteractionSystem` dispatches the interact action to registered
  *   handlers;
  * - `CameraController` follows the resulting player transform last;
@@ -149,6 +168,9 @@ export class Game {
    * @param {CameraController} [dependencies.cameraController]
    * @param {object} [dependencies.camera] Camera object driven by the camera
    *   controller when no `CameraManager` is supplied.
+   * @param {import('../weapons/weapon-registry.js').WeaponRegistry} [dependencies.weaponRegistry]
+   *   Weapon registry; a registry with the 12 legacy weapons is created by
+   *   default.
    */
   constructor({
     eventBus,
@@ -171,6 +193,7 @@ export class Game {
     interaction,
     cameraController,
     camera = null,
+    weaponRegistry = null,
   } = {}) {
     this.events = eventBus ?? new EventBus()
     this.loop = loop ?? new GameLoop(this)
@@ -251,10 +274,21 @@ export class Game {
           })
         : null)
 
+    /** Weapon definitions and capability registry (lives for the game). */
+    this.owned.weaponRegistry = !weaponRegistry
+    this.weaponRegistry = weaponRegistry ?? createWeaponRegistry()
+    /** Seeded gameplay RNG of the current run, `null` outside a run. */
+    this.rng = null
+
     /** Run-scoped player, `null` outside a run. */
     this.player = null
     /** Run-scoped movement system, `null` outside a run. */
     this.movementSystem = null
+    /** Run-scoped combat systems, `null` outside a run. */
+    this.combatSystem = null
+    this.projectileSystem = null
+    this.explosionSystem = null
+    this.statusEffectSystem = null
     this.trainSystem = null
     this.characterView = null
     this.characterReady = null
@@ -267,6 +301,13 @@ export class Game {
     // Legacy: losing the pointer lock during a run opens the pause screen.
     this.events.on(INPUT_EVENTS.POINTER_LOCK_LOST, () => {
       if (this.state === GAME_STATES.PLAYING) this.pause()
+    })
+
+    // Legacy `explode`: a large blast shakes the camera
+    // (`G.shake = max(G.shake, clamp(radius / 7, 0.25, 1.1))`).
+    this.events.on(WEAPON_EVENTS.EXPLOSION, (payload) => {
+      if (!this.cameraController || payload.radius <= 2.5) return
+      this.cameraController.addShake(clamp(payload.radius / 7, 0.25, 1.1))
     })
   }
 
@@ -299,6 +340,7 @@ export class Game {
     this.interaction?.dispose?.()
     this.physics?.dispose?.()
     this.cameraController?.dispose?.()
+    if (this.owned.weaponRegistry) this.weaponRegistry?.dispose()
     this.input?.dispose?.()
     if (this.owned.renderer) this.renderer?.dispose()
     if (this.owned.sceneManager) this.sceneManager?.dispose()
@@ -340,8 +382,14 @@ export class Game {
       this.trainSystem?.update(this.time)
       if (!filming) {
         this.movementSystem?.update(dt)
+        this.combatSystem?.update(dt)
         this.interaction?.update?.(dt, this.player)
       }
+      this.projectileSystem?.update(dt)
+      this.statusEffectSystem?.update(dt)
+      this.cameraController?.setZoom?.(
+        this.player.weaponry.current?.definition.stats.zoom ?? 1,
+      )
       this.missileSystem?.update(dt)
       this.#updateRespawn(dt)
       if (filming && this.cameraManager) {
@@ -492,11 +540,13 @@ export class Game {
     }
 
     const { x = 0, z = 0 } = this.world?.spawn ?? {}
+    this.rng = new SeededRandom(hashSeed(`combat:${String(seed)}`))
     this.player = new Player({
       id: 1,
       events: this.events,
       position: { x, y: this.world?.heightAt?.(x, z) ?? 0, z },
     })
+    this.#giveStartingWeapons()
     this.trainSystem = this.world?.layout
       ? new TrainSystem({ world: this.world, player: this.player })
       : null
@@ -506,6 +556,7 @@ export class Game {
       physics: this.physics,
       events: this.events,
     })
+    this.#createCombatSystems()
 
     this.cameraController?.reset?.()
     this.cameraController?.setWorld?.(this.world)
@@ -539,6 +590,66 @@ export class Game {
           this.weaponLoadError = error
         })
     }
+  }
+
+  /**
+   * Give the starting weapons of the run. Difficulty selection does not exist
+   * yet (progression task): the legacy normal loadout is used (`pistol` only,
+   * `startAmmo` 1.0). Mods are owned by the player and applied to the weapon
+   * instances and formulas by the combat layer.
+   */
+  #giveStartingWeapons() {
+    const difficulty = DIFFICULTIES.normal
+    const weaponry = this.player.weaponry
+    for (const id of difficulty.start) {
+      weaponry.pushStartingWeapon(
+        this.weaponRegistry.createInstance(id, {
+          rarityIdx: 0,
+          ammoFactor: difficulty.startAmmo,
+          mods: this.player.mods,
+        }),
+      )
+    }
+  }
+
+  /**
+   * Build the run-scoped combat stack. Order matters: the explosion, status
+   * and projectile systems are created first so the combat system can route
+   * every payload to its owner, and the projectile system resolves impacts
+   * through the combat system.
+   */
+  #createCombatSystems() {
+    const events = this.events
+    this.explosionSystem = new ExplosionSystem({
+      events,
+      world: this.world,
+      getEnemies: () => EMPTY_ENEMIES,
+      getPlayer: () => this.player,
+      damageCollider: null,
+    })
+    this.statusEffectSystem = new StatusEffectSystem({
+      capabilities: this.weaponRegistry.capabilities,
+      events,
+    })
+    this.projectileSystem = new ProjectileSystem({
+      events,
+      world: this.world,
+      getEnemyViews: () => this.combatSystem?.collectEnemyViews() ?? [],
+      onImpact: (projectile, record) =>
+        this.combatSystem?.handleProjectileImpact(projectile, record),
+    })
+    this.combatSystem = new CombatSystem({
+      player: this.player,
+      input: this.input,
+      world: this.world,
+      registry: this.weaponRegistry,
+      events,
+      explosions: this.explosionSystem,
+      projectiles: this.projectileSystem,
+      statuses: this.statusEffectSystem,
+      getEnemies: () => EMPTY_ENEMIES,
+      random: () => this.rng.next(),
+    })
   }
 
   #showWorld() {
@@ -687,6 +798,15 @@ export class Game {
   }
 
   #teardownRun() {
+    this.combatSystem?.dispose?.()
+    this.combatSystem = null
+    this.projectileSystem?.dispose?.()
+    this.projectileSystem = null
+    this.explosionSystem?.dispose?.()
+    this.explosionSystem = null
+    this.statusEffectSystem?.dispose?.()
+    this.statusEffectSystem = null
+    this.rng = null
     this.lightsView?.dispose()
     this.lightsView = null
     this.destructionView?.dispose()
@@ -778,6 +898,7 @@ function createRenderingStack({
       cameraManager: false,
       assetManager: false,
       modelFactory: false,
+      weaponRegistry: false,
     },
   }
   if (!canvas) return stack
