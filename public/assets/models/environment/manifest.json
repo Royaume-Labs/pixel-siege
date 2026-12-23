@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1406,
+  "completed": 1410,
   "categories": [
     {
       "code": "01",
@@ -127,7 +127,7 @@
       "code": "18",
       "name": "WATER & COASTAL OBJECTS",
       "directory": "18-water-coastal",
-      "done": 1,
+      "done": 5,
       "total": 25
     },
     {
@@ -17088,7 +17088,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Docks and piers",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/wooden-dock-corner.glb",
       "source": "18-water-coastal/sources/wooden-dock-corner.bbmodel",
       "preview": "previews/18-water-coastal/wooden-dock-corner.png",
@@ -17100,7 +17100,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Docks and piers",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/concrete-pier-segment.glb",
       "source": "18-water-coastal/sources/concrete-pier-segment.bbmodel",
       "preview": "previews/18-water-coastal/concrete-pier-segment.png",
@@ -17112,7 +17112,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Docks and piers",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/concrete-pier-corner.glb",
       "source": "18-water-coastal/sources/concrete-pier-corner.bbmodel",
       "preview": "previews/18-water-coastal/concrete-pier-corner.png",
@@ -17124,7 +17124,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Docks and piers",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/jetty-segment.glb",
       "source": "18-water-coastal/sources/jetty-segment.bbmodel",
       "preview": "previews/18-water-coastal/jetty-segment.png",

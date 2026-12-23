@@ -54,7 +54,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 15. MILITARY PROPS                              | 125  | 125   | 100.0%   |
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
-| 18. WATER & COASTAL OBJECTS                     | 1    | 25    | 4.0%     |
+| 18. WATER & COASTAL OBJECTS                     | 5    | 25    | 20.0%    |
 | 21. MILITARY BASE & COMPOUND                    | 0    | 84    | 0.0%     |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
@@ -1755,10 +1755,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Docks and piers
 
 - [x] Wooden dock segment — `18-water-coastal/wooden-dock-segment.glb` — Straight timber pier deck segment
-- [ ] Wooden dock corner — `18-water-coastal/wooden-dock-corner.glb` — Corner module for timber docks
-- [ ] Concrete pier segment — `18-water-coastal/concrete-pier-segment.glb` — Concrete quay deck segment
-- [ ] Concrete pier corner — `18-water-coastal/concrete-pier-corner.glb` — Corner module for concrete piers
-- [ ] Jetty segment — `18-water-coastal/jetty-segment.glb` — Narrow jetty walkway segment
+- [x] Wooden dock corner — `18-water-coastal/wooden-dock-corner.glb` — Corner module for timber docks
+- [x] Concrete pier segment — `18-water-coastal/concrete-pier-segment.glb` — Concrete quay deck segment
+- [x] Concrete pier corner — `18-water-coastal/concrete-pier-corner.glb` — Corner module for concrete piers
+- [x] Jetty segment — `18-water-coastal/jetty-segment.glb` — Narrow jetty walkway segment
 - [ ] Boat ramp — `18-water-coastal/boat-ramp.glb` — Sloped concrete boat launch
 - [ ] Wooden pontoon — `18-water-coastal/wooden-pontoon.glb` — Floating timber pontoon section
 - [ ] Floating platform — `18-water-coastal/floating-platform.glb` — Floating work platform with railing
