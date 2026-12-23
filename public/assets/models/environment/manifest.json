@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1118,
+  "completed": 1122,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 52,
+      "done": 56,
       "total": 135
     },
     {
@@ -13632,7 +13632,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/grinder-bench.glb",
       "source": "14-industrial-equipment/sources/grinder-bench.bbmodel",
       "preview": "previews/14-industrial-equipment/grinder-bench.png",
@@ -13644,7 +13644,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/industrial-sewing-machine.glb",
       "source": "14-industrial-equipment/sources/industrial-sewing-machine.bbmodel",
       "preview": "previews/14-industrial-equipment/industrial-sewing-machine.png",
@@ -13656,7 +13656,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/forging-hammer.glb",
       "source": "14-industrial-equipment/sources/forging-hammer.bbmodel",
       "preview": "previews/14-industrial-equipment/forging-hammer.png",
@@ -13668,7 +13668,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/anvil.glb",
       "source": "14-industrial-equipment/sources/anvil.bbmodel",
       "preview": "previews/14-industrial-equipment/anvil.png",
