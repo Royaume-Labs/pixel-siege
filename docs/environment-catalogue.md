@@ -57,7 +57,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
-| 23. HOSPITAL & MEDICAL                          | 74   | 80    | 92.5%    |
+| 23. HOSPITAL & MEDICAL                          | 78   | 80    | 97.5%    |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
@@ -2097,13 +2097,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Nursing home room shell — `23-hospital-medical/nursing-home-room-shell.glb` — care room
 - [x] Nursing home lounge shell — `23-hospital-medical/nursing-home-lounge-shell.glb` — common room
-- [ ] Wheelchair ramp indoor — `23-hospital-medical/wheelchair-ramp-indoor.glb` — accessibility ramp
+- [x] Wheelchair ramp indoor — `23-hospital-medical/wheelchair-ramp-indoor.glb` — accessibility ramp
 
 ### Funeral services
 
-- [ ] Funeral home building — `23-hospital-medical/funeral-home-building.glb` — funeral home
-- [ ] Funeral chapel shell — `23-hospital-medical/funeral-chapel-shell.glb` — ceremony room
-- [ ] Casket — `23-hospital-medical/casket.glb` — coffin on stand
+- [x] Funeral home building — `23-hospital-medical/funeral-home-building.glb` — funeral home
+- [x] Funeral chapel shell — `23-hospital-medical/funeral-chapel-shell.glb` — ceremony room
+- [x] Casket — `23-hospital-medical/casket.glb` — coffin on stand
 - [ ] Urn display — `23-hospital-medical/urn-display.glb` — ash urn shelf
 - [ ] Crematorium building — `23-hospital-medical/crematorium-building.glb` — crematorium
 
