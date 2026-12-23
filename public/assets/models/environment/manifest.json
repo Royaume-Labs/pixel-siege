@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1618,
+  "completed": 1622,
   "categories": [
     {
       "code": "01",
@@ -148,7 +148,7 @@
       "code": "23",
       "name": "HOSPITAL & MEDICAL",
       "directory": "23-hospital-medical",
-      "done": 22,
+      "done": 26,
       "total": 80
     },
     {
@@ -19632,7 +19632,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Nurse station and supplies",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-waste-cart.glb",
       "source": "23-hospital-medical/sources/hospital-waste-cart.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-waste-cart.png",
@@ -19644,7 +19644,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Operating theatre",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-operating-table.glb",
       "source": "23-hospital-medical/sources/hospital-operating-table.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-operating-table.png",
@@ -19656,7 +19656,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Operating theatre",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-surgical-lamp.glb",
       "source": "23-hospital-medical/sources/hospital-surgical-lamp.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-surgical-lamp.png",
@@ -19668,7 +19668,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Operating theatre",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-anesthesia-machine.glb",
       "source": "23-hospital-medical/sources/hospital-anesthesia-machine.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-anesthesia-machine.png",
