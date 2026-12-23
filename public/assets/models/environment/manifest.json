@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2090,
+  "completed": 2094,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 2,
+      "done": 6,
       "total": 125
     },
     {
@@ -25344,7 +25344,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport terminal",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-check-in-kiosk.glb",
       "source": "28-transport-hubs/sources/airport-check-in-kiosk.bbmodel",
       "preview": "previews/28-transport-hubs/airport-check-in-kiosk.png",
@@ -25356,7 +25356,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport terminal",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-baggage-carousel.glb",
       "source": "28-transport-hubs/sources/airport-baggage-carousel.bbmodel",
       "preview": "previews/28-transport-hubs/airport-baggage-carousel.png",
@@ -25368,7 +25368,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport terminal",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-security-lane.glb",
       "source": "28-transport-hubs/sources/airport-security-lane.bbmodel",
       "preview": "previews/28-transport-hubs/airport-security-lane.png",
@@ -25380,7 +25380,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport terminal",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-body-scanner.glb",
       "source": "28-transport-hubs/sources/airport-body-scanner.bbmodel",
       "preview": "previews/28-transport-hubs/airport-body-scanner.png",
