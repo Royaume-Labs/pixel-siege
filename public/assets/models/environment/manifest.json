@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2582,
+  "completed": 2586,
   "categories": [
     {
       "code": "01",
@@ -218,7 +218,7 @@
       "code": "33",
       "name": "UNDERGROUND, SEWERS & CAVES",
       "directory": "33-underground-sewers-caves",
-      "done": 35,
+      "done": 39,
       "total": 57
     },
     {
@@ -31248,7 +31248,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Mine surface",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/mine-entrance-gate.glb",
       "source": "33-underground-sewers-caves/sources/mine-entrance-gate.bbmodel",
       "preview": "previews/33-underground-sewers-caves/mine-entrance-gate.png",
@@ -31260,7 +31260,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Mine surface",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/mine-office.glb",
       "source": "33-underground-sewers-caves/sources/mine-office.bbmodel",
       "preview": "previews/33-underground-sewers-caves/mine-office.png",
@@ -31272,7 +31272,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Caves",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/cave-tunnel-segment.glb",
       "source": "33-underground-sewers-caves/sources/cave-tunnel-segment.bbmodel",
       "preview": "previews/33-underground-sewers-caves/cave-tunnel-segment.png",
@@ -31284,7 +31284,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Caves",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/cave-chamber.glb",
       "source": "33-underground-sewers-caves/sources/cave-chamber.bbmodel",
       "preview": "previews/33-underground-sewers-caves/cave-chamber.png",

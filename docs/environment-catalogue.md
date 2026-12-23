@@ -67,7 +67,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
-| 33. UNDERGROUND, SEWERS & CAVES                 | 35   | 57    | 61.4%    |
+| 33. UNDERGROUND, SEWERS & CAVES                 | 39   | 57    | 68.4%    |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
@@ -3570,13 +3570,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Mine surface
 
-- [ ] Mine entrance gate — `33-underground-sewers-caves/mine-entrance-gate.glb` — wooden portal gate at a mine entrance
-- [ ] Mine office — `33-underground-sewers-caves/mine-office.glb` — small site office at a mine entrance
+- [x] Mine entrance gate — `33-underground-sewers-caves/mine-entrance-gate.glb` — wooden portal gate at a mine entrance
+- [x] Mine office — `33-underground-sewers-caves/mine-office.glb` — small site office at a mine entrance
 
 ### Caves
 
-- [ ] Cave tunnel segment — `33-underground-sewers-caves/cave-tunnel-segment.glb` — natural cave passage tile for cavern maps
-- [ ] Cave chamber — `33-underground-sewers-caves/cave-chamber.glb` — open cavern room linking cave passages
+- [x] Cave tunnel segment — `33-underground-sewers-caves/cave-tunnel-segment.glb` — natural cave passage tile for cavern maps
+- [x] Cave chamber — `33-underground-sewers-caves/cave-chamber.glb` — open cavern room linking cave passages
 - [ ] Cave pool — `33-underground-sewers-caves/cave-pool.glb` — shallow underground pool on a cave floor
 - [ ] Cave stalagmite cluster — `33-underground-sewers-caves/cave-stalagmite-cluster.glb` — group of stalagmites rising from a cave floor
 - [ ] Cave stalactite cluster — `33-underground-sewers-caves/cave-stalactite-cluster.glb` — group of stalactites hanging from a cave ceiling
