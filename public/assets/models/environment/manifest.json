@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2458,
+  "completed": 2462,
   "categories": [
     {
       "code": "01",
@@ -204,14 +204,14 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 108,
+      "done": 110,
       "total": 110
     },
     {
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 0,
+      "done": 2,
       "total": 87
     },
     {
@@ -29760,7 +29760,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Forest and mountain posts",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/forest-fire-break.glb",
       "source": "31-parks-playgrounds-sports/sources/forest-fire-break.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/forest-fire-break.png",
@@ -29772,7 +29772,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Signage",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/wooden-sign-arrow.glb",
       "source": "31-parks-playgrounds-sports/sources/wooden-sign-arrow.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/wooden-sign-arrow.png",
@@ -29784,7 +29784,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Power plants",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/coal-power-plant.glb",
       "source": "32-energy-utilities-telecom/sources/coal-power-plant.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/coal-power-plant.png",
@@ -29796,7 +29796,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Power plants",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/gas-power-plant.glb",
       "source": "32-energy-utilities-telecom/sources/gas-power-plant.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/gas-power-plant.png",
