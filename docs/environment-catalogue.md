@@ -71,7 +71,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 92   | 92    | 100.0%   |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 37   | 37    | 100.0%   |
-| 37. CRIME SCENES & FORENSICS                    | 13   | 26    | 50.0%    |
+| 37. CRIME SCENES & FORENSICS                    | 17   | 26    | 65.4%    |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
 
 ## Production notes
@@ -3962,13 +3962,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Blood pool decal — `37-crime-scenes-forensics/blood-pool-decal.glb` — dark pool of blood on the ground
 - [x] Blood splatter decal — `37-crime-scenes-forensics/blood-splatter-decal.glb` — splatter for walls and vehicle panels
 - [x] Blood drag trail — `37-crime-scenes-forensics/blood-drag-trail.glb` — smeared trail leading away from a scene
-- [ ] Bullet casing scatter — `37-crime-scenes-forensics/bullet-casing-scatter.glb` — spent casings around a shooting
-- [ ] Bullet hole decal cluster — `37-crime-scenes-forensics/bullet-hole-decal-cluster.glb` — bullet impacts for walls and doors
+- [x] Bullet casing scatter — `37-crime-scenes-forensics/bullet-casing-scatter.glb` — spent casings around a shooting
+- [x] Bullet hole decal cluster — `37-crime-scenes-forensics/bullet-hole-decal-cluster.glb` — bullet impacts for walls and doors
 
 ### Forensic equipment
 
-- [ ] Police tape line — `37-crime-scenes-forensics/police-tape-line.glb` — stretched cordon tape on posts
-- [ ] Forensic evidence markers — `37-crime-scenes-forensics/forensic-evidence-markers.glb` — numbered markers placed beside clues
+- [x] Police tape line — `37-crime-scenes-forensics/police-tape-line.glb` — stretched cordon tape on posts
+- [x] Forensic evidence markers — `37-crime-scenes-forensics/forensic-evidence-markers.glb` — numbered markers placed beside clues
 - [ ] Forensic tent — `37-crime-scenes-forensics/forensic-tent.glb` — white tent shielding a victim
 - [ ] Forensic privacy screen — `37-crime-scenes-forensics/forensic-privacy-screen.glb` — folding screen hiding a scene from view
 - [ ] Forensic field case — `37-crime-scenes-forensics/forensic-field-case.glb` — open kit with swabs and bags
