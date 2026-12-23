@@ -68,7 +68,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 34   | 112   | 30.4%    |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 38   | 112   | 33.9%    |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3655,10 +3655,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Rooftops and balconies
 
 - [x] Rooftop water tank — `34-urban-life-gta-style-locations/rooftop-water-tank.glb` — wooden water tank on a rooftop tower frame
-- [ ] Rooftop AC unit — `34-urban-life-gta-style-locations/rooftop-ac-unit.glb` — rooftop air conditioning box for commercial roofs
-- [ ] Rooftop antenna cluster — `34-urban-life-gta-style-locations/rooftop-antenna-cluster.glb` — group of TV aerials on a residential rooftop
-- [ ] Rooftop garden — `34-urban-life-gta-style-locations/rooftop-garden.glb` — planted roof garden for urban rooftop scenes
-- [ ] Rooftop access door — `34-urban-life-gta-style-locations/rooftop-access-door.glb` — roof access door and hatch for building tops
+- [x] Rooftop AC unit — `34-urban-life-gta-style-locations/rooftop-ac-unit.glb` — rooftop air conditioning box for commercial roofs
+- [x] Rooftop antenna cluster — `34-urban-life-gta-style-locations/rooftop-antenna-cluster.glb` — group of TV aerials on a residential rooftop
+- [x] Rooftop garden — `34-urban-life-gta-style-locations/rooftop-garden.glb` — planted roof garden for urban rooftop scenes
+- [x] Rooftop access door — `34-urban-life-gta-style-locations/rooftop-access-door.glb` — roof access door and hatch for building tops
 - [ ] Rooftop billboard frame — `34-urban-life-gta-style-locations/rooftop-billboard-frame.glb` — steel frame holding a rooftop billboard
 - [ ] Balcony railing — `34-urban-life-gta-style-locations/balcony-railing.glb` — iron balcony railing for apartment facades
 - [ ] Balcony table — `34-urban-life-gta-style-locations/balcony-table.glb` — small balcony table for apartment exteriors

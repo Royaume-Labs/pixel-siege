@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2638,
+  "completed": 2642,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 34,
+      "done": 38,
       "total": 112
     },
     {
@@ -31920,7 +31920,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Rooftops and balconies",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/rooftop-ac-unit.glb",
       "source": "34-urban-life-gta-style-locations/sources/rooftop-ac-unit.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/rooftop-ac-unit.png",
@@ -31932,7 +31932,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Rooftops and balconies",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/rooftop-antenna-cluster.glb",
       "source": "34-urban-life-gta-style-locations/sources/rooftop-antenna-cluster.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/rooftop-antenna-cluster.png",
@@ -31944,7 +31944,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Rooftops and balconies",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/rooftop-garden.glb",
       "source": "34-urban-life-gta-style-locations/sources/rooftop-garden.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/rooftop-garden.png",
@@ -31956,7 +31956,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Rooftops and balconies",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/rooftop-access-door.glb",
       "source": "34-urban-life-gta-style-locations/sources/rooftop-access-door.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/rooftop-access-door.png",
