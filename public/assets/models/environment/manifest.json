@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1102,
+  "completed": 1106,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 36,
+      "done": 40,
       "total": 135
     },
     {
@@ -13440,7 +13440,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Production and handling",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/welding-station.glb",
       "source": "14-industrial-equipment/sources/welding-station.bbmodel",
       "preview": "previews/14-industrial-equipment/welding-station.png",
@@ -13452,7 +13452,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Production and handling",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/lathe-machine.glb",
       "source": "14-industrial-equipment/sources/lathe-machine.bbmodel",
       "preview": "previews/14-industrial-equipment/lathe-machine.png",
@@ -13464,7 +13464,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Production and handling",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/milling-machine.glb",
       "source": "14-industrial-equipment/sources/milling-machine.bbmodel",
       "preview": "previews/14-industrial-equipment/milling-machine.png",
@@ -13476,7 +13476,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Production and handling",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/press-machine.glb",
       "source": "14-industrial-equipment/sources/press-machine.bbmodel",
       "preview": "previews/14-industrial-equipment/press-machine.png",
