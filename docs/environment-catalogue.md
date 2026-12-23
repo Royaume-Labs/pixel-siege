@@ -62,7 +62,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
-| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 42   | 125   | 33.6%    |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 46   | 125   | 36.8%    |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
@@ -2784,13 +2784,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Port reefer container — `28-transport-hubs/port-reefer-container.glb` — cold container
 - [x] Port tank container — `28-transport-hubs/port-tank-container.glb` — liquid container
 - [x] Port bulk loader — `28-transport-hubs/port-bulk-loader.glb` — grain loader
-- [ ] Port conveyor bridge — `28-transport-hubs/port-conveyor-bridge.glb` — raised belt
+- [x] Port conveyor bridge — `28-transport-hubs/port-conveyor-bridge.glb` — raised belt
 
 ### Port buildings
 
-- [ ] Port warehouse large — `28-transport-hubs/port-warehouse-large.glb` — cargo shed
-- [ ] Port customs office — `28-transport-hubs/port-customs-office.glb` — harbour office
-- [ ] Port tug berth — `28-transport-hubs/port-tug-berth.glb` — pier
+- [x] Port warehouse large — `28-transport-hubs/port-warehouse-large.glb` — cargo shed
+- [x] Port customs office — `28-transport-hubs/port-customs-office.glb` — harbour office
+- [x] Port tug berth — `28-transport-hubs/port-tug-berth.glb` — pier
 - [ ] Port pilot house — `28-transport-hubs/port-pilot-house.glb` — office tower
 
 ### Port berths

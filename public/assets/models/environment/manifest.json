@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2130,
+  "completed": 2134,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 42,
+      "done": 46,
       "total": 125
     },
     {
@@ -25824,7 +25824,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port container terminal",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-conveyor-bridge.glb",
       "source": "28-transport-hubs/sources/port-conveyor-bridge.bbmodel",
       "preview": "previews/28-transport-hubs/port-conveyor-bridge.png",
@@ -25836,7 +25836,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port buildings",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-warehouse-large.glb",
       "source": "28-transport-hubs/sources/port-warehouse-large.bbmodel",
       "preview": "previews/28-transport-hubs/port-warehouse-large.png",
@@ -25848,7 +25848,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port buildings",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-customs-office.glb",
       "source": "28-transport-hubs/sources/port-customs-office.bbmodel",
       "preview": "previews/28-transport-hubs/port-customs-office.png",
@@ -25860,7 +25860,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port buildings",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-tug-berth.glb",
       "source": "28-transport-hubs/sources/port-tug-berth.bbmodel",
       "preview": "previews/28-transport-hubs/port-tug-berth.png",
