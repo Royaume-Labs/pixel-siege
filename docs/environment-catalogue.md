@@ -64,7 +64,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
-| 30. FARM & AGRICULTURE                          | 57   | 81    | 70.4%    |
+| 30. FARM & AGRICULTURE                          | 61   | 81    | 75.3%    |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
@@ -3134,13 +3134,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Fencing and gates
 
-- [ ] Farm fence post — `30-farm-agriculture/farm-fence-post.glb` — post
-- [ ] Farm wooden gate — `30-farm-agriculture/farm-wooden-gate.glb` — field gate
-- [ ] Farm gate latch — `30-farm-agriculture/farm-gate-latch.glb` — gate hardware
+- [x] Farm fence post — `30-farm-agriculture/farm-fence-post.glb` — post
+- [x] Farm wooden gate — `30-farm-agriculture/farm-wooden-gate.glb` — field gate
+- [x] Farm gate latch — `30-farm-agriculture/farm-gate-latch.glb` — gate hardware
 
 ### Livestock handling and riding
 
-- [ ] Farm cattle crush — `30-farm-agriculture/farm-cattle-crush.glb` — squeeze chute
+- [x] Farm cattle crush — `30-farm-agriculture/farm-cattle-crush.glb` — squeeze chute
 - [ ] Farm cattle ramp — `30-farm-agriculture/farm-cattle-ramp.glb` — loading ramp
 - [ ] Farm paddock fence — `30-farm-agriculture/farm-paddock-fence.glb` — horse fence
 - [ ] Farm riding arena — `30-farm-agriculture/farm-riding-arena.glb` — arena
