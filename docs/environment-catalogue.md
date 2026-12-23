@@ -65,7 +65,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
-| 31. PARKS, PLAYGROUNDS & SPORTS                 | 4    | 110   | 3.6%     |
+| 31. PARKS, PLAYGROUNDS & SPORTS                 | 8    | 110   | 7.3%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
@@ -3188,10 +3188,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Playground slide — `31-parks-playgrounds-sports/playground-slide.glb` — slide
 - [x] Playground seesaw — `31-parks-playgrounds-sports/playground-seesaw.glb` — see-saw
 - [x] Playground climbing frame — `31-parks-playgrounds-sports/playground-climbing-frame.glb` — frame
-- [ ] Playground sandbox — `31-parks-playgrounds-sports/playground-sandbox.glb` — sand pit
-- [ ] Playground spring rider — `31-parks-playgrounds-sports/playground-spring-rider.glb` — spring toy
-- [ ] Playground merry-go-round — `31-parks-playgrounds-sports/playground-merry-go-round.glb` — spinning disc
-- [ ] Playground tunnel — `31-parks-playgrounds-sports/playground-tunnel.glb` — tube
+- [x] Playground sandbox — `31-parks-playgrounds-sports/playground-sandbox.glb` — sand pit
+- [x] Playground spring rider — `31-parks-playgrounds-sports/playground-spring-rider.glb` — spring toy
+- [x] Playground merry-go-round — `31-parks-playgrounds-sports/playground-merry-go-round.glb` — spinning disc
+- [x] Playground tunnel — `31-parks-playgrounds-sports/playground-tunnel.glb` — tube
 
 ### Playground surfaces and fixtures
 
