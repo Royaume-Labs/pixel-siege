@@ -69,10 +69,16 @@ export class PlayerMovementSystem {
     this.#handleDash(player)
     this.#handleJump(player)
     this.#tickTimers(player, dt)
-    this.#moveHorizontal(player, dt)
+    const { x, z } = player.position
+    const step = this.#moveHorizontal(player, dt)
 
     const support = this.physics.resolveHorizontal(player)
     this.physics.updateVertical(player, dt, support)
+    this.#updateSprint(
+      player,
+      dt,
+      Math.hypot(player.position.x - x, player.position.z - z) > step / 2,
+    )
   }
 
   /**
@@ -149,6 +155,46 @@ export class PlayerMovementSystem {
     this.physics.jump(player)
   }
 
+  // A blocked player is not running: the run-up starts over.
+  #updateSprint(player, dt, advanced) {
+    const movement = player.movement
+    movement.sprintTime =
+      movement.sprinting && advanced ? movement.sprintTime + dt : 0
+
+    const breach = movement.breach
+    if (!breach) return
+    const config = movement.config
+    breach.time += dt
+    if (breach.door.alive && breach.time >= config.breachImpactTime) {
+      breach.door.deactivate()
+      this.events.emit(PLAYER_EVENTS.DOOR_BREACHED, {
+        player,
+        door: breach.door,
+        direction: { x: breach.x, z: breach.z },
+      })
+    }
+    if (breach.time >= config.breachDuration) movement.breach = null
+  }
+
+  // Start the charge early enough for the shoulder to land on the door.
+  #lookForDoor(player, x, z, speed) {
+    const movement = player.movement
+    const config = movement.config
+    if (movement.breach || movement.sprintTime < config.sprintRunUp) return
+    const { position } = player
+    const hit = this.physics.world.rayWorld?.(
+      position.x,
+      position.y + 1,
+      position.z,
+      x,
+      0,
+      z,
+      player.radius + speed * config.breachImpactTime,
+    )
+    if (hit?.col?.kind !== 'door') return
+    movement.breach = { door: hit.col, time: 0, x, z }
+  }
+
   #tickTimers(player, dt) {
     player.invuln = Math.max(0, player.invuln - dt)
     player.hurtT = Math.max(0, player.hurtT - dt)
@@ -179,12 +225,28 @@ export class PlayerMovementSystem {
       wz = -nmx * sy - nmz * cy
     }
 
+    movement.sprinting =
+      mz > 0 &&
+      movement.onGround &&
+      this.input.isDown(INPUT_ACTIONS.DASH) &&
+      !this.input.isDown(INPUT_ACTIONS.AIM)
+
     // Legacy quirk: while dashing the speed multiplier is bypassed
     // (`6.4 * (P.dashT > 0 ? 1 : moveMul())`).
     const baseSpeed =
       config.baseSpeed * (movement.dashT > 0 ? 1 : movement.speedMultiplier)
-    let vx = wx * baseSpeed
-    let vz = wz * baseSpeed
+    const sprintSpeed = baseSpeed * config.sprintMultiplier
+    const speed = movement.sprinting ? sprintSpeed : baseSpeed
+    let vx = wx * speed
+    let vz = wz * speed
+    if (movement.sprinting) this.#lookForDoor(player, wx, wz, speed)
+    // The charge is committed until the shoulder lands.
+    const charge = movement.breach?.door.alive ? movement.breach : null
+    if (charge) {
+      movement.sprinting = true
+      vx = charge.x * sprintSpeed
+      vz = charge.z * sprintSpeed
+    }
     if (!movement.onGround) {
       vx *= config.airMoveFactor
       vz *= config.airMoveFactor
@@ -207,7 +269,7 @@ export class PlayerMovementSystem {
 
     movement.moving = moving
     if (moving && movement.onGround) {
-      movement.walkPhase += dt * baseSpeed * config.walkPhaseRate
+      movement.walkPhase += dt * speed * config.walkPhaseRate
     } else {
       movement.walkPhase = lerp(
         movement.walkPhase,
@@ -216,6 +278,7 @@ export class PlayerMovementSystem {
       )
     }
     movement.bobT +=
-      dt * (moving ? baseSpeed * config.walkPhaseRate : config.idleBobRate)
+      dt * (moving ? speed * config.walkPhaseRate : config.idleBobRate)
+    return Math.hypot(vx, vz) * dt
   }
 }

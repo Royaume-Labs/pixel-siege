@@ -4,7 +4,7 @@ const CONTROLS = [
   ['Clic gauche', 'Tirer'],
   ['Espace', 'Sauter'],
   ['Espace ×2', 'Super saut'],
-  ['Maj', 'Boost'],
+  ['Maj', 'Boost, maintenir pour sprinter'],
   ['1-9 / Molette', 'Changer d’arme'],
   ['R', 'Recharger'],
   ['E', 'Bouclier'],

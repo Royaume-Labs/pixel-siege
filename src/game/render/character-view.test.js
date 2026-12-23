@@ -173,6 +173,20 @@ describe('PlayerCharacterView', () => {
     )
   })
 
+  it('plays the sprint and the door charge clips', async () => {
+    const player = createPlayer()
+    const { view } = await createView(player)
+    player.yaw = 0
+    player.movement.moving = true
+    player.movement.sprinting = true
+    const velocity = { x: 0, z: -1 }
+    expect(selectCharacterClip(player, velocity).name).toBe('anim-sprint')
+    player.movement.breach = { time: 0 }
+    const breach = selectCharacterClip(player, velocity)
+    expect(breach).toEqual({ name: 'anim-door-breach', loop: false })
+    expect(view.thirdPerson.hasClip(breach.name)).toBe(true)
+  })
+
   it('picks a third-person clip that exists for every player state', async () => {
     const player = createPlayer()
     const { view } = await createView(player)
