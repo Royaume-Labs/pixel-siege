@@ -62,7 +62,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
-| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 86   | 125   | 68.8%    |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 90   | 125   | 72.0%    |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
@@ -2858,13 +2858,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Train depot shed — `28-transport-hubs/train-depot-shed.glb` — maintenance shed
 - [x] Train depot pit — `28-transport-hubs/train-depot-pit.glb` — inspection pit
-- [ ] Train depot crane — `28-transport-hubs/train-depot-crane.glb` — lifting crane
-- [ ] Train depot wash — `28-transport-hubs/train-depot-wash.glb` — wash plant
-- [ ] Train depot fuel point — `28-transport-hubs/train-depot-fuel-point.glb` — fuelling stand
+- [x] Train depot crane — `28-transport-hubs/train-depot-crane.glb` — lifting crane
+- [x] Train depot wash — `28-transport-hubs/train-depot-wash.glb` — wash plant
+- [x] Train depot fuel point — `28-transport-hubs/train-depot-fuel-point.glb` — fuelling stand
 
 ### Metro entrance and gates
 
-- [ ] Metro entrance glass — `28-transport-hubs/metro-entrance-glass.glb` — modern entrance
+- [x] Metro entrance glass — `28-transport-hubs/metro-entrance-glass.glb` — modern entrance
 - [ ] Metro ticket gate — `28-transport-hubs/metro-ticket-gate.glb` — barrier row
 
 ### Metro platform

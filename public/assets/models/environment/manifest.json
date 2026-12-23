@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2174,
+  "completed": 2178,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 86,
+      "done": 90,
       "total": 125
     },
     {
@@ -26352,7 +26352,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Train depot",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/train-depot-crane.glb",
       "source": "28-transport-hubs/sources/train-depot-crane.bbmodel",
       "preview": "previews/28-transport-hubs/train-depot-crane.png",
@@ -26364,7 +26364,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Train depot",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/train-depot-wash.glb",
       "source": "28-transport-hubs/sources/train-depot-wash.bbmodel",
       "preview": "previews/28-transport-hubs/train-depot-wash.png",
@@ -26376,7 +26376,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Train depot",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/train-depot-fuel-point.glb",
       "source": "28-transport-hubs/sources/train-depot-fuel-point.bbmodel",
       "preview": "previews/28-transport-hubs/train-depot-fuel-point.png",
@@ -26388,7 +26388,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Metro entrance and gates",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/metro-entrance-glass.glb",
       "source": "28-transport-hubs/sources/metro-entrance-glass.bbmodel",
       "preview": "previews/28-transport-hubs/metro-entrance-glass.png",
