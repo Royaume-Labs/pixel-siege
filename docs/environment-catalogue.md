@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 61   | 125   | 48.8%    |
+| 15. MILITARY PROPS                              | 65   | 125   | 52.0%    |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1581,10 +1581,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Radio operator desk — `15-military-props/radio-operator-desk.glb` — radio table
 - [x] Situation map table — `15-military-props/situation-map-table.glb` — map with markers
 - [x] Command console — `15-military-props/command-console.glb` — command post desk
-- [ ] Briefing podium — `15-military-props/briefing-podium.glb` — lectern and screen
-- [ ] Projector screen — `15-military-props/projector-screen.glb` — roll-down screen
-- [ ] Whiteboard map — `15-military-props/whiteboard-map.glb` — map board
-- [ ] Training dummy target — `15-military-props/training-dummy-target.glb` — stationary practice target
+- [x] Briefing podium — `15-military-props/briefing-podium.glb` — lectern and screen
+- [x] Projector screen — `15-military-props/projector-screen.glb` — roll-down screen
+- [x] Whiteboard map — `15-military-props/whiteboard-map.glb` — map board
+- [x] Training dummy target — `15-military-props/training-dummy-target.glb` — stationary practice target
 - [ ] Obstacle course wall — `15-military-props/obstacle-course-wall.glb` — climbing wall
 - [ ] Obstacle net — `15-military-props/obstacle-net.glb` — cargo climbing net
 - [ ] Obstacle log — `15-military-props/obstacle-log.glb` — balance log
