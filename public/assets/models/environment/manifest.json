@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2334,
+  "completed": 2338,
   "categories": [
     {
       "code": "01",
@@ -197,7 +197,7 @@
       "code": "30",
       "name": "FARM & AGRICULTURE",
       "directory": "30-farm-agriculture",
-      "done": 65,
+      "done": 69,
       "total": 81
     },
     {
@@ -28272,7 +28272,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Hay maze and autumn display",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-hay-maze.glb",
       "source": "30-farm-agriculture/sources/farm-hay-maze.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-hay-maze.png",
@@ -28284,7 +28284,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Hay maze and autumn display",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-pumpkin-stack.glb",
       "source": "30-farm-agriculture/sources/farm-pumpkin-stack.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-pumpkin-stack.png",
@@ -28296,7 +28296,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Field crops",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-corn-field-tile.glb",
       "source": "30-farm-agriculture/sources/farm-corn-field-tile.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-corn-field-tile.png",
@@ -28308,7 +28308,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Field crops",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-wheat-field-tile.glb",
       "source": "30-farm-agriculture/sources/farm-wheat-field-tile.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-wheat-field-tile.png",
