@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2698,
+  "completed": 2702,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 94,
+      "done": 98,
       "total": 112
     },
     {
@@ -32640,7 +32640,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Boardwalk and beach",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/beach-lifeguard-station.glb",
       "source": "34-urban-life-gta-style-locations/sources/beach-lifeguard-station.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/beach-lifeguard-station.png",
@@ -32652,7 +32652,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Boardwalk and beach",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/beach-flag.glb",
       "source": "34-urban-life-gta-style-locations/sources/beach-flag.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/beach-flag.png",
@@ -32664,7 +32664,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Boardwalk and beach",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/surf-board-rack.glb",
       "source": "34-urban-life-gta-style-locations/sources/surf-board-rack.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/surf-board-rack.png",
@@ -32676,7 +32676,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Boardwalk and beach",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/surfboard.glb",
       "source": "34-urban-life-gta-style-locations/sources/surfboard.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/surfboard.png",

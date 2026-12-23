@@ -68,7 +68,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 94   | 112   | 83.9%    |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 98   | 112   | 87.5%    |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3730,10 +3730,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Beach hut — `34-urban-life-gta-style-locations/beach-hut.glb` — small wooden beach hut for sandy beach scenes
 - [x] Beach shower — `34-urban-life-gta-style-locations/beach-shower.glb` — outdoor beach shower post for shower stations
 - [x] Beach volleyball net — `34-urban-life-gta-style-locations/beach-volleyball-net.glb` — volleyball net on sand for beach sports
-- [ ] Beach lifeguard station — `34-urban-life-gta-style-locations/beach-lifeguard-station.glb` — lifeguard tower on a beach
-- [ ] Beach flag — `34-urban-life-gta-style-locations/beach-flag.glb` — warning flag on a pole for beach safety zones
-- [ ] Surf board rack — `34-urban-life-gta-style-locations/surf-board-rack.glb` — rack holding surfboards on a beach or pier
-- [ ] Surfboard — `34-urban-life-gta-style-locations/surfboard.glb` — single surfboard prop for beach scenes
+- [x] Beach lifeguard station — `34-urban-life-gta-style-locations/beach-lifeguard-station.glb` — lifeguard tower on a beach
+- [x] Beach flag — `34-urban-life-gta-style-locations/beach-flag.glb` — warning flag on a pole for beach safety zones
+- [x] Surf board rack — `34-urban-life-gta-style-locations/surf-board-rack.glb` — rack holding surfboards on a beach or pier
+- [x] Surfboard — `34-urban-life-gta-style-locations/surfboard.glb` — single surfboard prop for beach scenes
 - [ ] Beach chair — `34-urban-life-gta-style-locations/beach-chair.glb` — folding beach chair for sunbathing spots
 - [ ] Beach cooler — `34-urban-life-gta-style-locations/beach-cooler.glb` — cool box for beach picnics
 - [ ] Tiki bar — `34-urban-life-gta-style-locations/tiki-bar.glb` — thatched tiki bar for beach and resort scenes
