@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1458,
+  "completed": 1462,
   "categories": [
     {
       "code": "01",
@@ -134,7 +134,7 @@
       "code": "21",
       "name": "MILITARY BASE & COMPOUND",
       "directory": "21-military-base-compound",
-      "done": 28,
+      "done": 32,
       "total": 84
     },
     {
@@ -17712,7 +17712,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-comms-centre.glb",
       "source": "21-military-base-compound/sources/base-comms-centre.bbmodel",
       "preview": "previews/21-military-base-compound/base-comms-centre.png",
@@ -17724,7 +17724,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-operations-centre.glb",
       "source": "21-military-base-compound/sources/base-operations-centre.bbmodel",
       "preview": "previews/21-military-base-compound/base-operations-centre.png",
@@ -17736,7 +17736,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-intel-office.glb",
       "source": "21-military-base-compound/sources/base-intel-office.bbmodel",
       "preview": "previews/21-military-base-compound/base-intel-office.png",
@@ -17748,7 +17748,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-training-hall.glb",
       "source": "21-military-base-compound/sources/base-training-hall.bbmodel",
       "preview": "previews/21-military-base-compound/base-training-hall.png",
