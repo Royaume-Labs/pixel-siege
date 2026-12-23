@@ -61,7 +61,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
-| 27. EDUCATION, CIVIC & RELIGIOUS                | 63   | 105   | 60.0%    |
+| 27. EDUCATION, CIVIC & RELIGIOUS                | 67   | 105   | 63.8%    |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
@@ -2656,13 +2656,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Church stained window — `27-education-civic-religious/church-stained-window.glb` — coloured window
 - [x] Church confessional — `27-education-civic-religious/church-confessional.glb` — booth
 - [x] Church font — `27-education-civic-religious/church-font.glb` — baptismal basin
-- [ ] Church candle stand — `27-education-civic-religious/church-candle-stand.glb` — votive rack
-- [ ] Church cross — `27-education-civic-religious/church-cross.glb` — standing cross
+- [x] Church candle stand — `27-education-civic-religious/church-candle-stand.glb` — votive rack
+- [x] Church cross — `27-education-civic-religious/church-cross.glb` — standing cross
 
 ### Mosque
 
-- [ ] Mosque dome — `27-education-civic-religious/mosque-dome.glb` — dome piece
-- [ ] Mosque minaret — `27-education-civic-religious/mosque-minaret.glb` — tall tower
+- [x] Mosque dome — `27-education-civic-religious/mosque-dome.glb` — dome piece
+- [x] Mosque minaret — `27-education-civic-religious/mosque-minaret.glb` — tall tower
 - [ ] Mosque prayer rug — `27-education-civic-religious/mosque-prayer-rug.glb` — rug
 
 ### Temple
