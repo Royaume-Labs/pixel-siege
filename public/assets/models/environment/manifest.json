@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1498,
+  "completed": 1502,
   "categories": [
     {
       "code": "01",
@@ -134,7 +134,7 @@
       "code": "21",
       "name": "MILITARY BASE & COMPOUND",
       "directory": "21-military-base-compound",
-      "done": 68,
+      "done": 72,
       "total": 84
     },
     {
@@ -18192,7 +18192,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Hardened shelters, naval facilities and training areas",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/naval-crane.glb",
       "source": "21-military-base-compound/sources/naval-crane.bbmodel",
       "preview": "previews/21-military-base-compound/naval-crane.png",
@@ -18204,7 +18204,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Hardened shelters, naval facilities and training areas",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/naval-mooring-bollard.glb",
       "source": "21-military-base-compound/sources/naval-mooring-bollard.bbmodel",
       "preview": "previews/21-military-base-compound/naval-mooring-bollard.png",
@@ -18216,7 +18216,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Hardened shelters, naval facilities and training areas",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/naval-depot-warehouse.glb",
       "source": "21-military-base-compound/sources/naval-depot-warehouse.bbmodel",
       "preview": "previews/21-military-base-compound/naval-depot-warehouse.png",
@@ -18228,7 +18228,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Hardened shelters, naval facilities and training areas",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/naval-watchtower.glb",
       "source": "21-military-base-compound/sources/naval-watchtower.bbmodel",
       "preview": "previews/21-military-base-compound/naval-watchtower.png",
