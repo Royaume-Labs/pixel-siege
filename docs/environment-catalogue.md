@@ -65,7 +65,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
-| 31. PARKS, PLAYGROUNDS & SPORTS                 | 44   | 110   | 40.0%    |
+| 31. PARKS, PLAYGROUNDS & SPORTS                 | 48   | 110   | 43.6%    |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
@@ -3261,13 +3261,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Football
 
 - [x] Park football pitch tile — `31-parks-playgrounds-sports/park-football-pitch-tile.glb` — pitch
-- [ ] Park football goal — `31-parks-playgrounds-sports/park-football-goal.glb` — goal posts
-- [ ] Park football dugout — `31-parks-playgrounds-sports/park-football-dugout.glb` — bench shelter
+- [x] Park football goal — `31-parks-playgrounds-sports/park-football-goal.glb` — goal posts
+- [x] Park football dugout — `31-parks-playgrounds-sports/park-football-dugout.glb` — bench shelter
 
 ### Baseball
 
-- [ ] Park baseball diamond tile — `31-parks-playgrounds-sports/park-baseball-diamond-tile.glb` — diamond
-- [ ] Park baseball backstop — `31-parks-playgrounds-sports/park-baseball-backstop.glb` — backstop fence
+- [x] Park baseball diamond tile — `31-parks-playgrounds-sports/park-baseball-diamond-tile.glb` — diamond
+- [x] Park baseball backstop — `31-parks-playgrounds-sports/park-baseball-backstop.glb` — backstop fence
 - [ ] Park baseball dugout — `31-parks-playgrounds-sports/park-baseball-dugout.glb` — dugout
 - [ ] Park baseball bleacher — `31-parks-playgrounds-sports/park-baseball-bleacher.glb` — bleachers
 - [ ] Park scoreboard — `31-parks-playgrounds-sports/park-scoreboard.glb` — field score
