@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1974,
+  "completed": 1978,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 114,
+      "done": 118,
       "total": 123
     },
     {
@@ -23952,7 +23952,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Amusement park and fairground",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/carousel.glb",
       "source": "26-restaurant-hotel-entertainment/sources/carousel.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/carousel.png",
@@ -23964,7 +23964,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Amusement park and fairground",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/roller-coaster-segment.glb",
       "source": "26-restaurant-hotel-entertainment/sources/roller-coaster-segment.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/roller-coaster-segment.png",
@@ -23976,7 +23976,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Amusement park and fairground",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/roller-coaster-station.glb",
       "source": "26-restaurant-hotel-entertainment/sources/roller-coaster-station.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/roller-coaster-station.png",
@@ -23988,7 +23988,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Amusement park and fairground",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/bumper-cars-arena.glb",
       "source": "26-restaurant-hotel-entertainment/sources/bumper-cars-arena.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/bumper-cars-arena.png",

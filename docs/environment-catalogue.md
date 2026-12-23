@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 114  | 123   | 92.7%    |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 118  | 123   | 95.9%    |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2549,10 +2549,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Amusement park gate — `26-restaurant-hotel-entertainment/amusement-park-gate.glb` — entrance arch
 - [x] Ferris wheel — `26-restaurant-hotel-entertainment/ferris-wheel.glb` — fairground wheel
-- [ ] Carousel — `26-restaurant-hotel-entertainment/carousel.glb` — merry-go-round
-- [ ] Roller coaster segment — `26-restaurant-hotel-entertainment/roller-coaster-segment.glb` — track piece
-- [ ] Roller coaster station — `26-restaurant-hotel-entertainment/roller-coaster-station.glb` — loading station
-- [ ] Bumper cars arena — `26-restaurant-hotel-entertainment/bumper-cars-arena.glb` — ride arena
+- [x] Carousel — `26-restaurant-hotel-entertainment/carousel.glb` — merry-go-round
+- [x] Roller coaster segment — `26-restaurant-hotel-entertainment/roller-coaster-segment.glb` — track piece
+- [x] Roller coaster station — `26-restaurant-hotel-entertainment/roller-coaster-station.glb` — loading station
+- [x] Bumper cars arena — `26-restaurant-hotel-entertainment/bumper-cars-arena.glb` — ride arena
 - [ ] Fairground stall — `26-restaurant-hotel-entertainment/fairground-stall.glb` — game stall
 - [ ] Fairground booth — `26-restaurant-hotel-entertainment/fairground-booth.glb` — striped booth
 - [ ] Haunted house facade — `26-restaurant-hotel-entertainment/haunted-house-facade.glb` — fair attraction
