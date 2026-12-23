@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2446,
+  "completed": 2450,
   "categories": [
     {
       "code": "01",
@@ -204,7 +204,7 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 96,
+      "done": 100,
       "total": 110
     },
     {
@@ -29616,7 +29616,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Camp gear",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/camp-cooler-box.glb",
       "source": "31-parks-playgrounds-sports/sources/camp-cooler-box.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/camp-cooler-box.png",
@@ -29628,7 +29628,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Camp gear",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/camp-backpack-pile.glb",
       "source": "31-parks-playgrounds-sports/sources/camp-backpack-pile.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/camp-backpack-pile.png",
@@ -29640,7 +29640,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Camp gear",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/camp-sleeping-bag.glb",
       "source": "31-parks-playgrounds-sports/sources/camp-sleeping-bag.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/camp-sleeping-bag.png",
@@ -29652,7 +29652,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Hiking trails",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/hiking-trail-marker.glb",
       "source": "31-parks-playgrounds-sports/sources/hiking-trail-marker.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/hiking-trail-marker.png",
