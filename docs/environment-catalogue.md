@@ -56,7 +56,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
-| 22. PHARMACEUTICAL & LABORATORY                 | 60   | 82    | 73.2%    |
+| 22. PHARMACEUTICAL & LABORATORY                 | 64   | 82    | 78.0%    |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
@@ -1951,13 +1951,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Hospital pharmacy room — `22-pharmaceutical-laboratory/hospital-pharmacy-room.glb` — dispensing room
 - [x] Compounding station — `22-pharmaceutical-laboratory/compounding-station.glb` — pharmacy mixing bench
-- [ ] Pill sorting machine — `22-pharmaceutical-laboratory/pill-sorting-machine.glb` — blister dispenser
-- [ ] Prescription window — `22-pharmaceutical-laboratory/prescription-window.glb` — hatch window
-- [ ] Drug vending kiosk — `22-pharmaceutical-laboratory/drug-vending-kiosk.glb` — automatic dispenser
+- [x] Pill sorting machine — `22-pharmaceutical-laboratory/pill-sorting-machine.glb` — blister dispenser
+- [x] Prescription window — `22-pharmaceutical-laboratory/prescription-window.glb` — hatch window
+- [x] Drug vending kiosk — `22-pharmaceutical-laboratory/drug-vending-kiosk.glb` — automatic dispenser
 
 ### Biosafety, quarantine and hazmat
 
-- [ ] Biosafety lab shell — `22-pharmaceutical-laboratory/biosafety-lab-shell.glb` — BSL room
+- [x] Biosafety lab shell — `22-pharmaceutical-laboratory/biosafety-lab-shell.glb` — BSL room
 - [ ] Quarantine airlock — `22-pharmaceutical-laboratory/quarantine-airlock.glb` — sealed entry
 - [ ] Quarantine corridor — `22-pharmaceutical-laboratory/quarantine-corridor.glb` — decontamination hall
 - [ ] Hazmat suit rack — `22-pharmaceutical-laboratory/hazmat-suit-rack.glb` — rack of suits

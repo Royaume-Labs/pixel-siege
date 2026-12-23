@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1574,
+  "completed": 1578,
   "categories": [
     {
       "code": "01",
@@ -141,7 +141,7 @@
       "code": "22",
       "name": "PHARMACEUTICAL & LABORATORY",
       "directory": "22-pharmaceutical-laboratory",
-      "done": 60,
+      "done": 64,
       "total": 82
     },
     {
@@ -19104,7 +19104,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Hospital pharmacy and dispensing",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pill-sorting-machine.glb",
       "source": "22-pharmaceutical-laboratory/sources/pill-sorting-machine.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pill-sorting-machine.png",
@@ -19116,7 +19116,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Hospital pharmacy and dispensing",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/prescription-window.glb",
       "source": "22-pharmaceutical-laboratory/sources/prescription-window.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/prescription-window.png",
@@ -19128,7 +19128,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Hospital pharmacy and dispensing",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/drug-vending-kiosk.glb",
       "source": "22-pharmaceutical-laboratory/sources/drug-vending-kiosk.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/drug-vending-kiosk.png",
@@ -19140,7 +19140,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Biosafety, quarantine and hazmat",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/biosafety-lab-shell.glb",
       "source": "22-pharmaceutical-laboratory/sources/biosafety-lab-shell.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/biosafety-lab-shell.png",
