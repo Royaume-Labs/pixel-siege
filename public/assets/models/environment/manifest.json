@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1178,
+  "completed": 1182,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 112,
+      "done": 116,
       "total": 135
     },
     {
@@ -14352,7 +14352,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/welding-bench.glb",
       "source": "14-industrial-equipment/sources/welding-bench.bbmodel",
       "preview": "previews/14-industrial-equipment/welding-bench.png",
@@ -14364,7 +14364,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/welding-gas-cart.glb",
       "source": "14-industrial-equipment/sources/welding-gas-cart.bbmodel",
       "preview": "previews/14-industrial-equipment/welding-gas-cart.png",
@@ -14376,7 +14376,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/air-hose-reel.glb",
       "source": "14-industrial-equipment/sources/air-hose-reel.bbmodel",
       "preview": "previews/14-industrial-equipment/air-hose-reel.png",
@@ -14388,7 +14388,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/oil-drum-rack.glb",
       "source": "14-industrial-equipment/sources/oil-drum-rack.bbmodel",
       "preview": "previews/14-industrial-equipment/oil-drum-rack.png",

@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 112  | 135   | 83.0%    |
+| 14. INDUSTRIAL EQUIPMENT                        | 116  | 135   | 85.9%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1483,10 +1483,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Tool wall — `14-industrial-equipment/tool-wall.glb` — peg board of tools
 - [x] Tool chest — `14-industrial-equipment/tool-chest.glb` — rolling tool box
 - [x] Parts bin rack — `14-industrial-equipment/parts-bin-rack.glb` — small parts shelving
-- [ ] Welding bench — `14-industrial-equipment/welding-bench.glb` — steel welding table
-- [ ] Welding gas cart — `14-industrial-equipment/welding-gas-cart.glb` — gas cylinder trolley
-- [ ] Air hose reel — `14-industrial-equipment/air-hose-reel.glb` — wall hose reel
-- [ ] Oil drum rack — `14-industrial-equipment/oil-drum-rack.glb` — drum storage rack
+- [x] Welding bench — `14-industrial-equipment/welding-bench.glb` — steel welding table
+- [x] Welding gas cart — `14-industrial-equipment/welding-gas-cart.glb` — gas cylinder trolley
+- [x] Air hose reel — `14-industrial-equipment/air-hose-reel.glb` — wall hose reel
+- [x] Oil drum rack — `14-industrial-equipment/oil-drum-rack.glb` — drum storage rack
 - [ ] Fluid transfer pump — `14-industrial-equipment/fluid-transfer-pump.glb` — drum pump
 - [ ] Generator large — `14-industrial-equipment/generator-large.glb` — containerised power unit
 - [ ] Battery bank — `14-industrial-equipment/battery-bank.glb` — industrial batteries
