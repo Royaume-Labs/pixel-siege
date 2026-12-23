@@ -61,7 +61,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
-| 27. EDUCATION, CIVIC & RELIGIOUS                | 7    | 105   | 6.7%     |
+| 27. EDUCATION, CIVIC & RELIGIOUS                | 11   | 105   | 10.5%    |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
@@ -2573,10 +2573,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] School locker row — `27-education-civic-religious/school-locker-row.glb` — hallway lockers
 - [x] School gym — `27-education-civic-religious/school-gym.glb` — sports hall
 - [x] School gym basketball hoop — `27-education-civic-religious/school-gym-basketball-hoop.glb` — indoor hoop
-- [ ] School gym bleachers — `27-education-civic-religious/school-gym-bleachers.glb` — fold-out seats
-- [ ] School cafeteria table — `27-education-civic-religious/school-cafeteria-table.glb` — canteen table
-- [ ] School library shelf — `27-education-civic-religious/school-library-shelf.glb` — book shelf
-- [ ] School bus stop sign — `27-education-civic-religious/school-bus-stop-sign.glb` — school stop
+- [x] School gym bleachers — `27-education-civic-religious/school-gym-bleachers.glb` — fold-out seats
+- [x] School cafeteria table — `27-education-civic-religious/school-cafeteria-table.glb` — canteen table
+- [x] School library shelf — `27-education-civic-religious/school-library-shelf.glb` — book shelf
+- [x] School bus stop sign — `27-education-civic-religious/school-bus-stop-sign.glb` — school stop
 - [ ] School playground — `27-education-civic-religious/school-playground.glb` — yard area
 - [ ] School flagpole — `27-education-civic-religious/school-flagpole.glb` — yard flagpole
 - [ ] School bell — `27-education-civic-religious/school-bell.glb` — hand bell

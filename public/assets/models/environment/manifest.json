@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1990,
+  "completed": 1994,
   "categories": [
     {
       "code": "01",
@@ -176,7 +176,7 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 7,
+      "done": 11,
       "total": 105
     },
     {
@@ -24144,7 +24144,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "School",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/school-gym-bleachers.glb",
       "source": "27-education-civic-religious/sources/school-gym-bleachers.bbmodel",
       "preview": "previews/27-education-civic-religious/school-gym-bleachers.png",
@@ -24156,7 +24156,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "School",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/school-cafeteria-table.glb",
       "source": "27-education-civic-religious/sources/school-cafeteria-table.bbmodel",
       "preview": "previews/27-education-civic-religious/school-cafeteria-table.png",
@@ -24168,7 +24168,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "School",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/school-library-shelf.glb",
       "source": "27-education-civic-religious/sources/school-library-shelf.bbmodel",
       "preview": "previews/27-education-civic-religious/school-library-shelf.png",
@@ -24180,7 +24180,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "School",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/school-bus-stop-sign.glb",
       "source": "27-education-civic-religious/sources/school-bus-stop-sign.bbmodel",
       "preview": "previews/27-education-civic-religious/school-bus-stop-sign.png",
