@@ -65,7 +65,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
-| 31. PARKS, PLAYGROUNDS & SPORTS                 | 32   | 110   | 29.1%    |
+| 31. PARKS, PLAYGROUNDS & SPORTS                 | 36   | 110   | 32.7%    |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
@@ -3237,13 +3237,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Park skate ramp — `31-parks-playgrounds-sports/park-skate-ramp.glb` — skatepark ramp
 - [x] Park skate bowl — `31-parks-playgrounds-sports/park-skate-bowl.glb` — concrete bowl
-- [ ] Park skate rail — `31-parks-playgrounds-sports/park-skate-rail.glb` — grind rail
-- [ ] Park skate box — `31-parks-playgrounds-sports/park-skate-box.glb` — box
-- [ ] Park BMX jump — `31-parks-playgrounds-sports/park-bmx-jump.glb` — dirt jump
+- [x] Park skate rail — `31-parks-playgrounds-sports/park-skate-rail.glb` — grind rail
+- [x] Park skate box — `31-parks-playgrounds-sports/park-skate-box.glb` — box
+- [x] Park BMX jump — `31-parks-playgrounds-sports/park-bmx-jump.glb` — dirt jump
 
 ### Outdoor gym
 
-- [ ] Park workout station — `31-parks-playgrounds-sports/park-workout-station.glb` — outdoor gym
+- [x] Park workout station — `31-parks-playgrounds-sports/park-workout-station.glb` — outdoor gym
 - [ ] Park pull-up bar — `31-parks-playgrounds-sports/park-pull-up-bar.glb` — bar
 - [ ] Park parallel bars — `31-parks-playgrounds-sports/park-parallel-bars.glb` — bars
 

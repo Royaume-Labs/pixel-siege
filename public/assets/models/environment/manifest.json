@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2382,
+  "completed": 2386,
   "categories": [
     {
       "code": "01",
@@ -204,7 +204,7 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 32,
+      "done": 36,
       "total": 110
     },
     {
@@ -28848,7 +28848,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Skate park",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-skate-rail.glb",
       "source": "31-parks-playgrounds-sports/sources/park-skate-rail.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-skate-rail.png",
@@ -28860,7 +28860,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Skate park",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-skate-box.glb",
       "source": "31-parks-playgrounds-sports/sources/park-skate-box.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-skate-box.png",
@@ -28872,7 +28872,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Skate park",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-bmx-jump.glb",
       "source": "31-parks-playgrounds-sports/sources/park-bmx-jump.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-bmx-jump.png",
@@ -28884,7 +28884,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Outdoor gym",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-workout-station.glb",
       "source": "31-parks-playgrounds-sports/sources/park-workout-station.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-workout-station.png",
