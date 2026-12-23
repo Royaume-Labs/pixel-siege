@@ -129,8 +129,10 @@ export class InputSystem {
    */
   setActive(active) {
     this.active = Boolean(active)
+    // Edges never cross a state change: an Escape typed on the menu must not
+    // pause the run that starts afterwards.
+    this.pressed.clear()
     if (!this.active) {
-      this.pressed.clear()
       this.lookX = 0
       this.lookY = 0
       this.wheelSteps = 0

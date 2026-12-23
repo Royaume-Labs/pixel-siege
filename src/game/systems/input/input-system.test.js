@@ -370,3 +370,14 @@ describe('InputSystem', () => {
     expect(input.wasPressed(INPUT_ACTIONS.JUMP)).toBe(false)
   })
 })
+
+describe('InputSystem state changes', () => {
+  it('drops an Escape typed before gameplay input is enabled', () => {
+    const { input, documentTarget } = setup({ active: false })
+
+    documentTarget.dispatch('keydown', createKeyEvent('Escape'))
+    input.setActive(true)
+
+    expect(input.wasPressed(INPUT_ACTIONS.PAUSE)).toBe(false)
+  })
+})

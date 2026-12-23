@@ -81,6 +81,10 @@ const TRANSITIONS = Object.freeze({
     from: GAME_STATES.PAUSED,
     to: GAME_STATES.PLAYING,
   }),
+  abandonRun: Object.freeze({
+    from: GAME_STATES.PAUSED,
+    to: GAME_STATES.MENU,
+  }),
   openMods: Object.freeze({
     from: GAME_STATES.PLAYING,
     to: GAME_STATES.MODS,
@@ -499,6 +503,14 @@ export class Game {
    */
   resume() {
     this.#transition('resume')
+  }
+
+  /**
+   * Give up a paused run: release its objects and go back to the menu.
+   */
+  abandonRun() {
+    this.#transition('abandonRun')
+    this.#teardownRun()
   }
 
   /**

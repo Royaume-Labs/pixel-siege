@@ -43,6 +43,7 @@ const TRANSITION_METHODS = [
   'closeTargeting',
   'endRun',
   'returnToMenu',
+  'abandonRun',
 ]
 
 const ALLOWED_TRANSITIONS = {
@@ -54,7 +55,10 @@ const ALLOWED_TRANSITIONS = {
     ['endRun', GAME_STATES.END],
   ],
   [GAME_STATES.TARGETING]: [['closeTargeting', GAME_STATES.PLAYING]],
-  [GAME_STATES.PAUSED]: [['resume', GAME_STATES.PLAYING]],
+  [GAME_STATES.PAUSED]: [
+    ['resume', GAME_STATES.PLAYING],
+    ['abandonRun', GAME_STATES.MENU],
+  ],
   [GAME_STATES.MODS]: [['closeMods', GAME_STATES.PLAYING]],
   [GAME_STATES.END]: [['returnToMenu', GAME_STATES.MENU]],
 }
