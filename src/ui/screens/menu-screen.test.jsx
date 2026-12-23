@@ -62,6 +62,7 @@ describe('MenuScreen', () => {
     const container = render({ onPlay })
 
     click(button(container, 'JOUER'))
+    click(button(container, 'SOLO'))
     click(container.querySelector('input[value="hard"]'))
     click(button(container, 'DÉPLOYER'))
 
@@ -71,13 +72,49 @@ describe('MenuScreen', () => {
     })
   })
 
-  it('goes back home on Escape', () => {
+  it('steps back one screen per Escape', () => {
     const container = render()
 
     click(button(container, 'JOUER'))
+    click(button(container, 'SOLO'))
+    press('Escape')
+    expect(button(container, 'SOLO')).toBeDefined()
     press('Escape')
 
     expect(button(container, 'JOUER')).toBeDefined()
+  })
+
+  it('keeps online actions disabled until a session layer is given', () => {
+    const container = render()
+
+    click(button(container, 'JOUER'))
+    click(button(container, 'MULTIJOUEUR'))
+
+    expect(button(container, 'HÉBERGER UNE PARTIE').disabled).toBe(true)
+    expect(button(container, 'REJOINDRE').disabled).toBe(true)
+  })
+
+  it('hosts and joins through the supplied callbacks', () => {
+    const multiplayer = { onHost: vi.fn(), onJoin: vi.fn() }
+    const container = render({ multiplayer })
+
+    click(button(container, 'JOUER'))
+    click(button(container, 'MULTIJOUEUR'))
+    click(button(container, 'HÉBERGER UNE PARTIE'))
+
+    const input = container.querySelector('input')
+    const setValue = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value',
+    ).set
+    act(() => {
+      setValue.call(input, ' abc123 ')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    click(button(container, 'REJOINDRE'))
+
+    expect(multiplayer.onHost).toHaveBeenCalledOnce()
+    expect(multiplayer.onJoin).toHaveBeenCalledWith('ABC123')
   })
 
   it('opens the controls sheet', () => {

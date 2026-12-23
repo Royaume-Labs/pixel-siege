@@ -86,3 +86,26 @@
 .menu-screen__controls dd {
   margin: 0;
 }
+
+.menu-screen__join {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(8 * var(--ui-unit));
+  margin-top: calc(24 * var(--ui-unit));
+}
+
+.menu-screen__join .ui-field {
+  flex: 1;
+}
+
+.menu-screen__join .ui-field__input {
+  text-transform: uppercase;
+}
+
+.menu-screen__join .ui-button {
+  margin-bottom: calc(5 * var(--ui-unit));
+}
+
+.menu-screen__column > .ui-heading + .ui-button {
+  margin-top: calc(32 * var(--ui-unit));
+}
