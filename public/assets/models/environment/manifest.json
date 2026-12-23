@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2378,
+  "completed": 2382,
   "categories": [
     {
       "code": "01",
@@ -204,7 +204,7 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 28,
+      "done": 32,
       "total": 110
     },
     {
@@ -28800,7 +28800,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Park features",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-pergola-vine.glb",
       "source": "31-parks-playgrounds-sports/sources/park-pergola-vine.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-pergola-vine.png",
@@ -28812,7 +28812,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Park features",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-band-stage.glb",
       "source": "31-parks-playgrounds-sports/sources/park-band-stage.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-band-stage.png",
@@ -28824,7 +28824,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Skate park",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-skate-ramp.glb",
       "source": "31-parks-playgrounds-sports/sources/park-skate-ramp.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-skate-ramp.png",
@@ -28836,7 +28836,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Skate park",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-skate-bowl.glb",
       "source": "31-parks-playgrounds-sports/sources/park-skate-bowl.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-skate-bowl.png",
