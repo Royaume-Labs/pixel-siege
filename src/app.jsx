@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { attachExploreControls } from './explore-controls.js'
 import { Game } from './game/core/game.js'
+import { Hud } from './ui/screens/hud.jsx'
+import { HUD_PLACEHOLDER_SNAPSHOT } from './ui/screens/hud-placeholder-snapshot.js'
 
 /** Two random words of letters and digits: the world, then its details. */
 function randomSeed() {
@@ -37,12 +38,8 @@ export function App() {
     game.startRun()
     const biome = game.world.layout?.biome.name ?? ''
     setMap(`${biome} · seed ${seed}`)
-    const detachControls = import.meta.env.DEV
-      ? attachExploreControls(game, canvas)
-      : null
 
     return () => {
-      detachControls?.()
       window.removeEventListener('resize', handleResize)
       game.dispose()
     }
@@ -52,6 +49,8 @@ export function App() {
     <>
       <canvas className="app-canvas" ref={canvasRef} />
       <div className="app-seed">{map}</div>
+      {/* Placeholder data until the game-facing HUD bridge publishes snapshots. */}
+      <Hud snapshot={HUD_PLACEHOLDER_SNAPSHOT} />
     </>
   )
 }

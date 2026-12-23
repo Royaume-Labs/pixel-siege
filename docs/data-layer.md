@@ -1,6 +1,6 @@
 # Data layer — `src/game/data/`
 
-The data layer is the single source of truth for the static definitions of the game: environment themes, difficulties, weapons, rarities, mods, enemy archetypes and world events. Every value comes from `legacy/pixel-siege-3d.html` (v5) and is reproduced without rebalancing.
+The data layer is the single source of truth for the static definitions of the game: environment themes, difficulties, weapons, rarities, mods, enemy archetypes and world events. The values originate from the former single-file game, now removed.
 
 ## Responsibilities
 
@@ -45,7 +45,7 @@ import { DIFFICULTIES } from './difficulties.js'
 
 - Import the module that owns the table, not a central index.
 - Read the frozen definitions; never mutate or store per-run data on them.
-- Keep the legacy values and ordering: tests compare each table to the literal extracted from `legacy/pixel-siege-3d.html`, and the events tests match every extracted event value to its legacy statement.
+- Values and ordering are pinned by test snapshots; update a snapshot only when a task asks for the change.
 - `src/game/data/` may import `src/shared/` and other `data/` modules only. It must not import `core/`, entities, systems, world, render, React or Three.js.
 
 ## Game data and external visual assets

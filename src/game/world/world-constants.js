@@ -1,7 +1,5 @@
 /**
- * World constants mirrored from the legacy implementation. They describe the
- * shape of the generated world and must stay in sync with `legacy/` until the
- * migration is validated.
+ * World constants. They describe the shape of the generated world.
  */
 
 /** Side of the occupancy grid, in tiles (legacy `MAP`). */

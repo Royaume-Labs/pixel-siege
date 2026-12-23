@@ -14,17 +14,12 @@ Base: `main` or the previous step of the stack (e.g. `agent/feat/weapons-combat`
 
 -
 
-## Legacy parity
-
-<!-- Line references in legacy/pixel-siege-3d.html and what was checked. "Not applicable" if none. -->
-
 ## Checks
 
 - [ ] `npm run lint`
 - [ ] `npm run format:check`
 - [ ] `npm test` (result: )
 - [ ] `npm run build`
-- [ ] `legacy/` unchanged (`git status legacy/`)
 
 ## Docs
 

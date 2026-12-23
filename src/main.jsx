@@ -1,7 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './app.jsx'
+import '@fontsource/vt323/latin-400.css'
 import './ui/styles/global.css'
+import './ui/styles/ui.css'
+import './ui/styles/hud.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

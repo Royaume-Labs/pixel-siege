@@ -25,6 +25,8 @@ export const GAME_STATES = Object.freeze({
  */
 export const CORE_EVENTS = Object.freeze({
   GAME_STATE_CHANGED: 'game-state-changed',
+  /** Emitted when the player character model fails to load (`{ error }`). */
+  PLAYER_VIEW_ERROR: 'player-view-error',
 })
 
 /**
