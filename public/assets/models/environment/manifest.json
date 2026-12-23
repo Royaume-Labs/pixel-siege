@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2050,
+  "completed": 2054,
   "categories": [
     {
       "code": "01",
@@ -176,7 +176,7 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 67,
+      "done": 71,
       "total": 105
     },
     {
@@ -24864,7 +24864,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Mosque",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/mosque-prayer-rug.glb",
       "source": "27-education-civic-religious/sources/mosque-prayer-rug.bbmodel",
       "preview": "previews/27-education-civic-religious/mosque-prayer-rug.png",
@@ -24876,7 +24876,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Temple",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/temple-gate.glb",
       "source": "27-education-civic-religious/sources/temple-gate.bbmodel",
       "preview": "previews/27-education-civic-religious/temple-gate.png",
@@ -24888,7 +24888,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Temple",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/temple-lantern.glb",
       "source": "27-education-civic-religious/sources/temple-lantern.bbmodel",
       "preview": "previews/27-education-civic-religious/temple-lantern.png",
@@ -24900,7 +24900,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Temple",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/temple-statue.glb",
       "source": "27-education-civic-religious/sources/temple-statue.bbmodel",
       "preview": "previews/27-education-civic-religious/temple-statue.png",
