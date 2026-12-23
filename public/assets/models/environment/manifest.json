@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1434,
+  "completed": 1438,
   "categories": [
     {
       "code": "01",
@@ -134,7 +134,7 @@
       "code": "21",
       "name": "MILITARY BASE & COMPOUND",
       "directory": "21-military-base-compound",
-      "done": 4,
+      "done": 8,
       "total": 84
     },
     {
@@ -17424,7 +17424,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-flag-square.glb",
       "source": "21-military-base-compound/sources/base-flag-square.bbmodel",
       "preview": "previews/21-military-base-compound/base-flag-square.png",
@@ -17436,7 +17436,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-headquarters-building.glb",
       "source": "21-military-base-compound/sources/base-headquarters-building.bbmodel",
       "preview": "previews/21-military-base-compound/base-headquarters-building.png",
@@ -17448,7 +17448,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-briefing-building.glb",
       "source": "21-military-base-compound/sources/base-briefing-building.bbmodel",
       "preview": "previews/21-military-base-compound/base-briefing-building.png",
@@ -17460,7 +17460,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-barracks-long.glb",
       "source": "21-military-base-compound/sources/base-barracks-long.bbmodel",
       "preview": "previews/21-military-base-compound/base-barracks-long.png",

@@ -55,7 +55,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
-| 21. MILITARY BASE & COMPOUND                    | 4    | 84    | 4.8%     |
+| 21. MILITARY BASE & COMPOUND                    | 8    | 84    | 9.5%     |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
@@ -1794,10 +1794,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Base guard shack — `21-military-base-compound/base-guard-shack.glb` — gate booth
 - [x] Base perimeter fence — `21-military-base-compound/base-perimeter-fence.glb` — long fence
 - [x] Base perimeter tower — `21-military-base-compound/base-perimeter-tower.glb` — perimeter tower
-- [ ] Base flag square — `21-military-base-compound/base-flag-square.glb` — flag and plinth
-- [ ] Base headquarters building — `21-military-base-compound/base-headquarters-building.glb` — command HQ
-- [ ] Base briefing building — `21-military-base-compound/base-briefing-building.glb` — training HQ
-- [ ] Base barracks long — `21-military-base-compound/base-barracks-long.glb` — long dormitory
+- [x] Base flag square — `21-military-base-compound/base-flag-square.glb` — flag and plinth
+- [x] Base headquarters building — `21-military-base-compound/base-headquarters-building.glb` — command HQ
+- [x] Base briefing building — `21-military-base-compound/base-briefing-building.glb` — training HQ
+- [x] Base barracks long — `21-military-base-compound/base-barracks-long.glb` — long dormitory
 - [ ] Base barracks double — `21-military-base-compound/base-barracks-double.glb` — two-storey dorm
 - [ ] Base mess hall — `21-military-base-compound/base-mess-hall.glb` — canteen building
 - [ ] Base kitchen building — `21-military-base-compound/base-kitchen-building.glb` — field kitchen
