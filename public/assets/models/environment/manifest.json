@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2338,
+  "completed": 2342,
   "categories": [
     {
       "code": "01",
@@ -197,7 +197,7 @@
       "code": "30",
       "name": "FARM & AGRICULTURE",
       "directory": "30-farm-agriculture",
-      "done": 69,
+      "done": 73,
       "total": 81
     },
     {
@@ -28320,7 +28320,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Field crops",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-rice-paddy-tile.glb",
       "source": "30-farm-agriculture/sources/farm-rice-paddy-tile.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-rice-paddy-tile.png",
@@ -28332,7 +28332,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Field crops",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-potato-row.glb",
       "source": "30-farm-agriculture/sources/farm-potato-row.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-potato-row.png",
@@ -28344,7 +28344,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Field crops",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-tomato-row.glb",
       "source": "30-farm-agriculture/sources/farm-tomato-row.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-tomato-row.png",
@@ -28356,7 +28356,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Field crops",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-bean-row.glb",
       "source": "30-farm-agriculture/sources/farm-bean-row.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-bean-row.png",

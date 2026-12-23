@@ -64,7 +64,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
-| 30. FARM & AGRICULTURE                          | 69   | 81    | 85.2%    |
+| 30. FARM & AGRICULTURE                          | 73   | 81    | 90.1%    |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
@@ -3155,10 +3155,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Farm corn field tile — `30-farm-agriculture/farm-corn-field-tile.glb` — maize patch
 - [x] Farm wheat field tile — `30-farm-agriculture/farm-wheat-field-tile.glb` — wheat patch
-- [ ] Farm rice paddy tile — `30-farm-agriculture/farm-rice-paddy-tile.glb` — flooded field
-- [ ] Farm potato row — `30-farm-agriculture/farm-potato-row.glb` — ridge row
-- [ ] Farm tomato row — `30-farm-agriculture/farm-tomato-row.glb` — staked plants
-- [ ] Farm bean row — `30-farm-agriculture/farm-bean-row.glb` — pole beans
+- [x] Farm rice paddy tile — `30-farm-agriculture/farm-rice-paddy-tile.glb` — flooded field
+- [x] Farm potato row — `30-farm-agriculture/farm-potato-row.glb` — ridge row
+- [x] Farm tomato row — `30-farm-agriculture/farm-tomato-row.glb` — staked plants
+- [x] Farm bean row — `30-farm-agriculture/farm-bean-row.glb` — pole beans
 
 ### Orchard trees
 
