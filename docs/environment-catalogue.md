@@ -55,7 +55,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
-| 21. MILITARY BASE & COMPOUND                    | 36   | 84    | 42.9%    |
+| 21. MILITARY BASE & COMPOUND                    | 40   | 84    | 47.6%    |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
@@ -1826,10 +1826,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Base firing berm — `21-military-base-compound/base-firing-berm.glb` — safety berm
 - [x] Base shooting range tower — `21-military-base-compound/base-shooting-range-tower.glb` — range control tower
 - [x] Base parade ground tile — `21-military-base-compound/base-parade-ground-tile.glb` — drill floor
-- [ ] Base helipad large — `21-military-base-compound/base-helipad-large.glb` — base helipad
-- [ ] Base airstrip tile — `21-military-base-compound/base-airstrip-tile.glb` — gravel runway
-- [ ] Base hangar small — `21-military-base-compound/base-hangar-small.glb` — single hangar
-- [ ] Base radar dome — `21-military-base-compound/base-radar-dome.glb` — radar sphere
+- [x] Base helipad large — `21-military-base-compound/base-helipad-large.glb` — base helipad
+- [x] Base airstrip tile — `21-military-base-compound/base-airstrip-tile.glb` — gravel runway
+- [x] Base hangar small — `21-military-base-compound/base-hangar-small.glb` — single hangar
+- [x] Base radar dome — `21-military-base-compound/base-radar-dome.glb` — radar sphere
 - [ ] Base antenna farm — `21-military-base-compound/base-antenna-farm.glb` — cluster of masts
 - [ ] Base missile defence launcher bay — `21-military-base-compound/base-missile-defence-launcher-bay.glb` — empty launch rail
 - [ ] Base anti-air emplacement base — `21-military-base-compound/base-anti-air-emplacement-base.glb` — empty sandbag ring
