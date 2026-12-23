@@ -55,7 +55,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
-| 21. MILITARY BASE & COMPOUND                    | 64   | 84    | 76.2%    |
+| 21. MILITARY BASE & COMPOUND                    | 68   | 84    | 81.0%    |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
@@ -1860,10 +1860,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Nuclear bunker door — `21-military-base-compound/nuclear-bunker-door.glb` — massive bunker hatch
 - [x] Reinforced bunker entrance tower — `21-military-base-compound/reinforced-bunker-entrance-tower.glb` — ventilated entrance
-- [ ] Hardened aircraft shelter — `21-military-base-compound/hardened-aircraft-shelter.glb` — arched concrete shelter
-- [ ] Hardened aircraft shelter door — `21-military-base-compound/hardened-aircraft-shelter-door.glb` — sliding door
-- [ ] Naval dock gate — `21-military-base-compound/naval-dock-gate.glb` — base dock gate
-- [ ] Naval pier segment — `21-military-base-compound/naval-pier-segment.glb` — military pier
+- [x] Hardened aircraft shelter — `21-military-base-compound/hardened-aircraft-shelter.glb` — arched concrete shelter
+- [x] Hardened aircraft shelter door — `21-military-base-compound/hardened-aircraft-shelter-door.glb` — sliding door
+- [x] Naval dock gate — `21-military-base-compound/naval-dock-gate.glb` — base dock gate
+- [x] Naval pier segment — `21-military-base-compound/naval-pier-segment.glb` — military pier
 - [ ] Naval crane — `21-military-base-compound/naval-crane.glb` — dock crane
 - [ ] Naval mooring bollard — `21-military-base-compound/naval-mooring-bollard.glb` — heavy bollard
 - [ ] Naval depot warehouse — `21-military-base-compound/naval-depot-warehouse.glb` — base storage

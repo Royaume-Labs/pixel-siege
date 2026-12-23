@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1494,
+  "completed": 1498,
   "categories": [
     {
       "code": "01",
@@ -134,7 +134,7 @@
       "code": "21",
       "name": "MILITARY BASE & COMPOUND",
       "directory": "21-military-base-compound",
-      "done": 64,
+      "done": 68,
       "total": 84
     },
     {
@@ -18144,7 +18144,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Hardened shelters, naval facilities and training areas",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/hardened-aircraft-shelter.glb",
       "source": "21-military-base-compound/sources/hardened-aircraft-shelter.bbmodel",
       "preview": "previews/21-military-base-compound/hardened-aircraft-shelter.png",
@@ -18156,7 +18156,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Hardened shelters, naval facilities and training areas",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/hardened-aircraft-shelter-door.glb",
       "source": "21-military-base-compound/sources/hardened-aircraft-shelter-door.bbmodel",
       "preview": "previews/21-military-base-compound/hardened-aircraft-shelter-door.png",
@@ -18168,7 +18168,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Hardened shelters, naval facilities and training areas",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/naval-dock-gate.glb",
       "source": "21-military-base-compound/sources/naval-dock-gate.bbmodel",
       "preview": "previews/21-military-base-compound/naval-dock-gate.png",
@@ -18180,7 +18180,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Hardened shelters, naval facilities and training areas",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/naval-pier-segment.glb",
       "source": "21-military-base-compound/sources/naval-pier-segment.bbmodel",
       "preview": "previews/21-military-base-compound/naval-pier-segment.png",
