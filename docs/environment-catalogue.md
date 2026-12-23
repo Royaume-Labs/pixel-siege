@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 38   | 123   | 30.9%    |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 42   | 123   | 34.1%    |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2430,10 +2430,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Pub
 
 - [x] Pub bar counter — `26-restaurant-hotel-entertainment/pub-bar-counter.glb` — wooden bar
-- [ ] Pub tap rack — `26-restaurant-hotel-entertainment/pub-tap-rack.glb` — beer taps
-- [ ] Pub keg — `26-restaurant-hotel-entertainment/pub-keg.glb` — beer barrel
-- [ ] Pub dartboard — `26-restaurant-hotel-entertainment/pub-dartboard.glb` — wall dartboard
-- [ ] Pub pool table — `26-restaurant-hotel-entertainment/pub-pool-table.glb` — billiards table
+- [x] Pub tap rack — `26-restaurant-hotel-entertainment/pub-tap-rack.glb` — beer taps
+- [x] Pub keg — `26-restaurant-hotel-entertainment/pub-keg.glb` — beer barrel
+- [x] Pub dartboard — `26-restaurant-hotel-entertainment/pub-dartboard.glb` — wall dartboard
+- [x] Pub pool table — `26-restaurant-hotel-entertainment/pub-pool-table.glb` — billiards table
 - [ ] Pub jukebox — `26-restaurant-hotel-entertainment/pub-jukebox.glb` — music box
 - [ ] Pub stool row — `26-restaurant-hotel-entertainment/pub-stool-row.glb` — bar stools
 - [ ] Pub fireplace — `26-restaurant-hotel-entertainment/pub-fireplace.glb` — hearth
