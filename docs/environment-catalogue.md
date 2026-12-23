@@ -54,7 +54,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 15. MILITARY PROPS                              | 125  | 125   | 100.0%   |
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
-| 18. WATER & COASTAL OBJECTS                     | 21   | 25    | 84.0%    |
+| 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 0    | 84    | 0.0%     |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
@@ -1781,10 +1781,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Lifeguard tower — `18-water-coastal/lifeguard-tower.glb` — Raised wooden lifeguard watchtower
 - [x] Beach umbrella — `18-water-coastal/beach-umbrella.glb` — Parasol for beach clutter
 - [x] Sun lounger — `18-water-coastal/sun-lounger.glb` — Reclining wooden beach lounger
-- [ ] Beach towel — `18-water-coastal/beach-towel.glb` — Spread beach towel
-- [ ] Fishing net rack — `18-water-coastal/fishing-net-rack.glb` — Drying rack with hanging fishing nets
-- [ ] Fish drying rack — `18-water-coastal/fish-drying-rack.glb` — Coastal fish drying frame
-- [ ] Crab trap — `18-water-coastal/crab-trap.glb` — Wooden or wire crab trap
+- [x] Beach towel — `18-water-coastal/beach-towel.glb` — Spread beach towel
+- [x] Fishing net rack — `18-water-coastal/fishing-net-rack.glb` — Drying rack with hanging fishing nets
+- [x] Fish drying rack — `18-water-coastal/fish-drying-rack.glb` — Coastal fish drying frame
+- [x] Crab trap — `18-water-coastal/crab-trap.glb` — Wooden or wire crab trap
 
 ## 21. MILITARY BASE & COMPOUND
 

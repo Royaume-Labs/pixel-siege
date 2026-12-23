@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1426,
+  "completed": 1430,
   "categories": [
     {
       "code": "01",
@@ -127,7 +127,7 @@
       "code": "18",
       "name": "WATER & COASTAL OBJECTS",
       "directory": "18-water-coastal",
-      "done": 21,
+      "done": 25,
       "total": 25
     },
     {
@@ -17328,7 +17328,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Beach and fishing props",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/beach-towel.glb",
       "source": "18-water-coastal/sources/beach-towel.bbmodel",
       "preview": "previews/18-water-coastal/beach-towel.png",
@@ -17340,7 +17340,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Beach and fishing props",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/fishing-net-rack.glb",
       "source": "18-water-coastal/sources/fishing-net-rack.bbmodel",
       "preview": "previews/18-water-coastal/fishing-net-rack.png",
@@ -17352,7 +17352,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Beach and fishing props",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/fish-drying-rack.glb",
       "source": "18-water-coastal/sources/fish-drying-rack.bbmodel",
       "preview": "previews/18-water-coastal/fish-drying-rack.png",
@@ -17364,7 +17364,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Beach and fishing props",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/crab-trap.glb",
       "source": "18-water-coastal/sources/crab-trap.bbmodel",
       "preview": "previews/18-water-coastal/crab-trap.png",
