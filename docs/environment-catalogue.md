@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 17   | 125   | 13.6%    |
+| 15. MILITARY PROPS                              | 21   | 125   | 16.8%    |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1531,10 +1531,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Tents and shelter
 
-- [ ] Small field tent — `15-military-props/small-field-tent.glb` — Two-person canvas field tent
-- [ ] Large field tent — `15-military-props/large-field-tent.glb` — Large canvas barracks tent
-- [ ] Command tent — `15-military-props/command-tent.glb` — Extended command and briefing tent
-- [ ] Camo net — `15-military-props/camo-net.glb` — Draped camouflage netting
+- [x] Small field tent — `15-military-props/small-field-tent.glb` — Two-person canvas field tent
+- [x] Large field tent — `15-military-props/large-field-tent.glb` — Large canvas barracks tent
+- [x] Command tent — `15-military-props/command-tent.glb` — Extended command and briefing tent
+- [x] Camo net — `15-military-props/camo-net.glb` — Draped camouflage netting
 - [ ] Camo net stand — `15-military-props/camo-net-stand.glb` — Pole support and stakes for camo netting
 - [ ] Field stretcher — `15-military-props/field-stretcher.glb` — Folding field stretcher
 - [ ] Field latrine — `15-military-props/field-latrine.glb` — Wooden and canvas field latrine screen for camps

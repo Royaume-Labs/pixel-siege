@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1218,
+  "completed": 1222,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 17,
+      "done": 21,
       "total": 125
     },
     {
@@ -14832,7 +14832,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Tents and shelter",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/small-field-tent.glb",
       "source": "15-military-props/sources/small-field-tent.bbmodel",
       "preview": "previews/15-military-props/small-field-tent.png",
@@ -14844,7 +14844,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Tents and shelter",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/large-field-tent.glb",
       "source": "15-military-props/sources/large-field-tent.bbmodel",
       "preview": "previews/15-military-props/large-field-tent.png",
@@ -14856,7 +14856,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Tents and shelter",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/command-tent.glb",
       "source": "15-military-props/sources/command-tent.bbmodel",
       "preview": "previews/15-military-props/command-tent.png",
@@ -14868,7 +14868,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Tents and shelter",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/camo-net.glb",
       "source": "15-military-props/sources/camo-net.bbmodel",
       "preview": "previews/15-military-props/camo-net.png",
