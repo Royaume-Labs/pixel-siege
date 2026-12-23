@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 110  | 123   | 89.4%    |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 114  | 123   | 92.7%    |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2542,13 +2542,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Billiards table — `26-restaurant-hotel-entertainment/billiards-table.glb` — pool table
 - [x] Table football — `26-restaurant-hotel-entertainment/table-football.glb` — foosball table
-- [ ] Table tennis table — `26-restaurant-hotel-entertainment/table-tennis-table.glb` — ping-pong table
-- [ ] Darts board stand — `26-restaurant-hotel-entertainment/darts-board-stand.glb` — board with stand
+- [x] Table tennis table — `26-restaurant-hotel-entertainment/table-tennis-table.glb` — ping-pong table
+- [x] Darts board stand — `26-restaurant-hotel-entertainment/darts-board-stand.glb` — board with stand
 
 ### Amusement park and fairground
 
-- [ ] Amusement park gate — `26-restaurant-hotel-entertainment/amusement-park-gate.glb` — entrance arch
-- [ ] Ferris wheel — `26-restaurant-hotel-entertainment/ferris-wheel.glb` — fairground wheel
+- [x] Amusement park gate — `26-restaurant-hotel-entertainment/amusement-park-gate.glb` — entrance arch
+- [x] Ferris wheel — `26-restaurant-hotel-entertainment/ferris-wheel.glb` — fairground wheel
 - [ ] Carousel — `26-restaurant-hotel-entertainment/carousel.glb` — merry-go-round
 - [ ] Roller coaster segment — `26-restaurant-hotel-entertainment/roller-coaster-segment.glb` — track piece
 - [ ] Roller coaster station — `26-restaurant-hotel-entertainment/roller-coaster-station.glb` — loading station
