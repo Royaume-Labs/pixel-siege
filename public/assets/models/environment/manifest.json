@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2706,
+  "completed": 2710,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 102,
+      "done": 106,
       "total": 112
     },
     {
@@ -32736,7 +32736,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Pier and marina",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/pier-fishing-rod-holder.glb",
       "source": "34-urban-life-gta-style-locations/sources/pier-fishing-rod-holder.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/pier-fishing-rod-holder.png",
@@ -32748,7 +32748,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Pier and marina",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/pier-bench.glb",
       "source": "34-urban-life-gta-style-locations/sources/pier-bench.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/pier-bench.png",
@@ -32760,7 +32760,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Pier and marina",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/fish-and-chip-shop.glb",
       "source": "34-urban-life-gta-style-locations/sources/fish-and-chip-shop.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/fish-and-chip-shop.png",
@@ -32772,7 +32772,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Pier and marina",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/fishing-shop.glb",
       "source": "34-urban-life-gta-style-locations/sources/fishing-shop.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/fishing-shop.png",

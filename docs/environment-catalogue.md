@@ -68,7 +68,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 102  | 112   | 91.1%    |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 106  | 112   | 94.6%    |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3741,10 +3741,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Pier and marina
 
 - [x] Pier — `34-urban-life-gta-style-locations/pier.glb` — wooden pier structure reaching into the sea
-- [ ] Pier fishing rod holder — `34-urban-life-gta-style-locations/pier-fishing-rod-holder.glb` — rod rack for anglers on a pier
-- [ ] Pier bench — `34-urban-life-gta-style-locations/pier-bench.glb` — wooden bench along a pier
-- [ ] Fish and chip shop — `34-urban-life-gta-style-locations/fish-and-chip-shop.glb` — seaside fish and chip shop for harbour fronts
-- [ ] Fishing shop — `34-urban-life-gta-style-locations/fishing-shop.glb` — tackle shop with rods and nets for harbour towns
+- [x] Pier fishing rod holder — `34-urban-life-gta-style-locations/pier-fishing-rod-holder.glb` — rod rack for anglers on a pier
+- [x] Pier bench — `34-urban-life-gta-style-locations/pier-bench.glb` — wooden bench along a pier
+- [x] Fish and chip shop — `34-urban-life-gta-style-locations/fish-and-chip-shop.glb` — seaside fish and chip shop for harbour fronts
+- [x] Fishing shop — `34-urban-life-gta-style-locations/fishing-shop.glb` — tackle shop with rods and nets for harbour towns
 - [ ] Boat shop — `34-urban-life-gta-style-locations/boat-shop.glb` — boat chandler shop for marinas
 - [ ] Marina office — `34-urban-life-gta-style-locations/marina-office.glb` — small harbour office hut at a marina
 - [ ] Marina fuel dock — `34-urban-life-gta-style-locations/marina-fuel-dock.glb` — fuel pier for refuelling boats at a marina
