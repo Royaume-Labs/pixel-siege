@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1226,
+  "completed": 1230,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 25,
+      "done": 29,
       "total": 125
     },
     {
@@ -14928,7 +14928,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Supplies and signals",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/small-arms-box.glb",
       "source": "15-military-props/sources/small-arms-box.bbmodel",
       "preview": "previews/15-military-props/small-arms-box.png",
@@ -14940,7 +14940,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Supplies and signals",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/supply-crate.glb",
       "source": "15-military-props/sources/supply-crate.bbmodel",
       "preview": "previews/15-military-props/supply-crate.png",
@@ -14952,7 +14952,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Supplies and signals",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/medical-chest.glb",
       "source": "15-military-props/sources/medical-chest.bbmodel",
       "preview": "previews/15-military-props/medical-chest.png",
@@ -14964,7 +14964,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Supplies and signals",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/military-fuel-drum.glb",
       "source": "15-military-props/sources/military-fuel-drum.bbmodel",
       "preview": "previews/15-military-props/military-fuel-drum.png",

@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 25   | 125   | 20.0%    |
+| 15. MILITARY PROPS                              | 29   | 125   | 23.2%    |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1542,10 +1542,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Supplies and signals
 
 - [x] Ammo crate — `15-military-props/ammo-crate.glb` — Wooden ammunition crate
-- [ ] Small arms box — `15-military-props/small-arms-box.glb` — Metal small arms storage box
-- [ ] Supply crate — `15-military-props/supply-crate.glb` — Stackable military supply crate
-- [ ] Medical chest — `15-military-props/medical-chest.glb` — Marked medical supply chest
-- [ ] Military fuel drum — `15-military-props/military-fuel-drum.glb` — Marked military fuel drum
+- [x] Small arms box — `15-military-props/small-arms-box.glb` — Metal small arms storage box
+- [x] Supply crate — `15-military-props/supply-crate.glb` — Stackable military supply crate
+- [x] Medical chest — `15-military-props/medical-chest.glb` — Marked medical supply chest
+- [x] Military fuel drum — `15-military-props/military-fuel-drum.glb` — Marked military fuel drum
 - [ ] Jerry can — `15-military-props/jerry-can.glb` — Steel fuel jerry can
 - [ ] Field radio — `15-military-props/field-radio.glb` — Portable field radio set with handset
 - [ ] Antenna mast — `15-military-props/antenna-mast.glb` — Telescopic field antenna mast
