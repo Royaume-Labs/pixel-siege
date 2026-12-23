@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2306,
+  "completed": 2310,
   "categories": [
     {
       "code": "01",
@@ -197,7 +197,7 @@
       "code": "30",
       "name": "FARM & AGRICULTURE",
       "directory": "30-farm-agriculture",
-      "done": 37,
+      "done": 41,
       "total": 81
     },
     {
@@ -27936,7 +27936,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Field machinery",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-hay-trailer.glb",
       "source": "30-farm-agriculture/sources/farm-hay-trailer.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-hay-trailer.png",
@@ -27948,7 +27948,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Field machinery",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-manure-spreader.glb",
       "source": "30-farm-agriculture/sources/farm-manure-spreader.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-manure-spreader.png",
@@ -27960,7 +27960,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Irrigation and field protection",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-irrigation-pivot.glb",
       "source": "30-farm-agriculture/sources/farm-irrigation-pivot.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-irrigation-pivot.png",
@@ -27972,7 +27972,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Irrigation and field protection",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-irrigation-pipe.glb",
       "source": "30-farm-agriculture/sources/farm-irrigation-pipe.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-irrigation-pipe.png",
