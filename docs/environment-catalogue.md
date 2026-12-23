@@ -70,7 +70,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 92   | 92    | 100.0%   |
-| 36. VEHICLE WRECKS & ABANDONED ZONES            | 6    | 37    | 16.2%    |
+| 36. VEHICLE WRECKS & ABANDONED ZONES            | 10   | 37    | 27.0%    |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
 
@@ -3898,13 +3898,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Abandoned cargo truck — `36-vehicle-wrecks-abandoned/abandoned-cargo-truck.glb` — dusty freight truck left on a deserted road
 - [x] Abandoned semi trailer — `36-vehicle-wrecks-abandoned/abandoned-semi-trailer.glb` — detached trailer left behind for truck graveyards
 - [x] Abandoned coach — `36-vehicle-wrecks-abandoned/abandoned-coach.glb` — empty coach with broken windows for deserted highways
-- [ ] Abandoned car on blocks — `36-vehicle-wrecks-abandoned/abandoned-car-on-blocks.glb` — wheelless car resting on blocks for derelict lots
-- [ ] Overgrown car wreck — `36-vehicle-wrecks-abandoned/overgrown-car-wreck.glb` — car swallowed by weeds for long-abandoned areas
+- [x] Abandoned car on blocks — `36-vehicle-wrecks-abandoned/abandoned-car-on-blocks.glb` — wheelless car resting on blocks for derelict lots
+- [x] Overgrown car wreck — `36-vehicle-wrecks-abandoned/overgrown-car-wreck.glb` — car swallowed by weeds for long-abandoned areas
 
 ### Burning wrecks
 
-- [ ] Burning sedan wreck — `36-vehicle-wrecks-abandoned/burning-sedan-wreck.glb` — sedan on fire for fresh combat or riot scenes
-- [ ] Burning van wreck — `36-vehicle-wrecks-abandoned/burning-van-wreck.glb` — van on fire blocking a street
+- [x] Burning sedan wreck — `36-vehicle-wrecks-abandoned/burning-sedan-wreck.glb` — sedan on fire for fresh combat or riot scenes
+- [x] Burning van wreck — `36-vehicle-wrecks-abandoned/burning-van-wreck.glb` — van on fire blocking a street
 - [ ] Burning truck wreck — `36-vehicle-wrecks-abandoned/burning-truck-wreck.glb` — freight truck with flaming cab and cargo
 - [ ] Burning bus wreck — `36-vehicle-wrecks-abandoned/burning-bus-wreck.glb` — bus on fire as a large street obstacle
 - [ ] Burning military truck wreck — `36-vehicle-wrecks-abandoned/burning-military-truck-wreck.glb` — army truck on fire after an ambush

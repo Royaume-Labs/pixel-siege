@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2814,
+  "completed": 2818,
   "categories": [
     {
       "code": "01",
@@ -239,7 +239,7 @@
       "code": "36",
       "name": "VEHICLE WRECKS & ABANDONED ZONES",
       "directory": "36-vehicle-wrecks-abandoned",
-      "done": 6,
+      "done": 10,
       "total": 37
     },
     {
@@ -34032,7 +34032,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Abandoned vehicles",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/abandoned-car-on-blocks.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/abandoned-car-on-blocks.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/abandoned-car-on-blocks.png",
@@ -34044,7 +34044,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Abandoned vehicles",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/overgrown-car-wreck.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/overgrown-car-wreck.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/overgrown-car-wreck.png",
@@ -34056,7 +34056,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Burning wrecks",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/burning-sedan-wreck.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/burning-sedan-wreck.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/burning-sedan-wreck.png",
@@ -34068,7 +34068,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Burning wrecks",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/burning-van-wreck.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/burning-van-wreck.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/burning-van-wreck.png",
