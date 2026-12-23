@@ -67,7 +67,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
-| 33. UNDERGROUND, SEWERS & CAVES                 | 7    | 57    | 12.3%    |
+| 33. UNDERGROUND, SEWERS & CAVES                 | 11   | 57    | 19.3%    |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
@@ -3527,10 +3527,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Sewer ladder shaft — `33-underground-sewers-caves/sewer-ladder-shaft.glb` — vertical access shaft with ladder for sewers
 - [x] Sewer walkway — `33-underground-sewers-caves/sewer-walkway.glb` — raised walkway ledge along a sewer tunnel wall
 - [x] Sewer overhead grate — `33-underground-sewers-caves/sewer-overhead-grate.glb` — grate cover over a sewer channel
-- [ ] Sewer valve — `33-underground-sewers-caves/sewer-valve.glb` — large gate valve in a sewer pipe run
-- [ ] Sewer pump — `33-underground-sewers-caves/sewer-pump.glb` — pump unit installed in a sewer chamber
-- [ ] Sewer chamber — `33-underground-sewers-caves/sewer-chamber.glb` — inspection chamber between sewer tunnel segments
-- [ ] Sewer outlet — `33-underground-sewers-caves/sewer-outlet.glb` — outfall mouth where a sewer pipe discharges
+- [x] Sewer valve — `33-underground-sewers-caves/sewer-valve.glb` — large gate valve in a sewer pipe run
+- [x] Sewer pump — `33-underground-sewers-caves/sewer-pump.glb` — pump unit installed in a sewer chamber
+- [x] Sewer chamber — `33-underground-sewers-caves/sewer-chamber.glb` — inspection chamber between sewer tunnel segments
+- [x] Sewer outlet — `33-underground-sewers-caves/sewer-outlet.glb` — outfall mouth where a sewer pipe discharges
 - [ ] Sewer overflow — `33-underground-sewers-caves/sewer-overflow.glb` — overflow weir for combined sewer discharge
 - [ ] Sewer water floor — `33-underground-sewers-caves/sewer-water-floor.glb` — polluted water floor tile for sewer tunnels
 - [ ] Sewer sludge floor — `33-underground-sewers-caves/sewer-sludge-floor.glb` — sludge floor tile for sewer tunnel bottoms

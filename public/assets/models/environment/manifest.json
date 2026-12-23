@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2554,
+  "completed": 2558,
   "categories": [
     {
       "code": "01",
@@ -218,7 +218,7 @@
       "code": "33",
       "name": "UNDERGROUND, SEWERS & CAVES",
       "directory": "33-underground-sewers-caves",
-      "done": 7,
+      "done": 11,
       "total": 57
     },
     {
@@ -30912,7 +30912,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Sewer tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/sewer-valve.glb",
       "source": "33-underground-sewers-caves/sources/sewer-valve.bbmodel",
       "preview": "previews/33-underground-sewers-caves/sewer-valve.png",
@@ -30924,7 +30924,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Sewer tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/sewer-pump.glb",
       "source": "33-underground-sewers-caves/sources/sewer-pump.bbmodel",
       "preview": "previews/33-underground-sewers-caves/sewer-pump.png",
@@ -30936,7 +30936,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Sewer tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/sewer-chamber.glb",
       "source": "33-underground-sewers-caves/sources/sewer-chamber.bbmodel",
       "preview": "previews/33-underground-sewers-caves/sewer-chamber.png",
@@ -30948,7 +30948,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Sewer tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/sewer-outlet.glb",
       "source": "33-underground-sewers-caves/sources/sewer-outlet.bbmodel",
       "preview": "previews/33-underground-sewers-caves/sewer-outlet.png",
