@@ -56,7 +56,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
-| 22. PHARMACEUTICAL & LABORATORY                 | 16   | 82    | 19.5%    |
+| 22. PHARMACEUTICAL & LABORATORY                 | 20   | 82    | 24.4%    |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
@@ -1904,10 +1904,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Pharma reactor vessel — `22-pharmaceutical-laboratory/pharma-reactor-vessel.glb` — jacketed reactor
 - [x] Pharma filling line — `22-pharmaceutical-laboratory/pharma-filling-line.glb` — bottle filling conveyor
 - [x] Pharma capsule machine — `22-pharmaceutical-laboratory/pharma-capsule-machine.glb` — capsule maker
-- [ ] Pharma tablet press — `22-pharmaceutical-laboratory/pharma-tablet-press.glb` — tablet machine
-- [ ] Pharma blister packer — `22-pharmaceutical-laboratory/pharma-blister-packer.glb` — packaging machine
-- [ ] Pharma labeling machine — `22-pharmaceutical-laboratory/pharma-labeling-machine.glb` — labeler
-- [ ] Pharma carton line — `22-pharmaceutical-laboratory/pharma-carton-line.glb` — boxing machine
+- [x] Pharma tablet press — `22-pharmaceutical-laboratory/pharma-tablet-press.glb` — tablet machine
+- [x] Pharma blister packer — `22-pharmaceutical-laboratory/pharma-blister-packer.glb` — packaging machine
+- [x] Pharma labeling machine — `22-pharmaceutical-laboratory/pharma-labeling-machine.glb` — labeler
+- [x] Pharma carton line — `22-pharmaceutical-laboratory/pharma-carton-line.glb` — boxing machine
 - [ ] Pharma conveyor belt — `22-pharmaceutical-laboratory/pharma-conveyor-belt.glb` — cleanroom belt
 - [ ] Pharma lyophilizer — `22-pharmaceutical-laboratory/pharma-lyophilizer.glb` — freeze dryer
 - [ ] Pharma autoclave — `22-pharmaceutical-laboratory/pharma-autoclave.glb` — large steam sterilizer

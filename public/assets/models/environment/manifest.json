@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1530,
+  "completed": 1534,
   "categories": [
     {
       "code": "01",
@@ -141,7 +141,7 @@
       "code": "22",
       "name": "PHARMACEUTICAL & LABORATORY",
       "directory": "22-pharmaceutical-laboratory",
-      "done": 16,
+      "done": 20,
       "total": 82
     },
     {
@@ -18576,7 +18576,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-tablet-press.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-tablet-press.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-tablet-press.png",
@@ -18588,7 +18588,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-blister-packer.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-blister-packer.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-blister-packer.png",
@@ -18600,7 +18600,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-labeling-machine.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-labeling-machine.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-labeling-machine.png",
@@ -18612,7 +18612,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-carton-line.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-carton-line.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-carton-line.png",
