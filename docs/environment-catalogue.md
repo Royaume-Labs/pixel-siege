@@ -61,8 +61,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
-| 27. EDUCATION, CIVIC & RELIGIOUS                | 103  | 105   | 98.1%    |
-| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
+| 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 2    | 125   | 1.6%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
@@ -2720,15 +2720,15 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Unemployment office — `27-education-civic-religious/unemployment-office.glb` — waiting hall
 - [x] Tax office counter — `27-education-civic-religious/tax-office-counter.glb` — service counter
 - [x] Post office counter — `27-education-civic-religious/post-office-counter.glb` — window
-- [ ] Post box — `27-education-civic-religious/post-box.glb` — red mailbox
-- [ ] Parcel locker wall — `27-education-civic-religious/parcel-locker-wall.glb` — automated lockers
+- [x] Post box — `27-education-civic-religious/post-box.glb` — red mailbox
+- [x] Parcel locker wall — `27-education-civic-religious/parcel-locker-wall.glb` — automated lockers
 
 ## 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)
 
 ### Airport terminal
 
-- [ ] Airport terminal building — `28-transport-hubs/airport-terminal-building.glb` — passenger terminal
-- [ ] Airport check-in desk — `28-transport-hubs/airport-check-in-desk.glb` — counter
+- [x] Airport terminal building — `28-transport-hubs/airport-terminal-building.glb` — passenger terminal
+- [x] Airport check-in desk — `28-transport-hubs/airport-check-in-desk.glb` — counter
 - [ ] Airport check-in kiosk — `28-transport-hubs/airport-check-in-kiosk.glb` — self-service
 - [ ] Airport baggage carousel — `28-transport-hubs/airport-baggage-carousel.glb` — belt
 - [ ] Airport security lane — `28-transport-hubs/airport-security-lane.glb` — x-ray lane

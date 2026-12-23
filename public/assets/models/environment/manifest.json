@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2086,
+  "completed": 2090,
   "categories": [
     {
       "code": "01",
@@ -176,14 +176,14 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 103,
+      "done": 105,
       "total": 105
     },
     {
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 0,
+      "done": 2,
       "total": 125
     },
     {
@@ -25296,7 +25296,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Public services",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/post-box.glb",
       "source": "27-education-civic-religious/sources/post-box.bbmodel",
       "preview": "previews/27-education-civic-religious/post-box.png",
@@ -25308,7 +25308,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Public services",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/parcel-locker-wall.glb",
       "source": "27-education-civic-religious/sources/parcel-locker-wall.bbmodel",
       "preview": "previews/27-education-civic-religious/parcel-locker-wall.png",
@@ -25320,7 +25320,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport terminal",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-terminal-building.glb",
       "source": "28-transport-hubs/sources/airport-terminal-building.bbmodel",
       "preview": "previews/28-transport-hubs/airport-terminal-building.png",
@@ -25332,7 +25332,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport terminal",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-check-in-desk.glb",
       "source": "28-transport-hubs/sources/airport-check-in-desk.bbmodel",
       "preview": "previews/28-transport-hubs/airport-check-in-desk.png",
