@@ -68,7 +68,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 74   | 112   | 66.1%    |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 78   | 112   | 69.6%    |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3704,13 +3704,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Suburban hedge — `34-urban-life-gta-style-locations/suburban-hedge.glb` — clipped hedge lining a suburban front yard
 - [x] Suburban lawn tile — `34-urban-life-gta-style-locations/suburban-lawn-tile.glb` — grass lawn tile for suburban lots
 - [x] Suburban sidewalk tile — `34-urban-life-gta-style-locations/suburban-sidewalk-tile.glb` — concrete sidewalk tile for suburban streets
-- [ ] Suburban cul-de-sac tile — `34-urban-life-gta-style-locations/suburban-cul-de-sac-tile.glb` — dead-end cul-de-sac road tile for suburbs
-- [ ] Suburban mailbox row — `34-urban-life-gta-style-locations/suburban-mailbox-row.glb` — cluster of mailboxes on a post for a suburban street
+- [x] Suburban cul-de-sac tile — `34-urban-life-gta-style-locations/suburban-cul-de-sac-tile.glb` — dead-end cul-de-sac road tile for suburbs
+- [x] Suburban mailbox row — `34-urban-life-gta-style-locations/suburban-mailbox-row.glb` — cluster of mailboxes on a post for a suburban street
 
 ### Downtown skyscrapers and landmarks
 
-- [ ] Skyscraper downtown — `34-urban-life-gta-style-locations/skyscraper-downtown.glb` — tall downtown skyscraper landmark for city centres
-- [ ] Skyscraper art deco — `34-urban-life-gta-style-locations/skyscraper-art-deco.glb` — stepped art deco skyscraper for classic city skylines
+- [x] Skyscraper downtown — `34-urban-life-gta-style-locations/skyscraper-downtown.glb` — tall downtown skyscraper landmark for city centres
+- [x] Skyscraper art deco — `34-urban-life-gta-style-locations/skyscraper-art-deco.glb` — stepped art deco skyscraper for classic city skylines
 - [ ] Skyscraper glass — `34-urban-life-gta-style-locations/skyscraper-glass.glb` — glass curtain-wall mirror tower for modern downtowns
 - [ ] Skyscraper construction — `34-urban-life-gta-style-locations/skyscraper-construction.glb` — unfinished steel frame tower for construction skylines
 - [ ] Landmark bridge tower — `34-urban-life-gta-style-locations/landmark-bridge-tower.glb` — suspension bridge tower landmark for city waterfronts

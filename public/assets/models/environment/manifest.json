@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2678,
+  "completed": 2682,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 74,
+      "done": 78,
       "total": 112
     },
     {
@@ -32400,7 +32400,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Front yards and suburban streets",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/suburban-cul-de-sac-tile.glb",
       "source": "34-urban-life-gta-style-locations/sources/suburban-cul-de-sac-tile.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/suburban-cul-de-sac-tile.png",
@@ -32412,7 +32412,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Front yards and suburban streets",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/suburban-mailbox-row.glb",
       "source": "34-urban-life-gta-style-locations/sources/suburban-mailbox-row.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/suburban-mailbox-row.png",
@@ -32424,7 +32424,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Downtown skyscrapers and landmarks",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/skyscraper-downtown.glb",
       "source": "34-urban-life-gta-style-locations/sources/skyscraper-downtown.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/skyscraper-downtown.png",
@@ -32436,7 +32436,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Downtown skyscrapers and landmarks",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/skyscraper-art-deco.glb",
       "source": "34-urban-life-gta-style-locations/sources/skyscraper-art-deco.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/skyscraper-art-deco.png",
