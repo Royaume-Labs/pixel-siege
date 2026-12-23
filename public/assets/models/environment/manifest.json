@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2258,
+  "completed": 2262,
   "categories": [
     {
       "code": "01",
@@ -190,7 +190,7 @@
       "code": "29",
       "name": "CONSTRUCTION SITE",
       "directory": "29-construction-site",
-      "done": 45,
+      "done": 49,
       "total": 56
     },
     {
@@ -27360,7 +27360,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Site tools and utilities",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-first-aid-box.glb",
       "source": "29-construction-site/sources/construction-first-aid-box.bbmodel",
       "preview": "previews/29-construction-site/construction-first-aid-box.png",
@@ -27372,7 +27372,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Site tools and utilities",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-hazard-sign.glb",
       "source": "29-construction-site/sources/construction-hazard-sign.bbmodel",
       "preview": "previews/29-construction-site/construction-hazard-sign.png",
@@ -27384,7 +27384,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Site tools and utilities",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-cone-line.glb",
       "source": "29-construction-site/sources/construction-cone-line.bbmodel",
       "preview": "previews/29-construction-site/construction-cone-line.png",
@@ -27396,7 +27396,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Site tools and utilities",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-tarp-roof.glb",
       "source": "29-construction-site/sources/construction-tarp-roof.bbmodel",
       "preview": "previews/29-construction-site/construction-tarp-roof.png",
