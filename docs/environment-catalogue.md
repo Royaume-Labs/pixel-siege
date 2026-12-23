@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 45   | 125   | 36.0%    |
+| 15. MILITARY PROPS                              | 49   | 125   | 39.2%    |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1565,10 +1565,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Wire fence military — `15-military-props/wire-fence-military.glb` — high security fence
 - [x] Gate checkpoint barrier — `15-military-props/gate-checkpoint-barrier.glb` — spiked chicane
 - [x] Checkpoint booth — `15-military-props/checkpoint-booth.glb` — vehicle control cabin
-- [ ] Checkpoint lane divider — `15-military-props/checkpoint-lane-divider.glb` — chicane block
-- [ ] Guard booth — `15-military-props/guard-booth.glb` — small sentry box
-- [ ] Sentry post sandbag — `15-military-props/sentry-post-sandbag.glb` — guard emplacement
-- [ ] Mortar pit — `15-military-props/mortar-pit.glb` — shallow pit (no weapon)
+- [x] Checkpoint lane divider — `15-military-props/checkpoint-lane-divider.glb` — chicane block
+- [x] Guard booth — `15-military-props/guard-booth.glb` — small sentry box
+- [x] Sentry post sandbag — `15-military-props/sentry-post-sandbag.glb` — guard emplacement
+- [x] Mortar pit — `15-military-props/mortar-pit.glb` — shallow pit (no weapon)
 - [ ] Gun emplacement base — `15-military-props/gun-emplacement-base.glb` — empty fighting position
 - [ ] Bunker ventilation stack — `15-military-props/bunker-ventilation-stack.glb` — air pipe
 - [ ] Bunker generator room set — `15-military-props/bunker-generator-room-set.glb` — bunker power equipment
