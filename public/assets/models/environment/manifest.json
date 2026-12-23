@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2822,
+  "completed": 2826,
   "categories": [
     {
       "code": "01",
@@ -239,7 +239,7 @@
       "code": "36",
       "name": "VEHICLE WRECKS & ABANDONED ZONES",
       "directory": "36-vehicle-wrecks-abandoned",
-      "done": 14,
+      "done": 18,
       "total": 37
     },
     {
@@ -34128,7 +34128,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Exploded wrecks",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/exploded-sedan-shell.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/exploded-sedan-shell.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/exploded-sedan-shell.png",
@@ -34140,7 +34140,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Exploded wrecks",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/exploded-suv-shell.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/exploded-suv-shell.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/exploded-suv-shell.png",
@@ -34152,7 +34152,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Exploded wrecks",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/exploded-truck-cab.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/exploded-truck-cab.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/exploded-truck-cab.png",
@@ -34164,7 +34164,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Exploded wrecks",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/exploded-tanker-wreck.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/exploded-tanker-wreck.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/exploded-tanker-wreck.png",

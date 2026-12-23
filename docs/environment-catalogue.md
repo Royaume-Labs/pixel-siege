@@ -70,7 +70,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 92   | 92    | 100.0%   |
-| 36. VEHICLE WRECKS & ABANDONED ZONES            | 14   | 37    | 37.8%    |
+| 36. VEHICLE WRECKS & ABANDONED ZONES            | 18   | 37    | 48.6%    |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
 
@@ -3912,10 +3912,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Exploded wrecks
 
-- [ ] Exploded sedan shell — `36-vehicle-wrecks-abandoned/exploded-sedan-shell.glb` — car torn open by a blast for bombed streets
-- [ ] Exploded SUV shell — `36-vehicle-wrecks-abandoned/exploded-suv-shell.glb` — blown-apart off-road car for combat zones
-- [ ] Exploded truck cab — `36-vehicle-wrecks-abandoned/exploded-truck-cab.glb` — split truck cab after a direct hit
-- [ ] Exploded tanker wreck — `36-vehicle-wrecks-abandoned/exploded-tanker-wreck.glb` — ruptured fuel tanker for large blast sites
+- [x] Exploded sedan shell — `36-vehicle-wrecks-abandoned/exploded-sedan-shell.glb` — car torn open by a blast for bombed streets
+- [x] Exploded SUV shell — `36-vehicle-wrecks-abandoned/exploded-suv-shell.glb` — blown-apart off-road car for combat zones
+- [x] Exploded truck cab — `36-vehicle-wrecks-abandoned/exploded-truck-cab.glb` — split truck cab after a direct hit
+- [x] Exploded tanker wreck — `36-vehicle-wrecks-abandoned/exploded-tanker-wreck.glb` — ruptured fuel tanker for large blast sites
 - [ ] Exploded military truck wreck — `36-vehicle-wrecks-abandoned/exploded-military-truck-wreck.glb` — army transport destroyed by a mine
 - [ ] Flipped exploded car — `36-vehicle-wrecks-abandoned/flipped-exploded-car.glb` — car thrown on its roof by an explosion
 
