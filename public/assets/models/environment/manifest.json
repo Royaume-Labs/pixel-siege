@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2018,
+  "completed": 2022,
   "categories": [
     {
       "code": "01",
@@ -176,7 +176,7 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 35,
+      "done": 39,
       "total": 105
     },
     {
@@ -24480,7 +24480,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Library",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/library-book-trolley.glb",
       "source": "27-education-civic-religious/sources/library-book-trolley.bbmodel",
       "preview": "previews/27-education-civic-religious/library-book-trolley.png",
@@ -24492,7 +24492,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Museum",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/museum-glass-case.glb",
       "source": "27-education-civic-religious/sources/museum-glass-case.bbmodel",
       "preview": "previews/27-education-civic-religious/museum-glass-case.png",
@@ -24504,7 +24504,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Museum",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/museum-plinth.glb",
       "source": "27-education-civic-religious/sources/museum-plinth.bbmodel",
       "preview": "previews/27-education-civic-religious/museum-plinth.png",
@@ -24516,7 +24516,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Museum",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/museum-rope-barrier.glb",
       "source": "27-education-civic-religious/sources/museum-rope-barrier.bbmodel",
       "preview": "previews/27-education-civic-religious/museum-rope-barrier.png",
