@@ -62,7 +62,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
-| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 78   | 125   | 62.4%    |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 82   | 125   | 65.6%    |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
@@ -2844,13 +2844,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Train station underpass — `28-transport-hubs/train-station-underpass.glb` — pedestrian tunnel
 - [x] Train station canopy — `28-transport-hubs/train-station-canopy.glb` — roof over platform
 - [x] Train station lamp — `28-transport-hubs/train-station-lamp.glb` — platform lamp
-- [ ] Train station luggage trolley — `28-transport-hubs/train-station-luggage-trolley.glb` — cart
-- [ ] Train station luggage lockers — `28-transport-hubs/train-station-luggage-lockers.glb` — locker row
-- [ ] Train station waiting room — `28-transport-hubs/train-station-waiting-room.glb` — hall room
+- [x] Train station luggage trolley — `28-transport-hubs/train-station-luggage-trolley.glb` — cart
+- [x] Train station luggage lockers — `28-transport-hubs/train-station-luggage-lockers.glb` — locker row
+- [x] Train station waiting room — `28-transport-hubs/train-station-waiting-room.glb` — hall room
 
 ### Train station historic buildings
 
-- [ ] Train station signal box — `28-transport-hubs/train-station-signal-box.glb` — control cabin
+- [x] Train station signal box — `28-transport-hubs/train-station-signal-box.glb` — control cabin
 - [ ] Train station water tower — `28-transport-hubs/train-station-water-tower.glb` — steam era tower
 - [ ] Train station coal bunker — `28-transport-hubs/train-station-coal-bunker.glb` — steam era
 

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2166,
+  "completed": 2170,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 78,
+      "done": 82,
       "total": 125
     },
     {
@@ -26256,7 +26256,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Train station platform",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/train-station-luggage-trolley.glb",
       "source": "28-transport-hubs/sources/train-station-luggage-trolley.bbmodel",
       "preview": "previews/28-transport-hubs/train-station-luggage-trolley.png",
@@ -26268,7 +26268,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Train station platform",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/train-station-luggage-lockers.glb",
       "source": "28-transport-hubs/sources/train-station-luggage-lockers.bbmodel",
       "preview": "previews/28-transport-hubs/train-station-luggage-lockers.png",
@@ -26280,7 +26280,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Train station platform",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/train-station-waiting-room.glb",
       "source": "28-transport-hubs/sources/train-station-waiting-room.bbmodel",
       "preview": "previews/28-transport-hubs/train-station-waiting-room.png",
@@ -26292,7 +26292,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Train station historic buildings",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/train-station-signal-box.glb",
       "source": "28-transport-hubs/sources/train-station-signal-box.bbmodel",
       "preview": "previews/28-transport-hubs/train-station-signal-box.png",
