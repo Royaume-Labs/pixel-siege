@@ -58,7 +58,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
-| 24. AUTOMOTIVE GARAGE & SERVICE                 | 66   | 84    | 78.6%    |
+| 24. AUTOMOTIVE GARAGE & SERVICE                 | 70   | 84    | 83.3%    |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
@@ -2210,13 +2210,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Scrapyard shack — `24-automotive-garage-service/scrapyard-shack.glb` — office shed
 - [x] Scrapyard scale — `24-automotive-garage-service/scrapyard-scale.glb` — weigh station
 - [x] Junk pile — `24-automotive-garage-service/junk-pile.glb` — mixed scrap pile
-- [ ] Rusty engine — `24-automotive-garage-service/rusty-engine.glb` — discarded engine
-- [ ] Rusty bicycle — `24-automotive-garage-service/rusty-bicycle.glb` — abandoned bike
-- [ ] Abandoned tire pile — `24-automotive-garage-service/abandoned-tire-pile.glb` — tyre heap
+- [x] Rusty engine — `24-automotive-garage-service/rusty-engine.glb` — discarded engine
+- [x] Rusty bicycle — `24-automotive-garage-service/rusty-bicycle.glb` — abandoned bike
+- [x] Abandoned tire pile — `24-automotive-garage-service/abandoned-tire-pile.glb` — tyre heap
 
 ### Motorsport and leisure
 
-- [ ] Drive-in cinema screen — `24-automotive-garage-service/drive-in-cinema-screen.glb` — drive-in screen
+- [x] Drive-in cinema screen — `24-automotive-garage-service/drive-in-cinema-screen.glb` — drive-in screen
 - [ ] Drive-in cinema booth — `24-automotive-garage-service/drive-in-cinema-booth.glb` — ticket booth
 - [ ] Drive-in speaker post — `24-automotive-garage-service/drive-in-speaker-post.glb` — car speaker
 - [ ] Racing track curb — `24-automotive-garage-service/racing-track-curb.glb` — circuit kerb

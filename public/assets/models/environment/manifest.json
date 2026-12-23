@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1742,
+  "completed": 1746,
   "categories": [
     {
       "code": "01",
@@ -155,7 +155,7 @@
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 66,
+      "done": 70,
       "total": 84
     },
     {
@@ -21120,7 +21120,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Scrapyard",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/rusty-engine.glb",
       "source": "24-automotive-garage-service/sources/rusty-engine.bbmodel",
       "preview": "previews/24-automotive-garage-service/rusty-engine.png",
@@ -21132,7 +21132,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Scrapyard",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/rusty-bicycle.glb",
       "source": "24-automotive-garage-service/sources/rusty-bicycle.bbmodel",
       "preview": "previews/24-automotive-garage-service/rusty-bicycle.png",
@@ -21144,7 +21144,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Scrapyard",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/abandoned-tire-pile.glb",
       "source": "24-automotive-garage-service/sources/abandoned-tire-pile.bbmodel",
       "preview": "previews/24-automotive-garage-service/abandoned-tire-pile.png",
@@ -21156,7 +21156,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Motorsport and leisure",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/drive-in-cinema-screen.glb",
       "source": "24-automotive-garage-service/sources/drive-in-cinema-screen.bbmodel",
       "preview": "previews/24-automotive-garage-service/drive-in-cinema-screen.png",
