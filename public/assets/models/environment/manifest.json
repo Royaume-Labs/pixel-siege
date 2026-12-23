@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1754,
+  "completed": 1758,
   "categories": [
     {
       "code": "01",
@@ -155,7 +155,7 @@
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 78,
+      "done": 82,
       "total": 84
     },
     {
@@ -21264,7 +21264,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Motorsport and leisure",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/race-flag-marshals-post.glb",
       "source": "24-automotive-garage-service/sources/race-flag-marshals-post.bbmodel",
       "preview": "previews/24-automotive-garage-service/race-flag-marshals-post.png",
@@ -21276,7 +21276,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Motorsport and leisure",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/race-tower.glb",
       "source": "24-automotive-garage-service/sources/race-tower.bbmodel",
       "preview": "previews/24-automotive-garage-service/race-tower.png",
@@ -21288,7 +21288,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Motorsport and leisure",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/drag-strip-lights.glb",
       "source": "24-automotive-garage-service/sources/drag-strip-lights.bbmodel",
       "preview": "previews/24-automotive-garage-service/drag-strip-lights.png",
@@ -21300,7 +21300,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Motorsport and leisure",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/karting-track-tile.glb",
       "source": "24-automotive-garage-service/sources/karting-track-tile.bbmodel",
       "preview": "previews/24-automotive-garage-service/karting-track-tile.png",
