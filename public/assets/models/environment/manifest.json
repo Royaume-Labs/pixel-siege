@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2830,
+  "completed": 2834,
   "categories": [
     {
       "code": "01",
@@ -239,7 +239,7 @@
       "code": "36",
       "name": "VEHICLE WRECKS & ABANDONED ZONES",
       "directory": "36-vehicle-wrecks-abandoned",
-      "done": 22,
+      "done": 26,
       "total": 37
     },
     {
@@ -34224,7 +34224,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Scattered vehicle parts",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/torn-off-bumper.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/torn-off-bumper.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/torn-off-bumper.png",
@@ -34236,7 +34236,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Scattered vehicle parts",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/detached-vehicle-wheel.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/detached-vehicle-wheel.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/detached-vehicle-wheel.png",
@@ -34248,7 +34248,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Scattered vehicle parts",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/burnt-tyre-remains.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/burnt-tyre-remains.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/burnt-tyre-remains.png",
@@ -34260,7 +34260,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Scattered vehicle parts",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/ripped-out-car-seat.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/ripped-out-car-seat.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/ripped-out-car-seat.png",
