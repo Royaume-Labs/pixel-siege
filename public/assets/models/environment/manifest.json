@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1702,
+  "completed": 1706,
   "categories": [
     {
       "code": "01",
@@ -155,7 +155,7 @@
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 26,
+      "done": 30,
       "total": 84
     },
     {
@@ -20640,7 +20640,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Workshop equipment and body shop",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-creeper.glb",
       "source": "24-automotive-garage-service/sources/garage-creeper.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-creeper.png",
@@ -20652,7 +20652,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Workshop equipment and body shop",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-wall-clock-sign.glb",
       "source": "24-automotive-garage-service/sources/garage-wall-clock-sign.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-wall-clock-sign.png",
@@ -20664,7 +20664,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Customer reception",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-waiting-room-shell.glb",
       "source": "24-automotive-garage-service/sources/garage-waiting-room-shell.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-waiting-room-shell.png",
@@ -20676,7 +20676,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Customer reception",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-reception-desk.glb",
       "source": "24-automotive-garage-service/sources/garage-reception-desk.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-reception-desk.png",
