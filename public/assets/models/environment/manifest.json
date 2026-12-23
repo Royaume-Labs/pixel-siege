@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2122,
+  "completed": 2126,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 34,
+      "done": 38,
       "total": 125
     },
     {
@@ -25728,7 +25728,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port container terminal",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-crane-gantry.glb",
       "source": "28-transport-hubs/sources/port-crane-gantry.bbmodel",
       "preview": "previews/28-transport-hubs/port-crane-gantry.png",
@@ -25740,7 +25740,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port container terminal",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-straddle-carrier.glb",
       "source": "28-transport-hubs/sources/port-straddle-carrier.bbmodel",
       "preview": "previews/28-transport-hubs/port-straddle-carrier.png",
@@ -25752,7 +25752,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port container terminal",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-reach-stacker.glb",
       "source": "28-transport-hubs/sources/port-reach-stacker.bbmodel",
       "preview": "previews/28-transport-hubs/port-reach-stacker.png",
@@ -25764,7 +25764,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port container terminal",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-container-yard-tile.glb",
       "source": "28-transport-hubs/sources/port-container-yard-tile.bbmodel",
       "preview": "previews/28-transport-hubs/port-container-yard-tile.png",
