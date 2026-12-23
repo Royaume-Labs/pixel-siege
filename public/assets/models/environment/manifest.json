@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1706,
+  "completed": 1710,
   "categories": [
     {
       "code": "01",
@@ -155,7 +155,7 @@
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 30,
+      "done": 34,
       "total": 84
     },
     {
@@ -20688,7 +20688,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Car wash",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/car-wash-tunnel.glb",
       "source": "24-automotive-garage-service/sources/car-wash-tunnel.bbmodel",
       "preview": "previews/24-automotive-garage-service/car-wash-tunnel.png",
@@ -20700,7 +20700,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Car wash",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/car-wash-brush.glb",
       "source": "24-automotive-garage-service/sources/car-wash-brush.bbmodel",
       "preview": "previews/24-automotive-garage-service/car-wash-brush.png",
@@ -20712,7 +20712,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Car wash",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/car-wash-bay.glb",
       "source": "24-automotive-garage-service/sources/car-wash-bay.bbmodel",
       "preview": "previews/24-automotive-garage-service/car-wash-bay.png",
@@ -20724,7 +20724,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Car wash",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/car-wash-dryer.glb",
       "source": "24-automotive-garage-service/sources/car-wash-dryer.bbmodel",
       "preview": "previews/24-automotive-garage-service/car-wash-dryer.png",

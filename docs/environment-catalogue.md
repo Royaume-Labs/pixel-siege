@@ -58,7 +58,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
-| 24. AUTOMOTIVE GARAGE & SERVICE                 | 30   | 84    | 35.7%    |
+| 24. AUTOMOTIVE GARAGE & SERVICE                 | 34   | 84    | 40.5%    |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
@@ -2159,10 +2159,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Car wash
 
-- [ ] Car wash tunnel — `24-automotive-garage-service/car-wash-tunnel.glb` — automated wash
-- [ ] Car wash brush — `24-automotive-garage-service/car-wash-brush.glb` — rotating brush
-- [ ] Car wash bay — `24-automotive-garage-service/car-wash-bay.glb` — self-service bay
-- [ ] Car wash dryer — `24-automotive-garage-service/car-wash-dryer.glb` — blower
+- [x] Car wash tunnel — `24-automotive-garage-service/car-wash-tunnel.glb` — automated wash
+- [x] Car wash brush — `24-automotive-garage-service/car-wash-brush.glb` — rotating brush
+- [x] Car wash bay — `24-automotive-garage-service/car-wash-bay.glb` — self-service bay
+- [x] Car wash dryer — `24-automotive-garage-service/car-wash-dryer.glb` — blower
 - [ ] Car vacuum station — `24-automotive-garage-service/car-vacuum-station.glb` — vacuum pole
 
 ### Fuel station
