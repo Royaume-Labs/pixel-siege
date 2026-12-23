@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1730,
+  "completed": 1734,
   "categories": [
     {
       "code": "01",
@@ -155,7 +155,7 @@
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 54,
+      "done": 58,
       "total": 84
     },
     {
@@ -20976,7 +20976,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Two-wheelers and tires",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/motorcycle-shop.glb",
       "source": "24-automotive-garage-service/sources/motorcycle-shop.bbmodel",
       "preview": "previews/24-automotive-garage-service/motorcycle-shop.png",
@@ -20988,7 +20988,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Two-wheelers and tires",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/bicycle-shop.glb",
       "source": "24-automotive-garage-service/sources/bicycle-shop.bbmodel",
       "preview": "previews/24-automotive-garage-service/bicycle-shop.png",
@@ -21000,7 +21000,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Two-wheelers and tires",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/bicycle-repair-stand.glb",
       "source": "24-automotive-garage-service/sources/bicycle-repair-stand.bbmodel",
       "preview": "previews/24-automotive-garage-service/bicycle-repair-stand.png",
@@ -21012,7 +21012,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Two-wheelers and tires",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/tire-shop.glb",
       "source": "24-automotive-garage-service/sources/tire-shop.bbmodel",
       "preview": "previews/24-automotive-garage-service/tire-shop.png",

@@ -58,7 +58,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
-| 24. AUTOMOTIVE GARAGE & SERVICE                 | 54   | 84    | 64.3%    |
+| 24. AUTOMOTIVE GARAGE & SERVICE                 | 58   | 84    | 69.0%    |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
@@ -2195,10 +2195,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Two-wheelers and tires
 
-- [ ] Motorcycle shop — `24-automotive-garage-service/motorcycle-shop.glb` — bike dealership
-- [ ] Bicycle shop — `24-automotive-garage-service/bicycle-shop.glb` — bike store
-- [ ] Bicycle repair stand — `24-automotive-garage-service/bicycle-repair-stand.glb` — workshop stand
-- [ ] Tire shop — `24-automotive-garage-service/tire-shop.glb` — tyre dealership
+- [x] Motorcycle shop — `24-automotive-garage-service/motorcycle-shop.glb` — bike dealership
+- [x] Bicycle shop — `24-automotive-garage-service/bicycle-shop.glb` — bike store
+- [x] Bicycle repair stand — `24-automotive-garage-service/bicycle-repair-stand.glb` — workshop stand
+- [x] Tire shop — `24-automotive-garage-service/tire-shop.glb` — tyre dealership
 
 ### Scrapyard
 
