@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2322,
+  "completed": 2326,
   "categories": [
     {
       "code": "01",
@@ -197,7 +197,7 @@
       "code": "30",
       "name": "FARM & AGRICULTURE",
       "directory": "30-farm-agriculture",
-      "done": 53,
+      "done": 57,
       "total": 81
     },
     {
@@ -28128,7 +28128,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Vineyard and wine making",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-wine-barrel-stack.glb",
       "source": "30-farm-agriculture/sources/farm-wine-barrel-stack.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-wine-barrel-stack.png",
@@ -28140,7 +28140,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Vineyard and wine making",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-wine-cellar-shell.glb",
       "source": "30-farm-agriculture/sources/farm-wine-cellar-shell.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-wine-cellar-shell.png",
@@ -28152,7 +28152,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Olive pressing",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-olive-press.glb",
       "source": "30-farm-agriculture/sources/farm-olive-press.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-olive-press.png",
@@ -28164,7 +28164,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Farm direct sales",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-stand.glb",
       "source": "30-farm-agriculture/sources/farm-stand.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-stand.png",
