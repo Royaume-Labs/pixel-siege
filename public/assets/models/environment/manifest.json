@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2254,
+  "completed": 2258,
   "categories": [
     {
       "code": "01",
@@ -190,7 +190,7 @@
       "code": "29",
       "name": "CONSTRUCTION SITE",
       "directory": "29-construction-site",
-      "done": 41,
+      "done": 45,
       "total": 56
     },
     {
@@ -27312,7 +27312,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Site tools and utilities",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-jackhammer.glb",
       "source": "29-construction-site/sources/construction-jackhammer.bbmodel",
       "preview": "previews/29-construction-site/construction-jackhammer.png",
@@ -27324,7 +27324,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Site tools and utilities",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-light-tower.glb",
       "source": "29-construction-site/sources/construction-light-tower.bbmodel",
       "preview": "previews/29-construction-site/construction-light-tower.png",
@@ -27336,7 +27336,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Site tools and utilities",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-generator.glb",
       "source": "29-construction-site/sources/construction-generator.bbmodel",
       "preview": "previews/29-construction-site/construction-generator.png",
@@ -27348,7 +27348,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Site tools and utilities",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-water-bowser.glb",
       "source": "29-construction-site/sources/construction-water-bowser.bbmodel",
       "preview": "previews/29-construction-site/construction-water-bowser.png",

@@ -63,7 +63,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
-| 29. CONSTRUCTION SITE                           | 41   | 56    | 73.2%    |
+| 29. CONSTRUCTION SITE                           | 45   | 56    | 80.4%    |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
@@ -3003,10 +3003,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Site tools and utilities
 
-- [ ] Construction jackhammer — `29-construction-site/construction-jackhammer.glb` — hand tool (non-weapon)
-- [ ] Construction light tower — `29-construction-site/construction-light-tower.glb` — mobile lights
-- [ ] Construction generator — `29-construction-site/construction-generator.glb` — site generator
-- [ ] Construction water bowser — `29-construction-site/construction-water-bowser.glb` — tank
+- [x] Construction jackhammer — `29-construction-site/construction-jackhammer.glb` — hand tool (non-weapon)
+- [x] Construction light tower — `29-construction-site/construction-light-tower.glb` — mobile lights
+- [x] Construction generator — `29-construction-site/construction-generator.glb` — site generator
+- [x] Construction water bowser — `29-construction-site/construction-water-bowser.glb` — tank
 - [ ] Construction first-aid box — `29-construction-site/construction-first-aid-box.glb` — safety box
 - [ ] Construction hazard sign — `29-construction-site/construction-hazard-sign.glb` — warning sign
 - [ ] Construction cone line — `29-construction-site/construction-cone-line.glb` — cone row
