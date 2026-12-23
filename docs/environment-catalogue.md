@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 109  | 125   | 87.2%    |
+| 15. MILITARY PROPS                              | 113  | 125   | 90.4%    |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1629,10 +1629,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] HESCO corner — `15-military-props/hesco-corner.glb` — corner barrier
 - [x] Razor wire gate — `15-military-props/razor-wire-gate.glb` — gated wire
 - [x] Prisoner holding cage — `15-military-props/prisoner-holding-cage.glb` — field cage
-- [ ] Military signpost — `15-military-props/military-signpost.glb` — base signpost
-- [ ] Unit insignia board — `15-military-props/unit-insignia-board.glb` — base entrance board
-- [ ] Military ID gate scanner — `15-military-props/military-id-gate-scanner.glb` — access terminal
-- [ ] Weapon-free armory cage — `15-military-props/weapon-free-armory-cage.glb` — empty cage unit
+- [x] Military signpost — `15-military-props/military-signpost.glb` — base signpost
+- [x] Unit insignia board — `15-military-props/unit-insignia-board.glb` — base entrance board
+- [x] Military ID gate scanner — `15-military-props/military-id-gate-scanner.glb` — access terminal
+- [x] Weapon-free armory cage — `15-military-props/weapon-free-armory-cage.glb` — empty cage unit
 - [ ] Gun-free cleaning bench — `15-military-props/gun-free-cleaning-bench.glb` — maintenance bench
 - [ ] Boot rack — `15-military-props/boot-rack.glb` — drying rack for boots
 - [ ] Gear locker bench — `15-military-props/gear-locker-bench.glb` — kit storage

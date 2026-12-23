@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1310,
+  "completed": 1314,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 109,
+      "done": 113,
       "total": 125
     },
     {
@@ -15936,7 +15936,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/military-signpost.glb",
       "source": "15-military-props/sources/military-signpost.bbmodel",
       "preview": "previews/15-military-props/military-signpost.png",
@@ -15948,7 +15948,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/unit-insignia-board.glb",
       "source": "15-military-props/sources/unit-insignia-board.bbmodel",
       "preview": "previews/15-military-props/unit-insignia-board.png",
@@ -15960,7 +15960,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/military-id-gate-scanner.glb",
       "source": "15-military-props/sources/military-id-gate-scanner.bbmodel",
       "preview": "previews/15-military-props/military-id-gate-scanner.png",
@@ -15972,7 +15972,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/weapon-free-armory-cage.glb",
       "source": "15-military-props/sources/weapon-free-armory-cage.bbmodel",
       "preview": "previews/15-military-props/weapon-free-armory-cage.png",
