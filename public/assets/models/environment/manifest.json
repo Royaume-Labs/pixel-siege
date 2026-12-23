@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1070,
+  "completed": 1074,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 4,
+      "done": 8,
       "total": 135
     },
     {
@@ -13056,7 +13056,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Storage and tanks",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/gas-sphere.glb",
       "source": "14-industrial-equipment/sources/gas-sphere.bbmodel",
       "preview": "previews/14-industrial-equipment/gas-sphere.png",
@@ -13068,7 +13068,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Storage and tanks",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/gas-cylinder.glb",
       "source": "14-industrial-equipment/sources/gas-cylinder.bbmodel",
       "preview": "previews/14-industrial-equipment/gas-cylinder.png",
@@ -13080,7 +13080,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Storage and tanks",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/ibc-tote.glb",
       "source": "14-industrial-equipment/sources/ibc-tote.bbmodel",
       "preview": "previews/14-industrial-equipment/ibc-tote.png",
@@ -13092,7 +13092,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Storage and tanks",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/chemical-drum.glb",
       "source": "14-industrial-equipment/sources/chemical-drum.bbmodel",
       "preview": "previews/14-industrial-equipment/chemical-drum.png",
