@@ -61,7 +61,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
-| 27. EDUCATION, CIVIC & RELIGIOUS                | 99   | 105   | 94.3%    |
+| 27. EDUCATION, CIVIC & RELIGIOUS                | 103  | 105   | 98.1%    |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
@@ -2716,10 +2716,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Public services
 
-- [ ] Lost property office — `27-education-civic-religious/lost-property-office.glb` — counter
-- [ ] Unemployment office — `27-education-civic-religious/unemployment-office.glb` — waiting hall
-- [ ] Tax office counter — `27-education-civic-religious/tax-office-counter.glb` — service counter
-- [ ] Post office counter — `27-education-civic-religious/post-office-counter.glb` — window
+- [x] Lost property office — `27-education-civic-religious/lost-property-office.glb` — counter
+- [x] Unemployment office — `27-education-civic-religious/unemployment-office.glb` — waiting hall
+- [x] Tax office counter — `27-education-civic-religious/tax-office-counter.glb` — service counter
+- [x] Post office counter — `27-education-civic-religious/post-office-counter.glb` — window
 - [ ] Post box — `27-education-civic-religious/post-box.glb` — red mailbox
 - [ ] Parcel locker wall — `27-education-civic-religious/parcel-locker-wall.glb` — automated lockers
 

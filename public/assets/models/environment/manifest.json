@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2082,
+  "completed": 2086,
   "categories": [
     {
       "code": "01",
@@ -176,7 +176,7 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 99,
+      "done": 103,
       "total": 105
     },
     {
@@ -25248,7 +25248,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Public services",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/lost-property-office.glb",
       "source": "27-education-civic-religious/sources/lost-property-office.bbmodel",
       "preview": "previews/27-education-civic-religious/lost-property-office.png",
@@ -25260,7 +25260,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Public services",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/unemployment-office.glb",
       "source": "27-education-civic-religious/sources/unemployment-office.bbmodel",
       "preview": "previews/27-education-civic-religious/unemployment-office.png",
@@ -25272,7 +25272,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Public services",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/tax-office-counter.glb",
       "source": "27-education-civic-religious/sources/tax-office-counter.bbmodel",
       "preview": "previews/27-education-civic-religious/tax-office-counter.png",
@@ -25284,7 +25284,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Public services",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/post-office-counter.glb",
       "source": "27-education-civic-religious/sources/post-office-counter.bbmodel",
       "preview": "previews/27-education-civic-religious/post-office-counter.png",
