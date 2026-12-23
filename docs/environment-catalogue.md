@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 70   | 123   | 56.9%    |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 74   | 123   | 60.2%    |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2471,10 +2471,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Hotel cleaning cart — `26-restaurant-hotel-entertainment/hotel-cleaning-cart.glb` — housekeeping cart
 - [x] Hotel elevator — `26-restaurant-hotel-entertainment/hotel-elevator.glb` — guest lift
 - [x] Hotel pool — `26-restaurant-hotel-entertainment/hotel-pool.glb` — indoor pool
-- [ ] Hotel spa shell — `26-restaurant-hotel-entertainment/hotel-spa-shell.glb` — wellness area
-- [ ] Hotel breakfast buffet — `26-restaurant-hotel-entertainment/hotel-breakfast-buffet.glb` — self-service table
-- [ ] Hotel ballroom shell — `26-restaurant-hotel-entertainment/hotel-ballroom-shell.glb` — event hall
-- [ ] Hotel rooftop bar — `26-restaurant-hotel-entertainment/hotel-rooftop-bar.glb` — open air bar
+- [x] Hotel spa shell — `26-restaurant-hotel-entertainment/hotel-spa-shell.glb` — wellness area
+- [x] Hotel breakfast buffet — `26-restaurant-hotel-entertainment/hotel-breakfast-buffet.glb` — self-service table
+- [x] Hotel ballroom shell — `26-restaurant-hotel-entertainment/hotel-ballroom-shell.glb` — event hall
+- [x] Hotel rooftop bar — `26-restaurant-hotel-entertainment/hotel-rooftop-bar.glb` — open air bar
 
 ### Motel
 

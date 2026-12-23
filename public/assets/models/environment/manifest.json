@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1930,
+  "completed": 1934,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 70,
+      "done": 74,
       "total": 123
     },
     {
@@ -23376,7 +23376,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Hotel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/hotel-spa-shell.glb",
       "source": "26-restaurant-hotel-entertainment/sources/hotel-spa-shell.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/hotel-spa-shell.png",
@@ -23388,7 +23388,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Hotel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/hotel-breakfast-buffet.glb",
       "source": "26-restaurant-hotel-entertainment/sources/hotel-breakfast-buffet.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/hotel-breakfast-buffet.png",
@@ -23400,7 +23400,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Hotel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/hotel-ballroom-shell.glb",
       "source": "26-restaurant-hotel-entertainment/sources/hotel-ballroom-shell.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/hotel-ballroom-shell.png",
@@ -23412,7 +23412,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Hotel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/hotel-rooftop-bar.glb",
       "source": "26-restaurant-hotel-entertainment/sources/hotel-rooftop-bar.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/hotel-rooftop-bar.png",
