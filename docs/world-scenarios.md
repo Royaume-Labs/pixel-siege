@@ -157,8 +157,9 @@ Towns leave some blocks to sites (`sites.ts`, data in `data/sites.ts`): at most
   light bars flashing.
 - **Themed compounds** (hospital, garage, school, farmyard, airport, nightclub
   and so on): room shells the player walks into, furnished along their walls
-  with what belongs there, then a yard set out in rows. Some are limited to the
-  biomes where they make sense.
+  with what belongs there, then a yard: buildings along the back and sides,
+  vehicles parked by the street, other things grouped by kind. Some are limited
+  to the biomes where they make sense.
 
 `model-bounds.json` (`node tools/environment/build-model-bounds.mjs`, rerun
 when models change) holds the size, collision boxes and light bar of every

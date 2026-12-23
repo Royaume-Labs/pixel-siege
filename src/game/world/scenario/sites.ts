@@ -329,6 +329,166 @@ function rows(
   return z + deepest
 }
 
+/** A building of the yard: it frames the others. */
+const isBuilding = (e: Entry) =>
+  Math.min(e.width, e.depth) >= 3 && e.height >= 2.5
+const isVehicle = (e: Entry) => /^(09|10|36):/.test(e.key)
+/** Kept open between clusters, and behind the parking line. */
+const PATH = 3
+
+/** Split `sizes` into lines no longer than `room`, in order. */
+function lines<T>(
+  things: readonly T[],
+  size: (thing: T) => number,
+  room: number,
+) {
+  const found: T[][] = []
+  let used = Infinity
+  for (const thing of things) {
+    if (size(thing) > room) continue
+    if (used + GAP + size(thing) > room) {
+      found.push([])
+      used = -GAP
+    }
+    found[found.length - 1].push(thing)
+    used += GAP + size(thing)
+  }
+  return found
+}
+
+/** Start of each of `sizes` when the free room is shared out around them. */
+function spread(sizes: readonly number[], from: number, to: number) {
+  const gap =
+    (to - from - sizes.reduce((sum, size) => sum + size, 0)) /
+    (sizes.length + 1)
+  let at = from
+  return sizes.map((size) => {
+    at += gap + size
+    return at - size
+  })
+}
+
+function composeYard(
+  plan: SitePlan,
+  items: SiteItem[],
+  rng: SeededRandom,
+  chosen: readonly Entry[],
+  area: Rect,
+  height: number,
+) {
+  const place = (entry: Entry, x: number, z: number, turn: Turn) =>
+    put(plan, items, entry.id, x, height, z, turn)
+  const buildings = chosen
+    .filter(isBuilding)
+    .sort((a, b) => b.height - a.height)
+  const inner = { ...area }
+
+  // The back row, then what is left down the two sides.
+  const fitting = buildings.filter(
+    (e) => span(e, SOUTH)[1] <= area.maxz - area.minz,
+  )
+  const [row = []] = lines(
+    fitting,
+    (e) => span(e, SOUTH)[0],
+    area.maxx - area.minx,
+  )
+  const starts = spread(
+    row.map((e) => span(e, SOUTH)[0]),
+    area.minx,
+    area.maxx,
+  )
+  let back = 0
+  row.forEach((entry, index) => {
+    const [w, d] = span(entry, SOUTH)
+    place(entry, starts[index] + w / 2, area.minz + d / 2, SOUTH)
+    back = Math.max(back, d)
+  })
+  if (back) inner.minz += back + PATH
+  const sides = [
+    { turn: EAST as Turn, z: inner.minz, width: 0 },
+    { turn: WEST as Turn, z: inner.minz, width: 0 },
+  ]
+  for (const entry of buildings) {
+    if (row.includes(entry)) continue
+    for (const side of sides) {
+      const [w, d] = span(entry, side.turn)
+      if (side.z + d > area.maxz || w > (area.maxx - area.minx) / 3) continue
+      const at = side.turn === EAST ? area.minx + w / 2 : area.maxx - w / 2
+      place(entry, at, side.z + d / 2, side.turn)
+      side.z += d + GAP
+      side.width = Math.max(side.width, w)
+      break
+    }
+  }
+  if (sides[0].width) inner.minx += sides[0].width + PATH
+  if (sides[1].width) inner.maxx -= sides[1].width + PATH
+
+  // Parked side by side, noses away from the street.
+  const facing = (e: Entry): Turn =>
+    e.depth > inner.maxz - inner.minz ? EAST : NORTH
+  const [parking = []] = lines(
+    chosen.filter(
+      (e) =>
+        isVehicle(e) &&
+        !isBuilding(e) &&
+        span(e, facing(e))[1] <= inner.maxz - inner.minz,
+    ),
+    (e) => span(e, facing(e))[0],
+    inner.maxx - inner.minx,
+  )
+  const slots = spread(
+    parking.map((e) => span(e, facing(e))[0]),
+    inner.minx,
+    inner.maxx,
+  )
+  let parked = 0
+  parking.forEach((entry, index) => {
+    const turn = facing(entry)
+    const [w, d] = span(entry, turn)
+    place(entry, slots[index] + w / 2, inner.maxz - d / 2, turn)
+    parked = Math.max(parked, d)
+  })
+  if (parked) inner.maxz -= parked + PATH
+
+  const groups = new Map<string, Entry[]>()
+  for (const entry of chosen) {
+    if (isBuilding(entry) || isVehicle(entry)) continue
+    const set = entry.key.split('/')[0]
+    const group = groups.get(set)
+    if (group) group.push(entry)
+    else groups.set(set, [entry])
+  }
+  // Each kind is a tight cluster; the clusters are shared out over the middle.
+  const clusters = rng.shuffle([...groups.values()]).map((group) => {
+    const across = Math.ceil(Math.sqrt(group.length))
+    const cells = group.map((e) => span(e, SOUTH))
+    const w = Math.max(...cells.map((c) => c[0])) + 0.8
+    const d = Math.max(...cells.map((c) => c[1])) + 0.8
+    const depth = d * Math.ceil(group.length / across)
+    return { group, across, w, d, width: w * across, depth }
+  })
+  const bands = lines(clusters, (c) => c.width, inner.maxx - inner.minx)
+  const deep = bands.map((band) => Math.max(...band.map((c) => c.depth)))
+  // Bands that no longer fit are left out.
+  let total = 0
+  const kept = deep.filter((d) => (total += d) <= inner.maxz - inner.minz)
+  const tops = spread(kept, inner.minz, inner.maxz)
+  tops.forEach((top, b) => {
+    const lefts = spread(
+      bands[b].map((c) => c.width),
+      inner.minx,
+      inner.maxx,
+    )
+    bands[b].forEach(({ group, across, w, d }, c) => {
+      group.forEach((entry, index) => {
+        const px = lefts[c] + w * (index % across) + w / 2
+        const pz = top + d * Math.floor(index / across) + d / 2
+        place(entry, px, pz, SOUTH)
+      })
+    })
+  })
+}
+
 function compound(
   plan: SitePlan,
   rng: SeededRandom,
@@ -431,11 +591,7 @@ function compound(
       chosen.push(entry)
       taken += cost
     }
-    // The tallest at the back, so that nothing hides behind a building.
-    chosen.sort((a, b) => b.height - a.height)
-    rows(chosen, area, (entry, x, z, turn) =>
-      put(plan, items, entry.id, x, height, z, turn),
-    )
+    composeYard(plan, items, rng, chosen, area, height)
   }
   return items
 }
