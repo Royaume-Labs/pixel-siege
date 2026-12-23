@@ -487,7 +487,7 @@ async function prepareRun(page, themeId) {
     player.yaw = 0
 
     const THREE = await import('/node_modules/.vite/deps/three.js')
-    const { THEMES } = await import('/src/game/data/themes.js')
+    const { THEMES } = await import('/src/game/data/themes.ts')
     const theme = THEMES.find((entry) => entry.id === requestedTheme)
     if (!theme) throw new Error(`unknown theme: ${requestedTheme}`)
     renderer.applyTheme(theme)

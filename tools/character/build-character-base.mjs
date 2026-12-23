@@ -27,7 +27,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { DEFAULT_HAIR_DYE, HAIR_DYES } from '../../src/game/data/hair-dyes.js'
+import { DEFAULT_HAIR_DYE, HAIR_DYES } from '../../src/game/data/hair-dyes.ts'
 import { buildCharacterClips } from './character-clips.mjs'
 import { encodePng } from './png.mjs'
 

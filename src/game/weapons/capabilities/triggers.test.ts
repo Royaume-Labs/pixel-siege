@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest'
+import {
+  BUILTIN_TRIGGERS,
+  automaticTrigger,
+  burstTrigger,
+  tapTrigger,
+} from './triggers.ts'
+
+describe('trigger capabilities', () => {
+  it('registers the built-in triggers by id', () => {
+    expect(BUILTIN_TRIGGERS).toEqual({
+      tap: tapTrigger,
+      automatic: automaticTrigger,
+      burst: burstTrigger,
+    })
+  })
+
+  it('fires a tap trigger only on the press edge', () => {
+    const state = {}
+
+    expect(tapTrigger.fire(state, { pressed: true, held: true, dt: 0.1 })).toBe(
+      1,
+    )
+    expect(
+      tapTrigger.fire(state, { pressed: false, held: true, dt: 0.1 }),
+    ).toBe(0)
+    expect(
+      tapTrigger.fire(state, { pressed: false, held: false, dt: 0.1 }),
+    ).toBe(0)
+  })
+
+  it('fires an automatic trigger while held', () => {
+    const state = {}
+
+    expect(
+      automaticTrigger.fire(state, { pressed: true, held: true, dt: 0.1 }),
+    ).toBe(1)
+    expect(
+      automaticTrigger.fire(state, { pressed: false, held: true, dt: 0.1 }),
+    ).toBe(1)
+    expect(
+      automaticTrigger.fire(state, { pressed: false, held: false, dt: 0.1 }),
+    ).toBe(0)
+  })
+
+  it('spaces a burst by its interval after a single press', () => {
+    const state = {}
+    const config = { count: 3, interval: 0.08 }
+    const shots = []
+    const frame = (input) => {
+      const requested = burstTrigger.fire(state, input, config)
+      shots.push(requested)
+      return requested
+    }
+
+    // Press frame fires the first shot immediately.
+    expect(frame({ pressed: true, held: false, dt: 0 })).toBe(1)
+    // Holding does not fire before the interval elapses.
+    expect(frame({ pressed: false, held: false, dt: 0.04 })).toBe(0)
+    expect(frame({ pressed: false, held: false, dt: 0.03 })).toBe(0)
+    expect(frame({ pressed: false, held: false, dt: 0.02 })).toBe(1)
+    expect(frame({ pressed: false, held: false, dt: 0.04 })).toBe(0)
+    expect(frame({ pressed: false, held: false, dt: 0.05 })).toBe(1)
+    expect(frame({ pressed: false, held: false, dt: 0.2 })).toBe(0)
+
+    expect(shots.filter((value) => value === 1)).toHaveLength(3)
+  })
+
+  it('uses the default burst configuration and re-arms after the burst ends', () => {
+    const state = {}
+    expect(burstTrigger.fire(state, { pressed: true, held: true, dt: 0 })).toBe(
+      1,
+    )
+    expect(
+      burstTrigger.fire(state, { pressed: true, held: true, dt: 0.01 }),
+    ).toBe(0)
+    expect(
+      burstTrigger.fire(state, { pressed: true, held: true, dt: 0.08 }),
+    ).toBe(1)
+    expect(
+      burstTrigger.fire(state, { pressed: true, held: true, dt: 0.08 }),
+    ).toBe(1)
+    // A new press starts a fresh burst.
+    expect(
+      burstTrigger.fire(state, { pressed: true, held: false, dt: 0.5 }),
+    ).toBe(1)
+  })
+
+  it('keeps its state per instance', () => {
+    const first = {}
+    const second = {}
+
+    burstTrigger.fire(first, { pressed: true, held: false, dt: 0 })
+    expect(first.remaining).toBe(2)
+    expect(second).toEqual({})
+  })
+})
