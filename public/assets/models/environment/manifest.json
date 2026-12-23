@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2190,
+  "completed": 2194,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 102,
+      "done": 106,
       "total": 125
     },
     {
@@ -26544,7 +26544,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Metro tunnel",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/metro-train-front.glb",
       "source": "28-transport-hubs/sources/metro-train-front.bbmodel",
       "preview": "previews/28-transport-hubs/metro-train-front.png",
@@ -26556,7 +26556,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Bus terminal and depot",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/bus-terminal-shell.glb",
       "source": "28-transport-hubs/sources/bus-terminal-shell.bbmodel",
       "preview": "previews/28-transport-hubs/bus-terminal-shell.png",
@@ -26568,7 +26568,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Bus terminal and depot",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/bus-terminal-bay.glb",
       "source": "28-transport-hubs/sources/bus-terminal-bay.bbmodel",
       "preview": "previews/28-transport-hubs/bus-terminal-bay.png",
@@ -26580,7 +26580,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Bus terminal and depot",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/bus-terminal-sign.glb",
       "source": "28-transport-hubs/sources/bus-terminal-sign.bbmodel",
       "preview": "previews/28-transport-hubs/bus-terminal-sign.png",
