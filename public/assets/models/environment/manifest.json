@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2522,
+  "completed": 2526,
   "categories": [
     {
       "code": "01",
@@ -211,7 +211,7 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 62,
+      "done": 66,
       "total": 87
     },
     {
@@ -30528,7 +30528,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Data centres",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/data-centre-rack-row.glb",
       "source": "32-energy-utilities-telecom/sources/data-centre-rack-row.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/data-centre-rack-row.png",
@@ -30540,7 +30540,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Data centres",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/data-centre-cooling-unit.glb",
       "source": "32-energy-utilities-telecom/sources/data-centre-cooling-unit.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/data-centre-cooling-unit.png",
@@ -30552,7 +30552,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Data centres",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/data-centre-generator.glb",
       "source": "32-energy-utilities-telecom/sources/data-centre-generator.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/data-centre-generator.png",
@@ -30564,7 +30564,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Data centres",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/data-centre-fuel-tank.glb",
       "source": "32-energy-utilities-telecom/sources/data-centre-fuel-tank.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/data-centre-fuel-tank.png",

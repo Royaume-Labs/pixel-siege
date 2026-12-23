@@ -66,7 +66,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
-| 32. ENERGY, UTILITIES & TELECOM                 | 62   | 87    | 71.3%    |
+| 32. ENERGY, UTILITIES & TELECOM                 | 66   | 87    | 75.9%    |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
@@ -3478,10 +3478,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Data centres
 
 - [x] Data centre building — `32-energy-utilities-telecom/data-centre-building.glb` — server hall building for tech campus scenery
-- [ ] Data centre rack row — `32-energy-utilities-telecom/data-centre-rack-row.glb` — row of server racks forming a cold aisle
-- [ ] Data centre cooling unit — `32-energy-utilities-telecom/data-centre-cooling-unit.glb` — chiller unit cooling a data centre
-- [ ] Data centre generator — `32-energy-utilities-telecom/data-centre-generator.glb` — backup generator set for data centre power
-- [ ] Data centre fuel tank — `32-energy-utilities-telecom/data-centre-fuel-tank.glb` — fuel tank storing diesel for backup generators
+- [x] Data centre rack row — `32-energy-utilities-telecom/data-centre-rack-row.glb` — row of server racks forming a cold aisle
+- [x] Data centre cooling unit — `32-energy-utilities-telecom/data-centre-cooling-unit.glb` — chiller unit cooling a data centre
+- [x] Data centre generator — `32-energy-utilities-telecom/data-centre-generator.glb` — backup generator set for data centre power
+- [x] Data centre fuel tank — `32-energy-utilities-telecom/data-centre-fuel-tank.glb` — fuel tank storing diesel for backup generators
 - [ ] Data centre fence — `32-energy-utilities-telecom/data-centre-fence.glb` — security fence around a data centre compound
 
 ### Telecom
