@@ -57,7 +57,7 @@ export function App() {
   const state = useGameState(game)
 
   useEffect(() => {
-    // Developer helpers: `?seed=ABC&overview&hour=22&weather=storm`.
+    // Developer helpers: `?seed=ABC&overview&hour=22&weather=storm&equipment=balaclava,hoodie`.
     const params = new URLSearchParams(window.location.search)
     let created
     try {
@@ -84,6 +84,8 @@ export function App() {
       created.resize(window.innerWidth, window.innerHeight)
     window.addEventListener('resize', handleResize)
     created.start()
+    const equipment = params.get('equipment')?.split(',')
+    if (equipment) created.setEquipment(equipment)
     if (params.has('overview')) created.startRun()
     setGame(created)
 

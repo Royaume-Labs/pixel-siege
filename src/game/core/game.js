@@ -30,6 +30,7 @@ import { AssetManager } from '../render/asset-manager.js'
 import { ASSET_TYPES, registerKnownAssets } from '../render/asset-registry.js'
 import { CameraManager } from '../render/camera-manager.js'
 import { PlayerCharacterView } from '../render/character-view.js'
+import { validateEquipmentList } from '../data/character-equipment.js'
 import { ModelFactory } from '../render/model-factory.js'
 import { ModelLoader } from '../render/model-loader.js'
 import { Renderer } from '../render/renderer.js'
@@ -303,6 +304,8 @@ export class Game {
     this.characterView = null
     this.characterReady = null
     this.characterLoadError = null
+    /** Equipment ids the character wears; kept between runs. */
+    this.equipment = []
     this.weaponView = null
     this.weaponReady = null
     this.weaponLoadError = null
@@ -450,6 +453,20 @@ export class Game {
     this.#assertNotDisposed()
     if (!this.weaponView || !this.weaponView.loaded) return
     this.weaponView.playAction(action)
+  }
+
+  /**
+   * Wear equipment on the player character, now and in the next runs.
+   *
+   * @param {readonly string[]} ids
+   * @throws {RangeError} On an unknown id or items that cannot be worn together.
+   */
+  setEquipment(ids) {
+    this.#assertNotDisposed()
+    const errors = validateEquipmentList(ids)
+    if (errors.length > 0) throw new RangeError(errors.join('; '))
+    this.equipment = [...ids]
+    this.#dressCharacter()
   }
 
   /**
@@ -605,6 +622,7 @@ export class Game {
       this.characterReady = view.load().catch((error) => {
         this.characterLoadError = error
       })
+      this.#dressCharacter()
       const { weaponry } = this.player
       const weaponView = new PlayerWeaponView({
         modelFactory: this.modelFactory,
@@ -861,6 +879,13 @@ export class Game {
     this.worldView?.switchPanes(sky.hour)
     // Fades sooner than the lamps light up: thin lines glare on a dim sky.
     this.worldView?.dim(Math.min(1, Math.max(0, 1 - sky.sun * 2)))
+  }
+
+  #dressCharacter() {
+    if (!this.characterView || this.equipment.length === 0) return
+    this.characterView.setEquipment?.(this.equipment).catch((error) => {
+      this.characterLoadError = error
+    })
   }
 
   #teardownRun() {

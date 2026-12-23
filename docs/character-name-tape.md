@@ -28,8 +28,13 @@ The catalogue names no equipment neighbour for this asset.
 
 Cannot be worn with: `neck-protector`.
 
+## Bodies
+
+Registered in `character-equipment.js`; has its own female fit in `models/character/female/`. Worn previews:
+`public/assets/models/character/previews/worn/name-tape-male.png` and
+`name-tape-female.png`.
+
 ## Open items
 
-- Slot registration in `src/` and in-game FPS/TPS verification: out of scope for
-  asset production, no equipment runtime exists yet.
+- In-game FPS and TPS verification of this item, and motion checks.
 - Built in Blockbench through the local bridge, driven by a script.

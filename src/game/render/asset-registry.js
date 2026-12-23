@@ -1,3 +1,5 @@
+import { CHARACTER_EQUIPMENT } from '../data/character-equipment.js'
+
 /**
  * Asset identifiers used by the rendering layer.
  *
@@ -7,19 +9,9 @@
  * owner together with the assets.
  */
 export const ASSET_IDS = Object.freeze({
+  ...Object.fromEntries(CHARACTER_EQUIPMENT.map((e) => [e.assetId, e.assetId])),
   PLAYER_MODEL: 'PLAYER_MODEL',
   CHARACTER_BASE: 'CHARACTER_BASE',
-  CHARACTER_BALACLAVA: 'CHARACTER_BALACLAVA',
-  CHARACTER_FACE_MASK: 'CHARACTER_FACE_MASK',
-  CHARACTER_TACTICAL_GOGGLES: 'CHARACTER_TACTICAL_GOGGLES',
-  CHARACTER_TACTICAL_HEADSET: 'CHARACTER_TACTICAL_HEADSET',
-  CHARACTER_SHEMAGH: 'CHARACTER_SHEMAGH',
-  CHARACTER_NIGHT_VISION_GOGGLES: 'CHARACTER_NIGHT_VISION_GOGGLES',
-  CHARACTER_GAS_MASK: 'CHARACTER_GAS_MASK',
-  CHARACTER_MILITARY_HELMET: 'CHARACTER_MILITARY_HELMET',
-  CHARACTER_TACTICAL_HELMET: 'CHARACTER_TACTICAL_HELMET',
-  CHARACTER_MILITARY_CAP: 'CHARACTER_MILITARY_CAP',
-  CHARACTER_BEANIE: 'CHARACTER_BEANIE',
   ENEMY_GRUNT: 'ENEMY_GRUNT',
   ENEMY_DRONE: 'ENEMY_DRONE',
   WEAPON_PISTOL: 'WEAPON_PISTOL',
@@ -109,21 +101,8 @@ export const DEFAULT_ASSET_BASE_PATH = '/assets/'
  * composition root (`registerKnownAssets`), never hardcoded in gameplay code.
  */
 export const ASSET_PATHS = Object.freeze({
+  ...Object.fromEntries(CHARACTER_EQUIPMENT.map((e) => [e.assetId, e.model])),
   [ASSET_IDS.CHARACTER_BASE]: 'models/character/character-base.glb',
-  [ASSET_IDS.CHARACTER_BALACLAVA]: 'models/character/balaclava.glb',
-  [ASSET_IDS.CHARACTER_FACE_MASK]: 'models/character/face-mask.glb',
-  [ASSET_IDS.CHARACTER_TACTICAL_GOGGLES]:
-    'models/character/tactical-goggles.glb',
-  [ASSET_IDS.CHARACTER_TACTICAL_HEADSET]:
-    'models/character/tactical-headset.glb',
-  [ASSET_IDS.CHARACTER_SHEMAGH]: 'models/character/shemagh.glb',
-  [ASSET_IDS.CHARACTER_NIGHT_VISION_GOGGLES]:
-    'models/character/night-vision-goggles.glb',
-  [ASSET_IDS.CHARACTER_GAS_MASK]: 'models/character/gas-mask.glb',
-  [ASSET_IDS.CHARACTER_MILITARY_HELMET]: 'models/character/military-helmet.glb',
-  [ASSET_IDS.CHARACTER_TACTICAL_HELMET]: 'models/character/tactical-helmet.glb',
-  [ASSET_IDS.CHARACTER_MILITARY_CAP]: 'models/character/military-cap.glb',
-  [ASSET_IDS.CHARACTER_BEANIE]: 'models/character/beanie.glb',
   [ASSET_IDS.WEAPON_MAGNUM_REVOLVER]: 'models/weapons/magnum-revolver.glb',
   [ASSET_IDS.WEAPON_PISTOL]: 'models/weapons/pistol.glb',
   [ASSET_IDS.WEAPON_ASSAULT_RIFLE]: 'models/weapons/assault-rifle.glb',

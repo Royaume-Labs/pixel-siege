@@ -4,7 +4,7 @@ Canonical production checklist of the modular character system of Pixel Siege
 3D. It is mirrored in the GitHub character production issue and follows
 `docs/character-production-rules.md`.
 
-Progress: **81 / 86 assets and 0 / 53 animations produced**, 411 / 962 checklist items ticked.
+Progress: **81 / 86 assets and 0 / 53 animations produced**, 414 / 962 checklist items ticked.
 
 A top-level item is ticked only when every applicable sub-item is ticked. A
 non-applicable sub-item is marked `N/A` with a justification, never ticked.
@@ -110,8 +110,9 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
 > (`strap-on` excluded on purpose): Blockbench source, `.glb`, textures,
 > preview and `docs/character-<slug>.md` for each. Layering, refused
 > combinations, pack offsets, patch slots and clips are recorded in
-> `docs/character-equipment-compatibility.md`. Slot registration in `src/`,
-> in-game verification and motion checks stay open.
+> `docs/character-equipment-compatibility.md`. All items are registered in the
+> slot system and fitted to both bodies. Per-item in-game verification and
+> motion checks stay open.
 
 ### 1. Character foundation
 
@@ -276,7 +277,7 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
   - [x] Geometry and art direction verified (camouflage fabric cover over the helmet, texture variants only)
   - [x] Textures created, UVs checked, materials applied
   - [x] Pivot and attachment point configured on the head bone, over the helmet
-  - [ ] Compatibility with the military and tactical helmets verified (no clipping), variant textures swap on the same model
+  - [x] Compatibility with the military and tactical helmets verified (no clipping), variant textures swap on the same model
   - [ ] Registered in the slot system, FPS and TPS tested in game
 - [ ] **Traffic cone hat** — `traffic-cone-hat`
   - [x] Blockbench model created and editable source saved (`traffic-cone-hat.bbmodel`)

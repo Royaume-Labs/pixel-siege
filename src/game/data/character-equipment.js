@@ -3,6 +3,10 @@ import {
   CHARACTER_SLOT_IDS,
   validateCharacterLoadout,
 } from './character-slots.js'
+import {
+  EQUIPMENT_CATALOGUE,
+  FEMALE_FITS,
+} from './character-equipment-catalogue.js'
 
 /**
  * @typedef {object} CharacterEquipmentVariant
@@ -32,7 +36,7 @@ import {
  *
  * @type {readonly CharacterEquipmentDefinition[]}
  */
-export const CHARACTER_EQUIPMENT = deepFreeze([
+const HAND_WRITTEN = [
   {
     id: 'balaclava',
     assetId: 'CHARACTER_BALACLAVA',
@@ -205,7 +209,63 @@ export const CHARACTER_EQUIPMENT = deepFreeze([
       'gas-mask',
     ],
   },
-])
+]
+
+const CLOTHING_VARIANTS = ['woodland', 'desert', 'urban', 'snow']
+
+/** Camouflage variants swap the main cloth of these items. */
+const VARIANT_MATERIAL = {
+  't-shirt': 'olive',
+  'combat-shirt': 'olive',
+  'field-jacket': 'canvas_olive',
+  'tactical-jacket': 'charcoal',
+  hoodie: 'grey',
+  'thermal-sweater': 'knit_grey',
+  'rain-poncho': 'nylon_olive',
+  'combat-pants': 'camo_woodland',
+  'cargo-pants': 'canvas_khaki',
+  'combat-shorts': 'khaki',
+  'helmet-cover': 'camo_woodland',
+}
+
+function fromCatalogue({ id, slot, attachPoints, materials, conflictsWith }) {
+  const material = VARIANT_MATERIAL[id]
+  return {
+    id,
+    assetId: `CHARACTER_${id.toUpperCase().replaceAll('-', '_')}`,
+    slot,
+    attachPoint: attachPoints[0],
+    model: `models/character/${id}.glb`,
+    materials,
+    variants: material
+      ? CLOTHING_VARIANTS.map((variant) => ({
+          id: variant,
+          textures: {
+            [material]:
+              id === 'helmet-cover'
+                ? `camo-${variant}.png`
+                : `${material.replaceAll('_', '-')}-${variant}.png`,
+          },
+        }))
+      : [],
+    conflictsWith,
+  }
+}
+
+/**
+ * Character equipment catalogue. Each entry is one independent model; variants
+ * only swap textures. `femaleModel` is the fit for the female body, when it
+ * differs.
+ *
+ * @type {readonly CharacterEquipmentDefinition[]}
+ */
+export const CHARACTER_EQUIPMENT = deepFreeze(
+  [...HAND_WRITTEN, ...EQUIPMENT_CATALOGUE.map(fromCatalogue)].map((item) =>
+    FEMALE_FITS.includes(item.id)
+      ? { ...item, femaleModel: `models/character/female/${item.id}.glb` }
+      : item,
+  ),
+)
 
 const EQUIPMENT_BY_ID = new Map(
   CHARACTER_EQUIPMENT.map((equipment) => [equipment.id, equipment]),
@@ -223,6 +283,56 @@ export function getCharacterEquipment(equipmentId) {
     throw new RangeError(`Unknown character equipment: "${equipmentId}"`)
   }
   return equipment
+}
+
+const PACKS = new Set([
+  'assault-backpack',
+  'hydration-pack',
+  'radio-backpack',
+  'patrol-pack',
+])
+const VESTS = new Set(['plate-carrier', 'ballistic-vest', 'chest-rig'])
+const CHEST_PATCHES = new Set([
+  'custom-logo-patch',
+  'rank-chevron',
+  'name-tape',
+])
+/** Offsets in metres of items that move onto a worn pack. */
+const ON_PACK = { bedroll: [0, 0.56, 0.008], 'folding-shovel': [0, 0, 0.186] }
+
+/**
+ * Offset in metres of an item from its modelled place, given what else is worn.
+ *
+ * @param {string} equipmentId
+ * @param {readonly string[]} equippedIds
+ * @returns {number[]}
+ */
+export function getMountOffset(equipmentId, equippedIds) {
+  if (ON_PACK[equipmentId] && equippedIds.some((id) => PACKS.has(id))) {
+    return ON_PACK[equipmentId]
+  }
+  if (
+    CHEST_PATCHES.has(equipmentId) &&
+    equippedIds.some((id) => VESTS.has(id))
+  ) {
+    return [0, 0, -0.031]
+  }
+  return [0, 0, 0]
+}
+
+/**
+ * Validate a list of equipment ids worn together.
+ *
+ * @param {readonly string[]} equipmentIds
+ * @returns {string[]}
+ */
+export function validateEquipmentList(equipmentIds) {
+  const loadout = {}
+  for (const id of equipmentIds) {
+    const { slot } = getCharacterEquipment(id)
+    ;(loadout[slot] ??= []).push(id)
+  }
+  return validateEquipmentLoadout(loadout)
 }
 
 /**

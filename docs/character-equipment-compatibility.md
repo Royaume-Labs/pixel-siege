@@ -10,7 +10,26 @@ the same rig segment (head, torso, each arm, each leg); segments meeting at a
 joint overlap by design, as in the base body. Where one asset is worn over
 another, the outward faces of the outer one must stay outside the inner one.
 
-Residual: `helmet-cover` leaves seams of 2 mm or less against the helmet shells.
+## Bodies
+
+`tools/character/fit-equipment.mjs <body.bbmodel>` pushes the horizontal faces
+past a body and the layers worn under them. The shared sources are fitted to the
+male body of `agent/feat/character-animations`; the female fits are written with
+`--out public/assets/models/character/sources/female` and exported to
+`models/character/female/`. Both fits leave nothing clipping in the rest pose.
+The female body is not in the game yet, so `femaleModel` is declared but unused.
+
+Worn previews: `tools/character/render-worn-previews.mjs <body.bbmodel> <variant>`.
+
+## Runtime
+
+`Game.setEquipment(ids)` refuses invalid combinations, then each model segment
+moves onto the rig node it is named after. Pack and vest offsets come from
+`getMountOffset`. Head items are hidden in first person, arm and hand items
+follow the character arms (hidden while a weapon view draws its own), and closed
+footwear hides the base feet. `?equipment=id,id` tries a loadout in development.
+`propeller_spin` loops; `gaiter_pull_down` has no trigger yet, and texture
+variants are declared but not swapped at runtime.
 
 ## Layer order (inner to outer)
 

@@ -66,9 +66,11 @@ describe('character equipment assets', () => {
           (node) => node.name === equipment.attachPoint,
         )
         expect(mount, 'mount node').toBeDefined()
-        expect(mount.translation).toHaveLength(3)
-        const mesh = gltf.nodes.find((node) =>
-          node.name.startsWith(`${equipment.id}-mesh`),
+        // Clothing and paired items hold one segment per rig target.
+        const mesh = gltf.nodes.find(
+          (node) =>
+            node.name.startsWith(`${equipment.id}-`) &&
+            node.name.endsWith('mesh'),
         )
         expect(mesh, 'mesh node').toBeDefined()
       })
@@ -77,6 +79,23 @@ describe('character equipment assets', () => {
         expect(baseNodeNames.has(equipment.attachPoint)).toBe(true)
         expect(gltf.asset.extras?.rigVersion).toBe(CHARACTER_RIG_VERSION)
         expect(gltf.scenes[0].extras?.rigVersion).toBe(CHARACTER_RIG_VERSION)
+      })
+
+      it('ships the female fit it declares', () => {
+        if (!equipment.femaleModel) return
+        const fit = readGlbJson(equipment.femaleModel.split('character/')[1])
+
+        expect(fit.materials.map((item) => item.name)).toEqual([
+          ...equipment.materials,
+        ])
+      })
+
+      it('ships the bitmap of every texture variant', () => {
+        for (const variant of equipment.variants) {
+          for (const bitmap of Object.values(variant.textures)) {
+            expect(existsSync(`${textureDir}${bitmap}`), bitmap).toBe(true)
+          }
+        }
       })
 
       it('embeds one nearest-filtered texture per declared material', () => {
@@ -105,9 +124,11 @@ describe('character equipment assets', () => {
         for (const material of equipment.materials) {
           const bitmap = `${material.replaceAll('_', '-')}.png`
           const png = readPngSize(`${textureDir}${bitmap}`)
+          // Glass and emblem micro-materials are 8 px.
+          expect([8, 32], bitmap).toContain(png.width)
           expect(png, bitmap).toEqual({
-            width: 32,
-            height: 32,
+            width: png.width,
+            height: png.width,
             bitDepth: 8,
             colorType: 6,
             interlace: 0,

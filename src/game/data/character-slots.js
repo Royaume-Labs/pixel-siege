@@ -7,6 +7,7 @@ import { deepFreeze } from '../../shared/utils/deep-freeze.js'
  */
 export const CHARACTER_SLOT_IDS = Object.freeze({
   HEAD: 'head',
+  HEAD_COVER: 'head-cover',
   FACE: 'face',
   NECK: 'neck',
   TORSO: 'torso',
@@ -26,8 +27,9 @@ export const CHARACTER_SLOT_IDS = Object.freeze({
  *
  * - `attachPoints`: mount bones of the `character-base` rig (`docs/character-rig.md`)
  *   an item of this slot may declare. The first entry is the canonical mount.
- * - `capacity`: number of items the slot accepts at once. `patches` is the
- *   only multi-item slot.
+ *   Clothing also declares the rig bones its segments follow.
+ * - `capacity`: number of items the slot accepts at once. Slots holding
+ *   several items keep same-family ones apart through `conflictsWith`.
  *
  * Slot compatibility rules (which items may coexist across slots) live on the
  * equipment definitions as `conflictsWith`, checked symmetrically by
@@ -42,22 +44,64 @@ export const CHARACTER_SLOTS = deepFreeze([
     capacity: 1,
   },
   {
+    id: CHARACTER_SLOT_IDS.HEAD_COVER,
+    attachPoints: ['attach_head'],
+    capacity: 1,
+  },
+  {
     id: CHARACTER_SLOT_IDS.FACE,
     attachPoints: ['attach_head', 'attach_head_face'],
     capacity: 1,
   },
-  { id: CHARACTER_SLOT_IDS.NECK, attachPoints: ['attach_neck'], capacity: 1 },
-  { id: CHARACTER_SLOT_IDS.TORSO, attachPoints: ['attach_vest'], capacity: 1 },
-  { id: CHARACTER_SLOT_IDS.VEST, attachPoints: ['attach_vest'], capacity: 1 },
   {
-    id: CHARACTER_SLOT_IDS.BACK,
-    attachPoints: ['attach_back', 'attach_vest'],
+    id: CHARACTER_SLOT_IDS.NECK,
+    attachPoints: ['attach_neck', 'chest'],
     capacity: 1,
   },
   {
+    id: CHARACTER_SLOT_IDS.TORSO,
+    attachPoints: [
+      'attach_vest',
+      'chest',
+      'spine',
+      'hips',
+      'arm_upper_left',
+      'arm_upper_right',
+      'arm_lower_left',
+      'arm_lower_right',
+    ],
+    capacity: 2,
+  },
+  {
+    id: CHARACTER_SLOT_IDS.VEST,
+    attachPoints: [
+      'attach_vest',
+      'chest',
+      'spine',
+      'hips',
+      'arm_upper_left',
+      'arm_upper_right',
+      'arm_lower_left',
+      'arm_lower_right',
+    ],
+    capacity: 8,
+  },
+  {
+    id: CHARACTER_SLOT_IDS.BACK,
+    attachPoints: ['attach_back', 'attach_vest', 'chest'],
+    capacity: 3,
+  },
+  {
     id: CHARACTER_SLOT_IDS.BELT,
-    attachPoints: ['attach_belt', 'attach_hip_left', 'attach_hip_right'],
-    capacity: 1,
+    attachPoints: [
+      'attach_belt',
+      'attach_hip_left',
+      'attach_hip_right',
+      'hips',
+      'leg_upper_left',
+      'leg_upper_right',
+    ],
+    capacity: 12,
   },
   {
     id: CHARACTER_SLOT_IDS.ARMS,
@@ -68,12 +112,53 @@ export const CHARACTER_SLOTS = deepFreeze([
       'attach_arm_right',
       'attach_wrist_left',
       'attach_wrist_right',
+      'arm_upper_left',
+      'arm_upper_right',
+      'arm_lower_left',
+      'arm_lower_right',
+      'hand_left',
+      'hand_right',
     ],
-    capacity: 2,
+    capacity: 8,
   },
   {
     id: CHARACTER_SLOT_IDS.HANDS,
-    attachPoints: ['attach_wrist_left', 'attach_wrist_right'],
+    attachPoints: [
+      'attach_wrist_left',
+      'attach_wrist_right',
+      'hand_left',
+      'hand_right',
+      'f_index_1_left',
+      'f_index_1_right',
+      'f_index_2_left',
+      'f_index_2_right',
+      'f_index_3_left',
+      'f_index_3_right',
+      'f_middle_1_left',
+      'f_middle_1_right',
+      'f_middle_2_left',
+      'f_middle_2_right',
+      'f_middle_3_left',
+      'f_middle_3_right',
+      'f_ring_1_left',
+      'f_ring_1_right',
+      'f_ring_2_left',
+      'f_ring_2_right',
+      'f_ring_3_left',
+      'f_ring_3_right',
+      'f_pinky_1_left',
+      'f_pinky_1_right',
+      'f_pinky_2_left',
+      'f_pinky_2_right',
+      'f_pinky_3_left',
+      'f_pinky_3_right',
+      'thumb_1_left',
+      'thumb_1_right',
+      'thumb_2_left',
+      'thumb_2_right',
+      'thumb_3_left',
+      'thumb_3_right',
+    ],
     capacity: 1,
   },
   {
@@ -83,17 +168,34 @@ export const CHARACTER_SLOTS = deepFreeze([
       'attach_hip_right',
       'attach_leg_left',
       'attach_leg_right',
+      'hips',
+      'leg_upper_left',
+      'leg_upper_right',
+      'leg_lower_left',
+      'leg_lower_right',
+    ],
+    capacity: 4,
+  },
+  {
+    id: CHARACTER_SLOT_IDS.KNEES,
+    attachPoints: [
+      'attach_knee_left',
+      'attach_knee_right',
+      'leg_lower_left',
+      'leg_lower_right',
     ],
     capacity: 1,
   },
   {
-    id: CHARACTER_SLOT_IDS.KNEES,
-    attachPoints: ['attach_knee_left', 'attach_knee_right'],
-    capacity: 1,
-  },
-  {
     id: CHARACTER_SLOT_IDS.FEET,
-    attachPoints: ['attach_foot_left', 'attach_foot_right'],
+    attachPoints: [
+      'attach_foot_left',
+      'attach_foot_right',
+      'foot_left',
+      'foot_right',
+      'toe_left',
+      'toe_right',
+    ],
     capacity: 1,
   },
   {
@@ -105,6 +207,9 @@ export const CHARACTER_SLOTS = deepFreeze([
       'attach_shoulder_right',
       'attach_arm_left',
       'attach_arm_right',
+      'chest',
+      'arm_upper_left',
+      'arm_upper_right',
     ],
     capacity: 6,
   },

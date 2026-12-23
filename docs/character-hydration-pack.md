@@ -32,8 +32,13 @@ Neighbours required by the catalogue: 9. All clear.
 
 Cannot be worn with: `back-plate`.
 
+## Bodies
+
+Registered in `character-equipment.js`; fits the female body with the shared model. Worn previews:
+`public/assets/models/character/previews/worn/hydration-pack-male.png` and
+`hydration-pack-female.png`.
+
 ## Open items
 
-- Slot registration in `src/` and in-game FPS/TPS verification: out of scope for
-  asset production, no equipment runtime exists yet.
+- In-game FPS and TPS verification of this item, and motion checks.
 - Built in Blockbench through the local bridge, driven by a script.

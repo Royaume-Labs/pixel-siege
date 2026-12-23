@@ -31,8 +31,13 @@ Neighbours required by the catalogue: 3. All clear.
 
 Cannot be worn with: `neck-protector`.
 
+## Bodies
+
+Registered in `character-equipment.js`; has its own female fit in `models/character/female/`. Worn previews:
+`public/assets/models/character/previews/worn/hoodie-male.png` and
+`hoodie-female.png`.
+
 ## Open items
 
-- Slot registration in `src/` and in-game FPS/TPS verification: out of scope for
-  asset production, no equipment runtime exists yet.
+- In-game FPS and TPS verification of this item, and motion checks.
 - Built in Blockbench through the local bridge, driven by a script.

@@ -1,6 +1,10 @@
 import * as THREE from 'three'
 import { PLAYER_POSTURES } from '../core/constants.js'
 import { ASSET_IDS } from './asset-registry.js'
+import {
+  createEquipmentInstances,
+  RigEquipment,
+} from './character-equipment-view.js'
 import { CHARACTER_REGIONS, CharacterRig } from './character-rig.js'
 
 /**
@@ -176,6 +180,8 @@ export class PlayerCharacterView {
     this.disposed = false
     this.rollAngle = 0
     this.armsVisible = true
+    this.equipment = []
+    this.equipmentRequest = 0
   }
 
   /**
@@ -251,8 +257,34 @@ export class PlayerCharacterView {
     applyPose(fps, player, true, this.rollAngle, this.armsVisible)
     applyPose(tps, player, false, this.rollAngle, this.armsVisible)
 
+    this.equipment[0]?.update(true, this.armsVisible)
+    this.equipment[1]?.update(false, true)
+
     fps.update(dt)
     tps.update(dt)
+  }
+
+  /**
+   * Wear a list of equipment on both representations, replacing the previous
+   * one. A later call supersedes a pending one.
+   *
+   * @param {readonly string[]} ids A valid combination of equipment ids.
+   */
+  async setEquipment(ids) {
+    const request = ++this.equipmentRequest
+    await this.load()
+    const rigs = [this.firstPerson, this.thirdPerson]
+    const instances = await Promise.all(
+      rigs.map(() => createEquipmentInstances(this.modelFactory, ids)),
+    )
+    if (this.disposed || request !== this.equipmentRequest) {
+      for (const instance of instances.flat()) instance.dispose()
+      return
+    }
+    for (const worn of this.equipment) worn.dispose()
+    this.equipment = rigs.map(
+      (rig, i) => new RigEquipment(rig, ids, instances[i]),
+    )
   }
 
   /**
@@ -272,6 +304,8 @@ export class PlayerCharacterView {
    */
   dispose() {
     if (this.disposed) return
+    for (const worn of this.equipment) worn.dispose()
+    this.equipment = []
     this.firstPerson?.dispose()
     this.thirdPerson?.dispose()
     this.group.removeFromParent()

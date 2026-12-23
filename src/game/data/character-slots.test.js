@@ -54,7 +54,7 @@ const TEST_EQUIPMENT = [
 ]
 
 describe('character slots', () => {
-  it('declares the thirteen equipment slots with unique ids', () => {
+  it('declares the fourteen equipment slots with unique ids', () => {
     const ids = CHARACTER_SLOTS.map((slot) => slot.id)
 
     expect(ids).toEqual(Object.values(CHARACTER_SLOT_IDS))

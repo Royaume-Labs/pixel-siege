@@ -24,12 +24,17 @@ Follows: `attach_head`.
 
 Rules and method: `docs/character-equipment-compatibility.md` (rest pose).
 
-Neighbours required by the catalogue: 2. Still clipping: `military-helmet`, `tactical-helmet`.
+Neighbours required by the catalogue: 2. All clear.
 
 Cannot be worn with: `baby-bonnet-propeller`, `bandana`, `beanie`, `beret`, `field-hat`, `gas-mask`, `military-cap`, `night-vision-goggles`, `tactical-goggles`, `tactical-headset`, `traffic-cone-hat`, `ushanka`.
 
+## Bodies
+
+Registered in `character-equipment.js`; has its own female fit in `models/character/female/`. Worn previews:
+`public/assets/models/character/previews/worn/helmet-cover-male.png` and
+`helmet-cover-female.png`.
+
 ## Open items
 
-- Slot registration in `src/` and in-game FPS/TPS verification: out of scope for
-  asset production, no equipment runtime exists yet.
+- In-game FPS and TPS verification of this item, and motion checks.
 - Built in Blockbench through the local bridge, driven by a script.
