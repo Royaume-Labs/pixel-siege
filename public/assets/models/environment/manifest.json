@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2202,
+  "completed": 2206,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 114,
+      "done": 118,
       "total": 125
     },
     {
@@ -26688,7 +26688,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Cable car and funicular",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/funicular-station.glb",
       "source": "28-transport-hubs/sources/funicular-station.bbmodel",
       "preview": "previews/28-transport-hubs/funicular-station.png",
@@ -26700,7 +26700,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Ski resort",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/ski-lift-chair.glb",
       "source": "28-transport-hubs/sources/ski-lift-chair.bbmodel",
       "preview": "previews/28-transport-hubs/ski-lift-chair.png",
@@ -26712,7 +26712,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Ski resort",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/ski-lift-pylon.glb",
       "source": "28-transport-hubs/sources/ski-lift-pylon.bbmodel",
       "preview": "previews/28-transport-hubs/ski-lift-pylon.png",
@@ -26724,7 +26724,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Ski resort",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/ski-lift-base-station.glb",
       "source": "28-transport-hubs/sources/ski-lift-base-station.bbmodel",
       "preview": "previews/28-transport-hubs/ski-lift-base-station.png",
