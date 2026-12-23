@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1250,
+  "completed": 1254,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 49,
+      "done": 53,
       "total": 125
     },
     {
@@ -15216,7 +15216,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/gun-emplacement-base.glb",
       "source": "15-military-props/sources/gun-emplacement-base.bbmodel",
       "preview": "previews/15-military-props/gun-emplacement-base.png",
@@ -15228,7 +15228,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/bunker-ventilation-stack.glb",
       "source": "15-military-props/sources/bunker-ventilation-stack.bbmodel",
       "preview": "previews/15-military-props/bunker-ventilation-stack.png",
@@ -15240,7 +15240,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/bunker-generator-room-set.glb",
       "source": "15-military-props/sources/bunker-generator-room-set.bbmodel",
       "preview": "previews/15-military-props/bunker-generator-room-set.png",
@@ -15252,7 +15252,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/bunker-bed.glb",
       "source": "15-military-props/sources/bunker-bed.bbmodel",
       "preview": "previews/15-military-props/bunker-bed.png",
