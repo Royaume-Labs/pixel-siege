@@ -66,7 +66,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
-| 32. ENERGY, UTILITIES & TELECOM                 | 78   | 87    | 89.7%    |
+| 32. ENERGY, UTILITIES & TELECOM                 | 82   | 87    | 94.3%    |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
@@ -3503,13 +3503,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Monitoring and research
 
 - [x] Weather radar dome — `32-energy-utilities-telecom/weather-radar-dome.glb` — radome for weather radar and airfield scenes
-- [ ] Seismic station — `32-energy-utilities-telecom/seismic-station.glb` — small monitoring station for seismic research sites
-- [ ] Polar research station — `32-energy-utilities-telecom/polar-research-station.glb` — arctic station block for frozen map scenes
+- [x] Seismic station — `32-energy-utilities-telecom/seismic-station.glb` — small monitoring station for seismic research sites
+- [x] Polar research station — `32-energy-utilities-telecom/polar-research-station.glb` — arctic station block for frozen map scenes
 
 ### Coastal and offshore energy
 
-- [ ] Lighthouse tall — `32-energy-utilities-telecom/lighthouse-tall.glb` — tall lighthouse landmark for coasts and harbours
-- [ ] Lighthouse keeper house — `32-energy-utilities-telecom/lighthouse-keeper-house.glb` — keeper cottage beside a lighthouse
+- [x] Lighthouse tall — `32-energy-utilities-telecom/lighthouse-tall.glb` — tall lighthouse landmark for coasts and harbours
+- [x] Lighthouse keeper house — `32-energy-utilities-telecom/lighthouse-keeper-house.glb` — keeper cottage beside a lighthouse
 - [ ] Offshore oil platform — `32-energy-utilities-telecom/offshore-oil-platform.glb` — offshore drilling platform for open sea scenes
 - [ ] Offshore platform helipad — `32-energy-utilities-telecom/offshore-platform-helipad.glb` — helipad deck attached to an offshore platform
 - [ ] Offshore wind turbine — `32-energy-utilities-telecom/offshore-wind-turbine.glb` — sea turbine for offshore wind farm scenes

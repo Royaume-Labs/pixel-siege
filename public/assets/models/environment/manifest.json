@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2538,
+  "completed": 2542,
   "categories": [
     {
       "code": "01",
@@ -211,7 +211,7 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 78,
+      "done": 82,
       "total": 87
     },
     {
@@ -30720,7 +30720,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Monitoring and research",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/seismic-station.glb",
       "source": "32-energy-utilities-telecom/sources/seismic-station.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/seismic-station.png",
@@ -30732,7 +30732,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Monitoring and research",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/polar-research-station.glb",
       "source": "32-energy-utilities-telecom/sources/polar-research-station.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/polar-research-station.png",
@@ -30744,7 +30744,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Coastal and offshore energy",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/lighthouse-tall.glb",
       "source": "32-energy-utilities-telecom/sources/lighthouse-tall.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/lighthouse-tall.png",
@@ -30756,7 +30756,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Coastal and offshore energy",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/lighthouse-keeper-house.glb",
       "source": "32-energy-utilities-telecom/sources/lighthouse-keeper-house.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/lighthouse-keeper-house.png",
