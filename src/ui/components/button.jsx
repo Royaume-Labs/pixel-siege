@@ -5,7 +5,7 @@ import { classNames } from './class-names.js'
  * native `<button>`.
  *
  * @param {{
- *   variant?: 'primary' | 'secondary',
+ *   variant?: 'primary' | 'secondary' | 'nav',
  *   size?: 'medium' | 'small',
  *   className?: string,
  * }} props

@@ -7,8 +7,10 @@ examples: `npm run dev`, then open `/gallery.html` (not part of the build).
 | ------------- | ---------------------------------------------------------- |
 | `Panel`       | the pixel frame; `as` picks the element                    |
 | `Heading`     | titles and subtitles, `victory` / `defeat` tones           |
-| `Button`      | `primary` (one per screen) or `secondary`, `size="small"`  |
-| `MenuList`    | a vertical stack of actions                                |
+| `Button`      | `primary` (one per screen), `secondary` or `nav`           |
+| `MenuList`    | a vertical stack of actions, arrow key navigation          |
+| `Screen`      | full-screen view with a key hint bar                       |
+| `StatBar`     | a labelled value on a gauge                                |
 | `Dialog`      | modal, or sheet with `placement="right"`, `left`, `bottom` |
 | `OptionGroup` | one choice among a few (difficulty)                        |
 | `CardButton`  | one-shot picks in a `ui-card-grid` (mods)                  |

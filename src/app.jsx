@@ -1,8 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { Game } from './game/core/game.js'
+import { DIFFICULTIES } from './game/data/difficulties.js'
+import { WEAPONS } from './game/data/weapons.js'
 import { Hud } from './ui/screens/hud.jsx'
 import { HUD_PLACEHOLDER_SNAPSHOT } from './ui/screens/hud-placeholder-snapshot.js'
 import { MenuScreen } from './ui/screens/menu-screen.jsx'
+
+// Plain values for the menu: the UI never imports game data itself.
+const MENU_DIFFICULTIES = Object.values(DIFFICULTIES).map((difficulty) => ({
+  id: difficulty.id,
+  label: difficulty.label,
+  weapons: difficulty.start.map(
+    (id) => WEAPONS.find((weapon) => weapon.id === id).name,
+  ),
+  count: difficulty.count,
+  health: difficulty.hp,
+  damage: difficulty.dmg,
+  loot: difficulty.loot,
+  score: difficulty.scoreMul,
+}))
 
 export function App() {
   const canvasRef = useRef(null)
@@ -39,7 +55,7 @@ export function App() {
       {playing ? (
         <Hud snapshot={HUD_PLACEHOLDER_SNAPSHOT} />
       ) : (
-        <MenuScreen onPlay={handlePlay} />
+        <MenuScreen difficulties={MENU_DIFFICULTIES} onPlay={handlePlay} />
       )}
     </>
   )

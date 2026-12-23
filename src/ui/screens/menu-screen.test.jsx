@@ -1,11 +1,27 @@
 // @vitest-environment jsdom
 import { act } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { renderElement } from '../test-helpers/render-element.js'
 import { MenuScreen } from './menu-screen.jsx'
 
+const stats = { count: 1, health: 1, damage: 1, loot: 1, score: 1 }
+const DIFFICULTIES = [
+  { id: 'normal', label: 'NORMAL', weapons: ['PISTOLET'], ...stats },
+  { id: 'hard', label: 'DIFFICILE', weapons: ['PISTOLET'], ...stats },
+]
+
 describe('MenuScreen', () => {
   let rendered = null
+
+  beforeAll(() => {
+    // jsdom has no modal dialog support.
+    HTMLDialogElement.prototype.showModal ??= function () {
+      this.open = true
+    }
+    HTMLDialogElement.prototype.close ??= function () {
+      this.open = false
+    }
+  })
 
   afterEach(() => {
     rendered?.unmount()
@@ -13,20 +29,41 @@ describe('MenuScreen', () => {
   })
 
   function render(props) {
-    rendered = renderElement(<MenuScreen onPlay={() => {}} {...props} />)
+    rendered = renderElement(
+      <MenuScreen difficulties={DIFFICULTIES} onPlay={() => {}} {...props} />,
+    )
     return rendered.container
   }
 
   const click = (element) => act(() => element.click())
-  const playButton = (container) =>
-    container.querySelector('button[type="submit"]')
+  const button = (container, text) =>
+    [...container.querySelectorAll('button')].find(
+      (element) => element.textContent === text,
+    )
+  const press = (key) =>
+    act(() => {
+      document.activeElement.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true }),
+      )
+    })
 
-  it('starts with the picked difficulty and a generated seed', () => {
+  it('walks the enabled home entries with the arrow keys', () => {
+    render()
+
+    expect(document.activeElement.textContent).toBe('JOUER')
+    press('ArrowDown')
+    expect(document.activeElement.textContent).toBe('COMMANDES')
+    press('ArrowDown')
+    expect(document.activeElement.textContent).toBe('JOUER')
+  })
+
+  it('deploys with the picked difficulty and a generated seed', () => {
     const onPlay = vi.fn()
     const container = render({ onPlay })
 
+    click(button(container, 'JOUER'))
     click(container.querySelector('input[value="hard"]'))
-    click(playButton(container))
+    click(button(container, 'DÉPLOYER'))
 
     expect(onPlay).toHaveBeenCalledWith({
       seed: expect.stringMatching(/^[A-Z]+-\d{3}$/),
@@ -34,24 +71,20 @@ describe('MenuScreen', () => {
     })
   })
 
-  it('starts with the seed drawn by the random button', () => {
-    const onPlay = vi.fn()
-    const container = render({ onPlay })
+  it('goes back home on Escape', () => {
+    const container = render()
 
-    click(container.querySelector('.menu-screen__seed button'))
-    const drawn = container.querySelector('input[type="text"]').value
-    click(playButton(container))
+    click(button(container, 'JOUER'))
+    press('Escape')
 
-    expect(onPlay).toHaveBeenCalledWith({ seed: drawn, difficulty: 'normal' })
+    expect(button(container, 'JOUER')).toBeDefined()
   })
 
-  it('lists best scores, or says there is none', () => {
-    expect(render().textContent).toContain('Aucun record enregistré')
-    rendered.unmount()
+  it('opens the controls sheet', () => {
+    const container = render()
 
-    const container = render({
-      bestScores: [{ difficulty: 'nightmare', score: 900 }],
-    })
-    expect(container.textContent).toContain('CAUCHEMAR : 900')
+    click(button(container, 'COMMANDES'))
+
+    expect(container.querySelector('dialog').textContent).toContain('Recharger')
   })
 })
