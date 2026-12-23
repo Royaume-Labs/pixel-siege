@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1294,
+  "completed": 1298,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 93,
+      "done": 97,
       "total": 125
     },
     {
@@ -15744,7 +15744,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/flag-half-mast.glb",
       "source": "15-military-props/sources/flag-half-mast.bbmodel",
       "preview": "previews/15-military-props/flag-half-mast.png",
@@ -15756,7 +15756,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/radar-dish-small.glb",
       "source": "15-military-props/sources/radar-dish-small.bbmodel",
       "preview": "previews/15-military-props/radar-dish-small.png",
@@ -15768,7 +15768,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/radar-dish-large.glb",
       "source": "15-military-props/sources/radar-dish-large.bbmodel",
       "preview": "previews/15-military-props/radar-dish-large.png",
@@ -15780,7 +15780,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/satellite-uplink-dish.glb",
       "source": "15-military-props/sources/satellite-uplink-dish.bbmodel",
       "preview": "previews/15-military-props/satellite-uplink-dish.png",

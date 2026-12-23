@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 93   | 125   | 74.4%    |
+| 15. MILITARY PROPS                              | 97   | 125   | 77.6%    |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1613,10 +1613,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Chain link kennel — `15-military-props/chain-link-kennel.glb` — guard dog enclosure
 - [x] Helicopter landing marker — `15-military-props/helicopter-landing-marker.glb` — H pad marker
 - [x] Windsock military — `15-military-props/windsock-military.glb` — airfield wind sock
-- [ ] Flag half-mast — `15-military-props/flag-half-mast.glb` — ceremonial flag
-- [ ] Radar dish small — `15-military-props/radar-dish-small.glb` — field radar
-- [ ] Radar dish large — `15-military-props/radar-dish-large.glb` — base radar
-- [ ] Satellite uplink dish — `15-military-props/satellite-uplink-dish.glb` — field uplink
+- [x] Flag half-mast — `15-military-props/flag-half-mast.glb` — ceremonial flag
+- [x] Radar dish small — `15-military-props/radar-dish-small.glb` — field radar
+- [x] Radar dish large — `15-military-props/radar-dish-large.glb` — base radar
+- [x] Satellite uplink dish — `15-military-props/satellite-uplink-dish.glb` — field uplink
 - [ ] Antenna array — `15-military-props/antenna-array.glb` — HF antenna
 - [ ] Camouflage tent large — `15-military-props/camouflage-tent-large.glb` — netted tent
 - [ ] Observation bunker slit — `15-military-props/observation-bunker-slit.glb` — bunker with slit
