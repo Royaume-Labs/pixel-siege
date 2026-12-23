@@ -13,34 +13,39 @@ const source = (colliders: Emitter['colliders'] = []): Emitter => ({
   color: 0xffc877,
   intensity: 90,
   range: 28,
+  phase: 0.5,
   colliders,
 })
 
 describe('LightsView', () => {
   const viewer = { x: 0, y: 0, z: 0 }
 
-  it('lights the sources at night only', () => {
-    const view = new LightsView([source()])
-    view.update(0, viewer, null, 0.1)
-    expect(lit(view)).toBe(0)
-    view.update(1, viewer, null, 0.1)
-    expect(lit(view)).toBe(1)
+  it('switches the sources on at dusk and off at dawn, one by one', () => {
+    const view = new LightsView([
+      { ...source(), phase: 0 },
+      { ...source(), phase: 0.9 },
+    ])
+    const at = (hour: number) => {
+      view.update(hour, viewer, null, 1)
+      return lit(view)
+    }
+    expect([at(12), at(18), at(23), at(6), at(8)]).toEqual([0, 1, 2, 1, 0])
   })
 
   it('goes dark when its source is destroyed', () => {
     const collider = { alive: true } as Emitter['colliders'][number]
     const view = new LightsView([source([collider])])
-    view.update(1, viewer, null, 0.1)
+    view.update(23, viewer, null, 0.1)
     collider.alive = false
-    view.update(1, viewer, null, 0.1)
+    view.update(23, viewer, null, 0.1)
     expect(lit(view)).toBe(0)
   })
 
   it('flashes while the trigger is held and goes dark after', () => {
     const view = new LightsView([])
-    view.update(0, viewer, viewer, 0.01)
+    view.update(12, viewer, viewer, 0.01)
     expect(lit(view)).toBe(1)
-    view.update(0, viewer, null, 0.1)
+    view.update(12, viewer, null, 0.1)
     expect(lit(view)).toBe(0)
   })
 })

@@ -299,6 +299,9 @@ ${sources.length} of the ${total} environment models can emit light.
   the viewer.
 - Windows glow only in occupied buildings, and vehicle lights only on a few
   parked vehicles; both are picked from the structure id.
+- Lights switch on one by one between 17:30 and 20:30, and off between 05:00
+  and 07:00 (ten minute days, a run starts at 09:00). The hour is picked from
+  the structure id.
 - A source whose colliders are all destroyed stops emitting.
 
 ## Kinds

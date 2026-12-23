@@ -8,6 +8,7 @@ import {
   noise,
   type Terrain,
 } from '../world/scenario/terrain.ts'
+import { PANE_GROUPS, isSwitchedOn } from '../world/scenario/occupancy.ts'
 import type { RoadPiece, Side, WorldLayout } from '../world/scenario/types.ts'
 import { APRON, GROUND_BASE, HALF_EXTENT } from '../world/scenario/bounds.ts'
 import { outlineRadius } from '../world/scenario/boundary.ts'
@@ -56,6 +57,10 @@ const BURNT_MODEL = 0x6b5d52
 const PANE_REACH = 0.8
 /** One light stands for all the lit panes closer than this. */
 const ROOM_SPACING = 10
+
+/** Phase of the group named by a `window-lit-<n>` decor. */
+const panePhase = (kind: string) =>
+  (Number(kind.split('-')[2]) + 0.5) / PANE_GROUPS
 
 /**
  * Geodesic force field: a subdivided icosahedron (near equal triangles), its
@@ -270,7 +275,6 @@ const DECOR_COLORS: Record<string, number> = {
   rail: 0x9aa0a6,
   earth: 0x6b5a3c,
   lamp: 0xfff2b0,
-  'window-lit': 0x1c2b3a,
   leaves: 0x2f7d3a,
   window: 0x1c2b3a,
   sidewalk: 0x9a9a96,
@@ -352,7 +356,8 @@ export class WorldView {
   readonly group = new THREE.Group()
   /** Sources of light of the map; the models add theirs once loaded. */
   readonly emitters: Emitter[] = []
-  private panes: THREE.MeshLambertMaterial | null = null
+  /** One material per group of panes that switch together. */
+  private readonly panes = new Map<number, THREE.MeshLambertMaterial>()
   private readonly disposables: { dispose(): void }[] = []
   private chunks: {
     mesh: THREE.Object3D
@@ -463,14 +468,20 @@ export class WorldView {
     const skins = new Map<string, THREE.Material>()
     const skin = (kind: string) => {
       // Rooms with a light on: dark glass by day, warm at night.
-      if (kind === 'window-lit') {
-        this.panes ??= this.track(
-          new THREE.MeshLambertMaterial({
-            emissive: 0xc9925a,
-            emissiveIntensity: 0,
-          }),
-        )
-        return this.panes
+      if (kind.startsWith('window-lit')) {
+        const phase = panePhase(kind)
+        let pane = this.panes.get(phase)
+        if (!pane) {
+          pane = this.track(
+            new THREE.MeshLambertMaterial({
+              color: 0x1c2b3a,
+              emissive: 0xc9925a,
+              emissiveIntensity: 0,
+            }),
+          )
+          this.panes.set(phase, pane)
+        }
+        return pane
       }
       const name = assets && BOXES[kind]
       if (!name) return material
@@ -513,7 +524,8 @@ export class WorldView {
       )
     }
     for (const { kind, min, max } of layout.decor) {
-      if (kind !== 'lamp') place(min, max, kind, DECOR_COLORS[kind])
+      // A lit pane takes its colour from its material.
+      if (kind !== 'lamp') place(min, max, kind, DECOR_COLORS[kind] ?? 0xffffff)
     }
     this.decorEmitters(layout)
     for (const [look, entries] of groups) this.instanced(box, look, entries)
@@ -556,6 +568,7 @@ export class WorldView {
                   color,
                   intensity,
                   range,
+                  phase: item.phase,
                   colliders,
                 })
               }
@@ -565,6 +578,7 @@ export class WorldView {
                 matrix,
                 color: new THREE.Color(item.burnt ? BURNT_MODEL : 0xffffff),
                 lit: item.lit,
+                phase: item.phase,
               }
             }),
             DETAIL.test(id) ? DETAIL_DISTANCE : MODEL_DISTANCE,
@@ -724,13 +738,13 @@ export class WorldView {
   private decorEmitters(layout: WorldLayout) {
     const rooms: { x: number; z: number }[] = []
     for (const { kind, min, max } of layout.decor) {
-      if (kind !== 'lamp' && kind !== 'window-lit') continue
+      if (kind !== 'lamp' && !kind.startsWith('window-lit')) continue
       const x = (min[0] + max[0]) / 2
       const y = (min[1] + max[1]) / 2
       const z = (min[2] + max[2]) / 2
       // A pane lies flat against its wall: step out across its thin side.
       const thin = max[0] - min[0] < max[2] - min[2]
-      const pane = kind === 'window-lit'
+      const pane = kind !== 'lamp'
       if (pane) {
         const near = (room: { x: number; z: number }) =>
           Math.hypot(room.x - x, room.z - z) < ROOM_SPACING
@@ -744,8 +758,16 @@ export class WorldView {
         color: pane ? 0xffc98a : DECOR_COLORS.lamp,
         intensity: pane ? 12 : 20,
         range: 10,
+        phase: pane ? panePhase(kind) : 0,
         colliders: [],
       })
+    }
+  }
+
+  /** Switch the rooms of enterable buildings on or off. */
+  switchPanes(hour: number): void {
+    for (const [phase, material] of this.panes) {
+      material.emissiveIntensity = isSwitchedOn(hour, phase) ? 1 : 0
     }
   }
 
@@ -754,7 +776,6 @@ export class WorldView {
    * @param dark 0 in full daylight, 1 at night.
    */
   dim(dark: number): void {
-    if (this.panes) this.panes.emissiveIntensity = dark
     for (const { material, opacity } of this.field) {
       material.opacity = opacity * (1 - 0.94 * dark)
     }
@@ -777,6 +798,7 @@ export class WorldView {
       matrix: THREE.Matrix4
       color: THREE.Color
       lit?: number
+      phase?: number
     }[],
     range = DRAW_DISTANCE,
   ): THREE.InstancedMesh[] {
@@ -808,10 +830,10 @@ export class WorldView {
     })
   }
 
-  /** The same vertex buffers, plus which instances have their light on. */
+  /** The same vertex buffers, plus who is lit and when, per instance. */
   private withLit(
     geometry: THREE.BufferGeometry,
-    chunk: readonly { lit?: number }[],
+    chunk: readonly { lit?: number; phase?: number }[],
   ) {
     const own = new THREE.BufferGeometry()
     for (const [name, attribute] of Object.entries(geometry.attributes)) {
@@ -822,6 +844,13 @@ export class WorldView {
       'lit',
       new THREE.InstancedBufferAttribute(
         Float32Array.from(chunk, ({ lit = 0 }) => lit),
+        1,
+      ),
+    )
+    own.setAttribute(
+      'phase',
+      new THREE.InstancedBufferAttribute(
+        Float32Array.from(chunk, ({ phase = 0 }) => phase),
         1,
       ),
     )

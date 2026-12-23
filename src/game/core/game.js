@@ -476,9 +476,9 @@ export class Game {
           z: position.z - Math.cos(yaw) * 0.9,
         }
       : null
-    const night = Math.min(1, Math.max(0, 0.6 - sky.sun * 3))
-    this.lightsView.update(night, position, muzzle, dt)
-    GLOW.night.value = night
+    this.lightsView.update(sky.hour, position, muzzle, dt)
+    GLOW.hour.value = sky.hour
+    this.worldView?.switchPanes(sky.hour)
     // Fades sooner than the lamps light up: thin lines glare on a dim sky.
     this.worldView?.dim(Math.min(1, Math.max(0, 1 - sky.sun * 2)))
   }

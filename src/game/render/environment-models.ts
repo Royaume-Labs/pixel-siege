@@ -4,9 +4,12 @@ import { hashSeed } from '../core/rng.js'
 import { LIGHT_SOURCES, type LightSource } from '../data/light-sources.ts'
 import type { Collider } from '../world/collision/collider.js'
 import {
+  DAWN,
+  DUSK,
   OCCUPIED_PERCENT,
   VEHICLE_PERCENT,
   litSeed,
+  switchPhase,
 } from '../world/scenario/occupancy.ts'
 import type { Side } from '../world/scenario/types.ts'
 import { ModelLoader } from './model-loader.js'
@@ -183,6 +186,8 @@ export interface Placed {
   burnt: boolean
   /** 0 when no one left a light on: see `litSeed`. */
   lit: number
+  /** When its lights switch: see `switchPhase`. */
+  phase: number
   /** Colliders the model stands for. */
   colliders: readonly Collider[]
 }
@@ -217,6 +222,7 @@ function fitted(
     size: [x1 - x0, y1 - y0, z1 - z0],
     burnt,
     lit: 0,
+    phase: 0,
     colliders,
   }
 }
@@ -254,11 +260,15 @@ export function planModels(
           size: null,
           burnt,
           lit: burnt ? 0 : litSeed(id, VEHICLE_PERCENT),
+          phase: switchPhase(id),
           colliders,
         })
       } else {
         const turn = hashSeed(id) % 2 ? Math.PI : 0
-        placed.push(fitted(model, colliders, turn, burnt))
+        placed.push({
+          ...fitted(model, colliders, turn, burnt),
+          phase: switchPhase(id),
+        })
       }
       continue
     }
@@ -276,7 +286,11 @@ export function planModels(
         // Furniture is modelled wider than deep, beds the other way round.
         const wide = c.maxx - c.minx >= c.maxz - c.minz
         const yaw = wide === piece.height > 0.6 ? 0 : Math.PI / 2
-        placed.push(fitted(pick(models, `${id}:${index}`), [c], yaw, burnt))
+        const key = `${id}:${index}`
+        placed.push({
+          ...fitted(pick(models, key), [c], yaw, burnt),
+          phase: switchPhase(key),
+        })
       })
     } else if (building && metadata.condition !== 'ruined') {
       // A ruined block keeps its broken boxes: a whole model would hide them.
@@ -289,6 +303,7 @@ export function planModels(
           burnt,
         ),
         lit: burnt ? 0 : litSeed(id, OCCUPIED_PERCENT),
+        phase: switchPhase(id),
         colliders,
       })
     }
@@ -329,8 +344,8 @@ function swaying(material: THREE.Material) {
   return material
 }
 
-/** How dark it is, from 0 to 1; the game sets it each frame. */
-export const GLOW = { night: { value: 0 } }
+/** Time of day, 0 to 24; the game sets it each frame. */
+export const GLOW = { hour: { value: 12 } }
 
 /** Value of the `glow` attribute of a vertex. */
 const DARK = 0
@@ -374,7 +389,7 @@ function glowing(material: THREE.Material, source: LightSource) {
   const key = material.customProgramCacheKey()
   material.onBeforeCompile = (shader, renderer) => {
     bend(shader, renderer)
-    shader.uniforms.lampNight = GLOW.night
+    shader.uniforms.lampHour = GLOW.hour
     shader.uniforms.lampColor = { value: new THREE.Color(source.color) }
     shader.uniforms.paneColor = { value: new THREE.Color(PANE_COLOR) }
     shader.vertexShader = shader.vertexShader
@@ -383,21 +398,28 @@ function glowing(material: THREE.Material, source: LightSource) {
         `#include <common>
          attribute float glow;
          attribute float lit;
+         attribute float phase;
+         uniform float lampHour;
          varying float vLamp;
          varying float vPane;`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
+         float switched = max(
+           step(${DUSK.from.toFixed(2)} + ${DUSK.spread.toFixed(2)} * phase, lampHour),
+           1.0 - step(${DAWN.from.toFixed(2)} + ${DAWN.spread.toFixed(2)} * phase, lampHour)
+         );
          float on = step(0.001, lit);
          vLamp = glow > 2.5 ? 0.0 : glow > 1.5 ? on : step(0.5, glow);
-         vPane = glow > 2.5 ? on * step(fract(glow * 7.31 + lit * 13.7), 0.6) : 0.0;`,
+         vPane = glow > 2.5 ? on * step(fract(glow * 7.31 + lit * 13.7), 0.6) : 0.0;
+         vLamp *= switched;
+         vPane *= switched;`,
       )
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
-         uniform float lampNight;
          uniform vec3 lampColor;
          uniform vec3 paneColor;
          varying float vLamp;
@@ -406,7 +428,7 @@ function glowing(material: THREE.Material, source: LightSource) {
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
-         totalEmissiveRadiance += lampNight * (
+         totalEmissiveRadiance += (
            vLamp * (diffuseColor.rgb * (1.0 + lampColor) + lampColor * 0.15) +
            vPane * paneColor * (0.3 + diffuseColor.rgb)
          );`,

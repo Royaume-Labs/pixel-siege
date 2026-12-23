@@ -1,8 +1,9 @@
 import * as THREE from 'three'
 import type { Collider } from '../world/collision/collider.js'
+import { isSwitchedOn } from '../world/scenario/occupancy.ts'
 
 /*
- * Point lights of a map: the listed sources nearest to the viewer at night, and
+ * Point lights of a map: the switched on sources nearest to the viewer, and
  * the flash of a shot. A fixed pool keeps the shaders from recompiling.
  */
 
@@ -25,6 +26,8 @@ export interface Emitter extends Position {
   color: number
   intensity: number
   range: number
+  /** When it switches on and off: see `switchPhase`. */
+  phase: number
   /** It stops emitting once all of these are destroyed. */
   colliders: readonly Collider[]
 }
@@ -53,11 +56,11 @@ export class LightsView {
   }
 
   /**
-   * @param night 0 by day, 1 at night.
+   * @param hour Time of day, 0 to 24.
    * @param muzzle Where the held trigger fires from, or null.
    */
   update(
-    night: number,
+    hour: number,
     viewer: Position,
     muzzle: Position | null,
     dt: number,
@@ -72,7 +75,7 @@ export class LightsView {
       this.chosen.length = 0
       this.chosen.push(
         ...this.emitters
-          .filter(working)
+          .filter((at) => isSwitchedOn(hour, at.phase) && working(at))
           .sort((a, b) => away(a) - away(b))
           .slice(0, POOL),
       )
@@ -80,14 +83,14 @@ export class LightsView {
     for (let index = 0; index < POOL; index++) {
       const light = this.pool[index]
       const source = this.chosen[index]
-      if (!source || !working(source)) {
+      if (!source || !working(source) || !isSwitchedOn(hour, source.phase)) {
         light.intensity = 0
         continue
       }
       light.position.set(source.x, source.y, source.z)
       light.color.setHex(source.color)
       light.distance = source.range
-      light.intensity = source.intensity * night
+      light.intensity = source.intensity
     }
 
     this.cooldown -= dt

@@ -8,7 +8,13 @@ import {
   STRUCTURE_CATEGORIES,
 } from '../world-constants.js'
 import { resolveThemeId, themeForSeed } from '../world-generator.js'
-import { OCCUPIED_PERCENT, PANE_PERCENT, litSeed } from './occupancy.ts'
+import {
+  OCCUPIED_PERCENT,
+  PANE_GROUPS,
+  PANE_PERCENT,
+  litSeed,
+  switchPhase,
+} from './occupancy.ts'
 import { BIOMES, SEA_BED, SEA_LEVEL, offshore } from './biomes.ts'
 import { boundaryColliders } from './boundary.ts'
 import { GROUND_BASE, HALF_EXTENT } from './bounds.ts'
@@ -177,7 +183,9 @@ function windowsOf(
     const c = box(u, v, [y, y + 1.1], 'window')
     const on = id !== null && litSeed(`${id}:${panes.length}`, PANE_PERCENT) > 0
     panes.push({
-      kind: on ? 'window-lit' : 'window',
+      kind: on
+        ? `window-lit-${Math.floor(switchPhase(id) * PANE_GROUPS)}`
+        : 'window',
       min: [c.minx, c.miny, c.minz],
       max: [c.maxx, c.maxy, c.maxz],
     })
