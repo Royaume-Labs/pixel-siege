@@ -58,6 +58,8 @@ const MODEL_HEIGHT = 1.78
 const MODEL_SHOULDER_SPAN = 0.61
 const REQUIRED_BONES = 78
 const REQUIRED_CLIPS = 87
+// The first load builds the whole generated map in software WebGL.
+const LOAD_TIMEOUT_MS = 180000
 const REQUIRED_REGIONS = 6
 
 const CHROMIUM_ARGS = [
@@ -684,7 +686,7 @@ async function verifyProductionBuild(browser) {
     page.on('response', (response) => {
       if (response.url().endsWith(GLB_PATH)) glbStatus = response.status()
     })
-    await page.goto(url, { waitUntil: 'load' })
+    await page.goto(url, { waitUntil: 'load', timeout: LOAD_TIMEOUT_MS })
     await page.waitForTimeout(2500)
     const shot = decodePng(await page.screenshot({ type: 'png' }))
     let drawn = 0
@@ -767,7 +769,7 @@ async function main() {
       }
     })
 
-    await page.goto(baseUrl, { waitUntil: 'load' })
+    await page.goto(baseUrl, { waitUntil: 'load', timeout: LOAD_TIMEOUT_MS })
     await page.waitForFunction(
       () =>
         Boolean(
@@ -776,7 +778,7 @@ async function main() {
           window.__pixelSiegeGame.characterReady,
         ),
       null,
-      { timeout: 20000 },
+      { timeout: LOAD_TIMEOUT_MS },
     )
 
     const info = await prepareRun(page, args.theme)

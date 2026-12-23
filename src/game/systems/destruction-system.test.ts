@@ -203,3 +203,32 @@ describe('DestructionSystem', () => {
     expect(names()).toEqual([])
   })
 })
+
+describe('DestructionSystem blast', () => {
+  it('levels structures and site items within the level radius only', () => {
+    const world = worldWith('rock')
+    const site = Collider.fromBox({
+      x: 2,
+      y: 0,
+      z: -10,
+      width: 1,
+      height: 2,
+      depth: 1,
+      kind: 'site',
+    })
+    world.addCollider(site)
+    const events = new EventBus()
+    const system = new DestructionSystem({
+      world: world as unknown as ConstructorParameters<
+        typeof DestructionSystem
+      >[0]['world'],
+      events,
+    })
+
+    system.blast(0, 0, -10, 30)
+    expect(world.colliders).toHaveLength(2)
+
+    system.blast(0, 0, -10, 30, 18)
+    expect(world.colliders).toHaveLength(0)
+  })
+})
