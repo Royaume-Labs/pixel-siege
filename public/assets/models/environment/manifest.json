@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2650,
+  "completed": 2654,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 46,
+      "done": 50,
       "total": 112
     },
     {
@@ -32064,7 +32064,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Alleys",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/alley-fire-escape.glb",
       "source": "34-urban-life-gta-style-locations/sources/alley-fire-escape.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/alley-fire-escape.png",
@@ -32076,7 +32076,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Alleys",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/alley-door.glb",
       "source": "34-urban-life-gta-style-locations/sources/alley-door.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/alley-door.png",
@@ -32088,7 +32088,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Alleys",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/alley-graffiti-panel.glb",
       "source": "34-urban-life-gta-style-locations/sources/alley-graffiti-panel.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/alley-graffiti-panel.png",
@@ -32100,7 +32100,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Alleys",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/alley-pipes.glb",
       "source": "34-urban-life-gta-style-locations/sources/alley-pipes.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/alley-pipes.png",

@@ -68,7 +68,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 46   | 112   | 41.1%    |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 50   | 112   | 44.6%    |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3670,10 +3670,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Alley wall — `34-urban-life-gta-style-locations/alley-wall.glb` — weathered brick alley wall section for back-street scenes
 - [x] Alley dumpster — `34-urban-life-gta-style-locations/alley-dumpster.glb` — large steel dumpster sitting in an alley
-- [ ] Alley fire escape — `34-urban-life-gta-style-locations/alley-fire-escape.glb` — steel fire escape stair for alley back walls
-- [ ] Alley door — `34-urban-life-gta-style-locations/alley-door.glb` — back door of a building opening onto an alley
-- [ ] Alley graffiti panel — `34-urban-life-gta-style-locations/alley-graffiti-panel.glb` — tagged wall panel with street graffiti for alleys
-- [ ] Alley pipes — `34-urban-life-gta-style-locations/alley-pipes.glb` — building drainpipes running along an alley wall
+- [x] Alley fire escape — `34-urban-life-gta-style-locations/alley-fire-escape.glb` — steel fire escape stair for alley back walls
+- [x] Alley door — `34-urban-life-gta-style-locations/alley-door.glb` — back door of a building opening onto an alley
+- [x] Alley graffiti panel — `34-urban-life-gta-style-locations/alley-graffiti-panel.glb` — tagged wall panel with street graffiti for alleys
+- [x] Alley pipes — `34-urban-life-gta-style-locations/alley-pipes.glb` — building drainpipes running along an alley wall
 
 ### Back yards and driveways
 
