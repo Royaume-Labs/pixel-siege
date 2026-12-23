@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 33   | 125   | 26.4%    |
+| 15. MILITARY PROPS                              | 37   | 125   | 29.6%    |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1550,13 +1550,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Field radio — `15-military-props/field-radio.glb` — Portable field radio set with handset
 - [x] Antenna mast — `15-military-props/antenna-mast.glb` — Telescopic field antenna mast
 - [x] Searchlight — `15-military-props/searchlight.glb` — Tripod-mounted searchlight
-- [ ] Field map table — `15-military-props/field-map-table.glb` — Folding planning table with map
-- [ ] Footlocker — `15-military-props/footlocker.glb` — Soldier's wooden footlocker
-- [ ] Flare box — `15-military-props/flare-box.glb` — Pyrotechnic signal flare storage box
+- [x] Field map table — `15-military-props/field-map-table.glb` — Folding planning table with map
+- [x] Footlocker — `15-military-props/footlocker.glb` — Soldier's wooden footlocker
+- [x] Flare box — `15-military-props/flare-box.glb` — Pyrotechnic signal flare storage box
 
 ### Fortifications, shelters and supplies (extension)
 
-- [ ] Watchtower small — `15-military-props/watchtower-small.glb` — wooden or steel tower
+- [x] Watchtower small — `15-military-props/watchtower-small.glb` — wooden or steel tower
 - [ ] Bunker door frame — `15-military-props/bunker-door-frame.glb` — reinforced entrance
 - [ ] Anti-tank ditch segment — `15-military-props/anti-tank-ditch-segment.glb` — tank trap trench
 - [ ] Tank trap block — `15-military-props/tank-trap-block.glb` — concrete tetrahedron

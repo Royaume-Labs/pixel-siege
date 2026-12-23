@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1234,
+  "completed": 1238,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 33,
+      "done": 37,
       "total": 125
     },
     {
@@ -15024,7 +15024,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Supplies and signals",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/field-map-table.glb",
       "source": "15-military-props/sources/field-map-table.bbmodel",
       "preview": "previews/15-military-props/field-map-table.png",
@@ -15036,7 +15036,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Supplies and signals",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/footlocker.glb",
       "source": "15-military-props/sources/footlocker.bbmodel",
       "preview": "previews/15-military-props/footlocker.png",
@@ -15048,7 +15048,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Supplies and signals",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/flare-box.glb",
       "source": "15-military-props/sources/flare-box.bbmodel",
       "preview": "previews/15-military-props/flare-box.png",
@@ -15060,7 +15060,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/watchtower-small.glb",
       "source": "15-military-props/sources/watchtower-small.bbmodel",
       "preview": "previews/15-military-props/watchtower-small.png",
