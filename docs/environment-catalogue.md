@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 29   | 125   | 23.2%    |
+| 15. MILITARY PROPS                              | 33   | 125   | 26.4%    |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1546,10 +1546,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Supply crate — `15-military-props/supply-crate.glb` — Stackable military supply crate
 - [x] Medical chest — `15-military-props/medical-chest.glb` — Marked medical supply chest
 - [x] Military fuel drum — `15-military-props/military-fuel-drum.glb` — Marked military fuel drum
-- [ ] Jerry can — `15-military-props/jerry-can.glb` — Steel fuel jerry can
-- [ ] Field radio — `15-military-props/field-radio.glb` — Portable field radio set with handset
-- [ ] Antenna mast — `15-military-props/antenna-mast.glb` — Telescopic field antenna mast
-- [ ] Searchlight — `15-military-props/searchlight.glb` — Tripod-mounted searchlight
+- [x] Jerry can — `15-military-props/jerry-can.glb` — Steel fuel jerry can
+- [x] Field radio — `15-military-props/field-radio.glb` — Portable field radio set with handset
+- [x] Antenna mast — `15-military-props/antenna-mast.glb` — Telescopic field antenna mast
+- [x] Searchlight — `15-military-props/searchlight.glb` — Tripod-mounted searchlight
 - [ ] Field map table — `15-military-props/field-map-table.glb` — Folding planning table with map
 - [ ] Footlocker — `15-military-props/footlocker.glb` — Soldier's wooden footlocker
 - [ ] Flare box — `15-military-props/flare-box.glb` — Pyrotechnic signal flare storage box

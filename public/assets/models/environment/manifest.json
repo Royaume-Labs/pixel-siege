@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1230,
+  "completed": 1234,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 29,
+      "done": 33,
       "total": 125
     },
     {
@@ -14976,7 +14976,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Supplies and signals",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/jerry-can.glb",
       "source": "15-military-props/sources/jerry-can.bbmodel",
       "preview": "previews/15-military-props/jerry-can.png",
@@ -14988,7 +14988,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Supplies and signals",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/field-radio.glb",
       "source": "15-military-props/sources/field-radio.bbmodel",
       "preview": "previews/15-military-props/field-radio.png",
@@ -15000,7 +15000,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Supplies and signals",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/antenna-mast.glb",
       "source": "15-military-props/sources/antenna-mast.bbmodel",
       "preview": "previews/15-military-props/antenna-mast.png",
@@ -15012,7 +15012,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Supplies and signals",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/searchlight.glb",
       "source": "15-military-props/sources/searchlight.bbmodel",
       "preview": "previews/15-military-props/searchlight.png",
