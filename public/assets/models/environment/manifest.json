@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1818,
+  "completed": 1822,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 58,
+      "done": 62,
       "total": 104
     },
     {
@@ -22032,7 +22032,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Hardware, garden and pets",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/hardware-store-paint-wall.glb",
       "source": "25-retail-commercial/sources/hardware-store-paint-wall.bbmodel",
       "preview": "previews/25-retail-commercial/hardware-store-paint-wall.png",
@@ -22044,7 +22044,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Hardware, garden and pets",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/garden-centre-rack.glb",
       "source": "25-retail-commercial/sources/garden-centre-rack.bbmodel",
       "preview": "previews/25-retail-commercial/garden-centre-rack.png",
@@ -22056,7 +22056,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Hardware, garden and pets",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/garden-centre-trolley.glb",
       "source": "25-retail-commercial/sources/garden-centre-trolley.bbmodel",
       "preview": "previews/25-retail-commercial/garden-centre-trolley.png",
@@ -22068,7 +22068,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Hardware, garden and pets",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/pet-store-cage-wall.glb",
       "source": "25-retail-commercial/sources/pet-store-cage-wall.bbmodel",
       "preview": "previews/25-retail-commercial/pet-store-cage-wall.png",
