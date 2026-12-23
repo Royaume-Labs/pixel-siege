@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1098,
+  "completed": 1102,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 32,
+      "done": 36,
       "total": 135
     },
     {
@@ -13392,7 +13392,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Production and handling",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/industrial-rack.glb",
       "source": "14-industrial-equipment/sources/industrial-rack.bbmodel",
       "preview": "previews/14-industrial-equipment/industrial-rack.png",
@@ -13404,7 +13404,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Production and handling",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/pallet.glb",
       "source": "14-industrial-equipment/sources/pallet.bbmodel",
       "preview": "previews/14-industrial-equipment/pallet.png",
@@ -13416,7 +13416,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Production and handling",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/pallet-jack.glb",
       "source": "14-industrial-equipment/sources/pallet-jack.bbmodel",
       "preview": "previews/14-industrial-equipment/pallet-jack.png",
@@ -13428,7 +13428,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Production and handling",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/industrial-workbench.glb",
       "source": "14-industrial-equipment/sources/industrial-workbench.bbmodel",
       "preview": "previews/14-industrial-equipment/industrial-workbench.png",
