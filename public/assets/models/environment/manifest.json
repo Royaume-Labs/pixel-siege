@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1762,
+  "completed": 1766,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 2,
+      "done": 6,
       "total": 104
     },
     {
@@ -21360,7 +21360,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Supermarket",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/supermarket-checkout-counter.glb",
       "source": "25-retail-commercial/sources/supermarket-checkout-counter.bbmodel",
       "preview": "previews/25-retail-commercial/supermarket-checkout-counter.png",
@@ -21372,7 +21372,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Supermarket",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/supermarket-self-checkout.glb",
       "source": "25-retail-commercial/sources/supermarket-self-checkout.bbmodel",
       "preview": "previews/25-retail-commercial/supermarket-self-checkout.png",
@@ -21384,7 +21384,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Supermarket",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/supermarket-shopping-basket.glb",
       "source": "25-retail-commercial/sources/supermarket-shopping-basket.bbmodel",
       "preview": "previews/25-retail-commercial/supermarket-shopping-basket.png",
@@ -21396,7 +21396,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Supermarket",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/supermarket-cart-return.glb",
       "source": "25-retail-commercial/sources/supermarket-cart-return.bbmodel",
       "preview": "previews/25-retail-commercial/supermarket-cart-return.png",

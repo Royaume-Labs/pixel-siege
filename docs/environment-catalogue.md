@@ -59,7 +59,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
-| 25. RETAIL & COMMERCIAL                         | 2    | 104   | 1.9%     |
+| 25. RETAIL & COMMERCIAL                         | 6    | 104   | 5.8%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
@@ -2238,10 +2238,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Supermarket shelf aisle — `25-retail-commercial/supermarket-shelf-aisle.glb` — grocery shelf
 - [x] Supermarket end cap — `25-retail-commercial/supermarket-end-cap.glb` — end display
-- [ ] Supermarket checkout counter — `25-retail-commercial/supermarket-checkout-counter.glb` — till lane
-- [ ] Supermarket self checkout — `25-retail-commercial/supermarket-self-checkout.glb` — kiosk
-- [ ] Supermarket shopping basket — `25-retail-commercial/supermarket-shopping-basket.glb` — hand basket
-- [ ] Supermarket cart return — `25-retail-commercial/supermarket-cart-return.glb` — cart bay
+- [x] Supermarket checkout counter — `25-retail-commercial/supermarket-checkout-counter.glb` — till lane
+- [x] Supermarket self checkout — `25-retail-commercial/supermarket-self-checkout.glb` — kiosk
+- [x] Supermarket shopping basket — `25-retail-commercial/supermarket-shopping-basket.glb` — hand basket
+- [x] Supermarket cart return — `25-retail-commercial/supermarket-cart-return.glb` — cart bay
 - [ ] Supermarket fridge wall — `25-retail-commercial/supermarket-fridge-wall.glb` — dairy wall
 - [ ] Supermarket freezer chest — `25-retail-commercial/supermarket-freezer-chest.glb` — open freezer
 - [ ] Supermarket produce stand — `25-retail-commercial/supermarket-produce-stand.glb` — fruit display
