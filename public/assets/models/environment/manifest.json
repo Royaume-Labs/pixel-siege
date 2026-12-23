@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1078,
+  "completed": 1082,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 12,
+      "done": 16,
       "total": 135
     },
     {
@@ -13152,7 +13152,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Pipes and flow",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/pipe-support-rack.glb",
       "source": "14-industrial-equipment/sources/pipe-support-rack.bbmodel",
       "preview": "previews/14-industrial-equipment/pipe-support-rack.png",
@@ -13164,7 +13164,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Pipes and flow",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/pump-unit.glb",
       "source": "14-industrial-equipment/sources/pump-unit.bbmodel",
       "preview": "previews/14-industrial-equipment/pump-unit.png",
@@ -13176,7 +13176,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Pipes and flow",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/heat-exchanger.glb",
       "source": "14-industrial-equipment/sources/heat-exchanger.bbmodel",
       "preview": "previews/14-industrial-equipment/heat-exchanger.png",
@@ -13188,7 +13188,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Pipes and flow",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/exhaust-fan.glb",
       "source": "14-industrial-equipment/sources/exhaust-fan.bbmodel",
       "preview": "previews/14-industrial-equipment/exhaust-fan.png",

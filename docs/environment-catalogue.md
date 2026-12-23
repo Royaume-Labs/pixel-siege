@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 12   | 135   | 8.9%     |
+| 14. INDUSTRIAL EQUIPMENT                        | 16   | 135   | 11.9%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1374,10 +1374,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Pipe elbow — `14-industrial-equipment/pipe-elbow.glb` — 90-degree pipe elbow joint
 - [x] Pipe tee junction — `14-industrial-equipment/pipe-tee-junction.glb` — Three-way pipe junction
 - [x] Pipe valve — `14-industrial-equipment/pipe-valve.glb` — Handwheel pipe valve
-- [ ] Pipe support rack — `14-industrial-equipment/pipe-support-rack.glb` — Steel rack carrying parallel pipes
-- [ ] Pump unit — `14-industrial-equipment/pump-unit.glb` — Industrial centrifugal pump unit
-- [ ] Heat exchanger — `14-industrial-equipment/heat-exchanger.glb` — Plate heat exchanger unit
-- [ ] Exhaust fan — `14-industrial-equipment/exhaust-fan.glb` — Wall-mounted exhaust fan
+- [x] Pipe support rack — `14-industrial-equipment/pipe-support-rack.glb` — Steel rack carrying parallel pipes
+- [x] Pump unit — `14-industrial-equipment/pump-unit.glb` — Industrial centrifugal pump unit
+- [x] Heat exchanger — `14-industrial-equipment/heat-exchanger.glb` — Plate heat exchanger unit
+- [x] Exhaust fan — `14-industrial-equipment/exhaust-fan.glb` — Wall-mounted exhaust fan
 - [ ] Ventilation fan — `14-industrial-equipment/ventilation-fan.glb` — Large industrial ventilation fan
 
 ### Power and heat
