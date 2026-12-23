@@ -58,7 +58,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
-| 24. AUTOMOTIVE GARAGE & SERVICE                 | 14   | 84    | 16.7%    |
+| 24. AUTOMOTIVE GARAGE & SERVICE                 | 18   | 84    | 21.4%    |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
@@ -2134,10 +2134,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Parts and wheel service
 
-- [ ] Garage parts shelf — `24-automotive-garage-service/garage-parts-shelf.glb` — spare parts rack
-- [ ] Garage tire rack — `24-automotive-garage-service/garage-tire-rack.glb` — stacked tires on rack
-- [ ] Garage tire changer — `24-automotive-garage-service/garage-tire-changer.glb` — tyre machine
-- [ ] Garage wheel balancer — `24-automotive-garage-service/garage-wheel-balancer.glb` — balancing machine
+- [x] Garage parts shelf — `24-automotive-garage-service/garage-parts-shelf.glb` — spare parts rack
+- [x] Garage tire rack — `24-automotive-garage-service/garage-tire-rack.glb` — stacked tires on rack
+- [x] Garage tire changer — `24-automotive-garage-service/garage-tire-changer.glb` — tyre machine
+- [x] Garage wheel balancer — `24-automotive-garage-service/garage-wheel-balancer.glb` — balancing machine
 - [ ] Garage alignment rack — `24-automotive-garage-service/garage-alignment-rack.glb` — four-wheel alignment
 
 ### Workshop equipment and body shop

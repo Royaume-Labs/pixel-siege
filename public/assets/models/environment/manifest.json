@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1690,
+  "completed": 1694,
   "categories": [
     {
       "code": "01",
@@ -155,7 +155,7 @@
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 14,
+      "done": 18,
       "total": 84
     },
     {
@@ -20496,7 +20496,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Parts and wheel service",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-parts-shelf.glb",
       "source": "24-automotive-garage-service/sources/garage-parts-shelf.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-parts-shelf.png",
@@ -20508,7 +20508,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Parts and wheel service",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-tire-rack.glb",
       "source": "24-automotive-garage-service/sources/garage-tire-rack.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-tire-rack.png",
@@ -20520,7 +20520,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Parts and wheel service",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-tire-changer.glb",
       "source": "24-automotive-garage-service/sources/garage-tire-changer.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-tire-changer.png",
@@ -20532,7 +20532,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Parts and wheel service",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-wheel-balancer.glb",
       "source": "24-automotive-garage-service/sources/garage-wheel-balancer.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-wheel-balancer.png",
