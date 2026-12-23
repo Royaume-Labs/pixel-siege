@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1138,
+  "completed": 1142,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 72,
+      "done": 76,
       "total": 135
     },
     {
@@ -13872,7 +13872,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/barcode-scanner-station.glb",
       "source": "14-industrial-equipment/sources/barcode-scanner-station.bbmodel",
       "preview": "previews/14-industrial-equipment/barcode-scanner-station.png",
@@ -13884,7 +13884,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/conveyor-roller-segment.glb",
       "source": "14-industrial-equipment/sources/conveyor-roller-segment.bbmodel",
       "preview": "previews/14-industrial-equipment/conveyor-roller-segment.png",
@@ -13896,7 +13896,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/conveyor-curve.glb",
       "source": "14-industrial-equipment/sources/conveyor-curve.bbmodel",
       "preview": "previews/14-industrial-equipment/conveyor-curve.png",
@@ -13908,7 +13908,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/sorting-machine.glb",
       "source": "14-industrial-equipment/sources/sorting-machine.bbmodel",
       "preview": "previews/14-industrial-equipment/sorting-machine.png",
