@@ -1,8 +1,10 @@
+import { Radio } from '@base-ui/react/radio'
+import { RadioGroup } from '@base-ui/react/radio-group'
 import { useId } from 'react'
-import { Panel } from './panel.jsx'
 
 /**
- * Exclusive choice drawn as tiles, on native radio inputs (arrow keys work).
+ * Exclusive choice drawn as square tiles, on a Base UI radio group (arrow keys
+ * work). This is the game's radio button: there is no round one.
  *
  * @param {{
  *   legend: string,
@@ -12,27 +14,30 @@ import { Panel } from './panel.jsx'
  * }} props
  */
 export function OptionGroup({ legend, options, value, onChange }) {
-  const name = useId()
+  const legendId = useId()
 
   return (
-    <fieldset className="ui-options">
-      <legend className="ui-options__legend">{legend}</legend>
+    <RadioGroup
+      className="ui-options"
+      aria-labelledby={legendId}
+      value={value}
+      onValueChange={onChange}
+    >
+      <span className="ui-options__legend" id={legendId}>
+        {legend}
+      </span>
       {options.map((option) => (
-        <Panel as="label" key={option.value} className="ui-option">
-          <input
-            type="radio"
-            className="ui-option__input"
-            name={name}
-            value={option.value}
-            checked={option.value === value}
-            onChange={() => onChange(option.value)}
-          />
+        <Radio.Root
+          key={option.value}
+          value={option.value}
+          className="ui-panel ui-option"
+        >
           <span className="ui-option__label">{option.label}</span>
           {option.description && (
             <span className="ui-option__description">{option.description}</span>
           )}
-        </Panel>
+        </Radio.Root>
       ))}
-    </fieldset>
+    </RadioGroup>
   )
 }

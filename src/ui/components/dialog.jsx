@@ -1,12 +1,13 @@
-import { useId, useLayoutEffect, useRef } from 'react'
+import { Dialog as BaseDialog } from '@base-ui/react/dialog'
+import { useRef } from 'react'
 import { classNames } from './class-names.js'
 import { Heading } from './heading.jsx'
 
 /**
- * Modal dialog or sheet on the native `<dialog>`: the page behind is inert and
- * focus stays inside. It is open while mounted; the caller renders it
- * conditionally. Focus goes to the `[data-autofocus]` element (else the first
- * focusable one) and returns where it was on unmount.
+ * Modal dialog or sheet on Base UI: the page behind is inert and focus stays
+ * inside. It is open while mounted; the caller renders it conditionally. Focus
+ * goes to the `[data-autofocus]` element (else the first focusable one) and
+ * returns where it was on unmount.
  *
  * Without `onClose` the dialog cannot be dismissed: Escape does nothing.
  *
@@ -29,59 +30,42 @@ export function Dialog({
   onClose,
   children,
 }) {
-  const dialogRef = useRef(null)
-  const titleId = useId()
-  const subtitleId = useId()
-
-  useLayoutEffect(() => {
-    const dialog = dialogRef.current
-    const previousFocus = document.activeElement
-    dialog.showModal()
-    dialog.querySelector('[data-autofocus]')?.focus()
-
-    return () => {
-      dialog.close()
-      previousFocus?.focus()
-    }
-  }, [])
-
-  // Handled on keydown: the browser closes a dialog on a repeated Escape even
-  // when its `cancel` event is prevented.
-  function handleKeyDown(event) {
-    if (event.key !== 'Escape') return
-    event.preventDefault()
-    if (!event.repeat) onClose?.()
-  }
-
-  // Other close requests, such as the Android back gesture.
-  function handleCancel(event) {
-    event.preventDefault()
-    onClose?.()
-  }
+  const popupRef = useRef(null)
 
   return (
-    <dialog
-      ref={dialogRef}
-      className={classNames(
-        'ui-dialog',
-        'ui-panel',
-        `ui-dialog--${placement}`,
-        wide && 'ui-dialog--wide',
-      )}
-      aria-modal="true"
-      aria-labelledby={titleId}
-      aria-describedby={subtitle ? subtitleId : undefined}
-      onKeyDown={handleKeyDown}
-      onCancel={handleCancel}
+    <BaseDialog.Root
+      open
+      disablePointerDismissal
+      onOpenChange={(open) => {
+        if (!open) onClose?.()
+      }}
     >
-      <Heading
-        title={title}
-        subtitle={subtitle}
-        tone={tone}
-        titleId={titleId}
-        subtitleId={subtitleId}
-      />
-      {children}
-    </dialog>
+      <BaseDialog.Portal>
+        <BaseDialog.Backdrop className="ui-backdrop" />
+        <BaseDialog.Popup
+          ref={popupRef}
+          className={classNames(
+            'ui-dialog',
+            'ui-panel',
+            `ui-dialog--${placement}`,
+            wide && 'ui-dialog--wide',
+          )}
+          aria-modal="true"
+          initialFocus={() =>
+            popupRef.current?.querySelector('[data-autofocus]') ?? true
+          }
+        >
+          <BaseDialog.Title render={<div />}>
+            <Heading title={title} tone={tone} />
+          </BaseDialog.Title>
+          {subtitle && (
+            <BaseDialog.Description className="ui-heading__subtitle">
+              {subtitle}
+            </BaseDialog.Description>
+          )}
+          {children}
+        </BaseDialog.Popup>
+      </BaseDialog.Portal>
+    </BaseDialog.Root>
   )
 }
