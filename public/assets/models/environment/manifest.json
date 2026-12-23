@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1694,
+  "completed": 1698,
   "categories": [
     {
       "code": "01",
@@ -155,7 +155,7 @@
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 18,
+      "done": 22,
       "total": 84
     },
     {
@@ -20544,7 +20544,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Parts and wheel service",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-alignment-rack.glb",
       "source": "24-automotive-garage-service/sources/garage-alignment-rack.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-alignment-rack.png",
@@ -20556,7 +20556,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Workshop equipment and body shop",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-oil-drain-pan.glb",
       "source": "24-automotive-garage-service/sources/garage-oil-drain-pan.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-oil-drain-pan.png",
@@ -20568,7 +20568,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Workshop equipment and body shop",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-oil-drum-rack.glb",
       "source": "24-automotive-garage-service/sources/garage-oil-drum-rack.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-oil-drum-rack.png",
@@ -20580,7 +20580,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Workshop equipment and body shop",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-battery-charger.glb",
       "source": "24-automotive-garage-service/sources/garage-battery-charger.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-battery-charger.png",
