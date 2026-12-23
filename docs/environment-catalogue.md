@@ -59,7 +59,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
-| 25. RETAIL & COMMERCIAL                         | 6    | 104   | 5.8%     |
+| 25. RETAIL & COMMERCIAL                         | 10   | 104   | 9.6%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
@@ -2242,10 +2242,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Supermarket self checkout — `25-retail-commercial/supermarket-self-checkout.glb` — kiosk
 - [x] Supermarket shopping basket — `25-retail-commercial/supermarket-shopping-basket.glb` — hand basket
 - [x] Supermarket cart return — `25-retail-commercial/supermarket-cart-return.glb` — cart bay
-- [ ] Supermarket fridge wall — `25-retail-commercial/supermarket-fridge-wall.glb` — dairy wall
-- [ ] Supermarket freezer chest — `25-retail-commercial/supermarket-freezer-chest.glb` — open freezer
-- [ ] Supermarket produce stand — `25-retail-commercial/supermarket-produce-stand.glb` — fruit display
-- [ ] Supermarket bakery counter — `25-retail-commercial/supermarket-bakery-counter.glb` — bread display
+- [x] Supermarket fridge wall — `25-retail-commercial/supermarket-fridge-wall.glb` — dairy wall
+- [x] Supermarket freezer chest — `25-retail-commercial/supermarket-freezer-chest.glb` — open freezer
+- [x] Supermarket produce stand — `25-retail-commercial/supermarket-produce-stand.glb` — fruit display
+- [x] Supermarket bakery counter — `25-retail-commercial/supermarket-bakery-counter.glb` — bread display
 - [ ] Supermarket deli counter — `25-retail-commercial/supermarket-deli-counter.glb` — cold meat counter
 - [ ] Supermarket butcher counter — `25-retail-commercial/supermarket-butcher-counter.glb` — meat counter
 - [ ] Supermarket fish counter — `25-retail-commercial/supermarket-fish-counter.glb` — fish counter

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1766,
+  "completed": 1770,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 6,
+      "done": 10,
       "total": 104
     },
     {
@@ -21408,7 +21408,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Supermarket",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/supermarket-fridge-wall.glb",
       "source": "25-retail-commercial/sources/supermarket-fridge-wall.bbmodel",
       "preview": "previews/25-retail-commercial/supermarket-fridge-wall.png",
@@ -21420,7 +21420,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Supermarket",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/supermarket-freezer-chest.glb",
       "source": "25-retail-commercial/sources/supermarket-freezer-chest.bbmodel",
       "preview": "previews/25-retail-commercial/supermarket-freezer-chest.png",
@@ -21432,7 +21432,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Supermarket",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/supermarket-produce-stand.glb",
       "source": "25-retail-commercial/sources/supermarket-produce-stand.bbmodel",
       "preview": "previews/25-retail-commercial/supermarket-produce-stand.png",
@@ -21444,7 +21444,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Supermarket",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/supermarket-bakery-counter.glb",
       "source": "25-retail-commercial/sources/supermarket-bakery-counter.bbmodel",
       "preview": "previews/25-retail-commercial/supermarket-bakery-counter.png",
