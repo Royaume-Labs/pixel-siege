@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1698,
+  "completed": 1702,
   "categories": [
     {
       "code": "01",
@@ -155,7 +155,7 @@
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 22,
+      "done": 26,
       "total": 84
     },
     {
@@ -20592,7 +20592,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Workshop equipment and body shop",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-diagnostic-stand.glb",
       "source": "24-automotive-garage-service/sources/garage-diagnostic-stand.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-diagnostic-stand.png",
@@ -20604,7 +20604,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Workshop equipment and body shop",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-paint-booth.glb",
       "source": "24-automotive-garage-service/sources/garage-paint-booth.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-paint-booth.png",
@@ -20616,7 +20616,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Workshop equipment and body shop",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-frame-puller.glb",
       "source": "24-automotive-garage-service/sources/garage-frame-puller.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-frame-puller.png",
@@ -20628,7 +20628,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Workshop equipment and body shop",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-spray-gun-rack.glb",
       "source": "24-automotive-garage-service/sources/garage-spray-gun-rack.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-spray-gun-rack.png",
