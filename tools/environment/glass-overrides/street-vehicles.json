@@ -1,0 +1,17 @@
+{
+  "12-street-furniture-signage/mailbox": { "remove": ["top"] },
+  "14-industrial-equipment/shipping-container": {
+    "remove": ["walls", "roof", "doors"]
+  },
+  "17-environment-props/burning-barrel": { "remove": ["glow"] },
+  "36-vehicle-wrecks-abandoned/abandoned-rusted-sedan": {
+    "remove": ["debris"]
+  },
+  "36-vehicle-wrecks-abandoned/exploded-sedan-shell": {
+    "remove": ["body", "torn", "debris"]
+  },
+  "38-nightlife-strip-clubs/strip-club-pylon-sign": {
+    "add": ["board"],
+    "remove": ["panel"]
+  }
+}

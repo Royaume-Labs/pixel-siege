@@ -1,9 +1,9 @@
 import { Select } from '@base-ui/react/select'
 
 /** @param {{ label: string, items: { value: string, label: string }[] }} props */
-export function BaseSelect({ label, items }) {
+export function BaseSelect({ label, items, ...rest }) {
   return (
-    <Select.Root items={items} defaultValue={items[0].value}>
+    <Select.Root items={items} defaultValue={items[0].value} {...rest}>
       <Select.Trigger
         aria-label={label}
         className="bui-control bui-disclosure ui-panel"

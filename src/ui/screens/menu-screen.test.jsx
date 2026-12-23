@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { act } from 'react'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderElement } from '../test-helpers/render-element.js'
 import { MenuScreen } from './menu-screen.jsx'
+import { DEFAULT_SETTINGS } from './default-settings.js'
 
 const stats = { count: 1, health: 1, damage: 1, loot: 1, score: 1 }
 const DIFFICULTIES = [
@@ -13,16 +14,6 @@ const DIFFICULTIES = [
 describe('MenuScreen', () => {
   let rendered = null
 
-  beforeAll(() => {
-    // jsdom has no modal dialog support.
-    HTMLDialogElement.prototype.showModal ??= function () {
-      this.open = true
-    }
-    HTMLDialogElement.prototype.close ??= function () {
-      this.open = false
-    }
-  })
-
   afterEach(() => {
     rendered?.unmount()
     rendered = null
@@ -30,7 +21,13 @@ describe('MenuScreen', () => {
 
   function render(props) {
     rendered = renderElement(
-      <MenuScreen difficulties={DIFFICULTIES} onPlay={() => {}} {...props} />,
+      <MenuScreen
+        difficulties={DIFFICULTIES}
+        settings={DEFAULT_SETTINGS}
+        onSettingsChange={() => {}}
+        onPlay={() => {}}
+        {...props}
+      />,
     )
     return rendered.container
   }
@@ -53,8 +50,9 @@ describe('MenuScreen', () => {
     expect(document.activeElement.textContent).toBe('JOUER')
     press('ArrowDown')
     expect(document.activeElement.textContent).toBe('COMMANDES')
-    press('ArrowDown')
-    expect(document.activeElement.textContent).toBe('JOUER')
+    press('ArrowUp')
+    press('ArrowUp')
+    expect(document.activeElement.textContent).toBe('CRÉDITS')
   })
 
   it('deploys with the picked difficulty and a generated seed', () => {
@@ -63,7 +61,7 @@ describe('MenuScreen', () => {
 
     click(button(container, 'JOUER'))
     click(button(container, 'SOLO'))
-    click(container.querySelector('input[value="hard"]'))
+    click(container.querySelectorAll('[role="radio"]')[1])
     click(button(container, 'DÉPLOYER'))
 
     expect(onPlay).toHaveBeenCalledWith({
@@ -122,6 +120,8 @@ describe('MenuScreen', () => {
 
     click(button(container, 'COMMANDES'))
 
-    expect(container.querySelector('dialog').textContent).toContain('Recharger')
+    expect(document.querySelector('[role="dialog"]').textContent).toContain(
+      'Recharger',
+    )
   })
 })

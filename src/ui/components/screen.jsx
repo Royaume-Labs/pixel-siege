@@ -6,13 +6,28 @@ import { classNames } from './class-names.js'
  * @param {{
  *   label: string,
  *   hints?: { keys: string, label: string }[],
+ *   veil?: 'menu' | 'blur' | 'dim',
  *   className?: string,
  *   children: React.ReactNode,
- * }} props `label` is the French accessible name.
+ * }} props `label` is the French accessible name. `veil` is what covers the
+ *   canvas behind: the menu backdrop, or a blurred or dimmed run.
  */
-export function Screen({ label, hints = [], className, children }) {
+export function Screen({
+  label,
+  hints = [],
+  veil = 'menu',
+  className,
+  children,
+}) {
   return (
-    <main className={classNames('ui-screen', className)} aria-label={label}>
+    <main
+      className={classNames(
+        'ui-screen',
+        veil !== 'menu' && `ui-screen--${veil}`,
+        className,
+      )}
+      aria-label={label}
+    >
       <div className="ui-screen__body">{children}</div>
       <footer className="ui-screen__hints">
         {hints.map((hint) => (

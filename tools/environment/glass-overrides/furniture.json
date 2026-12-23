@@ -1,0 +1,19 @@
+{
+  "13-furniture/floor-lamp": {
+    "remove": ["shade_cap"]
+  },
+  "13-furniture/television-set": {
+    "remove": [
+      "stand_base",
+      "stand_neck",
+      "bezel",
+      "back_housing",
+      "back_vent",
+      "grille_west",
+      "grille_east"
+    ]
+  },
+  "13-furniture/vending-machine": {
+    "remove": ["panel"]
+  }
+}

@@ -18,6 +18,8 @@ import { useEscape } from '../hooks/use-escape.js'
  *   level?: 1 | 2,
  *   entries: { label: string, brief?: string, onSelect?: () => void }[],
  *   onBack?: () => void,
+ *   veil?: 'menu' | 'blur' | 'dim',
+ *   hints?: { keys: string, label: string }[],
  *   children?: React.ReactNode,
  * }} props
  */
@@ -28,6 +30,8 @@ export function EntryMenu({
   level,
   entries,
   onBack,
+  veil,
+  hints = [],
   children,
 }) {
   const [focused, setFocused] = useState(entries[0].label)
@@ -44,10 +48,12 @@ export function EntryMenu({
     <Screen
       label={label}
       className="menu-screen"
+      veil={veil}
       hints={[
         { keys: '↑ ↓', label: 'Naviguer' },
         { keys: 'Entrée', label: 'Sélectionner' },
         ...(onBack ? [{ keys: 'Échap', label: 'Retour' }] : []),
+        ...hints,
       ]}
     >
       <div className="menu-screen__column" ref={columnRef}>

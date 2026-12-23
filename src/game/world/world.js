@@ -10,10 +10,15 @@ import {
   DEFAULT_SPAWN,
   MAP_SIZE,
   STRUCTURE_CATEGORIES,
+  WORLD_HALF_EXTENT,
 } from './world-constants.js'
+import { ColliderGrid } from './collision/collider-grid.ts'
 
 /** Shared empty list returned when a lookup finds nothing. */
 const EMPTY_LIST = Object.freeze([])
+
+/** Sampling distance of rays against the relief, in metres. */
+const TERRAIN_RAY_STEP = 0.25
 
 /**
  * @typedef {object} WorldPoint
@@ -355,6 +360,7 @@ function normalizeGeneration(generation) {
     environment: environmentState.byKind,
     environmentKinds: environmentState.kinds,
     occupancy,
+    layout: generation.layout ?? null,
   }
 }
 
@@ -389,6 +395,9 @@ export class World {
   #keyLocations = EMPTY_LIST
   #keyLocationsById = new Map()
   #occupancy = null
+  #layout = null
+  /** Built on the first query of a scenario world, dropped on any change. */
+  #grid = null
   #spawnManager = new SpawnManager()
   #minimap = null
 
@@ -522,6 +531,8 @@ export class World {
         enemySpawnCandidates: this.#enemySpawnCandidates,
         chestSpots: this.#chestSpots,
         keyLocations: this.#keyLocations,
+        roads: this.#layout?.roads,
+        halfExtent: this.#layout?.halfExtent,
       })
     }
     return this.#minimap
@@ -533,6 +544,31 @@ export class World {
    */
   get occupancy() {
     return this.#occupancy === null ? null : this.#occupancy.slice()
+  }
+
+  /**
+   * Roads, terrain and doorways of a scenario world (see
+   * `scenario/types.ts`), or null for a flat world without them.
+   */
+  get layout() {
+    return this.#layout
+  }
+
+  /** Half side of the playable square, in metres. */
+  get halfExtent() {
+    return this.#layout?.halfExtent ?? WORLD_HALF_EXTENT
+  }
+
+  /**
+   * Ground height under `(x, z)`: the relief of the layout, else the legacy
+   * flat ground.
+   *
+   * @param {number} x
+   * @param {number} z
+   * @returns {number}
+   */
+  heightAt(x, z) {
+    return this.#layout?.terrain.heightAt(x, z) ?? 0
   }
 
   /**
@@ -649,8 +685,8 @@ export class World {
         out,
       )
     }
-    return collideCircle(
-      this.#colliders,
+    const result = collideCircle(
+      this.#gridOrNull()?.near(pos.x, pos.z, radius) ?? this.#colliders,
       pos,
       radius,
       feetY,
@@ -658,6 +694,14 @@ export class World {
       doResolve,
       out,
     )
+    if (this.#layout !== null) {
+      // The relief carries the body wherever no box stands higher.
+      const ground = this.#layout.terrain.heightAt(pos.x, pos.z)
+      if (result.support === null || ground > result.support) {
+        result.support = ground
+      }
+    }
+    return result
   }
 
   /**
@@ -682,8 +726,8 @@ export class World {
    */
   rayWorld(ox, oy, oz, dx, dy, dz, maxT, skipCollider = null, out = null) {
     if (!this.#generated) return null
-    return rayWorld(
-      this.#colliders,
+    const hit = rayWorld(
+      this.#gridOrNull()?.along(ox, oz, dx, dz, maxT) ?? this.#colliders,
       ox,
       oy,
       oz,
@@ -694,6 +738,19 @@ export class World {
       skipCollider,
       out,
     )
+    if (this.#layout === null) return hit
+    // March the relief up to the nearest box.
+    const end = hit?.t ?? maxT
+    for (let t = TERRAIN_RAY_STEP; t < end; t += TERRAIN_RAY_STEP) {
+      const ground = this.#layout.terrain.heightAt(ox + dx * t, oz + dz * t)
+      if (oy + dy * t >= ground) continue
+      const result = out ?? {}
+      result.t = t
+      result.col = null
+      result.ground = true
+      return result
+    }
+    return hit
   }
 
   /**
@@ -748,6 +805,7 @@ export class World {
     if (this.#colliders.includes(collider)) return false
     this.#colliders.push(collider)
     this.#collidersView = null
+    this.#grid = null
     this.#minimap = null
     return true
   }
@@ -825,7 +883,22 @@ export class World {
     return true
   }
 
+  /** Legacy worlds are small enough to scan; scenario maps are not. */
+  #gridOrNull() {
+    if (this.#layout === null) return null
+    if (this.#grid === null) {
+      const moving = new Set(
+        this.#layout.train.cars.map((car) => car.structureId),
+      )
+      this.#grid = new ColliderGrid(this.#colliders, (collider) =>
+        moving.has(collider.structureId),
+      )
+    }
+    return this.#grid
+  }
+
   #adopt(next) {
+    this.#grid = null
     this.#seedStr = next.seedStr
     this.#seed = next.seed
     this.#theme = next.theme
@@ -838,6 +911,7 @@ export class World {
     this.#environmentKinds = next.environmentKinds
     this.#colliders = next.colliders
     this.#collidersView = null
+    this.#grid = null
     this.#spawn = next.spawn
     this.#enemySpawnCandidates = next.enemySpawnCandidates
     this.#chestSpots = next.chestSpots
@@ -845,12 +919,14 @@ export class World {
     this.#keyLocationsById = next.keyLocationsById
     this.#occupancy =
       next.occupancy === null ? null : Int8Array.from(next.occupancy)
+    this.#layout = next.layout
     this.#spawnManager = new SpawnManager({
       colliders: this.#colliders,
       spawn: this.#spawn,
       enemySpawnCandidates: this.#enemySpawnCandidates,
       chestSpots: this.#chestSpots,
       keyLocations: this.#keyLocations,
+      halfExtent: this.#layout?.halfExtent,
     })
     this.#minimap = null
     this.#generated = true
@@ -861,6 +937,7 @@ export class World {
   }
 
   #disposeContent() {
+    this.#grid = null
     const previous = this.#structures
     this.#structures = EMPTY_LIST
     this.#buildings = EMPTY_LIST
@@ -871,12 +948,14 @@ export class World {
     this.#environmentKinds = EMPTY_LIST
     this.#colliders = []
     this.#collidersView = null
+    this.#grid = null
     this.#spawn = Object.freeze({ x: DEFAULT_SPAWN.x, z: DEFAULT_SPAWN.z })
     this.#enemySpawnCandidates = EMPTY_LIST
     this.#chestSpots = EMPTY_LIST
     this.#keyLocations = EMPTY_LIST
     this.#keyLocationsById = new Map()
     this.#occupancy = null
+    this.#layout = null
     this.#spawnManager = new SpawnManager()
     this.#minimap = null
     this.#seedStr = ''
@@ -900,6 +979,7 @@ export class World {
     }
     if (removed > 0) {
       this.#collidersView = null
+      this.#grid = null
       this.#minimap = null
     }
     return removed

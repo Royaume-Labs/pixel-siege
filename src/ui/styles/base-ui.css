@@ -149,7 +149,7 @@
 }
 
 .bui-positioner {
-  z-index: 10;
+  z-index: 40;
 }
 
 .bui-popup {
@@ -246,10 +246,6 @@
   padding: 0;
 }
 
-.bui-box--round {
-  border-radius: 50%;
-}
-
 .bui-box[data-checked] {
   border-color: var(--color-hud-yellow);
 }
@@ -258,10 +254,6 @@
   width: calc(10 * var(--ui-unit));
   height: calc(10 * var(--ui-unit));
   background: var(--color-hud-yellow);
-}
-
-.bui-box--round .bui-mark {
-  border-radius: 50%;
 }
 
 .bui-switch {

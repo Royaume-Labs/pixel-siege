@@ -1,8 +1,9 @@
+import { Button as BaseButton } from '@base-ui/react/button'
 import { classNames } from './class-names.js'
 
 /**
- * Chunky pixel button. Other props (`onClick`, `disabled`, `aria-*`) go to the
- * native `<button>`.
+ * Chunky pixel button on Base UI. Other props (`onClick`, `disabled`,
+ * `aria-*`) go to the native `<button>`.
  *
  * @param {{
  *   variant?: 'primary' | 'secondary' | 'nav',
@@ -18,7 +19,7 @@ export function Button({
   ...rest
 }) {
   return (
-    <button
+    <BaseButton
       type={type}
       className={classNames(
         'ui-button',

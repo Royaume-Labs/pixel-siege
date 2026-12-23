@@ -27,12 +27,11 @@ describe('OptionGroup', () => {
         onChange={onChange}
       />,
     )
-    const radios = rendered.container.querySelectorAll('input[type="radio"]')
+    const radios = rendered.container.querySelectorAll('[role="radio"]')
 
-    expect(radios[0].checked).toBe(true)
-    expect(radios[0].name).toBe(radios[1].name)
+    expect(radios[0].getAttribute('aria-checked')).toBe('true')
 
     act(() => radios[1].click())
-    expect(onChange).toHaveBeenCalledWith('hard')
+    expect(onChange).toHaveBeenCalledWith('hard', expect.anything())
   })
 })

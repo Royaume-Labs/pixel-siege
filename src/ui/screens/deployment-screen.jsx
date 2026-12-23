@@ -57,8 +57,15 @@ export function DeploymentScreen({
   const picked = difficulties.find((entry) => entry.id === difficulty)
   const best = bestScores.find((entry) => entry.difficulty === difficulty)
 
-  useEffect(() => formRef.current.querySelector(':checked').focus(), [])
+  useEffect(() => formRef.current.querySelector('[data-checked]').focus(), [])
   useEscape(onBack)
+
+  // A radio tile is not a native field: Enter has to submit by hand.
+  function handleKeyDown(event) {
+    if (event.key !== 'Enter' || event.target.role !== 'radio') return
+    event.preventDefault()
+    formRef.current.requestSubmit()
+  }
 
   function handleSubmit(event) {
     event.preventDefault()
@@ -79,6 +86,7 @@ export function DeploymentScreen({
         ref={formRef}
         className="menu-screen__column"
         onSubmit={handleSubmit}
+        onKeyDown={handleKeyDown}
       >
         <Heading title="DÉPLOIEMENT" subtitle="Préparez la mission" />
         <OptionGroup

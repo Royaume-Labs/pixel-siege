@@ -1,9 +1,9 @@
 import { Slider } from '@base-ui/react/slider'
 
-/** @param {{ label: string, defaultValue: number }} props */
-export function BaseSlider({ label, defaultValue }) {
+/** @param {{ label: string, value?: number }} props Other props go to the root. */
+export function BaseSlider({ label, ...rest }) {
   return (
-    <Slider.Root defaultValue={defaultValue} className="bui-measure">
+    <Slider.Root className="bui-measure" {...rest}>
       <Slider.Label>{label}</Slider.Label>
       <Slider.Value />
       <Slider.Control className="bui-slider">

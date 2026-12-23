@@ -1,10 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
+import { GAME_STATES } from './game/core/constants.js'
 import { Game } from './game/core/game.js'
 import { DIFFICULTIES } from './game/data/difficulties.js'
+import { MODS } from './game/data/mods.js'
 import { WEAPONS } from './game/data/weapons.js'
+import { randomSeed } from './shared/utils/random-seed.js'
+import { useGameState } from './ui/hooks/use-game-state.js'
+import { EndScreen } from './ui/screens/end-screen.jsx'
 import { Hud } from './ui/screens/hud.jsx'
 import { HUD_PLACEHOLDER_SNAPSHOT } from './ui/screens/hud-placeholder-snapshot.js'
+import { LoadingScreen } from './ui/screens/loading-screen.jsx'
 import { MenuScreen } from './ui/screens/menu-screen.jsx'
+import { ModsScreen } from './ui/screens/mods-screen.jsx'
+import { PauseScreen } from './ui/screens/pause-screen.jsx'
+import { DEFAULT_SETTINGS } from './ui/screens/default-settings.js'
+import { WebglScreen } from './ui/screens/webgl-screen.jsx'
 
 // Plain values for the menu: the UI never imports game data itself.
 const MENU_DIFFICULTIES = Object.values(DIFFICULTIES).map((difficulty) => ({
@@ -22,41 +32,123 @@ const MENU_DIFFICULTIES = Object.values(DIFFICULTIES).map((difficulty) => ({
 
 export function App() {
   const canvasRef = useRef(null)
-  const gameRef = useRef(null)
-  const [playing, setPlaying] = useState(false)
+  const [game, setGame] = useState(null)
+  const [failed, setFailed] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [map, setMap] = useState('')
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS)
+  const state = useGameState(game)
 
   useEffect(() => {
-    const canvas = canvasRef.current
-    const width = window.innerWidth
-    const height = window.innerHeight
-    const game = new Game({ canvas, width, height })
+    // Developer helpers: `?seed=ABC&overview&hour=22&weather=storm`.
+    const params = new URLSearchParams(window.location.search)
+    let created
+    try {
+      created = new Game({
+        canvas: canvasRef.current,
+        width: window.innerWidth,
+        height: window.innerHeight,
+        seed: params.get('seed') || randomSeed(),
+        overview: params.has('overview'),
+        sky: {
+          hour: params.has('hour') ? Number(params.get('hour')) : undefined,
+          weather: params.get('weather') ?? undefined,
+        },
+      })
+    } catch (error) {
+      console.error('Cannot start the game', error)
+      setFailed(true)
+      return undefined
+    }
     const handleResize = () =>
-      game.resize(window.innerWidth, window.innerHeight)
+      created.resize(window.innerWidth, window.innerHeight)
     window.addEventListener('resize', handleResize)
-    game.start()
-    gameRef.current = game
+    created.start()
+    if (params.has('overview')) created.startRun()
+    setGame(created)
 
     return () => {
       window.removeEventListener('resize', handleResize)
-      game.dispose()
+      created.dispose()
     }
   }, [])
 
+  // A menu over the run needs the mouse back.
+  useEffect(() => {
+    if (state === GAME_STATES.PAUSED || state === GAME_STATES.MODS) {
+      game.input.exitPointerLock()
+    }
+  }, [game, state])
+
   // The game has no difficulty runtime yet: only the seed reaches it.
-  function handlePlay({ seed }) {
-    gameRef.current.startRun(seed)
-    setPlaying(true)
+  function play(seed) {
+    game.startRun(seed)
+    game.input.requestPointerLock()
+    const biome = game.world.layout?.biome.name ?? ''
+    setMap(`${biome} · seed ${seed}`)
+    setLoading(true)
+    Promise.all([game.characterReady, game.weaponReady]).finally(() =>
+      setLoading(false),
+    )
   }
+
+  function resume() {
+    game.resume()
+    game.input.requestPointerLock()
+  }
+
+  if (failed) return <WebglScreen />
+
+  const inRun =
+    state === GAME_STATES.PLAYING ||
+    state === GAME_STATES.PAUSED ||
+    state === GAME_STATES.MODS
+  const snapshot = HUD_PLACEHOLDER_SNAPSHOT
 
   return (
     <>
       <canvas className="app-canvas" ref={canvasRef} />
       {/* Placeholder data until the game-facing HUD bridge publishes snapshots. */}
-      {playing ? (
-        <Hud snapshot={HUD_PLACEHOLDER_SNAPSHOT} />
-      ) : (
-        <MenuScreen difficulties={MENU_DIFFICULTIES} onPlay={handlePlay} />
+      {inRun && (
+        <>
+          <div className="app-seed">{map}</div>
+          <Hud snapshot={snapshot} />
+        </>
       )}
+      {state === GAME_STATES.MENU && game && (
+        <MenuScreen
+          difficulties={MENU_DIFFICULTIES}
+          settings={settings}
+          onSettingsChange={setSettings}
+          onPlay={({ seed }) => play(seed)}
+        />
+      )}
+      {state === GAME_STATES.PAUSED && (
+        <PauseScreen
+          run={snapshot.run}
+          weapons={snapshot.weapons.items}
+          mods={[]}
+          settings={settings}
+          onSettingsChange={setSettings}
+          onResume={resume}
+          onQuit={() => game.abandonRun()}
+        />
+      )}
+      {/* No wave system yet: nothing opens the picker or ends a run. */}
+      {state === GAME_STATES.MODS && (
+        <ModsScreen mods={MODS.slice(0, 3)} onPick={() => game.closeMods()} />
+      )}
+      {state === GAME_STATES.END && (
+        <EndScreen
+          result={{ ...snapshot.run, victory: false, time: game.time }}
+          onReplay={() => {
+            game.returnToMenu()
+            play(randomSeed())
+          }}
+          onMenu={() => game.returnToMenu()}
+        />
+      )}
+      {loading && state === GAME_STATES.PLAYING && <LoadingScreen />}
     </>
   )
 }

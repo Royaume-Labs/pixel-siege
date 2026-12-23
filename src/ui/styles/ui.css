@@ -89,6 +89,11 @@
 }
 
 .ui-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 31;
+  height: fit-content;
+  margin: auto;
   width: min(calc(560 * var(--ui-unit)), 92vw);
   max-height: 92vh;
   padding: calc(22 * var(--ui-unit)) calc(26 * var(--ui-unit));
@@ -101,7 +106,10 @@
   background: #120e22;
 }
 
-.ui-dialog::backdrop {
+.ui-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
   background: rgb(5 4 10 / 0.75);
 }
 
@@ -136,6 +144,7 @@
 .ui-screen {
   position: fixed;
   inset: 0;
+  z-index: 20;
   display: flex;
   flex-direction: column;
   overflow: auto;
@@ -155,6 +164,31 @@
       rgb(40 27 80 / 0.55) 65%,
       rgb(5 4 10 / 0.85)
     );
+}
+
+/* Over a run: blurred when the game is frozen, only dimmed when it goes on. */
+.ui-screen--blur {
+  backdrop-filter: blur(calc(7 * var(--ui-unit)));
+  background: linear-gradient(
+    90deg,
+    rgb(5 4 10 / 0.92) 25%,
+    rgb(5 4 10 / 0.6) 60%
+  );
+}
+
+.ui-screen--dim {
+  background: linear-gradient(
+    90deg,
+    rgb(5 4 10 / 0.85) 25%,
+    rgb(5 4 10 / 0.35) 60%
+  );
+}
+
+.ui-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: calc(10 * var(--ui-unit));
+  margin-top: calc(20 * var(--ui-unit));
 }
 
 .ui-screen__body {
@@ -254,7 +288,7 @@
 .ui-button:focus-visible,
 .ui-card:focus-visible,
 .ui-field__input:focus-visible,
-.ui-option:has(:focus-visible) {
+.ui-option:focus-visible {
   outline: calc(2 * var(--ui-unit)) solid var(--color-hud-cyan);
   outline-offset: calc(2 * var(--ui-unit));
 }
@@ -348,14 +382,7 @@
   color: var(--color-text);
 }
 
-/* Visually hidden, still focusable and keyboard driven. */
-.ui-option__input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.ui-option:has(:checked) {
+.ui-option[data-checked] {
   border-color: var(--color-hud-yellow);
   background: #241b47;
   color: var(--color-hud-yellow);
@@ -418,4 +445,103 @@
   .ui-button:active {
     transform: none;
   }
+}
+
+/* Pages and centred screens */
+
+.ui-page {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(16 * var(--ui-unit));
+  width: min(calc(520 * var(--ui-unit)), 100%);
+}
+
+.ui-page--wide {
+  width: min(calc(760 * var(--ui-unit)), 100%);
+}
+
+.ui-page__back {
+  align-self: flex-start;
+}
+
+.ui-screen--centered .ui-screen__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(28 * var(--ui-unit));
+  text-align: center;
+}
+
+/* Centred screens darken everywhere, not on the menu side only. */
+.ui-screen--centered.ui-screen--blur,
+.ui-screen--centered.ui-screen--dim {
+  background: rgb(5 4 10 / 0.72);
+}
+
+.ui-screen--centered.ui-screen--dim {
+  background: rgb(5 4 10 / 0.55);
+}
+
+.ui-screen--solid {
+  background: var(--color-background);
+}
+
+.ui-section {
+  margin: 0;
+  font-size: calc(26 * var(--ui-unit));
+  font-weight: 400;
+  color: var(--color-hud-yellow);
+}
+
+.ui-note {
+  margin: 0;
+  color: var(--color-hud-muted);
+}
+
+.ui-form {
+  display: flex;
+  flex-direction: column;
+  gap: calc(16 * var(--ui-unit));
+}
+
+.ui-list {
+  margin: 0;
+}
+
+.ui-list div {
+  display: flex;
+  justify-content: space-between;
+  padding: calc(5 * var(--ui-unit)) 0;
+  border-bottom: 1px solid var(--color-hud-border);
+}
+
+.ui-list dd {
+  margin: 0;
+}
+
+.ui-card-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(calc(200 * var(--ui-unit)), 1fr)
+  );
+  gap: calc(12 * var(--ui-unit));
+}
+
+.ui-card-grid--picks {
+  width: min(calc(840 * var(--ui-unit)), 100%);
+}
+
+.ui-card-grid--picks .ui-card {
+  min-height: calc(180 * var(--ui-unit));
+  border-top-width: calc(6 * var(--ui-unit));
+  font: inherit;
+  text-align: center;
+}
+
+.ui-tile {
+  padding: calc(10 * var(--ui-unit));
+  border-top-width: calc(4 * var(--ui-unit));
 }
