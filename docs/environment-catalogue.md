@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 120  | 135   | 88.9%    |
+| 14. INDUSTRIAL EQUIPMENT                        | 124  | 135   | 91.9%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1491,10 +1491,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Generator large — `14-industrial-equipment/generator-large.glb` — containerised power unit
 - [x] Battery bank — `14-industrial-equipment/battery-bank.glb` — industrial batteries
 - [x] Transformer large — `14-industrial-equipment/transformer-large.glb` — substation transformer
-- [ ] Circuit breaker cabinet — `14-industrial-equipment/circuit-breaker-cabinet.glb` — high-voltage cabinet
-- [ ] Cable duct — `14-industrial-equipment/cable-duct.glb` — concrete cable channel
-- [ ] Control room console — `14-industrial-equipment/control-room-console.glb` — operator desk
-- [ ] Mimic panel wall — `14-industrial-equipment/mimic-panel-wall.glb` — plant overview board
+- [x] Circuit breaker cabinet — `14-industrial-equipment/circuit-breaker-cabinet.glb` — high-voltage cabinet
+- [x] Cable duct — `14-industrial-equipment/cable-duct.glb` — concrete cable channel
+- [x] Control room console — `14-industrial-equipment/control-room-console.glb` — operator desk
+- [x] Mimic panel wall — `14-industrial-equipment/mimic-panel-wall.glb` — plant overview board
 - [ ] Industrial server cabinet — `14-industrial-equipment/industrial-server-cabinet.glb` — plant computer rack
 - [ ] Time clock — `14-industrial-equipment/time-clock.glb` — workers' punch clock
 - [ ] Break area vending — `14-industrial-equipment/break-area-vending.glb` — factory vending corner

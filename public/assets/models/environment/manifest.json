@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1186,
+  "completed": 1190,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 120,
+      "done": 124,
       "total": 135
     },
     {
@@ -14448,7 +14448,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/circuit-breaker-cabinet.glb",
       "source": "14-industrial-equipment/sources/circuit-breaker-cabinet.bbmodel",
       "preview": "previews/14-industrial-equipment/circuit-breaker-cabinet.png",
@@ -14460,7 +14460,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/cable-duct.glb",
       "source": "14-industrial-equipment/sources/cable-duct.bbmodel",
       "preview": "previews/14-industrial-equipment/cable-duct.png",
@@ -14472,7 +14472,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/control-room-console.glb",
       "source": "14-industrial-equipment/sources/control-room-console.bbmodel",
       "preview": "previews/14-industrial-equipment/control-room-console.png",
@@ -14484,7 +14484,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/mimic-panel-wall.glb",
       "source": "14-industrial-equipment/sources/mimic-panel-wall.bbmodel",
       "preview": "previews/14-industrial-equipment/mimic-panel-wall.png",
