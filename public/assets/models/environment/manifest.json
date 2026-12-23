@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2470,
+  "completed": 2474,
   "categories": [
     {
       "code": "01",
@@ -211,7 +211,7 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 10,
+      "done": 14,
       "total": 87
     },
     {
@@ -29904,7 +29904,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Power plants",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/coal-pile.glb",
       "source": "32-energy-utilities-telecom/sources/coal-pile.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/coal-pile.png",
@@ -29916,7 +29916,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Power plants",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/ash-silo.glb",
       "source": "32-energy-utilities-telecom/sources/ash-silo.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/ash-silo.png",
@@ -29928,7 +29928,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Power plants",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/power-plant-chimney.glb",
       "source": "32-energy-utilities-telecom/sources/power-plant-chimney.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/power-plant-chimney.png",
@@ -29940,7 +29940,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Power plants",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/switchyard.glb",
       "source": "32-energy-utilities-telecom/sources/switchyard.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/switchyard.png",

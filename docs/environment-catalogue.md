@@ -66,7 +66,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
-| 32. ENERGY, UTILITIES & TELECOM                 | 10   | 87    | 11.5%    |
+| 32. ENERGY, UTILITIES & TELECOM                 | 14   | 87    | 16.1%    |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
@@ -3387,10 +3387,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Steam turbine — `32-energy-utilities-telecom/steam-turbine.glb` — large turbine unit inside a power plant hall
 - [x] Power generator — `32-energy-utilities-telecom/power-generator.glb` — plant generator unit for turbine hall interiors
 - [x] Coal conveyor — `32-energy-utilities-telecom/coal-conveyor.glb` — inclined belt conveyor feeding the coal plant
-- [ ] Coal pile — `32-energy-utilities-telecom/coal-pile.glb` — bulk coal stockpile in the plant yard
-- [ ] Ash silo — `32-energy-utilities-telecom/ash-silo.glb` — ash storage silo beside a coal power plant
-- [ ] Power plant chimney — `32-energy-utilities-telecom/power-plant-chimney.glb` — tall flue stack landmark for industrial skylines
-- [ ] Switchyard — `32-energy-utilities-telecom/switchyard.glb` — outdoor switchyard with gantries and breakers
+- [x] Coal pile — `32-energy-utilities-telecom/coal-pile.glb` — bulk coal stockpile in the plant yard
+- [x] Ash silo — `32-energy-utilities-telecom/ash-silo.glb` — ash storage silo beside a coal power plant
+- [x] Power plant chimney — `32-energy-utilities-telecom/power-plant-chimney.glb` — tall flue stack landmark for industrial skylines
+- [x] Switchyard — `32-energy-utilities-telecom/switchyard.glb` — outdoor switchyard with gantries and breakers
 - [ ] Power plant fence — `32-energy-utilities-telecom/power-plant-fence.glb` — perimeter fence and gate around a power plant
 
 ### Substations
