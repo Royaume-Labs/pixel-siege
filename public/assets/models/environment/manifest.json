@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2834,
+  "completed": 2838,
   "categories": [
     {
       "code": "01",
@@ -239,7 +239,7 @@
       "code": "36",
       "name": "VEHICLE WRECKS & ABANDONED ZONES",
       "directory": "36-vehicle-wrecks-abandoned",
-      "done": 26,
+      "done": 30,
       "total": 37
     },
     {
@@ -34272,7 +34272,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Scattered vehicle parts",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/loose-engine-block.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/loose-engine-block.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/loose-engine-block.png",
@@ -34284,7 +34284,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Scattered vehicle parts",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/broken-axle-with-wheel.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/broken-axle-with-wheel.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/broken-axle-with-wheel.png",
@@ -34296,7 +34296,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Scattered vehicle parts",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/detached-truck-wheel-pair.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/detached-truck-wheel-pair.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/detached-truck-wheel-pair.png",
@@ -34308,7 +34308,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Scattered vehicle parts",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/vehicle-metal-fragment-scatter.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/vehicle-metal-fragment-scatter.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/vehicle-metal-fragment-scatter.png",

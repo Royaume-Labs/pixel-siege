@@ -70,7 +70,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 92   | 92    | 100.0%   |
-| 36. VEHICLE WRECKS & ABANDONED ZONES            | 26   | 37    | 70.3%    |
+| 36. VEHICLE WRECKS & ABANDONED ZONES            | 30   | 37    | 81.1%    |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
 
@@ -3927,10 +3927,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Detached vehicle wheel — `36-vehicle-wrecks-abandoned/detached-vehicle-wheel.glb` — single wheel lying near a wreck
 - [x] Burnt tyre remains — `36-vehicle-wrecks-abandoned/burnt-tyre-remains.glb` — charred tyre with exposed wire
 - [x] Ripped-out car seat — `36-vehicle-wrecks-abandoned/ripped-out-car-seat.glb` — seat thrown out of a destroyed cabin
-- [ ] Loose engine block — `36-vehicle-wrecks-abandoned/loose-engine-block.glb` — engine block torn from a chassis
-- [ ] Broken axle with wheel — `36-vehicle-wrecks-abandoned/broken-axle-with-wheel.glb` — snapped axle for blast sites
-- [ ] Detached truck wheel pair — `36-vehicle-wrecks-abandoned/detached-truck-wheel-pair.glb` — twin truck wheels torn from an axle
-- [ ] Vehicle metal fragment scatter — `36-vehicle-wrecks-abandoned/vehicle-metal-fragment-scatter.glb` — small twisted metal pieces spread around an explosion
+- [x] Loose engine block — `36-vehicle-wrecks-abandoned/loose-engine-block.glb` — engine block torn from a chassis
+- [x] Broken axle with wheel — `36-vehicle-wrecks-abandoned/broken-axle-with-wheel.glb` — snapped axle for blast sites
+- [x] Detached truck wheel pair — `36-vehicle-wrecks-abandoned/detached-truck-wheel-pair.glb` — twin truck wheels torn from an axle
+- [x] Vehicle metal fragment scatter — `36-vehicle-wrecks-abandoned/vehicle-metal-fragment-scatter.glb` — small twisted metal pieces spread around an explosion
 - [ ] Vehicle glass shard scatter — `36-vehicle-wrecks-abandoned/vehicle-glass-shard-scatter.glb` — broken auto glass covering the ground
 - [ ] Spilled truck cargo — `36-vehicle-wrecks-abandoned/spilled-truck-cargo.glb` — crates and boxes fallen from a wrecked truck
 - [ ] Vehicle fuel fire patch — `36-vehicle-wrecks-abandoned/vehicle-fuel-fire-patch.glb` — burning puddle of leaked fuel
