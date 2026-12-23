@@ -54,7 +54,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 15. MILITARY PROPS                              | 125  | 125   | 100.0%   |
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
-| 18. WATER & COASTAL OBJECTS                     | 9    | 25    | 36.0%    |
+| 18. WATER & COASTAL OBJECTS                     | 13   | 25    | 52.0%    |
 | 21. MILITARY BASE & COMPOUND                    | 0    | 84    | 0.0%     |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
@@ -1766,10 +1766,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Waterfront fittings
 
-- [ ] Mooring post — `18-water-coastal/mooring-post.glb` — Wooden mooring bollard post
-- [ ] Dockside bollard — `18-water-coastal/dockside-bollard.glb` — Heavy iron quay bollard
-- [ ] Mooring buoy — `18-water-coastal/mooring-buoy.glb` — Floating small mooring buoy
-- [ ] Navigation buoy — `18-water-coastal/navigation-buoy.glb` — Marked channel navigation buoy
+- [x] Mooring post — `18-water-coastal/mooring-post.glb` — Wooden mooring bollard post
+- [x] Dockside bollard — `18-water-coastal/dockside-bollard.glb` — Heavy iron quay bollard
+- [x] Mooring buoy — `18-water-coastal/mooring-buoy.glb` — Floating small mooring buoy
+- [x] Navigation buoy — `18-water-coastal/navigation-buoy.glb` — Marked channel navigation buoy
 - [ ] Anchor — `18-water-coastal/anchor.glb` — Large discarded ship anchor
 - [ ] Breakwater rock — `18-water-coastal/breakwater-rock.glb` — Interlocking concrete breakwater block
 - [ ] Sea wall segment — `18-water-coastal/sea-wall-segment.glb` — Concrete coastal defence wall segment

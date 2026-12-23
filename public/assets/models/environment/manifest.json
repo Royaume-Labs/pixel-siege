@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1414,
+  "completed": 1418,
   "categories": [
     {
       "code": "01",
@@ -127,7 +127,7 @@
       "code": "18",
       "name": "WATER & COASTAL OBJECTS",
       "directory": "18-water-coastal",
-      "done": 9,
+      "done": 13,
       "total": 25
     },
     {
@@ -17184,7 +17184,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Waterfront fittings",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/mooring-post.glb",
       "source": "18-water-coastal/sources/mooring-post.bbmodel",
       "preview": "previews/18-water-coastal/mooring-post.png",
@@ -17196,7 +17196,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Waterfront fittings",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/dockside-bollard.glb",
       "source": "18-water-coastal/sources/dockside-bollard.bbmodel",
       "preview": "previews/18-water-coastal/dockside-bollard.png",
@@ -17208,7 +17208,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Waterfront fittings",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/mooring-buoy.glb",
       "source": "18-water-coastal/sources/mooring-buoy.bbmodel",
       "preview": "previews/18-water-coastal/mooring-buoy.png",
@@ -17220,7 +17220,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Waterfront fittings",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/navigation-buoy.glb",
       "source": "18-water-coastal/sources/navigation-buoy.bbmodel",
       "preview": "previews/18-water-coastal/navigation-buoy.png",
