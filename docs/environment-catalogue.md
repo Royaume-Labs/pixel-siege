@@ -64,7 +64,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
-| 30. FARM & AGRICULTURE                          | 5    | 81    | 6.2%     |
+| 30. FARM & AGRICULTURE                          | 9    | 81    | 11.1%    |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
@@ -3040,10 +3040,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Farm stable — `30-farm-agriculture/farm-stable.glb` — horse barn
 - [x] Farm stall row — `30-farm-agriculture/farm-stall-row.glb` — animal stalls
-- [ ] Farm cow shed — `30-farm-agriculture/farm-cow-shed.glb` — milking barn
-- [ ] Farm pig pen — `30-farm-agriculture/farm-pig-pen.glb` — muddy pen
-- [ ] Farm sheep pen — `30-farm-agriculture/farm-sheep-pen.glb` — sheep fold
-- [ ] Farm chicken coop — `30-farm-agriculture/farm-chicken-coop.glb` — hen house
+- [x] Farm cow shed — `30-farm-agriculture/farm-cow-shed.glb` — milking barn
+- [x] Farm pig pen — `30-farm-agriculture/farm-pig-pen.glb` — muddy pen
+- [x] Farm sheep pen — `30-farm-agriculture/farm-sheep-pen.glb` — sheep fold
+- [x] Farm chicken coop — `30-farm-agriculture/farm-chicken-coop.glb` — hen house
 - [ ] Farm chicken run — `30-farm-agriculture/farm-chicken-run.glb` — wire run
 - [ ] Farm duck pond — `30-farm-agriculture/farm-duck-pond.glb` — pond
 - [ ] Farm goat shed — `30-farm-agriculture/farm-goat-shed.glb` — goat shelter
