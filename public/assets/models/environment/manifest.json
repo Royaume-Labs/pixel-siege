@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2406,
+  "completed": 2410,
   "categories": [
     {
       "code": "01",
@@ -204,7 +204,7 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 56,
+      "done": 60,
       "total": 110
     },
     {
@@ -29136,7 +29136,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Golf",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-golf-flag.glb",
       "source": "31-parks-playgrounds-sports/sources/park-golf-flag.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-golf-flag.png",
@@ -29148,7 +29148,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Golf",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-golf-cart-path.glb",
       "source": "31-parks-playgrounds-sports/sources/park-golf-cart-path.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-golf-cart-path.png",
@@ -29160,7 +29160,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Mini golf",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-mini-golf-obstacle.glb",
       "source": "31-parks-playgrounds-sports/sources/park-mini-golf-obstacle.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-mini-golf-obstacle.png",
@@ -29172,7 +29172,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Mini golf",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-mini-golf-windmill.glb",
       "source": "31-parks-playgrounds-sports/sources/park-mini-golf-windmill.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-mini-golf-windmill.png",

@@ -65,7 +65,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
-| 31. PARKS, PLAYGROUNDS & SPORTS                 | 56   | 110   | 50.9%    |
+| 31. PARKS, PLAYGROUNDS & SPORTS                 | 60   | 110   | 54.5%    |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
@@ -3282,13 +3282,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Park golf green — `31-parks-playgrounds-sports/park-golf-green.glb` — green
 - [x] Park golf bunker — `31-parks-playgrounds-sports/park-golf-bunker.glb` — sand trap
-- [ ] Park golf flag — `31-parks-playgrounds-sports/park-golf-flag.glb` — hole flag
-- [ ] Park golf cart path — `31-parks-playgrounds-sports/park-golf-cart-path.glb` — cart path
+- [x] Park golf flag — `31-parks-playgrounds-sports/park-golf-flag.glb` — hole flag
+- [x] Park golf cart path — `31-parks-playgrounds-sports/park-golf-cart-path.glb` — cart path
 
 ### Mini golf
 
-- [ ] Park mini golf obstacle — `31-parks-playgrounds-sports/park-mini-golf-obstacle.glb` — obstacle
-- [ ] Park mini golf windmill — `31-parks-playgrounds-sports/park-mini-golf-windmill.glb` — windmill
+- [x] Park mini golf obstacle — `31-parks-playgrounds-sports/park-mini-golf-obstacle.glb` — obstacle
+- [x] Park mini golf windmill — `31-parks-playgrounds-sports/park-mini-golf-windmill.glb` — windmill
 
 ### Ice rink and curling
 
