@@ -67,7 +67,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
-| 33. UNDERGROUND, SEWERS & CAVES                 | 51   | 57    | 89.5%    |
+| 33. UNDERGROUND, SEWERS & CAVES                 | 55   | 57    | 96.5%    |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
@@ -3595,13 +3595,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Crypts
 
 - [x] Crypt tomb — `33-underground-sewers-caves/crypt-tomb.glb` — stone tomb for crypt chambers
-- [ ] Crypt door — `33-underground-sewers-caves/crypt-door.glb` — heavy stone door for crypt entrances
-- [ ] Crypt stairs — `33-underground-sewers-caves/crypt-stairs.glb` — stone stairs descending into a crypt
+- [x] Crypt door — `33-underground-sewers-caves/crypt-door.glb` — heavy stone door for crypt entrances
+- [x] Crypt stairs — `33-underground-sewers-caves/crypt-stairs.glb` — stone stairs descending into a crypt
 
 ### Dungeons
 
-- [ ] Dungeon cell — `33-underground-sewers-caves/dungeon-cell.glb` — old barred prison cell for dungeon levels
-- [ ] Dungeon door — `33-underground-sewers-caves/dungeon-door.glb` — iron-bound door for dungeon cells
+- [x] Dungeon cell — `33-underground-sewers-caves/dungeon-cell.glb` — old barred prison cell for dungeon levels
+- [x] Dungeon door — `33-underground-sewers-caves/dungeon-door.glb` — iron-bound door for dungeon cells
 - [ ] Dungeon torch — `33-underground-sewers-caves/dungeon-torch.glb` — wall-mounted burning torch for dungeon lighting
 
 ### Bunkers

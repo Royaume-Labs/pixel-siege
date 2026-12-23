@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2598,
+  "completed": 2602,
   "categories": [
     {
       "code": "01",
@@ -218,7 +218,7 @@
       "code": "33",
       "name": "UNDERGROUND, SEWERS & CAVES",
       "directory": "33-underground-sewers-caves",
-      "done": 51,
+      "done": 55,
       "total": 57
     },
     {
@@ -31440,7 +31440,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Crypts",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/crypt-door.glb",
       "source": "33-underground-sewers-caves/sources/crypt-door.bbmodel",
       "preview": "previews/33-underground-sewers-caves/crypt-door.png",
@@ -31452,7 +31452,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Crypts",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/crypt-stairs.glb",
       "source": "33-underground-sewers-caves/sources/crypt-stairs.bbmodel",
       "preview": "previews/33-underground-sewers-caves/crypt-stairs.png",
@@ -31464,7 +31464,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Dungeons",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/dungeon-cell.glb",
       "source": "33-underground-sewers-caves/sources/dungeon-cell.bbmodel",
       "preview": "previews/33-underground-sewers-caves/dungeon-cell.png",
@@ -31476,7 +31476,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Dungeons",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/dungeon-door.glb",
       "source": "33-underground-sewers-caves/sources/dungeon-door.bbmodel",
       "preview": "previews/33-underground-sewers-caves/dungeon-door.png",
