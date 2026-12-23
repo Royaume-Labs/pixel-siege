@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1462,
+  "completed": 1466,
   "categories": [
     {
       "code": "01",
@@ -134,7 +134,7 @@
       "code": "21",
       "name": "MILITARY BASE & COMPOUND",
       "directory": "21-military-base-compound",
-      "done": 32,
+      "done": 36,
       "total": 84
     },
     {
@@ -17760,7 +17760,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-obstacle-course.glb",
       "source": "21-military-base-compound/sources/base-obstacle-course.bbmodel",
       "preview": "previews/21-military-base-compound/base-obstacle-course.png",
@@ -17772,7 +17772,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-firing-berm.glb",
       "source": "21-military-base-compound/sources/base-firing-berm.bbmodel",
       "preview": "previews/21-military-base-compound/base-firing-berm.png",
@@ -17784,7 +17784,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-shooting-range-tower.glb",
       "source": "21-military-base-compound/sources/base-shooting-range-tower.bbmodel",
       "preview": "previews/21-military-base-compound/base-shooting-range-tower.png",
@@ -17796,7 +17796,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-parade-ground-tile.glb",
       "source": "21-military-base-compound/sources/base-parade-ground-tile.bbmodel",
       "preview": "previews/21-military-base-compound/base-parade-ground-tile.png",

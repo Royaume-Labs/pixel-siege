@@ -55,7 +55,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
-| 21. MILITARY BASE & COMPOUND                    | 32   | 84    | 38.1%    |
+| 21. MILITARY BASE & COMPOUND                    | 36   | 84    | 42.9%    |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
@@ -1822,10 +1822,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Base operations centre — `21-military-base-compound/base-operations-centre.glb` — ops room
 - [x] Base intel office — `21-military-base-compound/base-intel-office.glb` — secure office
 - [x] Base training hall — `21-military-base-compound/base-training-hall.glb` — indoor hall
-- [ ] Base obstacle course — `21-military-base-compound/base-obstacle-course.glb` — course tile
-- [ ] Base firing berm — `21-military-base-compound/base-firing-berm.glb` — safety berm
-- [ ] Base shooting range tower — `21-military-base-compound/base-shooting-range-tower.glb` — range control tower
-- [ ] Base parade ground tile — `21-military-base-compound/base-parade-ground-tile.glb` — drill floor
+- [x] Base obstacle course — `21-military-base-compound/base-obstacle-course.glb` — course tile
+- [x] Base firing berm — `21-military-base-compound/base-firing-berm.glb` — safety berm
+- [x] Base shooting range tower — `21-military-base-compound/base-shooting-range-tower.glb` — range control tower
+- [x] Base parade ground tile — `21-military-base-compound/base-parade-ground-tile.glb` — drill floor
 - [ ] Base helipad large — `21-military-base-compound/base-helipad-large.glb` — base helipad
 - [ ] Base airstrip tile — `21-military-base-compound/base-airstrip-tile.glb` — gravel runway
 - [ ] Base hangar small — `21-military-base-compound/base-hangar-small.glb` — single hangar
