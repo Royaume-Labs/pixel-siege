@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 40   | 135   | 29.6%    |
+| 14. INDUSTRIAL EQUIPMENT                        | 44   | 135   | 32.6%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1408,10 +1408,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Lathe machine — `14-industrial-equipment/lathe-machine.glb` — Metalworking lathe
 - [x] Milling machine — `14-industrial-equipment/milling-machine.glb` — Vertical milling machine
 - [x] Press machine — `14-industrial-equipment/press-machine.glb` — Industrial hydraulic press
-- [ ] Industrial ladder — `14-industrial-equipment/industrial-ladder.glb` — Rolling industrial step ladder
-- [ ] Scaffolding segment — `14-industrial-equipment/scaffolding-segment.glb` — Steel scaffolding frame segment
-- [ ] Shipping container — `14-industrial-equipment/shipping-container.glb` — Closed standard shipping container
-- [ ] Open shipping container — `14-industrial-equipment/open-shipping-container.glb` — Shipping container with open doors
+- [x] Industrial ladder — `14-industrial-equipment/industrial-ladder.glb` — Rolling industrial step ladder
+- [x] Scaffolding segment — `14-industrial-equipment/scaffolding-segment.glb` — Steel scaffolding frame segment
+- [x] Shipping container — `14-industrial-equipment/shipping-container.glb` — Closed standard shipping container
+- [x] Open shipping container — `14-industrial-equipment/open-shipping-container.glb` — Shipping container with open doors
 - [ ] Bulk bag — `14-industrial-equipment/bulk-bag.glb` — Large woven bulk material bag
 - [ ] Oil pumpjack — `14-industrial-equipment/oil-pumpjack.glb` — Nodding-donkey oil well pumpjack
 

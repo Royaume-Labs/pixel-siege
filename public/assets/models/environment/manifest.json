@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1106,
+  "completed": 1110,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 40,
+      "done": 44,
       "total": 135
     },
     {
@@ -13488,7 +13488,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Production and handling",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/industrial-ladder.glb",
       "source": "14-industrial-equipment/sources/industrial-ladder.bbmodel",
       "preview": "previews/14-industrial-equipment/industrial-ladder.png",
@@ -13500,7 +13500,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Production and handling",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/scaffolding-segment.glb",
       "source": "14-industrial-equipment/sources/scaffolding-segment.bbmodel",
       "preview": "previews/14-industrial-equipment/scaffolding-segment.png",
@@ -13512,7 +13512,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Production and handling",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/shipping-container.glb",
       "source": "14-industrial-equipment/sources/shipping-container.bbmodel",
       "preview": "previews/14-industrial-equipment/shipping-container.png",
@@ -13524,7 +13524,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Production and handling",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/open-shipping-container.glb",
       "source": "14-industrial-equipment/sources/open-shipping-container.bbmodel",
       "preview": "previews/14-industrial-equipment/open-shipping-container.png",
