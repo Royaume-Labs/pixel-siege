@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2286,
+  "completed": 2290,
   "categories": [
     {
       "code": "01",
@@ -197,7 +197,7 @@
       "code": "30",
       "name": "FARM & AGRICULTURE",
       "directory": "30-farm-agriculture",
-      "done": 17,
+      "done": 21,
       "total": 81
     },
     {
@@ -27696,7 +27696,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Feeding and water supply",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-hay-rack.glb",
       "source": "30-farm-agriculture/sources/farm-hay-rack.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-hay-rack.png",
@@ -27708,7 +27708,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Feeding and water supply",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-feeding-trough.glb",
       "source": "30-farm-agriculture/sources/farm-feeding-trough.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-feeding-trough.png",
@@ -27720,7 +27720,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Feeding and water supply",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-water-trough.glb",
       "source": "30-farm-agriculture/sources/farm-water-trough.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-water-trough.png",
@@ -27732,7 +27732,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Feeding and water supply",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-water-pump.glb",
       "source": "30-farm-agriculture/sources/farm-water-pump.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-water-pump.png",

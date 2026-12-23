@@ -64,7 +64,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
-| 30. FARM & AGRICULTURE                          | 17   | 81    | 21.0%    |
+| 30. FARM & AGRICULTURE                          | 21   | 81    | 25.9%    |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
@@ -3058,10 +3058,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Feeding and water supply
 
-- [ ] Farm hay rack — `30-farm-agriculture/farm-hay-rack.glb` — feed rack
-- [ ] Farm feeding trough — `30-farm-agriculture/farm-feeding-trough.glb` — metal trough
-- [ ] Farm water trough — `30-farm-agriculture/farm-water-trough.glb` — big trough
-- [ ] Farm water pump — `30-farm-agriculture/farm-water-pump.glb` — hand pump
+- [x] Farm hay rack — `30-farm-agriculture/farm-hay-rack.glb` — feed rack
+- [x] Farm feeding trough — `30-farm-agriculture/farm-feeding-trough.glb` — metal trough
+- [x] Farm water trough — `30-farm-agriculture/farm-water-trough.glb` — big trough
+- [x] Farm water pump — `30-farm-agriculture/farm-water-pump.glb` — hand pump
 - [ ] Farm windpump — `30-farm-agriculture/farm-windpump.glb` — water windmill
 - [ ] Farm well — `30-farm-agriculture/farm-well.glb` — stone well
 
