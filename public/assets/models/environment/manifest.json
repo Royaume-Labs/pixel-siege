@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1366,
+  "completed": 1370,
   "categories": [
     {
       "code": "01",
@@ -120,7 +120,7 @@
       "code": "17",
       "name": "ENVIRONMENT PROPS & CLUTTER",
       "directory": "17-environment-props",
-      "done": 0,
+      "done": 4,
       "total": 39
     },
     {
@@ -16608,7 +16608,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Containers and storage",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/wooden-crate.glb",
       "source": "17-environment-props/sources/wooden-crate.bbmodel",
       "preview": "previews/17-environment-props/wooden-crate.png",
@@ -16620,7 +16620,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Containers and storage",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/reinforced-crate.glb",
       "source": "17-environment-props/sources/reinforced-crate.bbmodel",
       "preview": "previews/17-environment-props/reinforced-crate.png",
@@ -16632,7 +16632,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Containers and storage",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/plastic-storage-box.glb",
       "source": "17-environment-props/sources/plastic-storage-box.bbmodel",
       "preview": "previews/17-environment-props/plastic-storage-box.png",
@@ -16644,7 +16644,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Containers and storage",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/cardboard-box.glb",
       "source": "17-environment-props/sources/cardboard-box.bbmodel",
       "preview": "previews/17-environment-props/cardboard-box.png",

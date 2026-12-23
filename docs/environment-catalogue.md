@@ -53,7 +53,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
 | 15. MILITARY PROPS                              | 125  | 125   | 100.0%   |
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
-| 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
+| 17. ENVIRONMENT PROPS & CLUTTER                 | 4    | 39    | 10.3%    |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
 | 21. MILITARY BASE & COMPOUND                    | 0    | 84    | 0.0%     |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
@@ -1701,10 +1701,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Containers and storage
 
-- [ ] Wooden crate — `17-environment-props/wooden-crate.glb` — Standard wooden cargo crate
-- [ ] Reinforced crate — `17-environment-props/reinforced-crate.glb` — Metal-banded heavy crate
-- [ ] Plastic storage box — `17-environment-props/plastic-storage-box.glb` — Stackable plastic storage box
-- [ ] Cardboard box — `17-environment-props/cardboard-box.glb` — Single cardboard box
+- [x] Wooden crate — `17-environment-props/wooden-crate.glb` — Standard wooden cargo crate
+- [x] Reinforced crate — `17-environment-props/reinforced-crate.glb` — Metal-banded heavy crate
+- [x] Plastic storage box — `17-environment-props/plastic-storage-box.glb` — Stackable plastic storage box
+- [x] Cardboard box — `17-environment-props/cardboard-box.glb` — Single cardboard box
 - [ ] Cardboard box stack — `17-environment-props/cardboard-box-stack.glb` — Pile of cardboard boxes
 - [ ] Wooden barrel — `17-environment-props/wooden-barrel.glb` — Traditional wooden storage barrel
 - [ ] Metal barrel — `17-environment-props/metal-barrel.glb` — Generic steel barrel
