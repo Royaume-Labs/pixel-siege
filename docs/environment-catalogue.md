@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 117  | 125   | 93.6%    |
+| 15. MILITARY PROPS                              | 121  | 125   | 96.8%    |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1637,10 +1637,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Boot rack — `15-military-props/boot-rack.glb` — drying rack for boots
 - [x] Gear locker bench — `15-military-props/gear-locker-bench.glb` — kit storage
 - [x] Army cot stack — `15-military-props/army-cot-stack.glb` — folded cots
-- [ ] Military tent floor — `15-military-props/military-tent-floor.glb` — plywood platform
-- [ ] Pontoon bridge segment — `15-military-props/pontoon-bridge-segment.glb` — military bridging module
-- [ ] Mine field marker — `15-military-props/mine-field-marker.glb` — warning post and tape
-- [ ] Mine warning sign — `15-military-props/mine-warning-sign.glb` — red triangle sign
+- [x] Military tent floor — `15-military-props/military-tent-floor.glb` — plywood platform
+- [x] Pontoon bridge segment — `15-military-props/pontoon-bridge-segment.glb` — military bridging module
+- [x] Mine field marker — `15-military-props/mine-field-marker.glb` — warning post and tape
+- [x] Mine warning sign — `15-military-props/mine-warning-sign.glb` — red triangle sign
 - [ ] Evac stretcher stand — `15-military-props/evac-stretcher-stand.glb` — medical stretcher rack
 - [ ] Field hospital bed — `15-military-props/field-hospital-bed.glb` — cot with IV stand
 - [ ] Surgical field table — `15-military-props/surgical-field-table.glb` — folding surgery table
