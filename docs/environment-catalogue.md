@@ -65,7 +65,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
-| 31. PARKS, PLAYGROUNDS & SPORTS                 | 52   | 110   | 47.3%    |
+| 31. PARKS, PLAYGROUNDS & SPORTS                 | 56   | 110   | 50.9%    |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
@@ -3275,13 +3275,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Athletics
 
 - [x] Park athletics track tile — `31-parks-playgrounds-sports/park-athletics-track-tile.glb` — track
-- [ ] Park high jump mat — `31-parks-playgrounds-sports/park-high-jump-mat.glb` — mat
-- [ ] Park long jump pit — `31-parks-playgrounds-sports/park-long-jump-pit.glb` — sand pit
+- [x] Park high jump mat — `31-parks-playgrounds-sports/park-high-jump-mat.glb` — mat
+- [x] Park long jump pit — `31-parks-playgrounds-sports/park-long-jump-pit.glb` — sand pit
 
 ### Golf
 
-- [ ] Park golf green — `31-parks-playgrounds-sports/park-golf-green.glb` — green
-- [ ] Park golf bunker — `31-parks-playgrounds-sports/park-golf-bunker.glb` — sand trap
+- [x] Park golf green — `31-parks-playgrounds-sports/park-golf-green.glb` — green
+- [x] Park golf bunker — `31-parks-playgrounds-sports/park-golf-bunker.glb` — sand trap
 - [ ] Park golf flag — `31-parks-playgrounds-sports/park-golf-flag.glb` — hole flag
 - [ ] Park golf cart path — `31-parks-playgrounds-sports/park-golf-cart-path.glb` — cart path
 
