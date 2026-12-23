@@ -61,7 +61,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
-| 27. EDUCATION, CIVIC & RELIGIOUS                | 43   | 105   | 41.0%    |
+| 27. EDUCATION, CIVIC & RELIGIOUS                | 47   | 105   | 44.8%    |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
@@ -2624,16 +2624,16 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Art gallery
 
-- [ ] Art gallery wall — `27-education-civic-religious/art-gallery-wall.glb` — blank panel
-- [ ] Art gallery bench — `27-education-civic-religious/art-gallery-bench.glb` — viewing bench
+- [x] Art gallery wall — `27-education-civic-religious/art-gallery-wall.glb` — blank panel
+- [x] Art gallery bench — `27-education-civic-religious/art-gallery-bench.glb` — viewing bench
 
 ### Planetarium
 
-- [ ] Planetarium dome — `27-education-civic-religious/planetarium-dome.glb` — dome shell
+- [x] Planetarium dome — `27-education-civic-religious/planetarium-dome.glb` — dome shell
 
 ### Aquarium
 
-- [ ] Aquarium tank large — `27-education-civic-religious/aquarium-tank-large.glb` — big tank
+- [x] Aquarium tank large — `27-education-civic-religious/aquarium-tank-large.glb` — big tank
 - [ ] Aquarium tunnel — `27-education-civic-religious/aquarium-tunnel.glb` — glass tunnel
 
 ### Zoo

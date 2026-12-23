@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2026,
+  "completed": 2030,
   "categories": [
     {
       "code": "01",
@@ -176,7 +176,7 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 43,
+      "done": 47,
       "total": 105
     },
     {
@@ -24576,7 +24576,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Art gallery",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/art-gallery-wall.glb",
       "source": "27-education-civic-religious/sources/art-gallery-wall.bbmodel",
       "preview": "previews/27-education-civic-religious/art-gallery-wall.png",
@@ -24588,7 +24588,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Art gallery",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/art-gallery-bench.glb",
       "source": "27-education-civic-religious/sources/art-gallery-bench.bbmodel",
       "preview": "previews/27-education-civic-religious/art-gallery-bench.png",
@@ -24600,7 +24600,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Planetarium",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/planetarium-dome.glb",
       "source": "27-education-civic-religious/sources/planetarium-dome.bbmodel",
       "preview": "previews/27-education-civic-religious/planetarium-dome.png",
@@ -24612,7 +24612,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Aquarium",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/aquarium-tank-large.glb",
       "source": "27-education-civic-religious/sources/aquarium-tank-large.bbmodel",
       "preview": "previews/27-education-civic-religious/aquarium-tank-large.png",
