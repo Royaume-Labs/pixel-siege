@@ -61,7 +61,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
-| 27. EDUCATION, CIVIC & RELIGIOUS                | 51   | 105   | 48.6%    |
+| 27. EDUCATION, CIVIC & RELIGIOUS                | 55   | 105   | 52.4%    |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
@@ -2641,13 +2641,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Zoo gate — `27-education-civic-religious/zoo-gate.glb` — entrance gate
 - [x] Zoo enclosure fence — `27-education-civic-religious/zoo-enclosure-fence.glb` — animal fence
 - [x] Zoo pond — `27-education-civic-religious/zoo-pond.glb` — enclosure pool
-- [ ] Zoo info sign — `27-education-civic-religious/zoo-info-sign.glb` — animal sign
-- [ ] Zoo food stand — `27-education-civic-religious/zoo-food-stand.glb` — kiosk
-- [ ] Zoo cage — `27-education-civic-religious/zoo-cage.glb` — empty cage
+- [x] Zoo info sign — `27-education-civic-religious/zoo-info-sign.glb` — animal sign
+- [x] Zoo food stand — `27-education-civic-religious/zoo-food-stand.glb` — kiosk
+- [x] Zoo cage — `27-education-civic-religious/zoo-cage.glb` — empty cage
 
 ### Church
 
-- [ ] Church altar — `27-education-civic-religious/church-altar.glb` — main altar
+- [x] Church altar — `27-education-civic-religious/church-altar.glb` — main altar
 - [ ] Church pew — `27-education-civic-religious/church-pew.glb` — bench
 - [ ] Church pulpit — `27-education-civic-religious/church-pulpit.glb` — lecture stand
 - [ ] Church organ — `27-education-civic-religious/church-organ.glb` — pipe organ
