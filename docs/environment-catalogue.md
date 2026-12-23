@@ -58,7 +58,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
-| 24. AUTOMOTIVE GARAGE & SERVICE                 | 46   | 84    | 54.8%    |
+| 24. AUTOMOTIVE GARAGE & SERVICE                 | 50   | 84    | 59.5%    |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
@@ -2181,13 +2181,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Truck stop
 
 - [x] Truck stop building — `24-automotive-garage-service/truck-stop-building.glb` — roadside diner
-- [ ] Truck stop shower — `24-automotive-garage-service/truck-stop-shower.glb` — trucker facilities
-- [ ] Truck weigh station — `24-automotive-garage-service/truck-weigh-station.glb` — road scale
+- [x] Truck stop shower — `24-automotive-garage-service/truck-stop-shower.glb` — trucker facilities
+- [x] Truck weigh station — `24-automotive-garage-service/truck-weigh-station.glb` — road scale
 
 ### Car sales and showroom
 
-- [ ] Used car lot flags — `24-automotive-garage-service/used-car-lot-flags.glb` — bunting string
-- [ ] Used car lot office — `24-automotive-garage-service/used-car-lot-office.glb` — sales cabin
+- [x] Used car lot flags — `24-automotive-garage-service/used-car-lot-flags.glb` — bunting string
+- [x] Used car lot office — `24-automotive-garage-service/used-car-lot-office.glb` — sales cabin
 - [ ] Used car lot sign — `24-automotive-garage-service/used-car-lot-sign.glb` — sale signboard
 - [ ] Car dealership showroom — `24-automotive-garage-service/car-dealership-showroom.glb` — glass showroom
 - [ ] Showroom turntable — `24-automotive-garage-service/showroom-turntable.glb` — rotating display

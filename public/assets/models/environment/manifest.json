@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1722,
+  "completed": 1726,
   "categories": [
     {
       "code": "01",
@@ -155,7 +155,7 @@
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 46,
+      "done": 50,
       "total": 84
     },
     {
@@ -20880,7 +20880,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Truck stop",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/truck-stop-shower.glb",
       "source": "24-automotive-garage-service/sources/truck-stop-shower.bbmodel",
       "preview": "previews/24-automotive-garage-service/truck-stop-shower.png",
@@ -20892,7 +20892,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Truck stop",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/truck-weigh-station.glb",
       "source": "24-automotive-garage-service/sources/truck-weigh-station.bbmodel",
       "preview": "previews/24-automotive-garage-service/truck-weigh-station.png",
@@ -20904,7 +20904,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Car sales and showroom",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/used-car-lot-flags.glb",
       "source": "24-automotive-garage-service/sources/used-car-lot-flags.bbmodel",
       "preview": "previews/24-automotive-garage-service/used-car-lot-flags.png",
@@ -20916,7 +20916,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Car sales and showroom",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/used-car-lot-office.glb",
       "source": "24-automotive-garage-service/sources/used-car-lot-office.bbmodel",
       "preview": "previews/24-automotive-garage-service/used-car-lot-office.png",
