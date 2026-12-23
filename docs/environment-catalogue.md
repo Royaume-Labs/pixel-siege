@@ -62,7 +62,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
-| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 66   | 125   | 52.8%    |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 70   | 125   | 56.0%    |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
@@ -2829,10 +2829,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Train station hall
 
-- [ ] Train station hall shell — `28-transport-hubs/train-station-hall-shell.glb` — big hall
-- [ ] Train station ticket desk — `28-transport-hubs/train-station-ticket-desk.glb` — counter
-- [ ] Train station ticket machine — `28-transport-hubs/train-station-ticket-machine.glb` — kiosk
-- [ ] Train station turnstile — `28-transport-hubs/train-station-turnstile.glb` — gate
+- [x] Train station hall shell — `28-transport-hubs/train-station-hall-shell.glb` — big hall
+- [x] Train station ticket desk — `28-transport-hubs/train-station-ticket-desk.glb` — counter
+- [x] Train station ticket machine — `28-transport-hubs/train-station-ticket-machine.glb` — kiosk
+- [x] Train station turnstile — `28-transport-hubs/train-station-turnstile.glb` — gate
 - [ ] Train station departure board — `28-transport-hubs/train-station-departure-board.glb` — schedule board
 - [ ] Train station clock — `28-transport-hubs/train-station-clock.glb` — hall clock
 - [ ] Train station bench — `28-transport-hubs/train-station-bench.glb` — waiting bench

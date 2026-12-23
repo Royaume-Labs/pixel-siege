@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2154,
+  "completed": 2158,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 66,
+      "done": 70,
       "total": 125
     },
     {
@@ -26112,7 +26112,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Train station hall",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/train-station-hall-shell.glb",
       "source": "28-transport-hubs/sources/train-station-hall-shell.bbmodel",
       "preview": "previews/28-transport-hubs/train-station-hall-shell.png",
@@ -26124,7 +26124,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Train station hall",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/train-station-ticket-desk.glb",
       "source": "28-transport-hubs/sources/train-station-ticket-desk.bbmodel",
       "preview": "previews/28-transport-hubs/train-station-ticket-desk.png",
@@ -26136,7 +26136,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Train station hall",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/train-station-ticket-machine.glb",
       "source": "28-transport-hubs/sources/train-station-ticket-machine.bbmodel",
       "preview": "previews/28-transport-hubs/train-station-ticket-machine.png",
@@ -26148,7 +26148,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Train station hall",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/train-station-turnstile.glb",
       "source": "28-transport-hubs/sources/train-station-turnstile.bbmodel",
       "preview": "previews/28-transport-hubs/train-station-turnstile.png",
