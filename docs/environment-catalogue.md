@@ -68,7 +68,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 14   | 112   | 12.5%    |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 18   | 112   | 16.1%    |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3626,10 +3626,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Diner counter — `34-urban-life-gta-style-locations/diner-counter.glb` — stool counter interior piece for diner scenes
 - [x] Diner booth — `34-urban-life-gta-style-locations/diner-booth.glb` — vinyl booth seating for diner interiors
 - [x] Diner jukebox — `34-urban-life-gta-style-locations/diner-jukebox.glb` — classic table jukebox prop for diner interiors
-- [ ] Diner neon sign — `34-urban-life-gta-style-locations/diner-neon-sign.glb` — large neon diner sign for roadside night scenes
-- [ ] Pizza shop building — `34-urban-life-gta-style-locations/pizza-shop-building.glb` — neighbourhood pizza place storefront for street blocks
-- [ ] Burger joint building — `34-urban-life-gta-style-locations/burger-joint-building.glb` — fast-food burger place for commercial strips
-- [ ] Taco truck — `34-urban-life-gta-style-locations/taco-truck.glb` — food truck serving tacos at street corners and events
+- [x] Diner neon sign — `34-urban-life-gta-style-locations/diner-neon-sign.glb` — large neon diner sign for roadside night scenes
+- [x] Pizza shop building — `34-urban-life-gta-style-locations/pizza-shop-building.glb` — neighbourhood pizza place storefront for street blocks
+- [x] Burger joint building — `34-urban-life-gta-style-locations/burger-joint-building.glb` — fast-food burger place for commercial strips
+- [x] Taco truck — `34-urban-life-gta-style-locations/taco-truck.glb` — food truck serving tacos at street corners and events
 - [ ] Kebab shop building — `34-urban-life-gta-style-locations/kebab-shop-building.glb` — late-night kebab shop storefront for urban streets
 - [ ] Donut shop building — `34-urban-life-gta-style-locations/donut-shop-building.glb` — donut shop storefront for roadside and town scenes
 - [ ] Chinese restaurant building — `34-urban-life-gta-style-locations/chinese-restaurant-building.glb` — Chinese takeaway restaurant storefront for high streets

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2618,
+  "completed": 2622,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 14,
+      "done": 18,
       "total": 112
     },
     {
@@ -31680,7 +31680,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/diner-neon-sign.glb",
       "source": "34-urban-life-gta-style-locations/sources/diner-neon-sign.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/diner-neon-sign.png",
@@ -31692,7 +31692,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/pizza-shop-building.glb",
       "source": "34-urban-life-gta-style-locations/sources/pizza-shop-building.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/pizza-shop-building.png",
@@ -31704,7 +31704,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/burger-joint-building.glb",
       "source": "34-urban-life-gta-style-locations/sources/burger-joint-building.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/burger-joint-building.png",
@@ -31716,7 +31716,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/taco-truck.glb",
       "source": "34-urban-life-gta-style-locations/sources/taco-truck.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/taco-truck.png",
