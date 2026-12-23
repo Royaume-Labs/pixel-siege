@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1194,
+  "completed": 1198,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 128,
+      "done": 132,
       "total": 135
     },
     {
@@ -14544,7 +14544,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/hard-hat-rack.glb",
       "source": "14-industrial-equipment/sources/hard-hat-rack.bbmodel",
       "preview": "previews/14-industrial-equipment/hard-hat-rack.png",
@@ -14556,7 +14556,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/steel-stairs-industrial.glb",
       "source": "14-industrial-equipment/sources/steel-stairs-industrial.bbmodel",
       "preview": "previews/14-industrial-equipment/steel-stairs-industrial.png",
@@ -14568,7 +14568,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/safety-railing.glb",
       "source": "14-industrial-equipment/sources/safety-railing.bbmodel",
       "preview": "previews/14-industrial-equipment/safety-railing.png",
@@ -14580,7 +14580,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/mezzanine-platform.glb",
       "source": "14-industrial-equipment/sources/mezzanine-platform.bbmodel",
       "preview": "previews/14-industrial-equipment/mezzanine-platform.png",

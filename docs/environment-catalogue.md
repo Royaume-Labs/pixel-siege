@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 128  | 135   | 94.8%    |
+| 14. INDUSTRIAL EQUIPMENT                        | 132  | 135   | 97.8%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1499,10 +1499,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Time clock — `14-industrial-equipment/time-clock.glb` — workers' punch clock
 - [x] Break area vending — `14-industrial-equipment/break-area-vending.glb` — factory vending corner
 - [x] Industrial locker bench — `14-industrial-equipment/industrial-locker-bench.glb` — changing room unit
-- [ ] Hard hat rack — `14-industrial-equipment/hard-hat-rack.glb` — helmet hook board
-- [ ] Steel stairs industrial — `14-industrial-equipment/steel-stairs-industrial.glb` — plant stairs
-- [ ] Safety railing — `14-industrial-equipment/safety-railing.glb` — industrial guardrail
-- [ ] Mezzanine platform — `14-industrial-equipment/mezzanine-platform.glb` — raised work floor
+- [x] Hard hat rack — `14-industrial-equipment/hard-hat-rack.glb` — helmet hook board
+- [x] Steel stairs industrial — `14-industrial-equipment/steel-stairs-industrial.glb` — plant stairs
+- [x] Safety railing — `14-industrial-equipment/safety-railing.glb` — industrial guardrail
+- [x] Mezzanine platform — `14-industrial-equipment/mezzanine-platform.glb` — raised work floor
 - [ ] Pipe bridge — `14-industrial-equipment/pipe-bridge.glb` — overhead pipe rack
 - [ ] Ladder cage — `14-industrial-equipment/ladder-cage.glb` — caged vertical ladder
 - [ ] Tank ladder — `14-industrial-equipment/tank-ladder.glb` — spiral tank ladder
