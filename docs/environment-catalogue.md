@@ -64,7 +64,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
-| 30. FARM & AGRICULTURE                          | 61   | 81    | 75.3%    |
+| 30. FARM & AGRICULTURE                          | 65   | 81    | 80.2%    |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
@@ -3141,10 +3141,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Livestock handling and riding
 
 - [x] Farm cattle crush — `30-farm-agriculture/farm-cattle-crush.glb` — squeeze chute
-- [ ] Farm cattle ramp — `30-farm-agriculture/farm-cattle-ramp.glb` — loading ramp
-- [ ] Farm paddock fence — `30-farm-agriculture/farm-paddock-fence.glb` — horse fence
-- [ ] Farm riding arena — `30-farm-agriculture/farm-riding-arena.glb` — arena
-- [ ] Farm horse jump — `30-farm-agriculture/farm-horse-jump.glb` — show jump
+- [x] Farm cattle ramp — `30-farm-agriculture/farm-cattle-ramp.glb` — loading ramp
+- [x] Farm paddock fence — `30-farm-agriculture/farm-paddock-fence.glb` — horse fence
+- [x] Farm riding arena — `30-farm-agriculture/farm-riding-arena.glb` — arena
+- [x] Farm horse jump — `30-farm-agriculture/farm-horse-jump.glb` — show jump
 
 ### Hay maze and autumn display
 
