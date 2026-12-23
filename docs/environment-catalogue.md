@@ -65,7 +65,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
-| 31. PARKS, PLAYGROUNDS & SPORTS                 | 80   | 110   | 72.7%    |
+| 31. PARKS, PLAYGROUNDS & SPORTS                 | 84   | 110   | 76.4%    |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
@@ -3324,10 +3324,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Stadium floodlight tower — `31-parks-playgrounds-sports/stadium-floodlight-tower.glb` — tall light
 - [x] Stadium tunnel — `31-parks-playgrounds-sports/stadium-tunnel.glb` — player tunnel
 - [x] Stadium gate — `31-parks-playgrounds-sports/stadium-gate.glb` — turnstile gate
-- [ ] Stadium scoreboard big — `31-parks-playgrounds-sports/stadium-scoreboard-big.glb` — big screen
-- [ ] Stadium VIP box — `31-parks-playgrounds-sports/stadium-vip-box.glb` — suite
-- [ ] Stadium press box — `31-parks-playgrounds-sports/stadium-press-box.glb` — media desk
-- [ ] Stadium fence — `31-parks-playgrounds-sports/stadium-fence.glb` — pitch barrier
+- [x] Stadium scoreboard big — `31-parks-playgrounds-sports/stadium-scoreboard-big.glb` — big screen
+- [x] Stadium VIP box — `31-parks-playgrounds-sports/stadium-vip-box.glb` — suite
+- [x] Stadium press box — `31-parks-playgrounds-sports/stadium-press-box.glb` — media desk
+- [x] Stadium fence — `31-parks-playgrounds-sports/stadium-fence.glb` — pitch barrier
 
 ### Campsite
 

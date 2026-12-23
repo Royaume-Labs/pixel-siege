@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2430,
+  "completed": 2434,
   "categories": [
     {
       "code": "01",
@@ -204,7 +204,7 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 80,
+      "done": 84,
       "total": 110
     },
     {
@@ -29424,7 +29424,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Stadium",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/stadium-scoreboard-big.glb",
       "source": "31-parks-playgrounds-sports/sources/stadium-scoreboard-big.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/stadium-scoreboard-big.png",
@@ -29436,7 +29436,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Stadium",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/stadium-vip-box.glb",
       "source": "31-parks-playgrounds-sports/sources/stadium-vip-box.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/stadium-vip-box.png",
@@ -29448,7 +29448,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Stadium",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/stadium-press-box.glb",
       "source": "31-parks-playgrounds-sports/sources/stadium-press-box.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/stadium-press-box.png",
@@ -29460,7 +29460,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Stadium",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/stadium-fence.glb",
       "source": "31-parks-playgrounds-sports/sources/stadium-fence.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/stadium-fence.png",
