@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1546,
+  "completed": 1550,
   "categories": [
     {
       "code": "01",
@@ -141,7 +141,7 @@
       "code": "22",
       "name": "PHARMACEUTICAL & LABORATORY",
       "directory": "22-pharmaceutical-laboratory",
-      "done": 32,
+      "done": 36,
       "total": 82
     },
     {
@@ -18768,7 +18768,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-qc-lab-bench.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-qc-lab-bench.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-qc-lab-bench.png",
@@ -18780,7 +18780,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-analysis-instrument.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-analysis-instrument.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-analysis-instrument.png",
@@ -18792,7 +18792,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-balance.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-balance.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-balance.png",
@@ -18804,7 +18804,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-centrifuge.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-centrifuge.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-centrifuge.png",

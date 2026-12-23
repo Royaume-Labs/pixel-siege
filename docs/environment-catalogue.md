@@ -56,7 +56,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
-| 22. PHARMACEUTICAL & LABORATORY                 | 32   | 82    | 39.0%    |
+| 22. PHARMACEUTICAL & LABORATORY                 | 36   | 82    | 43.9%    |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
@@ -1920,10 +1920,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Pharma cold storage unit — `22-pharmaceutical-laboratory/pharma-cold-storage-unit.glb` — walk-in freezer
 - [x] Pharma cold chain box — `22-pharmaceutical-laboratory/pharma-cold-chain-box.glb` — insulated shipping box
 - [x] Pharma warehouse rack — `22-pharmaceutical-laboratory/pharma-warehouse-rack.glb` — drug warehouse
-- [ ] Pharma QC lab bench — `22-pharmaceutical-laboratory/pharma-qc-lab-bench.glb` — quality control bench
-- [ ] Pharma analysis instrument — `22-pharmaceutical-laboratory/pharma-analysis-instrument.glb` — HPLC-style machine
-- [ ] Pharma balance — `22-pharmaceutical-laboratory/pharma-balance.glb` — precision scale
-- [ ] Pharma centrifuge — `22-pharmaceutical-laboratory/pharma-centrifuge.glb` — lab centrifuge
+- [x] Pharma QC lab bench — `22-pharmaceutical-laboratory/pharma-qc-lab-bench.glb` — quality control bench
+- [x] Pharma analysis instrument — `22-pharmaceutical-laboratory/pharma-analysis-instrument.glb` — HPLC-style machine
+- [x] Pharma balance — `22-pharmaceutical-laboratory/pharma-balance.glb` — precision scale
+- [x] Pharma centrifuge — `22-pharmaceutical-laboratory/pharma-centrifuge.glb` — lab centrifuge
 - [ ] Pharma incubator — `22-pharmaceutical-laboratory/pharma-incubator.glb` — culture oven
 - [ ] Pharma microscope — `22-pharmaceutical-laboratory/pharma-microscope.glb` — lab microscope
 - [ ] Pharma pipette stand — `22-pharmaceutical-laboratory/pharma-pipette-stand.glb` — rack of pipettes
