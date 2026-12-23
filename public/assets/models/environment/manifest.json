@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1886,
+  "completed": 1890,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 26,
+      "done": 30,
       "total": 123
     },
     {
@@ -22848,7 +22848,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Fast food",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/fast-food-tray-rack.glb",
       "source": "26-restaurant-hotel-entertainment/sources/fast-food-tray-rack.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/fast-food-tray-rack.png",
@@ -22860,7 +22860,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Fast food",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/fast-food-table-fixed.glb",
       "source": "26-restaurant-hotel-entertainment/sources/fast-food-table-fixed.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/fast-food-table-fixed.png",
@@ -22872,7 +22872,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Fast food",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/fast-food-soda-machine.glb",
       "source": "26-restaurant-hotel-entertainment/sources/fast-food-soda-machine.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/fast-food-soda-machine.png",
@@ -22884,7 +22884,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Fast food",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/fast-food-ice-machine.glb",
       "source": "26-restaurant-hotel-entertainment/sources/fast-food-ice-machine.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/fast-food-ice-machine.png",
