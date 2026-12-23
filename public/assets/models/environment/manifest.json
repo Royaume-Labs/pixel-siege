@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1282,
+  "completed": 1286,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 81,
+      "done": 85,
       "total": 125
     },
     {
@@ -15600,7 +15600,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/ammo-bunker-shelf.glb",
       "source": "15-military-props/sources/ammo-bunker-shelf.bbmodel",
       "preview": "previews/15-military-props/ammo-bunker-shelf.png",
@@ -15612,7 +15612,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/pallet-of-ammo-boxes.glb",
       "source": "15-military-props/sources/pallet-of-ammo-boxes.bbmodel",
       "preview": "previews/15-military-props/pallet-of-ammo-boxes.png",
@@ -15624,7 +15624,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/fuel-drum-stack.glb",
       "source": "15-military-props/sources/fuel-drum-stack.bbmodel",
       "preview": "previews/15-military-props/fuel-drum-stack.png",
@@ -15636,7 +15636,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/cargo-net-bundle.glb",
       "source": "15-military-props/sources/cargo-net-bundle.bbmodel",
       "preview": "previews/15-military-props/cargo-net-bundle.png",

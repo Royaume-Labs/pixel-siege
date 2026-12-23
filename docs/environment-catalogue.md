@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 81   | 125   | 64.8%    |
+| 15. MILITARY PROPS                              | 85   | 125   | 68.0%    |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1601,10 +1601,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Water trailer — `15-military-props/water-trailer.glb` — towed water tank
 - [x] Field generator — `15-military-props/field-generator.glb` — portable generator
 - [x] Field fuel bladder — `15-military-props/field-fuel-bladder.glb` — flexible fuel tank
-- [ ] Ammo bunker shelf — `15-military-props/ammo-bunker-shelf.glb` — empty storage racks
-- [ ] Pallet of ammo boxes — `15-military-props/pallet-of-ammo-boxes.glb` — stacked boxes (sealed)
-- [ ] Fuel drum stack — `15-military-props/fuel-drum-stack.glb` — stacked drums
-- [ ] Cargo net bundle — `15-military-props/cargo-net-bundle.glb` — net on pallet
+- [x] Ammo bunker shelf — `15-military-props/ammo-bunker-shelf.glb` — empty storage racks
+- [x] Pallet of ammo boxes — `15-military-props/pallet-of-ammo-boxes.glb` — stacked boxes (sealed)
+- [x] Fuel drum stack — `15-military-props/fuel-drum-stack.glb` — stacked drums
+- [x] Cargo net bundle — `15-military-props/cargo-net-bundle.glb` — net on pallet
 - [ ] Parachute crate — `15-military-props/parachute-crate.glb` — airdrop pallet
 - [ ] Container command — `15-military-props/container-command.glb` — military container office
 - [ ] Container barracks — `15-military-props/container-barracks.glb` — modular living container
