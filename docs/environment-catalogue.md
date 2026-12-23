@@ -67,8 +67,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
-| 33. UNDERGROUND, SEWERS & CAVES                 | 55   | 57    | 96.5%    |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
+| 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 2    | 112   | 1.8%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3602,18 +3602,18 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Dungeon cell — `33-underground-sewers-caves/dungeon-cell.glb` — old barred prison cell for dungeon levels
 - [x] Dungeon door — `33-underground-sewers-caves/dungeon-door.glb` — iron-bound door for dungeon cells
-- [ ] Dungeon torch — `33-underground-sewers-caves/dungeon-torch.glb` — wall-mounted burning torch for dungeon lighting
+- [x] Dungeon torch — `33-underground-sewers-caves/dungeon-torch.glb` — wall-mounted burning torch for dungeon lighting
 
 ### Bunkers
 
-- [ ] Cold war bunker hatch — `33-underground-sewers-caves/cold-war-bunker-hatch.glb` — round steel hatch sealing a cold-war bunker entrance
+- [x] Cold war bunker hatch — `33-underground-sewers-caves/cold-war-bunker-hatch.glb` — round steel hatch sealing a cold-war bunker entrance
 
 ## 34. URBAN LIFE & GTA-STYLE LOCATIONS
 
 ### Strip malls and roadside shops
 
-- [ ] Strip mall row — `34-urban-life-gta-style-locations/strip-mall-row.glb` — roadside row of adjoining single-storey shops for commercial strips
-- [ ] Strip mall sign — `34-urban-life-gta-style-locations/strip-mall-sign.glb` — tall shared pylon sign marking a strip mall from the road
+- [x] Strip mall row — `34-urban-life-gta-style-locations/strip-mall-row.glb` — roadside row of adjoining single-storey shops for commercial strips
+- [x] Strip mall sign — `34-urban-life-gta-style-locations/strip-mall-sign.glb` — tall shared pylon sign marking a strip mall from the road
 - [ ] Strip mall parking tile — `34-urban-life-gta-style-locations/strip-mall-parking-tile.glb` — parking lot tile with marked bays in front of a strip mall
 - [ ] Liquor store — `34-urban-life-gta-style-locations/liquor-store.glb` — corner liquor shop for urban and suburban street corners
 - [ ] Pawn shop building — `34-urban-life-gta-style-locations/pawn-shop-building.glb` — street-front pawn shop with barred windows for run-down commercial streets

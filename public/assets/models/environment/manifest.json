@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2602,
+  "completed": 2606,
   "categories": [
     {
       "code": "01",
@@ -218,14 +218,14 @@
       "code": "33",
       "name": "UNDERGROUND, SEWERS & CAVES",
       "directory": "33-underground-sewers-caves",
-      "done": 55,
+      "done": 57,
       "total": 57
     },
     {
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 0,
+      "done": 2,
       "total": 112
     },
     {
@@ -31488,7 +31488,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Dungeons",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/dungeon-torch.glb",
       "source": "33-underground-sewers-caves/sources/dungeon-torch.bbmodel",
       "preview": "previews/33-underground-sewers-caves/dungeon-torch.png",
@@ -31500,7 +31500,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Bunkers",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/cold-war-bunker-hatch.glb",
       "source": "33-underground-sewers-caves/sources/cold-war-bunker-hatch.bbmodel",
       "preview": "previews/33-underground-sewers-caves/cold-war-bunker-hatch.png",
@@ -31512,7 +31512,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/strip-mall-row.glb",
       "source": "34-urban-life-gta-style-locations/sources/strip-mall-row.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/strip-mall-row.png",
@@ -31524,7 +31524,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/strip-mall-sign.glb",
       "source": "34-urban-life-gta-style-locations/sources/strip-mall-sign.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/strip-mall-sign.png",
