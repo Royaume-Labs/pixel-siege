@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2474,
+  "completed": 2478,
   "categories": [
     {
       "code": "01",
@@ -211,7 +211,7 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 14,
+      "done": 18,
       "total": 87
     },
     {
@@ -29952,7 +29952,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Power plants",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/power-plant-fence.glb",
       "source": "32-energy-utilities-telecom/sources/power-plant-fence.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/power-plant-fence.png",
@@ -29964,7 +29964,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Substations",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/large-substation-transformer.glb",
       "source": "32-energy-utilities-telecom/sources/large-substation-transformer.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/large-substation-transformer.png",
@@ -29976,7 +29976,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Substations",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/substation-busbar.glb",
       "source": "32-energy-utilities-telecom/sources/substation-busbar.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/substation-busbar.png",
@@ -29988,7 +29988,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Substations",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/insulator-stack.glb",
       "source": "32-energy-utilities-telecom/sources/insulator-stack.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/insulator-stack.png",

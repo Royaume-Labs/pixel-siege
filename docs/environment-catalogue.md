@@ -66,7 +66,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
-| 32. ENERGY, UTILITIES & TELECOM                 | 14   | 87    | 16.1%    |
+| 32. ENERGY, UTILITIES & TELECOM                 | 18   | 87    | 20.7%    |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
@@ -3391,13 +3391,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Ash silo — `32-energy-utilities-telecom/ash-silo.glb` — ash storage silo beside a coal power plant
 - [x] Power plant chimney — `32-energy-utilities-telecom/power-plant-chimney.glb` — tall flue stack landmark for industrial skylines
 - [x] Switchyard — `32-energy-utilities-telecom/switchyard.glb` — outdoor switchyard with gantries and breakers
-- [ ] Power plant fence — `32-energy-utilities-telecom/power-plant-fence.glb` — perimeter fence and gate around a power plant
+- [x] Power plant fence — `32-energy-utilities-telecom/power-plant-fence.glb` — perimeter fence and gate around a power plant
 
 ### Substations
 
-- [ ] Large substation transformer — `32-energy-utilities-telecom/large-substation-transformer.glb` — main transformer unit for outdoor substations
-- [ ] Substation busbar — `32-energy-utilities-telecom/substation-busbar.glb` — busbar gantry for substation electrical layouts
-- [ ] Insulator stack — `32-energy-utilities-telecom/insulator-stack.glb` — ceramic insulator column for substation equipment
+- [x] Large substation transformer — `32-energy-utilities-telecom/large-substation-transformer.glb` — main transformer unit for outdoor substations
+- [x] Substation busbar — `32-energy-utilities-telecom/substation-busbar.glb` — busbar gantry for substation electrical layouts
+- [x] Insulator stack — `32-energy-utilities-telecom/insulator-stack.glb` — ceramic insulator column for substation equipment
 - [ ] Substation control building — `32-energy-utilities-telecom/substation-control-building.glb` — small control house inside a substation compound
 
 ### Wind power
