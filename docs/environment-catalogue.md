@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 41   | 125   | 32.8%    |
+| 15. MILITARY PROPS                              | 45   | 125   | 36.0%    |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1561,10 +1561,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Anti-tank ditch segment — `15-military-props/anti-tank-ditch-segment.glb` — tank trap trench
 - [x] Tank trap block — `15-military-props/tank-trap-block.glb` — concrete tetrahedron
 - [x] Tank barrier I-beam — `15-military-props/tank-barrier-i-beam.glb` — steel obstacle
-- [ ] Bollard barrier heavy — `15-military-props/bollard-barrier-heavy.glb` — vehicle stopping post
-- [ ] Wire fence military — `15-military-props/wire-fence-military.glb` — high security fence
-- [ ] Gate checkpoint barrier — `15-military-props/gate-checkpoint-barrier.glb` — spiked chicane
-- [ ] Checkpoint booth — `15-military-props/checkpoint-booth.glb` — vehicle control cabin
+- [x] Bollard barrier heavy — `15-military-props/bollard-barrier-heavy.glb` — vehicle stopping post
+- [x] Wire fence military — `15-military-props/wire-fence-military.glb` — high security fence
+- [x] Gate checkpoint barrier — `15-military-props/gate-checkpoint-barrier.glb` — spiked chicane
+- [x] Checkpoint booth — `15-military-props/checkpoint-booth.glb` — vehicle control cabin
 - [ ] Checkpoint lane divider — `15-military-props/checkpoint-lane-divider.glb` — chicane block
 - [ ] Guard booth — `15-military-props/guard-booth.glb` — small sentry box
 - [ ] Sentry post sandbag — `15-military-props/sentry-post-sandbag.glb` — guard emplacement

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1242,
+  "completed": 1246,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 41,
+      "done": 45,
       "total": 125
     },
     {
@@ -15120,7 +15120,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/bollard-barrier-heavy.glb",
       "source": "15-military-props/sources/bollard-barrier-heavy.bbmodel",
       "preview": "previews/15-military-props/bollard-barrier-heavy.png",
@@ -15132,7 +15132,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/wire-fence-military.glb",
       "source": "15-military-props/sources/wire-fence-military.bbmodel",
       "preview": "previews/15-military-props/wire-fence-military.png",
@@ -15144,7 +15144,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/gate-checkpoint-barrier.glb",
       "source": "15-military-props/sources/gate-checkpoint-barrier.bbmodel",
       "preview": "previews/15-military-props/gate-checkpoint-barrier.png",
@@ -15156,7 +15156,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/checkpoint-booth.glb",
       "source": "15-military-props/sources/checkpoint-booth.bbmodel",
       "preview": "previews/15-military-props/checkpoint-booth.png",
