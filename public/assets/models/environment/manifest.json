@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2314,
+  "completed": 2318,
   "categories": [
     {
       "code": "01",
@@ -197,7 +197,7 @@
       "code": "30",
       "name": "FARM & AGRICULTURE",
       "directory": "30-farm-agriculture",
-      "done": 45,
+      "done": 49,
       "total": 81
     },
     {
@@ -28032,7 +28032,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Greenhouses",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-greenhouse-tunnel.glb",
       "source": "30-farm-agriculture/sources/farm-greenhouse-tunnel.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-greenhouse-tunnel.png",
@@ -28044,7 +28044,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Greenhouses",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-greenhouse-large.glb",
       "source": "30-farm-agriculture/sources/farm-greenhouse-large.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-greenhouse-large.png",
@@ -28056,7 +28056,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Orchard and harvest crates",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-vegetable-crate-stack.glb",
       "source": "30-farm-agriculture/sources/farm-vegetable-crate-stack.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-vegetable-crate-stack.png",
@@ -28068,7 +28068,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Orchard and harvest crates",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-apple-crate.glb",
       "source": "30-farm-agriculture/sources/farm-apple-crate.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-apple-crate.png",

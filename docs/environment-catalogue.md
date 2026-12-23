@@ -64,7 +64,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
-| 30. FARM & AGRICULTURE                          | 45   | 81    | 55.6%    |
+| 30. FARM & AGRICULTURE                          | 49   | 81    | 60.5%    |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
@@ -3107,13 +3107,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Greenhouses
 
-- [ ] Farm greenhouse tunnel — `30-farm-agriculture/farm-greenhouse-tunnel.glb` — polytunnel
-- [ ] Farm greenhouse large — `30-farm-agriculture/farm-greenhouse-large.glb` — glass house
+- [x] Farm greenhouse tunnel — `30-farm-agriculture/farm-greenhouse-tunnel.glb` — polytunnel
+- [x] Farm greenhouse large — `30-farm-agriculture/farm-greenhouse-large.glb` — glass house
 
 ### Orchard and harvest crates
 
-- [ ] Farm vegetable crate stack — `30-farm-agriculture/farm-vegetable-crate-stack.glb` — crates
-- [ ] Farm apple crate — `30-farm-agriculture/farm-apple-crate.glb` — orchard crate
+- [x] Farm vegetable crate stack — `30-farm-agriculture/farm-vegetable-crate-stack.glb` — crates
+- [x] Farm apple crate — `30-farm-agriculture/farm-apple-crate.glb` — orchard crate
 - [ ] Farm orchard ladder — `30-farm-agriculture/farm-orchard-ladder.glb` — fruit ladder
 
 ### Vineyard and wine making
