@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1270,
+  "completed": 1274,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 69,
+      "done": 73,
       "total": 125
     },
     {
@@ -15456,7 +15456,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/tire-run-lane.glb",
       "source": "15-military-props/sources/tire-run-lane.bbmodel",
       "preview": "previews/15-military-props/tire-run-lane.png",
@@ -15468,7 +15468,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/low-crawl-frame.glb",
       "source": "15-military-props/sources/low-crawl-frame.bbmodel",
       "preview": "previews/15-military-props/low-crawl-frame.png",
@@ -15480,7 +15480,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/parade-ground-flagpole.glb",
       "source": "15-military-props/sources/parade-ground-flagpole.bbmodel",
       "preview": "previews/15-military-props/parade-ground-flagpole.png",
@@ -15492,7 +15492,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/parade-podium.glb",
       "source": "15-military-props/sources/parade-podium.bbmodel",
       "preview": "previews/15-military-props/parade-podium.png",

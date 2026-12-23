@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 69   | 125   | 55.2%    |
+| 15. MILITARY PROPS                              | 73   | 125   | 58.4%    |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1589,10 +1589,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Obstacle net — `15-military-props/obstacle-net.glb` — cargo climbing net
 - [x] Obstacle log — `15-military-props/obstacle-log.glb` — balance log
 - [x] Rope climb frame — `15-military-props/rope-climb-frame.glb` — training frame
-- [ ] Tire run lane — `15-military-props/tire-run-lane.glb` — tires in rows
-- [ ] Low crawl frame — `15-military-props/low-crawl-frame.glb` — barbed crawl obstacle
-- [ ] Parade ground flagpole — `15-military-props/parade-ground-flagpole.glb` — base flagpole
-- [ ] Parade podium — `15-military-props/parade-podium.glb` — reviewing stand
+- [x] Tire run lane — `15-military-props/tire-run-lane.glb` — tires in rows
+- [x] Low crawl frame — `15-military-props/low-crawl-frame.glb` — barbed crawl obstacle
+- [x] Parade ground flagpole — `15-military-props/parade-ground-flagpole.glb` — base flagpole
+- [x] Parade podium — `15-military-props/parade-podium.glb` — reviewing stand
 - [ ] Mess hall table — `15-military-props/mess-hall-table.glb` — long canteen table
 - [ ] Mess hall bench — `15-military-props/mess-hall-bench.glb` — canteen bench
 - [ ] Serving line counter — `15-military-props/serving-line-counter.glb` — food line
