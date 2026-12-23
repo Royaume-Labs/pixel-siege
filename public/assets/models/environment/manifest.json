@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1074,
+  "completed": 1078,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 8,
+      "done": 12,
       "total": 135
     },
     {
@@ -13104,7 +13104,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Pipes and flow",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/pipe-straight-segment.glb",
       "source": "14-industrial-equipment/sources/pipe-straight-segment.bbmodel",
       "preview": "previews/14-industrial-equipment/pipe-straight-segment.png",
@@ -13116,7 +13116,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Pipes and flow",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/pipe-elbow.glb",
       "source": "14-industrial-equipment/sources/pipe-elbow.bbmodel",
       "preview": "previews/14-industrial-equipment/pipe-elbow.png",
@@ -13128,7 +13128,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Pipes and flow",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/pipe-tee-junction.glb",
       "source": "14-industrial-equipment/sources/pipe-tee-junction.bbmodel",
       "preview": "previews/14-industrial-equipment/pipe-tee-junction.png",
@@ -13140,7 +13140,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Pipes and flow",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/pipe-valve.glb",
       "source": "14-industrial-equipment/sources/pipe-valve.bbmodel",
       "preview": "previews/14-industrial-equipment/pipe-valve.png",
