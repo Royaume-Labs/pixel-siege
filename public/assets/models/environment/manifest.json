@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1634,
+  "completed": 1638,
   "categories": [
     {
       "code": "01",
@@ -148,7 +148,7 @@
       "code": "23",
       "name": "HOSPITAL & MEDICAL",
       "directory": "23-hospital-medical",
-      "done": 38,
+      "done": 42,
       "total": 80
     },
     {
@@ -19824,7 +19824,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Dental and examination rooms",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-stool.glb",
       "source": "23-hospital-medical/sources/hospital-stool.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-stool.png",
@@ -19836,7 +19836,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Dental and examination rooms",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-eye-chart.glb",
       "source": "23-hospital-medical/sources/hospital-eye-chart.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-eye-chart.png",
@@ -19848,7 +19848,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Dental and examination rooms",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-weight-scale.glb",
       "source": "23-hospital-medical/sources/hospital-weight-scale.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-weight-scale.png",
@@ -19860,7 +19860,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Maternity and nursery",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-incubator.glb",
       "source": "23-hospital-medical/sources/hospital-incubator.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-incubator.png",
