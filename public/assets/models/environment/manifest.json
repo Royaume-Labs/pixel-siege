@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2438,
+  "completed": 2442,
   "categories": [
     {
       "code": "01",
@@ -204,7 +204,7 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 88,
+      "done": 92,
       "total": 110
     },
     {
@@ -29520,7 +29520,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Campsite",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/camp-site-tent-large.glb",
       "source": "31-parks-playgrounds-sports/sources/camp-site-tent-large.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/camp-site-tent-large.png",
@@ -29532,7 +29532,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Campsite",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/camp-site-caravan-spot.glb",
       "source": "31-parks-playgrounds-sports/sources/camp-site-caravan-spot.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/camp-site-caravan-spot.png",
@@ -29544,7 +29544,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Campsite",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/camp-site-shower-block.glb",
       "source": "31-parks-playgrounds-sports/sources/camp-site-shower-block.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/camp-site-shower-block.png",
@@ -29556,7 +29556,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Campsite",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/camp-site-hut.glb",
       "source": "31-parks-playgrounds-sports/sources/camp-site-hut.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/camp-site-hut.png",

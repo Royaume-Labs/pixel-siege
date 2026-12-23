@@ -65,7 +65,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
-| 31. PARKS, PLAYGROUNDS & SPORTS                 | 88   | 110   | 80.0%    |
+| 31. PARKS, PLAYGROUNDS & SPORTS                 | 92   | 110   | 83.6%    |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
@@ -3335,10 +3335,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Camp site fire pit — `31-parks-playgrounds-sports/camp-site-fire-pit.glb` — ring of stones
 - [x] Camp site bench log — `31-parks-playgrounds-sports/camp-site-bench-log.glb` — log seat
 - [x] Camp site table — `31-parks-playgrounds-sports/camp-site-table.glb` — picnic table
-- [ ] Camp site tent large — `31-parks-playgrounds-sports/camp-site-tent-large.glb` — family tent
-- [ ] Camp site caravan spot — `31-parks-playgrounds-sports/camp-site-caravan-spot.glb` — pitch
-- [ ] Camp site shower block — `31-parks-playgrounds-sports/camp-site-shower-block.glb` — facilities
-- [ ] Camp site hut — `31-parks-playgrounds-sports/camp-site-hut.glb` — small cabin
+- [x] Camp site tent large — `31-parks-playgrounds-sports/camp-site-tent-large.glb` — family tent
+- [x] Camp site caravan spot — `31-parks-playgrounds-sports/camp-site-caravan-spot.glb` — pitch
+- [x] Camp site shower block — `31-parks-playgrounds-sports/camp-site-shower-block.glb` — facilities
+- [x] Camp site hut — `31-parks-playgrounds-sports/camp-site-hut.glb` — small cabin
 - [ ] Camp site sign — `31-parks-playgrounds-sports/camp-site-sign.glb` — info board
 - [ ] Camp site hammock — `31-parks-playgrounds-sports/camp-site-hammock.glb` — hanging bed
 
