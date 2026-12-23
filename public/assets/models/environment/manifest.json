@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2662,
+  "completed": 2666,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 58,
+      "done": 62,
       "total": 112
     },
     {
@@ -32208,7 +32208,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Back yards and driveways",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/back-yard-garden-bed.glb",
       "source": "34-urban-life-gta-style-locations/sources/back-yard-garden-bed.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/back-yard-garden-bed.png",
@@ -32220,7 +32220,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Back yards and driveways",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/back-yard-compost-bin.glb",
       "source": "34-urban-life-gta-style-locations/sources/back-yard-compost-bin.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/back-yard-compost-bin.png",
@@ -32232,7 +32232,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Back yards and driveways",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/back-yard-mailbox.glb",
       "source": "34-urban-life-gta-style-locations/sources/back-yard-mailbox.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/back-yard-mailbox.png",
@@ -32244,7 +32244,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Back yards and driveways",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/back-yard-garage-door.glb",
       "source": "34-urban-life-gta-style-locations/sources/back-yard-garage-door.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/back-yard-garage-door.png",
