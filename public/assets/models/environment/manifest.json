@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2534,
+  "completed": 2538,
   "categories": [
     {
       "code": "01",
@@ -211,7 +211,7 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 74,
+      "done": 78,
       "total": 87
     },
     {
@@ -30672,7 +30672,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Satellite and broadcast",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/satellite-ground-station-dish.glb",
       "source": "32-energy-utilities-telecom/sources/satellite-ground-station-dish.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/satellite-ground-station-dish.png",
@@ -30684,7 +30684,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Satellite and broadcast",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/tv-broadcast-tower.glb",
       "source": "32-energy-utilities-telecom/sources/tv-broadcast-tower.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/tv-broadcast-tower.png",
@@ -30696,7 +30696,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Satellite and broadcast",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/radio-station-building.glb",
       "source": "32-energy-utilities-telecom/sources/radio-station-building.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/radio-station-building.png",
@@ -30708,7 +30708,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Monitoring and research",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/weather-radar-dome.glb",
       "source": "32-energy-utilities-telecom/sources/weather-radar-dome.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/weather-radar-dome.png",

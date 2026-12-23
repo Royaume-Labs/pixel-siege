@@ -66,7 +66,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
-| 32. ENERGY, UTILITIES & TELECOM                 | 74   | 87    | 85.1%    |
+| 32. ENERGY, UTILITIES & TELECOM                 | 78   | 87    | 89.7%    |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
@@ -3496,13 +3496,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Satellite and broadcast
 
-- [ ] Satellite ground station dish — `32-energy-utilities-telecom/satellite-ground-station-dish.glb` — large ground station dish for satellite uplinks
-- [ ] TV broadcast tower — `32-energy-utilities-telecom/tv-broadcast-tower.glb` — tall broadcast tower with antenna array for skylines
-- [ ] Radio station building — `32-energy-utilities-telecom/radio-station-building.glb` — radio studio building for local station scenes
+- [x] Satellite ground station dish — `32-energy-utilities-telecom/satellite-ground-station-dish.glb` — large ground station dish for satellite uplinks
+- [x] TV broadcast tower — `32-energy-utilities-telecom/tv-broadcast-tower.glb` — tall broadcast tower with antenna array for skylines
+- [x] Radio station building — `32-energy-utilities-telecom/radio-station-building.glb` — radio studio building for local station scenes
 
 ### Monitoring and research
 
-- [ ] Weather radar dome — `32-energy-utilities-telecom/weather-radar-dome.glb` — radome for weather radar and airfield scenes
+- [x] Weather radar dome — `32-energy-utilities-telecom/weather-radar-dome.glb` — radome for weather radar and airfield scenes
 - [ ] Seismic station — `32-energy-utilities-telecom/seismic-station.glb` — small monitoring station for seismic research sites
 - [ ] Polar research station — `32-energy-utilities-telecom/polar-research-station.glb` — arctic station block for frozen map scenes
 
