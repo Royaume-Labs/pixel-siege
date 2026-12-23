@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 50   | 123   | 40.7%    |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 54   | 123   | 43.9%    |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2445,13 +2445,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Nightclub DJ booth — `26-restaurant-hotel-entertainment/nightclub-dj-booth.glb` — decks and stand
 - [x] Nightclub bar — `26-restaurant-hotel-entertainment/nightclub-bar.glb` — back-lit bar
 - [x] Nightclub stage — `26-restaurant-hotel-entertainment/nightclub-stage.glb` — small stage
-- [ ] Nightclub light rig — `26-restaurant-hotel-entertainment/nightclub-light-rig.glb` — disco rig
-- [ ] Nightclub sofa booth — `26-restaurant-hotel-entertainment/nightclub-sofa-booth.glb` — VIP seating
-- [ ] Nightclub velvet rope — `26-restaurant-hotel-entertainment/nightclub-velvet-rope.glb` — queue ropes
+- [x] Nightclub light rig — `26-restaurant-hotel-entertainment/nightclub-light-rig.glb` — disco rig
+- [x] Nightclub sofa booth — `26-restaurant-hotel-entertainment/nightclub-sofa-booth.glb` — VIP seating
+- [x] Nightclub velvet rope — `26-restaurant-hotel-entertainment/nightclub-velvet-rope.glb` — queue ropes
 
 ### Karaoke
 
-- [ ] Karaoke screen — `26-restaurant-hotel-entertainment/karaoke-screen.glb` — lyrics monitor
+- [x] Karaoke screen — `26-restaurant-hotel-entertainment/karaoke-screen.glb` — lyrics monitor
 - [ ] Karaoke room shell — `26-restaurant-hotel-entertainment/karaoke-room-shell.glb` — private room
 
 ### Hotel
