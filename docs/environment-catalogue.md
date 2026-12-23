@@ -60,8 +60,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 122  | 123   | 99.2%    |
-| 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
+| 27. EDUCATION, CIVIC & RELIGIOUS                | 3    | 105   | 2.9%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
@@ -2560,15 +2560,15 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Circus
 
 - [x] Circus tent — `26-restaurant-hotel-entertainment/circus-tent.glb` — big top
-- [ ] Circus ring — `26-restaurant-hotel-entertainment/circus-ring.glb` — circus arena
+- [x] Circus ring — `26-restaurant-hotel-entertainment/circus-ring.glb` — circus arena
 
 ## 27. EDUCATION, CIVIC & RELIGIOUS
 
 ### School
 
-- [ ] School classroom desk — `27-education-civic-religious/school-classroom-desk.glb` — single desk
-- [ ] School chair — `27-education-civic-religious/school-chair.glb` — student chair
-- [ ] School blackboard — `27-education-civic-religious/school-blackboard.glb` — chalkboard
+- [x] School classroom desk — `27-education-civic-religious/school-classroom-desk.glb` — single desk
+- [x] School chair — `27-education-civic-religious/school-chair.glb` — student chair
+- [x] School blackboard — `27-education-civic-religious/school-blackboard.glb` — chalkboard
 - [ ] School teacher desk — `27-education-civic-religious/school-teacher-desk.glb` — teacher table
 - [ ] School locker row — `27-education-civic-religious/school-locker-row.glb` — hallway lockers
 - [ ] School gym — `27-education-civic-religious/school-gym.glb` — sports hall

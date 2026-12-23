@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1982,
+  "completed": 1986,
   "categories": [
     {
       "code": "01",
@@ -169,14 +169,14 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 122,
+      "done": 123,
       "total": 123
     },
     {
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 0,
+      "done": 3,
       "total": 105
     },
     {
@@ -24048,7 +24048,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Circus",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/circus-ring.glb",
       "source": "26-restaurant-hotel-entertainment/sources/circus-ring.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/circus-ring.png",
@@ -24060,7 +24060,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "School",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/school-classroom-desk.glb",
       "source": "27-education-civic-religious/sources/school-classroom-desk.bbmodel",
       "preview": "previews/27-education-civic-religious/school-classroom-desk.png",
@@ -24072,7 +24072,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "School",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/school-chair.glb",
       "source": "27-education-civic-religious/sources/school-chair.bbmodel",
       "preview": "previews/27-education-civic-religious/school-chair.png",
@@ -24084,7 +24084,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "School",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/school-blackboard.glb",
       "source": "27-education-civic-religious/sources/school-blackboard.bbmodel",
       "preview": "previews/27-education-civic-religious/school-blackboard.png",
