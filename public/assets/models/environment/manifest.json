@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2022,
+  "completed": 2026,
   "categories": [
     {
       "code": "01",
@@ -176,7 +176,7 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 39,
+      "done": 43,
       "total": 105
     },
     {
@@ -24528,7 +24528,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Museum",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/museum-painting-frame.glb",
       "source": "27-education-civic-religious/sources/museum-painting-frame.bbmodel",
       "preview": "previews/27-education-civic-religious/museum-painting-frame.png",
@@ -24540,7 +24540,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Museum",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/museum-dinosaur-skeleton.glb",
       "source": "27-education-civic-religious/sources/museum-dinosaur-skeleton.bbmodel",
       "preview": "previews/27-education-civic-religious/museum-dinosaur-skeleton.png",
@@ -24552,7 +24552,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Museum",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/museum-ticket-desk.glb",
       "source": "27-education-civic-religious/sources/museum-ticket-desk.bbmodel",
       "preview": "previews/27-education-civic-religious/museum-ticket-desk.png",
@@ -24564,7 +24564,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Museum",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/museum-info-sign.glb",
       "source": "27-education-civic-religious/sources/museum-info-sign.bbmodel",
       "preview": "previews/27-education-civic-religious/museum-info-sign.png",

@@ -61,7 +61,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
-| 27. EDUCATION, CIVIC & RELIGIOUS                | 39   | 105   | 37.1%    |
+| 27. EDUCATION, CIVIC & RELIGIOUS                | 43   | 105   | 41.0%    |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
@@ -2617,10 +2617,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Museum glass case — `27-education-civic-religious/museum-glass-case.glb` — display case
 - [x] Museum plinth — `27-education-civic-religious/museum-plinth.glb` — statue base
 - [x] Museum rope barrier — `27-education-civic-religious/museum-rope-barrier.glb` — stanchion line
-- [ ] Museum painting frame — `27-education-civic-religious/museum-painting-frame.glb` — gallery frame
-- [ ] Museum dinosaur skeleton — `27-education-civic-religious/museum-dinosaur-skeleton.glb` — full skeleton
-- [ ] Museum ticket desk — `27-education-civic-religious/museum-ticket-desk.glb` — entrance desk
-- [ ] Museum info sign — `27-education-civic-religious/museum-info-sign.glb` — plaque
+- [x] Museum painting frame — `27-education-civic-religious/museum-painting-frame.glb` — gallery frame
+- [x] Museum dinosaur skeleton — `27-education-civic-religious/museum-dinosaur-skeleton.glb` — full skeleton
+- [x] Museum ticket desk — `27-education-civic-religious/museum-ticket-desk.glb` — entrance desk
+- [x] Museum info sign — `27-education-civic-religious/museum-info-sign.glb` — plaque
 
 ### Art gallery
 
