@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1514,
+  "completed": 1518,
   "categories": [
     {
       "code": "01",
@@ -141,7 +141,7 @@
       "code": "22",
       "name": "PHARMACEUTICAL & LABORATORY",
       "directory": "22-pharmaceutical-laboratory",
-      "done": 0,
+      "done": 4,
       "total": 82
     },
     {
@@ -18384,7 +18384,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmacy",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharmacy-building.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharmacy-building.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharmacy-building.png",
@@ -18396,7 +18396,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmacy",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharmacy-counter.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharmacy-counter.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharmacy-counter.png",
@@ -18408,7 +18408,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmacy",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharmacy-shelf.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharmacy-shelf.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharmacy-shelf.png",
@@ -18420,7 +18420,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmacy",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharmacy-back-storage-shelf.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharmacy-back-storage-shelf.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharmacy-back-storage-shelf.png",

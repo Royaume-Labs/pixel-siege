@@ -56,7 +56,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
-| 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
+| 22. PHARMACEUTICAL & LABORATORY                 | 4    | 82    | 4.9%     |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
@@ -1885,10 +1885,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Pharmacy
 
-- [ ] Pharmacy building — `22-pharmaceutical-laboratory/pharmacy-building.glb` — town pharmacy
-- [ ] Pharmacy counter — `22-pharmaceutical-laboratory/pharmacy-counter.glb` — dispensing counter
-- [ ] Pharmacy shelf — `22-pharmaceutical-laboratory/pharmacy-shelf.glb` — medicine shelves
-- [ ] Pharmacy back storage shelf — `22-pharmaceutical-laboratory/pharmacy-back-storage-shelf.glb` — pharmacist stockroom
+- [x] Pharmacy building — `22-pharmaceutical-laboratory/pharmacy-building.glb` — town pharmacy
+- [x] Pharmacy counter — `22-pharmaceutical-laboratory/pharmacy-counter.glb` — dispensing counter
+- [x] Pharmacy shelf — `22-pharmaceutical-laboratory/pharmacy-shelf.glb` — medicine shelves
+- [x] Pharmacy back storage shelf — `22-pharmaceutical-laboratory/pharmacy-back-storage-shelf.glb` — pharmacist stockroom
 - [ ] Pharmacy drawer unit — `22-pharmaceutical-laboratory/pharmacy-drawer-unit.glb` — pill drawer cabinet
 - [ ] Pharmacy fridge — `22-pharmaceutical-laboratory/pharmacy-fridge.glb` — medicine fridge
 - [ ] Pharmacy cash desk — `22-pharmaceutical-laboratory/pharmacy-cash-desk.glb` — tills area
