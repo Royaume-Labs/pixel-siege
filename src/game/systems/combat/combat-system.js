@@ -417,9 +417,9 @@ export class CombatSystem {
         outOfAmmo: true,
       })
       // Legacy: automatically switch to a weapon that still has ammunition.
-      for (let i = 0; i < weaponry.length; i++) {
+      for (let i = 0; i < weaponry.weapons.length; i++) {
         const other = weaponry.weapons[i]
-        if (other !== weapon && (other.mag > 0 || other.ammo > 0)) {
+        if (other && other !== weapon && (other.mag > 0 || other.ammo > 0)) {
           this.#select(weaponry, i)
           break
         }

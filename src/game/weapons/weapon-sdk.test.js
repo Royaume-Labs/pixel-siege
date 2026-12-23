@@ -187,7 +187,6 @@ function setup({
   player.weaponry.pushStartingWeapon(
     registry.createInstance(definition.id, { rarityIdx: 2 }),
   )
-  player.weaponry.curW = 0
 
   return {
     events,
