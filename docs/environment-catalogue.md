@@ -64,7 +64,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
-| 30. FARM & AGRICULTURE                          | 1    | 81    | 1.2%     |
+| 30. FARM & AGRICULTURE                          | 5    | 81    | 6.2%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
@@ -3033,13 +3033,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Farmhouse and barns
 
 - [x] Farmhouse large — `30-farm-agriculture/farmhouse-large.glb` — big farm house
-- [ ] Farm barn red — `30-farm-agriculture/farm-barn-red.glb` — classic barn
-- [ ] Farm barn hayloft — `30-farm-agriculture/farm-barn-hayloft.glb` — upper level
+- [x] Farm barn red — `30-farm-agriculture/farm-barn-red.glb` — classic barn
+- [x] Farm barn hayloft — `30-farm-agriculture/farm-barn-hayloft.glb` — upper level
 
 ### Livestock housing
 
-- [ ] Farm stable — `30-farm-agriculture/farm-stable.glb` — horse barn
-- [ ] Farm stall row — `30-farm-agriculture/farm-stall-row.glb` — animal stalls
+- [x] Farm stable — `30-farm-agriculture/farm-stable.glb` — horse barn
+- [x] Farm stall row — `30-farm-agriculture/farm-stall-row.glb` — animal stalls
 - [ ] Farm cow shed — `30-farm-agriculture/farm-cow-shed.glb` — milking barn
 - [ ] Farm pig pen — `30-farm-agriculture/farm-pig-pen.glb` — muddy pen
 - [ ] Farm sheep pen — `30-farm-agriculture/farm-sheep-pen.glb` — sheep fold

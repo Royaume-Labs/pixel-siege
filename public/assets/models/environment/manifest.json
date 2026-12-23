@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2270,
+  "completed": 2274,
   "categories": [
     {
       "code": "01",
@@ -197,7 +197,7 @@
       "code": "30",
       "name": "FARM & AGRICULTURE",
       "directory": "30-farm-agriculture",
-      "done": 1,
+      "done": 5,
       "total": 81
     },
     {
@@ -27504,7 +27504,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Farmhouse and barns",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-barn-red.glb",
       "source": "30-farm-agriculture/sources/farm-barn-red.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-barn-red.png",
@@ -27516,7 +27516,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Farmhouse and barns",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-barn-hayloft.glb",
       "source": "30-farm-agriculture/sources/farm-barn-hayloft.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-barn-hayloft.png",
@@ -27528,7 +27528,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Livestock housing",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-stable.glb",
       "source": "30-farm-agriculture/sources/farm-stable.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-stable.png",
@@ -27540,7 +27540,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Livestock housing",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-stall-row.glb",
       "source": "30-farm-agriculture/sources/farm-stall-row.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-stall-row.png",
