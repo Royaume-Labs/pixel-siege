@@ -59,7 +59,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
-| 25. RETAIL & COMMERCIAL                         | 42   | 104   | 40.4%    |
+| 25. RETAIL & COMMERCIAL                         | 46   | 104   | 44.2%    |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
@@ -2290,16 +2290,16 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Market scale — `25-retail-commercial/market-scale.glb` — hanging scale
 - [x] Fruit crate — `25-retail-commercial/fruit-crate.glb` — fruit box
 - [x] Vegetable crate — `25-retail-commercial/vegetable-crate.glb` — vegetable box
-- [ ] Fish crate — `25-retail-commercial/fish-crate.glb` — ice box
+- [x] Fish crate — `25-retail-commercial/fish-crate.glb` — ice box
 
 ### Flower shop
 
-- [ ] Flower shop buckets — `25-retail-commercial/flower-shop-buckets.glb` — flower display
-- [ ] Flower shop counter — `25-retail-commercial/flower-shop-counter.glb` — florist table
+- [x] Flower shop buckets — `25-retail-commercial/flower-shop-buckets.glb` — flower display
+- [x] Flower shop counter — `25-retail-commercial/flower-shop-counter.glb` — florist table
 
 ### Butcher and bakery
 
-- [ ] Butcher shop hanging rail — `25-retail-commercial/butcher-shop-hanging-rail.glb` — rail with hooks
+- [x] Butcher shop hanging rail — `25-retail-commercial/butcher-shop-hanging-rail.glb` — rail with hooks
 - [ ] Butcher block — `25-retail-commercial/butcher-block.glb` — chopping block
 - [ ] Bakery oven — `25-retail-commercial/bakery-oven.glb` — baker's oven
 - [ ] Bakery display case — `25-retail-commercial/bakery-display-case.glb` — glass cabinet

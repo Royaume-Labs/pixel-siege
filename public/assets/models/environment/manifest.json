@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1802,
+  "completed": 1806,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 42,
+      "done": 46,
       "total": 104
     },
     {
@@ -21840,7 +21840,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Market and fresh produce",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/fish-crate.glb",
       "source": "25-retail-commercial/sources/fish-crate.bbmodel",
       "preview": "previews/25-retail-commercial/fish-crate.png",
@@ -21852,7 +21852,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Flower shop",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/flower-shop-buckets.glb",
       "source": "25-retail-commercial/sources/flower-shop-buckets.bbmodel",
       "preview": "previews/25-retail-commercial/flower-shop-buckets.png",
@@ -21864,7 +21864,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Flower shop",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/flower-shop-counter.glb",
       "source": "25-retail-commercial/sources/flower-shop-counter.bbmodel",
       "preview": "previews/25-retail-commercial/flower-shop-counter.png",
@@ -21876,7 +21876,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Butcher and bakery",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/butcher-shop-hanging-rail.glb",
       "source": "25-retail-commercial/sources/butcher-shop-hanging-rail.bbmodel",
       "preview": "previews/25-retail-commercial/butcher-shop-hanging-rail.png",
