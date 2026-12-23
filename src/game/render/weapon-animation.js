@@ -84,7 +84,7 @@ export function isWeaponLoopState(state) {
  * airborne states (`jump` while rising, `fall` while descending), the crouch
  * posture, locomotion (`sprint` or `run`) and finally `idle`.
  *
- * @param {import('../entities/player.js').Player} player
+ * @param {import('../entities/player/player.js').Player} player
  * @param {object} [weaponState]
  * @param {string|null} [weaponState.action] One of `WEAPON_ANIMATION_ACTIONS`.
  * @param {boolean} [weaponState.aiming]
@@ -106,7 +106,7 @@ export function resolveWeaponAnimationState(
   }
   if (aiming) return WEAPON_ANIMATION_STATES.ADS
   if (!player.grounded) {
-    return player.velocity.y > 0
+    return player.vy > 0
       ? WEAPON_ANIMATION_STATES.JUMP
       : WEAPON_ANIMATION_STATES.FALL
   }

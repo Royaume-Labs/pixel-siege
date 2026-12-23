@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { PLAYER_POSTURES } from '../core/constants.js'
 import { EventBus } from '../core/event-bus.js'
-import { Player } from '../entities/player.js'
+import { Player } from '../entities/player/player.js'
 import { ASSET_IDS } from './asset-registry.js'
 import { createCharacterModelFactory } from './character-test-helper.js'
 import {
@@ -96,20 +96,20 @@ describe('resolveWeaponAnimationState', () => {
   it('resolves jump while rising and fall while descending', () => {
     const player = createPlayer()
     player.grounded = false
-    player.velocity.y = 3
+    player.vy = 3
     expect(resolveWeaponAnimationState(player)).toBe('jump')
 
-    player.velocity.y = -2
+    player.vy = -2
     expect(resolveWeaponAnimationState(player)).toBe('fall')
 
-    player.velocity.y = 0
+    player.vy = 0
     expect(resolveWeaponAnimationState(player)).toBe('fall')
   })
 
   it('resolves ads before airborne and posture states', () => {
     const player = createPlayer()
     player.grounded = false
-    player.velocity.y = 4
+    player.vy = 4
     player.setPosture(PLAYER_POSTURES.CROUCHED)
     expect(resolveWeaponAnimationState(player, { aiming: true })).toBe('ads')
   })
@@ -117,7 +117,7 @@ describe('resolveWeaponAnimationState', () => {
   it('plays a running action over every other state', () => {
     const player = createPlayer()
     player.grounded = false
-    player.velocity.y = 4
+    player.vy = 4
     for (const action of WEAPON_ANIMATION_ACTIONS) {
       expect(
         resolveWeaponAnimationState(player, {

@@ -48,7 +48,7 @@ weapon assets.
 
 - `AGENTS.md` and the scoped `AGENTS.md` files: language rules (GitHub, code
   and assets in English; player text in French), naming, validation commands,
-  git workflow, `legacy/` remains untouched.
+  git workflow.
 - [docs/asset-pipeline.md](asset-pipeline.md):
   asset directories, `.glb` loading, `AssetManager`, `ModelLoader`,
   `ModelFactory`, `MaterialManager`, animation integration.

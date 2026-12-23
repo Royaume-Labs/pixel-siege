@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { PLAYER_POSTURES, PLAYER_VIEWS } from '../core/constants.js'
 import { EventBus } from '../core/event-bus.js'
-import { Player } from '../entities/player.js'
+import { Player } from '../entities/player/player.js'
 import { CHARACTER_FPS_BACKWARD_OFFSET } from './character-view.js'
 import { createCharacterModelFactory } from './character-test-helper.js'
 import { PlayerWeaponView } from './weapon-view.js'
@@ -116,11 +116,11 @@ describe('PlayerWeaponView', () => {
     expect(view.state).toBe('crouch')
 
     player.grounded = false
-    player.velocity.y = 2
+    player.vy = 2
     view.update(0.016, player)
     expect(view.state).toBe('jump')
 
-    player.velocity.y = -2
+    player.vy = -2
     view.update(0.016, player)
     expect(view.state).toBe('fall')
   })

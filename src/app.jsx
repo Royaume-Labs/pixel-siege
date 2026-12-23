@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Game } from './game/core/game.js'
+import { Hud } from './ui/screens/hud.jsx'
+import { HUD_PLACEHOLDER_SNAPSHOT } from './ui/screens/hud-placeholder-snapshot.js'
 
 export function App() {
   const canvasRef = useRef(null)
@@ -24,5 +26,11 @@ export function App() {
     }
   }, [])
 
-  return <canvas className="app-canvas" ref={canvasRef} />
+  return (
+    <>
+      <canvas className="app-canvas" ref={canvasRef} />
+      {/* Placeholder data until the game-facing HUD bridge publishes snapshots. */}
+      <Hud snapshot={HUD_PLACEHOLDER_SNAPSHOT} />
+    </>
+  )
 }

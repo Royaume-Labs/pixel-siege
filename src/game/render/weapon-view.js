@@ -91,7 +91,7 @@ export class PlayerWeaponView {
    * Synchronise both representations with the player state.
    *
    * @param {number} dt Frame delta in seconds.
-   * @param {import('../entities/player.js').Player} player
+   * @param {import('../entities/player/player.js').Player} player
    * @param {object} [weaponState] Weapon runtime flags read by
    *   `resolveWeaponAnimationState` (`action`, `aiming`, `sprinting`).
    */
