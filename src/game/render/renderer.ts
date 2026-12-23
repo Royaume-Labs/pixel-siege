@@ -1,3 +1,4 @@
+import type { SkyTarget } from './sky-view.ts'
 import * as THREE from 'three'
 import { SceneManager } from './scene-manager.ts'
 
@@ -8,7 +9,7 @@ export const MAX_PIXEL_RATIO = 1.5
 
 const WEBGL_OPTIONS = Object.freeze({
   antialias: false,
-  powerPreference: 'high-performance',
+  powerPreference: 'high-performance' as const,
 })
 
 const FOG_COLOR = 0x000000
@@ -24,9 +25,6 @@ const SUN_POSITION = Object.freeze({ x: 40, y: 80, z: 25 })
 
 /**
  * Clamp a device pixel ratio to the legacy maximum of 1.5.
- *
- * @param {number} pixelRatio
- * @returns {number}
  */
 export function clampPixelRatio(pixelRatio: number): number {
   const value = Number.isFinite(pixelRatio) && pixelRatio > 0 ? pixelRatio : 1
@@ -37,8 +35,40 @@ function defaultPixelRatio() {
   return typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
 }
 
-function defaultCreateWebGLRenderer(options: THREE.WebGLRendererParameters | undefined) {
+function defaultCreateWebGLRenderer(options: THREE.WebGLRendererParameters) {
   return new THREE.WebGLRenderer(options)
+}
+
+/** The part of `THREE.WebGLRenderer` this class drives. */
+export interface WebGLRendererLike extends NonNullable<SkyTarget['webgl']> {
+  outputColorSpace?: string
+  setPixelRatio(pixelRatio: number): void
+  setSize(width: number, height: number, updateStyle?: boolean): void
+  render(scene: THREE.Scene, camera: THREE.Camera): void
+  dispose?(): void
+}
+
+export interface RendererOptions {
+  canvas?: HTMLCanvasElement | null
+  width?: number
+  height?: number
+  pixelRatio?: number
+  /** External scene manager; when omitted the renderer creates and owns its own. */
+  sceneManager?: SceneManager
+  /** Factory override used by tests, since WebGL is unavailable in Node. */
+  createWebGLRenderer?: (
+    options: THREE.WebGLRendererParameters,
+  ) => WebGLRendererLike
+}
+
+/** Theme values the renderer applies (from `data/themes.js`). */
+export interface RendererTheme {
+  sky: number
+  fog: number
+  fogD: number
+  sun: number
+  sunI: number
+  hemi: number
 }
 
 /**
@@ -49,25 +79,14 @@ function defaultCreateWebGLRenderer(options: THREE.WebGLRendererParameters | und
  * never updates entities and never reads input.
  */
 export class Renderer {
-  declare ownsSceneManager: any
-  declare disposed: any
-  declare sceneManager: any
-  declare sunLight: any
-  declare hemisphereLight: any
-  declare fog: any
-  declare scene: any
-  declare webgl: object
-  /**
-   * @param {object} [options]
-   * @param {HTMLCanvasElement} [options.canvas]
-   * @param {number} [options.width]
-   * @param {number} [options.height]
-   * @param {number} [options.pixelRatio]
-   * @param {SceneManager} [options.sceneManager] External scene manager; when
-   *   omitted the renderer creates and owns its own.
-   * @param {(options: object) => object} [options.createWebGLRenderer] Factory
-   *   override used by tests, since WebGL is unavailable in Node.
-   */
+  declare ownsSceneManager: boolean
+  declare disposed: boolean
+  declare sceneManager: SceneManager
+  declare sunLight: THREE.DirectionalLight
+  declare hemisphereLight: THREE.HemisphereLight
+  declare fog: THREE.FogExp2
+  declare scene: THREE.Scene
+  declare webgl: WebGLRendererLike
   constructor({
     canvas = null,
     width = 1,
@@ -75,7 +94,7 @@ export class Renderer {
     pixelRatio = defaultPixelRatio(),
     sceneManager,
     createWebGLRenderer = defaultCreateWebGLRenderer,
-  }: { canvas?: HTMLCanvasElement; width?: number; height?: number; pixelRatio?: number; sceneManager?: SceneManager; createWebGLRenderer?: (options: object) => object } = {}) {
+  }: RendererOptions = {}) {
     this.ownsSceneManager = !sceneManager
     this.sceneManager = sceneManager ?? new SceneManager()
     this.scene = this.sceneManager.scene
@@ -106,12 +125,12 @@ export class Renderer {
   /**
    * Render one frame of the root scene through the given camera.
    *
-   * @param {THREE.Camera | { camera: THREE.Camera }} camera Camera or
-   *   `CameraManager` exposing one.
+   * @param camera Camera or `CameraManager` exposing one.
    */
   render(camera: THREE.Camera | { camera: THREE.Camera }) {
     this.#assertNotDisposed()
-    const target = camera?.camera ?? camera
+    const target =
+      (camera as { camera?: THREE.Camera })?.camera ?? (camera as THREE.Camera)
     if (!target) {
       throw new TypeError('Renderer.render requires a camera')
     }
@@ -121,11 +140,11 @@ export class Renderer {
   /**
    * Apply a viewport resize. The pixel ratio is only updated when provided.
    *
-   * @param {number} width Positive viewport width.
-   * @param {number} height Positive viewport height.
-   * @param {number} [pixelRatio]
+   * @param width Positive viewport width.
+   * @param height Positive viewport height.
+   * @param [pixelRatio]
    */
-  resize(width: number, height: number, pixelRatio: number) {
+  resize(width: number, height: number, pixelRatio?: number) {
     this.#assertNotDisposed()
     if (!(width > 0) || !(height > 0)) {
       throw new RangeError('Renderer viewport dimensions must be positive')
@@ -139,10 +158,8 @@ export class Renderer {
   /**
    * Apply a theme definition (from `data/themes.js`) to the background, the
    * fog and the lights, preserving the legacy `applyTheme` values.
-   *
-   * @param {{ sky: number, fog: number, fogD: number, sun: number, sunI: number, hemi: number }} theme
    */
-  applyTheme(theme: { sky: number; fog: number; fogD: number; sun: number; sunI: number; hemi: number }) {
+  applyTheme(theme: RendererTheme) {
     this.#assertNotDisposed()
     if (!theme) {
       throw new TypeError('Renderer.applyTheme requires a theme definition')

@@ -1,8 +1,34 @@
 // Measures every environment model into src/game/data/model-bounds.json, which
 // the generator uses to place models without loading them.
-// Run: node tools/environment/build-model-bounds.mjs
+// Run: node tools/environment/build-model-bounds.ts
 import { readFileSync, writeFileSync } from 'node:fs'
 import { Box3, Matrix4, Quaternion, Vector3 } from 'three'
+import type { Quat, Vec3 } from '../character/glb-common.ts'
+
+/** The parts of the glTF JSON measured here. */
+interface GltfJson {
+  scene?: number
+  scenes: { nodes: number[] }[]
+  nodes: {
+    name?: string
+    mesh?: number
+    children?: number[]
+    matrix?: number[]
+    translation?: Vec3
+    rotation?: Quat
+    scale?: Vec3
+  }[]
+  meshes: { primitives: { attributes: { POSITION: number } }[] }[]
+  accessors: { bufferView: number; byteOffset?: number; count: number }[]
+  bufferViews: { byteOffset?: number; byteStride?: number }[]
+}
+
+/** One entry of `model-bounds.json`: `[...min, ...max]` boxes. */
+interface Entry {
+  box: number[]
+  bars?: number[][]
+  solids?: number[][]
+}
 
 const ROOT = 'public/assets/models/environment/'
 /** Vertices of one Blockbench cube. */
@@ -14,19 +40,20 @@ const HEAD = 1.8
 const MOST_BOXES = 24
 const WALK_IN = /shell|tunnel|corridor|canopy|gate|arch|pavilion|shelter|bridge/
 
-const round = (value) => Math.round(value * 100) / 100
-const flat = (box) => [...box.min.toArray(), ...box.max.toArray()].map(round)
+const round = (value: number) => Math.round(value * 100) / 100
+const flat = (box: Box3) =>
+  [...box.min.toArray(), ...box.max.toArray()].map(round)
 
-function measure(file, slug) {
+function measure(file: string, slug: string) {
   const data = readFileSync(ROOT + file)
   const length = data.readUInt32LE(12)
-  const json = JSON.parse(data.subarray(20, 20 + length))
+  const json = JSON.parse(String(data.subarray(20, 20 + length))) as GltfJson
   const binary = data.subarray(20 + length + 8)
   const all = new Box3()
-  const cubes = []
-  const bars = []
-  const visit = (index, parent) => {
-    const node = json.nodes[index]
+  const cubes: Box3[] = []
+  const bars: Box3[] = []
+  const visit = (index: number, parent: Matrix4) => {
+    const node = json.nodes[index]!
     const own = node.matrix
       ? new Matrix4().fromArray(node.matrix)
       : new Matrix4().compose(
@@ -36,10 +63,10 @@ function measure(file, slug) {
         )
     const world = parent.clone().multiply(own)
     const primitives =
-      node.mesh === undefined ? [] : json.meshes[node.mesh].primitives
+      node.mesh === undefined ? [] : json.meshes[node.mesh]!.primitives
     for (const primitive of primitives) {
-      const accessor = json.accessors[primitive.attributes.POSITION]
-      const view = json.bufferViews[accessor.bufferView]
+      const accessor = json.accessors[primitive.attributes.POSITION]!
+      const view = json.bufferViews[accessor.bufferView]!
       const start = (view.byteOffset ?? 0) + (accessor.byteOffset ?? 0)
       const stride = view.byteStride ?? 12
       let cube = new Box3()
@@ -63,12 +90,12 @@ function measure(file, slug) {
     }
     for (const child of node.children ?? []) visit(child, world)
   }
-  for (const node of json.scenes[json.scene ?? 0].nodes) {
+  for (const node of json.scenes[json.scene ?? 0]!.nodes) {
     visit(node, new Matrix4())
   }
 
   const size = all.getSize(new Vector3())
-  const entry = { box: flat(all) }
+  const entry: Entry = { box: flat(all) }
   if (bars.length) entry.bars = bars.map(flat)
   if (size.y <= STEP + 0.05) entry.solids = []
   else if (size.x >= 3 && size.z >= 3 && size.y >= 2) {
@@ -83,11 +110,13 @@ function measure(file, slug) {
   return entry
 }
 
-const { assets } = JSON.parse(readFileSync(ROOT + 'manifest.json'))
+const { assets } = JSON.parse(String(readFileSync(ROOT + 'manifest.json'))) as {
+  assets: { id: string; subcategory: string; model: string }[]
+}
 const lines = assets.map((asset) => {
   const entry = {
     set: `${asset.id.slice(0, 2)}:${asset.subcategory}`,
-    ...measure(asset.model, asset.id.split('/')[1]),
+    ...measure(asset.model, asset.id.split('/')[1]!),
   }
   return `${JSON.stringify(asset.id)}:${JSON.stringify(entry)}`
 })

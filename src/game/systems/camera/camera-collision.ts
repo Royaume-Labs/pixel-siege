@@ -23,31 +23,56 @@ export const CAMERA_COLLISION = Object.freeze({
   floorY: THIRD_PERSON_CAMERA.MIN_HEIGHT,
 })
 
+/** The ray query of `World` the camera needs. */
+export interface CameraWorld {
+  rayWorld?(
+    ox: number,
+    oy: number,
+    oz: number,
+    dx: number,
+    dy: number,
+    dz: number,
+    maxT: number,
+    skipCollider: null,
+  ): { t: number } | null
+}
+
+export interface CameraCollisionResult {
+  distance: number
+  x: number
+  y: number
+  z: number
+  hit: boolean
+  t: number | null
+}
+
+export type CameraCollisionOptions = Record<
+  keyof typeof CAMERA_COLLISION,
+  number
+>
+
 /**
  * Resolve the third-person camera position along the backward ray.
  *
- * @param {{ rayWorld?: Function }|null} world World collision owner.
- * @param {number} ox Ray origin X (shoulder pivot).
- * @param {number} oy Ray origin Y (head height).
- * @param {number} oz Ray origin Z (shoulder pivot).
- * @param {number} bx Backward direction X.
- * @param {number} by Backward direction Y.
- * @param {number} bz Backward direction Z.
- * @param {{ distance: number, x: number, y: number, z: number, hit: boolean, t: number|null }} [out]
- * @param {typeof CAMERA_COLLISION} [options]
- * @returns {{ distance: number, x: number, y: number, z: number, hit: boolean, t: number|null }}
+ * @param world World collision owner.
+ * @param ox Ray origin X (shoulder pivot).
+ * @param oy Ray origin Y (head height).
+ * @param oz Ray origin Z (shoulder pivot).
+ * @param bx Backward direction X.
+ * @param by Backward direction Y.
+ * @param bz Backward direction Z.
  */
 export function resolveCameraCollision(
-  world: { rayWorld?: Function } | null,
+  world: CameraWorld | null,
   ox: number,
   oy: number,
   oz: number,
   bx: number,
   by: number,
   bz: number,
-  out: { distance: number; x: number; y: number; z: number; hit: boolean; t: number | null } = null,
-  options: typeof CAMERA_COLLISION = CAMERA_COLLISION,
-): { distance: number; x: number; y: number; z: number; hit: boolean; t: number | null } {
+  out: CameraCollisionResult | null = null,
+  options: CameraCollisionOptions = CAMERA_COLLISION,
+): CameraCollisionResult {
   const result =
     out ?? (out = { distance: 0, x: 0, y: 0, z: 0, hit: false, t: null })
   const { maxDistance, minDistance, margin, floorY } = options

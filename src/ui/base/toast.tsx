@@ -1,6 +1,12 @@
 import { Toast } from '@base-ui/react/toast'
 
-function ToastButton({ trigger, title, description }) {
+export interface BaseToastProps {
+  trigger: string
+  title: string
+  description: string
+}
+
+function ToastButton({ trigger, title, description }: BaseToastProps) {
   const manager = Toast.useToastManager()
 
   return (
@@ -30,8 +36,11 @@ function ToastButton({ trigger, title, description }) {
   )
 }
 
-/** @param {{ trigger: string, title: string, description: string }} props */
-export function BaseToast(props: { trigger: string; title: string; description: string }) {
+export function BaseToast(props: {
+  trigger: string
+  title: string
+  description: string
+}) {
   return (
     <Toast.Provider>
       <ToastButton {...props} />

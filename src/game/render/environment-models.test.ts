@@ -1,4 +1,3 @@
-// @ts-expect-error: the project has no Node type definitions.
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import bounds from '../data/model-bounds.json'

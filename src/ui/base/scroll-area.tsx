@@ -1,7 +1,10 @@
 import { ScrollArea } from '@base-ui/react/scroll-area'
 
-/** @param {{ lines: string[] }} props */
-export function BaseScrollArea({ lines }: { lines: string[] }) {
+export interface BaseScrollAreaProps {
+  lines: string[]
+}
+
+export function BaseScrollArea({ lines }: BaseScrollAreaProps) {
   return (
     <ScrollArea.Root className="bui-scroll ui-panel">
       <ScrollArea.Viewport className="bui-scroll__viewport">

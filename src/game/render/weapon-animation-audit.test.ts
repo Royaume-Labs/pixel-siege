@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { auditWeaponDirectory } from '../../../tools/weapons/audit-weapon-animations.mjs'
+import { auditWeaponDirectory } from '../../../tools/weapons/audit-weapon-animations.ts'
 
 const CLIPS = [
   'idle',
@@ -25,8 +25,11 @@ describe('weapon animation audit', () => {
 
   it('exposes the 24 fp/tp clips with closed loops, coherent fp/tp pieces and inert carry clips', () => {
     const failures = reports
-      .filter((report: { errors: string | any[] }) => report.errors.length)
-      .map((report: { slug: any; errors: any[] }) => `${report.slug}: ${report.errors.join('; ')}`)
+      .filter((report: { errors: unknown[] }) => report.errors.length)
+      .map(
+        (report: { slug: string; errors: unknown[] }) =>
+          `${report.slug}: ${report.errors.join('; ')}`,
+      )
     expect(failures).toEqual([])
   })
 

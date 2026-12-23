@@ -8,19 +8,19 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "oxlint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.tools.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "textures:issue": "node scripts/sync-texture-issue.mjs --issue",
-    "textures:issue:check": "node scripts/sync-texture-issue.mjs --check",
-    "environment:issue": "node scripts/sync-environment-issue.mjs --issue",
-    "environment:issue:check": "node scripts/sync-environment-issue.mjs --check",
-    "weapons:issue": "node scripts/sync-weapon-issue.mjs --issue",
-    "weapons:issue:check": "node scripts/sync-weapon-issue.mjs --check",
-    "weapons:anim-audit": "node tools/weapons/audit-weapon-animations.mjs",
-    "character:previews": "node tools/character/render-character-previews.mjs",
-    "character:verify": "node tools/character/verify-character-in-engine.mjs"
+    "textures:issue": "node scripts/sync-texture-issue.ts --issue",
+    "textures:issue:check": "node scripts/sync-texture-issue.ts --check",
+    "environment:issue": "node scripts/sync-environment-issue.ts --issue",
+    "environment:issue:check": "node scripts/sync-environment-issue.ts --check",
+    "weapons:issue": "node scripts/sync-weapon-issue.ts --issue",
+    "weapons:issue:check": "node scripts/sync-weapon-issue.ts --check",
+    "weapons:anim-audit": "node tools/weapons/audit-weapon-animations.ts",
+    "character:previews": "node tools/character/render-character-previews.ts",
+    "character:verify": "node tools/character/verify-character-in-engine.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -30,6 +30,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.188.0",

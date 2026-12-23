@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync, existsSync } from 'node:fs'
 import { ASSET_IDS } from './asset-registry.ts'
+import type { BbModel, GlbJson } from './weapon-test-types.ts'
 
 const SLUG = 'flamethrower'
 const GLB_PATH = `public/assets/models/weapons/${SLUG}.glb`
@@ -9,7 +10,7 @@ const RIGGED_SOURCE_PATH = `public/assets/models/weapons/sources/${SLUG}-rigged.
 const PREVIEW_PATH = `public/assets/models/weapons/previews/${SLUG}.png`
 const TEXTURE_DIR = `public/assets/textures/weapons/${SLUG}`
 
-function readGlbJson(path: string) {
+function readGlbJson(path: string): GlbJson {
   const buffer = readFileSync(path)
   const jsonLength = buffer.readUInt32LE(12)
   return JSON.parse(buffer.subarray(20, 20 + jsonLength).toString('utf8'))
@@ -25,11 +26,11 @@ describe('flamethrower weapon asset', () => {
 
   it('keeps the editable Blockbench source and the five rarity atlases', () => {
     expect(existsSync(SOURCE_PATH)).toBe(true)
-    const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
+    const source: BbModel = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
     expect(source.meta.model_format).toBe('free')
     expect(source.resolution).toEqual({ width: 128, height: 128 })
     expect(source.elements.length).toBe(100)
-    const names = source.elements.map((cube: { name: any }) => cube.name)
+    const names = source.elements.map((cube) => cube.name)
     for (const part of [
       'receiver_body',
       'receiver_gauge_dial',
@@ -58,7 +59,7 @@ describe('flamethrower weapon asset', () => {
     ]) {
       expect(names).toContain(part)
     }
-    const clips = source.animations.map((animation: { name: any }) => animation.name)
+    const clips = source.animations.map((animation) => animation.name)
     expect(clips).toHaveLength(12)
     for (const file of [
       `${SLUG}.png`,
@@ -80,12 +81,12 @@ describe('flamethrower weapon asset', () => {
 
   it('ships the rigged Blockbench project of the character-rigged weapon', () => {
     expect(existsSync(RIGGED_SOURCE_PATH)).toBe(true)
-    const model = JSON.parse(readFileSync(RIGGED_SOURCE_PATH, 'utf8'))
-    const groupNames = new Set(model.groups.map((group: { name: any }) => group.name))
+    const model: BbModel = JSON.parse(readFileSync(RIGGED_SOURCE_PATH, 'utf8'))
+    const groupNames = new Set(model.groups.map((group) => group.name))
     for (const name of ['hand_right', 'hand_left', `${SLUG}-weapon`]) {
       expect(groupNames.has(name)).toBe(true)
     }
-    expect(model.animations.map((animation: { name: any }) => animation.name)).toHaveLength(24)
+    expect(model.animations.map((animation) => animation.name)).toHaveLength(24)
   })
 
   it('embeds the weapon tree, 24 character-rig clips and part tracks', () => {
@@ -93,7 +94,7 @@ describe('flamethrower weapon asset', () => {
     expect(json.asset.extras.weapon).toBe(SLUG)
     expect(json.asset.extras.rigVersion).toBe(1)
     expect(json.nodes[0].name).toBe(SLUG)
-    const names = json.nodes.map((node: { name: any }) => node.name)
+    const names = json.nodes.map((node) => node.name)
     for (const part of [
       'receiver',
       'barrel',
@@ -110,7 +111,7 @@ describe('flamethrower weapon asset', () => {
     ]) {
       expect(names).toContain(`${SLUG}_${part}`)
     }
-    expect(json.materials.map((m: { name: any }) => m.name).sort()).toEqual([
+    expect(json.materials.map((m) => m.name).sort()).toEqual([
       'brass',
       'emissive',
       'fabric_olive',
@@ -120,10 +121,10 @@ describe('flamethrower weapon asset', () => {
       'polymer',
       'rubber',
     ])
-    expect(json.animations.map((a: { name: any }) => a.name)).toHaveLength(24)
-    const reload = json.animations.find((a: { name: string }) => a.name === 'tp_reload')
-    const targets = reload.channels.map(
-      (channel: { target: { node: string | number } }) => json.nodes[channel.target.node].name,
+    expect(json.animations.map((a) => a.name)).toHaveLength(24)
+    const reload = json.animations.find((a) => a.name === 'tp_reload')
+    const targets = reload!.channels.map(
+      (channel) => json.nodes[channel.target.node].name,
     )
     for (const node of [
       'hand_left',

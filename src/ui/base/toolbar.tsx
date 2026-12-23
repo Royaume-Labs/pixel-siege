@@ -1,7 +1,11 @@
 import { Toolbar } from '@base-ui/react/toolbar'
 
-/** @param {{ label: string, actions: string[] }} props */
-export function BaseToolbar({ label, actions }: { label: string; actions: string[] }) {
+export interface BaseToolbarProps {
+  label: string
+  actions: string[]
+}
+
+export function BaseToolbar({ label, actions }: BaseToolbarProps) {
   return (
     <Toolbar.Root aria-label={label} className="bui-bar ui-panel">
       {actions.map((action) => (

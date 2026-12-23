@@ -11,20 +11,23 @@ function createFakeWebGL() {
     setSize: vi.fn(),
     render: vi.fn(),
     dispose: vi.fn(),
-    outputColorSpace: null,
+    outputColorSpace: '',
   }
 }
 
 function createRenderer(overrides = {}) {
   const webgl = createFakeWebGL()
-  const createWebGLRenderer = vi.fn(() => webgl)
+  const createWebGLRenderer = vi.fn(
+    (_options: THREE.WebGLRendererParameters) => webgl,
+  )
   const renderer = new Renderer({ createWebGLRenderer, ...overrides })
   return { renderer, webgl, createWebGLRenderer }
 }
 
 describe('Renderer', () => {
   it('creates and configures the WebGL renderer', () => {
-    const canvas = { name: 'canvas' }
+    // Stand-in: the fake WebGL factory only forwards it.
+    const canvas = { name: 'canvas' } as unknown as HTMLCanvasElement
     const { renderer, webgl, createWebGLRenderer } = createRenderer({
       canvas,
       width: 1280,
@@ -82,7 +85,7 @@ describe('Renderer', () => {
 
     renderer.applyTheme(theme)
 
-    expect(renderer.scene.background.getHex()).toBe(theme.sky)
+    expect((renderer.scene.background as THREE.Color).getHex()).toBe(theme.sky)
     expect(renderer.fog.color.getHex()).toBe(theme.fog)
     expect(renderer.fog.density).toBe(theme.fogD)
     expect(renderer.sunLight.color.getHex()).toBe(theme.sun)
@@ -92,6 +95,7 @@ describe('Renderer', () => {
     expect(renderer.hemisphereLight.groundColor.getHex()).toBe(
       new THREE.Color(theme.fog).multiplyScalar(0.5).getHex(),
     )
+    // @ts-expect-error: deliberately invalid input
     expect(() => renderer.applyTheme(null)).toThrow(TypeError)
   })
 
@@ -108,6 +112,7 @@ describe('Renderer', () => {
     const camera = new THREE.PerspectiveCamera()
     renderer.render(camera)
     expect(webgl.render).toHaveBeenLastCalledWith(renderer.scene, camera)
+    // @ts-expect-error: deliberately invalid input
     expect(() => renderer.render()).toThrow(TypeError)
   })
 

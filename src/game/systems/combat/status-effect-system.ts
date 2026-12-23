@@ -1,7 +1,25 @@
 import { CAPABILITY_KINDS } from '../../weapons/capability-registry.ts'
 import { WEAPON_EVENTS } from '../../weapons/weapon-events.ts'
+import type { CapabilityRegistry } from '../../weapons/capability-registry.ts'
+import type { StatusApplication } from '../../weapons/types.ts'
+import type { EventEmitter } from '../../core/event-bus.ts'
+import type {
+  StatusEffects,
+  StatusState,
+} from '../../components/status-effects.ts'
 
 const EMPTY_LIST = Object.freeze([])
+
+/** An actor that can carry status effects. */
+export interface StatusHost {
+  alive?: boolean
+  statusEffects: StatusEffects
+}
+
+export interface StatusEffectSystemOptions {
+  capabilities: CapabilityRegistry
+  events?: EventEmitter | null
+}
 
 /**
  * Applies and ticks status effects on actors.
@@ -13,16 +31,18 @@ const EMPTY_LIST = Object.freeze([])
  * ticks them each frame; expired effects are dropped and reported.
  */
 export class StatusEffectSystem {
-  declare disposed: any
-  declare hosts: any
-  declare events: null
-  declare capabilities: null
-  /**
-   * @param {object} options
-   * @param {import('../../weapons/capability-registry.ts').CapabilityRegistry} options.capabilities
-   * @param {{ emit: (eventName: string, payload: unknown) => void }} [options.events]
-   */
-  constructor({ capabilities, events = null }: { capabilities: import('../../weapons/capability-registry.ts').CapabilityRegistry; events?: { emit: (eventName: string, payload: unknown) => void } } = {}) {
+  declare disposed: boolean
+  declare hosts: Set<StatusHost>
+  declare events: EventEmitter | null
+  declare capabilities: CapabilityRegistry | null
+
+  constructor(
+    {
+      capabilities,
+      events = null,
+      // `capabilities` is required: the empty default only serves the check.
+    }: StatusEffectSystemOptions = {} as StatusEffectSystemOptions,
+  ) {
     if (!capabilities) {
       throw new TypeError('StatusEffectSystem requires a capability registry')
     }
@@ -36,13 +56,18 @@ export class StatusEffectSystem {
   /**
    * Apply one application of a status capability to a target actor.
    *
-   * @param {object} target Actor exposing `statusEffects`.
-   * @param {string} statusId Registered status capability id (`bind`…).
-   * @param {object} config Status configuration from the payload.
-   * @param {object} [application] `{ buildup, source, weaponId }`.
-   * @returns {object} The effect state after the application.
+   * @param target Actor exposing `statusEffects`.
+   * @param statusId Registered status capability id (`bind`…).
+   * @param config Status configuration from the payload.
+   * @param [application] `{ buildup, source, weaponId }`.
+   * @returns The effect state after the application.
    */
-  apply(target: object, statusId: string, config: object = {}, application: object = {}): object {
+  apply(
+    target: StatusHost,
+    statusId: string,
+    config: object = {},
+    application: StatusApplication = {},
+  ): StatusState | null {
     if (this.disposed) {
       throw new Error('Cannot apply a status on a disposed system')
     }
@@ -50,7 +75,7 @@ export class StatusEffectSystem {
       throw new TypeError('Status target must expose a statusEffects component')
     }
     if (target.alive === false) return null
-    const capability = this.capabilities.require(
+    const capability = this.capabilities!.require(
       CAPABILITY_KINDS.STATUS,
       statusId,
     )
@@ -72,11 +97,8 @@ export class StatusEffectSystem {
   /**
    * Remove a status from a target immediately.
    *
-   * @param {object} target
-   * @param {string} statusId
-   * @returns {boolean}
    */
-  remove(target: object, statusId: string): boolean {
+  remove(target: StatusHost, statusId: string): boolean {
     if (!target?.statusEffects) return false
     const removed = target.statusEffects.remove(statusId)
     if (removed) {
@@ -89,7 +111,6 @@ export class StatusEffectSystem {
   /**
    * Tick every host effect and release dead or effect-free hosts.
    *
-   * @param {number} dt
    */
   update(dt: number) {
     if (this.disposed) return

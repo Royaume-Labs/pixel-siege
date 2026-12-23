@@ -1,7 +1,11 @@
 import { OTPField } from '@base-ui/react/otp-field'
 
-/** @param {{ label: string, length: number }} props */
-export function BaseOtpField({ label, length }: { label: string; length: number }) {
+export interface BaseOtpFieldProps {
+  label: string
+  length: number
+}
+
+export function BaseOtpField({ label, length }: BaseOtpFieldProps) {
   return (
     <OTPField.Root
       length={length}

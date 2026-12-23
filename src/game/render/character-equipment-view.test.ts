@@ -6,6 +6,7 @@ import {
 } from '../data/character-equipment.ts'
 import { createCharacterModelFactory } from './character-test-helper.ts'
 import { PlayerCharacterView } from './character-view.ts'
+import type { RigEquipment } from './character-equipment-view.ts'
 
 async function dressed(ids: readonly string[]) {
   const { modelFactory } = await createCharacterModelFactory()
@@ -33,14 +34,14 @@ describe('character equipment view', () => {
   it('keeps a mounted item where it was modelled and lets it follow its bone', async () => {
     const view = await dressed(['military-helmet'])
     const [{ node, bone }] = view.equipment[1].segments
-    view.thirdPerson.root.updateMatrixWorld(true)
+    view.thirdPerson!.root.updateMatrixWorld(true)
     const rest = centre(node)
 
     expect(bone).toBe('attach_head')
     expect(rest.y).toBeGreaterThan(1.6)
 
-    view.thirdPerson.setBoneOffset('hips', 0, -0.5, 0)
-    view.thirdPerson.root.updateMatrixWorld(true)
+    view.thirdPerson!.setBoneOffset('hips', 0, -0.5, 0)
+    view.thirdPerson!.root.updateMatrixWorld(true)
     expect(centre(node).y).toBeCloseTo(rest.y - 0.5, 3)
     view.dispose()
   })
@@ -52,13 +53,13 @@ describe('character equipment view', () => {
     fps.update(true, true)
     tps.update(false, true)
 
-    const head = (worn: { segments: any[] }) =>
-      worn.segments.find(({ bone }) => bone === 'attach_head').node
+    const head = (worn: RigEquipment) =>
+      worn.segments.find(({ bone }) => bone === 'attach_head')!.node
     expect(head(fps).visible).toBe(false)
     expect(head(tps).visible).toBe(true)
-    expect(view.thirdPerson.isRegionVisible('feet')).toBe(false)
+    expect(view.thirdPerson!.isRegionVisible('feet')).toBe(false)
     await view.setEquipment([])
-    expect(view.thirdPerson.isRegionVisible('feet')).toBe(true)
+    expect(view.thirdPerson!.isRegionVisible('feet')).toBe(true)
     view.dispose()
   })
 

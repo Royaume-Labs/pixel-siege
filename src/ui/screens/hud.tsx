@@ -1,3 +1,4 @@
+import type { HudLauncher, HudSnapshot } from './hud-types.ts'
 import { CompassBar } from '../components/compass-bar.tsx'
 import { Crosshair } from '../components/crosshair.tsx'
 import { Hotbar } from '../components/hotbar.tsx'
@@ -8,23 +9,29 @@ import { Vitals } from '../components/vitals.tsx'
 import { WaveStatus } from '../components/wave-status.tsx'
 import { WeaponPanel } from '../components/weapon-panel.tsx'
 
-const LAUNCHER_PROMPTS = Object.freeze({
+const LAUNCHER_PROMPTS: Readonly<
+  Partial<Record<HudLauncher['phase'], string>>
+> = Object.freeze({
   ready: 'F : lancer un missile',
   liftoff: 'Décollage',
   flight: 'Missile en vol',
 })
 
-function launcherPrompt({ phase, rearmSeconds }) {
+function launcherPrompt({ phase, rearmSeconds }: HudLauncher) {
   return LAUNCHER_PROMPTS[phase] ?? `Rechargement : ${rearmSeconds} s`
+}
+
+export interface HudProps {
+  snapshot: Readonly<HudSnapshot>
 }
 
 /**
  * In-game HUD overlay. Renders a read-only HUD snapshot; it never mutates the
  * snapshot or calls the game. The overlay does not block pointer input.
  *
- * @param {{ snapshot: object }} props Shape: see `hud-placeholder-snapshot.js`.
+ * Shape: see `hud-placeholder-snapshot.js`.
  */
-export function Hud({ snapshot }: { snapshot: object }) {
+export function Hud({ snapshot }: HudProps) {
   const { heading, run, objectives, vitals, abilities, weapons, minimap } =
     snapshot
   const equipped = weapons.items[weapons.activeSlot]

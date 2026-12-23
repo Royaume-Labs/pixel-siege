@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { PLAYER_POSTURES } from '../core/constants.ts'
+import type { Player } from '../entities/player/player.ts'
 
 /**
  * Character-rig weapon animation states. Every rigged weapon asset ships one
@@ -42,7 +43,26 @@ export const WEAPON_CLIP_PREFIX = Object.freeze({
   THIRD_PERSON: 'tp',
 })
 
-const STATE_VALUES = new Set(Object.values(WEAPON_ANIMATION_STATES))
+export type WeaponAnimationState =
+  (typeof WEAPON_ANIMATION_STATES)[keyof typeof WEAPON_ANIMATION_STATES]
+
+/** Weapon runtime flags read by `resolveWeaponAnimationState`. */
+export interface WeaponRuntimeState {
+  /** One of `WEAPON_ANIMATION_ACTIONS`. */
+  action?: string | null
+  aiming?: boolean
+  sprinting?: boolean
+}
+
+/** Model instance whose clips a weapon animation player drives. */
+export interface AnimatedInstance {
+  object: THREE.Object3D
+  animations?: THREE.AnimationClip[]
+}
+
+const STATE_VALUES: ReadonlySet<string> = new Set(
+  Object.values(WEAPON_ANIMATION_STATES),
+)
 
 function assertState(state: string) {
   if (!STATE_VALUES.has(state)) {
@@ -53,11 +73,12 @@ function assertState(state: string) {
 /**
  * Clip name of a weapon state in one perspective: `fp_idle`, `tp_reload`, ...
  *
- * @param {string} state One of `WEAPON_ANIMATION_STATES`.
- * @param {{ firstPerson: boolean }} perspective
- * @returns {string}
+ * @param state One of `WEAPON_ANIMATION_STATES`.
  */
-export function weaponClipName(state: string, { firstPerson }: { firstPerson: boolean }): string {
+export function weaponClipName(
+  state: string,
+  { firstPerson }: { firstPerson: boolean },
+): string {
   assertState(state)
   const prefix = firstPerson
     ? WEAPON_CLIP_PREFIX.FIRST_PERSON
@@ -67,9 +88,6 @@ export function weaponClipName(state: string, { firstPerson }: { firstPerson: bo
 
 /**
  * Whether a weapon state loops while active.
- *
- * @param {string} state
- * @returns {boolean}
  */
 export function isWeaponLoopState(state: string): boolean {
   assertState(state)
@@ -83,18 +101,11 @@ export function isWeaponLoopState(state: string): boolean {
  * Priority: a running one-shot action wins; then aim down sights, the
  * airborne states (`jump` while rising, `fall` while descending), the crouch
  * posture, locomotion (`sprint` or `run`) and finally `idle`.
- *
- * @param {import('../entities/player/player.ts').Player} player
- * @param {object} [weaponState]
- * @param {string|null} [weaponState.action] One of `WEAPON_ANIMATION_ACTIONS`.
- * @param {boolean} [weaponState.aiming]
- * @param {boolean} [weaponState.sprinting]
- * @returns {string}
  */
 export function resolveWeaponAnimationState(
-  player: import('../entities/player/player.ts').Player,
-  { action = null, aiming = false, sprinting = false }: { action?: string | null; aiming?: boolean; sprinting?: boolean } = {},
-): string {
+  player: Pick<Player, 'grounded' | 'vy' | 'posture' | 'moving'>,
+  { action = null, aiming = false, sprinting = false }: WeaponRuntimeState = {},
+): WeaponAnimationState {
   if (!player) {
     throw new TypeError('resolveWeaponAnimationState requires a player')
   }
@@ -102,7 +113,7 @@ export function resolveWeaponAnimationState(
     if (!WEAPON_ANIMATION_ACTIONS.has(action)) {
       throw new RangeError(`Unknown weapon animation action: "${action}"`)
     }
-    return action
+    return action as WeaponAnimationState
   }
   if (aiming) return WEAPON_ANIMATION_STATES.ADS
   if (!player.grounded) {
@@ -131,25 +142,28 @@ const CROSS_FADE_SECONDS = 0.12
  * one-shot action (`playAction`); the action plays to the end and the player
  * then returns to the current base state.
  */
-export class WeaponAnimationPlayer {
-  declare actions: any
-  declare disposed: any
-  declare actionState: any
-  declare currentAction: any
-  declare currentClipName: any
-  declare clips: any
-  declare baseState: string
-  declare handleFinished: any
-  declare root: Object3D<Object3DEventMap> | AnimationObjectGroup
-  declare mixer: THREE.AnimationMixer<THREE.AnimationMixerEventMap>
+export class WeaponAnimationPlayer<
+  Instance extends AnimatedInstance = AnimatedInstance,
+> {
+  declare actions: Map<string, THREE.AnimationAction>
+  declare disposed: boolean
+  declare actionState: string | null
+  declare currentAction: THREE.AnimationAction | null
+  declare currentClipName: string | null
+  declare clips: Map<string, THREE.AnimationClip>
+  declare baseState: string | null
+  declare handleFinished: (event: { action: THREE.AnimationAction }) => void
+  declare root: THREE.Object3D
+  declare mixer: THREE.AnimationMixer
   declare firstPerson: boolean
-  declare instance: { object: THREE.Object3D; animations?: object[] }
-  /**
-   * @param {object} options
-   * @param {{ object: THREE.Object3D, animations?: object[] }} options.instance
-   * @param {boolean} options.firstPerson
-   */
-  constructor({ instance, firstPerson }: { instance: { object: THREE.Object3D; animations?: object[] }; firstPerson: boolean }) {
+  declare instance: Instance
+  constructor({
+    instance,
+    firstPerson,
+  }: {
+    instance: Instance
+    firstPerson: boolean
+  }) {
     if (!instance || !instance.object?.isObject3D) {
       throw new TypeError('WeaponAnimationPlayer requires a model instance')
     }
@@ -166,7 +180,7 @@ export class WeaponAnimationPlayer {
     this.currentClipName = null
     this.currentAction = null
     this.disposed = false
-    this.handleFinished = (event: { action: any }) => {
+    this.handleFinished = (event) => {
       if (this.actionState && event.action === this.currentAction) {
         this.actionState = null
         this.#applyState()
@@ -178,7 +192,7 @@ export class WeaponAnimationPlayer {
   /**
    * Set the base state resolved from the player state.
    *
-   * @param {string} state One of `WEAPON_ANIMATION_STATES`.
+   * @param state One of `WEAPON_ANIMATION_STATES`.
    */
   play(state: string) {
     this.#assertNotDisposed()
@@ -190,7 +204,7 @@ export class WeaponAnimationPlayer {
   /**
    * Trigger a one-shot action on top of the base state.
    *
-   * @param {string} action One of `WEAPON_ANIMATION_ACTIONS`.
+   * @param action One of `WEAPON_ANIMATION_ACTIONS`.
    */
   playAction(action: string) {
     this.#assertNotDisposed()
@@ -204,8 +218,7 @@ export class WeaponAnimationPlayer {
   /**
    * Whether a clip is currently playing.
    *
-   * @param {string} name Clip name, for example `fp_idle`.
-   * @returns {boolean}
+   * @param name Clip name, for example `fp_idle`.
    */
   isPlayingClip(name: string): boolean {
     return this.currentClipName === name
@@ -218,7 +231,7 @@ export class WeaponAnimationPlayer {
     this.#startClip(name, isWeaponLoopState(state))
   }
 
-  #startClip(name: any, loop: any) {
+  #startClip(name: string, loop: boolean) {
     if (this.currentClipName === name) return
     const clip = this.clips.get(name)
     if (!clip) {
@@ -250,7 +263,7 @@ export class WeaponAnimationPlayer {
   /**
    * Advance the active clip.
    *
-   * @param {number} dt Frame delta in seconds.
+   * @param dt Frame delta in seconds.
    */
   update(dt: number) {
     if (this.disposed) return

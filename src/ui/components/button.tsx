@@ -1,15 +1,15 @@
 import { Button as BaseButton } from '@base-ui/react/button'
 import { classNames } from './class-names.ts'
 
+export type ButtonProps = Omit<BaseButton.Props, 'className'> & {
+  variant?: 'primary' | 'secondary' | 'nav'
+  size?: 'medium' | 'small'
+  className?: string
+}
+
 /**
  * Chunky pixel button on Base UI. Other props (`onClick`, `disabled`,
  * `aria-*`) go to the native `<button>`.
- *
- * @param {{
- *   variant?: 'primary' | 'secondary' | 'nav',
- *   size?: 'medium' | 'small',
- *   className?: string,
- * }} props
  */
 export function Button({
   variant = 'secondary',
@@ -17,11 +17,7 @@ export function Button({
   className,
   type = 'button',
   ...rest
-}: {
-    variant?: 'primary' | 'secondary' | 'nav'
-    size?: 'medium' | 'small'
-    className?: string
-  }) {
+}: ButtonProps) {
   return (
     <BaseButton
       type={type}

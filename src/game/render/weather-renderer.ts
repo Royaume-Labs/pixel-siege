@@ -70,6 +70,26 @@ const WAVE_AMPLITUDE = 0.6
 const DRIFT_FACTOR = 0.25
 const VISUAL_RANDOM_SEED = 0x3ea74e2f
 
+export interface WeatherConfig {
+  color: number
+  velocityY: number
+  opacity: number
+  size: number
+  drift: number
+}
+
+export interface WeatherRendererOptions {
+  count?: number
+  /** Visual random source in [0, 1). */
+  random?: () => number
+}
+
+interface WeatherParticle {
+  x: number
+  y: number
+  z: number
+}
+
 /**
  * Point-based weather rendering around the camera.
  *
@@ -79,27 +99,22 @@ const VISUAL_RANDOM_SEED = 0x3ea74e2f
  * weather is active, the renderer only displays it.
  */
 export class WeatherRenderer {
-  declare config: any
-  declare material: any
-  declare kind: string
-  declare points: Object3D<Object3DEventMap>
-  declare disposed: any
-  declare time: any
-  declare geometry: any
-  declare particles: any
-  declare count: any
-  declare positions: TypedArray
-  declare positionAttribute: THREE.BufferAttribute<THREE.BufferAttributeEventMap>
+  declare config: WeatherConfig
+  declare material: THREE.PointsMaterial
+  declare kind: string | null
+  declare points: THREE.Points
+  declare disposed: boolean
+  declare time: number
+  declare geometry: THREE.BufferGeometry
+  declare particles: WeatherParticle[]
+  declare count: number
+  declare positions: Float32Array
+  declare positionAttribute: THREE.BufferAttribute
   declare random: () => number
-  /**
-   * @param {object} [options]
-   * @param {number} [options.count]
-   * @param {() => number} [options.random] Visual random source in [0, 1).
-   */
   constructor({
     count = WEATHER_PARTICLE_COUNT,
     random = new SeededRandom(VISUAL_RANDOM_SEED).next,
-  }: { count?: number; random?: () => number } = {}) {
+  }: WeatherRendererOptions = {}) {
     if (!Number.isInteger(count) || count <= 0) {
       throw new RangeError('Weather particle count must be a positive integer')
     }
@@ -150,12 +165,12 @@ export class WeatherRenderer {
    * Unknown kinds fall back to the default configuration, like the legacy
    * `setWeather`.
    *
-   * @param {string} kind One of the `WEATHER_VARIANTS` keys.
+   * @param kind One of the `WEATHER_VARIANTS` keys.
    */
   setWeather(kind: string) {
     this.#assertNotDisposed()
     const config = Object.hasOwn(WEATHER_VARIANTS, kind)
-      ? WEATHER_VARIANTS[kind]
+      ? WEATHER_VARIANTS[kind as keyof typeof WEATHER_VARIANTS]
       : DEFAULT_WEATHER
     this.kind = kind
     this.config = config
@@ -166,8 +181,6 @@ export class WeatherRenderer {
 
   /**
    * Apply the weather of a theme definition (from `data/themes.js`).
-   *
-   * @param {{ weather: string }} theme
    */
   applyTheme(theme: { weather: string }) {
     this.#assertNotDisposed()
@@ -180,12 +193,23 @@ export class WeatherRenderer {
   /**
    * Move particles and wrap them around the camera.
    *
-   * @param {number} dt Elapsed seconds.
-   * @param {THREE.Camera | { camera: THREE.Camera } | { position: { x: number, y: number, z: number } }} camera
+   * @param dt Elapsed seconds.
    */
-  update(dt: number, camera: THREE.Camera | { camera: THREE.Camera } | { position: { x: number; y: number; z: number } }) {
+  update(
+    dt: number,
+    camera:
+      | THREE.Camera
+      | { camera: THREE.Camera }
+      | { position: { x: number; y: number; z: number } },
+  ) {
     this.#assertNotDisposed()
-    const position = camera?.camera?.position ?? camera?.position
+    const source = camera as
+      | {
+          camera?: THREE.Camera
+          position?: { x: number; y: number; z: number }
+        }
+      | undefined
+    const position = source?.camera?.position ?? source?.position
     if (!position) {
       throw new TypeError('WeatherRenderer.update requires a camera position')
     }
@@ -241,7 +265,7 @@ export class WeatherRenderer {
     this.disposed = true
   }
 
-  #respawnAroundCamera(particle: { x: any; z: any }, cx: any, cz: any) {
+  #respawnAroundCamera(particle: WeatherParticle, cx: number, cz: number) {
     particle.x = cx + this.#range(-RESPAWN_SPREAD, RESPAWN_SPREAD)
     particle.z = cz + this.#range(-RESPAWN_SPREAD, RESPAWN_SPREAD)
   }

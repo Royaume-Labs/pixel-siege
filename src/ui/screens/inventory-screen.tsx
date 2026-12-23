@@ -1,34 +1,30 @@
+import type { ScreenVeil } from '../components/screen.tsx'
+import type { HudWeapon } from './hud-types.ts'
 import { PageScreen } from '../components/page-screen.tsx'
 import { Panel } from '../components/panel.tsx'
 
+export interface PickedMod {
+  id: string
+  name: string
+  desc: string
+}
+
+export interface InventoryScreenProps {
+  weapons: Omit<HudWeapon, 'model'>[]
+  mods: readonly PickedMod[]
+  veil?: ScreenVeil
+  onBack: () => void
+}
+
 /**
  * Weapons carried and mods picked during the run.
- *
- * @param {{
- *   weapons: {
- *     name: string,
- *     type: string,
- *     rarity: { name: string, color: string },
- *     magazine?: number,
- *     reserve?: number,
- *   }[],
- *   mods: { id: string, name: string, desc: string }[],
- *   veil?: 'menu' | 'blur' | 'dim',
- *   onBack: () => void,
- * }} props
  */
-export function InventoryScreen({ weapons, mods, veil, onBack }: {
-    weapons: {
-      name: string
-      type: string
-      rarity: { name: string; color: string }
-      magazine?: number
-      reserve?: number
-    }[]
-    mods: { id: string; name: string; desc: string }[]
-    veil?: 'menu' | 'blur' | 'dim'
-    onBack: () => void
-  }) {
+export function InventoryScreen({
+  weapons,
+  mods,
+  veil,
+  onBack,
+}: InventoryScreenProps) {
   return (
     <PageScreen
       title="INVENTAIRE"

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../components/button.tsx'
 import { CardButton } from '../components/card-button.tsx'
-import { Dialog } from '../components/dialog.tsx'
+import { Dialog, type DialogProps } from '../components/dialog.tsx'
 import { Gauge } from '../components/gauge.tsx'
 import { Heading } from '../components/heading.tsx'
 import { MenuList } from '../components/menu-list.tsx'
@@ -18,7 +18,12 @@ const DIFFICULTIES = [
   { value: 'nightmare', label: 'CAUCHEMAR', description: '1 seule trousse' },
 ]
 
-const DIALOGS = [
+const DIALOGS: {
+  id: string
+  button: string
+  props: Pick<DialogProps, 'wide' | 'placement'>
+  locked?: boolean
+}[] = [
   { id: 'center', button: 'Modale', props: {} },
   { id: 'wide', button: 'Modale large', props: { wide: true } },
   { id: 'right', button: 'Volet droit', props: { placement: 'right' } },
@@ -29,7 +34,7 @@ const DIALOGS = [
 
 /** Every component of the library, for visual checks during development. */
 export function Gallery() {
-  const [openId, setOpenId] = useState(null)
+  const [openId, setOpenId] = useState<string | null>(null)
   const [difficulty, setDifficulty] = useState('normal')
   const [hudVisible, setHudVisible] = useState(false)
   const open = DIALOGS.find((dialog) => dialog.id === openId)

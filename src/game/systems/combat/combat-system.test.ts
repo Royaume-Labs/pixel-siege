@@ -3,6 +3,13 @@ import { PLAYER_VIEWS } from '../../core/constants.ts'
 import { EventBus } from '../../core/event-bus.ts'
 import { LEGACY_COMBAT_TUNING } from '../../data/weapon-profiles.ts'
 import { ACTOR_EVENTS, Actor } from '../../entities/actor.ts'
+import type { ActorHitEvent, ActorKilledEvent } from '../../entities/actor.ts'
+import type { PlayerView } from '../../entities/player/player.ts'
+import type { WeaponRuntime } from '../../weapons/weapon-runtime.ts'
+import type { DamageSource } from '../../weapons/damage.ts'
+import type { BeamFx, ParticleFx, Vec3 } from '../../weapons/types.ts'
+import type { CombatSystemOptions } from './combat-system.ts'
+import type { ExplosionTarget } from './explosion-system.ts'
 import { Player } from '../../entities/player/player.ts'
 import { PLAYER_LOOK } from '../../entities/player/player-state.ts'
 import { WEAPON_EVENTS } from '../../weapons/weapon-events.ts'
@@ -17,8 +24,8 @@ import { CombatSystem } from './combat-system.ts'
 import { ExplosionSystem } from './explosion-system.ts'
 import { ProjectileSystem } from './projectile-system.ts'
 import { StatusEffectSystem } from './status-effect-system.ts'
-import { WeaponRegistry } from '../../weapons/weapon-registry.ts'
-import { World } from '../../world/world.ts'
+import type { WeaponRegistry } from '../../weapons/weapon-registry.ts'
+import type { World } from '../../world/world.ts'
 
 function createEnemy({
   id = 2,
@@ -34,6 +41,35 @@ function createEnemy({
   return actor
 }
 
+interface FiredEvent {
+  hit: boolean
+  killed: boolean
+  rarity: string
+  fx: { beams: BeamFx[]; particles: ParticleFx[] }
+}
+
+interface ExplosionEvent {
+  source: DamageSource
+  hits: number
+  playerHit: boolean
+}
+
+type StartingWeapon =
+  string | [string, Parameters<WeaponRegistry['createInstance']>[1]?]
+
+interface SetupOptions {
+  enemies?: (Actor | { position: Vec3 } | null)[]
+  weapons?: StartingWeapon[]
+  view?: PlayerView
+  mods?: string[]
+  world?: World | null
+  registry?: WeaponRegistry | null
+  random?: () => number
+  damageCollider?: CombatSystemOptions['damageCollider']
+  getMuzzle?: CombatSystemOptions['getMuzzle']
+  playerPosition?: Vec3
+}
+
 function setup({
   enemies = [],
   weapons = ['pistol'],
@@ -45,24 +81,26 @@ function setup({
   damageCollider = null,
   getMuzzle = null,
   playerPosition = { x: 0, y: 0, z: 0 },
-} = {}) {
+}: SetupOptions = {}) {
   const events = new EventBus()
-  const fired: unknown[] = []
+  const fired: FiredEvent[] = []
   const switched: unknown[] = []
   const emptied: unknown[] = []
-  const reloadStarted: unknown[] = []
+  const reloadStarted: { duration: number }[] = []
   const reloadFinished: unknown[] = []
-  const explosionEvents: unknown[] = []
-  events.on(WEAPON_EVENTS.FIRED, (payload) => fired.push(payload))
+  const explosionEvents: ExplosionEvent[] = []
+  events.on(WEAPON_EVENTS.FIRED, (payload: FiredEvent) => fired.push(payload))
   events.on(WEAPON_EVENTS.SWITCHED, (payload) => switched.push(payload))
   events.on(WEAPON_EVENTS.EMPTY, (payload) => emptied.push(payload))
-  events.on(WEAPON_EVENTS.RELOAD_STARTED, (payload) =>
+  events.on(WEAPON_EVENTS.RELOAD_STARTED, (payload: { duration: number }) =>
     reloadStarted.push(payload),
   )
   events.on(WEAPON_EVENTS.RELOAD_FINISHED, (payload) =>
     reloadFinished.push(payload),
   )
-  events.on(WEAPON_EVENTS.EXPLOSION, (payload) => explosionEvents.push(payload))
+  events.on(WEAPON_EVENTS.EXPLOSION, (payload: ExplosionEvent) =>
+    explosionEvents.push(payload),
+  )
 
   const player = new Player({
     id: 1,
@@ -81,7 +119,7 @@ function setup({
   }
 
   const input = createStubInput()
-  let pendingSlot: null = null
+  let pendingSlot: number | null = null
   let pendingWheel = 0
   input.consumeWeaponSlot = () => {
     const slot = pendingSlot
@@ -98,7 +136,8 @@ function setup({
   const explosions = new ExplosionSystem({
     events,
     world: worldObj,
-    getEnemies: () => enemies,
+    // The blast only meets the actors these tests give it.
+    getEnemies: () => enemies as ExplosionTarget[],
     getPlayer: () => player,
   })
   const statuses = new StatusEffectSystem({
@@ -144,7 +183,7 @@ function setup({
     reloadStarted,
     reloadFinished,
     explosionEvents,
-    setSlot: (slot: any) => {
+    setSlot: (slot: number | null) => {
       pendingSlot = slot
     },
     setWheel: (steps: number) => {
@@ -153,7 +192,9 @@ function setup({
   }
 }
 
-function pressFire(ctx: { events?: EventBus; player?: Player; input: any; world?: World; registry?: WeaponRegistry; explosions?: ExplosionSystem; statuses?: StatusEffectSystem; projectiles?: any; system: any; enemies?: never[]; fired?: any[]; switched?: any[]; emptied?: any[]; reloadStarted?: any[]; reloadFinished?: any[]; explosionEvents?: any[]; setSlot?: (slot: any) => void; setWheel?: (steps: any) => void }, dt = 0.016) {
+type Context = ReturnType<typeof setup>
+
+function pressFire(ctx: Context, dt = 0.016) {
   ctx.input.pressed.add(INPUT_ACTIONS.FIRE)
   ctx.input.down.add(INPUT_ACTIONS.FIRE)
   ctx.system.update(dt)
@@ -161,12 +202,12 @@ function pressFire(ctx: { events?: EventBus; player?: Player; input: any; world?
   ctx.input.down.delete(INPUT_ACTIONS.FIRE)
 }
 
-function holdFire(ctx: { events?: EventBus; player?: Player; input: any; world?: World; registry?: WeaponRegistry; explosions?: ExplosionSystem; statuses?: StatusEffectSystem; projectiles?: any; system: any; enemies?: never[]; fired?: any[]; switched?: any[]; emptied?: any[]; reloadStarted?: any[]; reloadFinished?: any[]; explosionEvents?: any[]; setSlot?: (slot: any) => void; setWheel?: (steps: any) => void }, dt: number) {
+function holdFire(ctx: Context, dt: number) {
   ctx.input.down.add(INPUT_ACTIONS.FIRE)
   ctx.system.update(dt)
 }
 
-function releaseFire(ctx: { events?: EventBus; player?: Player; input: any; world?: World; registry?: WeaponRegistry; explosions?: ExplosionSystem; statuses?: StatusEffectSystem; projectiles?: any; system?: any; enemies?: never[]; fired?: any[]; switched?: any[]; emptied?: any[]; reloadStarted?: any[]; reloadFinished?: any[]; explosionEvents?: any[]; setSlot?: (slot: any) => void; setWheel?: (steps: any) => void }) {
+function releaseFire(ctx: Context) {
   ctx.input.down.delete(INPUT_ACTIONS.FIRE)
 }
 
@@ -177,8 +218,11 @@ describe('CombatSystem', () => {
     const input = createStubInput()
 
     expect(() => new CombatSystem()).toThrow(TypeError)
+    // @ts-expect-error invalid dependencies on purpose
     expect(() => new CombatSystem({ input })).toThrow(/player/)
+    // @ts-expect-error invalid dependencies on purpose
     expect(() => new CombatSystem({ player })).toThrow(/input/)
+    // @ts-expect-error invalid dependencies on purpose
     expect(() => new CombatSystem({ player, input })).toThrow(/registry/)
     expect(
       () =>
@@ -186,6 +230,7 @@ describe('CombatSystem', () => {
           player,
           input,
           registry: createWeaponRegistry(),
+          // @ts-expect-error invalid dependencies on purpose
           damageCollider: 'nope',
         }),
     ).toThrow(/damageCollider/)
@@ -195,6 +240,7 @@ describe('CombatSystem', () => {
           player,
           input,
           registry: createWeaponRegistry(),
+          // @ts-expect-error invalid dependencies on purpose
           getMuzzle: 3,
         }),
     ).toThrow(/getMuzzle/)
@@ -217,19 +263,19 @@ describe('CombatSystem', () => {
 
       pressFire(ctx)
       expect(ctx.fired).toHaveLength(1)
-      expect(ctx.player.weaponry.current.mag).toBe(11)
+      expect(ctx.player.weaponry.current!.mag).toBe(11)
       expect(ctx.player.weaponry.fireCd).toBeCloseTo(0.26)
 
       // Cooldown elapsed, trigger still held without a new press.
       ctx.player.weaponry.fireCd = 0
       holdFire(ctx, 0.05)
       expect(ctx.fired).toHaveLength(1)
-      expect(ctx.player.weaponry.current.mag).toBe(11)
+      expect(ctx.player.weaponry.current!.mag).toBe(11)
       releaseFire(ctx)
 
       pressFire(ctx)
       expect(ctx.fired).toHaveLength(2)
-      expect(ctx.player.weaponry.current.mag).toBe(10)
+      expect(ctx.player.weaponry.current!.mag).toBe(10)
     })
 
     it('fires an automatic weapon while the trigger is held, gated by cooldown', () => {
@@ -244,7 +290,7 @@ describe('CombatSystem', () => {
 
       holdFire(ctx, 0.05)
       expect(ctx.fired).toHaveLength(2)
-      expect(ctx.player.weaponry.current.mag).toBe(30)
+      expect(ctx.player.weaponry.current!.mag).toBe(30)
       releaseFire(ctx)
 
       ctx.system.update(0.2)
@@ -270,7 +316,7 @@ describe('CombatSystem', () => {
       pressFire(ctx)
 
       expect(ctx.fired).toHaveLength(0)
-      expect(ctx.player.weaponry.current.mag).toBe(12)
+      expect(ctx.player.weaponry.current!.mag).toBe(12)
     })
 
     it('does nothing without an equipped weapon', () => {
@@ -292,7 +338,7 @@ describe('CombatSystem', () => {
   describe('ammunition and reload', () => {
     it('starts a reload when firing with an empty magazine and ammo in reserve', () => {
       const ctx = setup({ weapons: ['pistol'] })
-      const pistol = ctx.player.weaponry.current
+      const pistol = ctx.player.weaponry.current!
       pistol.mag = 0
 
       pressFire(ctx)
@@ -309,7 +355,7 @@ describe('CombatSystem', () => {
 
     it('completes the reload when the timer elapses', () => {
       const ctx = setup({ weapons: ['pistol'] })
-      const pistol = ctx.player.weaponry.current
+      const pistol = ctx.player.weaponry.current!
       pistol.mag = 0
       pressFire(ctx)
 
@@ -328,7 +374,7 @@ describe('CombatSystem', () => {
 
     it('reloads on the reload action with the fast reload mod', () => {
       const ctx = setup({ weapons: ['pistol'], mods: ['fastreload'] })
-      const pistol = ctx.player.weaponry.current
+      const pistol = ctx.player.weaponry.current!
       pistol.mag = 4
 
       ctx.input.pressed.add(INPUT_ACTIONS.RELOAD)
@@ -354,7 +400,7 @@ describe('CombatSystem', () => {
 
     it('reports an empty reload when no reserve ammunition remains', () => {
       const ctx = setup({ weapons: ['pistol'] })
-      const pistol = ctx.player.weaponry.current
+      const pistol = ctx.player.weaponry.current!
       pistol.mag = 4
       pistol.ammo = 0
 
@@ -370,7 +416,7 @@ describe('CombatSystem', () => {
 
     it('clicks empty and switches to a weapon that still has ammunition', () => {
       const ctx = setup({ weapons: ['pistol', 'smg'] })
-      const [pistol] = ctx.player.weaponry.weapons
+      const [pistol] = ctx.player.weaponry.weapons as WeaponRuntime[]
       pistol.mag = 0
       pistol.ammo = 0
 
@@ -383,7 +429,7 @@ describe('CombatSystem', () => {
         LEGACY_COMBAT_TUNING.emptyClickCooldown,
       )
       expect(ctx.player.weaponry.curW).toBe(1)
-      expect(ctx.player.weaponry.current.id).toBe('smg')
+      expect(ctx.player.weaponry.current!.id).toBe('smg')
       expect(ctx.switched).toHaveLength(1)
       expect(ctx.switched[0]).toMatchObject({
         weaponId: 'smg',
@@ -395,7 +441,7 @@ describe('CombatSystem', () => {
 
     it('stays on the empty weapon when no other weapon has ammunition', () => {
       const ctx = setup({ weapons: ['pistol', ['smg', { ammoFactor: 0 }]] })
-      const [pistol, smg] = ctx.player.weaponry.weapons
+      const [pistol, smg] = ctx.player.weaponry.weapons as WeaponRuntime[]
       pistol.mag = 0
       pistol.ammo = 0
       smg.mag = 0
@@ -417,7 +463,7 @@ describe('CombatSystem', () => {
       ctx.system.update(0.016)
 
       expect(ctx.player.weaponry.curW).toBe(1)
-      expect(ctx.player.weaponry.current.id).toBe('smg')
+      expect(ctx.player.weaponry.current!.id).toBe('smg')
       expect(ctx.switched).toEqual([
         { player: ctx.player, weaponId: 'smg', index: 1, silent: false },
       ])
@@ -434,15 +480,15 @@ describe('CombatSystem', () => {
 
       ctx.setWheel(1)
       ctx.system.update(0.016)
-      expect(ctx.player.weaponry.current.id).toBe('smg')
+      expect(ctx.player.weaponry.current!.id).toBe('smg')
 
       ctx.setWheel(1)
       ctx.system.update(0.016)
-      expect(ctx.player.weaponry.current.id).toBe('pistol')
+      expect(ctx.player.weaponry.current!.id).toBe('pistol')
 
       ctx.setWheel(-1)
       ctx.system.update(0.016)
-      expect(ctx.player.weaponry.current.id).toBe('smg')
+      expect(ctx.player.weaponry.current!.id).toBe('smg')
       expect(ctx.switched).toHaveLength(3)
     })
 
@@ -490,8 +536,9 @@ describe('CombatSystem', () => {
   describe('hitscan', () => {
     it('routes the hit through Actor.isAttacked with a structured damage source', () => {
       const enemy = createEnemy({ position: { x: 0, y: 0, z: 5 } })
-      const hits: any[] = []
-      enemy.events.on(ACTOR_EVENTS.HIT, (payload: any) => hits.push(payload))
+      const hits: ActorHitEvent[] = []
+      const bus = enemy.events as EventBus
+      bus.on(ACTOR_EVENTS.HIT, (payload: ActorHitEvent) => hits.push(payload))
       const ctx = setup({ weapons: ['pistol'], enemies: [enemy] })
 
       pressFire(ctx)
@@ -533,14 +580,17 @@ describe('CombatSystem', () => {
         position: { x: 0, y: 0, z: 5 },
         maxHp: 20,
       })
-      const kills: any[] = []
-      enemy.events.on(ACTOR_EVENTS.KILLED, (payload: any) => kills.push(payload))
+      const kills: ActorKilledEvent[] = []
+      const bus = enemy.events as EventBus
+      bus.on(ACTOR_EVENTS.KILLED, (payload: ActorKilledEvent) =>
+        kills.push(payload),
+      )
       const ctx = setup({ weapons: ['pistol'], enemies: [enemy] })
 
       pressFire(ctx)
 
       expect(kills).toHaveLength(1)
-      expect(kills[0].source.weaponId).toBe('pistol')
+      expect((kills[0].source as DamageSource).weaponId).toBe('pistol')
       expect(enemy.alive).toBe(false)
       expect(ctx.fired[0].killed).toBe(true)
       expect(ctx.fired[0].hit).toBe(true)
@@ -710,7 +760,7 @@ describe('CombatSystem', () => {
       const ctx = setup({
         weapons: ['pistol'],
         view: PLAYER_VIEWS.THIRD_PERSON,
-        getMuzzle: (_player: any, out: { x: number; y: number; z: number }) => {
+        getMuzzle: (_player: Player, out: Vec3) => {
           out.x = 1
           out.y = 2
           out.z = 3
@@ -819,7 +869,7 @@ describe('CombatSystem', () => {
       expect(far.hp).toBe(100)
       expect(ctx.fired[0].hit).toBe(true)
       expect(ctx.player.weaponry.swingT).toBe(ctx.player.weaponry.swingDur)
-      expect(ctx.player.weaponry.current.mag).toBe(Infinity)
+      expect(ctx.player.weaponry.current!.mag).toBe(Infinity)
       expect(ctx.fired[0].fx.beams).toHaveLength(1)
       expect(ctx.fired[0].fx.beams[0]).toMatchObject({
         color: 0xfff2c0,
@@ -953,7 +1003,7 @@ describe('CombatSystem', () => {
       expect(ctx.emptied).toEqual([
         { player: ctx.player, weaponId: 'tesla', outOfAmmo: false },
       ])
-      expect(ctx.player.weaponry.current.mag).toBe(19)
+      expect(ctx.player.weaponry.current!.mag).toBe(19)
       expect(behind.hp).toBe(100)
     })
   })

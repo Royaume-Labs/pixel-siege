@@ -10,18 +10,54 @@
  * values of each family.
  *
  * Usage:
- *   node tools/weapons/export-weapon-glb.mjs \
+ *   node tools/weapons/export-weapon-glb.ts \
  *     --source public/assets/models/weapons/sources/assault-rifle.bbmodel \
  *     --materials tools/weapons/materials/assault-rifle.materials.json \
  *     --output public/assets/models/weapons/assault-rifle.glb
  */
 
 import { readFileSync, writeFileSync } from 'node:fs'
+import type {
+  Accessor,
+  BbCube,
+  BbKeyframe,
+  BufferView,
+  FaceDirection,
+  GltfAnimation,
+  GltfMesh,
+  GltfNode,
+  Quat,
+  Vec2,
+  Vec3,
+} from '../character/glb-common.ts'
+import type { MaterialRules, WeaponModel } from './export-weapon-rigged-glb.ts'
+
+/** Outliner entry of a standalone weapon source: it carries the group data. */
+type Entry =
+  | string
+  | {
+      uuid: string
+      name?: string
+      origin?: Vec3
+      rotation?: Vec3
+      children?: Entry[]
+    }
+type ObjectEntry = Exclude<Entry, string>
+
+interface Primitive {
+  family: string
+  positions: number[]
+  normals: number[]
+  uvs: number[]
+  indices: number[]
+}
+
+type OutputNode = GltfNode & { children: number[] }
 
 const DEG = Math.PI / 180
 
 /** Face order and outward normal of every Blockbench cube face. */
-const FACES = [
+const FACES: { id: FaceDirection; normal: Vec3 }[] = [
   { id: 'north', normal: [0, 0, -1] },
   { id: 'east', normal: [1, 0, 0] },
   { id: 'south', normal: [0, 0, 1] },
@@ -36,7 +72,11 @@ const FACES = [
  * The UV convention is the Blockbench one: u grows along the face width, v
  * grows downwards, exactly like the pixel grid of the atlas.
  */
-function faceCorners(face, [x0, y0, z0], [x1, y1, z1]) {
+function faceCorners(
+  face: FaceDirection,
+  [x0, y0, z0]: Vec3,
+  [x1, y1, z1]: Vec3,
+): Vec3[] {
   switch (face) {
     case 'north':
       return [
@@ -91,20 +131,20 @@ function faceCorners(face, [x0, y0, z0], [x1, y1, z1]) {
  * Blockbench rect stores the same top-left origin as glTF: u grows to the
  * right, v grows downwards.
  */
-function uvCorners([u0, v0, u1, v1]) {
+function uvCorners([u0, v0, u1, v1]: number[]): Vec2[] {
   return [
-    [u0, v0],
-    [u1, v0],
-    [u1, v1],
-    [u0, v1],
+    [u0!, v0!],
+    [u1!, v0!],
+    [u1!, v1!],
+    [u0!, v1!],
   ]
 }
 
-function cross(a, b) {
+function cross(a: number[], b: number[]) {
   return [
-    a[1] * b[2] - a[2] * b[1],
-    a[2] * b[0] - a[0] * b[2],
-    a[0] * b[1] - a[1] * b[0],
+    a[1]! * b[2]! - a[2]! * b[1]!,
+    a[2]! * b[0]! - a[0]! * b[2]!,
+    a[0]! * b[1]! - a[1]! * b[0]!,
   ]
 }
 
@@ -112,23 +152,23 @@ function cross(a, b) {
  * Same contract as the character exporter: corners are CCW seen from outside
  * the cube, so `TL, BL, BR` cross product points along the face normal.
  */
-function windingDot(corners, normal) {
+function windingDot(corners: Vec3[], normal: Vec3) {
   const a = [
-    corners[3][0] - corners[0][0],
-    corners[3][1] - corners[0][1],
-    corners[3][2] - corners[0][2],
+    corners[3]![0] - corners[0]![0],
+    corners[3]![1] - corners[0]![1],
+    corners[3]![2] - corners[0]![2],
   ]
   const b = [
-    corners[2][0] - corners[0][0],
-    corners[2][1] - corners[0][1],
-    corners[2][2] - corners[0][2],
+    corners[2]![0] - corners[0]![0],
+    corners[2]![1] - corners[0]![1],
+    corners[2]![2] - corners[0]![2],
   ]
   const c = cross(a, b)
-  return c[0] * normal[0] + c[1] * normal[1] + c[2] * normal[2]
+  return c[0]! * normal[0] + c[1]! * normal[1] + c[2]! * normal[2]
 }
 
 /** Euler degrees in Blockbench bone order (ZYX) to a glTF quaternion [x, y, z, w]. */
-function eulerDegToQuat([rx, ry, rz]) {
+function eulerDegToQuat([rx, ry, rz]: Vec3): Quat {
   const cx = Math.cos(rx * DEG * 0.5)
   const sx = Math.sin(rx * DEG * 0.5)
   const cy = Math.cos(ry * DEG * 0.5)
@@ -143,15 +183,15 @@ function eulerDegToQuat([rx, ry, rz]) {
   return [x, y, z, w]
 }
 
-function round(value, digits = 5) {
+function round(value: number, digits = 5) {
   const f = 10 ** digits
   return Math.round(value * f) / f
 }
 
-function parseArgs(argv) {
-  const args = {}
+function parseArgs(argv: string[]) {
+  const args: Record<string, string | undefined> = {}
   for (let i = 0; i < argv.length; i += 1) {
-    const key = argv[i]
+    const key = argv[i]!
     if (!key.startsWith('--')) continue
     args[key.slice(2)] = argv[i + 1]
     i += 1
@@ -159,7 +199,7 @@ function parseArgs(argv) {
   return args
 }
 
-function materialFor(rules, cubeName) {
+function materialFor(rules: MaterialRules, cubeName: string) {
   for (const rule of rules.rules) {
     if (rule.cubes && rule.cubes.includes(cubeName)) return rule.material
     if (rule.match && new RegExp(rule.match).test(cubeName))
@@ -169,7 +209,7 @@ function materialFor(rules, cubeName) {
 }
 
 /** Read the atlas PNG embedded in the bbmodel texture (or an external file). */
-function readAtlas(bbmodel, atlasPath) {
+function readAtlas(bbmodel: WeaponModel, atlasPath?: string) {
   if (atlasPath) {
     const file = readFileSync(atlasPath)
     return { bytes: file, name: bbmodel.textures[0]?.name ?? bbmodel.name }
@@ -186,9 +226,19 @@ function readAtlas(bbmodel, atlasPath) {
   }
 }
 
-function exportWeaponGlb({ source, materials, atlas, output }) {
-  const bbmodel = JSON.parse(readFileSync(source, 'utf8'))
-  const rules = JSON.parse(readFileSync(materials, 'utf8'))
+function exportWeaponGlb({
+  source,
+  materials,
+  atlas,
+  output,
+}: {
+  source: string
+  materials: string
+  atlas?: string
+  output: string
+}) {
+  const bbmodel = JSON.parse(readFileSync(source, 'utf8')) as WeaponModel
+  const rules = JSON.parse(readFileSync(materials, 'utf8')) as MaterialRules
   const { bytes: atlasBytes, name: atlasName } = readAtlas(bbmodel, atlas)
   const width = bbmodel.resolution?.width ?? 128
   const height = bbmodel.resolution?.height ?? 128
@@ -196,15 +246,18 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
   const cubesByUuid = new Map(bbmodel.elements.map((cube) => [cube.uuid, cube]))
 
   /** Nodes are emitted depth-first so children always follow their parent. */
-  const nodes = []
-  const nodeIndexByGroup = new Map()
-  const groupOriginByUuid = new Map()
-  const groupNameByUuid = new Map()
+  const nodes: OutputNode[] = []
+  const nodeIndexByGroup = new Map<string, number>()
+  const groupOriginByUuid = new Map<string, Vec3>()
+  const groupNameByUuid = new Map<string, string>()
+  const outliner = (bbmodel.outliner ?? []) as Entry[]
 
   const RIG_ROOT = 'character-base-rig'
-  const rigUuids = new Set()
+  const rigUuids = new Set<string>()
   const rigRootUuid = (() => {
-    const rig = (bbmodel.outliner ?? []).find((n) => n.name === RIG_ROOT)
+    const rig = outliner.find(
+      (n): n is ObjectEntry => typeof n === 'object' && n.name === RIG_ROOT,
+    )
     return rig ? rig.uuid : null
   })()
   for (const group of bbmodel.groups ?? []) {
@@ -213,7 +266,7 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
   }
   {
     let inRig = false
-    const collect = (node, flag) => {
+    const collect = (node: Entry, flag: boolean) => {
       if (typeof node !== 'object') return
       if (node.name === RIG_ROOT) {
         rigUuids.add(node.uuid)
@@ -222,11 +275,15 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
       if (flag) rigUuids.add(node.uuid)
       for (const child of node.children ?? []) collect(child, flag)
     }
-    for (const node of bbmodel.outliner ?? []) collect(node, inRig)
+    for (const node of outliner) collect(node, inRig)
   }
-  const isRigGroup = (uuid) => rigUuids.has(uuid)
+  const isRigGroup = (uuid: string) => rigUuids.has(uuid)
 
-  const meshes = [] // { primitives }, filled per group node
+  const meshes: {
+    groupName: string
+    groupUuid: string
+    primitives: Primitive[]
+  }[] = [] // { primitives }, filled per group node
 
   /**
    * Collects the mesh primitives of the cubes that belong to one group.
@@ -235,22 +292,26 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
    * the node pivot: vertices are emitted relative to that pivot, otherwise the
    * node translation would offset them a second time at load.
    */
-  function buildMesh(groupName, groupUuid, cubeUuids) {
+  function buildMesh(
+    groupName: string,
+    groupUuid: string,
+    cubeUuids: string[],
+  ) {
     const origin = groupOriginByUuid.get(groupUuid) ?? [0, 0, 0]
-    const byMaterial = new Map()
+    const byMaterial = new Map<string, BbCube[]>()
     for (const uuid of cubeUuids) {
       const cube = cubesByUuid.get(uuid)
       if (!cube) continue
       const family = materialFor(rules, cube.name)
       if (!byMaterial.has(family)) byMaterial.set(family, [])
-      byMaterial.get(family).push(cube)
+      byMaterial.get(family)!.push(cube)
     }
-    const primitives = []
+    const primitives: Primitive[] = []
     for (const [family, cubes] of byMaterial) {
-      const positions = []
-      const normals = []
-      const uvs = []
-      const indices = []
+      const positions: number[] = []
+      const normals: number[] = []
+      const uvs: number[] = []
+      const indices: number[] = []
       for (const cube of cubes) {
         for (const face of FACES) {
           const data = cube.faces?.[face.id]
@@ -262,12 +323,15 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
           const base = positions.length / 3
           for (let i = 0; i < 4; i += 1) {
             positions.push(
-              corners[i][0] - origin[0],
-              corners[i][1] - origin[1],
-              corners[i][2] - origin[2],
+              corners[i]![0] - origin[0],
+              corners[i]![1] - origin[1],
+              corners[i]![2] - origin[2],
             )
             normals.push(...face.normal)
-            uvs.push(round(uvc[i][0] / width, 6), round(uvc[i][1] / height, 6))
+            uvs.push(
+              round(uvc[i]![0] / width, 6),
+              round(uvc[i]![1] / height, 6),
+            )
           }
           // CCW order seen from outside: TL, BL, BR, TR.
           indices.push(base, base + 3, base + 2, base, base + 2, base + 1)
@@ -279,10 +343,10 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
     return { groupName, groupUuid, primitives }
   }
 
-  function emitGroup(node, parentOrigin) {
+  function emitGroup(node: ObjectEntry, parentOrigin: Vec3): number {
     const index = nodes.length
     nodeIndexByGroup.set(node.uuid, index)
-    const origin = node.origin ?? [0, 0, 0]
+    const origin: Vec3 = node.origin ?? [0, 0, 0]
     const translation = [
       round(origin[0] - parentOrigin[0]),
       round(origin[1] - parentOrigin[1]),
@@ -291,7 +355,7 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
     if (node.name === RIG_ROOT) {
       // Proxy skeleton of the character rig: emitted with raw bone names so the
       // clips bind onto the character bones by name.
-      const wrapper = {
+      const wrapper: OutputNode = {
         name: `${slug}_rig`,
         translation: [0, 0, 0],
         children: [],
@@ -301,18 +365,18 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
       nodeIndexByGroup.set(node.uuid, index)
       for (const child of node.children ?? []) {
         if (typeof child === 'object')
-          wrapper.children.push(emitGroup(child, [0, 0, 0], true))
+          wrapper.children.push(emitGroup(child, [0, 0, 0]))
       }
       return index
     }
-    const entry = { name: node.name, translation, children: [] }
+    const entry: OutputNode = { name: node.name!, translation, children: [] }
     if (node.rotation && node.rotation.some((v) => v !== 0)) {
       entry.rotation = eulerDegToQuat(node.rotation)
     }
     nodes.push(entry)
 
-    const cubeUuids = []
-    const childGroups = []
+    const cubeUuids: string[] = []
+    const childGroups: ObjectEntry[] = []
     for (const child of node.children ?? []) {
       if (typeof child === 'string') {
         if (cubesByUuid.has(child)) cubeUuids.push(child)
@@ -324,7 +388,7 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
         childGroups.push(child)
       }
     }
-    const mesh = buildMesh(node.name, node.uuid, cubeUuids)
+    const mesh = buildMesh(node.name!, node.uuid, cubeUuids)
     if (mesh.primitives.length > 0) {
       entry.mesh = meshes.length
       meshes.push(mesh)
@@ -337,18 +401,19 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
   }
 
   const slug = bbmodel.name ?? 'weapon'
-  const rootNodes = (bbmodel.outliner ?? []).map((node) =>
-    emitGroup(node, [0, 0, 0]),
+  const rootNodes = outliner.map((node) =>
+    emitGroup(node as ObjectEntry, [0, 0, 0]),
   )
 
   // Node names: root keeps the weapon slug, groups are prefixed for stable
   // lookups (`<slug>_<group>`). Proxy rig bones keep their raw bone names.
   for (const [groupUuid, nodeIndex] of nodeIndexByGroup) {
     const groupName = groupNameByUuid.get(groupUuid)
-    if (groupUuid === rigRootUuid) nodes[nodeIndex].name = `${slug}_rig`
-    else if (isRigGroup(groupUuid)) nodes[nodeIndex].name = groupName
+    if (groupUuid === rigRootUuid) nodes[nodeIndex]!.name = `${slug}_rig`
+    else if (isRigGroup(groupUuid)) nodes[nodeIndex]!.name = groupName!
     else
-      nodes[nodeIndex].name = groupName === slug ? slug : `${slug}_${groupName}`
+      nodes[nodeIndex]!.name =
+        groupName === slug ? slug : `${slug}_${groupName}`
   }
 
   // -------------------------------------------------------------------------
@@ -379,10 +444,10 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
   // binary buffers
   // -------------------------------------------------------------------------
 
-  const chunks = [] // Buffer chunks appended in order
+  const chunks: Uint8Array[] = [] // Buffer chunks appended in order
   let byteLength = 0
-  const bufferViews = []
-  const accessors = []
+  const bufferViews: BufferView[] = []
+  const accessors: Accessor[] = []
 
   function align4() {
     const pad = (4 - (byteLength % 4)) % 4
@@ -392,9 +457,9 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
     }
   }
 
-  function pushView(buffer, target) {
+  function pushView(buffer: Buffer, target?: number) {
     align4()
-    const view = {
+    const view: BufferView = {
       buffer: 0,
       byteOffset: byteLength,
       byteLength: buffer.length,
@@ -406,11 +471,16 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
     return bufferViews.length - 1
   }
 
-  function addAccessor(array, type, componentType, target) {
+  function addAccessor(
+    array: Float32Array | Uint16Array | Uint32Array,
+    type: 'SCALAR' | 'VEC2' | 'VEC3' | 'VEC4',
+    componentType: number,
+    target?: number,
+  ) {
     const buffer = Buffer.from(array.buffer, array.byteOffset, array.byteLength)
     const view = pushView(buffer, target)
     const count = array.length / { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[type]
-    const accessor = {
+    const accessor: Accessor = {
       bufferView: view,
       componentType,
       count,
@@ -421,8 +491,8 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
       const max = [-Infinity, -Infinity, -Infinity]
       for (let i = 0; i < array.length; i += 3) {
         for (let a = 0; a < 3; a += 1) {
-          min[a] = Math.min(min[a], array[i + a])
-          max[a] = Math.max(max[a], array[i + a])
+          min[a] = Math.min(min[a]!, array[i + a]!)
+          max[a] = Math.max(max[a]!, array[i + a]!)
         }
       }
       accessor.min = min
@@ -432,9 +502,9 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
     return accessors.length - 1
   }
 
-  const gltfMeshes = []
+  const gltfMeshes: (GltfMesh & { primitives: { mode: number }[] })[] = []
   for (const mesh of meshes) {
-    const primitives = []
+    const primitives: (GltfMesh['primitives'][number] & { mode: number })[] = []
     for (const primitive of mesh.primitives) {
       const positionAccessor = addAccessor(
         new Float32Array(primitive.positions),
@@ -482,32 +552,32 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
   // animations
   // -------------------------------------------------------------------------
 
-  const animations = []
+  const animations: GltfAnimation[] = []
   for (const animation of bbmodel.animations ?? []) {
-    const samplers = []
-    const channels = []
+    const samplers: GltfAnimation['samplers'] = []
+    const channels: GltfAnimation['channels'] = []
     for (const [groupUuid, animator] of Object.entries(
       animation.animators ?? {},
     )) {
       const nodeIndex = nodeIndexByGroup.get(groupUuid)
       if (nodeIndex === undefined) continue
-      const byChannel = new Map()
+      const byChannel = new Map<string, BbKeyframe[]>()
       for (const keyframe of animator.keyframes ?? []) {
         if (!byChannel.has(keyframe.channel))
           byChannel.set(keyframe.channel, [])
-        byChannel.get(keyframe.channel).push(keyframe)
+        byChannel.get(keyframe.channel)!.push(keyframe)
       }
       for (const [channel, keyframes] of byChannel) {
         keyframes.sort((a, b) => a.time - b.time)
         const times = new Float32Array(keyframes.map((k) => k.time))
         const base = nodes[nodeIndex]?.translation ?? [0, 0, 0]
-        let values
-        let path
+        let values: Float32Array
+        let path: string
         if (channel === 'rotation') {
           path = 'rotation'
           values = new Float32Array(keyframes.length * 4)
           keyframes.forEach((k, i) => {
-            const p = k.data_points[0]
+            const p = k.data_points![0]!
             const quat = eulerDegToQuat([Number(p.x), Number(p.y), Number(p.z)])
             values.set(quat, i * 4)
           })
@@ -515,10 +585,10 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
           path = 'translation'
           values = new Float32Array(keyframes.length * 3)
           keyframes.forEach((k, i) => {
-            const p = k.data_points[0]
-            values[i * 3] = base[0] + Number(p.x)
-            values[i * 3 + 1] = base[1] + Number(p.y)
-            values[i * 3 + 2] = base[2] + Number(p.z)
+            const p = k.data_points![0]!
+            values[i * 3] = base[0]! + Number(p.x)
+            values[i * 3 + 1] = base[1]! + Number(p.y)
+            values[i * 3 + 2] = base[2]! + Number(p.z)
           })
         } else {
           continue
@@ -612,7 +682,7 @@ function exportWeaponGlb({ source, materials, atlas, output }) {
 const args = parseArgs(process.argv.slice(2))
 if (!args.source || !args.materials || !args.output) {
   console.error(
-    'Usage: node tools/weapons/export-weapon-glb.mjs --source <file.bbmodel> --materials <file.materials.json> --output <file.glb> [--atlas <file.png>]',
+    'Usage: node tools/weapons/export-weapon-glb.ts --source <file.bbmodel> --materials <file.materials.json> --output <file.glb> [--atlas <file.png>]',
   )
   process.exit(1)
 }

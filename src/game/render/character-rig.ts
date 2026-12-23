@@ -59,6 +59,19 @@ export const CHARACTER_REQUIRED_BONES = Object.freeze([
   'foot_right',
 ])
 
+/** Model instance a character rig wraps. */
+export interface RigInstance {
+  object: THREE.Object3D
+  animations?: THREE.AnimationClip[]
+  dispose(): void
+}
+
+type RigNode = THREE.Object3D & {
+  isMesh?: boolean
+  isSkinnedMesh?: boolean
+  isBone?: boolean
+}
+
 /**
  * Runtime wrapper around one instantiated character model.
  *
@@ -69,21 +82,19 @@ export const CHARACTER_REQUIRED_BONES = Object.freeze([
  * cached asset and are released by the `AssetManager`.
  */
 export class CharacterRig {
-  declare mixer: any
-  declare disposed: any
-  declare root: Object3D<Object3DEventMap>
-  declare activeAction: any
-  declare clips: any
-  declare bones: any
-  declare rest: any
-  declare regions: any
-  declare instance: {
-    dispose: any; object: THREE.Object3D; animations?: object[] 
-}
-  /**
-   * @param {{ object: THREE.Object3D, animations?: object[] }} instance
-   */
-  constructor(instance: { object: THREE.Object3D; animations?: object[] }) {
+  declare mixer: THREE.AnimationMixer
+  declare disposed: boolean
+  declare root: THREE.Object3D
+  declare activeAction: THREE.AnimationAction | null
+  declare clips: Map<string, THREE.AnimationClip>
+  declare bones: Map<string, THREE.Bone>
+  declare rest: Map<
+    string,
+    { position: THREE.Vector3; quaternion: THREE.Quaternion }
+  >
+  declare regions: Map<string, THREE.Mesh[]>
+  declare instance: RigInstance
+  constructor(instance: RigInstance) {
     if (!instance || !instance.object?.isObject3D) {
       throw new TypeError('CharacterRig requires a model instance')
     }
@@ -98,19 +109,19 @@ export class CharacterRig {
       this.regions.set(region, [])
     }
 
-    this.root.traverse((node: { isMesh: any; isSkinnedMesh: any; name: string; isBone: any; position: { clone: () => any }; quaternion: { clone: () => any } }) => {
+    this.root.traverse((node: RigNode) => {
       if (node.isMesh || node.isSkinnedMesh) {
         for (const [region, baseName] of Object.entries(
           CHARACTER_REGION_MESHES,
         )) {
           if (node.name === baseName || node.name.startsWith(`${baseName}_`)) {
-            this.regions.get(region).push(node)
+            this.regions.get(region)!.push(node as THREE.Mesh)
             break
           }
         }
       }
       if (node.isBone) {
-        this.bones.set(node.name, node)
+        this.bones.set(node.name, node as THREE.Bone)
         this.rest.set(node.name, {
           position: node.position.clone(),
           quaternion: node.quaternion.clone(),
@@ -139,8 +150,7 @@ export class CharacterRig {
   /**
    * Look up a bone by name.
    *
-   * @param {string} name
-   * @returns {THREE.Bone | null}
+   * @param name
    */
   getBone(name: string): THREE.Bone | null {
     return this.bones.get(name) ?? null
@@ -149,8 +159,7 @@ export class CharacterRig {
   /**
    * Meshes of one region.
    *
-   * @param {string} region One of `CHARACTER_REGIONS`.
-   * @returns {THREE.Mesh[]}
+   * @param region One of `CHARACTER_REGIONS`.
    */
   getRegionMeshes(region: string): THREE.Mesh[] {
     const meshes = this.regions.get(region)
@@ -163,8 +172,8 @@ export class CharacterRig {
   /**
    * Show or hide one region mesh group (for example the head in FPS).
    *
-   * @param {string} region One of `CHARACTER_REGIONS`.
-   * @param {boolean} visible
+   * @param region One of `CHARACTER_REGIONS`.
+   * @param visible
    */
   setRegionVisible(region: string, visible: boolean) {
     for (const mesh of this.getRegionMeshes(region)) {
@@ -175,8 +184,7 @@ export class CharacterRig {
   /**
    * Whether every mesh of a region is visible.
    *
-   * @param {string} region One of `CHARACTER_REGIONS`.
-   * @returns {boolean}
+   * @param region One of `CHARACTER_REGIONS`.
    */
   isRegionVisible(region: string): boolean {
     const meshes = this.getRegionMeshes(region)
@@ -193,7 +201,7 @@ export class CharacterRig {
    */
   resetPose() {
     for (const [name, bone] of this.bones) {
-      const rest = this.rest.get(name)
+      const rest = this.rest.get(name)!
       bone.position.copy(rest.position)
       bone.quaternion.copy(rest.quaternion)
     }
@@ -204,10 +212,10 @@ export class CharacterRig {
    * radians). The exported bones all carry an identity rest rotation, so the
    * local axes match the model axes: +X right, +Y up, forward is -Z.
    *
-   * @param {string} name
-   * @param {number} x Rotation around the X axis (limb pitch).
-   * @param {number} [y]
-   * @param {number} [z]
+   * @param name
+   * @param x Rotation around the X axis (limb pitch).
+   * @param [y]
+   * @param [z]
    */
   setBoneRotation(name: string, x: number, y: number = 0, z: number = 0) {
     const bone = this.bones.get(name)
@@ -220,17 +228,17 @@ export class CharacterRig {
   /**
    * Translate a bone from its rest position.
    *
-   * @param {string} name
-   * @param {number} x
-   * @param {number} y
-   * @param {number} z
+   * @param name
+   * @param x
+   * @param y
+   * @param z
    */
   setBoneOffset(name: string, x: number, y: number, z: number) {
     const bone = this.bones.get(name)
     if (!bone) {
       throw new Error(`Unknown character bone: "${name}"`)
     }
-    const rest = this.rest.get(name)
+    const rest = this.rest.get(name)!
     bone.position.set(
       rest.position.x + x,
       rest.position.y + y,
@@ -241,8 +249,7 @@ export class CharacterRig {
   /**
    * Whether the rig exports a clip with that name.
    *
-   * @param {string} name
-   * @returns {boolean}
+   * @param name
    */
   hasClip(name: string): boolean {
     return this.clips.has(name)
@@ -252,8 +259,7 @@ export class CharacterRig {
    * Duration of an exported clip in seconds, or 0 when the rig has no such
    * clip.
    *
-   * @param {string} name
-   * @returns {number}
+   * @param name
    */
   getClipDuration(name: string): number {
     return this.clips.get(name)?.duration ?? 0
@@ -266,20 +272,25 @@ export class CharacterRig {
    * restarting it, so a state machine can call this every frame. A positive
    * `fade` cross-fades from the previous clip over that many seconds.
    *
-   * @param {string} name Clip name (for example `pose_hand_rest` or `anim-run-forward`).
-   * @param {object} [options]
-   * @param {boolean} [options.loop]
-   * @param {number} [options.fade]
-   * @param {boolean} [options.restart]
-   * @returns {THREE.AnimationAction}
+   * @param name Clip name (for example `pose_hand_rest` or `anim-run-forward`).
+   * @param [options.loop]
+   * @param [options.fade]
+   * @param [options.restart]
    */
-  playClip(name: string, { loop = false, fade = 0, restart = false }: { loop?: boolean; fade?: number; restart?: boolean } = {}): THREE.AnimationAction {
+  playClip(
+    name: string,
+    {
+      loop = false,
+      fade = 0,
+      restart = false,
+    }: { loop?: boolean; fade?: number; restart?: boolean } = {},
+  ): THREE.AnimationAction {
     const clip = this.clips.get(name)
     if (!clip) {
       throw new Error(`Unknown character clip: "${name}"`)
     }
     if (this.activeAction?.getClip() === clip && !restart) {
-      return this.activeAction
+      return this.activeAction!
     }
     const previous = this.activeAction
     const action = this.mixer.clipAction(clip)
@@ -309,7 +320,7 @@ export class CharacterRig {
   /**
    * Advance the active clip.
    *
-   * @param {number} dt
+   * @param dt
    */
   update(dt: number) {
     this.mixer.update(dt)

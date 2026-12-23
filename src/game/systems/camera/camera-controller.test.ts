@@ -12,9 +12,10 @@ import {
 } from '../../render/camera-manager.ts'
 import { Player } from '../../entities/player/player.ts'
 import { CAMERA, CameraController } from './camera-controller.ts'
+import type { CameraControllerOptions } from './camera-controller.ts'
 import { CAMERA_COLLISION } from './camera-collision.ts'
 
-function createController(options = {}) {
+function createController(options: CameraControllerOptions = {}) {
   const events = new EventBus()
   const player = new Player({ id: 1, events })
   const cameraManager = new CameraManager()
@@ -65,7 +66,7 @@ describe('CameraController', () => {
     player.pitch = -0.2
     player.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
 
-    const pose = controller.update(0.016)
+    const pose = controller.update(0.016)!
 
     const camera = cameraManager.camera
     expect(camera.position.x).toBeCloseTo(1)
@@ -106,7 +107,7 @@ describe('CameraController', () => {
     player.yaw = 0
     player.pitch = 0
 
-    const pose = controller.update(0.016)
+    const pose = controller.update(0.016)!
 
     const camera = cameraManager.camera
     expect(camera.position.x).toBeCloseTo(1 + CAMERA_COLLISION.shoulderOffset)
@@ -130,7 +131,7 @@ describe('CameraController', () => {
     player.yaw = Math.PI / 2
     player.pitch = 0.15
 
-    const pose = controller.update(0.016)
+    const pose = controller.update(0.016)!
 
     const cp = Math.cos(player.pitch)
     const sp = Math.sin(player.pitch)
@@ -164,7 +165,11 @@ describe('CameraController', () => {
   })
 
   it('pulls the third-person camera in front of a wall and clamps its height', () => {
-    const rayWorld = vi.fn(() => ({ t: 2, col: null, ground: false }))
+    const rayWorld = vi.fn((..._args: unknown[]) => ({
+      t: 2,
+      col: null,
+      ground: false,
+    }))
     const { player, cameraManager, controller } = createController({
       world: { rayWorld },
     })
@@ -192,7 +197,11 @@ describe('CameraController', () => {
     expect(controller.pose.position.z).toBeCloseTo(2 - CAMERA_COLLISION.margin)
     expect(controller.collision.hit).toBe(true)
 
-    const closeRay = vi.fn(() => ({ t: 0.2, col: null, ground: false }))
+    const closeRay = vi.fn((..._args: unknown[]) => ({
+      t: 0.2,
+      col: null,
+      ground: false,
+    }))
     const second = createController({ world: { rayWorld: closeRay } })
     second.player.yaw = 0
     second.controller.update(0.016)
@@ -215,8 +224,10 @@ describe('CameraController', () => {
     player.position.z = 2
     player.yaw = 0
     const before = { ...player.position }
-    const views: any[] = []
-    events.on('player-view-changed', ({ view }) => views.push(view))
+    const views: string[] = []
+    events.on('player-view-changed', ({ view }: { view: string }) => {
+      views.push(view)
+    })
 
     controller.update(0.016)
     expect(cameraManager.viewMode).toBe(CAMERA_VIEWS.THIRD_PERSON)
@@ -333,7 +344,7 @@ describe('CameraController', () => {
     const { cameraManager, controller } = createController({
       random: () => 1,
     })
-    controller.player.yaw = 0
+    controller.player!.yaw = 0
     controller.addShake(2)
 
     controller.update(0.1)
@@ -357,7 +368,7 @@ describe('CameraController', () => {
     player.pitch = -0.1
     player.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
 
-    const pose = controller.update(0.016)
+    const pose = controller.update(0.016)!
 
     expect(camera.position.set).toHaveBeenCalledWith(
       pose.position.x,
@@ -389,7 +400,11 @@ describe('CameraController', () => {
     const events = new EventBus()
     const player = new Player({ id: 1, events, yaw: 0 })
     const worldA = {
-      rayWorld: vi.fn(() => ({ t: 2, col: null, ground: false })),
+      rayWorld: vi.fn((..._args: unknown[]) => ({
+        t: 2,
+        col: null,
+        ground: false,
+      })),
     }
     const worldB = { rayWorld: vi.fn(() => null) }
     const controller = new CameraController()
@@ -426,7 +441,7 @@ describe('CameraController', () => {
     const player = new Player({ id: 1, events, yaw: 0 })
     const controller = new CameraController({ player })
 
-    const pose = controller.update(0.016)
+    const pose = controller.update(0.016)!
 
     expect(pose.position.z).toBeCloseTo(CAMERA_COLLISION.maxDistance)
     expect(pose.lookAt.z).toBeCloseTo(-CAMERA.lookAheadDistance)

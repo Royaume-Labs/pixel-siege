@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { EndScreen } from '../screens/end-screen.tsx'
 import { Hud } from '../screens/hud.tsx'
 import { HUD_PLACEHOLDER_SNAPSHOT } from '../screens/hud-placeholder-snapshot.ts'
@@ -38,12 +39,12 @@ const MODS = [
   },
 ]
 
-function pause(multiplayer: boolean | undefined) {
+function pause(multiplayer: boolean) {
   return (
     <PauseScreen
       multiplayer={multiplayer}
       run={HUD_PLACEHOLDER_SNAPSHOT.run}
-      weapons={HUD_PLACEHOLDER_SNAPSHOT.weapons.items}
+      weapons={HUD_PLACEHOLDER_SNAPSHOT.weapons.items.filter((item) => !!item)}
       mods={[]}
       settings={DEFAULT_SETTINGS}
       onSettingsChange={nothing}
@@ -53,7 +54,7 @@ function pause(multiplayer: boolean | undefined) {
   )
 }
 
-const SCREENS = {
+const SCREENS: Readonly<Record<string, ReactNode>> = {
   pause: pause(false),
   'pause-multiplayer': pause(true),
   mods: <ModsScreen mods={MODS} onPick={nothing} />,
@@ -79,7 +80,7 @@ const SCREENS = {
 export function ScreensGallery() {
   const name = new URLSearchParams(window.location.search).get('screen')
 
-  if (!SCREENS[name]) {
+  if (!name || !SCREENS[name]) {
     return (
       <ul>
         {Object.keys(SCREENS).map((key) => (

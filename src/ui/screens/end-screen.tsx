@@ -3,34 +3,28 @@ import { Heading } from '../components/heading.tsx'
 import { Screen } from '../components/screen.tsx'
 import { formatNumber, formatTime } from './hud-format.ts'
 
+export interface RunResult {
+  victory: boolean
+  wave: number
+  waveCount: number
+  score: number
+  kills: number
+  /** In seconds. */
+  time: number
+}
+
+export interface EndScreenProps {
+  result: RunResult
+  onReplay: () => void
+  onMenu: () => void
+}
+
 /**
  * End of a run: a full-width victory banner, or the defeat one.
  *
- * @param {{
- *   result: {
- *     victory: boolean,
- *     wave: number,
- *     waveCount: number,
- *     score: number,
- *     kills: number,
- *     time: number,
- *   },
- *   onReplay: () => void,
- *   onMenu: () => void,
- * }} props `time` is in seconds.
+ * `time` is in seconds.
  */
-export function EndScreen({ result, onReplay, onMenu }: {
-    result: {
-      victory: boolean
-      wave: number
-      waveCount: number
-      score: number
-      kills: number
-      time: number
-    }
-    onReplay: () => void
-    onMenu: () => void
-  }) {
+export function EndScreen({ result, onReplay, onMenu }: EndScreenProps) {
   const { victory } = result
   const stats = [
     ['Vague', `${result.wave} / ${result.waveCount}`],

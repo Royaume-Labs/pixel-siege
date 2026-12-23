@@ -1,20 +1,25 @@
 import { PageScreen } from '../components/page-screen.tsx'
 import { formatNumber } from './hud-format.ts'
 
+export interface BestScore {
+  difficulty: string
+  score: number
+}
+
+export interface RecordsScreenProps {
+  difficulties: { id: string; label: string }[]
+  bestScores: BestScore[]
+  onBack: () => void
+}
+
 /**
  * Best score of each difficulty.
- *
- * @param {{
- *   difficulties: { id: string, label: string }[],
- *   bestScores: { difficulty: string, score: number }[],
- *   onBack: () => void,
- * }} props
  */
-export function RecordsScreen({ difficulties, bestScores, onBack }: {
-    difficulties: { id: string; label: string }[]
-    bestScores: { difficulty: string; score: number }[]
-    onBack: () => void
-  }) {
+export function RecordsScreen({
+  difficulties,
+  bestScores,
+  onBack,
+}: RecordsScreenProps) {
   return (
     <PageScreen title="RECORDS" subtitle="Vos meilleurs scores" onBack={onBack}>
       <dl className="ui-list">

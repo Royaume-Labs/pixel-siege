@@ -58,7 +58,7 @@ interface Structure {
   colliders: readonly Collider[]
 }
 
-interface DestructibleWorld {
+export interface DestructibleWorld {
   props: readonly Structure[]
   buildings: readonly Structure[]
   getStructure(id: string): Structure | null

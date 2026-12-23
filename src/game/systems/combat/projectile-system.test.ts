@@ -2,11 +2,19 @@ import { describe, expect, it, vi } from 'vitest'
 import { EventBus } from '../../core/event-bus.ts'
 import { WEAPON_EVENTS } from '../../weapons/weapon-events.ts'
 import { ProjectileSystem } from './projectile-system.ts'
+import type {
+  ProjectileImpact,
+  ProjectileRecord,
+  ProjectileSystemOptions,
+} from './projectile-system.ts'
+import type { EnemyHit, WorldHit } from '../../weapons/types.ts'
 
 function createWorld() {
   return {
-    rayWorld: vi.fn(() => null),
-    rayEnemies: vi.fn(() => null),
+    rayWorld: vi.fn(
+      (..._args: unknown[]): (WorldHit & { ground?: boolean }) | null => null,
+    ),
+    rayEnemies: vi.fn((..._args: unknown[]): EnemyHit | null => null),
   }
 }
 
@@ -29,19 +37,28 @@ function baseSpec(overrides = {}) {
   }
 }
 
+type SetupOptions = Omit<ProjectileSystemOptions, 'world'> & {
+  world?: ReturnType<typeof createWorld>
+}
+
 function setup({
   world = createWorld(),
   getEnemyViews = () => [],
   ...rest
-} = {}) {
+}: SetupOptions = {}) {
   const events = new EventBus()
-  const impacts: { projectile: any; record: any }[] = []
+  const impacts: {
+    projectile: ProjectileRecord
+    record: ProjectileImpact
+  }[] = []
   const impacted: unknown[] = []
   events.on(WEAPON_EVENTS.PROJECTILE_IMPACTED, (payload) =>
     impacted.push(payload),
   )
-  const onImpact = vi.fn((projectile, record) =>
-    impacts.push({ projectile, record }),
+  const onImpact = vi.fn(
+    (projectile: ProjectileRecord, record: ProjectileImpact) => {
+      impacts.push({ projectile, record })
+    },
   )
   const system = new ProjectileSystem({
     events,
@@ -55,6 +72,7 @@ function setup({
 
 describe('ProjectileSystem', () => {
   it('validates its options', () => {
+    // @ts-expect-error invalid input on purpose
     expect(() => new ProjectileSystem({ onImpact: 'nope' })).toThrow(TypeError)
     expect(() => new ProjectileSystem()).not.toThrow()
   })
@@ -91,7 +109,9 @@ describe('ProjectileSystem', () => {
   it('rejects invalid spawn inputs', () => {
     const { system } = setup()
 
+    // @ts-expect-error invalid input on purpose
     expect(() => system.spawn(null)).toThrow(TypeError)
+    // @ts-expect-error invalid input on purpose
     expect(() => system.spawn({ y: 1, z: 1 })).toThrow(/Projectile x/)
     expect(() => system.spawn({ x: 0, y: 1, z: 1, vz: Number.NaN })).toThrow(
       /Projectile vz/,
@@ -164,12 +184,12 @@ describe('ProjectileSystem', () => {
     const world = createWorld()
     world.rayWorld.mockReturnValue({
       t: 0.4,
-      col: { id: 'wall' },
+      col: { minx: 0, maxx: 1, minz: 0, maxz: 1 },
       ground: false,
     })
     const { system, impacts } = setup({
       world,
-      getEnemyViews: () => [{ id: 1 }],
+      getEnemyViews: () => [{ x: 0, y: 0, z: 0, radius: 0.4, height: 1.8 }],
     })
     system.spawn(baseSpec({ x: 0, y: 1.5, z: 0, vz: 10, source: 's' }))
 
@@ -192,7 +212,7 @@ describe('ProjectileSystem', () => {
   })
 
   it('impacts on an enemy returned by rayEnemies', () => {
-    const actor = { id: 7 }
+    const actor = { alive: true }
     const view = {
       actor,
       x: 0,

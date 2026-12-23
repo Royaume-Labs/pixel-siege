@@ -1,7 +1,10 @@
 import { Switch } from '@base-ui/react/switch'
 
-/** @param {{ label: string, defaultChecked?: boolean }} props */
-export function BaseSwitch({ label, ...rest }: { label: string; defaultChecked?: boolean }) {
+export type BaseSwitchProps = Switch.Root.Props & {
+  label: string
+}
+
+export function BaseSwitch({ label, ...rest }: BaseSwitchProps) {
   return (
     <label className="bui-choice">
       <Switch.Root className="bui-switch ui-panel" {...rest}>

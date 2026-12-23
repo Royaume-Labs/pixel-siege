@@ -9,7 +9,7 @@ import '../styles/hud.css'
 import '../styles/menu.css'
 import { ScreensGallery } from './screens-gallery.tsx'
 
-createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ScreensGallery />
   </StrictMode>,

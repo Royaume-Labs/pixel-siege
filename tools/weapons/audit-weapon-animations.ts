@@ -8,12 +8,57 @@
  * piece never animates during a clip where the weapon is simply carried.
  *
  * Hand-contact and piece-amplitude judgement stay a human/exporter check:
- * `export-weapon-rigged-glb.mjs` reports the left-arm reach warnings.
+ * `export-weapon-rigged-glb.ts` reports the left-arm reach warnings.
  */
 
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+interface Gltf {
+  nodes: { name?: string }[]
+  animations?: {
+    name: string
+    channels: {
+      sampler: number
+      target: { node: number; path: string }
+    }[]
+    samplers: { input: number; output: number }[]
+  }[]
+  accessors: {
+    bufferView: number
+    byteOffset?: number
+    componentType: number
+    count: number
+    type: string
+  }[]
+  bufferViews: { byteOffset?: number; byteStride?: number }[]
+}
+
+/** A decoded accessor: one number per key, or one tuple per key. */
+type Value = number | number[]
+
+interface Track {
+  times: number[]
+  values: Value[]
+}
+
+type Tracks = Map<string, Record<string, Track>>
+
+export interface WeaponAudit {
+  slug: string
+  errors: string[]
+  durations: Record<string, number>
+  movers: Record<string, Record<string, number>>
+}
+
+type Reader =
+  | 'readInt8'
+  | 'readUInt8'
+  | 'readInt16LE'
+  | 'readUInt16LE'
+  | 'readUInt32LE'
+  | 'readFloatLE'
 
 const CLIPS = [
   'idle',
@@ -65,7 +110,7 @@ const RIG_BONE =
 
 const EPSILON = 1e-4
 
-const COMPONENTS = {
+const COMPONENTS: Record<string, number> = {
   SCALAR: 1,
   VEC2: 2,
   VEC3: 3,
@@ -73,7 +118,7 @@ const COMPONENTS = {
   MAT4: 16,
 }
 
-const TYPES = {
+const TYPES: Record<number, [Reader, number]> = {
   5120: ['readInt8', 1],
   5121: ['readUInt8', 1],
   5122: ['readInt16LE', 2],
@@ -83,18 +128,18 @@ const TYPES = {
 }
 
 /** Parse a binary glTF container into its JSON chunk and binary chunk. */
-export function parseGlb(buffer) {
+export function parseGlb(buffer: Buffer) {
   if (buffer.readUInt32LE(0) !== 0x46546c67) {
     throw new Error('Not a GLB file')
   }
   let offset = 12
-  let json = null
-  let bin = null
+  let json: Gltf | null = null
+  let bin: Buffer | null = null
   while (offset < buffer.length) {
     const length = buffer.readUInt32LE(offset)
     const type = buffer.readUInt32LE(offset + 4)
     const chunk = buffer.subarray(offset + 8, offset + 8 + length)
-    if (type === 0x4e4f534a) json = JSON.parse(chunk.toString('utf8'))
+    if (type === 0x4e4f534a) json = JSON.parse(chunk.toString('utf8')) as Gltf
     else bin = chunk
     offset += 8 + length
   }
@@ -102,67 +147,70 @@ export function parseGlb(buffer) {
   return { json, bin }
 }
 
-function readAccessor(json, bin, index) {
-  const accessor = json.accessors[index]
-  const view = json.bufferViews[accessor.bufferView]
-  const [reader, size] = TYPES[accessor.componentType]
-  const components = COMPONENTS[accessor.type]
+function readAccessor(json: Gltf, bin: Buffer, index: number): Value[] {
+  const accessor = json.accessors[index]!
+  const view = json.bufferViews[accessor.bufferView]!
+  const [reader, size] = TYPES[accessor.componentType]!
+  const components = COMPONENTS[accessor.type]!
   const stride = view.byteStride || size * components
   const start = (view.byteOffset || 0) + (accessor.byteOffset || 0)
-  const out = []
+  const out: Value[] = []
   for (let i = 0; i < accessor.count; i += 1) {
     const base = start + i * stride
-    const row = []
+    const row: number[] = []
     for (let c = 0; c < components; c += 1) {
       row.push(bin[reader](base + c * size))
     }
-    out.push(components === 1 ? row[0] : row)
+    out.push(components === 1 ? row[0]! : row)
   }
   return out
 }
 
-function valueDelta(a, b) {
+// Both values come from the same accessor layout.
+function valueDelta(a: Value, b: Value) {
   if (Array.isArray(a)) {
     let max = 0
     for (let i = 0; i < a.length; i += 1)
-      max = Math.max(max, Math.abs(a[i] - b[i]))
+      max = Math.max(max, Math.abs(a[i]! - (b as number[])[i]!))
     return max
   }
-  return Math.abs(a - b)
+  return Math.abs(a - (b as number))
 }
 
-function isRigBone(name) {
+function isRigBone(name: string) {
   return RIG_BONE.test(name)
 }
 
 /**
  * Audit one rigged weapon asset.
  *
- * @param {Buffer} buffer content of the `.glb` file
- * @param {string} slug weapon slug, also the name of the weapon root node
- * @returns {{ slug: string, errors: string[], durations: Record<string, number>, movers: Record<string, Record<string, number>> }}
+ * @param buffer content of the `.glb` file
+ * @param slug weapon slug, also the name of the weapon root node
  */
-export function auditWeaponAnimations(buffer, slug) {
+export function auditWeaponAnimations(
+  buffer: Buffer,
+  slug: string,
+): WeaponAudit {
   const { json, bin } = parseGlb(buffer)
   const names = json.nodes.map((node) => node.name || '')
-  const animations = new Map()
+  const animations = new Map<string, Tracks>()
   for (const animation of json.animations || []) {
-    const tracks = new Map()
+    const tracks: Tracks = new Map()
     for (const channel of animation.channels) {
-      const sampler = animation.samplers[channel.sampler]
-      const name = names[channel.target.node].replace(`${slug}_`, '')
-      const times = readAccessor(json, bin, sampler.input)
+      const sampler = animation.samplers[channel.sampler]!
+      // Time accessors are scalar.
+      const times = readAccessor(json, bin, sampler.input) as number[]
       const values = readAccessor(json, bin, sampler.output)
-      const nodeName = names[channel.target.node]
+      const nodeName = names[channel.target.node]!
       if (!tracks.has(nodeName)) tracks.set(nodeName, {})
-      tracks.get(nodeName)[channel.target.path] = { times, values }
+      tracks.get(nodeName)![channel.target.path] = { times, values }
     }
     animations.set(animation.name, tracks)
   }
 
-  const errors = []
-  const durations = {}
-  const movers = {}
+  const errors: string[] = []
+  const durations: Record<string, number> = {}
+  const movers: Record<string, Record<string, number>> = {}
 
   const expected = CLIPS.flatMap((clip) => [`fp_${clip}`, `tp_${clip}`])
   for (const name of expected) {
@@ -180,7 +228,7 @@ export function auditWeaponAnimations(buffer, slug) {
     let duration = 0
     for (const node of tracks.values()) {
       for (const { times } of Object.values(node)) {
-        duration = Math.max(duration, times[times.length - 1])
+        duration = Math.max(duration, times[times.length - 1]!)
       }
     }
     durations[name] = Number(duration.toFixed(4))
@@ -188,8 +236,8 @@ export function auditWeaponAnimations(buffer, slug) {
 
     if (LOOP_CLIPS.has(clip)) {
       for (const [node, paths] of tracks) {
-        for (const { values } of Object.values(paths)) {
-          const delta = valueDelta(values[0], values[values.length - 1])
+        for (const [path, { values }] of Object.entries(paths)) {
+          const delta = valueDelta(values[0]!, values[values.length - 1]!)
           if (delta > EPSILON) {
             errors.push(
               `${name}: ${node}.${path} loop is open (delta ${delta.toFixed(4)})`,
@@ -229,8 +277,8 @@ export function auditWeaponAnimations(buffer, slug) {
         }
         let worst = 0
         for (let i = 0; i < a.times.length; i += 1) {
-          worst = Math.max(worst, Math.abs(a.times[i] - b.times[i]))
-          worst = Math.max(worst, valueDelta(a.values[i], b.values[i]))
+          worst = Math.max(worst, Math.abs(a.times[i]! - b.times[i]!))
+          worst = Math.max(worst, valueDelta(a.values[i]!, b.values[i]!))
         }
         if (worst > EPSILON) {
           errors.push(
@@ -250,12 +298,12 @@ export function auditWeaponAnimations(buffer, slug) {
       let amplitude = 0
       for (const { values } of Object.values(paths)) {
         for (const value of values) {
-          amplitude = Math.max(amplitude, valueDelta(values[0], value))
+          amplitude = Math.max(amplitude, valueDelta(values[0]!, value))
         }
       }
       if (amplitude <= EPSILON) continue
       const short = node.replace(`${slug}_`, '')
-      movers[clip][short] = Number(amplitude.toFixed(4))
+      movers[clip]![short] = Number(amplitude.toFixed(4))
       if (STATIC_CLIPS.has(clip)) {
         errors.push(
           `${clip}: weapon piece ${short} animates while the weapon is only carried (amplitude ${amplitude.toFixed(4)})`,
@@ -273,7 +321,9 @@ const WEAPON_DIR = 'public/assets/models/weapons'
 const PROJECTILES = new Set(['toilet-paper-roll'])
 
 /** Audit every rigged weapon asset of the weapon model directory. */
-export function auditWeaponDirectory(directory = WEAPON_DIR) {
+export function auditWeaponDirectory(
+  directory: string = WEAPON_DIR,
+): WeaponAudit[] {
   return readdirSync(directory)
     .filter((file) => file.endsWith('.glb'))
     .map((file) => file.slice(0, -4))
@@ -292,11 +342,13 @@ if (isMain) {
   )
   for (const report of reports) {
     const clips = Object.keys(report.movers).filter(
-      (clip) => Object.keys(report.movers[clip]).length,
+      (clip) => Object.keys(report.movers[clip]!).length,
     )
     console.log(
       `${report.slug}: ${report.errors.length} error(s) | ${clips
-        .map((clip) => `${clip}[${Object.keys(report.movers[clip]).join(',')}]`)
+        .map(
+          (clip) => `${clip}[${Object.keys(report.movers[clip]!).join(',')}]`,
+        )
         .join(' ')}`,
     )
     for (const error of report.errors) console.log(`  - ${error}`)

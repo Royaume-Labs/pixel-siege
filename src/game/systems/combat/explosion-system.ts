@@ -5,12 +5,66 @@ import {
   resolveDamageAttacker,
 } from '../../weapons/damage.ts'
 import { WEAPON_EVENTS } from '../../weapons/weapon-events.ts'
+import type { DamageSource, DamageTarget } from '../../weapons/damage.ts'
+import type {
+  CombatCollider,
+  ExplosionSpec,
+  Vec3,
+} from '../../weapons/types.ts'
+import type { EventEmitter } from '../../core/event-bus.ts'
+import type { Knockback } from '../../entities/actor.ts'
 
 function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
 }
 
+/** A call, so that no earlier narrowing hides a death by this very blast. */
+const isDead = (target: ExplosionTarget) => target.alive === false
+
 const EMPTY_LIST = Object.freeze([])
+
+/** An actor an explosion can hurt. */
+export interface ExplosionTarget extends DamageTarget {
+  alive?: boolean
+  isImmune?(): boolean
+  position: Vec3
+  height?: number
+  radius?: number
+  knock?: Knockback | null
+}
+
+/** A collider with the vertical bounds the blast distance needs. */
+export interface ExplosiveCollider extends CombatCollider {
+  miny: number
+  maxy: number
+}
+
+export type DamageCollider = (
+  collider: ExplosiveCollider,
+  damage: number,
+  point: Vec3,
+  source: unknown,
+) => void
+
+export interface ExplosionSystemOptions {
+  events?: EventEmitter | null
+  world?: { colliders: readonly ExplosiveCollider[] } | null
+  getEnemies?: () => Iterable<ExplosionTarget>
+  getPlayer?: () => ExplosionTarget | null
+  damageCollider?: DamageCollider | null
+}
+
+export interface ActorBlastHit {
+  actor: ExplosionTarget
+  damage: number
+  killed: boolean
+}
+
+export interface ExplosionSummary {
+  hits: ActorBlastHit[]
+  playerHit: ActorBlastHit | null
+  colliders: { collider: ExplosiveCollider; damage: number }[]
+}
 
 /**
  * Explosions and their interaction with actors and the environment.
@@ -31,21 +85,18 @@ const EMPTY_LIST = Object.freeze([])
  * injected hook, it never mutates colliders itself.
  */
 export class ExplosionSystem {
-  declare disposed: any
-  declare damageCollider: null
-  declare getPlayer: () => null
-  declare world: null
-  declare events: null
-  declare hitScratch: Set<unknown>
-  declare getEnemies: () => Iterable<object>
+  declare disposed: boolean
+  declare damageCollider: DamageCollider | null
+  declare getPlayer: () => ExplosionTarget | null
+  declare world: { colliders: readonly ExplosiveCollider[] } | null
+  declare events: EventEmitter | null
+  declare hitScratch: Set<ExplosionTarget>
+  declare getEnemies: () => Iterable<ExplosionTarget>
   /**
-   * @param {object} [options]
-   * @param {{ emit: (eventName: string, payload: unknown) => void }} [options.events]
-   * @param {{ colliders: readonly object[] }|null} [options.world]
-   * @param {() => Iterable<object>} [options.getEnemies] Actors hit by enemy
+   * @param [options.getEnemies] Actors hit by enemy
    *   damage (legacy `ENEMIES`).
-   * @param {() => object|null} [options.getPlayer] Player actor, if any.
-   * @param {(collider: object, damage: number, point: { x: number, y: number, z: number }, source: unknown) => void} [options.damageCollider]
+   * @param [options.getPlayer] Player actor, if any.
+   * @param [options.damageCollider]
    *   Extension point for damageable environment objects (crates, barrels,
    *   future destructible terrain). Defaults to a no-op.
    */
@@ -55,7 +106,7 @@ export class ExplosionSystem {
     getEnemies = () => EMPTY_LIST,
     getPlayer = () => null,
     damageCollider = null,
-  }: { events?: { emit: (eventName: string, payload: unknown) => void }; world?: { colliders: readonly object[] } | null; getEnemies?: () => Iterable<object>; getPlayer?: () => object | null; damageCollider?: (collider: object, damage: number, point: { x: number; y: number; z: number }, source: unknown) => void } = {}) {
+  }: ExplosionSystemOptions = {}) {
     if (damageCollider !== null && typeof damageCollider !== 'function') {
       throw new TypeError('ExplosionSystem damageCollider must be a function')
     }
@@ -71,16 +122,7 @@ export class ExplosionSystem {
   /**
    * Run one explosion and return a summary of what was hit.
    *
-   * @param {object} spec
-   * @param {number} spec.x
-   * @param {number} spec.y
-   * @param {number} spec.z
-   * @param {number} spec.radius
-   * @param {number} [spec.damageEnemies]
-   * @param {number} [spec.damagePlayer]
-   * @param {number} [spec.damageWorld]
-   * @param {object|null} [spec.source] Structured damage source or actor.
-   * @returns {{ hits: object[], playerHit: object|null, colliders: object[] }}
+   * @param [spec.source] Structured damage source or actor.
    */
   explode({
     x,
@@ -91,19 +133,24 @@ export class ExplosionSystem {
     damagePlayer = 0,
     damageWorld = 0,
     source = null,
-  }: { x: number; y: number; z: number; radius: number; damageEnemies?: number; damagePlayer?: number; damageWorld?: number; source?: object | null }): { hits: object[]; playerHit: object | null; colliders: object[] } {
+  }: Omit<ExplosionSpec, 'damageEnemies' | 'damagePlayer' | 'damageWorld'> &
+    Partial<ExplosionSpec>): ExplosionSummary {
     if (!Number.isFinite(radius) || radius <= 0) {
       throw new RangeError('Explosion radius must be a positive finite number')
     }
     const attacker = resolveDamageAttacker(source)
     const explosionSource = createDamageSource({
       attacker,
-      weaponId: source?.weaponId ?? null,
-      rarity: source?.rarity ?? null,
+      weaponId: (source as Partial<DamageSource> | null)?.weaponId ?? null,
+      rarity: (source as Partial<DamageSource> | null)?.rarity ?? null,
       damageType: DAMAGE_TYPES.EXPLOSION,
     })
 
-    const summary = { hits: [], playerHit: null, colliders: [] }
+    const summary: ExplosionSummary = {
+      hits: [],
+      playerHit: null,
+      colliders: [],
+    }
     const hitSet = this.hitScratch
     hitSet.clear()
 
@@ -122,13 +169,13 @@ export class ExplosionSystem {
         if (distance >= radius + actorRadius) continue
         hitSet.add(enemy)
         const falloff = clamp(1 - distance / (radius + actorRadius), 0.25, 1)
-        const wasAlive = enemy.alive !== false
+        const wasAlive = !isDead(enemy)
         const applied = applyDamage(
           enemy,
           damageEnemies * falloff,
           explosionSource,
         )
-        const killed = wasAlive && enemy.alive === false
+        const killed = wasAlive && isDead(enemy)
         if (!killed && enemy.knock !== undefined) {
           const inv = 1 / (distance || 1)
           enemy.knock = {
@@ -149,7 +196,7 @@ export class ExplosionSystem {
         const distance = Math.hypot(px, pz)
         if (distance < radius) {
           const falloff = clamp(1 - distance / radius, 0.2, 1)
-          const wasAlive = player.alive !== false
+          const wasAlive = !isDead(player)
           const applied = applyDamage(
             player,
             damagePlayer * falloff,
@@ -158,7 +205,7 @@ export class ExplosionSystem {
           summary.playerHit = {
             actor: player,
             damage: applied,
-            killed: wasAlive && player.alive === false,
+            killed: wasAlive && isDead(player),
           }
         }
       }

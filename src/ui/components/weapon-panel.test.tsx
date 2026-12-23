@@ -4,7 +4,7 @@ import { renderElement } from '../test-helpers/render-element.ts'
 import { WeaponPanel } from './weapon-panel.tsx'
 
 describe('WeaponPanel', () => {
-  let rendered: { unmount: any; container: any } | null = null
+  let rendered: ReturnType<typeof renderElement> | null = null
 
   afterEach(() => {
     rendered?.unmount()
@@ -21,7 +21,7 @@ describe('WeaponPanel', () => {
         reserve={reserve}
       />,
     )
-    return rendered.container.querySelector('.weapon-panel__ammo').textContent
+    return rendered.container.querySelector('.weapon-panel__ammo')!.textContent
   }
 
   it('shows the ammunition as current / reserve', () => {

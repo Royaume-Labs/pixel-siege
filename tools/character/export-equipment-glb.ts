@@ -20,7 +20,7 @@
  * becomes a child node, so a moving part keeps its own pivot.
  *
  * Usage:
- *   node tools/character/export-equipment-glb.mjs <source.bbmodel> <output.glb>
+ *   node tools/character/export-equipment-glb.ts <source.bbmodel> <output.glb>
  */
 
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -35,7 +35,38 @@ import {
   normalize,
   packGlb,
   sub,
-} from './glb-common.mjs'
+} from './glb-common.ts'
+import type {
+  BbCube,
+  BbGroup,
+  BbModel,
+  BbOutlinerEntry,
+  FaceDirection,
+  GltfAnimation,
+  GltfDocument,
+  GltfMesh,
+  GltfNode,
+  GltfPrimitive,
+  Vec2,
+  Vec3,
+} from './glb-common.ts'
+
+interface EquipmentGroup {
+  bone: BbGroup
+  parent: EquipmentGroup | null
+  cubes: BbCube[]
+}
+
+interface StaticFace {
+  corners: number[][]
+  normal: number[]
+  uvs: Vec2[]
+}
+
+interface Bucket {
+  material: number
+  faces: StaticFace[]
+}
 
 /**
  * Version of the exported rig contract the equipment targets, mirrored from
@@ -47,7 +78,7 @@ const RIG_VERSION = 1
 const RIG_TARGET =
   /^(attach_|(hips|spine|chest|neck|head)$|(shoulder|arm_upper|arm_lower|hand|leg_upper|leg_lower|foot|toe|f_[a-z]+_[1-3]|thumb_[1-3])_(left|right)$)/
 
-function parseEquipment(model) {
+function parseEquipment(model: BbModel) {
   const groupsByUuid = new Map((model.groups ?? []).map((g) => [g.uuid, g]))
   const cubesByUuid = new Map(
     (model.elements ?? [])
@@ -55,21 +86,28 @@ function parseEquipment(model) {
       .map((el) => [el.uuid, el]),
   )
 
-  const groups = []
-  const visit = (entries, parent) => {
+  const groups: EquipmentGroup[] = []
+  const visit = (
+    entries: BbOutlinerEntry[] | undefined,
+    parent: EquipmentGroup | null,
+  ) => {
     for (const entry of entries ?? []) {
       const uuid = typeof entry === 'string' ? entry : entry.uuid
       if (groupsByUuid.has(uuid)) {
-        const group = { bone: groupsByUuid.get(uuid), parent, cubes: [] }
+        const group: EquipmentGroup = {
+          bone: groupsByUuid.get(uuid)!,
+          parent,
+          cubes: [],
+        }
         groups.push(group)
         if (typeof entry !== 'string') visit(entry.children, group)
       } else if (cubesByUuid.has(uuid)) {
         if (!parent) {
           throw new Error(
-            `Cube "${cubesByUuid.get(uuid).name}" is not inside the attachment group`,
+            `Cube "${cubesByUuid.get(uuid)!.name}" is not inside the attachment group`,
           )
         }
-        parent.cubes.push(cubesByUuid.get(uuid))
+        parent.cubes.push(cubesByUuid.get(uuid)!)
       } else if (typeof entry !== 'string') {
         visit(entry.children, parent)
       }
@@ -93,7 +131,7 @@ function parseEquipment(model) {
   return groups
 }
 
-function buildModel(model) {
+function buildModel(model: BbModel) {
   const groups = parseEquipment(model)
   const slug = model.model_identifier || model.name
   if (!slug) throw new Error('The source has no model name')
@@ -106,19 +144,22 @@ function buildModel(model) {
     min: [Infinity, Infinity, Infinity],
     max: [-Infinity, -Infinity, -Infinity],
   }
-  const nodes = [{ name: slug, children: [] }]
-  const meshes = []
-  const nodeOf = new Map()
-  const cubes = []
+  const nodes: GltfNode[] = [{ name: slug, children: [] }]
+  const meshes: GltfMesh[] = []
+  const nodeOf = new Map<EquipmentGroup, GltfNode>()
+  const cubes: BbCube[] = []
   for (const group of groups) {
     const origin = group.bone.origin ?? [0, 0, 0]
     const parentOrigin = group.parent?.bone.origin ?? [0, 0, 0]
-    const local = origin.map((v, i) => v - parentOrigin[i])
-    const node = { name: group.bone.name, children: [] }
+    const local = origin.map((v, i) => v - parentOrigin[i]!)
+    const node: GltfNode & { children: number[] } = {
+      name: group.bone.name,
+      children: [],
+    }
     node.extras = { attachPoint: group.bone.name }
     if (local.some((v) => Math.abs(v) > 1e-9)) node.translation = local
-    const parentNode = group.parent ? nodeOf.get(group.parent) : nodes[0]
-    parentNode.children.push(nodes.length)
+    const parentNode = group.parent ? nodeOf.get(group.parent)! : nodes[0]!
+    parentNode.children!.push(nodes.length)
     nodes.push(node)
     nodeOf.set(group, node)
     if (group.cubes.length === 0) continue
@@ -139,24 +180,28 @@ function buildModel(model) {
 
   const attachPoints = groups.filter((g) => !g.parent).map((g) => g.bone.name)
   const attachPoint = attachPoints[0]
-  const extras = { rigVersion: RIG_VERSION, attachPoint }
+  const extras: {
+    rigVersion: number
+    attachPoint: string | undefined
+    attachPoints?: string[]
+  } = { rigVersion: RIG_VERSION, attachPoint }
   if (attachPoints.length > 1) extras.attachPoints = attachPoints
-  nodes[0].extras = { attachPoint }
-  if (attachPoints.length > 1) nodes[0].extras.attachPoints = attachPoints
+  nodes[0]!.extras = { attachPoint }
+  if (attachPoints.length > 1) nodes[0]!.extras.attachPoints = attachPoints
 
-  function buildPrimitives(groupCubes, origin) {
+  function buildPrimitives(groupCubes: BbCube[], origin: Vec3) {
     // One primitive per material, all vertices relative to the group origin.
-    const buckets = new Map()
-    const ensureBucket = (materialIndex) => {
+    const buckets = new Map<number, Bucket>()
+    const ensureBucket = (materialIndex: number) => {
       if (!buckets.has(materialIndex)) {
         buckets.set(materialIndex, { material: materialIndex, faces: [] })
       }
-      return buckets.get(materialIndex)
+      return buckets.get(materialIndex)!
     }
 
     for (const cube of groupCubes) {
-      const [x0, y0, z0] = cube.from.map((v, i) => v - origin[i])
-      const [x1, y1, z1] = cube.to.map((v, i) => v - origin[i])
+      const [x0, y0, z0] = cube.from.map((v, i) => v - origin[i]!)
+      const [x1, y1, z1] = cube.to.map((v, i) => v - origin[i]!)
       const min = [Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1)]
       const max = [Math.max(x0, x1), Math.max(y0, y1), Math.max(z0, z1)]
       for (let i = 0; i < 3; i++) {
@@ -172,7 +217,7 @@ function buildModel(model) {
         const materialIndex = materialForTexture(face.texture)
         const bucket = ensureBucket(materialIndex)
         const corners = faceCorners(direction, x0, y0, z0, x1, y1, z1)
-        const normal = FACE_NORMALS[direction]
+        const normal = FACE_NORMALS[direction as FaceDirection]
         const winding = cross(
           sub(corners[3], corners[0]),
           sub(corners[2], corners[0]),
@@ -191,7 +236,7 @@ function buildModel(model) {
       }
     }
 
-    const primitives = []
+    const primitives: GltfPrimitive[] = []
     for (const bucket of buckets.values()) {
       const vertexCount = bucket.faces.length * 4
       if (vertexCount > 65535) {
@@ -267,11 +312,11 @@ function buildModel(model) {
   // Clips keyed on equipment groups (a spinning propeller, a gaiter pulled
   // down). Position keys are offsets from the rest translation.
   const nodeByUuid = new Map(
-    groups.map((g) => [g.bone.uuid, nodes.indexOf(nodeOf.get(g))]),
+    groups.map((g) => [g.bone.uuid, nodes.indexOf(nodeOf.get(g)!)]),
   )
   const animations = (model.animations ?? []).map((animation) => {
-    const samplersList = []
-    const channels = []
+    const samplersList: GltfAnimation['samplers'] = []
+    const channels: GltfAnimation['channels'] = []
     for (const [uuid, animator] of Object.entries(animation.animators ?? {})) {
       const node = nodeByUuid.get(uuid)
       if (node === undefined) {
@@ -282,18 +327,20 @@ function buildModel(model) {
       for (const [channel, path] of [
         ['rotation', 'rotation'],
         ['position', 'translation'],
-      ]) {
+      ] as const) {
         const keys = (animator.keyframes ?? [])
           .filter((k) => k.channel === channel)
           .sort((a, b) => a.time - b.time)
         if (keys.length === 0) continue
-        const rest = nodes[node].translation ?? [0, 0, 0]
+        const rest = nodes[node]!.translation ?? [0, 0, 0]
         const values = keys.flatMap((key) => {
           const point = key.data_points?.[0] ?? {}
-          const xyz = ['x', 'y', 'z'].map((k) => Number(point[k] ?? 0))
+          const xyz = (['x', 'y', 'z'] as const).map((k) =>
+            Number(point[k] ?? 0),
+          ) as Vec3
           return channel === 'rotation'
             ? eulerDegToQuat(xyz)
-            : xyz.map((v, i) => v + rest[i])
+            : xyz.map((v, i) => v + rest[i]!)
         })
         const times = keys.map((k) => k.time)
         const input = builder.addAccessor(new Float32Array(times), {
@@ -316,7 +363,7 @@ function buildModel(model) {
   })
 
   const binary = builder.toBuffer()
-  const gltf = {
+  const gltf: GltfDocument = {
     asset: {
       version: '2.0',
       generator:
@@ -349,7 +396,7 @@ function main() {
   const [, , sourcePath, outputPath] = process.argv
   if (!sourcePath || !outputPath) {
     console.error(
-      'Usage: node tools/character/export-equipment-glb.mjs <source.bbmodel> <output.glb>',
+      'Usage: node tools/character/export-equipment-glb.ts <source.bbmodel> <output.glb>',
     )
     process.exit(1)
   }

@@ -1,4 +1,4 @@
-import { SetStateAction, useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Button } from '../components/button.tsx'
 import { Heading } from '../components/heading.tsx'
 import { Panel } from '../components/panel.tsx'
@@ -6,27 +6,27 @@ import { Screen } from '../components/screen.tsx'
 import { TextField } from '../components/text-field.tsx'
 import { useEscape } from '../hooks/use-escape.ts'
 
+export interface MultiplayerScreenProps {
+  onHost?: () => void
+  onJoin?: (code: string) => void
+  onBack: () => void
+}
+
 /**
  * Host a game or join one by code. Each action stays disabled until its
  * callback is supplied: the session layer does not exist yet.
- *
- * @param {{
- *   onHost?: () => void,
- *   onJoin?: (code: string) => void,
- *   onBack: () => void,
- * }} props
  */
-export function MultiplayerScreen({ onHost, onJoin, onBack }: {
-    onHost?: () => void
-    onJoin?: (code: string) => void
-    onBack: () => void
-  }) {
+export function MultiplayerScreen({
+  onHost,
+  onJoin,
+  onBack,
+}: MultiplayerScreenProps) {
   const [code, setCode] = useState('')
   const trimmed = code.trim().toUpperCase()
 
   useEscape(onBack)
 
-  function handleJoin(event: { preventDefault: () => void }) {
+  function handleJoin(event: FormEvent) {
     event.preventDefault()
     if (trimmed) onJoin?.(trimmed)
   }
@@ -46,7 +46,7 @@ export function MultiplayerScreen({ onHost, onJoin, onBack }: {
           <TextField
             label="Code de la partie"
             value={code}
-            onChange={(event: { target: { value: SetStateAction<string> } }) => setCode(event.target.value)}
+            onChange={(event) => setCode(event.target.value)}
           />
           <Button type="submit" disabled={!onJoin || !trimmed}>
             REJOINDRE

@@ -73,6 +73,7 @@ describe('WeatherRenderer', () => {
   it('validates its configuration', () => {
     expect(() => new WeatherRenderer({ count: 0 })).toThrow(RangeError)
     expect(() => new WeatherRenderer({ count: 2.5 })).toThrow(RangeError)
+    // @ts-expect-error: deliberately invalid input
     expect(() => new WeatherRenderer({ random: null })).toThrow(TypeError)
   })
 
@@ -101,10 +102,11 @@ describe('WeatherRenderer', () => {
     const weather = new WeatherRenderer({ count: 1, random: () => 0 })
     const neon = THEMES.find((theme) => theme.id === 'neon')
 
-    weather.applyTheme(neon)
+    weather.applyTheme(neon!)
 
     expect(weather.kind).toBe('rain')
     expect(weather.material.color.getHex()).toBe(WEATHER_VARIANTS.rain.color)
+    // @ts-expect-error: deliberately invalid input
     expect(() => weather.applyTheme(null)).toThrow(TypeError)
   })
 
@@ -122,6 +124,7 @@ describe('WeatherRenderer', () => {
     expect(particle.z).toBe(-36)
     expect(weather.geometry.getAttribute('position').getY(0)).toBeCloseTo(-0.12)
     expect(weather.time).toBeCloseTo(0.1)
+    // @ts-expect-error: deliberately invalid input
     expect(() => weather.update(0.016, {})).toThrow(TypeError)
   })
 

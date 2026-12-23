@@ -1,5 +1,8 @@
 import { THEMES } from '../../data/themes.ts'
 import { Collider } from '../../world/collision/collider.ts'
+import type { ColliderConfig } from '../../world/collision/collider.ts'
+import type { InputAction } from '../input/input-bindings.ts'
+import type { InputSystem } from '../input/input-system.ts'
 import { World } from '../../world/world.ts'
 import { STRUCTURE_CATEGORIES } from '../../world/world-constants.ts'
 
@@ -12,8 +15,7 @@ import { STRUCTURE_CATEGORIES } from '../../world/world-constants.ts'
 /**
  * Create a collider box with legacy bounds.
  *
- * @param {object} [config] Collider bounds and options.
- * @returns {Collider}
+ * @param [config] Collider bounds and options.
  */
 export function createBox({
   minx = 1,
@@ -23,28 +25,27 @@ export function createBox({
   minz = 1,
   maxz = 3,
   ...rest
-}: object = {}): Collider {
+}: Partial<ColliderConfig> = {}): Collider {
   return new Collider({ minx, maxx, miny, maxy, minz, maxz, ...rest })
 }
 
 /**
  * Create a generated `World` containing `box` (or no collider at all).
  *
- * @param {object} [options]
- * @param {Collider|null} [options.box] Collider to place in the world.
- * @param {string} [options.category] Structure category of the collider.
- * @returns {World}
+ * @param [options.box] Collider to place in the world.
+ * @param [options.category] Structure category of the collider.
  */
 export function createBoxWorld({
   box = null,
   category = STRUCTURE_CATEGORIES.BUILDING,
-}: { box?: Collider | null; category?: string } = {}): World {
+}: { box?: Collider | null; category?: 'building' | 'prop' } = {}): World {
   const colliders = box ? [box] : []
   const structure = {
     id: 'box-1',
     definitionId: 'house',
     category,
     colliders,
+    metadata: {},
     dispose() {},
   }
   const world = new World({
@@ -64,23 +65,29 @@ export function createBoxWorld({
   return world
 }
 
+export type StubInput = InputSystem & {
+  down: Set<InputAction | string>
+  look: { x: number; y: number }
+}
+
 /**
  * Minimal input double exposing the `InputSystem` read interface used by the
  * movement and interaction systems.
  *
- * @returns {object}
  */
-export function createStubInput(): object {
-  const down = new Set()
-  const pressed = new Set()
+export function createStubInput(): StubInput {
+  const down = new Set<string>()
+  const pressed = new Set<string>()
   const look = { x: 0, y: 0 }
+  // Only the members above are implemented: the systems under test need no
+  // more of `InputSystem`.
   return {
     down,
     pressed,
     look,
-    isDown: (action: unknown) => down.has(action),
-    wasPressed: (action: unknown) => pressed.has(action),
-    consumeLook(out = { x: 0, y: 0 }) {
+    isDown: (action: string) => down.has(action),
+    wasPressed: (action: string) => pressed.has(action),
+    consumeLook(out: { x: number; y: number } = { x: 0, y: 0 }) {
       out.x = look.x
       out.y = look.y
       look.x = 0
@@ -90,5 +97,5 @@ export function createStubInput(): object {
     endFrame() {
       pressed.clear()
     },
-  }
+  } as StubInput
 }

@@ -5,7 +5,25 @@ import { CHARACTER_FPS_BACKWARD_OFFSET } from './character-view.ts'
 import {
   WeaponAnimationPlayer,
   resolveWeaponAnimationState,
+  type WeaponAnimationState,
+  type WeaponRuntimeState,
 } from './weapon-animation.ts'
+import type { ModelInstance, ModelSource } from './model-factory.ts'
+import type { Player } from '../entities/player/player.ts'
+
+export interface PlayerWeaponViewOptions {
+  modelFactory: ModelSource
+  /** Rigged weapon asset in hand. */
+  modelId?: string
+  /** Every carried weapon asset. */
+  modelIds?: string[]
+}
+
+/** Both representations of one carried weapon. */
+export interface WeaponRigPair {
+  fps: WeaponAnimationPlayer<ModelInstance>
+  tps: WeaponAnimationPlayer<ModelInstance>
+}
 
 /**
  * Renders the equipped weapon of one player through two independent instances
@@ -22,29 +40,25 @@ import {
  * hides its own procedural arms while it is loaded.
  */
 export class PlayerWeaponView {
-  declare loaded: any
-  declare group: any
-  declare thirdPerson: any
-  declare firstPerson: any
-  declare modelId: any
-  declare disposed: any
-  declare state: any
-  declare anchor: any
-  declare rigs: any
-  declare loading: Promise<PlayerWeaponView>
+  declare loaded: boolean
+  declare group: THREE.Group
+  declare thirdPerson: WeaponAnimationPlayer<ModelInstance> | null
+  declare firstPerson: WeaponAnimationPlayer<ModelInstance> | null
+  declare modelId: string
+  declare disposed: boolean
+  declare state: WeaponAnimationState | null
+  declare anchor: THREE.Group
+  declare rigs: Map<string, WeaponRigPair>
+  declare loading: Promise<PlayerWeaponView> | null
   declare modelIds: string[]
-  declare modelFactory: { create: Function }
-  /**
-   * @param {object} dependencies
-   * @param {{ create: Function }} dependencies.modelFactory
-   * @param {string} [dependencies.modelId] Rigged weapon asset in hand.
-   * @param {string[]} [dependencies.modelIds] Every carried weapon asset.
-   */
-  constructor({
-    modelFactory,
-    modelId = ASSET_IDS.WEAPON_ASSAULT_RIFLE,
-    modelIds = [modelId],
-  }: { modelFactory: { create: Function }; modelId?: string; modelIds?: string[] } = {}) {
+  declare modelFactory: ModelSource
+  constructor(
+    {
+      modelFactory,
+      modelId = ASSET_IDS.WEAPON_ASSAULT_RIFLE,
+      modelIds = [modelId],
+    }: PlayerWeaponViewOptions = {} as PlayerWeaponViewOptions,
+  ) {
     if (!modelFactory || typeof modelFactory.create !== 'function') {
       throw new TypeError('PlayerWeaponView requires a model factory')
     }
@@ -69,7 +83,7 @@ export class PlayerWeaponView {
   /**
    * Instantiate both representations from the cached weapon model.
    *
-   * @returns {Promise<PlayerWeaponView>}
+   * @returns The view itself.
    */
   load(): Promise<PlayerWeaponView> {
     this.#assertNotDisposed()
@@ -81,7 +95,7 @@ export class PlayerWeaponView {
 
   async #createRigs() {
     const instances = await Promise.all(
-      this.modelIds.flatMap((id: any) => [
+      this.modelIds.flatMap((id) => [
         this.modelFactory.create(id, { castShadow: true }),
         this.modelFactory.create(id, { castShadow: true }),
       ]),
@@ -90,7 +104,7 @@ export class PlayerWeaponView {
       for (const instance of instances) instance.dispose()
       return this
     }
-    this.modelIds.forEach((id: any, index: number) => {
+    this.modelIds.forEach((id, index) => {
       const [fpsInstance, tpsInstance] = instances.slice(index * 2)
       const fps = new WeaponAnimationPlayer({
         instance: fpsInstance,
@@ -119,7 +133,7 @@ export class PlayerWeaponView {
   /**
    * Take another carried weapon in hand, playing its draw animation.
    *
-   * @param {string} modelId One of the constructor `modelIds`.
+   * @param modelId One of the constructor `modelIds`.
    */
   equip(modelId: string) {
     this.#assertNotDisposed()
@@ -132,12 +146,12 @@ export class PlayerWeaponView {
     this.playAction('equip')
   }
 
-  #show(modelId: any) {
+  #show(modelId: string) {
     if (this.firstPerson) {
       this.firstPerson.root.visible = false
-      this.thirdPerson.root.visible = false
+      this.thirdPerson!.root.visible = false
     }
-    const { fps, tps } = this.rigs.get(modelId)
+    const { fps, tps } = this.rigs.get(modelId)!
     this.firstPerson = fps
     this.thirdPerson = tps
   }
@@ -146,31 +160,36 @@ export class PlayerWeaponView {
    * Trigger a one-shot action (`fire`, `reload`, `inspect`, `equip`,
    * `unequip`) on both representations.
    *
-   * @param {string} action
+   * @param action
    */
   playAction(action: string) {
     this.#assertNotDisposed()
     if (!this.loaded) return
-    this.firstPerson.playAction(action)
-    this.thirdPerson.playAction(action)
+    this.firstPerson!.playAction(action)
+    this.thirdPerson!.playAction(action)
   }
 
   /**
    * Synchronise both representations with the player state.
    *
-   * @param {number} dt Frame delta in seconds.
-   * @param {import('../entities/player/player.ts').Player} player
-   * @param {object} [weaponState] Weapon runtime flags read by
+   * @param dt Frame delta in seconds.
+   * @param player
+   * @param [weaponState] Weapon runtime flags read by
    *   `resolveWeaponAnimationState` (`action`, `aiming`, `sprinting`).
-   * @param {THREE.Object3D} [camera] Camera the first-person arms follow.
+   * @param [camera] Camera the first-person arms follow.
    */
-  update(dt: number, player: import('../entities/player/player.ts').Player, weaponState: object = {}, camera: THREE.Object3D = null) {
+  update(
+    dt: number,
+    player: Player,
+    weaponState: WeaponRuntimeState = {},
+    camera: THREE.Object3D | null = null,
+  ) {
     this.#assertNotDisposed()
     if (!this.loaded || !player) return
 
     const firstPerson = player.isFirstPersonView()
-    const fps = this.firstPerson
-    const tps = this.thirdPerson
+    const fps = this.firstPerson!
+    const tps = this.thirdPerson!
 
     fps.root.visible = firstPerson
     tps.root.visible = !firstPerson

@@ -1,21 +1,20 @@
+import type { HudAbility, HudVitals } from '../screens/hud-types.ts'
 import { formatNumber, getHealthTone } from '../screens/hud-format.ts'
 import { AbilityBar } from './ability-bar.tsx'
 import { VitalRow } from './vital-row.tsx'
 
+export interface VitalsProps {
+  health: HudVitals['health']
+  shield: HudVitals['shield']
+  abilities: HudAbility[]
+}
+
 /**
  * Health, shield and abilities, at the bottom left.
  *
- * @param {{
- *   health: { current: number, max: number },
- *   shield: { active: boolean, cooldown: number, charge: number },
- *   abilities: { key: string, label: string, cooldown: number }[],
- * }} props `shield.charge` goes from 0 to 1.
+ * `shield.charge` goes from 0 to 1.
  */
-export function Vitals({ health, shield, abilities }: {
-    health: { current: number; max: number }
-    shield: { active: boolean; cooldown: number; charge: number }
-    abilities: { key: string; label: string; cooldown: number }[]
-  }) {
+export function Vitals({ health, shield, abilities }: VitalsProps) {
   return (
     <section className="vitals" aria-label="Vitalité">
       <VitalRow
@@ -39,7 +38,7 @@ export function Vitals({ health, shield, abilities }: {
   )
 }
 
-function getShieldText({ active, cooldown }) {
+function getShieldText({ active, cooldown }: HudVitals['shield']) {
   if (active) return 'ACTIF'
   if (cooldown > 0) return `${cooldown.toFixed(1)}s`
   return 'PRÊT'

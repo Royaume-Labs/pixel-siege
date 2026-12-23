@@ -18,7 +18,7 @@ function createDefinition(presentation = {}) {
   }
 }
 
-function createAssetManager(entries = []) {
+function createAssetManager(entries: [string, string, string?][] = []) {
   const manager = new AssetManager({ basePath: '/assets/' })
   for (const [id, path, type = ASSET_TYPES.MODEL] of entries) {
     manager.register(id, path, { type })

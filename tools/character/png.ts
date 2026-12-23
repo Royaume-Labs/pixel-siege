@@ -16,7 +16,7 @@ const CRC_TABLE = (() => {
   return table
 })()
 
-function crc32(buffer) {
+function crc32(buffer: Uint8Array) {
   let crc = 0xffffffff
   for (const byte of buffer) {
     crc = CRC_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8)
@@ -24,7 +24,7 @@ function crc32(buffer) {
   return (crc ^ 0xffffffff) >>> 0
 }
 
-function paeth(a, b, c) {
+function paeth(a: number, b: number, c: number) {
   const p = a + b - c
   const pa = Math.abs(p - a)
   const pb = Math.abs(p - b)
@@ -34,15 +34,22 @@ function paeth(a, b, c) {
   return c
 }
 
-export function decodePng(buffer) {
+/** A decoded image: 8-bit RGBA, row major. */
+export interface Image {
+  width: number
+  height: number
+  data: Uint8Array
+}
+
+export function decodePng(buffer: Buffer): Image {
   let offset = 8
   let width = 0
   let height = 0
   let colorType = 6
   let bitDepth = 8
-  let palette = null
-  let transparency = null
-  const idat = []
+  let palette: Buffer | null = null
+  let transparency: Buffer | null = null
+  const idat: Buffer[] = []
 
   while (offset < buffer.length) {
     const length = buffer.readUInt32BE(offset)
@@ -67,7 +74,10 @@ export function decodePng(buffer) {
   }
   if (bitDepth !== 8) throw new Error(`unsupported PNG bit depth ${bitDepth}`)
 
-  const channels = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[colorType]
+  // An unknown colour type gives NaN sizes, rejected by the allocation below.
+  const channels = ({ 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 } as Record<number, number>)[
+    colorType
+  ]!
   const stride = width * channels
   const raw = inflateSync(Buffer.concat(idat))
   const pixels = new Uint8Array(stride * height)
@@ -110,9 +120,9 @@ export function decodePng(buffer) {
       const entry = pixels[index]
       rgba.set(
         [
-          palette[entry * 3],
-          palette[entry * 3 + 1],
-          palette[entry * 3 + 2],
+          palette![entry * 3],
+          palette![entry * 3 + 1],
+          palette![entry * 3 + 2],
           transparency && entry < transparency.length
             ? transparency[entry]
             : 255,
@@ -124,7 +134,7 @@ export function decodePng(buffer) {
   return { width, height, data: rgba }
 }
 
-export function encodePng(width, height, rgba) {
+export function encodePng(width: number, height: number, rgba: Uint8Array) {
   const stride = width * 4
   const raw = Buffer.alloc((stride + 1) * height)
   for (let row = 0; row < height; row += 1) {
@@ -134,7 +144,7 @@ export function encodePng(width, height, rgba) {
       row * (stride + 1) + 1,
     )
   }
-  const chunk = (type, data) => {
+  const chunk = (type: string, data: Buffer) => {
     const length = Buffer.alloc(4)
     length.writeUInt32BE(data.length)
     const body = Buffer.concat([Buffer.from(type, 'ascii'), data])

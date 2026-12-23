@@ -3,17 +3,47 @@
 // of its GLB, and writes `src/game/data/light-sources.ts` and
 // `docs/light-sources.md`. Run again after adding or renaming model parts.
 //
-// Usage: node tools/environment/build-light-sources.mjs
+// Usage: node tools/environment/build-light-sources.ts
 
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+type Kind =
+  | 'street'
+  | 'flood'
+  | 'lamp'
+  | 'lantern'
+  | 'window'
+  | 'neon'
+  | 'screen'
+  | 'fire'
+  | 'lava'
+  | 'candle'
+  | 'beacon'
+  | 'signal'
+  | 'vehicle'
+  | 'led'
+
+/** Bounds of one mesh node of a model. */
+interface NodeBounds {
+  name: string
+  min: number[]
+  max: number[]
+}
+
+/** The parts of the glTF JSON this inventory reads. */
+interface GltfJson {
+  nodes: { name: string; mesh?: number }[]
+  meshes: { primitives: { attributes: { POSITION: number } }[] }[]
+  accessors: { min: number[]; max: number[] }[]
+}
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const MODELS_DIR = join(ROOT, 'public', 'assets', 'models', 'environment')
 
 /** colour, intensity, range (metres) of each kind of source. */
-const KINDS = {
+const KINDS: Record<Kind, [color: number, intensity: number, range: number]> = {
   street: [0xffc877, 90, 28],
   flood: [0xf2f6ff, 220, 45],
   lamp: [0xffd29a, 35, 14],
@@ -31,7 +61,7 @@ const KINDS = {
 }
 
 /** Node names that shine, by the kind they suggest; first match wins. */
-const PARTS = [
+const PARTS: [Kind, RegExp][] = [
   ['fire', /^(fire|firebox|flames?|embers|coals)$/],
   ['lava', /^lava$/],
   ['neon', /^(neon|bottle_sign)$/],
@@ -48,7 +78,7 @@ const PARTS = [
 ]
 
 /** Parts whose name matches but which give no light. */
-const NOT_LIGHTS = {
+const NOT_LIGHTS: Record<string, string[]> = {
   'kelp-cluster': ['bulbs'],
   'industrial-sawtooth-roof': ['monitor'],
   'steel-mill': ['monitor'],
@@ -70,7 +100,7 @@ const NOT_LIGHTS = {
 }
 
 /** Sources whose shining part has another name. */
-const EXTRA = {
+const EXTRA: Record<string, [Kind, string[]]> = {
   'ceiling-lamp': ['lamp', ['shade']],
   'floor-lamp': ['lamp', ['shade']],
   'table-lamp': ['lamp', ['shade']],
@@ -120,21 +150,25 @@ const WINDOW_PARTS = /^(windows|shopfront|shopwindow|signage)$/
 const FLOODS = /floodlight|stadium|apron|light-tower|searchlight/
 const STREET = /streetlight|lamppost/
 
-const base = (name) => name.replace(/[-_ ]?\d+$/, '')
+const base = (name: string) => name.replace(/[-_ ]?\d+$/, '')
 
-function nodesOf(path) {
+function nodesOf(path: string): NodeBounds[] {
   const bytes = readFileSync(path)
   const json = JSON.parse(
     bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString(),
-  )
+  ) as GltfJson
   return json.nodes
     .filter((node) => node.mesh !== undefined)
     .map((node) => {
-      const accessors = json.meshes[node.mesh].primitives.map(
-        (part) => json.accessors[part.attributes.POSITION],
+      // The filter above keeps mesh nodes only.
+      const accessors = json.meshes[node.mesh!]!.primitives.map(
+        (part) => json.accessors[part.attributes.POSITION]!,
       )
-      const edge = (side, pick) =>
-        [0, 1, 2].map((axis) => pick(...accessors.map((a) => a[side][axis])))
+      const edge = (
+        side: 'min' | 'max',
+        pick: (...values: number[]) => number,
+      ) =>
+        [0, 1, 2].map((axis) => pick(...accessors.map((a) => a[side][axis]!)))
       return {
         name: node.name,
         min: edge('min', Math.min),
@@ -143,17 +177,17 @@ function nodesOf(path) {
     })
 }
 
-const union = (nodes) => ({
-  min: [0, 1, 2].map((i) => Math.min(...nodes.map((n) => n.min[i]))),
-  max: [0, 1, 2].map((i) => Math.max(...nodes.map((n) => n.max[i]))),
+const union = (nodes: NodeBounds[]) => ({
+  min: [0, 1, 2].map((i) => Math.min(...nodes.map((n) => n.min[i]!))),
+  max: [0, 1, 2].map((i) => Math.max(...nodes.map((n) => n.max[i]!))),
 })
 
-function sourceOf(category, slug, nodes) {
+function sourceOf(category: string, slug: string, nodes: NodeBounds[]) {
   const vehicle = VEHICLES.test(category)
   const extra = EXTRA[slug]
-  const kinds = []
-  const lamps = []
-  const windows = []
+  const kinds: Kind[] = []
+  const lamps: NodeBounds[] = []
+  const windows: NodeBounds[] = []
   for (const node of nodes) {
     const part = base(node.name)
     if (NOT_LIGHTS[slug]?.includes(part)) continue
@@ -186,10 +220,11 @@ function sourceOf(category, slug, nodes) {
   const lit = lamps.length ? union(lamps) : null
   // Panes alone: the light spills out in front of the model (`-z`).
   const at = lit
-    ? [0, 1, 2].map((i) => (lit.min[i] + lit.max[i]) / 2)
-    : [(all.min[0] + all.max[0]) / 2, 2, all.min[2] - 1]
+    ? [0, 1, 2].map((i) => (lit.min[i]! + lit.max[i]!) / 2)
+    : [(all.min[0]! + all.max[0]!) / 2, 2, all.min[2]! - 1]
   // Lamps that stand clear of their pole shine from just under the head.
-  if (kind === 'street') at[1] = lit.min[1]
+  // Only a lamp becomes a street light, so `lit` is set.
+  if (kind === 'street') at[1] = lit!.min[1]!
   return {
     kind,
     at: at.map((value) => Math.round(value * 100) / 100),
@@ -198,7 +233,8 @@ function sourceOf(category, slug, nodes) {
   }
 }
 
-const sources = []
+const sources: ({ id: string } & NonNullable<ReturnType<typeof sourceOf>>)[] =
+  []
 let total = 0
 for (const category of readdirSync(MODELS_DIR).filter((d) => /^\d/.test(d))) {
   const files = readdirSync(join(MODELS_DIR, category)).filter((file) =>
@@ -216,13 +252,14 @@ for (const category of readdirSync(MODELS_DIR).filter((d) => /^\d/.test(d))) {
   }
 }
 
-const list = (names) => `[${names.map((name) => `'${name}'`).join(', ')}]`
-const hex = (value) => `0x${value.toString(16).padStart(6, '0')}`
+const list = (names: string[]) =>
+  `[${names.map((name) => `'${name}'`).join(', ')}]`
+const hex = (value: number) => `0x${value.toString(16).padStart(6, '0')}`
 
 writeFileSync(
   join(ROOT, 'src', 'game', 'data', 'light-sources.ts'),
   `/*
- * Generated by tools/environment/build-light-sources.mjs: do not edit by hand.
+ * Generated by tools/environment/build-light-sources.ts: do not edit by hand.
  * Every environment model that can emit light. See docs/light-sources.md.
  */
 
@@ -272,7 +309,7 @@ ${sources
 `,
 )
 
-const byKind = Object.keys(KINDS).map((kind) => ({
+const byKind = (Object.keys(KINDS) as Kind[]).map((kind) => ({
   kind,
   ids: sources.filter((s) => s.kind === kind).map((s) => s.id),
 }))
@@ -281,7 +318,7 @@ writeFileSync(
   join(ROOT, 'docs', 'light-sources.md'),
   `# Light sources
 
-Generated by \`node tools/environment/build-light-sources.mjs\`. At night, only
+Generated by \`node tools/environment/build-light-sources.ts\`. At night, only
 the models below emit light, plus the sun or moon, the sky and the muzzle flash.
 
 ${sources.length} of the ${total} environment models can emit light.

@@ -1,37 +1,41 @@
+import type { Settings } from './default-settings.ts'
 import { useState } from 'react'
 import { randomSeed } from '../../shared/utils/random-seed.ts'
 import { ControlsSheet } from './controls-sheet.tsx'
 import { CreditsScreen } from './credits-screen.tsx'
-import { DeploymentScreen } from './deployment-screen.tsx'
+import { DeploymentScreen, type MenuDifficulty } from './deployment-screen.tsx'
 import { EntryMenu } from './entry-menu.tsx'
-import { MultiplayerScreen } from './multiplayer-screen.tsx'
-import { RecordsScreen } from './records-screen.tsx'
+import {
+  MultiplayerScreen,
+  type MultiplayerScreenProps,
+} from './multiplayer-screen.tsx'
+import { RecordsScreen, type BestScore } from './records-screen.tsx'
 import { SettingsScreen } from './settings-screen.tsx'
-import { WardrobeScreen } from './wardrobe-screen.tsx'
+import {
+  WardrobeScreen,
+  type Appearance,
+  type Wardrobe,
+  type WardrobeScreenProps,
+} from './wardrobe-screen.tsx'
+
+export interface MenuScreenProps extends Pick<
+  WardrobeScreenProps,
+  'appearance'
+> {
+  difficulties: MenuDifficulty[]
+  onPlay: (choice: { seed: string; difficulty: string }) => void
+  multiplayer?: Pick<MultiplayerScreenProps, 'onHost' | 'onJoin'>
+  bestScores?: BestScore[]
+  settings: Readonly<Settings>
+  onSettingsChange: (settings: Settings) => void
+  wardrobe: Wardrobe
+  onAppearanceChange: (appearance: Appearance) => void
+}
 
 /**
  * Main menu flow: home, mode choice, then solo deployment or multiplayer.
  *
- * @param {{
- *   difficulties: {
- *     id: string,
- *     label: string,
- *     weapons: string[],
- *     count: number,
- *     health: number,
- *     damage: number,
- *     loot: number,
- *     score: number,
- *   }[],
- *   onPlay: (choice: { seed: string, difficulty: string }) => void,
- *   multiplayer?: { onHost?: () => void, onJoin?: (code: string) => void },
- *   bestScores?: { difficulty: string, score: number }[],
- *   settings: object,
- *   onSettingsChange: (settings: object) => void,
- *   wardrobe: object,
- *   appearance: object,
- *   onAppearanceChange: (appearance: object) => void,
- * }} props Stats are multipliers of the normal difficulty. `multiplayer`
+ * Stats are multipliers of the normal difficulty. `multiplayer`
  *   stays empty until the session layer exists.
  */
 export function MenuScreen({
@@ -44,26 +48,7 @@ export function MenuScreen({
   wardrobe,
   appearance,
   onAppearanceChange,
-}: {
-    difficulties: {
-      id: string
-      label: string
-      weapons: string[]
-      count: number
-      health: number
-      damage: number
-      loot: number
-      score: number
-    }[]
-    onPlay: (choice: { seed: string; difficulty: string }) => void
-    multiplayer?: { onHost?: () => void; onJoin?: (code: string) => void }
-    bestScores?: { difficulty: string; score: number }[]
-    settings: object
-    onSettingsChange: (settings: object) => void
-    wardrobe: object
-    appearance: object
-    onAppearanceChange: (appearance: object) => void
-  }) {
+}: MenuScreenProps) {
   const [view, setView] = useState('home')
   const [difficulty, setDifficulty] = useState('normal')
   const [seed, setSeed] = useState('')

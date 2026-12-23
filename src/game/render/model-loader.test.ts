@@ -46,7 +46,7 @@ describe('ModelLoader', () => {
     const mesh = new THREE.Mesh(geometry, material)
     mesh.position.set(1, 2, 3)
     scene.add(mesh)
-    const animations = [{ name: 'idle' }]
+    const animations = [new THREE.AnimationClip('idle')]
     const modelLoader = new ModelLoader({ loader: { loadAsync: vi.fn() } })
 
     const first = modelLoader.instantiate({ scene, animations })
@@ -55,8 +55,9 @@ describe('ModelLoader', () => {
     expect(first.object).not.toBe(scene)
     expect(first.object).not.toBe(second.object)
     expect(first.object.children[0]).not.toBe(mesh)
-    expect(first.object.children[0].geometry).toBe(geometry)
-    expect(first.object.children[0].material).toBe(material)
+    const clone = first.object.children[0] as THREE.Mesh
+    expect(clone.geometry).toBe(geometry)
+    expect(clone.material).toBe(material)
     expect(first.animations).toBe(animations)
 
     first.object.position.set(10, 0, 0)
@@ -79,7 +80,7 @@ describe('ModelLoader', () => {
     const modelLoader = new ModelLoader({ loader: { loadAsync: vi.fn() } })
     const { object } = modelLoader.instantiate({ scene })
 
-    const clonedMesh = object.children[0]
+    const clonedMesh = object.children[0] as THREE.SkinnedMesh
     expect(clonedMesh).toBeInstanceOf(THREE.SkinnedMesh)
     expect(clonedMesh).not.toBe(mesh)
     expect(clonedMesh.skeleton).not.toBe(skeleton)
@@ -91,7 +92,9 @@ describe('ModelLoader', () => {
   it('rejects a resource without a scene', () => {
     const modelLoader = new ModelLoader({ loader: { loadAsync: vi.fn() } })
 
+    // @ts-expect-error: deliberately invalid input
     expect(() => modelLoader.instantiate(null)).toThrow(TypeError)
+    // @ts-expect-error: deliberately invalid input
     expect(() => modelLoader.instantiate({})).toThrow(TypeError)
   })
 })

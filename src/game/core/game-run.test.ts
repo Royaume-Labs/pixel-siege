@@ -3,13 +3,14 @@ import { GAME_STATES, PLAYER_VIEWS } from './constants.ts'
 import { Game } from './game.ts'
 import { INPUT_ACTIONS } from '../systems/input/input-bindings.ts'
 import { INPUT_EVENTS } from '../systems/input/input-system.ts'
+import type { InputSystem } from '../systems/input/input-system.ts'
+import type { Renderer } from '../render/renderer.ts'
 import { SceneManager } from '../render/scene-manager.ts'
 import { CameraManager } from '../render/camera-manager.ts'
 import { CHARACTER_REGIONS } from '../render/character-rig.ts'
 import { createCharacterModelFactory } from '../render/character-test-helper.ts'
-import { ModelLoader } from '../render/model-loader.ts'
 
-let pipeline: { assetManager: any; modelFactory: any; modelLoader?: ModelLoader }
+let pipeline: Awaited<ReturnType<typeof createCharacterModelFactory>>
 
 beforeAll(async () => {
   pipeline = await createCharacterModelFactory()
@@ -20,7 +21,12 @@ afterAll(() => {
 })
 
 function createStubInput() {
-  const state = { forward: false, aim: false, slot: null, pressed: new Set() }
+  const state = {
+    forward: false,
+    aim: false,
+    slot: null as number | null,
+    pressed: new Set(),
+  }
   return {
     state,
     isDown: (action: string) =>
@@ -54,13 +60,14 @@ function createRenderingGame() {
   const input = createStubInput()
   const game = new Game({
     loop,
-    renderer,
+    // Partial stubs: only the members the game calls.
+    renderer: renderer as unknown as Renderer,
     sceneManager,
     cameraManager,
     assetManager: pipeline.assetManager,
     modelFactory: pipeline.modelFactory,
     loadout: ['rifle', 'shotgun', 'axe'],
-    input,
+    input: input as unknown as InputSystem,
   })
   return { game, renderer, sceneManager, cameraManager, input }
 }
@@ -94,9 +101,9 @@ describe('Game player runtime', { timeout: 60_000 }, () => {
     expect(game.movementSystem).not.toBeNull()
     expect(game.cameraController).not.toBeNull()
     expect(game.characterView).not.toBeNull()
-    expect(sceneManager.has(game.characterView.group)).toBe(true)
+    expect(sceneManager.has(game.characterView!.group)).toBe(true)
     expect(game.weaponView).not.toBeNull()
-    expect(sceneManager.has(game.weaponView.group)).toBe(true)
+    expect(sceneManager.has(game.weaponView!.group)).toBe(true)
 
     game.endRun()
     expect(game.state).toBe(GAME_STATES.END)
@@ -112,9 +119,9 @@ describe('Game player runtime', { timeout: 60_000 }, () => {
     await game.characterReady
 
     expect(game.characterLoadError).toBeNull()
-    expect(game.characterView.loaded).toBe(true)
-    const names: any[] = []
-    sceneManager.scene.traverse((node: { name: any }) => {
+    expect(game.characterView!.loaded).toBe(true)
+    const names: string[] = []
+    sceneManager.scene.traverse((node: { name: string }) => {
       names.push(node.name)
     })
     expect(names).toContain('character-base-torso')
@@ -129,10 +136,10 @@ describe('Game player runtime', { timeout: 60_000 }, () => {
 
     game.startRun('seed', { body: 'female', hairDye: 'red' })
     await game.characterReady
-    expect(game.player.body).toBe('female')
-    expect(game.player.hairDye).toBe('red')
+    expect(game.player!.body).toBe('female')
+    expect(game.player!.hairDye).toBe('red')
     expect(game.characterLoadError).toBeNull()
-    expect(game.characterView.loaded).toBe(true)
+    expect(game.characterView!.loaded).toBe(true)
   })
 
   it('loads the assault rifle weapon view and hides the character arms', async () => {
@@ -141,22 +148,22 @@ describe('Game player runtime', { timeout: 60_000 }, () => {
     await Promise.all([game.characterReady, game.weaponReady])
 
     expect(game.weaponLoadError).toBeNull()
-    expect(game.weaponView.loaded).toBe(true)
-    expect(game.weaponView.modelId).toBe('WEAPON_ASSAULT_RIFLE')
-    expect(sceneManager.has(game.weaponView.group)).toBe(true)
-    expect(game.characterView.armsVisible).toBe(false)
+    expect(game.weaponView!.loaded).toBe(true)
+    expect(game.weaponView!.modelId).toBe('WEAPON_ASSAULT_RIFLE')
+    expect(sceneManager.has(game.weaponView!.group)).toBe(true)
+    expect(game.characterView!.armsVisible).toBe(false)
 
     game.update(0.016)
     for (const rig of [
-      game.characterView.firstPerson,
-      game.characterView.thirdPerson,
+      game.characterView!.firstPerson,
+      game.characterView!.thirdPerson,
     ]) {
-      expect(rig.isRegionVisible(CHARACTER_REGIONS.ARMS)).toBe(false)
-      expect(rig.isRegionVisible(CHARACTER_REGIONS.HANDS)).toBe(false)
-      expect(rig.isRegionVisible(CHARACTER_REGIONS.LEGS)).toBe(true)
+      expect(rig!.isRegionVisible(CHARACTER_REGIONS.ARMS)).toBe(false)
+      expect(rig!.isRegionVisible(CHARACTER_REGIONS.HANDS)).toBe(false)
+      expect(rig!.isRegionVisible(CHARACTER_REGIONS.LEGS)).toBe(true)
     }
-    const names: any[] = []
-    sceneManager.scene.traverse((node: { name: any }) => {
+    const names: string[] = []
+    sceneManager.scene.traverse((node: { name: string }) => {
       names.push(node.name)
     })
     expect(names).toContain('character-base-arms')
@@ -169,48 +176,50 @@ describe('Game player runtime', { timeout: 60_000 }, () => {
     await Promise.all([game.characterReady, game.weaponReady])
 
     game.update(0.016)
-    expect(game.weaponView.state).toBe('idle')
-    expect(game.weaponView.thirdPerson.isPlayingClip('tp_idle')).toBe(true)
+    expect(game.weaponView!.state).toBe('idle')
+    expect(game.weaponView!.thirdPerson!.isPlayingClip('tp_idle')).toBe(true)
 
     input.state.forward = true
     game.update(0.05)
-    expect(game.weaponView.state).toBe('run')
-    expect(game.weaponView.thirdPerson.isPlayingClip('tp_run')).toBe(true)
+    expect(game.weaponView!.state).toBe('run')
+    expect(game.weaponView!.thirdPerson!.isPlayingClip('tp_run')).toBe(true)
 
     input.state.aim = true
     game.update(0.016)
-    expect(game.weaponView.state).toBe('ads')
+    expect(game.weaponView!.state).toBe('ads')
     input.state.aim = false
 
     game.playWeaponAction('reload')
-    expect(game.weaponView.thirdPerson.isPlayingClip('tp_reload')).toBe(true)
-    expect(game.weaponView.firstPerson.isPlayingClip('fp_reload')).toBe(true)
+    expect(game.weaponView!.thirdPerson!.isPlayingClip('tp_reload')).toBe(true)
+    expect(game.weaponView!.firstPerson!.isPlayingClip('fp_reload')).toBe(true)
 
     game.pause()
     game.update(0.016)
-    expect(game.weaponView.thirdPerson.isPlayingClip('tp_reload')).toBe(true)
+    expect(game.weaponView!.thirdPerson!.isPlayingClip('tp_reload')).toBe(true)
   })
 
   it('switches the weapon in hand with the digit keys', async () => {
     const { game, input, cameraManager } = createRenderingGame()
     game.startRun()
     await game.weaponReady
-    game.player.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
-    game.player.pitch = 0.8
+    game.player!.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
+    game.player!.pitch = 0.8
 
     input.state.slot = 2
     game.update(0.016)
-    expect(game.player.weaponry.current.id).toBe('shotgun')
-    expect(game.weaponView.modelId).toBe('WEAPON_SHOTGUN')
-    expect(game.weaponView.firstPerson.isPlayingClip('fp_equip')).toBe(true)
+    expect(game.player!.weaponry.current!.id).toBe('shotgun')
+    expect(game.weaponView!.modelId).toBe('WEAPON_SHOTGUN')
+    expect(game.weaponView!.firstPerson!.isPlayingClip('fp_equip')).toBe(true)
     // The first-person arms follow the camera, pitch included.
     expect(
-      game.weaponView.anchor.quaternion.angleTo(
+      game.weaponView!.anchor.quaternion.angleTo(
         cameraManager.camera.quaternion,
       ),
     ).toBeCloseTo(0, 6)
     expect(
-      game.weaponView.anchor.position.distanceTo(cameraManager.camera.position),
+      game.weaponView!.anchor.position.distanceTo(
+        cameraManager.camera.position,
+      ),
     ).toBeCloseTo(0, 6)
   })
 
@@ -220,22 +229,24 @@ describe('Game player runtime', { timeout: 60_000 }, () => {
     await game.characterReady
 
     // Legacy start yaw is Math.PI: forward = (-sin yaw, -cos yaw) = world +Z.
-    const startZ = game.player.position.z
+    const startZ = game.player!.position.z
     input.state.forward = true
     game.update(0.05)
     input.state.forward = false
-    expect(game.player.position.z).toBeGreaterThan(startZ)
-    expect(game.player.moving).toBe(true)
-    expect(game.characterView.thirdPerson.root.position.z).toBeCloseTo(
-      game.player.position.z,
+    expect(game.player!.position.z).toBeGreaterThan(startZ)
+    expect(game.player!.moving).toBe(true)
+    expect(game.characterView!.thirdPerson!.root.position.z).toBeCloseTo(
+      game.player!.position.z,
       6,
     )
-    expect(cameraManager.camera.position.z).toBeLessThan(game.player.position.z)
+    expect(cameraManager.camera.position.z).toBeLessThan(
+      game.player!.position.z,
+    )
 
     const cameraBefore = cameraManager.camera.position.clone()
     game.pause()
     game.update(0.05)
-    expect(game.player.position.z).toBeGreaterThan(startZ)
+    expect(game.player!.position.z).toBeGreaterThan(startZ)
     expect(cameraManager.camera.position.equals(cameraBefore)).toBe(true)
   })
 
@@ -245,13 +256,13 @@ describe('Game player runtime', { timeout: 60_000 }, () => {
     await game.characterReady
 
     game.update(0.016)
-    expect(game.characterView.thirdPerson.root.visible).toBe(true)
-    expect(game.characterView.firstPerson.root.visible).toBe(false)
+    expect(game.characterView!.thirdPerson!.root.visible).toBe(true)
+    expect(game.characterView!.firstPerson!.root.visible).toBe(false)
 
-    game.player.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
+    game.player!.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
     game.update(0.016)
-    expect(game.characterView.firstPerson.root.visible).toBe(true)
-    expect(game.characterView.thirdPerson.root.visible).toBe(false)
+    expect(game.characterView!.firstPerson!.root.visible).toBe(true)
+    expect(game.characterView!.thirdPerson!.root.visible).toBe(false)
   })
 
   it('pauses the run when the pointer lock is lost', () => {

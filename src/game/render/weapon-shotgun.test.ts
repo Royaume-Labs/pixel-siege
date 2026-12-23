@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync, existsSync } from 'node:fs'
 import { ASSET_IDS } from './asset-registry.ts'
+import type { BbModel, ClipChannels, GlbJson } from './weapon-test-types.ts'
 
 const SLUG = 'shotgun'
 const GLB_PATH = `public/assets/models/weapons/${SLUG}.glb`
@@ -9,7 +10,7 @@ const RIGGED_SOURCE_PATH = `public/assets/models/weapons/sources/${SLUG}-rigged.
 const PREVIEW_PATH = `public/assets/models/weapons/previews/${SLUG}.png`
 const TEXTURE_DIR = `public/assets/textures/weapons/${SLUG}`
 
-function readGlbJson(path: string) {
+function readGlbJson(path: string): GlbJson {
   const buffer = readFileSync(path)
   const jsonLength = buffer.readUInt32LE(12)
   return JSON.parse(buffer.subarray(20, 20 + jsonLength).toString('utf8'))
@@ -26,12 +27,12 @@ describe('shotgun weapon asset', () => {
 
   it('keeps the editable Blockbench source and the five rarity atlases', () => {
     expect(existsSync(SOURCE_PATH)).toBe(true)
-    const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
+    const source: BbModel = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
     expect(source.meta.model_format).toBe('free')
     expect(source.resolution).toEqual({ width: 128, height: 128 })
     expect(source.elements.length).toBe(107)
-    expect(source.groups.map((group: { name: any }) => group.name)).toHaveLength(18)
-    const clips = source.animations.map((animation: { name: any }) => animation.name)
+    expect(source.groups.map((group) => group.name)).toHaveLength(18)
+    const clips = source.animations.map((animation) => animation.name)
     for (const state of [
       'idle',
       'run',
@@ -48,7 +49,7 @@ describe('shotgun weapon asset', () => {
     ]) {
       expect(clips).toContain(state)
     }
-    const names = source.elements.map((cube: { name: any }) => cube.name)
+    const names = source.elements.map((cube) => cube.name)
     for (const part of [
       'receiver_body',
       'ejection_port_lip',
@@ -104,42 +105,42 @@ describe('shotgun weapon asset', () => {
   })
 
   it('cycles the pump fore-end and the bolt on the fire and reload clips', () => {
-    const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
+    const source: BbModel = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
     const groupByName = new Map(
-      source.groups.map((group: { name: any }) => [group.name, group]),
+      source.groups.map((group) => [group.name, group] as const),
     )
     const pump = groupByName.get('charging_handle')
     const bolt = groupByName.get('bolt')
     for (const clipName of ['fire', 'reload']) {
       const clip = source.animations.find(
-        (animation: { name: string }) => animation.name === clipName,
+        (animation) => animation.name === clipName,
       )
       for (const group of [pump, bolt]) {
-        const animator = clip.animators[group.uuid]
+        const animator = clip!.animators[group!.uuid]
         expect(animator).toBeDefined()
         const slide = animator.keyframes
-          .filter((keyframe: { channel: string }) => keyframe.channel === 'position')
-          .map((keyframe: { data_points: { z: any }[] }) => Number(keyframe.data_points[0].z))
+          .filter((keyframe) => keyframe.channel === 'position')
+          .map((keyframe) => Number(keyframe.data_points[0].z))
         expect(Math.max(...slide)).toBeGreaterThan(1)
         expect(Math.min(...slide)).toBe(0)
       }
     }
     const magazine = groupByName.get('magazine')
     const reload = source.animations.find(
-      (animation: { name: string }) => animation.name === 'reload',
+      (animation) => animation.name === 'reload',
     )
     // The tube magazine stays on the gun: no detach on reload.
-    const magazineSlide = reload.animators[magazine.uuid].keyframes
-      .filter((keyframe: { channel: string }) => keyframe.channel === 'position')
-      .map((keyframe: { data_points: { z: any }[] }) => Number(keyframe.data_points[0].z))
+    const magazineSlide = reload!.animators[magazine!.uuid].keyframes
+      .filter((keyframe) => keyframe.channel === 'position')
+      .map((keyframe) => Number(keyframe.data_points[0].z))
     expect(Math.max(...magazineSlide)).toBe(0)
     expect(Math.min(...magazineSlide)).toBe(0)
   })
 
   it('ships the rigged Blockbench project of the character-rigged weapon', () => {
     expect(existsSync(RIGGED_SOURCE_PATH)).toBe(true)
-    const model = JSON.parse(readFileSync(RIGGED_SOURCE_PATH, 'utf8'))
-    const groupNames = new Set(model.groups.map((group: { name: any }) => group.name))
+    const model: BbModel = JSON.parse(readFileSync(RIGGED_SOURCE_PATH, 'utf8'))
+    const groupNames = new Set(model.groups.map((group) => group.name))
     for (const name of [
       'hand_right',
       'hand_left',
@@ -154,7 +155,7 @@ describe('shotgun weapon asset', () => {
     ]) {
       expect(groupNames.has(name)).toBe(true)
     }
-    expect(model.animations.map((animation: { name: any }) => animation.name)).toHaveLength(24)
+    expect(model.animations.map((animation) => animation.name)).toHaveLength(24)
   })
 
   it('ships one glb with the root node, part pivots and material families', () => {
@@ -163,7 +164,7 @@ describe('shotgun weapon asset', () => {
     expect(json.asset.extras.weapon).toBe(SLUG)
     expect(json.asset.extras.rigVersion).toBe(1)
     expect(json.nodes[0].name).toBe(SLUG)
-    const names = json.nodes.map((node: { name: any }) => node.name)
+    const names = json.nodes.map((node) => node.name)
     for (const part of [
       'receiver',
       'top_rail',
@@ -184,7 +185,7 @@ describe('shotgun weapon asset', () => {
     ]) {
       expect(names).toContain(`${SLUG}_${part}`)
     }
-    expect(json.materials.map((m: { name: any }) => m.name).sort()).toEqual([
+    expect(json.materials.map((m) => m.name).sort()).toEqual([
       'brass',
       'emissive',
       'fabric_olive',
@@ -216,15 +217,15 @@ describe('shotgun weapon asset', () => {
       'jump',
       'fall',
     ]
-    const clips = json.animations.map((a: { name: any }) => a.name)
+    const clips = json.animations.map((a) => a.name)
     for (const state of states) {
       expect(clips).toContain(`fp_${state}`)
       expect(clips).toContain(`tp_${state}`)
     }
     expect(clips).toHaveLength(24)
-    const reload = json.animations.find((a: { name: string }) => a.name === 'tp_reload')
-    const targets = reload.channels.map(
-      (channel: { target: { node: string | number } }) => json.nodes[channel.target.node].name,
+    const reload = json.animations.find((a) => a.name === 'tp_reload')
+    const targets = reload!.channels.map(
+      (channel) => json.nodes[channel.target.node].name,
     )
     for (const node of [
       'hand_left',
@@ -236,9 +237,9 @@ describe('shotgun weapon asset', () => {
     ]) {
       expect(targets).toContain(node)
     }
-    const fire = json.animations.find((a: { name: string }) => a.name === 'fp_fire')
-    const fireTargets = fire.channels.map(
-      (channel: { target: { node: string | number } }) => json.nodes[channel.target.node].name,
+    const fire = json.animations.find((a) => a.name === 'fp_fire')
+    const fireTargets = fire!.channels.map(
+      (channel) => json.nodes[channel.target.node].name,
     )
     expect(fireTargets).toContain(`${SLUG}_charging_handle`)
     expect(fireTargets).toContain(`${SLUG}_ejected_casing`)
@@ -249,11 +250,11 @@ describe('shotgun weapon-part animation audit', () => {
   const readBuffer = () => {
     const buffer = readFileSync(GLB_PATH)
     const jsonLength = buffer.readUInt32LE(12)
-    const json = JSON.parse(
+    const json: GlbJson = JSON.parse(
       buffer.subarray(20, 20 + jsonLength).toString('utf8'),
     )
     const bin = buffer.subarray(20 + jsonLength + 8)
-    const floats = (index: string | number) => {
+    const floats = (index: number) => {
       const accessor = json.accessors[index]
       const view = json.bufferViews[accessor.bufferView]
       const start = view.byteOffset ?? 0
@@ -270,12 +271,12 @@ describe('shotgun weapon-part animation audit', () => {
 
   it('cycles the pump, presses the trigger and loads shells in the right windows', () => {
     const { json, floats } = readBuffer()
-    const channels = (clipName: string | number[]) => {
-      const clip = json.animations.find((a: { name: any }) => a.name === clipName)
-      const out = {}
-      for (const channel of clip.channels) {
+    const channels = (clipName: string) => {
+      const clip = json.animations.find((a) => a.name === clipName)
+      const out: ClipChannels = {}
+      for (const channel of clip!.channels) {
         const node = json.nodes[channel.target.node].name
-        const sampler = clip.samplers[channel.sampler]
+        const sampler = clip!.samplers[channel.sampler]
         out[`${node}|${channel.target.path}`] = {
           times: floats(sampler.input),
           values: floats(sampler.output),
@@ -283,7 +284,10 @@ describe('shotgun weapon-part animation audit', () => {
       }
       return out
     }
-    const peak = ({ times, values }: any, component: number) => {
+    const peak = (
+      { times, values }: ClipChannels[string],
+      component: number,
+    ) => {
       const base = values[component]
       let best = { time: 0, delta: 0 }
       for (let i = 0; i < times.length; i += 1) {
@@ -313,16 +317,16 @@ describe('shotgun weapon-part animation audit', () => {
     const carrierSlide = peak(reload[`${SLUG}_magazine|translation`], 2)
     expect(carrierSlide.delta).toBeCloseTo(0, 5)
     // The source root dips while the left hand works the loading port.
-    const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
-    const rootGroup = source.groups.find((group: { name: string }) => group.name === SLUG)
-    const sourceReload = source.animations.find((a: { name: string }) => a.name === 'reload')
-    const rootPosition = sourceReload.animators[rootGroup.uuid].keyframes
-      .filter((keyframe: { channel: string }) => keyframe.channel === 'position')
-      .map((keyframe: { time: any; data_points: { y: any }[] }) => ({
+    const source: BbModel = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
+    const rootGroup = source.groups.find((group) => group.name === SLUG)
+    const sourceReload = source.animations.find((a) => a.name === 'reload')
+    const rootPosition = sourceReload!.animators[rootGroup!.uuid].keyframes
+      .filter((keyframe) => keyframe.channel === 'position')
+      .map((keyframe) => ({
         time: keyframe.time,
         y: Number(keyframe.data_points[0].y),
       }))
-    expect(rootPosition.map((keyframe: { time: any }) => keyframe.time)).toEqual([
+    expect(rootPosition.map((keyframe) => keyframe.time)).toEqual([
       0, 0.45, 2.05, 2.35, 2.8,
     ])
     expect(rootPosition[1].y).toBeCloseTo(0.11, 4)
@@ -348,7 +352,7 @@ describe('shotgun weapon-part animation audit', () => {
     for (const [clip, window] of [
       ['tp_fire', [0.02, 0.08]],
       ['tp_reload', [2.42, 2.6]],
-    ]) {
+    ] satisfies [string, number[]][]) {
       const trigger = channels(clip)[`${SLUG}_trigger|rotation`]
       let maxAngle = 0
       let at = 0

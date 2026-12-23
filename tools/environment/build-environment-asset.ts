@@ -8,7 +8,7 @@
 //   `public/assets/models/environment/previews/<category>/<slug>.png` from the
 //   exported geometry, with a fixed orthographic three-quarter front view.
 //
-// Usage: node tools/environment/build-environment-asset.mjs <slug>
+// Usage: node tools/environment/build-environment-asset.ts <slug>
 
 import {
   existsSync,
@@ -20,6 +20,59 @@ import {
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { deflateSync, inflateSync } from 'node:zlib'
+import type {
+  Accessor,
+  BbCube,
+  BbModel,
+  BbOutlinerEntry,
+  BufferView,
+  FaceDirection,
+  GltfMesh,
+  GltfNode,
+} from '../character/glb-common.ts'
+
+/** A cube as its two corners. */
+interface Extent {
+  x1: number
+  y1: number
+  z1: number
+  x2: number
+  y2: number
+  z2: number
+}
+
+/** The parts of an environment `.bbmodel` read here. */
+type Project = Omit<BbModel, 'groups' | 'elements' | 'outliner'> & {
+  resolution?: { width: number; height: number }
+  groups?: BbModel['groups']
+  elements?: (BbCube & { export?: boolean; inflate?: number })[]
+  outliner?: BbOutlinerEntry[]
+}
+
+interface Image {
+  width: number
+  height: number
+  data: Uint8Array
+}
+
+interface TextureInfo {
+  png: Buffer
+  image: Image
+  name: string
+}
+
+interface Quad {
+  corners: number[][]
+  uvs: number[][]
+  normal: number[]
+}
+
+interface Faces {
+  groups: Map<string, Quad[]>
+  pivots: Map<string, number[]>
+  texWidth: number
+  texHeight: number
+}
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const MODELS_DIR = join(ROOT, 'public', 'assets', 'models', 'environment')
@@ -32,7 +85,7 @@ const LIGHT_DIRECTION = normalize([-0.35, 0.85, -0.4])
 
 // Face corner layout: the UV rectangle is read as the face is seen from
 // outside (top-left, top-right, bottom-right, bottom-left).
-const FACE_CORNERS = {
+const FACE_CORNERS: Record<FaceDirection, (a: Extent) => number[][]> = {
   north: (a) => [
     [a.x2, a.y2, a.z1],
     [a.x1, a.y2, a.z1],
@@ -79,26 +132,30 @@ const FACE_NORMALS = {
   down: [0, -1, 0],
 }
 
-function normalize(vector) {
+function normalize(vector: number[]) {
   const length = Math.hypot(...vector) || 1
   return vector.map((value) => value / length)
 }
 
-function dot(a, b) {
-  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+function dot(a: number[], b: number[]) {
+  return a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!
 }
 
-function cross(a, b) {
+function cross(a: number[], b: number[]) {
   return [
-    a[1] * b[2] - a[2] * b[1],
-    a[2] * b[0] - a[0] * b[2],
-    a[0] * b[1] - a[1] * b[0],
+    a[1]! * b[2]! - a[2]! * b[1]!,
+    a[2]! * b[0]! - a[0]! * b[2]!,
+    a[0]! * b[1]! - a[1]! * b[0]!,
   ]
 }
 
-function rotateVector(vector, rotation) {
-  let [x, y, z] = vector
-  const [rx, ry, rz] = rotation.map((degrees) => (degrees * Math.PI) / 180)
+function rotateVector(vector: number[], rotation: number[]) {
+  let [x, y, z] = vector as [number, number, number]
+  const [rx, ry, rz] = rotation.map((degrees) => (degrees * Math.PI) / 180) as [
+    number,
+    number,
+    number,
+  ]
   const cosZ = Math.cos(rz)
   const sinZ = Math.sin(rz)
   ;[x, y] = [x * cosZ - y * sinZ, x * sinZ + y * cosZ]
@@ -115,13 +172,21 @@ function rotateVector(vector, rotation) {
 // cube axis-aligned when zero, so existing sources without rotation are
 // unchanged. Rotated cubes are rotated corner by corner for the export and
 // the preview.
-function placeCorner(corner, origin, rotation) {
+function placeCorner(
+  corner: number[],
+  origin: number[],
+  rotation: number[] | null | undefined,
+) {
   if (!rotation) return corner
   const local = rotateVector(
-    [corner[0] - origin[0], corner[1] - origin[1], corner[2] - origin[2]],
+    [corner[0]! - origin[0]!, corner[1]! - origin[1]!, corner[2]! - origin[2]!],
     rotation,
   )
-  return [local[0] + origin[0], local[1] + origin[1], local[2] + origin[2]]
+  return [
+    local[0]! + origin[0]!,
+    local[1]! + origin[1]!,
+    local[2]! + origin[2]!,
+  ]
 }
 
 // --- PNG ------------------------------------------------------------------
@@ -138,7 +203,7 @@ const CRC_TABLE = (() => {
   return table
 })()
 
-function crc32(buffer) {
+function crc32(buffer: Uint8Array) {
   let crc = 0xffffffff
   for (const byte of buffer) {
     crc = CRC_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8)
@@ -146,7 +211,7 @@ function crc32(buffer) {
   return (crc ^ 0xffffffff) >>> 0
 }
 
-function paeth(a, b, c) {
+function paeth(a: number, b: number, c: number) {
   const p = a + b - c
   const pa = Math.abs(p - a)
   const pb = Math.abs(p - b)
@@ -156,15 +221,15 @@ function paeth(a, b, c) {
   return c
 }
 
-function decodePng(buffer) {
+function decodePng(buffer: Buffer): Image {
   let offset = 8
   let width = 0
   let height = 0
   let colorType = 6
   let bitDepth = 8
-  let palette = null
-  let transparency = null
-  const idat = []
+  let palette: Buffer | null = null
+  let transparency: Buffer | null = null
+  const idat: Buffer[] = []
 
   while (offset < buffer.length) {
     const length = buffer.readUInt32BE(offset)
@@ -173,8 +238,8 @@ function decodePng(buffer) {
     if (type === 'IHDR') {
       width = data.readUInt32BE(0)
       height = data.readUInt32BE(4)
-      bitDepth = data[8]
-      colorType = data[9]
+      bitDepth = data[8]!
+      colorType = data[9]!
       if (data[12] !== 0) throw new Error('interlaced PNG is not supported')
     } else if (type === 'PLTE') {
       palette = data
@@ -189,23 +254,25 @@ function decodePng(buffer) {
   }
   if (bitDepth !== 8) throw new Error(`unsupported PNG bit depth ${bitDepth}`)
 
-  const channels = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[colorType]
+  const channels = ({ 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 } as Record<number, number>)[
+    colorType!
+  ]!
   const stride = width * channels
   const raw = inflateSync(Buffer.concat(idat))
   const pixels = new Uint8Array(stride * height)
 
   for (let row = 0; row < height; row += 1) {
-    const filter = raw[row * (stride + 1)]
+    const filter = raw[row * (stride + 1)]!
     const source = row * (stride + 1) + 1
     const target = row * stride
     for (let index = 0; index < stride; index += 1) {
-      const left = index >= channels ? pixels[target + index - channels] : 0
-      const up = row > 0 ? pixels[target - stride + index] : 0
+      const left = index >= channels ? pixels[target + index - channels]! : 0
+      const up = row > 0 ? pixels[target - stride + index]! : 0
       const upLeft =
         row > 0 && index >= channels
-          ? pixels[target - stride + index - channels]
+          ? pixels[target - stride + index - channels]!
           : 0
-      const value = raw[source + index]
+      const value = raw[source + index]!
       let restored = value
       if (filter === 1) restored = value + left
       else if (filter === 2) restored = value + up
@@ -223,20 +290,20 @@ function decodePng(buffer) {
       rgba.set(pixels.subarray(index * 3, index * 3 + 3), index * 4)
       rgba[index * 4 + 3] = 255
     } else if (colorType === 0) {
-      const grey = pixels[index]
+      const grey = pixels[index]!
       rgba.set([grey, grey, grey, 255], index * 4)
     } else if (colorType === 4) {
-      const grey = pixels[index * 2]
-      rgba.set([grey, grey, grey, pixels[index * 2 + 1]], index * 4)
+      const grey = pixels[index * 2]!
+      rgba.set([grey, grey, grey, pixels[index * 2 + 1]!], index * 4)
     } else if (colorType === 3) {
-      const entry = pixels[index]
+      const entry = pixels[index]!
       rgba.set(
         [
-          palette[entry * 3],
-          palette[entry * 3 + 1],
-          palette[entry * 3 + 2],
+          palette![entry * 3]!,
+          palette![entry * 3 + 1]!,
+          palette![entry * 3 + 2]!,
           transparency && entry < transparency.length
-            ? transparency[entry]
+            ? transparency[entry]!
             : 255,
         ],
         index * 4,
@@ -246,7 +313,7 @@ function decodePng(buffer) {
   return { width, height, data: rgba }
 }
 
-function encodePng(width, height, rgba) {
+function encodePng(width: number, height: number, rgba: Uint8Array) {
   const stride = width * 4
   const raw = Buffer.alloc((stride + 1) * height)
   for (let row = 0; row < height; row += 1) {
@@ -256,7 +323,7 @@ function encodePng(width, height, rgba) {
       row * (stride + 1) + 1,
     )
   }
-  const chunk = (type, data) => {
+  const chunk = (type: string, data: Buffer) => {
     const length = Buffer.alloc(4)
     length.writeUInt32BE(data.length)
     const body = Buffer.concat([Buffer.from(type, 'ascii'), data])
@@ -279,10 +346,10 @@ function encodePng(width, height, rgba) {
 
 // --- Blockbench source ----------------------------------------------------
 
-function findModel(categoryArgument) {
+function findModel(categoryArgument?: string) {
   const slug = process.argv[2]
   if (!slug) {
-    console.error('usage: build-environment-asset.mjs <slug> [category]')
+    console.error('usage: build-environment-asset.ts <slug> [category]')
     process.exit(1)
   }
   const categories = categoryArgument
@@ -304,25 +371,25 @@ function findModel(categoryArgument) {
   process.exit(1)
 }
 
-function readTexture(project) {
+function readTexture(project: Project): TextureInfo {
   const texture = project.textures?.[0]
   if (!texture) throw new Error('the Blockbench source has no texture')
   const match = /^data:image\/png;base64,(.+)$/s.exec(texture.source ?? '')
   if (!match) throw new Error('the embedded texture is not a PNG data URI')
-  const png = Buffer.from(match[1], 'base64')
+  const png = Buffer.from(match[1]!, 'base64')
   return { png, image: decodePng(png), name: texture.name }
 }
 
-function collectFaces(project, textureInfo) {
+function collectFaces(project: Project, textureInfo: TextureInfo): Faces {
   const resolution = project.resolution ?? { width: 512, height: 512 }
   const texWidth = textureInfo.image.width || resolution.width
   const texHeight = textureInfo.image.height || resolution.height
-  const groupNames = new Map()
+  const groupNames = new Map<string, string>()
   for (const group of project.groups ?? []) {
     groupNames.set(group.uuid, group.name)
   }
-  const elementGroup = new Map()
-  const walk = (nodes, name) => {
+  const elementGroup = new Map<string, string>()
+  const walk = (nodes: BbOutlinerEntry[] | undefined, name: string) => {
     for (const node of nodes ?? []) {
       if (typeof node === 'string') {
         elementGroup.set(node, name)
@@ -334,7 +401,7 @@ function collectFaces(project, textureInfo) {
   }
   walk(project.outliner, 'model')
 
-  const groups = new Map()
+  const groups = new Map<string, Quad[]>()
   for (const element of project.elements ?? []) {
     if (element.type !== 'cube' || element.export === false) continue
     const inflate = element.inflate ?? 0
@@ -354,12 +421,14 @@ function collectFaces(project, textureInfo) {
     const origin = element.origin ?? [0, 0, 0]
     for (const [faceName, face] of Object.entries(element.faces ?? {})) {
       if (!face || face.texture === null || face.texture === undefined) continue
-      const corners = FACE_CORNERS[faceName](box).map((corner) =>
-        placeCorner(corner, origin, hasRotation ? rotation : null).map(
-          (value) => value / UNITS_PER_METER,
-        ),
+      const corners = FACE_CORNERS[faceName as FaceDirection](box).map(
+        (corner) =>
+          placeCorner(corner, origin, hasRotation ? rotation : null).map(
+            (value) => value / UNITS_PER_METER,
+          ),
       )
-      const [u1, v1, u2, v2] = face.uv
+      // A textured face of a Blockbench cube always has its UV rectangle.
+      const [u1, v1, u2, v2] = face.uv as [number, number, number, number]
       const uvs = [
         [u1 / texWidth, v1 / texHeight],
         [u2 / texWidth, v1 / texHeight],
@@ -367,23 +436,23 @@ function collectFaces(project, textureInfo) {
         [u1 / texWidth, v2 / texHeight],
       ]
       const normal = hasRotation
-        ? rotateVector(FACE_NORMALS[faceName], rotation)
-        : FACE_NORMALS[faceName]
-      const [p0, p1, p2] = corners
+        ? rotateVector(FACE_NORMALS[faceName as FaceDirection], rotation!)
+        : FACE_NORMALS[faceName as FaceDirection]
+      const [p0, p1, p2] = corners as [number[], number[], number[]]
       const computed = cross(
-        [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]],
-        [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]],
+        [p1[0]! - p0[0]!, p1[1]! - p0[1]!, p1[2]! - p0[2]!],
+        [p2[0]! - p0[0]!, p2[1]! - p0[1]!, p2[2]! - p0[2]!],
       )
       if (dot(computed, normal) < 0) {
         corners.reverse()
         uvs.reverse()
       }
-      groups.get(groupName).push({ corners, uvs, normal })
+      groups.get(groupName)!.push({ corners, uvs, normal })
     }
   }
   // Groups that move in game (rotor, door leaves) keep their Blockbench origin
   // as the node pivot; every other group stays at the model origin.
-  const pivots = new Map()
+  const pivots = new Map<string, number[]>()
   for (const group of project.groups ?? []) {
     if (/^(rotor|door_)/.test(group.name) && group.origin) {
       pivots.set(
@@ -397,14 +466,22 @@ function collectFaces(project, textureInfo) {
 
 // --- GLB ------------------------------------------------------------------
 
-function buildGlb({ slug, textureInfo, faces }) {
-  const chunks = []
-  const bufferViews = []
-  const accessors = []
-  const meshes = []
-  const nodes = []
+function buildGlb({
+  slug,
+  textureInfo,
+  faces,
+}: {
+  slug: string
+  textureInfo: TextureInfo
+  faces: Faces
+}) {
+  const chunks: Buffer[] = []
+  const bufferViews: BufferView[] = []
+  const accessors: Accessor[] = []
+  const meshes: (GltfMesh & { primitives: { mode: number }[] })[] = []
+  const nodes: GltfNode[] = []
   let byteLength = 0
-  const push = (typedArray, target) => {
+  const push = (typedArray: NodeJS.TypedArray, target?: number) => {
     const buffer = Buffer.from(
       typedArray.buffer,
       typedArray.byteOffset,
@@ -428,21 +505,21 @@ function buildGlb({ slug, textureInfo, faces }) {
   }
 
   const materialName = slug.replace(/-/g, '_')
-  const childIndices = []
+  const childIndices: number[] = []
   for (const [groupName, quads] of faces.groups) {
     const pivot = faces.pivots.get(groupName) ?? [0, 0, 0]
-    const positions = []
-    const normals = []
-    const uvs = []
-    const indices = []
+    const positions: number[] = []
+    const normals: number[] = []
+    const uvs: number[] = []
+    const indices: number[] = []
     let vertex = 0
     for (const quad of quads) {
       for (let corner = 0; corner < 4; corner += 1) {
         positions.push(
-          ...quad.corners[corner].map((value, axis) => value - pivot[axis]),
+          ...quad.corners[corner]!.map((value, axis) => value - pivot[axis]!),
         )
         normals.push(...quad.normal)
-        uvs.push(...quad.uvs[corner])
+        uvs.push(...quad.uvs[corner]!)
       }
       indices.push(
         vertex,
@@ -466,8 +543,8 @@ function buildGlb({ slug, textureInfo, faces }) {
     const max = [-Infinity, -Infinity, -Infinity]
     for (let index = 0; index < positionData.length; index += 3) {
       for (let axis = 0; axis < 3; axis += 1) {
-        min[axis] = Math.min(min[axis], positionData[index + axis])
-        max[axis] = Math.max(max[axis], positionData[index + axis])
+        min[axis] = Math.min(min[axis]!, positionData[index + axis]!)
+        max[axis] = Math.max(max[axis]!, positionData[index + axis]!)
       }
     }
     const positionAccessor = accessors.push({
@@ -565,9 +642,9 @@ function buildGlb({ slug, textureInfo, faces }) {
   const bin = Buffer.concat(chunks)
   const binPadding = (4 - (bin.length % 4)) % 4
   const binChunk = Buffer.concat([bin, Buffer.alloc(binPadding)])
-  json.buffers[0].byteLength = binChunk.length
+  json.buffers[0]!.byteLength = binChunk.length
 
-  let jsonBuffer = Buffer.from(JSON.stringify(json), 'utf8')
+  let jsonBuffer: Buffer = Buffer.from(JSON.stringify(json), 'utf8')
   const jsonPadding = (4 - (jsonBuffer.length % 4)) % 4
   jsonBuffer = Buffer.concat([jsonBuffer, Buffer.alloc(jsonPadding, 0x20)])
 
@@ -595,10 +672,10 @@ function buildGlb({ slug, textureInfo, faces }) {
 
 // --- Preview --------------------------------------------------------------
 
-function renderPreview(faces, textureInfo) {
+function renderPreview(faces: Faces, textureInfo: TextureInfo) {
   const size = PREVIEW_SIZE * SUPERSAMPLE
-  const triangles = []
-  const points = []
+  const triangles: Quad[] = []
+  const points: number[][] = []
   for (const quads of faces.groups.values()) {
     for (const quad of quads) {
       for (const corner of quad.corners) points.push(corner)
@@ -610,8 +687,8 @@ function renderPreview(faces, textureInfo) {
         [0, 2, 3],
       ]) {
         triangles.push({
-          corners: split.map((corner) => quad.corners[corner]),
-          uvs: split.map((corner) => quad.uvs[corner]),
+          corners: split.map((corner) => quad.corners[corner]!),
+          uvs: split.map((corner) => quad.uvs[corner]!),
           normal: quad.normal,
         })
       }
@@ -627,16 +704,16 @@ function renderPreview(faces, textureInfo) {
   const max = [-Infinity, -Infinity, -Infinity]
   for (const point of points) {
     for (let axis = 0; axis < 3; axis += 1) {
-      min[axis] = Math.min(min[axis], point[axis])
-      max[axis] = Math.max(max[axis], point[axis])
+      min[axis] = Math.min(min[axis]!, point[axis]!)
+      max[axis] = Math.max(max[axis]!, point[axis]!)
     }
   }
-  const center = min.map((value, axis) => (value + max[axis]) / 2)
-  const project = (point) => {
+  const center = min.map((value, axis) => (value + max[axis]!) / 2)
+  const project = (point: number[]): [number, number, number] => {
     const local = [
-      point[0] - center[0],
-      point[1] - center[1],
-      point[2] - center[2],
+      point[0]! - center[0]!,
+      point[1]! - center[1]!,
+      point[2]! - center[2]!,
     ]
     return [dot(local, right), dot(local, up), dot(local, forward)]
   }
@@ -668,7 +745,11 @@ function renderPreview(faces, textureInfo) {
       size / 2 - (y - midY) * scale,
       z,
     ])
-    const [[x0, y0, z0], [x1, y1, z1], [x2, y2, z2]] = screen
+    const [[x0, y0, z0], [x1, y1, z1], [x2, y2, z2]] = screen as [
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+    ]
     const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
     if (Math.abs(area) < 1e-9) continue
     const light = Math.max(0, dot(triangle.normal, LIGHT_DIRECTION))
@@ -687,27 +768,22 @@ function renderPreview(faces, textureInfo) {
         if (w0 < 0 || w1 < 0 || w2 < 0) continue
         const z = w0 * z0 + w1 * z1 + w2 * z2
         const index = py * size + px
-        if (z >= depth[index]) continue
-        const u =
-          w0 * triangle.uvs[0][0] +
-          w1 * triangle.uvs[1][0] +
-          w2 * triangle.uvs[2][0]
-        const v =
-          w0 * triangle.uvs[0][1] +
-          w1 * triangle.uvs[1][1] +
-          w2 * triangle.uvs[2][1]
+        if (z >= depth[index]!) continue
+        const [uv0, uv1, uv2] = triangle.uvs as [number[], number[], number[]]
+        const u = w0 * uv0[0]! + w1 * uv1[0]! + w2 * uv2[0]!
+        const v = w0 * uv0[1]! + w1 * uv1[1]! + w2 * uv2[1]!
         const tx = Math.min(texWidth - 1, Math.max(0, Math.floor(u * texWidth)))
         const ty = Math.min(
           texHeight - 1,
           Math.max(0, Math.floor(v * texHeight)),
         )
         const texel = (ty * texWidth + tx) * 4
-        const alpha = texels[texel + 3] / 255
+        const alpha = texels[texel + 3]! / 255
         if (alpha <= 0) continue
         depth[index] = z
-        color[index * 4] = texels[texel] * shade * alpha
-        color[index * 4 + 1] = texels[texel + 1] * shade * alpha
-        color[index * 4 + 2] = texels[texel + 2] * shade * alpha
+        color[index * 4] = texels[texel]! * shade * alpha
+        color[index * 4 + 1] = texels[texel + 1]! * shade * alpha
+        color[index * 4 + 2] = texels[texel + 2]! * shade * alpha
         color[index * 4 + 3] = 255 * alpha
       }
     }
@@ -724,10 +800,10 @@ function renderPreview(faces, textureInfo) {
         for (let sx = 0; sx < SUPERSAMPLE; sx += 1) {
           const index =
             ((y * SUPERSAMPLE + sy) * size + x * SUPERSAMPLE + sx) * 4
-          r += color[index]
-          g += color[index + 1]
-          b += color[index + 2]
-          a += color[index + 3]
+          r += color[index]!
+          g += color[index + 1]!
+          b += color[index + 2]!
+          a += color[index + 3]!
         }
       }
       const samples = SUPERSAMPLE * SUPERSAMPLE
@@ -746,7 +822,7 @@ function renderPreview(faces, textureInfo) {
 // --- Main -----------------------------------------------------------------
 
 const model = findModel()
-const project = JSON.parse(readFileSync(model.sourcePath, 'utf8'))
+const project = JSON.parse(readFileSync(model.sourcePath, 'utf8')) as Project
 const textureInfo = readTexture(project)
 const faces = collectFaces(project, textureInfo)
 const glb = buildGlb({ slug: model.slug, textureInfo, faces })

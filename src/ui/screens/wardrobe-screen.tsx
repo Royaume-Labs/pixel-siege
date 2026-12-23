@@ -4,7 +4,7 @@ import { CardButton } from '../components/card-button.tsx'
 import { OptionGroup } from '../components/option-group.tsx'
 import { PageScreen } from '../components/page-screen.tsx'
 
-const SLOT_LABELS = {
+const SLOT_LABELS: Readonly<Record<string, string>> = {
   head: 'Tête',
   'head-cover': 'Couvre-casque',
   face: 'Visage',
@@ -21,7 +21,7 @@ const SLOT_LABELS = {
   patches: 'Écussons',
 }
 
-const ITEM_LABELS = {
+const ITEM_LABELS: Readonly<Record<string, string>> = {
   armband: 'Brassard',
   'assault-backpack': "Sac d'assaut",
   'baby-bonnet-propeller': 'Bonnet à hélice',
@@ -107,18 +107,30 @@ const ITEM_LABELS = {
 
 const PREVIEWS = `${import.meta.env.BASE_URL}assets/models/character/previews/worn/`
 
+export interface Appearance {
+  body: string
+  hairDye: string
+  equipment: string[]
+}
+
+/** What the game offers, with its compatibility rules in `toggle`. */
+export interface Wardrobe {
+  bodies: { id: string; label: string }[]
+  hairDyes: { id: string; label: string }[]
+  items: { id: string; slot: string }[]
+  toggle: (worn: string[], id: string) => string[]
+}
+
+export interface WardrobeScreenProps extends Wardrobe {
+  appearance: Appearance
+  onChange: (appearance: Appearance) => void
+  onBack: () => void
+}
+
 /**
  * Choice of the soldier's body, hair colour and equipment.
  *
- * @param {{
- *   bodies: { id: string, label: string }[],
- *   hairDyes: { id: string, label: string }[],
- *   items: { id: string, slot: string }[],
- *   toggle: (worn: string[], id: string) => string[],
- *   appearance: { body: string, hairDye: string, equipment: string[] },
- *   onChange: (appearance: object) => void,
- *   onBack: () => void,
- * }} props `toggle` applies the game's compatibility rules.
+ * `toggle` applies the game's compatibility rules.
  */
 export function WardrobeScreen({
   bodies,
@@ -128,21 +140,14 @@ export function WardrobeScreen({
   appearance,
   onChange,
   onBack,
-}: {
-    bodies: { id: string; label: string }[]
-    hairDyes: { id: string; label: string }[]
-    items: { id: string; slot: string }[]
-    toggle: (worn: string[], id: string) => string[]
-    appearance: { body: string; hairDye: string; equipment: string[] }
-    onChange: (appearance: object) => void
-    onBack: () => void
-  }) {
+}: WardrobeScreenProps) {
   const slots = Object.keys(SLOT_LABELS).filter((slot) =>
     items.some((item) => item.slot === slot),
   )
   const [slot, setSlot] = useState(slots[0])
   const { body, hairDye, equipment } = appearance
-  const set = (changes: object) => onChange({ ...appearance, ...changes })
+  const set = (changes: Partial<Appearance>) =>
+    onChange({ ...appearance, ...changes })
 
   return (
     <PageScreen

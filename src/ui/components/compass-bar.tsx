@@ -1,6 +1,6 @@
 const VISIBLE_RANGE_DEGREES = 120
 const TICK_STEP_DEGREES = 15
-const CARDINAL_LABELS = Object.freeze({
+const CARDINAL_LABELS: Readonly<Record<number, string>> = Object.freeze({
   0: 'N',
   45: 'NE',
   90: 'E',
@@ -11,18 +11,24 @@ const CARDINAL_LABELS = Object.freeze({
   315: 'NO',
 })
 
+interface CompassTick {
+  key: number
+  left: number
+  label: string
+  cardinal: boolean
+}
+
 /**
  * Builds the ticks visible around the heading. Each tick carries its
  * horizontal position in percent of the bar, relative to the centre.
  *
- * @param {number} heading Heading in degrees.
- * @returns {{ key: number, left: number, label: string, cardinal: boolean }[]}
+ * @param heading Heading in degrees.
  */
-function getCompassTicks(heading: number): { key: number; left: number; label: string; cardinal: boolean }[] {
+function getCompassTicks(heading: number): CompassTick[] {
   const halfRange = VISIBLE_RANGE_DEGREES / 2
   const first =
     Math.ceil((heading - halfRange) / TICK_STEP_DEGREES) * TICK_STEP_DEGREES
-  const ticks = []
+  const ticks: CompassTick[] = []
 
   for (
     let angle = first;
@@ -43,12 +49,14 @@ function getCompassTicks(heading: number): { key: number; left: number; label: s
   return ticks
 }
 
+export interface CompassBarProps {
+  heading: number
+}
+
 /**
  * Top compass bar: heading ticks scrolling under a fixed centre marker.
- *
- * @param {{ heading: number }} props
  */
-export function CompassBar({ heading }: { heading: number }) {
+export function CompassBar({ heading }: CompassBarProps) {
   const normalizedHeading = ((Math.round(heading) % 360) + 360) % 360
 
   return (

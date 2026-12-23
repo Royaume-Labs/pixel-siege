@@ -1,11 +1,16 @@
 import { Menu } from '@base-ui/react/menu'
 
-/** @param {{ trigger: string, items: string[], className?: string }} props */
+export interface BaseMenuProps {
+  trigger: string
+  items: string[]
+  className?: string
+}
+
 export function BaseMenu({
   trigger,
   items,
   className = 'ui-button ui-button--secondary',
-}: { trigger: string; items: string[]; className?: string }) {
+}: BaseMenuProps) {
   return (
     <Menu.Root>
       <Menu.Trigger className={className}>{trigger}</Menu.Trigger>

@@ -7,7 +7,7 @@
  * Blockbench and compiled into a skinned glTF binary ready for `ModelLoader`.
  *
  * Usage:
- *   node tools/character/export-character-glb.mjs <source.bbmodel> <output.glb>
+ *   node tools/character/export-character-glb.ts <source.bbmodel> <output.glb>
  */
 
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -22,7 +22,34 @@ import {
   packGlb,
   sub,
   eulerDegToQuat,
-} from './glb-common.mjs'
+} from './glb-common.ts'
+import type {
+  BbKeyframe,
+  BbModel,
+  BbOutlinerEntry,
+  GltfAnimation,
+  GltfDocument,
+  GltfMesh,
+  GltfNode,
+  Quat,
+  Vec2,
+  Vec3,
+  FaceDirection,
+} from './glb-common.ts'
+
+interface SkinnedFace {
+  corners: number[][]
+  normal: number[]
+  uvs: Vec2[]
+  jointIndex: number
+}
+
+interface Bucket {
+  region: string
+  material: number
+  materialName: object
+  faces: SkinnedFace[]
+}
 
 const MODEL_ID = 'character-base'
 
@@ -34,7 +61,7 @@ const MODEL_ID = 'character-base'
 const RIG_VERSION = 1
 
 /** Body region of a rig bone. Region meshes let equipment hide or replace parts. */
-function regionOfBone(name) {
+function regionOfBone(name: string) {
   if (/^(shoulder_|arm_upper_|arm_lower_)/.test(name)) return 'arms'
   if (/^(hand_|fingers_|f_|thumb_)/.test(name)) return 'hands'
   if (/^(leg_upper_|leg_lower_)/.test(name)) return 'legs'
@@ -47,7 +74,7 @@ function regionOfBone(name) {
 const REGIONS = ['torso', 'head', 'arms', 'hands', 'legs', 'feet']
 
 /** Blockbench keyframe channel -> glTF animation channel target path. */
-const GLTF_CHANNEL_PATHS = Object.freeze({
+const GLTF_CHANNEL_PATHS: Readonly<Record<string, string>> = Object.freeze({
   rotation: 'rotation',
   position: 'translation',
   scale: 'scale',
@@ -55,7 +82,7 @@ const GLTF_CHANNEL_PATHS = Object.freeze({
 
 /** Euler degrees in Blockbench bone order (ZYX) to glTF quaternion [x, y, z, w]. */
 /** Column-major 4x4 matrix helpers (translation + quaternion rotation). */
-function composeMatrix([tx, ty, tz], q) {
+function composeMatrix([tx, ty, tz]: Vec3, q: Quat) {
   const [x, y, z, w] = q
   const x2 = x + x
   const y2 = y + y
@@ -89,8 +116,8 @@ function composeMatrix([tx, ty, tz], q) {
   ]
 }
 
-function multiplyMatrices(a, b) {
-  const out = new Array(16).fill(0)
+function multiplyMatrices(a: number[], b: number[]) {
+  const out = new Array<number>(16).fill(0)
   for (let col = 0; col < 4; col++) {
     for (let row = 0; row < 4; row++) {
       let sum = 0
@@ -101,7 +128,7 @@ function multiplyMatrices(a, b) {
   return out
 }
 
-function invertRigid(m) {
+function invertRigid(m: number[]) {
   // Rotation part inverted by transpose, translation inverted with it.
   const out = [
     m[0],
@@ -131,13 +158,13 @@ function invertRigid(m) {
 }
 
 /** Rotate a vector by a quaternion. */
-function rotateVector(v, [x, y, z, w]) {
+function rotateVector(v: number[], [x, y, z, w]: Quat) {
   const t = cross([x, y, z], v).map((value) => value * 2)
   const u = cross([x, y, z], t)
   return v.map((value, i) => value + w * t[i] + u[i])
 }
 
-function parseBbmodel(model) {
+function parseBbmodel(model: BbModel) {
   const groupsByUuid = new Map(model.groups.map((group) => [group.uuid, group]))
   const cubesByUuid = new Map(
     model.elements
@@ -146,9 +173,12 @@ function parseBbmodel(model) {
   )
 
   // Walk the outliner to recover parent links and the DFS bone order.
-  const parentOf = new Map()
-  const order = []
-  const visit = (entries, parentUuid) => {
+  const parentOf = new Map<string, string | null>()
+  const order: string[] = []
+  const visit = (
+    entries: BbOutlinerEntry[] | undefined,
+    parentUuid: string | null,
+  ) => {
     for (const entry of entries ?? []) {
       const uuid = typeof entry === 'string' ? entry : entry.uuid
       if (groupsByUuid.has(uuid)) {
@@ -163,8 +193,11 @@ function parseBbmodel(model) {
   visit(model.outliner, null)
 
   // Cubes keep their owning bone through the outliner nesting.
-  const boneOfCube = new Map()
-  const assignCubes = (entries, boneUuid) => {
+  const boneOfCube = new Map<string, string | null>()
+  const assignCubes = (
+    entries: BbOutlinerEntry[] | undefined,
+    boneUuid: string | null,
+  ) => {
     for (const entry of entries ?? []) {
       const uuid = typeof entry === 'string' ? entry : entry.uuid
       if (groupsByUuid.has(uuid)) {
@@ -181,34 +214,34 @@ function parseBbmodel(model) {
   return { groupsByUuid, cubesByUuid, parentOf, order, boneOfCube }
 }
 
-function buildModel(model) {
+function buildModel(model: BbModel) {
   const { groupsByUuid, cubesByUuid, parentOf, order, boneOfCube } =
     parseBbmodel(model)
   const builder = new GlbBuilder()
-  const nodes = []
-  const boneNodeIndex = new Map()
+  const nodes: GltfNode[] = []
+  const boneNodeIndex = new Map<string, number>()
 
-  const boneIndexOf = (uuid) => boneNodeIndex.get(uuid)
-  const boneWorld = new Map()
+  const boneIndexOf = (uuid: string) => boneNodeIndex.get(uuid)!
+  const boneWorld = new Map<string, number[]>()
 
   // Bone nodes: one per group, parented as in Blockbench, origins in world space.
   for (const uuid of order) {
-    const group = groupsByUuid.get(uuid)
+    const group = groupsByUuid.get(uuid)!
     const origin = group.origin ?? [0, 0, 0]
     const parentUuid = parentOf.get(uuid)
     const parentOrigin = parentUuid
-      ? (groupsByUuid.get(parentUuid).origin ?? [0, 0, 0])
+      ? (groupsByUuid.get(parentUuid)!.origin ?? [0, 0, 0])
       : [0, 0, 0]
     const local = [
-      origin[0] - parentOrigin[0],
-      origin[1] - parentOrigin[1],
-      origin[2] - parentOrigin[2],
+      origin[0] - parentOrigin[0]!,
+      origin[1] - parentOrigin[1]!,
+      origin[2] - parentOrigin[2]!,
     ]
     const rotation = eulerDegToQuat(group.rotation ?? [0, 0, 0])
     const hasRotation = (group.rotation ?? [0, 0, 0]).some(
       (v) => Math.abs(v) > 1e-9,
     )
-    const node = { name: group.name }
+    const node: GltfNode = { name: group.name }
     if (local.some((v) => Math.abs(v) > 1e-9)) node.translation = local
     if (hasRotation) node.rotation = rotation
     nodes.push(node)
@@ -217,29 +250,29 @@ function buildModel(model) {
   for (const uuid of order) {
     const parentUuid = parentOf.get(uuid)
     if (parentUuid) {
-      const parentNode = nodes[boneIndexOf(parentUuid)]
+      const parentNode = nodes[boneIndexOf(parentUuid)]!
       parentNode.children = parentNode.children ?? []
       parentNode.children.push(boneIndexOf(uuid))
     }
   }
 
   // World matrices for inverse bind matrices.
-  const computeWorld = (uuid) => {
-    if (boneWorld.has(uuid)) return boneWorld.get(uuid)
-    const group = groupsByUuid.get(uuid)
+  const computeWorld = (uuid: string): number[] => {
+    if (boneWorld.has(uuid)) return boneWorld.get(uuid)!
+    const group = groupsByUuid.get(uuid)!
     const origin = group.origin ?? [0, 0, 0]
     const parentUuid = parentOf.get(uuid)
     const parentOrigin = parentUuid
-      ? (groupsByUuid.get(parentUuid).origin ?? [0, 0, 0])
+      ? (groupsByUuid.get(parentUuid)!.origin ?? [0, 0, 0])
       : [0, 0, 0]
     // Blockbench stores bone origins in world space; glTF node translations are
     // relative to the parent bone, so the bind matrix must compose the same
     // local offset as the node above, otherwise child inverse bind matrices
     // double-count every ancestor translation.
-    const localOffset = [
-      origin[0] - parentOrigin[0],
-      origin[1] - parentOrigin[1],
-      origin[2] - parentOrigin[2],
+    const localOffset: Vec3 = [
+      origin[0] - parentOrigin[0]!,
+      origin[1] - parentOrigin[1]!,
+      origin[2] - parentOrigin[2]!,
     ]
     const rotation = eulerDegToQuat(group.rotation ?? [0, 0, 0])
     const local = composeMatrix(localOffset, rotation)
@@ -268,8 +301,12 @@ function buildModel(model) {
     createTextureMaterials(builder, textures)
 
   // Per-region, per-material geometry.
-  const buckets = new Map() // key `${region}|${materialIndex}` -> { region, material, positions... }
-  const ensureBucket = (region, materialIndex, material) => {
+  const buckets = new Map<string, Bucket>() // key `${region}|${materialIndex}` -> { region, material, positions... }
+  const ensureBucket = (
+    region: string,
+    materialIndex: number,
+    material: object,
+  ) => {
     const key = `${region}|${materialIndex}`
     if (!buckets.has(key)) {
       buckets.set(key, {
@@ -279,13 +316,13 @@ function buildModel(model) {
         faces: [],
       })
     }
-    return buckets.get(key)
+    return buckets.get(key)!
   }
 
   for (const cube of cubesByUuid.values()) {
     const boneUuid = boneOfCube.get(cube.uuid)
     if (!boneUuid) continue
-    const boneName = groupsByUuid.get(boneUuid).name
+    const boneName = groupsByUuid.get(boneUuid)!.name
     const region = regionOfBone(boneName)
     if (!region) continue
     const jointIndex = joints.indexOf(boneIndexOf(boneUuid))
@@ -303,10 +340,10 @@ function buildModel(model) {
       const bucket = ensureBucket(
         region,
         materialIndex,
-        materials[materialIndex],
+        materials[materialIndex]!,
       )
       const corners = faceCorners(direction, x0, y0, z0, x1, y1, z1)
-      const normal = FACE_NORMALS[direction]
+      const normal = FACE_NORMALS[direction as FaceDirection]
       // Validate winding: (TL, BL, BR) cross product must point along the normal.
       const winding = cross(
         sub(corners[3], corners[0]),
@@ -319,7 +356,7 @@ function buildModel(model) {
       bucket.faces.push({
         corners: corners.map((corner) =>
           rotateVector(sub(corner, pivot), cubeRotation).map(
-            (value, i) => value + pivot[i],
+            (value, i) => value + pivot[i]!,
           ),
         ),
         normal: rotateVector(normal, cubeRotation),
@@ -332,16 +369,16 @@ function buildModel(model) {
   // Build the region meshes.
   const meshRenderRoot = nodes.length
   nodes.push({ name: MODEL_ID, children: [] })
-  const boneRootNode = boneIndexOf(order[0])
-  nodes[meshRenderRoot].children.push(boneRootNode)
+  const boneRootNode = boneIndexOf(order[0]!)
+  nodes[meshRenderRoot]!.children!.push(boneRootNode)
 
-  const meshes = []
+  const meshes: GltfMesh[] = []
   for (const region of REGIONS) {
     const regionBuckets = [...buckets.values()].filter(
       (bucket) => bucket.region === region,
     )
     if (regionBuckets.length === 0) continue
-    const primitives = []
+    const primitives: GltfMesh['primitives'] = []
     for (const bucket of regionBuckets) {
       const vertexCount = bucket.faces.length * 4
       const positions = new Float32Array(vertexCount * 3)
@@ -355,10 +392,10 @@ function buildModel(model) {
       for (const face of bucket.faces) {
         const base = vertex
         for (let i = 0; i < 4; i++) {
-          const corner = face.corners[i]
+          const corner = face.corners[i]!
           positions.set(corner, vertex * 3)
           normals.set(normalize(face.normal), vertex * 3)
-          texcoords.set(face.uvs[i], vertex * 2)
+          texcoords.set(face.uvs[i]!, vertex * 2)
           jointsAttr.set([face.jointIndex, 0, 0, 0], vertex * 4)
           weights.set([1, 0, 0, 0], vertex * 4)
           vertex++
@@ -434,7 +471,7 @@ function buildModel(model) {
       mesh: meshes.length - 1,
       skin: 0,
     })
-    nodes[meshRenderRoot].children.push(meshNodeIndex)
+    nodes[meshRenderRoot]!.children!.push(meshNodeIndex)
   }
 
   const skins = [
@@ -448,13 +485,13 @@ function buildModel(model) {
 
   // Animations: every clip of the `.bbmodel` (hand poses, section 16 of the
   // character catalogue and gestures), all keyed on the same rig.
-  const animations = []
+  const animations: GltfAnimation[] = []
   const boneUuidByName = new Map(
     model.groups.map((group) => [group.name, group.uuid]),
   )
   for (const animation of model.animations ?? []) {
-    const channels = []
-    const samplersList = []
+    const channels: GltfAnimation['channels'] = []
+    const samplersList: GltfAnimation['samplers'] = []
     const length = animation.length ?? 0.1
     for (const animator of Object.values(animation.animators ?? {})) {
       const keyframes = animator.keyframes ?? []
@@ -462,16 +499,16 @@ function buildModel(model) {
       const boneUuid = boneUuidByName.get(animator.name)
       if (!boneUuid) continue
       const nodeIndex = boneIndexOf(boneUuid)
-      const channelsByType = new Map()
+      const channelsByType = new Map<string, BbKeyframe[]>()
       for (const keyframe of keyframes) {
         if (!channelsByType.has(keyframe.channel))
           channelsByType.set(keyframe.channel, [])
-        channelsByType.get(keyframe.channel).push(keyframe)
+        channelsByType.get(keyframe.channel)!.push(keyframe)
       }
       for (const [channel, list] of channelsByType) {
         const sorted = [...list].sort((a, b) => a.time - b.time)
-        const times = []
-        let outputs = []
+        const times: number[] = []
+        let outputs: number[] = []
         for (const keyframe of sorted) {
           const points = keyframe.data_points ?? []
           const point = points[0] ?? { x: 0, y: 0, z: 0 }
@@ -490,9 +527,9 @@ function buildModel(model) {
           } else if (channel === 'position') {
             // Position keyframes are offsets from the rest pose of the bone;
             // glTF translation channels are absolute local translations.
-            const rest = nodes[nodeIndex].translation ?? [0, 0, 0]
+            const rest = nodes[nodeIndex]!.translation ?? [0, 0, 0]
             times.push(keyframe.time)
-            outputs = outputs.concat([rest[0] + x, rest[1] + y, rest[2] + z])
+            outputs = outputs.concat([rest[0]! + x, rest[1]! + y, rest[2]! + z])
           } else if (channel === 'scale') {
             times.push(keyframe.time)
             outputs = outputs.concat([x, y, z])
@@ -500,7 +537,7 @@ function buildModel(model) {
         }
         if (times.length === 0) continue
         // Repeat the pose at the clip length so Three.js keeps the pose while playing.
-        if (times[times.length - 1] < length) {
+        if (times[times.length - 1]! < length) {
           const stride = channel === 'rotation' ? 4 : 3
           times.push(length)
           outputs = outputs.concat(outputs.slice(-stride))
@@ -538,7 +575,7 @@ function buildModel(model) {
   }
 
   const binary = builder.toBuffer()
-  const gltf = {
+  const gltf: GltfDocument = {
     asset: {
       version: '2.0',
       generator: 'pixel-siege character pipeline (Blockbench .bbmodel)',
@@ -571,7 +608,7 @@ function main() {
   const [, , sourcePath, outputPath] = process.argv
   if (!sourcePath || !outputPath) {
     console.error(
-      'Usage: node tools/character/export-character-glb.mjs <source.bbmodel> <output.glb>',
+      'Usage: node tools/character/export-character-glb.ts <source.bbmodel> <output.glb>',
     )
     process.exit(1)
   }
@@ -599,7 +636,7 @@ function main() {
         rigVersion: RIG_VERSION,
         bytes: glb.byteLength,
         nodes: gltf.nodes.length,
-        bones: gltf.skins[0].joints.length,
+        bones: gltf.skins![0]!.joints.length,
         regions: gltf.meshes.map((mesh) => mesh.name),
         primitives,
         triangles,

@@ -1,3 +1,38 @@
+import type * as THREE from 'three'
+import type { AssetManager } from './asset-manager.ts'
+import type { GltfResource, ModelLoader } from './model-loader.ts'
+
+export interface ModelInstanceOptions {
+  /** Registered asset identifier. */
+  id: string
+  /** Cloned Three.js object. */
+  object: THREE.Object3D
+  /** Animation clips of the source model. */
+  animations?: THREE.AnimationClip[]
+}
+
+export interface ModelFactoryOptions {
+  assetManager: Pick<AssetManager, 'has' | 'load'>
+  modelLoader: Pick<ModelLoader, 'instantiate'>
+}
+
+export interface ModelCreateOptions {
+  visible?: boolean
+  castShadow?: boolean
+  receiveShadow?: boolean
+  position?: { x?: number; y?: number; z?: number }
+  rotation?: { x?: number; y?: number; z?: number }
+  scale?: { x?: number; y?: number; z?: number } | number
+}
+
+/** The part of `ModelFactory` the views depend on. */
+export type ModelSource = Pick<ModelFactory, 'create'>
+
+interface MeshFlags {
+  isMesh: boolean
+  isSkinnedMesh: boolean
+}
+
 /**
  * One rendered instance of a registered model.
  *
@@ -7,17 +42,11 @@
  * shared resources; the `AssetManager` and `MaterialManager` own those.
  */
 export class ModelInstance {
-  declare disposed: any
-  declare animations: any
-  declare id: any
-  declare object: Object3D<Object3DEventMap>
-  /**
-   * @param {object} options
-   * @param {string} options.id Registered asset identifier.
-   * @param {object} options.object Cloned Three.js object.
-   * @param {object[]} [options.animations] Animation clips of the source model.
-   */
-  constructor({ id, object, animations = [] }: { id: string; object: object; animations?: object[] }) {
+  declare disposed: boolean
+  declare animations: THREE.AnimationClip[]
+  declare id: string
+  declare object: THREE.Object3D
+  constructor({ id, object, animations = [] }: ModelInstanceOptions) {
     this.id = id
     this.object = object
     this.animations = animations
@@ -44,14 +73,14 @@ export class ModelInstance {
  */
 export class ModelFactory {
   declare disposed: boolean
-  declare modelLoader: { instantiate: Function }
-  declare assetManager: { has: Function; load: Function }
-  /**
-   * @param {object} dependencies
-   * @param {{ has: Function, load: Function }} dependencies.assetManager
-   * @param {{ instantiate: Function }} dependencies.modelLoader
-   */
-  constructor({ assetManager, modelLoader }: { assetManager: { has: Function; load: Function }; modelLoader: { instantiate: Function } } = {}) {
+  declare modelLoader: ModelFactoryOptions['modelLoader']
+  declare assetManager: ModelFactoryOptions['assetManager']
+  constructor(
+    {
+      assetManager,
+      modelLoader,
+    }: ModelFactoryOptions = {} as ModelFactoryOptions,
+  ) {
     if (
       !assetManager ||
       typeof assetManager.load !== 'function' ||
@@ -70,8 +99,7 @@ export class ModelFactory {
   /**
    * Whether a model identifier is registered.
    *
-   * @param {string} id
-   * @returns {boolean}
+   * @param id
    */
   hasModel(id: string): boolean {
     return this.assetManager.has(id)
@@ -80,15 +108,7 @@ export class ModelFactory {
   /**
    * Load, clone and configure a model instance.
    *
-   * @param {string} id Registered asset identifier.
-   * @param {object} [options]
-   * @param {boolean} [options.visible]
-   * @param {boolean} [options.castShadow]
-   * @param {boolean} [options.receiveShadow]
-   * @param {{ x?: number, y?: number, z?: number }} [options.position]
-   * @param {{ x?: number, y?: number, z?: number }} [options.rotation]
-   * @param {{ x?: number, y?: number, z?: number } | number} [options.scale]
-   * @returns {Promise<ModelInstance>}
+   * @param id Registered asset identifier.
    */
   async create(
     id: string,
@@ -99,7 +119,7 @@ export class ModelFactory {
       position,
       rotation,
       scale,
-    }: { visible?: boolean; castShadow?: boolean; receiveShadow?: boolean; position?: { x?: number; y?: number; z?: number }; rotation?: { x?: number; y?: number; z?: number }; scale?: { x?: number; y?: number; z?: number } | number } = {},
+    }: ModelCreateOptions = {},
   ): Promise<ModelInstance> {
     this.#assertNotDisposed()
     if (!this.assetManager.has(id)) {
@@ -107,10 +127,12 @@ export class ModelFactory {
     }
 
     const source = await this.assetManager.load(id)
-    const { object, animations } = this.modelLoader.instantiate(source)
+    const { object, animations } = this.modelLoader.instantiate(
+      source as GltfResource,
+    )
 
     object.visible = visible
-    object.traverse((child: { isMesh: any; isSkinnedMesh: any; castShadow: boolean; receiveShadow: boolean }) => {
+    object.traverse((child: THREE.Object3D & Partial<MeshFlags>) => {
       if (child.isMesh || child.isSkinnedMesh) {
         child.castShadow = castShadow
         child.receiveShadow = receiveShadow

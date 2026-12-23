@@ -1,5 +1,32 @@
 import { INPUT_ACTIONS } from '../input/input-bindings.ts'
 import { PLAYER_EVENTS } from '../../entities/player/player-state.ts'
+import type { EventEmitter } from '../../core/event-bus.ts'
+import type { Player } from '../../entities/player/player.ts'
+import type { World } from '../../world/world.ts'
+import type { InputSystem } from '../input/input-system.ts'
+
+export interface InteractionContext {
+  player: Player
+  world: World | null
+  events: EventEmitter | null
+}
+
+export interface InteractionHandler {
+  enabled?(context: InteractionContext): unknown
+  /** Truthy when the press was handled. */
+  interact(context: InteractionContext): unknown
+}
+
+export interface Interaction {
+  id: string
+  result: unknown
+}
+
+export interface PlayerInteractionSystemOptions {
+  input: InputSystem
+  events?: EventEmitter | null
+  world?: World | null
+}
 
 /**
  * Player interaction entry point.
@@ -19,18 +46,22 @@ import { PLAYER_EVENTS } from '../../entities/player/player-state.ts'
  * ```
  */
 export class PlayerInteractionSystem {
-  declare world: any
-  declare events: any
-  declare input: any
-  declare disposed: any
-  declare handlers: any
+  declare world: World | null
+  declare events: EventEmitter | null
+  declare input: InputSystem | null
+  declare disposed: boolean
+  declare handlers: Map<string, InteractionHandler>
   /**
-   * @param {object} options
-   * @param {import('../input/input-system.ts').InputSystem} options.input
-   * @param {{ emit: (eventName: string, payload: unknown) => void }} [options.events]
-   * @param {object} [options.world] World passed to the handlers.
+   * @param [options.world] World passed to the handlers.
    */
-  constructor({ input, events = null, world = null }: { input: import('../input/input-system.ts').InputSystem; events?: { emit: (eventName: string, payload: unknown) => void }; world?: object } = {}) {
+  constructor(
+    {
+      input,
+      events = null,
+      world = null,
+      // `input` is required: the empty default only serves the check.
+    }: PlayerInteractionSystemOptions = {} as PlayerInteractionSystemOptions,
+  ) {
     if (!input) {
       throw new TypeError('PlayerInteractionSystem requires an input system')
     }
@@ -45,11 +76,10 @@ export class PlayerInteractionSystem {
    * Register an interaction handler. Later registrations are tried after
    * earlier ones.
    *
-   * @param {string} id Unique handler identifier (`chest`, `pickup`…).
-   * @param {{ enabled?: Function, interact: Function }} handler
-   * @returns {() => boolean} Unregister function.
+   * @param id Unique handler identifier (`chest`, `pickup`…).
+   * @returns Unregister function.
    */
-  register(id: string, handler: { enabled?: Function; interact: Function }): () => boolean {
+  register(id: string, handler: InteractionHandler): () => boolean {
     if (this.disposed) {
       throw new Error('Cannot register an interaction on a disposed system')
     }
@@ -71,8 +101,6 @@ export class PlayerInteractionSystem {
   /**
    * Remove a registered handler.
    *
-   * @param {string} id
-   * @returns {boolean}
    */
   unregister(id: string): boolean {
     return this.handlers.delete(id)
@@ -82,13 +110,11 @@ export class PlayerInteractionSystem {
    * Run one frame: on the `interact` edge, offer the interaction to the
    * registered handlers.
    *
-   * @param {number} _dt Unused, kept for the system contract.
-   * @param {import('../../entities/player/player.ts').Player} player
-   * @returns {{ id: string, result: unknown }|null}
+   * @param _dt Unused, kept for the system contract.
    */
-  update(_dt: number, player: import('../../entities/player/player.ts').Player): { id: string; result: unknown } | null {
+  update(_dt: number, player: Player): Interaction | null {
     if (this.disposed || !player || !player.alive) return null
-    if (!this.input.wasPressed(INPUT_ACTIONS.INTERACT)) return null
+    if (!this.input!.wasPressed(INPUT_ACTIONS.INTERACT)) return null
     return this.interact(player)
   }
 
@@ -96,10 +122,8 @@ export class PlayerInteractionSystem {
    * Try every registered handler once for `player`. Emits `player-interacted`
    * with `{ player, interaction }` when a handler handles the press.
    *
-   * @param {import('../../entities/player/player.ts').Player} player
-   * @returns {{ id: string, result: unknown }|null}
    */
-  interact(player: import('../../entities/player/player.ts').Player): { id: string; result: unknown } | null {
+  interact(player: Player): Interaction | null {
     if (this.disposed || !player) return null
     const context = { player, world: this.world, events: this.events }
 

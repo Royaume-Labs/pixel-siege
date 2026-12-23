@@ -4,7 +4,7 @@ import { renderElement } from '../test-helpers/render-element.ts'
 import { ObjectivesPanel } from './objectives-panel.tsx'
 
 describe('ObjectivesPanel', () => {
-  let rendered: { unmount: any; container: any } | null = null
+  let rendered: ReturnType<typeof renderElement> | null = null
 
   afterEach(() => {
     rendered?.unmount()
@@ -21,7 +21,7 @@ describe('ObjectivesPanel', () => {
       />,
     )
 
-    const checkboxes = rendered.container.querySelectorAll(
+    const checkboxes = rendered.container.querySelectorAll<HTMLInputElement>(
       'input[type="checkbox"]',
     )
     expect(checkboxes).toHaveLength(2)

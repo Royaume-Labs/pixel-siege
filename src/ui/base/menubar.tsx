@@ -1,8 +1,11 @@
 import { Menubar } from '@base-ui/react/menubar'
 import { BaseMenu } from './menu.tsx'
 
-/** @param {{ menus: { label: string, items: string[] }[] }} props */
-export function BaseMenubar({ menus }: { menus: { label: string; items: string[] }[] }) {
+export interface BaseMenubarProps {
+  menus: { label: string; items: string[] }[]
+}
+
+export function BaseMenubar({ menus }: BaseMenubarProps) {
   return (
     <Menubar className="bui-bar ui-panel">
       {menus.map((menu) => (

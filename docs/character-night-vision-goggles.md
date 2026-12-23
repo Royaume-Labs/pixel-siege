@@ -4,7 +4,7 @@ Source: `public/assets/models/character/sources/night-vision-goggles.bbmodel`
 Export: `public/assets/models/character/night-vision-goggles.glb`
 Textures: `public/assets/textures/character/night-vision-goggles/`
 Preview: `public/assets/models/character/previews/night-vision-goggles.png`
-Exporter: `tools/character/export-equipment-glb.mjs <source.bbmodel> <output.glb>`
+Exporter: `tools/character/export-equipment-glb.ts <source.bbmodel> <output.glb>`
 
 Catalogue entry: `docs/character-catalogue.md` section 2 (Head and facial
 elements), seventh entry. Slot: `head`, mount: `attach_head` at `(0, 1.760, 0)`,

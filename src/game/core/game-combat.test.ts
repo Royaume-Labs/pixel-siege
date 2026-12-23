@@ -6,6 +6,8 @@ import { hashSeed, SeededRandom } from './rng.ts'
 import { WEAPON_EVENTS } from '../weapons/weapon-events.ts'
 import { INPUT_ACTIONS } from '../systems/input/input-bindings.ts'
 import { createStubInput } from '../systems/player/player-test-world.ts'
+import type { StubInput } from '../systems/player/player-test-world.ts'
+import type { CameraController } from '../systems/camera/camera-controller.ts'
 
 function createInput() {
   const input = createStubInput()
@@ -30,11 +32,17 @@ function createGame() {
   const loop = { start: vi.fn(), stop: vi.fn() }
   const input = createInput()
   const cameraController = createCameraController()
-  const game = new Game({ loop, input, cameraController, world: new World() })
+  const game = new Game({
+    loop,
+    input,
+    // Partial stub: only the members the game calls.
+    cameraController: cameraController as unknown as CameraController,
+    world: new World(),
+  })
   return { game, loop, input, cameraController }
 }
 
-function pressFire(game: Game, input: object, dt = 0.016) {
+function pressFire(game: Game, input: StubInput, dt = 0.016) {
   input.pressed.add(INPUT_ACTIONS.FIRE)
   input.down.add(INPUT_ACTIONS.FIRE)
   game.update(dt)
@@ -59,8 +67,8 @@ describe('Game combat runtime', () => {
     expect(game.rng).toBeInstanceOf(SeededRandom)
 
     const expected = new SeededRandom(hashSeed('combat:alpha'))
-    expect(game.rng.next()).toBe(expected.next())
-    expect(game.rng.next()).toBe(expected.next())
+    expect(game.rng!.next()).toBe(expected.next())
+    expect(game.rng!.next()).toBe(expected.next())
   })
 
   it('resets the seeded combat RNG identically for the same seed', () => {
@@ -69,20 +77,20 @@ describe('Game combat runtime', () => {
     first.game.startRun('royaume-42')
     second.game.startRun('royaume-42')
 
-    expect(first.game.rng.next()).toBe(second.game.rng.next())
-    expect(first.game.rng.next()).toBe(second.game.rng.next())
+    expect(first.game.rng!.next()).toBe(second.game.rng!.next())
+    expect(first.game.rng!.next()).toBe(second.game.rng!.next())
 
     first.game.endRun()
     first.game.returnToMenu()
     first.game.startRun('royaume-42')
     const reference = new SeededRandom(hashSeed('combat:royaume-42'))
-    expect(first.game.rng.next()).toBe(reference.next())
+    expect(first.game.rng!.next()).toBe(reference.next())
 
     first.game.endRun()
     first.game.returnToMenu()
     first.game.startRun('other-seed')
     const other = new SeededRandom(hashSeed('combat:other-seed'))
-    expect(first.game.rng.next()).toBe(other.next())
+    expect(first.game.rng!.next()).toBe(other.next())
   })
 
   it('gives the normal starting loadout: one pistol with 12/96 ammunition', () => {
@@ -90,16 +98,16 @@ describe('Game combat runtime', () => {
 
     game.startRun()
 
-    const weaponry = game.player.weaponry
+    const weaponry = game.player!.weaponry
     expect(weaponry.length).toBe(1)
     expect(weaponry.curW).toBe(0)
     const pistol = weaponry.current
-    expect(pistol.id).toBe('pistol')
-    expect(pistol.rarity.id).toBe('common')
-    expect(pistol.mag).toBe(12)
-    expect(pistol.ammo).toBe(96)
-    expect(pistol.definition.trigger.type).toBe('tap')
-    expect(pistol.definition.delivery.type).toBe('hitscan')
+    expect(pistol!.id).toBe('pistol')
+    expect(pistol!.rarity.id).toBe('common')
+    expect(pistol!.mag).toBe(12)
+    expect(pistol!.ammo).toBe(96)
+    expect(pistol!.definition.trigger.type).toBe('tap')
+    expect(pistol!.definition.delivery.type).toBe('hitscan')
   })
 
   it('fires the starting pistol through input during game.update()', () => {
@@ -121,10 +129,10 @@ describe('Game combat runtime', () => {
       hit: false,
       spawned: false,
     })
-    expect(game.player.weaponry.current.mag).toBe(11)
-    expect(game.player.recoil).toBeGreaterThan(0)
-    expect(game.player.pitch).toBeGreaterThan(0)
-    expect(game.player.weaponry.fireCd).toBeGreaterThan(0)
+    expect(game.player!.weaponry.current!.mag).toBe(11)
+    expect(game.player!.recoil).toBeGreaterThan(0)
+    expect(game.player!.pitch).toBeGreaterThan(0)
+    expect(game.player!.weaponry.fireCd).toBeGreaterThan(0)
     expect(input.pressed.size).toBe(0)
   })
 
@@ -135,12 +143,12 @@ describe('Game combat runtime', () => {
     game.update(0.016)
     expect(cameraController.setZoom).toHaveBeenLastCalledWith(1)
 
-    game.player.weaponry.giveWeapon(game.weaponRegistry, 'sniper')
-    expect(game.player.weaponry.current.id).toBe('sniper')
+    game.player!.weaponry.giveWeapon(game.weaponRegistry, 'sniper')
+    expect(game.player!.weaponry.current!.id).toBe('sniper')
     game.update(0.016)
     expect(cameraController.setZoom).toHaveBeenLastCalledWith(2.6)
 
-    game.player.weaponry.select(0)
+    game.player!.weaponry.select(0)
     game.update(0.016)
     expect(cameraController.setZoom).toHaveBeenLastCalledWith(1)
   })
@@ -159,8 +167,8 @@ describe('Game combat runtime', () => {
       explosions.push(payload),
     )
 
-    game.player.weaponry.giveWeapon(game.weaponRegistry, 'rocket')
-    expect(game.player.weaponry.current.id).toBe('rocket')
+    game.player!.weaponry.giveWeapon(game.weaponRegistry, 'rocket')
+    expect(game.player!.weaponry.current!.id).toBe('rocket')
     // Let the swap delay and the switch cooldown elapse.
     for (let i = 0; i < 6; i++) game.update(0.05)
 
@@ -168,13 +176,12 @@ describe('Game combat runtime', () => {
 
     expect(fired).toHaveLength(1)
     expect(fired[0]).toMatchObject({ weaponId: 'rocket', spawned: true })
-    expect(game.projectileSystem.projectiles).toHaveLength(1)
-    const projectile = game.projectileSystem.projectiles[0]
+    expect(game.projectileSystem!.projectiles).toHaveLength(1)
+    const projectile = game.projectileSystem!.projectiles[0]
     expect(projectile.weaponId).toBe('rocket')
-    expect(projectile.payloads.map((payload: { type: any }) => payload.type)).toEqual([
-      'damage',
-      'explode',
-    ])
+    expect(
+      projectile.payloads.map((payload: { type: any }) => payload.type),
+    ).toEqual(['damage', 'explode'])
 
     for (let i = 0; i < 200 && explosions.length === 0; i++) {
       game.update(0.05)
@@ -194,7 +201,7 @@ describe('Game combat runtime', () => {
       damageType: 'explosion',
     })
     expect(explosions[0].source.attacker).toBe(game.player)
-    expect(game.projectileSystem.projectiles).toHaveLength(0)
+    expect(game.projectileSystem!.projectiles).toHaveLength(0)
     expect(cameraController.addShake).toHaveBeenCalledWith(5.5 / 7)
   })
 

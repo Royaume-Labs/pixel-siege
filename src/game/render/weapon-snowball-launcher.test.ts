@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync, existsSync } from 'node:fs'
 import { ASSET_IDS, ASSET_PATHS } from './asset-registry.ts'
+import type { BbModel, GlbJson } from './weapon-test-types.ts'
 
 const SLUG = 'snowball-launcher'
 const GLB_PATH = `public/assets/models/weapons/${SLUG}.glb`
@@ -9,7 +10,7 @@ const RIGGED_SOURCE_PATH = `public/assets/models/weapons/sources/${SLUG}-rigged.
 const PREVIEW_PATH = `public/assets/models/weapons/previews/${SLUG}.png`
 const TEXTURE_DIR = `public/assets/textures/weapons/${SLUG}`
 
-function readGlbJson(path: string) {
+function readGlbJson(path: string): GlbJson {
   const buffer = readFileSync(path)
   const jsonLength = buffer.readUInt32LE(12)
   return JSON.parse(buffer.subarray(20, 20 + jsonLength).toString('utf8'))
@@ -28,13 +29,13 @@ describe('snowball launcher weapon asset', () => {
 
   it('keeps the editable Blockbench source and the five rarity atlases', () => {
     expect(existsSync(SOURCE_PATH)).toBe(true)
-    const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
+    const source: BbModel = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
     expect(source.meta.model_format).toBe('free')
     expect(source.resolution).toEqual({ width: 128, height: 128 })
     expect(source.elements.length).toBe(118)
-    expect(source.groups.map((group: { name: any }) => group.name)).toHaveLength(14)
-    expect(source.outliner.map((node: { name: any }) => node.name)).toEqual([SLUG])
-    const names = source.elements.map((cube: { name: any }) => cube.name)
+    expect(source.groups.map((group) => group.name)).toHaveLength(14)
+    expect(source.outliner.map((node) => node.name)).toEqual([SLUG])
+    const names = source.elements.map((cube) => cube.name)
     for (const part of [
       'receiver_body',
       'receiver_gauge_face',
@@ -82,12 +83,12 @@ describe('snowball launcher weapon asset', () => {
   })
 
   it('builds the snow hopper magazine and the snow material family', () => {
-    const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
-    const cubes = new Map(source.elements.map((cube: { uuid: any }) => [cube.uuid, cube]))
-    const magazine = source.groups.find((group: { name: string }) => group.name === 'magazine')
-    const loaded = magazine.children
-      .map((uuid: unknown) => cubes.get(uuid)?.name)
-      .filter((name: string) => name?.startsWith('mag_snowball_'))
+    const source: BbModel = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
+    const cubes = new Map(source.elements.map((cube) => [cube.uuid, cube]))
+    const magazine = source.groups.find((group) => group.name === 'magazine')
+    const loaded = magazine!
+      .children!.map((uuid) => cubes.get(uuid as string)?.name)
+      .filter((name) => name?.startsWith('mag_snowball_'))
       .sort()
     expect(loaded).toEqual([
       'mag_snowball_1',
@@ -98,42 +99,46 @@ describe('snowball launcher weapon asset', () => {
       readFileSync(`tools/weapons/materials/${SLUG}.materials.json`, 'utf8'),
     )
     expect(materials.default).toBe('painted-metal')
-    const snowRule = materials.rules.find((rule: { material: string }) => rule.material === 'snow')
+    const snowRule = materials.rules.find(
+      (rule: { material: string }) => rule.material === 'snow',
+    )
     expect(snowRule.cubes).toHaveLength(13)
     expect(snowRule.cubes).toContain('muzzle_snowball_core')
   })
 
   it('drops and reseats the hopper and racks the handle on the reload clip', () => {
-    const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
-    expect(source.animations.map((animation: { name: any }) => animation.name)).toHaveLength(
+    const source: BbModel = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
+    expect(source.animations.map((animation) => animation.name)).toHaveLength(
       12,
     )
     const reload = source.animations.find(
-      (animation: { name: string }) => animation.name === 'reload',
+      (animation) => animation.name === 'reload',
     )
-    const groups = new Map(source.groups.map((group: { name: any }) => [group.name, group]))
-    const hopper = reload.animators[groups.get('magazine').uuid]
+    const groups = new Map(
+      source.groups.map((group) => [group.name, group] as const),
+    )
+    const hopper = reload!.animators[groups.get('magazine')!.uuid]
     expect(
       hopper.keyframes.some(
-        (keyframe: { channel: string; data_points: { y: any }[] }) =>
+        (keyframe) =>
           keyframe.channel === 'position' &&
           Number(keyframe.data_points[0].y) <= -1.4,
       ),
     ).toBe(true)
-    const bolt = reload.animators[groups.get('bolt').uuid]
+    const bolt = reload!.animators[groups.get('bolt')!.uuid]
     expect(bolt.keyframes.length).toBeGreaterThan(1)
-    const handle = reload.animators[groups.get('charging_handle').uuid]
+    const handle = reload!.animators[groups.get('charging_handle')!.uuid]
     expect(handle.keyframes.length).toBeGreaterThan(1)
   })
 
   it('ships the rigged Blockbench project of the character-rigged weapon', () => {
     expect(existsSync(RIGGED_SOURCE_PATH)).toBe(true)
-    const model = JSON.parse(readFileSync(RIGGED_SOURCE_PATH, 'utf8'))
-    const groupNames = new Set(model.groups.map((group: { name: any }) => group.name))
+    const model: BbModel = JSON.parse(readFileSync(RIGGED_SOURCE_PATH, 'utf8'))
+    const groupNames = new Set(model.groups.map((group) => group.name))
     for (const name of ['hand_right', 'hand_left', `${SLUG}-weapon`]) {
       expect(groupNames.has(name)).toBe(true)
     }
-    expect(model.animations.map((animation: { name: any }) => animation.name)).toHaveLength(24)
+    expect(model.animations.map((animation) => animation.name)).toHaveLength(24)
   })
 
   it('embeds the weapon tree, 24 character-rig clips and part tracks', () => {
@@ -141,7 +146,7 @@ describe('snowball launcher weapon asset', () => {
     expect(json.asset.extras.weapon).toBe(SLUG)
     expect(json.asset.extras.rigVersion).toBe(1)
     expect(json.nodes[0].name).toBe(SLUG)
-    const names = json.nodes.map((node: { name: any }) => node.name)
+    const names = json.nodes.map((node) => node.name)
     for (const part of [
       'receiver',
       'barrel',
@@ -159,7 +164,7 @@ describe('snowball launcher weapon asset', () => {
     ]) {
       expect(names).toContain(`${SLUG}_${part}`)
     }
-    expect(json.materials.map((m: { name: any }) => m.name).sort()).toEqual([
+    expect(json.materials.map((m) => m.name).sort()).toEqual([
       'brass',
       'emissive',
       'fabric_olive',
@@ -171,10 +176,10 @@ describe('snowball launcher weapon asset', () => {
       'rubber',
       'snow',
     ])
-    expect(json.animations.map((a: { name: any }) => a.name)).toHaveLength(24)
-    const reload = json.animations.find((a: { name: string }) => a.name === 'tp_reload')
-    const targets = reload.channels.map(
-      (channel: { target: { node: string | number } }) => json.nodes[channel.target.node].name,
+    expect(json.animations.map((a) => a.name)).toHaveLength(24)
+    const reload = json.animations.find((a) => a.name === 'tp_reload')
+    const targets = reload!.channels.map(
+      (channel) => json.nodes[channel.target.node].name,
     )
     for (const node of [
       'hand_left',

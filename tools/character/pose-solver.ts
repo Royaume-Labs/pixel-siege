@@ -21,40 +21,112 @@
  * - `fingersR`: extra curl of the right [index, middle, ring, pinky, thumb].
  */
 
+import type { Vec3 } from './glb-common.ts'
+
+/** Row major 3x3 matrix. */
+export type Mat3 = number[]
+
+export interface RigBone {
+  origin: number[]
+  parent: string | null
+}
+
+/** A body volume, for ground contact. */
+export interface Volume {
+  bone: string
+  corners: number[][]
+}
+
+/** Raw controls of one pose: numbers per control, see the module comment. */
+export type Controls = Record<ControlName, number[]>
+export type ControlName =
+  | 'root'
+  | 'rootPos'
+  | 'hips'
+  | 'hipsPos'
+  | 'spine'
+  | 'chest'
+  | 'look'
+  | 'footL'
+  | 'footR'
+  | 'armL'
+  | 'armR'
+  | 'curl'
+  | 'fingersR'
+export type Pose = Partial<Controls>
+export type PoseKey = [time: number, pose: Pose]
+
+/** Bone rotations (degrees) and offsets (metres). */
+export interface Solved {
+  rot: Record<string, number[]>
+  pos: Record<string, number[]>
+}
+
+export interface Placed {
+  matrix: Mat3
+  position: number[]
+}
+
+export interface PlantOptions {
+  pitch?: number
+  out?: number
+  knee?: number
+  lift?: number
+  yaw?: number
+}
+
+interface Side {
+  suffix: string
+  key: 'L' | 'R'
+  sign: number
+  hand: number
+}
+
 const DEG = Math.PI / 180
 const EPSILON = 1e-6
 
-const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
+const clamp = (v: number, lo: number, hi: number) =>
+  Math.min(hi, Math.max(lo, v))
 
 // --- 3x3 matrices, row major ----------------------------------------------------
 
 const IDENTITY = [1, 0, 0, 0, 1, 0, 0, 0, 1]
 
-function multiply(a, b) {
-  const out = new Array(9)
+function multiply(a: Mat3, b: Mat3): Mat3 {
+  const out = new Array<number>(9)
   for (let row = 0; row < 3; row++) {
     for (let col = 0; col < 3; col++) {
       out[row * 3 + col] =
-        a[row * 3] * b[col] +
-        a[row * 3 + 1] * b[3 + col] +
-        a[row * 3 + 2] * b[6 + col]
+        a[row * 3]! * b[col]! +
+        a[row * 3 + 1]! * b[3 + col]! +
+        a[row * 3 + 2]! * b[6 + col]!
     }
   }
   return out
 }
 
-const transpose = (m) => [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]]
+const transpose = (m: Mat3): Mat3 => [
+  m[0]!,
+  m[3]!,
+  m[6]!,
+  m[1]!,
+  m[4]!,
+  m[7]!,
+  m[2]!,
+  m[5]!,
+  m[8]!,
+]
 
-const transform = (m, v) => [
-  m[0] * v[0] + m[1] * v[1] + m[2] * v[2],
-  m[3] * v[0] + m[4] * v[1] + m[5] * v[2],
-  m[6] * v[0] + m[7] * v[1] + m[8] * v[2],
+const transform = (m: Mat3, v: number[]): Vec3 => [
+  m[0]! * v[0]! + m[1]! * v[1]! + m[2]! * v[2]!,
+  m[3]! * v[0]! + m[4]! * v[1]! + m[5]! * v[2]!,
+  m[6]! * v[0]! + m[7]! * v[1]! + m[8]! * v[2]!,
 ]
 
 /** Bone Euler degrees to a matrix, in the ZYX order of Blockbench bones. */
-function fromEuler([x, y, z]) {
-  const [cx, cy, cz] = [x, y, z].map((v) => Math.cos(v * DEG))
-  const [sx, sy, sz] = [x, y, z].map((v) => Math.sin(v * DEG))
+function fromEuler([x, y, z]: number[]): Mat3 {
+  const [cx, cy, cz] = [x!, y!, z!].map((v) => Math.cos(v * DEG)) as Vec3
+  const [sx, sy, sz] = [x!, y!, z!].map((v) => Math.sin(v * DEG)) as Vec3
   return [
     cz * cy,
     cz * sy * sx - sz * cx,
@@ -68,19 +140,27 @@ function fromEuler([x, y, z]) {
   ]
 }
 
-function toEuler(m) {
-  const y = Math.asin(clamp(-m[6], -1, 1))
+function toEuler(m: Mat3): Vec3 {
+  const y = Math.asin(clamp(-m[6]!, -1, 1))
   if (Math.abs(Math.cos(y)) < EPSILON)
-    return [0, y / DEG, Math.atan2(-m[1], m[4]) / DEG]
-  return [Math.atan2(m[7], m[8]) / DEG, y / DEG, Math.atan2(m[3], m[0]) / DEG]
+    return [0, y / DEG, Math.atan2(-m[1]!, m[4]!) / DEG]
+  return [
+    Math.atan2(m[7]!, m[8]!) / DEG,
+    y / DEG,
+    Math.atan2(m[3]!, m[0]!) / DEG,
+  ]
 }
 
 /** Fraction of a rotation, around its own axis. */
-function partial(m, amount) {
-  const angle = Math.acos(clamp((m[0] + m[4] + m[8] - 1) / 2, -1, 1))
+function partial(m: Mat3, amount: number): Mat3 {
+  const angle = Math.acos(clamp((m[0]! + m[4]! + m[8]! - 1) / 2, -1, 1))
   if (angle < EPSILON) return IDENTITY
   const k = 1 / (2 * Math.sin(angle))
-  const [x, y, z] = [(m[7] - m[5]) * k, (m[2] - m[6]) * k, (m[3] - m[1]) * k]
+  const [x, y, z] = [
+    (m[7]! - m[5]!) * k,
+    (m[2]! - m[6]!) * k,
+    (m[3]! - m[1]!) * k,
+  ]
   const c = Math.cos(angle * amount)
   const s = Math.sin(angle * amount)
   const t = 1 - c
@@ -97,8 +177,8 @@ function partial(m, amount) {
   ]
 }
 
-const add = (a, b) => a.map((v, i) => v + b[i])
-const subtract = (a, b) => a.map((v, i) => v - b[i])
+const add = (a: number[], b: number[]) => a.map((v, i) => v + b[i]!)
+const subtract = (a: number[], b: number[]) => a.map((v, i) => v - b[i]!)
 
 // --- Feet -------------------------------------------------------------------------
 
@@ -112,9 +192,9 @@ const TOE_FLEX_MAX = 42
  * around the ball of the foot, a positive one lifts the toes around the heel.
  */
 export function plant(
-  x,
-  z,
-  { pitch = 0, out = 6, knee = 4, lift = 0, yaw = 0 } = {},
+  x: number,
+  z: number,
+  { pitch = 0, out = 6, knee = 4, lift = 0, yaw = 0 }: PlantOptions = {},
 ) {
   const pivot = pitch < 0 ? BALL : HEEL
   const flat = transform(fromEuler([0, yaw, 0]), pivot)
@@ -128,7 +208,7 @@ export function plant(
 
 // --- Solver -------------------------------------------------------------------------
 
-export const DEFAULT_CONTROLS = Object.freeze({
+export const DEFAULT_CONTROLS: Readonly<Controls> = Object.freeze({
   root: [0, 0, 0],
   rootPos: [0, 0, 0],
   hips: [0, 0, 0],
@@ -144,7 +224,7 @@ export const DEFAULT_CONTROLS = Object.freeze({
   fingersR: [0, 0, 0, 0, 0],
 })
 
-const SIDES = [
+const SIDES: Side[] = [
   { suffix: 'left', key: 'L', sign: -1, hand: 0 },
   { suffix: 'right', key: 'R', sign: 1, hand: 1 },
 ]
@@ -152,33 +232,36 @@ const FINGER_JOINTS = [1, 1.35, 0.95]
 const FINGER_BIAS = { index: 0.85, middle: 1, ring: 1.08, pinky: 1.15 }
 
 export class PoseSolver {
+  declare bones: ReadonlyMap<string, RigBone>
+  declare volumes: Volume[]
+  declare offsets: Map<string, number[]>
   /**
    * @param {Map<string, {origin: number[], parent: string|null}>} bones rest rig
    * @param {{bone: string, corners: number[][]}[]} volumes body volumes, for ground contact
    */
-  constructor(bones, volumes = []) {
+  constructor(bones: ReadonlyMap<string, RigBone>, volumes: Volume[] = []) {
     this.bones = bones
     this.volumes = volumes
     this.offsets = new Map()
     for (const [name, { origin, parent }] of bones) {
       this.offsets.set(
         name,
-        parent ? subtract(origin, bones.get(parent).origin) : origin,
+        parent ? subtract(origin, bones.get(parent)!.origin) : origin,
       )
     }
   }
 
   /** World matrix and position of every bone for a solved pose. */
-  world(solved) {
-    const placed = new Map()
+  world(solved: Solved) {
+    const placed = new Map<string, Placed>()
     for (const [name, { parent }] of this.bones) {
       const base = parent
-        ? placed.get(parent)
+        ? placed.get(parent)!
         : { matrix: IDENTITY, position: [0, 0, 0] }
-      const local = add(this.offsets.get(name), solved.pos[name] ?? [0, 0, 0])
+      const local = add(this.offsets.get(name)!, solved.pos[name] ?? [0, 0, 0])
       placed.set(name, {
         matrix: solved.rot[name]
-          ? multiply(base.matrix, fromEuler(solved.rot[name]))
+          ? multiply(base.matrix, fromEuler(solved.rot[name]!))
           : base.matrix,
         position: add(base.position, transform(base.matrix, local)),
       })
@@ -186,19 +269,19 @@ export class PoseSolver {
     return placed
   }
 
-  lowestPoint(solved) {
+  lowestPoint(solved: Solved) {
     const placed = this.world(solved)
     let lowest = Infinity
     for (const { bone, corners } of this.volumes) {
-      const { matrix, position } = placed.get(bone)
-      const { origin } = this.bones.get(bone)
+      const { matrix, position } = placed.get(bone)!
+      const { origin } = this.bones.get(bone)!
       for (const corner of corners) {
         const local = subtract(corner, origin)
         const y =
-          position[1] +
-          matrix[3] * local[0] +
-          matrix[4] * local[1] +
-          matrix[5] * local[2]
+          position[1]! +
+          matrix[3]! * local[0]! +
+          matrix[4]! * local[1]! +
+          matrix[5]! * local[2]!
         if (y < lowest) lowest = y
       }
     }
@@ -206,16 +289,21 @@ export class PoseSolver {
   }
 
   /** Solve one control pose into bone rotations (degrees) and offsets (metres). */
-  solve(controls) {
+  solve(controls: Pose): Solved {
     const c = { ...DEFAULT_CONTROLS, ...controls }
-    const rot = { root: c.root, hips: c.hips, spine: c.spine, chest: c.chest }
+    const rot: Solved['rot'] = {
+      root: c.root,
+      hips: c.hips,
+      spine: c.spine,
+      chest: c.chest,
+    }
     const pos = { root: c.rootPos, hips: c.hipsPos }
 
     const root = fromEuler(c.root)
     const hips = multiply(root, fromEuler(c.hips))
     const hipsPosition = add(
-      add(this.offsets.get('root'), c.rootPos),
-      transform(root, add(this.offsets.get('hips'), c.hipsPos)),
+      add(this.offsets.get('root')!, c.rootPos),
+      transform(root, add(this.offsets.get('hips')!, c.hipsPos)),
     )
     const chest = multiply(
       multiply(hips, fromEuler(c.spine)),
@@ -225,7 +313,7 @@ export class PoseSolver {
     // The neck takes a little less than half of the way to the gaze direction.
     const gaze = multiply(
       transpose(chest),
-      fromEuler([c.look[0], c.look[1], c.look[2]]),
+      fromEuler([c.look[0]!, c.look[1]!, c.look[2]!]),
     )
     const neck = partial(gaze, 0.45)
     rot.neck = toEuler(neck)
@@ -236,7 +324,7 @@ export class PoseSolver {
       this.solveArm(rot, c[`arm${side.key}`], side, chest)
       curlFingers(
         rot,
-        c.curl[side.hand],
+        c.curl[side.hand]!,
         side,
         side.key === 'R' ? c.fingersR : [],
       )
@@ -245,17 +333,29 @@ export class PoseSolver {
   }
 
   solveLeg(
-    rot,
-    [x, y, z, pitch, out, kneeOut, yaw = 0],
-    { suffix, sign },
-    hips,
-    hipsPosition,
+    rot: Solved['rot'],
+    foot_: number[],
+    { suffix, sign }: Side,
+    hips: Mat3,
+    hipsPosition: number[],
   ) {
-    const upperOffset = this.offsets.get(`leg_upper_${suffix}`)
-    const thigh = Math.abs(this.offsets.get(`leg_lower_${suffix}`)[1])
-    const shin = Math.abs(this.offsets.get(`foot_${suffix}`)[1])
+    const [x, y, z, pitch, out, kneeOut, yaw = 0] = foot_ as [
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number?,
+    ]
+    const upperOffset = this.offsets.get(`leg_upper_${suffix}`)!
+    const thigh = Math.abs(this.offsets.get(`leg_lower_${suffix}`)![1]!)
+    const shin = Math.abs(this.offsets.get(`foot_${suffix}`)![1]!)
     const joint = add(hipsPosition, transform(hips, upperOffset))
-    let target = transform(transpose(hips), subtract([x, y, z], joint))
+    let target: number[] = transform(
+      transpose(hips),
+      subtract([x, y, z], joint),
+    )
     const reach = Math.hypot(...target)
     const distance = clamp(
       reach,
@@ -267,13 +367,13 @@ export class PoseSolver {
     // The knee points forward, turned outwards by `kneeOut`.
     const psi = -sign * kneeOut * DEG
     const forward = clamp(
-      target[2] / Math.cos(psi),
+      target[2]! / Math.cos(psi),
       -distance * 0.999,
       distance * 0.999,
     )
     const down = -Math.sqrt(distance ** 2 - forward ** 2)
     const lateral = forward * Math.sin(psi)
-    const roll = Math.atan2(target[1], target[0]) - Math.atan2(down, lateral)
+    const roll = Math.atan2(target[1]!, target[0]!) - Math.atan2(down, lateral)
     const direction = Math.atan2(-forward, -down)
     const lead = Math.acos(
       clamp(
@@ -316,11 +416,21 @@ export class PoseSolver {
   }
 
   solveArm(
-    rot,
-    [swing, out, twist, elbow, flex, bend, world, forearm = 0],
-    { suffix, sign },
-    chest,
+    rot: Solved['rot'],
+    arm: number[],
+    { suffix, sign }: Side,
+    chest: Mat3,
   ) {
+    const [swing, out, twist, elbow, flex, bend, world, forearm = 0] = arm as [
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number?,
+    ]
     const aim = fromEuler([swing, 0, sign * out])
     const turned = multiply(aim, fromEuler([0, sign * twist, 0]))
     let upper = turned
@@ -337,12 +447,17 @@ export class PoseSolver {
   }
 }
 
-function normaliseAngle(angle) {
+function normaliseAngle(angle: number) {
   return Math.atan2(Math.sin(angle), Math.cos(angle))
 }
 
 /** Natural finger curl: towards the palm, a little more on the outer fingers. */
-function curlFingers(rot, curl, { suffix, sign }, extra) {
+function curlFingers(
+  rot: Solved['rot'],
+  curl: number,
+  { suffix, sign }: Side,
+  extra: number[],
+) {
   Object.entries(FINGER_BIAS).forEach(([finger, bias], order) => {
     const bent = curl * bias + (extra[order] ?? 0)
     FINGER_JOINTS.forEach((scale, index) => {
@@ -358,21 +473,21 @@ function curlFingers(rot, curl, { suffix, sign }, extra) {
 // --- Interpolation --------------------------------------------------------------------
 
 /** Monotone cubic through `[time, value]` points: smooth, without overshoot. */
-export function curve(points, time) {
-  if (time <= points[0][0]) return points[0][1]
+export function curve(points: [number, number][], time: number) {
+  if (time <= points[0]![0]) return points[0]![1]
   const last = points.length - 1
-  if (time >= points[last][0]) return points[last][1]
+  if (time >= points[last]![0]) return points[last]![1]
   let i = 0
-  while (time > points[i + 1][0]) i++
-  const slope = (k) =>
-    (points[k + 1][1] - points[k][1]) / (points[k + 1][0] - points[k][0])
-  const tangent = (k) => {
+  while (time > points[i + 1]![0]) i++
+  const slope = (k: number) =>
+    (points[k + 1]![1] - points[k]![1]) / (points[k + 1]![0] - points[k]![0])
+  const tangent = (k: number) => {
     if (k === 0 || k === last) return 0
     const [a, b] = [slope(k - 1), slope(k)]
     return a * b <= 0 ? 0 : (2 * a * b) / (a + b)
   }
-  const [t0, v0] = points[i]
-  const [t1, v1] = points[i + 1]
+  const [t0, v0] = points[i]!
+  const [t1, v1] = points[i + 1]!
   const span = t1 - t0
   const t = (time - t0) / span
   return (
@@ -384,22 +499,22 @@ export function curve(points, time) {
 }
 
 /** Merge partial controls over a pose; plain numbers are never merged. */
-export function vary(pose, changes) {
+export function vary(pose: Pose | undefined, changes: Pose): Controls {
   return { ...DEFAULT_CONTROLS, ...pose, ...changes }
 }
 
 /** Interpolate control poses given as `[time, pose]`. */
-export function interpolate(keys, time) {
-  const out = {}
-  for (const control of Object.keys(DEFAULT_CONTROLS)) {
-    const values = keys.map(([t, pose]) => [
+export function interpolate(keys: PoseKey[], time: number): Controls {
+  const out = {} as Controls
+  for (const control of Object.keys(DEFAULT_CONTROLS) as ControlName[]) {
+    const values = keys.map(([t, pose]): [number, number[]] => [
       t,
       pose[control] ?? DEFAULT_CONTROLS[control],
     ])
     const width = Math.max(...values.map(([, v]) => v.length))
     out[control] = Array.from({ length: width }, (_, axis) =>
       curve(
-        values.map(([t, v]) => [t, v[axis] ?? 0]),
+        values.map(([t, v]): [number, number] => [t, v[axis] ?? 0]),
         time,
       ),
     )
@@ -408,9 +523,9 @@ export function interpolate(keys, time) {
 }
 
 /** Linear mix of two control poses. */
-export function mix(a, b, amount) {
-  const out = {}
-  for (const control of Object.keys(DEFAULT_CONTROLS)) {
+export function mix(a: Pose, b: Pose, amount: number): Controls {
+  const out = {} as Controls
+  for (const control of Object.keys(DEFAULT_CONTROLS) as ControlName[]) {
     const from = a[control] ?? DEFAULT_CONTROLS[control]
     const to = b[control] ?? DEFAULT_CONTROLS[control]
     out[control] = from.map((v, i) => v + ((to[i] ?? 0) - v) * amount)

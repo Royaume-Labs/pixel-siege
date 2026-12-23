@@ -9,7 +9,7 @@ const ITEMS = [
 ]
 
 describe('Hotbar', () => {
-  let rendered: { unmount: any; container: any } | null = null
+  let rendered: ReturnType<typeof renderElement> | null = null
 
   afterEach(() => {
     rendered?.unmount()
@@ -18,14 +18,14 @@ describe('Hotbar', () => {
 
   function renderSlots(activeSlot: number) {
     rendered = renderElement(<Hotbar items={ITEMS} activeSlot={activeSlot} />)
-    return rendered.container.querySelectorAll('.hotbar-slot')
+    return rendered.container.querySelectorAll<HTMLElement>('.hotbar-slot')
   }
 
   it('highlights only the active slot', () => {
     const slots = renderSlots(1)
 
     expect(
-      rendered.container.querySelectorAll('.hotbar-slot--active'),
+      rendered!.container.querySelectorAll('.hotbar-slot--active'),
     ).toHaveLength(1)
     expect(slots[1].getAttribute('aria-current')).toBe('true')
     expect(slots[0].getAttribute('aria-current')).toBeNull()
@@ -44,7 +44,7 @@ describe('Hotbar', () => {
     expect(slots).toHaveLength(3)
     expect(slots[2].classList.contains('hotbar-slot--melee')).toBe(true)
     expect(
-      rendered.container.querySelectorAll('.hotbar-slot--empty'),
+      rendered!.container.querySelectorAll('.hotbar-slot--empty'),
     ).toHaveLength(3 - ITEMS.length)
   })
 })

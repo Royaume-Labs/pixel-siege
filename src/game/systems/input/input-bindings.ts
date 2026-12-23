@@ -33,37 +33,40 @@ export const INPUT_ACTIONS = Object.freeze({
   TOGGLE_PAUSE: 'toggle-pause',
 })
 
+export type InputAction = (typeof INPUT_ACTIONS)[keyof typeof INPUT_ACTIONS]
+
 /**
  * Keyboard codes bound to actions (`KeyboardEvent.code`).
  */
-export const KEY_BINDINGS = Object.freeze({
-  KeyW: INPUT_ACTIONS.FORWARD,
-  ArrowUp: INPUT_ACTIONS.FORWARD,
-  KeyS: INPUT_ACTIONS.BACKWARD,
-  ArrowDown: INPUT_ACTIONS.BACKWARD,
-  KeyA: INPUT_ACTIONS.LEFT,
-  ArrowLeft: INPUT_ACTIONS.LEFT,
-  KeyD: INPUT_ACTIONS.RIGHT,
-  ArrowRight: INPUT_ACTIONS.RIGHT,
-  Space: INPUT_ACTIONS.JUMP,
-  ShiftLeft: INPUT_ACTIONS.DASH,
-  ShiftRight: INPUT_ACTIONS.DASH,
-  KeyR: INPUT_ACTIONS.RELOAD,
-  KeyF: INPUT_ACTIONS.INTERACT,
-  KeyE: INPUT_ACTIONS.SHIELD,
-  KeyV: INPUT_ACTIONS.TOGGLE_VIEW,
-  KeyM: INPUT_ACTIONS.TOGGLE_AUDIO,
-  Tab: INPUT_ACTIONS.SWITCH_WEAPON,
-  Escape: INPUT_ACTIONS.PAUSE,
-  KeyP: INPUT_ACTIONS.TOGGLE_PAUSE,
-})
+export const KEY_BINDINGS: Readonly<Record<string, InputAction>> =
+  Object.freeze({
+    KeyW: INPUT_ACTIONS.FORWARD,
+    ArrowUp: INPUT_ACTIONS.FORWARD,
+    KeyS: INPUT_ACTIONS.BACKWARD,
+    ArrowDown: INPUT_ACTIONS.BACKWARD,
+    KeyA: INPUT_ACTIONS.LEFT,
+    ArrowLeft: INPUT_ACTIONS.LEFT,
+    KeyD: INPUT_ACTIONS.RIGHT,
+    ArrowRight: INPUT_ACTIONS.RIGHT,
+    Space: INPUT_ACTIONS.JUMP,
+    ShiftLeft: INPUT_ACTIONS.DASH,
+    ShiftRight: INPUT_ACTIONS.DASH,
+    KeyR: INPUT_ACTIONS.RELOAD,
+    KeyF: INPUT_ACTIONS.INTERACT,
+    KeyE: INPUT_ACTIONS.SHIELD,
+    KeyV: INPUT_ACTIONS.TOGGLE_VIEW,
+    KeyM: INPUT_ACTIONS.TOGGLE_AUDIO,
+    Tab: INPUT_ACTIONS.SWITCH_WEAPON,
+    Escape: INPUT_ACTIONS.PAUSE,
+    KeyP: INPUT_ACTIONS.TOGGLE_PAUSE,
+  })
 
 /**
  * Actions held continuously while their key or button is down. Legacy tracks
  * the movement keys (including Shift) even outside the playing state.
  */
-export const HELD_ACTIONS = Object.freeze(
-  new Set([
+export const HELD_ACTIONS: ReadonlySet<InputAction> = Object.freeze(
+  new Set<InputAction>([
     INPUT_ACTIONS.FORWARD,
     INPUT_ACTIONS.BACKWARD,
     INPUT_ACTIONS.LEFT,
@@ -75,15 +78,16 @@ export const HELD_ACTIONS = Object.freeze(
 )
 
 /** Actions read before the playing-state filter (legacy Escape / KeyP). */
-export const GLOBAL_EDGE_ACTIONS = Object.freeze(
-  new Set([INPUT_ACTIONS.PAUSE, INPUT_ACTIONS.TOGGLE_PAUSE]),
+export const GLOBAL_EDGE_ACTIONS: ReadonlySet<InputAction> = Object.freeze(
+  new Set<InputAction>([INPUT_ACTIONS.PAUSE, INPUT_ACTIONS.TOGGLE_PAUSE]),
 )
 
 /** Mouse button (`MouseEvent.button`) bindings. */
-export const MOUSE_BINDINGS = Object.freeze({
-  0: INPUT_ACTIONS.FIRE,
-  2: INPUT_ACTIONS.AIM,
-})
+export const MOUSE_BINDINGS: Readonly<Record<number, InputAction>> =
+  Object.freeze({
+    0: INPUT_ACTIONS.FIRE,
+    2: INPUT_ACTIONS.AIM,
+  })
 
 /** Actions bound to the mouse wheel (`deltaY` sign gives the direction). */
 export const WHEEL_ACTION = INPUT_ACTIONS.SWITCH_WEAPON
@@ -109,8 +113,6 @@ export const MAX_WEAPON_SLOT = 9
 /**
  * Parse a `KeyboardEvent.code` into a weapon slot index, or `null`.
  *
- * @param {string} code
- * @returns {number|null}
  */
 export function parseWeaponSlot(code: string): number | null {
   if (typeof code !== 'string' || !code.startsWith(WEAPON_SLOT_PREFIX)) {

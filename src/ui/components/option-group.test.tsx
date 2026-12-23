@@ -10,7 +10,7 @@ const OPTIONS = [
 ]
 
 describe('OptionGroup', () => {
-  let rendered: { unmount: any; container: any } | null = null
+  let rendered: ReturnType<typeof renderElement> | null = null
 
   afterEach(() => {
     rendered?.unmount()
@@ -27,7 +27,8 @@ describe('OptionGroup', () => {
         onChange={onChange}
       />,
     )
-    const radios = rendered.container.querySelectorAll('[role="radio"]')
+    const radios =
+      rendered.container.querySelectorAll<HTMLElement>('[role="radio"]')
 
     expect(radios[0].getAttribute('aria-checked')).toBe('true')
 

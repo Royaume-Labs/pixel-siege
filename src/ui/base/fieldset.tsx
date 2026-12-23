@@ -1,7 +1,11 @@
 import { Fieldset } from '@base-ui/react/fieldset'
 
-/** @param {{ legend: string, children: React.ReactNode }} props */
-export function BaseFieldset({ legend, children }: { legend: string; children: React.ReactNode }) {
+export interface BaseFieldsetProps {
+  legend: string
+  children: React.ReactNode
+}
+
+export function BaseFieldset({ legend, children }: BaseFieldsetProps) {
   return (
     <Fieldset.Root className="bui-fieldset ui-panel">
       <Fieldset.Legend className="bui-legend">{legend}</Fieldset.Legend>

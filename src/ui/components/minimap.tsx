@@ -1,21 +1,19 @@
+import type { HudMinimap, MapPosition } from '../screens/hud-types.ts'
 import { Panel } from './panel.tsx'
 
 const SIZE = 128
 const ROAD_WIDTH = 12
 
+export interface MinimapProps extends HudMinimap {
+  heading: number
+  position?: MapPosition
+  launcher?: MapPosition | null
+}
+
 /**
  * Square pixel minimap in the top right corner, drawn like the legacy one:
  * roads, walls, chests, enemies and the player arrow. Positions are in a
  * 128 x 128 map space.
- *
- * @param {{
- *   heading: number,
- *   walls: { x: number, y: number, width: number, height: number }[],
- *   chests: { x: number, y: number, content: 'weapon' | 'supply' }[],
- *   enemies: { x: number, y: number, type: string }[],
- *   position?: { x: number, z: number },
- *   launcher?: { x: number, z: number } | null,
- * }} props
  */
 export function Minimap({
   heading,
@@ -24,14 +22,7 @@ export function Minimap({
   enemies,
   position,
   launcher,
-}: {
-    heading: number
-    walls: { x: number; y: number; width: number; height: number }[]
-    chests: { x: number; y: number; content: 'weapon' | 'supply' }[]
-    enemies: { x: number; y: number; type: string }[]
-    position?: { x: number; z: number }
-    launcher?: { x: number; z: number } | null
-  }) {
+}: MinimapProps) {
   const roadOffset = (SIZE - ROAD_WIDTH) / 2
 
   return (

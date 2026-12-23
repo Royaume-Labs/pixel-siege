@@ -1,26 +1,27 @@
+import type { PickedMod } from './inventory-screen.tsx'
 import { useEffect, useRef } from 'react'
 import { CardButton } from '../components/card-button.tsx'
 import { Heading } from '../components/heading.tsx'
 import { Screen } from '../components/screen.tsx'
 
+export interface ModsScreenProps {
+  mods: readonly (PickedMod & { col: string })[]
+  multiplayer?: boolean
+  onPick: (id: string) => void
+}
+
 /**
  * Pick one mod between two waves, in the middle of the dimmed run. Solo freezes
  * the game, so the run is also blurred.
- *
- * @param {{
- *   mods: { id: string, name: string, desc: string, col: string }[],
- *   multiplayer?: boolean,
- *   onPick: (id: string) => void,
- * }} props
  */
-export function ModsScreen({ mods, multiplayer = false, onPick }: {
-    mods: { id: string; name: string; desc: string; col: string }[]
-    multiplayer?: boolean
-    onPick: (id: string) => void
-  }) {
-  const gridRef = useRef(null)
+export function ModsScreen({
+  mods,
+  multiplayer = false,
+  onPick,
+}: ModsScreenProps) {
+  const gridRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => gridRef.current.querySelector('button').focus(), [])
+  useEffect(() => gridRef.current!.querySelector('button')!.focus(), [])
 
   return (
     <Screen

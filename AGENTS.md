@@ -157,7 +157,7 @@ Formulas, thresholds and quirks pinned by tests stay as they are until a task ex
 6. Keep functions and classes independently testable.
 7. Add tests for important behavior and regression-sensitive logic.
 
-Tests run with Vitest (`npm test`) in a Node environment by default, because game logic must not need a DOM. The configuration lives in `vite.config.js` (`test` block) and picks up `src/**/*.test.{js,jsx}`. UI tests that need a DOM must opt in explicitly per file rather than switching the global environment.
+Tests run with Vitest (`npm test`) in a Node environment by default, because game logic must not need a DOM. The configuration lives in `vite.config.ts` (`test` block) and picks up `src/**/*.test.{js,jsx}`. UI tests that need a DOM must opt in explicitly per file rather than switching the global environment.
 
 ## Localization rules
 

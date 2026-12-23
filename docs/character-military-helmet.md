@@ -4,7 +4,7 @@ Source: `public/assets/models/character/sources/military-helmet.bbmodel`
 Export: `public/assets/models/character/military-helmet.glb`
 Textures: `public/assets/textures/character/military-helmet/`
 Preview: `public/assets/models/character/previews/military-helmet.png`
-Exporter: `tools/character/export-equipment-glb.mjs <source.bbmodel> <output.glb>`
+Exporter: `tools/character/export-equipment-glb.ts <source.bbmodel> <output.glb>`
 
 Catalogue entry: `docs/character-catalogue.md` section 3 (Helmets and head
 accessories), first entry. Slot: `head`, mount: `attach_head` at
@@ -94,7 +94,7 @@ military-helmet (root, extras.attachPoint = attach_head)
 - Asset id `CHARACTER_MILITARY_HELMET` → `models/character/military-helmet.glb`
   in `src/game/render/asset-registry.js`.
 - Preview rendered from the exported `.glb` with
-  `node tools/character/render-character-previews.mjs military-helmet`
+  `node tools/character/render-character-previews.ts military-helmet`
   (256×256 transparent PNG).
 
 ## Slot system registration
@@ -160,5 +160,5 @@ military-helmet (root, extras.attachPoint = attach_head)
   the 06:30 production run (92 cubes, 6 materials, explicit UV rectangles).
   The completion run had no Blockbench MCP session attached, so
   `set_cube_uv` / `check_model` / `close_project` were not replayed; the
-  exporter (`export-equipment-glb.mjs`) re-imports the source and validates
+  exporter (`export-equipment-glb.ts`) re-imports the source and validates
   the UV layout, and the assets test suite checks the export structure.

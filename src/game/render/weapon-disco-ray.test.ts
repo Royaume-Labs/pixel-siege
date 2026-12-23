@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync, existsSync } from 'node:fs'
 import { ASSET_IDS, ASSET_PATHS } from './asset-registry.ts'
+import type { BbModel, GlbJson } from './weapon-test-types.ts'
 
 const SLUG = 'disco-ray'
 const GLB_PATH = `public/assets/models/weapons/${SLUG}.glb`
@@ -9,7 +10,7 @@ const RIGGED_SOURCE_PATH = `public/assets/models/weapons/sources/${SLUG}-rigged.
 const PREVIEW_PATH = `public/assets/models/weapons/previews/${SLUG}.png`
 const TEXTURE_DIR = `public/assets/textures/weapons/${SLUG}`
 
-function readGlbJson(path: string) {
+function readGlbJson(path: string): GlbJson {
   const buffer = readFileSync(path)
   const jsonLength = buffer.readUInt32LE(12)
   return JSON.parse(buffer.subarray(20, 20 + jsonLength).toString('utf8'))
@@ -28,13 +29,13 @@ describe('disco ray weapon asset', () => {
 
   it('keeps the editable Blockbench source and the five rarity atlases', () => {
     expect(existsSync(SOURCE_PATH)).toBe(true)
-    const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
+    const source: BbModel = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
     expect(source.meta.model_format).toBe('free')
     expect(source.resolution).toEqual({ width: 128, height: 128 })
     expect(source.elements.length).toBe(140)
-    expect(source.groups.map((group: { name: any }) => group.name)).toHaveLength(15)
-    expect(source.outliner.map((node: { name: any }) => node.name)).toEqual([SLUG])
-    const names = source.elements.map((cube: { name: any }) => cube.name)
+    expect(source.groups.map((group) => group.name)).toHaveLength(15)
+    expect(source.outliner.map((node) => node.name)).toEqual([SLUG])
+    const names = source.elements.map((cube) => cube.name)
     for (const part of [
       'receiver_body',
       'receiver_gauge_body',
@@ -92,18 +93,18 @@ describe('disco ray weapon asset', () => {
   })
 
   it('builds the mirror-ball muzzle from 33 faceted tiles and a halo ring', () => {
-    const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
-    const propellerEntries = source.elements.filter((cube: { name: string }) =>
+    const source: BbModel = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
+    const propellerEntries = source.elements.filter((cube) =>
       cube.name.startsWith('disco_tile_'),
     )
     expect(propellerEntries).toHaveLength(33)
-    const muzzle = source.groups.find((group: { name: string }) => group.name === 'muzzle')
+    const muzzle = source.groups.find((group) => group.name === 'muzzle')
     for (const cube of propellerEntries) {
-      expect(muzzle.children).toContain(cube.uuid)
+      expect(muzzle!.children).toContain(cube.uuid)
     }
     const halo = source.elements
-      .filter((cube: { name: string }) => cube.name.startsWith('muzzle_halo_'))
-      .map((cube: { name: any }) => cube.name)
+      .filter((cube) => cube.name.startsWith('muzzle_halo_'))
+      .map((cube) => cube.name)
       .sort()
     expect(halo).toEqual([
       'muzzle_halo_bottom',
@@ -122,34 +123,36 @@ describe('disco ray weapon asset', () => {
   })
 
   it('drops and reseats the funk cell on the reload clip', () => {
-    const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
-    expect(source.animations.map((animation: { name: any }) => animation.name)).toHaveLength(
+    const source: BbModel = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
+    expect(source.animations.map((animation) => animation.name)).toHaveLength(
       12,
     )
     const reload = source.animations.find(
-      (animation: { name: string }) => animation.name === 'reload',
+      (animation) => animation.name === 'reload',
     )
-    const groups = new Map(source.groups.map((group: { name: any }) => [group.name, group]))
-    const cell = reload.animators[groups.get('magazine').uuid]
+    const groups = new Map(
+      source.groups.map((group) => [group.name, group] as const),
+    )
+    const cell = reload!.animators[groups.get('magazine')!.uuid]
     expect(
       cell.keyframes.some(
-        (keyframe: { channel: string; data_points: { y: any }[] }) =>
+        (keyframe) =>
           keyframe.channel === 'position' &&
           Number(keyframe.data_points[0].y) <= -1.4,
       ),
     ).toBe(true)
-    const bolt = reload.animators[groups.get('bolt').uuid]
+    const bolt = reload!.animators[groups.get('bolt')!.uuid]
     expect(bolt.keyframes.length).toBeGreaterThan(1)
   })
 
   it('ships the rigged Blockbench project of the character-rigged weapon', () => {
     expect(existsSync(RIGGED_SOURCE_PATH)).toBe(true)
-    const model = JSON.parse(readFileSync(RIGGED_SOURCE_PATH, 'utf8'))
-    const groupNames = new Set(model.groups.map((group: { name: any }) => group.name))
+    const model: BbModel = JSON.parse(readFileSync(RIGGED_SOURCE_PATH, 'utf8'))
+    const groupNames = new Set(model.groups.map((group) => group.name))
     for (const name of ['hand_right', 'hand_left', `${SLUG}-weapon`]) {
       expect(groupNames.has(name)).toBe(true)
     }
-    expect(model.animations.map((animation: { name: any }) => animation.name)).toHaveLength(24)
+    expect(model.animations.map((animation) => animation.name)).toHaveLength(24)
   })
 
   it('embeds the weapon tree, 24 character-rig clips and part tracks', () => {
@@ -157,7 +160,7 @@ describe('disco ray weapon asset', () => {
     expect(json.asset.extras.weapon).toBe(SLUG)
     expect(json.asset.extras.rigVersion).toBe(1)
     expect(json.nodes[0].name).toBe(SLUG)
-    const names = json.nodes.map((node: { name: any }) => node.name)
+    const names = json.nodes.map((node) => node.name)
     for (const part of [
       'receiver',
       'barrel',
@@ -176,7 +179,7 @@ describe('disco ray weapon asset', () => {
     ]) {
       expect(names).toContain(`${SLUG}_${part}`)
     }
-    expect(json.materials.map((m: { name: any }) => m.name).sort()).toEqual([
+    expect(json.materials.map((m) => m.name).sort()).toEqual([
       'accent',
       'brass',
       'copper',
@@ -192,10 +195,10 @@ describe('disco ray weapon asset', () => {
       'polymer',
       'rubber',
     ])
-    expect(json.animations.map((a: { name: any }) => a.name)).toHaveLength(24)
-    const reload = json.animations.find((a: { name: string }) => a.name === 'tp_reload')
-    const targets = reload.channels.map(
-      (channel: { target: { node: string | number } }) => json.nodes[channel.target.node].name,
+    expect(json.animations.map((a) => a.name)).toHaveLength(24)
+    const reload = json.animations.find((a) => a.name === 'tp_reload')
+    const targets = reload!.channels.map(
+      (channel) => json.nodes[channel.target.node].name,
     )
     for (const node of [
       'hand_left',

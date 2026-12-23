@@ -33,14 +33,54 @@ export const WEAPON_ASSET_SOURCES = Object.freeze({
   FALLBACK: 'fallback',
 })
 
-const RARITY_IDS = new Set(RARITIES.map((rarity) => rarity.id))
+const RARITY_IDS: ReadonlySet<string> = new Set(
+  RARITIES.map((rarity) => rarity.id),
+)
 
-function assetPath(assetManager: { getPath: (arg0: any) => any; has: (arg0: any) => any }, assetId: any) {
-  if (!assetManager || typeof assetManager.getPath !== 'function') return null
-  return assetManager.has(assetId) ? assetManager.getPath(assetId) : null
+export type PresentationAssetManager = {
+  has?: (id: string) => boolean
+  getPath?: (id: string) => string
 }
 
-function isUsable(assetManager: { has: (arg0: string) => any }, assetId: string | any[]) {
+/** Any object exposing the presentation block of a weapon definition. */
+export interface PresentableWeapon {
+  id?: string
+  presentation?: SlotAssets & {
+    rarityAssets?: Record<string, SlotAssets>
+  }
+}
+
+/** The asset identifiers one presentation level may declare. */
+interface SlotAssets {
+  modelAssetId?: string | null
+  textureAssetId?: string | null
+}
+
+export interface ResolvedWeaponAsset {
+  assetId: string | null
+  source: string
+  path: string | null
+}
+
+export interface ResolvedWeaponPresentation {
+  weaponId: string | null
+  rarityId: string | null
+  assets: Readonly<Record<string, ResolvedWeaponAsset>>
+  usesFallback: boolean
+}
+
+function assetPath(
+  assetManager: PresentationAssetManager | null,
+  assetId: string,
+) {
+  if (!assetManager || typeof assetManager.getPath !== 'function') return null
+  return assetManager.has!(assetId) ? assetManager.getPath(assetId) : null
+}
+
+function isUsable(
+  assetManager: PresentationAssetManager | null,
+  assetId: unknown,
+): assetId is string {
   if (typeof assetId !== 'string' || assetId.length === 0) return false
   if (assetManager && typeof assetManager.has === 'function') {
     return assetManager.has(assetId)
@@ -48,8 +88,13 @@ function isUsable(assetManager: { has: (arg0: string) => any }, assetId: string 
   return true
 }
 
-function resolveSlot(slot: string, override: { [x: string]: any }, presentation: { [x: string]: any }, assetManager: { has?: (id: string) => boolean; getPath?: (id: string) => string } | null) {
-  const key = `${slot}AssetId`
+function resolveSlot(
+  slot: string,
+  override: SlotAssets | null,
+  presentation: SlotAssets,
+  assetManager: PresentationAssetManager | null,
+): ResolvedWeaponAsset {
+  const key = `${slot}AssetId` as keyof SlotAssets
   const candidates = [
     { assetId: override?.[key], source: WEAPON_ASSET_SOURCES.RARITY },
     { assetId: presentation?.[key], source: WEAPON_ASSET_SOURCES.DEFAULT },
@@ -73,24 +118,28 @@ function resolveSlot(slot: string, override: { [x: string]: any }, presentation:
 /**
  * Resolve every presentation asset slot of a weapon definition for a rarity.
  *
- * @param {object|null|undefined} definition Weapon definition
- *   (`defineWeapon()` result) or any object exposing `id` and `presentation`.
- * @param {object} [options]
- * @param {string|null} [options.rarityId] Rarity identifier from
- *   `data/rarities.js`; unknown values resolve to the default assets only.
- * @param {{ has?: (id: string) => boolean, getPath?: (id: string) => string }|null} [options.assetManager]
- *   When supplied, asset identifiers missing from the manager are skipped.
- * @returns {{ weaponId: string|null, rarityId: string|null, assets: Readonly<Record<string, { assetId: string|null, source: string, path: string|null }>>, usesFallback: boolean }}
+ * @param definition Weapon definition (`defineWeapon()` result) or any object
+ *   exposing `id` and `presentation`.
+ * @param [options.rarityId] Rarity identifier from `data/rarities.js`; unknown
+ *   values resolve to the default assets only.
+ * @param [options.assetManager] When supplied, asset identifiers missing from
+ *   the manager are skipped.
  */
 export function resolveWeaponPresentation(
-  definition: object | null | undefined,
-  { rarityId = null, assetManager = null }: { rarityId?: string | null; assetManager?: { has?: (id: string) => boolean; getPath?: (id: string) => string } | null } = {},
-): { weaponId: string | null; rarityId: string | null; assets: Readonly<Record<string, { assetId: string | null; source: string; path: string | null }>>; usesFallback: boolean } {
+  definition: PresentableWeapon | null | undefined,
+  {
+    rarityId = null,
+    assetManager = null,
+  }: {
+    rarityId?: string | null
+    assetManager?: PresentationAssetManager | null
+  } = {},
+): ResolvedWeaponPresentation {
   const presentation = definition?.presentation ?? {}
-  const rarity = RARITY_IDS.has(rarityId) ? rarityId : null
+  const rarity = RARITY_IDS.has(rarityId!) ? rarityId : null
   const override = rarity ? (presentation.rarityAssets?.[rarity] ?? null) : null
 
-  const assets = {}
+  const assets: Record<string, ResolvedWeaponAsset> = {}
   let usesFallback = false
   for (const slot of PRESENTATION_SLOTS) {
     const resolved = resolveSlot(slot, override, presentation, assetManager)

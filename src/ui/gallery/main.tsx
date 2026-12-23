@@ -9,7 +9,7 @@ import '../styles/hud.css'
 import './gallery.css'
 import { Gallery } from './gallery.tsx'
 
-createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Gallery />
   </StrictMode>,

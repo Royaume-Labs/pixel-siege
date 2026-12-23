@@ -4,7 +4,7 @@ Source: `public/assets/models/character/sources/tactical-headset.bbmodel`
 Export: `public/assets/models/character/tactical-headset.glb`
 Textures: `public/assets/textures/character/tactical-headset/`
 Preview: `public/assets/models/character/previews/tactical-headset.png`
-Exporter: `tools/character/export-equipment-glb.mjs <source.bbmodel> <output.glb>`
+Exporter: `tools/character/export-equipment-glb.ts <source.bbmodel> <output.glb>`
 
 Catalogue entry: `docs/character-catalogue.md` section 2 (Head and facial
 elements), fourth entry. Slot: `head`, mount: `attach_head_ears` at

@@ -6,7 +6,7 @@ import { PauseScreen } from './pause-screen.tsx'
 import { DEFAULT_SETTINGS } from './default-settings.ts'
 
 describe('PauseScreen', () => {
-  let rendered: { unmount: any; container?: HTMLElement } | null = null
+  let rendered: ReturnType<typeof renderElement> | null = null
 
   afterEach(() => {
     rendered?.unmount()
@@ -31,12 +31,12 @@ describe('PauseScreen', () => {
   const click = (text: string) =>
     act(() =>
       [...document.querySelectorAll('button')]
-        .find((element) => element.textContent === text)
+        .find((element) => element.textContent === text)!
         .click(),
     )
   const escape = () =>
     act(() => {
-      document.activeElement.dispatchEvent(
+      document.activeElement!.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
       )
     })
@@ -76,7 +76,7 @@ describe('PauseScreen', () => {
     click('ABANDONNER')
     act(() =>
       document
-        .querySelector('[role="dialog"] .ui-button--primary')
+        .querySelector('[role="dialog"] .ui-button--primary')!
         .dispatchEvent(new MouseEvent('click', { bubbles: true })),
     )
 

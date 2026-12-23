@@ -1,16 +1,52 @@
 import { ASSET_TYPES, DEFAULT_ASSET_BASE_PATH } from './asset-registry.ts'
 
+/** A Three.js loader, or anything loading one URL. */
+export interface AssetLoader {
+  load?: (url: string) => unknown
+  loadAsync?: (url: string) => Promise<unknown>
+}
+
+export interface AssetManagerOptions {
+  /** Base path used for relative asset paths. */
+  basePath?: string
+  /** Loaders keyed by asset type. */
+  loaders?: Record<string, AssetLoader>
+}
+
+/** One registration of the manager. */
+export interface AssetEntry {
+  readonly id: string
+  readonly path: string
+  readonly type: string
+}
+
+interface ResourceMaterial {
+  dispose(): void
+}
+
+interface ResourceNode {
+  geometry?: { dispose(): void }
+  material?: ResourceMaterial | ResourceMaterial[]
+}
+
+/** Shapes a cached resource may release. */
+interface ReleasableAsset {
+  dispose?: () => void
+  scene?: { traverse?: (visit: (node: ResourceNode) => void) => void }
+}
+
 const ABSOLUTE_PATH = /^[a-z][a-z0-9+.-]*:/i
 
 /**
  * Resolve an asset path against a base path. Absolute URLs and paths starting
  * with a slash are returned untouched.
  *
- * @param {string} path Relative or absolute asset path.
- * @param {string} [basePath]
- * @returns {string}
+ * @param path Relative or absolute asset path.
  */
-export function resolveAssetPath(path: string, basePath: string = DEFAULT_ASSET_BASE_PATH): string {
+export function resolveAssetPath(
+  path: string,
+  basePath: string = DEFAULT_ASSET_BASE_PATH,
+): string {
   if (typeof path !== 'string' || path.length === 0) {
     throw new TypeError('Asset path must be a non-empty string')
   }
@@ -33,18 +69,16 @@ export function resolveAssetPath(path: string, basePath: string = DEFAULT_ASSET_
  * promise of the loaded resource.
  */
 export class AssetManager {
-  declare loaders: any
-  declare disposed: any
-  declare pending: any
-  declare cache: any
-  declare basePath: string | undefined
-  declare registry: any
-  /**
-   * @param {object} [options]
-   * @param {string} [options.basePath] Base path used for relative asset paths.
-   * @param {Record<string, object>} [options.loaders] Loaders keyed by asset type.
-   */
-  constructor({ basePath = DEFAULT_ASSET_BASE_PATH, loaders = {} }: { basePath?: string; loaders?: Record<string, object> } = {}) {
+  declare loaders: Map<string, AssetLoader>
+  declare disposed: boolean
+  declare pending: Map<string, Promise<unknown>>
+  declare cache: Map<string, unknown>
+  declare basePath: string
+  declare registry: Map<string, AssetEntry>
+  constructor({
+    basePath = DEFAULT_ASSET_BASE_PATH,
+    loaders = {},
+  }: AssetManagerOptions = {}) {
     this.basePath = basePath
     this.loaders = new Map(Object.entries(loaders))
     this.registry = new Map()
@@ -56,13 +90,16 @@ export class AssetManager {
   /**
    * Register an asset identifier with its path and type.
    *
-   * @param {string} id Stable asset identifier (for example `ASSET_IDS.PLAYER_MODEL`).
-   * @param {string} path Path relative to the base path, or absolute path/URL.
-   * @param {object} [options]
-   * @param {string} [options.type] One of `ASSET_TYPES`.
-   * @returns {string} The identifier.
+   * @param id Stable asset identifier (for example `ASSET_IDS.PLAYER_MODEL`).
+   * @param path Path relative to the base path, or absolute path/URL.
+   * @param [options.type] One of `ASSET_TYPES`.
+   * @returns The identifier.
    */
-  register(id: string, path: string, { type = ASSET_TYPES.MODEL }: { type?: string } = {}): string {
+  register(
+    id: string,
+    path: string,
+    { type = ASSET_TYPES.MODEL }: { type?: string } = {},
+  ): string {
     this.#assertNotDisposed()
     if (typeof id !== 'string' || id.length === 0) {
       throw new TypeError('Asset identifier must be a non-empty string')
@@ -79,8 +116,7 @@ export class AssetManager {
   /**
    * Remove an asset registration and release its cached resource.
    *
-   * @param {string} id
-   * @returns {boolean} `true` when the identifier was registered.
+   * @returns `true` when the identifier was registered.
    */
   unregister(id: string): boolean {
     this.#assertNotDisposed()
@@ -93,10 +129,10 @@ export class AssetManager {
   /**
    * Register or replace the loader used for an asset type.
    *
-   * @param {string} type One of `ASSET_TYPES`.
-   * @param {{ load?: (url: string) => Promise<unknown>, loadAsync?: (url: string) => Promise<unknown> }} loader
+   * @param type One of `ASSET_TYPES`.
+   * @param loader
    */
-  setLoader(type: string, loader: { load?: (url: string) => Promise<unknown>; loadAsync?: (url: string) => Promise<unknown> }) {
+  setLoader(type: string, loader: AssetLoader) {
     this.#assertNotDisposed()
     if (
       !loader ||
@@ -112,9 +148,6 @@ export class AssetManager {
 
   /**
    * Whether an identifier is registered.
-   *
-   * @param {string} id
-   * @returns {boolean}
    */
   has(id: string): boolean {
     return this.registry.has(id)
@@ -122,8 +155,6 @@ export class AssetManager {
 
   /**
    * Registered asset identifiers.
-   *
-   * @returns {string[]}
    */
   ids(): string[] {
     return [...this.registry.keys()]
@@ -131,9 +162,6 @@ export class AssetManager {
 
   /**
    * Resolved path of a registered asset.
-   *
-   * @param {string} id
-   * @returns {string}
    */
   getPath(id: string): string {
     const entry = this.registry.get(id)
@@ -145,9 +173,6 @@ export class AssetManager {
 
   /**
    * Resolve an arbitrary path against the configured base path.
-   *
-   * @param {string} path
-   * @returns {string}
    */
   resolvePath(path: string): string {
     return resolveAssetPath(path, this.basePath)
@@ -155,9 +180,6 @@ export class AssetManager {
 
   /**
    * Whether an asset is currently cached.
-   *
-   * @param {string} id
-   * @returns {boolean}
    */
   isLoaded(id: string): boolean {
     return this.cache.has(id)
@@ -165,9 +187,6 @@ export class AssetManager {
 
   /**
    * Whether a load for this asset is currently in flight.
-   *
-   * @param {string} id
-   * @returns {boolean}
    */
   isLoading(id: string): boolean {
     return this.pending.has(id)
@@ -175,9 +194,6 @@ export class AssetManager {
 
   /**
    * Loaded resource of an asset, or `undefined` when not loaded.
-   *
-   * @param {string} id
-   * @returns {unknown}
    */
   get(id: string): unknown {
     return this.cache.get(id)
@@ -189,9 +205,6 @@ export class AssetManager {
    * A cached resource is returned immediately. While a load is in flight, the
    * same promise is returned to every caller so the loader runs only once.
    * Failures reject with an explicit error and leave the asset loadable again.
-   *
-   * @param {string} id
-   * @returns {Promise<unknown>}
    */
   load(id: string): Promise<unknown> {
     if (this.disposed) {
@@ -205,7 +218,7 @@ export class AssetManager {
       return Promise.resolve(this.cache.get(id))
     }
     if (this.pending.has(id)) {
-      return this.pending.get(id)
+      return this.pending.get(id)!
     }
 
     const pending = this.#loadEntry(entry).then(
@@ -229,9 +242,6 @@ export class AssetManager {
 
   /**
    * Load several assets at once, preserving the identifier order.
-   *
-   * @param {string[]} ids
-   * @returns {Promise<unknown[]>}
    */
   loadAll(ids: string[]): Promise<unknown[]> {
     return Promise.all(ids.map((id) => this.load(id)))
@@ -240,8 +250,7 @@ export class AssetManager {
   /**
    * Release a cached resource without removing its registration.
    *
-   * @param {string} id
-   * @returns {boolean} `true` when a cached resource was released.
+   * @returns `true` when a cached resource was released.
    */
   unload(id: string): boolean {
     if (!this.cache.has(id)) return false
@@ -267,7 +276,7 @@ export class AssetManager {
     this.disposed = true
   }
 
-  async #loadEntry(entry: { type: any; id: any; path: any }) {
+  async #loadEntry(entry: AssetEntry) {
     const loader = this.loaders.get(entry.type)
     if (!loader) {
       throw new Error(
@@ -289,7 +298,7 @@ export class AssetManager {
         `Loader for asset type "${entry.type}" has no load method`,
       )
     } catch (cause) {
-      const detail = cause?.message ?? String(cause)
+      const detail = (cause as Error | undefined)?.message ?? String(cause)
       throw new Error(
         `Failed to load asset "${entry.id}" from "${entry.path}": ${detail}`,
         { cause },
@@ -304,7 +313,8 @@ export class AssetManager {
   }
 }
 
-function disposeResource(asset: { dispose: () => void; scene: { traverse: (arg0: (node: any) => void) => void } }) {
+function disposeResource(resource: unknown) {
+  const asset = resource as ReleasableAsset | null | undefined
   if (!asset || typeof asset !== 'object') return
   if (typeof asset.dispose === 'function') {
     asset.dispose()
@@ -314,8 +324,8 @@ function disposeResource(asset: { dispose: () => void; scene: { traverse: (arg0:
   // the geometries, materials and textures it owns, once every instance that
   // shares them is gone.
   if (typeof asset.scene?.traverse !== 'function') return
-  const materials = new Set()
-  asset.scene.traverse((node: { geometry: { dispose: () => void }; material: any }) => {
+  const materials = new Set<ResourceMaterial>()
+  asset.scene.traverse((node) => {
     node.geometry?.dispose()
     const material = node.material
     if (Array.isArray(material))
@@ -324,7 +334,11 @@ function disposeResource(asset: { dispose: () => void; scene: { traverse: (arg0:
   })
   for (const material of materials) {
     for (const value of Object.values(material)) {
-      if (value?.isTexture) value.dispose()
+      const texture = value as {
+        isTexture?: boolean
+        dispose(): void
+      } | null
+      if (texture?.isTexture) texture.dispose()
     }
     material.dispose()
   }

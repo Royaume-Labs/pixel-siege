@@ -28,7 +28,7 @@ describe('character-base.glb rig version', () => {
 
   it('keeps the bones the runtime requires on the same version', () => {
     const gltf = readGlbJson('character-base.glb')
-    const names = new Set(gltf.nodes.map((node: { name: any }) => node.name))
+    const names = new Set(gltf.nodes.map((node: { name: string }) => node.name))
 
     for (const bone of CHARACTER_REQUIRED_BONES) {
       expect(names.has(bone), bone).toBe(true)

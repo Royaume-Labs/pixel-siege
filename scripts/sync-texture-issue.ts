@@ -10,7 +10,7 @@
 //   items only), its name, its status and its short use case.
 // - With `--issue`, pushes the generated body to the issue with `gh issue edit`.
 //
-// Usage: node scripts/sync-texture-issue.mjs [--check] [--issue]
+// Usage: node scripts/sync-texture-issue.ts [--check] [--issue]
 //   --check  do not write anything, exit 1 if a file disagrees with its state
 //   --issue  update the GitHub issue body from the generated markdown
 
@@ -18,6 +18,31 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+/** Verdict on one deliverable file. */
+type FileCheck = { valid: true } | { valid: false; reason: string }
+
+interface IssueComment {
+  id: number
+  body?: string
+}
+
+interface Item {
+  mark: string
+  label: string
+  path: string
+  directory: string
+  useCase: string
+  /** Set from the file on disk, after parsing. */
+  done: boolean
+}
+
+interface Category {
+  name: string
+  items: Item[]
+  /** Number of done items, set with `Item.done`. */
+  done: number
+}
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const CATALOGUE_PATH = join(ROOT, 'docs', 'textures-catalogue.md')
@@ -32,16 +57,16 @@ const BODY_LIMIT = 62000 // GitHub caps issue bodies at 65536 characters
 
 const CHECKBOX = /^- \[( |x)\] (.+?) — `([^`]+)`(?: — (.+))?$/
 
-const missingUseCases = []
+const missingUseCases: string[] = []
 const checkMode = process.argv.includes('--check')
 const pushIssue = process.argv.includes('--issue')
 
-function fail(message) {
+function fail(message: string): never {
   console.error(`sync-texture-issue: ${message}`)
   process.exit(1)
 }
 
-function readPng(path) {
+function readPng(path: string): FileCheck | null {
   if (!existsSync(path)) return null
   const buffer = readFileSync(path)
   const signature = Buffer.from([
@@ -58,30 +83,36 @@ function readPng(path) {
   return { valid: true }
 }
 
-function parseCatalogue(text) {
+function parseCatalogue(text: string) {
   const lines = text.split('\n')
-  const categories = []
-  let current = null
+  const categories: Category[] = []
+  let current: Category | null = null
   for (const line of lines) {
     const heading = /^## (.+)$/.exec(line)
     if (heading) {
-      const name = heading[1]
+      const name = heading[1]!
       current =
         name === 'Progress' || name === 'Production notes'
           ? null
-          : { name, items: [] }
+          : { name, items: [], done: 0 }
       if (current) categories.push(current)
       continue
     }
     const item = CHECKBOX.exec(line)
     if (item && current) {
-      const [, mark, label, path, useCase] = item
+      const [, mark, label, path, useCase] = item as string[] as [
+        string,
+        string,
+        string,
+        string,
+        string?,
+      ]
       if (!useCase || !useCase.trim()) missingUseCases.push(path)
       const directory = path.includes('/')
         ? path.slice(0, path.indexOf('/'))
         : ''
       const existing = current.items.length
-        ? current.items[0].directory
+        ? current.items[0]!.directory
         : directory
       if (existing !== directory) {
         fail(
@@ -94,43 +125,44 @@ function parseCatalogue(text) {
         path,
         directory,
         useCase: useCase ? useCase.trim() : '',
+        done: false,
       })
     }
   }
   return categories
 }
 
-function statusOf(item) {
+function statusOf(item: Item) {
   const png = readPng(join(TEXTURES_DIR, item.path))
   if (!png) return { done: false, problem: null }
   if (!png.valid) return { done: false, problem: png.reason }
   return { done: true, problem: null }
 }
 
-function pad(value, width) {
+function pad(value: string | number, width: number) {
   return String(value).padEnd(width, ' ')
 }
 
-function progressTable(categories) {
-  const rows = [['Category', 'Done', 'Total']]
+function progressTable(categories: Category[]) {
+  const rows: (string | number)[][] = [['Category', 'Done', 'Total']]
   for (const category of categories) {
     rows.push([category.name, category.done, category.items.length])
   }
   const widths = [0, 1, 2].map((i) =>
     Math.max(...rows.map((r) => String(r[i]).length)),
   )
-  const format = (cells) =>
-    `| ${cells.map((cell, i) => pad(cell, widths[i])).join(' | ')} |`
+  const format = (cells: (string | number)[]) =>
+    `| ${cells.map((cell, i) => pad(cell, widths[i]!)).join(' | ')} |`
   return [
-    format(rows[0]),
+    format(rows[0]!),
     `| ${widths.map((w) => '-'.repeat(w)).join(' | ')} |`,
     ...rows.slice(1).map(format),
   ].join('\n')
 }
 
-function rewriteCatalogue(text, categories) {
+function rewriteCatalogue(text: string, categories: Category[]) {
   const lines = text.split('\n')
-  const items = new Map()
+  const items = new Map<string, boolean>()
   for (const category of categories) {
     for (const item of category.items) items.set(item.path, item.done)
   }
@@ -138,7 +170,7 @@ function rewriteCatalogue(text, categories) {
     const match = CHECKBOX.exec(line)
     if (!match) return line
     const [, , label, path, useCase] = match
-    const done = items.get(path)
+    const done = items.get(path!)
     if (done === undefined) return line
     return `- [${done ? 'x' : ' '}] ${label} — \`${path}\`${useCase ? ` — ${useCase}` : ''}`
   })
@@ -146,17 +178,17 @@ function rewriteCatalogue(text, categories) {
   const start = output.indexOf('## Progress')
   if (start === -1) fail('no "## Progress" section in the catalogue')
   let index = start + 1
-  while (index < output.length && output[index].trim() === '') index += 1
-  if (!output[index] || !output[index].startsWith('|')) {
+  while (index < output.length && output[index]!.trim() === '') index += 1
+  if (!output[index] || !output[index]!.startsWith('|')) {
     fail('no progress table under "## Progress"')
   }
   let end = index
-  while (end < output.length && output[end].startsWith('|')) end += 1
+  while (end < output.length && output[end]!.startsWith('|')) end += 1
   output.splice(index, end - index, ...table.split('\n'))
   return output.join('\n')
 }
 
-function nextItem(categories) {
+function nextItem(categories: Category[]) {
   for (const category of categories) {
     for (const item of category.items) {
       if (!item.done) return item
@@ -165,7 +197,7 @@ function nextItem(categories) {
   return null
 }
 
-function issuePreamble(categories) {
+function issuePreamble(categories: Category[]) {
   const done = categories.reduce((sum, c) => sum + c.done, 0)
   const total = categories.reduce((sum, c) => sum + c.items.length, 0)
   const technical = categories.find((c) => c.name === TECHNICAL_MAPS)
@@ -176,7 +208,7 @@ function issuePreamble(categories) {
     .filter((c) => c.items.length > 0 && c.done === c.items.length)
     .map((c) => `${c.name} ${c.done}/${c.items.length}`)
     .join(', ')
-  const lines = []
+  const lines: string[] = []
 
   lines.push(
     '> **Active tracking list.** This body is generated by `npm run textures:issue`',
@@ -221,7 +253,7 @@ function issuePreamble(categories) {
   return normalize(lines)
 }
 
-function normalize(text) {
+function normalize(text: string[]) {
   return (
     text
       .join('\n')
@@ -230,8 +262,8 @@ function normalize(text) {
   )
 }
 
-function categoryBlock(category) {
-  const dir = category.items.length ? category.items[0].directory : ''
+function categoryBlock(category: Category) {
+  const dir = category.items.length ? category.items[0]!.directory : ''
   const lines = [
     `## ${category.name} — ${category.done} / ${category.items.length}` +
       (dir ? ` · \`public/assets/textures/${dir}/\`` : ''),
@@ -249,15 +281,15 @@ function categoryBlock(category) {
   return normalize(lines)
 }
 
-function partMarker(part) {
+function partMarker(part: number) {
   return `<!-- textures-catalogue-part:${part} -->`
 }
 
 // Splits the generated catalogue into the issue body plus continuation
 // comments when the whole document would not fit in one GitHub body.
-function issueParts(categories) {
+function issueParts(categories: Category[]) {
   const limit = BODY_LIMIT - 40
-  const parts = []
+  const parts: string[] = []
   let current = issuePreamble(categories)
   for (const category of categories) {
     const block = categoryBlock(category)
@@ -278,7 +310,7 @@ const original = readFileSync(CATALOGUE_PATH, 'utf8')
 const categories = parseCatalogue(original)
 if (!categories.length) fail('no catalogue items found')
 
-const problems = []
+const problems: string[] = []
 for (const category of categories) {
   category.done = 0
   for (const item of category.items) {
@@ -303,7 +335,7 @@ if (missingUseCases.length) {
 
 const updated = rewriteCatalogue(original, categories)
 const parts = issueParts(categories)
-const body = parts[0]
+const body = parts[0]!
 for (const [index, part] of parts.entries()) {
   if (part.length > BODY_LIMIT) {
     fail(
@@ -340,11 +372,11 @@ if (checkMode) {
 if (updated !== original) writeFileSync(CATALOGUE_PATH, updated)
 writeFileSync(BODY_PATH, body)
 
-function gh(args) {
+function gh(args: string[]) {
   return execFileSync('gh', args, { cwd: ROOT, encoding: 'utf8' })
 }
 
-function pushParts(parts) {
+function pushParts(parts: string[]) {
   try {
     gh([
       'issue',
@@ -356,7 +388,8 @@ function pushParts(parts) {
       BODY_PATH,
     ])
     if (parts.length === 1) return 1
-    const pages = JSON.parse(
+    // `--slurp` yields one array of comments per page.
+    const pages: IssueComment[][] = JSON.parse(
       gh([
         'api',
         `repos/${REPO}/issues/${ISSUE_NUMBER}/comments?per_page=100`,
@@ -364,7 +397,7 @@ function pushParts(parts) {
         '--slurp',
       ]) || '[]',
     )
-    const existing = new Map()
+    const existing = new Map<number, number>()
     for (const comment of pages.flat()) {
       const match = /<!-- textures-catalogue-part:(\d+) -->/.exec(
         comment.body ?? '',
@@ -406,7 +439,7 @@ function pushParts(parts) {
     return parts.length
   } catch (error) {
     fail(
-      `gh issue edit failed (${error.status ?? 'unknown'}); body kept at ${BODY_PATH}`,
+      `gh issue edit failed (${(error as { status?: number }).status ?? 'unknown'}); body kept at ${BODY_PATH}`,
     )
   }
 }

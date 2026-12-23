@@ -2,22 +2,19 @@ import { toPercent } from '../screens/hud-format.ts'
 import { classNames } from './class-names.ts'
 import { Panel } from './panel.tsx'
 
+export interface GaugeProps {
+  label: string
+  current: number
+  max: number
+  className?: string
+}
+
 /**
  * Segmented bar filled to current / max, in the current text colour.
  *
- * @param {{
- *   label: string,
- *   current: number,
- *   max: number,
- *   className?: string,
- * }} props `label` is the French accessible name.
+ * `label` is the French accessible name.
  */
-export function Gauge({ label, current, max, className }: {
-    label: string
-    current: number
-    max: number
-    className?: string
-  }) {
+export function Gauge({ label, current, max, className }: GaugeProps) {
   return (
     <Panel
       className={classNames('ui-gauge', className)}

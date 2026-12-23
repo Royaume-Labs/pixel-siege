@@ -25,6 +25,7 @@ describe('ParticlePool', () => {
   it('validates its configuration', () => {
     expect(() => new ParticlePool({ capacity: 0 })).toThrow(RangeError)
     expect(() => new ParticlePool({ capacity: 1.5 })).toThrow(RangeError)
+    // @ts-expect-error: deliberately invalid input
     expect(() => new ParticlePool({ random: null })).toThrow(TypeError)
   })
 

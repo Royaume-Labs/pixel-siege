@@ -1,7 +1,12 @@
 import { Popover } from '@base-ui/react/popover'
 
-/** @param {{ trigger: string, title: string, description: string }} props */
-export function BasePopover({ trigger, title, description }: { trigger: string; title: string; description: string }) {
+export interface BasePopoverProps {
+  trigger: string
+  title: string
+  description: string
+}
+
+export function BasePopover({ trigger, title, description }: BasePopoverProps) {
   return (
     <Popover.Root>
       <Popover.Trigger className="ui-button ui-button--secondary">

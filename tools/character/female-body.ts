@@ -4,7 +4,7 @@
  * slimmed around their own axes so that every bone pivot still fits.
  *
  * Usage:
- *   node tools/character/build-character-base.mjs <source.bbmodel> <textures-dir> female
+ *   node tools/character/build-character-base.ts <source.bbmodel> <textures-dir> female
  */
 
 import {
@@ -15,29 +15,45 @@ import {
   cube,
   cubes,
   side,
-} from './build-character-base.mjs'
+} from './build-character-base.ts'
+import type { CubeSpec, Part } from './build-character-base.ts'
 
 /** Run a builder, then rewrite the cubes it declared. */
-function reshaped(build, change) {
+function reshaped(build: () => void, change: (entry: CubeSpec) => void) {
   const start = cubes.length
   build()
   cubes.slice(start).forEach(change)
 }
 
 /** Scale the x or z range of a cube around the axis of its limb. */
-function narrow(entry, axis, centre, factor, moved = centre) {
+function narrow(
+  entry: CubeSpec,
+  axis: number,
+  centre: number,
+  factor: number,
+  moved = centre,
+) {
   for (const corner of [entry.from, entry.to]) {
-    corner[axis] = moved + (corner[axis] - centre) * factor
+    corner[axis] = moved + (corner[axis]! - centre) * factor
   }
 }
 
 function buildHead() {
-  const skin = (name, x, y, z, tag = 'bare_skin', r) =>
+  const skin: Part = (name, x, y, z, tag = 'bare_skin', r) =>
     cube('head', name, x, y, z, 'skin', { tag, r })
-  const pair = (name, x, y, z, tag = 'bare_skin', r) =>
+  const pair: Part = (name, x, y, z, tag = 'bare_skin', r) =>
     side('head', name, x, y, z, 'skin', { tag, r })
-  const hair = (name, x, y, z, r) => cube('head', name, x, y, z, 'hair', { r })
-  const hairs = (name, x, y, z, r) => side('head', name, x, y, z, 'hair', { r })
+  type Strand = (
+    name: string,
+    x: number[],
+    y: number[],
+    z: number[],
+    r?: number[],
+  ) => void
+  const hair: Strand = (name, x, y, z, r) =>
+    cube('head', name, x, y, z, 'hair', { r })
+  const hairs: Strand = (name, x, y, z, r) =>
+    side('head', name, x, y, z, 'hair', { r })
 
   skin('skull', [-0.069, 0.069], [1.592, 1.766], [-0.086, 0.084])
   skin('forehead', [-0.06, 0.06], [1.698, 1.748], [-0.094, -0.078])
@@ -191,7 +207,7 @@ function buildHead() {
 }
 
 function buildNeck() {
-  const part = (name, x, y, z) =>
+  const part = (name: string, x: number[], y: number[], z: number[]) =>
     cube('neck', name, x, y, z, 'skin', { tag: 'bare_skin' })
   part('neck', [-0.041, 0.041], [1.44, 1.612], [-0.044, 0.054])
   side(
@@ -211,7 +227,24 @@ function buildNeck() {
  * A rounded volume under the cloth, built from thin slices whose depth follows
  * half an ellipse above and below `peak`. `z` goes from the body to the apex.
  */
-function rounded(declare, name, tag, { y, peak, x, z, front }) {
+function rounded(
+  declare: Part,
+  name: string,
+  tag: string,
+  {
+    y,
+    peak,
+    x,
+    z,
+    front,
+  }: {
+    y: [number, number]
+    peak: number
+    x: [number, number]
+    z: [number, number]
+    front: boolean
+  },
+) {
   const slices = 11
   const height = (y[1] - y[0]) / slices
   for (let i = 0; i < slices; i++) {
@@ -234,8 +267,10 @@ function rounded(declare, name, tag, { y, peak, x, z, front }) {
 }
 
 function buildTorso() {
-  const on = (bone, declare) => (name, x, y, z, tag, r) =>
-    declare(bone, name, x, y, z, 'outfit', { tag, r })
+  const on =
+    (bone: string, declare: typeof cube): Part =>
+    (name, x, y, z, tag, r) =>
+      declare(bone, name, x, y, z, 'outfit', { tag, r })
   const mid = on('chest', cube)
   const pair = on('chest', side)
 
@@ -372,7 +407,7 @@ function buildTorso() {
 /** Sleeves rolled above the elbow, the forearms bare. */
 function buildSlimArms() {
   reshaped(buildArms, (entry) => {
-    if (entry.bone.startsWith('arm_lower') && entry.to[1] < 1.175) {
+    if (entry.bone.startsWith('arm_lower') && entry.to[1]! < 1.175) {
       entry.material = 'skin'
       entry.tag = 'hand'
       narrow(entry, 0, 0.23, 0.94)
@@ -395,31 +430,31 @@ function buildSlimArms() {
 }
 
 /** [height, value] points of the leg profile, ankle to hip. */
-const LEG_WIDTH = [
+const LEG_WIDTH: [number, number][] = [
   [0.17, 0.82],
   [0.37, 0.93],
   [0.49, 0.86],
   [0.66, 1.04],
   [0.82, 1.19],
 ]
-const LEG_DEPTH = [
+const LEG_DEPTH: [number, number][] = [
   [0.17, 0.84],
   [0.37, 0.95],
   [0.49, 0.86],
   [0.66, 1.02],
   [0.82, 1.17],
 ]
-const LEG_AXIS = [
+const LEG_AXIS: [number, number][] = [
   [0.49, 0.095],
   [0.82, 0.1],
 ]
 
 /** Value of a profile at a height, linear between its points. */
-function along(points, height) {
+function along(points: [number, number][], height: number) {
   const next = points.findIndex(([y]) => y >= height)
-  if (next === 0) return points[0][1]
-  if (next < 0) return points.at(-1)[1]
-  const [[y0, v0], [y1, v1]] = [points[next - 1], points[next]]
+  if (next === 0) return points[0]![1]
+  if (next < 0) return points.at(-1)![1]
+  const [[y0, v0], [y1, v1]] = [points[next - 1]!, points[next]!]
   return v0 + ((v1 - v0) * (height - y0)) / (y1 - y0)
 }
 
@@ -434,7 +469,7 @@ export function describeFemaleBody() {
   })
   reshaped(buildLegs, (entry) => {
     // One taper from the hips to the ankle, so the legs carry the hip line down.
-    const height = (entry.from[1] + entry.to[1]) / 2
+    const height = (entry.from[1]! + entry.to[1]!) / 2
     narrow(entry, 0, 0.095, along(LEG_WIDTH, height), along(LEG_AXIS, height))
     narrow(entry, 2, 0, along(LEG_DEPTH, height))
   })

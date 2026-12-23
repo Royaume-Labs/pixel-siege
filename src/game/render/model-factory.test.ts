@@ -13,7 +13,7 @@ function createSourceGltf() {
   const mesh = new THREE.Mesh(geometry, material)
   mesh.name = 'body'
   scene.add(mesh)
-  return { scene, animations: [{ name: 'idle' }] }
+  return { scene, animations: [new THREE.AnimationClip('idle')] }
 }
 
 function createFactory(gltf = createSourceGltf()) {
@@ -33,6 +33,7 @@ describe('ModelFactory', () => {
     expect(
       () =>
         new ModelFactory({
+          // @ts-expect-error: deliberately incomplete asset manager
           assetManager: { load: vi.fn() },
           modelLoader: { instantiate: vi.fn() },
         }),
@@ -54,7 +55,7 @@ describe('ModelFactory', () => {
 
     expect(instance).toBeInstanceOf(ModelInstance)
     expect(instance.id).toBe(ASSET_IDS.PLAYER_MODEL)
-    expect(instance.animations).toEqual([{ name: 'idle' }])
+    expect(instance.animations.map((clip) => clip.name)).toEqual(['idle'])
     expect(instance.object.visible).toBe(false)
     expect(instance.object.position.toArray()).toEqual([1, 2, 3])
     expect(instance.object.scale.toArray()).toEqual([2, 2, 2])
@@ -72,8 +73,8 @@ describe('ModelFactory', () => {
     expect(loader.loadAsync).toHaveBeenCalledTimes(1)
     expect(first.object).not.toBe(second.object)
     expect(first.object).not.toBe(gltf.scene)
-    expect(first.object.children[0].geometry).toBe(
-      second.object.children[0].geometry,
+    expect((first.object.children[0] as THREE.Mesh).geometry).toBe(
+      (second.object.children[0] as THREE.Mesh).geometry,
     )
     first.object.position.set(5, 0, 0)
     expect(second.object.position.toArray()).toEqual([0, 0, 0])
@@ -82,7 +83,7 @@ describe('ModelFactory', () => {
     first.dispose()
     expect(first.disposed).toBe(true)
     expect(second.disposed).toBe(false)
-    expect(second.object.children[0].geometry).toBeDefined()
+    expect((second.object.children[0] as THREE.Mesh).geometry).toBeDefined()
   })
 
   it('rejects unregistered models and propagates loading errors', async () => {

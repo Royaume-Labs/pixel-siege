@@ -4,25 +4,25 @@ import { INPUT_ACTIONS, parseWeaponSlot } from './input-bindings.ts'
 import { INPUT_EVENTS, InputSystem } from './input-system.ts'
 
 function createTarget(extra = {}) {
-  const listeners = new Map()
+  const listeners = new Map<string, ((event: Event) => void)[]>()
   return {
-    pointerLockElement: null,
-    addEventListener(type: any, handler: any) {
+    pointerLockElement: null as unknown,
+    addEventListener(type: string, handler: (event: Event) => void) {
       const list = listeners.get(type) ?? []
       list.push(handler)
       listeners.set(type, list)
     },
-    removeEventListener(type: any, handler: any) {
+    removeEventListener(type: string, handler: (event: Event) => void) {
       const list = listeners.get(type) ?? []
       listeners.set(
         type,
-        list.filter((entry: any) => entry !== handler),
+        list.filter((entry) => entry !== handler),
       )
     },
     dispatch(type: string, event = {}) {
-      for (const handler of listeners.get(type) ?? []) handler(event)
+      for (const handler of listeners.get(type) ?? []) handler(event as Event)
     },
-    listenerCount(type: any) {
+    listenerCount(type: string) {
       return (listeners.get(type) ?? []).length
     },
     totalListeners() {
@@ -45,7 +45,13 @@ function createKeyEvent(code: string, extra = {}) {
   }
 }
 
-function setup({ active = true, canvas = null } = {}) {
+function setup({
+  active = true,
+  canvas = null,
+}: {
+  active?: boolean
+  canvas?: ReturnType<typeof createTarget> | null
+} = {}) {
   const documentTarget = createTarget()
   const windowTarget = createTarget()
   const eventBus = new EventBus()
@@ -67,6 +73,7 @@ describe('input bindings', () => {
     expect(parseWeaponSlot('Digit0')).toBe(null)
     expect(parseWeaponSlot('Digit10')).toBe(null)
     expect(parseWeaponSlot('KeyW')).toBe(null)
+    // @ts-expect-error invalid input on purpose
     expect(parseWeaponSlot(undefined)).toBe(null)
   })
 })
@@ -223,7 +230,7 @@ describe('InputSystem', () => {
 
     documentTarget.dispatch('mousemove', { movementX: 10, movementY: 4 })
     documentTarget.dispatch('mousemove', { movementX: -3, movementY: 1 })
-    const look = {}
+    const look = {} as { x: number; y: number }
     expect(input.consumeLook(look)).toBe(look)
     expect(look).toEqual({ x: 7, y: 5 })
     expect(input.consumeLook()).toEqual({ x: 0, y: 0 })

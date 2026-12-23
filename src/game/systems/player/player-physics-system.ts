@@ -3,9 +3,48 @@ import {
   PLAYER_MOVEMENT,
 } from '../../entities/player/player-state.ts'
 import { WORLD_HALF_EXTENT } from '../../world/world-constants.ts'
+import type { EventEmitter } from '../../core/event-bus.ts'
+import type { Player } from '../../entities/player/player.ts'
+import type { BreachDoor } from '../../components/player/player-movement.ts'
+import type { CircleHit } from '../../world/collision/collision-queries.ts'
 
 function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
+}
+
+/** The queries of `World` the player systems use. */
+export interface PhysicsWorld {
+  collideCircle(
+    pos: { x: number; z: number },
+    radius: number,
+    feetY: number,
+    bodyHeight: number,
+    doResolve: boolean,
+    out: CircleHit,
+  ): CircleHit | null | undefined | void
+  rayWorld?(
+    ox: number,
+    oy: number,
+    oz: number,
+    dx: number,
+    dy: number,
+    dz: number,
+    maxT: number,
+  ): { col: (BreachDoor & { kind: string }) | null } | null | undefined
+  readonly halfExtent?: number
+  /** Set on a map with relief. */
+  readonly layout?: unknown
+}
+
+export interface PlayerPhysicsSystemOptions {
+  world: PhysicsWorld
+  events: EventEmitter
+}
+
+export interface Landing {
+  landed: boolean
+  hard: boolean
+  slamming: boolean
 }
 
 /**
@@ -19,17 +58,21 @@ function clamp(value: number, min: number, max: number) {
  * `updateVertical()` with the resulting support height.
  */
 export class PlayerPhysicsSystem {
-  declare world: any
-  declare disposed: any
-  declare collision: any
-  declare events: null
+  declare world: PhysicsWorld | null
+  declare disposed: boolean
+  declare collision: CircleHit
+  declare events: EventEmitter | null
   /**
-   * @param {object} options
-   * @param {{ collideCircle: Function, rayWorld?: Function }} options.world
+   * @param options.world
    *   World collision owner (a `World` instance or a test double).
-   * @param {{ emit: (eventName: string, payload: unknown) => void }} options.events
    */
-  constructor({ world, events }: { world: { collideCircle: Function; rayWorld?: Function }; events: { emit: (eventName: string, payload: unknown) => void } } = {}) {
+  constructor(
+    {
+      world,
+      events,
+      // Both are required: the empty default only serves the checks.
+    }: PlayerPhysicsSystemOptions = {} as PlayerPhysicsSystemOptions,
+  ) {
     if (!world || typeof world.collideCircle !== 'function') {
       throw new TypeError(
         'PlayerPhysicsSystem requires a world exposing collideCircle()',
@@ -62,11 +105,9 @@ export class PlayerPhysicsSystem {
    * it to the legacy playable bounds `±(HALF - 2)`. Returns the support top
    * height detected at the current feet height, or `null`.
    *
-   * @param {import('../../entities/player/player.ts').Player} player
-   * @returns {number|null}
    */
-  resolveHorizontal(player: import('../../entities/player/player.ts').Player): number | null {
-    const result = this.world.collideCircle(
+  resolveHorizontal(player: Player): number | null {
+    const result = this.world!.collideCircle(
       player.position,
       player.radius,
       player.feetY,
@@ -84,11 +125,10 @@ export class PlayerPhysicsSystem {
    * Ground support height under the player, without moving it (legacy
    * `collideCircle(..., false)`).
    *
-   * @param {import('../../entities/player/player.ts').Player} player
-   * @returns {number} Support top, `0` for the ground plane.
+   * @returns Support top, `0` for the ground plane.
    */
-  supportAt(player: import('../../entities/player/player.ts').Player): number {
-    const result = this.world.collideCircle(
+  supportAt(player: Player): number {
+    const result = this.world!.collideCircle(
       player.position,
       player.radius,
       player.feetY,
@@ -110,10 +150,8 @@ export class PlayerPhysicsSystem {
    *
    * Emits `player-jumped` or `player-super-jumped` with `{ player }`.
    *
-   * @param {import('../../entities/player/player.ts').Player} player
-   * @returns {'jump'|'super-jump'|null}
    */
-  jump(player: import('../../entities/player/player.ts').Player): 'jump' | 'super-jump' | null {
+  jump(player: Player): 'jump' | 'super-jump' | null {
     if (!player.alive) return null
     const movement = player.movement
     const config = movement.config
@@ -121,7 +159,7 @@ export class PlayerPhysicsSystem {
     if (movement.onGround) {
       player.vy = config.jumpImpulse
       movement.beginJump()
-      this.events.emit(PLAYER_EVENTS.JUMPED, { player })
+      this.events!.emit(PLAYER_EVENTS.JUMPED, { player })
       return 'jump'
     }
 
@@ -130,7 +168,7 @@ export class PlayerPhysicsSystem {
       const fx = -Math.sin(player.yaw)
       const fz = -Math.cos(player.yaw)
       movement.beginSuperJump(fx, fz)
-      this.events.emit(PLAYER_EVENTS.SUPER_JUMPED, { player })
+      this.events!.emit(PLAYER_EVENTS.SUPER_JUMPED, { player })
       return 'super-jump'
     }
 
@@ -144,14 +182,17 @@ export class PlayerPhysicsSystem {
    * happens when the feet reach the support with a non-positive vertical
    * speed; walking off a support drops the player to the supported height.
    *
-   * @param {import('../../entities/player/player.ts').Player} player
-   * @param {number} dt Seconds.
-   * @param {number|null} supportTop Support height returned by
+   * @param dt Seconds.
+   * @param supportTop Support height returned by
    *   `resolveHorizontal()`, `null` when nothing supports the feet.
-   * @returns {{ landed: boolean, hard: boolean, slamming: boolean }|null}
+   * @returns
    *   Landing summary, or `null` when no landing happened.
    */
-  updateVertical(player: import('../../entities/player/player.ts').Player, dt: number, supportTop: number | null): { landed: boolean; hard: boolean; slamming: boolean } | null {
+  updateVertical(
+    player: Player,
+    dt: number,
+    supportTop: number | null,
+  ): Landing | null {
     const movement = player.movement
     const config = movement.config
     const support =
@@ -183,7 +224,7 @@ export class PlayerPhysicsSystem {
     }
 
     // Walking down a slope keeps the feet on it.
-    if (this.world.layout && movement.onGround && player.feetY > support) {
+    if (this.world!.layout && movement.onGround && player.feetY > support) {
       player.feetY = support
     }
 
@@ -200,7 +241,7 @@ export class PlayerPhysicsSystem {
     this.disposed = true
   }
 
-  #land(player: { movement: any; vy: any; markLanded: () => void; position: { x: any; z: any } }, support: any) {
+  #land(player: Player, support: number) {
     const movement = player.movement
     const impactVelocity = player.vy
     const slamming = movement.slamming
@@ -210,14 +251,14 @@ export class PlayerPhysicsSystem {
     player.markLanded()
 
     // Facts for future systems (FX, audio, combat blast, camera shake).
-    this.events.emit(PLAYER_EVENTS.LANDED, {
+    this.events!.emit(PLAYER_EVENTS.LANDED, {
       player,
       velocity: impactVelocity,
       hard,
       slamming,
     })
     if (slamming) {
-      this.events.emit(PLAYER_EVENTS.SLAM_IMPACT, {
+      this.events!.emit(PLAYER_EVENTS.SLAM_IMPACT, {
         player,
         x: player.position.x,
         y: support,

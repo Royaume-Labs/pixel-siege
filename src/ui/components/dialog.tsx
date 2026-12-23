@@ -3,6 +3,16 @@ import { useRef } from 'react'
 import { classNames } from './class-names.ts'
 import { Heading } from './heading.tsx'
 
+export interface DialogProps {
+  title: React.ReactNode
+  subtitle?: React.ReactNode
+  tone?: 'default' | 'victory' | 'defeat'
+  placement?: 'center' | 'right' | 'left' | 'bottom'
+  wide?: boolean
+  onClose?: () => void
+  children?: React.ReactNode
+}
+
 /**
  * Modal dialog or sheet on Base UI: the page behind is inert and focus stays
  * inside. It is open while mounted; the caller renders it conditionally. Focus
@@ -10,16 +20,6 @@ import { Heading } from './heading.tsx'
  * returns where it was on unmount.
  *
  * Without `onClose` the dialog cannot be dismissed: Escape does nothing.
- *
- * @param {{
- *   title: React.ReactNode,
- *   subtitle?: React.ReactNode,
- *   tone?: 'default' | 'victory' | 'defeat',
- *   placement?: 'center' | 'right' | 'left' | 'bottom',
- *   wide?: boolean,
- *   onClose?: () => void,
- *   children?: React.ReactNode,
- * }} props
  */
 export function Dialog({
   title,
@@ -29,16 +29,8 @@ export function Dialog({
   wide = false,
   onClose,
   children,
-}: {
-    title: React.ReactNode
-    subtitle?: React.ReactNode
-    tone?: 'default' | 'victory' | 'defeat'
-    placement?: 'center' | 'right' | 'left' | 'bottom'
-    wide?: boolean
-    onClose?: () => void
-    children?: React.ReactNode
-  }) {
-  const popupRef = useRef(null)
+}: DialogProps) {
+  const popupRef = useRef<HTMLDivElement>(null)
 
   return (
     <BaseDialog.Root
@@ -60,7 +52,8 @@ export function Dialog({
           )}
           aria-modal="true"
           initialFocus={() =>
-            popupRef.current?.querySelector('[data-autofocus]') ?? true
+            popupRef.current?.querySelector<HTMLElement>('[data-autofocus]') ??
+            true
           }
         >
           <BaseDialog.Title render={<div />}>

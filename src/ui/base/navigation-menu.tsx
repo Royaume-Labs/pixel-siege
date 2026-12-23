@@ -1,7 +1,11 @@
 import { NavigationMenu } from '@base-ui/react/navigation-menu'
 
-/** @param {{ label: string, links: string[] }} props */
-export function BaseNavigationMenu({ label, links }: { label: string; links: string[] }) {
+export interface BaseNavigationMenuProps {
+  label: string
+  links: string[]
+}
+
+export function BaseNavigationMenu({ label, links }: BaseNavigationMenuProps) {
   return (
     <NavigationMenu.Root>
       <NavigationMenu.List className="bui-bar bui-reset ui-panel">

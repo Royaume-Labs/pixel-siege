@@ -5,6 +5,8 @@ import { EventBus } from '../core/event-bus.ts'
 import { Player } from '../entities/player/player.ts'
 import { ASSET_IDS } from './asset-registry.ts'
 import { createCharacterModelFactory } from './character-test-helper.ts'
+import type { AnimatedInstance } from './weapon-animation.ts'
+import type { ModelInstance } from './model-factory.ts'
 import {
   WEAPON_ANIMATION_ACTIONS,
   WEAPON_ANIMATION_LOOP_STATES,
@@ -15,7 +17,6 @@ import {
   resolveWeaponAnimationState,
   weaponClipName,
 } from './weapon-animation.ts'
-import { ModelLoader } from './model-loader.ts'
 
 const STATES = Object.values(WEAPON_ANIMATION_STATES)
 const ALL_CLIP_NAMES = STATES.flatMap((state) => [`fp_${state}`, `tp_${state}`])
@@ -71,6 +72,7 @@ describe('weapon animation states', () => {
 
 describe('resolveWeaponAnimationState', () => {
   it('requires a player', () => {
+    // @ts-expect-error: deliberately invalid input
     expect(() => resolveWeaponAnimationState(null)).toThrow(TypeError)
   })
 
@@ -147,9 +149,11 @@ describe('resolveWeaponAnimationState', () => {
 
 describe('WeaponAnimationPlayer', () => {
   const players: WeaponAnimationPlayer[] = []
-  const instances: { (): any; new(): any; object: { (): any; new(): any; removeFromParent: { (): void; new(): any } } }[] = []
+  const instances: AnimatedInstance[] = []
 
-  function createPlayerAnimator(options = {}) {
+  function createPlayerAnimator(
+    options: { instance?: AnimatedInstance; firstPerson?: boolean } = {},
+  ) {
     const instance = options.instance ?? createInstance()
     instances.push(instance)
     const player = new WeaponAnimationPlayer({
@@ -161,15 +165,17 @@ describe('WeaponAnimationPlayer', () => {
   }
 
   afterEach(() => {
-    while (players.length > 0) players.pop().dispose()
-    while (instances.length > 0) instances.pop().object.removeFromParent()
+    while (players.length > 0) players.pop()!.dispose()
+    while (instances.length > 0) instances.pop()!.object.removeFromParent()
   })
 
   it('requires a model instance', () => {
+    // @ts-expect-error: deliberately missing instance
     expect(() => new WeaponAnimationPlayer({ firstPerson: true })).toThrow(
       TypeError,
     )
     expect(
+      // @ts-expect-error: deliberately invalid instance
       () => new WeaponAnimationPlayer({ instance: {}, firstPerson: true }),
     ).toThrow(TypeError)
   })
@@ -179,7 +185,7 @@ describe('WeaponAnimationPlayer', () => {
     firstPerson.play('idle')
     expect(firstPerson.isPlayingClip('fp_idle')).toBe(true)
     expect(firstPerson.currentClipName).toBe('fp_idle')
-    expect(firstPerson.currentAction.isRunning()).toBe(true)
+    expect(firstPerson.currentAction!.isRunning()).toBe(true)
 
     firstPerson.play('run')
     expect(firstPerson.isPlayingClip('fp_run')).toBe(true)
@@ -197,19 +203,19 @@ describe('WeaponAnimationPlayer', () => {
     animator.update(0.3)
     animator.play('idle')
     expect(animator.currentAction).toBe(action)
-    expect(action.time).toBeGreaterThan(0)
+    expect(action!.time).toBeGreaterThan(0)
   })
 
   it('loops the loop states and plays the one-shot actions once', () => {
     const animator = createPlayerAnimator()
     animator.play('idle')
-    expect(animator.currentAction.loop).toBe(THREE.LoopRepeat)
-    expect(animator.currentAction.repetitions).toBe(Infinity)
+    expect(animator.currentAction!.loop).toBe(THREE.LoopRepeat)
+    expect(animator.currentAction!.repetitions).toBe(Infinity)
 
     animator.playAction('reload')
     expect(animator.isPlayingClip('fp_reload')).toBe(true)
-    expect(animator.currentAction.loop).toBe(THREE.LoopOnce)
-    expect(animator.currentAction.clampWhenFinished).toBe(true)
+    expect(animator.currentAction!.loop).toBe(THREE.LoopOnce)
+    expect(animator.currentAction!.clampWhenFinished).toBe(true)
   })
 
   it('returns to the base state once the action finishes', () => {
@@ -265,7 +271,7 @@ describe('WeaponAnimationPlayer', () => {
   it('dispose() stops the clips, is idempotent and locks the player', () => {
     const animator = createPlayerAnimator()
     animator.play('idle')
-    expect(animator.currentAction.isRunning()).toBe(true)
+    expect(animator.currentAction!.isRunning()).toBe(true)
 
     animator.dispose()
     animator.dispose()
@@ -279,17 +285,17 @@ describe('WeaponAnimationPlayer', () => {
 })
 
 describe('WeaponAnimationPlayer on the assault rifle asset', () => {
-  let pipeline: { assetManager: any; modelFactory: any; modelLoader?: ModelLoader }
+  let pipeline: Awaited<ReturnType<typeof createCharacterModelFactory>>
   const players: WeaponAnimationPlayer[] = []
-  const instances: { (): any; new(): any; dispose: { (): void; new(): any } }[] = []
+  const instances: ModelInstance[] = []
 
   beforeAll(async () => {
     pipeline = await createCharacterModelFactory()
   })
 
   afterEach(() => {
-    while (players.length > 0) players.pop().dispose()
-    while (instances.length > 0) instances.pop().dispose()
+    while (players.length > 0) players.pop()!.dispose()
+    while (instances.length > 0) instances.pop()!.dispose()
   })
 
   afterAll(() => {
@@ -314,10 +320,12 @@ describe('WeaponAnimationPlayer on the assault rifle asset', () => {
     }
 
     animator.play('idle')
-    const fireClip = instance.animations.find((clip: { name: string }) => clip.name === 'fp_fire')
+    const fireClip = instance.animations.find(
+      (clip: { name: string }) => clip.name === 'fp_fire',
+    )
     animator.playAction('fire')
     expect(animator.isPlayingClip('fp_fire')).toBe(true)
-    animator.update(fireClip.duration + 0.1)
+    animator.update(fireClip!.duration + 0.1)
     expect(animator.isPlayingClip('fp_idle')).toBe(true)
   })
 })

@@ -4,7 +4,7 @@
  * into `previews/worn/<slug>-<variant>.png`.
  *
  * Usage:
- *   node tools/character/render-worn-previews.mjs <body.bbmodel> <variant> [slug...]
+ *   node tools/character/render-worn-previews.ts <body.bbmodel> <variant> [slug...]
  *
  * `<variant>` names the output and picks `sources/<variant>/<slug>.bbmodel`
  * when that fit exists, else the shared source. Several slugs joined with `+`
@@ -24,6 +24,10 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import type { BbCube, BbModel } from './glb-common.ts'
+
+/** A source read here: its textures are always listed. */
+type Source = BbModel & { textures: NonNullable<BbModel['textures']> }
 
 const MODELS = 'public/assets/models/character'
 const SOURCES = `${MODELS}/sources`
@@ -31,7 +35,7 @@ const SOURCES = `${MODELS}/sources`
 const [, , bodyPath, variant, ...requested] = process.argv
 if (!bodyPath || !variant) {
   console.error(
-    'Usage: node tools/character/render-worn-previews.mjs <body.bbmodel> <variant> [slug...]',
+    'Usage: node tools/character/render-worn-previews.ts <body.bbmodel> <variant> [slug...]',
   )
   process.exit(1)
 }
@@ -41,14 +45,14 @@ const slugs = requested.length
       .filter((f) => f.endsWith('.bbmodel') && !f.startsWith('character-base'))
       .map((f) => f.slice(0, -8))
 
-const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
+const read = (path: string) => JSON.parse(readFileSync(path, 'utf8')) as Source
 const body = read(bodyPath)
 const work = mkdtempSync(join(tmpdir(), 'worn-'))
 mkdirSync(`${MODELS}/previews/worn`, { recursive: true })
 
 for (const name of slugs) {
   const textures = [...body.textures]
-  const equipment = name.split('+').flatMap((slug) => {
+  const equipment = name.split('+').flatMap((slug): BbCube[] => {
     const fit = `${SOURCES}/${variant}/${slug}.bbmodel`
     const model = read(existsSync(fit) ? fit : `${SOURCES}/${slug}.bbmodel`)
     const offset = textures.length
@@ -58,7 +62,8 @@ for (const name of slugs) {
       faces: Object.fromEntries(
         Object.entries(element.faces).map(([side, face]) => [
           side,
-          { ...face, texture: face.texture + offset },
+          // An untextured face (`null`) ends up on texture `offset`, as before.
+          { ...face!, texture: (face!.texture as number) + offset },
         ]),
       ),
     }))
@@ -81,13 +86,13 @@ for (const name of slugs) {
     }),
   )
   execFileSync(process.execPath, [
-    'tools/character/export-equipment-glb.mjs',
+    'tools/character/export-equipment-glb.ts',
     source,
     join(work, 'worn.glb'),
   ])
   execFileSync(
     process.execPath,
-    ['tools/character/render-character-previews.mjs', 'worn'],
+    ['tools/character/render-character-previews.ts', 'worn'],
     { env: { ...process.env, PREVIEW_MODELS_DIR: work } },
   )
   copyFileSync(

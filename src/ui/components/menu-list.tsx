@@ -1,30 +1,35 @@
-import { Children } from 'react'
+import { Children, isValidElement, type KeyboardEvent } from 'react'
 
-const STEPS = { ArrowUp: -1, ArrowDown: 1 }
+const STEPS: Readonly<Record<string, number>> = { ArrowUp: -1, ArrowDown: 1 }
 
 // Arrow keys move between the enabled actions and wrap around.
-function handleKeyDown(event: { key: string | number; currentTarget: { querySelectorAll: (arg0: string) => any }; preventDefault: () => void }) {
+function handleKeyDown(event: KeyboardEvent<HTMLUListElement>) {
   const step = STEPS[event.key]
   if (!step) return
 
   const buttons = [
-    ...event.currentTarget.querySelectorAll('button:not(:disabled)'),
+    ...event.currentTarget.querySelectorAll<HTMLButtonElement>(
+      'button:not(:disabled)',
+    ),
   ]
-  const index = buttons.indexOf(document.activeElement)
+  const index = buttons.indexOf(document.activeElement as HTMLButtonElement)
   event.preventDefault()
   buttons.at((index + step) % buttons.length)?.focus()
 }
 
+export interface MenuListProps {
+  label?: string
+  children: React.ReactNode
+}
+
 /**
  * Vertical stack of full-width actions, one list item per child.
- *
- * @param {{ label?: string, children: React.ReactNode }} props
  */
-export function MenuList({ label, children }: { label?: string; children: React.ReactNode }) {
+export function MenuList({ label, children }: MenuListProps) {
   return (
     <ul className="ui-menu" aria-label={label} onKeyDown={handleKeyDown}>
       {Children.toArray(children).map((child) => (
-        <li key={child.key}>{child}</li>
+        <li key={isValidElement(child) ? child.key : undefined}>{child}</li>
       ))}
     </ul>
   )

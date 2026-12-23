@@ -1,7 +1,11 @@
 import { Collapsible } from '@base-ui/react/collapsible'
 
-/** @param {{ title: string, content: string }} props */
-export function BaseCollapsible({ title, content }: { title: string; content: string }) {
+export interface BaseCollapsibleProps {
+  title: string
+  content: string
+}
+
+export function BaseCollapsible({ title, content }: BaseCollapsibleProps) {
   return (
     <Collapsible.Root className="ui-panel">
       <Collapsible.Trigger className="bui-row bui-disclosure">

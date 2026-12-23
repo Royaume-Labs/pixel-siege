@@ -11,7 +11,7 @@
 // 256x256 PNG. Skinned meshes are drawn in their bind pose (the vertex
 // positions stored in the GLB).
 //
-// Usage: node tools/character/render-character-previews.mjs [slug...]
+// Usage: node tools/character/render-character-previews.ts [slug...]
 // Without argument, every `.glb` directly under the character models folder
 // is rendered.
 
@@ -24,7 +24,54 @@ import {
 } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { decodePng, encodePng } from './png.mjs'
+import type { Accessor, BufferView, GltfNode, Quat } from './glb-common.ts'
+import { decodePng, encodePng } from './png.ts'
+import type { Image } from './png.ts'
+
+type ReadNode = GltfNode & { scale?: number[] }
+
+/** The parts of the glTF JSON this renderer reads. */
+interface GltfJson {
+  scene?: number
+  scenes: { nodes: number[] }[]
+  nodes: ReadNode[]
+  meshes: {
+    primitives: {
+      attributes: {
+        POSITION: number
+        NORMAL?: number
+        TEXCOORD_0?: number
+      }
+      indices: number
+      material?: number
+    }[]
+  }[]
+  materials: {
+    pbrMetallicRoughness?: { baseColorTexture?: { index?: number } }
+  }[]
+  textures: { source: number }[]
+  images: { bufferView?: number; mimeType: string }[]
+  accessors: (Accessor & { byteOffset?: number })[]
+  bufferViews: BufferView[]
+}
+
+interface Glb {
+  json: GltfJson
+  binary: Buffer
+}
+
+interface Transform {
+  translation: number[]
+  rotation: number[]
+  scale: number[]
+}
+
+interface Triangle {
+  points: number[][]
+  normals: (number[] | null)[]
+  uvs: number[][]
+  image: Image | null
+}
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const MODELS_DIR =
@@ -37,26 +84,26 @@ const SUPERSAMPLE = 2
 const VIEW_DIRECTION = normalize([0.82, 0.62, -1])
 const LIGHT_DIRECTION = normalize([-0.35, 0.85, -0.4])
 
-function normalize(vector) {
+function normalize(vector: number[]) {
   const length = Math.hypot(...vector) || 1
   return vector.map((value) => value / length)
 }
 
-function dot(a, b) {
-  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+function dot(a: number[], b: number[]) {
+  return a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!
 }
 
-function cross(a, b) {
+function cross(a: number[], b: number[]) {
   return [
-    a[1] * b[2] - a[2] * b[1],
-    a[2] * b[0] - a[0] * b[2],
-    a[0] * b[1] - a[1] * b[0],
+    a[1]! * b[2]! - a[2]! * b[1]!,
+    a[2]! * b[0]! - a[0]! * b[2]!,
+    a[0]! * b[1]! - a[1]! * b[0]!,
   ]
 }
 
 // --- GLB ------------------------------------------------------------------
 
-function parseGlb(buffer) {
+function parseGlb(buffer: Buffer): Glb {
   if (buffer.readUInt32LE(0) !== 0x46546c67) {
     throw new Error('not a GLB file')
   }
@@ -68,10 +115,10 @@ function parseGlb(buffer) {
   return { json, binary }
 }
 
-function readAccessor(glb, accessorIndex) {
-  const accessor = glb.json.accessors[accessorIndex]
-  const view = glb.json.bufferViews[accessor.bufferView]
-  const componentSizes = {
+function readAccessor(glb: Glb, accessorIndex: number) {
+  const accessor = glb.json.accessors[accessorIndex]!
+  const view = glb.json.bufferViews[accessor.bufferView]!
+  const componentSizes: Record<number, number> = {
     5120: 1,
     5121: 1,
     5122: 2,
@@ -79,12 +126,18 @@ function readAccessor(glb, accessorIndex) {
     5125: 4,
     5126: 4,
   }
-  const componentCounts = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }
-  const size = componentSizes[accessor.componentType]
-  const components = componentCounts[accessor.type]
+  const componentCounts: Record<string, number> = {
+    SCALAR: 1,
+    VEC2: 2,
+    VEC3: 3,
+    VEC4: 4,
+    MAT4: 16,
+  }
+  const size = componentSizes[accessor.componentType]!
+  const components = componentCounts[accessor.type]!
   const stride = view.byteStride ?? size * components
   const base = glb.binary.subarray(view.byteOffset ?? 0)
-  const values = new Array(accessor.count * components)
+  const values = new Array<number>(accessor.count * components)
   for (let index = 0; index < accessor.count; index += 1) {
     const start = index * stride + (accessor.byteOffset ?? 0)
     for (let part = 0; part < components; part += 1) {
@@ -102,12 +155,12 @@ function readAccessor(glb, accessorIndex) {
   return { components, values }
 }
 
-function readImage(glb, imageIndex) {
-  const image = glb.json.images[imageIndex]
+function readImage(glb: Glb, imageIndex: number) {
+  const image = glb.json.images[imageIndex]!
   if (image.bufferView === undefined) {
     throw new Error(`image ${imageIndex} is not embedded in the GLB`)
   }
-  const view = glb.json.bufferViews[image.bufferView]
+  const view = glb.json.bufferViews[image.bufferView]!
   const data = glb.binary.subarray(
     view.byteOffset ?? 0,
     (view.byteOffset ?? 0) + view.byteLength,
@@ -120,7 +173,7 @@ function readImage(glb, imageIndex) {
 
 // --- Scene ------------------------------------------------------------------
 
-function nodeTransform(node) {
+function nodeTransform(node: ReadNode): Transform | null {
   if (!node.translation && !node.rotation && !node.scale) return null
   return {
     translation: node.translation ?? [0, 0, 0],
@@ -129,9 +182,9 @@ function nodeTransform(node) {
   }
 }
 
-function rotateQuaternion(vector, quaternion) {
-  const [x, y, z, w] = quaternion
-  const [vx, vy, vz] = vector
+function rotateQuaternion(vector: number[], quaternion: number[]) {
+  const [x, y, z, w] = quaternion as Quat
+  const [vx, vy, vz] = vector as [number, number, number]
   const ix = w * vx + y * vz - z * vy
   const iy = w * vy + z * vx - x * vz
   const iz = w * vz + x * vy - y * vx
@@ -143,23 +196,23 @@ function rotateQuaternion(vector, quaternion) {
   ]
 }
 
-function applyTransform(point, transform) {
+function applyTransform(point: number[], transform: Transform | null) {
   if (!transform) return point
-  const scaled = point.map((value, axis) => value * transform.scale[axis])
+  const scaled = point.map((value, axis) => value * transform.scale[axis]!)
   const rotated = rotateQuaternion(scaled, transform.rotation)
-  return rotated.map((value, axis) => value + transform.translation[axis])
+  return rotated.map((value, axis) => value + transform.translation[axis]!)
 }
 
-function collectTriangles(glb) {
+function collectTriangles(glb: Glb) {
   const { json } = glb
-  const triangles = []
-  const textureCache = new Map()
+  const triangles: Triangle[] = []
+  const textureCache = new Map<number, Image>()
 
-  const visit = (nodeIndex, parentTransform) => {
-    const node = json.nodes[nodeIndex]
+  const visit = (nodeIndex: number, parentTransform: Transform | null) => {
+    const node = json.nodes[nodeIndex]!
     const transform = nodeTransform(node) ?? parentTransform
     if (node.mesh !== undefined) {
-      const mesh = json.meshes[node.mesh]
+      const mesh = json.meshes[node.mesh]!
       for (const primitive of mesh.primitives) {
         const positions = readAccessor(glb, primitive.attributes.POSITION)
         const normals = primitive.attributes.NORMAL
@@ -175,41 +228,41 @@ function collectTriangles(glb) {
             : null
         const textureIndex =
           material?.pbrMetallicRoughness?.baseColorTexture?.index
-        let image = null
+        let image: Image | null = null
         if (textureIndex !== undefined) {
           if (!textureCache.has(textureIndex)) {
-            const texture = json.textures[textureIndex]
+            const texture = json.textures[textureIndex]!
             textureCache.set(textureIndex, readImage(glb, texture.source))
           }
-          image = textureCache.get(textureIndex)
+          image = textureCache.get(textureIndex)!
         }
-        const point = (vertexIndex) =>
+        const point = (vertexIndex: number) =>
           applyTransform(
             [
-              positions.values[vertexIndex * positions.components],
-              positions.values[vertexIndex * positions.components + 1],
-              positions.values[vertexIndex * positions.components + 2],
+              positions.values[vertexIndex * positions.components]!,
+              positions.values[vertexIndex * positions.components + 1]!,
+              positions.values[vertexIndex * positions.components + 2]!,
             ],
             transform,
           )
-        const normalAt = (vertexIndex) => {
+        const normalAt = (vertexIndex: number) => {
           if (!normals) return null
           return normalize([
-            normals.values[vertexIndex * normals.components],
-            normals.values[vertexIndex * normals.components + 1],
-            normals.values[vertexIndex * normals.components + 2],
+            normals.values[vertexIndex * normals.components]!,
+            normals.values[vertexIndex * normals.components + 1]!,
+            normals.values[vertexIndex * normals.components + 2]!,
           ])
         }
-        const uvAt = (vertexIndex) => {
+        const uvAt = (vertexIndex: number) => {
           if (!uvs) return [0, 0]
           return [
-            uvs.values[vertexIndex * uvs.components],
-            uvs.values[vertexIndex * uvs.components + 1],
+            uvs.values[vertexIndex * uvs.components]!,
+            uvs.values[vertexIndex * uvs.components + 1]!,
           ]
         }
         for (let index = 0; index < indices.values.length; index += 3) {
           const corners = [0, 1, 2].map(
-            (corner) => indices.values[index + corner],
+            (corner) => indices.values[index + corner]!,
           )
           triangles.push({
             points: corners.map(point),
@@ -223,7 +276,7 @@ function collectTriangles(glb) {
     for (const child of node.children ?? []) visit(child, transform)
   }
 
-  for (const rootIndex of json.scenes[json.scene ?? 0].nodes) {
+  for (const rootIndex of json.scenes[json.scene ?? 0]!.nodes) {
     visit(rootIndex, null)
   }
   return triangles
@@ -231,7 +284,7 @@ function collectTriangles(glb) {
 
 // --- Preview --------------------------------------------------------------
 
-function renderPreview(triangles) {
+function renderPreview(triangles: Triangle[]) {
   const size = PREVIEW_SIZE * SUPERSAMPLE
   const forward = VIEW_DIRECTION.map((value) => -value)
   const right = normalize(cross(forward, [0, 1, 0]))
@@ -242,17 +295,17 @@ function renderPreview(triangles) {
   for (const triangle of triangles) {
     for (const point of triangle.points) {
       for (let axis = 0; axis < 3; axis += 1) {
-        min[axis] = Math.min(min[axis], point[axis])
-        max[axis] = Math.max(max[axis], point[axis])
+        min[axis] = Math.min(min[axis]!, point[axis]!)
+        max[axis] = Math.max(max[axis]!, point[axis]!)
       }
     }
   }
-  const center = min.map((value, axis) => (value + max[axis]) / 2)
-  const project = (point) => {
+  const center = min.map((value, axis) => (value + max[axis]!) / 2)
+  const project = (point: number[]): [number, number, number] => {
     const local = [
-      point[0] - center[0],
-      point[1] - center[1],
-      point[2] - center[2],
+      point[0]! - center[0]!,
+      point[1]! - center[1]!,
+      point[2]! - center[2]!,
     ]
     return [dot(local, right), dot(local, up), dot(local, forward)]
   }
@@ -282,27 +335,26 @@ function renderPreview(triangles) {
     triangleIndex < triangles.length;
     triangleIndex += 1
   ) {
-    const triangle = triangles[triangleIndex]
-    const screen = projectedAll[triangleIndex].map(([x, y, z]) => [
-      (x - midX) * scale + size / 2,
-      size / 2 - (y - midY) * scale,
-      z,
-    ])
-    const [[x0, y0, z0], [x1, y1, z1], [x2, y2, z2]] = screen
+    const triangle = triangles[triangleIndex]!
+    const screen = projectedAll[triangleIndex]!.map(
+      ([x, y, z]): [number, number, number] => [
+        (x - midX) * scale + size / 2,
+        size / 2 - (y - midY) * scale,
+        z,
+      ],
+    )
+    const [[x0, y0, z0], [x1, y1, z1], [x2, y2, z2]] = screen as [
+      [number, number, number],
+      [number, number, number],
+      [number, number, number],
+    ]
     const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
     if (Math.abs(area) < 1e-9) continue
+    const [p0, p1, p2] = triangle.points as [number[], number[], number[]]
     const faceNormal = normalize(
       cross(
-        [
-          triangle.points[1][0] - triangle.points[0][0],
-          triangle.points[1][1] - triangle.points[0][1],
-          triangle.points[1][2] - triangle.points[0][2],
-        ],
-        [
-          triangle.points[2][0] - triangle.points[0][0],
-          triangle.points[2][1] - triangle.points[0][1],
-          triangle.points[2][2] - triangle.points[0][2],
-        ],
+        [p1[0]! - p0[0]!, p1[1]! - p0[1]!, p1[2]! - p0[2]!],
+        [p2[0]! - p0[0]!, p2[1]! - p0[1]!, p2[2]! - p0[2]!],
       ),
     )
     const startX = Math.max(0, Math.floor(Math.min(x0, x1, x2)))
@@ -319,17 +371,12 @@ function renderPreview(triangles) {
         if (w0 < 0 || w1 < 0 || w2 < 0) continue
         const z = w0 * z0 + w1 * z1 + w2 * z2
         const index = py * size + px
-        if (z >= depth[index]) continue
+        if (z >= depth[index]!) continue
         const light = Math.max(0, dot(faceNormal, LIGHT_DIRECTION))
         const shade = 0.62 + 0.38 * light
-        const u =
-          w0 * triangle.uvs[0][0] +
-          w1 * triangle.uvs[1][0] +
-          w2 * triangle.uvs[2][0]
-        const v =
-          w0 * triangle.uvs[0][1] +
-          w1 * triangle.uvs[1][1] +
-          w2 * triangle.uvs[2][1]
+        const [uv0, uv1, uv2] = triangle.uvs as [number[], number[], number[]]
+        const u = w0 * uv0[0]! + w1 * uv1[0]! + w2 * uv2[0]!
+        const v = w0 * uv0[1]! + w1 * uv1[1]! + w2 * uv2[1]!
         let texel = [128, 128, 128, 255]
         if (triangle.image) {
           const {
@@ -346,14 +393,19 @@ function renderPreview(triangles) {
             Math.max(0, Math.floor(v * texHeight)),
           )
           const at = (ty * texWidth + tx) * 4
-          texel = [texels[at], texels[at + 1], texels[at + 2], texels[at + 3]]
+          texel = [
+            texels[at]!,
+            texels[at + 1]!,
+            texels[at + 2]!,
+            texels[at + 3]!,
+          ]
         }
-        const alpha = texel[3] / 255
+        const alpha = texel[3]! / 255
         if (alpha <= 0) continue
         depth[index] = z
-        color[index * 4] = texel[0] * shade * alpha
-        color[index * 4 + 1] = texel[1] * shade * alpha
-        color[index * 4 + 2] = texel[2] * shade * alpha
+        color[index * 4] = texel[0]! * shade * alpha
+        color[index * 4 + 1] = texel[1]! * shade * alpha
+        color[index * 4 + 2] = texel[2]! * shade * alpha
         color[index * 4 + 3] = 255 * alpha
       }
     }
@@ -370,10 +422,10 @@ function renderPreview(triangles) {
         for (let sx = 0; sx < SUPERSAMPLE; sx += 1) {
           const index =
             ((y * SUPERSAMPLE + sy) * size + x * SUPERSAMPLE + sx) * 4
-          r += color[index]
-          g += color[index + 1]
-          b += color[index + 2]
-          a += color[index + 3]
+          r += color[index]!
+          g += color[index + 1]!
+          b += color[index + 2]!
+          a += color[index + 3]!
         }
       }
       const samples = SUPERSAMPLE * SUPERSAMPLE

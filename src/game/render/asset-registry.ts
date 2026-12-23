@@ -132,7 +132,7 @@ const HAIR_DYE_PATHS = Object.entries(HAIR_DYE_TEXTURES).flatMap(
   ([body, textures]) =>
     Object.entries(textures).map(([dye, id]) => [
       id,
-      `${HAIR_TEXTURE_FOLDERS[body]}/hair-${dye}.png`,
+      `${HAIR_TEXTURE_FOLDERS[body as keyof typeof HAIR_TEXTURE_FOLDERS]}/hair-${dye}.png`,
     ]),
 )
 
@@ -233,16 +233,23 @@ export const CHARACTER_BODY_MODELS = Object.freeze({
   female: ASSET_IDS.CHARACTER_BASE_FEMALE,
 })
 
+/** The part of `AssetManager` the registration needs. */
+export interface AssetRegistry {
+  has(id: string): boolean
+  register(id: string, path: string, options?: { type?: string }): string
+}
+
 /**
  * Register every known asset path on an asset manager.
  *
- * @param {{ register: (id: string, path: string) => string }} assetManager
  * @returns The asset manager.
  */
-export function registerKnownAssets(assetManager: {
-  has: any; register: (id: string, path: string) => string 
-}) {
-  for (const [id, path] of Object.entries(ASSET_PATHS)) {
+export function registerKnownAssets<Registry extends AssetRegistry>(
+  assetManager: Registry,
+) {
+  for (const [id, path] of Object.entries(
+    ASSET_PATHS as Record<string, string>,
+  )) {
     if (!assetManager.has(id)) {
       const type = path.endsWith('.png')
         ? ASSET_TYPES.TEXTURE

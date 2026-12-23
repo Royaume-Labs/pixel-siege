@@ -1,8 +1,12 @@
 import { CheckboxGroup } from '@base-ui/react/checkbox-group'
 import { BaseCheckbox } from './checkbox.tsx'
 
-/** @param {{ label: string, options: string[] }} props */
-export function BaseCheckboxGroup({ label, options }: { label: string; options: string[] }) {
+export interface BaseCheckboxGroupProps {
+  label: string
+  options: string[]
+}
+
+export function BaseCheckboxGroup({ label, options }: BaseCheckboxGroupProps) {
   return (
     <CheckboxGroup
       aria-label={label}

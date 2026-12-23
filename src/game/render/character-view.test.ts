@@ -13,9 +13,10 @@ import {
   selectCharacterClip,
 } from './character-view.ts'
 import { createCharacterModelFactory } from './character-test-helper.ts'
-import { ModelLoader } from './model-loader.ts'
+import type { PlayerPosture } from '../entities/player/player.ts'
+import type { DoorBreach } from '../components/player/player-movement.ts'
 
-let pipeline: { assetManager: any; modelFactory: any; modelLoader?: ModelLoader }
+let pipeline: Awaited<ReturnType<typeof createCharacterModelFactory>>
 const views: PlayerCharacterView[] = []
 
 beforeAll(async () => {
@@ -23,7 +24,7 @@ beforeAll(async () => {
 })
 
 afterEach(() => {
-  while (views.length > 0) views.pop().dispose()
+  while (views.length > 0) views.pop()!.dispose()
 })
 
 afterAll(() => {
@@ -54,15 +55,19 @@ async function createView(player: Player, { withCamera = false } = {}) {
  * and report the region hit at each NDC coordinate along with the hit
  * distance. Mirrors what the camera sees, including the current bone pose.
  */
-function castScreen(view: PlayerCharacterView, camera: THREE.Camera, { samples = 41 } = {}) {
+function castScreen(
+  view: PlayerCharacterView,
+  camera: THREE.Camera,
+  { samples = 41 } = {},
+) {
   view.group.updateMatrixWorld(true)
   camera.updateMatrixWorld(true)
 
   const entries = []
   for (const rig of [view.firstPerson, view.thirdPerson]) {
-    if (!rig.root.visible) continue
+    if (!rig!.root.visible) continue
     for (const region of Object.values(CHARACTER_REGIONS)) {
-      for (const mesh of rig.getRegionMeshes(region)) {
+      for (const mesh of rig!.getRegionMeshes(region) as THREE.SkinnedMesh[]) {
         if (!mesh.visible) continue
         mesh.skeleton.update()
         entries.push({ mesh, region })
@@ -86,7 +91,7 @@ function castScreen(view: PlayerCharacterView, camera: THREE.Camera, { samples =
         (candidate) => candidate.mesh === intersections[0].object,
       )
       hits.push({
-        region: entry.region,
+        region: entry!.region,
         x,
         y,
         distance: intersections[0].distance,
@@ -96,8 +101,8 @@ function castScreen(view: PlayerCharacterView, camera: THREE.Camera, { samples =
   return hits
 }
 
-function regionsOf(hits: any[]) {
-  return new Set(hits.map((hit: { region: any }) => hit.region))
+function regionsOf(hits: { region: string }[]) {
+  return new Set(hits.map((hit) => hit.region))
 }
 
 describe('PlayerCharacterView', () => {
@@ -116,9 +121,9 @@ describe('PlayerCharacterView', () => {
     expect(view.group.name).toBe('player-character')
     expect(view.group.children).toHaveLength(2)
     expect(view.firstPerson).not.toBe(view.thirdPerson)
-    expect(view.firstPerson.root).not.toBe(view.thirdPerson.root)
-    expect(view.firstPerson.bones.size).toBe(78)
-    expect(view.thirdPerson.bones.size).toBe(78)
+    expect(view.firstPerson!.root).not.toBe(view.thirdPerson!.root)
+    expect(view.firstPerson!.bones.size).toBe(78)
+    expect(view.thirdPerson!.bones.size).toBe(78)
     expect(player.viewMode).toBe(PLAYER_VIEWS.THIRD_PERSON)
   })
 
@@ -130,14 +135,14 @@ describe('PlayerCharacterView', () => {
 
     view.update(0.016, player)
 
-    expect(view.firstPerson.root.visible).toBe(false)
-    expect(view.thirdPerson.root.visible).toBe(true)
-    expect(view.thirdPerson.root.position.x).toBeCloseTo(2)
-    expect(view.thirdPerson.root.position.y).toBeCloseTo(0.5)
-    expect(view.thirdPerson.root.position.z).toBeCloseTo(-3)
-    expect(view.thirdPerson.root.rotation.y).toBeCloseTo(0.7)
+    expect(view.firstPerson!.root.visible).toBe(false)
+    expect(view.thirdPerson!.root.visible).toBe(true)
+    expect(view.thirdPerson!.root.position.x).toBeCloseTo(2)
+    expect(view.thirdPerson!.root.position.y).toBeCloseTo(0.5)
+    expect(view.thirdPerson!.root.position.z).toBeCloseTo(-3)
+    expect(view.thirdPerson!.root.rotation.y).toBeCloseTo(0.7)
     for (const region of Object.values(CHARACTER_REGIONS)) {
-      expect(view.thirdPerson.isRegionVisible(region)).toBe(true)
+      expect(view.thirdPerson!.isRegionVisible(region)).toBe(true)
     }
 
     player.toggleView()
@@ -147,17 +152,19 @@ describe('PlayerCharacterView', () => {
 
     const forwardX = -Math.sin(0.7)
     const forwardZ = -Math.cos(0.7)
-    expect(view.firstPerson.root.visible).toBe(true)
-    expect(view.thirdPerson.root.visible).toBe(false)
-    expect(view.firstPerson.root.position.x).toBeCloseTo(
+    expect(view.firstPerson!.root.visible).toBe(true)
+    expect(view.thirdPerson!.root.visible).toBe(false)
+    expect(view.firstPerson!.root.position.x).toBeCloseTo(
       2 - forwardX * CHARACTER_FPS_BACKWARD_OFFSET,
     )
-    expect(view.firstPerson.root.position.y).toBeCloseTo(0.5)
-    expect(view.firstPerson.root.position.z).toBeCloseTo(
+    expect(view.firstPerson!.root.position.y).toBeCloseTo(0.5)
+    expect(view.firstPerson!.root.position.z).toBeCloseTo(
       -3 - forwardZ * CHARACTER_FPS_BACKWARD_OFFSET,
     )
-    expect(view.firstPerson.root.rotation.y).toBeCloseTo(0.7)
-    expect(view.firstPerson.isRegionVisible(CHARACTER_REGIONS.HEAD)).toBe(false)
+    expect(view.firstPerson!.root.rotation.y).toBeCloseTo(0.7)
+    expect(view.firstPerson!.isRegionVisible(CHARACTER_REGIONS.HEAD)).toBe(
+      false,
+    )
     for (const region of [
       CHARACTER_REGIONS.TORSO,
       CHARACTER_REGIONS.ARMS,
@@ -165,11 +172,11 @@ describe('PlayerCharacterView', () => {
       CHARACTER_REGIONS.LEGS,
       CHARACTER_REGIONS.FEET,
     ]) {
-      expect(view.firstPerson.isRegionVisible(region)).toBe(true)
+      expect(view.firstPerson!.isRegionVisible(region)).toBe(true)
     }
 
-    expect(view.firstPerson.getBone('leg_upper_left').rotation.x).not.toBe(0)
-    expect(view.thirdPerson.activeAction.getClip().name).toBe(
+    expect(view.firstPerson!.getBone('leg_upper_left')!.rotation.x).not.toBe(0)
+    expect(view.thirdPerson!.activeAction!.getClip().name).toBe(
       selectCharacterClip(player).name,
     )
   })
@@ -182,24 +189,28 @@ describe('PlayerCharacterView', () => {
     player.movement.sprinting = true
     const velocity = { x: 0, z: -1 }
     expect(selectCharacterClip(player, velocity).name).toBe('anim-sprint')
-    player.movement.breach = { time: 0 }
+    // Partial breach: clip selection only checks that one is running.
+    player.movement.breach = { time: 0 } as DoorBreach
     const breach = selectCharacterClip(player, velocity)
     expect(breach).toEqual({ name: 'anim-door-breach', loop: false })
-    expect(view.thirdPerson.hasClip(breach.name)).toBe(true)
+    expect(view.thirdPerson!.hasClip(breach.name)).toBe(true)
   })
 
   it('picks a third-person clip that exists for every player state', async () => {
     const player = createPlayer()
     const { view } = await createView(player)
     player.yaw = 0
-    const clip = (state: { moving?: boolean; grounded?: boolean; posture?: any }, { x = 0, y = 0, z = 0 } = {}) => {
+    const clip = (
+      state: { moving?: boolean; grounded?: boolean; posture?: PlayerPosture },
+      { x = 0, y = 0, z = 0 } = {},
+    ) => {
       Object.assign(player, { moving: false, grounded: true, vy: y }, state)
       player.setPosture(state.posture ?? PLAYER_POSTURES.STANDING)
       view.update(0.1, player)
       player.position.x += x * 0.1
       player.position.z += z * 0.1
       view.update(0.1, player)
-      return view.thirdPerson.activeAction.getClip().name
+      return view.thirdPerson!.activeAction!.getClip().name
     }
     const moving = { moving: true }
 
@@ -225,9 +236,9 @@ describe('PlayerCharacterView', () => {
       withCamera: true,
     })
 
-    controller.update(0.016)
+    controller!.update(0.016)
     view.update(0.016, player)
-    const hits = castScreen(view, cameraManager.camera, { samples: 41 })
+    const hits = castScreen(view, cameraManager!.camera, { samples: 41 })
 
     const regions = regionsOf(hits)
     expect(regions.has(CHARACTER_REGIONS.HANDS)).toBe(true)
@@ -260,9 +271,9 @@ describe('PlayerCharacterView', () => {
       let closestHit = Number.POSITIVE_INFINITY
       for (const pitch of [-0.9, -1.0, -1.1, -1.2, -1.3, -1.4]) {
         player.pitch = pitch
-        controller.update(0.016)
+        controller!.update(0.016)
         view.update(0.016, player)
-        const hits = castScreen(view, cameraManager.camera, { samples: 61 })
+        const hits = castScreen(view, cameraManager!.camera, { samples: 61 })
         for (const hit of hits) {
           regions.add(hit.region)
           closestHit = Math.min(closestHit, hit.distance)
@@ -275,21 +286,21 @@ describe('PlayerCharacterView', () => {
       expect(regions.has(CHARACTER_REGIONS.ARMS)).toBe(true)
       expect(regions.has(CHARACTER_REGIONS.HANDS)).toBe(true)
       expect(regions.has(CHARACTER_REGIONS.HEAD)).toBe(false)
-      expect(closestHit).toBeGreaterThanOrEqual(cameraManager.camera.near)
+      expect(closestHit).toBeGreaterThanOrEqual(cameraManager!.camera.near)
     },
   )
 
   it('follows every posture with the visible third-person body', async () => {
     const player = createPlayer()
     const { view } = await createView(player)
-    const head = view.thirdPerson.getBone('head')
-    const headHeight = (posture: string) => {
+    const head = view.thirdPerson!.getBone('head')
+    const headHeight = (posture: PlayerPosture) => {
       player.setPosture(posture)
       // Long enough for the cross-fade to finish.
       view.update(0.016, player)
       view.update(0.3, player)
       view.group.updateMatrixWorld(true)
-      return head.getWorldPosition(new THREE.Vector3()).y
+      return head!.getWorldPosition(new THREE.Vector3()).y
     }
 
     const standing = headHeight(PLAYER_POSTURES.STANDING)
@@ -304,27 +315,31 @@ describe('PlayerCharacterView', () => {
     const player = createPlayer()
     const { view } = await createView(player)
     view.update(0.016, player)
-    expect(view.firstPerson.isRegionVisible(CHARACTER_REGIONS.ARMS)).toBe(true)
-    expect(view.thirdPerson.isRegionVisible(CHARACTER_REGIONS.HANDS)).toBe(true)
+    expect(view.firstPerson!.isRegionVisible(CHARACTER_REGIONS.ARMS)).toBe(true)
+    expect(view.thirdPerson!.isRegionVisible(CHARACTER_REGIONS.HANDS)).toBe(
+      true,
+    )
 
     view.setArmsVisible(false)
     view.update(0.016, player)
     for (const rig of [view.firstPerson, view.thirdPerson]) {
-      expect(rig.isRegionVisible(CHARACTER_REGIONS.ARMS)).toBe(false)
-      expect(rig.isRegionVisible(CHARACTER_REGIONS.HANDS)).toBe(false)
+      expect(rig!.isRegionVisible(CHARACTER_REGIONS.ARMS)).toBe(false)
+      expect(rig!.isRegionVisible(CHARACTER_REGIONS.HANDS)).toBe(false)
       for (const region of [
         CHARACTER_REGIONS.TORSO,
         CHARACTER_REGIONS.LEGS,
         CHARACTER_REGIONS.FEET,
       ]) {
-        expect(rig.isRegionVisible(region)).toBe(true)
+        expect(rig!.isRegionVisible(region)).toBe(true)
       }
     }
 
     view.setArmsVisible(true)
     view.update(0.016, player)
-    expect(view.firstPerson.isRegionVisible(CHARACTER_REGIONS.ARMS)).toBe(true)
-    expect(view.thirdPerson.isRegionVisible(CHARACTER_REGIONS.HANDS)).toBe(true)
+    expect(view.firstPerson!.isRegionVisible(CHARACTER_REGIONS.ARMS)).toBe(true)
+    expect(view.thirdPerson!.isRegionVisible(CHARACTER_REGIONS.HANDS)).toBe(
+      true,
+    )
   })
 
   it('disposes both instances, detaches the group and refuses further updates', async () => {
@@ -334,8 +349,8 @@ describe('PlayerCharacterView', () => {
     scene.add(view.group)
     view.update(0.016, player)
 
-    const fpsRoot = view.firstPerson.root
-    const tpsRoot = view.thirdPerson.root
+    const fpsRoot = view.firstPerson!.root
+    const tpsRoot = view.thirdPerson!.root
     view.dispose()
 
     expect(view.disposed).toBe(true)
@@ -351,8 +366,12 @@ describe('PlayerCharacterView', () => {
 describe('hair dye', () => {
   const hairMaps = (view: PlayerCharacterView) => {
     const maps = new Set()
-    view.group.traverse((node: { material: { name: string; map: unknown } }) => {
-      if (node.material?.name === 'hair') maps.add(node.material.map)
+    view.group.traverse((node) => {
+      const { material } = node as THREE.Mesh<
+        THREE.BufferGeometry,
+        THREE.MeshBasicMaterial
+      >
+      if (material?.name === 'hair') maps.add(material.map)
     })
     return [...maps]
   }

@@ -95,7 +95,7 @@ describe('AssetManager', () => {
     expect(manager.isLoading(ASSET_IDS.PLAYER_MODEL)).toBe(true)
     expect(loader.load).toHaveBeenCalledTimes(1)
 
-    resolveLoad({ scene: {} })
+    resolveLoad!({ scene: {} })
     await first
 
     expect(manager.isLoading(ASSET_IDS.PLAYER_MODEL)).toBe(false)
@@ -156,7 +156,9 @@ describe('AssetManager', () => {
   it('prefers loadAsync when a Three.js loader exposes both entry points', async () => {
     const gltf = { scene: new THREE.Group() }
     const loader = {
-      load: vi.fn((url, onLoad) => onLoad(gltf)),
+      load: vi.fn((url: string, onLoad?: (asset: unknown) => void) =>
+        onLoad!(gltf),
+      ),
       loadAsync: vi.fn(async () => gltf),
     }
     const manager = new AssetManager({ loaders: { model: loader } })
@@ -235,6 +237,7 @@ describe('AssetManager', () => {
     const manager = new AssetManager()
 
     expect(() => manager.setLoader('model', {})).toThrow(TypeError)
+    // @ts-expect-error: deliberately invalid input
     expect(() => manager.setLoader('model', null)).toThrow(TypeError)
     const loader = createLoader()
     manager.setLoader('model', loader)

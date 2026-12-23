@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync, existsSync } from 'node:fs'
 import { ASSET_IDS } from './asset-registry.ts'
+import type {
+  BbAnimation,
+  BbGroup,
+  BbModel,
+  GlbJson,
+} from './weapon-test-types.ts'
 
 const SLUG = 'semi-automatic-shotgun'
 const GLB_PATH = `public/assets/models/weapons/${SLUG}.glb`
@@ -9,7 +15,7 @@ const RIGGED_SOURCE_PATH = `public/assets/models/weapons/sources/${SLUG}-rigged.
 const PREVIEW_PATH = `public/assets/models/weapons/previews/${SLUG}.png`
 const TEXTURE_DIR = `public/assets/textures/weapons/${SLUG}`
 
-function readGlbJson(path: string) {
+function readGlbJson(path: string): GlbJson {
   const buffer = readFileSync(path)
   const jsonLength = buffer.readUInt32LE(12)
   return JSON.parse(buffer.subarray(20, 20 + jsonLength).toString('utf8'))
@@ -31,12 +37,12 @@ describe('semi-automatic shotgun weapon asset', () => {
 
   it('keeps the editable Blockbench source and the five rarity atlases', () => {
     expect(existsSync(SOURCE_PATH)).toBe(true)
-    const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
+    const source: BbModel = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
     expect(source.meta.model_format).toBe('free')
     expect(source.resolution).toEqual({ width: 128, height: 128 })
     expect(source.elements.length).toBe(136)
-    expect(source.groups.map((group: { name: any }) => group.name)).toHaveLength(18)
-    const clips = source.animations.map((animation: { name: any }) => animation.name)
+    expect(source.groups.map((group) => group.name)).toHaveLength(18)
+    const clips = source.animations.map((animation) => animation.name)
     for (const state of [
       'idle',
       'run',
@@ -53,7 +59,7 @@ describe('semi-automatic shotgun weapon asset', () => {
     ]) {
       expect(clips).toContain(state)
     }
-    const names = source.elements.map((cube: { name: any }) => cube.name)
+    const names = source.elements.map((cube) => cube.name)
     for (const part of [
       'receiver_body',
       'ejection_port_lip',
@@ -117,51 +123,51 @@ describe('semi-automatic shotgun weapon asset', () => {
   })
 
   it('cycles the bolt and the charging handle on the fire and equip clips', () => {
-    const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
+    const source: BbModel = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
     const groupByName = new Map(
-      source.groups.map((group: { name: any }) => [group.name, group]),
+      source.groups.map((group) => [group.name, group] as const),
     )
-    const slide = (clip: { animators: { [x: string]: any } }, group: unknown) => {
+    const slide = (clip: BbAnimation, group: BbGroup) => {
       const animator = clip.animators[group.uuid]
       expect(animator).toBeDefined()
       return animator.keyframes
-        .filter((keyframe: { channel: string }) => keyframe.channel === 'position')
-        .map((keyframe: { data_points: { z: any }[] }) => Number(keyframe.data_points[0].z))
+        .filter((keyframe) => keyframe.channel === 'position')
+        .map((keyframe) => Number(keyframe.data_points[0].z))
     }
     const fire = source.animations.find(
-      (animation: { name: string }) => animation.name === 'fire',
+      (animation) => animation.name === 'fire',
     )
     for (const name of ['charging_handle', 'bolt']) {
-      const values = slide(fire, groupByName.get(name))
+      const values = slide(fire!, groupByName.get(name)!)
       expect(Math.max(...values)).toBeGreaterThan(1)
       expect(Math.min(...values)).toBe(0)
     }
     const equip = source.animations.find(
-      (animation: { name: string }) => animation.name === 'equip',
+      (animation) => animation.name === 'equip',
     )
     for (const name of ['charging_handle', 'bolt']) {
-      const values = slide(equip, groupByName.get(name))
+      const values = slide(equip!, groupByName.get(name)!)
       expect(Math.max(...values)).toBeGreaterThan(1)
       expect(Math.min(...values)).toBe(0)
     }
   })
 
   it('loads the tube magazine shell by shell on the reload clip', () => {
-    const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
+    const source: BbModel = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
     const groupByName = new Map(
-      source.groups.map((group: { name: any }) => [group.name, group]),
+      source.groups.map((group) => [group.name, group] as const),
     )
     const magazine = groupByName.get('magazine')
     const chargingHandle = groupByName.get('charging_handle')
     const reload = source.animations.find(
-      (animation: { name: string }) => animation.name === 'reload',
+      (animation) => animation.name === 'reload',
     )
-    const carrier = reload.animators[magazine.uuid].keyframes
-      .filter((keyframe: { channel: string }) => keyframe.channel === 'position')
+    const carrier = reload!.animators[magazine!.uuid].keyframes
+      .filter((keyframe) => keyframe.channel === 'position')
       .sort((a: { time: number }, b: { time: number }) => a.time - b.time)
     // The carrier stays on the receiver and dips once per inserted shell.
     expect(
-      Math.max(...carrier.map((keyframe: { data_points: { z: any }[] }) => Number(keyframe.data_points[0].z))),
+      Math.max(...carrier.map((keyframe) => Number(keyframe.data_points[0].z))),
     ).toBeLessThan(0.2)
     let shells = 0
     let dipped = false
@@ -173,17 +179,17 @@ describe('semi-automatic shotgun weapon asset', () => {
       } else if (y === 0) dipped = false
     }
     expect(shells).toBe(4)
-    const rack = reload.animators[chargingHandle.uuid].keyframes
-      .filter((keyframe: { channel: string }) => keyframe.channel === 'position')
-      .map((keyframe: { data_points: { z: any }[] }) => Number(keyframe.data_points[0].z))
+    const rack = reload!.animators[chargingHandle!.uuid].keyframes
+      .filter((keyframe) => keyframe.channel === 'position')
+      .map((keyframe) => Number(keyframe.data_points[0].z))
     expect(Math.max(...rack)).toBeGreaterThan(1)
     expect(Math.min(...rack)).toBe(0)
   })
 
   it('ships the rigged Blockbench project of the character-rigged weapon', () => {
     expect(existsSync(RIGGED_SOURCE_PATH)).toBe(true)
-    const model = JSON.parse(readFileSync(RIGGED_SOURCE_PATH, 'utf8'))
-    const groupNames = new Set(model.groups.map((group: { name: any }) => group.name))
+    const model: BbModel = JSON.parse(readFileSync(RIGGED_SOURCE_PATH, 'utf8'))
+    const groupNames = new Set(model.groups.map((group) => group.name))
     for (const name of [
       'hand_right',
       'hand_left',
@@ -198,7 +204,7 @@ describe('semi-automatic shotgun weapon asset', () => {
     ]) {
       expect(groupNames.has(name)).toBe(true)
     }
-    expect(model.animations.map((animation: { name: any }) => animation.name)).toHaveLength(24)
+    expect(model.animations.map((animation) => animation.name)).toHaveLength(24)
   })
 
   it('ships one glb with the root node, part pivots and material families', () => {
@@ -207,7 +213,7 @@ describe('semi-automatic shotgun weapon asset', () => {
     expect(json.asset.extras.weapon).toBe(SLUG)
     expect(json.asset.extras.rigVersion).toBe(1)
     expect(json.nodes[0].name).toBe(SLUG)
-    const names = json.nodes.map((node: { name: any }) => node.name)
+    const names = json.nodes.map((node) => node.name)
     for (const part of [
       'receiver',
       'top_rail',
@@ -229,7 +235,7 @@ describe('semi-automatic shotgun weapon asset', () => {
     ]) {
       expect(names).toContain(`${SLUG}_${part}`)
     }
-    expect(json.materials.map((material: { name: any }) => material.name).sort()).toEqual([
+    expect(json.materials.map((material) => material.name).sort()).toEqual([
       'brass',
       'emissive',
       'fabric_olive',
@@ -261,17 +267,17 @@ describe('semi-automatic shotgun weapon asset', () => {
       'jump',
       'fall',
     ]
-    const clips = json.animations.map((animation: { name: any }) => animation.name)
+    const clips = json.animations.map((animation) => animation.name)
     for (const state of states) {
       expect(clips).toContain(`fp_${state}`)
       expect(clips).toContain(`tp_${state}`)
     }
     expect(clips).toHaveLength(24)
     const reload = json.animations.find(
-      (animation: { name: string }) => animation.name === 'tp_reload',
+      (animation) => animation.name === 'tp_reload',
     )
-    const targets = reload.channels.map(
-      (channel: { target: { node: string | number } }) => json.nodes[channel.target.node].name,
+    const targets = reload!.channels.map(
+      (channel) => json.nodes[channel.target.node].name,
     )
     for (const node of [
       'hand_left',
@@ -284,10 +290,10 @@ describe('semi-automatic shotgun weapon asset', () => {
       expect(targets).toContain(node)
     }
     const fire = json.animations.find(
-      (animation: { name: string }) => animation.name === 'fp_fire',
+      (animation) => animation.name === 'fp_fire',
     )
-    const fireTargets = fire.channels.map(
-      (channel: { target: { node: string | number } }) => json.nodes[channel.target.node].name,
+    const fireTargets = fire!.channels.map(
+      (channel) => json.nodes[channel.target.node].name,
     )
     expect(fireTargets).toContain(`${SLUG}_charging_handle`)
     expect(fireTargets).toContain(`${SLUG}_ejected_casing`)

@@ -20,8 +20,23 @@ import {
   createBoxWorld,
   createStubInput,
 } from './player-test-world.ts'
+import type { PlayerOptions } from '../../entities/player/player.ts'
+import type { Collider } from '../../world/collision/collider.ts'
+import type { PlayerMovementConfig } from '../../components/player/player-movement.ts'
 
-function setup({ box = null, category, player = {}, movement } = {}) {
+interface SetupOptions {
+  box?: Collider | null
+  category?: 'building' | 'prop'
+  player?: Partial<PlayerOptions>
+  movement?: Partial<PlayerMovementConfig>
+}
+
+function setup({
+  box = null,
+  category,
+  player = {},
+  movement,
+}: SetupOptions = {}) {
   const events = new EventBus()
   const world = createBoxWorld({ box, category })
   const instance = new Player({
@@ -52,15 +67,19 @@ describe('PlayerMovementSystem', () => {
     })
 
     expect(() => new PlayerMovementSystem()).toThrow(TypeError)
+    // @ts-expect-error missing dependency on purpose
     expect(() => new PlayerMovementSystem({ input, physics, events })).toThrow(
       /player/,
     )
+    // @ts-expect-error missing dependency on purpose
     expect(() => new PlayerMovementSystem({ player, physics, events })).toThrow(
       /input/,
     )
+    // @ts-expect-error invalid dependencies on purpose
     expect(() => new PlayerMovementSystem({ player, input, events })).toThrow(
       /physics/,
     )
+    // @ts-expect-error invalid dependencies on purpose
     expect(() => new PlayerMovementSystem({ player, input, physics })).toThrow(
       /event bus/,
     )
@@ -572,7 +591,10 @@ describe('sprinting into a door', () => {
   const { sprintMultiplier, baseSpeed } = PLAYER_MOVEMENT
   const DT = 1 / 60
 
-  function charge(keys: ("move-backward" | "dash")[] | ("move-forward" | "dash" | "aim")[], { seconds = 1.5 } = {}) {
+  function charge(
+    keys: ('move-backward' | 'dash')[] | ('move-forward' | 'dash' | 'aim')[],
+    { seconds = 1.5 } = {},
+  ) {
     const door = createBox({
       kind: 'door',
       minx: -0.7,

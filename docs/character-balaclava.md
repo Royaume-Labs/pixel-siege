@@ -4,7 +4,7 @@ Source: `public/assets/models/character/sources/balaclava.bbmodel`
 Export: `public/assets/models/character/balaclava.glb`
 Textures: `public/assets/textures/character/balaclava/`
 Preview: `public/assets/models/character/previews/balaclava.png`
-Exporter: `tools/character/export-equipment-glb.mjs <source.bbmodel> <output.glb>`
+Exporter: `tools/character/export-equipment-glb.ts <source.bbmodel> <output.glb>`
 
 Catalogue entry: `docs/character-catalogue.md` section 2 (Head and facial elements), first entry.
 Slot: `face` (`src/game/data/character-slots.js`), mount: `attach_head` at `(0, 1.76, 0)`.

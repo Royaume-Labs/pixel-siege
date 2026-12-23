@@ -19,7 +19,10 @@ describe('SceneManager', () => {
   it('rejects invalid objects', () => {
     const manager = new SceneManager()
 
+    // @ts-expect-error: deliberately invalid input
+
     expect(() => manager.add(null)).toThrow(TypeError)
+    // @ts-expect-error: deliberately invalid input
     expect(() => manager.remove(undefined)).toThrow(TypeError)
   })
 

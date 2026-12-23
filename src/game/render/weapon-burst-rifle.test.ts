@@ -3,7 +3,12 @@ import { readFileSync, existsSync } from 'node:fs'
 import { ASSET_IDS } from './asset-registry.ts'
 import { createCharacterModelFactory } from './character-test-helper.ts'
 import { PlayerWeaponView } from './weapon-view.ts'
-import { ModelLoader } from './model-loader.ts'
+import type {
+  BbModel,
+  ClipChannels,
+  Glb,
+  GlbJson,
+} from './weapon-test-types.ts'
 
 const SLUG = 'burst-rifle'
 const GLB_PATH = `public/assets/models/weapons/${SLUG}.glb`
@@ -42,15 +47,17 @@ const DURATIONS = {
   fall: 0.6,
 }
 
-function readGlb(path: string) {
+function readGlb(path: string): Glb {
   const buffer = readFileSync(path)
   const jsonLength = buffer.readUInt32LE(12)
-  const json = JSON.parse(buffer.subarray(20, 20 + jsonLength).toString('utf8'))
+  const json: GlbJson = JSON.parse(
+    buffer.subarray(20, 20 + jsonLength).toString('utf8'),
+  )
   const bin = buffer.subarray(20 + jsonLength + 8)
   return { json, bin }
 }
 
-function readFloats({ json, bin }: any, index: string | number) {
+function readFloats({ json, bin }: Glb, index: number) {
   const accessor = json.accessors[index]
   const view = json.bufferViews[accessor.bufferView]
   const start = view.byteOffset ?? 0
@@ -61,12 +68,12 @@ function readFloats({ json, bin }: any, index: string | number) {
 }
 
 /** Channels of one clip, keyed by `<node>|<path>`. */
-function clipChannels(glb: { json: any; bin?: any }, clipName: string | number[]) {
-  const clip = glb.json.animations.find((a: { name: any }) => a.name === clipName)
-  const channels = {}
-  for (const channel of clip.channels) {
+function clipChannels(glb: Glb, clipName: string): ClipChannels {
+  const clip = glb.json.animations.find((a) => a.name === clipName)
+  const channels: ClipChannels = {}
+  for (const channel of clip!.channels) {
     const node = glb.json.nodes[channel.target.node].name
-    const sampler = clip.samplers[channel.sampler]
+    const sampler = clip!.samplers[channel.sampler]
     channels[`${node}|${channel.target.path}`] = {
       times: readFloats(glb, sampler.input),
       values: readFloats(glb, sampler.output),
@@ -85,13 +92,13 @@ describe('burst rifle weapon asset', () => {
 
   it('keeps the weapon-only source with the twelve weapon clips', () => {
     expect(existsSync(SOURCE_PATH)).toBe(true)
-    const source = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
+    const source: BbModel = JSON.parse(readFileSync(SOURCE_PATH, 'utf8'))
     expect(source.meta.model_format).toBe('free')
     expect(source.resolution).toEqual({ width: 128, height: 128 })
     expect(source.elements.length).toBe(111)
-    expect(source.groups.map((group: { name: any }) => group.name)).toHaveLength(17)
-    expect(source.outliner.map((node: { name: any }) => node.name)).toEqual([SLUG])
-    const names = source.elements.map((cube: { name: any }) => cube.name)
+    expect(source.groups.map((group) => group.name)).toHaveLength(17)
+    expect(source.outliner.map((node) => node.name)).toEqual([SLUG])
+    const names = source.elements.map((cube) => cube.name)
     for (const part of [
       'receiver_body',
       'handguard_body',
@@ -120,7 +127,7 @@ describe('burst rifle weapon asset', () => {
     ]) {
       expect(names).not.toContain(removed)
     }
-    const groups = source.groups.map((group: { name: any }) => group.name)
+    const groups = source.groups.map((group) => group.name)
     for (const part of [
       'receiver',
       'top_rail',
@@ -141,13 +148,15 @@ describe('burst rifle weapon asset', () => {
     ]) {
       expect(groups).toContain(part)
     }
-    const clips = source.animations.map((animation: { name: any }) => animation.name)
+    const clips = source.animations.map((animation) => animation.name)
     expect(clips.sort()).toEqual([...STATES].sort())
     for (const animation of source.animations) {
       expect(animation.loop).toBe(
         [...LOOPS, 'fall'].includes(animation.name) ? 'loop' : 'once',
       )
-      expect(animation.length).toBe(DURATIONS[animation.name])
+      expect(animation.length).toBe(
+        DURATIONS[animation.name as keyof typeof DURATIONS],
+      )
       for (const animator of Object.values(animation.animators)) {
         for (const keyframe of animator.keyframes) {
           expect(keyframe.interpolation).toBe('linear')
@@ -158,7 +167,7 @@ describe('burst rifle weapon asset', () => {
     }
     // The model stays in Blockbench units: 1 unit = 0.05 m.
     expect(
-      source.elements.find((cube: { name: string }) => cube.name === 'receiver_body').to[0],
+      source.elements.find((cube) => cube.name === 'receiver_body')!.to[0],
     ).toBeCloseTo(0.416, 6)
   })
 
@@ -181,8 +190,8 @@ describe('burst rifle weapon asset', () => {
     expect(preview.readUInt32BE(20)).toBe(256)
 
     expect(existsSync(RIGGED_SOURCE_PATH)).toBe(true)
-    const rigged = JSON.parse(readFileSync(RIGGED_SOURCE_PATH, 'utf8'))
-    const groupNames = new Set(rigged.groups.map((group: { name: any }) => group.name))
+    const rigged: BbModel = JSON.parse(readFileSync(RIGGED_SOURCE_PATH, 'utf8'))
+    const groupNames = new Set(rigged.groups.map((group) => group.name))
     for (const name of [
       'hand_right',
       'hand_left',
@@ -198,11 +207,11 @@ describe('burst rifle weapon asset', () => {
     ]) {
       expect(groupNames.has(name)).toBe(true)
     }
-    expect(rigged.animations.map((animation: { name: any }) => animation.name)).toHaveLength(
+    expect(rigged.animations.map((animation) => animation.name)).toHaveLength(
       24,
     )
     for (const state of STATES) {
-      const names = rigged.animations.map((animation: { name: any }) => animation.name)
+      const names = rigged.animations.map((animation) => animation.name)
       expect(names).toContain(`fp_${state}`)
       expect(names).toContain(`tp_${state}`)
     }
@@ -219,7 +228,7 @@ describe('burst rifle weapon asset', () => {
     expect(json.meshes).toHaveLength(18)
     expect(json.images).toHaveLength(3)
     expect(json.samplers[0].magFilter).toBe(9728)
-    expect(json.materials.map((m: { name: any }) => m.name).sort()).toEqual([
+    expect(json.materials.map((m) => m.name).sort()).toEqual([
       'emissive',
       'fabric_olive',
       'glove_dark',
@@ -228,7 +237,7 @@ describe('burst rifle weapon asset', () => {
       'polymer',
       'rubber',
     ])
-    const names = json.nodes.map((node: { name: any }) => node.name)
+    const names = json.nodes.map((node) => node.name)
     for (const bone of [
       'root',
       'hips',
@@ -262,7 +271,7 @@ describe('burst rifle weapon asset', () => {
     ]) {
       expect(names).toContain(`${SLUG}_${part}`)
     }
-    const clips = json.animations.map((animation: { name: any }) => animation.name)
+    const clips = json.animations.map((animation) => animation.name)
     expect(clips).toHaveLength(24)
     for (const state of STATES) {
       expect(clips).toContain(`fp_${state}`)
@@ -279,7 +288,10 @@ describe('burst rifle weapon asset', () => {
         for (const { times } of Object.values(channels)) {
           last = Math.max(last, times[times.length - 1])
         }
-        expect(last, `${view}_${state}`).toBeCloseTo(DURATIONS[state], 4)
+        expect(last, `${view}_${state}`).toBeCloseTo(
+          DURATIONS[state as keyof typeof DURATIONS],
+          4,
+        )
         if (!LOOPS.includes(state)) continue
         for (const [key, { times, values }] of Object.entries(channels)) {
           const size = values.length / times.length
@@ -297,8 +309,8 @@ describe('burst rifle weapon asset', () => {
   it('keeps the weapon part tracks identical between fp_ and tp_', () => {
     const glb = readGlb(GLB_PATH)
     const partNodes = glb.json.nodes
-      .map((node: { name: any }) => node.name)
-      .filter((name: string) => name.startsWith(`${SLUG}_`))
+      .map((node) => node.name)
+      .filter((name) => name.startsWith(`${SLUG}_`))
     for (const state of STATES) {
       const fp = clipChannels(glb, `fp_${state}`)
       const tp = clipChannels(glb, `tp_${state}`)
@@ -313,10 +325,10 @@ describe('burst rifle weapon asset', () => {
         expect(fp[key].times.length, `${state} ${key}`).toBe(
           tp[key].times.length,
         )
-        fp[key].times.forEach((time: any, i: string | number) =>
+        fp[key].times.forEach((time, i) =>
           expect(time, `${state} ${key}`).toBeCloseTo(tp[key].times[i], 6),
         )
-        fp[key].values.forEach((value: any, i: string | number) =>
+        fp[key].values.forEach((value, i) =>
           expect(value, `${state} ${key}`).toBeCloseTo(tp[key].values[i], 5),
         )
       }
@@ -346,7 +358,10 @@ describe('burst rifle weapon asset', () => {
 
   it('drives linked parts in one window and pulls the trigger with the hand', () => {
     const glb = readGlb(GLB_PATH)
-    const peak = ({ times, values }: any, component: number) => {
+    const peak = (
+      { times, values }: ClipChannels[string],
+      component: number,
+    ) => {
       const base = values[component]
       let best = { time: 0, delta: 0 }
       for (let i = 0; i < times.length; i += 1) {
@@ -390,7 +405,7 @@ describe('burst rifle weapon asset', () => {
     for (const [clip, window] of [
       ['tp_fire', [0.02, 0.08]],
       ['tp_reload', [2.42, 2.6]],
-    ]) {
+    ] satisfies [string, number[]][]) {
       const trigger = clipChannels(glb, clip)[`${SLUG}_trigger|rotation`]
       let maxAngle = 0
       let at = 0
@@ -409,7 +424,7 @@ describe('burst rifle weapon asset', () => {
   })
 
   describe('in-game weapon view', () => {
-    let pipeline: { assetManager: any; modelFactory: any; modelLoader?: ModelLoader }
+    let pipeline: Awaited<ReturnType<typeof createCharacterModelFactory>>
     const views: PlayerWeaponView[] = []
 
     beforeAll(async () => {
@@ -417,7 +432,7 @@ describe('burst rifle weapon asset', () => {
     })
 
     afterEach(() => {
-      while (views.length > 0) views.pop().dispose()
+      while (views.length > 0) views.pop()!.dispose()
     })
 
     afterAll(() => {
@@ -433,14 +448,14 @@ describe('burst rifle weapon asset', () => {
       await view.load()
       expect(view.loaded).toBe(true)
       expect(view.modelId).toBe(ASSET_IDS.WEAPON_BURST_RIFLE)
-      expect(view.firstPerson.clips.size).toBe(24)
-      expect(view.thirdPerson.clips.size).toBe(24)
+      expect(view.firstPerson!.clips.size).toBe(24)
+      expect(view.thirdPerson!.clips.size).toBe(24)
       for (const state of STATES) {
-        expect(view.firstPerson.clips.has(`fp_${state}`)).toBe(true)
-        expect(view.thirdPerson.clips.has(`tp_${state}`)).toBe(true)
+        expect(view.firstPerson!.clips.has(`fp_${state}`)).toBe(true)
+        expect(view.thirdPerson!.clips.has(`tp_${state}`)).toBe(true)
       }
-      const nodes: any[] = []
-      view.firstPerson.instance.object.traverse((object: { name: any }) =>
+      const nodes: string[] = []
+      view.firstPerson!.instance.object.traverse((object) =>
         nodes.push(object.name),
       )
       expect(nodes).toContain(`${SLUG}_magazine`)
@@ -455,14 +470,14 @@ describe('burst rifle weapon asset', () => {
       views.push(view)
       await view.load()
       view.playAction('reload')
-      expect(view.firstPerson.isPlayingClip('fp_reload')).toBe(true)
-      expect(view.thirdPerson.isPlayingClip('tp_reload')).toBe(true)
+      expect(view.firstPerson!.isPlayingClip('fp_reload')).toBe(true)
+      expect(view.thirdPerson!.isPlayingClip('tp_reload')).toBe(true)
       view.playAction('inspect')
-      expect(view.firstPerson.isPlayingClip('fp_inspect')).toBe(true)
-      expect(view.thirdPerson.isPlayingClip('tp_inspect')).toBe(true)
+      expect(view.firstPerson!.isPlayingClip('fp_inspect')).toBe(true)
+      expect(view.thirdPerson!.isPlayingClip('tp_inspect')).toBe(true)
       view.playAction('fire')
-      expect(view.firstPerson.isPlayingClip('fp_fire')).toBe(true)
-      expect(view.thirdPerson.isPlayingClip('tp_fire')).toBe(true)
+      expect(view.firstPerson!.isPlayingClip('fp_fire')).toBe(true)
+      expect(view.thirdPerson!.isPlayingClip('tp_fire')).toBe(true)
     })
   })
 })

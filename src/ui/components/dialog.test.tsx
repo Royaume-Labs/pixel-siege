@@ -1,29 +1,29 @@
 // @vitest-environment jsdom
-import { act, JSX } from 'react'
+import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderElement } from '../test-helpers/render-element.ts'
 import { Button } from './button.tsx'
-import { Dialog } from './dialog.tsx'
+import { Dialog, type DialogProps } from './dialog.tsx'
 
 describe('Dialog', () => {
-  let rendered: { unmount: any; container?: HTMLElement } | null = null
+  let rendered: ReturnType<typeof renderElement> | null = null
 
   afterEach(() => {
     rendered?.unmount()
     rendered = null
   })
 
-  function renderDialog(props: (JSX.IntrinsicAttributes & { title: React.ReactNode; subtitle?: React.ReactNode; tone?: "default" | "victory" | "defeat"; placement?: "center" | "right" | "left" | "bottom"; wide?: boolean; onClose?: () => void; children?: React.ReactNode }) | undefined) {
+  function renderDialog(props?: Partial<DialogProps>) {
     rendered = renderElement(
       <Dialog title="PAUSE" subtitle="Partie en cours" {...props}>
         <Button>RECOMMENCER</Button>
         <Button data-autofocus>REPRENDRE</Button>
       </Dialog>,
     )
-    return document.querySelector('[role="dialog"]')
+    return document.querySelector('[role="dialog"]')!
   }
 
-  function press(dialog: Element | null, init: KeyboardEventInit | undefined) {
+  function press(dialog: Element, init: KeyboardEventInit) {
     const event = new KeyboardEvent('keydown', {
       bubbles: true,
       cancelable: true,
@@ -38,7 +38,7 @@ describe('Dialog', () => {
   it('opens as a modal named and described by its heading', () => {
     const dialog = renderDialog()
     const textOf = (attribute: string) =>
-      document.getElementById(dialog.getAttribute(attribute)).textContent
+      document.getElementById(dialog.getAttribute(attribute)!)!.textContent
 
     expect(dialog.getAttribute('aria-modal')).toBe('true')
     expect(textOf('aria-labelledby')).toBe('PAUSE')
@@ -69,10 +69,10 @@ describe('Dialog', () => {
 
     renderDialog()
     await vi.waitFor(() =>
-      expect(document.activeElement.textContent).toBe('REPRENDRE'),
+      expect(document.activeElement!.textContent).toBe('REPRENDRE'),
     )
 
-    rendered.unmount()
+    rendered!.unmount()
     rendered = null
     await vi.waitFor(() => expect(document.activeElement).toBe(opener))
     opener.remove()

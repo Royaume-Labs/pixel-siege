@@ -1,5 +1,10 @@
 import * as THREE from 'three'
 
+export interface SceneManagerOptions {
+  /** Optional scene override used by tests. */
+  scene?: THREE.Scene
+}
+
 /**
  * Root scene container of the rendering layer.
  *
@@ -9,13 +14,9 @@ import * as THREE from 'three'
  * the `MaterialManager`, the `ParticlePool` or the `WeatherRenderer`.
  */
 export class SceneManager {
-  declare scene: any
-  declare disposed: any
-  /**
-   * @param {object} [options]
-   * @param {THREE.Scene} [options.scene] Optional scene override used by tests.
-   */
-  constructor({ scene = new THREE.Scene() }: { scene?: THREE.Scene } = {}) {
+  declare scene: THREE.Scene
+  declare disposed: boolean
+  constructor({ scene = new THREE.Scene() }: SceneManagerOptions = {}) {
     this.scene = scene
     this.disposed = false
   }
@@ -23,8 +24,8 @@ export class SceneManager {
   /**
    * Attach a render object to the root scene. Ownership stays with the caller.
    *
-   * @param {THREE.Object3D} object
-   * @returns {THREE.Object3D} The attached object.
+   * @param object
+   * @returns The attached object.
    */
   add(object: THREE.Object3D): THREE.Object3D {
     this.#assertNotDisposed()
@@ -38,8 +39,8 @@ export class SceneManager {
   /**
    * Detach a render object from the root scene without disposing it.
    *
-   * @param {THREE.Object3D} object
-   * @returns {THREE.Object3D} The detached object.
+   * @param object
+   * @returns The detached object.
    */
   remove(object: THREE.Object3D): THREE.Object3D {
     this.#assertNotDisposed()
@@ -53,8 +54,7 @@ export class SceneManager {
   /**
    * Whether the object is currently attached to the root scene.
    *
-   * @param {THREE.Object3D} object
-   * @returns {boolean}
+   * @param object
    */
   has(object: THREE.Object3D): boolean {
     return this.scene.children.includes(object)
@@ -63,7 +63,7 @@ export class SceneManager {
   /**
    * Direct children of the root scene, in render order.
    *
-   * @returns {THREE.Object3D[]}
+   * @returns
    */
   get children(): THREE.Object3D[] {
     return this.scene.children

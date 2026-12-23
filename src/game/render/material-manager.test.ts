@@ -80,8 +80,10 @@ describe('MaterialManager', () => {
   it('rejects invalid colors', () => {
     const manager = new MaterialManager()
 
+    // @ts-expect-error: deliberately invalid input
     expect(() => manager.getMaterial('red')).toThrow(TypeError)
     expect(() => manager.getEmissive(Number.NaN)).toThrow(TypeError)
+    // @ts-expect-error: deliberately invalid input
     expect(() => manager.configurePixelTexture(null)).toThrow(TypeError)
   })
 

@@ -3,6 +3,10 @@ import {
   PLAYER_EVENTS,
   PLAYER_LOOK,
 } from '../../entities/player/player-state.ts'
+import type { EventEmitter } from '../../core/event-bus.ts'
+import type { Player } from '../../entities/player/player.ts'
+import type { InputSystem } from '../input/input-system.ts'
+import type { PlayerPhysicsSystem } from './player-physics-system.ts'
 
 function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
@@ -10,6 +14,13 @@ function clamp(value: number, min: number, max: number) {
 
 function lerp(from: number, to: number, t: number) {
   return from + (to - from) * t
+}
+
+export interface PlayerMovementSystemOptions {
+  player: Player
+  input: InputSystem
+  physics: PlayerPhysicsSystem
+  events: EventEmitter
 }
 
 /**
@@ -26,20 +37,22 @@ function lerp(from: number, to: number, t: number) {
  * `World.collideCircle` via the physics system.
  */
 export class PlayerMovementSystem {
-  declare player: any
-  declare disposed: any
-  declare events: null
-  declare physics: null
-  declare input: null
+  declare player: Player | null
+  declare disposed: boolean
+  declare events: EventEmitter | null
+  declare physics: PlayerPhysicsSystem | null
+  declare input: InputSystem | null
   declare look: { x: number; y: number }
-  /**
-   * @param {object} options
-   * @param {import('../../entities/player/player.ts').Player} options.player
-   * @param {import('../input/input-system.ts').InputSystem} options.input
-   * @param {import('./player-physics-system.ts').PlayerPhysicsSystem} options.physics
-   * @param {{ emit: (eventName: string, payload: unknown) => void }} options.events
-   */
-  constructor({ player, input, physics, events }: { player: import('../../entities/player/player.ts').Player; input: import('../input/input-system.ts').InputSystem; physics: import('./player-physics-system.ts').PlayerPhysicsSystem; events: { emit: (eventName: string, payload: unknown) => void } } = {}) {
+
+  constructor(
+    {
+      player,
+      input,
+      physics,
+      events,
+      // All are required: the empty default only serves the checks.
+    }: PlayerMovementSystemOptions = {} as PlayerMovementSystemOptions,
+  ) {
     if (!player) {
       throw new TypeError('PlayerMovementSystem requires a player')
     }
@@ -64,7 +77,7 @@ export class PlayerMovementSystem {
   /**
    * Advance the player by one frame.
    *
-   * @param {number} dt Clamped frame delta in seconds.
+   * @param dt Clamped frame delta in seconds.
    */
   update(dt: number) {
     const player = this.player
@@ -78,8 +91,8 @@ export class PlayerMovementSystem {
     const { x, z } = player.position
     const step = this.#moveHorizontal(player, dt)
 
-    const support = this.physics.resolveHorizontal(player)
-    this.physics.updateVertical(player, dt, support)
+    const support = this.physics!.resolveHorizontal(player)
+    this.physics!.updateVertical(player, dt, support)
     this.#updateSprint(
       player,
       dt,
@@ -91,15 +104,14 @@ export class PlayerMovementSystem {
    * Movement axes from held keys, legacy order:
    * `mx = right - left`, `mz = forward - backward`.
    *
-   * @returns {{ mx: number, mz: number }}
    */
   readAxes(): { mx: number; mz: number } {
     const mx =
-      (this.input.isDown(INPUT_ACTIONS.RIGHT) ? 1 : 0) -
-      (this.input.isDown(INPUT_ACTIONS.LEFT) ? 1 : 0)
+      (this.input!.isDown(INPUT_ACTIONS.RIGHT) ? 1 : 0) -
+      (this.input!.isDown(INPUT_ACTIONS.LEFT) ? 1 : 0)
     const mz =
-      (this.input.isDown(INPUT_ACTIONS.FORWARD) ? 1 : 0) -
-      (this.input.isDown(INPUT_ACTIONS.BACKWARD) ? 1 : 0)
+      (this.input!.isDown(INPUT_ACTIONS.FORWARD) ? 1 : 0) -
+      (this.input!.isDown(INPUT_ACTIONS.BACKWARD) ? 1 : 0)
     return { mx, mz }
   }
 
@@ -112,8 +124,8 @@ export class PlayerMovementSystem {
     this.disposed = true
   }
 
-  #applyLook(player: { yaw: number; pitch: number }) {
-    const look = this.input.consumeLook(this.look)
+  #applyLook(player: Player) {
+    const look = this.input!.consumeLook(this.look)
     if (look.x === 0 && look.y === 0) return
     player.yaw -= look.x * PLAYER_LOOK.sensitivity
     player.pitch = clamp(
@@ -123,14 +135,14 @@ export class PlayerMovementSystem {
     )
   }
 
-  #handleViewToggle(player: { toggleView: () => void }) {
-    if (this.input.wasPressed(INPUT_ACTIONS.TOGGLE_VIEW)) {
+  #handleViewToggle(player: Player) {
+    if (this.input!.wasPressed(INPUT_ACTIONS.TOGGLE_VIEW)) {
       player.toggleView()
     }
   }
 
-  #handleDash(player: { movement: any; alive: any; yaw: number; invuln: number }) {
-    if (!this.input.wasPressed(INPUT_ACTIONS.DASH)) return
+  #handleDash(player: Player) {
+    if (!this.input!.wasPressed(INPUT_ACTIONS.DASH)) return
     const movement = player.movement
     if (!player.alive || !movement.canDash) return
 
@@ -150,19 +162,19 @@ export class PlayerMovementSystem {
 
     movement.startDash(dx, dz)
     player.invuln = Math.max(player.invuln, movement.config.dashInvulnerability)
-    this.events.emit(PLAYER_EVENTS.DASHED, {
+    this.events!.emit(PLAYER_EVENTS.DASHED, {
       player,
       direction: { x: dx, z: dz },
     })
   }
 
-  #handleJump(player: any) {
-    if (!this.input.wasPressed(INPUT_ACTIONS.JUMP)) return
-    this.physics.jump(player)
+  #handleJump(player: Player) {
+    if (!this.input!.wasPressed(INPUT_ACTIONS.JUMP)) return
+    this.physics!.jump(player)
   }
 
   // A blocked player is not running: the run-up starts over.
-  #updateSprint(player: { movement: any }, dt: any, advanced: any) {
+  #updateSprint(player: Player, dt: number, advanced: boolean) {
     const movement = player.movement
     movement.sprintTime =
       movement.sprinting && advanced ? movement.sprintTime + dt : 0
@@ -173,7 +185,7 @@ export class PlayerMovementSystem {
     breach.time += dt
     if (breach.door.alive && breach.time >= config.breachImpactTime) {
       breach.door.deactivate()
-      this.events.emit(PLAYER_EVENTS.DOOR_BREACHED, {
+      this.events!.emit(PLAYER_EVENTS.DOOR_BREACHED, {
         player,
         door: breach.door,
         direction: { x: breach.x, z: breach.z },
@@ -183,12 +195,12 @@ export class PlayerMovementSystem {
   }
 
   // Start the charge early enough for the shoulder to land on the door.
-  #lookForDoor(player: { movement?: any; radius?: any; position?: any }, x: any, z: any, speed: number) {
+  #lookForDoor(player: Player, x: number, z: number, speed: number) {
     const movement = player.movement
     const config = movement.config
     if (movement.breach || movement.sprintTime < config.sprintRunUp) return
     const { position } = player
-    const hit = this.physics.world.rayWorld?.(
+    const hit = this.physics!.world!.rayWorld?.(
       position.x,
       position.y + 1,
       position.z,
@@ -201,7 +213,7 @@ export class PlayerMovementSystem {
     movement.breach = { door: hit.col, time: 0, x, z }
   }
 
-  #tickTimers(player: { invuln: number; hurtT: number; recoil: any; movement: { config: { recoilDecay: number }; tick: (arg0: any) => void }; landingTimer: number }, dt: number) {
+  #tickTimers(player: Player, dt: number) {
     player.invuln = Math.max(0, player.invuln - dt)
     player.hurtT = Math.max(0, player.hurtT - dt)
     player.recoil = lerp(
@@ -213,7 +225,7 @@ export class PlayerMovementSystem {
     player.movement.tick(dt)
   }
 
-  #moveHorizontal(player: { movement: any; yaw: number; position: { x: number; z: number } }, dt: number) {
+  #moveHorizontal(player: Player, dt: number) {
     const movement = player.movement
     const config = movement.config
     const { mx, mz } = this.readAxes()
@@ -234,8 +246,8 @@ export class PlayerMovementSystem {
     movement.sprinting =
       mz > 0 &&
       movement.onGround &&
-      this.input.isDown(INPUT_ACTIONS.DASH) &&
-      !this.input.isDown(INPUT_ACTIONS.AIM)
+      this.input!.isDown(INPUT_ACTIONS.DASH) &&
+      !this.input!.isDown(INPUT_ACTIONS.AIM)
 
     // Legacy quirk: while dashing the speed multiplier is bypassed
     // (`6.4 * (P.dashT > 0 ? 1 : moveMul())`).

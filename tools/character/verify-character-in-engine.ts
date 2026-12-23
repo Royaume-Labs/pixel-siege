@@ -26,7 +26,7 @@
 // Requirements: `npm install` and `npx playwright install chromium`.
 //
 // Usage:
-//   node tools/character/verify-character-in-engine.mjs [--write]
+//   node tools/character/verify-character-in-engine.ts [--write]
 //     [--theme=boreal] [--url=http://127.0.0.1:5173] [--no-build]
 //
 // `--write` stores the screenshots and the silhouette sheet in
@@ -36,7 +36,104 @@ import { spawn } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { decodePng, encodePng } from './png.mjs'
+import { decodePng, encodePng } from './png.ts'
+import type { Image } from './png.ts'
+import type { Browser, BrowserType, Page } from 'playwright'
+import type { Mesh, Object3D, PerspectiveCamera } from 'three'
+
+type ViewMode = 'first-person' | 'third-person'
+
+interface CharacterRig {
+  root: Object3D
+  bones: Map<string, unknown>
+  clips: Map<string, unknown>
+  regions: Map<string, unknown>
+  activeAction: { time: number }
+  isRegionVisible(region: string): boolean
+  playClip(name: string, options: { loop?: boolean; restart?: boolean }): void
+  update(dt: number): void
+  getBone(name: string): Object3D
+  stopClip(): void
+  resetPose(): void
+}
+
+/**
+ * What the checks read from the dev handle `window.__pixelSiegeGame`. Declared
+ * here rather than imported: the script only sees the running page.
+ */
+interface PageGame {
+  state: string
+  disposed: boolean
+  characterReady: unknown
+  weaponReady: unknown
+  characterLoadError: unknown
+  movementSystem: unknown
+  trainSystem: unknown
+  world: object
+  worldView?: { group: Object3D }
+  destructionView?: { group: Object3D }
+  lightsView?: { group: Object3D }
+  skyView?: { group: Object3D }
+  weaponView?: { group: Object3D }
+  sceneManager: { add(object: Mesh): void }
+  cameraController: { setWorld(world: null): void }
+  cameraManager: { camera: PerspectiveCamera }
+  renderer: {
+    applyTheme(theme: object): void
+    render(cameraManager: PageGame['cameraManager']): void
+    webgl: {
+      domElement: HTMLCanvasElement
+      info: {
+        render: { calls: number; triangles: number }
+        programs?: unknown[] | null
+      }
+    }
+  }
+  characterView: {
+    loaded: boolean
+    firstPerson: CharacterRig
+    thirdPerson: CharacterRig
+    setArmsVisible(visible: boolean): void
+  }
+  player: {
+    position: { x: number; y: number; z: number }
+    pitch: number
+    yaw: number
+    setViewMode(mode: ViewMode): void
+    setPosture(posture: 'standing'): void
+  }
+  startRun(): void
+  stop(): void
+  update(dt: number): void
+  render(): void
+}
+
+declare global {
+  interface Window {
+    __pixelSiegeGame: PageGame
+  }
+}
+
+interface Box {
+  minX: number
+  maxX: number
+  minY: number
+  maxY: number
+  width: number
+  height: number
+}
+
+interface Pixels {
+  width: number
+  height: number
+  mask: Uint8Array
+  count: number
+}
+/** A mask known to contain the character. */
+type Area = Pixels & { bbox: Box }
+type Mask = Area | (Pixels & { bbox: null })
+
+type Rgb = number[]
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const VITE_BIN = join(ROOT, 'node_modules/vite/bin/vite.js')
@@ -86,10 +183,10 @@ const SILHOUETTE_BANDS = Object.freeze([
 
 const LEGS_GAP_RANGE = Object.freeze([0.08, 0.45])
 
-const failures = []
-const notes = []
+const failures: string[] = []
+const notes: string[] = []
 
-function check(condition, label, detail) {
+function check(condition: boolean, label: string, detail?: string) {
   if (condition) {
     console.log(`  ok   ${label}${detail ? ` — ${detail}` : ''}`)
   } else {
@@ -98,15 +195,20 @@ function check(condition, label, detail) {
   }
 }
 
-function round(value, digits = 2) {
+function round(value: number, digits = 2) {
   const factor = 10 ** digits
   return Math.round(value * factor) / factor
 }
 
 // --- Arguments -------------------------------------------------------------
 
-function parseArgs(argv) {
-  const args = { write: false, build: true, theme: 'boreal', url: null }
+function parseArgs(argv: string[]) {
+  const args = {
+    write: false,
+    build: true,
+    theme: 'boreal',
+    url: null as string | null,
+  }
   for (const arg of argv) {
     if (arg === '--write') args.write = true
     else if (arg === '--no-build') args.build = false
@@ -118,7 +220,7 @@ function parseArgs(argv) {
 }
 
 /** Playwright's own Chromium, or the installed Chrome when it is missing. */
-async function launchBrowser(chromium) {
+async function launchBrowser(chromium: BrowserType) {
   try {
     return await chromium.launch({ args: CHROMIUM_ARGS })
   } catch {
@@ -128,7 +230,7 @@ async function launchBrowser(chromium) {
 
 // --- Servers ---------------------------------------------------------------
 
-function startServer(args, port) {
+function startServer(args: string[], port: number) {
   const child = spawn(process.execPath, [VITE_BIN, ...args], {
     cwd: ROOT,
     stdio: 'ignore',
@@ -142,7 +244,7 @@ function startServer(args, port) {
   }
 }
 
-async function waitForServer(url, timeoutMs = 30000) {
+async function waitForServer(url: string, timeoutMs = 30000) {
   const started = Date.now()
   while (Date.now() - started < timeoutMs) {
     try {
@@ -158,14 +260,14 @@ async function waitForServer(url, timeoutMs = 30000) {
 
 // --- Image analysis --------------------------------------------------------
 
-function sRGBToLinear(value) {
+function sRGBToLinear(value: number) {
   const channel = value / 255
   return channel <= 0.04045
     ? channel / 12.92
     : ((channel + 0.055) / 1.055) ** 2.4
 }
 
-function relativeLuminance(r, g, b) {
+function relativeLuminance(r: number, g: number, b: number) {
   return (
     0.2126 * sRGBToLinear(r) +
     0.7152 * sRGBToLinear(g) +
@@ -173,20 +275,20 @@ function relativeLuminance(r, g, b) {
   )
 }
 
-function contrastRatio(pixelA, pixelB) {
-  const a = relativeLuminance(...pixelA)
-  const b = relativeLuminance(...pixelB)
+function contrastRatio(pixelA: Rgb, pixelB: Rgb) {
+  const a = relativeLuminance(...(pixelA as [number, number, number]))
+  const b = relativeLuminance(...(pixelB as [number, number, number]))
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
 }
 
-function pixelAt(image, x, y) {
+function pixelAt(image: Image, x: number, y: number): Rgb {
   const index = (y * image.width + x) * 4
-  return [image.data[index], image.data[index + 1], image.data[index + 2]]
+  return [image.data[index]!, image.data[index + 1]!, image.data[index + 2]!]
 }
 
 // Silhouette = pixels that changed when the character representation was
 // hidden and the same frame was rendered again.
-function buildMask(shown, hidden, tolerance = 2) {
+function buildMask(shown: Image, hidden: Image, tolerance = 2): Mask {
   const { width, height } = shown
   const mask = new Uint8Array(width * height)
   let count = 0
@@ -198,9 +300,9 @@ function buildMask(shown, hidden, tolerance = 2) {
     for (let x = 0; x < width; x += 1) {
       const index = (y * width + x) * 4
       const delta = Math.max(
-        Math.abs(shown.data[index] - hidden.data[index]),
-        Math.abs(shown.data[index + 1] - hidden.data[index + 1]),
-        Math.abs(shown.data[index + 2] - hidden.data[index + 2]),
+        Math.abs(shown.data[index]! - hidden.data[index]!),
+        Math.abs(shown.data[index + 1]! - hidden.data[index + 1]!),
+        Math.abs(shown.data[index + 2]! - hidden.data[index + 2]!),
       )
       if (delta <= tolerance) continue
       mask[y * width + x] = 1
@@ -228,8 +330,8 @@ function buildMask(shown, hidden, tolerance = 2) {
   }
 }
 
-function rowRuns(area, y) {
-  const runs = []
+function rowRuns(area: Area, y: number) {
+  const runs: [number, number][] = []
   let start = -1
   for (let x = 0; x < area.width; x += 1) {
     const filled = area.mask[y * area.width + x] === 1
@@ -243,13 +345,13 @@ function rowRuns(area, y) {
   return runs
 }
 
-function bandRow(area, fractionFromFeet) {
+function bandRow(area: Area, fractionFromFeet: number) {
   const { minY, maxY } = area.bbox
   const span = maxY - minY
   return Math.round(maxY - fractionFromFeet * span)
 }
 
-function measureSymmetry(area) {
+function measureSymmetry(area: Area) {
   const { mask, width } = area
   const centreX = (area.bbox.minX + area.bbox.maxX) / 2
   let intersection = 0
@@ -267,8 +369,8 @@ function measureSymmetry(area) {
   return union > 0 ? intersection / union : 0
 }
 
-function measureLegsGap(area) {
-  const [low, high] = LEGS_GAP_RANGE
+function measureLegsGap(area: Area) {
+  const [low, high] = LEGS_GAP_RANGE as readonly [number, number]
   const from = bandRow(area, high)
   const to = bandRow(area, low)
   let rows = 0
@@ -279,7 +381,7 @@ function measureLegsGap(area) {
     const runs = rowRuns(area, y)
     if (runs.length < 2) continue
     rowsWithGap += 1
-    const gap = runs[1][0] - runs[0][1] - 1
+    const gap = runs[1]![0] - runs[0]![1] - 1
     if (gap > maxGap) maxGap = gap
   }
   return {
@@ -290,7 +392,7 @@ function measureLegsGap(area) {
   }
 }
 
-function measureContrast(area, shown, hidden) {
+function measureContrast(area: Area, shown: Image, hidden: Image) {
   let total = 0
   let sum = 0
   let lowContrast = 0
@@ -306,8 +408,8 @@ function measureContrast(area, shown, hidden) {
       total += 1
       if (ratio < 1.2) lowContrast += 1
       for (let channel = 0; channel < 3; channel += 1) {
-        colourSum[channel] += character[channel]
-        backgroundSum[channel] += background[channel]
+        colourSum[channel]! += character[channel]!
+        backgroundSum[channel]! += background[channel]!
       }
     }
   }
@@ -325,11 +427,11 @@ function measureContrast(area, shown, hidden) {
 // horizontal runs of the band (for example the outer runs, which are the
 // hanging hands on the thigh band).
 function bandMeanColour(
-  area,
-  shown,
-  fraction,
+  area: Area,
+  shown: Image,
+  fraction: number,
   halfSpan = 0.02,
-  keepRun = null,
+  keepRun: ((index: number, count: number) => boolean) | null = null,
 ) {
   const top = bandRow(area, Math.min(0.999, fraction + halfSpan))
   const bottom = bandRow(area, Math.max(0, fraction - halfSpan))
@@ -342,7 +444,7 @@ function bandMeanColour(
       for (let x = from; x <= to; x += 1) {
         const pixel = pixelAt(shown, x, y)
         for (let channel = 0; channel < 3; channel += 1) {
-          sum[channel] += pixel[channel]
+          sum[channel]! += pixel[channel]!
         }
         total += 1
       }
@@ -351,7 +453,7 @@ function bandMeanColour(
   return total > 0 ? sum.map((value) => Math.round(value / total)) : [0, 0, 0]
 }
 
-function colourText(colour) {
+function colourText(colour: Rgb) {
   return `rgb(${colour.join(',')})`
 }
 
@@ -359,15 +461,16 @@ function colourText(colour) {
 // with the theme sun and a hemisphere light tinted by the sky, so the rules
 // check colour relationships (hue direction, relative brightness) instead of
 // the raw texture values.
-const isWarmSkin = (c) => c[0] > c[1] + 8 && c[1] > c[2] + 5 && c[0] >= 55
-const isOliveFabric = (c) => c[1] > c[0] && c[1] > c[2] && c[1] >= 24
-const isDarkLeather = (c) =>
-  c[0] >= c[2] && c[0] < 80 && c[1] - c[0] <= 2 && c[0] - c[2] >= 2
-const isDarkHair = (c) => c[0] >= c[2] && Math.max(...c) < 70
+const isWarmSkin = (c: Rgb) =>
+  c[0]! > c[1]! + 8 && c[1]! > c[2]! + 5 && c[0]! >= 55
+const isOliveFabric = (c: Rgb) => c[1]! > c[0]! && c[1]! > c[2]! && c[1]! >= 24
+const isDarkLeather = (c: Rgb) =>
+  c[0]! >= c[2]! && c[0]! < 80 && c[1]! - c[0]! <= 2 && c[0]! - c[2]! >= 2
+const isDarkHair = (c: Rgb) => c[0]! >= c[2]! && Math.max(...c) < 70
 
 // --- Silhouette sheet ------------------------------------------------------
 
-function cropPixels(image, bbox, margin) {
+function cropPixels(image: Image, bbox: Box, margin: number) {
   const minX = Math.max(0, bbox.minX - margin)
   const minY = Math.max(0, bbox.minY - margin)
   const maxX = Math.min(image.width - 1, bbox.maxX + margin)
@@ -382,7 +485,7 @@ function cropPixels(image, bbox, margin) {
 
 // Three side-by-side panels: the in-engine crop, its silhouette mask and the
 // mask over the material classification, each with a 2 px border.
-function renderSilhouetteSheet(shown, area) {
+function renderSilhouetteSheet(shown: Image, area: Area) {
   const margin = 18
   const crop = cropPixels(shown, area.bbox, margin)
   const gap = 8
@@ -390,13 +493,13 @@ function renderSilhouetteSheet(shown, area) {
   const sheetWidth = crop.width * 3 + gap * 2
   const sheetHeight = crop.height
   const output = new Uint8Array(sheetWidth * sheetHeight * 4)
-  const fill = (panel, x, y, colour) => {
+  const fill = (panel: number, x: number, y: number, colour: Rgb) => {
     const px = panel * (crop.width + gap) + x
     if (px < 0 || px >= sheetWidth) return
     const out = (y * sheetWidth + px) * 4
-    output[out] = colour[0]
-    output[out + 1] = colour[1]
-    output[out + 2] = colour[2]
+    output[out] = colour[0]!
+    output[out + 1] = colour[1]!
+    output[out + 2] = colour[2]!
     output[out + 3] = 255
   }
   for (let y = 0; y < sheetHeight; y += 1) {
@@ -449,7 +552,7 @@ function renderSilhouetteSheet(shown, area) {
 
 // --- Page harness ----------------------------------------------------------
 
-async function prepareRun(page, themeId) {
+async function prepareRun(page: Page, themeId: string) {
   return page.evaluate(async (requestedTheme) => {
     const game = window.__pixelSiegeGame
     await Promise.all([game.characterReady, game.weaponReady])
@@ -480,7 +583,9 @@ async function prepareRun(page, themeId) {
     game.weaponView?.group.removeFromParent()
     view.setArmsVisible(true)
     // The HUD would hide part of the frame the silhouette is read from.
-    for (const node of document.querySelectorAll('.app-canvas ~ *')) {
+    for (const node of document.querySelectorAll<HTMLElement>(
+      '.app-canvas ~ *',
+    )) {
       node.style.display = 'none'
     }
     Object.assign(player.position, { x: 0, y: 0, z: 0 })
@@ -535,7 +640,7 @@ async function prepareRun(page, themeId) {
   }, themeId)
 }
 
-function frameInPage(page) {
+function frameInPage(page: Page) {
   return page.evaluate(() => {
     const game = window.__pixelSiegeGame
     game.update(1 / 60)
@@ -549,7 +654,10 @@ function frameInPage(page) {
   })
 }
 
-async function captureView(page, { view, pitch }) {
+async function captureView(
+  page: Page,
+  { view, pitch }: { view: ViewMode; pitch: number },
+) {
   const projection = await page.evaluate(
     ({ mode, viewPitch }) => {
       const game = window.__pixelSiegeGame
@@ -562,8 +670,13 @@ async function captureView(page, { view, pitch }) {
       const camera = game.cameraManager.camera
       camera.updateMatrixWorld()
       const canvas = game.renderer.webgl.domElement
-      const project = (x, y, z) => {
-        const vector = new camera.position.constructor(x, y, z)
+      const project = (x: number, y: number, z: number): [number, number] => {
+        const Vector3 = camera.position.constructor as new (
+          x: number,
+          y: number,
+          z: number,
+        ) => typeof camera.position
+        const vector = new Vector3(x, y, z)
         vector.project(camera)
         return [
           (vector.x * 0.5 + 0.5) * canvas.width,
@@ -621,7 +734,7 @@ async function captureView(page, { view, pitch }) {
 // camera so its front faces the camera, the way another player seen head-on
 // is lit (front towards the sun, like a character walking towards the
 // viewer). The pose rotation is restored by the next frame.
-async function captureFrontView(page) {
+async function captureFrontView(page: Page) {
   await page.evaluate(() => {
     const game = window.__pixelSiegeGame
     const root = game.characterView.thirdPerson.root
@@ -646,9 +759,9 @@ async function captureFrontView(page) {
 
 // --- Production build check -------------------------------------------------
 
-async function verifyProductionBuild(browser) {
+async function verifyProductionBuild(browser: Browser) {
   console.log('\nProduction build')
-  await new Promise((resolvePromise, rejectPromise) => {
+  await new Promise<void>((resolvePromise, rejectPromise) => {
     const child = spawn(process.execPath, [VITE_BIN, 'build'], {
       cwd: ROOT,
       stdio: 'ignore',
@@ -679,8 +792,8 @@ async function verifyProductionBuild(browser) {
       viewport: VIEWPORT,
       deviceScaleFactor: 1,
     })
-    const problems = []
-    let glbStatus = null
+    const problems: string[] = []
+    let glbStatus: number | null = null
     page.on('console', (message) => {
       if (message.type() === 'error') problems.push(message.text())
     })
@@ -736,7 +849,7 @@ async function main() {
       'Playwright is missing: run `npm install` then `npx playwright install chromium`.',
     )
   }
-  let server = null
+  let server: ReturnType<typeof startServer> | null = null
   let baseUrl = args.url
   if (!baseUrl) {
     server = startServer(
@@ -754,9 +867,10 @@ async function main() {
       viewport: VIEWPORT,
       deviceScaleFactor: 1,
     })
-    const consoleErrors = []
-    const requestFailures = []
-    let glbResponse = null
+    const consoleErrors: string[] = []
+    const requestFailures: string[] = []
+    // Filled by the response listener; the cast keeps the declared type.
+    let glbResponse = null as { status: number; contentType: string } | null
     page.on('console', (message) => {
       if (message.type() === 'error') consoleErrors.push(message.text())
     })
@@ -919,7 +1033,8 @@ async function main() {
         `  ${band.name.padEnd(10)} ${String(band.runs.length).padStart(4)}  ${String(band.widthPx).padStart(8)}  ${round(band.widthM, 3)}   ${band.runs.join(' + ')}`,
       )
     }
-    const bandAt = (name) => bands.find((band) => band.name === name)
+    // Every name asked below is in `SILHOUETTE_BANDS`.
+    const bandAt = (name: string) => bands.find((band) => band.name === name)!
     const shoulderBand = bandAt('shoulder')
     const neckBand = bandAt('neck')
     const headBand = bandAt('head')

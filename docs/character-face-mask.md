@@ -4,7 +4,7 @@ Source: `public/assets/models/character/sources/face-mask.bbmodel`
 Export: `public/assets/models/character/face-mask.glb`
 Textures: `public/assets/textures/character/face-mask/`
 Preview: `public/assets/models/character/previews/face-mask.png`
-Exporter: `tools/character/export-equipment-glb.mjs <source.bbmodel> <output.glb>`
+Exporter: `tools/character/export-equipment-glb.ts <source.bbmodel> <output.glb>`
 
 Catalogue entry: `docs/character-catalogue.md` section 2 (Head and facial
 elements), second entry. Slot: `face`, mount: `attach_head` at `(0, 1.76, 0)`.

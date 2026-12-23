@@ -33,7 +33,19 @@ function reachState(game: Game, state: string) {
   }
 }
 
-const TRANSITION_METHODS = [
+type TransitionMethod =
+  | 'startRun'
+  | 'pause'
+  | 'resume'
+  | 'openMods'
+  | 'closeMods'
+  | 'openTargeting'
+  | 'closeTargeting'
+  | 'endRun'
+  | 'returnToMenu'
+  | 'abandonRun'
+
+const TRANSITION_METHODS: TransitionMethod[] = [
   'startRun',
   'pause',
   'resume',
@@ -46,7 +58,7 @@ const TRANSITION_METHODS = [
   'abandonRun',
 ]
 
-const ALLOWED_TRANSITIONS = {
+const ALLOWED_TRANSITIONS: Record<string, [TransitionMethod, string][]> = {
   [GAME_STATES.MENU]: [['startRun', GAME_STATES.PLAYING]],
   [GAME_STATES.PLAYING]: [
     ['pause', GAME_STATES.PAUSED],
@@ -84,7 +96,7 @@ describe('Game', () => {
 
     expect(game.events).toBeInstanceOf(EventBus)
     expect(game.loop).toBeInstanceOf(GameLoop)
-    expect(game.loop.game).toBe(game)
+    expect((game.loop as GameLoop).game).toBe(game)
   })
 
   it('delegates start() and stop() to the loop', () => {
@@ -276,7 +288,7 @@ describe('Game', () => {
     const runFrame = (offsetMs: number) => {
       const [frameId, callback] = [...pendingFrames.entries()][0]
       pendingFrames.delete(frameId)
-      callback(game.loop.lastTime + offsetMs)
+      callback((game.loop as GameLoop).lastTime! + offsetMs)
     }
 
     // Rendering runs in the menu, gameplay updates do not accumulate time.

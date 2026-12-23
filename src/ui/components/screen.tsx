@@ -1,15 +1,25 @@
+import type { ReactNode } from 'react'
 import { classNames } from './class-names.ts'
+
+export type ScreenVeil = 'menu' | 'blur' | 'dim'
+
+export interface KeyHint {
+  keys: string
+  label: string
+}
+
+export interface ScreenProps {
+  label: string
+  hints?: KeyHint[]
+  veil?: ScreenVeil
+  className?: string
+  children: ReactNode
+}
 
 /**
  * Full-screen game view: a content area and a bottom bar of key hints.
  *
- * @param {{
- *   label: string,
- *   hints?: { keys: string, label: string }[],
- *   veil?: 'menu' | 'blur' | 'dim',
- *   className?: string,
- *   children: React.ReactNode,
- * }} props `label` is the French accessible name. `veil` is what covers the
+ * `label` is the French accessible name. `veil` is what covers the
  *   canvas behind: the menu backdrop, or a blurred or dimmed run.
  */
 export function Screen({
@@ -18,13 +28,7 @@ export function Screen({
   veil = 'menu',
   className,
   children,
-}: {
-    label: string
-    hints?: { keys: string; label: string }[]
-    veil?: 'menu' | 'blur' | 'dim'
-    className?: string
-    children: React.ReactNode
-  }) {
+}: ScreenProps) {
   return (
     <main
       className={classNames(

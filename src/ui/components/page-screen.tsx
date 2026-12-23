@@ -2,28 +2,28 @@ import { useEscape } from '../hooks/use-escape.ts'
 import { Button } from './button.tsx'
 import { classNames } from './class-names.ts'
 import { Heading } from './heading.tsx'
-import { Screen } from './screen.tsx'
+import { Screen, type ScreenVeil } from './screen.tsx'
+
+export interface PageScreenProps {
+  title: string
+  subtitle: string
+  veil?: ScreenVeil
+  wide?: boolean
+  onBack: () => void
+  children: React.ReactNode
+}
 
 /**
  * A titled page reached from a menu: content, then RETOUR. Escape goes back.
- *
- * @param {{
- *   title: string,
- *   subtitle: string,
- *   veil?: 'menu' | 'blur' | 'dim',
- *   wide?: boolean,
- *   onBack: () => void,
- *   children: React.ReactNode,
- * }} props
  */
-export function PageScreen({ title, subtitle, veil, wide, onBack, children }: {
-    title: string
-    subtitle: string
-    veil?: 'menu' | 'blur' | 'dim'
-    wide?: boolean
-    onBack: () => void
-    children: React.ReactNode
-  }) {
+export function PageScreen({
+  title,
+  subtitle,
+  veil,
+  wide,
+  onBack,
+  children,
+}: PageScreenProps) {
   useEscape(onBack)
 
   return (

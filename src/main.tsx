@@ -8,7 +8,7 @@ import './ui/styles/base-ui.css'
 import './ui/styles/hud.css'
 import './ui/styles/menu.css'
 
-createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
   </StrictMode>,

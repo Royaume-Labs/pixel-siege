@@ -1,17 +1,17 @@
 import { classNames } from './class-names.ts'
 
+export interface HeadingProps {
+  title: React.ReactNode
+  subtitle?: React.ReactNode
+  level?: 1 | 2 | 3
+  tone?: 'default' | 'victory' | 'defeat'
+  titleId?: string
+  subtitleId?: string
+}
+
 /**
  * Screen or dialog title with an optional subtitle. Wrap part of `title` in
  * `<span className="ui-title__accent">` for the two-colour logo look.
- *
- * @param {{
- *   title: React.ReactNode,
- *   subtitle?: React.ReactNode,
- *   level?: 1 | 2 | 3,
- *   tone?: 'default' | 'victory' | 'defeat',
- *   titleId?: string,
- *   subtitleId?: string,
- * }} props
  */
 export function Heading({
   title,
@@ -20,15 +20,8 @@ export function Heading({
   tone = 'default',
   titleId,
   subtitleId,
-}: {
-    title: React.ReactNode
-    subtitle?: React.ReactNode
-    level?: 1 | 2 | 3
-    tone?: 'default' | 'victory' | 'defeat'
-    titleId?: string
-    subtitleId?: string
-  }) {
-  const Title = `h${level}`
+}: HeadingProps) {
+  const Title = `h${level}` as const
 
   return (
     <header className="ui-heading">

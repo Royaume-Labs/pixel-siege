@@ -1,8 +1,12 @@
 import { ToggleGroup } from '@base-ui/react/toggle-group'
 import { BaseToggle } from './toggle.tsx'
 
-/** @param {{ label: string, options: string[] }} props */
-export function BaseToggleGroup({ label, options }: { label: string; options: string[] }) {
+export interface BaseToggleGroupProps {
+  label: string
+  options: string[]
+}
+
+export function BaseToggleGroup({ label, options }: BaseToggleGroupProps) {
   return (
     <ToggleGroup
       aria-label={label}

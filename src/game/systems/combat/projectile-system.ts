@@ -1,7 +1,46 @@
 import { WORLD_HALF_EXTENT } from '../../world/world-constants.ts'
 import { WEAPON_EVENTS } from '../../weapons/weapon-events.ts'
+import type {
+  EnemyView,
+  HitTarget,
+  ProjectileSpec,
+  Vec3,
+} from '../../weapons/types.ts'
+import type { EventEmitter } from '../../core/event-bus.ts'
+import type { CombatWorld } from './combat-system.ts'
 
 const EMPTY_LIST = Object.freeze([])
+
+/** What `spawn` accepts: a position, the rest has a default. */
+export type ProjectileInput = Vec3 &
+  Partial<ProjectileSpec> & { radius?: number }
+
+/** Runtime record of a projectile in flight. */
+export interface ProjectileRecord extends Omit<
+  ProjectileSpec,
+  'definitionId' | 'weaponId'
+> {
+  definitionId: string | null
+  weaponId: string | null
+  maxLife: number
+  radius: number
+}
+
+export interface ProjectileImpact {
+  projectile: ProjectileRecord
+  target: HitTarget | null
+  point: Vec3
+  direction: Vec3
+}
+
+export interface ProjectileSystemOptions {
+  events?: EventEmitter | null
+  world?: CombatWorld | null
+  getEnemyViews?: () => readonly EnemyView[]
+  onImpact?:
+    ((projectile: ProjectileRecord, record: ProjectileImpact) => void) | null
+  worldHalfExtent?: number
+}
 
 /**
  * Player-fired projectiles: legacy rockets and any SDK projectile delivery.
@@ -17,21 +56,16 @@ const EMPTY_LIST = Object.freeze([])
  *   while the collection is being iterated.
  */
 export class ProjectileSystem {
-  declare projectiles: any
-  declare onImpact: null
-  declare world: null
-  declare events: null
+  declare projectiles: ProjectileRecord[]
+  declare onImpact: ProjectileSystemOptions['onImpact']
+  declare world: CombatWorld | null
+  declare events: EventEmitter | null
   declare disposed: boolean
   declare worldHalfExtent: number
-  declare getEnemyViews: () => readonly object[]
+  declare getEnemyViews: () => readonly EnemyView[]
   /**
-   * @param {object} [options]
-   * @param {{ emit: (eventName: string, payload: unknown) => void }} [options.events]
-   * @param {{ rayWorld: Function, rayEnemies: Function }|null} [options.world]
-   * @param {() => readonly object[]} [options.getEnemyViews] Targets passed to
+   * @param [options.getEnemyViews] Targets passed to
    *   `rayEnemies` (`{ actor, x, y, z, radius, height, dead }`).
-   * @param {(projectile: object, record: object) => void} [options.onImpact]
-   * @param {number} [options.worldHalfExtent]
    */
   constructor({
     events = null,
@@ -39,7 +73,7 @@ export class ProjectileSystem {
     getEnemyViews = () => EMPTY_LIST,
     onImpact = null,
     worldHalfExtent = WORLD_HALF_EXTENT,
-  }: { events?: { emit: (eventName: string, payload: unknown) => void }; world?: { rayWorld: Function; rayEnemies: Function } | null; getEnemyViews?: () => readonly object[]; onImpact?: (projectile: object, record: object) => void; worldHalfExtent?: number } = {}) {
+  }: ProjectileSystemOptions = {}) {
     if (onImpact !== null && typeof onImpact !== 'function') {
       throw new TypeError('ProjectileSystem onImpact must be a function')
     }
@@ -48,7 +82,6 @@ export class ProjectileSystem {
     this.getEnemyViews = getEnemyViews
     this.onImpact = onImpact
     this.worldHalfExtent = worldHalfExtent
-    /** @type {object[]} */
     this.projectiles = []
     this.disposed = false
   }
@@ -57,10 +90,9 @@ export class ProjectileSystem {
    * Spawn a projectile. The caller owns the spec; the system copies the
    * fields it needs into a runtime record.
    *
-   * @param {object} spec
-   * @returns {object} The runtime projectile record.
+   * @returns The runtime projectile record.
    */
-  spawn(spec: object): object {
+  spawn(spec: ProjectileInput): ProjectileRecord {
     if (this.disposed) {
       throw new Error('Cannot spawn a projectile on a disposed system')
     }
@@ -88,7 +120,7 @@ export class ProjectileSystem {
       source: spec.source ?? null,
       radius: spec.radius ?? 0,
     }
-    for (const field of ['x', 'y', 'z', 'vx', 'vy', 'vz']) {
+    for (const field of ['x', 'y', 'z', 'vx', 'vy', 'vz'] as const) {
       if (!Number.isFinite(record[field])) {
         throw new RangeError(`Projectile ${field} must be a finite number`)
       }
@@ -100,7 +132,6 @@ export class ProjectileSystem {
   /**
    * Advance every projectile by `dt` seconds and resolve impacts.
    *
-   * @param {number} dt
    */
   update(dt: number) {
     if (this.disposed) return
@@ -127,7 +158,7 @@ export class ProjectileSystem {
         projectile.worldMargin !== null
           ? this.worldHalfExtent - projectile.worldMargin
           : this.worldHalfExtent
-      let impact = null
+      let impact: { target: HitTarget | null; point: Vec3 } | null = null
       if (
         projectile.life <= 0 ||
         projectile.y < projectile.minY ||
@@ -172,7 +203,7 @@ export class ProjectileSystem {
         if (enemyHit) {
           const view = enemyHit.e
           impact = {
-            target: view.actor ?? view,
+            target: view.actor ?? (view as HitTarget),
             point: { x: projectile.x, y: projectile.y, z: projectile.z },
           }
         }

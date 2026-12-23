@@ -16,6 +16,30 @@ const DEFAULT_GRAVITY = 12
 const TAU = Math.PI * 2
 const VISUAL_RANDOM_SEED = 0x5eb1a7f3
 
+export interface ParticlePoolOptions {
+  capacity?: number
+  /** Uniform point size of the material. */
+  size?: number
+  opacity?: number
+  /** Visual random source in [0, 1). */
+  random?: () => number
+}
+
+export interface Particle {
+  life: number
+  max: number
+  x: number
+  y: number
+  z: number
+  vx: number
+  vy: number
+  vz: number
+  gravity: number
+  drag: number
+  color: number
+  size: number
+}
+
 /**
  * Preallocated pool of point particles rendered as one `THREE.Points`.
  *
@@ -26,32 +50,25 @@ const VISUAL_RANDOM_SEED = 0x5eb1a7f3
  * gameplay RNG is never consumed.
  */
 export class ParticlePool {
-  declare disposed: any
-  declare points: Object3D<Object3DEventMap>
-  declare colorAttribute: any
-  declare positionAttribute: any
-  declare cursor: any
-  declare colors: any
-  declare positions: any
-  declare material: any
-  declare geometry: any
-  declare particles: any
-  declare capacity: any
+  declare disposed: boolean
+  declare points: THREE.Points
+  declare colorAttribute: THREE.BufferAttribute
+  declare positionAttribute: THREE.BufferAttribute
+  declare cursor: number
+  declare colors: Float32Array
+  declare positions: Float32Array
+  declare material: THREE.PointsMaterial
+  declare geometry: THREE.BufferGeometry
+  declare particles: Particle[]
+  declare capacity: number
   declare color: THREE.Color
   declare random: () => number
-  /**
-   * @param {object} [options]
-   * @param {number} [options.capacity]
-   * @param {number} [options.size] Uniform point size of the material.
-   * @param {number} [options.opacity]
-   * @param {() => number} [options.random] Visual random source in [0, 1).
-   */
   constructor({
     capacity = PARTICLE_POOL_CAPACITY,
     size = PARTICLE_SIZE,
     opacity = PARTICLE_OPACITY,
     random = new SeededRandom(VISUAL_RANDOM_SEED).next,
-  }: { capacity?: number; size?: number; opacity?: number; random?: () => number } = {}) {
+  }: ParticlePoolOptions = {}) {
     if (!Number.isInteger(capacity) || capacity <= 0) {
       throw new RangeError('Particle pool capacity must be a positive integer')
     }
@@ -111,8 +128,6 @@ export class ParticlePool {
 
   /**
    * Number of particles that are currently alive.
-   *
-   * @returns {number}
    */
   get aliveCount(): number {
     let count = 0
@@ -125,17 +140,17 @@ export class ParticlePool {
   /**
    * Spawn one particle, overwriting the oldest slot when the pool is full.
    *
-   * @param {number} x
-   * @param {number} y
-   * @param {number} z
-   * @param {number} vx
-   * @param {number} vy
-   * @param {number} vz
-   * @param {number} life Lifetime in seconds.
-   * @param {number} color Hex colour.
-   * @param {number} [gravity] Downward acceleration, `0` for no gravity.
-   * @param {number} [drag] Exponential drag coefficient.
-   * @param {number} [size] Per-particle size metadata.
+   * @param x
+   * @param y
+   * @param z
+   * @param vx
+   * @param vy
+   * @param vz
+   * @param life Lifetime in seconds.
+   * @param color Hex colour.
+   * @param [gravity] Downward acceleration, `0` for no gravity.
+   * @param [drag] Exponential drag coefficient.
+   * @param [size] Per-particle size metadata.
    */
   spawn(
     x: number,
@@ -186,16 +201,25 @@ export class ParticlePool {
   /**
    * Spawn a burst of particles around a point, matching the legacy `burst`.
    *
-   * @param {number} x
-   * @param {number} y
-   * @param {number} z
-   * @param {number} count
-   * @param {number} color
-   * @param {number} speed
-   * @param {number} life
-   * @param {number} [gravity]
+   * @param x
+   * @param y
+   * @param z
+   * @param count
+   * @param color
+   * @param speed
+   * @param life
+   * @param [gravity]
    */
-  burst(x: number, y: number, z: number, count: number, color: number, speed: number, life: number, gravity: number = DEFAULT_GRAVITY) {
+  burst(
+    x: number,
+    y: number,
+    z: number,
+    count: number,
+    color: number,
+    speed: number,
+    life: number,
+    gravity: number = DEFAULT_GRAVITY,
+  ) {
     this.#assertNotDisposed()
     for (let i = 0; i < count; i++) {
       const angle = this.random() * TAU
@@ -220,7 +244,7 @@ export class ParticlePool {
    * Advance every particle: lifetime, gravity, drag, movement and floor
    * bounce, then refresh the geometry buffers.
    *
-   * @param {number} dt Elapsed seconds.
+   * @param dt Elapsed seconds.
    */
   update(dt: number) {
     this.#assertNotDisposed()

@@ -2,23 +2,23 @@ import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { useId } from 'react'
 
+export interface OptionGroupProps {
+  legend: string
+  options: { value: string; label: string; description?: string }[]
+  value: string
+  onChange: (value: string) => void
+}
+
 /**
  * Exclusive choice drawn as square tiles, on a Base UI radio group (arrow keys
  * work). This is the game's radio button: there is no round one.
- *
- * @param {{
- *   legend: string,
- *   options: { value: string, label: string, description?: string }[],
- *   value: string,
- *   onChange: (value: string) => void,
- * }} props
  */
-export function OptionGroup({ legend, options, value, onChange }: {
-    legend: string
-    options: { value: string; label: string; description?: string }[]
-    value: string
-    onChange: (value: string) => void
-  }) {
+export function OptionGroup({
+  legend,
+  options,
+  value,
+  onChange,
+}: OptionGroupProps) {
   const legendId = useId()
 
   return (

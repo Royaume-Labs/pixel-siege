@@ -287,9 +287,9 @@ export class ScenarioGenerator {
         .toUpperCase()
         .slice(0, MAX_SEED_LENGTH) || DEFAULT_SEED
     const seed = hashSeed(seedStr)
-    const theme = (
-      options.theme ? resolveThemeId(options.theme) : themeForSeed(seed)
-    ) as { id: string }
+    const theme = options.theme
+      ? resolveThemeId(options.theme)
+      : themeForSeed(seed)
     // `WORLD-DETAIL`: the first part decides the kind of world and its ground
     // plan, the second what stands on it.
     const [worldKey, detailKey = worldKey] = seedStr.split('-')

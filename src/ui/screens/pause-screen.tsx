@@ -1,25 +1,30 @@
+import type { Settings } from './default-settings.ts'
+import type { HudRun } from './hud-types.ts'
 import { useState } from 'react'
 import { ConfirmDialog } from '../components/confirm-dialog.tsx'
 import { useEscape } from '../hooks/use-escape.ts'
 import { ControlsSheet } from './controls-sheet.tsx'
 import { EntryMenu } from './entry-menu.tsx'
-import { InventoryScreen } from './inventory-screen.tsx'
+import {
+  InventoryScreen,
+  type InventoryScreenProps,
+} from './inventory-screen.tsx'
 import { SettingsScreen } from './settings-screen.tsx'
+
+export interface PauseScreenProps {
+  run: Pick<HudRun, 'wave' | 'waveCount' | 'difficulty'>
+  multiplayer?: boolean
+  weapons: InventoryScreenProps['weapons']
+  mods: InventoryScreenProps['mods']
+  settings: Readonly<Settings>
+  onSettingsChange: (settings: Settings) => void
+  onResume: () => void
+  onQuit: () => void
+}
 
 /**
  * Pause menu on the left of the run. Solo freezes the game, so the run is
  * blurred; in multiplayer it goes on and is only dimmed.
- *
- * @param {{
- *   run: { wave: number, waveCount: number, difficulty: string },
- *   multiplayer?: boolean,
- *   weapons: object[],
- *   mods: object[],
- *   settings: object,
- *   onSettingsChange: (settings: object) => void,
- *   onResume: () => void,
- *   onQuit: () => void,
- * }} props
  */
 export function PauseScreen({
   run,
@@ -30,18 +35,11 @@ export function PauseScreen({
   onSettingsChange,
   onResume,
   onQuit,
-}: {
-    run: { wave: number; waveCount: number; difficulty: string }
-    multiplayer?: boolean
-    weapons: object[]
-    mods: object[]
-    settings: object
-    onSettingsChange: (settings: object) => void
-    onResume: () => void
-    onQuit: () => void
-  }) {
+}: PauseScreenProps) {
   // `null`, or the page or dialog opened from the menu.
-  const [open, setOpen] = useState(null)
+  const [open, setOpen] = useState<
+    'inventory' | 'controls' | 'settings' | 'quit' | null
+  >(null)
   const veil = multiplayer ? 'dim' : 'blur'
   const close = () => setOpen(null)
 

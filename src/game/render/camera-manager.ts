@@ -19,7 +19,18 @@ export const CAMERA_VIEWS = Object.freeze({
   THIRD_PERSON: 'third-person',
 })
 
-const VALID_VIEWS = new Set(Object.values(CAMERA_VIEWS))
+const VALID_VIEWS: ReadonlySet<string> = new Set(Object.values(CAMERA_VIEWS))
+
+export interface CameraManagerOptions {
+  fov?: number
+  aspect?: number
+  near?: number
+  far?: number
+  /** One of `CAMERA_VIEWS`. */
+  viewMode?: string
+  /** Optional camera override for tests. */
+  camera?: THREE.PerspectiveCamera
+}
 
 /**
  * Camera configuration and lifecycle.
@@ -29,18 +40,9 @@ const VALID_VIEWS = new Set(Object.values(CAMERA_VIEWS))
  * never owns gameplay state.
  */
 export class CameraManager {
-  declare camera: any
-  declare disposed: any
-  declare viewMode: any
-  /**
-   * @param {object} [options]
-   * @param {number} [options.fov]
-   * @param {number} [options.aspect]
-   * @param {number} [options.near]
-   * @param {number} [options.far]
-   * @param {string} [options.viewMode]
-   * @param {THREE.PerspectiveCamera} [options.camera] Optional camera override for tests.
-   */
+  declare camera: THREE.PerspectiveCamera
+  declare disposed: boolean
+  declare viewMode: string
   constructor({
     fov = CAMERA_DEFAULTS.fov,
     aspect = CAMERA_DEFAULTS.aspect,
@@ -48,7 +50,7 @@ export class CameraManager {
     far = CAMERA_DEFAULTS.far,
     viewMode = CAMERA_VIEWS.THIRD_PERSON,
     camera,
-  }: { fov?: number; aspect?: number; near?: number; far?: number; viewMode?: string; camera?: THREE.PerspectiveCamera } = {}) {
+  }: CameraManagerOptions = {}) {
     this.#validateViewMode(viewMode)
 
     this.camera = camera ?? new THREE.PerspectiveCamera(fov, aspect, near, far)
@@ -60,7 +62,7 @@ export class CameraManager {
    * Select the view mode the camera layer prepares for. No movement or
    * positioning is applied here.
    *
-   * @param {string} mode One of `CAMERA_VIEWS`.
+   * @param mode One of `CAMERA_VIEWS`.
    */
   setViewMode(mode: string) {
     this.#assertNotDisposed()
@@ -71,8 +73,8 @@ export class CameraManager {
   /**
    * Update the camera aspect ratio after a viewport change.
    *
-   * @param {number} width Positive viewport width.
-   * @param {number} height Positive viewport height.
+   * @param width Positive viewport width.
+   * @param height Positive viewport height.
    */
   resize(width: number, height: number) {
     this.#assertNotDisposed()
@@ -86,7 +88,7 @@ export class CameraManager {
   /**
    * Change the vertical field of view (used later by the sniper zoom).
    *
-   * @param {number} fov Positive field of view in degrees.
+   * @param fov Positive field of view in degrees.
    */
   setFov(fov: number) {
     this.#assertNotDisposed()

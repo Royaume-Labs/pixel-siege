@@ -1,17 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
+import type { Glb, GlbJson } from './weapon-test-types.ts'
 
 const SLUGS = ['assault-rifle', 'heavy-assault-rifle', 'burst-rifle']
 
-function readGlb(path: string) {
+function readGlb(path: string): Glb {
   const buffer = readFileSync(path)
   const jsonLength = buffer.readUInt32LE(12)
-  const json = JSON.parse(buffer.subarray(20, 20 + jsonLength).toString('utf8'))
+  const json: GlbJson = JSON.parse(
+    buffer.subarray(20, 20 + jsonLength).toString('utf8'),
+  )
   const bin = buffer.subarray(20 + jsonLength + 8)
   return { json, bin }
 }
 
-function readAccessor({ json, bin }: { json: any; bin: any }, index: string | number) {
+function readAccessor({ json, bin }: Glb, index: number) {
   const accessor = json.accessors[index]
   const view = json.bufferViews[accessor.bufferView]
   const start = view.byteOffset ?? 0
@@ -23,7 +26,10 @@ function readAccessor({ json, bin }: { json: any; bin: any }, index: string | nu
         ? Uint16Array
         : Uint32Array
   return new Type(
-    slice.buffer.slice(slice.byteOffset, slice.byteOffset + slice.byteLength),
+    slice.buffer.slice(
+      slice.byteOffset,
+      slice.byteOffset + slice.byteLength,
+    ) as ArrayBuffer,
   )
 }
 
@@ -40,7 +46,7 @@ describe.each(SLUGS)('weapon glb winding: %s', (slug) => {
       for (const primitive of mesh.primitives) {
         const positions = readAccessor(glb, primitive.attributes.POSITION)
         const normals = readAccessor(glb, primitive.attributes.NORMAL)
-        const indices = readAccessor(glb, primitive.indices)
+        const indices = readAccessor(glb, primitive.indices!)
         for (let i = 0; i < indices.length; i += 3) {
           const [a, b, c] = [indices[i], indices[i + 1], indices[i + 2]]
           const ab = [

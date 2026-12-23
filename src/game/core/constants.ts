@@ -22,6 +22,8 @@ export const GAME_STATES = Object.freeze({
   TARGETING: 'targeting',
 })
 
+export type GameState = (typeof GAME_STATES)[keyof typeof GAME_STATES]
+
 /**
  * Event names emitted by the core infrastructure.
  */

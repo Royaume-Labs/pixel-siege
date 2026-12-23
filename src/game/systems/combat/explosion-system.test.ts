@@ -4,6 +4,13 @@ import { Actor, ACTOR_EVENTS } from '../../entities/actor.ts'
 import { DAMAGE_TYPES, createDamageSource } from '../../weapons/damage.ts'
 import { WEAPON_EVENTS } from '../../weapons/weapon-events.ts'
 import { ExplosionSystem } from './explosion-system.ts'
+import type {
+  DamageCollider,
+  ExplosionTarget,
+  ExplosiveCollider,
+} from './explosion-system.ts'
+import type { ActorHitEvent } from '../../entities/actor.ts'
+import type { DamageSource } from '../../weapons/damage.ts'
 
 function createActor({
   id = 2,
@@ -31,15 +38,30 @@ function createCollider({
   return { id, minx, maxx, miny, maxy, minz, maxz, destructible, alive }
 }
 
+interface SetupOptions {
+  enemies?: ExplosionTarget[]
+  player?: ExplosionTarget | null
+  colliders?: ExplosiveCollider[]
+  damageCollider?: DamageCollider | null
+}
+
+interface ExplosionEvent {
+  source: DamageSource
+  hits: number
+  playerHit: boolean
+}
+
 function setup({
   enemies = [],
   player = null,
   colliders = [],
   damageCollider = null,
-} = {}) {
+}: SetupOptions = {}) {
   const events = new EventBus()
-  const explosions: unknown[] = []
-  events.on(WEAPON_EVENTS.EXPLOSION, (payload) => explosions.push(payload))
+  const explosions: ExplosionEvent[] = []
+  events.on(WEAPON_EVENTS.EXPLOSION, (payload: ExplosionEvent) =>
+    explosions.push(payload),
+  )
   const system = new ExplosionSystem({
     events,
     world: { colliders },
@@ -54,6 +76,7 @@ const CENTER = Object.freeze({ x: 0, y: 0.72, z: 0 })
 
 describe('ExplosionSystem', () => {
   it('validates its options and the explosion radius', () => {
+    // @ts-expect-error invalid input on purpose
     expect(() => new ExplosionSystem({ damageCollider: 1 })).toThrow(TypeError)
 
     const { system } = setup()
@@ -70,8 +93,9 @@ describe('ExplosionSystem', () => {
 
   it('damages enemies in radius with falloff and knockback', () => {
     const { actor } = createActor({ position: { x: 1, y: 0, z: 0 } })
-    const hits: any[] = []
-    actor.events.on(ACTOR_EVENTS.HIT, (payload: any) => hits.push(payload))
+    const hits: ActorHitEvent[] = []
+    const bus = actor.events as EventBus
+    bus.on(ACTOR_EVENTS.HIT, (payload: ActorHitEvent) => hits.push(payload))
     const { system } = setup({ enemies: [actor] })
 
     const summary = system.explode({
@@ -90,7 +114,9 @@ describe('ExplosionSystem', () => {
     expect(summary.hits[0].killed).toBe(false)
     expect(actor.hp).toBeCloseTo(100 - expected)
     expect(hits).toHaveLength(1)
-    expect(hits[0].source.damageType).toBe(DAMAGE_TYPES.EXPLOSION)
+    expect((hits[0].source as DamageSource).damageType).toBe(
+      DAMAGE_TYPES.EXPLOSION,
+    )
     expect(actor.knock).toEqual({
       x: 7 * falloff,
       z: 0,
@@ -175,7 +201,7 @@ describe('ExplosionSystem', () => {
       position: { x: 1, y: 0, z: 0 },
       alive: true,
       hp: 100,
-      isAttacked: vi.fn((damage) => damage),
+      isAttacked: vi.fn((damage: number) => damage),
     }
     const { system } = setup({ player })
 
@@ -219,8 +245,8 @@ describe('ExplosionSystem', () => {
     })
 
     // falloff = clamp(1 - 1.99 / 2, 0.2, 1) = 0.2
-    expect(summary.playerHit.damage).toBeCloseTo(20)
-    expect(summary.playerHit.killed).toBe(true)
+    expect(summary.playerHit!.damage).toBeCloseTo(20)
+    expect(summary.playerHit!.killed).toBe(true)
 
     const dead = {
       position: { x: 0, y: 0, z: 0 },
@@ -317,7 +343,7 @@ describe('ExplosionSystem', () => {
     const player = {
       position: { x: 0.5, y: 0, z: 0 },
       alive: true,
-      isAttacked: vi.fn((damage) => damage),
+      isAttacked: vi.fn((damage: number) => damage),
     }
     const { system, explosions } = setup({ enemies: [actor], player })
     const source = createDamageSource({

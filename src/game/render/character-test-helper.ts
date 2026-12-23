@@ -23,7 +23,7 @@ let environmentInstalled = false
 export function ensureGlbNodeEnvironment() {
   if (environmentInstalled) return
   if (typeof globalThis.self === 'undefined') {
-    globalThis.self = globalThis
+    globalThis.self = globalThis as Window & typeof globalThis
   }
   if (typeof globalThis.createImageBitmap === 'undefined') {
     globalThis.createImageBitmap = async () => ({
@@ -50,7 +50,7 @@ function readAssetBytes(assetPath: string) {
 /**
  * Parse the real GLB registered at `assetPath` with Three.js `GLTFLoader`.
  *
- * @param {string} assetPath Resolved asset path, for example `/assets/models/character/character-base.glb`.
+ * @param assetPath Resolved asset path, for example `/assets/models/character/character-base.glb`.
  */
 export async function parseAssetGlb(assetPath: string) {
   ensureGlbNodeEnvironment()

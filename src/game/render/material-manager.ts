@@ -10,16 +10,28 @@ const TEXTURE_FILTERS = Object.freeze({
 /**
  * Darken or brighten a hex colour by a scalar factor, as the legacy
  * `shadeHex(hex, f)` helper does.
- *
- * @param {number} hex
- * @param {number} factor
- * @returns {number}
  */
 export function shadeHex(hex: number, factor: number): number {
   const color = new THREE.Color(hex)
   color.multiplyScalar(factor)
   return color.getHex()
 }
+
+export interface MaterialOptions extends Omit<
+  THREE.MeshLambertMaterialParameters,
+  'color' | 'map'
+> {
+  /** Produce a `MeshBasicMaterial` (emissive parts). */
+  basic?: boolean
+  /** Texture assigned as `map`. */
+  texture?: THREE.Texture | null
+  /** Apply pixel-art texture filtering. */
+  pixelArt?: boolean
+  /** Optional texture repeat `[x, y]`. */
+  repeat?: number[]
+}
+
+export type CachedMaterial = THREE.MeshBasicMaterial | THREE.MeshLambertMaterial
 
 /**
  * Creates and reuses Three.js materials.
@@ -31,9 +43,9 @@ export function shadeHex(hex: number, factor: number): number {
  * never disposes them.
  */
 export class MaterialManager {
-  declare disposed: any
-  declare textureIds: any
-  declare cache: any
+  declare disposed: boolean
+  declare textureIds: WeakMap<object, number>
+  declare cache: Map<string, CachedMaterial>
   declare nextTextureId: number
   constructor() {
     this.cache = new Map()
@@ -44,8 +56,6 @@ export class MaterialManager {
 
   /**
    * Number of cached materials.
-   *
-   * @returns {number}
    */
   get size(): number {
     return this.cache.size
@@ -56,15 +66,9 @@ export class MaterialManager {
    * options. `basic` produces a `MeshBasicMaterial` (used for emissive parts),
    * otherwise a `MeshLambertMaterial` like the legacy `MAT(hex, opts)`.
    *
-   * @param {number} color Hex colour.
-   * @param {object} [options]
-   * @param {boolean} [options.basic]
-   * @param {THREE.Texture} [options.texture] Texture assigned as `map`.
-   * @param {boolean} [options.pixelArt] Apply pixel-art texture filtering.
-   * @param {number[]} [options.repeat] Optional texture repeat `[x, y]`.
-   * @returns {THREE.Material}
+   * @param color Hex colour.
    */
-  getMaterial(color: number, options: { basic?: boolean; texture?: THREE.Texture; pixelArt?: boolean; repeat?: number[] } = {}): THREE.Material {
+  getMaterial(color: number, options: MaterialOptions = {}): CachedMaterial {
     this.#assertNotDisposed()
     if (!Number.isFinite(color)) {
       throw new TypeError('Material color must be a numeric hex value')
@@ -84,7 +88,10 @@ export class MaterialManager {
     if (texture && pixelArt) {
       this.configurePixelTexture(texture, { repeat })
     }
-    const params = { ...materialOptions, color }
+    const params: THREE.MeshLambertMaterialParameters = {
+      ...materialOptions,
+      color,
+    }
     if (texture) params.map = texture
 
     const material = basic
@@ -98,8 +105,7 @@ export class MaterialManager {
    * Return a cached unlit material for an emissive colour, matching the legacy
    * `EMIT(hex)` helper.
    *
-   * @param {number} color Hex colour.
-   * @returns {THREE.MeshBasicMaterial}
+   * @param color Hex colour.
    */
   getEmissive(color: number): THREE.MeshBasicMaterial {
     this.#assertNotDisposed()
@@ -108,7 +114,7 @@ export class MaterialManager {
     }
     const key = `emissive:${color}`
     const cached = this.cache.get(key)
-    if (cached) return cached
+    if (cached) return cached as THREE.MeshBasicMaterial
 
     const material = new THREE.MeshBasicMaterial({ color })
     this.cache.set(key, material)
@@ -119,13 +125,11 @@ export class MaterialManager {
    * Configure a texture for pixel art: nearest magnification, mipmapped
    * linear minification, repeated wrapping and sRGB colour space, preserving
    * the legacy ground texture settings.
-   *
-   * @param {THREE.Texture} texture
-   * @param {object} [options]
-   * @param {number[]} [options.repeat]
-   * @returns {THREE.Texture}
    */
-  configurePixelTexture(texture: THREE.Texture, { repeat }: { repeat?: number[] } = {}): THREE.Texture {
+  configurePixelTexture(
+    texture: THREE.Texture,
+    { repeat }: { repeat?: number[] } = {},
+  ): THREE.Texture {
     this.#assertNotDisposed()
     if (!texture || typeof texture !== 'object') {
       throw new TypeError('configurePixelTexture requires a texture')
@@ -156,7 +160,13 @@ export class MaterialManager {
     this.disposed = true
   }
 
-  #buildKey(color: any, basic: any, texture: any, options: { [x: string]: any }, pixelArt: any) {
+  #buildKey(
+    color: number,
+    basic: boolean,
+    texture: THREE.Texture | null,
+    options: Record<string, unknown>,
+    pixelArt: boolean,
+  ) {
     const optionKey = Object.keys(options)
       .sort()
       .map((name) => `${name}:${String(options[name])}`)
@@ -165,7 +175,7 @@ export class MaterialManager {
     return `${basic ? 'basic' : 'lambert'}|${color}|${textureKey}|${pixelArt ? 'pixel' : 'raw'}|${optionKey}`
   }
 
-  #textureKey(texture: { uuid: any }) {
+  #textureKey(texture: { uuid?: unknown }) {
     if (typeof texture.uuid === 'string') return texture.uuid
     if (!this.textureIds.has(texture)) {
       this.textureIds.set(texture, this.nextTextureId++)

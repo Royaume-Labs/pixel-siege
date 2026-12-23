@@ -5,6 +5,9 @@ import {
 import { THIRD_PERSON_CAMERA } from '../../core/constants.ts'
 import { CAMERA_DEFAULTS } from '../../render/camera-manager.ts'
 import { CAMERA_COLLISION, resolveCameraCollision } from './camera-collision.ts'
+import type { CameraCollisionResult, CameraWorld } from './camera-collision.ts'
+import type { CameraManager } from '../../render/camera-manager.ts'
+import type { Player, PlayerView } from '../../entities/player/player.ts'
 
 /**
  * Legacy camera constants (`updateCamera`). The view-dependent distances come
@@ -32,6 +35,36 @@ function lerp(from: number, to: number, t: number) {
   return from + (to - from) * t
 }
 
+/** The part of a camera the controller drives. */
+export interface ControllableCamera {
+  position: { set(x: number, y: number, z: number): unknown }
+  rotation: {
+    z: number
+    set(x: number, y: number, z: number, order?: 'YXZ'): unknown
+  }
+  lookAt(x: number, y: number, z: number): unknown
+  fov: number
+  updateProjectionMatrix?(): void
+}
+
+export interface CameraPose {
+  view: PlayerView
+  mode: 'lookAt' | 'rotation'
+  position: { x: number; y: number; z: number }
+  rotation: { x: number; y: number; z: number; order: 'YXZ' }
+  lookAt: { x: number; y: number; z: number }
+  roll: number
+  fov: number
+}
+
+export interface CameraControllerOptions {
+  player?: Player | null
+  world?: CameraWorld | null
+  camera?: ControllableCamera | null
+  cameraManager?: CameraManager | null
+  random?: () => number
+}
+
 /**
  * Camera controller: first-person and third-person camera poses.
  *
@@ -48,31 +81,30 @@ function lerp(from: number, to: number, t: number) {
  * the legacy smoothing in first person.
  */
 export class CameraController {
-  declare cameraManager: any
-  declare camera: any
-  declare player: any
-  declare shakeY: any
-  declare shakeX: any
-  declare collision: any
-  declare pose: any
-  declare disposed: any
-  declare view: any
-  declare zoomT: any
-  declare zoom: any
-  declare shake: any
-  declare world: null
-  declare appliedFov: null
+  declare cameraManager: CameraManager | null
+  declare camera: ControllableCamera | null
+  declare player: Player | null
+  declare shakeY: number
+  declare shakeX: number
+  declare collision: CameraCollisionResult
+  declare pose: CameraPose
+  declare disposed: boolean
+  declare view: PlayerView
+  declare zoomT: number
+  declare zoom: number
+  declare shake: number
+  declare world: CameraWorld | null
+  declare appliedFov: number | null
   declare random: () => number
   /**
-   * @param {object} [options]
-   * @param {import('../../entities/player/player.ts').Player|null} [options.player]
+   * @param [options.player]
    *   Default player followed by `update(dt)` when no player is passed.
-   * @param {{ rayWorld?: Function }|null} [options.world] World used for the
+   * @param [options.world] World used for the
    *   third-person camera collision ray.
-   * @param {object|null} [options.camera] Camera object to drive.
-   * @param {import('../../render/camera-manager.ts').CameraManager|null} [options.cameraManager]
+   * @param [options.camera] Camera object to drive.
+   * @param [options.cameraManager]
    *   Manager owning the camera and its view mode.
-   * @param {() => number} [options.random] Random source for the camera shake
+   * @param [options.random] Random source for the camera shake
    *   only (visual, never the gameplay RNG).
    */
   constructor({
@@ -81,7 +113,7 @@ export class CameraController {
     camera = null,
     cameraManager = null,
     random = Math.random,
-  }: { player?: import('../../entities/player/player.ts').Player | null; world?: { rayWorld?: Function } | null; camera?: object | null; cameraManager?: import('../../render/camera-manager.ts').CameraManager | null; random?: () => number } = {}) {
+  }: CameraControllerOptions = {}) {
     this.player = player
     this.world = world
     this.camera = camera
@@ -118,9 +150,8 @@ export class CameraController {
   /**
    * Attach or replace the camera object driven by this controller.
    *
-   * @param {object|null} camera
    */
-  setCamera(camera: object | null) {
+  setCamera(camera: ControllableCamera | null) {
     this.#assertNotDisposed()
     this.camera = camera
     this.appliedFov = null
@@ -129,9 +160,8 @@ export class CameraController {
   /**
    * Set the camera manager owning the camera and view mode.
    *
-   * @param {import('../../render/camera-manager.ts').CameraManager|null} cameraManager
    */
-  setCameraManager(cameraManager: import('../../render/camera-manager.ts').CameraManager | null) {
+  setCameraManager(cameraManager: CameraManager | null) {
     this.#assertNotDisposed()
     this.cameraManager = cameraManager
     this.appliedFov = null
@@ -140,9 +170,8 @@ export class CameraController {
   /**
    * Set the world used by the third-person collision ray.
    *
-   * @param {{ rayWorld?: Function }|null} world
    */
-  setWorld(world: { rayWorld?: Function } | null) {
+  setWorld(world: CameraWorld | null) {
     this.#assertNotDisposed()
     this.world = world
   }
@@ -150,9 +179,8 @@ export class CameraController {
   /**
    * Set the default player followed by `update(dt)`.
    *
-   * @param {import('../../entities/player/player.ts').Player|null} player
    */
-  setPlayer(player: import('../../entities/player/player.ts').Player | null) {
+  setPlayer(player: Player | null) {
     this.#assertNotDisposed()
     this.player = player
   }
@@ -160,7 +188,7 @@ export class CameraController {
   /**
    * Weapon zoom integration point (1 = no zoom, 2 = half FOV).
    *
-   * @param {number} zoom Positive zoom factor.
+   * @param zoom Positive zoom factor.
    */
   setZoom(zoom: number) {
     this.#assertNotDisposed()
@@ -174,7 +202,7 @@ export class CameraController {
    * Add camera shake (landing, explosion, hit…). Keeps the strongest active
    * shake, like the legacy `G.shake = Math.max(G.shake, amount)`.
    *
-   * @param {number} amount Non-negative shake intensity.
+   * @param amount Non-negative shake intensity.
    */
   addShake(amount: number) {
     this.#assertNotDisposed()
@@ -199,11 +227,10 @@ export class CameraController {
   /**
    * Compute and apply the camera pose for this frame.
    *
-   * @param {number} [dt] Clamped frame delta in seconds.
-   * @param {import('../../entities/player/player.ts').Player} [player]
-   * @returns {object|null} The applied pose, or `null` without a player.
+   * @param [dt] Clamped frame delta in seconds.
+   * @returns The applied pose, or `null` without a player.
    */
-  update(dt: number = 0, player: import('../../entities/player/player.ts').Player = this.player): object | null {
+  update(dt = 0, player: Player | null = this.player): CameraPose | null {
     if (this.disposed || !player) return null
 
     // Legacy: `G.view === 0 || P.dead` renders in first person.
@@ -214,7 +241,7 @@ export class CameraController {
     this.#syncManagerView(view)
 
     const camera = this.#resolveCamera()
-    let fov = CAMERA.fov
+    let fov: number = CAMERA.fov
     const zoomActive =
       this.zoom > 1 && view === PLAYER_VIEWS.FIRST_PERSON && player.alive
     if (zoomActive) {
@@ -349,13 +376,13 @@ export class CameraController {
     return this.camera ?? this.cameraManager?.camera ?? null
   }
 
-  #syncManagerView(view: any) {
+  #syncManagerView(view: PlayerView) {
     const manager = this.cameraManager
     if (!manager || typeof manager.setViewMode !== 'function') return
     if (manager.viewMode !== view) manager.setViewMode(view)
   }
 
-  #applyFov(fov: any) {
+  #applyFov(fov: number) {
     const manager = this.cameraManager
     if (manager && typeof manager.setFov === 'function') {
       if (this.appliedFov === fov && manager.camera?.fov === fov) return

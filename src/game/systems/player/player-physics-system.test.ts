@@ -12,8 +12,16 @@ import {
 } from '../../world/world-constants.ts'
 import { PlayerPhysicsSystem } from './player-physics-system.ts'
 import { createBox, createBoxWorld } from './player-test-world.ts'
+import type { PlayerOptions } from '../../entities/player/player.ts'
+import type { Collider } from '../../world/collision/collider.ts'
 
-function setup({ box = null, category, player = {} } = {}) {
+interface SetupOptions {
+  box?: Collider | null
+  category?: 'building' | 'prop'
+  player?: Partial<PlayerOptions>
+}
+
+function setup({ box = null, category, player = {} }: SetupOptions = {}) {
   const events = new EventBus()
   const world = createBoxWorld({ box, category })
   const instance = new Player({ id: 1, events, ...player })
@@ -29,8 +37,10 @@ describe('PlayerPhysicsSystem', () => {
   it('validates its world and event bus', () => {
     const events = new EventBus()
     expect(() => new PlayerPhysicsSystem()).toThrow(TypeError)
+    // @ts-expect-error invalid dependencies on purpose
     expect(() => new PlayerPhysicsSystem({ events })).toThrow(/collideCircle/)
     expect(
+      // @ts-expect-error invalid dependencies on purpose
       () => new PlayerPhysicsSystem({ world: { collideCircle() {} } }),
     ).toThrow(/event bus/)
   })
@@ -130,7 +140,7 @@ describe('PlayerPhysicsSystem', () => {
 
     const landing = physics.updateVertical(player, 0.016, null)
 
-    expect(landing.hard).toBe(true)
+    expect(landing!.hard).toBe(true)
     expect(landed).toHaveBeenCalledTimes(1)
     expect(landed.mock.calls[0][0].hard).toBe(true)
     expect(player.grounded).toBe(true)

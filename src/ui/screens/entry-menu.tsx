@@ -1,27 +1,33 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../components/button.tsx'
 import { Heading } from '../components/heading.tsx'
 import { MenuList } from '../components/menu-list.tsx'
 import { Panel } from '../components/panel.tsx'
-import { Screen } from '../components/screen.tsx'
+import { Screen, type KeyHint, type ScreenVeil } from '../components/screen.tsx'
 import { useEscape } from '../hooks/use-escape.ts'
+
+export interface MenuEntry {
+  label: string
+  brief?: string
+  onSelect?: () => void
+}
+
+export interface EntryMenuProps {
+  label: string
+  title: ReactNode
+  subtitle: string
+  level?: 1 | 2
+  entries: MenuEntry[]
+  onBack?: () => void
+  veil?: ScreenVeil
+  hints?: KeyHint[]
+  children?: ReactNode
+}
 
 /**
  * A screen made of large menu entries on the left and the briefing of the
  * focused one on the right. Entries without `onSelect` are still to come:
  * disabled and tagged.
- *
- * @param {{
- *   label: string,
- *   title: React.ReactNode,
- *   subtitle: string,
- *   level?: 1 | 2,
- *   entries: { label: string, brief?: string, onSelect?: () => void }[],
- *   onBack?: () => void,
- *   veil?: 'menu' | 'blur' | 'dim',
- *   hints?: { keys: string, label: string }[],
- *   children?: React.ReactNode,
- * }} props
  */
 export function EntryMenu({
   label,
@@ -33,23 +39,16 @@ export function EntryMenu({
   veil,
   hints = [],
   children,
-}: {
-    label: string
-    title: React.ReactNode
-    subtitle: string
-    level?: 1 | 2
-    entries: { label: string; brief?: string; onSelect?: () => void }[]
-    onBack?: () => void
-    veil?: 'menu' | 'blur' | 'dim'
-    hints?: { keys: string; label: string }[]
-    children?: React.ReactNode
-  }) {
+}: EntryMenuProps) {
   const [focused, setFocused] = useState(entries[0].label)
-  const columnRef = useRef(null)
+  const columnRef = useRef<HTMLDivElement>(null)
   const current = entries.find((entry) => entry.label === focused)
 
   useEffect(
-    () => columnRef.current.querySelector('button:not(:disabled)').focus(),
+    () =>
+      columnRef
+        .current!.querySelector<HTMLButtonElement>('button:not(:disabled)')!
+        .focus(),
     [],
   )
   useEscape(onBack)
@@ -79,7 +78,7 @@ export function EntryMenu({
               disabled={!entry.onSelect}
               onClick={entry.onSelect}
               onFocus={() => setFocused(entry.label)}
-              onMouseEnter={(event: { currentTarget: { focus: () => any } }) => event.currentTarget.focus()}
+              onMouseEnter={(event) => event.currentTarget.focus()}
             >
               {entry.label}
               {!entry.onSelect && (
@@ -95,8 +94,8 @@ export function EntryMenu({
         </MenuList>
       </div>
       <Panel className="menu-screen__brief">
-        <h2 className="menu-screen__brief-title">{current.label}</h2>
-        <p>{current.brief}</p>
+        <h2 className="menu-screen__brief-title">{current!.label}</h2>
+        <p>{current!.brief}</p>
       </Panel>
       {children}
     </Screen>

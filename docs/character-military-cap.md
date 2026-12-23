@@ -4,7 +4,7 @@ Source: `public/assets/models/character/sources/military-cap.bbmodel`
 Export: `public/assets/models/character/military-cap.glb`
 Textures: `public/assets/textures/character/military-cap/`
 Preview: `public/assets/models/character/previews/military-cap.png`
-Exporter: `tools/character/export-equipment-glb.mjs <source.bbmodel> <output.glb>`
+Exporter: `tools/character/export-equipment-glb.ts <source.bbmodel> <output.glb>`
 
 Catalogue entry: `docs/character-catalogue.md` section 3 (Helmets and head
 accessories), third entry. Slot: `head`, mount: `attach_head` at
@@ -86,7 +86,7 @@ military-cap (root, extras.attachPoint = attach_head)
 - Asset id `CHARACTER_MILITARY_CAP` → `models/character/military-cap.glb`
   in `src/game/render/asset-registry.js`.
 - Preview rendered from the exported `.glb` with
-  `node tools/character/render-character-previews.mjs military-cap`
+  `node tools/character/render-character-previews.ts military-cap`
   (256×256 transparent PNG).
 
 ## Slot system registration

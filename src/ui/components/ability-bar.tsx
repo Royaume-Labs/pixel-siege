@@ -1,13 +1,15 @@
+import type { HudAbility } from '../screens/hud-types.ts'
+
+export interface AbilityBarProps {
+  abilities: HudAbility[]
+}
+
 /**
  * Ability keys, highlighted when ready and dimmed while cooling down.
  *
- * @param {{
- *   abilities: { key: string, label: string, cooldown: number }[],
- * }} props `cooldown` is the remaining time in seconds, 0 when ready.
+ * `cooldown` is the remaining time in seconds, 0 when ready.
  */
-export function AbilityBar({ abilities }: {
-    abilities: { key: string; label: string; cooldown: number }[]
-  }) {
+export function AbilityBar({ abilities }: AbilityBarProps) {
   return (
     <ul className="ability-bar" aria-label="Capacités">
       {abilities.map((ability) => {

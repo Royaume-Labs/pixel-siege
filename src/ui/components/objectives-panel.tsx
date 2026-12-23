@@ -1,11 +1,14 @@
+import type { HudObjective } from '../screens/hud-types.ts'
 import { Panel } from './panel.tsx'
+
+export interface ObjectivesPanelProps {
+  tasks: HudObjective[]
+}
 
 /**
  * Checklist of the current wave's objectives.
- *
- * @param {{ tasks: { label: string, done: boolean }[] }} props
  */
-export function ObjectivesPanel({ tasks }: { tasks: { label: string; done: boolean }[] }) {
+export function ObjectivesPanel({ tasks }: ObjectivesPanelProps) {
   return (
     <Panel as="ul" className="objectives-panel" aria-label="Objectifs">
       {tasks.map((task) => (

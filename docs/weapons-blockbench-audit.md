@@ -92,8 +92,8 @@ Notes
   `sticky-bomb`, `flashbang` have one pair each; `magnum-revolver` and
   `semi-automatic-sniper-rifle` one `unpaired_side` pair each.
 - Fixing these findings changes geometry, so any fix must re-export the `.glb` and the
-  rigged `.bbmodel` (`tools/weapons/export-weapon-rigged-glb.mjs`,
-  `tools/weapons/export-weapon-rigged-bbmodel.mjs`), re-render the 256 preview and re-run
+  rigged `.bbmodel` (`tools/weapons/export-weapon-rigged-glb.ts`,
+  `tools/weapons/export-weapon-rigged-bbmodel.ts`), re-render the 256 preview and re-run
   the weapon tests.
 - Reproduction: open a free Blockbench MCP slot, load the source with
   `Codecs.project.load`, then call `check_model`. The session used for this audit was

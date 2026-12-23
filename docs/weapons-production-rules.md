@@ -116,7 +116,7 @@ direction of the tracker.
 
 ## Character-rig handling profiles
 
-`tools/weapons/weapon-rig-animations.mjs` adapts the shouldered long-gun states
+`tools/weapons/weapon-rig-animations.ts` adapts the shouldered long-gun states
 per weapon (`PROFILES`): melee and thrown weapons are held one-handed with a
 swing or throw on `fire`, grenades pull the pin with the left hand, the baseball
 bat keeps both hands stacked on the handle, and the semi-automatic shotgun

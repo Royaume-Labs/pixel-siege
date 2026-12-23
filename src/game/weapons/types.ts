@@ -144,7 +144,7 @@ export interface WorldQueries {
     dy: number,
     dz: number,
     maxT: number,
-    skipCollider: CombatCollider | null,
+    skipCollider?: CombatCollider | null,
   ): WorldHit | null
   rayEnemies(
     enemies: readonly EnemyView[],

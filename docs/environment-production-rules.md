@@ -299,7 +299,7 @@ placeholder, a half-exported model or a preview without its verified model.
 ## GitHub catalogue synchronization
 
 - The tracking issue is generated, never edited by hand.
-  `scripts/sync-environment-issue.mjs` (`npm run environment:issue`) reads
+  `scripts/sync-environment-issue.ts` (`npm run environment:issue`) reads
   `docs/environment-catalogue.md`, checks every listed asset's `.glb` export,
   `.bbmodel` source and preview PNG in
   `public/assets/models/environment/`, rewrites the catalogue checkboxes and

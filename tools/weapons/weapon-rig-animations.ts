@@ -17,6 +17,86 @@
  * jump, fall, in first person (`fp_*`) and third person (`tp_*`).
  */
 
+import type { Quat, Vec3 } from '../character/glb-common.ts'
+import type { CharacterRig, HandPose } from './character-rig-source.ts'
+
+/** Weapon-space anchor points (metres) and part node names. */
+export interface Anchors {
+  grip: Vec3
+  handguard: Vec3
+  magazine: Vec3
+  chargingHandle: Vec3
+  sightHeight: number
+  magazineNode: string
+  chargingHandleNode: string
+}
+
+export interface PartKey {
+  time: number
+  value: number[]
+}
+
+export type PartTrack = Partial<Record<'position' | 'rotation', PartKey[]>>
+
+/** Weapon part animations, keyed by state then node name. */
+export type PartClips = Record<
+  string,
+  { length?: number; tracks: Record<string, PartTrack> }
+>
+
+export interface Channel {
+  node: string
+  path: 'rotation' | 'translation'
+  times: Float32Array
+  values: Float32Array
+  relative?: boolean
+}
+
+export interface Clip {
+  name: string
+  length: number
+  loop: boolean
+  channels: Channel[]
+}
+
+type Side = 'right' | 'left'
+type Perspective = 'fp' | 'tp'
+type Basis = [Vec3, Vec3, Vec3]
+
+/** Position and Euler rotation (degrees) of a hold or an additive motion. */
+interface Motion {
+  pos: Vec3
+  rot: Vec3
+}
+
+type MotionKey = Motion & { t: number }
+
+interface StateContext {
+  partDelta: (node: string, time: number) => Vec3
+}
+
+type FingerPreset = 'handguard' | 'fist'
+
+/** Left-hand key: either free in character space or `at` a weapon point. */
+type LeftKey = { t: number; fingers: FingerPreset } & (
+  | { free: Vec3; at?: undefined }
+  | { free?: undefined; at: (ctx: StateContext) => Vec3 }
+)
+
+interface State {
+  duration: number
+  loop: boolean
+  attack?: boolean
+  absolute?: Record<Perspective, Motion>
+  delta?: Motion
+  sway?: Motion & { cycles: number }
+  warp?: (time: number, u: number) => Motion
+  left: LeftKey[]
+  trigger?: { t: number; pull: number }[]
+}
+
+type States = Record<string, State>
+
 const DEG = Math.PI / 180
 
 // ---------------------------------------------------------------------------
@@ -24,21 +104,21 @@ const DEG = Math.PI / 180
 // ---------------------------------------------------------------------------
 
 export const v3 = {
-  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
-  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
-  scale: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
-  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
-  cross: (a, b) => [
+  add: (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  sub: (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  scale: (a: Vec3, k: number): Vec3 => [a[0] * k, a[1] * k, a[2] * k],
+  dot: (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a: Vec3, b: Vec3): Vec3 => [
     a[1] * b[2] - a[2] * b[1],
     a[2] * b[0] - a[0] * b[2],
     a[0] * b[1] - a[1] * b[0],
   ],
-  length: (a) => Math.hypot(a[0], a[1], a[2]),
-  normalize: (a) => {
+  length: (a: Vec3) => Math.hypot(a[0], a[1], a[2]),
+  normalize: (a: Vec3): Vec3 => {
     const l = Math.hypot(a[0], a[1], a[2]) || 1
     return [a[0] / l, a[1] / l, a[2] / l]
   },
-  lerp: (a, b, k) => [
+  lerp: (a: Vec3, b: Vec3, k: number): Vec3 => [
     a[0] + (b[0] - a[0]) * k,
     a[1] + (b[1] - a[1]) * k,
     a[2] + (b[2] - a[2]) * k,
@@ -46,20 +126,20 @@ export const v3 = {
 }
 
 const q = {
-  identity: () => [0, 0, 0, 1],
-  mul: (a, b) => [
+  identity: (): Quat => [0, 0, 0, 1],
+  mul: (a: Quat, b: Quat): Quat => [
     a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
     a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
     a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
     a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2],
   ],
-  conjugate: (a) => [-a[0], -a[1], -a[2], a[3]],
-  normalize: (a) => {
+  conjugate: (a: Quat): Quat => [-a[0], -a[1], -a[2], a[3]],
+  normalize: (a: Quat): Quat => {
     const l = Math.hypot(a[0], a[1], a[2], a[3]) || 1
     return [a[0] / l, a[1] / l, a[2] / l, a[3] / l]
   },
   /** Rotate a vector by a quaternion. */
-  rotate: (a, v) => {
+  rotate: (a: Quat, v: Vec3): Vec3 => {
     const [x, y, z, w] = a
     const ix = w * v[0] + y * v[2] - z * v[1]
     const iy = w * v[1] + z * v[0] - x * v[2]
@@ -72,7 +152,7 @@ const q = {
     ]
   },
   /** Quaternion from Euler degrees in Blockbench order: roll (Z), yaw (Y), pitch (X). */
-  fromEulerDeg: ([rx, ry, rz]) => {
+  fromEulerDeg: ([rx, ry, rz]: Vec3): Quat => {
     const cx = Math.cos(rx * DEG * 0.5)
     const sx = Math.sin(rx * DEG * 0.5)
     const cy = Math.cos(ry * DEG * 0.5)
@@ -86,7 +166,7 @@ const q = {
       cz * cy * cx + sz * sy * sx,
     ]
   },
-  slerp: (a, b, t) => {
+  slerp: (a: Quat, b: Quat, t: number): Quat => {
     let cos = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]
     let bb = b
     if (cos < 0) {
@@ -115,12 +195,12 @@ const q = {
 }
 
 /** Quaternion taking unit vector `from` onto unit vector `to`. */
-function quatFromUnitVectors(from, to) {
+function quatFromUnitVectors(from: Vec3, to: Vec3): Quat {
   const dot = v3.dot(from, to)
   if (dot > 0.999999) return q.identity()
   if (dot < -0.999999) {
     // Pick any axis orthogonal to `from`.
-    const axis = Math.abs(from[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]
+    const axis: Vec3 = Math.abs(from[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]
     const ortho = v3.normalize(v3.cross(from, axis))
     return [ortho[0], ortho[1], ortho[2], 0]
   }
@@ -128,7 +208,7 @@ function quatFromUnitVectors(from, to) {
   return q.normalize([c[0], c[1], c[2], 1 + dot])
 }
 
-const smoothstep = (t) => t * t * (3 - 2 * t)
+const smoothstep = (t: number) => t * t * (3 - 2 * t)
 
 // ---------------------------------------------------------------------------
 // Weapon hold bases (character space, metres and Euler degrees)
@@ -143,13 +223,13 @@ const smoothstep = (t) => t * t * (3 - 2 * t)
  * towards the support hand; the left hand stays inside its reach on the
  * handguard.
  */
-const HOLDS = {
+const HOLDS: Record<Perspective, Motion> = {
   tp: { pos: [0.1, 1.355, -0.26], rot: [0, 16, 0] },
   fp: { pos: [0.085, 1.4, -0.27], rot: [0, 9, 0] },
 }
 
 /** Absolute aiming holds, aligned with the character's right eye line. */
-const ADS_HOLDS = {
+const ADS_HOLDS: Record<Perspective, Motion> = {
   tp: { pos: [0.02, 1.505, -0.24], rot: [0, 2, 0] },
   fp: { pos: [0.012, 1.54, -0.25], rot: [0, 0, 0] },
 }
@@ -160,7 +240,7 @@ const ADS_HOLDS = {
  * pectoral, muzzle down-forward (~36 degrees below the horizon) and swung
  * ~30 degrees to the support side, both hands on the weapon.
  */
-const LOW_READY_HOLDS = {
+const LOW_READY_HOLDS: Record<Perspective, Motion> = {
   tp: { pos: [0.12, 1.3, -0.26], rot: [-42, 20, -14] },
   fp: { pos: [0.12, 1.3, -0.26], rot: [-42, 20, -14] },
 }
@@ -171,13 +251,13 @@ const LOW_READY_HOLDS = {
  * the crosshair; the arms start from moved shoulders so that neither shoulder
  * nor elbow crosses the screen at the in-game 78 degree field of view.
  */
-const FP_ROT = [4, 9, -4]
-const FP_SHOULDERS = {
+const FP_ROT: Vec3 = [4, 9, -4]
+const FP_SHOULDERS: Record<Side, Vec3> = {
   right: [0.4, 1.16, -0.08],
   left: [0.0, 1.2, -0.34],
 }
 /** Aiming centres the weapon, so the shoulders come in for the arms to reach. */
-const ADS_SHOULDERS = {
+const ADS_SHOULDERS: Record<Side, Vec3> = {
   right: [0.22, 1.3, -0.14],
   left: [-0.08, 1.24, -0.38],
 }
@@ -186,7 +266,7 @@ const EYE_HEIGHT = 1.64
 const SIGHT_CLEARANCE = 0.008
 
 /** Where the right palm sits: the assault rifle grip, receiver as reference. */
-const FP_GRIP = [0.21, 1.47, -0.32]
+const FP_GRIP: Vec3 = [0.21, 1.47, -0.32]
 
 /**
  * Curl applied to the right index finger when the trigger is pulled: the
@@ -203,7 +283,7 @@ const TRIGGER_PULL_CURL = 0.25
 const RELEASE_TIME = 0.14
 
 /** Weapons handled unlike a box-fed long gun. */
-const PROFILES = {
+const PROFILES: Record<string, string> = {
   'baseball-bat': 'two-handed-melee',
   knife: 'melee',
   'fly-swatter': 'melee',
@@ -218,32 +298,32 @@ const PROFILES = {
 }
 
 /** One-handed holds: the weapon stays in the right hand, ahead of the hip. */
-const ONE_HAND_HOLD = { pos: [0.2, 1.2, -0.28], rot: [20, 8, 0] }
-const ONE_HAND_AIM = { pos: [0.15, 1.36, -0.3], rot: [28, 2, 0] }
+const ONE_HAND_HOLD: Motion = { pos: [0.2, 1.2, -0.28], rot: [20, 8, 0] }
+const ONE_HAND_AIM: Motion = { pos: [0.15, 1.36, -0.3], rot: [28, 2, 0] }
 
 /** Closer to the chest, where the left hand can reach the weapon to work it. */
-const ONE_HAND_WORK = { pos: [0.04, 1.25, -0.25], rot: [20, 25, 0] }
-const BAT_HOLD = { pos: [0.08, 1.2, -0.24], rot: [35, 20, 0] }
+const ONE_HAND_WORK: Motion = { pos: [0.04, 1.25, -0.25], rot: [20, 25, 0] }
+const BAT_HOLD: Motion = { pos: [0.08, 1.2, -0.24], rot: [35, 20, 0] }
 
 /** Character-space wrist position of the left hand at the ammunition pouch. */
-const POUCH_WRIST = [-0.2, 1.06, -0.12]
+const POUCH_WRIST: Vec3 = [-0.2, 1.06, -0.12]
 
 /** Start of each shell insertion, matching the carrier keys of the source. */
 const SHELL_TIMES = [0.5, 0.84, 1.18, 1.52]
 
 /** Character-space wrist position of the left hand when it holds nothing. */
-const FREE_LEFT_WRIST = [-0.24, 1.08, -0.16]
+const FREE_LEFT_WRIST: Vec3 = [-0.24, 1.08, -0.16]
 
-const STILL = { pos: [0, 0, 0], rot: [0, 0, 0] }
+const STILL: Motion = { pos: [0, 0, 0], rot: [0, 0, 0] }
 
 /** Attack motions added to the hold: wind up, strike, recover. */
-const SWING = [
+const SWING: MotionKey[] = [
   { t: 0, ...STILL },
   { t: 0.1, pos: [0.05, 0.14, 0.06], rot: [55, -30, -10] },
   { t: 0.22, pos: [-0.14, -0.04, -0.1], rot: [-55, 45, 25] },
   { t: 0.5, ...STILL },
 ]
-const THROW = [
+const THROW: MotionKey[] = [
   { t: 0, ...STILL },
   { t: 0.14, pos: [0.03, 0.2, 0.14], rot: [65, -10, 0] },
   { t: 0.26, pos: [-0.04, 0.08, -0.14], rot: [-45, 12, 0] },
@@ -251,8 +331,8 @@ const THROW = [
 ]
 
 /** Arm cocked for an overhand throw, and held low for a short lob. */
-const COCKED = { pos: [0.08, 0.16, 0.08], rot: [60, -15, -10] }
-const LOW_COCKED = { pos: [0.02, -0.1, 0.04], rot: [-25, 0, 0] }
+const COCKED: Motion = { pos: [0.08, 0.16, 0.08], rot: [60, -15, -10] }
+const LOW_COCKED: Motion = { pos: [0.02, -0.1, 0.04], rot: [-25, 0, 0] }
 
 /**
  * Charged throw, split so that gameplay can hold it as long as the button is
@@ -260,10 +340,10 @@ const LOW_COCKED = { pos: [0.02, -0.1, 0.04], rot: [-25, 0, 0] }
  * the item leaves the hand at `RELEASE_TIME`). `throw_*` is the long throw,
  * `lob_*` the short one.
  */
-function chargedThrowStates(anchors, hasPin) {
+function chargedThrowStates(anchors: Anchors, hasPin: boolean) {
   const hold = { fp: ONE_HAND_HOLD, tp: ONE_HAND_HOLD }
-  const free = { free: FREE_LEFT_WRIST, fingers: 'handguard' }
-  const pin = { at: () => anchors.chargingHandle, fingers: 'fist' }
+  const free = { free: FREE_LEFT_WRIST, fingers: 'handguard' as const }
+  const pin = { at: () => anchors.chargingHandle, fingers: 'fist' as const }
   const ready = [
     { t: 0, ...free },
     ...(hasPin
@@ -274,7 +354,12 @@ function chargedThrowStates(anchors, hasPin) {
       : []),
     { t: 0.4, ...free },
   ]
-  const state = (duration, keys, left, loop = false) => ({
+  const state = (
+    duration: number,
+    keys: MotionKey[],
+    left: LeftKey[],
+    loop = false,
+  ): State => ({
     duration,
     loop,
     attack: true,
@@ -283,7 +368,7 @@ function chargedThrowStates(anchors, hasPin) {
     left,
   })
   const still = [{ t: 0, ...free }]
-  const stages = (cocked, release) => [
+  const stages = (cocked: Motion, release: Motion): [State, State, State] => [
     state(
       0.6,
       [
@@ -331,12 +416,12 @@ function chargedThrowStates(anchors, hasPin) {
 }
 
 /** Time-dependent additive motion going through `keys`, eased between them. */
-function keyedWarp(keys) {
-  return (time) => {
+function keyedWarp(keys: MotionKey[]) {
+  return (time: number): Motion => {
     const index = keys.findIndex((key) => time <= key.t)
-    if (index <= 0) return index === 0 ? keys[0] : keys[keys.length - 1]
-    const from = keys[index - 1]
-    const to = keys[index]
+    if (index <= 0) return index === 0 ? keys[0]! : keys[keys.length - 1]!
+    const from = keys[index - 1]!
+    const to = keys[index]!
     const k = smoothstep((time - from.t) / (to.t - from.t))
     return {
       pos: v3.lerp(from.pos, to.pos, k),
@@ -346,18 +431,24 @@ function keyedWarp(keys) {
 }
 
 /** Adapt the shouldered long-gun state table to the weapon profile. */
-function applyProfile(states, profile, anchors, partDelta) {
+function applyProfile(
+  states: States,
+  profile: string,
+  anchors: Anchors,
+  partDelta: (state: string, node: string, time: number) => Vec3,
+) {
   if (profile === 'shell-by-shell') {
-    const port = (t) => ({
+    const port = (t: number): LeftKey => ({
       t,
       at: () =>
         v3.add(anchors.magazine, partDelta('reload', anchors.magazineNode, t)),
       fingers: 'fist',
     })
-    const { left } = states.reload
-    states.reload.left = [
+    const reload = states.reload!
+    const { left } = reload
+    reload.left = [
       ...left.filter((key) => key.t <= 0.3),
-      ...SHELL_TIMES.flatMap((t) => [
+      ...SHELL_TIMES.flatMap((t): LeftKey[] => [
         { t, free: POUCH_WRIST, fingers: 'fist' },
         port(t + 0.17),
       ]),
@@ -380,7 +471,7 @@ function applyProfile(states, profile, anchors, partDelta) {
       continue
     }
     // Where a long gun rests its support hand, this hand is simply free.
-    state.left = state.left.map((key) =>
+    state.left = state.left.map((key): LeftKey =>
       key.fingers === 'handguard'
         ? { t: key.t, free: FREE_LEFT_WRIST, fingers: 'handguard' }
         : key,
@@ -388,20 +479,21 @@ function applyProfile(states, profile, anchors, partDelta) {
   }
   const attack = thrown ? THROW : SWING
   // Two hands on the bat: a shorter travel keeps both wrists within reach.
-  states.fire.warp = keyedWarp(
+  const fire = states.fire!
+  fire.warp = keyedWarp(
     oneHanded
       ? attack
       : attack.map((key) => ({ ...key, pos: v3.scale(key.pos, 0.3) })),
   )
-  states.fire.attack = true
+  fire.attack = true
   if (thrown) {
     Object.assign(states, chargedThrowStates(anchors, profile === 'grenade'))
   }
   if (profile === 'grenade') {
     // The left hand pulls the pin before the arm winds up.
-    const free = { free: FREE_LEFT_WRIST, fingers: 'handguard' }
-    const pin = { at: () => anchors.chargingHandle, fingers: 'fist' }
-    states.fire.left = [
+    const free = { free: FREE_LEFT_WRIST, fingers: 'handguard' as const }
+    const pin = { at: () => anchors.chargingHandle, fingers: 'fist' as const }
+    fire.left = [
       { t: 0, ...free },
       { t: 0.05, ...pin },
       { t: 0.11, ...pin },
@@ -418,7 +510,7 @@ function applyProfile(states, profile, anchors, partDelta) {
  * transitions, `left` the left-hand schedule in weapon space and `trigger` the
  * right index pull schedule (0 = trigger-grip pose, 1 = pressed).
  */
-function stateTable({ anchors }) {
+function stateTable({ anchors }: { anchors: Anchors }): States {
   const handguard = anchors.handguard
   return {
     idle: {
@@ -693,7 +785,7 @@ export const WEAPON_RIG_STATES = [
  * anchor points land on them, exactly like an equipment item mounted on the
  * rig's `weapon_grip_*` bones.
  */
-const PALM_MOUNT = [0, -0.062, -0.005]
+const PALM_MOUNT: Vec3 = [0, -0.062, -0.005]
 
 /**
  * Hand (local) basis vectors expressed in weapon space.
@@ -705,7 +797,7 @@ const PALM_MOUNT = [0, -0.062, -0.005]
  * (-Y hand) wrap towards the weapon's right (+X weapon) and the knuckle line
  * (-Z hand, index) points to the muzzle (-Z weapon).
  */
-const HAND_BASIS = {
+const HAND_BASIS: Record<Side, Basis> = {
   right: [
     [1, 0, 0],
     [0, 0, 1],
@@ -718,7 +810,7 @@ const HAND_BASIS = {
   ],
 }
 
-function basisQuat(columns) {
+function basisQuat(columns: Basis) {
   const [[x0, y0, z0], [x1, y1, z1], [x2, y2, z2]] = columns
   const m00 = x0
   const m10 = y0
@@ -730,7 +822,7 @@ function basisQuat(columns) {
   const m12 = y2
   const m22 = z2
   const trace = m00 + m11 + m22
-  let qq
+  let qq: Quat
   if (trace > 0) {
     const s = Math.sqrt(trace + 1) * 2
     qq = [(m21 - m12) / s, (m02 - m20) / s, (m10 - m01) / s, 0.25 * s]
@@ -748,7 +840,7 @@ function basisQuat(columns) {
 }
 
 /** Rotate a vector expressed in hand local space into weapon space. */
-function handToWeapon(side, vec) {
+function handToWeapon(side: Side, vec: Vec3): Vec3 {
   const basis = HAND_BASIS[side]
   return [
     vec[0] * basis[0][0] + vec[1] * basis[1][0] + vec[2] * basis[2][0],
@@ -766,7 +858,7 @@ const HAND_QUAT = {
  * Wrist position in weapon space when the palm mount sits on `palmPoint`.
  * The hand origin (wrist) is `-PALM_MOUNT` away from the palm mount.
  */
-function wristInWeaponSpace(side, palmPoint) {
+function wristInWeaponSpace(side: Side, palmPoint: Vec3) {
   return v3.add(palmPoint, handToWeapon(side, v3.scale(PALM_MOUNT, -1)))
 }
 
@@ -777,8 +869,6 @@ function wristInWeaponSpace(side, palmPoint) {
 /**
  * Solve one arm so the wrist reaches `target` with the hand oriented like
  * `handQuat`, bending the elbow towards `pole`.
- *
- * @returns {{ arm_upper: number[], arm_lower: number[], hand: number[], reached: number }}
  */
 export function solveArm({
   root,
@@ -789,6 +879,15 @@ export function solveArm({
   pole,
   warnings,
   label,
+}: {
+  root: Vec3
+  elbow: Vec3
+  wrist: Vec3
+  target: Vec3
+  handQuat: Quat
+  pole: Vec3
+  warnings?: Set<string>
+  label?: string
 }) {
   const a = root
   const l1 = v3.length(v3.sub(elbow, root))
@@ -837,25 +936,29 @@ export function solveArm({
 // Clip building
 // ---------------------------------------------------------------------------
 
-function sampleTrack(track, time, fallback) {
+function sampleTrack(
+  track: PartKey[] | null | undefined,
+  time: number,
+  fallback: number[],
+) {
   if (!track || track.length === 0) return fallback
   const keys = track
-  if (time <= keys[0].time) return keys[0].value
-  if (time >= keys[keys.length - 1].time) return keys[keys.length - 1].value
+  if (time <= keys[0]!.time) return keys[0]!.value
+  if (time >= keys[keys.length - 1]!.time) return keys[keys.length - 1]!.value
   for (let i = 0; i < keys.length - 1; i += 1) {
-    const k0 = keys[i]
-    const k1 = keys[i + 1]
+    const k0 = keys[i]!
+    const k1 = keys[i + 1]!
     if (time >= k0.time && time <= k1.time) {
       const k = (time - k0.time) / (k1.time - k0.time || 1)
-      return k0.value.map((v, index) => v + (k1.value[index] - v) * k)
+      return k0.value.map((v, index) => v + (k1.value[index]! - v) * k)
     }
   }
   return fallback
 }
 
 /** Mirror a right-hand finger pose onto the left-hand bones. */
-function mirrorRightToLeft(pose) {
-  const mirrored = {}
+function mirrorRightToLeft(pose: HandPose) {
+  const mirrored: HandPose = {}
   for (const [bone, quat] of Object.entries(pose)) {
     if (!bone.endsWith('_right')) continue
     const left = `${bone.slice(0, -'_right'.length)}_left`
@@ -864,20 +967,24 @@ function mirrorRightToLeft(pose) {
   return mirrored
 }
 
-function fingerPose(source, side, poseClips) {
+function fingerPose(
+  source: string,
+  side: Side,
+  poseClips: Record<string, HandPose>,
+) {
   if (side === 'right') {
-    const pose = poseClips['pose_hand_trigger_grip_right']
-    const out = {}
+    const pose = poseClips['pose_hand_trigger_grip_right']!
+    const out: HandPose = {}
     for (const [bone, quat] of Object.entries(pose)) {
       if (bone.endsWith('_right')) out[bone] = quat
     }
     return out
   }
   if (source === 'fist') {
-    return mirrorRightToLeft(poseClips['pose_hand_fist_right'])
+    return mirrorRightToLeft(poseClips['pose_hand_fist_right']!)
   }
-  const pose = poseClips['pose_hand_handguard_grip_left']
-  const out = {}
+  const pose = poseClips['pose_hand_handguard_grip_left']!
+  const out: HandPose = {}
   for (const [bone, quat] of Object.entries(pose)) {
     if (bone.endsWith('_left')) out[bone] = quat
   }
@@ -887,12 +994,10 @@ function fingerPose(source, side, poseClips) {
 /**
  * Build every clip of a weapon asset on the character rig.
  *
- * @param {object} options
- * @param {string} options.slug weapon slug
- * @param {object} options.rig output of `loadCharacterRig`
- * @param {object} options.anchors weapon-space anchor points and node names
- * @param {object} options.partClips weapon part animations, keyed by state
- * @param {Float32Array|number[]} [options.samplesPerSecond]
+ * @param options.slug weapon slug
+ * @param options.rig output of `loadCharacterRig`
+ * @param options.anchors weapon-space anchor points and node names
+ * @param options.partClips weapon part animations, keyed by state
  */
 export function buildWeaponRigClips({
   slug,
@@ -900,22 +1005,36 @@ export function buildWeaponRigClips({
   anchors,
   partClips,
   fps = 15,
+}: {
+  slug: string
+  rig: CharacterRig
+  anchors: Anchors
+  partClips: PartClips
+  fps?: number
 }) {
   const profile = PROFILES[slug]
-  const statePartDelta = (state, nodeName, time) =>
-    sampleTrack(partClips[state]?.tracks?.[nodeName]?.position, time, [0, 0, 0])
+  const statePartDelta = (
+    state: string,
+    nodeName: string,
+    time: number,
+  ): Vec3 =>
+    sampleTrack(
+      partClips[state]?.tracks?.[nodeName]?.position,
+      time,
+      [0, 0, 0],
+    ) as Vec3
   const states = profile
     ? applyProfile(stateTable({ anchors }), profile, anchors, statePartDelta)
     : stateTable({ anchors })
-  const warnings = new Set()
-  const clips = []
+  const warnings = new Set<string>()
+  const clips: Clip[] = []
 
-  const arm = (side, root = rig.restWorld[`arm_upper_${side}`]) => {
-    const moved = v3.sub(root, rig.restWorld[`arm_upper_${side}`])
+  const arm = (side: Side, root = rig.restWorld[`arm_upper_${side}`]!) => {
+    const moved = v3.sub(root, rig.restWorld[`arm_upper_${side}`]!)
     return {
       root,
-      elbow: v3.add(rig.restWorld[`arm_lower_${side}`], moved),
-      wrist: v3.add(rig.restWorld[`hand_${side}`], moved),
+      elbow: v3.add(rig.restWorld[`arm_lower_${side}`]!, moved),
+      wrist: v3.add(rig.restWorld[`hand_${side}`]!, moved),
     }
   }
   const armsBy = {
@@ -930,38 +1049,38 @@ export function buildWeaponRigClips({
     },
   }
   // Elbows drop below the viewmodel in first person, so they stay off screen.
-  const poles = {
+  const poles: Record<Perspective, Record<Side, Vec3>> = {
     tp: { right: [0.46, 1.02, 0.24], left: [-0.42, 1.08, 0.1] },
     fp: { right: [0.6, 0.6, -0.2], left: [-0.25, 0.5, -0.45] },
   }
 
   const rightFingers = fingerPose('trigger', 'right', rig.poseClips)
-  const rightFist = {}
+  const rightFist: HandPose = {}
   for (const [bone, quat] of Object.entries(
     rig.poseClips.pose_hand_fist_right ?? {},
   )) {
     if (bone.endsWith('_right')) rightFist[bone] = quat
   }
   // Trigger pulled: only the index curls, towards the fist pose.
-  const rightIndexPressed = {}
+  const rightIndexPressed: HandPose = {}
   for (const bone of Object.keys(rightFingers)) {
     if (!bone.startsWith('f_index_') || !rightFist[bone]) continue
     rightIndexPressed[bone] = q.slerp(
-      rightFingers[bone],
+      rightFingers[bone]!,
       rightFist[bone],
       TRIGGER_PULL_CURL,
     )
   }
 
   for (const stateName of Object.keys(states)) {
-    const state = states[stateName]
+    const state = states[stateName]!
     const partClip = partClips[stateName] ?? null
     const tracks = partClip?.tracks ?? {}
     const rootTrack = tracks[`${slug}-weapon`] ?? null
-    const partDelta = (nodeName, time) =>
-      sampleTrack(tracks[nodeName]?.position, time, [0, 0, 0])
+    const partDelta = (nodeName: string, time: number): Vec3 =>
+      sampleTrack(tracks[nodeName]?.position, time, [0, 0, 0]) as Vec3
 
-    for (const perspective of ['fp', 'tp']) {
+    for (const perspective of ['fp', 'tp'] as const) {
       const aiming = perspective === 'fp' && stateName === 'ads'
       const shoulders = aiming ? ADS_SHOULDERS : FP_SHOULDERS
       const arms = armsBy[aiming ? 'ads' : perspective]
@@ -980,21 +1099,21 @@ export function buildWeaponRigClips({
         const gripOffset = q.rotate(q.fromEulerDeg(rot), anchors.grip)
         hold = { pos: v3.sub(FP_GRIP, gripOffset), rot }
       }
-      const delta = state.delta ?? { pos: [0, 0, 0], rot: [0, 0, 0] }
+      const delta: Motion = state.delta ?? { pos: [0, 0, 0], rot: [0, 0, 0] }
       const basePos = v3.add(hold.pos, delta.pos)
       const baseRot = v3.add(hold.rot, delta.rot)
       const duration = state.duration
 
-      const weaponAt = (time) => {
+      const weaponAt = (time: number) => {
         const u = duration > 0 ? time / duration : 0
-        let warp = { pos: [0, 0, 0], rot: [0, 0, 0] }
+        let warp: Motion = { pos: [0, 0, 0], rot: [0, 0, 0] }
         if (state.warp) warp = state.warp(time, u)
 
         // The viewmodel arm is already extended: an attack travels less far.
         if (profile && perspective === 'fp' && state.attack) {
           warp = { ...warp, pos: v3.scale(warp.pos, 0.3) }
         }
-        let sway = { pos: [0, 0, 0], rot: [0, 0, 0] }
+        let sway: Motion = { pos: [0, 0, 0], rot: [0, 0, 0] }
         if (state.sway) {
           const phase = Math.sin(2 * Math.PI * state.sway.cycles * u)
           sway = {
@@ -1005,8 +1124,16 @@ export function buildWeaponRigClips({
         const worldQuat = q.fromEulerDeg(
           v3.add(v3.add(baseRot, warp.rot), sway.rot),
         )
-        const rootPos = sampleTrack(rootTrack?.position, time, [0, 0, 0])
-        const rootRot = sampleTrack(rootTrack?.rotation, time, [0, 0, 0])
+        const rootPos = sampleTrack(
+          rootTrack?.position,
+          time,
+          [0, 0, 0],
+        ) as Vec3
+        const rootRot = sampleTrack(
+          rootTrack?.rotation,
+          time,
+          [0, 0, 0],
+        ) as Vec3
         const quat = q.mul(worldQuat, q.fromEulerDeg(rootRot))
         let pos = v3.add(
           v3.add(v3.add(basePos, warp.pos), sway.pos),
@@ -1015,7 +1142,7 @@ export function buildWeaponRigClips({
         // A viewmodel attack swings around the palm, not the weapon origin, so
         // that a long weapon does not drag the wrist out of reach.
         if (profile && perspective === 'fp' && state.attack) {
-          const palm = (rotation) => q.rotate(rotation, anchors.grip)
+          const palm = (rotation: Quat) => q.rotate(rotation, anchors.grip)
           const rest = q.fromEulerDeg(baseRot)
           pos = v3.add(pos, v3.sub(palm(rest), palm(quat)))
         }
@@ -1023,22 +1150,24 @@ export function buildWeaponRigClips({
       }
 
       /** Left wrist target, orientation and finger pose in character space. */
-      const leftAt = (time) => {
+      const leftAt = (time: number) => {
         const keys = state.left
         let index = 0
-        while (index < keys.length - 1 && time > keys[index + 1].t) index += 1
-        const current = keys[index]
-        const next = keys[Math.min(index + 1, keys.length - 1)]
-        const ctx = { partDelta: (node, t) => partDelta(node, t) }
+        while (index < keys.length - 1 && time > keys[index + 1]!.t) index += 1
+        const current = keys[index]!
+        const next = keys[Math.min(index + 1, keys.length - 1)]!
+        const ctx: StateContext = {
+          partDelta: (node, t) => partDelta(node, t),
+        }
         const W = weaponAt(time)
         const onWeapon = q.mul(W.quat, HAND_QUAT.left)
-        const targetOf = (key) =>
+        const targetOf = (key: LeftKey) =>
           key.free ??
           v3.add(
             W.pos,
             q.rotate(W.quat, wristInWeaponSpace('left', key.at(ctx))),
           )
-        const quatOf = (key) => (key.free ? HAND_QUAT.left : onWeapon)
+        const quatOf = (key: LeftKey) => (key.free ? HAND_QUAT.left : onWeapon)
         if (next === current || time <= current.t) {
           return {
             target: targetOf(current),
@@ -1086,8 +1215,8 @@ export function buildWeaponRigClips({
       for (const key of state.trigger ?? []) timeSet.add(key.t)
       const times = [...timeSet].sort((a, b) => a - b)
 
-      const channels = []
-      const boneTracks = {
+      const channels: Channel[] = []
+      const boneTracks: Record<string, Quat[]> = {
         arm_upper_right: [],
         arm_lower_right: [],
         hand_right: [],
@@ -1098,7 +1227,9 @@ export function buildWeaponRigClips({
       const leftFingerNames = Object.keys(
         fingerPose('handguard', 'left', rig.poseClips),
       )
-      const leftFingerValues = new Map(leftFingerNames.map((n) => [n, []]))
+      const leftFingerValues = new Map(
+        leftFingerNames.map((n): [string, Quat[]] => [n, []]),
+      )
       const leftFist = fingerPose('fist', 'left', rig.poseClips)
       const leftGuard = fingerPose('handguard', 'left', rig.poseClips)
 
@@ -1126,30 +1257,30 @@ export function buildWeaponRigClips({
           label: `${perspective}_${stateName} left`,
         })
 
-        boneTracks.arm_upper_right.push(solvedRight.arm_upper)
-        boneTracks.arm_lower_right.push(solvedRight.arm_lower)
-        boneTracks.hand_right.push(solvedRight.hand)
-        boneTracks.arm_upper_left.push(solvedLeft.arm_upper)
-        boneTracks.arm_lower_left.push(solvedLeft.arm_lower)
-        boneTracks.hand_left.push(solvedLeft.hand)
+        boneTracks.arm_upper_right!.push(solvedRight.arm_upper)
+        boneTracks.arm_lower_right!.push(solvedRight.arm_lower)
+        boneTracks.hand_right!.push(solvedRight.hand)
+        boneTracks.arm_upper_left!.push(solvedLeft.arm_upper)
+        boneTracks.arm_lower_left!.push(solvedLeft.arm_lower)
+        boneTracks.hand_left!.push(solvedLeft.hand)
 
         for (const name of leftFingerNames) {
           const pose =
             left.blend > 0
-              ? q.slerp(leftGuard[name], leftFist[name], left.blend)
-              : leftGuard[name]
-          leftFingerValues.get(name).push(pose)
+              ? q.slerp(leftGuard[name]!, leftFist[name]!, left.blend)
+              : leftGuard[name]!
+          leftFingerValues.get(name)!.push(pose)
         }
       }
 
       const timeArray = new Float32Array(times)
       if (perspective === 'fp') {
-        for (const side of ['right', 'left']) {
+        for (const side of ['right', 'left'] as const) {
           // Shoulder bones carry no rest rotation: the local translation is
           // the offset from the shoulder.
           const local = v3.sub(
             shoulders[side],
-            rig.restWorld[`shoulder_${side}`],
+            rig.restWorld[`shoulder_${side}`]!,
           )
           channels.push({
             node: `arm_upper_${side}`,
@@ -1170,14 +1301,14 @@ export function buildWeaponRigClips({
         })
       }
       const triggerKeys = state.trigger ?? null
-      const pullAt = (time) => {
+      const pullAt = (time: number) => {
         if (!triggerKeys) return 0
-        if (time <= triggerKeys[0].t) return triggerKeys[0].pull
-        const lastKey = triggerKeys[triggerKeys.length - 1]
+        if (time <= triggerKeys[0]!.t) return triggerKeys[0]!.pull
+        const lastKey = triggerKeys[triggerKeys.length - 1]!
         if (time >= lastKey.t) return lastKey.pull
         for (let i = 0; i < triggerKeys.length - 1; i += 1) {
-          const k0 = triggerKeys[i]
-          const k1 = triggerKeys[i + 1]
+          const k0 = triggerKeys[i]!
+          const k1 = triggerKeys[i + 1]!
           if (time >= k0.t && time <= k1.t) {
             const k = (time - k0.t) / (k1.t - k0.t || 1)
             return k0.pull + (k1.pull - k0.pull) * k
@@ -1229,14 +1360,14 @@ export function buildWeaponRigClips({
         for (const [channelName, path] of [
           ['rotation', 'rotation'],
           ['position', 'translation'],
-        ]) {
+        ] as const) {
           const keys = track[channelName]
           if (!keys || keys.length === 0) continue
           const localTimes = new Float32Array(keys.map((key) => key.time))
           if (path === 'rotation') {
             const values = new Float32Array(keys.length * 4)
             keys.forEach((key, index) =>
-              values.set(q.fromEulerDeg(key.value), index * 4),
+              values.set(q.fromEulerDeg(key.value as Vec3), index * 4),
             )
             channels.push({
               node: nodeName,

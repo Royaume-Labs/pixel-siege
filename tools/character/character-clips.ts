@@ -1,7 +1,7 @@
 /**
  * Character animation clips of the `character-base` rig (section 16 of
  * `docs/character-catalogue.md`), authored as control poses and solved by
- * `pose-solver.mjs`. `build-character-base.mjs` writes them into the
+ * `pose-solver.ts`. `build-character-base.ts` writes them into the
  * `.bbmodel`, where they can be reviewed and played in Blockbench.
  *
  * Conventions:
@@ -19,14 +19,81 @@ import {
   plant,
   PoseSolver,
   vary,
-} from './pose-solver.mjs'
+} from './pose-solver.ts'
+import type {
+  ControlName,
+  Controls,
+  Pose,
+  PoseKey,
+  RigBone,
+  Solved,
+  Volume,
+} from './pose-solver.ts'
+import type { Vec3 } from './glb-common.ts'
+
+export type Channel = 'rotation' | 'position'
+
+export interface Keyframe {
+  time: number
+  value: number[]
+}
+
+export interface Track {
+  bone: string
+  channel: Channel
+  keyframes: Keyframe[]
+}
+
+export interface Clip {
+  name: string
+  length: number
+  loop: boolean
+  tracks: Track[]
+}
+
+/** Controls at a given phase (loops) or time (transitions). */
+type Curve = [number, number][]
+/** Controls at a given phase or time. */
+type Sampler = (at: number) => Pose
+type ClipEntry = [name: string, length: number, sampler: Sampler]
+type LoopEntry = [name: string, length: number, sampler: Sampler, rate: number]
+
+interface ArmSwing {
+  centre: number
+  swing: number
+  out: number
+  twist: number
+  elbow: number
+  pump: number
+  curl: number[]
+}
+
+interface Gait {
+  length: number
+  speed: number
+  duty: number
+  direction?: number
+  yaw?: number
+  width?: number
+  bias?: number
+  swingLift: Curve
+  pitch: Curve
+  drop?: number
+  bob?: number
+  sway?: number
+  lean?: number
+  twist?: number
+  arms: ArmSwing
+  posture?: Pose
+  knee?: number
+}
 
 const TAU = Math.PI * 2
 const FRAME_RATE = 24
 const LOOP_FRAME_RATE = 30
 
-const wave = (phase, shift = 0) => Math.sin((phase + shift) * TAU)
-const breath = (phase) => (1 - Math.cos(phase * TAU)) / 2
+const wave = (phase: number, shift = 0) => Math.sin((phase + shift) * TAU)
+const breath = (phase: number) => (1 - Math.cos(phase * TAU)) / 2
 
 // --- Postures ------------------------------------------------------------------------
 
@@ -160,13 +227,13 @@ function gait({
   arms,
   posture = {},
   knee = 5,
-}) {
+}: Gait) {
   const stride = speed * duty * length
   const [dirX, dirZ] = [
     -Math.sin((direction * Math.PI) / 180),
     -Math.cos((direction * Math.PI) / 180),
   ]
-  const foot = (phase, sign) => {
+  const foot = (phase: number, sign: number) => {
     const p = ((phase % 1) + 1) % 1
     const onGround = p < duty
     const u = onGround ? p / duty : (p - duty) / (1 - duty)
@@ -192,7 +259,7 @@ function gait({
       knee,
     })
   }
-  return (phase) => {
+  return (phase: number) => {
     const swing = Math.cos(phase * TAU)
     // Lowest just after each landing, highest when the legs pass each other.
     const vertical = Math.cos((phase - duty * 0.42) * TAU * 2)
@@ -205,7 +272,7 @@ function gait({
       ...posture,
     }
     const counter = -yaw - swing * -twist * 2.1
-    const arm = (forward) => [
+    const arm = (forward: number) => [
       arms.centre + arms.swing * forward,
       arms.out + (forward < 0 ? 3 * -forward : 0),
       arms.twist + 10 * Math.max(0, forward),
@@ -258,7 +325,7 @@ const CROUCH_ARMS = {
 }
 
 // Pitch tables: 0..1 while the foot is on the ground, 1..2 while it swings.
-const HEEL_TO_TOE = [
+const HEEL_TO_TOE: Curve = [
   [0, 17],
   [0.16, 0],
   [0.58, 0],
@@ -268,7 +335,7 @@ const HEEL_TO_TOE = [
   [1.88, 17],
   [2, 17],
 ]
-const TOE_TO_HEEL = [
+const TOE_TO_HEEL: Curve = [
   [0, -28],
   [0.3, 0],
   [0.75, 0],
@@ -277,7 +344,7 @@ const TOE_TO_HEEL = [
   [1.75, -24],
   [2, -28],
 ]
-const FLAT_STEP = [
+const FLAT_STEP: Curve = [
   [0, -10],
   [0.2, 0],
   [0.7, 0],
@@ -286,7 +353,7 @@ const FLAT_STEP = [
   [1.8, -10],
   [2, -10],
 ]
-const RUN_STEP = [
+const RUN_STEP: Curve = [
   [0, 5],
   [0.2, 0],
   [0.5, -4],
@@ -297,21 +364,21 @@ const RUN_STEP = [
   [2, 5],
 ]
 
-const WALK_LIFT = [
+const WALK_LIFT: Curve = [
   [0, 0],
   [0.3, 0.055],
   [0.65, 0.035],
   [0.9, 0.015],
   [1, 0],
 ]
-const RUN_LIFT = [
+const RUN_LIFT: Curve = [
   [0, 0],
   [0.3, 0.33],
   [0.55, 0.3],
   [0.82, 0.12],
   [1, 0],
 ]
-const SPRINT_LIFT = [
+const SPRINT_LIFT: Curve = [
   [0, 0],
   [0.32, 0.44],
   [0.58, 0.38],
@@ -325,7 +392,7 @@ const CROUCH_POSTURE = {
   look: [2, 0, 0],
 }
 
-const walk = {
+const walk: Gait = {
   length: 1.1,
   speed: 1.4,
   duty: 0.6,
@@ -337,7 +404,7 @@ const walk = {
   bob: 0.013,
   width: 0.078,
 }
-const run = {
+const run: Gait = {
   length: 0.72,
   speed: 6.4,
   duty: 0.2,
@@ -352,7 +419,7 @@ const run = {
   width: 0.06,
   bias: 0.07,
 }
-const crouchWalk = {
+const crouchWalk: Gait = {
   length: 0.95,
   speed: 1.1,
   duty: 0.6,
@@ -366,7 +433,7 @@ const crouchWalk = {
   width: 0.115,
   knee: 10,
 }
-const walkStrafe = {
+const walkStrafe: Gait = {
   ...walk,
   length: 0.95,
   speed: 1,
@@ -375,7 +442,7 @@ const walkStrafe = {
   width: 0.105,
   arms: { ...WALK_ARMS, swing: 10, out: 9 },
 }
-const runStrafe = {
+const runStrafe: Gait = {
   ...run,
   speed: 5.4,
   lean: -12,
@@ -383,14 +450,14 @@ const runStrafe = {
   bias: 0.02,
   arms: { ...RUN_ARMS, swing: 26 },
 }
-const crouchStrafe = {
+const crouchStrafe: Gait = {
   ...crouchWalk,
   speed: 0.95,
   width: 0.13,
   arms: { ...CROUCH_ARMS, swing: 4 },
 }
 
-const GAITS = {
+const GAITS: Record<string, Gait> = {
   'anim-walk-forward': walk,
   'anim-walk-backward': {
     ...walk,
@@ -424,14 +491,17 @@ const GAITS = {
 const GAIT_POSES = Object.fromEntries(
   Object.entries(GAITS).map(([name, options]) => [name, gait(options)]),
 )
-const poseOf = (name, phase = 0) => GAIT_POSES[`anim-${name}`](phase)
+const poseOf = (name: string, phase = 0) => GAIT_POSES[`anim-${name}`]!(phase)
 
 // --- Idles -----------------------------------------------------------------------------------
 
 /** Offset a few controls of a pose. */
-function shift(pose, offsets) {
+function shift(pose: Controls, offsets: Pose): Controls {
   const out = { ...pose }
-  for (const [control, delta] of Object.entries(offsets)) {
+  for (const [control, delta] of Object.entries(offsets) as [
+    ControlName,
+    number[],
+  ][]) {
     const width = Math.max(pose[control].length, delta.length)
     out[control] = Array.from(
       { length: width },
@@ -442,8 +512,11 @@ function shift(pose, offsets) {
 }
 
 const idle =
-  (base, { sway = 0.006, chest = 1.4, arms = 1.2, glance = 3 } = {}) =>
-  (phase) => {
+  (
+    base: Controls,
+    { sway = 0.006, chest = 1.4, arms = 1.2, glance = 3 } = {},
+  ) =>
+  (phase: number) => {
     const b = breath(phase)
     const s = wave(phase)
     return shift(base, {
@@ -457,7 +530,7 @@ const idle =
     })
   }
 
-const IDLES = {
+const IDLES: Record<string, [number, Sampler]> = {
   'anim-idle-standing': [3.2, idle(STAND)],
   'anim-idle-breathing': [
     3.6,
@@ -475,12 +548,12 @@ const IDLES = {
 
 /** Elbow crawl: one arm reaches while the opposite knee is drawn up. */
 function crawl({ reverse = false, lateral = 0 }) {
-  return (phase) => {
+  return (phase: number) => {
     const p = reverse ? 1 - phase : phase
     const s = Math.cos(p * TAU)
-    const reach = (value) => (1 + value) / 2
-    const lifted = (shiftPhase) => Math.max(0, wave(p, shiftPhase))
-    const leg = (sign, drawn, lift) => {
+    const reach = (value: number) => (1 + value) / 2
+    const lifted = (shiftPhase: number) => Math.max(0, wave(p, shiftPhase))
+    const leg = (sign: number, drawn: number, lift: number) => {
       const base = sign < 0 ? PRONE.footL : PRONE.footR
       return [
         base[0] + sign * 0.06 * drawn + lateral * 0.09 * (drawn - 0.5),
@@ -492,7 +565,12 @@ function crawl({ reverse = false, lateral = 0 }) {
         0,
       ]
     }
-    const arm = (base, forward, lift, sign) => [
+    const arm = (
+      base: number[],
+      forward: number,
+      lift: number,
+      sign: number,
+    ) => [
       base[0] + (lateral ? 4 : 27) * (forward - 0.35) * 1.3 + 8 * lift,
       base[1] + lateral * sign * 15 * (forward - 0.5) + 4 * lift,
       base[2],
@@ -515,7 +593,7 @@ function crawl({ reverse = false, lateral = 0 }) {
   }
 }
 
-const CRAWLS = {
+const CRAWLS: Record<string, [number, Sampler]> = {
   'anim-crawl-forward': [1.5, crawl({})],
   'anim-crawl-backward': [1.5, crawl({ reverse: true })],
   'anim-crawl-strafe': [1.5, crawl({ lateral: 1 })],
@@ -819,12 +897,17 @@ const FIST_OUT = shift(STAND, {
 // --- Transitions ---------------------------------------------------------------------------------
 
 /** Lift a foot that changes place on the ground, each one in its own time window. */
-function withSteps(keys, length) {
-  const [first, last] = [keys[0][1], keys.at(-1)[1]]
-  const windows = { footR: [0.05, 0.6], footL: [0.4, 0.95] }
-  return (time) => {
+function withSteps(keys: PoseKey[], length: number) {
+  // Every key is a full pose: both feet are always given.
+  const [first, last] = [keys[0]![1], keys.at(-1)![1]] as [Controls, Controls]
+  const windows = {
+    footR: [0.05, 0.6],
+    footL: [0.4, 0.95],
+  } as const
+  return (time: number) => {
     const pose = interpolate(keys, time)
-    for (const [foot, [from, to]] of Object.entries(windows)) {
+    for (const foot of Object.keys(windows) as (keyof typeof windows)[]) {
+      const [from, to] = windows[foot]
       const travel = Math.hypot(
         last[foot][0] - first[foot][0],
         last[foot][2] - first[foot][2],
@@ -842,7 +925,7 @@ function withSteps(keys, length) {
 }
 
 /** Dip and rise between two upright postures, with a slight overshoot. */
-function uprightKeys(from, to, length) {
+function uprightKeys(from: Controls, to: Controls, length: number): PoseKey[] {
   const lower = to.hipsPos[1] < from.hipsPos[1]
   const settle = shift(mix(from, to, lower ? 1 : 0.94), {
     hipsPos: [0, lower ? -0.028 : 0.004, 0],
@@ -861,31 +944,37 @@ function uprightKeys(from, to, length) {
   ]
 }
 
-const toProne = (from, length) => [
+const toProne = (from: Controls, length: number): PoseKey[] => [
   [0, from],
   [length * 0.36, ALL_FOURS],
   [length * 0.7, LOW_PLANK],
   [length, PRONE],
 ]
-const fromProne = (to, length) => [
+const fromProne = (to: Controls, length: number): PoseKey[] => [
   [0, PRONE],
   [length * 0.28, LOW_PLANK],
   [length * 0.62, ALL_FOURS],
   [length, to],
 ]
 
-const upright = (name, from, to, length) => [
+const upright = (
+  name: string,
+  from: Controls,
+  to: Controls,
+  length: number,
+): ClipEntry => [name, length, withSteps(uprightKeys(from, to, length), length)]
+const keyed = (name: string, length: number, keys: PoseKey[]): ClipEntry => [
   name,
   length,
-  withSteps(uprightKeys(from, to, length), length),
-]
-const keyed = (name, length, keys) => [
-  name,
-  length,
-  (time) => interpolate(keys, time),
+  (time: number) => interpolate(keys, time),
 ]
 /** Short change of pace between an idle and a gait, or between two gaits. */
-const paceChange = (name, from, to, length) => [
+const paceChange = (
+  name: string,
+  from: Controls,
+  to: Controls,
+  length: number,
+): ClipEntry => [
   name,
   length,
   withSteps(
@@ -1073,14 +1162,24 @@ const HIP_HEIGHT = 0.95
  * A pose of a body leaning `lean` degrees forward (negative: on its back).
  * Feet are given as `[x, y, z]` of the upright body and follow the lean.
  */
-function swimPose(lean, { footL, footR, point = 45, knee = 6, ...controls }) {
+interface SwimControls extends Pose {
+  footL: number[]
+  footR: number[]
+  point?: number
+  knee?: number
+}
+
+function swimPose(
+  lean: number,
+  { footL, footR, point = 45, knee = 6, ...controls }: SwimControls,
+) {
   const cos = Math.cos((lean * Math.PI) / 180)
   const sin = Math.sin((lean * Math.PI) / 180)
   const rootPos = [0, SWIM_DEPTH - HIP_HEIGHT * cos, HIP_HEIGHT * sin]
-  const foot = ([x, y, z]) => [
-    x,
-    y * cos + z * sin + rootPos[1],
-    z * cos - y * sin + rootPos[2],
+  const foot = ([x, y, z]: number[]) => [
+    x!,
+    y! * cos + z! * sin + rootPos[1]!,
+    z! * cos - y! * sin + rootPos[2]!,
     -lean - point,
     4,
     knee,
@@ -1100,9 +1199,9 @@ function swimPose(lean, { footL, footR, point = 45, knee = 6, ...controls }) {
 }
 
 /** Front crawl: alternate strokes over a fast flutter kick. */
-function crawlStroke(phase) {
+function crawlStroke(phase: number) {
   // 180: reaching ahead; 0: along the hip; then over the back to reach again.
-  const arm = (p) => {
+  const arm = (p: number) => {
     const swing = 180 - 360 * (p % 1)
     const recovery = Math.max(0, -Math.sin((swing * Math.PI) / 180))
     return [swing, 8 + 30 * recovery, 0, 12 + 80 * recovery, 0, 0, 0]
@@ -1119,8 +1218,8 @@ function crawlStroke(phase) {
 }
 
 /** Backstroke: on the back, arms going over the head in turn. */
-function backStroke(phase) {
-  const arm = (p) => [360 * (p % 1), 14, 0, 8, 0, 0, 0]
+function backStroke(phase: number) {
+  const arm = (p: number) => [360 * (p % 1), 14, 0, 8, 0, 0, 0]
   return swimPose(-72, {
     footL: [-0.1, 0.12, 0.15 * wave(phase * 3)],
     footR: [0.1, 0.12, -0.15 * wave(phase * 3)],
@@ -1133,8 +1232,8 @@ function backStroke(phase) {
 }
 
 /** Treading water: legs circling in turn, hands sculling at chest height. */
-function treadWater(phase) {
-  const leg = (sign, p) => [
+function treadWater(phase: number) {
+  const leg = (sign: number, p: number) => [
     sign * (0.19 + 0.05 * wave(p)),
     0.3 + 0.1 * wave(p, 0.25),
     0.13 * wave(p),
@@ -1162,8 +1261,8 @@ function treadWater(phase) {
 }
 
 /** Breaststroke under the surface: glide, pull, gather, kick. */
-function divingStroke(phase) {
-  const stroke = (foot, arm) =>
+function divingStroke(phase: number) {
+  const stroke = (foot: Vec3, arm: number[]) =>
     swimPose(84, {
       footL: [-foot[0], foot[1], foot[2]],
       footR: foot,
@@ -1187,7 +1286,7 @@ function divingStroke(phase) {
 }
 
 /** Running dive from the bank into the first stroke of the crawl. */
-function diveIn(time) {
+function diveIn(time: number) {
   const flight = swimPose(48, {
     footL: [-0.09, 0.14, 0.04],
     footR: [0.09, 0.14, -0.02],
@@ -1219,35 +1318,35 @@ function diveIn(time) {
   )
 }
 
-const SWIMS = {
+const SWIMS: Record<string, [number, Sampler]> = {
   'anim-swim-idle': [1.6, treadWater],
   'anim-swim-forward': [1.4, crawlStroke],
   'anim-swim-backward': [1.8, backStroke],
   'anim-swim-underwater': [1.8, divingStroke],
 }
 
-const DIVE = ['anim-swim-enter', 0.75, diveIn]
+const DIVE: ClipEntry = ['anim-swim-enter', 0.75, diveIn]
 
-const LOOPS = [
-  ...Object.entries(SWIMS).map(([name, [length, sampler]]) => [
+const LOOPS: LoopEntry[] = [
+  ...Object.entries(SWIMS).map(([name, [length, sampler]]): LoopEntry => [
     name,
     length,
     sampler,
     LOOP_FRAME_RATE,
   ]),
-  ...Object.entries(IDLES).map(([name, [length, sampler]]) => [
+  ...Object.entries(IDLES).map(([name, [length, sampler]]): LoopEntry => [
     name,
     length,
     sampler,
     12,
   ]),
-  ...Object.entries(GAITS).map(([name, { length }]) => [
+  ...Object.entries(GAITS).map(([name, { length }]): LoopEntry => [
     name,
     length,
-    GAIT_POSES[name],
+    GAIT_POSES[name]!,
     LOOP_FRAME_RATE,
   ]),
-  ...Object.entries(CRAWLS).map(([name, [length, sampler]]) => [
+  ...Object.entries(CRAWLS).map(([name, [length, sampler]]): LoopEntry => [
     name,
     length,
     sampler,
@@ -1256,7 +1355,7 @@ const LOOPS = [
   [
     'anim-jump-airborne',
     0.8,
-    (phase) =>
+    (phase: number) =>
       shift(AIRBORNE, {
         footL: [0, 0.012 * wave(phase), 0.02 * wave(phase)],
         footR: [0, -0.012 * wave(phase), -0.02 * wave(phase)],
@@ -1268,7 +1367,7 @@ const LOOPS = [
   [
     'anim-slide-glide',
     0.5,
-    (phase) =>
+    (phase: number) =>
       shift(SLIDE, {
         hipsPos: [0, 0.006 * breath(phase * 2), 0],
         chest: [1.2 * wave(phase * 2), 0, 0.8 * wave(phase)],
@@ -1285,18 +1384,25 @@ const GROUND_HUGGING = /^anim-(idle-prone$|crawl|slide-(glide|decelerate|drop))/
 
 // --- Baking -----------------------------------------------------------------------------------------
 
-const round = (v) => Math.round(v * 1000) / 1000 + 0
-const roundPosition = (v) => Math.round(v * 1e5) / 1e5 + 0
+const round = (v: number) => Math.round(v * 1000) / 1000 + 0
+const roundPosition = (v: number) => Math.round(v * 1e5) / 1e5 + 0
 
-function bake(solver, name, length, loop, sampler, frameRate) {
+function bake(
+  solver: PoseSolver,
+  name: string,
+  length: number,
+  loop: boolean,
+  sampler: Sampler,
+  frameRate: number,
+): Clip {
   const count = Math.max(2, Math.round(length * frameRate))
-  const tracks = new Map()
+  const tracks = new Map<string, Track>()
   for (let index = 0; index <= count; index++) {
     const u = index / count
     const solved = solver.solve(sampler(loop ? u % 1 : u * length))
     const lowest = solver.lowestPoint(solved)
     if (lowest < 0 || GROUND_HUGGING.test(name)) {
-      solved.pos.root = solved.pos.root.map((v, axis) =>
+      solved.pos.root = solved.pos.root!.map((v, axis) =>
         axis === 1 ? v - lowest : v,
       )
     }
@@ -1304,11 +1410,11 @@ function bake(solver, name, length, loop, sampler, frameRate) {
     for (const [channel, values] of [
       ['rotation', solved.rot],
       ['position', solved.pos],
-    ]) {
+    ] as [Channel, Solved['rot']][]) {
       for (const [bone, value] of Object.entries(values)) {
         const id = `${bone}|${channel}`
         if (!tracks.has(id)) tracks.set(id, { bone, channel, keyframes: [] })
-        tracks.get(id).keyframes.push({
+        tracks.get(id)!.keyframes.push({
           time,
           value: value.map(channel === 'rotation' ? round : roundPosition),
         })
@@ -1319,8 +1425,8 @@ function bake(solver, name, length, loop, sampler, frameRate) {
 }
 
 /** A constant track needs a single key. */
-function simplify(track) {
-  const [first] = track.keyframes
+function simplify(track: Track): Track {
+  const first = track.keyframes[0]!
   const constant = track.keyframes.every((key) =>
     key.value.every((v, i) => v === first.value[i]),
   )
@@ -1329,11 +1435,11 @@ function simplify(track) {
 
 /**
  * Solve every clip on a rig.
- *
- * @param {Map<string, {origin: number[], parent: string|null}>} bones
- * @param {{bone: string, corners: number[][]}[]} volumes
  */
-export function buildCharacterClips(bones, volumes) {
+export function buildCharacterClips(
+  bones: ReadonlyMap<string, RigBone>,
+  volumes: Volume[],
+) {
   const solver = new PoseSolver(bones, volumes)
   return [
     ...LOOPS.map(([name, length, sampler, rate]) =>

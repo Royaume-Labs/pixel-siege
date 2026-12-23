@@ -17,8 +17,33 @@ import {
 } from '../../weapons/weapon-executor.ts'
 import { WEAPON_EVENTS } from '../../weapons/weapon-events.ts'
 import { INPUT_ACTIONS } from '../input/input-bindings.ts'
+import type { EventEmitter } from '../../core/event-bus.ts'
+import type { Player } from '../../entities/player/player.ts'
+import type { Weaponry } from '../../components/player/weaponry.ts'
+import type { CapabilityRegistry } from '../../weapons/capability-registry.ts'
+import type { WeaponRegistry } from '../../weapons/weapon-registry.ts'
+import type { WeaponRuntime } from '../../weapons/weapon-runtime.ts'
+import type { DamageSource, DamageTarget } from '../../weapons/damage.ts'
+import type {
+  BeamFx,
+  CapabilityDescriptor,
+  CombatCollider,
+  CombatContext,
+  EnemyView,
+  HitDescriptor,
+  HitTarget,
+  ParticleFx,
+  PayloadSummary,
+  TriggerInput,
+  Vec3,
+  WorldQueries,
+} from '../../weapons/types.ts'
+import type { InputSystem } from '../input/input-system.ts'
+import type { ExplosionSystem } from './explosion-system.ts'
+import type { ProjectileSystem } from './projectile-system.ts'
+import type { StatusEffectSystem, StatusHost } from './status-effect-system.ts'
 
-const EMPTY_LIST = Object.freeze([])
+const EMPTY_LIST: readonly never[] = Object.freeze([])
 
 /** Horizontal offsets of the default muzzle relative to the eye (first person). */
 const FIRST_PERSON_MUZZLE = Object.freeze({
@@ -35,6 +60,58 @@ const THIRD_PERSON_MUZZLE = Object.freeze({
 
 function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
+}
+
+/**
+ * World as used by the pipeline: ray queries plus its colliders. `World`
+ * takes `skipCollider` as optional, which `WorldQueries` does not allow.
+ */
+export interface CombatWorld extends WorldQueries {
+  colliders?: readonly CombatCollider[]
+}
+
+/** An enemy actor, or a flat stand-in carrying its own coordinates. */
+export type CombatEnemy = HitTarget &
+  Partial<Vec3> & {
+    position?: Vec3
+    radius?: number
+    height?: number
+  }
+
+export interface CombatSystemOptions {
+  player: Player
+  input: InputSystem
+  world?: CombatWorld | null
+  registry: WeaponRegistry
+  events?: EventEmitter | null
+  executor?: WeaponExecutor | null
+  explosions?: ExplosionSystem | null
+  projectiles?: ProjectileSystem | null
+  statuses?: StatusEffectSystem | null
+  /** Enemy actors of the run (legacy `ENEMIES`); empty until wired. */
+  getEnemies?: () => Iterable<CombatEnemy | null | undefined>
+  /** Gameplay RNG draw in `[0, 1)`. */
+  random?: () => number
+  /** Extension point for damageable environment objects. */
+  damageCollider?:
+    | ((
+        collider: CombatCollider,
+        damage: number,
+        point: Vec3,
+        source: unknown,
+      ) => void)
+    | null
+  /** Optional muzzle override supplied by the render layer. */
+  getMuzzle?: ((player: Player, out: Vec3) => unknown) | null
+}
+
+/** Projectile fields read when resolving an impact. */
+export interface ImpactingProjectile {
+  damage: number
+  source?: DamageSource | object | null
+  weaponId: string | null
+  damageType?: string
+  payloads: readonly CapabilityDescriptor[]
 }
 
 /**
@@ -63,64 +140,47 @@ function clamp(value: number, min: number, max: number) {
  * capability plugs in through the registry, not through this file.
  */
 export class CombatSystem {
-  declare context: null
-  declare getMuzzle: null
-  declare damageCollider: null
-  declare statuses: null
-  declare projectiles: null
-  declare explosions: null
-  declare executor: null
-  declare events: null
-  declare capabilities: null
-  declare registry: null
-  declare world: null
-  declare input: null
-  declare player: null
-  declare dynamicModifiers: any
-  declare fx: any
-  declare enemyViews: any
+  declare context: CombatContext | null
+  declare getMuzzle: CombatSystemOptions['getMuzzle']
+  declare damageCollider: CombatSystemOptions['damageCollider']
+  declare statuses: StatusEffectSystem | null
+  declare projectiles: ProjectileSystem | null
+  declare explosions: ExplosionSystem | null
+  declare executor: WeaponExecutor | null
+  declare events: EventEmitter | null
+  declare capabilities: CapabilityRegistry | null
+  declare registry: WeaponRegistry | null
+  declare world: CombatWorld | null
+  declare input: InputSystem | null
+  declare player: Player | null
+  declare dynamicModifiers: CapabilityDescriptor[]
+  declare fx: { beams: BeamFx[]; particles: ParticleFx[] }
+  declare enemyViews: EnemyView[]
   declare disposed: boolean
-  declare impactHit: { target: null; point: null; direction: null; amount: number; knockback: null; source: null; weaponId: null; damageType: "projectile" }
-  declare rayOrigin: { x: number; y: number; z: number }
-  declare muzzle: { x: number; y: number; z: number }
-  declare triggerInput: { pressed: boolean; held: boolean; dt: number }
+  declare impactHit: HitDescriptor
+  declare rayOrigin: Vec3
+  declare muzzle: Vec3
+  declare triggerInput: Required<TriggerInput>
   declare random: () => number
-  declare getEnemies: () => Iterable<object>
-  /**
-   * @param {object} options
-   * @param {import('../../entities/player/player.ts').Player} options.player
-   * @param {import('../input/input-system.ts').InputSystem} options.input
-   * @param {object|null} [options.world] World exposing `rayWorld`,
-   *   `rayEnemies` and `colliders`.
-   * @param {import('../../weapons/weapon-registry.ts').WeaponRegistry} options.registry
-   * @param {{ emit: (eventName: string, payload: unknown) => void }} [options.events]
-   * @param {import('../../weapons/weapon-executor.ts').WeaponExecutor} [options.executor]
-   * @param {import('./explosion-system.ts').ExplosionSystem|null} [options.explosions]
-   * @param {import('./projectile-system.ts').ProjectileSystem|null} [options.projectiles]
-   * @param {import('./status-effect-system.ts').StatusEffectSystem|null} [options.statuses]
-   * @param {() => Iterable<object>} [options.getEnemies] Enemy actors of the
-   *   run (legacy `ENEMIES`); empty until the enemy task wires them.
-   * @param {() => number} [options.random] Gameplay RNG draw in `[0, 1)`.
-   * @param {(collider: object, damage: number, point: object, source: unknown) => void} [options.damageCollider]
-   *   Extension point for damageable environment objects.
-   * @param {(player: object, out: { x: number, y: number, z: number }) => object} [options.getMuzzle]
-   *   Optional muzzle override supplied by the render layer.
-   */
-  constructor({
-    player,
-    input,
-    world = null,
-    registry,
-    events = null,
-    executor = null,
-    explosions = null,
-    projectiles = null,
-    statuses = null,
-    getEnemies = () => EMPTY_LIST,
-    random = Math.random,
-    damageCollider = null,
-    getMuzzle = null,
-  }: { player: import('../../entities/player/player.ts').Player; input: import('../input/input-system.ts').InputSystem; world?: object | null; registry: import('../../weapons/weapon-registry.ts').WeaponRegistry; events?: { emit: (eventName: string, payload: unknown) => void }; executor?: import('../../weapons/weapon-executor.ts').WeaponExecutor; explosions?: import('./explosion-system.ts').ExplosionSystem | null; projectiles?: import('./projectile-system.ts').ProjectileSystem | null; statuses?: import('./status-effect-system.ts').StatusEffectSystem | null; getEnemies?: () => Iterable<object>; random?: () => number; damageCollider?: (collider: object, damage: number, point: object, source: unknown) => void; getMuzzle?: (player: object, out: { x: number; y: number; z: number }) => object } = {}) {
+  declare getEnemies: NonNullable<CombatSystemOptions['getEnemies']>
+  constructor(
+    {
+      player,
+      input,
+      world = null,
+      registry,
+      events = null,
+      executor = null,
+      explosions = null,
+      projectiles = null,
+      statuses = null,
+      getEnemies = () => EMPTY_LIST,
+      random = Math.random,
+      damageCollider = null,
+      getMuzzle = null,
+      // Required fields are checked below: the empty default only serves that.
+    }: CombatSystemOptions = {} as CombatSystemOptions,
+  ) {
     if (!player) {
       throw new TypeError('CombatSystem requires a player')
     }
@@ -179,7 +239,7 @@ export class CombatSystem {
   /**
    * Advance the weapon state by one frame.
    *
-   * @param {number} dt Clamped frame delta in seconds.
+   * @param dt Clamped frame delta in seconds.
    */
   update(dt: number) {
     if (this.disposed) return
@@ -199,21 +259,21 @@ export class CombatSystem {
 
     this.#handleSelection(weaponry)
 
-    if (this.input.wasPressed?.(INPUT_ACTIONS.RELOAD)) {
+    if (this.input!.wasPressed?.(INPUT_ACTIONS.RELOAD)) {
       this.#beginReload(mods)
     }
 
     const weapon = weaponry.current
     if (weapon) {
-      const trigger = this.capabilities.require(
+      const trigger = this.capabilities!.require(
         CAPABILITY_KINDS.TRIGGER,
         weapon.definition.trigger.type,
       )
       const triggerInput = this.triggerInput
       triggerInput.pressed = Boolean(
-        this.input.wasPressed?.(INPUT_ACTIONS.FIRE),
+        this.input!.wasPressed?.(INPUT_ACTIONS.FIRE),
       )
-      triggerInput.held = Boolean(this.input.isDown?.(INPUT_ACTIONS.FIRE))
+      triggerInput.held = Boolean(this.input!.isDown?.(INPUT_ACTIONS.FIRE))
       triggerInput.dt = dt
       const requested = trigger.fire(
         weapon.triggerState,
@@ -231,15 +291,16 @@ export class CombatSystem {
   /**
    * Fill and return the enemy views of the current frame.
    *
-   * @returns {object[]} `{ actor, x, y, z, radius, height, dead }` views.
+   * @returns `{ actor, x, y, z, radius, height, dead }` views.
    */
-  collectEnemyViews(): object[] {
+  collectEnemyViews(): EnemyView[] {
     const enemies = this.getEnemies() ?? EMPTY_LIST
     const views = this.enemyViews
     let count = 0
     for (const enemy of enemies) {
       if (!enemy) continue
-      const position = enemy.position ?? enemy
+      // Without a `position`, the enemy carries the coordinates itself.
+      const position = enemy.position ?? (enemy as Vec3)
       let view = views[count]
       if (!view) {
         view = {
@@ -271,11 +332,12 @@ export class CombatSystem {
    * projectile payloads are applied at the impact point (rocket direct damage
    * then explosion, exactly like the legacy `updateRockets`).
    *
-   * @param {object} projectile Runtime record of the projectile system.
-   * @param {{ target: object|null, point: object, direction: object }} record
-   * @returns {{ applied: number, killed: boolean, any: boolean, exploded: boolean, statusApplied: boolean, knocked: boolean }}
+   * @param projectile Runtime record of the projectile system.
    */
-  handleProjectileImpact(projectile: object, record: { target: object | null; point: object; direction: object }): { applied: number; killed: boolean; any: boolean; exploded: boolean; statusApplied: boolean; knocked: boolean } {
+  handleProjectileImpact(
+    projectile: ImpactingProjectile,
+    record: { target: HitTarget | null; point: Vec3; direction: Vec3 },
+  ): PayloadSummary {
     const hit = this.impactHit
     hit.target = record.target ?? null
     hit.point = record.point
@@ -285,7 +347,7 @@ export class CombatSystem {
     hit.source = projectile.source
     hit.weaponId = projectile.weaponId
     hit.damageType = projectile.damageType ?? DAMAGE_TYPES.PROJECTILE
-    return this.executor.applyPayloads(projectile.payloads, this.context, hit)
+    return this.executor!.applyPayloads(projectile.payloads, this.context!, hit)
   }
 
   /**
@@ -324,10 +386,11 @@ export class CombatSystem {
     this.disposed = true
   }
 
-  #createContext() {
-    const context = {
-      shooter: this.player,
-      world: this.world,
+  #createContext(): CombatContext {
+    const context: CombatContext = {
+      shooter: this.player!,
+      // May be null without a world; the deliveries are only run with one.
+      world: this.world!,
       enemies: this.enemyViews,
       colliders: this.world?.colliders ?? EMPTY_LIST,
       mods: EMPTY_LIST,
@@ -339,33 +402,41 @@ export class CombatSystem {
       dynamicModifiers: this.dynamicModifiers,
       fx: this.fx,
       random: () => this.random(),
-      applyDamage: (target: { isAttacked: (damage: number, source: unknown) => number }, amount: number, meta: { source: any }) =>
-        applyDamage(target, amount, meta?.source ?? null),
-      applyPayloads: (payloads: any, hit: any) =>
-        this.executor.applyPayloads(payloads, context, hit),
-      explode: (spec: any) => this.explosions.explode(spec),
-      spawnProjectile: (spec: any) => this.projectiles.spawn(spec),
-      damageCollider: (collider: any, damage: any, point: any, source: any) => {
+      applyDamage: (target, amount, meta) =>
+        applyDamage(target as DamageTarget, amount, meta?.source ?? null),
+      applyPayloads: (payloads, hit) =>
+        this.executor!.applyPayloads(payloads, context, hit),
+      explode: (spec) => this.explosions!.explode(spec),
+      spawnProjectile: (spec) => this.projectiles!.spawn(spec),
+      damageCollider: (collider, damage, point, source) => {
         this.damageCollider?.(collider, damage, point, source)
       },
-      applyStatus: (target: any, statusId: any, config: any, application: any) =>
-        this.statuses.apply(target, statusId, config, application),
-      knockback: (target: { knock: { x: any; z: any; t: any } }, x: any, z: any, duration: any) => {
-        target.knock = { x, z, t: duration }
+      applyStatus: (target, statusId, config, application) =>
+        this.statuses!.apply(
+          target as StatusHost,
+          statusId,
+          config,
+          application,
+        ),
+      knockback: (target, x, z, duration) => {
+        const actor = target as HitTarget & {
+          knock?: { x: number; z: number; t: number }
+        }
+        actor.knock = { x, z, t: duration }
       },
     }
     return context
   }
 
-  #handleSelection(weaponry: any) {
-    const slot = this.input.consumeWeaponSlot?.()
+  #handleSelection(weaponry: Weaponry) {
+    const slot = this.input!.consumeWeaponSlot?.()
     if (slot !== null && slot !== undefined) {
       this.#select(weaponry, slot - 1)
     }
-    if (this.input.wasPressed?.(INPUT_ACTIONS.SWITCH_WEAPON)) {
+    if (this.input!.wasPressed?.(INPUT_ACTIONS.SWITCH_WEAPON)) {
       this.#cycle(weaponry, 1)
     }
-    const steps = this.input.consumeWheelSteps?.() ?? 0
+    const steps = this.input!.consumeWheelSteps?.() ?? 0
     if (steps !== 0) {
       const direction = steps > 0 ? 1 : -1
       const count = Math.abs(steps)
@@ -375,7 +446,7 @@ export class CombatSystem {
     }
   }
 
-  #select(weaponry: { select: (arg0: any, arg1: { silent: boolean }) => any; current: { id: any }; curW: any }, index: any, { silent = false } = {}) {
+  #select(weaponry: Weaponry, index: number, { silent = false } = {}) {
     const changed = weaponry.select(index, { silent })
     if (changed) {
       this.events?.emit(WEAPON_EVENTS.SWITCHED, {
@@ -388,7 +459,7 @@ export class CombatSystem {
     return changed
   }
 
-  #cycle(weaponry: { cycle: (arg0: any) => any; current: { id: any }; curW: any }, direction: any) {
+  #cycle(weaponry: Weaponry, direction: number) {
     const changed = weaponry.cycle(direction)
     if (changed) {
       this.events?.emit(WEAPON_EVENTS.SWITCHED, {
@@ -401,8 +472,8 @@ export class CombatSystem {
     return changed
   }
 
-  #beginReload(mods: any) {
-    const player = this.player
+  #beginReload(mods: readonly string[]) {
+    const player = this.player!
     const weaponry = player.weaponry
     const weapon = weaponry.current
     if (!weapon) return
@@ -422,8 +493,8 @@ export class CombatSystem {
     }
   }
 
-  #tryFire(mods: any) {
-    const player = this.player
+  #tryFire(mods: readonly string[]) {
+    const player = this.player!
     const weaponry = player.weaponry
     const weapon = weaponry.current
     if (!weapon || !player.alive) return 'blocked'
@@ -458,7 +529,7 @@ export class CombatSystem {
     this.#applyRecoil(player, definition.stats.recoil ?? 0)
 
     const context = this.#prepareShot(player, weapon, mods)
-    const result = this.executor.execute(weapon, context)
+    const result = this.executor!.execute(weapon, context)
     if (definition.delivery.type === 'melee') {
       weaponry.swingT = weaponry.swingDur
     }
@@ -486,7 +557,7 @@ export class CombatSystem {
     return 'fired'
   }
 
-  #applyRecoil(player: { recoil: number; pitch: number }, recoil: number) {
+  #applyRecoil(player: Player, recoil: number) {
     player.recoil = Math.min(
       LEGACY_COMBAT_TUNING.recoilCap,
       player.recoil + recoil * LEGACY_COMBAT_TUNING.recoilVisualFactor,
@@ -502,9 +573,9 @@ export class CombatSystem {
     )
   }
 
-  #prepareShot(player: { yaw: any; pitch: any }, weapon: { definition: any; rarity: { id: any } }, mods: string | string[]) {
+  #prepareShot(player: Player, weapon: WeaponRuntime, mods: readonly string[]) {
     const definition = weapon.definition
-    const context = this.context
+    const context = this.context!
 
     this.collectEnemyViews()
     this.#computeOrigins(player)
@@ -546,7 +617,7 @@ export class CombatSystem {
       weaponId: definition.id,
       rarity: weapon.rarity.id,
       damageType:
-        definition.delivery.damageType ??
+        (definition.delivery.damageType as string | undefined) ??
         DELIVERY_DAMAGE_TYPES[definition.delivery.type] ??
         DAMAGE_TYPES.HITSCAN,
     })
@@ -560,7 +631,7 @@ export class CombatSystem {
    * (`fpGun` base in first person, `(0.22, 1.06, -1.2)` mesh local in third
    * person); the render layer can override it with `getMuzzle`.
    */
-  #computeOrigins(player: { position: any; yaw: any; pitch: any; view: string }) {
+  #computeOrigins(player: Player) {
     const position = player.position
     const yaw = player.yaw
     const pitch = player.pitch

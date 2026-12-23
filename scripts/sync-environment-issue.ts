@@ -19,7 +19,7 @@
 // - With `--issue`, pushes the generated body to the issue with `gh issue
 //   edit` and keeps the continuation comments in sync.
 //
-// Usage: node scripts/sync-environment-issue.mjs [--check] [--issue] [--plan]
+// Usage: node scripts/sync-environment-issue.ts [--check] [--issue] [--plan]
 //   --check  do not write anything, exit 1 if a file disagrees with its state
 //   --issue  update the GitHub issue body from the generated markdown
 //   --plan   print the generated issue parts and their sizes, then exit
@@ -28,6 +28,41 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+/** Verdict on one deliverable file. */
+type FileCheck = { valid: true } | { valid: false; reason: string }
+
+interface IssueComment {
+  id: number
+  body?: string
+}
+
+interface Item {
+  mark: string
+  label: string
+  path: string
+  directory: string
+  file: string
+  slug: string
+  subcategory: string
+  useCase: string
+  /** Set from the files on disk, after parsing. */
+  done: boolean
+}
+
+interface Category {
+  code: string
+  name: string
+  directory: string | null
+  items: Item[]
+  /** Number of done items, set with `Item.done`. */
+  done: number
+}
+
+interface Problem {
+  path: string
+  issues: string[]
+}
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const CATALOGUE_PATH = join(ROOT, 'docs', 'environment-catalogue.md')
@@ -52,17 +87,17 @@ const CATEGORY_HEADING = /^## (\d+)\. (.+)$/
 const SUBCATEGORY_HEADING = /^### (.+)$/
 const SKIPPED_HEADINGS = new Set(['Progress', 'Production notes'])
 
-const missingUseCases = []
-const problems = []
+const missingUseCases: string[] = []
+const problems: Problem[] = []
 const checkMode = process.argv.includes('--check')
 const pushIssue = process.argv.includes('--issue')
 
-function fail(message) {
+function fail(message: string): never {
   console.error(`sync-environment-issue: ${message}`)
   process.exit(1)
 }
 
-function readGlb(path) {
+function readGlb(path: string): FileCheck | null {
   if (!existsSync(path)) return null
   const buffer = readFileSync(path)
   if (buffer.length < 20) {
@@ -103,7 +138,7 @@ function readGlb(path) {
   return { valid: true }
 }
 
-function readSource(path) {
+function readSource(path: string): FileCheck | null {
   if (!existsSync(path)) return null
   let parsed
   try {
@@ -120,7 +155,7 @@ function readSource(path) {
   return { valid: true }
 }
 
-function readPng(path) {
+function readPng(path: string): FileCheck | null {
   if (!existsSync(path)) return null
   const buffer = readFileSync(path)
   const signature = Buffer.from([
@@ -140,21 +175,22 @@ function readPng(path) {
   return { valid: true }
 }
 
-function parseCatalogue(text) {
+function parseCatalogue(text: string) {
   const lines = text.split('\n')
-  const categories = []
-  const seenPaths = new Set()
-  const seenLabels = new Map()
-  let current = null
+  const categories: Category[] = []
+  const seenPaths = new Set<string>()
+  const seenLabels = new Map<string, string>()
+  let current: Category | null = null
   let subcategory = ''
   for (const line of lines) {
     const categoryMatch = CATEGORY_HEADING.exec(line)
     if (categoryMatch) {
       current = {
-        code: categoryMatch[1],
-        name: categoryMatch[2].trim(),
+        code: categoryMatch[1]!,
+        name: categoryMatch[2]!.trim(),
         directory: null,
         items: [],
+        done: 0,
       }
       categories.push(current)
       subcategory = ''
@@ -162,8 +198,8 @@ function parseCatalogue(text) {
     }
     const subcategoryMatch = SUBCATEGORY_HEADING.exec(line)
     if (subcategoryMatch) {
-      if (current && !SKIPPED_HEADINGS.has(subcategoryMatch[1])) {
-        subcategory = subcategoryMatch[1].trim()
+      if (current && !SKIPPED_HEADINGS.has(subcategoryMatch[1]!)) {
+        subcategory = subcategoryMatch[1]!.trim()
       }
       continue
     }
@@ -174,7 +210,13 @@ function parseCatalogue(text) {
     }
     const item = CHECKBOX.exec(line)
     if (item && current) {
-      const [, mark, label, path, useCase] = item
+      const [, mark, label, path, useCase] = item as string[] as [
+        string,
+        string,
+        string,
+        string,
+        string?,
+      ]
       if (!useCase || !useCase.trim()) missingUseCases.push(path)
       if (!path.endsWith('.glb')) {
         fail(`${path}: catalogue entries must point to a .glb file`)
@@ -212,6 +254,7 @@ function parseCatalogue(text) {
         slug: file.slice(0, -'.glb'.length),
         subcategory,
         useCase: useCase ? useCase.trim() : '',
+        done: false,
       })
     }
   }
@@ -223,20 +266,20 @@ function parseCatalogue(text) {
   return categories
 }
 
-function sourcePath(item) {
+function sourcePath(item: Item) {
   return `${item.directory}/sources/${item.slug}.bbmodel`
 }
 
-function previewPath(item) {
+function previewPath(item: Item) {
   return `previews/${item.directory}/${item.slug}.png`
 }
 
-function statusOf(item) {
+function statusOf(item: Item) {
   const model = readGlb(join(MODELS_DIR, item.path))
   const source = readSource(join(MODELS_DIR, sourcePath(item)))
   const preview = readPng(join(MODELS_DIR, previewPath(item)))
   const exists = Boolean(model || source || preview)
-  const issues = []
+  const issues: string[] = []
   if (exists) {
     if (!model) issues.push(`missing model file ${item.path}`)
     else if (!model.valid) issues.push(`model ${item.path}: ${model.reason}`)
@@ -252,21 +295,23 @@ function statusOf(item) {
   return { done: exists && issues.length === 0, issues }
 }
 
-function pad(value, width) {
+function pad(value: string | number, width: number) {
   return String(value).padEnd(width, ' ')
 }
 
-function categoryLabel(category) {
+function categoryLabel(category: Category) {
   return `${category.code}. ${category.name}`
 }
 
-function percent(done, total) {
+function percent(done: number, total: number) {
   if (!total) return '0.0%'
   return `${((done / total) * 100).toFixed(1)}%`
 }
 
-function progressTable(categories) {
-  const rows = [['Category', 'Done', 'Total', 'Progress']]
+function progressTable(categories: Category[]) {
+  const rows: (string | number)[][] = [
+    ['Category', 'Done', 'Total', 'Progress'],
+  ]
   for (const category of categories) {
     rows.push([
       categoryLabel(category),
@@ -278,18 +323,18 @@ function progressTable(categories) {
   const widths = [0, 1, 2, 3].map((i) =>
     Math.max(...rows.map((r) => String(r[i]).length)),
   )
-  const format = (cells) =>
-    `| ${cells.map((cell, i) => pad(cell, widths[i])).join(' | ')} |`
+  const format = (cells: (string | number)[]) =>
+    `| ${cells.map((cell, i) => pad(cell, widths[i]!)).join(' | ')} |`
   return [
-    format(rows[0]),
+    format(rows[0]!),
     `| ${widths.map((w) => '-'.repeat(w)).join(' | ')} |`,
     ...rows.slice(1).map(format),
   ].join('\n')
 }
 
-function rewriteCatalogue(text, categories) {
+function rewriteCatalogue(text: string, categories: Category[]) {
   const lines = text.split('\n')
-  const items = new Map()
+  const items = new Map<string, boolean>()
   for (const category of categories) {
     for (const item of category.items) items.set(item.path, item.done)
   }
@@ -297,7 +342,7 @@ function rewriteCatalogue(text, categories) {
     const match = CHECKBOX.exec(line)
     if (!match) return line
     const [, , label, path, useCase] = match
-    const done = items.get(path)
+    const done = items.get(path!)
     if (done === undefined) return line
     return `- [${done ? 'x' : ' '}] ${label} — \`${path}\`${useCase ? ` — ${useCase}` : ''}`
   })
@@ -305,18 +350,18 @@ function rewriteCatalogue(text, categories) {
   const start = output.indexOf('## Progress')
   if (start === -1) fail('no "## Progress" section in the catalogue')
   let index = start + 1
-  while (index < output.length && output[index].trim() === '') index += 1
-  if (!output[index] || !output[index].startsWith('|')) {
+  while (index < output.length && output[index]!.trim() === '') index += 1
+  if (!output[index] || !output[index]!.startsWith('|')) {
     fail('no progress table under "## Progress"')
   }
   let end = index
-  while (end < output.length && output[end].startsWith('|')) end += 1
+  while (end < output.length && output[end]!.startsWith('|')) end += 1
   output.splice(index, end - index, ...table.split('\n'))
   return output.join('\n')
 }
 
-function buildManifest(categories) {
-  const assets = []
+function buildManifest(categories: Category[]) {
+  const assets: ({ status: string } & Record<string, string>)[] = []
   for (const category of categories) {
     for (const item of category.items) {
       assets.push({
@@ -350,7 +395,7 @@ function buildManifest(categories) {
   return `${JSON.stringify(manifest, null, 2)}\n`
 }
 
-function nextItem(categories) {
+function nextItem(categories: Category[]) {
   for (const category of categories) {
     for (const item of category.items) {
       if (!item.done) return item
@@ -359,7 +404,7 @@ function nextItem(categories) {
   return null
 }
 
-function normalize(text) {
+function normalize(text: string[]) {
   return (
     text
       .join('\n')
@@ -368,7 +413,7 @@ function normalize(text) {
   )
 }
 
-function issuePreamble(categories) {
+function issuePreamble(categories: Category[]) {
   const done = categories.reduce((sum, c) => sum + c.done, 0)
   const total = categories.reduce((sum, c) => sum + c.items.length, 0)
   const next = nextItem(categories)
@@ -376,7 +421,7 @@ function issuePreamble(categories) {
     .filter((c) => c.done === c.items.length)
     .map((c) => `${c.name} ${c.done}/${c.items.length}`)
     .join(', ')
-  const lines = []
+  const lines: string[] = []
 
   lines.push(
     '> **Active tracking list.** This body is generated by `npm run environment:issue`',
@@ -435,7 +480,7 @@ function issuePreamble(categories) {
 // body small while still reporting a useful task count; a box is ticked once
 // every entry of its subcategory is done. The per-entry checklist lives in
 // `docs/environment-catalogue.md`.
-function taskList(categories) {
+function taskList(categories: Category[]) {
   const lines = [
     '## Tasks',
     '',
@@ -447,8 +492,8 @@ function taskList(categories) {
       `### ${categoryLabel(category)} — ${category.done} / ${category.items.length}`,
       '',
     )
-    let subcategory = null
-    let group = null
+    let subcategory: string | null = null
+    let group: { name: string; items: Item[] } | null = null
     const flush = () => {
       if (!group) return
       const done = group.items.filter((item) => item.done).length
@@ -464,7 +509,7 @@ function taskList(categories) {
         subcategory = item.subcategory
         group = { name: subcategory || 'General', items: [] }
       }
-      group.items.push(item)
+      group!.items.push(item)
     }
     flush()
     lines.push('')
@@ -472,13 +517,13 @@ function taskList(categories) {
   return lines
 }
 
-function categoryBlock(category) {
+function categoryBlock(category: Category) {
   const lines = [
     `## ${category.code}. ${category.name} — ${category.done} / ${category.items.length}` +
       ` · \`public/assets/models/environment/${category.directory}/\``,
     '',
   ]
-  let subcategory = null
+  let subcategory: string | null = null
   let tableOpen = false
   for (const item of category.items) {
     if (item.subcategory !== subcategory) {
@@ -502,15 +547,15 @@ function categoryBlock(category) {
   return normalize(lines)
 }
 
-function partMarker(part) {
+function partMarker(part: number) {
   return `<!-- environment-catalogue-part:${part} -->`
 }
 
 // Splits the generated catalogue into the issue body plus continuation
 // comments when the whole document would not fit in one GitHub body.
-function issueParts(categories) {
+function issueParts(categories: Category[]) {
   const limit = BODY_LIMIT - 40
-  const parts = []
+  const parts: string[] = []
   let current = issuePreamble(categories)
   for (const category of categories) {
     const block = categoryBlock(category)
@@ -564,7 +609,7 @@ const manifestOriginal = existsSync(MANIFEST_PATH)
   ? readFileSync(MANIFEST_PATH, 'utf8')
   : null
 const parts = issueParts(categories)
-const body = parts[0]
+const body = parts[0]!
 for (const [index, part] of parts.entries()) {
   if (part.length > BODY_LIMIT) {
     fail(
@@ -606,11 +651,11 @@ if (updated !== original || manifest !== manifestOriginal) {
 }
 writeFileSync(BODY_PATH, body)
 
-function gh(args) {
+function gh(args: string[]) {
   return execFileSync('gh', args, { cwd: ROOT, encoding: 'utf8' })
 }
 
-function pushParts(parts) {
+function pushParts(parts: string[]) {
   try {
     gh([
       'issue',
@@ -622,7 +667,8 @@ function pushParts(parts) {
       BODY_PATH,
     ])
     if (parts.length === 1) return 1
-    const pages = JSON.parse(
+    // `--slurp` yields one array of comments per page.
+    const pages: IssueComment[][] = JSON.parse(
       gh([
         'api',
         `repos/${REPO}/issues/${ISSUE_NUMBER}/comments?per_page=100`,
@@ -630,7 +676,7 @@ function pushParts(parts) {
         '--slurp',
       ]) || '[]',
     )
-    const existing = new Map()
+    const existing = new Map<number, number>()
     for (const comment of pages.flat()) {
       const match = /<!-- environment-catalogue-part:(\d+) -->/.exec(
         comment.body ?? '',
@@ -673,7 +719,7 @@ function pushParts(parts) {
     return parts.length
   } catch (error) {
     fail(
-      `gh issue edit failed (${error.status ?? 'unknown'}); body kept at ${BODY_PATH}`,
+      `gh issue edit failed (${(error as { status?: number }).status ?? 'unknown'}); body kept at ${BODY_PATH}`,
     )
   }
 }

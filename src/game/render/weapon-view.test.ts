@@ -6,10 +6,9 @@ import { Player } from '../entities/player/player.ts'
 import { CHARACTER_FPS_BACKWARD_OFFSET } from './character-view.ts'
 import { createCharacterModelFactory } from './character-test-helper.ts'
 import { PlayerWeaponView } from './weapon-view.ts'
-import { ModelLoader } from './model-loader.ts'
 
 describe('PlayerWeaponView', () => {
-  let pipeline: { assetManager: any; modelFactory: any; modelLoader?: ModelLoader }
+  let pipeline: Awaited<ReturnType<typeof createCharacterModelFactory>>
   const views: PlayerWeaponView[] = []
 
   beforeAll(async () => {
@@ -17,7 +16,7 @@ describe('PlayerWeaponView', () => {
   })
 
   afterEach(() => {
-    while (views.length > 0) views.pop().dispose()
+    while (views.length > 0) views.pop()!.dispose()
   })
 
   afterAll(() => {
@@ -41,6 +40,7 @@ describe('PlayerWeaponView', () => {
 
   it('requires a model factory', () => {
     expect(() => new PlayerWeaponView()).toThrow(TypeError)
+    // @ts-expect-error: deliberately invalid factory
     expect(() => new PlayerWeaponView({ modelFactory: {} })).toThrow(TypeError)
   })
 
@@ -53,12 +53,12 @@ describe('PlayerWeaponView', () => {
     await pending
     expect(view.loaded).toBe(true)
     expect(view.group.children).toHaveLength(2)
-    expect(view.firstPerson.firstPerson).toBe(true)
-    expect(view.thirdPerson.firstPerson).toBe(false)
-    expect(view.firstPerson.clips.size).toBe(24)
-    expect(view.thirdPerson.clips.size).toBe(24)
-    expect(view.firstPerson.clips.has('fp_idle')).toBe(true)
-    expect(view.thirdPerson.clips.has('tp_idle')).toBe(true)
+    expect(view.firstPerson!.firstPerson).toBe(true)
+    expect(view.thirdPerson!.firstPerson).toBe(false)
+    expect(view.firstPerson!.clips.size).toBe(24)
+    expect(view.thirdPerson!.clips.size).toBe(24)
+    expect(view.firstPerson!.clips.has('fp_idle')).toBe(true)
+    expect(view.thirdPerson!.clips.has('tp_idle')).toBe(true)
   })
 
   it('only shows the representation of the active view and anchors it', async () => {
@@ -73,23 +73,23 @@ describe('PlayerWeaponView', () => {
     camera.rotation.set(0.7, player.yaw, 0, 'YXZ')
 
     view.update(0.016, player, {}, camera)
-    expect(view.firstPerson.root.visible).toBe(true)
-    expect(view.thirdPerson.root.visible).toBe(false)
+    expect(view.firstPerson!.root.visible).toBe(true)
+    expect(view.thirdPerson!.root.visible).toBe(false)
     // The arms keep their place in camera space, looking up included.
     view.group.updateMatrixWorld(true)
     expect(view.anchor.quaternion.angleTo(camera.quaternion)).toBeCloseTo(0, 6)
-    expect(view.firstPerson.root.position.toArray()).toEqual([
+    expect(view.firstPerson!.root.position.toArray()).toEqual([
       0,
       -1.64,
       CHARACTER_FPS_BACKWARD_OFFSET,
     ])
-    expect(view.thirdPerson.root.position.x).toBeCloseTo(player.position.x, 6)
-    expect(view.thirdPerson.root.rotation.y).toBeCloseTo(player.yaw, 6)
+    expect(view.thirdPerson!.root.position.x).toBeCloseTo(player.position.x, 6)
+    expect(view.thirdPerson!.root.rotation.y).toBeCloseTo(player.yaw, 6)
 
     player.setViewMode(PLAYER_VIEWS.THIRD_PERSON)
     view.update(0.016, player)
-    expect(view.firstPerson.root.visible).toBe(false)
-    expect(view.thirdPerson.root.visible).toBe(true)
+    expect(view.firstPerson!.root.visible).toBe(false)
+    expect(view.thirdPerson!.root.visible).toBe(true)
   })
 
   it('drives both representations from the resolved player state', async () => {
@@ -99,14 +99,14 @@ describe('PlayerWeaponView', () => {
 
     view.update(0.016, player)
     expect(view.state).toBe('idle')
-    expect(view.firstPerson.isPlayingClip('fp_idle')).toBe(true)
-    expect(view.thirdPerson.isPlayingClip('tp_idle')).toBe(true)
+    expect(view.firstPerson!.isPlayingClip('fp_idle')).toBe(true)
+    expect(view.thirdPerson!.isPlayingClip('tp_idle')).toBe(true)
 
     player.moving = true
     view.update(0.016, player)
     expect(view.state).toBe('run')
-    expect(view.firstPerson.isPlayingClip('fp_run')).toBe(true)
-    expect(view.thirdPerson.isPlayingClip('tp_run')).toBe(true)
+    expect(view.firstPerson!.isPlayingClip('fp_run')).toBe(true)
+    expect(view.thirdPerson!.isPlayingClip('tp_run')).toBe(true)
 
     view.update(0.016, player, { sprinting: true })
     expect(view.state).toBe('sprint')
@@ -135,12 +135,12 @@ describe('PlayerWeaponView', () => {
     view.update(0.016, player)
 
     view.playAction('reload')
-    expect(view.firstPerson.isPlayingClip('fp_reload')).toBe(true)
-    expect(view.thirdPerson.isPlayingClip('tp_reload')).toBe(true)
+    expect(view.firstPerson!.isPlayingClip('fp_reload')).toBe(true)
+    expect(view.thirdPerson!.isPlayingClip('tp_reload')).toBe(true)
 
     view.playAction('unequip')
-    expect(view.firstPerson.isPlayingClip('fp_unequip')).toBe(true)
-    expect(view.thirdPerson.isPlayingClip('tp_unequip')).toBe(true)
+    expect(view.firstPerson!.isPlayingClip('fp_unequip')).toBe(true)
+    expect(view.thirdPerson!.isPlayingClip('tp_unequip')).toBe(true)
   })
 
   it('ignores updates and actions until loaded', () => {
@@ -162,8 +162,8 @@ describe('PlayerWeaponView', () => {
   it('dispose() releases both instances, detaches the group and locks the view', async () => {
     const view = createView()
     await view.load()
-    const fpsInstance = view.firstPerson.instance
-    const tpsInstance = view.thirdPerson.instance
+    const fpsInstance = view.firstPerson!.instance
+    const tpsInstance = view.thirdPerson!.instance
     const parent = new THREE.Group()
     parent.add(view.group)
 

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
+import type {
+  BbModel,
+  BbOutlinerNode,
+  Glb,
+  GlbJson,
+} from './weapon-test-types.ts'
 
 const WEAPONS = [
   {
@@ -324,15 +330,17 @@ const WEAPONS = [
   },
 ]
 
-function readGlb(path: string) {
+function readGlb(path: string): Glb {
   const buffer = readFileSync(path)
   const jsonLength = buffer.readUInt32LE(12)
-  const json = JSON.parse(buffer.subarray(20, 20 + jsonLength).toString('utf8'))
+  const json: GlbJson = JSON.parse(
+    buffer.subarray(20, 20 + jsonLength).toString('utf8'),
+  )
   const bin = buffer.subarray(20 + jsonLength + 8)
   return { json, bin }
 }
 
-function readFloats({ json, bin }: any, index: string | number) {
+function readFloats({ json, bin }: Glb, index: number) {
   const accessor = json.accessors[index]
   const view = json.bufferViews[accessor.bufferView]
   const start = view.byteOffset ?? 0
@@ -342,16 +350,21 @@ function readFloats({ json, bin }: any, index: string | number) {
   )
 }
 
-function channelOutput(glb: { json: any; bin?: any }, clipName: string, nodeName: string, path: string) {
-  const nodeIndex = glb.json.nodes.findIndex((n: { name: any }) => n.name === nodeName)
+function channelOutput(
+  glb: Glb,
+  clipName: string,
+  nodeName: string,
+  path: string,
+) {
+  const nodeIndex = glb.json.nodes.findIndex((n) => n.name === nodeName)
   expect(nodeIndex).toBeGreaterThanOrEqual(0)
-  const clip = glb.json.animations.find((a: { name: any }) => a.name === clipName)
-  const channel = clip.channels.find(
-    (candidate: { target: { node: any; path: any } }) =>
+  const clip = glb.json.animations.find((a) => a.name === clipName)
+  const channel = clip!.channels.find(
+    (candidate) =>
       candidate.target.node === nodeIndex && candidate.target.path === path,
   )
   expect(channel).toBeDefined()
-  const sampler = clip.samplers[channel.sampler]
+  const sampler = clip!.samplers[channel!.sampler]
   return {
     times: readFloats(glb, sampler.input),
     values: readFloats(glb, sampler.output),
@@ -359,27 +372,29 @@ function channelOutput(glb: { json: any; bin?: any }, clipName: string, nodeName
 }
 
 describe.each(WEAPONS)('ejected casing: $slug', (weapon) => {
-  const source = JSON.parse(
+  const source: BbModel = JSON.parse(
     readFileSync(
       `public/assets/models/weapons/sources/${weapon.slug}.bbmodel`,
       'utf8',
     ),
   )
-  const groups = new Map(source.groups.map((group: { name: any }) => [group.name, group]))
-  const cubes = new Map(source.elements.map((cube: { name: any }) => [cube.name, cube]))
-  const casing = cubes.get('casing_shell')
-  const group = groups.get('ejected_casing')
-  const receiver = cubes.get(weapon.receiver)
+  const groups = new Map(
+    source.groups.map((group) => [group.name, group] as const),
+  )
+  const cubes = new Map(source.elements.map((cube) => [cube.name, cube]))
+  const casing = cubes.get('casing_shell')!
+  const group = groups.get('ejected_casing')!
+  const receiver = cubes.get(weapon.receiver)!
 
   it('adds an ejected_casing group whose casing is hidden inside the receiver', () => {
     expect(group).toBeDefined()
     expect(casing).toBeDefined()
     expect(group.children).toContain(casing.uuid)
     const entry = source.outliner[0].children.find(
-      (child: { name: string }) => child.name === 'ejected_casing',
+      (child) => typeof child === 'object' && child.name === 'ejected_casing',
     )
     expect(entry).toBeDefined()
-    expect(entry.children).toEqual(group.children)
+    expect((entry as BbOutlinerNode).children).toEqual(group.children)
     for (let axis = 0; axis < 3; axis += 1) {
       const min = Math.min(receiver.from[axis], receiver.to[axis])
       const max = Math.max(receiver.from[axis], receiver.to[axis])
@@ -400,14 +415,14 @@ describe.each(WEAPONS)('ejected casing: $slug', (weapon) => {
     const wall = Math.max(receiver.from[0], receiver.to[0])
     const half = (casing.to[0] - casing.from[0]) / 2
     for (const clipName of weapon.sourceClips) {
-      const clip = source.animations.find((a: { name: string }) => a.name === clipName)
-      const animator = clip.animators[group.uuid]
+      const clip = source.animations.find((a) => a.name === clipName)
+      const animator = clip!.animators[group.uuid]
       expect(animator).toBeDefined()
       const position = animator.keyframes
-        .filter((k: { channel: string }) => k.channel === 'position')
-        .sort((a: { time: number }, b: { time: number }) => a.time - b.time)
+        .filter((k) => k.channel === 'position')
+        .sort((a, b) => a.time - b.time)
       const rotation = animator.keyframes.filter(
-        (k: { channel: string }) => k.channel === 'rotation',
+        (k) => k.channel === 'rotation',
       )
       expect(position.length).toBeGreaterThan(4)
       expect(rotation.length).toBe(position.length)
@@ -415,11 +430,11 @@ describe.each(WEAPONS)('ejected casing: $slug', (weapon) => {
       expect(Number(position[0].data_points[0].x)).toBe(0)
       expect(Number(position[0].data_points[0].y)).toBe(0)
       expect(Number(position[0].data_points[0].z)).toBe(0)
-      const leaving = position.find((k: { data_points: { x: any }[] }) => Number(k.data_points[0].x) > 0.01)
+      const leaving = position.find((k) => Number(k.data_points[0].x) > 0.01)
       expect(
-        group.origin[0] + Number(leaving.data_points[0].x) - half,
+        group.origin[0] + Number(leaving!.data_points[0].x) - half,
       ).toBeGreaterThan(wall)
-      expect(leaving.time).toBeLessThanOrEqual(0.1)
+      expect(leaving!.time).toBeLessThanOrEqual(0.1)
       const last = position[position.length - 1]
       expect(last.time).toBeCloseTo(0.5, 5)
       expect(Number(last.data_points[0].x)).toBeGreaterThan(8)
@@ -430,11 +445,11 @@ describe.each(WEAPONS)('ejected casing: $slug', (weapon) => {
   it('ships the casing node and its tracks in the exported glb', () => {
     const glb = readGlb(weapon.glb)
     const nodeName = `${weapon.slug}_ejected_casing`
-    const node = glb.json.nodes.find((entry: { name: string }) => entry.name === nodeName)
+    const node = glb.json.nodes.find((entry) => entry.name === nodeName)
     expect(node).toBeDefined()
-    expect(node.mesh).toBeDefined()
+    expect(node!.mesh).toBeDefined()
     const center = group.origin.map((value: number) => value * weapon.scale)
-    node.translation.forEach((value: any, axis: string | number) =>
+    node!.translation!.forEach((value, axis) =>
       expect(value).toBeCloseTo(center[axis], 4),
     )
     for (const clipName of weapon.glbClips) {

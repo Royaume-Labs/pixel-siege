@@ -46,8 +46,11 @@ function createLoopHarness() {
 
 describe('GameLoop', () => {
   it('rejects a game without update() and render()', () => {
+    // @ts-expect-error deliberately invalid
     expect(() => new GameLoop()).toThrow(TypeError)
+    // @ts-expect-error deliberately invalid
     expect(() => new GameLoop({ update: vi.fn() })).toThrow(TypeError)
+    // @ts-expect-error deliberately invalid
     expect(() => new GameLoop({ render: vi.fn() })).toThrow(TypeError)
   })
 

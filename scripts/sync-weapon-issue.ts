@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Presents the weapon production tracking as a dashboard with previews, the
-// same way `scripts/sync-environment-issue.mjs` does for environment models.
+// same way `scripts/sync-environment-issue.ts` does for environment models.
 //
 // - Reads the canonical checklist `docs/weapons-catalogue.md`.
 // - Checks the deliverables of every weapon in
@@ -23,7 +23,7 @@
 // verified deliverables exist; it is In progress as soon as one deliverable,
 // one ticked item or an open pull request exists; it is To do otherwise.
 //
-// Usage: node scripts/sync-weapon-issue.mjs [--check] [--issue] [--plan]
+// Usage: node scripts/sync-weapon-issue.ts [--check] [--issue] [--plan]
 //   --check  do not write anything, exit 1 if a file disagrees with its state
 //   --issue  update the GitHub issue body from the generated markdown
 //   --plan   print the generated issue parts and their sizes, then exit
@@ -32,6 +32,55 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+/** Verdict on one deliverable file. */
+type FileCheck = { valid: true } | { valid: false; reason: string }
+
+interface IssueComment {
+  id: number
+  body?: string
+}
+
+interface ChecklistItem {
+  mark: string
+  text: string
+}
+
+interface Weapon {
+  mark: string
+  number: number
+  label: string
+  slug: string
+  role: string
+  pr: string
+  /** The `Status:` line, then the computed state once analysed. */
+  status: string | null
+  items: ChecklistItem[]
+  // Computed from the files and the checklist, after parsing.
+  statusLine: string | null
+  complete: boolean
+  itemsDone: number
+  itemsTotal: number
+  hasPreview: boolean
+}
+
+interface Section {
+  kind: 'section'
+  code: string
+  name: string
+  weapons: Weapon[]
+  complete: number
+  itemsDone: number
+  itemsTotal: number
+}
+
+interface TextBlock<Kind extends string> {
+  kind: Kind
+  lines: string[]
+}
+
+type Block =
+  Section | TextBlock<'header'> | TextBlock<'static'> | TextBlock<'progress'>
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const CATALOGUE_PATH = join(ROOT, 'docs', 'weapons-catalogue.md')
@@ -57,17 +106,17 @@ const SECTION_HEADING = /^## ([A-Z])\. (.+)$/
 const PROGRESS_HEADING = '## Progress'
 const PART_MARKER = /<!-- weapons-catalogue-part:(\d+) -->/
 
-const problems = []
-const warnings = []
+const problems: string[] = []
+const warnings: string[] = []
 const checkMode = process.argv.includes('--check')
 const pushIssue = process.argv.includes('--issue')
 
-function fail(message) {
+function fail(message: string): never {
   console.error(`sync-weapon-issue: ${message}`)
   process.exit(1)
 }
 
-function readGlb(path) {
+function readGlb(path: string): FileCheck | null {
   if (!existsSync(path)) return null
   const buffer = readFileSync(path)
   if (buffer.length < 20) {
@@ -108,7 +157,7 @@ function readGlb(path) {
   return { valid: true }
 }
 
-function readSource(path) {
+function readSource(path: string): FileCheck | null {
   if (!existsSync(path)) return null
   let parsed
   try {
@@ -125,7 +174,7 @@ function readSource(path) {
   return { valid: true }
 }
 
-function readPng(path, size) {
+function readPng(path: string, size: number): FileCheck | null {
   if (!existsSync(path)) return null
   const buffer = readFileSync(path)
   const signature = Buffer.from([
@@ -145,22 +194,25 @@ function readPng(path, size) {
   return { valid: true }
 }
 
-function parseCatalogue(text) {
+function parseCatalogue(text: string) {
   const lines = text.split('\n')
-  const blocks = []
-  const header = { kind: 'header', lines: [] }
+  const blocks: Block[] = []
+  const header: TextBlock<'header'> = { kind: 'header', lines: [] }
   blocks.push(header)
-  let current = header
-  let weapon = null
+  let current: Block = header
+  let weapon: Weapon | null = null
 
   for (const line of lines) {
     const sectionMatch = SECTION_HEADING.exec(line)
     if (sectionMatch) {
       current = {
         kind: 'section',
-        code: sectionMatch[1],
-        name: sectionMatch[2].trim(),
+        code: sectionMatch[1]!,
+        name: sectionMatch[2]!.trim(),
         weapons: [],
+        complete: 0,
+        itemsDone: 0,
+        itemsTotal: 0,
       }
       blocks.push(current)
       weapon = null
@@ -184,16 +236,29 @@ function parseCatalogue(text) {
     }
     const weaponMatch = WEAPON_CHECKBOX.exec(line)
     if (weaponMatch) {
-      const [, mark, number, label, slug, role] = weaponMatch
+      const [, mark, number, label, slug, role] = weaponMatch as string[] as [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+      ]
       weapon = {
         mark,
         number: Number(number),
         label: label.trim(),
         slug,
         role: role.trim(),
-        pr: null,
+        // Empty until the `PR:` line; a missing one is rejected below.
+        pr: '',
         status: null,
         items: [],
+        statusLine: null,
+        complete: false,
+        itemsDone: 0,
+        itemsTotal: 0,
+        hasPreview: false,
       }
       current.weapons.push(weapon)
       continue
@@ -211,8 +276,8 @@ function parseCatalogue(text) {
       const itemMatch = /^\[( |x)\] (.+)$/.exec(body)
       if (itemMatch) {
         weapon.items.push({
-          mark: itemMatch[1],
-          text: itemMatch[2].trim(),
+          mark: itemMatch[1]!,
+          text: itemMatch[2]!.trim(),
         })
         continue
       }
@@ -223,7 +288,7 @@ function parseCatalogue(text) {
 
   const sections = blocks.filter((block) => block.kind === 'section')
   if (!sections.length) fail('no weapon section found in the catalogue')
-  const seen = new Set()
+  const seen = new Set<string>()
   for (const section of sections) {
     if (!section.weapons.length) {
       fail(`section ${section.code} ${section.name} has no weapon`)
@@ -238,7 +303,7 @@ function parseCatalogue(text) {
   return { blocks, sections }
 }
 
-function deliverablesOf(weapon) {
+function deliverablesOf(weapon: Weapon) {
   const modelPath = join(MODELS_DIR, `${weapon.slug}.glb`)
   const sourcePath = join(MODELS_DIR, 'sources', `${weapon.slug}.bbmodel`)
   const texturePath = join(TEXTURES_DIR, weapon.slug, `${weapon.slug}.png`)
@@ -263,7 +328,7 @@ function deliverablesOf(weapon) {
   }
 }
 
-function analyse(section, weapon) {
+function analyse(section: Section, weapon: Weapon) {
   const deliverables = deliverablesOf(weapon)
   const entries = Object.entries(deliverables)
   const present = entries.filter(([, entry]) => entry.status !== null)
@@ -272,7 +337,7 @@ function analyse(section, weapon) {
   )
   for (const [name, entry] of invalid) {
     problems.push(
-      `${weapon.slug}: ${name} ${entry.relative}: ${entry.status.reason}`,
+      `${weapon.slug}: ${name} ${entry.relative}: ${(entry.status as { reason: string }).reason}`,
     )
   }
   const filesDone = present.length === entries.length && !invalid.length
@@ -301,21 +366,23 @@ function analyse(section, weapon) {
   }
 }
 
-function pad(value, width) {
+function pad(value: string | number, width: number) {
   return String(value).padEnd(width, ' ')
 }
 
-function percent(done, total) {
+function percent(done: number, total: number) {
   if (!total) return '0.0%'
   return `${((done / total) * 100).toFixed(1)}%`
 }
 
-function sectionLabel(section) {
+function sectionLabel(section: Section) {
   return `${section.code}. ${section.name}`
 }
 
-function progressTable(sections) {
-  const rows = [['Section', 'Done', 'Weapons', 'Checklist', 'Progress']]
+function progressTable(sections: Section[]) {
+  const rows: (string | number)[][] = [
+    ['Section', 'Done', 'Weapons', 'Checklist', 'Progress'],
+  ]
   for (const section of sections) {
     rows.push([
       sectionLabel(section),
@@ -328,16 +395,16 @@ function progressTable(sections) {
   const widths = [0, 1, 2, 3, 4].map((index) =>
     Math.max(...rows.map((row) => String(row[index]).length)),
   )
-  const format = (cells) =>
-    `| ${cells.map((cell, index) => pad(cell, widths[index])).join(' | ')} |`
+  const format = (cells: (string | number)[]) =>
+    `| ${cells.map((cell, index) => pad(cell, widths[index]!)).join(' | ')} |`
   return [
-    format(rows[0]),
+    format(rows[0]!),
     `| ${widths.map((width) => '-'.repeat(width)).join(' | ')} |`,
     ...rows.slice(1).map(format),
   ].join('\n')
 }
 
-function shortPr(weapon) {
+function shortPr(weapon: Weapon) {
   const pr = weapon.pr.trim()
   const numbered = /^#(\d+)\s*\(([^)]+)\)/.exec(pr)
   if (numbered) {
@@ -349,9 +416,9 @@ function shortPr(weapon) {
   return pr.length > 40 ? `${pr.slice(0, 37)}...` : pr
 }
 
-function rewriteCatalogue(text, blocks) {
+function rewriteCatalogue(text: string, blocks: Block[]) {
   const sections = blocks.filter((block) => block.kind === 'section')
-  const output = []
+  const output: string[] = []
   for (const block of blocks) {
     if (block.kind === 'header' || block.kind === 'static') {
       output.push(...block.lines)
@@ -386,8 +453,8 @@ function rewriteCatalogue(text, blocks) {
     .trimEnd()}\n`
 }
 
-function buildManifest(sections) {
-  const weapons = []
+function buildManifest(sections: Section[]) {
+  const weapons: ({ status: string | null } & Record<string, unknown>)[] = []
   for (const section of sections) {
     for (const weapon of section.weapons) {
       weapons.push({
@@ -429,7 +496,7 @@ function buildManifest(sections) {
   )}\n`
 }
 
-function normalize(lines) {
+function normalize(lines: string[]) {
   return (
     lines
       .join('\n')
@@ -438,7 +505,7 @@ function normalize(lines) {
   )
 }
 
-function totals(sections) {
+function totals(sections: Section[]) {
   return {
     complete: sections.reduce((sum, section) => sum + section.complete, 0),
     weapons: sections.reduce((sum, section) => sum + section.weapons.length, 0),
@@ -447,7 +514,7 @@ function totals(sections) {
   }
 }
 
-function nextWeapon(sections) {
+function nextWeapon(sections: Section[]) {
   for (const section of sections) {
     for (const weapon of section.weapons) {
       if (!weapon.complete) return weapon
@@ -456,10 +523,10 @@ function nextWeapon(sections) {
   return null
 }
 
-function issuePreamble(sections) {
+function issuePreamble(sections: Section[]) {
   const { complete, weapons, itemsDone, itemsTotal } = totals(sections)
   const next = nextWeapon(sections)
-  const lines = []
+  const lines: string[] = []
 
   lines.push(
     '> **Active tracking list.** This body is generated by `npm run weapons:issue`',
@@ -482,13 +549,13 @@ function issuePreamble(sections) {
   return normalize(lines)
 }
 
-function statusLabel(weapon) {
+function statusLabel(weapon: Weapon) {
   if (weapon.status === 'done') return 'Done'
   if (weapon.status === 'in-progress') return 'In progress'
   return 'To do'
 }
 
-function sectionBlock(section) {
+function sectionBlock(section: Section) {
   const lines = [
     `## ${section.code}. ${section.name} — ${section.complete} / ${section.weapons.length}` +
       ` · ${section.itemsDone} / ${section.itemsTotal} checklist items`,
@@ -525,17 +592,17 @@ function sectionBlock(section) {
   return normalize(lines)
 }
 
-function partMarker(part) {
+function partMarker(part: number) {
   return `<!-- weapons-catalogue-part:${part} -->`
 }
 
 // Splits the generated catalogue into the issue body plus continuation
 // comments when the whole document would not fit in one GitHub body.
-function issueParts(blocks, sections) {
+function issueParts(blocks: Block[], sections: Section[]) {
   const limit = BODY_LIMIT - 40
-  const parts = []
+  const parts: string[] = []
   let current = issuePreamble(sections)
-  const append = (block) => {
+  const append = (block: string) => {
     if (current.length + block.length + 1 <= limit) {
       current += (current.endsWith('\n') ? '' : '\n') + block
       return
@@ -596,7 +663,7 @@ const manifestOriginal = existsSync(MANIFEST_PATH)
   ? readFileSync(MANIFEST_PATH, 'utf8')
   : null
 const parts = issueParts(blocks, sections)
-const body = parts[0]
+const body = parts[0]!
 for (const [index, part] of parts.entries()) {
   if (part.length > BODY_LIMIT) {
     fail(
@@ -639,11 +706,11 @@ if (updated !== original || manifest !== manifestOriginal) {
 }
 writeFileSync(BODY_PATH, body)
 
-function gh(args) {
+function gh(args: string[]) {
   return execFileSync('gh', args, { cwd: ROOT, encoding: 'utf8' })
 }
 
-function pushParts(parts) {
+function pushParts(parts: string[]) {
   try {
     gh([
       'issue',
@@ -654,7 +721,8 @@ function pushParts(parts) {
       '--body-file',
       BODY_PATH,
     ])
-    const pages = JSON.parse(
+    // `--slurp` yields one array of comments per page.
+    const pages: IssueComment[][] = JSON.parse(
       gh([
         'api',
         `repos/${REPO}/issues/${ISSUE_NUMBER}/comments?per_page=100`,
@@ -662,7 +730,7 @@ function pushParts(parts) {
         '--slurp',
       ]) || '[]',
     )
-    const existing = new Map()
+    const existing = new Map<number, number>()
     for (const comment of pages.flat()) {
       const match = PART_MARKER.exec(comment.body ?? '')
       if (match) existing.set(Number(match[1]), comment.id)
@@ -702,7 +770,7 @@ function pushParts(parts) {
     return parts.length
   } catch (error) {
     fail(
-      `gh issue edit failed (${error.status ?? 'unknown'}); body kept at ${BODY_PATH}`,
+      `gh issue edit failed (${(error as { status?: number }).status ?? 'unknown'}); body kept at ${BODY_PATH}`,
     )
   }
 }

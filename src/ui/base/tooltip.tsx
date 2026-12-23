@@ -1,7 +1,11 @@
 import { Tooltip } from '@base-ui/react/tooltip'
 
-/** @param {{ trigger: string, content: string }} props */
-export function BaseTooltip({ trigger, content }: { trigger: string; content: string }) {
+export interface BaseTooltipProps {
+  trigger: string
+  content: string
+}
+
+export function BaseTooltip({ trigger, content }: BaseTooltipProps) {
   return (
     <Tooltip.Root>
       <Tooltip.Trigger className="ui-button ui-button--secondary">

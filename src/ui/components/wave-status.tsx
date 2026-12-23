@@ -1,18 +1,12 @@
+import type { HudRun } from '../screens/hud-types.ts'
 import { formatNumber } from '../screens/hud-format.ts'
 import { Panel } from './panel.tsx'
+
+export type WaveStatusProps = HudRun
 
 /**
  * Wave counter with one pip per wave, score, kills, difficulty and seed, at
  * the top left.
- *
- * @param {{
- *   wave: number,
- *   waveCount: number,
- *   score: number,
- *   kills: number,
- *   difficulty: string,
- *   seed: string,
- * }} props
  */
 export function WaveStatus({
   wave,
@@ -21,14 +15,7 @@ export function WaveStatus({
   kills,
   difficulty,
   seed,
-}: {
-    wave: number
-    waveCount: number
-    score: number
-    kills: number
-    difficulty: string
-    seed: string
-  }) {
+}: WaveStatusProps) {
   return (
     <Panel as="section" className="wave-status" aria-label="Partie en cours">
       <h2 className="wave-status__title ui-title">

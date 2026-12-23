@@ -4,13 +4,19 @@ import { Player } from '../../entities/player/player.ts'
 import { PLAYER_EVENTS } from '../../entities/player/player-state.ts'
 import { INPUT_ACTIONS } from '../input/input-bindings.ts'
 import { PlayerInteractionSystem } from './player-interaction-system.ts'
+import type {
+  InteractionContext,
+  PlayerInteractionSystemOptions,
+} from './player-interaction-system.ts'
+import type { World } from '../../world/world.ts'
 import { createStubInput } from './player-test-world.ts'
 
-function setup(options = {}) {
+function setup(options: Partial<PlayerInteractionSystemOptions> = {}) {
   const events = new EventBus()
   const player = new Player({ id: 1, events })
   const input = createStubInput()
-  const world = { marker: true }
+  // An opaque marker: the system only forwards the world to the handlers.
+  const world = { marker: true } as unknown as World
   const system = new PlayerInteractionSystem({
     input,
     events,
@@ -44,8 +50,11 @@ describe('PlayerInteractionSystem', () => {
     const { system } = setup()
 
     expect(() => system.register('', { interact() {} })).toThrow(TypeError)
+    // @ts-expect-error invalid input on purpose
     expect(() => system.register(null, { interact() {} })).toThrow(TypeError)
+    // @ts-expect-error invalid input on purpose
     expect(() => system.register('chest', null)).toThrow(TypeError)
+    // @ts-expect-error invalid input on purpose
     expect(() => system.register('chest', {})).toThrow(/interact/)
     system.register('chest', { interact() {} })
     expect(() => system.register('chest', { interact() {} })).toThrow(
@@ -57,10 +66,10 @@ describe('PlayerInteractionSystem', () => {
     const { events, player, input, world, system } = setup()
     const interacted = vi.fn()
     events.on(PLAYER_EVENTS.INTERACTED, interacted)
-    const chest = vi.fn(() => true)
+    const chest = vi.fn((_context: InteractionContext) => true)
     const pickup = vi.fn(() => true)
     system.register('chest', {
-      interact: (context: { player: any; world: any; events: any }) => {
+      interact: (context: InteractionContext) => {
         expect(context.player).toBe(player)
         expect(context.world).toBe(world)
         expect(context.events).toBe(events)
@@ -138,7 +147,9 @@ describe('PlayerInteractionSystem', () => {
     system.register('chest', { interact })
     input.pressed.add(INPUT_ACTIONS.INTERACT)
 
+    // @ts-expect-error invalid input on purpose
     expect(system.update(0.016, null)).toBeNull()
+    // @ts-expect-error invalid input on purpose
     expect(system.interact(null)).toBeNull()
 
     player.die()
