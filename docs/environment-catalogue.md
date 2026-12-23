@@ -65,7 +65,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
-| 31. PARKS, PLAYGROUNDS & SPORTS                 | 72   | 110   | 65.5%    |
+| 31. PARKS, PLAYGROUNDS & SPORTS                 | 76   | 110   | 69.1%    |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
@@ -3313,13 +3313,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Park pool diving board — `31-parks-playgrounds-sports/park-pool-diving-board.glb` — board
 - [x] Park pool lifeguard chair — `31-parks-playgrounds-sports/park-pool-lifeguard-chair.glb` — tall chair
 - [x] Park pool slide — `31-parks-playgrounds-sports/park-pool-slide.glb` — water slide
-- [ ] Park kids pool — `31-parks-playgrounds-sports/park-kids-pool.glb` — splash pool
-- [ ] Park changing cabin — `31-parks-playgrounds-sports/park-changing-cabin.glb` — cabin
-- [ ] Park shower pole — `31-parks-playgrounds-sports/park-shower-pole.glb` — outdoor shower
+- [x] Park kids pool — `31-parks-playgrounds-sports/park-kids-pool.glb` — splash pool
+- [x] Park changing cabin — `31-parks-playgrounds-sports/park-changing-cabin.glb` — cabin
+- [x] Park shower pole — `31-parks-playgrounds-sports/park-shower-pole.glb` — outdoor shower
 
 ### Stadium
 
-- [ ] Stadium stand — `31-parks-playgrounds-sports/stadium-stand.glb` — tier of seats
+- [x] Stadium stand — `31-parks-playgrounds-sports/stadium-stand.glb` — tier of seats
 - [ ] Stadium roof — `31-parks-playgrounds-sports/stadium-roof.glb` — canopy
 - [ ] Stadium floodlight tower — `31-parks-playgrounds-sports/stadium-floodlight-tower.glb` — tall light
 - [ ] Stadium tunnel — `31-parks-playgrounds-sports/stadium-tunnel.glb` — player tunnel

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2422,
+  "completed": 2426,
   "categories": [
     {
       "code": "01",
@@ -204,7 +204,7 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 72,
+      "done": 76,
       "total": 110
     },
     {
@@ -29328,7 +29328,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Swimming pool",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-kids-pool.glb",
       "source": "31-parks-playgrounds-sports/sources/park-kids-pool.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-kids-pool.png",
@@ -29340,7 +29340,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Swimming pool",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-changing-cabin.glb",
       "source": "31-parks-playgrounds-sports/sources/park-changing-cabin.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-changing-cabin.png",
@@ -29352,7 +29352,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Swimming pool",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-shower-pole.glb",
       "source": "31-parks-playgrounds-sports/sources/park-shower-pole.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-shower-pole.png",
@@ -29364,7 +29364,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Stadium",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/stadium-stand.glb",
       "source": "31-parks-playgrounds-sports/sources/stadium-stand.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/stadium-stand.png",
