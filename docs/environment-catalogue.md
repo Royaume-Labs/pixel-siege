@@ -64,7 +64,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
-| 30. FARM & AGRICULTURE                          | 25   | 81    | 30.9%    |
+| 30. FARM & AGRICULTURE                          | 29   | 81    | 35.8%    |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
@@ -3069,16 +3069,16 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Farm milking machine — `30-farm-agriculture/farm-milking-machine.glb` — dairy unit
 - [x] Farm milk tank — `30-farm-agriculture/farm-milk-tank.glb` — steel tank
-- [ ] Farm milk cans — `30-farm-agriculture/farm-milk-cans.glb` — cans
+- [x] Farm milk cans — `30-farm-agriculture/farm-milk-cans.glb` — cans
 
 ### Farmyard buildings
 
-- [ ] Farm tractor shed — `30-farm-agriculture/farm-tractor-shed.glb` — machinery shed
-- [ ] Farm workshop — `30-farm-agriculture/farm-workshop.glb` — tool barn
+- [x] Farm tractor shed — `30-farm-agriculture/farm-tractor-shed.glb` — machinery shed
+- [x] Farm workshop — `30-farm-agriculture/farm-workshop.glb` — tool barn
 
 ### Fuel and grain handling
 
-- [ ] Farm fuel tank — `30-farm-agriculture/farm-fuel-tank.glb` — diesel tank
+- [x] Farm fuel tank — `30-farm-agriculture/farm-fuel-tank.glb` — diesel tank
 - [ ] Farm grain dryer — `30-farm-agriculture/farm-grain-dryer.glb` — drying tower
 - [ ] Farm grain bin — `30-farm-agriculture/farm-grain-bin.glb` — round bin
 - [ ] Farm grain auger — `30-farm-agriculture/farm-grain-auger.glb` — screw
