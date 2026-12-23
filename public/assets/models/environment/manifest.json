@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1378,
+  "completed": 1382,
   "categories": [
     {
       "code": "01",
@@ -120,7 +120,7 @@
       "code": "17",
       "name": "ENVIRONMENT PROPS & CLUTTER",
       "directory": "17-environment-props",
-      "done": 12,
+      "done": 16,
       "total": 39
     },
     {
@@ -16752,7 +16752,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Containers and storage",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/oil-can.glb",
       "source": "17-environment-props/sources/oil-can.bbmodel",
       "preview": "previews/17-environment-props/oil-can.png",
@@ -16764,7 +16764,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Containers and storage",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/burning-barrel.glb",
       "source": "17-environment-props/sources/burning-barrel.bbmodel",
       "preview": "previews/17-environment-props/burning-barrel.png",
@@ -16776,7 +16776,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Waste and recycling",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/garbage-bag.glb",
       "source": "17-environment-props/sources/garbage-bag.bbmodel",
       "preview": "previews/17-environment-props/garbage-bag.png",
@@ -16788,7 +16788,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Waste and recycling",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/garbage-bag-pile.glb",
       "source": "17-environment-props/sources/garbage-bag-pile.bbmodel",
       "preview": "previews/17-environment-props/garbage-bag-pile.png",

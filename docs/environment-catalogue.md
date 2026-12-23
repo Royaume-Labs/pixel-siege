@@ -53,7 +53,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
 | 15. MILITARY PROPS                              | 125  | 125   | 100.0%   |
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
-| 17. ENVIRONMENT PROPS & CLUTTER                 | 12   | 39    | 30.8%    |
+| 17. ENVIRONMENT PROPS & CLUTTER                 | 16   | 39    | 41.0%    |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
 | 21. MILITARY BASE & COMPOUND                    | 0    | 84    | 0.0%     |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
@@ -1713,13 +1713,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Toolbox — `17-environment-props/toolbox.glb` — Portable tool box
 - [x] Gas can — `17-environment-props/gas-can.glb` — Plastic fuel can
 - [x] Propane tank — `17-environment-props/propane-tank.glb` — Small propane gas tank
-- [ ] Oil can — `17-environment-props/oil-can.glb` — Hand oil can
-- [ ] Burning barrel — `17-environment-props/burning-barrel.glb` — Campfire barrel with glowing embers for camp scenes
+- [x] Oil can — `17-environment-props/oil-can.glb` — Hand oil can
+- [x] Burning barrel — `17-environment-props/burning-barrel.glb` — Campfire barrel with glowing embers for camp scenes
 
 ### Waste and recycling
 
-- [ ] Garbage bag — `17-environment-props/garbage-bag.glb` — Tied black refuse bag
-- [ ] Garbage bag pile — `17-environment-props/garbage-bag-pile.glb` — Pile of refuse bags
+- [x] Garbage bag — `17-environment-props/garbage-bag.glb` — Tied black refuse bag
+- [x] Garbage bag pile — `17-environment-props/garbage-bag-pile.glb` — Pile of refuse bags
 - [ ] Dumpster — `17-environment-props/dumpster.glb` — Large wheeled skip dumpster
 - [ ] Wheelie bin — `17-environment-props/wheelie-bin.glb` — Household wheeled bin
 - [ ] Skip container — `17-environment-props/skip-container.glb` — Metal builders' skip container
