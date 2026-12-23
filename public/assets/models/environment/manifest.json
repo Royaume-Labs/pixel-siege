@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2634,
+  "completed": 2638,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 30,
+      "done": 34,
       "total": 112
     },
     {
@@ -31872,7 +31872,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Slums and tenements",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/tenement-block.glb",
       "source": "34-urban-life-gta-style-locations/sources/tenement-block.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/tenement-block.png",
@@ -31884,7 +31884,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Slums and tenements",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/fire-escape.glb",
       "source": "34-urban-life-gta-style-locations/sources/fire-escape.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/fire-escape.png",
@@ -31896,7 +31896,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Slums and tenements",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/fire-escape-ladder.glb",
       "source": "34-urban-life-gta-style-locations/sources/fire-escape-ladder.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/fire-escape-ladder.png",
@@ -31908,7 +31908,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Rooftops and balconies",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/rooftop-water-tank.glb",
       "source": "34-urban-life-gta-style-locations/sources/rooftop-water-tank.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/rooftop-water-tank.png",
