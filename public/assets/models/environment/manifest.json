@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1198,
+  "completed": 1202,
   "categories": [
     {
       "code": "01",
@@ -99,14 +99,14 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 132,
+      "done": 135,
       "total": 135
     },
     {
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 0,
+      "done": 1,
       "total": 125
     },
     {
@@ -14592,7 +14592,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/pipe-bridge.glb",
       "source": "14-industrial-equipment/sources/pipe-bridge.bbmodel",
       "preview": "previews/14-industrial-equipment/pipe-bridge.png",
@@ -14604,7 +14604,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/ladder-cage.glb",
       "source": "14-industrial-equipment/sources/ladder-cage.bbmodel",
       "preview": "previews/14-industrial-equipment/ladder-cage.png",
@@ -14616,7 +14616,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/tank-ladder.glb",
       "source": "14-industrial-equipment/sources/tank-ladder.bbmodel",
       "preview": "previews/14-industrial-equipment/tank-ladder.png",
@@ -14628,7 +14628,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/sandbag-wall-segment.glb",
       "source": "15-military-props/sources/sandbag-wall-segment.bbmodel",
       "preview": "previews/15-military-props/sandbag-wall-segment.png",
