@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2562,
+  "completed": 2566,
   "categories": [
     {
       "code": "01",
@@ -218,7 +218,7 @@
       "code": "33",
       "name": "UNDERGROUND, SEWERS & CAVES",
       "directory": "33-underground-sewers-caves",
-      "done": 15,
+      "done": 19,
       "total": 57
     },
     {
@@ -31008,7 +31008,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Utility tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/utility-tunnel-segment.glb",
       "source": "33-underground-sewers-caves/sources/utility-tunnel-segment.bbmodel",
       "preview": "previews/33-underground-sewers-caves/utility-tunnel-segment.png",
@@ -31020,7 +31020,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Utility tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/utility-tunnel-junction.glb",
       "source": "33-underground-sewers-caves/sources/utility-tunnel-junction.bbmodel",
       "preview": "previews/33-underground-sewers-caves/utility-tunnel-junction.png",
@@ -31032,7 +31032,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Utility tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/utility-tunnel-door.glb",
       "source": "33-underground-sewers-caves/sources/utility-tunnel-door.bbmodel",
       "preview": "previews/33-underground-sewers-caves/utility-tunnel-door.png",
@@ -31044,7 +31044,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Utility tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/tunnel-cage-lamp.glb",
       "source": "33-underground-sewers-caves/sources/tunnel-cage-lamp.bbmodel",
       "preview": "previews/33-underground-sewers-caves/tunnel-cage-lamp.png",
