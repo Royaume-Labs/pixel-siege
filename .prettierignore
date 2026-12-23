@@ -1,3 +1,5 @@
 node_modules
 dist
 package-lock.json
+legacy
+public/assets/models/environment/manifest.json
