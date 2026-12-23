@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 102  | 123   | 82.9%    |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 106  | 123   | 86.2%    |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2528,13 +2528,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Arcade cabinet — `26-restaurant-hotel-entertainment/arcade-cabinet.glb` — upright arcade
 - [x] Arcade claw machine — `26-restaurant-hotel-entertainment/arcade-claw-machine.glb` — prize machine
 - [x] Arcade air hockey table — `26-restaurant-hotel-entertainment/arcade-air-hockey-table.glb` — table game
-- [ ] Arcade pinball machine — `26-restaurant-hotel-entertainment/arcade-pinball-machine.glb` — pinball
-- [ ] Arcade ticket redemption — `26-restaurant-hotel-entertainment/arcade-ticket-redemption.glb` — ticket counter
+- [x] Arcade pinball machine — `26-restaurant-hotel-entertainment/arcade-pinball-machine.glb` — pinball
+- [x] Arcade ticket redemption — `26-restaurant-hotel-entertainment/arcade-ticket-redemption.glb` — ticket counter
 
 ### Bowling
 
-- [ ] Bowling lane — `26-restaurant-hotel-entertainment/bowling-lane.glb` — single lane
-- [ ] Bowling pin set — `26-restaurant-hotel-entertainment/bowling-pin-set.glb` — pins
+- [x] Bowling lane — `26-restaurant-hotel-entertainment/bowling-lane.glb` — single lane
+- [x] Bowling pin set — `26-restaurant-hotel-entertainment/bowling-pin-set.glb` — pins
 - [ ] Bowling ball rack — `26-restaurant-hotel-entertainment/bowling-ball-rack.glb` — ball return
 - [ ] Bowling shoe shelf — `26-restaurant-hotel-entertainment/bowling-shoe-shelf.glb` — rental shelf
 

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1962,
+  "completed": 1966,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 102,
+      "done": 106,
       "total": 123
     },
     {
@@ -23808,7 +23808,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Arcade",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/arcade-pinball-machine.glb",
       "source": "26-restaurant-hotel-entertainment/sources/arcade-pinball-machine.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/arcade-pinball-machine.png",
@@ -23820,7 +23820,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Arcade",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/arcade-ticket-redemption.glb",
       "source": "26-restaurant-hotel-entertainment/sources/arcade-ticket-redemption.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/arcade-ticket-redemption.png",
@@ -23832,7 +23832,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Bowling",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/bowling-lane.glb",
       "source": "26-restaurant-hotel-entertainment/sources/bowling-lane.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/bowling-lane.png",
@@ -23844,7 +23844,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Bowling",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/bowling-pin-set.glb",
       "source": "26-restaurant-hotel-entertainment/sources/bowling-pin-set.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/bowling-pin-set.png",
