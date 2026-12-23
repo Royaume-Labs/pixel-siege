@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2466,
+  "completed": 2470,
   "categories": [
     {
       "code": "01",
@@ -211,7 +211,7 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 6,
+      "done": 10,
       "total": 87
     },
     {
@@ -29856,7 +29856,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Power plants",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/turbine-hall-shell.glb",
       "source": "32-energy-utilities-telecom/sources/turbine-hall-shell.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/turbine-hall-shell.png",
@@ -29868,7 +29868,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Power plants",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/steam-turbine.glb",
       "source": "32-energy-utilities-telecom/sources/steam-turbine.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/steam-turbine.png",
@@ -29880,7 +29880,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Power plants",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/power-generator.glb",
       "source": "32-energy-utilities-telecom/sources/power-generator.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/power-generator.png",
@@ -29892,7 +29892,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Power plants",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/coal-conveyor.glb",
       "source": "32-energy-utilities-telecom/sources/coal-conveyor.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/coal-conveyor.png",

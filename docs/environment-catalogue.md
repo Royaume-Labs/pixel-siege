@@ -66,7 +66,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
-| 32. ENERGY, UTILITIES & TELECOM                 | 6    | 87    | 6.9%     |
+| 32. ENERGY, UTILITIES & TELECOM                 | 10   | 87    | 11.5%    |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
@@ -3383,10 +3383,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Nuclear reactor building — `32-energy-utilities-telecom/nuclear-reactor-building.glb` — reactor containment dome for nuclear plants
 - [x] Nuclear cooling tower — `32-energy-utilities-telecom/nuclear-cooling-tower.glb` — hyperboloid cooling tower landmark for power plants
 - [x] Power plant control room — `32-energy-utilities-telecom/power-plant-control-room.glb` — control console interior for plant operation scenes
-- [ ] Turbine hall shell — `32-energy-utilities-telecom/turbine-hall-shell.glb` — open turbine hall structure for large industrial roofs
-- [ ] Steam turbine — `32-energy-utilities-telecom/steam-turbine.glb` — large turbine unit inside a power plant hall
-- [ ] Power generator — `32-energy-utilities-telecom/power-generator.glb` — plant generator unit for turbine hall interiors
-- [ ] Coal conveyor — `32-energy-utilities-telecom/coal-conveyor.glb` — inclined belt conveyor feeding the coal plant
+- [x] Turbine hall shell — `32-energy-utilities-telecom/turbine-hall-shell.glb` — open turbine hall structure for large industrial roofs
+- [x] Steam turbine — `32-energy-utilities-telecom/steam-turbine.glb` — large turbine unit inside a power plant hall
+- [x] Power generator — `32-energy-utilities-telecom/power-generator.glb` — plant generator unit for turbine hall interiors
+- [x] Coal conveyor — `32-energy-utilities-telecom/coal-conveyor.glb` — inclined belt conveyor feeding the coal plant
 - [ ] Coal pile — `32-energy-utilities-telecom/coal-pile.glb` — bulk coal stockpile in the plant yard
 - [ ] Ash silo — `32-energy-utilities-telecom/ash-silo.glb` — ash storage silo beside a coal power plant
 - [ ] Power plant chimney — `32-energy-utilities-telecom/power-plant-chimney.glb` — tall flue stack landmark for industrial skylines
