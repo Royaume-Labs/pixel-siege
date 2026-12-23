@@ -65,7 +65,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
-| 31. PARKS, PLAYGROUNDS & SPORTS                 | 100  | 110   | 90.9%    |
+| 31. PARKS, PLAYGROUNDS & SPORTS                 | 104  | 110   | 94.5%    |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
@@ -3353,13 +3353,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Hiking trails
 
 - [x] Hiking trail marker — `31-parks-playgrounds-sports/hiking-trail-marker.glb` — post
-- [ ] Hiking trail sign — `31-parks-playgrounds-sports/hiking-trail-sign.glb` — board
-- [ ] Hiking bridge small — `31-parks-playgrounds-sports/hiking-bridge-small.glb` — plank bridge
-- [ ] Hiking step stone — `31-parks-playgrounds-sports/hiking-step-stone.glb` — trail step
+- [x] Hiking trail sign — `31-parks-playgrounds-sports/hiking-trail-sign.glb` — board
+- [x] Hiking bridge small — `31-parks-playgrounds-sports/hiking-bridge-small.glb` — plank bridge
+- [x] Hiking step stone — `31-parks-playgrounds-sports/hiking-step-stone.glb` — trail step
 
 ### Lookout points
 
-- [ ] Lookout tower — `31-parks-playgrounds-sports/lookout-tower.glb` — forest tower
+- [x] Lookout tower — `31-parks-playgrounds-sports/lookout-tower.glb` — forest tower
 - [ ] Lookout platform — `31-parks-playgrounds-sports/lookout-platform.glb` — viewing deck
 
 ### Forest and mountain posts

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2450,
+  "completed": 2454,
   "categories": [
     {
       "code": "01",
@@ -204,7 +204,7 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 100,
+      "done": 104,
       "total": 110
     },
     {
@@ -29664,7 +29664,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Hiking trails",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/hiking-trail-sign.glb",
       "source": "31-parks-playgrounds-sports/sources/hiking-trail-sign.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/hiking-trail-sign.png",
@@ -29676,7 +29676,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Hiking trails",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/hiking-bridge-small.glb",
       "source": "31-parks-playgrounds-sports/sources/hiking-bridge-small.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/hiking-bridge-small.png",
@@ -29688,7 +29688,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Hiking trails",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/hiking-step-stone.glb",
       "source": "31-parks-playgrounds-sports/sources/hiking-step-stone.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/hiking-step-stone.png",
@@ -29700,7 +29700,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Lookout points",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/lookout-tower.glb",
       "source": "31-parks-playgrounds-sports/sources/lookout-tower.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/lookout-tower.png",
