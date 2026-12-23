@@ -19,6 +19,7 @@
     "character:previews": "node tools/character/render-character-previews.mjs"
   },
   "dependencies": {
+    "@fontsource/vt323": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0"
@@ -27,6 +28,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.3.0",
     "oxlint": "^1.97.0",
     "prettier": "^3.10.3",
     "vite": "^8.4.3",
