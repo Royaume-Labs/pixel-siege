@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1614,
+  "completed": 1618,
   "categories": [
     {
       "code": "01",
@@ -148,7 +148,7 @@
       "code": "23",
       "name": "HOSPITAL & MEDICAL",
       "directory": "23-hospital-medical",
-      "done": 18,
+      "done": 22,
       "total": 80
     },
     {
@@ -19584,7 +19584,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Nurse station and supplies",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-nurse-station.glb",
       "source": "23-hospital-medical/sources/hospital-nurse-station.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-nurse-station.png",
@@ -19596,7 +19596,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Nurse station and supplies",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-medication-cart.glb",
       "source": "23-hospital-medical/sources/hospital-medication-cart.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-medication-cart.png",
@@ -19608,7 +19608,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Nurse station and supplies",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-supply-cart.glb",
       "source": "23-hospital-medical/sources/hospital-supply-cart.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-supply-cart.png",
@@ -19620,7 +19620,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Nurse station and supplies",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-linen-shelf.glb",
       "source": "23-hospital-medical/sources/hospital-linen-shelf.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-linen-shelf.png",
