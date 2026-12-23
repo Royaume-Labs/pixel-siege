@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2014,
+  "completed": 2018,
   "categories": [
     {
       "code": "01",
@@ -176,7 +176,7 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 31,
+      "done": 35,
       "total": 105
     },
     {
@@ -24432,7 +24432,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Library",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/library-desk.glb",
       "source": "27-education-civic-religious/sources/library-desk.bbmodel",
       "preview": "previews/27-education-civic-religious/library-desk.png",
@@ -24444,7 +24444,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Library",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/library-reading-chair.glb",
       "source": "27-education-civic-religious/sources/library-reading-chair.bbmodel",
       "preview": "previews/27-education-civic-religious/library-reading-chair.png",
@@ -24456,7 +24456,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Library",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/library-ladder.glb",
       "source": "27-education-civic-religious/sources/library-ladder.bbmodel",
       "preview": "previews/27-education-civic-religious/library-ladder.png",
@@ -24468,7 +24468,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Library",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/library-return-bin.glb",
       "source": "27-education-civic-religious/sources/library-return-bin.bbmodel",
       "preview": "previews/27-education-civic-religious/library-return-bin.png",

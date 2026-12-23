@@ -61,7 +61,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
-| 27. EDUCATION, CIVIC & RELIGIOUS                | 31   | 105   | 29.5%    |
+| 27. EDUCATION, CIVIC & RELIGIOUS                | 35   | 105   | 33.3%    |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
@@ -2606,10 +2606,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Library shelf tall — `27-education-civic-religious/library-shelf-tall.glb` — big shelf
 - [x] Library card catalogue — `27-education-civic-religious/library-card-catalogue.glb` — drawer cabinet
-- [ ] Library desk — `27-education-civic-religious/library-desk.glb` — help desk
-- [ ] Library reading chair — `27-education-civic-religious/library-reading-chair.glb` — armchair
-- [ ] Library ladder — `27-education-civic-religious/library-ladder.glb` — rolling ladder
-- [ ] Library return bin — `27-education-civic-religious/library-return-bin.glb` — drop box
+- [x] Library desk — `27-education-civic-religious/library-desk.glb` — help desk
+- [x] Library reading chair — `27-education-civic-religious/library-reading-chair.glb` — armchair
+- [x] Library ladder — `27-education-civic-religious/library-ladder.glb` — rolling ladder
+- [x] Library return bin — `27-education-civic-religious/library-return-bin.glb` — drop box
 - [ ] Library book trolley — `27-education-civic-religious/library-book-trolley.glb` — cart
 
 ### Museum
