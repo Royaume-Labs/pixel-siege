@@ -69,7 +69,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
-| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 66   | 92    | 71.7%    |
+| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 70   | 92    | 76.1%    |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
@@ -3846,10 +3846,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Blacksmith workshop — `35-industrial-military-extras/blacksmith-workshop.glb` — smithy with forge and anvil for old towns
 - [x] Carpentry workshop — `35-industrial-military-extras/carpentry-workshop.glb` — timber workshop shed for towns and farms
 - [x] Carpentry bench — `35-industrial-military-extras/carpentry-bench.glb` — workbench for carpentry interiors
-- [ ] Saw pit — `35-industrial-military-extras/saw-pit.glb` — pit saw frame for timber yards
-- [ ] Boat workshop — `35-industrial-military-extras/boat-workshop.glb` — boatyard shed for coastal towns
-- [ ] Wagon workshop — `35-industrial-military-extras/wagon-workshop.glb` — cart shed workshop for rural towns
-- [ ] Locksmith shop — `35-industrial-military-extras/locksmith-shop.glb` — small locksmith key shop for urban streets
+- [x] Saw pit — `35-industrial-military-extras/saw-pit.glb` — pit saw frame for timber yards
+- [x] Boat workshop — `35-industrial-military-extras/boat-workshop.glb` — boatyard shed for coastal towns
+- [x] Wagon workshop — `35-industrial-military-extras/wagon-workshop.glb` — cart shed workshop for rural towns
+- [x] Locksmith shop — `35-industrial-military-extras/locksmith-shop.glb` — small locksmith key shop for urban streets
 - [ ] Watch shop — `35-industrial-military-extras/watch-shop.glb` — clock repair shop front for old town streets
 
 ### Print and communications workshops

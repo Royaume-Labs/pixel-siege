@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2782,
+  "completed": 2786,
   "categories": [
     {
       "code": "01",
@@ -232,7 +232,7 @@
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 66,
+      "done": 70,
       "total": 92
     },
     {
@@ -33648,7 +33648,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Craft workshops",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/saw-pit.glb",
       "source": "35-industrial-military-extras/sources/saw-pit.bbmodel",
       "preview": "previews/35-industrial-military-extras/saw-pit.png",
@@ -33660,7 +33660,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Craft workshops",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/boat-workshop.glb",
       "source": "35-industrial-military-extras/sources/boat-workshop.bbmodel",
       "preview": "previews/35-industrial-military-extras/boat-workshop.png",
@@ -33672,7 +33672,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Craft workshops",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/wagon-workshop.glb",
       "source": "35-industrial-military-extras/sources/wagon-workshop.bbmodel",
       "preview": "previews/35-industrial-military-extras/wagon-workshop.png",
@@ -33684,7 +33684,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Craft workshops",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/locksmith-shop.glb",
       "source": "35-industrial-military-extras/sources/locksmith-shop.bbmodel",
       "preview": "previews/35-industrial-military-extras/locksmith-shop.png",
