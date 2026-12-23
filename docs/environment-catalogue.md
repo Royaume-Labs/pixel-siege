@@ -59,7 +59,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
-| 25. RETAIL & COMMERCIAL                         | 74   | 104   | 71.2%    |
+| 25. RETAIL & COMMERCIAL                         | 78   | 104   | 75.0%    |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
@@ -2343,10 +2343,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Convenience store counter — `25-retail-commercial/convenience-store-counter.glb` — corner shop till
 - [x] Convenience store fridge — `25-retail-commercial/convenience-store-fridge.glb` — drinks fridge
 - [x] Convenience store rack — `25-retail-commercial/convenience-store-rack.glb` — snack rack
-- [ ] Convenience store hot dog roller — `25-retail-commercial/convenience-store-hot-dog-roller.glb` — heater
-- [ ] Convenience store magazine rack — `25-retail-commercial/convenience-store-magazine-rack.glb` — press rack
-- [ ] Lottery stand — `25-retail-commercial/lottery-stand.glb` — ticket kiosk
-- [ ] Phone store counter — `25-retail-commercial/phone-store-counter.glb` — gadget shop
+- [x] Convenience store hot dog roller — `25-retail-commercial/convenience-store-hot-dog-roller.glb` — heater
+- [x] Convenience store magazine rack — `25-retail-commercial/convenience-store-magazine-rack.glb` — press rack
+- [x] Lottery stand — `25-retail-commercial/lottery-stand.glb` — ticket kiosk
+- [x] Phone store counter — `25-retail-commercial/phone-store-counter.glb` — gadget shop
 
 ### Laundry and dry cleaning
 

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1834,
+  "completed": 1838,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 74,
+      "done": 78,
       "total": 104
     },
     {
@@ -22224,7 +22224,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Convenience store and kiosks",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/convenience-store-hot-dog-roller.glb",
       "source": "25-retail-commercial/sources/convenience-store-hot-dog-roller.bbmodel",
       "preview": "previews/25-retail-commercial/convenience-store-hot-dog-roller.png",
@@ -22236,7 +22236,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Convenience store and kiosks",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/convenience-store-magazine-rack.glb",
       "source": "25-retail-commercial/sources/convenience-store-magazine-rack.bbmodel",
       "preview": "previews/25-retail-commercial/convenience-store-magazine-rack.png",
@@ -22248,7 +22248,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Convenience store and kiosks",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/lottery-stand.glb",
       "source": "25-retail-commercial/sources/lottery-stand.bbmodel",
       "preview": "previews/25-retail-commercial/lottery-stand.png",
@@ -22260,7 +22260,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Convenience store and kiosks",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/phone-store-counter.glb",
       "source": "25-retail-commercial/sources/phone-store-counter.bbmodel",
       "preview": "previews/25-retail-commercial/phone-store-counter.png",
