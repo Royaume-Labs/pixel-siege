@@ -55,7 +55,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
-| 21. MILITARY BASE & COMPOUND                    | 24   | 84    | 28.6%    |
+| 21. MILITARY BASE & COMPOUND                    | 28   | 84    | 33.3%    |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
@@ -1814,10 +1814,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Base motor pool shed — `21-military-base-compound/base-motor-pool-shed.glb` — open vehicle shed
 - [x] Base fuel station — `21-military-base-compound/base-fuel-station.glb` — base pump
 - [x] Base ammunition bunker — `21-military-base-compound/base-ammunition-bunker.glb` — earth-covered depot (sealed)
-- [ ] Base ammo storage igloo — `21-military-base-compound/base-ammo-storage-igloo.glb` — concrete igloo (sealed)
-- [ ] Base armory vault — `21-military-base-compound/base-armory-vault.glb` — reinforced building (no weapons)
-- [ ] Base water tower — `21-military-base-compound/base-water-tower.glb` — elevated tank
-- [ ] Base power house — `21-military-base-compound/base-power-house.glb` — generator building
+- [x] Base ammo storage igloo — `21-military-base-compound/base-ammo-storage-igloo.glb` — concrete igloo (sealed)
+- [x] Base armory vault — `21-military-base-compound/base-armory-vault.glb` — reinforced building (no weapons)
+- [x] Base water tower — `21-military-base-compound/base-water-tower.glb` — elevated tank
+- [x] Base power house — `21-military-base-compound/base-power-house.glb` — generator building
 - [ ] Base comms centre — `21-military-base-compound/base-comms-centre.glb` — radio centre
 - [ ] Base operations centre — `21-military-base-compound/base-operations-centre.glb` — ops room
 - [ ] Base intel office — `21-military-base-compound/base-intel-office.glb` — secure office

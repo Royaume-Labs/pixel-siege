@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1454,
+  "completed": 1458,
   "categories": [
     {
       "code": "01",
@@ -134,7 +134,7 @@
       "code": "21",
       "name": "MILITARY BASE & COMPOUND",
       "directory": "21-military-base-compound",
-      "done": 24,
+      "done": 28,
       "total": 84
     },
     {
@@ -17664,7 +17664,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-ammo-storage-igloo.glb",
       "source": "21-military-base-compound/sources/base-ammo-storage-igloo.bbmodel",
       "preview": "previews/21-military-base-compound/base-ammo-storage-igloo.png",
@@ -17676,7 +17676,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-armory-vault.glb",
       "source": "21-military-base-compound/sources/base-armory-vault.bbmodel",
       "preview": "previews/21-military-base-compound/base-armory-vault.png",
@@ -17688,7 +17688,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-water-tower.glb",
       "source": "21-military-base-compound/sources/base-water-tower.bbmodel",
       "preview": "previews/21-military-base-compound/base-water-tower.png",
@@ -17700,7 +17700,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-power-house.glb",
       "source": "21-military-base-compound/sources/base-power-house.bbmodel",
       "preview": "previews/21-military-base-compound/base-power-house.png",
