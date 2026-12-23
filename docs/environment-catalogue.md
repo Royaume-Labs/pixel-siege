@@ -64,7 +64,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
-| 30. FARM & AGRICULTURE                          | 73   | 81    | 90.1%    |
+| 30. FARM & AGRICULTURE                          | 77   | 81    | 95.1%    |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
@@ -3162,16 +3162,16 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Orchard trees
 
-- [ ] Farm orchard tree row — `30-farm-agriculture/farm-orchard-tree-row.glb` — fruit tree line
-- [ ] Farm orchard tree blossom — `30-farm-agriculture/farm-orchard-tree-blossom.glb` — blossom
+- [x] Farm orchard tree row — `30-farm-agriculture/farm-orchard-tree-row.glb` — fruit tree line
+- [x] Farm orchard tree blossom — `30-farm-agriculture/farm-orchard-tree-blossom.glb` — blossom
 
 ### Composting
 
-- [ ] Farm compost heap — `30-farm-agriculture/farm-compost-heap.glb` — rot pile
+- [x] Farm compost heap — `30-farm-agriculture/farm-compost-heap.glb` — rot pile
 
 ### Farm tools
 
-- [ ] Farm tool shed — `30-farm-agriculture/farm-tool-shed.glb` — small shed
+- [x] Farm tool shed — `30-farm-agriculture/farm-tool-shed.glb` — small shed
 - [ ] Farm tool rack — `30-farm-agriculture/farm-tool-rack.glb` — wall rack
 
 ### Farmyard leisure

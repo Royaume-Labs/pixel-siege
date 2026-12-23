@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2342,
+  "completed": 2346,
   "categories": [
     {
       "code": "01",
@@ -197,7 +197,7 @@
       "code": "30",
       "name": "FARM & AGRICULTURE",
       "directory": "30-farm-agriculture",
-      "done": 73,
+      "done": 77,
       "total": 81
     },
     {
@@ -28368,7 +28368,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Orchard trees",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-orchard-tree-row.glb",
       "source": "30-farm-agriculture/sources/farm-orchard-tree-row.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-orchard-tree-row.png",
@@ -28380,7 +28380,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Orchard trees",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-orchard-tree-blossom.glb",
       "source": "30-farm-agriculture/sources/farm-orchard-tree-blossom.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-orchard-tree-blossom.png",
@@ -28392,7 +28392,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Composting",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-compost-heap.glb",
       "source": "30-farm-agriculture/sources/farm-compost-heap.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-compost-heap.png",
@@ -28404,7 +28404,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Farm tools",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-tool-shed.glb",
       "source": "30-farm-agriculture/sources/farm-tool-shed.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-tool-shed.png",
