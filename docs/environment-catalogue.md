@@ -53,7 +53,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
 | 15. MILITARY PROPS                              | 125  | 125   | 100.0%   |
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
-| 17. ENVIRONMENT PROPS & CLUTTER                 | 24   | 39    | 61.5%    |
+| 17. ENVIRONMENT PROPS & CLUTTER                 | 28   | 39    | 71.8%    |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
 | 21. MILITARY BASE & COMPOUND                    | 0    | 84    | 0.0%     |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
@@ -1731,10 +1731,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Traffic cone — `17-environment-props/traffic-cone.glb` — Plastic traffic cone
 - [x] Road barrel — `17-environment-props/road-barrel.glb` — Striped plastic road barrel
-- [ ] Wheelbarrow — `17-environment-props/wheelbarrow.glb` — Construction wheelbarrow
-- [ ] Bucket — `17-environment-props/bucket.glb` — Galvanised metal bucket
-- [ ] Ceramic pot — `17-environment-props/ceramic-pot.glb` — Empty ceramic plant pot
-- [ ] Flower pot — `17-environment-props/flower-pot.glb` — Potted flowering plant
+- [x] Wheelbarrow — `17-environment-props/wheelbarrow.glb` — Construction wheelbarrow
+- [x] Bucket — `17-environment-props/bucket.glb` — Galvanised metal bucket
+- [x] Ceramic pot — `17-environment-props/ceramic-pot.glb` — Empty ceramic plant pot
+- [x] Flower pot — `17-environment-props/flower-pot.glb` — Potted flowering plant
 - [ ] Watering can — `17-environment-props/watering-can.glb` — Garden watering can
 - [ ] Doghouse — `17-environment-props/doghouse.glb` — Small wooden doghouse
 - [ ] Birdhouse — `17-environment-props/birdhouse.glb` — Garden birdhouse on post

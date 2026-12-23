@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1390,
+  "completed": 1394,
   "categories": [
     {
       "code": "01",
@@ -120,7 +120,7 @@
       "code": "17",
       "name": "ENVIRONMENT PROPS & CLUTTER",
       "directory": "17-environment-props",
-      "done": 24,
+      "done": 28,
       "total": 39
     },
     {
@@ -16896,7 +16896,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Roadside and garden clutter",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/wheelbarrow.glb",
       "source": "17-environment-props/sources/wheelbarrow.bbmodel",
       "preview": "previews/17-environment-props/wheelbarrow.png",
@@ -16908,7 +16908,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Roadside and garden clutter",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/bucket.glb",
       "source": "17-environment-props/sources/bucket.bbmodel",
       "preview": "previews/17-environment-props/bucket.png",
@@ -16920,7 +16920,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Roadside and garden clutter",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/ceramic-pot.glb",
       "source": "17-environment-props/sources/ceramic-pot.bbmodel",
       "preview": "previews/17-environment-props/ceramic-pot.png",
@@ -16932,7 +16932,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Roadside and garden clutter",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/flower-pot.glb",
       "source": "17-environment-props/sources/flower-pot.bbmodel",
       "preview": "previews/17-environment-props/flower-pot.png",
