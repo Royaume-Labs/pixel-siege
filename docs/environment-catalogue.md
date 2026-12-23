@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 6    | 123   | 4.9%     |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 10   | 123   | 8.1%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2389,10 +2389,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Restaurant booth — `26-restaurant-hotel-entertainment/restaurant-booth.glb` — corner seating
 - [x] Restaurant table square — `26-restaurant-hotel-entertainment/restaurant-table-square.glb` — four-seat table
-- [ ] Restaurant bar counter — `26-restaurant-hotel-entertainment/restaurant-bar-counter.glb` — long bar
-- [ ] Restaurant kitchen island — `26-restaurant-hotel-entertainment/restaurant-kitchen-island.glb` — cook line
-- [ ] Restaurant stove line — `26-restaurant-hotel-entertainment/restaurant-stove-line.glb` — large range
-- [ ] Restaurant fryer — `26-restaurant-hotel-entertainment/restaurant-fryer.glb` — deep fat fryer
+- [x] Restaurant bar counter — `26-restaurant-hotel-entertainment/restaurant-bar-counter.glb` — long bar
+- [x] Restaurant kitchen island — `26-restaurant-hotel-entertainment/restaurant-kitchen-island.glb` — cook line
+- [x] Restaurant stove line — `26-restaurant-hotel-entertainment/restaurant-stove-line.glb` — large range
+- [x] Restaurant fryer — `26-restaurant-hotel-entertainment/restaurant-fryer.glb` — deep fat fryer
 - [ ] Restaurant grill — `26-restaurant-hotel-entertainment/restaurant-grill.glb` — flat top grill
 - [ ] Restaurant walk-in fridge — `26-restaurant-hotel-entertainment/restaurant-walk-in-fridge.glb` — cold room
 - [ ] Restaurant prep table — `26-restaurant-hotel-entertainment/restaurant-prep-table.glb` — steel prep table

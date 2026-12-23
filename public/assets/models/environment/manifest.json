@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1866,
+  "completed": 1870,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 6,
+      "done": 10,
       "total": 123
     },
     {
@@ -22608,7 +22608,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Restaurant",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/restaurant-bar-counter.glb",
       "source": "26-restaurant-hotel-entertainment/sources/restaurant-bar-counter.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/restaurant-bar-counter.png",
@@ -22620,7 +22620,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Restaurant",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/restaurant-kitchen-island.glb",
       "source": "26-restaurant-hotel-entertainment/sources/restaurant-kitchen-island.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/restaurant-kitchen-island.png",
@@ -22632,7 +22632,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Restaurant",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/restaurant-stove-line.glb",
       "source": "26-restaurant-hotel-entertainment/sources/restaurant-stove-line.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/restaurant-stove-line.png",
@@ -22644,7 +22644,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Restaurant",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/restaurant-fryer.glb",
       "source": "26-restaurant-hotel-entertainment/sources/restaurant-fryer.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/restaurant-fryer.png",
