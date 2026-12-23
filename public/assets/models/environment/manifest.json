@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2542,
+  "completed": 2546,
   "categories": [
     {
       "code": "01",
@@ -211,7 +211,7 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 82,
+      "done": 86,
       "total": 87
     },
     {
@@ -30768,7 +30768,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Coastal and offshore energy",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/offshore-oil-platform.glb",
       "source": "32-energy-utilities-telecom/sources/offshore-oil-platform.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/offshore-oil-platform.png",
@@ -30780,7 +30780,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Coastal and offshore energy",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/offshore-platform-helipad.glb",
       "source": "32-energy-utilities-telecom/sources/offshore-platform-helipad.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/offshore-platform-helipad.png",
@@ -30792,7 +30792,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Coastal and offshore energy",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/offshore-wind-turbine.glb",
       "source": "32-energy-utilities-telecom/sources/offshore-wind-turbine.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/offshore-wind-turbine.png",
@@ -30804,7 +30804,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Coastal and offshore energy",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/offshore-buoy.glb",
       "source": "32-energy-utilities-telecom/sources/offshore-buoy.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/offshore-buoy.png",
