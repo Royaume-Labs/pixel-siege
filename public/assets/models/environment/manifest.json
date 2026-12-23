@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1994,
+  "completed": 1998,
   "categories": [
     {
       "code": "01",
@@ -176,7 +176,7 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 11,
+      "done": 15,
       "total": 105
     },
     {
@@ -24192,7 +24192,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "School",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/school-playground.glb",
       "source": "27-education-civic-religious/sources/school-playground.bbmodel",
       "preview": "previews/27-education-civic-religious/school-playground.png",
@@ -24204,7 +24204,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "School",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/school-flagpole.glb",
       "source": "27-education-civic-religious/sources/school-flagpole.bbmodel",
       "preview": "previews/27-education-civic-religious/school-flagpole.png",
@@ -24216,7 +24216,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "School",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/school-bell.glb",
       "source": "27-education-civic-religious/sources/school-bell.bbmodel",
       "preview": "previews/27-education-civic-religious/school-bell.png",
@@ -24228,7 +24228,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "School",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/school-lab-bench.glb",
       "source": "27-education-civic-religious/sources/school-lab-bench.bbmodel",
       "preview": "previews/27-education-civic-religious/school-lab-bench.png",
