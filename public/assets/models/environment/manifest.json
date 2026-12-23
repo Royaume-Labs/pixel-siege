@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2642,
+  "completed": 2646,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 38,
+      "done": 42,
       "total": 112
     },
     {
@@ -31968,7 +31968,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Rooftops and balconies",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/rooftop-billboard-frame.glb",
       "source": "34-urban-life-gta-style-locations/sources/rooftop-billboard-frame.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/rooftop-billboard-frame.png",
@@ -31980,7 +31980,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Rooftops and balconies",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/balcony-railing.glb",
       "source": "34-urban-life-gta-style-locations/sources/balcony-railing.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/balcony-railing.png",
@@ -31992,7 +31992,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Rooftops and balconies",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/balcony-table.glb",
       "source": "34-urban-life-gta-style-locations/sources/balcony-table.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/balcony-table.png",
@@ -32004,7 +32004,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Rooftops and balconies",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/window-air-conditioner.glb",
       "source": "34-urban-life-gta-style-locations/sources/window-air-conditioner.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/window-air-conditioner.png",

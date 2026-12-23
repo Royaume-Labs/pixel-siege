@@ -68,7 +68,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 38   | 112   | 33.9%    |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 42   | 112   | 37.5%    |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3659,10 +3659,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Rooftop antenna cluster — `34-urban-life-gta-style-locations/rooftop-antenna-cluster.glb` — group of TV aerials on a residential rooftop
 - [x] Rooftop garden — `34-urban-life-gta-style-locations/rooftop-garden.glb` — planted roof garden for urban rooftop scenes
 - [x] Rooftop access door — `34-urban-life-gta-style-locations/rooftop-access-door.glb` — roof access door and hatch for building tops
-- [ ] Rooftop billboard frame — `34-urban-life-gta-style-locations/rooftop-billboard-frame.glb` — steel frame holding a rooftop billboard
-- [ ] Balcony railing — `34-urban-life-gta-style-locations/balcony-railing.glb` — iron balcony railing for apartment facades
-- [ ] Balcony table — `34-urban-life-gta-style-locations/balcony-table.glb` — small balcony table for apartment exteriors
-- [ ] Window air conditioner — `34-urban-life-gta-style-locations/window-air-conditioner.glb` — window-mounted air conditioner box for apartment walls
+- [x] Rooftop billboard frame — `34-urban-life-gta-style-locations/rooftop-billboard-frame.glb` — steel frame holding a rooftop billboard
+- [x] Balcony railing — `34-urban-life-gta-style-locations/balcony-railing.glb` — iron balcony railing for apartment facades
+- [x] Balcony table — `34-urban-life-gta-style-locations/balcony-table.glb` — small balcony table for apartment exteriors
+- [x] Window air conditioner — `34-urban-life-gta-style-locations/window-air-conditioner.glb` — window-mounted air conditioner box for apartment walls
 - [ ] Satellite dish small — `34-urban-life-gta-style-locations/satellite-dish-small.glb` — small home satellite dish on roofs and balconies
 - [ ] Clothesline — `34-urban-life-gta-style-locations/clothesline.glb` — laundry line strung between buildings or in yards
 
