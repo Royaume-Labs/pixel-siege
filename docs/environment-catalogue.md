@@ -55,7 +55,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
-| 21. MILITARY BASE & COMPOUND                    | 44   | 84    | 52.4%    |
+| 21. MILITARY BASE & COMPOUND                    | 48   | 84    | 57.1%    |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
@@ -1837,10 +1837,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Underground bunkers and tunnels
 
 - [x] Underground command bunker shell — `21-military-base-compound/underground-command-bunker-shell.glb` — deep bunker room
-- [ ] Underground bunker corridor — `21-military-base-compound/underground-bunker-corridor.glb` — long bunker passage
-- [ ] Underground bunker junction — `21-military-base-compound/underground-bunker-junction.glb` — corridor crossing
-- [ ] Underground bunker stair — `21-military-base-compound/underground-bunker-stair.glb` — spiral stair
-- [ ] Underground bunker elevator — `21-military-base-compound/underground-bunker-elevator.glb` — freight lift
+- [x] Underground bunker corridor — `21-military-base-compound/underground-bunker-corridor.glb` — long bunker passage
+- [x] Underground bunker junction — `21-military-base-compound/underground-bunker-junction.glb` — corridor crossing
+- [x] Underground bunker stair — `21-military-base-compound/underground-bunker-stair.glb` — spiral stair
+- [x] Underground bunker elevator — `21-military-base-compound/underground-bunker-elevator.glb` — freight lift
 - [ ] Underground bunker airlock — `21-military-base-compound/underground-bunker-airlock.glb` — sealed door chamber
 - [ ] Underground bunker decon shower — `21-military-base-compound/underground-bunker-decon-shower.glb` — decontamination room
 - [ ] Underground bunker armoury cage — `21-military-base-compound/underground-bunker-armoury-cage.glb` — empty storage cage

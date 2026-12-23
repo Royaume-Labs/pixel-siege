@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1474,
+  "completed": 1478,
   "categories": [
     {
       "code": "01",
@@ -134,7 +134,7 @@
       "code": "21",
       "name": "MILITARY BASE & COMPOUND",
       "directory": "21-military-base-compound",
-      "done": 44,
+      "done": 48,
       "total": 84
     },
     {
@@ -17904,7 +17904,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Underground bunkers and tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/underground-bunker-corridor.glb",
       "source": "21-military-base-compound/sources/underground-bunker-corridor.bbmodel",
       "preview": "previews/21-military-base-compound/underground-bunker-corridor.png",
@@ -17916,7 +17916,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Underground bunkers and tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/underground-bunker-junction.glb",
       "source": "21-military-base-compound/sources/underground-bunker-junction.bbmodel",
       "preview": "previews/21-military-base-compound/underground-bunker-junction.png",
@@ -17928,7 +17928,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Underground bunkers and tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/underground-bunker-stair.glb",
       "source": "21-military-base-compound/sources/underground-bunker-stair.bbmodel",
       "preview": "previews/21-military-base-compound/underground-bunker-stair.png",
@@ -17940,7 +17940,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Underground bunkers and tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/underground-bunker-elevator.glb",
       "source": "21-military-base-compound/sources/underground-bunker-elevator.bbmodel",
       "preview": "previews/21-military-base-compound/underground-bunker-elevator.png",
