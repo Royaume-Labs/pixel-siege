@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 98   | 123   | 79.7%    |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 102  | 123   | 82.9%    |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2521,13 +2521,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Casino blackjack table — `26-restaurant-hotel-entertainment/casino-blackjack-table.glb` — card table
 - [x] Casino cashier cage — `26-restaurant-hotel-entertainment/casino-cashier-cage.glb` — chip counter
 - [x] Casino chandelier — `26-restaurant-hotel-entertainment/casino-chandelier.glb` — big chandelier
-- [ ] Casino carpet tile — `26-restaurant-hotel-entertainment/casino-carpet-tile.glb` — patterned floor
+- [x] Casino carpet tile — `26-restaurant-hotel-entertainment/casino-carpet-tile.glb` — patterned floor
 
 ### Arcade
 
-- [ ] Arcade cabinet — `26-restaurant-hotel-entertainment/arcade-cabinet.glb` — upright arcade
-- [ ] Arcade claw machine — `26-restaurant-hotel-entertainment/arcade-claw-machine.glb` — prize machine
-- [ ] Arcade air hockey table — `26-restaurant-hotel-entertainment/arcade-air-hockey-table.glb` — table game
+- [x] Arcade cabinet — `26-restaurant-hotel-entertainment/arcade-cabinet.glb` — upright arcade
+- [x] Arcade claw machine — `26-restaurant-hotel-entertainment/arcade-claw-machine.glb` — prize machine
+- [x] Arcade air hockey table — `26-restaurant-hotel-entertainment/arcade-air-hockey-table.glb` — table game
 - [ ] Arcade pinball machine — `26-restaurant-hotel-entertainment/arcade-pinball-machine.glb` — pinball
 - [ ] Arcade ticket redemption — `26-restaurant-hotel-entertainment/arcade-ticket-redemption.glb` — ticket counter
 

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1958,
+  "completed": 1962,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 98,
+      "done": 102,
       "total": 123
     },
     {
@@ -23760,7 +23760,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Casino",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/casino-carpet-tile.glb",
       "source": "26-restaurant-hotel-entertainment/sources/casino-carpet-tile.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/casino-carpet-tile.png",
@@ -23772,7 +23772,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Arcade",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/arcade-cabinet.glb",
       "source": "26-restaurant-hotel-entertainment/sources/arcade-cabinet.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/arcade-cabinet.png",
@@ -23784,7 +23784,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Arcade",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/arcade-claw-machine.glb",
       "source": "26-restaurant-hotel-entertainment/sources/arcade-claw-machine.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/arcade-claw-machine.png",
@@ -23796,7 +23796,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Arcade",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/arcade-air-hockey-table.glb",
       "source": "26-restaurant-hotel-entertainment/sources/arcade-air-hockey-table.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/arcade-air-hockey-table.png",
