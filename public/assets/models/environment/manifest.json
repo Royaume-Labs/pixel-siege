@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2886,
+  "completed": 2887,
   "categories": [
     {
       "code": "01",
@@ -253,7 +253,7 @@
       "code": "38",
       "name": "NIGHTLIFE & STRIP CLUBS",
       "directory": "38-nightlife-strip-clubs",
-      "done": 15,
+      "done": 16,
       "total": 16
     }
   ],
@@ -34896,7 +34896,7 @@
       "category": "NIGHTLIFE & STRIP CLUBS",
       "categoryCode": "38",
       "subcategory": "Interior",
-      "status": "todo",
+      "status": "done",
       "model": "38-nightlife-strip-clubs/strip-club-dressing-mirror.glb",
       "source": "38-nightlife-strip-clubs/sources/strip-club-dressing-mirror.bbmodel",
       "preview": "previews/38-nightlife-strip-clubs/strip-club-dressing-mirror.png",

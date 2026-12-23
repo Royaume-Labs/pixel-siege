@@ -72,7 +72,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 92   | 92    | 100.0%   |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 37   | 37    | 100.0%   |
 | 37. CRIME SCENES & FORENSICS                    | 26   | 26    | 100.0%   |
-| 38. NIGHTLIFE & STRIP CLUBS                     | 15   | 16    | 93.8%    |
+| 38. NIGHTLIFE & STRIP CLUBS                     | 16   | 16    | 100.0%   |
 
 ## Production notes
 
@@ -4001,4 +4001,4 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Strip club stage curtain — `38-nightlife-strip-clubs/strip-club-stage-curtain.glb` — heavy curtain backing the stage
 - [x] Strip club light rig — `38-nightlife-strip-clubs/strip-club-light-rig.glb` — coloured spot truss above the stage
 - [x] Strip club tip bucket — `38-nightlife-strip-clubs/strip-club-tip-bucket.glb` — stage-side bucket with banknotes
-- [ ] Strip club dressing mirror — `38-nightlife-strip-clubs/strip-club-dressing-mirror.glb` — lit make-up table for the backstage
+- [x] Strip club dressing mirror — `38-nightlife-strip-clubs/strip-club-dressing-mirror.glb` — lit make-up table for the backstage
