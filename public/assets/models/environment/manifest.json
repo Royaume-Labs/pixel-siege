@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1130,
+  "completed": 1134,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 64,
+      "done": 68,
       "total": 135
     },
     {
@@ -13776,7 +13776,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/log-pile.glb",
       "source": "14-industrial-equipment/sources/log-pile.bbmodel",
       "preview": "previews/14-industrial-equipment/log-pile.png",
@@ -13788,7 +13788,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/sawdust-pile.glb",
       "source": "14-industrial-equipment/sources/sawdust-pile.bbmodel",
       "preview": "previews/14-industrial-equipment/sawdust-pile.png",
@@ -13800,7 +13800,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/pallet-stack.glb",
       "source": "14-industrial-equipment/sources/pallet-stack.bbmodel",
       "preview": "previews/14-industrial-equipment/pallet-stack.png",
@@ -13812,7 +13812,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/pallet-with-boxes.glb",
       "source": "14-industrial-equipment/sources/pallet-with-boxes.bbmodel",
       "preview": "previews/14-industrial-equipment/pallet-with-boxes.png",

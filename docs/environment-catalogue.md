@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 64   | 135   | 47.4%    |
+| 14. INDUSTRIAL EQUIPMENT                        | 68   | 135   | 50.4%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1435,10 +1435,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Steel beam stack — `14-industrial-equipment/steel-beam-stack.glb` — stacked I-beams
 - [x] Rebar bundle — `14-industrial-equipment/rebar-bundle.glb` — bundled reinforcing bars
 - [x] Lumber stack — `14-industrial-equipment/lumber-stack.glb` — sawn timber stack
-- [ ] Log pile — `14-industrial-equipment/log-pile.glb` — cut tree trunks
-- [ ] Sawdust pile — `14-industrial-equipment/sawdust-pile.glb` — mill waste pile
-- [ ] Pallet stack — `14-industrial-equipment/pallet-stack.glb` — stacked pallets
-- [ ] Pallet with boxes — `14-industrial-equipment/pallet-with-boxes.glb` — wrapped boxes on a pallet
+- [x] Log pile — `14-industrial-equipment/log-pile.glb` — cut tree trunks
+- [x] Sawdust pile — `14-industrial-equipment/sawdust-pile.glb` — mill waste pile
+- [x] Pallet stack — `14-industrial-equipment/pallet-stack.glb` — stacked pallets
+- [x] Pallet with boxes — `14-industrial-equipment/pallet-with-boxes.glb` — wrapped boxes on a pallet
 - [ ] Stretch-wrapped pallet — `14-industrial-equipment/stretch-wrapped-pallet.glb` — shrink-wrapped goods
 - [ ] Warehouse shelf unit — `14-industrial-equipment/warehouse-shelf-unit.glb` — heavy-duty rack
 - [ ] Warehouse aisle rack — `14-industrial-equipment/warehouse-aisle-rack.glb` — tall racking
