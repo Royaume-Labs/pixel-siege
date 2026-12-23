@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2362,
+  "completed": 2366,
   "categories": [
     {
       "code": "01",
@@ -204,7 +204,7 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 12,
+      "done": 16,
       "total": 110
     },
     {
@@ -28608,7 +28608,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Park paths and entrance",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-path-tile.glb",
       "source": "31-parks-playgrounds-sports/sources/park-path-tile.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-path-tile.png",
@@ -28620,7 +28620,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Park paths and entrance",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-path-curve-tile.glb",
       "source": "31-parks-playgrounds-sports/sources/park-path-curve-tile.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-path-curve-tile.png",
@@ -28632,7 +28632,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Park paths and entrance",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-gate.glb",
       "source": "31-parks-playgrounds-sports/sources/park-gate.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-gate.png",
@@ -28644,7 +28644,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Park shelters and picnic areas",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-pavilion.glb",
       "source": "31-parks-playgrounds-sports/sources/park-pavilion.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-pavilion.png",

@@ -65,7 +65,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
-| 31. PARKS, PLAYGROUNDS & SPORTS                 | 12   | 110   | 10.9%    |
+| 31. PARKS, PLAYGROUNDS & SPORTS                 | 16   | 110   | 14.5%    |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
@@ -3202,13 +3202,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Park paths and entrance
 
-- [ ] Park path tile — `31-parks-playgrounds-sports/park-path-tile.glb` — walking path
-- [ ] Park path curve tile — `31-parks-playgrounds-sports/park-path-curve-tile.glb` — curved path
-- [ ] Park gate — `31-parks-playgrounds-sports/park-gate.glb` — entrance gate
+- [x] Park path tile — `31-parks-playgrounds-sports/park-path-tile.glb` — walking path
+- [x] Park path curve tile — `31-parks-playgrounds-sports/park-path-curve-tile.glb` — curved path
+- [x] Park gate — `31-parks-playgrounds-sports/park-gate.glb` — entrance gate
 
 ### Park shelters and picnic areas
 
-- [ ] Park pavilion — `31-parks-playgrounds-sports/park-pavilion.glb` — roofed shelter
+- [x] Park pavilion — `31-parks-playgrounds-sports/park-pavilion.glb` — roofed shelter
 - [ ] Park BBQ grill — `31-parks-playgrounds-sports/park-bbq-grill.glb` — fixed grill
 - [ ] Park picnic bench — `31-parks-playgrounds-sports/park-picnic-bench.glb` — bench set
 
