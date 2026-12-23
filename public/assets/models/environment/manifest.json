@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2262,
+  "completed": 2266,
   "categories": [
     {
       "code": "01",
@@ -190,7 +190,7 @@
       "code": "29",
       "name": "CONSTRUCTION SITE",
       "directory": "29-construction-site",
-      "done": 49,
+      "done": 53,
       "total": 56
     },
     {
@@ -27408,7 +27408,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Unfinished structures",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-unfinished-house.glb",
       "source": "29-construction-site/sources/construction-unfinished-house.bbmodel",
       "preview": "previews/29-construction-site/construction-unfinished-house.png",
@@ -27420,7 +27420,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Unfinished structures",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-unfinished-tower.glb",
       "source": "29-construction-site/sources/construction-unfinished-tower.bbmodel",
       "preview": "previews/29-construction-site/construction-unfinished-tower.png",
@@ -27432,7 +27432,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Unfinished structures",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-unfinished-road.glb",
       "source": "29-construction-site/sources/construction-unfinished-road.bbmodel",
       "preview": "previews/29-construction-site/construction-unfinished-road.png",
@@ -27444,7 +27444,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Unfinished structures",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-unfinished-bridge.glb",
       "source": "29-construction-site/sources/construction-unfinished-bridge.bbmodel",
       "preview": "previews/29-construction-site/construction-unfinished-bridge.png",

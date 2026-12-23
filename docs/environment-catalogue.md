@@ -63,7 +63,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
-| 29. CONSTRUCTION SITE                           | 49   | 56    | 87.5%    |
+| 29. CONSTRUCTION SITE                           | 53   | 56    | 94.6%    |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
@@ -3014,10 +3014,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Unfinished structures
 
-- [ ] Construction unfinished house — `29-construction-site/construction-unfinished-house.glb` — frame only
-- [ ] Construction unfinished tower — `29-construction-site/construction-unfinished-tower.glb` — concrete skeleton
-- [ ] Construction unfinished road — `29-construction-site/construction-unfinished-road.glb` — gravel base
-- [ ] Construction unfinished bridge — `29-construction-site/construction-unfinished-bridge.glb` — span in progress
+- [x] Construction unfinished house — `29-construction-site/construction-unfinished-house.glb` — frame only
+- [x] Construction unfinished tower — `29-construction-site/construction-unfinished-tower.glb` — concrete skeleton
+- [x] Construction unfinished road — `29-construction-site/construction-unfinished-road.glb` — gravel base
+- [x] Construction unfinished bridge — `29-construction-site/construction-unfinished-bridge.glb` — span in progress
 
 ### Pipe laying and waste
 
