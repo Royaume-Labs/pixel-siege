@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1646,
+  "completed": 1650,
   "categories": [
     {
       "code": "01",
@@ -148,7 +148,7 @@
       "code": "23",
       "name": "HOSPITAL & MEDICAL",
       "directory": "23-hospital-medical",
-      "done": 50,
+      "done": 54,
       "total": 80
     },
     {
@@ -19968,7 +19968,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Hospital grounds and support areas",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-oxygen-tank-rack.glb",
       "source": "23-hospital-medical/sources/hospital-oxygen-tank-rack.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-oxygen-tank-rack.png",
@@ -19980,7 +19980,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Hospital grounds and support areas",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-isolation-tent.glb",
       "source": "23-hospital-medical/sources/hospital-isolation-tent.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-isolation-tent.png",
@@ -19992,7 +19992,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Hospital grounds and support areas",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-disinfection-station.glb",
       "source": "23-hospital-medical/sources/hospital-disinfection-station.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-disinfection-station.png",
@@ -20004,7 +20004,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Hospital grounds and support areas",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-elevator-large.glb",
       "source": "23-hospital-medical/sources/hospital-elevator-large.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-elevator-large.png",

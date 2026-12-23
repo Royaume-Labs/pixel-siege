@@ -57,7 +57,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
-| 23. HOSPITAL & MEDICAL                          | 50   | 80    | 62.5%    |
+| 23. HOSPITAL & MEDICAL                          | 54   | 80    | 67.5%    |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
@@ -2061,10 +2061,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Hospital helipad — `23-hospital-medical/hospital-helipad.glb` — roof pad
 - [x] Hospital ambulance bay — `23-hospital-medical/hospital-ambulance-bay.glb` — covered bay
-- [ ] Hospital oxygen tank rack — `23-hospital-medical/hospital-oxygen-tank-rack.glb` — gas cylinder rack
-- [ ] Hospital isolation tent — `23-hospital-medical/hospital-isolation-tent.glb` — isolation ward
-- [ ] Hospital disinfection station — `23-hospital-medical/hospital-disinfection-station.glb` — wall gel station
-- [ ] Hospital elevator large — `23-hospital-medical/hospital-elevator-large.glb` — bed lift
+- [x] Hospital oxygen tank rack — `23-hospital-medical/hospital-oxygen-tank-rack.glb` — gas cylinder rack
+- [x] Hospital isolation tent — `23-hospital-medical/hospital-isolation-tent.glb` — isolation ward
+- [x] Hospital disinfection station — `23-hospital-medical/hospital-disinfection-station.glb` — wall gel station
+- [x] Hospital elevator large — `23-hospital-medical/hospital-elevator-large.glb` — bed lift
 - [ ] Hospital corridor handrail — `23-hospital-medical/hospital-corridor-handrail.glb` — wall rail
 - [ ] Hospital signboard — `23-hospital-medical/hospital-signboard.glb` — wayfinding sign
 - [ ] Hospital waiting room shell — `23-hospital-medical/hospital-waiting-room-shell.glb` — patient lounge
