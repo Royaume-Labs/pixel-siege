@@ -68,7 +68,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 50   | 112   | 44.6%    |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 54   | 112   | 48.2%    |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3677,10 +3677,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Back yards and driveways
 
-- [ ] Back-yard fence — `34-urban-life-gta-style-locations/back-yard-fence.glb` — wooden backyard fence enclosing a residential garden
-- [ ] Back-yard swing — `34-urban-life-gta-style-locations/back-yard-swing.glb` — garden swing bench for backyard family scenes
-- [ ] Back-yard pool — `34-urban-life-gta-style-locations/back-yard-pool.glb` — small swimming pool for backyard scenes
-- [ ] Back-yard barbecue — `34-urban-life-gta-style-locations/back-yard-barbecue.glb` — charcoal barbecue grill for backyard cookouts
+- [x] Back-yard fence — `34-urban-life-gta-style-locations/back-yard-fence.glb` — wooden backyard fence enclosing a residential garden
+- [x] Back-yard swing — `34-urban-life-gta-style-locations/back-yard-swing.glb` — garden swing bench for backyard family scenes
+- [x] Back-yard pool — `34-urban-life-gta-style-locations/back-yard-pool.glb` — small swimming pool for backyard scenes
+- [x] Back-yard barbecue — `34-urban-life-gta-style-locations/back-yard-barbecue.glb` — charcoal barbecue grill for backyard cookouts
 - [ ] Back-yard shed — `34-urban-life-gta-style-locations/back-yard-shed.glb` — small wooden shed for backyard storage
 - [ ] Back-yard trampoline — `34-urban-life-gta-style-locations/back-yard-trampoline.glb` — backyard trampoline with safety net
 - [ ] Back-yard patio set — `34-urban-life-gta-style-locations/back-yard-patio-set.glb` — patio table and chairs for backyard terraces
