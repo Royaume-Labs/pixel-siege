@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1542,
+  "completed": 1546,
   "categories": [
     {
       "code": "01",
@@ -141,7 +141,7 @@
       "code": "22",
       "name": "PHARMACEUTICAL & LABORATORY",
       "directory": "22-pharmaceutical-laboratory",
-      "done": 28,
+      "done": 32,
       "total": 82
     },
     {
@@ -18720,7 +18720,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-pallet.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-pallet.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-pallet.png",
@@ -18732,7 +18732,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-cold-storage-unit.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-cold-storage-unit.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-cold-storage-unit.png",
@@ -18744,7 +18744,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-cold-chain-box.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-cold-chain-box.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-cold-chain-box.png",
@@ -18756,7 +18756,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-warehouse-rack.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-warehouse-rack.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-warehouse-rack.png",
