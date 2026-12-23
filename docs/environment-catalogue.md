@@ -55,7 +55,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
-| 21. MILITARY BASE & COMPOUND                    | 72   | 84    | 85.7%    |
+| 21. MILITARY BASE & COMPOUND                    | 76   | 84    | 90.5%    |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
@@ -1868,10 +1868,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Naval mooring bollard — `21-military-base-compound/naval-mooring-bollard.glb` — heavy bollard
 - [x] Naval depot warehouse — `21-military-base-compound/naval-depot-warehouse.glb` — base storage
 - [x] Naval watchtower — `21-military-base-compound/naval-watchtower.glb` — dock tower
-- [ ] Naval fuel pier — `21-military-base-compound/naval-fuel-pier.glb` — fuel dock
-- [ ] Submarine pen — `21-military-base-compound/submarine-pen.glb` — sub shelter
-- [ ] Training camp tent row — `21-military-base-compound/training-camp-tent-row.glb` — tents in rows
-- [ ] Training camp wall — `21-military-base-compound/training-camp-wall.glb` — practice wall
+- [x] Naval fuel pier — `21-military-base-compound/naval-fuel-pier.glb` — fuel dock
+- [x] Submarine pen — `21-military-base-compound/submarine-pen.glb` — sub shelter
+- [x] Training camp tent row — `21-military-base-compound/training-camp-tent-row.glb` — tents in rows
+- [x] Training camp wall — `21-military-base-compound/training-camp-wall.glb` — practice wall
 - [ ] Training camp tower — `21-military-base-compound/training-camp-tower.glb` — training tower
 - [ ] Training camp rope tower — `21-military-base-compound/training-camp-rope-tower.glb` — rope frame
 - [ ] Training camp rifle range hut — `21-military-base-compound/training-camp-rifle-range-hut.glb` — small range hut
