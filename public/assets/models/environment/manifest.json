@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1934,
+  "completed": 1938,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 74,
+      "done": 78,
       "total": 123
     },
     {
@@ -23424,7 +23424,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Motel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/motel-room-shell.glb",
       "source": "26-restaurant-hotel-entertainment/sources/motel-room-shell.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/motel-room-shell.png",
@@ -23436,7 +23436,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Motel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/motel-sign-pole.glb",
       "source": "26-restaurant-hotel-entertainment/sources/motel-sign-pole.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/motel-sign-pole.png",
@@ -23448,7 +23448,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Motel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/motel-door-row.glb",
       "source": "26-restaurant-hotel-entertainment/sources/motel-door-row.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/motel-door-row.png",
@@ -23460,7 +23460,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Motel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/motel-ice-machine.glb",
       "source": "26-restaurant-hotel-entertainment/sources/motel-ice-machine.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/motel-ice-machine.png",

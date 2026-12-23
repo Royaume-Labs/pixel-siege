@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 74   | 123   | 60.2%    |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 78   | 123   | 63.4%    |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2478,10 +2478,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Motel
 
-- [ ] Motel room shell — `26-restaurant-hotel-entertainment/motel-room-shell.glb` — roadside room
-- [ ] Motel sign pole — `26-restaurant-hotel-entertainment/motel-sign-pole.glb` — vacancy sign
-- [ ] Motel door row — `26-restaurant-hotel-entertainment/motel-door-row.glb` — exterior door row
-- [ ] Motel ice machine — `26-restaurant-hotel-entertainment/motel-ice-machine.glb` — outdoor dispenser
+- [x] Motel room shell — `26-restaurant-hotel-entertainment/motel-room-shell.glb` — roadside room
+- [x] Motel sign pole — `26-restaurant-hotel-entertainment/motel-sign-pole.glb` — vacancy sign
+- [x] Motel door row — `26-restaurant-hotel-entertainment/motel-door-row.glb` — exterior door row
+- [x] Motel ice machine — `26-restaurant-hotel-entertainment/motel-ice-machine.glb` — outdoor dispenser
 - [ ] Motel pool — `26-restaurant-hotel-entertainment/motel-pool.glb` — outdoor pool
 
 ### Hostel
