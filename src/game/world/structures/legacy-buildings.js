@@ -4,7 +4,7 @@ import { StructureRegistry } from './structure-registry.js'
 
 /**
  * Legacy building definitions, transcribed from the six builders of
- * `legacy/pixel-siege-3d.html` (`buildHouse`, `buildWarehouse`, `buildLab`,
+ * the former single-file game (`buildHouse`, `buildWarehouse`, `buildLab`,
  * `buildBunker`, `buildRuin`, `buildTower`) and from the `kinds` pool of the
  * legacy `genWorld` (`['house','house','house','warehouse','warehouse','lab',
  * 'bunker','ruin','ruin','tower']`, hence the `weight` values below).

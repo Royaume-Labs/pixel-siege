@@ -344,6 +344,11 @@ function transformDirection(matrix, direction) {
 
 // --- Scene ----------------------------------------------------------------
 
+// A character-rigged weapon glb rests in the hanging hand: barrel down (-Y),
+// top of the weapon towards -Z. This column-major +90 degrees turn around X
+// stands it up again (barrel -Z, top +Y), the frame the preview camera expects.
+const RIGGED_REST_TO_UPRIGHT = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1]
+
 function readTexture(glb, textureArgument) {
   if (textureArgument) {
     return decodePng(readFileSync(textureArgument))
@@ -380,6 +385,13 @@ function collectTriangles(glb, texture) {
     const matrix = multiply(parentMatrix, localMatrix(node))
     if (node.mesh !== undefined) {
       const mesh = glb.json.meshes[node.mesh]
+      // A character-rigged weapon glb embeds the character's arm and hand
+      // region meshes (`character-base-arms`, `character-base-hands`): the
+      // preview shows the weapon alone, like every other weapon preview.
+      if (mesh.name?.startsWith('character-base-')) {
+        for (const child of node.children ?? []) visit(child, matrix)
+        return
+      }
       for (const primitive of mesh.primitives) {
         if (primitive.mode !== undefined && primitive.mode !== 4) continue
         const positions = readAccessor(glb, primitive.attributes.POSITION)
@@ -440,7 +452,11 @@ function collectTriangles(glb, texture) {
   }
 
   const scene = glb.json.scenes[glb.json.scene ?? 0]
-  for (const node of scene.nodes) visit(node, identity())
+  const isRigged = glb.json.meshes.some((mesh) =>
+    mesh.name?.startsWith('character-base-'),
+  )
+  const root = isRigged ? RIGGED_REST_TO_UPRIGHT : identity()
+  for (const node of scene.nodes) visit(node, root)
   return { triangles, points, texture }
 }
 

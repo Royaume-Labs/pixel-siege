@@ -1,0 +1,202 @@
+{
+  "weapon": "confetti-cannon",
+  "default": "painted-metal",
+  "rules": [
+    {
+      "material": "accent",
+      "cubes": [
+        "barrel_shroud_band_front",
+        "barrel_shroud_band_rear",
+        "bolt_plunger_rod",
+        "charging_handle_knob",
+        "mag_body",
+        "mag_neck",
+        "muzzle_cap_ring_2",
+        "muzzle_lip",
+        "receiver_label_stripe_bottom",
+        "receiver_label_stripe_top",
+        "stock_comb"
+      ]
+    },
+    {
+      "material": "brass",
+      "cubes": [
+        "barrel_nozzle_tube",
+        "bolt_firing_pin",
+        "casing_shell",
+        "muzzle_seal_ring",
+        "receiver_label_seal",
+        "sight_rear_knob"
+      ]
+    },
+    {
+      "material": "emissive",
+      "cubes": [
+        "muzzle_glow_core",
+        "receiver_confetti_needle",
+        "sight_front_dot",
+        "sight_rear_dot_left",
+        "sight_rear_dot_right"
+      ]
+    },
+    {
+      "material": "label",
+      "cubes": [
+        "handguard_brand_plate",
+        "mag_cap",
+        "mag_label_band",
+        "receiver_confetti_gauge_face",
+        "receiver_label_plate",
+        "receiver_warning_tag",
+        "stock_stripe"
+      ]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "barrel_breech_collar",
+        "barrel_heat_fin_1",
+        "barrel_heat_fin_2",
+        "barrel_lug",
+        "barrel_nozzle_ring",
+        "barrel_top_rail",
+        "bolt_body",
+        "bolt_face",
+        "bolt_lug_left",
+        "bolt_lug_right",
+        "charging_handle_slide",
+        "grip_screw",
+        "handguard_clamp_front",
+        "handguard_clamp_rear",
+        "mag_band",
+        "mag_rim",
+        "muzzle_cap_neck",
+        "muzzle_cap_ring_1",
+        "receiver_cap_latch",
+        "receiver_confetti_gauge_ring",
+        "receiver_front_collar",
+        "receiver_port_lip",
+        "receiver_rail_base",
+        "receiver_rivet_1",
+        "receiver_rivet_2",
+        "receiver_rivet_3",
+        "receiver_sling_loop_rear",
+        "receiver_top_plate",
+        "sight_front_base",
+        "sight_front_ear_left",
+        "sight_front_ear_right",
+        "sight_front_post",
+        "sight_rear_base",
+        "sight_rear_post_left",
+        "sight_rear_post_right",
+        "sight_rear_ring_bottom",
+        "sight_rear_ring_top",
+        "stock_heel_cap",
+        "stock_plate_bolt",
+        "stock_sling_swivel",
+        "trigger_blade",
+        "trigger_guard_bottom",
+        "trigger_guard_front",
+        "trigger_guard_rear",
+        "trigger_pivot"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": [
+        "barrel_shroud",
+        "mag_stripe_1",
+        "mag_stripe_2",
+        "muzzle_bell",
+        "receiver_body",
+        "receiver_rear_cap",
+        "receiver_trigger_housing",
+        "stock_body",
+        "stock_wrist"
+      ]
+    },
+    {
+      "material": "paper",
+      "cubes": [
+        "muzzle_confetti_a",
+        "muzzle_confetti_b",
+        "muzzle_confetti_c",
+        "muzzle_streamer_left",
+        "muzzle_streamer_right",
+        "muzzle_streamer_top"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "grip_low",
+        "grip_mid",
+        "grip_upper",
+        "handguard_body",
+        "mag_base",
+        "stock_butt"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "charging_handle_rib_1",
+        "charging_handle_rib_2",
+        "grip_backstrap",
+        "grip_heel",
+        "grip_panel_left",
+        "grip_panel_right",
+        "handguard_panel_left",
+        "handguard_panel_right",
+        "handguard_rib_1",
+        "handguard_rib_2",
+        "handguard_rib_3",
+        "muzzle_bore",
+        "receiver_rail_slot_1",
+        "receiver_rail_slot_2",
+        "receiver_rail_slot_3",
+        "stock_butt_pad",
+        "stock_cheek_rest"
+      ]
+    }
+  ],
+  "materials": {
+    "accent": {
+      "metallic": 0.3,
+      "roughness": 0.32
+    },
+    "brass": {
+      "metallic": 0.8,
+      "roughness": 0.42
+    },
+    "emissive": {
+      "metallic": 0,
+      "roughness": 0.35,
+      "emissive": [0.98, 0.62, 0.18]
+    },
+    "label": {
+      "metallic": 0,
+      "roughness": 0.68
+    },
+    "metal": {
+      "metallic": 0.86,
+      "roughness": 0.34
+    },
+    "painted-metal": {
+      "metallic": 0.35,
+      "roughness": 0.5
+    },
+    "paper": {
+      "metallic": 0,
+      "roughness": 0.9
+    },
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.86
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.94
+    }
+  }
+}

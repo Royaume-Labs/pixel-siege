@@ -43,6 +43,8 @@ Shared responsibilities stay in `Actor`: hit validation, hit-point clamping, the
 `Player extends Actor`. Additional responsibilities:
 
 - player-owned resources and state: shield, dash, jump / super-jump / slam state, invulnerability and damage timers;
+- the `PlayerMovement` component (`components/player/player-movement.js`) for movement state and its transitions (grounded, jump chain, dash timers, super-jump boost, speed multiplier, walk cycle);
+- `position.y` is the height of the feet (alias `feetY`); yaw/pitch follow this convention (forward = `(-sin yaw, -cos yaw)`);
 - `weaponry` component: weapon inventory, current weapon, ammo, reload and fire timers, mods affecting the player;
 - view state (first/third person, aim, recoil, zoom timers) as values read by camera and render systems;
 - the rules the player alone has: weapon upgrade/merge on pickup, mod applications, chest interaction, pickup collection.
@@ -62,7 +64,7 @@ Enemy decisions and steering (line of sight, range, strafing, firing, flying, se
 
 ### Future NPCs
 
-NPCs do not exist in the legacy game. Do not create an `Npc` class, an NPC system, NPC data or fake NPC behavior until a task explicitly asks for it.
+There are no NPCs. Do not create an `Npc` class, an NPC system, NPC data or fake NPC behavior until a task explicitly asks for it.
 
 The foundation must nevertheless allow one later without redesign: an NPC will extend `Actor` and reuse health, `isAttacked(damage, source)`, death, body and components, with its own system for behavior. Never add NPC-only branches, flags or abstract hooks in advance. If a shared rule is needed by the player and enemies, put it in `Actor` because it is genuinely shared.
 

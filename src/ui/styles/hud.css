@@ -1,0 +1,520 @@
+/*
+ * HUD overlay, in the style of the legacy game: night purple panels, chunky
+ * borders with a hard drop shadow, pixel font. Every length is
+ * `calc(N * var(--hud-unit))`: one unit is one pixel at 1280 x 720.
+ */
+.hud {
+  --hud-unit: min(calc(100vw / 1280), calc(100vh / 720));
+  --ui-unit: var(--hud-unit);
+
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  font-family: var(--font-hud);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--color-text);
+  text-shadow: 0 calc(2 * var(--hud-unit)) 0 #000;
+  user-select: none;
+}
+
+.hud ul,
+.hud ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hud h2,
+.hud p {
+  margin: 0;
+  font-weight: 400;
+}
+
+.pixel-icon {
+  display: block;
+}
+
+.hud__top-left {
+  position: absolute;
+  top: calc(14 * var(--hud-unit));
+  left: calc(16 * var(--hud-unit));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(12 * var(--hud-unit));
+}
+
+/* Wave status */
+
+.wave-status__title {
+  font-size: calc(39 * var(--hud-unit));
+}
+
+.wave-status__total {
+  font-size: calc(23 * var(--hud-unit));
+}
+
+.wave-status ol.wave-status__pips {
+  display: flex;
+  gap: calc(3 * var(--hud-unit));
+  margin: calc(10 * var(--hud-unit)) 0 calc(8 * var(--hud-unit));
+}
+
+.wave-status__pip {
+  width: calc(16 * var(--hud-unit));
+  height: calc(7 * var(--hud-unit));
+  background: var(--color-hud-border);
+  box-shadow: 0 calc(3 * var(--hud-unit)) 0 var(--color-hud-shadow);
+}
+
+.wave-status__pip--done {
+  background: var(--color-hud-yellow);
+}
+
+.wave-status__pip--current {
+  background: #fff;
+  animation: hud-blink 1s steps(2, jump-none) infinite;
+}
+
+.wave-status__score {
+  font-size: calc(20 * var(--hud-unit));
+}
+
+.wave-status p.wave-status__tags {
+  display: flex;
+  gap: calc(5 * var(--hud-unit));
+  margin-top: calc(6 * var(--hud-unit));
+  font-size: calc(14 * var(--hud-unit));
+  color: #b9aee6;
+}
+
+.wave-status__tag {
+  padding: calc(1 * var(--hud-unit)) calc(7 * var(--hud-unit));
+  background: var(--color-hud-panel);
+  border: 1px solid var(--color-hud-border);
+}
+
+/* Objectives */
+
+.hud ul.objectives-panel {
+  padding: calc(8 * var(--hud-unit)) calc(12 * var(--hud-unit));
+  font-size: calc(18 * var(--hud-unit));
+}
+
+.objectives-panel__task {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--hud-unit));
+  padding: calc(2 * var(--hud-unit)) 0;
+}
+
+.objectives-panel__task:has(:checked) {
+  color: var(--color-hud-muted);
+}
+
+.objectives-panel__checkbox {
+  appearance: none;
+  flex: none;
+  width: calc(12 * var(--hud-unit));
+  height: calc(12 * var(--hud-unit));
+  margin: 0;
+  border: calc(2 * var(--hud-unit)) solid var(--color-hud-muted);
+}
+
+.objectives-panel__checkbox:checked {
+  border-color: var(--color-hud-green);
+  background: var(--color-hud-green);
+  box-shadow: inset 0 0 0 calc(2 * var(--hud-unit)) var(--color-hud-shadow);
+}
+
+/* Compass */
+
+.compass-bar {
+  position: absolute;
+  top: calc(10 * var(--hud-unit));
+  left: 50%;
+  width: calc(440 * var(--hud-unit));
+  height: calc(34 * var(--hud-unit));
+  transform: translateX(-50%);
+  border-bottom: calc(2 * var(--hud-unit)) solid var(--color-hud-border);
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 18%,
+    #000 82%,
+    transparent
+  );
+}
+
+.compass-bar__strip {
+  position: absolute;
+  inset: 0;
+}
+
+.compass-bar__tick {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: calc(2 * var(--hud-unit));
+  font-size: calc(16 * var(--hud-unit));
+  color: var(--color-hud-muted);
+}
+
+.compass-bar__tick--cardinal {
+  font-size: calc(23 * var(--hud-unit));
+  color: var(--color-text);
+}
+
+.compass-bar__mark {
+  width: calc(2 * var(--hud-unit));
+  height: calc(6 * var(--hud-unit));
+  background: currentcolor;
+}
+
+.compass-bar__pointer {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(4 * var(--hud-unit));
+  height: calc(12 * var(--hud-unit));
+  transform: translateX(-50%);
+  background: var(--color-hud-yellow);
+}
+
+/* Minimap */
+
+.minimap {
+  position: absolute;
+  top: calc(14 * var(--hud-unit));
+  right: calc(16 * var(--hud-unit));
+  width: calc(168 * var(--hud-unit));
+}
+
+.minimap__map {
+  display: block;
+  width: 100%;
+  background: #151226;
+}
+
+.minimap__coordinates {
+  text-align: center;
+  font-size: calc(19 * var(--hud-unit));
+}
+
+.minimap__coordinates--launcher {
+  color: var(--color-hud-muted);
+  font-size: calc(15 * var(--hud-unit));
+}
+
+.hud__prompt,
+.hud__death {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
+
+.hud .hud__prompt {
+  top: 62%;
+  padding: calc(6 * var(--hud-unit)) calc(14 * var(--hud-unit));
+  font-size: calc(24 * var(--hud-unit));
+}
+
+.hud .hud__death {
+  top: 30%;
+  font-size: calc(54 * var(--hud-unit));
+  color: #ff7a6a;
+  white-space: nowrap;
+}
+
+.minimap__road {
+  fill: #2b2545;
+}
+
+.minimap__wall {
+  fill: #7d76a0;
+}
+
+.minimap__chest--weapon {
+  fill: var(--color-hud-yellow);
+}
+
+.minimap__chest--supply {
+  fill: var(--color-hud-green);
+}
+
+.minimap__enemy {
+  fill: #ff7a6a;
+}
+
+.minimap__enemy--spitter {
+  fill: #9dff5e;
+}
+
+.minimap__enemy--drone {
+  fill: #44d3ff;
+}
+
+.minimap__player {
+  fill: #fff;
+}
+
+/* Vitals and abilities */
+
+.vitals {
+  position: absolute;
+  left: calc(16 * var(--hud-unit));
+  bottom: calc(18 * var(--hud-unit));
+  width: calc(320 * var(--hud-unit));
+  display: flex;
+  flex-direction: column;
+  gap: calc(9 * var(--hud-unit));
+}
+
+.vital-row {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--hud-unit));
+}
+
+.vital-row__icon {
+  flex: none;
+  width: calc(22 * var(--hud-unit));
+  filter: drop-shadow(0 calc(3 * var(--hud-unit)) 0 var(--color-hud-shadow));
+}
+
+.vital-row__bar {
+  flex: 1;
+}
+
+.vital-row__text {
+  flex: none;
+  width: calc(84 * var(--hud-unit));
+  padding: calc(2 * var(--hud-unit)) 0;
+  background: var(--color-hud-panel);
+  border: calc(2 * var(--hud-unit)) solid var(--color-hud-border);
+  text-align: center;
+  font-size: calc(17 * var(--hud-unit));
+  color: #fff;
+}
+
+.vital-row--high {
+  color: #2ecc6a;
+}
+
+.vital-row--mid {
+  color: #e8a52a;
+}
+
+.vital-row--low {
+  color: #e83c3c;
+}
+
+.vital-row--shield {
+  color: #38b6ff;
+}
+
+.vital-row--recharging {
+  color: #1f4a66;
+}
+
+.hud ul.ability-bar {
+  display: flex;
+  gap: calc(6 * var(--hud-unit));
+  font-size: calc(14 * var(--hud-unit));
+  white-space: nowrap;
+}
+
+.ability-bar__item {
+  display: flex;
+  align-items: center;
+  gap: calc(5 * var(--hud-unit));
+  padding: calc(3 * var(--hud-unit)) calc(6 * var(--hud-unit));
+}
+
+.ability-bar__item--ready {
+  border-color: var(--color-hud-green);
+}
+
+/* Dimmed by colour, not opacity, so a light world never shows through. */
+.ability-bar__item--cooling,
+.ability-bar__item--cooling .ability-bar__key {
+  color: var(--color-hud-muted);
+}
+
+.ability-bar__key {
+  font: inherit;
+  color: var(--color-hud-yellow);
+}
+
+/* Weapon panel */
+
+.weapon-panel {
+  position: absolute;
+  right: calc(18 * var(--hud-unit));
+  bottom: calc(14 * var(--hud-unit));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.weapon-panel__name {
+  font-size: calc(29 * var(--hud-unit));
+  color: var(--color-hud-yellow);
+}
+
+.weapon-panel__rarity {
+  font-size: calc(16 * var(--hud-unit));
+}
+
+.weapon-panel__ammo {
+  font-size: calc(62 * var(--hud-unit));
+  line-height: 1.1;
+}
+
+/* Hotbar */
+
+.hud ol.hotbar {
+  position: absolute;
+  bottom: calc(18 * var(--hud-unit));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: calc(5 * var(--hud-unit));
+}
+
+.hotbar-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(92 * var(--hud-unit));
+  height: calc(56 * var(--hud-unit));
+  border-bottom: calc(6 * var(--hud-unit)) solid var(--rarity-color);
+}
+
+/* The melee slot stands apart from the two weapon slots. */
+.hotbar-slot--melee {
+  margin-left: calc(14 * var(--hud-unit));
+}
+
+.hotbar-slot--empty {
+  border-bottom: calc(2 * var(--hud-unit)) solid var(--color-hud-border);
+  opacity: 0.45;
+}
+
+.hotbar-slot--active {
+  border-color: var(--color-hud-yellow);
+  border-bottom-color: var(--rarity-color);
+  background: #241b47;
+}
+
+/* The previews are square with wide margins: crop them to the slot. */
+.hotbar-slot__icon {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hotbar-slot__key {
+  position: absolute;
+  top: calc(1 * var(--hud-unit));
+  left: calc(4 * var(--hud-unit));
+  font-size: calc(14 * var(--hud-unit));
+  color: var(--color-hud-muted);
+}
+
+.hotbar-slot--active .hotbar-slot__key {
+  color: var(--color-hud-yellow);
+}
+
+/* Crosshair: arms move apart with --crosshair-spread (0 to 1). */
+
+.crosshair {
+  --crosshair-gap: calc((5 + var(--crosshair-spread, 0) * 8) * var(--hud-unit));
+
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+
+.crosshair__arm,
+.crosshair__dot {
+  position: absolute;
+  background: #eaffff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.65);
+}
+
+.crosshair__arm--top,
+.crosshair__arm--bottom {
+  left: calc(-1 * var(--hud-unit));
+  width: calc(2 * var(--hud-unit));
+  height: calc(7 * var(--hud-unit));
+}
+
+.crosshair__arm--top {
+  top: calc(-1 * (var(--crosshair-gap) + 7 * var(--hud-unit)));
+}
+
+.crosshair__arm--bottom {
+  top: var(--crosshair-gap);
+}
+
+.crosshair__arm--left,
+.crosshair__arm--right {
+  top: calc(-1 * var(--hud-unit));
+  width: calc(7 * var(--hud-unit));
+  height: calc(2 * var(--hud-unit));
+}
+
+.crosshair__arm--left {
+  left: calc(-1 * (var(--crosshair-gap) + 7 * var(--hud-unit)));
+}
+
+.crosshair__arm--right {
+  left: var(--crosshair-gap);
+}
+
+.crosshair__dot {
+  left: calc(-2 * var(--hud-unit));
+  top: calc(-2 * var(--hud-unit));
+  width: calc(4 * var(--hud-unit));
+  height: calc(4 * var(--hud-unit));
+  background: var(--color-hud-yellow);
+}
+
+@keyframes hud-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave-status__pip--current {
+    animation: none;
+  }
+}
+
+/* Bare text gets a backing plate: the world can be as light as snow. */
+.wave-status,
+.weapon-panel,
+.compass-bar {
+  background: var(--color-hud-panel);
+}
+
+.wave-status,
+.weapon-panel {
+  padding: calc(8 * var(--hud-unit)) calc(12 * var(--hud-unit));
+}
+
+.missile-targeting {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--ui-unit));
+}

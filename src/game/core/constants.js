@@ -18,6 +18,8 @@ export const GAME_STATES = Object.freeze({
   PAUSED: 'paused',
   MODS: 'mods',
   END: 'end',
+  /** The launcher asks for coordinates; the run is frozen meanwhile. */
+  TARGETING: 'targeting',
 })
 
 /**
@@ -25,7 +27,17 @@ export const GAME_STATES = Object.freeze({
  */
 export const CORE_EVENTS = Object.freeze({
   GAME_STATE_CHANGED: 'game-state-changed',
+  /** Emitted when the player character model fails to load (`{ error }`). */
+  PLAYER_VIEW_ERROR: 'player-view-error',
+  /** Read-only HUD snapshot of the run, about ten times a second. */
+  HUD_UPDATED: 'hud-updated',
 })
+
+/** Seconds between two HUD snapshots. */
+export const HUD_INTERVAL = 0.1
+
+/** Seconds a dead player waits before coming back at the spawn. */
+export const RESPAWN_SECONDS = 4
 
 /**
  * Player body and movement constants, preserved from the legacy game

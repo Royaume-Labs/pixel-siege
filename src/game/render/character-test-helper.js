@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { AssetManager } from './asset-manager.js'
 import { ASSET_TYPES, registerKnownAssets } from './asset-registry.js'
@@ -68,6 +69,7 @@ export async function createCharacterModelFactory() {
       [ASSET_TYPES.MODEL]: {
         loadAsync: (path) => parseAssetGlb(path),
       },
+      [ASSET_TYPES.TEXTURE]: { load: async () => new THREE.Texture() },
     },
   })
   registerKnownAssets(assetManager)

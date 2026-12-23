@@ -1,0 +1,225 @@
+{
+  "weapon": "drain-unclogger-cannon",
+  "default": "painted-metal",
+  "rules": [
+    {
+      "material": "accent",
+      "cubes": [
+        "barrel_hazard_band",
+        "receiver_hazard_panel",
+        "receiver_hazard_panel_right"
+      ]
+    },
+    {
+      "material": "brass",
+      "cubes": [
+        "barrel_serial_plate",
+        "bolt_firing_pin",
+        "casing_shell",
+        "charging_handle_rib_1",
+        "charging_handle_rib_2",
+        "handguard_band_brass",
+        "mag_drum_band_front",
+        "mag_drum_band_rear",
+        "mag_drum_valve",
+        "muzzle_plunger_ferrule",
+        "receiver_air_valve",
+        "receiver_cleanout_plug",
+        "receiver_gauge_rim",
+        "receiver_gauge_rim_low",
+        "receiver_serial_tag",
+        "receiver_tank_valve"
+      ]
+    },
+    {
+      "material": "emissive",
+      "cubes": [
+        "receiver_gauge_needle",
+        "sight_front_dot",
+        "sight_rear_dot_left",
+        "sight_rear_dot_right"
+      ]
+    },
+    {
+      "material": "glass-green",
+      "cubes": [
+        "mag_drum_window_left",
+        "mag_drum_window_right",
+        "receiver_tank_body"
+      ]
+    },
+    {
+      "material": "iron",
+      "cubes": [
+        "barrel_coupling_front",
+        "barrel_coupling_rear",
+        "barrel_lug",
+        "barrel_thread_ring",
+        "bolt_face",
+        "handguard_clamp_front",
+        "handguard_clamp_rear",
+        "mag_drum_latch",
+        "mag_drum_rim",
+        "receiver_breech_block",
+        "receiver_cap_latch",
+        "receiver_gauge_plate",
+        "receiver_rail_base",
+        "receiver_tank_wheel",
+        "sight_front_base",
+        "sight_rear_base",
+        "trigger_pivot"
+      ]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "barrel_top_pipe",
+        "barrel_tube",
+        "bolt_body",
+        "bolt_lug_left",
+        "bolt_lug_right",
+        "charging_handle_slide",
+        "grip_screw",
+        "muzzle_ring_1",
+        "muzzle_ring_2",
+        "receiver_rivet_1",
+        "receiver_rivet_2",
+        "receiver_rivet_3",
+        "receiver_sling_loop_front",
+        "receiver_sling_loop_rear",
+        "receiver_tank_band_front",
+        "receiver_tank_band_rear",
+        "receiver_tank_cap_front",
+        "receiver_tank_cap_rear",
+        "sight_front_ear_left",
+        "sight_front_ear_right",
+        "sight_front_post",
+        "sight_rear_post_left",
+        "sight_rear_post_right",
+        "sight_rear_ring_bottom",
+        "sight_rear_ring_top",
+        "stock_bolt_plate",
+        "stock_sling_swivel",
+        "trigger_blade",
+        "trigger_guard_bottom",
+        "trigger_guard_front",
+        "trigger_guard_rear"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": [
+        "barrel_breech_collar",
+        "handguard_body",
+        "mag_drum_body",
+        "muzzle_bell",
+        "muzzle_bell_flare",
+        "receiver_body",
+        "receiver_carry_handle",
+        "receiver_carry_post_front",
+        "receiver_carry_post_rear",
+        "receiver_grip_boss",
+        "receiver_trigger_housing",
+        "stock_body",
+        "stock_butt",
+        "stock_comb",
+        "stock_wrist"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "grip_low",
+        "grip_mid",
+        "grip_top",
+        "grip_trigger_guard_mount",
+        "grip_upper",
+        "receiver_port_cover",
+        "stock_cheek_rest"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "charging_handle_knob",
+        "grip_backstrap",
+        "grip_heel",
+        "grip_panel_left",
+        "grip_panel_right",
+        "handguard_panel_left",
+        "handguard_panel_right",
+        "handguard_rib_1",
+        "handguard_rib_2",
+        "handguard_rib_3",
+        "muzzle_bore",
+        "muzzle_lip",
+        "receiver_carry_grip",
+        "receiver_rail_slot_1",
+        "receiver_rail_slot_2",
+        "receiver_rail_slot_3",
+        "receiver_tank_strap_top",
+        "receiver_valve_track",
+        "stock_butt_pad"
+      ]
+    },
+    {
+      "material": "rubber-red",
+      "cubes": [
+        "mag_drum_plunger_tip",
+        "muzzle_plunger_cup",
+        "muzzle_plunger_cup_lip"
+      ]
+    },
+    {
+      "material": "wood",
+      "cubes": ["muzzle_plunger_shaft"]
+    }
+  ],
+  "materials": {
+    "accent": {
+      "metallic": 0.35,
+      "roughness": 0.5
+    },
+    "brass": {
+      "metallic": 0.8,
+      "roughness": 0.42
+    },
+    "emissive": {
+      "metallic": 0,
+      "roughness": 0.35,
+      "emissive": [0.42, 0.95, 0.28]
+    },
+    "glass-green": {
+      "metallic": 0.1,
+      "roughness": 0.24
+    },
+    "iron": {
+      "metallic": 0.72,
+      "roughness": 0.48
+    },
+    "metal": {
+      "metallic": 0.88,
+      "roughness": 0.28
+    },
+    "painted-metal": {
+      "metallic": 0.4,
+      "roughness": 0.58
+    },
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.86
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.94
+    },
+    "rubber-red": {
+      "metallic": 0,
+      "roughness": 0.88
+    },
+    "wood": {
+      "metallic": 0,
+      "roughness": 0.8
+    }
+  }
+}

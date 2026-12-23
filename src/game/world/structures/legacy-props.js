@@ -2,7 +2,7 @@ import { STRUCTURE_CATEGORIES } from '../world-constants.js'
 
 /**
  * Legacy prop definitions, transcribed from the seven accessory builders of
- * `legacy/pixel-siege-3d.html` (`propBarrel` L740, `propCrate` L753,
+ * the former single-file game (`propBarrel` L740, `propCrate` L753,
  * `propContainer` L763, `propRock` L775, `propTree` L783, `propLamp` L798,
  * `propPalisade` L808) and from the accessory block of the legacy `genWorld`
  * (L935-977).

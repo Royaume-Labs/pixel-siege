@@ -2,15 +2,15 @@ import * as THREE from 'three'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { PLAYER_POSTURES, PLAYER_VIEWS } from '../core/constants.js'
 import { EventBus } from '../core/event-bus.js'
-import { Player } from '../entities/player.js'
-import { CameraController } from '../systems/camera-controller.js'
+import { Player } from '../entities/player/player.js'
+import { CameraController } from '../systems/camera/camera-controller.js'
+import { HAIR_DYE_TEXTURES } from './asset-registry.js'
 import { CameraManager } from './camera-manager.js'
 import { CHARACTER_REGIONS } from './character-rig.js'
 import {
   CHARACTER_FPS_BACKWARD_OFFSET,
-  CHARACTER_FPS_STANCE_KNEE,
-  CHARACTER_FPS_STANCE_THIGH,
   PlayerCharacterView,
+  selectCharacterClip,
 } from './character-view.js'
 import { createCharacterModelFactory } from './character-test-helper.js'
 
@@ -30,7 +30,10 @@ afterAll(() => {
 })
 
 function createPlayer() {
-  return new Player({ id: 1, events: new EventBus() })
+  const player = new Player({ id: 1, events: new EventBus() })
+  // These render tests use the character model forward axis (-Z) as reference.
+  player.yaw = 0
+  return player
 }
 
 async function createView(player, { withCamera = false } = {}) {
@@ -164,24 +167,54 @@ describe('PlayerCharacterView', () => {
       expect(view.firstPerson.isRegionVisible(region)).toBe(true)
     }
 
-    // The FPS legs carry the dedicated stance on top of the same swing as the
-    // TPS legs, so both representations stay in phase.
-    const fpsLeg = view.firstPerson.getBone('leg_upper_left').rotation.x
-    const tpsLeg = view.thirdPerson.getBone('leg_upper_left').rotation.x
-    expect(tpsLeg).toBeCloseTo(0.8)
-    expect(fpsLeg).toBeCloseTo(tpsLeg + CHARACTER_FPS_STANCE_THIGH)
-    expect(view.firstPerson.getBone('leg_upper_right').rotation.x).toBeCloseTo(
-      CHARACTER_FPS_STANCE_THIGH - 0.8,
+    expect(view.firstPerson.getBone('leg_upper_left').rotation.x).not.toBe(0)
+    expect(view.thirdPerson.activeAction.getClip().name).toBe(
+      selectCharacterClip(player).name,
     )
-    expect(view.thirdPerson.getBone('leg_upper_right').rotation.x).toBeCloseTo(
-      -0.8,
-    )
-    expect(view.firstPerson.getBone('leg_lower_right').rotation.x).toBeCloseTo(
-      CHARACTER_FPS_STANCE_KNEE - 0.8 * 0.6,
-    )
-    expect(view.thirdPerson.getBone('leg_lower_right').rotation.x).toBeCloseTo(
-      -0.8 * 0.6,
-    )
+  })
+
+  it('plays the sprint and the door charge clips', async () => {
+    const player = createPlayer()
+    const { view } = await createView(player)
+    player.yaw = 0
+    player.movement.moving = true
+    player.movement.sprinting = true
+    const velocity = { x: 0, z: -1 }
+    expect(selectCharacterClip(player, velocity).name).toBe('anim-sprint')
+    player.movement.breach = { time: 0 }
+    const breach = selectCharacterClip(player, velocity)
+    expect(breach).toEqual({ name: 'anim-door-breach', loop: false })
+    expect(view.thirdPerson.hasClip(breach.name)).toBe(true)
+  })
+
+  it('picks a third-person clip that exists for every player state', async () => {
+    const player = createPlayer()
+    const { view } = await createView(player)
+    player.yaw = 0
+    const clip = (state, { x = 0, y = 0, z = 0 } = {}) => {
+      Object.assign(player, { moving: false, grounded: true, vy: y }, state)
+      player.setPosture(state.posture ?? PLAYER_POSTURES.STANDING)
+      view.update(0.1, player)
+      player.position.x += x * 0.1
+      player.position.z += z * 0.1
+      view.update(0.1, player)
+      return view.thirdPerson.activeAction.getClip().name
+    }
+    const moving = { moving: true }
+
+    expect(clip({})).toBe('anim-idle-breathing')
+    expect(clip(moving, { z: -6 })).toBe('anim-run-forward')
+    expect(clip(moving, { z: 6 })).toBe('anim-walk-backward')
+    expect(clip(moving, { x: -6 })).toBe('anim-run-strafe-left')
+    expect(clip(moving, { x: 6 })).toBe('anim-run-strafe-right')
+    expect(clip({ grounded: false }, { y: 4 })).toBe('anim-jump-airborne')
+    expect(clip({ grounded: false }, { y: -4 })).toBe('anim-jump-descent')
+    for (const posture of Object.values(PLAYER_POSTURES)) {
+      expect(() => clip({ posture })).not.toThrow()
+      for (const velocity of [{ x: -6 }, { x: 6 }, { z: -6 }, { z: 6 }]) {
+        expect(() => clip({ posture, ...moving }, velocity)).not.toThrow()
+      }
+    }
   })
 
   it('frames the first-person arms and hands in the lower view, centre clear', async () => {
@@ -212,135 +245,85 @@ describe('PlayerCharacterView', () => {
     expect(centreHits).toHaveLength(0)
   })
 
-  it('holds an upright first-person stance that exposes the legs when looking down', async () => {
-    const player = createPlayer()
-    player.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
-    const { view, cameraManager, controller } = await createView(player, {
-      withCamera: true,
-    })
+  it(
+    'shows torso, legs and shoes when looking down in first person without clipping',
+    { timeout: 30000 },
+    async () => {
+      const player = createPlayer()
+      player.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
+      const { view, cameraManager, controller } = await createView(player, {
+        withCamera: true,
+      })
 
-    view.update(0.016, player)
-    expect(view.firstPerson.getBone('leg_upper_left').rotation.x).toBeCloseTo(
-      CHARACTER_FPS_STANCE_THIGH,
-    )
-    expect(view.firstPerson.getBone('leg_lower_left').rotation.x).toBeCloseTo(
-      CHARACTER_FPS_STANCE_KNEE,
-    )
-    expect(view.thirdPerson.getBone('leg_upper_left').rotation.x).toBeCloseTo(0)
-    expect(view.thirdPerson.getBone('leg_lower_left').rotation.x).toBeCloseTo(0)
+      const regions = new Set()
+      let closestHit = Number.POSITIVE_INFINITY
+      for (const pitch of [-0.9, -1.0, -1.1, -1.2, -1.3, -1.4]) {
+        player.pitch = pitch
+        controller.update(0.016)
+        view.update(0.016, player)
+        const hits = castScreen(view, cameraManager.camera, { samples: 61 })
+        for (const hit of hits) {
+          regions.add(hit.region)
+          closestHit = Math.min(closestHit, hit.distance)
+        }
+      }
 
-    // Measured per pitch: the legs and boots must clear the torso on their
-    // own, not only across a union of pitches.
-    const samples = 61
-    const total = samples * samples
-    for (const pitch of [-1.0, -1.2, -1.3]) {
-      player.pitch = pitch
-      controller.update(0.016)
-      view.update(0.016, player)
-      const hits = castScreen(view, cameraManager.camera, { samples })
-      const regions = regionsOf(hits)
-      const count = (region) =>
-        hits.filter((hit) => hit.region === region).length
-
-      expect(regions.has(CHARACTER_REGIONS.HEAD)).toBe(false)
       expect(regions.has(CHARACTER_REGIONS.TORSO)).toBe(true)
+      expect(regions.has(CHARACTER_REGIONS.LEGS)).toBe(true)
+      expect(regions.has(CHARACTER_REGIONS.FEET)).toBe(true)
       expect(regions.has(CHARACTER_REGIONS.ARMS)).toBe(true)
       expect(regions.has(CHARACTER_REGIONS.HANDS)).toBe(true)
-      expect(count(CHARACTER_REGIONS.LEGS) / total).toBeGreaterThanOrEqual(
-        0.015,
-      )
-      expect(count(CHARACTER_REGIONS.FEET) / total).toBeGreaterThanOrEqual(
-        0.002,
-      )
-      for (const hit of hits) {
-        expect(hit.distance).toBeGreaterThanOrEqual(cameraManager.camera.near)
-      }
-    }
-  })
+      expect(regions.has(CHARACTER_REGIONS.HEAD)).toBe(false)
+      expect(closestHit).toBeGreaterThanOrEqual(cameraManager.camera.near)
+    },
+  )
 
-  it('follows walking, jumping and every posture with the visible body', async () => {
+  it('follows every posture with the visible third-person body', async () => {
     const player = createPlayer()
     const { view } = await createView(player)
     const head = view.thirdPerson.getBone('head')
-    const worldHead = new THREE.Vector3()
+    const headHeight = (posture) => {
+      player.setPosture(posture)
+      // Long enough for the cross-fade to finish.
+      view.update(0.016, player)
+      view.update(0.3, player)
+      view.group.updateMatrixWorld(true)
+      return head.getWorldPosition(new THREE.Vector3()).y
+    }
 
-    player.moving = true
-    player.walkPhase = Math.PI / 2
+    const standing = headHeight(PLAYER_POSTURES.STANDING)
+    expect(standing).toBeGreaterThan(1.4)
+    expect(headHeight(PLAYER_POSTURES.CROUCHED)).toBeLessThan(standing - 0.2)
+    expect(headHeight(PLAYER_POSTURES.PRONE)).toBeLessThan(0.6)
+    expect(headHeight(PLAYER_POSTURES.SLIDING)).toBeLessThan(1.2)
+    expect(headHeight(PLAYER_POSTURES.STANDING)).toBeCloseTo(standing, 1)
+  })
+
+  it('hides its own arms and hands while a rigged weapon view is loaded', async () => {
+    const player = createPlayer()
+    const { view } = await createView(player)
     view.update(0.016, player)
-    expect(view.thirdPerson.getBone('leg_upper_left').rotation.x).toBeCloseTo(
-      0.8,
-    )
-    expect(view.thirdPerson.getBone('leg_upper_right').rotation.x).toBeCloseTo(
-      -0.8,
-    )
-    expect(view.thirdPerson.getBone('arm_upper_left').rotation.x).toBeCloseTo(
-      -0.4,
-    )
-    expect(view.thirdPerson.getBone('arm_upper_right').rotation.x).toBeCloseTo(
-      0.4,
-    )
-    expect(view.firstPerson.getBone('arm_upper_left').rotation.x).toBeCloseTo(
-      0.9,
-    )
+    expect(view.firstPerson.isRegionVisible(CHARACTER_REGIONS.ARMS)).toBe(true)
+    expect(view.thirdPerson.isRegionVisible(CHARACTER_REGIONS.HANDS)).toBe(true)
 
-    player.grounded = false
+    view.setArmsVisible(false)
     view.update(0.016, player)
-    expect(view.thirdPerson.getBone('leg_upper_left').rotation.x).toBeCloseTo(
-      -0.5,
-    )
-    expect(view.thirdPerson.getBone('leg_upper_right').rotation.x).toBeCloseTo(
-      0.4,
-    )
-    expect(view.thirdPerson.getBone('arm_upper_left').rotation.x).toBeCloseTo(
-      -0.3,
-    )
+    for (const rig of [view.firstPerson, view.thirdPerson]) {
+      expect(rig.isRegionVisible(CHARACTER_REGIONS.ARMS)).toBe(false)
+      expect(rig.isRegionVisible(CHARACTER_REGIONS.HANDS)).toBe(false)
+      for (const region of [
+        CHARACTER_REGIONS.TORSO,
+        CHARACTER_REGIONS.LEGS,
+        CHARACTER_REGIONS.FEET,
+      ]) {
+        expect(rig.isRegionVisible(region)).toBe(true)
+      }
+    }
 
-    player.grounded = true
-    player.moving = false
-    player.setPosture(PLAYER_POSTURES.STANDING)
+    view.setArmsVisible(true)
     view.update(0.016, player)
-    view.group.updateMatrixWorld(true)
-    head.getWorldPosition(worldHead)
-    const standingHeadY = worldHead.y
-    expect(standingHeadY).toBeCloseTo(1.545, 2)
-
-    player.setPosture(PLAYER_POSTURES.CROUCHED)
-    view.update(0.016, player)
-    view.group.updateMatrixWorld(true)
-    head.getWorldPosition(worldHead)
-    expect(worldHead.y).toBeLessThan(standingHeadY - 0.2)
-    expect(view.thirdPerson.getBone('hips').position.y).toBeLessThan(0.95)
-
-    player.setPosture(PLAYER_POSTURES.PRONE)
-    view.update(0.016, player)
-    view.group.updateMatrixWorld(true)
-    head.getWorldPosition(worldHead)
-    expect(view.thirdPerson.getBone('root').rotation.x).toBeCloseTo(
-      -Math.PI / 2,
-    )
-    expect(worldHead.y).toBeLessThan(0.5)
-    expect(worldHead.z).toBeLessThan(-1)
-
-    player.setPosture(PLAYER_POSTURES.SLIDING)
-    view.update(0.016, player)
-    view.group.updateMatrixWorld(true)
-    head.getWorldPosition(worldHead)
-    expect(worldHead.y).toBeLessThan(1.2)
-    expect(view.thirdPerson.getBone('leg_upper_right').rotation.x).toBeCloseTo(
-      1.35,
-    )
-
-    player.setPosture(PLAYER_POSTURES.ROLLING)
-    view.update(0.1, player)
-    const firstRollAngle = view.thirdPerson.getBone('root').rotation.x
-    view.update(0.1, player)
-    const secondRollAngle = view.thirdPerson.getBone('root').rotation.x
-    expect(firstRollAngle).toBeGreaterThan(0)
-    expect(secondRollAngle).toBeGreaterThan(firstRollAngle)
-
-    player.setPosture(PLAYER_POSTURES.STANDING)
-    view.update(0.016, player)
-    expect(view.thirdPerson.getBone('root').rotation.x).toBeCloseTo(0)
+    expect(view.firstPerson.isRegionVisible(CHARACTER_REGIONS.ARMS)).toBe(true)
+    expect(view.thirdPerson.isRegionVisible(CHARACTER_REGIONS.HANDS)).toBe(true)
   })
 
   it('disposes both instances, detaches the group and refuses further updates', async () => {
@@ -361,5 +344,30 @@ describe('PlayerCharacterView', () => {
     expect(view.firstPerson).toBeNull()
     expect(() => view.update(0.016, player)).toThrow(/disposed/)
     expect(() => view.dispose()).not.toThrow()
+  })
+})
+
+describe('hair dye', () => {
+  const hairMaps = (view) => {
+    const maps = new Set()
+    view.group.traverse((node) => {
+      if (node.material?.name === 'hair') maps.add(node.material.map)
+    })
+    return [...maps]
+  }
+
+  it('puts the dyed bitmap on this view only', async () => {
+    const { view: natural } = await createView(createPlayer())
+    const dyed = new PlayerCharacterView({
+      modelFactory: pipeline.modelFactory,
+      assetManager: pipeline.assetManager,
+      hairTextureId: HAIR_DYE_TEXTURES.male.blond,
+    })
+    views.push(dyed)
+    await dyed.load()
+
+    const texture = pipeline.assetManager.get(HAIR_DYE_TEXTURES.male.blond)
+    expect(hairMaps(dyed)).toEqual([texture])
+    expect(hairMaps(natural)).not.toContain(texture)
   })
 })

@@ -11,6 +11,18 @@
  */
 
 import { readFileSync, writeFileSync } from 'node:fs'
+import {
+  FACE_NORMALS,
+  GlbBuilder,
+  cross,
+  createTextureMaterials,
+  faceCorners,
+  faceUvQuad,
+  normalize,
+  packGlb,
+  sub,
+  eulerDegToQuat,
+} from './glb-common.mjs'
 
 const MODEL_ID = 'character-base'
 
@@ -34,24 +46,14 @@ function regionOfBone(name) {
 
 const REGIONS = ['torso', 'head', 'arms', 'hands', 'legs', 'feet']
 
-const DEG = Math.PI / 180
+/** Blockbench keyframe channel -> glTF animation channel target path. */
+const GLTF_CHANNEL_PATHS = Object.freeze({
+  rotation: 'rotation',
+  position: 'translation',
+  scale: 'scale',
+})
 
 /** Euler degrees in Blockbench bone order (ZYX) to glTF quaternion [x, y, z, w]. */
-function eulerDegToQuat([rx, ry, rz]) {
-  const cx = Math.cos(rx * DEG * 0.5)
-  const sx = Math.sin(rx * DEG * 0.5)
-  const cy = Math.cos(ry * DEG * 0.5)
-  const sy = Math.sin(ry * DEG * 0.5)
-  const cz = Math.cos(rz * DEG * 0.5)
-  const sz = Math.sin(rz * DEG * 0.5)
-  // q = qz * qy * qx (ZYX order: roll around Z first, then Y, then X)
-  const w = cz * cy * cx + sz * sy * sx
-  const x = cz * cy * sx - sz * sy * cx
-  const y = cz * sy * cx + sz * cy * sx
-  const z = sz * cy * cx - cz * sy * sx
-  return [x, y, z, w]
-}
-
 /** Column-major 4x4 matrix helpers (translation + quaternion rotation). */
 function composeMatrix([tx, ty, tz], q) {
   const [x, y, z, w] = q
@@ -128,130 +130,11 @@ function invertRigid(m) {
   return out
 }
 
-function normalize(v) {
-  const len = Math.hypot(v[0], v[1], v[2]) || 1
-  return [v[0] / len, v[1] / len, v[2] / len]
-}
-
-function cross(a, b) {
-  return [
-    a[1] * b[2] - a[2] * b[1],
-    a[2] * b[0] - a[0] * b[2],
-    a[0] * b[1] - a[1] * b[0],
-  ]
-}
-
-function sub(a, b) {
-  return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-
-/**
- * The four corners of a cube face, ordered [top-left, top-right, bottom-right,
- * bottom-left] as seen from outside the cube, in the Blockbench face axes.
- */
-function faceCorners(direction, x0, y0, z0, x1, y1, z1) {
-  switch (direction) {
-    case 'north': // -Z, viewer's left is +X
-      return [
-        [x1, y1, z0],
-        [x0, y1, z0],
-        [x0, y0, z0],
-        [x1, y0, z0],
-      ]
-    case 'south': // +Z, viewer's left is -X
-      return [
-        [x0, y1, z1],
-        [x1, y1, z1],
-        [x1, y0, z1],
-        [x0, y0, z1],
-      ]
-    case 'east': // +X, viewer's left is +Z
-      return [
-        [x1, y1, z1],
-        [x1, y1, z0],
-        [x1, y0, z0],
-        [x1, y0, z1],
-      ]
-    case 'west': // -X, viewer's left is -Z
-      return [
-        [x0, y1, z0],
-        [x0, y1, z1],
-        [x0, y0, z1],
-        [x0, y0, z0],
-      ]
-    case 'up': // +Y, viewer above with -Z at the top
-      return [
-        [x0, y1, z0],
-        [x1, y1, z0],
-        [x1, y1, z1],
-        [x0, y1, z1],
-      ]
-    case 'down': // -Y, viewer below with -Z at the top
-      return [
-        [x1, y0, z0],
-        [x0, y0, z0],
-        [x0, y0, z1],
-        [x1, y0, z1],
-      ]
-    default:
-      throw new Error(`Unknown face direction "${direction}"`)
-  }
-}
-
-const FACE_NORMALS = {
-  north: [0, 0, -1],
-  south: [0, 0, 1],
-  east: [1, 0, 0],
-  west: [-1, 0, 0],
-  up: [0, 1, 0],
-  down: [0, -1, 0],
-}
-
-class GlbBuilder {
-  constructor() {
-    this.chunks = []
-    this.byteLength = 0
-    this.bufferViews = []
-    this.accessors = []
-  }
-
-  pushView(bytes, { target, byteStride } = {}) {
-    const pad = (4 - (this.byteLength % 4)) % 4
-    if (pad > 0) {
-      this.chunks.push(Buffer.alloc(pad))
-      this.byteLength += pad
-    }
-    const view = {
-      buffer: 0,
-      byteOffset: this.byteLength,
-      byteLength: bytes.byteLength,
-    }
-    if (target !== undefined) view.target = target
-    if (byteStride !== undefined) view.byteStride = byteStride
-    this.chunks.push(bytes)
-    this.byteLength += bytes.byteLength
-    this.bufferViews.push(view)
-    return this.bufferViews.length - 1
-  }
-
-  addAccessor(
-    data,
-    { componentType, type, count, min, max, target, byteStride },
-  ) {
-    const bytes = Buffer.from(data.buffer, data.byteOffset, data.byteLength)
-    const bufferView = this.pushView(bytes, { target, byteStride })
-    const accessor = { bufferView, componentType, count, type }
-    if (min) accessor.min = min
-    if (max) accessor.max = max
-    this.accessors.push(accessor)
-    return this.accessors.length - 1
-  }
-
-  toBuffer() {
-    const data = Buffer.concat(this.chunks)
-    const pad = (4 - (data.byteLength % 4)) % 4
-    return pad > 0 ? Buffer.concat([data, Buffer.alloc(pad)]) : data
-  }
+/** Rotate a vector by a quaternion. */
+function rotateVector(v, [x, y, z, w]) {
+  const t = cross([x, y, z], v).map((value) => value * 2)
+  const u = cross([x, y, z], t)
+  return v.map((value, i) => value + w * t[i] + u[i])
 }
 
 function parseBbmodel(model) {
@@ -381,45 +264,8 @@ function buildModel(model) {
 
   // Material per texture used by at least one face.
   const textures = model.textures ?? []
-  const materialByTextureId = new Map()
-  const materials = []
-  const images = []
-  const glbTextures = []
-  const samplers = [
-    { magFilter: 9728, minFilter: 9728, wrapS: 33071, wrapT: 33071 },
-  ]
-
-  const materialForTexture = (textureIndex) => {
-    if (materialByTextureId.has(textureIndex))
-      return materialByTextureId.get(textureIndex)
-    const texture = textures[textureIndex]
-    const match = /^data:image\/png;base64,(.+)$/.exec(texture.source ?? '')
-    if (!match)
-      throw new Error(`Texture "${texture.name}" has no embedded PNG source`)
-    const png = Buffer.from(match[1], 'base64')
-    const imageView = builder.pushView(png)
-    images.push({
-      bufferView: imageView,
-      mimeType: 'image/png',
-      name: texture.name,
-    })
-    glbTextures.push({
-      sampler: 0,
-      source: images.length - 1,
-      name: texture.name,
-    })
-    const material = {
-      name: texture.name,
-      pbrMetallicRoughness: {
-        baseColorTexture: { index: glbTextures.length - 1 },
-        metallicFactor: 0,
-        roughnessFactor: 0.9,
-      },
-    }
-    materials.push(material)
-    materialByTextureId.set(textureIndex, materials.length - 1)
-    return materialByTextureId.get(textureIndex)
-  }
+  const { materials, images, glbTextures, samplers, materialForTexture } =
+    createTextureMaterials(builder, textures)
 
   // Per-region, per-material geometry.
   const buckets = new Map() // key `${region}|${materialIndex}` -> { region, material, positions... }
@@ -445,6 +291,8 @@ function buildModel(model) {
     const jointIndex = joints.indexOf(boneIndexOf(boneUuid))
     const [x0, y0, z0] = cube.from
     const [x1, y1, z1] = cube.to
+    const cubeRotation = eulerDegToQuat(cube.rotation ?? [0, 0, 0])
+    const pivot = cube.origin ?? [0, 0, 0]
     for (const direction of Object.keys(cube.faces)) {
       const face = cube.faces[direction]
       if (!face || face.enabled === false) continue
@@ -467,26 +315,17 @@ function buildModel(model) {
       const dot =
         winding[0] * normal[0] + winding[1] * normal[1] + winding[2] * normal[2]
       if (dot <= 0) throw new Error(`Bad winding on ${cube.name}/${direction}`)
-      const uvWidth = texture.uv_width ?? 16
-      const uvHeight = texture.uv_height ?? 16
-      const uv = face.uv ?? [0, 0, uvWidth, uvHeight]
-      const u0 = uv[0] / uvWidth
-      const v0 = uv[1] / uvHeight
-      const u1 = uv[2] / uvWidth
-      const v1 = uv[3] / uvHeight
-      const rotation = (face.rotation ?? 0) % 360
-      let uvs = [
-        [u0, v0],
-        [u1, v0],
-        [u1, v1],
-        [u0, v1],
-      ]
-      // Rotate the UV assignment in 90 degree steps, clockwise as in Blockbench.
-      const steps = rotation / 90
-      if (steps) {
-        for (let i = 0; i < steps; i++) uvs = [uvs[1], uvs[2], uvs[3], uvs[0]]
-      }
-      bucket.faces.push({ corners, normal, uvs, jointIndex })
+      const uvs = faceUvQuad(face, texture)
+      bucket.faces.push({
+        corners: corners.map((corner) =>
+          rotateVector(sub(corner, pivot), cubeRotation).map(
+            (value, i) => value + pivot[i],
+          ),
+        ),
+        normal: rotateVector(normal, cubeRotation),
+        uvs,
+        jointIndex,
+      })
     }
   }
 
@@ -607,7 +446,8 @@ function buildModel(model) {
     },
   ]
 
-  // Pose animations (static poses keyed on the rig, exported as named clips).
+  // Animations: every clip of the `.bbmodel` (hand poses, section 16 of the
+  // character catalogue and gestures), all keyed on the same rig.
   const animations = []
   const boneUuidByName = new Map(
     model.groups.map((group) => [group.name, group.uuid]),
@@ -648,8 +488,11 @@ function buildModel(model) {
               outputs = outputs.concat(quaternion)
             }
           } else if (channel === 'position') {
+            // Position keyframes are offsets from the rest pose of the bone;
+            // glTF translation channels are absolute local translations.
+            const rest = nodes[nodeIndex].translation ?? [0, 0, 0]
             times.push(keyframe.time)
-            outputs = outputs.concat([x, y, z])
+            outputs = outputs.concat([rest[0] + x, rest[1] + y, rest[2] + z])
           } else if (channel === 'scale') {
             times.push(keyframe.time)
             outputs = outputs.concat([x, y, z])
@@ -681,7 +524,7 @@ function buildModel(model) {
         })
         channels.push({
           sampler: samplersList.length - 1,
-          target: { node: nodeIndex, path: channel },
+          target: { node: nodeIndex, path: GLTF_CHANNEL_PATHS[channel] },
         })
       }
     }
@@ -722,24 +565,6 @@ function buildModel(model) {
   }
   if (animations.length > 0) gltf.animations = animations
   return { gltf, binary }
-}
-
-function packGlb(gltf, binary) {
-  let json = Buffer.from(JSON.stringify(gltf), 'utf8')
-  const jsonPad = (4 - (json.byteLength % 4)) % 4
-  if (jsonPad > 0) json = Buffer.concat([json, Buffer.alloc(jsonPad, 0x20)])
-  const totalLength = 12 + 8 + json.byteLength + 8 + binary.byteLength
-  const header = Buffer.alloc(12)
-  header.writeUInt32LE(0x46546c67, 0) // 'glTF'
-  header.writeUInt32LE(2, 4)
-  header.writeUInt32LE(totalLength, 8)
-  const jsonHeader = Buffer.alloc(8)
-  jsonHeader.writeUInt32LE(json.byteLength, 0)
-  jsonHeader.writeUInt32LE(0x4e4f534a, 4) // 'JSON'
-  const binHeader = Buffer.alloc(8)
-  binHeader.writeUInt32LE(binary.byteLength, 0)
-  binHeader.writeUInt32LE(0x004e4942, 4) // 'BIN\0'
-  return Buffer.concat([header, jsonHeader, json, binHeader, binary])
 }
 
 function main() {

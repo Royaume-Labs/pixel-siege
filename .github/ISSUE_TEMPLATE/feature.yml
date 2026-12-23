@@ -1,0 +1,71 @@
+name: Feature
+description: New capability or content in the game
+title: "[Task NN.N] feat(scope): short description"
+labels: ["type:feature", "order:free", "priority:p2"]
+body:
+  - type: input
+    id: sequence
+    attributes:
+      label: Task and sub-step
+      description: "Example: Task 08.1. No sub-number means any order."
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [area:player, area:weapons, area:enemies, area:progression, area:ui, area:world, area:environment, area:character, area:assets, area:typescript, area:integration, area:multiplayer]
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options: [priority:p0, priority:p1, priority:p2]
+    validations:
+      required: true
+  - type: dropdown
+    id: order
+    attributes:
+      label: Order
+      options: [order:strict, order:free]
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What this delivers and which spec sections it covers.
+    validations:
+      required: true
+  - type: textarea
+    id: technical
+    attributes:
+      label: Technical details
+      description: Files (per AGENTS.md), public API, architecture constraints.
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: Issues or PRs that must land first.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ] 
+        - [ ] No regression
+    validations:
+      required: true
+  - type: textarea
+    id: tests
+    attributes:
+      label: Tests
+      description: Named test files and cases.
+  - type: checkboxes
+    id: validation
+    attributes:
+      label: Validation
+      options:
+        - label: npm run lint, format:check, test and build are green (listed in the PR)
+          required: true

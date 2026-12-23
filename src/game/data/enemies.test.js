@@ -1,18 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { ENEMIES } from './enemies.js'
-import {
-  expectDeeplyFrozen,
-  extractLegacyLiteral,
-  readLegacySource,
-} from './legacy-source.test-helper.js'
-
-const legacyEnemies = extractLegacyLiteral(
-  readLegacySource(),
-  'const ENEMY_DEFS=',
-)
+import { expectDeeplyFrozen } from './frozen.test-helper.js'
 
 describe('ENEMIES', () => {
-  it('contains the five legacy enemy archetypes in order', () => {
+  it('contains the five enemy archetypes in order', () => {
     expect(Object.keys(ENEMIES)).toEqual([
       'grunt',
       'runner',
@@ -22,16 +13,8 @@ describe('ENEMIES', () => {
     ])
   })
 
-  it('matches the legacy definitions exactly', () => {
-    expect(ENEMIES).toEqual(legacyEnemies)
-  })
-
-  it('preserves the legacy property order of every enemy', () => {
-    for (const kind of Object.keys(legacyEnemies)) {
-      expect(Object.keys(ENEMIES[kind])).toEqual(
-        Object.keys(legacyEnemies[kind]),
-      )
-    }
+  it('keeps the definitions unchanged', () => {
+    expect(ENEMIES).toMatchSnapshot()
   })
 
   it('keeps the archetype flags and ranged configuration', () => {

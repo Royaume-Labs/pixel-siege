@@ -41,6 +41,8 @@ its own animations only.
   32 texels per metre (8 UV units per bitmap texel on Blockbench's 256-unit UV
   space, i.e. roughly 256 UV units per metre), so every face is mapped with an
   explicit UV rectangle at the same density.
+- Exception: `character-base` uses larger bitmaps with one UV island per face
+  (table in `docs/character-base.md`), because the face needs the detail.
 - Filtering: nearest-neighbour (`THREE.NearestFilter`, glTF sampler
   `nearest`), clamp-to-edge wrapping, no mipmap blending; pixel art stays
   crisp at gameplay distance and in both FPS and TPS views.
@@ -67,23 +69,6 @@ its own animations only.
 - The preview is part of the deliverable: a completed entry shows its preview
   in the Preview column of its tracking issue. Untouched entries keep a dash.
 
-## Gameplay-distance captures
-
-- A validated character asset also ships gameplay-distance captures in
-  `public/assets/models/character/previews/gameplay/`: `<slug>-tps.png` is the
-  frame of the running app on a run (1280×720), `<slug>-front.png` and
-  `<slug>-side.png` are review views at the same third-person camera geometry
-  (vertical FOV 78°, 4.9 m).
-- First-person evidence of the running app is `<slug>-fps.png` (forward) and
-  `<slug>-fps-lookdown.png` (looking down at the body); they are captured on a
-  dev server, since the built app has no input system yet.
-- Refresh them with `npm run character:capture` against a running server
-  (`npm run dev` for every capture, or `npm run build && npm run preview` for
-  the app frame only); the script requires a Chromium/Chrome executable in
-  `CHROME_PATH` or on PATH and prints the silhouette measurements.
-- These captures are verification evidence, not asset previews: the 256×256
-  orthographic `previews/<slug>.png` stays the deliverable preview.
-
 ## Source of truth and directory layout
 
 - `docs/character-catalogue.md` is the canonical checklist of assets and
@@ -96,7 +81,7 @@ its own animations only.
 - Paths, folders, slugs and categories are English, kebab-case and ASCII.
 - Origin at the feet, centred X/Z, +Y up, body height 1.78 m and collision
   radius 0.4 m matching the gameplay constants in `src/game/core/constants.js`.
-- Do not create empty speculative folders. Do not modify `legacy/`.
+- Do not create empty speculative folders.
 
 ## Modularity rules
 
@@ -104,6 +89,9 @@ its own animations only.
   export, textures and attachment point.
 - Never build a full model per loadout combination and never build a monolithic
   character: body parts are designed to accept interchangeable equipment.
+- A paired or articulated asset (gloves, boots, sleeves) holds one group per
+  mount or rig bone it follows, named after it; `export-equipment-glb.mjs`
+  exports each as its own node.
 - Each asset declares its slot, its attachment point and its compatibility
   constraints. Two assets must never occupy the same space without a declared
   rule.
@@ -182,6 +170,5 @@ wait for the next session.
 - Never commit directly on `main`; rebase onto `main` when the root or a
   scoped `AGENTS.md` changes; never force-push a shared branch.
 - Before declaring a task complete, run `npm run lint`, `npm run format:check`,
-  `npm test` and `npm run build`, and check that `legacy/` is unchanged with
-  `git status legacy/`. Report any check that could not run, and why.
+  `npm test` and `npm run build`. Report any check that could not run, and why.
 - Open or update a pull request following the repository workflow.

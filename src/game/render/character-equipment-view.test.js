@@ -1,0 +1,69 @@
+import * as THREE from 'three'
+import { describe, expect, it } from 'vitest'
+import {
+  CHARACTER_EQUIPMENT,
+  validateEquipmentList,
+} from '../data/character-equipment.js'
+import { createCharacterModelFactory } from './character-test-helper.js'
+import { PlayerCharacterView } from './character-view.js'
+
+async function dressed(ids) {
+  const { modelFactory } = await createCharacterModelFactory()
+  const view = new PlayerCharacterView({ modelFactory })
+  await view.setEquipment(ids)
+  return view
+}
+
+function centre(node) {
+  return new THREE.Box3().setFromObject(node).getCenter(new THREE.Vector3())
+}
+
+describe('character equipment view', () => {
+  it('mounts every item of the catalogue on the rig', async () => {
+    const { modelFactory } = await createCharacterModelFactory()
+    const view = new PlayerCharacterView({ modelFactory })
+
+    for (const { id } of CHARACTER_EQUIPMENT) {
+      await view.setEquipment([id])
+      expect(view.equipment[1].segments.length, id).toBeGreaterThan(0)
+    }
+    view.dispose()
+  }, 60_000)
+
+  it('keeps a mounted item where it was modelled and lets it follow its bone', async () => {
+    const view = await dressed(['military-helmet'])
+    const [{ node, bone }] = view.equipment[1].segments
+    view.thirdPerson.root.updateMatrixWorld(true)
+    const rest = centre(node)
+
+    expect(bone).toBe('attach_head')
+    expect(rest.y).toBeGreaterThan(1.6)
+
+    view.thirdPerson.setBoneOffset('hips', 0, -0.5, 0)
+    view.thirdPerson.root.updateMatrixWorld(true)
+    expect(centre(node).y).toBeCloseTo(rest.y - 0.5, 3)
+    view.dispose()
+  })
+
+  it('hides head items in first person and the base feet under boots', async () => {
+    const view = await dressed(['beanie', 'combat-boots'])
+    const [fps, tps] = view.equipment
+
+    fps.update(true, true)
+    tps.update(false, true)
+
+    const head = (worn) =>
+      worn.segments.find(({ bone }) => bone === 'attach_head').node
+    expect(head(fps).visible).toBe(false)
+    expect(head(tps).visible).toBe(true)
+    expect(view.thirdPerson.isRegionVisible('feet')).toBe(false)
+    await view.setEquipment([])
+    expect(view.thirdPerson.isRegionVisible('feet')).toBe(true)
+    view.dispose()
+  })
+
+  it('refuses items that cannot be worn together', () => {
+    expect(validateEquipmentList(['beanie', 'field-hat'])).not.toEqual([])
+    expect(validateEquipmentList(['combat-shirt', 'combat-boots'])).toEqual([])
+  })
+})

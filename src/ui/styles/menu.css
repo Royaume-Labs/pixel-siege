@@ -1,0 +1,218 @@
+/* Home and deployment: menu column on the left, briefing on the right. */
+.menu-screen .ui-screen__body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(48 * var(--ui-unit));
+}
+
+.menu-screen__column {
+  display: flex;
+  flex-direction: column;
+  width: calc(460 * var(--ui-unit));
+}
+
+.menu-screen__column .ui-heading__title {
+  font-size: calc(72 * var(--ui-unit));
+}
+
+.menu-screen__column .ui-menu {
+  gap: 0;
+  margin-top: calc(32 * var(--ui-unit));
+}
+
+.menu-screen__column .ui-options {
+  grid-template-columns: 1fr 1fr;
+}
+
+.menu-screen__column > .ui-button {
+  margin-top: calc(14 * var(--ui-unit));
+}
+
+.menu-screen__brief {
+  align-self: flex-end;
+  width: calc(400 * var(--ui-unit));
+  padding: calc(18 * var(--ui-unit)) calc(22 * var(--ui-unit));
+  border-top: calc(4 * var(--ui-unit)) solid var(--color-hud-yellow);
+}
+
+.menu-screen__brief p {
+  margin: calc(6 * var(--ui-unit)) 0;
+  font-size: calc(20 * var(--ui-unit));
+}
+
+.menu-screen__brief-title {
+  margin: 0;
+  font-size: calc(36 * var(--ui-unit));
+  font-weight: 400;
+  color: var(--color-hud-yellow);
+}
+
+.menu-screen__line span {
+  margin-right: calc(8 * var(--ui-unit));
+  color: var(--color-hud-muted);
+}
+
+.menu-screen__seed {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(8 * var(--ui-unit));
+}
+
+.menu-screen__seed .ui-field {
+  flex: 1;
+}
+
+.menu-screen__seed .ui-field__input {
+  text-transform: uppercase;
+}
+
+.menu-screen__join {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(8 * var(--ui-unit));
+  margin-top: calc(24 * var(--ui-unit));
+}
+
+.menu-screen__join .ui-field {
+  flex: 1;
+}
+
+.menu-screen__join .ui-field__input {
+  text-transform: uppercase;
+}
+
+.menu-screen__column > .ui-heading + .ui-button {
+  margin-top: calc(32 * var(--ui-unit));
+}
+
+/* End of run */
+
+.end-banner {
+  width: 100%;
+  padding: calc(24 * var(--ui-unit)) 0;
+  border-block: calc(6 * var(--ui-unit)) solid currentcolor;
+  animation: end-banner-in 450ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.end-banner--victory {
+  color: var(--color-hud-yellow);
+  background: repeating-linear-gradient(
+    110deg,
+    rgb(255 212 71 / 0.22) 0 24px,
+    rgb(255 212 71 / 0.08) 24px 48px
+  );
+}
+
+.end-banner--defeat {
+  color: #ff6a6a;
+  background: rgb(106 20 20 / 0.4);
+}
+
+.end-banner .ui-heading__title {
+  font-size: calc(140 * var(--ui-unit));
+  letter-spacing: 0.08em;
+}
+
+.end-banner--defeat .ui-heading__title {
+  color: #ff6a6a;
+  text-shadow: 0 calc(4 * var(--ui-unit)) 0 #6a1414;
+}
+
+.end-banner .ui-heading__subtitle {
+  font-size: calc(24 * var(--ui-unit));
+  color: var(--color-text);
+}
+
+@keyframes end-banner-in {
+  from {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+.end-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(12 * var(--ui-unit));
+  margin: 0;
+}
+
+.end-stats div {
+  min-width: calc(150 * var(--ui-unit));
+  padding: calc(10 * var(--ui-unit));
+}
+
+.end-stats dt {
+  color: var(--color-hud-muted);
+}
+
+.end-stats dd {
+  margin: 0;
+  font-size: calc(36 * var(--ui-unit));
+  color: var(--color-hud-yellow);
+}
+
+/* Indeterminate loading bar */
+
+.loading {
+  width: min(calc(420 * var(--ui-unit)), 100%);
+}
+
+.loading__indicator {
+  display: block;
+  width: 30%;
+  height: 100%;
+  background: var(--color-hud-yellow);
+  animation: loading-slide 1.2s linear infinite;
+}
+
+@keyframes loading-slide {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(340%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .end-banner,
+  .loading__indicator {
+    animation: none;
+  }
+}
+
+.wardrobe__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(8 * var(--ui-unit));
+  margin-top: calc(12 * var(--ui-unit));
+}
+
+.wardrobe__items {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(calc(130 * var(--ui-unit)), 1fr)
+  );
+  gap: calc(8 * var(--ui-unit));
+  max-height: calc(220 * var(--ui-unit));
+  margin-top: calc(12 * var(--ui-unit));
+  overflow-y: auto;
+}
+
+.wardrobe__item img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.wardrobe__item[aria-pressed='true'],
+.wardrobe__row [aria-pressed='true'] {
+  border-color: var(--color-hud-yellow);
+  color: var(--color-hud-yellow);
+}
