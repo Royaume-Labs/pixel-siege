@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 30   | 123   | 24.4%    |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 34   | 123   | 27.6%    |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2419,10 +2419,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Street food and mobile catering
 
-- [ ] Noodle bar counter — `26-restaurant-hotel-entertainment/noodle-bar-counter.glb` — ramen counter
-- [ ] Sushi bar belt — `26-restaurant-hotel-entertainment/sushi-bar-belt.glb` — conveyor sushi
-- [ ] Food stall wok — `26-restaurant-hotel-entertainment/food-stall-wok.glb` — street wok stand
-- [ ] Kebab grill — `26-restaurant-hotel-entertainment/kebab-grill.glb` — spit grill
+- [x] Noodle bar counter — `26-restaurant-hotel-entertainment/noodle-bar-counter.glb` — ramen counter
+- [x] Sushi bar belt — `26-restaurant-hotel-entertainment/sushi-bar-belt.glb` — conveyor sushi
+- [x] Food stall wok — `26-restaurant-hotel-entertainment/food-stall-wok.glb` — street wok stand
+- [x] Kebab grill — `26-restaurant-hotel-entertainment/kebab-grill.glb` — spit grill
 - [ ] Hot dog cart — `26-restaurant-hotel-entertainment/hot-dog-cart.glb` — street cart
 - [ ] Pretzel stand — `26-restaurant-hotel-entertainment/pretzel-stand.glb` — street stand
 - [ ] Coffee cart — `26-restaurant-hotel-entertainment/coffee-cart.glb` — mobile cafe

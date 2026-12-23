@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1890,
+  "completed": 1894,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 30,
+      "done": 34,
       "total": 123
     },
     {
@@ -22896,7 +22896,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Street food and mobile catering",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/noodle-bar-counter.glb",
       "source": "26-restaurant-hotel-entertainment/sources/noodle-bar-counter.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/noodle-bar-counter.png",
@@ -22908,7 +22908,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Street food and mobile catering",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/sushi-bar-belt.glb",
       "source": "26-restaurant-hotel-entertainment/sources/sushi-bar-belt.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/sushi-bar-belt.png",
@@ -22920,7 +22920,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Street food and mobile catering",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/food-stall-wok.glb",
       "source": "26-restaurant-hotel-entertainment/sources/food-stall-wok.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/food-stall-wok.png",
@@ -22932,7 +22932,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Street food and mobile catering",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/kebab-grill.glb",
       "source": "26-restaurant-hotel-entertainment/sources/kebab-grill.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/kebab-grill.png",
