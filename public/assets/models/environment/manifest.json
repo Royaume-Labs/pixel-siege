@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1590,
+  "completed": 1594,
   "categories": [
     {
       "code": "01",
@@ -141,7 +141,7 @@
       "code": "22",
       "name": "PHARMACEUTICAL & LABORATORY",
       "directory": "22-pharmaceutical-laboratory",
-      "done": 76,
+      "done": 80,
       "total": 82
     },
     {
@@ -19296,7 +19296,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Research and laboratories",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/weather-station.glb",
       "source": "22-pharmaceutical-laboratory/sources/weather-station.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/weather-station.png",
@@ -19308,7 +19308,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Research and laboratories",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/weather-balloon-launcher.glb",
       "source": "22-pharmaceutical-laboratory/sources/weather-balloon-launcher.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/weather-balloon-launcher.png",
@@ -19320,7 +19320,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Research and laboratories",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/seed-vault-entrance.glb",
       "source": "22-pharmaceutical-laboratory/sources/seed-vault-entrance.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/seed-vault-entrance.png",
@@ -19332,7 +19332,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Research and laboratories",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/research-greenhouse.glb",
       "source": "22-pharmaceutical-laboratory/sources/research-greenhouse.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/research-greenhouse.png",
