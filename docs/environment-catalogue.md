@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 82   | 123   | 66.7%    |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 86   | 123   | 69.9%    |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2492,10 +2492,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Cinema seat row — `26-restaurant-hotel-entertainment/cinema-seat-row.glb` — theatre seating
 - [x] Cinema screen — `26-restaurant-hotel-entertainment/cinema-screen.glb` — large screen
-- [ ] Cinema projector — `26-restaurant-hotel-entertainment/cinema-projector.glb` — booth projector
-- [ ] Cinema popcorn machine — `26-restaurant-hotel-entertainment/cinema-popcorn-machine.glb` — snack stand
-- [ ] Cinema ticket booth — `26-restaurant-hotel-entertainment/cinema-ticket-booth.glb` — kiosk
-- [ ] Cinema poster frame — `26-restaurant-hotel-entertainment/cinema-poster-frame.glb` — lit poster
+- [x] Cinema projector — `26-restaurant-hotel-entertainment/cinema-projector.glb` — booth projector
+- [x] Cinema popcorn machine — `26-restaurant-hotel-entertainment/cinema-popcorn-machine.glb` — snack stand
+- [x] Cinema ticket booth — `26-restaurant-hotel-entertainment/cinema-ticket-booth.glb` — kiosk
+- [x] Cinema poster frame — `26-restaurant-hotel-entertainment/cinema-poster-frame.glb` — lit poster
 
 ### Theatre
 

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1942,
+  "completed": 1946,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 82,
+      "done": 86,
       "total": 123
     },
     {
@@ -23520,7 +23520,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Cinema",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/cinema-projector.glb",
       "source": "26-restaurant-hotel-entertainment/sources/cinema-projector.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/cinema-projector.png",
@@ -23532,7 +23532,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Cinema",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/cinema-popcorn-machine.glb",
       "source": "26-restaurant-hotel-entertainment/sources/cinema-popcorn-machine.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/cinema-popcorn-machine.png",
@@ -23544,7 +23544,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Cinema",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/cinema-ticket-booth.glb",
       "source": "26-restaurant-hotel-entertainment/sources/cinema-ticket-booth.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/cinema-ticket-booth.png",
@@ -23556,7 +23556,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Cinema",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/cinema-poster-frame.glb",
       "source": "26-restaurant-hotel-entertainment/sources/cinema-poster-frame.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/cinema-poster-frame.png",
