@@ -57,7 +57,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
-| 23. HOSPITAL & MEDICAL                          | 14   | 80    | 17.5%    |
+| 23. HOSPITAL & MEDICAL                          | 18   | 80    | 22.5%    |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
@@ -2004,10 +2004,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Hospital crash cart — `23-hospital-medical/hospital-crash-cart.glb` — resuscitation cart
 - [x] Hospital defibrillator wall — `23-hospital-medical/hospital-defibrillator-wall.glb` — AED cabinet
 - [x] Hospital wheelchair — `23-hospital-medical/hospital-wheelchair.glb` — folding chair
-- [ ] Hospital gurney — `23-hospital-medical/hospital-gurney.glb` — transport trolley
-- [ ] Hospital stretcher — `23-hospital-medical/hospital-stretcher.glb` — plain stretcher
-- [ ] Hospital bedside table — `23-hospital-medical/hospital-bedside-table.glb` — tray table
-- [ ] Hospital privacy curtain — `23-hospital-medical/hospital-privacy-curtain.glb` — rail curtain
+- [x] Hospital gurney — `23-hospital-medical/hospital-gurney.glb` — transport trolley
+- [x] Hospital stretcher — `23-hospital-medical/hospital-stretcher.glb` — plain stretcher
+- [x] Hospital bedside table — `23-hospital-medical/hospital-bedside-table.glb` — tray table
+- [x] Hospital privacy curtain — `23-hospital-medical/hospital-privacy-curtain.glb` — rail curtain
 
 ### Nurse station and supplies
 

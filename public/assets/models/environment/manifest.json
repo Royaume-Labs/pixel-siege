@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1610,
+  "completed": 1614,
   "categories": [
     {
       "code": "01",
@@ -148,7 +148,7 @@
       "code": "23",
       "name": "HOSPITAL & MEDICAL",
       "directory": "23-hospital-medical",
-      "done": 14,
+      "done": 18,
       "total": 80
     },
     {
@@ -19536,7 +19536,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Emergency and patient support",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-gurney.glb",
       "source": "23-hospital-medical/sources/hospital-gurney.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-gurney.png",
@@ -19548,7 +19548,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Emergency and patient support",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-stretcher.glb",
       "source": "23-hospital-medical/sources/hospital-stretcher.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-stretcher.png",
@@ -19560,7 +19560,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Emergency and patient support",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-bedside-table.glb",
       "source": "23-hospital-medical/sources/hospital-bedside-table.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-bedside-table.png",
@@ -19572,7 +19572,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Emergency and patient support",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-privacy-curtain.glb",
       "source": "23-hospital-medical/sources/hospital-privacy-curtain.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-privacy-curtain.png",
