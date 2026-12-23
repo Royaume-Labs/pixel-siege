@@ -66,7 +66,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
-| 32. ENERGY, UTILITIES & TELECOM                 | 18   | 87    | 20.7%    |
+| 32. ENERGY, UTILITIES & TELECOM                 | 22   | 87    | 25.3%    |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
@@ -3398,13 +3398,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Large substation transformer — `32-energy-utilities-telecom/large-substation-transformer.glb` — main transformer unit for outdoor substations
 - [x] Substation busbar — `32-energy-utilities-telecom/substation-busbar.glb` — busbar gantry for substation electrical layouts
 - [x] Insulator stack — `32-energy-utilities-telecom/insulator-stack.glb` — ceramic insulator column for substation equipment
-- [ ] Substation control building — `32-energy-utilities-telecom/substation-control-building.glb` — small control house inside a substation compound
+- [x] Substation control building — `32-energy-utilities-telecom/substation-control-building.glb` — small control house inside a substation compound
 
 ### Wind power
 
-- [ ] Wind turbine tower — `32-energy-utilities-telecom/wind-turbine-tower.glb` — tubular tower section for wind turbine assembly
-- [ ] Wind turbine nacelle — `32-energy-utilities-telecom/wind-turbine-nacelle.glb` — nacelle housing at the top of a wind turbine
-- [ ] Wind turbine blade — `32-energy-utilities-telecom/wind-turbine-blade.glb` — single rotor blade for wind turbine models
+- [x] Wind turbine tower — `32-energy-utilities-telecom/wind-turbine-tower.glb` — tubular tower section for wind turbine assembly
+- [x] Wind turbine nacelle — `32-energy-utilities-telecom/wind-turbine-nacelle.glb` — nacelle housing at the top of a wind turbine
+- [x] Wind turbine blade — `32-energy-utilities-telecom/wind-turbine-blade.glb` — single rotor blade for wind turbine models
 - [ ] Wind turbine base — `32-energy-utilities-telecom/wind-turbine-base.glb` — concrete base pad anchoring a wind turbine
 
 ### Solar power

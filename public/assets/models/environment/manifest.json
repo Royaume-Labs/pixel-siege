@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2478,
+  "completed": 2482,
   "categories": [
     {
       "code": "01",
@@ -211,7 +211,7 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 18,
+      "done": 22,
       "total": 87
     },
     {
@@ -30000,7 +30000,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Substations",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/substation-control-building.glb",
       "source": "32-energy-utilities-telecom/sources/substation-control-building.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/substation-control-building.png",
@@ -30012,7 +30012,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Wind power",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/wind-turbine-tower.glb",
       "source": "32-energy-utilities-telecom/sources/wind-turbine-tower.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/wind-turbine-tower.png",
@@ -30024,7 +30024,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Wind power",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/wind-turbine-nacelle.glb",
       "source": "32-energy-utilities-telecom/sources/wind-turbine-nacelle.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/wind-turbine-nacelle.png",
@@ -30036,7 +30036,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Wind power",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/wind-turbine-blade.glb",
       "source": "32-energy-utilities-telecom/sources/wind-turbine-blade.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/wind-turbine-blade.png",
