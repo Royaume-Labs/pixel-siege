@@ -55,7 +55,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
-| 21. MILITARY BASE & COMPOUND                    | 60   | 84    | 71.4%    |
+| 21. MILITARY BASE & COMPOUND                    | 64   | 84    | 76.2%    |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
@@ -1853,13 +1853,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Underground bunker water tank — `21-military-base-compound/underground-bunker-water-tank.glb` — bunker tank
 - [x] Underground bunker storage hall — `21-military-base-compound/underground-bunker-storage-hall.glb` — pallets and crates
 - [x] Underground bunker map room — `21-military-base-compound/underground-bunker-map-room.glb` — walls of maps
-- [ ] Underground silo shaft — `21-military-base-compound/underground-silo-shaft.glb` — vertical silo shell
-- [ ] Underground tunnel segment military — `21-military-base-compound/underground-tunnel-segment-military.glb` — rock tunnel
+- [x] Underground silo shaft — `21-military-base-compound/underground-silo-shaft.glb` — vertical silo shell
+- [x] Underground tunnel segment military — `21-military-base-compound/underground-tunnel-segment-military.glb` — rock tunnel
 
 ### Hardened shelters, naval facilities and training areas
 
-- [ ] Nuclear bunker door — `21-military-base-compound/nuclear-bunker-door.glb` — massive bunker hatch
-- [ ] Reinforced bunker entrance tower — `21-military-base-compound/reinforced-bunker-entrance-tower.glb` — ventilated entrance
+- [x] Nuclear bunker door — `21-military-base-compound/nuclear-bunker-door.glb` — massive bunker hatch
+- [x] Reinforced bunker entrance tower — `21-military-base-compound/reinforced-bunker-entrance-tower.glb` — ventilated entrance
 - [ ] Hardened aircraft shelter — `21-military-base-compound/hardened-aircraft-shelter.glb` — arched concrete shelter
 - [ ] Hardened aircraft shelter door — `21-military-base-compound/hardened-aircraft-shelter-door.glb` — sliding door
 - [ ] Naval dock gate — `21-military-base-compound/naval-dock-gate.glb` — base dock gate
