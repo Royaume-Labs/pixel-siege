@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1534,
+  "completed": 1538,
   "categories": [
     {
       "code": "01",
@@ -141,7 +141,7 @@
       "code": "22",
       "name": "PHARMACEUTICAL & LABORATORY",
       "directory": "22-pharmaceutical-laboratory",
-      "done": 20,
+      "done": 24,
       "total": 82
     },
     {
@@ -18624,7 +18624,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-conveyor-belt.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-conveyor-belt.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-conveyor-belt.png",
@@ -18636,7 +18636,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-lyophilizer.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-lyophilizer.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-lyophilizer.png",
@@ -18648,7 +18648,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-autoclave.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-autoclave.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-autoclave.png",
@@ -18660,7 +18660,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-washer.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-washer.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-washer.png",
