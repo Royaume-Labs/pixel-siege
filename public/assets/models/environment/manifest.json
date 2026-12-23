@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2766,
+  "completed": 2770,
   "categories": [
     {
       "code": "01",
@@ -232,7 +232,7 @@
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 50,
+      "done": 54,
       "total": 92
     },
     {
@@ -33456,7 +33456,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Mills and food processing",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/cold-store.glb",
       "source": "35-industrial-military-extras/sources/cold-store.bbmodel",
       "preview": "previews/35-industrial-military-extras/cold-store.png",
@@ -33468,7 +33468,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Mills and food processing",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/ice-factory.glb",
       "source": "35-industrial-military-extras/sources/ice-factory.bbmodel",
       "preview": "previews/35-industrial-military-extras/ice-factory.png",
@@ -33480,7 +33480,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Mills and food processing",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/ice-block-stack.glb",
       "source": "35-industrial-military-extras/sources/ice-block-stack.bbmodel",
       "preview": "previews/35-industrial-military-extras/ice-block-stack.png",
@@ -33492,7 +33492,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Leather, dye and soap works",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/tannery.glb",
       "source": "35-industrial-military-extras/sources/tannery.bbmodel",
       "preview": "previews/35-industrial-military-extras/tannery.png",
