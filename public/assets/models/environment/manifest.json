@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1798,
+  "completed": 1802,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 38,
+      "done": 42,
       "total": 104
     },
     {
@@ -21792,7 +21792,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Market and fresh produce",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/market-stall-wooden.glb",
       "source": "25-retail-commercial/sources/market-stall-wooden.bbmodel",
       "preview": "previews/25-retail-commercial/market-stall-wooden.png",
@@ -21804,7 +21804,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Market and fresh produce",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/market-scale.glb",
       "source": "25-retail-commercial/sources/market-scale.bbmodel",
       "preview": "previews/25-retail-commercial/market-scale.png",
@@ -21816,7 +21816,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Market and fresh produce",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/fruit-crate.glb",
       "source": "25-retail-commercial/sources/fruit-crate.bbmodel",
       "preview": "previews/25-retail-commercial/fruit-crate.png",
@@ -21828,7 +21828,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Market and fresh produce",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/vegetable-crate.glb",
       "source": "25-retail-commercial/sources/vegetable-crate.bbmodel",
       "preview": "previews/25-retail-commercial/vegetable-crate.png",
