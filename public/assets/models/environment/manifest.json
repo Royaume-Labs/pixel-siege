@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1606,
+  "completed": 1610,
   "categories": [
     {
       "code": "01",
@@ -148,7 +148,7 @@
       "code": "23",
       "name": "HOSPITAL & MEDICAL",
       "directory": "23-hospital-medical",
-      "done": 10,
+      "done": 14,
       "total": 80
     },
     {
@@ -19488,7 +19488,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Wards and patient rooms",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-ventilator.glb",
       "source": "23-hospital-medical/sources/hospital-ventilator.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-ventilator.png",
@@ -19500,7 +19500,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Emergency and patient support",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-crash-cart.glb",
       "source": "23-hospital-medical/sources/hospital-crash-cart.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-crash-cart.png",
@@ -19512,7 +19512,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Emergency and patient support",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-defibrillator-wall.glb",
       "source": "23-hospital-medical/sources/hospital-defibrillator-wall.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-defibrillator-wall.png",
@@ -19524,7 +19524,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Emergency and patient support",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-wheelchair.glb",
       "source": "23-hospital-medical/sources/hospital-wheelchair.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-wheelchair.png",

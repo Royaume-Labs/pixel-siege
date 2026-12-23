@@ -57,7 +57,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
-| 23. HOSPITAL & MEDICAL                          | 10   | 80    | 12.5%    |
+| 23. HOSPITAL & MEDICAL                          | 14   | 80    | 17.5%    |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
@@ -1997,13 +1997,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Hospital ICU bed — `23-hospital-medical/hospital-icu-bed.glb` — intensive care bed
 - [x] Hospital IV pole — `23-hospital-medical/hospital-iv-pole.glb` — drip stand
 - [x] Hospital vital monitor — `23-hospital-medical/hospital-vital-monitor.glb` — bedside monitor
-- [ ] Hospital ventilator — `23-hospital-medical/hospital-ventilator.glb` — breathing machine
+- [x] Hospital ventilator — `23-hospital-medical/hospital-ventilator.glb` — breathing machine
 
 ### Emergency and patient support
 
-- [ ] Hospital crash cart — `23-hospital-medical/hospital-crash-cart.glb` — resuscitation cart
-- [ ] Hospital defibrillator wall — `23-hospital-medical/hospital-defibrillator-wall.glb` — AED cabinet
-- [ ] Hospital wheelchair — `23-hospital-medical/hospital-wheelchair.glb` — folding chair
+- [x] Hospital crash cart — `23-hospital-medical/hospital-crash-cart.glb` — resuscitation cart
+- [x] Hospital defibrillator wall — `23-hospital-medical/hospital-defibrillator-wall.glb` — AED cabinet
+- [x] Hospital wheelchair — `23-hospital-medical/hospital-wheelchair.glb` — folding chair
 - [ ] Hospital gurney — `23-hospital-medical/hospital-gurney.glb` — transport trolley
 - [ ] Hospital stretcher — `23-hospital-medical/hospital-stretcher.glb` — plain stretcher
 - [ ] Hospital bedside table — `23-hospital-medical/hospital-bedside-table.glb` — tray table
