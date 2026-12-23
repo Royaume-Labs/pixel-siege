@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1630,
+  "completed": 1634,
   "categories": [
     {
       "code": "01",
@@ -148,7 +148,7 @@
       "code": "23",
       "name": "HOSPITAL & MEDICAL",
       "directory": "23-hospital-medical",
-      "done": 34,
+      "done": 38,
       "total": 80
     },
     {
@@ -19776,7 +19776,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Dental and examination rooms",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-dental-chair.glb",
       "source": "23-hospital-medical/sources/hospital-dental-chair.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-dental-chair.png",
@@ -19788,7 +19788,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Dental and examination rooms",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-dental-cabinet.glb",
       "source": "23-hospital-medical/sources/hospital-dental-cabinet.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-dental-cabinet.png",
@@ -19800,7 +19800,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Dental and examination rooms",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-exam-table.glb",
       "source": "23-hospital-medical/sources/hospital-exam-table.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-exam-table.png",
@@ -19812,7 +19812,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Dental and examination rooms",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-exam-light.glb",
       "source": "23-hospital-medical/sources/hospital-exam-light.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-exam-light.png",

@@ -57,7 +57,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
-| 23. HOSPITAL & MEDICAL                          | 34   | 80    | 42.5%    |
+| 23. HOSPITAL & MEDICAL                          | 38   | 80    | 47.5%    |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
@@ -2036,10 +2036,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Dental and examination rooms
 
-- [ ] Hospital dental chair — `23-hospital-medical/hospital-dental-chair.glb` — dentist chair
-- [ ] Hospital dental cabinet — `23-hospital-medical/hospital-dental-cabinet.glb` — treatment cabinet
-- [ ] Hospital exam table — `23-hospital-medical/hospital-exam-table.glb` — check-up couch
-- [ ] Hospital exam light — `23-hospital-medical/hospital-exam-light.glb` — examination light
+- [x] Hospital dental chair — `23-hospital-medical/hospital-dental-chair.glb` — dentist chair
+- [x] Hospital dental cabinet — `23-hospital-medical/hospital-dental-cabinet.glb` — treatment cabinet
+- [x] Hospital exam table — `23-hospital-medical/hospital-exam-table.glb` — check-up couch
+- [x] Hospital exam light — `23-hospital-medical/hospital-exam-light.glb` — examination light
 - [ ] Hospital stool — `23-hospital-medical/hospital-stool.glb` — doctor stool
 - [ ] Hospital eye chart — `23-hospital-medical/hospital-eye-chart.glb` — wall chart
 - [ ] Hospital weight scale — `23-hospital-medical/hospital-weight-scale.glb` — clinic scale
