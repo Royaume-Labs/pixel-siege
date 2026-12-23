@@ -412,7 +412,8 @@ export class WorldView {
     const moving = new Set(train)
     const glass = world.colliders.filter((c) => c.kind === 'glass')
     const colliders = world.colliders.filter(
-      (c) => !moving.has(c) && c.kind !== 'glass' && c.kind !== 'border',
+      (c) =>
+        !moving.has(c) && !['glass', 'border', 'launcher'].includes(c.kind),
     )
     const surfaces = GROUNDS[layout.biome.id] ?? GROUNDS.city
     const textured = <T extends THREE.Material>(
@@ -542,9 +543,10 @@ export class WorldView {
         c.structureId,
       )
     }
-    for (const { kind, min, max } of layout.decor) {
+    for (const { kind, min, max, structureId } of layout.decor) {
       // A lit pane takes its colour from its material.
-      if (kind !== 'lamp') place(min, max, kind, DECOR_COLORS[kind] ?? 0xffffff)
+      if (kind === 'lamp') continue
+      place(min, max, kind, DECOR_COLORS[kind] ?? 0xffffff, structureId)
     }
     this.decorEmitters(layout)
     for (const [look, entries] of groups) this.instanced(box, look, entries)

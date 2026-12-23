@@ -144,3 +144,10 @@ Decorative models only need to be at real scale.
   enemy system exists yet).
 - World saves for scenario worlds.
 - Horizontal movement input on `main` (delivered by the player systems task).
+
+## Missile launcher
+
+Every map gets one launcher on the nearest free square around the spawn
+(`layout.launcher`), flattened like a building lot. Its coordinates show under
+the minimap. `F` next to it asks for target coordinates; `MissileSystem` flies
+the missile and damages actors and scenery (`data/missile.ts` holds the tuning).

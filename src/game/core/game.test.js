@@ -24,6 +24,10 @@ function reachState(game, state) {
     game.openMods()
     return
   }
+  if (state === GAME_STATES.TARGETING) {
+    game.openTargeting()
+    return
+  }
   if (state === GAME_STATES.END) {
     game.endRun()
   }
@@ -35,6 +39,8 @@ const TRANSITION_METHODS = [
   'resume',
   'openMods',
   'closeMods',
+  'openTargeting',
+  'closeTargeting',
   'endRun',
   'returnToMenu',
 ]
@@ -44,8 +50,10 @@ const ALLOWED_TRANSITIONS = {
   [GAME_STATES.PLAYING]: [
     ['pause', GAME_STATES.PAUSED],
     ['openMods', GAME_STATES.MODS],
+    ['openTargeting', GAME_STATES.TARGETING],
     ['endRun', GAME_STATES.END],
   ],
+  [GAME_STATES.TARGETING]: [['closeTargeting', GAME_STATES.PLAYING]],
   [GAME_STATES.PAUSED]: [['resume', GAME_STATES.PLAYING]],
   [GAME_STATES.MODS]: [['closeMods', GAME_STATES.PLAYING]],
   [GAME_STATES.END]: [['returnToMenu', GAME_STATES.MENU]],

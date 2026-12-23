@@ -111,6 +111,8 @@ export interface Train {
 /** A box that is drawn and never collided with. */
 export interface Decor {
   kind: string
+  /** Structure the box is part of: it goes down with it. */
+  structureId?: string
   min: readonly [number, number, number]
   max: readonly [number, number, number]
 }
@@ -141,6 +143,8 @@ export interface WorldLayout {
   /** Dirt paths from the stations to the roads, as cell centres. */
   paths: readonly (readonly Point[])[]
   decor: readonly Decor[]
+  /** Foot of the missile launcher, null when no site was free. */
+  launcher: { x: number; y: number; z: number } | null
   /** Half side of the square map, in metres. */
   halfExtent: number
   /** Seed of the scenery drawn past the playable map. */

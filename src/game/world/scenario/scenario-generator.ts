@@ -131,6 +131,11 @@ function createRegistry() {
     })
   }
   registry.register({
+    id: 'missile-launcher',
+    category: STRUCTURE_CATEGORIES.PROP,
+    dimensions: { width: 20, height: 24, depth: 18 },
+  })
+  registry.register({
     id: 'train-car',
     category: STRUCTURE_CATEGORIES.PROP,
     dimensions: { width: 7.6, height: 3.6, depth: 3 },
@@ -148,6 +153,46 @@ function createRegistry() {
     })
   }
   return registry
+}
+
+/** Side of the flattened site of the launcher, in cells. */
+const LAUNCHER_CELLS = 3
+
+/** Nearest free square around the spawn, with one clear cell on every side. */
+function launcherSite(
+  spawn: Point,
+  free: (rect: Rect) => boolean,
+): Rect | null {
+  const half = (LAUNCHER_CELLS * CELL_SIZE) / 2
+  const origin = {
+    x: Math.floor(spawn.x / CELL_SIZE) * CELL_SIZE + CELL_SIZE / 2,
+    z: Math.floor(spawn.z / CELL_SIZE) * CELL_SIZE + CELL_SIZE / 2,
+  }
+  const square = (x: number, z: number, side: number) => ({
+    minx: x - side,
+    maxx: x + side - 0.1,
+    minz: z - side,
+    maxz: z + side - 0.1,
+  })
+  for (let ring = 3; ring < 40; ring++) {
+    for (let dj = -ring; dj <= ring; dj++) {
+      for (let di = -ring; di <= ring; di++) {
+        if (Math.max(Math.abs(di), Math.abs(dj)) !== ring) continue
+        const x = origin.x + di * CELL_SIZE
+        const z = origin.z + dj * CELL_SIZE
+        if (free(square(x, z, half + CELL_SIZE))) return square(x, z, half)
+      }
+    }
+  }
+  return null
+}
+
+/** The concrete plinth and the rocket with its tower; the rest is walkable. */
+function launcherColliders({ x, y, z }: { x: number; y: number; z: number }) {
+  return [
+    { x, width: 12, height: 2.25, depth: 9 },
+    { x: x + 1.6, width: 7.8, height: 24, depth: 2.6 },
+  ].map((box) => Collider.fromBox({ ...box, y, z, kind: 'launcher' }))
 }
 
 /**
@@ -350,6 +395,14 @@ export class ScenarioGenerator {
     const landmarks = [...town.landmarks.keys()]
     for (const cell of townKeys) taken.add(cell)
 
+    const spawnRoad = roads.reduce((best, road) =>
+      Math.hypot(road.x, road.z) < Math.hypot(best.x, best.z) ? road : best,
+    )
+    const spawn = { x: spawnRoad.x, z: spawnRoad.z }
+    const site = launcherSite(spawn, free)
+    const siteHeight = heights.get(cellKey(spawnRoad.i, spawnRoad.j))!
+    for (const cell of site ? rectCells(site) : []) taken.add(cell)
+
     const stationLots = stations(row).map((station) => ({
       station,
       x: station.x,
@@ -367,6 +420,7 @@ export class ScenarioGenerator {
     })
     const terrain = createTerrain(worldKey, roads, heights, [
       ...townRects,
+      ...(site ? [{ ...site, height: siteHeight }] : []),
       ...stationLots.map((at) =>
         flat(at.x, at.z, station.width, station.depth),
       ),
@@ -435,7 +489,9 @@ export class ScenarioGenerator {
       if (open && condition !== 'ruined') {
         const occupied =
           condition === 'intact' && litSeed(id, OCCUPIED_PERCENT) > 0
-        windows.push(...windowsOf(lot.spec, at, occupied ? id : null))
+        for (const pane of windowsOf(lot.spec, at, occupied ? id : null)) {
+          windows.push({ ...pane, structureId: id })
+        }
       }
       if (!open) return
       const { point } = localFrame(lot.spec, at)
@@ -521,10 +577,14 @@ export class ScenarioGenerator {
       ),
     }))
 
-    const spawnRoad = roads.reduce((best, road) =>
-      Math.hypot(road.x, road.z) < Math.hypot(best.x, best.z) ? road : best,
-    )
-    const spawn = { x: spawnRoad.x, z: spawnRoad.z }
+    const launcher = site && {
+      x: (site.minx + site.maxx) / 2,
+      y: siteHeight,
+      z: (site.minz + site.maxz) / 2,
+    }
+    if (launcher) {
+      add('missile-launcher', launcher, launcherColliders(launcher), {})
+    }
 
     const propStream = detail('props')
     const addProp = (kind: string, x: number, z: number, yaw = 0) => {
@@ -614,6 +674,7 @@ export class ScenarioGenerator {
             level: WATER_LEVEL,
           }
         : null,
+      launcher,
       decor: [
         ...trackDecor(row, (x) => railHeight(x, lake)),
         ...galleryDecor(railZ),

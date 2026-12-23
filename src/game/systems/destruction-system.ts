@@ -11,7 +11,10 @@ import type { Box, Pane } from '../world/glass-panes.ts'
 export const DESTRUCTION_EVENTS = Object.freeze({
   /** `{ structureId, definitionId }`: hit and still standing. */
   PROP_DAMAGED: 'prop-damaged',
-  /** `{ structureId, definitionId, cause, direction }`, cause `shot`/`blast`. */
+  /**
+   * `{ structureId, definitionId, cause, direction }`, cause `shot`, `blast`
+   * or `collapse` (a building or solid prop levelled by a huge blast).
+   */
   PROP_DESTROYED: 'prop-destroyed',
   /** `{ structureId, box, direction }`; `direction` is null for a blast. */
   GLASS_BROKEN: 'glass-broken',
@@ -19,6 +22,14 @@ export const DESTRUCTION_EVENTS = Object.freeze({
 
 /** Seconds between two shots of a held trigger, as long as the muzzle flash. */
 const SHOT_INTERVAL = 0.12
+/** No blast levels these: the line and the launcher stay usable. */
+const INDESTRUCTIBLE = [
+  'missile-launcher',
+  'train-car',
+  'platform',
+  'gallery',
+  'glass-tube',
+]
 const RANGE = 120
 /** Glass sits on its wall, or a little inside the collider of its own model. */
 const SURFACE_MARGIN = 0.15
@@ -47,6 +58,7 @@ interface Structure {
 
 interface DestructibleWorld {
   props: readonly Structure[]
+  buildings: readonly Structure[]
   getStructure(id: string): Structure | null
   removeStructure(structure: Structure): boolean
   rayWorld(
@@ -130,14 +142,33 @@ export class DestructionSystem {
     return !this.broken.has(pane)
   }
 
-  /** An explosion: everything fragile it reaches goes to pieces. */
-  blast(x: number, y: number, z: number, radius: number): void {
+  /**
+   * An explosion: everything fragile it reaches goes to pieces. Within
+   * `levelRadius`, whatever else stands there is levelled too.
+   */
+  blast(
+    x: number,
+    y: number,
+    z: number,
+    radius: number,
+    levelRadius = 0,
+  ): void {
     const reached = this.world.props.filter(
       (prop) =>
         prop.definitionId in hitPoints &&
         prop.colliders.some((c) => gap(c, x, y, z) <= radius),
     )
     for (const prop of reached) this.destroy(prop, 'blast', null)
+    if (levelRadius > 0) {
+      const levelled = [...this.world.props, ...this.world.buildings].filter(
+        (structure) =>
+          !INDESTRUCTIBLE.includes(structure.definitionId) &&
+          structure.colliders.some((c) => gap(c, x, y, z) <= levelRadius),
+      )
+      for (const structure of levelled) {
+        this.destroy(structure, 'collapse', null)
+      }
+    }
     for (const bounds of this.grid.near(x, z, radius)) {
       const { pane } = this.byBounds.get(bounds)!
       if (gap(bounds, x, y, z) <= radius) this.shatter(pane, null)
@@ -191,7 +222,7 @@ export class DestructionSystem {
 
   private destroy(
     { id, definitionId, colliders }: Structure,
-    cause: 'shot' | 'blast',
+    cause: 'shot' | 'blast' | 'collapse',
     direction: Vector | null,
   ): void {
     // Whatever still holds them, a light source above all, sees them gone.

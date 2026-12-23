@@ -30,6 +30,8 @@ const GRAVITY = 9.8
 /** How long pieces stay on the ground before they are gone. */
 const REST_SECONDS = 6
 const FALL_SECONDS = 0.9
+/** Share of its height a levelled structure keeps. */
+const RUBBLE_HEIGHT = 0.1
 /** Turns successive pieces away from each other, with no random draw. */
 const GOLDEN = 2.399963
 
@@ -275,7 +277,7 @@ export class DestructionView {
   }: {
     structureId: string
     definitionId: string
-    cause: 'shot' | 'blast'
+    cause: 'shot' | 'blast' | 'collapse'
     direction: Vector | null
   }) => {
     this.options.lights()?.remove(structureId)
@@ -293,6 +295,10 @@ export class DestructionView {
       this.falling.push({ id: structureId, axis, age: 0 })
       return
     }
+    if (cause === 'collapse') {
+      this.collapse(structureId)
+      return
+    }
     const flat = cause === 'blast' ? 0 : 0.2
     const crush = new THREE.Matrix4().makeScale(
       cause === 'blast' ? 0 : 1.1,
@@ -304,6 +310,18 @@ export class DestructionView {
       if (!burst) this.burst(foot, cause === 'blast' ? 60 : 14)
       burst = true
       return around(crush)(foot)
+    })
+  }
+
+  /** Squashes every part towards the ground: a heap of rubble. */
+  private collapse(structureId: string) {
+    const squash = new THREE.Matrix4().makeScale(1, RUBBLE_HEIGHT, 1)
+    let burst = false
+    this.options.world.reshape(structureId, (foot) => {
+      if (!burst) this.burst(foot, 40)
+      burst = true
+      const ground = this.options.heightAt(foot.x, foot.z)
+      return around(squash)(new THREE.Vector3(foot.x, ground, foot.z))
     })
   }
 
