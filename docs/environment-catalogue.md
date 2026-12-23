@@ -65,7 +65,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
-| 31. PARKS, PLAYGROUNDS & SPORTS                 | 92   | 110   | 83.6%    |
+| 31. PARKS, PLAYGROUNDS & SPORTS                 | 96   | 110   | 87.3%    |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
@@ -3339,13 +3339,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Camp site caravan spot — `31-parks-playgrounds-sports/camp-site-caravan-spot.glb` — pitch
 - [x] Camp site shower block — `31-parks-playgrounds-sports/camp-site-shower-block.glb` — facilities
 - [x] Camp site hut — `31-parks-playgrounds-sports/camp-site-hut.glb` — small cabin
-- [ ] Camp site sign — `31-parks-playgrounds-sports/camp-site-sign.glb` — info board
-- [ ] Camp site hammock — `31-parks-playgrounds-sports/camp-site-hammock.glb` — hanging bed
+- [x] Camp site sign — `31-parks-playgrounds-sports/camp-site-sign.glb` — info board
+- [x] Camp site hammock — `31-parks-playgrounds-sports/camp-site-hammock.glb` — hanging bed
 
 ### Camp gear
 
-- [ ] Camp stove — `31-parks-playgrounds-sports/camp-stove.glb` — small stove
-- [ ] Camp lantern — `31-parks-playgrounds-sports/camp-lantern.glb` — lamp
+- [x] Camp stove — `31-parks-playgrounds-sports/camp-stove.glb` — small stove
+- [x] Camp lantern — `31-parks-playgrounds-sports/camp-lantern.glb` — lamp
 - [ ] Camp cooler box — `31-parks-playgrounds-sports/camp-cooler-box.glb` — ice box
 - [ ] Camp backpack pile — `31-parks-playgrounds-sports/camp-backpack-pile.glb` — gear pile
 - [ ] Camp sleeping bag — `31-parks-playgrounds-sports/camp-sleeping-bag.glb` — bag

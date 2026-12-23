@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2442,
+  "completed": 2446,
   "categories": [
     {
       "code": "01",
@@ -204,7 +204,7 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 92,
+      "done": 96,
       "total": 110
     },
     {
@@ -29568,7 +29568,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Campsite",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/camp-site-sign.glb",
       "source": "31-parks-playgrounds-sports/sources/camp-site-sign.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/camp-site-sign.png",
@@ -29580,7 +29580,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Campsite",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/camp-site-hammock.glb",
       "source": "31-parks-playgrounds-sports/sources/camp-site-hammock.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/camp-site-hammock.png",
@@ -29592,7 +29592,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Camp gear",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/camp-stove.glb",
       "source": "31-parks-playgrounds-sports/sources/camp-stove.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/camp-stove.png",
@@ -29604,7 +29604,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Camp gear",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/camp-lantern.glb",
       "source": "31-parks-playgrounds-sports/sources/camp-lantern.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/camp-lantern.png",
