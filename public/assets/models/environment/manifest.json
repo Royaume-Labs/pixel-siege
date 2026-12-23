@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1190,
+  "completed": 1194,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 124,
+      "done": 128,
       "total": 135
     },
     {
@@ -14496,7 +14496,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/industrial-server-cabinet.glb",
       "source": "14-industrial-equipment/sources/industrial-server-cabinet.bbmodel",
       "preview": "previews/14-industrial-equipment/industrial-server-cabinet.png",
@@ -14508,7 +14508,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/time-clock.glb",
       "source": "14-industrial-equipment/sources/time-clock.bbmodel",
       "preview": "previews/14-industrial-equipment/time-clock.png",
@@ -14520,7 +14520,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/break-area-vending.glb",
       "source": "14-industrial-equipment/sources/break-area-vending.bbmodel",
       "preview": "previews/14-industrial-equipment/break-area-vending.png",
@@ -14532,7 +14532,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/industrial-locker-bench.glb",
       "source": "14-industrial-equipment/sources/industrial-locker-bench.bbmodel",
       "preview": "previews/14-industrial-equipment/industrial-locker-bench.png",

@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 124  | 135   | 91.9%    |
+| 14. INDUSTRIAL EQUIPMENT                        | 128  | 135   | 94.8%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1495,10 +1495,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Cable duct — `14-industrial-equipment/cable-duct.glb` — concrete cable channel
 - [x] Control room console — `14-industrial-equipment/control-room-console.glb` — operator desk
 - [x] Mimic panel wall — `14-industrial-equipment/mimic-panel-wall.glb` — plant overview board
-- [ ] Industrial server cabinet — `14-industrial-equipment/industrial-server-cabinet.glb` — plant computer rack
-- [ ] Time clock — `14-industrial-equipment/time-clock.glb` — workers' punch clock
-- [ ] Break area vending — `14-industrial-equipment/break-area-vending.glb` — factory vending corner
-- [ ] Industrial locker bench — `14-industrial-equipment/industrial-locker-bench.glb` — changing room unit
+- [x] Industrial server cabinet — `14-industrial-equipment/industrial-server-cabinet.glb` — plant computer rack
+- [x] Time clock — `14-industrial-equipment/time-clock.glb` — workers' punch clock
+- [x] Break area vending — `14-industrial-equipment/break-area-vending.glb` — factory vending corner
+- [x] Industrial locker bench — `14-industrial-equipment/industrial-locker-bench.glb` — changing room unit
 - [ ] Hard hat rack — `14-industrial-equipment/hard-hat-rack.glb` — helmet hook board
 - [ ] Steel stairs industrial — `14-industrial-equipment/steel-stairs-industrial.glb` — plant stairs
 - [ ] Safety railing — `14-industrial-equipment/safety-railing.glb` — industrial guardrail
