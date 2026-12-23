@@ -1,4 +1,5 @@
 import { STRUCTURE_CATEGORIES } from '../world-constants.ts'
+import type { StructureDefinitionInput } from './structure-definition.ts'
 
 /**
  * Legacy prop definitions, transcribed from the seven accessory builders of
@@ -259,4 +260,4 @@ export const LEGACY_PROP_DEFINITIONS = Object.freeze([
       },
     },
   },
-])
+] satisfies StructureDefinitionInput[])

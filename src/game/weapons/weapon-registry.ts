@@ -1,4 +1,12 @@
-import { CAPABILITY_KINDS } from './capability-registry.ts'
+import {
+  CAPABILITY_KINDS,
+  type CapabilityRegistry,
+} from './capability-registry.ts'
+import type {
+  CapabilityDescriptor,
+  CapabilityKind,
+  WeaponDefinition,
+} from './types.ts'
 import { weaponDamage } from './weapon-modifiers.ts'
 import { WeaponRuntime } from './weapon-runtime.ts'
 
@@ -13,18 +21,13 @@ import { WeaponRuntime } from './weapon-runtime.ts'
  */
 export class WeaponRegistry {
   declare capabilities: CapabilityRegistry
-  declare disposed: any
-  declare definitions: any
-  /**
-   * @param {object} options
-   * @param {import('./capability-registry.ts').CapabilityRegistry} options.capabilities
-   */
-  constructor({ capabilities }: { capabilities: import('./capability-registry.ts').CapabilityRegistry } = {}) {
+  declare disposed: boolean
+  declare definitions: Map<string, WeaponDefinition>
+  constructor({ capabilities }: { capabilities?: CapabilityRegistry } = {}) {
     if (!capabilities) {
       throw new TypeError('WeaponRegistry requires a capability registry')
     }
     this.capabilities = capabilities
-    /** @type {Map<string, object>} */
     this.definitions = new Map()
     this.disposed = false
   }
@@ -35,7 +38,7 @@ export class WeaponRegistry {
    * @param {object} definition Result of `defineWeapon()`.
    * @returns {object} The registered definition.
    */
-  register(definition: object): object {
+  register(definition: WeaponDefinition): WeaponDefinition {
     this.#assertNotDisposed()
     if (!definition || typeof definition !== 'object' || !definition.id) {
       throw new TypeError('WeaponRegistry.register requires a definition')
@@ -95,7 +98,7 @@ export class WeaponRegistry {
    * @param {string} id
    * @returns {object|undefined}
    */
-  get(id: string): object | undefined {
+  get(id: string): WeaponDefinition | undefined {
     return this.definitions.get(id)
   }
 
@@ -103,7 +106,7 @@ export class WeaponRegistry {
    * @param {string} id
    * @returns {object}
    */
-  require(id: string): object {
+  require(id: string): WeaponDefinition {
     const definition = this.get(id)
     if (!definition) {
       throw new RangeError(`Weapon "${id}" is not registered`)
@@ -130,7 +133,18 @@ export class WeaponRegistry {
    * @param {readonly string[]} [options.mods]
    * @returns {WeaponRuntime}
    */
-  createInstance(id: string, { rarityIdx = 0, ammoFactor = 1, mods = [] }: { rarityIdx?: number; ammoFactor?: number; mods?: readonly string[] } = {}): WeaponRuntime {
+  createInstance(
+    id: string,
+    {
+      rarityIdx = 0,
+      ammoFactor = 1,
+      mods = [],
+    }: {
+      rarityIdx?: number
+      ammoFactor?: number
+      mods?: readonly string[]
+    } = {},
+  ): WeaponRuntime {
     const definition = this.require(id)
     return new WeaponRuntime({
       definition,
@@ -154,11 +168,16 @@ export class WeaponRegistry {
   dispose() {
     if (this.disposed) return
     this.definitions.clear()
-    this.capabilities = null
+    // A disposed registry is never used again.
+    this.capabilities = null!
     this.disposed = true
   }
 
-  #validateCapability(kind: any, descriptor: { type: any }, label: any) {
+  #validateCapability(
+    kind: CapabilityKind,
+    descriptor: CapabilityDescriptor,
+    label: string,
+  ) {
     if (!this.capabilities.has(kind, descriptor.type)) {
       throw new RangeError(
         `Unknown ${kind} capability "${descriptor.type}" referenced by ${label}`,

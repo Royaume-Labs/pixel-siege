@@ -1,5 +1,24 @@
 import { PLAYER_MOVEMENT } from '../../entities/player/player-state.ts'
 
+/** Movement constants, `PLAYER_MOVEMENT` by default. */
+export type PlayerMovementConfig = {
+  [Key in keyof typeof PLAYER_MOVEMENT]: number
+}
+
+/** The part of a door collider a shoulder charge needs. */
+export interface BreachDoor {
+  alive: boolean
+  deactivate(): void
+}
+
+/** Shoulder charge in progress, `(x, z)` being its direction. */
+export interface DoorBreach {
+  door: BreachDoor
+  time: number
+  x: number
+  z: number
+}
+
 /**
  * Movement capability owned by the player.
  *
@@ -14,25 +33,25 @@ export class PlayerMovement {
   declare moving: boolean
   declare speedMultiplier: number
   declare airTime: number
-  declare forwardBoostDir: any
-  declare forwardBoost: any
-  declare dashCooldown: any
-  declare dashDir: any
-  declare dashCd: any
-  declare dashT: any
-  declare slamming: any
-  declare superUsed: any
-  declare jumps: any
-  declare onGround: any
-  declare config: any
-  declare breach: null
+  declare forwardBoostDir: { x: number; z: number }
+  declare forwardBoost: number
+  declare dashCooldown: number
+  declare dashDir: { x: number; z: number }
+  declare dashCd: number
+  declare dashT: number
+  declare slamming: boolean
+  declare superUsed: boolean
+  declare jumps: number
+  declare onGround: boolean
+  declare config: Readonly<PlayerMovementConfig>
+  declare breach: DoorBreach | null
   declare sprintTime: number
   declare sprinting: boolean
   /**
-   * @param {Partial<typeof PLAYER_MOVEMENT>} [config] Constant overrides
+   * @param config Constant overrides
    *   (tests, future movement modifiers such as the reduced dash cooldown).
    */
-  constructor(config: Partial<typeof PLAYER_MOVEMENT> = {}) {
+  constructor(config: Partial<PlayerMovementConfig> = {}) {
     this.config = Object.freeze({ ...PLAYER_MOVEMENT, ...config })
     this.reset()
   }
@@ -69,8 +88,6 @@ export class PlayerMovement {
 
   /**
    * Advance the dash timers by `dt` seconds.
-   *
-   * @param {number} dt
    */
   tick(dt: number) {
     if (this.dashT > 0) this.dashT = Math.max(0, this.dashT - dt)
@@ -89,9 +106,6 @@ export class PlayerMovement {
 
   /**
    * Start a dash in the normalized direction `(dx, dz)`.
-   *
-   * @param {number} dx
-   * @param {number} dz
    */
   startDash(dx: number, dz: number) {
     this.dashDir.x = dx
@@ -112,9 +126,6 @@ export class PlayerMovement {
   /**
    * Super-jump state: marks the second jump as used, arms the slam and stores
    * the forward boost direction (legacy `velF`, `velFx`, `velFz`).
-   *
-   * @param {number} dx
-   * @param {number} dz
    */
   beginSuperJump(dx: number, dz: number) {
     this.superUsed = true

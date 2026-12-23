@@ -1,4 +1,8 @@
-import { STRUCTURE_CATEGORIES } from '../world-constants.ts'
+import type { Collider, ColliderData } from '../collision/collider.ts'
+import {
+  STRUCTURE_CATEGORIES,
+  type StructureCategory,
+} from '../world-constants.ts'
 import {
   assertColliderObject,
   assertNonEmptyString,
@@ -11,9 +15,39 @@ import {
   readPosition,
   readRecord,
   readRotation,
+  type Dimensions,
+  type Footprint,
+  type Position,
 } from './structure-config.ts'
 
-const KNOWN_CATEGORIES = new Set(Object.values(STRUCTURE_CATEGORIES))
+const KNOWN_CATEGORIES = new Set<string>(Object.values(STRUCTURE_CATEGORIES))
+
+/** Common constructor config of every structure. */
+export interface StructureConfig {
+  id: string
+  definitionId: string
+  definitionVersion?: string | null
+  position: { x: number; y?: number; z: number }
+  rotation?: number
+  dimensions: Dimensions
+  footprint?: Footprint | null
+  metadata?: Readonly<Record<string, unknown>> | null
+  assetId?: string | null
+  colliders?: readonly Partial<ColliderData>[] | null
+}
+
+/** Sink kept in sync with the colliders of a structure (the `World`). */
+export interface ColliderOwner {
+  addCollider(collider: Collider): unknown
+  removeCollider(collider: Collider): unknown
+}
+
+/** Shared runtime state of a structure. */
+export interface StructureState {
+  alive: boolean
+  destroyed: boolean
+  damageTaken: number
+}
 
 function readDefinitionVersion(value: unknown, label: string) {
   if (value === undefined || value === null) return null
@@ -34,49 +68,47 @@ function readDefinitionVersion(value: unknown, label: string) {
  */
 export class Structure {
   /** Category declared by each concrete subclass. */
+  declare static category: StructureCategory
 
-  #id
-  #definitionId
-  #definitionVersion
-  #category
-  #position
-  #rotation
-  #dimensions
-  #footprint
-  #metadata
-  #assetId
-  #colliders
-  #collidersView = null
-  #colliderOwner = null
+  #id: string
+  #definitionId: string
+  #definitionVersion: string | null
+  #category: StructureCategory
+  #position: Readonly<Position>
+  #rotation: number
+  #dimensions: Readonly<Dimensions>
+  #footprint: Readonly<Footprint>
+  #metadata: Readonly<Record<string, unknown>>
+  #assetId: string | null
+  #colliders: Collider[]
+  #collidersView: readonly Collider[] | null = null
+  #colliderOwner: ColliderOwner | null = null
   #alive = true
   #destroyed = false
   #disposed = false
   #damageTaken = 0
 
   /**
-   * @param {object} config Common structure config.
-   * @param {string} config.id Unique runtime instance id.
-   * @param {string} config.definitionId Id of the definition the instance was
+   * @param config Common structure config.
+   * @param config.id Unique runtime instance id.
+   * @param config.definitionId Id of the definition the instance was
    *   built from.
-   * @param {{ x: number, y?: number, z: number }} config.position World position.
-   * @param {number} [config.rotation] Rotation around the vertical axis, in radians.
-   * @param {{ width: number, height: number, depth: number }} config.dimensions
-   * @param {{ width: number, depth: number }} [config.footprint] Ground footprint,
+   * @param config.position World position.
+   * @param config.rotation Rotation around the vertical axis, in radians.
+   * @param config.footprint Ground footprint,
    *   defaults to the horizontal dimensions.
-   * @param {object} [config.metadata] Read-only metadata.
-   * @param {string|null} [config.assetId] Registered visual asset id, if any.
-   * @param {object[]} [config.colliders] Collider descriptors owned by the
+   * @param config.metadata Read-only metadata.
+   * @param config.assetId Registered visual asset id, if any.
+   * @param config.colliders Collider descriptors owned by the
    *   instance; they are cloned so instances never share a collider.
    */
-  constructor(config: {
-    definitionVersion: any; id: string; definitionId: string; position: { x: number; y?: number; z: number }; rotation?: number; dimensions: { width: number; height: number; depth: number }; footprint?: { width: number; depth: number }; metadata?: object; assetId?: string | null; colliders?: object[] 
-}) {
+  constructor(config: StructureConfig) {
     if (new.target === Structure) {
       throw new TypeError(
         'Structure is abstract; instantiate Building or Prop instead',
       )
     }
-    const category = new.target.category
+    const category = (new.target as typeof Structure).category
     if (!KNOWN_CATEGORIES.has(category)) {
       throw new TypeError(
         `${new.target.name} must declare a known static category`,
@@ -188,7 +220,7 @@ export class Structure {
    * ownership changes only through `addCollider`, `removeCollider` and
    * `replaceColliders`.
    */
-  get colliders() {
+  get colliders(): readonly Collider[] {
     if (this.#collidersView === null) {
       this.#collidersView = Object.freeze(this.#colliders.slice())
     }
@@ -201,7 +233,7 @@ export class Structure {
   }
 
   /** Snapshot of the shared runtime state of the structure. */
-  get state() {
+  get state(): Readonly<StructureState> {
     return Object.freeze({
       alive: this.#alive,
       destroyed: this.#destroyed,
@@ -235,8 +267,8 @@ export class Structure {
    * trigger destruction. No combat, drop or explosion rule is implemented
    * here: future gameplay systems decide what happens around the call.
    *
-   * @param {number} amount Positive finite damage amount.
-   * @returns {boolean} True when this call destroyed the structure.
+   * @param amount Positive finite damage amount.
+   * @returns True when this call destroyed the structure.
    */
   applyDamage(amount: number): boolean {
     assertPositiveNumber(amount, 'Damage amount')
@@ -256,8 +288,8 @@ export class Structure {
    * the default implementation keeps the structure alive.
    *
    * @protected
-   * @param {number} _amount Already validated damage amount.
-   * @returns {boolean} True when the structure must be destroyed.
+   * @param _amount Already validated damage amount.
+   * @returns True when the structure must be destroyed.
    */
   consumeDamage(_amount: number): boolean {
     return false
@@ -273,7 +305,7 @@ export class Structure {
    * ruin still holds its state) until it is removed or the world is
    * regenerated, but it no longer registers any collider anywhere.
    *
-   * @returns {boolean} True when the structure was alive and is now destroyed.
+   * @returns True when the structure was alive and is now destroyed.
    */
   destroy(): boolean {
     this.#assertNotDisposed()
@@ -289,7 +321,7 @@ export class Structure {
    * A destroyed structure deactivates its colliders; live colliders are left
    * untouched so per-collider state survives a refresh.
    *
-   * @returns {number} Number of colliders currently owned.
+   * @returns Number of colliders currently owned.
    */
   refreshColliders(): number {
     this.#assertNotDisposed()
@@ -319,10 +351,9 @@ export class Structure {
    * object is transferred to the structure; the attached collider owner (the
    * world) is notified so its flat collection stays in sync.
    *
-   * @param {object} collider
-   * @returns {boolean} True when the collider was added.
+   * @returns True when the collider was added.
    */
-  addCollider(collider: object): boolean {
+  addCollider(collider: Collider): boolean {
     this.#assertNotDisposed()
     this.#assertNotDestroyed('add colliders to')
     assertColliderObject(collider, 'Collider')
@@ -340,10 +371,9 @@ export class Structure {
    * Remove one owned collider. The collider is deactivated and dropped from
    * the attached collider owner's collection.
    *
-   * @param {object} collider
-   * @returns {boolean} True when the collider belonged to the structure.
+   * @returns True when the collider belonged to the structure.
    */
-  removeCollider(collider: object): boolean {
+  removeCollider(collider: Collider): boolean {
     this.#assertNotDisposed()
     if (collider === null || typeof collider !== 'object') return false
     const index = this.#colliders.indexOf(collider)
@@ -362,17 +392,16 @@ export class Structure {
    * to the owner. Ownership of the new collider objects is transferred to the
    * structure.
    *
-   * @param {object[]} colliders
-   * @returns {Structure} This structure, for chaining.
+   * @returns This structure, for chaining.
    */
-  replaceColliders(colliders: object[]): Structure {
+  replaceColliders(colliders: Collider[]): Structure {
     this.#assertNotDisposed()
     this.#assertNotDestroyed('replace the colliders of')
     if (!Array.isArray(colliders)) {
       throw new TypeError('Replacement colliders must be an array')
     }
-    const next = []
-    const nextSet = new Set()
+    const next: Collider[] = []
+    const nextSet = new Set<Collider>()
     for (const [index, collider] of colliders.entries()) {
       assertColliderObject(collider, `Replacement collider #${index}`)
       if (nextSet.has(collider)) {
@@ -405,10 +434,9 @@ export class Structure {
    * collider currently owned by the structure is handed to the owner so a late
    * attachment keeps the flat collection in sync.
    *
-   * @param {object} owner
-   * @returns {Structure} This structure, for chaining.
+   * @returns This structure, for chaining.
    */
-  attachColliderOwner(owner: object): Structure {
+  attachColliderOwner(owner: ColliderOwner): Structure {
     this.#assertNotDisposed()
     this.#assertNotDestroyed('attach a collider owner to')
     if (
@@ -460,7 +488,7 @@ export class Structure {
     }
   }
 
-  #releaseCollider(collider: { alive: boolean; solid: boolean }) {
+  #releaseCollider(collider: Collider) {
     collider.alive = false
     collider.solid = false
     if (this.#colliderOwner !== null) {
@@ -474,7 +502,7 @@ export class Structure {
     }
   }
 
-  #assertNotDestroyed(action: any) {
+  #assertNotDestroyed(action: string) {
     if (this.#destroyed) {
       throw new Error(`Cannot ${action} a destroyed structure`)
     }

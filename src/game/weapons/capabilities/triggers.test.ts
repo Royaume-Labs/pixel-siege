@@ -5,6 +5,7 @@ import {
   burstTrigger,
   tapTrigger,
 } from './triggers.ts'
+import type { TriggerState } from '../types.ts'
 
 describe('trigger capabilities', () => {
   it('registers the built-in triggers by id', () => {
@@ -87,7 +88,7 @@ describe('trigger capabilities', () => {
   })
 
   it('keeps its state per instance', () => {
-    const first = {}
+    const first: TriggerState = {}
     const second = {}
 
     burstTrigger.fire(first, { pressed: true, held: false, dt: 0 })

@@ -6,9 +6,6 @@ const UINT32_RANGE = 4294967296
 /**
  * Hash a string to an unsigned 32-bit seed with FNV-1a.
  * Mirrors the legacy `hashSeed(str)` implementation.
- *
- * @param {string} value
- * @returns {number}
  */
 export function hashSeed(value: string): number {
   let hash = FNV_OFFSET_BASIS >>> 0
@@ -22,9 +19,6 @@ export function hashSeed(value: string): number {
 /**
  * Create a mulberry32 generator returning floats in [0, 1).
  * Mirrors the legacy `mulberry32(a)` implementation bit for bit.
- *
- * @param {number} seed
- * @returns {() => number}
  */
 export function mulberry32(seed: number): () => number {
   let state = seed
@@ -46,26 +40,17 @@ export function mulberry32(seed: number): () => number {
 export class SeededRandom {
   #generator
 
-  /**
-   * @param {number} seed
-   */
   constructor(seed: number = 0) {
     this.#generator = mulberry32(seed >>> 0)
   }
 
   /**
    * Draw the next float in [0, 1).
-   *
-   * @returns {number}
    */
   next = (): number => this.#generator()
 
   /**
    * Draw an integer in [min, max], both inclusive.
-   *
-   * @param {number} min
-   * @param {number} max
-   * @returns {number}
    */
   int(min: number, max: number): number {
     return Math.floor(this.next() * (max - min + 1)) + min
@@ -73,20 +58,13 @@ export class SeededRandom {
 
   /**
    * Draw one element of the array.
-   *
-   * @template T
-   * @param {T[]} array
-   * @returns {T}
    */
-  pick<T>(array: T[]): T {
+  pick<T>(array: readonly T[]): T {
     return array[Math.floor(this.next() * array.length)]
   }
 
   /**
    * Return true when the next draw is strictly below the probability.
-   *
-   * @param {number} probability
-   * @returns {boolean}
    */
   chance(probability: number): boolean {
     return this.next() < probability
@@ -94,10 +72,6 @@ export class SeededRandom {
 
   /**
    * Draw a float in [min, max).
-   *
-   * @param {number} min
-   * @param {number} max
-   * @returns {number}
    */
   range(min: number, max: number): number {
     return min + this.next() * (max - min)
@@ -106,12 +80,8 @@ export class SeededRandom {
   /**
    * Return a shuffled copy of the array using Fisher-Yates draws, leaving the
    * input untouched.
-   *
-   * @template T
-   * @param {T[]} array
-   * @returns {T[]}
    */
-  shuffle<T>(array: T[]): T[] {
+  shuffle<T>(array: readonly T[]): T[] {
     const shuffled = array.slice()
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(this.next() * (i + 1))

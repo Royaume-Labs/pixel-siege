@@ -1,5 +1,6 @@
 import { STRUCTURE_CATEGORIES } from '../world-constants.ts'
 import { LEGACY_PROP_DEFINITIONS } from './legacy-props.ts'
+import type { StructureDefinitionInput } from './structure-definition.ts'
 import { StructureRegistry } from './structure-registry.ts'
 
 /**
@@ -31,7 +32,11 @@ import { StructureRegistry } from './structure-registry.ts'
 
 const LEGACY_BODY_INSET = 1.2
 
-function bodyDimensions(widthTiles: number, depthTiles: number, height: number) {
+function bodyDimensions(
+  widthTiles: number,
+  depthTiles: number,
+  height: number,
+) {
   return {
     width: widthTiles * 2.5 - LEGACY_BODY_INSET,
     height,
@@ -315,15 +320,13 @@ export const LEGACY_BUILDING_DEFINITIONS = Object.freeze([
       },
     },
   },
-])
+] satisfies StructureDefinitionInput[])
 
 /**
  * Create a fresh registry holding the six legacy building definitions followed
  * by the seven legacy prop definitions, in legacy pool then accessory order.
  * Every call returns an independent `StructureRegistry`; the definitions are
  * frozen copies, so callers never share a registry or a mutable definition.
- *
- * @returns {StructureRegistry}
  */
 export function createLegacyStructureRegistry(): StructureRegistry {
   const registry = new StructureRegistry()

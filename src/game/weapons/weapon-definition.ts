@@ -1,4 +1,10 @@
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
+import type {
+  CapabilityDescriptor,
+  WeaponConfig,
+  WeaponDefinition,
+  WeaponStats,
+} from './types.ts'
 
 /**
  * Weapon definition contract of the SDK.
@@ -25,7 +31,10 @@ import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
  *   was built from (`data/weapons.js`).
  */
 
-const NUMBER_FIELDS = Object.freeze([
+const NUMBER_FIELDS: readonly Exclude<
+  keyof WeaponStats,
+  'auto' | 'sfx' | 'color' | 'rocket' | 'flamer' | 'tesla' | 'melee'
+>[] = Object.freeze([
   'damage',
   'cooldown',
   'spread',
@@ -40,13 +49,16 @@ const NUMBER_FIELDS = Object.freeze([
   'reload',
 ])
 
-function assertNonEmptyString(value: string | any[], label: string) {
+function assertNonEmptyString(value: unknown, label: string) {
   if (typeof value !== 'string' || value.length === 0) {
     throw new TypeError(`${label} must be a non-empty string`)
   }
 }
 
-function assertCapabilityDescriptor(descriptor: { type: any }, label: string) {
+function assertCapabilityDescriptor(
+  descriptor: CapabilityDescriptor,
+  label: string,
+) {
   if (!descriptor || typeof descriptor !== 'object') {
     throw new TypeError(`${label} must be a capability descriptor object`)
   }
@@ -55,15 +67,17 @@ function assertCapabilityDescriptor(descriptor: { type: any }, label: string) {
 
 /**
  * Normalize the payload configuration to an ordered, non-empty list.
- *
- * @param {object|object[]|undefined} payload
- * @returns {object[]}
  */
-export function normalizePayloads(payload: object | object[] | undefined): object[] {
+export function normalizePayloads(
+  payload?: CapabilityDescriptor | readonly CapabilityDescriptor[] | null,
+): readonly CapabilityDescriptor[] {
   if (payload === undefined || payload === null) {
     return [{ type: 'damage' }]
   }
-  const list = Array.isArray(payload) ? payload : [payload]
+  // Array.isArray does not narrow readonly arrays.
+  const list = (
+    Array.isArray(payload) ? payload : [payload]
+  ) as readonly CapabilityDescriptor[]
   if (list.length === 0) {
     throw new RangeError('A weapon payload list must not be empty')
   }
@@ -76,10 +90,9 @@ export function normalizePayloads(payload: object | object[] | undefined): objec
 /**
  * Validate and freeze a weapon definition.
  *
- * @param {object} config
- * @returns {Readonly<object>} Frozen weapon definition.
+ * @returns Frozen weapon definition.
  */
-export function defineWeapon(config: object): Readonly<object> {
+export function defineWeapon(config: WeaponConfig): WeaponDefinition {
   if (!config || typeof config !== 'object') {
     throw new TypeError('Weapon definition must be an object')
   }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { STRUCTURE_CATEGORIES } from '../world-constants.ts'
 import { Prop } from './prop.ts'
 
-function createConfig(overrides = {}) {
+function createConfig(overrides: object = {}) {
   return {
     id: 'prop-1',
     definitionId: 'barrel',
@@ -25,7 +25,7 @@ function createConfig(overrides = {}) {
   }
 }
 
-function createProp(overrides = {}) {
+function createProp(overrides: object = {}) {
   return new Prop(createConfig(overrides))
 }
 
@@ -124,15 +124,17 @@ describe('Prop', () => {
     expect(prop.explosion).not.toBe(config.explosion)
     expect(Object.isFrozen(config.collision)).toBe(false)
     expect(() => {
+      // @ts-expect-error deliberate write to a read-only view
       prop.collision.solid = false
     }).toThrow(TypeError)
     expect(() => {
-      prop.explosion.radius = 100
+      // @ts-expect-error deliberate write to a read-only view
+      prop.explosion!.radius = 100
     }).toThrow(TypeError)
   })
 
   describe('validation', () => {
-    const invalidConfigs = [
+    const invalidConfigs: [string, object, RegExp][] = [
       [
         'a non-object collision config',
         { collision: 'solid' },

@@ -26,7 +26,35 @@ const DEFAULT_BEAM = Object.freeze({
   pierceThickness: 0.07,
 })
 
-function weaponPresentation({ modelAssetId, sfx, beam }) {
+export interface BeamStyle {
+  color: number
+  life: number
+  thickness: number
+  pierceLife: number
+  pierceThickness: number
+  primaryThickness?: number
+  chainThickness?: number
+}
+
+export interface WeaponPresentation {
+  modelAssetId: string | null
+  rarityAssets: Record<
+    string,
+    { modelAssetId?: string; textureAssetId?: string }
+  >
+  sfx: string
+  beam: BeamStyle
+}
+
+function weaponPresentation({
+  modelAssetId,
+  sfx,
+  beam,
+}: {
+  modelAssetId: string
+  sfx: string
+  beam?: Partial<BeamStyle>
+}): WeaponPresentation {
   return {
     modelAssetId,
     rarityAssets: {},
@@ -35,10 +63,9 @@ function weaponPresentation({ modelAssetId, sfx, beam }) {
   }
 }
 
-/**
- * @type {Readonly<Record<string, object>>}
- */
-export const LEGACY_WEAPON_PRESENTATION: Readonly<Record<string, object>> = deepFreeze({
+export const LEGACY_WEAPON_PRESENTATION: Readonly<
+  Record<string, WeaponPresentation>
+> = deepFreeze({
   pistol: weaponPresentation({ modelAssetId: 'WEAPON_PISTOL', sfx: 'pistol' }),
   smg: weaponPresentation({ modelAssetId: 'WEAPON_SMG', sfx: 'smg' }),
   shotgun: weaponPresentation({

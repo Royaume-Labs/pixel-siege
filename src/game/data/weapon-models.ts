@@ -1,12 +1,17 @@
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
-function weaponModel(model: string) {
+export interface WeaponModel {
+  model: string
+  assetId: string
+}
+
+function weaponModel(model: string): WeaponModel {
   const assetId = `WEAPON_${model.toUpperCase().replaceAll('-', '_')}`
   return { model, assetId }
 }
 
 /** Rigged model and preview slug of each weapon of `WEAPONS`. */
-export const WEAPON_MODELS = deepFreeze({
+export const WEAPON_MODELS: Readonly<Record<string, WeaponModel>> = deepFreeze({
   pistol: weaponModel('pistol'),
   smg: weaponModel('compact-machine-gun'),
   shotgun: weaponModel('shotgun'),

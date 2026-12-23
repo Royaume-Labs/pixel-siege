@@ -1,6 +1,8 @@
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 import {
   CHARACTER_SLOT_IDS,
+  type CharacterLoadout,
+  type CharacterSlotId,
   getCharacterSlot,
   validateCharacterLoadout,
 } from './character-slots.ts'
@@ -9,33 +11,50 @@ import {
   FEMALE_FITS,
 } from './character-equipment-catalogue.ts'
 
-/**
- * @typedef {object} CharacterEquipmentVariant
- * @property {string} id Variant name, kebab-case (`winter-camo`, ...).
- * @property {Record<string, string>} textures Material name to bitmap file
- *   name inside `public/assets/textures/character/<slug>/`. Variants swap
- *   textures on the same model, they never duplicate geometry.
- */
+export interface CharacterEquipmentVariant {
+  /** Variant name, kebab-case (`winter-camo`, ...). */
+  id: string
+  /**
+   * Material name to bitmap file name inside
+   * `public/assets/textures/character/<slug>/`. Variants swap textures on the
+   * same model, they never duplicate geometry.
+   */
+  textures: Record<string, string>
+}
 
-/**
- * @typedef {object} CharacterEquipmentDefinition
- * @property {string} id Stable identifier, equal to the asset slug.
- * @property {string} assetId Asset identifier of `ASSET_IDS` (render layer)
- *   the model is registered under.
- * @property {string} slot Slot of `CHARACTER_SLOTS` the item occupies.
- * @property {string} attachPoint Mount bone of the `character-base` rig.
- * @property {string} model Model path relative to the asset base path.
- * @property {readonly string[]} materials Materials embedded in the model.
- * @property {readonly CharacterEquipmentVariant[]} variants Texture variants.
- * @property {readonly string[]} conflictsWith Equipment ids that cannot be
- *   equipped at the same time (checked symmetrically).
- */
+export interface CharacterEquipmentDefinition {
+  /** Stable identifier, equal to the asset slug. */
+  id: string
+  /** Asset identifier of `ASSET_IDS` (render layer) of the model. */
+  assetId: string
+  /** Slot of `CHARACTER_SLOTS` the item occupies. */
+  slot: CharacterSlotId
+  /** Mount bone of the `character-base` rig. */
+  attachPoint: string
+  /** Model path relative to the asset base path. */
+  model: string
+  /** Fit for the female body, when it differs. */
+  femaleModel?: string
+  /** Materials embedded in the model. */
+  materials: readonly string[]
+  /** Texture variants. */
+  variants: readonly CharacterEquipmentVariant[]
+  /** Equipment ids that cannot be worn at the same time (symmetric). */
+  conflictsWith: readonly string[]
+}
+
+/** A produced model of `EQUIPMENT_CATALOGUE`. */
+interface CatalogueEntry {
+  id: string
+  slot: string
+  attachPoints: string[]
+  materials: string[]
+  conflictsWith: string[]
+}
 
 /**
  * Character equipment catalogue, in the order of `docs/character-catalogue.md`.
  * Each entry is one independent model; variants only swap textures.
- *
- * @type {readonly CharacterEquipmentDefinition[]}
  */
 const HAND_WRITTEN: readonly CharacterEquipmentDefinition[] = [
   {
@@ -215,7 +234,7 @@ const HAND_WRITTEN: readonly CharacterEquipmentDefinition[] = [
 const CLOTHING_VARIANTS = ['woodland', 'desert', 'urban', 'snow']
 
 /** Camouflage variants swap the main cloth of these items. */
-const VARIANT_MATERIAL = {
+const VARIANT_MATERIAL: Readonly<Record<string, string>> = {
   't-shirt': 'olive',
   'combat-shirt': 'olive',
   'field-jacket': 'canvas_olive',
@@ -229,12 +248,19 @@ const VARIANT_MATERIAL = {
   'helmet-cover': 'camo_woodland',
 }
 
-function fromCatalogue({ id, slot, attachPoints, materials, conflictsWith }) {
+function fromCatalogue({
+  id,
+  slot,
+  attachPoints,
+  materials,
+  conflictsWith,
+}: CatalogueEntry): CharacterEquipmentDefinition {
   const material = VARIANT_MATERIAL[id]
   return {
     id,
     assetId: `CHARACTER_${id.toUpperCase().replaceAll('-', '_')}`,
-    slot,
+    // The generated catalogue only names slots of `CHARACTER_SLOTS`.
+    slot: slot as CharacterSlotId,
     attachPoint: attachPoints[0],
     model: `models/character/${id}.glb`,
     materials,
@@ -257,16 +283,15 @@ function fromCatalogue({ id, slot, attachPoints, materials, conflictsWith }) {
  * Character equipment catalogue. Each entry is one independent model; variants
  * only swap textures. `femaleModel` is the fit for the female body, when it
  * differs.
- *
- * @type {readonly CharacterEquipmentDefinition[]}
  */
-export const CHARACTER_EQUIPMENT: readonly CharacterEquipmentDefinition[] = deepFreeze(
-  [...HAND_WRITTEN, ...EQUIPMENT_CATALOGUE.map(fromCatalogue)].map((item) =>
-    FEMALE_FITS.includes(item.id)
-      ? { ...item, femaleModel: `models/character/female/${item.id}.glb` }
-      : item,
-  ),
-)
+export const CHARACTER_EQUIPMENT: readonly CharacterEquipmentDefinition[] =
+  deepFreeze(
+    [...HAND_WRITTEN, ...EQUIPMENT_CATALOGUE.map(fromCatalogue)].map((item) =>
+      FEMALE_FITS.includes(item.id)
+        ? { ...item, femaleModel: `models/character/female/${item.id}.glb` }
+        : item,
+    ),
+  )
 
 const EQUIPMENT_BY_ID = new Map(
   CHARACTER_EQUIPMENT.map((equipment) => [equipment.id, equipment]),
@@ -274,11 +299,10 @@ const EQUIPMENT_BY_ID = new Map(
 
 /**
  * Look up an equipment definition by identifier.
- *
- * @param {string} equipmentId
- * @returns {CharacterEquipmentDefinition}
  */
-export function getCharacterEquipment(equipmentId: string): CharacterEquipmentDefinition {
+export function getCharacterEquipment(
+  equipmentId: string,
+): CharacterEquipmentDefinition {
   const equipment = EQUIPMENT_BY_ID.get(equipmentId)
   if (!equipment) {
     throw new RangeError(`Unknown character equipment: "${equipmentId}"`)
@@ -299,16 +323,18 @@ const CHEST_PATCHES = new Set([
   'name-tape',
 ])
 /** Offsets in metres of items that move onto a worn pack. */
-const ON_PACK = { bedroll: [0, 0.56, 0.008], 'folding-shovel': [0, 0, 0.186] }
+const ON_PACK: Readonly<Record<string, [number, number, number]>> = {
+  bedroll: [0, 0.56, 0.008],
+  'folding-shovel': [0, 0, 0.186],
+}
 
 /**
  * Offset in metres of an item from its modelled place, given what else is worn.
- *
- * @param {string} equipmentId
- * @param {readonly string[]} equippedIds
- * @returns {number[]}
  */
-export function getMountOffset(equipmentId: string, equippedIds: readonly string[]): number[] {
+export function getMountOffset(
+  equipmentId: string,
+  equippedIds: readonly string[],
+): [number, number, number] {
   if (ON_PACK[equipmentId] && equippedIds.some((id) => PACKS.has(id))) {
     return ON_PACK[equipmentId]
   }
@@ -323,12 +349,11 @@ export function getMountOffset(equipmentId: string, equippedIds: readonly string
 
 /**
  * Validate a list of equipment ids worn together.
- *
- * @param {readonly string[]} equipmentIds
- * @returns {string[]}
  */
-export function validateEquipmentList(equipmentIds: readonly string[]): string[] {
-  const loadout = {}
+export function validateEquipmentList(
+  equipmentIds: readonly string[],
+): string[] {
+  const loadout: Record<string, string[]> = {}
   for (const id of equipmentIds) {
     const { slot } = getCharacterEquipment(id)
     ;(loadout[slot] ??= []).push(id)
@@ -340,11 +365,12 @@ export function validateEquipmentList(equipmentIds: readonly string[]): string[]
  * Put an item on, or take it off when it is already worn. Items that cannot be
  * worn with it come off, then the oldest ones of a slot that is full.
  *
- * @param {readonly string[]} equipmentIds Items worn, in the order put on.
- * @param {string} equipmentId
- * @returns {string[]}
+ * @param equipmentIds Items worn, in the order put on.
  */
-export function toggleEquipment(equipmentIds: readonly string[], equipmentId: string): string[] {
+export function toggleEquipment(
+  equipmentIds: readonly string[],
+  equipmentId: string,
+): string[] {
   if (equipmentIds.includes(equipmentId)) {
     return equipmentIds.filter((id) => id !== equipmentId)
   }
@@ -364,24 +390,20 @@ export function toggleEquipment(equipmentIds: readonly string[], equipmentId: st
 
 /**
  * Validate a character equipment loadout against this catalogue.
- *
- * @param {Record<string, string | readonly string[]>} loadout
- * @returns {string[]}
  */
-export function validateEquipmentLoadout(loadout: Record<string, string | readonly string[]>): string[] {
+export function validateEquipmentLoadout(loadout: CharacterLoadout): string[] {
   return validateCharacterLoadout(loadout, CHARACTER_EQUIPMENT)
 }
 
 /**
  * Resolve the equipment definitions equipped by a loadout, in slot table
  * order.
- *
- * @param {Record<string, string | readonly string[]>} loadout
- * @returns {CharacterEquipmentDefinition[]}
  */
-export function getEquippedEquipment(loadout: Record<string, string | readonly string[]>): CharacterEquipmentDefinition[] {
+export function getEquippedEquipment(
+  loadout: CharacterLoadout,
+): CharacterEquipmentDefinition[] {
   if (!loadout || typeof loadout !== 'object') return []
-  const equipped = []
+  const equipped: CharacterEquipmentDefinition[] = []
   for (const slotId of Object.keys(loadout)) {
     const value = loadout[slotId]
     const ids = Array.isArray(value) ? value : value ? [value] : []

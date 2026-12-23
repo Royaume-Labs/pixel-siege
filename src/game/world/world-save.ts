@@ -4,9 +4,9 @@ import {
   readBoundedNumber,
 } from './structures/structure-config.ts'
 import { verifyDefinitionVersion } from './structures/structure-definition.ts'
-import { StructureRegistry } from './structures/structure-registry.ts'
+import type { StructureRegistry } from './structures/structure-registry.ts'
 import { WORLD_GENERATOR_VERSION, drawPoolFor } from './world-generator.ts'
-import { World } from './world.ts'
+import type { World, WorldGeneratorLike } from './world.ts'
 
 /**
  * Format number of a world save. Bump it only when the shape of the saved
@@ -15,8 +15,27 @@ import { World } from './world.ts'
  */
 export const WORLD_SAVE_FORMAT = 3
 
+/** One definition of a saved draw pool. */
+export interface PoolEntry {
+  id: string
+  version: string
+}
+
+/** Everything a save needs to rebuild its world. */
+export interface WorldDescriptor {
+  seedStr: string
+  themeId: string
+  generatorVersion: number
+  buildingCount: number
+  buildingCountSpread: number
+  definitionVersions: Readonly<Record<string, string>>
+  definitionPool: readonly Readonly<PoolEntry>[]
+}
+
+export type WorldSave = WorldDescriptor & { format: number }
+
 /** Fields a save record may carry. */
-const SAVE_FIELDS = Object.freeze([
+const SAVE_FIELDS: readonly string[] = Object.freeze([
   'format',
   'seedStr',
   'themeId',
@@ -28,7 +47,7 @@ const SAVE_FIELDS = Object.freeze([
 ])
 
 /** Fields a saved pool entry may carry. */
-const POOL_ENTRY_FIELDS = Object.freeze(['id', 'version'])
+const POOL_ENTRY_FIELDS: readonly string[] = Object.freeze(['id', 'version'])
 
 /**
  * A save is only the description of the generated world, not its runtime
@@ -69,7 +88,7 @@ const POOL_ENTRY_FIELDS = Object.freeze(['id', 'version'])
  * (no storage backend, and `Game` does not own a `World` yet). This module is
  * the save bridge exposed for the persistence task that will plug it in.
  */
-function assertSaveRegistry(registry: StructureRegistry | null, label: string) {
+function assertSaveRegistry(registry: StructureRegistry, label: string) {
   if (
     registry === null ||
     typeof registry !== 'object' ||
@@ -87,7 +106,9 @@ function assertSaveRegistry(registry: StructureRegistry | null, label: string) {
  * Generator settings recorded by a save. Only a `WorldGenerator` exposes them,
  * and they are part of what determines the generated structures.
  */
-function readGeneratorSettings(generator: { buildingCount: any; buildingCountSpread: any } | null | undefined) {
+function readGeneratorSettings(
+  generator: WorldGeneratorLike | null | undefined,
+) {
   if (
     generator === null ||
     generator === undefined ||
@@ -105,7 +126,7 @@ function readGeneratorSettings(generator: { buildingCount: any; buildingCountSpr
   })
 }
 
-function assertKnownSaveFields(save: unknown) {
+function assertKnownSaveFields(save: object) {
   for (const key of Object.keys(save)) {
     if (!SAVE_FIELDS.includes(key)) {
       throw new TypeError(`World save has an unknown field "${key}"`)
@@ -113,10 +134,10 @@ function assertKnownSaveFields(save: unknown) {
   }
 }
 
-function readSavedVersions(value: { [s: string]: unknown } | ArrayLike<unknown>) {
+function readSavedVersions(value: unknown) {
   assertPlainObject(value, 'World save definitionVersions')
-  const versions = {}
-  for (const [definitionId, version] of Object.entries(value)) {
+  const versions: Record<string, string> = {}
+  for (const [definitionId, version] of Object.entries(value as object)) {
     assertNonEmptyString(definitionId, 'World save definition id')
     versions[definitionId] = assertNonEmptyString(
       version,
@@ -130,12 +151,12 @@ function readSavedVersions(value: { [s: string]: unknown } | ArrayLike<unknown>)
  * Validate the saved draw pool: an ordered list of `{ id, version }` entries
  * with no duplicate id.
  */
-function readSavedPool(value: any[]) {
+function readSavedPool(value: unknown): readonly Readonly<PoolEntry>[] {
   if (!Array.isArray(value)) {
     throw new TypeError('World save definitionPool must be an array')
   }
-  const seen = new Set()
-  const entries = value.map((entry, index) => {
+  const seen = new Set<string>()
+  const entries = value.map((entry: Record<string, unknown>, index) => {
     const label = `World save definitionPool[${index}]`
     assertPlainObject(entry, label)
     for (const key of Object.keys(entry)) {
@@ -158,9 +179,9 @@ function readSavedPool(value: any[]) {
  * Collect the definition ids the world actually uses, in order of first
  * appearance among its structures.
  */
-function collectUsedDefinitionIds(world: { structures: any }) {
-  const used = []
-  const seen = new Set()
+function collectUsedDefinitionIds(world: World) {
+  const used: string[] = []
+  const seen = new Set<string>()
   for (const structure of world.structures) {
     if (seen.has(structure.definitionId)) continue
     seen.add(structure.definitionId)
@@ -176,7 +197,7 @@ function collectUsedDefinitionIds(world: { structures: any }) {
  */
 function collectUsedVersions(world: World, registry: StructureRegistry) {
   const versions = registry.versions()
-  const usedVersions = {}
+  const usedVersions: Record<string, string> = {}
   for (const definitionId of collectUsedDefinitionIds(world)) {
     if (!Object.hasOwn(versions, definitionId)) {
       throw new RangeError(
@@ -208,13 +229,15 @@ function collectPoolVersions(registry: StructureRegistry, themeId: string) {
  * was written, and the pool what lets it detect that an eligible definition
  * was added, removed or reordered.
  *
- * @param {import('./world.ts').World} world Generated world to save.
- * @param {import('./structures/structure-registry.ts').StructureRegistry} registry
- *   Registry the world was generated with.
- * @returns {Readonly<object>} Frozen, JSON-safe save record.
- * @throws {Error} When the world was not generated or was disposed.
+ * @param world Generated world to save.
+ * @param registry Registry the world was generated with.
+ * @returns Frozen, JSON-safe save record.
+ * @throws Error When the world was not generated or was disposed.
  */
-export function createWorldSave(world: import('./world.ts').World, registry: import('./structures/structure-registry.ts').StructureRegistry): Readonly<object> {
+export function createWorldSave(
+  world: World,
+  registry: StructureRegistry,
+): Readonly<WorldSave> {
   if (world === null || typeof world !== 'object') {
     throw new TypeError('World save requires a World instance')
   }
@@ -230,12 +253,13 @@ export function createWorldSave(world: import('./world.ts').World, registry: imp
   return Object.freeze({
     format: WORLD_SAVE_FORMAT,
     seedStr: world.seedStr,
-    themeId: world.theme.id,
+    // A generated world always has a theme.
+    themeId: world.theme!.id,
     generatorVersion: WORLD_GENERATOR_VERSION,
     buildingCount: settings.buildingCount,
     buildingCountSpread: settings.buildingCountSpread,
     definitionVersions: collectUsedVersions(world, registry),
-    definitionPool: collectPoolVersions(registry, world.theme.id),
+    definitionPool: collectPoolVersions(registry, world.theme!.id),
   })
 }
 
@@ -246,12 +270,16 @@ export function createWorldSave(world: import('./world.ts').World, registry: imp
  * was added, removed (or lost its weight), reordered or modified: any of those
  * changes what a seed produces.
  */
-function verifyPool(savedPool: any[] | readonly Readonly<{ id: string; version: string }>[], registry: StructureRegistry, themeId: string) {
+function verifyPool(
+  savedPool: readonly Readonly<PoolEntry>[],
+  registry: StructureRegistry,
+  themeId: string,
+) {
   const current = drawPoolFor(registry, themeId)
   const currentById = new Map(
     current.map((definition) => [definition.id, definition]),
   )
-  const savedIds = savedPool.map((entry: { id: any }) => entry.id)
+  const savedIds = savedPool.map((entry) => entry.id)
   const savedSet = new Set(savedIds)
 
   for (const entry of savedPool) {
@@ -274,14 +302,15 @@ function verifyPool(savedPool: any[] | readonly Readonly<{ id: string; version: 
   }
 
   const currentIds = current.map((definition) => definition.id)
-  if (savedIds.some((id: any, index: string | number) => id !== currentIds[index])) {
+  if (savedIds.some((id, index) => id !== currentIds[index])) {
     throw new Error(
       `World save pool order changed: save expects [${savedIds.join(', ')}], registry has [${currentIds.join(', ')}]`,
     )
   }
 
   for (const entry of savedPool) {
-    verifyDefinitionVersion(currentById.get(entry.id), entry.version)
+    // Every saved id is in the pool, checked above.
+    verifyDefinitionVersion(currentById.get(entry.id)!, entry.version)
   }
   return true
 }
@@ -297,16 +326,19 @@ function verifyPool(savedPool: any[] | readonly Readonly<{ id: string; version: 
  * different draw sequence. Definitions outside the theme's pool are not
  * recorded and therefore never checked.
  *
- * @param {unknown} save Save record produced by `createWorldSave()`.
- * @param {import('./structures/structure-registry.ts').StructureRegistry} registry
- *   Registry the world will be regenerated with.
- * @returns {Readonly<{seedStr: string, themeId: string, definitionVersions: Readonly<Record<string, string>>, definitionPool: readonly {id: string, version: string}[]}>}
- *   Frozen descriptor ready for `world.regenerate()`.
- * @throws {RangeError} On an unsupported format, an unknown theme or a definition not registered anymore.
- * @throws {Error} When a definition changed, or the theme's draw pool changed.
+ * @param save Save record produced by `createWorldSave()`.
+ * @param registry Registry the world will be regenerated with.
+ * @returns Frozen descriptor ready for `world.regenerate()`.
+ * @throws RangeError On an unsupported format, an unknown theme or a definition not registered anymore.
+ * @throws Error When a definition changed, or the theme's draw pool changed.
  */
-export function readWorldSave(save: unknown, registry: import('./structures/structure-registry.ts').StructureRegistry): Readonly<{ seedStr: string; themeId: string; definitionVersions: Readonly<Record<string, string>>; definitionPool: readonly { id: string; version: string }[] }> {
-  assertPlainObject(save, 'World save')
+export function readWorldSave(
+  input: unknown,
+  registry: StructureRegistry,
+): Readonly<WorldDescriptor> {
+  assertPlainObject(input, 'World save')
+  // Checked as a plain object above; each field is validated below.
+  const save = input as Record<string, unknown>
   assertKnownSaveFields(save)
   assertSaveRegistry(registry, 'World save')
 
@@ -379,7 +411,10 @@ function assertWorldRegistry(world: World, registry: StructureRegistry) {
  * `buildingCount` and `buildingCountSpread` change the number of buildings a
  * seed produces, so a world is never rebuilt with other settings.
  */
-function verifyGeneratorSettings(descriptor: Readonly<{ seedStr: string; themeId: string; definitionVersions: Readonly<Record<string, string>>; definitionPool: readonly { id: string; version: string }[] }>, generator: any) {
+function verifyGeneratorSettings(
+  descriptor: Readonly<WorldDescriptor>,
+  generator: WorldGeneratorLike | null,
+) {
   const settings = readGeneratorSettings(generator)
   if (
     descriptor.buildingCount !== settings.buildingCount ||
@@ -401,13 +436,16 @@ function verifyGeneratorSettings(descriptor: Readonly<{ seedStr: string; themeId
  * leaves the world untouched, because nothing is regenerated before the checks
  * passed.
  *
- * @param {unknown} save Save record produced by `createWorldSave()`.
- * @param {import('./structures/structure-registry.ts').StructureRegistry} registry
- *   Registry the world is regenerated with.
- * @param {import('./world.ts').World} world World to regenerate.
- * @returns {import('./world.ts').World} The regenerated world, for chaining.
+ * @param save Save record produced by `createWorldSave()`.
+ * @param registry Registry the world is regenerated with.
+ * @param world World to regenerate.
+ * @returns The regenerated world, for chaining.
  */
-export function restoreWorldFromSave(save: unknown, registry: import('./structures/structure-registry.ts').StructureRegistry, world: import('./world.ts').World): import('./world.ts').World {
+export function restoreWorldFromSave(
+  save: unknown,
+  registry: StructureRegistry,
+  world: World,
+): World {
   if (world === null || typeof world !== 'object') {
     throw new TypeError('World save restore requires a World instance')
   }

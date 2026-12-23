@@ -24,6 +24,7 @@ describe('Entity', () => {
 
   it('rejects a zero, missing or fractional id', () => {
     expect(() => new Entity({ id: 0, type: 'enemy' })).toThrow(TypeError)
+    // @ts-expect-error -- deliberately missing id
     expect(() => new Entity({ type: 'enemy' })).toThrow(TypeError)
     expect(() => new Entity({ id: 1.5, type: 'enemy' })).toThrow(TypeError)
   })

@@ -30,9 +30,11 @@ describe('RARITIES', () => {
       RARITIES[0].mul = 10
     }).toThrow(TypeError)
     expect(() => {
+      // @ts-expect-error -- deliberate mutation of a frozen table
       RARITIES[0].idx = 0
     }).toThrow(TypeError)
     expect(() => {
+      // @ts-expect-error -- deliberate mutation of a frozen table
       RARITIES.push(RARITIES[0])
     }).toThrow(TypeError)
   })

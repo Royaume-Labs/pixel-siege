@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs'
+import type { Collider } from '../collision/collider.ts'
+import type { StructureConfig } from './structure.ts'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
@@ -10,7 +12,8 @@ class TestStructure extends Structure {
   static category = STRUCTURE_CATEGORIES.PROP
 }
 
-function createCollider(overrides = {}) {
+// Structures accept plain collider descriptors, not only Collider instances.
+function createCollider(overrides: object = {}) {
   return {
     kind: 'prop',
     minx: -0.5,
@@ -22,10 +25,10 @@ function createCollider(overrides = {}) {
     alive: true,
     solid: true,
     ...overrides,
-  }
+  } as Collider
 }
 
-function createConfig(overrides = {}) {
+function createConfig(overrides: object = {}) {
   return {
     id: 'prop-1',
     definitionId: 'barrel',
@@ -37,22 +40,22 @@ function createConfig(overrides = {}) {
   }
 }
 
-function createStructure(overrides = {}) {
+function createStructure(overrides: object = {}) {
   return new TestStructure(createConfig(overrides))
 }
 
 function createOwner() {
-  const added: any[] = []
-  const removed: any[] = []
+  const added: Collider[] = []
+  const removed: Collider[] = []
   return {
     added,
     removed,
-    addCollider(collider: any) {
+    addCollider(collider: Collider) {
       if (added.includes(collider)) return false
       added.push(collider)
       return true
     },
-    removeCollider(collider: any) {
+    removeCollider(collider: Collider) {
       const index = added.indexOf(collider)
       if (index === -1) return false
       added.splice(index, 1)
@@ -132,19 +135,22 @@ describe('Structure', () => {
       expect(Object.isFrozen(structure.metadata.tags)).toBe(true)
       expect(Object.isFrozen(structure.colliders)).toBe(true)
       expect(Object.isFrozen(structure.state)).toBe(true)
+      // @ts-expect-error deliberate write to a read-only view
       expect(() => structure.colliders.push({})).toThrow(TypeError)
       expect(() => {
+        // @ts-expect-error deliberate write to a read-only view
         structure.position.x = 10
       }).toThrow(TypeError)
       expect(() => {
+        // @ts-expect-error deliberate write to a read-only view
         structure.dimensions.width = 10
       }).toThrow(TypeError)
       expect(() => {
-        structure.metadata.tags.push('mutated')
+        ;(structure.metadata.tags as string[]).push('mutated')
       }).toThrow(TypeError)
     })
 
-    const invalidConfigs = [
+    const invalidConfigs: [string, () => object | null, RegExp][] = [
       ['a non-object config', () => null, /config must be a plain object/],
       ['an array config', () => [], /config must be a plain object/],
       [
@@ -215,7 +221,9 @@ describe('Structure', () => {
     ]
 
     it.each(invalidConfigs)('rejects %s', (_label, build, message) => {
-      expect(() => new TestStructure(build())).toThrow(message)
+      expect(() => new TestStructure(build() as StructureConfig)).toThrow(
+        message,
+      )
     })
 
     it('rejects duplicate colliders in the same config', () => {
@@ -246,6 +254,7 @@ describe('Structure', () => {
       expect(() => structure.applyDamage(0)).toThrow(RangeError)
       expect(() => structure.applyDamage(-4)).toThrow(RangeError)
       expect(() => structure.applyDamage(Number.NaN)).toThrow(TypeError)
+      // @ts-expect-error deliberately invalid input
       expect(() => structure.applyDamage('4')).toThrow(TypeError)
       expect(structure.damageTaken).toBe(0)
     })
@@ -304,7 +313,9 @@ describe('Structure', () => {
       expect(structure.addCollider(collider)).toBe(false)
       expect(structure.colliderCount).toBe(1)
       expect(structure.colliders).toEqual([collider])
+      // @ts-expect-error deliberately invalid input
       expect(() => structure.addCollider(null)).toThrow(TypeError)
+      // @ts-expect-error deliberately invalid input
       expect(() => structure.addCollider([])).toThrow(TypeError)
     })
 
@@ -333,7 +344,9 @@ describe('Structure', () => {
 
       expect(structure.removeCollider(collider)).toBe(true)
       expect(structure.removeCollider(collider)).toBe(false)
+      // @ts-expect-error deliberately invalid input
       expect(structure.removeCollider(null)).toBe(false)
+      // @ts-expect-error deliberately invalid input
       expect(structure.removeCollider('collider')).toBe(false)
 
       expect(structure.colliders).toEqual([])
@@ -360,10 +373,12 @@ describe('Structure', () => {
       const structure = createStructure()
       const collider = createCollider()
 
+      // @ts-expect-error deliberately invalid input
       expect(() => structure.replaceColliders('collider')).toThrow(TypeError)
       expect(() => structure.replaceColliders([collider, collider])).toThrow(
         /must not contain duplicates/,
       )
+      // @ts-expect-error deliberately invalid input
       expect(() => structure.replaceColliders([null])).toThrow(TypeError)
       expect(structure.colliders).toHaveLength(1)
     })
@@ -400,7 +415,9 @@ describe('Structure', () => {
     it('validates the collider owner contract', () => {
       const structure = createStructure()
 
+      // @ts-expect-error deliberately invalid input
       expect(() => structure.attachColliderOwner(null)).toThrow(TypeError)
+      // @ts-expect-error deliberately invalid input
       expect(() => structure.attachColliderOwner({})).toThrow(
         /addCollider\(collider\) and removeCollider\(collider\)/,
       )

@@ -18,6 +18,47 @@
  */
 
 import { LEGACY_COMBAT_TUNING } from '../../data/weapon-profiles.ts'
+import type {
+  BeamConfig,
+  CapabilityConfig,
+  CombatContext,
+  EnemyView,
+  Shot,
+  Vec3,
+  WorldHit,
+} from '../types.ts'
+
+export interface MeleeConfig extends CapabilityConfig {
+  range?: number
+  arc?: number
+}
+
+export interface ProjectileConfig extends CapabilityConfig {
+  speed?: number
+  gravity?: number
+  life?: number
+  damageMultiplier?: number
+  inheritSpread?: boolean
+  minY?: number
+  worldMargin?: number | null
+  hitWorld?: boolean
+  hitEnemies?: boolean
+}
+
+export interface FlameConeConfig extends CapabilityConfig {
+  range?: number
+  rays?: number
+  spreadFactor?: number
+}
+
+export interface ChainLightningConfig extends CapabilityConfig {
+  range?: number
+  chain?: number
+  chainRange?: number
+  chainFalloff?: number
+  primaryThickness?: number
+  chainThickness?: number
+}
 
 const MAX_RANGE = LEGACY_COMBAT_TUNING.maxRange
 const PIERCE_STEP = LEGACY_COMBAT_TUNING.pierceStep
@@ -42,13 +83,16 @@ function clamp(value: number, min: number, max: number) {
  * Legacy `aimDir(spread, out)`: random yaw and pitch offset inside the spread
  * cone, then normalized forward direction.
  *
- * @param {number} yaw
- * @param {number} pitch
- * @param {number} spread Radians; `0` gives the exact forward direction.
- * @param {() => number} random Gameplay RNG draw in `[0, 1)`.
- * @param {{ x: number, y: number, z: number }} out
+ * @param spread Radians; `0` gives the exact forward direction.
+ * @param random Gameplay RNG draw in `[0, 1)`.
  */
-export function aimDirection(yaw: number, pitch: number, spread: number, random: () => number, out: { x: number; y: number; z: number } = aimScratch) {
+export function aimDirection(
+  yaw: number,
+  pitch: number,
+  spread: number,
+  random: () => number,
+  out: Vec3 = aimScratch,
+) {
   const offsetYaw = spread > 0 ? (random() - TAU_DIVISOR) * 2 * spread : 0
   const offsetPitch = spread > 0 ? (random() - TAU_DIVISOR) * 2 * spread : 0
   const y = yaw + offsetYaw
@@ -64,8 +108,8 @@ export function aimDirection(yaw: number, pitch: number, spread: number, random:
   return out
 }
 
-function beamFor(shot: { beam: {}; pierce: number }) {
-  const beam = shot.beam ?? {}
+function beamFor(shot: Pick<Shot, 'beam' | 'pierce'>) {
+  const beam: BeamConfig = shot.beam ?? {}
   const color = beam.color ?? DEFAULT_BEAM.color
   if (shot.pierce > 0) {
     return {
@@ -85,7 +129,12 @@ function beamFor(shot: { beam: {}; pierce: number }) {
  * Legacy `handleWorldHit`: world impact FX, collider damage and the legacy
  * explosive rounds mod (world hits only, non-melee weapons).
  */
-function handleWorldHit(context: { fx: { particles: { x: any; y: any; z: any; count: number; color: number; speed: number; life: number; gravity: number }[] }; damageCollider: (arg0: any, arg1: number, arg2: any, arg3: any) => void; explode: (arg0: { x: any; y: any; z: any; radius: any; damageEnemies: number; damagePlayer: number; damageWorld: any; source: any }) => void }, shot: { pellets: number; damage: number; source: any; explosiveRound: { radius: any; damageFactor: number; worldDamage: any } }, point: { x: any; y: any; z: any }, worldHit: { col: any }) {
+function handleWorldHit(
+  context: CombatContext,
+  shot: Shot,
+  point: Vec3,
+  worldHit: WorldHit,
+) {
   context.fx.particles.push({
     x: point.x,
     y: point.y,
@@ -122,14 +171,14 @@ function handleWorldHit(context: { fx: { particles: { x: any; y: any; z: any; co
  * Legacy `castShot`: hitscan ray with pierce, multi-target hits, pellet
  * falloff and world impact handling.
  */
-function castRay(context: { world: { rayWorld: (arg0: any, arg1: any, arg2: any, arg3: any, arg4: any, arg5: any, arg6: number, arg7: null) => any; rayEnemies: (arg0: any, arg1: any, arg2: any, arg3: any, arg4: any, arg5: any, arg6: any, arg7: any, arg8: any[]) => any }; enemies: any; applyPayloads: (arg0: any, arg1: { target: any; point: { x: any; y: any; z: any }; direction: { x: any; y: any; z: any }; amount: number; knockback: null; source: any; weaponId: any; damageType: any }) => any; fx: { particles: { x: any; y: any; z: any; count: number; color: number; speed: number; life: number; gravity: number }[] } }, shot: { rayOrigin: any; pierce: any; falloff: { maxDistance: number; minFactor: any }; payload: any; damage: number; source: any; weaponId: any; damageType: any }, direction: { x: any; y: any; z: any }) {
+function castRay(context: CombatContext, shot: Shot, direction: Vec3) {
   const origin = shot.rayOrigin
   let travelled = 0
   let pierce = shot.pierce
   let hitEnemy = false
   let killed = false
   let resT = MAX_RANGE
-  const hitList = []
+  const hitList: EnemyView[] = []
 
   for (let iter = 0; iter < PIERCE_MAX_ITERATIONS; iter++) {
     const ox = origin.x + direction.x * (travelled + 0.01)
@@ -225,7 +274,7 @@ function castRay(context: { world: { rayWorld: (arg0: any, arg1: any, arg2: any,
 
 /** Legacy pistol / smg / shotgun / rifle / sniper / railgun / minigun / duals. */
 export const hitscanDelivery = Object.freeze({
-  execute(context: { random: () => number; fx: { beams: { from: { x: any; y: any; z: any }; to: { x: any; y: any; z: any }; color: any; life: any; thickness: any }[] } }, _config: any, shot: { pellets: any; yaw: number; pitch: number; spread: number; rayOrigin: { x: number; y: number; z: number }; muzzle: { x: any; y: any; z: any } }) {
+  execute(context: CombatContext, _config: CapabilityConfig, shot: Shot) {
     const pellets = Math.max(1, shot.pellets ?? 1)
     const beam = beamFor(shot)
     const direction = { x: 0, y: 0, z: -1 }
@@ -258,9 +307,9 @@ export const hitscanDelivery = Object.freeze({
 
 /** Legacy `doMelee`: horizontal arc hit test with knockback and world damage. */
 export const meleeDelivery = Object.freeze({
-  execute(context: { shooter: any; enemies: any; applyPayloads: (arg0: any, arg1: { target: any; point: { x: any; y: any; z: any }; direction: { x: number; y: number; z: number }; amount: any; knockback: { x: number; z: number }; source: any; weaponId: any; damageType: string }) => any; colliders: any; damageCollider: (arg0: any, arg1: any, arg2: { x: number; y: number; z: number }, arg3: any) => void; fx: { beams: { from: { x: any; y: any; z: any }; to: { x: any; y: number; z: any }; color: any; life: any; thickness: any }[] } }, config: { range: any; arc: any }, shot: { stats: { melee: {} }; yaw: number; payload: any; damage: any; source: any; weaponId: any; muzzle: { x: any; y: any; z: any } }) {
+  execute(context: CombatContext, config: MeleeConfig, shot: Shot) {
     const shooter = context.shooter
-    const melee = shot.stats.melee ?? {}
+    const melee: MeleeConfig = shot.stats.melee ?? {}
     const range = config.range ?? melee.range ?? 3.0
     const arc = config.arc ?? melee.arc ?? 1.3
     const fx = -Math.sin(shot.yaw)
@@ -334,7 +383,7 @@ export const meleeDelivery = Object.freeze({
 
 /** Legacy rocket launcher (and any explosive projectile weapon). */
 export const projectileDelivery = Object.freeze({
-  execute(context: { random: () => number; spawnProjectile: (arg0: { definitionId: any; x: any; y: any; z: any; vx: number; vy: number; vz: number; gravity: any; life: any; minY: any; worldMargin: any; hitWorld: boolean; hitEnemies: boolean; damage: number; payloads: any; source: any; weaponId: any }) => void }, config: { speed: number; gravity: number; life: number; damageMultiplier: number; inheritSpread: any; minY: any; worldMargin: any; hitWorld: boolean; hitEnemies: boolean }, shot: { spread: any; yaw: number; pitch: number; weaponId: any; muzzle: { x: any; y: any; z: any }; damage: number; payload: any; source: any }) {
+  execute(context: CombatContext, config: ProjectileConfig, shot: Shot) {
     const speed = config.speed ?? 34
     const gravity = config.gravity ?? 2
     const life = config.life ?? 4
@@ -374,8 +423,8 @@ export const projectileDelivery = Object.freeze({
 
 /** Legacy `doFlamer`: three jittered short-range rays with cone damage. */
 export const flameConeDelivery = Object.freeze({
-  execute(context: { random: () => number; world: { rayWorld: (arg0: any, arg1: any, arg2: any, arg3: number, arg4: number, arg5: number, arg6: any, arg7: null) => any; rayEnemies: (arg0: any, arg1: any, arg2: any, arg3: any, arg4: number, arg5: number, arg6: number, arg7: any, arg8: null) => any }; enemies: any; applyPayloads: (arg0: any, arg1: { target: any; point: { x: any; y: any; z: any }; direction: { x: number; y: number; z: number }; amount: number; knockback: null; source: any; weaponId: any; damageType: string }) => any; damageCollider: (arg0: any, arg1: number, arg2: { x: any; y: any; z: any }, arg3: any) => void; fx: { particles: { x: any; y: any; z: any; count: number; color: number; speed: number; life: number; gravity: number }[] } }, config: { range: any; rays: number; spreadFactor: any }, shot: { stats: { flamer: {} }; spread: number; rayOrigin: any; yaw: number; pitch: number; payload: any; damage: number; source: any; weaponId: any }) {
-    const flame = shot.stats.flamer ?? {}
+  execute(context: CombatContext, config: FlameConeConfig, shot: Shot) {
+    const flame: FlameConeConfig = shot.stats.flamer ?? {}
     const range = config.range ?? flame.range ?? 9.5
     const rays = config.rays ?? 3
     const jitter = shot.spread * (config.spreadFactor ?? 1.6)
@@ -466,8 +515,8 @@ export const flameConeDelivery = Object.freeze({
 
 /** Legacy `doTesla`: primary cone target, then chained jumps. */
 export const chainLightningDelivery = Object.freeze({
-  execute(context: { random: () => number; enemies: any; applyPayloads: (arg0: any, arg1: { target: any; point: { x: any; y: any; z: any } | { x: any; y: any; z: any }; direction: { x: number; y: number; z: number } | { x: number; y: number; z: number }; amount: any; knockback: { x: number; z: number } | { x: number; z: number }; source: any; weaponId: any; damageType: string }) => any; fx: { beams: { from: { x: any; y: any; z: any } | { x: any; y: any; z: any }; to: { x: any; y: any; z: any } | { x: any; y: any; z: any }; color: any; life: any; thickness: any }[] } }, config: { range: any; chain: any; chainRange: any; chainFalloff: any; primaryThickness: any; chainThickness: any }, shot: { stats: { tesla: {} }; rayOrigin: any; yaw: number; pitch: number; payload: any; damage: number; source: any; weaponId: any; muzzle: { x: any; y: any; z: any } }) {
-    const tesla = shot.stats.tesla ?? {}
+  execute(context: CombatContext, config: ChainLightningConfig, shot: Shot) {
+    const tesla: ChainLightningConfig = shot.stats.tesla ?? {}
     const range = config.range ?? tesla.range ?? 11
     const chain = config.chain ?? tesla.chain ?? 4
     const chainRange = config.chainRange ?? LEGACY_COMBAT_TUNING.teslaChainRange

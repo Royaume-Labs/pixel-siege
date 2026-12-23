@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { RarityAsset, WeaponConfig } from './types.ts'
 import { defineWeapon, normalizePayloads } from './weapon-definition.ts'
 
 function minimalConfig(overrides = {}) {
@@ -13,11 +14,12 @@ function minimalConfig(overrides = {}) {
 
 describe('defineWeapon', () => {
   it('validates the required fields', () => {
-    expect(() => defineWeapon(null)).toThrow(TypeError)
-    expect(() => defineWeapon({})).toThrow(/Weapon id/)
-    expect(() => defineWeapon({ id: 'gun', trigger: { type: 'tap' } })).toThrow(
-      /stats/,
-    )
+    // Deliberately invalid configurations.
+    expect(() => defineWeapon(null!)).toThrow(TypeError)
+    expect(() => defineWeapon({} as WeaponConfig)).toThrow(/Weapon id/)
+    expect(() =>
+      defineWeapon({ id: 'gun', trigger: { type: 'tap' } } as WeaponConfig),
+    ).toThrow(/stats/)
     expect(() => defineWeapon(minimalConfig({ stats: {} }))).toThrow(
       /stats.damage/,
     )
@@ -46,7 +48,7 @@ describe('defineWeapon', () => {
       normalizePayloads([{ type: 'damage' }, { type: 'explode' }]),
     ).toEqual([{ type: 'damage' }, { type: 'explode' }])
     expect(() => normalizePayloads([])).toThrow(RangeError)
-    expect(() => normalizePayloads([{ type: 'damage' }, null])).toThrow(
+    expect(() => normalizePayloads([{ type: 'damage' }, null!])).toThrow(
       /payload\[1\]/,
     )
 
@@ -99,7 +101,7 @@ describe('defineWeapon', () => {
   })
 
   it('keeps per-rarity presentation assets without sharing references', () => {
-    const rarityAssets = {
+    const rarityAssets: Record<string, RarityAsset> = {
       rare: { textureAssetId: 'TEX_RARE' },
       epic: { modelAssetId: 'MODEL_EPIC' },
     }

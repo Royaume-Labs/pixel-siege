@@ -1,3 +1,17 @@
+export interface Vector3Like {
+  x: number
+  y: number
+  z: number
+}
+
+export interface EntityOptions {
+  /** Identifier unique within a run, never zero. */
+  id: number
+  /** English discriminant (`player`, `enemy`...). */
+  type: string
+  position?: Vector3Like
+}
+
 /**
  * Root of every object that exists in the world.
  *
@@ -5,17 +19,11 @@
  * collision shapes, weapons and AI belong to subclasses or components.
  */
 export class Entity {
-  declare alive: any
-  declare position: any
-  declare type: any
-  declare id: any
-  /**
-   * @param {object} options
-   * @param {number} options.id Identifier unique within a run, never zero.
-   * @param {string} options.type English discriminant (`player`, `enemy`...).
-   * @param {{ x: number, y: number, z: number }} [options.position]
-   */
-  constructor({ id, type, position = { x: 0, y: 0, z: 0 } }: { id: number; type: string; position?: { x: number; y: number; z: number } }) {
+  declare alive: boolean
+  declare position: Vector3Like
+  declare type: string
+  declare id: number
+  constructor({ id, type, position = { x: 0, y: 0, z: 0 } }: EntityOptions) {
     if (!Number.isInteger(id) || id === 0) {
       throw new TypeError('Entity id must be a non-zero integer')
     }

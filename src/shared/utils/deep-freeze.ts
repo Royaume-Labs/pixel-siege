@@ -1,4 +1,4 @@
-function freeze(value: { [x: string]: any } | null, seen: WeakSet<WeakKey>) {
+function freeze(value: unknown, seen: WeakSet<WeakKey>): unknown {
   if (value === null || typeof value !== 'object' || seen.has(value)) {
     return value
   }
@@ -6,7 +6,7 @@ function freeze(value: { [x: string]: any } | null, seen: WeakSet<WeakKey>) {
   seen.add(value)
 
   for (const key of Object.keys(value)) {
-    freeze(value[key], seen)
+    freeze((value as Record<string, unknown>)[key], seen)
   }
 
   return Object.freeze(value)
@@ -17,10 +17,10 @@ function freeze(value: { [x: string]: any } | null, seen: WeakSet<WeakKey>) {
  * Plain objects and arrays are frozen in place, nested values first, so a
  * definition table cannot be mutated at any depth.
  */
-export function deepFreeze(value: string | number | any[] | null | undefined) {
+export function deepFreeze<T>(value: T): T {
   if (value === null || typeof value !== 'object') {
     return value
   }
 
-  return freeze(value, new WeakSet())
+  return freeze(value, new WeakSet()) as T
 }

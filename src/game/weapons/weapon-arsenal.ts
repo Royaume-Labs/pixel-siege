@@ -10,6 +10,12 @@ import { BUILTIN_MODIFIERS } from './capabilities/modifiers.ts'
 import { BUILTIN_PAYLOADS } from './capabilities/payloads.ts'
 import { BUILTIN_STATUSES } from './capabilities/status.ts'
 import { BUILTIN_TRIGGERS } from './capabilities/triggers.ts'
+import type {
+  CapabilityDescriptor,
+  LegacyWeaponRow,
+  WeaponDefinition,
+  WeaponPresentation,
+} from './types.ts'
 import { defineWeapon } from './weapon-definition.ts'
 import { WeaponRegistry } from './weapon-registry.ts'
 
@@ -39,7 +45,9 @@ export function createDefaultCapabilityRegistry(): CapabilityRegistry {
   return capabilities
 }
 
-function buildLegacyPayload(row: object, profile: { trigger?: { type: string }; delivery?: { [key: string]: unknown; type: string }; modifiers?: object[] | undefined; payload: any }) {
+type LegacyProfile = (typeof LEGACY_WEAPON_PROFILES)[string]
+
+function buildLegacyPayload(row: LegacyWeaponRow, profile: LegacyProfile) {
   if (row.melee) {
     return [
       { type: 'damage' },
@@ -61,11 +69,15 @@ function buildLegacyPayload(row: object, profile: { trigger?: { type: string }; 
       },
     ]
   }
-  return profile.payload ?? [{ type: 'damage' }]
+  return (
+    (profile.payload as CapabilityDescriptor[] | undefined) ?? [
+      { type: 'damage' },
+    ]
+  )
 }
 
-function buildLegacyDelivery(row: object, profile: { trigger?: { type: string }; delivery: any; modifiers?: object[] | undefined; payload?: object[] | undefined }) {
-  const delivery = { ...profile.delivery }
+function buildLegacyDelivery(row: LegacyWeaponRow, profile: LegacyProfile) {
+  const delivery: CapabilityDescriptor = { ...profile.delivery }
   if (row.rocket) {
     delivery.speed = row.rocket.speed
     delivery.gravity = LEGACY_COMBAT_TUNING.projectileGravity
@@ -84,8 +96,9 @@ function buildLegacyDelivery(row: object, profile: { trigger?: { type: string };
   return delivery
 }
 
-function buildLegacyModifiers(profile: { trigger?: { type: string }; delivery?: { [key: string]: unknown; type: string }; modifiers: any; payload?: object[] | undefined }) {
-  return (profile.modifiers ?? []).map((modifier: { type: string }) => {
+function buildLegacyModifiers(profile: LegacyProfile) {
+  const modifiers = (profile.modifiers ?? []) as CapabilityDescriptor[]
+  return modifiers.map((modifier) => {
     if (modifier.type === 'pellet-falloff') {
       return {
         ...modifier,
@@ -100,15 +113,17 @@ function buildLegacyModifiers(profile: { trigger?: { type: string }; delivery?: 
 /**
  * Build the SDK definition of one legacy weapon row from `data/weapons.js`.
  *
- * @param {object} row A frozen row of `WEAPONS`.
- * @returns {Readonly<object>}
+ * @param row A frozen row of `WEAPONS`.
  */
-export function buildLegacyWeaponDefinition(row: object): Readonly<object> {
+export function buildLegacyWeaponDefinition(
+  row: LegacyWeaponRow,
+): WeaponDefinition {
   const profile = LEGACY_WEAPON_PROFILES[row.id]
   if (!profile) {
     throw new RangeError(`No SDK profile for legacy weapon "${row.id}"`)
   }
-  const presentation = LEGACY_WEAPON_PRESENTATION[row.id] ?? {}
+  const presentation = (LEGACY_WEAPON_PRESENTATION[row.id] ??
+    {}) as WeaponPresentation
 
   return defineWeapon({
     id: row.id,
@@ -147,10 +162,8 @@ export function buildLegacyWeaponDefinition(row: object): Readonly<object> {
 
 /**
  * SDK definitions of the 12 legacy weapons, in legacy order.
- *
- * @returns {Readonly<object>[]}
  */
-export function buildLegacyWeaponDefinitions(): Readonly<object>[] {
+export function buildLegacyWeaponDefinitions(): WeaponDefinition[] {
   return WEAPONS.map((row) => buildLegacyWeaponDefinition(row))
 }
 
@@ -163,7 +176,9 @@ export function buildLegacyWeaponDefinitions(): Readonly<object>[] {
  *   add custom capabilities before building the arsenal.
  * @returns {WeaponRegistry}
  */
-export function createWeaponRegistry({ capabilities }: { capabilities?: CapabilityRegistry } = {}): WeaponRegistry {
+export function createWeaponRegistry({
+  capabilities,
+}: { capabilities?: CapabilityRegistry } = {}): WeaponRegistry {
   const registry = new WeaponRegistry({
     capabilities: capabilities ?? createDefaultCapabilityRegistry(),
   })

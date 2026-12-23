@@ -29,8 +29,8 @@ function collider(overrides = {}) {
   }
 }
 
-function sequenceRng(values: string | any[]) {
-  const calls: any[] = []
+function sequenceRng(values: number[]) {
+  const calls: number[] = []
   const rng = () => {
     const value = calls.length < values.length ? values[calls.length] : 0
     calls.push(value)
@@ -89,15 +89,15 @@ describe('randomFreeSpot', () => {
 
     const angle = 0.25 * Math.PI * 2
     const distance = 10 + (20 - 10) * Math.sqrt(0.25)
-    expect(spot.x).toBeCloseTo(origin.x + Math.cos(angle) * distance, 12)
-    expect(spot.z).toBeCloseTo(origin.z + Math.sin(angle) * distance, 12)
+    expect(spot!.x).toBeCloseTo(origin.x + Math.cos(angle) * distance, 12)
+    expect(spot!.z).toBeCloseTo(origin.z + Math.sin(angle) * distance, 12)
     expect(rng.calls).toEqual([0.25, 0.25])
   })
 
   it('retries with two new draws and returns the first accepted spot', () => {
     const origin = { x: 0, z: 0 }
     const rng = sequenceRng([0, 0, 0.5, 1])
-    const seen: any[] = []
+    const seen: [number, number][] = []
     const spot = randomFreeSpot(rng, origin, 10, 20, (x, z) => {
       seen.push([x, z])
       return seen.length === 2
@@ -110,8 +110,8 @@ describe('randomFreeSpot', () => {
     // Attempt 2: a = PI, d = 20.
     expect(seen[1][0]).toBeCloseTo(-20, 12)
     expect(seen[1][1]).toBeCloseTo(0, 12)
-    expect(spot.x).toBeCloseTo(-20, 12)
-    expect(spot.z).toBeCloseTo(0, 12)
+    expect(spot!.x).toBeCloseTo(-20, 12)
+    expect(spot!.z).toBeCloseTo(0, 12)
     expect(rng.calls).toHaveLength(4)
   })
 
@@ -127,7 +127,7 @@ describe('randomFreeSpot', () => {
     const stream = new SeededRandom(1234)
     for (let index = 0; index < 20; index++) {
       const spot = randomFreeSpot(stream, { x: 5, z: 5 }, 15, 34, () => true)
-      const distance = Math.hypot(spot.x - 5, spot.z - 5)
+      const distance = Math.hypot(spot!.x - 5, spot!.z - 5)
       expect(distance).toBeGreaterThanOrEqual(15)
       expect(distance).toBeLessThanOrEqual(34)
     }
@@ -135,11 +135,13 @@ describe('randomFreeSpot', () => {
 
   it('rejects an invalid RNG, origin or distance range', () => {
     expect(() =>
+      // @ts-expect-error deliberately invalid input
       randomFreeSpot(null, { x: 0, z: 0 }, 0, 1, () => true),
     ).toThrow(/RNG/)
     expect(() =>
       randomFreeSpot(
         () => 0,
+        // @ts-expect-error deliberately invalid input
         { x: 0 },
         0,
         1,
@@ -156,6 +158,7 @@ describe('randomFreeSpot', () => {
       ),
     ).toThrow(/max distance/)
     expect(() =>
+      // @ts-expect-error deliberately invalid input
       randomFreeSpot(() => 0, { x: 0, z: 0 }, 10, 20, 'nope'),
     ).toThrow(/validator/)
   })
@@ -197,7 +200,16 @@ describe('SpawnManager', () => {
   })
 
   it('reads the live collider collection for its queries', () => {
-    const colliders: { minx: number; maxx: number; miny: number; maxy: number; minz: number; maxz: number; alive: boolean; solid: boolean }[] = []
+    const colliders: {
+      minx: number
+      maxx: number
+      miny: number
+      maxy: number
+      minz: number
+      maxz: number
+      alive: boolean
+      solid: boolean
+    }[] = []
     const manager = new SpawnManager({ colliders })
     expect(manager.isFreeSpot(1, 1)).toBe(true)
     colliders.push(collider())
@@ -214,9 +226,9 @@ describe('SpawnManager', () => {
     // (lerp(10, 20, sqrt(0.5)), 0) and is accepted.
     const rng = sequenceRng([0, 0.5])
     const spot = manager.randomFreeSpot(rng, { x: 0, z: 0 }, 10, 20)
-    expect(spot.x).toBeCloseTo(10 + 10 * Math.sqrt(0.5), 12)
-    expect(spot.z).toBeCloseTo(0, 12)
-    expect(manager.isFreeSpot(spot.x, spot.z)).toBe(true)
+    expect(spot!.x).toBeCloseTo(10 + 10 * Math.sqrt(0.5), 12)
+    expect(spot!.z).toBeCloseTo(0, 12)
+    expect(manager.isFreeSpot(spot!.x, spot!.z)).toBe(true)
     expect(manager.isFreeSpot(0, 0)).toBe(false)
   })
 

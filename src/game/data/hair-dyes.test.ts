@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { CHARACTER_BODIES } from './character-bodies.ts'

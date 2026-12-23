@@ -3,8 +3,15 @@ import {
   OPENING_SIDES,
   OPENING_TYPES,
   STRUCTURE_CATEGORIES,
+  type EntranceState,
+  type OpeningSide,
+  type OpeningType,
 } from '../world-constants.ts'
-import { Structure } from './structure.ts'
+import {
+  Structure,
+  type StructureConfig,
+  type StructureState,
+} from './structure.ts'
 import {
   assertNonEmptyString,
   assertNonNegativeNumber,
@@ -18,15 +25,136 @@ import {
 /** Legacy thin wall thickness, used when a config omits `wallThickness`. */
 const DEFAULT_WALL_THICKNESS = 0.5
 
-const OPENING_TYPE_VALUES = Object.values(OPENING_TYPES)
-const ENTRANCE_STATE_VALUES = Object.values(ENTRANCE_STATES)
+const OPENING_TYPE_VALUES: readonly string[] = Object.values(OPENING_TYPES)
+const ENTRANCE_STATE_VALUES: readonly string[] = Object.values(ENTRANCE_STATES)
 
-function readWallThickness(value: null | undefined, label: string) {
+/**
+ * A module of a building: declared by its definition (parapet, rubble…) or
+ * emitted by the generator (wall, roof…). Each kind uses its own fields.
+ */
+export interface BuildingModule {
+  kind: string
+  side?: string
+  axis?: string
+  x?: number
+  z?: number
+  fixed?: number
+  start?: number
+  end?: number
+  bottom?: number
+  top?: number
+  width?: number
+  height?: number
+  depth?: number
+  size?: number
+  thickness?: number
+  offset?: number
+  inset?: number
+  edgeInset?: number
+  chance?: number
+  sideChance?: number
+  spread?: number
+  prop?: string
+  count?: number | { min: number; max: number }
+  extraHeight?: number
+  doorWidth?: number
+  doorHeight?: number
+  door?: Readonly<{
+    min?: number
+    margin?: number
+    start?: number
+    end?: number
+    height?: number
+  }>
+  minDepth?: number
+  thicknessRatio?: number
+  shrink?: number
+  lengthMin?: number
+  lengthMax?: number
+  heightMin?: number
+  heightMax?: number
+  depthMin?: number
+  depthMax?: number
+  expand?: Readonly<{ width?: number; depth?: number }>
+  bands?: readonly Readonly<{ z: number; depth: number }>[]
+}
+
+/** Opening as declared in a config; validated on construction. */
+export interface OpeningInput {
+  side: string
+  start: number
+  end: number
+  type: string
+  height?: number | null
+  sill?: number | null
+  head?: number | null
+}
+
+/** Validated opening of a wall. */
+export interface Opening {
+  side: OpeningSide
+  start: number
+  end: number
+  type: OpeningType
+  height: number | null
+  sill: number | null
+  head: number | null
+}
+
+/** Runtime access point of a door opening. */
+export interface Entrance {
+  id: string
+  side: OpeningSide
+  start: number
+  end: number
+  height: number | null
+  state: EntranceState
+}
+
+/** Roof of a building definition: one slab, or bands when `bands` is set. */
+export interface RoofInput {
+  expand?: { width?: number; depth?: number } | null
+  thickness: number
+  beforeDecor?: boolean
+  bands?: { strip: number; middle: number; overhang: number } | null
+}
+
+export interface BuildingStructural {
+  roof?: RoofInput | null
+  [key: string]: unknown
+}
+
+/** Building fields as declared in a config or definition. */
+export interface BuildingFieldsInput {
+  wallThickness?: number
+  modules?: readonly BuildingModule[]
+  openings?: readonly OpeningInput[]
+  structural?: BuildingStructural
+  interior?: Readonly<Record<string, unknown>> | null
+  exterior?: Readonly<Record<string, unknown>> | null
+}
+
+/** Normalized building fields. */
+export interface BuildingFields {
+  wallThickness: number
+  modules: readonly BuildingModule[]
+  openings: readonly Opening[]
+  structural: Readonly<BuildingStructural>
+  interior: Readonly<Record<string, unknown>> | null
+  exterior: Readonly<Record<string, unknown>> | null
+}
+
+export type BuildingConfig = StructureConfig & BuildingFieldsInput
+
+function readWallThickness(value: number | null | undefined, label: string) {
   if (value === undefined || value === null) return DEFAULT_WALL_THICKNESS
   return assertPositiveNumber(value, `${label} wallThickness`)
 }
 
-function readModules(value: any[] | null | undefined, label: string) {
+function readModules(
+  value: readonly BuildingModule[] | null | undefined,
+  label: string,
+): readonly BuildingModule[] {
   if (value === undefined || value === null) return Object.freeze([])
   if (!Array.isArray(value)) {
     throw new TypeError(`${label} modules must be an array`)
@@ -41,15 +169,23 @@ function readModules(value: any[] | null | undefined, label: string) {
   )
 }
 
-function readOptionalLength(value: null | undefined, label: string, check: { (value: any, label: any): any; (value: any, label: any): any; (value: any, label: any): any; (arg0: any, arg1: any): any }) {
+function readOptionalLength(
+  value: number | null | undefined,
+  label: string,
+  check: (value: number, label: string) => number,
+) {
   if (value === undefined || value === null) return null
   return check(value, label)
 }
 
-function readOpening(value: { side: string; start: unknown; end: unknown; type: string; height: any; sill: any; head: any }, index: number, label: any) {
+function readOpening(
+  value: OpeningInput,
+  index: number,
+  label: string,
+): Opening {
   const openingLabel = `${label} opening #${index}`
   assertPlainObject(value, openingLabel)
-  if (!OPENING_SIDES.includes(value.side)) {
+  if (!(OPENING_SIDES as readonly string[]).includes(value.side)) {
     throw new TypeError(
       `${openingLabel} side must be one of ${OPENING_SIDES.join(', ')}`,
     )
@@ -88,17 +224,21 @@ function readOpening(value: { side: string; start: unknown; end: unknown; type: 
     throw new TypeError(`${openingLabel} head must be greater than sill`)
   }
   return Object.freeze({
-    side: value.side,
+    // Both checked against the known values above.
+    side: value.side as OpeningSide,
     start: value.start,
     end: value.end,
-    type: value.type,
+    type: value.type as OpeningType,
     height,
     sill,
     head,
   })
 }
 
-function readOpenings(value: any[] | null | undefined, label: string) {
+function readOpenings(
+  value: readonly OpeningInput[] | null | undefined,
+  label: string,
+): readonly Opening[] {
   if (value === undefined || value === null) return Object.freeze([])
   if (!Array.isArray(value)) {
     throw new TypeError(`${label} openings must be an array`)
@@ -113,11 +253,12 @@ function readOpenings(value: any[] | null | undefined, label: string) {
  * Shared by the `Building` constructor and the definition normalization so
  * both accept exactly the same building data.
  *
- * @param {object} config
- * @param {string} label
- * @returns {object} Frozen normalized building fields.
+ * @returns Frozen normalized building fields.
  */
-export function readBuildingFields(config: object, label: string): object {
+export function readBuildingFields(
+  config: BuildingFieldsInput,
+  label: string,
+): Readonly<BuildingFields> {
   return Object.freeze({
     wallThickness: readWallThickness(config.wallThickness, label),
     modules: readModules(config.modules, label),
@@ -132,9 +273,9 @@ export function readBuildingFields(config: object, label: string): object {
  * Entrances are the runtime access points derived from the door openings of
  * the building. Each one starts open, like the legacy wall openings.
  */
-function buildEntrances(openings: any) {
-  const entrances = []
-  const doorCounts = new Map()
+function buildEntrances(openings: readonly Opening[]) {
+  const entrances: Entrance[] = []
+  const doorCounts = new Map<string, number>()
   for (const opening of openings) {
     if (opening.type !== OPENING_TYPES.DOOR) continue
     const index = doorCounts.get(opening.side) ?? 0
@@ -162,28 +303,28 @@ function buildEntrances(openings: any) {
 export class Building extends Structure {
   static category = STRUCTURE_CATEGORIES.BUILDING
 
-  #wallThickness
-  #modules
-  #openings
-  #structural
-  #interior
-  #exterior
-  #entrances
-  #entrancesById
+  #wallThickness: number
+  #modules: readonly BuildingModule[]
+  #openings: readonly Opening[]
+  #structural: Readonly<BuildingStructural>
+  #interior: Readonly<Record<string, unknown>> | null
+  #exterior: Readonly<Record<string, unknown>> | null
+  #entrances: Entrance[]
+  #entrancesById: Map<string, Entrance>
 
   /**
-   * @param {object} config Common structure config plus the building fields.
-   * @param {number} [config.wallThickness] Positive wall thickness, 0.5 by default.
-   * @param {object[]} [config.modules] Read-only module descriptors: plain
+   * @param config Common structure config plus the building fields.
+   * @param config.wallThickness Positive wall thickness, 0.5 by default.
+   * @param config.modules Read-only module descriptors: plain
    *   objects with at least a non-empty `kind` (`wall`, `floor`, `roof`,
    *   `door`, `window`, `stairs`…).
-   * @param {object[]} [config.openings] Openings cut into the walls:
+   * @param config.openings Openings cut into the walls:
    *   `{ side: 'N'|'S'|'E'|'W', start, end, type: 'door'|'window'|'gap', height?, sill?, head? }`.
-   * @param {object} [config.structural] Read-only structural metadata.
-   * @param {object|null} [config.interior] Read-only interior data.
-   * @param {object|null} [config.exterior] Read-only exterior data.
+   * @param config.structural Read-only structural metadata.
+   * @param config.interior Read-only interior data.
+   * @param config.exterior Read-only exterior data.
    */
-  constructor(config: { wallThickness?: number; modules?: object[]; openings?: object[]; structural?: object; interior?: object | null; exterior?: object | null }) {
+  constructor(config: BuildingConfig) {
     super(config)
     const fields = readBuildingFields(config, `Building "${this.id}"`)
 
@@ -233,14 +374,18 @@ export class Building extends Structure {
    * Read-only snapshot of the building access points (one per door opening),
    * with their current open/closed state.
    */
-  get entrances() {
+  get entrances(): readonly Readonly<Entrance>[] {
     return Object.freeze(
       this.#entrances.map((entrance) => Object.freeze({ ...entrance })),
     )
   }
 
   /** Building runtime state: the shared structure state plus the entrances. */
-  get state() {
+  get state(): Readonly<
+    StructureState & {
+      entrances: readonly Readonly<Pick<Entrance, 'id' | 'state'>>[]
+    }
+  > {
     return Object.freeze({
       ...super.state,
       entrances: Object.freeze(
@@ -254,10 +399,10 @@ export class Building extends Structure {
   /**
    * Look up one access point of the building.
    *
-   * @param {string} id Entrance id (`door-N-0`, `door-S-1`…).
-   * @returns {object|null} A read-only snapshot, or null when unknown.
+   * @param id Entrance id (`door-N-0`, `door-S-1`…).
+   * @returns A read-only snapshot, or null when unknown.
    */
-  getEntrance(id: string): object | null {
+  getEntrance(id: string): Readonly<Entrance> | null {
     const entrance = this.#entrancesById.get(id)
     return entrance === undefined ? null : Object.freeze({ ...entrance })
   }
@@ -267,11 +412,11 @@ export class Building extends Structure {
    * systems). The state is per building instance: closing a door on one
    * building never affects another building built from the same config.
    *
-   * @param {string} id Entrance id.
-   * @param {'open'|'closed'} state New access point state.
-   * @returns {object} Read-only snapshot of the updated entrance.
+   * @param id Entrance id.
+   * @param state New access point state.
+   * @returns Read-only snapshot of the updated entrance.
    */
-  setEntranceState(id: string, state: 'open' | 'closed'): object {
+  setEntranceState(id: string, state: EntranceState): Readonly<Entrance> {
     if (this.isDisposed) {
       throw new Error('Cannot use a disposed structure')
     }

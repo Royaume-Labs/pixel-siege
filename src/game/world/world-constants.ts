@@ -58,7 +58,7 @@ export const STRUCTURE_CATEGORIES = Object.freeze({
 })
 
 /** Building wall sides, in the legacy opening order (`N`, `S`, `E`, `W`). */
-export const OPENING_SIDES = Object.freeze(['N', 'S', 'E', 'W'])
+export const OPENING_SIDES = Object.freeze(['N', 'S', 'E', 'W'] as const)
 
 /** Opening types cut into a building wall (legacy `sideOpenings`). */
 export const OPENING_TYPES = Object.freeze({
@@ -72,3 +72,10 @@ export const ENTRANCE_STATES = Object.freeze({
   OPEN: 'open',
   CLOSED: 'closed',
 })
+
+export type StructureCategory =
+  (typeof STRUCTURE_CATEGORIES)[keyof typeof STRUCTURE_CATEGORIES]
+export type OpeningSide = (typeof OPENING_SIDES)[number]
+export type OpeningType = (typeof OPENING_TYPES)[keyof typeof OPENING_TYPES]
+export type EntranceState =
+  (typeof ENTRANCE_STATES)[keyof typeof ENTRANCE_STATES]

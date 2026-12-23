@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import type { BuildingModule } from './structures/building.ts'
 import { SeededRandom } from '../core/rng.ts'
 import {
   ROOF_KINDS,
@@ -240,8 +241,8 @@ describe('createBuildingDecor cross-partition', () => {
         definition.wallThickness * module.thicknessRatio,
       )
     }
-    const x = decor.modules[0].x
-    expect(Math.abs(x)).toBeCloseTo(bounds.width * module.offset)
+    const x = decor.modules[0].x!
+    expect(Math.abs(x)).toBeCloseTo(bounds.width * module.offset!)
   })
 
   it('is skipped, and consumes no draw, when the body is not deeper than minDepth', () => {
@@ -333,7 +334,8 @@ describe('createBuildingDecor prop-stash', () => {
   it('fails loudly on a malformed prop-stash module', () => {
     const build = (patch: { prop?: string; count?: number; inset?: string }) =>
       createBuildingDecor(
-        { ...definition, modules: [{ ...module, ...patch }] },
+        // The patched module is invalid on purpose.
+        { ...definition, modules: [{ ...module, ...patch } as BuildingModule] },
         new SeededRandom(5),
         bounds,
       )

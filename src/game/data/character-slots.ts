@@ -22,6 +22,28 @@ export const CHARACTER_SLOT_IDS = Object.freeze({
   PATCHES: 'patches',
 })
 
+export type CharacterSlotId =
+  (typeof CHARACTER_SLOT_IDS)[keyof typeof CHARACTER_SLOT_IDS]
+
+export interface CharacterSlot {
+  id: CharacterSlotId
+  /** Mount bones allowed, the canonical one first. */
+  attachPoints: readonly string[]
+  /** Number of items the slot accepts at once. */
+  capacity: number
+}
+
+/** Equipment id, or ids for a multi-item slot, keyed by slot id. */
+export type CharacterLoadout = Record<string, string | readonly string[]>
+
+/** What loadout validation reads from an equipment definition. */
+export interface LoadoutItem {
+  id: string
+  slot: string
+  attachPoint: string
+  conflictsWith?: readonly string[]
+}
+
 /**
  * Slot table of the character equipment system, in catalogue order.
  *
@@ -34,10 +56,10 @@ export const CHARACTER_SLOT_IDS = Object.freeze({
  * Slot compatibility rules (which items may coexist across slots) live on the
  * equipment definitions as `conflictsWith`, checked symmetrically by
  * `validateCharacterLoadout`.
- *
- * @type {readonly {id: string, attachPoints: readonly string[], capacity: number}[]}
  */
-export const CHARACTER_SLOTS: readonly { id: string; attachPoints: readonly string[]; capacity: number }[] = deepFreeze([
+export const CHARACTER_SLOTS: readonly CharacterSlot[] = deepFreeze<
+  CharacterSlot[]
+>([
   {
     id: CHARACTER_SLOT_IDS.HEAD,
     attachPoints: ['attach_head', 'attach_head_ears'],
@@ -215,15 +237,14 @@ export const CHARACTER_SLOTS: readonly { id: string; attachPoints: readonly stri
   },
 ])
 
-const SLOTS_BY_ID = new Map(CHARACTER_SLOTS.map((slot) => [slot.id, slot]))
+const SLOTS_BY_ID = new Map<string, CharacterSlot>(
+  CHARACTER_SLOTS.map((slot) => [slot.id, slot]),
+)
 
 /**
  * Look up a slot definition by identifier.
- *
- * @param {string} slotId
- * @returns {{id: string, attachPoints: readonly string[], capacity: number}}
  */
-export function getCharacterSlot(slotId: string): { id: string; attachPoints: readonly string[]; capacity: number } {
+export function getCharacterSlot(slotId: string): CharacterSlot {
   const slot = SLOTS_BY_ID.get(slotId)
   if (!slot) {
     throw new RangeError(`Unknown character slot: "${slotId}"`)
@@ -233,13 +254,12 @@ export function getCharacterSlot(slotId: string): { id: string; attachPoints: re
 
 /**
  * Normalise one loadout value into the list of equipment ids it holds.
- *
- * @param {string | readonly string[] | undefined} value
- * @returns {string[]}
  */
-function toEquipmentIds(value: string | readonly string[] | undefined): string[] {
+function toEquipmentIds(
+  value: string | readonly string[] | undefined,
+): string[] {
   if (value === undefined || value === null) return []
-  return Array.isArray(value) ? [...value] : [value]
+  return Array.isArray(value) ? [...value] : [value as string]
 }
 
 /**
@@ -255,18 +275,17 @@ function toEquipmentIds(value: string | readonly string[] | undefined): string[]
  *
  * Every violation is reported as an English sentence; an empty list means the
  * loadout is valid.
- *
- * @param {Record<string, string | readonly string[]>} loadout
- * @param {readonly {id: string, slot: string, attachPoint: string, conflictsWith?: readonly string[]}[]} equipmentList
- * @returns {string[]}
  */
-export function validateCharacterLoadout(loadout: Record<string, string | readonly string[]>, equipmentList: readonly { id: string; slot: string; attachPoint: string; conflictsWith?: readonly string[] }[]): string[] {
+export function validateCharacterLoadout(
+  loadout: CharacterLoadout,
+  equipmentList: readonly LoadoutItem[],
+): string[] {
   if (!loadout || typeof loadout !== 'object' || Array.isArray(loadout)) {
     return ['loadout must be an object keyed by slot id']
   }
   const equipmentById = new Map(equipmentList.map((item) => [item.id, item]))
-  const errors = []
-  const equippedIds = new Set()
+  const errors: string[] = []
+  const equippedIds = new Set<string>()
 
   for (const [slotId, value] of Object.entries(loadout)) {
     const slot = SLOTS_BY_ID.get(slotId)
@@ -305,7 +324,8 @@ export function validateCharacterLoadout(loadout: Record<string, string | readon
 
   const reportedConflicts = new Set()
   for (const id of equippedIds) {
-    const equipment = equipmentById.get(id)
+    // Only ids found in the list are recorded as equipped.
+    const equipment = equipmentById.get(id)!
     for (const conflict of equipment.conflictsWith ?? []) {
       if (!equippedIds.has(conflict)) continue
       const key = [id, conflict].sort().join('|')
@@ -322,12 +342,11 @@ export function validateCharacterLoadout(loadout: Record<string, string | readon
 
 /**
  * Whether an equipment id is equipped in a loadout.
- *
- * @param {Record<string, string | readonly string[]>} loadout
- * @param {string} equipmentId
- * @returns {boolean}
  */
-export function isEquipmentEquipped(loadout: Record<string, string | readonly string[]>, equipmentId: string): boolean {
+export function isEquipmentEquipped(
+  loadout: CharacterLoadout,
+  equipmentId: string,
+): boolean {
   if (!loadout || typeof loadout !== 'object') return false
   return Object.values(loadout).some((value) =>
     toEquipmentIds(value).includes(equipmentId),
@@ -336,11 +355,8 @@ export function isEquipmentEquipped(loadout: Record<string, string | readonly st
 
 /**
  * Slot ids occupied by a loadout, in slot table order.
- *
- * @param {Record<string, string | readonly string[]>} loadout
- * @returns {string[]}
  */
-export function getFilledSlots(loadout: Record<string, string | readonly string[]>): string[] {
+export function getFilledSlots(loadout: CharacterLoadout): string[] {
   if (!loadout || typeof loadout !== 'object') return []
   return CHARACTER_SLOTS.filter((slot) => {
     const ids = toEquipmentIds(loadout[slot.id])

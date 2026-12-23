@@ -7,6 +7,16 @@ import {
   createBoxWorld,
   createStubInput,
 } from '../systems/player/player-test-world.ts'
+import type { BindPayloadConfig } from './capabilities/payloads.ts'
+import type { BindState } from './capabilities/status.ts'
+import type {
+  CapabilityConfig,
+  CombatContext,
+  HitDescriptor,
+  Shot,
+  TriggerInput,
+  TriggerState,
+} from './types.ts'
 import { CombatSystem } from '../systems/combat/combat-system.ts'
 import { StatusEffectSystem } from '../systems/combat/status-effect-system.ts'
 import { INPUT_ACTIONS } from '../systems/input/input-bindings.ts'
@@ -17,7 +27,6 @@ import {
   createDefaultCapabilityRegistry,
   createWeaponRegistry,
 } from './weapon-arsenal.ts'
-import { WeaponRegistry } from './weapon-registry.ts'
 
 /**
  * Example custom delivery: a stream of toilet paper that reaches the first
@@ -25,7 +34,11 @@ import { WeaponRegistry } from './weapon-registry.ts'
  * hit detection through the combat context, like every built-in delivery.
  */
 const toiletPaperStream = {
-  execute(context: { shooter: { position: any }; enemies: any; applyPayloads: (arg0: any, arg1: { target: any; point: { x: any; y: any; z: any }; direction: { x: number; y: number; z: number }; amount: any; knockback: null; source: any; weaponId: any; damageType: any }) => void }, config: { range: number }, shot: { payload: any; damage: any; source: any; weaponId: any; damageType: any }) {
+  execute(
+    context: CombatContext,
+    config: CapabilityConfig & { range?: number },
+    shot: Shot,
+  ) {
     const range = config.range ?? 20
     const origin = context.shooter.position
     let targetView = null
@@ -65,7 +78,11 @@ const toiletPaperStream = {
  * the weapon definition.
  */
 const wrapPayload = {
-  apply(context: { applyStatus: (arg0: any, arg1: any, arg2: {}, arg3: { buildup: any; source: any; weaponId: any }) => void }, config = {}, hit: { target: any; source: any; weaponId: any }) {
+  apply(
+    context: Pick<CombatContext, 'applyStatus'>,
+    config: BindPayloadConfig = {},
+    hit: Pick<HitDescriptor, 'target' | 'source' | 'weaponId'>,
+  ) {
     if (!hit.target) return { statusApplied: false }
     context.applyStatus(hit.target, config.status ?? 'bind', config, {
       buildup: config.buildup,
@@ -81,7 +98,7 @@ const wrapPayload = {
  * in the per-runtime trigger state.
  */
 const doublePressTrigger = {
-  fire(state: { presses: number }, input: { pressed: any }) {
+  fire(state: TriggerState & { presses?: number }, input: TriggerInput) {
     if (!input.pressed) return 0
     state.presses = (state.presses ?? 0) + 1
     return state.presses % 2 === 0 ? 1 : 0
@@ -205,7 +222,7 @@ function setup({
   }
 }
 
-function fire(ctx: { events?: EventBus; capabilities?: any; registry?: WeaponRegistry; definition?: object; player?: Player; input: any; target?: Actor; statuses?: StatusEffectSystem; system: any; fired?: any[]; statusApplied?: any[]; statusRemoved?: any[] }, dt = 0.016) {
+function fire(ctx: ReturnType<typeof setup>, dt = 0.016) {
   ctx.input.pressed.add(INPUT_ACTIONS.FIRE)
   ctx.input.down.add(INPUT_ACTIONS.FIRE)
   ctx.system.update(dt)
@@ -272,7 +289,7 @@ describe('Weapon SDK custom capabilities', () => {
     })
     expect(ctx.statusApplied).toHaveLength(1)
     expect(ctx.target.statusEffects.has('bind')).toBe(true)
-    const state = ctx.target.statusEffects.get('bind')
+    const state = ctx.target.statusEffects.get('bind') as BindState
     expect(state.buildup).toBeCloseTo(0.5)
     expect(state.immobilized).toBe(false)
     // Linear buildup restriction: 1 - (1 - minMoveScale) * buildup / threshold.
@@ -284,7 +301,7 @@ describe('Weapon SDK custom capabilities', () => {
     fire(ctx)
     expect(ctx.fired).toHaveLength(2)
 
-    const wrapped = ctx.target.statusEffects.get('bind')
+    const wrapped = ctx.target.statusEffects.get('bind') as BindState
     expect(wrapped.buildup).toBe(1)
     expect(wrapped.immobilized).toBe(true)
     expect(ctx.target.movementScale).toBe(0)
@@ -325,7 +342,7 @@ describe('Weapon SDK custom capabilities', () => {
     fire(ctx)
 
     expect(ctx.fired).toHaveLength(1)
-    expect(ctx.fired[0].hit).toBe(true)
+    expect((ctx.fired[0] as { hit: boolean }).hit).toBe(true)
     expect(ctx.target.hp).toBe(100)
     expect(ctx.target.statusEffects.immobilized).toBe(true)
     expect(ctx.target.movementScale).toBe(0)
@@ -339,12 +356,12 @@ describe('Weapon SDK custom capabilities', () => {
 
     fire(ctx)
     expect(ctx.fired).toHaveLength(0)
-    expect(ctx.player.weaponry.current.mag).toBe(6)
+    expect(ctx.player.weaponry.current!.mag).toBe(6)
     expect(ctx.target.statusEffects.size).toBe(0)
 
     fire(ctx)
     expect(ctx.fired).toHaveLength(1)
-    expect(ctx.player.weaponry.current.mag).toBe(5)
+    expect(ctx.player.weaponry.current!.mag).toBe(5)
     expect(ctx.target.statusEffects.has('bind')).toBe(true)
   })
 })

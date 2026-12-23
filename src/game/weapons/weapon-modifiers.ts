@@ -97,7 +97,11 @@ export function spreadMultiplier(mods: readonly string[]): number {
  * @param {readonly string[]} mods
  * @returns {number}
  */
-export function magazineSize(baseMag: number, rarity: { mul: number }, mods: readonly string[]): number {
+export function magazineSize(
+  baseMag: number,
+  rarity: { mul: number },
+  mods: readonly string[],
+): number {
   if (baseMag === Infinity) return Infinity
   const bigMag = hasMod(mods, 'bigmag') ? MOD_EFFECTS.BIG_MAG_MULTIPLIER : 1
   return Math.round(baseMag * bigMag * Math.max(1, rarity.mul * 0.5 + 0.5))
@@ -112,7 +116,11 @@ export function magazineSize(baseMag: number, rarity: { mul: number }, mods: rea
  * @param {readonly string[]} mods
  * @returns {number}
  */
-export function startingAmmo(baseAmmoMax: number, startAmmo: number, mods: readonly string[]): number {
+export function startingAmmo(
+  baseAmmoMax: number,
+  startAmmo: number,
+  mods: readonly string[],
+): number {
   if (baseAmmoMax === Infinity) return Infinity
   const bigMag = hasMod(mods, 'bigmag') ? MOD_EFFECTS.BIG_MAG_MULTIPLIER : 1
   return Math.round(baseAmmoMax * startAmmo * bigMag)
@@ -125,7 +133,10 @@ export function startingAmmo(baseAmmoMax: number, startAmmo: number, mods: reado
  * @param {readonly string[]} mods
  * @returns {number}
  */
-export function weaponDamage(runtime: { definition: { stats: { damage: number } }; damageMul: number }, mods: readonly string[]): number {
+export function weaponDamage(
+  runtime: { definition: { stats: { damage: number } }; damageMul: number },
+  mods: readonly string[],
+): number {
   return (
     runtime.definition.stats.damage * runtime.damageMul * damageMultiplier(mods)
   )
@@ -139,7 +150,10 @@ export function weaponDamage(runtime: { definition: { stats: { damage: number } 
  * @param {number} distance
  * @returns {number}
  */
-export function pelletsFalloff(shot: { pellets: number }, distance: number): number {
+export function pelletsFalloff(
+  shot: { pellets: number },
+  distance: number,
+): number {
   if (!shot.pellets || shot.pellets <= 1) return 1
   return clamp(
     1 - distance / MOD_EFFECTS.PELLET_FALLOFF_DISTANCE,

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { ENTRANCE_STATES, STRUCTURE_CATEGORIES } from '../world-constants.ts'
 import { Building } from './building.ts'
 
-function createConfig(overrides = {}) {
+function createConfig(overrides: object = {}) {
   return {
     id: 'building-1',
     definitionId: 'house',
@@ -28,8 +28,13 @@ function createConfig(overrides = {}) {
   }
 }
 
-function createBuilding(overrides = {}) {
+function createBuilding(overrides: object = {}) {
   return new Building(createConfig(overrides))
+}
+
+/** `position` is free module data, outside the `BuildingModule` fields. */
+function positionOf(module: object) {
+  return (module as { position?: object }).position
 }
 
 describe('Building', () => {
@@ -73,7 +78,7 @@ describe('Building', () => {
     expect(building.modules).toEqual(config.modules)
     expect(building.modules).not.toBe(config.modules)
     expect(building.modules[0]).not.toBe(config.modules[0])
-    expect(building.modules[0].position).not.toBe(config.modules[0].position)
+    expect(positionOf(building.modules[0])).not.toBe(config.modules[0].position)
     expect(building.structural).toEqual({
       loadBearing: true,
       wallThickness: 0.55,
@@ -84,7 +89,7 @@ describe('Building', () => {
     for (const value of [
       building.modules,
       building.modules[0],
-      building.modules[0].position,
+      positionOf(building.modules[0]),
       building.openings,
       building.openings[0],
       building.structural,
@@ -94,8 +99,10 @@ describe('Building', () => {
       expect(Object.isFrozen(value)).toBe(true)
     }
     expect(Object.isFrozen(config.modules)).toBe(false)
+    // @ts-expect-error deliberate write to a read-only view
     expect(() => building.modules.push({ kind: 'wall' })).toThrow(TypeError)
     expect(() => {
+      // @ts-expect-error deliberate write to a read-only view
       building.structural.loadBearing = false
     }).toThrow(TypeError)
   })
@@ -144,7 +151,7 @@ describe('Building', () => {
   })
 
   describe('validation', () => {
-    const invalidConfigs = [
+    const invalidConfigs: [string, object, RegExp][] = [
       [
         'a non-positive wall thickness',
         { wallThickness: 0 },
@@ -276,10 +283,10 @@ describe('Building', () => {
         height: 2.45,
         state: ENTRANCE_STATES.CLOSED,
       })
-      expect(building.getEntrance('door-S-0').state).toBe(
+      expect(building.getEntrance('door-S-0')!.state).toBe(
         ENTRANCE_STATES.CLOSED,
       )
-      expect(building.getEntrance('door-E-0').state).toBe(ENTRANCE_STATES.OPEN)
+      expect(building.getEntrance('door-E-0')!.state).toBe(ENTRANCE_STATES.OPEN)
       expect(building.state.entrances).toEqual([
         { id: 'door-S-0', state: ENTRANCE_STATES.CLOSED },
         { id: 'door-E-0', state: ENTRANCE_STATES.OPEN },
@@ -294,6 +301,7 @@ describe('Building', () => {
       expect(() => building.setEntranceState('door-X-0', 'open')).toThrow(
         RangeError,
       )
+      // @ts-expect-error deliberately invalid input
       expect(() => building.setEntranceState('door-S-0', 'ajar')).toThrow(
         TypeError,
       )
@@ -312,8 +320,8 @@ describe('Building', () => {
 
       first.setEntranceState('door-S-0', ENTRANCE_STATES.CLOSED)
 
-      expect(first.getEntrance('door-S-0').state).toBe(ENTRANCE_STATES.CLOSED)
-      expect(second.getEntrance('door-S-0').state).toBe(ENTRANCE_STATES.OPEN)
+      expect(first.getEntrance('door-S-0')!.state).toBe(ENTRANCE_STATES.CLOSED)
+      expect(second.getEntrance('door-S-0')!.state).toBe(ENTRANCE_STATES.OPEN)
       expect(first.modules).not.toBe(second.modules)
       expect(first.openings).not.toBe(second.openings)
       expect(first.structural).not.toBe(second.structural)

@@ -70,15 +70,20 @@ describe('Player', () => {
     const events = new EventBus()
     expect(() => new Player({ id: 0, events })).toThrow(/id/)
     expect(() => new Player({ id: 1, events, maxHp: 0 })).toThrow(/maxHp/)
+    // @ts-expect-error -- deliberately invalid options
     expect(() => new Player({ id: 1, events, view: 'top-down' })).toThrow(
       /view/,
     )
+    // @ts-expect-error -- deliberately invalid options
     expect(() => new Player({ id: 1, events, posture: 'backflip' })).toThrow(
       /posture/,
     )
     const { player } = createPlayer()
+    // @ts-expect-error -- deliberately invalid options
     expect(() => player.setViewMode('top-down')).toThrow(/view/)
+    // @ts-expect-error -- deliberately invalid options
     expect(() => player.setPosture('backflip')).toThrow(/posture/)
+    // @ts-expect-error -- deliberately invalid options
     expect(() => new Player({ id: 1 })).toThrow(/event bus/)
   })
 

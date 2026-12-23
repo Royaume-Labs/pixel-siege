@@ -30,9 +30,11 @@ describe('DIFFICULTIES', () => {
       DIFFICULTIES.easy.hp = 5
     }).toThrow(TypeError)
     expect(() => {
+      // @ts-expect-error -- deliberate mutation of a frozen table
       DIFFICULTIES.insane = DIFFICULTIES.easy
     }).toThrow(TypeError)
     expect(() => {
+      // @ts-expect-error -- deliberate mutation of a frozen table
       DIFFICULTIES.easy.start.push('axe')
     }).toThrow(TypeError)
   })

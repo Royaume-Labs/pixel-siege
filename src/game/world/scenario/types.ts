@@ -178,11 +178,19 @@ export interface WorldLayout {
   doors: readonly Doorway[]
 }
 
+export interface ChestSpot extends Point {
+  inside: boolean
+}
+
+export interface KeyLocation extends Point {
+  id: string
+}
+
 export interface GeneratedStructure {
   id: string
   definitionId: string
   category: 'building' | 'prop'
-  colliders: Collider[]
+  colliders: readonly Collider[]
   metadata: Readonly<Record<string, unknown>>
   dispose(): void
 }

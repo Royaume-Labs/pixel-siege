@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CAPABILITY_KINDS, CapabilityRegistry } from './capability-registry.ts'
 import { defineWeapon } from './weapon-definition.ts'
+import type { WeaponDefinition } from './types.ts'
 import { WeaponRegistry } from './weapon-registry.ts'
 import { createDefaultCapabilityRegistry } from './weapon-arsenal.ts'
 
@@ -43,8 +44,11 @@ describe('WeaponRegistry', () => {
     expect(() => registry.register(simpleDefinition('custom-gun'))).toThrow(
       /already registered/,
     )
-    expect(() => registry.register(null)).toThrow(TypeError)
-    expect(() => registry.register({ id: '' })).toThrow(TypeError)
+    // Deliberately invalid definitions.
+    expect(() => registry.register(null!)).toThrow(TypeError)
+    expect(() => registry.register({ id: '' } as WeaponDefinition)).toThrow(
+      TypeError,
+    )
     expect(() => registry.require('missing')).toThrow(RangeError)
     expect(registry.unregister('missing')).toBe(false)
   })

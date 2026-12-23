@@ -19,7 +19,8 @@ describe('weapon modifiers', () => {
     expect(hasMod(['hawk', 'bigmag'], 'hawk')).toBe(true)
     expect(hasMod(['hawk'], 'rapidfire')).toBe(false)
     expect(hasMod([], 'hawk')).toBe(false)
-    expect(hasMod('hawk', 'hawk')).toBe(false)
+    // Deliberately invalid input: a string is not a mod list.
+    expect(hasMod('hawk' as unknown as string[], 'hawk')).toBe(false)
   })
 
   it('computes the legacy reload, fire rate, damage and spread multipliers', () => {

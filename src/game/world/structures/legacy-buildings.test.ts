@@ -117,7 +117,7 @@ describe('legacy building definitions', () => {
     expect(registry.definitions).toEqual([...buildings, ...props])
     for (const id of LEGACY_IDS) {
       expect(registry.has(id)).toBe(true)
-      expect(registry.get(id).category).toBe(STRUCTURE_CATEGORIES.BUILDING)
+      expect(registry.get(id)!.category).toBe(STRUCTURE_CATEGORIES.BUILDING)
     }
   })
 
@@ -126,18 +126,18 @@ describe('legacy building definitions', () => {
 
     for (const id of LEGACY_IDS) {
       const definition = registry.get(id)
-      const expected = EXPECTED[id]
-      const { placement } = definition.generation
+      const expected = EXPECTED[id as keyof typeof EXPECTED]
+      const { placement } = definition!.generation
 
-      expect(definition.wallThickness).toBe(expected.wallThickness)
-      expect(definition.generation.weight).toBe(expected.weight)
-      expect(definition.generation.themes).toBeNull()
+      expect(definition!.wallThickness).toBe(expected.wallThickness)
+      expect(definition!.generation.weight).toBe(expected.weight)
+      expect(definition!.generation.themes).toBeNull()
 
-      expect(placement.tiles.width).toEqual({
+      expect(placement.tiles!.width).toEqual({
         min: expected.tiles.width[0],
         max: expected.tiles.width[1],
       })
-      expect(placement.tiles.depth).toEqual({
+      expect(placement.tiles!.depth).toEqual({
         min: expected.tiles.depth[0],
         max: expected.tiles.depth[1],
       })
@@ -156,22 +156,22 @@ describe('legacy building definitions', () => {
       })
 
       const [nominalWidthTiles, nominalDepthTiles] = expected.nominalTiles
-      expect(definition.footprint).toEqual({
+      expect(definition!.footprint).toEqual({
         width: nominalWidthTiles * TILE_SIZE,
         depth: nominalDepthTiles * TILE_SIZE,
       })
       // Legacy body size is the tile footprint minus 1.2 on each horizontal axis.
-      expect(definition.dimensions.width).toBeCloseTo(
+      expect(definition!.dimensions.width).toBeCloseTo(
         nominalWidthTiles * TILE_SIZE - 1.2,
       )
-      expect(definition.dimensions.depth).toBeCloseTo(
+      expect(definition!.dimensions.depth).toBeCloseTo(
         nominalDepthTiles * TILE_SIZE - 1.2,
       )
 
       if (expected.roof === null) {
-        expect(definition.structural.roof).toBeUndefined()
-      } else if (expected.roof.bands === undefined) {
-        expect(definition.structural.roof).toEqual({
+        expect(definition!.structural!.roof).toBeUndefined()
+      } else if (!('bands' in expected.roof)) {
+        expect(definition!.structural!.roof).toEqual({
           expand: { width: expected.roof.expand, depth: expected.roof.expand },
           thickness: expected.roof.thickness,
           beforeDecor: expected.roof.beforeDecor,
@@ -179,7 +179,7 @@ describe('legacy building definitions', () => {
       } else {
         // Warehouse skylight bands: the expand only grows the width, the band
         // depths come from the legacy strip / middle / overhang values.
-        expect(definition.structural.roof).toEqual({
+        expect(definition!.structural!.roof).toEqual({
           expand: { width: expected.roof.expand },
           thickness: expected.roof.thickness,
           bands: expected.roof.bands,
@@ -194,18 +194,18 @@ describe('legacy building definitions', () => {
 
     for (const id of LEGACY_IDS) {
       const definition = registry.get(id)
-      const { placement } = definition.generation
-      expect(definition.dimensions.height).toBeGreaterThanOrEqual(
-        placement.height.min,
+      const { placement } = definition!.generation
+      expect(definition!.dimensions.height).toBeGreaterThanOrEqual(
+        placement.height!.min,
       )
-      expect(definition.dimensions.height).toBeLessThanOrEqual(
-        placement.height.max,
+      expect(definition!.dimensions.height).toBeLessThanOrEqual(
+        placement.height!.max,
       )
-      expect(definition.footprint.width).toBeGreaterThanOrEqual(
-        placement.tiles.width.min * TILE_SIZE,
+      expect(definition!.footprint.width).toBeGreaterThanOrEqual(
+        placement.tiles!.width!.min * TILE_SIZE,
       )
-      expect(definition.footprint.width).toBeLessThanOrEqual(
-        placement.tiles.width.max * TILE_SIZE,
+      expect(definition!.footprint.width).toBeLessThanOrEqual(
+        placement.tiles!.width!.max * TILE_SIZE,
       )
     }
   })

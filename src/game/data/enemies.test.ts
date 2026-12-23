@@ -43,6 +43,7 @@ describe('ENEMIES', () => {
       ENEMIES.grunt.hp = 1
     }).toThrow(TypeError)
     expect(() => {
+      // @ts-expect-error -- deliberate mutation of a frozen table
       ENEMIES.ghost = ENEMIES.grunt
     }).toThrow(TypeError)
   })

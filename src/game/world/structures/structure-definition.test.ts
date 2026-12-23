@@ -5,9 +5,11 @@ import {
   computeDefinitionVersion,
   createStructureDefinition,
   verifyDefinitionVersion,
+  type StructureDefinitionInput,
 } from './structure-definition.ts'
 
-function createBuildingDefinition(overrides = {}) {
+// Overrides are untyped: many tests pass invalid fields on purpose.
+function createBuildingDefinition(overrides: object = {}) {
   return {
     id: 'house',
     name: 'House',
@@ -31,10 +33,11 @@ function createBuildingDefinition(overrides = {}) {
       placement: { minDistance: 12 },
     },
     ...overrides,
-  }
+  } as StructureDefinitionInput
 }
 
-function createPropDefinition(overrides = {}) {
+// Overrides are untyped: many tests pass invalid fields on purpose.
+function createPropDefinition(overrides: object = {}) {
   return {
     id: 'barrel',
     name: 'Barrel',
@@ -53,7 +56,7 @@ function createPropDefinition(overrides = {}) {
     },
     environmentKind: 'barrel',
     ...overrides,
-  }
+  } as StructureDefinitionInput
 }
 
 function expectDeeplyFrozen(value: object) {
@@ -134,7 +137,7 @@ describe('createStructureDefinition', () => {
         { kind: 'roof' },
       ])
       expect(definition.openings).toHaveLength(2)
-      expect(definition.openings[0]).toEqual({
+      expect(definition.openings![0]).toEqual({
         side: 'S',
         start: 2,
         end: 4.3,
@@ -195,10 +198,14 @@ describe('createStructureDefinition', () => {
 
   describe('validation', () => {
     it('rejects missing, empty or non-plain definitions', () => {
+      // @ts-expect-error deliberately invalid input
       expect(() => createStructureDefinition(null)).toThrow(TypeError)
+      // @ts-expect-error deliberately invalid input
       expect(() => createStructureDefinition([])).toThrow(TypeError)
+      // @ts-expect-error deliberately invalid input
       expect(() => createStructureDefinition('house')).toThrow(TypeError)
       expect(() =>
+        // @ts-expect-error deliberately invalid input
         createStructureDefinition({
           category: STRUCTURE_CATEGORIES.PROP,
           dimensions: { width: 1, height: 1, depth: 1 },
@@ -333,7 +340,11 @@ describe('createStructureDefinition', () => {
     })
 
     it('validates the opening spec at definition time', () => {
-      const withOpenings = (openings: { windows: number; sill?: number; head?: number }) =>
+      const withOpenings = (openings: {
+        windows: number
+        sill?: number
+        head?: number
+      }) =>
         createBuildingDefinition({
           generation: { placement: { openings } },
         })
@@ -388,14 +399,15 @@ describe('createStructureDefinition', () => {
       expect(input).toEqual(snapshot)
       expect(Object.isFrozen(input)).toBe(false)
       expect(Object.isFrozen(input.dimensions)).toBe(false)
-      expect(Object.isFrozen(input.colliders[0])).toBe(false)
-      expect(definition.colliders[0]).not.toBe(input.colliders[0])
+      expect(Object.isFrozen(input.colliders![0])).toBe(false)
+      expect(definition.colliders[0]).not.toBe(input.colliders![0])
       expect(definition.dimensions).not.toBe(input.dimensions)
       expect(definition.metadata).not.toBe(input.metadata)
       expect(definition.generation).not.toBe(input.generation)
 
-      input.colliders[0].kind = 'door'
-      input.metadata.family = 'military'
+      input.colliders![0].kind = 'door'
+      // @ts-expect-error deliberate write to a read-only view
+      input.metadata!.family = 'military'
       input.dimensions.width = 99
 
       expect(definition.colliders[0].kind).toBe('wall')

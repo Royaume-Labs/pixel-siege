@@ -12,7 +12,7 @@ import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
  */
 
 /** Event kinds, in the legacy `EVENT_KINDS` order (uniform pick). */
-export const EVENT_KINDS = deepFreeze([
+export const EVENT_KINDS: readonly EventKind[] = deepFreeze<EventKind[]>([
   'meteor',
   'shower',
   'supply',
@@ -20,18 +20,28 @@ export const EVENT_KINDS = deepFreeze([
   'quake',
 ])
 
-/**
- * @typedef {object} EventSchedulingDefinition
- * @property {number} defaultTimer `G.eventTimer` in the initial `G` literal.
- * @property {number} startTimer `G.eventTimer` assigned by `startGame`.
- * @property {number} intervalMin Minimum delay before the next event.
- * @property {number} intervalMax Maximum delay before the next event.
- * @property {number} minSpeedDivisor Difficulty speed is clamped to this floor before dividing the delay.
- * @property {number} minWave First wave where events can fire.
- * @property {number} earlyWaveLimit Waves below this value only allow meteor events.
- * @property {readonly string[]} earlyWaveBlocked Event kinds replaced by `earlyWaveFallback`.
- * @property {string} earlyWaveFallback Event kind used instead of the blocked ones.
- */
+export type EventKind = 'meteor' | 'shower' | 'supply' | 'storm' | 'quake'
+
+export interface EventSchedulingDefinition {
+  /** `G.eventTimer` in the initial `G` literal. */
+  defaultTimer: number
+  /** `G.eventTimer` assigned by `startGame`. */
+  startTimer: number
+  /** Minimum delay before the next event. */
+  intervalMin: number
+  /** Maximum delay before the next event. */
+  intervalMax: number
+  /** Difficulty speed is clamped to this floor before dividing the delay. */
+  minSpeedDivisor: number
+  /** First wave where events can fire. */
+  minWave: number
+  /** Waves below this value only allow meteor events. */
+  earlyWaveLimit: number
+  /** Event kinds replaced by `earlyWaveFallback`. */
+  earlyWaveBlocked: readonly EventKind[]
+  /** Event kind used instead of the blocked ones. */
+  earlyWaveFallback: EventKind
+}
 
 /** @type {EventSchedulingDefinition} */
 export const EVENT_SCHEDULING: EventSchedulingDefinition = deepFreeze({
@@ -46,16 +56,23 @@ export const EVENT_SCHEDULING: EventSchedulingDefinition = deepFreeze({
   earlyWaveFallback: 'meteor',
 })
 
-/**
- * @typedef {object} MeteorFallDefinition
- * @property {number} fallDuration Time between the end of the warning and impact, in seconds.
- * @property {number} startHeight Height at which the meteor appears.
- * @property {number} impactHeight Height passed to `explode` on impact.
- * @property {{radius:number, enemyDamage:number, playerDamage:number, worldDamage:number}} explosion
- */
+export interface MeteorFallDefinition {
+  /** Time between the end of the warning and impact, in seconds. */
+  fallDuration: number
+  /** Height at which the meteor appears. */
+  startHeight: number
+  /** Height passed to `explode` on impact. */
+  impactHeight: number
+  explosion: {
+    radius: number
+    enemyDamage: number
+    playerDamage: number
+    worldDamage: number
+  }
+}
 
 /** Shared by every meteor of a shower and by the single meteor event. */
-const METEOR_FALL = deepFreeze({
+const METEOR_FALL = deepFreeze<MeteorFallDefinition>({
   fallDuration: 0.72,
   startHeight: 70,
   impactHeight: 0.8,
@@ -67,31 +84,45 @@ const METEOR_FALL = deepFreeze({
   },
 })
 
-/**
- * @typedef {object} EventDefinition
- * @property {string} id Event kind.
- * @property {number} [count] Meteors or chests spawned.
- * @property {{min:number, max:number, sqrtDistribution?:boolean}} [spawnDistance] Distance from the player (meteor/shower/supply).
- * @property {number} [spawnMargin] Clamp margin from the arena edge (`HALF - spawnMargin`).
- * @property {number|{base:number, step:number}} [warn] Warning duration before impact (meteor/shower).
- * @property {number} [delay] Initial negative time offset before the warning starts.
- * @property {MeteorFallDefinition} [meteor] Fall and impact configuration.
- * @property {{fallDuration:number, lootMultiplier:number, placement:{attempts:number, jitter:number, radius:number}}} [chest] Supply chest configuration.
- * @property {number} [duration] Storm/quake duration, in seconds.
- * @property {number} [fogMultiplier] Fog density multiplier during a storm.
- * @property {number} [initialShake] Camera shake applied when the quake starts.
- * @property {{amplitude:number, waveAmplitude:number, waveFrequency:number}} [shake] Shake oscillation during a quake.
- * @property {{radius:number, destructibleDamage:number}} [colliderDamage] Destructible collider damage around the player on quake.
- */
+export interface EventDefinition {
+  /** Event kind. */
+  id: EventKind
+  /** Meteors or chests spawned. */
+  count?: number
+  /** Distance from the player (meteor/shower/supply). */
+  spawnDistance?: { min: number; max: number; sqrtDistribution?: boolean }
+  /** Clamp margin from the arena edge (`HALF - spawnMargin`). */
+  spawnMargin?: number
+  /** Warning duration before impact (meteor/shower). */
+  warn?: number | { base: number; step: number }
+  /** Initial negative time offset before the warning starts. */
+  delay?: number
+  /** Fall and impact configuration. */
+  meteor?: MeteorFallDefinition
+  /** Supply chest configuration. */
+  chest?: {
+    fallDuration: number
+    lootMultiplier: number
+    placement: { attempts: number; jitter: number; radius: number }
+  }
+  /** Storm/quake duration, in seconds. */
+  duration?: number
+  /** Fog density multiplier during a storm. */
+  fogMultiplier?: number
+  /** Camera shake applied when the quake starts. */
+  initialShake?: number
+  /** Shake oscillation during a quake. */
+  shake?: { amplitude: number; waveAmplitude: number; waveFrequency: number }
+  /** Destructible collider damage around the player on quake. */
+  colliderDamage?: { radius: number; destructibleDamage: number }
+}
 
 /**
  * World event definitions, keyed by kind. They describe what each event does
  * at the data level only; scheduling, RNG draw order and execution belong to
  * the future event system.
- *
- * @type {Readonly<Record<'meteor'|'shower'|'supply'|'storm'|'quake', EventDefinition>>}
  */
-export const EVENTS: Readonly<Record<'meteor' | 'shower' | 'supply' | 'storm' | 'quake', EventDefinition>> = deepFreeze({
+export const EVENTS: Readonly<Record<EventKind, EventDefinition>> = deepFreeze({
   meteor: {
     id: 'meteor',
     count: 1,

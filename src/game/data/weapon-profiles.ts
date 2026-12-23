@@ -1,64 +1,76 @@
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
+/** Choice of one SDK capability, plus its own configuration. */
+export interface CapabilityChoice {
+  type: string
+  [key: string]: unknown
+}
+
+export interface WeaponProfile {
+  trigger: CapabilityChoice
+  delivery: CapabilityChoice
+  modifiers?: CapabilityChoice[]
+  payload?: CapabilityChoice[]
+}
+
 /**
  * Behaviour profiles of the 12 legacy weapons, expressed as compositions of
  * SDK capabilities. Only the structural choice of capabilities lives here;
  * every numeric value is read from the legacy `WEAPONS` rows in
  * `data/weapons.js` when the arsenal definitions are built.
- *
- * @type {Readonly<Record<string, { trigger: { type: string }, delivery: { type: string, [key: string]: unknown }, modifiers?: object[], payload?: object[] }>>}
  */
-export const LEGACY_WEAPON_PROFILES: Readonly<Record<string, { trigger: { type: string }; delivery: { type: string;[key: string]: unknown }; modifiers?: object[]; payload?: object[] }>> = deepFreeze({
-  pistol: {
-    trigger: { type: 'tap' },
-    delivery: { type: 'hitscan' },
-  },
-  smg: {
-    trigger: { type: 'automatic' },
-    delivery: { type: 'hitscan' },
-  },
-  shotgun: {
-    trigger: { type: 'tap' },
-    delivery: { type: 'hitscan' },
-    modifiers: [{ type: 'pellet-falloff' }],
-  },
-  rifle: {
-    trigger: { type: 'automatic' },
-    delivery: { type: 'hitscan' },
-  },
-  sniper: {
-    trigger: { type: 'tap' },
-    delivery: { type: 'hitscan' },
-  },
-  railgun: {
-    trigger: { type: 'tap' },
-    delivery: { type: 'hitscan' },
-  },
-  minigun: {
-    trigger: { type: 'automatic' },
-    delivery: { type: 'hitscan' },
-  },
-  rocket: {
-    trigger: { type: 'tap' },
-    delivery: { type: 'projectile' },
-  },
-  flamer: {
-    trigger: { type: 'automatic' },
-    delivery: { type: 'flame-cone' },
-  },
-  tesla: {
-    trigger: { type: 'automatic' },
-    delivery: { type: 'chain-lightning' },
-  },
-  axe: {
-    trigger: { type: 'automatic' },
-    delivery: { type: 'melee' },
-  },
-  duals: {
-    trigger: { type: 'automatic' },
-    delivery: { type: 'hitscan' },
-  },
-})
+export const LEGACY_WEAPON_PROFILES: Readonly<Record<string, WeaponProfile>> =
+  deepFreeze({
+    pistol: {
+      trigger: { type: 'tap' },
+      delivery: { type: 'hitscan' },
+    },
+    smg: {
+      trigger: { type: 'automatic' },
+      delivery: { type: 'hitscan' },
+    },
+    shotgun: {
+      trigger: { type: 'tap' },
+      delivery: { type: 'hitscan' },
+      modifiers: [{ type: 'pellet-falloff' }],
+    },
+    rifle: {
+      trigger: { type: 'automatic' },
+      delivery: { type: 'hitscan' },
+    },
+    sniper: {
+      trigger: { type: 'tap' },
+      delivery: { type: 'hitscan' },
+    },
+    railgun: {
+      trigger: { type: 'tap' },
+      delivery: { type: 'hitscan' },
+    },
+    minigun: {
+      trigger: { type: 'automatic' },
+      delivery: { type: 'hitscan' },
+    },
+    rocket: {
+      trigger: { type: 'tap' },
+      delivery: { type: 'projectile' },
+    },
+    flamer: {
+      trigger: { type: 'automatic' },
+      delivery: { type: 'flame-cone' },
+    },
+    tesla: {
+      trigger: { type: 'automatic' },
+      delivery: { type: 'chain-lightning' },
+    },
+    axe: {
+      trigger: { type: 'automatic' },
+      delivery: { type: 'melee' },
+    },
+    duals: {
+      trigger: { type: 'automatic' },
+      delivery: { type: 'hitscan' },
+    },
+  })
 
 /**
  * Legacy combat tuning values that are not part of the weapon table: traced

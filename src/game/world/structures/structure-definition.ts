@@ -1,9 +1,23 @@
 import { deepFreeze } from '../../../shared/utils/deep-freeze.ts'
 import { hashSeed } from '../../core/rng.ts'
+import type { Collider, ColliderData } from '../collision/collider.ts'
+import type { OpeningSpecInput } from '../opening-spec.ts'
+import type { PropStepInput } from '../prop-placement.ts'
 import { readOpeningSpec } from '../opening-spec.ts'
-import { STRUCTURE_CATEGORIES } from '../world-constants.ts'
-import { readBuildingFields } from './building.ts'
-import { readPropFields } from './prop.ts'
+import {
+  STRUCTURE_CATEGORIES,
+  type StructureCategory,
+} from '../world-constants.ts'
+import {
+  readBuildingFields,
+  type BuildingFields,
+  type BuildingFieldsInput,
+} from './building.ts'
+import {
+  readPropFields,
+  type PropFields,
+  type PropFieldsInput,
+} from './prop.ts'
 import {
   assertNonEmptyString,
   assertNonNegativeNumber,
@@ -13,12 +27,82 @@ import {
   readDimensions,
   readFootprint,
   readRecord,
+  type Dimensions,
+  type Footprint,
 } from './structure-config.ts'
 
-const KNOWN_CATEGORIES = new Set(Object.values(STRUCTURE_CATEGORIES))
+const KNOWN_CATEGORIES = new Set<string>(Object.values(STRUCTURE_CATEGORIES))
+
+export interface Range {
+  min: number
+  max: number
+}
+
+/** `generation.placement`: validated by the generator and the prop placer. */
+export interface PlacementInput {
+  tiles?: { width?: Range; depth?: Range } | null
+  height?: Range
+  inset?: number
+  clearance?: number
+  margin?: number
+  minRadius?: number
+  chestSpots?: {
+    min?: number
+    max?: number
+    inset?: number
+    centerGap?: number
+  } | null
+  openings?: OpeningSpecInput | null
+  steps?: readonly PropStepInput[] | null
+}
+
+export interface GenerationInput {
+  weight?: number
+  themes?: readonly string[] | null
+  placement?: Readonly<PlacementInput> | null
+}
+
+export interface Generation {
+  weight: number
+  themes: readonly string[] | null
+  placement: Readonly<PlacementInput>
+}
+
+/** Raw definition data. */
+export interface StructureDefinitionInput
+  extends BuildingFieldsInput, PropFieldsInput {
+  id: string
+  name?: string
+  category: string
+  dimensions: Dimensions
+  footprint?: Footprint | null
+  assetId?: string | null
+  metadata?: Readonly<Record<string, unknown>> | null
+  colliders?: readonly Partial<ColliderData>[] | null
+  generation?: GenerationInput | null
+  version?: string
+}
+
+/**
+ * Frozen normalized definition. The building fields are set on buildings only,
+ * the prop fields on props only.
+ */
+export interface StructureDefinition
+  extends Partial<BuildingFields>, Partial<PropFields> {
+  id: string
+  name: string
+  category: StructureCategory
+  dimensions: Readonly<Dimensions>
+  footprint: Readonly<Footprint>
+  assetId: string | null
+  metadata: Readonly<Record<string, unknown>>
+  colliders: readonly Collider[]
+  generation: Readonly<Generation>
+  version: string
+}
 
 /** Placement constraints applied when the definition is picked by a generator. */
-const DEFAULT_PLACEMENT = Object.freeze({})
+const DEFAULT_PLACEMENT: Readonly<PlacementInput> = Object.freeze({})
 
 /**
  * Prefix of the derived definition version. Bump it only when the
@@ -65,15 +149,16 @@ export const PROP_DEFINITION_FIELDS = Object.freeze([
  * arrays kept in order, `undefined` entries dropped like `JSON.stringify`.
  * Two definitions with the same data always serialize to the same string.
  */
-function canonicalize(value: any[] | null) {
+function canonicalize(value: unknown): string {
   if (value === null || typeof value !== 'object') return JSON.stringify(value)
   if (Array.isArray(value)) {
     return `[${value.map((entry) => (entry === undefined ? 'null' : canonicalize(entry))).join(',')}]`
   }
-  const keys = Object.keys(value)
-    .filter((key) => value[key] !== undefined)
+  const record = value as Record<string, unknown>
+  const keys = Object.keys(record)
+    .filter((key) => record[key] !== undefined)
     .sort()
-  return `{${keys.map((key) => `${JSON.stringify(key)}:${canonicalize(value[key])}`).join(',')}}`
+  return `{${keys.map((key) => `${JSON.stringify(key)}:${canonicalize(record[key])}`).join(',')}}`
 }
 
 /**
@@ -83,10 +168,12 @@ function canonicalize(value: any[] | null) {
  * version of the definitions it was generated with can refuse to load against
  * a registry whose definitions drifted.
  *
- * @param {object} definition Normalized definition data (without `version`).
- * @returns {string} `v1-<hex>` version string.
+ * @param definition Normalized definition data (without `version`).
+ * @returns `v1-<hex>` version string.
  */
-export function computeDefinitionVersion(definition: object): string {
+export function computeDefinitionVersion(
+  definition: object & { version?: unknown },
+): string {
   const { version: _ignored, ...rest } = definition
   return `${DEFINITION_VERSION_PREFIX}${hashSeed(canonicalize(rest)).toString(16).padStart(8, '0')}`
 }
@@ -94,12 +181,14 @@ export function computeDefinitionVersion(definition: object): string {
 /**
  * Verify that a definition still matches the version a save recorded.
  *
- * @param {object} definition Frozen definition from a registry.
- * @param {string} expectedVersion Version stored by the save.
- * @returns {object} The definition when the versions match.
- * @throws {Error} When the definition drifted since the save was written.
+ * @param definition Frozen definition from a registry.
+ * @param expectedVersion Version stored by the save.
+ * @returns The definition when the versions match.
+ * @throws Error When the definition drifted since the save was written.
  */
-export function verifyDefinitionVersion(definition: object, expectedVersion: string): object {
+export function verifyDefinitionVersion<
+  T extends { id?: unknown; version?: unknown },
+>(definition: T, expectedVersion: string): T {
   assertPlainObject(definition, 'Structure definition')
   const id = assertNonEmptyString(definition.id, 'Structure definition id')
   const expected = assertNonEmptyString(
@@ -122,7 +211,10 @@ export function verifyDefinitionVersion(definition: object, expectedVersion: str
  * themes allowed to pick it (null means every theme) and read-only placement
  * constraints the future generator will honour.
  */
-function readGeneration(value: unknown, label: string) {
+function readGeneration(
+  value: GenerationInput | null | undefined,
+  label: string,
+): Readonly<Generation> {
   if (value === undefined || value === null) {
     return deepFreeze({ weight: 1, themes: null, placement: DEFAULT_PLACEMENT })
   }
@@ -133,13 +225,13 @@ function readGeneration(value: unknown, label: string) {
       ? 1
       : assertNonNegativeNumber(value.weight, `${label} weight`)
 
-  let themes = null
+  let themes: string[] | null = null
   if (value.themes !== undefined && value.themes !== null) {
     if (!Array.isArray(value.themes)) {
       throw new TypeError(`${label} themes must be an array of theme ids`)
     }
-    const seen = new Set()
-    themes = value.themes.map((theme: unknown, index: any) => {
+    const seen = new Set<string>()
+    themes = value.themes.map((theme: unknown, index: number) => {
       const id = assertNonEmptyString(theme, `${label} themes[${index}]`)
       if (seen.has(id)) {
         throw new Error(`${label} themes must not contain duplicates`)
@@ -175,10 +267,12 @@ function readGeneration(value: unknown, label: string) {
  * so a definition accepts exactly what the matching class accepts and the
  * error messages stay consistent.
  *
- * @param {object} input Raw definition data.
- * @returns {object} Frozen definition.
+ * @param input Raw definition data.
+ * @returns Frozen definition.
  */
-export function createStructureDefinition(input: object): object {
+export function createStructureDefinition(
+  input: StructureDefinitionInput,
+): Readonly<StructureDefinition> {
   assertPlainObject(input, 'Structure definition')
   const id = assertNonEmptyString(input.id, 'Structure definition id')
   const label = `Structure definition "${id}"`
@@ -226,7 +320,8 @@ export function createStructureDefinition(input: object): object {
   const normalized = {
     id,
     name,
-    category,
+    // Checked against the known categories above.
+    category: category as StructureCategory,
     dimensions,
     footprint,
     assetId: readAssetId(input.assetId, `${label} assetId`),

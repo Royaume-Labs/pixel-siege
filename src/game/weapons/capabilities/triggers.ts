@@ -10,16 +10,23 @@
  * cooldown exactly like the legacy `tryFire()`.
  */
 
+import type { CapabilityConfig, TriggerInput, TriggerState } from '../types.ts'
+
+export interface BurstConfig extends CapabilityConfig {
+  count?: number
+  interval?: number
+}
+
 /** Legacy `auto: false`: one shot per mouse press. */
 export const tapTrigger = Object.freeze({
-  fire(_state: {}, input: { pressed: any; held?: boolean; dt?: number }) {
+  fire(_state: TriggerState, input: TriggerInput) {
     return input.pressed ? 1 : 0
   },
 })
 
 /** Legacy `auto: true` (and legacy melee): one shot while the trigger is held. */
 export const automaticTrigger = Object.freeze({
-  fire(_state: {}, input: { pressed?: boolean; held: any; dt?: number }) {
+  fire(_state: TriggerState, input: TriggerInput) {
     return input.held ? 1 : 0
   },
 })
@@ -29,22 +36,22 @@ export const automaticTrigger = Object.freeze({
  * `config.interval` seconds. Demonstrates a stateful trigger capability.
  */
 export const burstTrigger = Object.freeze({
-  fire(state: { remaining?: any; timer?: any }, input: { pressed: any; held?: boolean; dt: any }, config = {}) {
+  fire(state: TriggerState, input: TriggerInput, config: BurstConfig = {}) {
     const count = config.count ?? 3
     const interval = config.interval ?? 0.08
     if (state.remaining === undefined) {
       state.remaining = 0
       state.timer = 0
     }
-    if (input.pressed && state.remaining <= 0) {
+    if (input.pressed && state.remaining! <= 0) {
       state.remaining = count
       state.timer = 0
     }
-    if (state.remaining <= 0) return 0
+    if (state.remaining! <= 0) return 0
 
-    state.timer -= input.dt ?? 0
-    if (state.timer > 0) return 0
-    state.remaining -= 1
+    state.timer! -= input.dt ?? 0
+    if (state.timer! > 0) return 0
+    state.remaining! -= 1
     state.timer = interval
     return 1
   },

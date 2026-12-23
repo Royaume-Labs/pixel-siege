@@ -30,7 +30,7 @@ describe('Weaponry', () => {
     const first = weaponry.giveWeapon(registry, 'pistol')
     expect(first.added).toBe(true)
     expect(first.equipped).toBe(false)
-    expect(weaponry.current.id).toBe('pistol')
+    expect(weaponry.current!.id).toBe('pistol')
 
     // SMG has a higher tier than the pistol: auto-equipped silently.
     const second = weaponry.giveWeapon(registry, 'smg')
@@ -54,9 +54,9 @@ describe('Weaponry', () => {
 
     const outcome = weaponry.giveWeapon(registry, 'shotgun')
 
-    expect(outcome.dropped.id).toBe('pistol')
+    expect(outcome.dropped!.id).toBe('pistol')
     expect(outcome.equipped).toBe(true)
-    expect(weaponry.weapons.map((weapon: { id: any }) => weapon?.id)).toEqual([
+    expect(weaponry.weapons.map((weapon) => weapon?.id)).toEqual([
       'shotgun',
       'smg',
       undefined,
@@ -73,9 +73,9 @@ describe('Weaponry', () => {
 
     const outcome = weaponry.giveWeapon(registry, 'shotgun')
 
-    expect(outcome.dropped.id).toBe('smg')
-    expect(weaponry.weapons[1].id).toBe('shotgun')
-    expect(weaponry.current.id).toBe('axe')
+    expect(outcome.dropped!.id).toBe('smg')
+    expect(weaponry.weapons[1]!.id).toBe('shotgun')
+    expect(weaponry.current!.id).toBe('axe')
   })
 
   it('keeps one melee weapon, outside the two gun slots', () => {
@@ -109,7 +109,7 @@ describe('Weaponry', () => {
     const { registry, weaponry } = setup()
     weaponry.giveWeapon(registry, 'pistol', { rarityIdx: 0 })
     const pistol = weaponry.current
-    pistol.ammo = 10
+    pistol!.ammo = 10
 
     const upgrade = weaponry.giveWeapon(registry, 'pistol', { rarityIdx: 2 })
     expect(upgrade).toMatchObject({
@@ -118,14 +118,14 @@ describe('Weaponry', () => {
       ammoAdded: 0,
       equipped: false,
     })
-    expect(pistol.rarity.id).toBe('rare')
-    expect(pistol.ammo).toBe(10)
+    expect(pistol!.rarity.id).toBe('rare')
+    expect(pistol!.ammo).toBe(10)
 
     const duplicate = weaponry.giveWeapon(registry, 'pistol', { rarityIdx: 2 })
     expect(duplicate.added).toBe(false)
     expect(duplicate.upgraded).toBe(false)
     expect(duplicate.ammoAdded).toBe(34)
-    expect(pistol.ammo).toBe(44)
+    expect(pistol!.ammo).toBe(44)
     expect(weaponry.length).toBe(1)
   })
 
@@ -148,7 +148,7 @@ describe('Weaponry', () => {
 
     expect(weaponry.length).toBe(2)
     expect(weaponry.curW).toBe(0)
-    expect(weaponry.current.id).toBe('pistol')
+    expect(weaponry.current!.id).toBe('pistol')
   })
 
   it('selects a weapon slot and arms the swap timers', () => {
@@ -195,7 +195,7 @@ describe('Weaponry', () => {
       instant: false,
     })
 
-    pistol.mag = 4
+    pistol!.mag = 4
     const started = weaponry.beginReload(['fastreload'])
     expect(started).toEqual({ started: true, empty: false, instant: false })
     expect(weaponry.reloadT).toBeCloseTo(0.95 * 0.65)
@@ -205,7 +205,7 @@ describe('Weaponry', () => {
     expect(weaponry.beginReload([]).started).toBe(false)
 
     weaponry.reloadT = 0
-    pistol.ammo = 0
+    pistol!.ammo = 0
     expect(weaponry.beginReload([])).toEqual({
       started: false,
       empty: true,
@@ -246,24 +246,24 @@ describe('Weaponry', () => {
     weaponry.pushStartingWeapon(registry.createInstance('pistol'))
     const pistol = weaponry.current
 
-    pistol.mag = 4
+    pistol!.mag = 4
     expect(weaponry.finishReload()).toBe(true)
-    expect(pistol.mag).toBe(12)
-    expect(pistol.ammo).toBe(88)
+    expect(pistol!.mag).toBe(12)
+    expect(pistol!.ammo).toBe(88)
 
     // Partial refill when the reserve is smaller than the magazine need.
-    pistol.mag = 10
-    pistol.ammo = 1
+    pistol!.mag = 10
+    pistol!.ammo = 1
     weaponry.finishReload()
-    expect(pistol.mag).toBe(11)
-    expect(pistol.ammo).toBe(0)
+    expect(pistol!.mag).toBe(11)
+    expect(pistol!.ammo).toBe(0)
   })
 
   it('completes a reload when its timer elapses during tick', () => {
     const { registry, weaponry } = setup()
     weaponry.pushStartingWeapon(registry.createInstance('pistol'))
     const pistol = weaponry.current
-    pistol.mag = 0
+    pistol!.mag = 0
 
     weaponry.beginReload([])
     expect(weaponry.tick(0.5)).toEqual({ reloadFinished: false })
@@ -271,8 +271,8 @@ describe('Weaponry', () => {
 
     expect(weaponry.tick(0.5)).toEqual({ reloadFinished: true })
     expect(weaponry.reloadT).toBe(0)
-    expect(pistol.mag).toBe(12)
-    expect(pistol.ammo).toBe(84)
+    expect(pistol!.mag).toBe(12)
+    expect(pistol!.ammo).toBe(84)
 
     expect(weaponry.tick(0.1)).toEqual({ reloadFinished: false })
   })
@@ -301,7 +301,7 @@ describe('Weaponry', () => {
 
     weaponry.consumeShot(0.26)
 
-    expect(weaponry.current.mag).toBe(11)
+    expect(weaponry.current!.mag).toBe(11)
     expect(weaponry.fireCd).toBe(0.26)
 
     const empty = new Weaponry()

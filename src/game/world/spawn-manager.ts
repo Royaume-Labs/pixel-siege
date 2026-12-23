@@ -1,6 +1,8 @@
 import { SeededRandom, hashSeed } from '../core/rng.ts'
 import { isInsideWorldBounds } from './collision/collision-queries.ts'
 import { DEFAULT_SPAWN } from './world-constants.ts'
+import type { QueryCollider } from './collision/collision-queries.ts'
+import type { ChestSpot, KeyLocation, Point } from './scenario/types.ts'
 
 /**
  * Spawn responsibility of the world: where the player starts, where enemies
@@ -9,6 +11,18 @@ import { DEFAULT_SPAWN } from './world-constants.ts'
  * entity, and all of its queries are pure reads over the world's collider
  * collection.
  */
+
+/** A float source: a callable or a stream exposing `next()`. */
+export type SpawnRng = (() => number) | { next: () => number }
+
+export interface SpawnSource {
+  colliders?: readonly QueryCollider[]
+  spawn?: Point
+  enemySpawnCandidates?: readonly Point[]
+  chestSpots?: readonly (Point & { inside?: boolean })[]
+  keyLocations?: readonly KeyLocation[]
+  halfExtent?: number
+}
 
 /** Number of attempts of the legacy `randomFreeSpot` loop. */
 export const SPAWN_ATTEMPTS = 200
@@ -47,7 +61,7 @@ const ENEMY_SPAWN_STREAM_TAG = ':enemy-spawn'
 /** Legacy `TAU`. */
 const TAU = Math.PI * 2
 
-function resolveDraw(rng: { next: () => number } | (() => number) | null) {
+function resolveDraw(rng: SpawnRng) {
   if (typeof rng === 'function') return rng
   if (
     rng !== null &&
@@ -59,7 +73,7 @@ function resolveDraw(rng: { next: () => number } | (() => number) | null) {
   throw new TypeError('Spawn RNG must be a callable or expose next()')
 }
 
-function assertOrigin(origin: { x: any; z: any } | null) {
+function assertOrigin(origin: Point) {
   if (
     origin === null ||
     typeof origin !== 'object' ||
@@ -75,18 +89,15 @@ function assertOrigin(origin: { x: any; z: any } | null) {
  * bounds (`HALF - 3`) and outside every alive, solid collider whose top is at
  * least `0.5`, expanded by `r + 0.6`.
  *
- * @param {readonly object[]} colliders Collider collection, in emission order.
- * @param {number} x
- * @param {number} z
- * @param {number} [radius] Circle radius (legacy callers use `0.7` / `0.9` / `1.0`).
- * @returns {boolean}
+ * @param colliders Collider collection, in emission order.
+ * @param radius Circle radius (legacy callers use `0.7` / `0.9` / `1.0`).
  */
 export function isFreeSpot(
-  colliders: readonly object[],
+  colliders: readonly QueryCollider[],
   x: number,
   z: number,
   radius: number = SPOT_RADIUS,
-  halfExtent = undefined,
+  halfExtent: number | undefined = undefined,
 ): boolean {
   if (!isInsideWorldBounds(x, z, FREE_SPOT_BOUND_MARGIN, halfExtent)) {
     return false
@@ -117,20 +128,16 @@ export function isFreeSpot(
  * can use its own `SeededRandom` stream without disturbing the generation
  * stream.
  *
- * @param {(() => number)|{ next: () => number }} rng
- * @param {{ x: number, z: number }} origin Point distances are measured from.
- * @param {number} minDistance
- * @param {number} maxDistance
- * @param {(x: number, z: number) => boolean} isFree Validity check of a spot.
- * @returns {{ x: number, z: number }|null}
+ * @param origin Point distances are measured from.
+ * @param isFree Validity check of a spot.
  */
 export function randomFreeSpot(
-  rng: (() => number) | { next: () => number },
-  origin: { x: number; z: number },
+  rng: SpawnRng,
+  origin: Point,
   minDistance: number,
   maxDistance: number,
   isFree: (x: number, z: number) => boolean = (x, z) => isFreeSpot([], x, z),
-): { x: number; z: number } | null {
+): Point | null {
   const draw = resolveDraw(rng)
   assertOrigin(origin)
   if (typeof isFree !== 'function') {
@@ -159,14 +166,10 @@ export function randomFreeSpot(
  * candidate passes the legacy `isFreeSpot(x, z, 0.7)` rules against the
  * generated colliders.
  *
- * @param {object} input
- * @param {string} input.seedStr Normalized world seed.
- * @param {readonly object[]} input.colliders Generated collider collection.
- * @param {number} [input.count] Candidate target count.
- * @param {{ x: number, z: number }} [input.origin] Ring centre (the player spawn).
- * @param {number} [input.minDistance]
- * @param {number} [input.maxDistance]
- * @returns {{ x: number, z: number }[]}
+ * @param input.seedStr Normalized world seed.
+ * @param input.colliders Generated collider collection.
+ * @param input.count Candidate target count.
+ * @param input.origin Ring centre (the player spawn).
  */
 export function createEnemySpawnCandidates({
   seedStr,
@@ -175,12 +178,20 @@ export function createEnemySpawnCandidates({
   origin = DEFAULT_SPAWN,
   minDistance = ENEMY_SPAWN_MIN_DISTANCE,
   maxDistance = ENEMY_SPAWN_MAX_DISTANCE,
-}: { seedStr: string; colliders: readonly object[]; count?: number; origin?: { x: number; z: number }; minDistance?: number; maxDistance?: number }): { x: number; z: number }[] {
+}: {
+  seedStr: string
+  colliders: readonly QueryCollider[]
+  count?: number
+  origin?: Point
+  minDistance?: number
+  maxDistance?: number
+}): Point[] {
   const stream = new SeededRandom(
     hashSeed(`${seedStr}${ENEMY_SPAWN_STREAM_TAG}`),
   )
-  const isFree = (x: number, z: number) => isFreeSpot(colliders, x, z, SPOT_RADIUS)
-  const candidates = []
+  const isFree = (x: number, z: number) =>
+    isFreeSpot(colliders, x, z, SPOT_RADIUS)
+  const candidates: Point[] = []
   for (let index = 0; index < count; index++) {
     const spot = randomFreeSpot(
       stream,
@@ -195,23 +206,25 @@ export function createEnemySpawnCandidates({
   return candidates
 }
 
-function freezePoints(points: any[] | readonly { x: number; z: number }[]) {
+function freezePoints(points: readonly Point[]) {
   return Object.freeze(
-    points.map((point: { x: any; z: any }) => Object.freeze({ x: point.x, z: point.z })),
+    points.map((point) => Object.freeze({ x: point.x, z: point.z })),
   )
 }
 
-function freezeChestSpots(spots: any[] | readonly { x: number; z: number; inside?: boolean }[]) {
+function freezeChestSpots(
+  spots: readonly (Point & { inside?: boolean })[],
+): readonly Readonly<ChestSpot>[] {
   return Object.freeze(
-    spots.map((spot: { x: any; z: any; inside: boolean }) =>
+    spots.map((spot) =>
       Object.freeze({ x: spot.x, z: spot.z, inside: spot.inside === true }),
     ),
   )
 }
 
-function freezeKeyLocations(locations: any[] | readonly { id: string; x: number; z: number }[]) {
+function freezeKeyLocations(locations: readonly KeyLocation[]) {
   return Object.freeze(
-    locations.map((location: { id: any; x: any; z: any }) =>
+    locations.map((location) =>
       Object.freeze({ id: location.id, x: location.x, z: location.z }),
     ),
   )
@@ -225,21 +238,16 @@ function freezeKeyLocations(locations: any[] | readonly { id: string; x: number;
  * seen immediately.
  */
 export class SpawnManager {
-  #colliders
-  #spawn
-  #enemySpawnCandidates
-  #chestSpots
-  #keyLocations
-  #halfExtent
+  #colliders: readonly QueryCollider[]
+  #spawn: Readonly<Point>
+  #enemySpawnCandidates: readonly Readonly<Point>[]
+  #chestSpots: readonly Readonly<ChestSpot>[]
+  #keyLocations: readonly Readonly<KeyLocation>[]
+  #halfExtent: number | undefined
 
   /**
-   * @param {object} [source]
-   * @param {readonly object[]} [source.colliders] Collider collection read by
+   * @param source.colliders Collider collection read by
    *   `isFreeSpot` and `randomFreeSpot`.
-   * @param {{ x: number, z: number }} [source.spawn]
-   * @param {readonly { x: number, z: number }[]} [source.enemySpawnCandidates]
-   * @param {readonly { x: number, z: number, inside?: boolean }[]} [source.chestSpots]
-   * @param {readonly { id: string, x: number, z: number }[]} [source.keyLocations]
    */
   constructor({
     colliders = [],
@@ -248,7 +256,7 @@ export class SpawnManager {
     chestSpots = [],
     keyLocations = [],
     halfExtent = undefined,
-  }: { colliders?: readonly object[]; spawn?: { x: number; z: number }; enemySpawnCandidates?: readonly { x: number; z: number }[]; chestSpots?: readonly { x: number; z: number; inside?: boolean }[]; keyLocations?: readonly { id: string; x: number; z: number }[] } = {}) {
+  }: SpawnSource = {}) {
     this.#halfExtent = halfExtent
     this.#colliders = colliders
     this.#spawn = Object.freeze({ x: spawn.x, z: spawn.z })
@@ -279,11 +287,6 @@ export class SpawnManager {
 
   /**
    * Valid-placement check equivalent to the legacy `isFreeSpot(x, z, r)`.
-   *
-   * @param {number} x
-   * @param {number} z
-   * @param {number} [radius]
-   * @returns {boolean}
    */
   isFreeSpot(x: number, z: number, radius: number = SPOT_RADIUS): boolean {
     return isFreeSpot(this.#colliders, x, z, radius, this.#halfExtent)
@@ -293,19 +296,13 @@ export class SpawnManager {
    * RNG-driven candidate lookup equivalent to the legacy
    * `randomFreeSpot(rng, origin, minD, maxD)`, evaluated against this
    * manager's colliders with the legacy acceptance radius `0.7`.
-   *
-   * @param {(() => number)|{ next: () => number }} rng
-   * @param {{ x: number, z: number }} [origin]
-   * @param {number} [minDistance]
-   * @param {number} [maxDistance]
-   * @returns {{ x: number, z: number }|null}
    */
   randomFreeSpot(
-    rng: (() => number) | { next: () => number },
-    origin: { x: number; z: number } = this.#spawn,
+    rng: SpawnRng,
+    origin: Point = this.#spawn,
     minDistance: number = ENEMY_SPAWN_MIN_DISTANCE,
     maxDistance: number = ENEMY_SPAWN_MAX_DISTANCE,
-  ): { x: number; z: number } | null {
+  ): Point | null {
     return randomFreeSpot(rng, origin, minDistance, maxDistance, (x, z) =>
       this.isFreeSpot(x, z, SPOT_RADIUS),
     )
@@ -315,13 +312,12 @@ export class SpawnManager {
    * World boundary constraint: true when `(x, z)` lies inside the playable
    * square shrunk by `margin`. Defaults to the legacy `HALF - 3` free-spot
    * rule; pass `GENERATION_BOUND_MARGIN` for the legacy `HALF - 4` guard.
-   *
-   * @param {number} x
-   * @param {number} z
-   * @param {number} [margin]
-   * @returns {boolean}
    */
-  isInsideBounds(x: number, z: number, margin: number = FREE_SPOT_BOUND_MARGIN): boolean {
+  isInsideBounds(
+    x: number,
+    z: number,
+    margin: number = FREE_SPOT_BOUND_MARGIN,
+  ): boolean {
     return isInsideWorldBounds(x, z, margin, this.#halfExtent)
   }
 }

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import type { ColliderConfig } from './collision/collider.ts'
+import type { WorldGeneration } from './world.ts'
 import { THEMES } from '../data/themes.ts'
 import { Collider } from './collision/collider.ts'
 import { createLegacyStructureRegistry } from './structures/legacy-buildings.ts'
@@ -15,11 +17,14 @@ function createBox({
   minz = 1,
   maxz = 3,
   ...rest
-} = {}) {
+}: Partial<ColliderConfig> = {}) {
   return new Collider({ minx, maxx, miny, maxy, minz, maxz, ...rest })
 }
 
-function createGeneration(box: Collider, overrides = {}) {
+function createGeneration(
+  box: Collider,
+  overrides: Partial<WorldGeneration> = {},
+) {
   const structure = {
     id: 'box-1',
     definitionId: 'house',
@@ -36,7 +41,8 @@ function createGeneration(box: Collider, overrides = {}) {
     spawn: { x: 0, z: 0 },
     occupancy: new Int8Array(64 * 64),
     ...overrides,
-  }
+    // The fake structure only carries what the World reads.
+  } as WorldGeneration
 }
 
 function createWorldWithBox(box = createBox()) {
@@ -144,7 +150,9 @@ describe('World collision queries', () => {
       expect(
         world.rayEnemies([enemy, other], 0, 1, 0, 0, 0, 1, 20, [enemy]),
       ).toEqual({ t: 7, e: other })
-      expect(world.structures.every((entry) => entry !== enemy)).toBe(true)
+      expect(world.structures.every((entry: object) => entry !== enemy)).toBe(
+        true,
+      )
     })
   })
 
@@ -158,6 +166,7 @@ describe('World collision queries', () => {
         definitionId: 'house',
         category: STRUCTURE_CATEGORIES.BUILDING,
         colliders: [collider],
+        metadata: {},
         dispose() {},
       }))
       const world = new World({
@@ -289,8 +298,8 @@ describe('World collision queries', () => {
         200,
       )
       expect(hit).not.toBeNull()
-      expect(hit.ground).toBe(false)
-      expect(hit.col).toBeInstanceOf(Collider)
+      expect(hit!.ground).toBe(false)
+      expect(hit!.col).toBeInstanceOf(Collider)
       expect(
         world.rayWorld(world.spawn.x, 5, world.spawn.z, 0, -1, 0, 200),
       ).toEqual({ t: 5, col: null, ground: true })
@@ -299,7 +308,8 @@ describe('World collision queries', () => {
     it('is deterministic for a given seed', () => {
       const first = createRealWorld('ROYAUME')
       const second = createRealWorld('ROYAUME')
-      const cast = (world: World) => world.rayWorld(0, 1.5, 0, 0.3, -0.05, 1, 200)?.t
+      const cast = (world: World) =>
+        world.rayWorld(0, 1.5, 0, 0.3, -0.05, 1, 200)?.t
       expect(cast(first)).toBe(cast(second))
     })
   })

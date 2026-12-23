@@ -3,21 +3,39 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import { THEMES } from '../data/themes.ts'
+import { Collider } from './collision/collider.ts'
 import { Building } from './structures/building.ts'
 import { Prop } from './structures/prop.ts'
-import { MAP_SIZE, STRUCTURE_CATEGORIES } from './world-constants.ts'
-import { World } from './world.ts'
+import {
+  MAP_SIZE,
+  STRUCTURE_CATEGORIES,
+  type StructureCategory,
+} from './world-constants.ts'
+import {
+  World,
+  type GenerateOptions,
+  type StructureInstance,
+  type WorldGeneration,
+} from './world.ts'
+
+/** Stand-in structure that counts its disposals. */
+interface FakeStructure extends StructureInstance {
+  disposeCalls: number
+}
 
 let colliderSequence = 0
 
 function createCollider(label: string) {
   colliderSequence += 1
-  return {
-    id: `collider-${colliderSequence}`,
-    label,
-    alive: true,
-    solid: true,
-  }
+  const collider = new Collider({
+    minx: 0,
+    maxx: 0,
+    miny: 0,
+    maxy: 0,
+    minz: 0,
+    maxz: 0,
+  })
+  return Object.assign(collider, { id: `collider-${colliderSequence}`, label })
 }
 
 function createStructure({
@@ -25,7 +43,12 @@ function createStructure({
   definitionId = 'house',
   category = STRUCTURE_CATEGORIES.BUILDING,
   colliderCount = 1,
-}) {
+}: {
+  id: string
+  definitionId?: string
+  category?: StructureCategory
+  colliderCount?: number
+}): FakeStructure {
   const colliders = Array.from({ length: colliderCount }, () =>
     createCollider(id),
   )
@@ -34,14 +57,17 @@ function createStructure({
     definitionId,
     category,
     colliders,
+    metadata: {},
     disposeCalls: 0,
-    dispose() {
+    dispose(this: FakeStructure) {
       this.disposeCalls += 1
     },
   }
 }
 
-function createGeneration(overrides = {}) {
+function createGeneration(
+  overrides: Partial<WorldGeneration> = {},
+): WorldGeneration {
   const house = createStructure({
     id: 'building-1',
     definitionId: 'house',
@@ -89,11 +115,13 @@ function createGeneration(overrides = {}) {
   }
 }
 
-function createGenerator(produce = () => createGeneration()) {
-  const calls: { seedInput: any; options: any }[] = []
+function createGenerator(
+  produce: () => WorldGeneration = () => createGeneration(),
+) {
+  const calls: { seedInput: unknown; options?: GenerateOptions }[] = []
   return {
     calls,
-    generate(seedInput: any, options: any) {
+    generate(seedInput: unknown, options?: GenerateOptions) {
       calls.push({ seedInput, options })
       return produce()
     },
@@ -135,7 +163,9 @@ describe('World', () => {
     })
 
     it('rejects a generator without a generate() method', () => {
+      // @ts-expect-error deliberately invalid generator
       expect(() => new World({ generator: {} })).toThrow(TypeError)
+      // @ts-expect-error deliberately invalid generator
       expect(() => new World({ generator: 'generator' })).toThrow(TypeError)
     })
 
@@ -152,6 +182,7 @@ describe('World', () => {
       const generator = createGenerator()
       const world = new World({ generator })
 
+      // @ts-expect-error an unknown option, to check it is forwarded untouched
       const returned = world.regenerate('royaume', { density: 2 })
 
       expect(returned).toBe(world)
@@ -215,8 +246,8 @@ describe('World', () => {
       ])
       expect(world.getEnvironment('lamps')).toEqual([])
       expect(world.occupancy).toBeInstanceOf(Int8Array)
-      expect(world.occupancy.length).toBe(MAP_SIZE * MAP_SIZE)
-      expect(world.occupancy[MAP_SIZE * 10 + 10]).toBe(1)
+      expect(world.occupancy!.length).toBe(MAP_SIZE * MAP_SIZE)
+      expect(world.occupancy![MAP_SIZE * 10 + 10]).toBe(1)
       expect(world.colliderCount).toBe(5)
     })
 
@@ -258,57 +289,65 @@ describe('World', () => {
       expect(Object.isFrozen(world.getStructuresByDefinition('house'))).toBe(
         true,
       )
+      // @ts-expect-error deliberately writing to a read-only view
       expect(() => world.structures.push({})).toThrow(TypeError)
       expect(() => {
+        // @ts-expect-error deliberately writing to a frozen point
         world.spawn.x = 12
       }).toThrow(TypeError)
       expect(() => {
+        // @ts-expect-error deliberately writing to a frozen point
         world.chestSpots[0].x = 12
       }).toThrow(TypeError)
     })
   })
 
   describe('generation validation', () => {
-    const invalidGenerations = [
+    // Every entry breaks the generation contract on purpose.
+    const invalidGenerations: [
+      string,
+      (generation: WorldGeneration) => unknown,
+      RegExp,
+    ][] = [
       ['a non-object output', () => null, /must return an object/],
       [
         'an empty seed string',
-        (generation: any) => ({ ...generation, seedStr: '' }),
+        (generation) => ({ ...generation, seedStr: '' }),
         /seedStr/,
       ],
       [
         'a non-integer seed',
-        (generation: any) => ({ ...generation, seed: 1.5 }),
+        (generation) => ({ ...generation, seed: 1.5 }),
         /seed/,
       ],
       [
         'a negative seed',
-        (generation: any) => ({ ...generation, seed: -1 }),
+        (generation) => ({ ...generation, seed: -1 }),
         /seed/,
       ],
       [
         'a seed outside the 32-bit range',
-        (generation: any) => ({ ...generation, seed: 0x100000000 }),
+        (generation) => ({ ...generation, seed: 0x100000000 }),
         /seed/,
       ],
       [
         'a theme without id',
-        (generation: any) => ({ ...generation, theme: {} }),
+        (generation) => ({ ...generation, theme: {} }),
         /theme/,
       ],
       [
         'missing structures',
-        (generation: any) => ({ ...generation, structures: null }),
+        (generation) => ({ ...generation, structures: null }),
         /structures/,
       ],
       [
         'missing colliders',
-        (generation: any) => ({ ...generation, colliders: undefined }),
+        (generation) => ({ ...generation, colliders: undefined }),
         /colliders/,
       ],
       [
         'a duplicate collider',
-        (generation: { colliders: any[] }) => ({
+        (generation) => ({
           ...generation,
           colliders: [...generation.colliders, generation.colliders[0]],
         }),
@@ -316,7 +355,7 @@ describe('World', () => {
       ],
       [
         'a non-object collider',
-        (generation: { colliders: any }) => ({
+        (generation) => ({
           ...generation,
           colliders: [...generation.colliders, 'wall'],
         }),
@@ -324,73 +363,80 @@ describe('World', () => {
       ],
       [
         'a structure without id',
-        (generation: { structures: { id: string }[] }) => {
-          generation.structures[0].id = ''
+        (generation) => {
+          Object.assign(generation.structures[0], { id: '' })
           return generation
         },
         /Structure id/,
       ],
       [
         'a structure without definitionId',
-        (generation: { structures: { definitionId: string }[] }) => {
-          generation.structures[0].definitionId = ''
+        (generation) => {
+          Object.assign(generation.structures[0], { definitionId: '' })
           return generation
         },
         /definitionId/,
       ],
       [
         'a structure with an unknown category',
-        (generation: { structures: { category: string }[] }) => {
-          generation.structures[0].category = 'npc'
+        (generation) => {
+          Object.assign(generation.structures[0], { category: 'npc' })
           return generation
         },
         /unknown category/,
       ],
       [
         'a structure without colliders',
-        (generation: { structures: { colliders: null }[] }) => {
-          generation.structures[0].colliders = null
+        (generation) => {
+          Object.assign(generation.structures[0], { colliders: null })
           return generation
         },
         /colliders array/,
       ],
       [
         'a structure without dispose()',
-        (generation: { structures: { dispose: null }[] }) => {
-          generation.structures[0].dispose = null
+        (generation) => {
+          Object.assign(generation.structures[0], { dispose: null })
           return generation
         },
         /dispose\(\)/,
       ],
       [
         'a structure collider missing from the flat collection',
-        (generation: { structures: { colliders: { id: string; label: any; alive: boolean; solid: boolean }[] }[] }) => {
-          generation.structures[0].colliders.push(createCollider('orphan'))
+        (generation) => {
+          Object.assign(generation.structures[0], {
+            colliders: [
+              ...generation.structures[0].colliders,
+              createCollider('orphan'),
+            ],
+          })
           return generation
         },
         /missing from the flat collider collection/,
       ],
       [
         'a duplicate structure id',
-        (generation: { structures: { id: any }[] }) => {
-          generation.structures[1].id = generation.structures[0].id
+        (generation) => {
+          Object.assign(generation.structures[1], {
+            id: generation.structures[0].id,
+          })
           return generation
         },
         /Duplicate structure instance id/,
       ],
       [
         'an invalid spawn point',
-        (generation: any) => ({ ...generation, spawn: { x: Number.NaN, z: 0 } }),
+        (generation) => ({ ...generation, spawn: { x: Number.NaN, z: 0 } }),
         /spawn/,
       ],
       [
         'non-array enemy spawn candidates',
-        (generation: any) => ({ ...generation, enemySpawnCandidates: 'near' }),
+        (generation) => ({ ...generation, enemySpawnCandidates: 'near' }),
         /enemySpawnCandidates/,
       ],
       [
         'an invalid enemy spawn candidate',
-        (generation: any) => ({
+        (generation) => ({
           ...generation,
           enemySpawnCandidates: [{ x: 1 }],
         }),
@@ -398,7 +444,7 @@ describe('World', () => {
       ],
       [
         'a chest spot with a non-boolean inside flag',
-        (generation: any) => ({
+        (generation) => ({
           ...generation,
           chestSpots: [{ x: 1, z: 2, inside: 'yes' }],
         }),
@@ -406,7 +452,7 @@ describe('World', () => {
       ],
       [
         'duplicate key location ids',
-        (generation: any) => ({
+        (generation) => ({
           ...generation,
           keyLocations: [
             { id: 'plaza', x: 0, z: 0 },
@@ -417,17 +463,17 @@ describe('World', () => {
       ],
       [
         'an environment that is not a map',
-        (generation: any) => ({ ...generation, environment: [] }),
+        (generation) => ({ ...generation, environment: [] }),
         /environment/,
       ],
       [
         'an environment kind that is not an array',
-        (generation: any) => ({ ...generation, environment: { barrels: 'many' } }),
+        (generation) => ({ ...generation, environment: { barrels: 'many' } }),
         /Environment "barrels"/,
       ],
       [
         'an environment object unknown to the world',
-        (generation: { structures: any[] }) => ({
+        (generation) => ({
           ...generation,
           environment: { barrels: [{ ...generation.structures[2] }] },
         }),
@@ -435,7 +481,7 @@ describe('World', () => {
       ],
       [
         'a wrong occupancy type',
-        (generation: any) => ({
+        (generation) => ({
           ...generation,
           occupancy: new Float32Array(MAP_SIZE * MAP_SIZE),
         }),
@@ -443,14 +489,17 @@ describe('World', () => {
       ],
       [
         'a wrong occupancy length',
-        (generation: any) => ({ ...generation, occupancy: new Int8Array(4) }),
+        (generation) => ({ ...generation, occupancy: new Int8Array(4) }),
         /occupancy/,
       ],
     ]
 
     for (const [label, mutate, message] of invalidGenerations) {
       it(`rejects ${label}`, () => {
-        const generator = createGenerator(() => mutate(createGeneration()))
+        const generator = createGenerator(
+          // Invalid on purpose.
+          () => mutate(createGeneration()) as WorldGeneration,
+        )
         const world = new World({ generator })
 
         expect(() => world.regenerate('ROYAUME')).toThrow(message)
@@ -479,7 +528,11 @@ describe('World', () => {
       expect(world.structures).toBe(structures)
       expect(world.colliders).toBe(colliders)
       expect(world.seedStr).toBe('ROYAUME')
-      expect(structures.every((entry) => entry.disposeCalls === 0)).toBe(true)
+      expect(
+        (structures as FakeStructure[]).every(
+          (entry) => entry.disposeCalls === 0,
+        ),
+      ).toBe(true)
     })
 
     it('keeps the previous world intact when the new generation is invalid', () => {
@@ -487,7 +540,10 @@ describe('World', () => {
       const generator = createGenerator(() => {
         calls += 1
         const generation = createGeneration()
-        if (calls === 2) generation.structures[0].dispose = null
+        if (calls === 2) {
+          // Invalid on purpose.
+          Object.assign(generation.structures[0], { dispose: null })
+        }
         return generation
       })
       const world = new World({ generator })
@@ -497,12 +553,16 @@ describe('World', () => {
       expect(() => world.regenerate('SECOND')).toThrow(TypeError)
 
       expect(world.structures).toBe(structures)
-      expect(structures.every((entry) => entry.disposeCalls === 0)).toBe(true)
+      expect(
+        (structures as FakeStructure[]).every(
+          (entry) => entry.disposeCalls === 0,
+        ),
+      ).toBe(true)
       expect(world.isGenerated).toBe(true)
     })
 
     it('disposes previous structures and drops every stale reference on regeneration', () => {
-      const generations: any[] = []
+      const generations: WorldGeneration[] = []
       const generator = createGenerator(() => {
         const generation = createGeneration({
           seedStr: `SEED-${generations.length}`,
@@ -520,12 +580,16 @@ describe('World', () => {
       world.regenerate('SECOND')
       const second = generations[1]
 
-      expect(first.structures.every((entry: { disposeCalls: number }) => entry.disposeCalls === 1)).toBe(
-        true,
-      )
-      expect(second.structures.every((entry: { disposeCalls: number }) => entry.disposeCalls === 0)).toBe(
-        true,
-      )
+      expect(
+        (first.structures as FakeStructure[]).every(
+          (entry) => entry.disposeCalls === 1,
+        ),
+      ).toBe(true)
+      expect(
+        (second.structures as FakeStructure[]).every(
+          (entry) => entry.disposeCalls === 0,
+        ),
+      ).toBe(true)
       expect(world.structures).not.toBe(first.structures)
       for (const structure of first.structures) {
         expect(world.getStructure(structure.id)).not.toBe(structure)
@@ -540,7 +604,7 @@ describe('World', () => {
     })
 
     it('replaces and clears world-owned colliders on regenerate and dispose', () => {
-      const owned: any[] = []
+      const owned: Collider[] = []
       const generator = createGenerator(() => {
         const structure = createStructure({ id: `house-${owned.length}` })
         const worldOwned = createCollider('border')
@@ -578,7 +642,11 @@ describe('World', () => {
 
       expect(world.isDisposed).toBe(true)
       expect(world.isGenerated).toBe(false)
-      expect(structures.every((entry) => entry.disposeCalls === 1)).toBe(true)
+      expect(
+        (structures as FakeStructure[]).every(
+          (entry) => entry.disposeCalls === 1,
+        ),
+      ).toBe(true)
       expect(world.structures).toEqual([])
       expect(world.buildings).toEqual([])
       expect(world.props).toEqual([])
@@ -600,7 +668,11 @@ describe('World', () => {
 
       world.dispose()
       expect(() => world.dispose()).not.toThrow()
-      expect(structures.every((entry) => entry.disposeCalls === 1)).toBe(true)
+      expect(
+        (structures as FakeStructure[]).every(
+          (entry) => entry.disposeCalls === 1,
+        ),
+      ).toBe(true)
     })
 
     it('is inert after dispose: queries return empty results and mutations throw', () => {
@@ -633,7 +705,9 @@ describe('World', () => {
     it('rejects non-object colliders', () => {
       const { world } = createGeneratedWorld()
 
+      // @ts-expect-error deliberately invalid collider
       expect(() => world.addCollider(null)).toThrow(TypeError)
+      // @ts-expect-error deliberately invalid collider
       expect(world.removeCollider('collider')).toBe(false)
     })
 
@@ -677,7 +751,7 @@ describe('World', () => {
 
     it('removes the structure, its colliders and every reference to it', () => {
       const { world } = createGeneratedWorld()
-      const barrel = world.getStructure('prop-1')
+      const barrel = world.getStructure('prop-1') as FakeStructure
       const barrelColliders = barrel.colliders
       const count = world.colliderCount
 
@@ -736,8 +810,9 @@ describe('World', () => {
       expect(
         first.world.removeStructure(createStructure({ id: 'ghost' })),
       ).toBe(false)
+      // @ts-expect-error deliberately invalid structure
       expect(first.world.removeStructure(null)).toBe(false)
-      expect(foreign.disposeCalls).toBe(0)
+      expect((foreign as FakeStructure).disposeCalls).toBe(0)
       expect(second.world.structures[0]).toBe(foreign)
     })
   })
@@ -749,6 +824,7 @@ describe('World', () => {
 
       expect(Object.isFrozen(view)).toBe(true)
       expect(world.colliders).toBe(view)
+      // @ts-expect-error deliberately writing to a read-only view
       expect(() => view.push({})).toThrow(TypeError)
 
       const collider = createCollider('runtime')
@@ -778,9 +854,9 @@ describe('World', () => {
       expect(occupancy).toBeInstanceOf(Int8Array)
       expect(world.occupancy).not.toBe(occupancy)
 
-      occupancy[cell] = 3
+      occupancy![cell] = 3
 
-      expect(world.occupancy[cell]).toBe(1)
+      expect(world.occupancy![cell]).toBe(1)
     })
 
     it('copies the generated occupancy grid so later generator writes do not leak', () => {
@@ -792,7 +868,7 @@ describe('World', () => {
 
       occupancy[MAP_SIZE * 10 + 10] = 2
 
-      expect(world.occupancy[MAP_SIZE * 10 + 10]).toBe(1)
+      expect(world.occupancy![MAP_SIZE * 10 + 10]).toBe(1)
     })
   })
 
@@ -851,7 +927,7 @@ describe('World', () => {
     it('attaches the world as collider owner of every adopted structure', () => {
       const { world, prop } = createWorldWithStructures()
 
-      const added = { kind: 'debris', alive: true, solid: true }
+      const added = Object.assign(createCollider('debris'), { kind: 'debris' })
       expect(prop.addCollider(added)).toBe(true)
       expect(world.colliders).toContain(added)
       expect(world.colliderCount).toBe(3)
@@ -864,7 +940,9 @@ describe('World', () => {
     it('keeps the flat collection in sync when a structure replaces its colliders', () => {
       const { world, prop } = createWorldWithStructures()
       const [previous] = prop.colliders
-      const replacement = { kind: 'barrel', alive: true, solid: true }
+      const replacement = Object.assign(createCollider('barrel'), {
+        kind: 'barrel',
+      })
 
       prop.replaceColliders([replacement])
 
@@ -903,7 +981,7 @@ describe('World', () => {
       prop.destroy()
 
       expect(world.colliderCount).toBe(1)
-      expect(() => prop.addCollider({ kind: 'debris' })).toThrow(
+      expect(() => prop.addCollider(createCollider('debris'))).toThrow(
         /destroyed structure/,
       )
       expect(() => prop.replaceColliders([])).toThrow(/destroyed structure/)
@@ -920,21 +998,21 @@ describe('World', () => {
       expect(prop.colliders).toEqual([])
       expect(world.colliders).not.toContain(collider)
       expect(world.colliderCount).toBe(1)
-      expect(() => prop.addCollider({ alive: true, solid: true })).toThrow(
+      expect(() => prop.addCollider(createCollider('late'))).toThrow(
         /disposed structure/,
       )
     })
 
     it('disposes previous structures and their colliders on regeneration', () => {
       let generation = 0
-      const generations: any[][] = []
+      const generations: [Building, Prop][] = []
       const generator = createGenerator(() => {
         generation += 1
         const building = new Building(
           createBuildingConfig({ id: `building-${generation}` }),
         )
         const prop = new Prop(createPropConfig({ id: `prop-${generation}` }))
-        const structures = [building, prop]
+        const structures: [Building, Prop] = [building, prop]
         generations.push(structures)
         return createGeneration({
           seedStr: `SEED-${generation}`,
@@ -954,8 +1032,8 @@ describe('World', () => {
       expect(firstProp.isDisposed).toBe(true)
       expect(firstProp.colliders).toEqual([])
       expect(world.colliders).toHaveLength(2)
-      expect(generations[1].every((entry: { isDisposed: any }) => !entry.isDisposed)).toBe(true)
-      expect(generations[1].every((entry: { isAlive: any }) => entry.isAlive)).toBe(true)
+      expect(generations[1].every((entry) => !entry.isDisposed)).toBe(true)
+      expect(generations[1].every((entry) => entry.isAlive)).toBe(true)
     })
 
     it('disposes and detaches every structure when the world is disposed', () => {
@@ -982,7 +1060,9 @@ describe('World', () => {
       expect(second.world.isDisposed).toBe(false)
       expect(second.world.structures).toHaveLength(4)
       expect(
-        second.world.structures.every((entry) => entry.disposeCalls === 0),
+        (second.world.structures as FakeStructure[]).every(
+          (entry) => entry.disposeCalls === 0,
+        ),
       ).toBe(true)
     })
   })

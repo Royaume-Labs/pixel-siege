@@ -15,11 +15,33 @@
  * expires or is removed.
  */
 
+import type { StatusApplication, StatusCapability } from '../types.ts'
+
+export interface BindState {
+  buildup: number
+  remaining: number
+  immobilized: boolean
+  strength: number
+}
+
+export interface BindConfig {
+  threshold?: number
+  buildup?: number
+  duration?: number
+  immobilizeDuration?: number
+  escapeRate?: number
+  decayRate?: number
+  immobilizedScale?: number
+  minMoveScale?: number
+}
+
 function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
 }
 
-export const bindStatus = Object.freeze({
+export const bindStatus: Readonly<
+  Required<StatusCapability<BindState, BindConfig>>
+> = Object.freeze({
   create() {
     return {
       buildup: 0,
@@ -29,7 +51,11 @@ export const bindStatus = Object.freeze({
     }
   },
 
-  apply(state: { buildup: any; remaining: any; immobilized: any; strength: any }, config = {}, application = {}) {
+  apply(
+    state: BindState,
+    config: BindConfig = {},
+    application: StatusApplication = {},
+  ) {
     const threshold = config.threshold ?? 1
     const amount = application.buildup ?? config.buildup ?? 0.25
     state.buildup = clamp(state.buildup + amount, 0, threshold)
@@ -45,7 +71,7 @@ export const bindStatus = Object.freeze({
     return state
   },
 
-  tick(state: { buildup: any; remaining: any; immobilized: any; strength: any }, config = {}, dt: number) {
+  tick(state: BindState, config: BindConfig = {}, dt: number) {
     if (state.remaining <= 0 && state.buildup <= 0) return state
     const escapeRate = config.escapeRate ?? 0
 
@@ -79,7 +105,7 @@ export const bindStatus = Object.freeze({
     return state
   },
 
-  movementScale(state: { buildup: any; remaining?: number; immobilized: any; strength?: number }, config = {}) {
+  movementScale(state: BindState, config: BindConfig = {}) {
     if (state.buildup <= 0 && !state.immobilized) return 1
     if (state.immobilized) return config.immobilizedScale ?? 0
     const threshold = config.threshold ?? 1
@@ -88,7 +114,7 @@ export const bindStatus = Object.freeze({
     return 1 - (1 - minScale) * ratio
   },
 
-  active(state: { buildup: any; remaining: any; immobilized: any; strength?: number }) {
+  active(state: BindState) {
     return state.buildup > 0 || state.remaining > 0 || state.immobilized
   },
 })

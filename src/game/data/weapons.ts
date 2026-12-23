@@ -1,37 +1,57 @@
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
-/**
- * @typedef {object} WeaponDefinition
- * @property {string} id Stable identifier.
- * @property {string} name Display name (French).
- * @property {string} type Display category (French).
- * @property {number} dmg Damage per projectile or pellet.
- * @property {number} cd Cooldown between shots, in seconds.
- * @property {boolean} auto Whether the trigger can be held.
- * @property {number} mag Magazine size (`Infinity` for the melee weapon).
- * @property {number} ammoMax Reserve ammunition capacity (`Infinity` for melee).
- * @property {number} reload Reload duration, in seconds.
- * @property {number} spread Spread cone, in radians.
- * @property {number} pellets Projectile count per shot (0 for melee).
- * @property {string} sfx Sound family key.
- * @property {string} color CSS colour used by the weapon model builder.
- * @property {number} recoil Recoil impulse per shot.
- * @property {number} [tier] Weapon tier (0-4), used for auto-equip and loot weights.
- * @property {number} [pierce] Extra targets pierced by a hitscan shot.
- * @property {number} [zoom] Aim zoom factor.
- * @property {number} [moveMul] Movement speed multiplier while equipped.
- * @property {{speed:number, radius:number, dmg:number}} [rocket] Rocket projectile configuration.
- * @property {{range:number}} [flamer] Flamethrower reach.
- * @property {{range:number, chain:number}} [tesla] Tesla cone reach and chain count.
- * @property {{range:number, arc:number, knock:number}} [melee] Melee reach, arc and knockback.
- */
+/** One row of the legacy weapon table. */
+export interface WeaponDefinition {
+  /** Stable identifier. */
+  id: string
+  /** Display name (French). */
+  name: string
+  /** Display category (French). */
+  type: string
+  /** Damage per projectile or pellet. */
+  dmg: number
+  /** Cooldown between shots, in seconds. */
+  cd: number
+  /** Whether the trigger can be held. */
+  auto: boolean
+  /** Magazine size (`Infinity` for the melee weapon). */
+  mag: number
+  /** Reserve ammunition capacity (`Infinity` for melee). */
+  ammoMax: number
+  /** Reload duration, in seconds. */
+  reload: number
+  /** Spread cone, in radians. */
+  spread: number
+  /** Projectile count per shot (0 for melee). */
+  pellets: number
+  /** Sound family key. */
+  sfx: string
+  /** CSS colour used by the weapon model builder. */
+  color: string
+  /** Recoil impulse per shot. */
+  recoil: number
+  /** Weapon tier (0-4), used for auto-equip and loot weights. */
+  tier?: number
+  /** Extra targets pierced by a hitscan shot. */
+  pierce?: number
+  /** Aim zoom factor. */
+  zoom?: number
+  /** Movement speed multiplier while equipped. */
+  moveMul?: number
+  /** Rocket projectile configuration. */
+  rocket?: { speed: number; radius: number; dmg: number }
+  /** Flamethrower reach. */
+  flamer?: { range: number }
+  /** Tesla cone reach and chain count. */
+  tesla?: { range: number; chain: number }
+  /** Melee reach, arc and knockback. */
+  melee?: { range: number; arc: number; knock: number }
+}
 
 /**
  * Weapon definitions, in the legacy order. Properties are present only on the
  * weapons that declare them in the legacy table (for example `pierce` on the
  * sniper and railgun, `zoom` on the sniper alone).
- *
- * @type {readonly WeaponDefinition[]}
  */
 export const WEAPONS: readonly WeaponDefinition[] = deepFreeze([
   {

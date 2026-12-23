@@ -243,7 +243,7 @@ describe('weapon arsenal', () => {
     const seeded = createDefaultCapabilityRegistry()
     for (const kind of Object.values(CAPABILITY_KINDS)) {
       for (const id of seeded.list(kind)) {
-        capabilities.register(kind, id, seeded.get(kind, id))
+        capabilities.register(kind, id, seeded.require(kind, id))
       }
     }
     capabilities.register(CAPABILITY_KINDS.DELIVERY, 'stream', {

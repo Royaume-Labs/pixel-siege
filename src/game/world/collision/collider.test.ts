@@ -70,11 +70,13 @@ describe('Collider', () => {
 
     it('rejects a non-object config', () => {
       for (const config of [null, undefined, 42, 'box', []]) {
+        // @ts-expect-error deliberately invalid input
         expect(() => new Collider(config)).toThrow(TypeError)
       }
     })
 
     it('rejects non-finite or missing bounds', () => {
+      // @ts-expect-error deliberately invalid input
       expect(() => new Collider({ ...BASE, minx: undefined })).toThrow(
         TypeError,
       )
@@ -82,6 +84,7 @@ describe('Collider', () => {
         TypeError,
       )
       expect(() => new Collider({ ...BASE, miny: Infinity })).toThrow(TypeError)
+      // @ts-expect-error deliberately invalid input
       expect(() => new Collider({ ...BASE, maxz: '1' })).toThrow(TypeError)
     })
 
@@ -105,10 +108,15 @@ describe('Collider', () => {
 
     it('rejects invalid field values', () => {
       expect(() => new Collider({ ...BASE, kind: '' })).toThrow(TypeError)
+      // @ts-expect-error deliberately invalid input
       expect(() => new Collider({ ...BASE, kind: 3 })).toThrow(TypeError)
+      // @ts-expect-error deliberately invalid input
       expect(() => new Collider({ ...BASE, map: 1 })).toThrow(TypeError)
+      // @ts-expect-error deliberately invalid input
       expect(() => new Collider({ ...BASE, alive: 'yes' })).toThrow(TypeError)
+      // @ts-expect-error deliberately invalid input
       expect(() => new Collider({ ...BASE, solid: null })).toThrow(TypeError)
+      // @ts-expect-error deliberately invalid input
       expect(() => new Collider({ ...BASE, structureId: 5 })).toThrow(TypeError)
       expect(() => new Collider({ ...BASE, structureId: '' })).toThrow(
         TypeError,
@@ -116,9 +124,11 @@ describe('Collider', () => {
       expect(() => new Collider({ ...BASE, hp: -1 })).toThrow(RangeError)
       expect(() => new Collider({ ...BASE, maxhp: -1 })).toThrow(RangeError)
       expect(() => new Collider({ ...BASE, score: -1 })).toThrow(RangeError)
+      // @ts-expect-error deliberately invalid input
       expect(() => new Collider({ ...BASE, destructible: 0 })).toThrow(
         TypeError,
       )
+      // @ts-expect-error deliberately invalid input
       expect(() => new Collider({ ...BASE, explosive: 0 })).toThrow(TypeError)
     })
 
@@ -183,6 +193,7 @@ describe('Collider', () => {
     })
 
     it('rejects invalid boxes', () => {
+      // @ts-expect-error deliberately invalid input
       expect(() => Collider.fromBox(null)).toThrow(TypeError)
       expect(() =>
         Collider.fromBox({ x: 0, z: 0, width: 0, height: 1, depth: 1 }),
@@ -191,6 +202,7 @@ describe('Collider', () => {
         Collider.fromBox({ x: 0, z: 0, width: 1, height: -1, depth: 1 }),
       ).toThrow(RangeError)
       expect(() =>
+        // @ts-expect-error deliberately invalid input
         Collider.fromBox({ x: 0, z: 0, width: 1, height: 1 }),
       ).toThrow(TypeError)
     })
@@ -222,6 +234,7 @@ describe('Collider', () => {
       const collider = new Collider(BASE)
       expect(collider.setAlive(false)).toBe(collider)
       expect(collider.alive).toBe(false)
+      // @ts-expect-error deliberately invalid input
       expect(() => collider.setAlive(0)).toThrow(TypeError)
     })
 
@@ -229,6 +242,7 @@ describe('Collider', () => {
       const collider = new Collider(BASE)
       expect(collider.setSolid(false)).toBe(collider)
       expect(collider.solid).toBe(false)
+      // @ts-expect-error deliberately invalid input
       expect(() => collider.setSolid('no')).toThrow(TypeError)
     })
 

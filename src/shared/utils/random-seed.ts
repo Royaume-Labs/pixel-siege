@@ -15,7 +15,7 @@ const WORDS = [
 /**
  * A readable random world seed such as `NEON-482`.
  *
- * @param {() => number} [random] Returns a number in [0, 1).
+ * @param random Returns a number in [0, 1).
  */
 export function randomSeed(random: () => number = Math.random) {
   const word = WORDS[Math.floor(random() * WORDS.length)]

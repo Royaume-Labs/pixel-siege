@@ -1,26 +1,38 @@
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
-/**
- * @typedef {object} DifficultyDefinition
- * @property {string} id Stable identifier, also used for the best-score key.
- * @property {string} label Display name (French).
- * @property {number} count Enemy count multiplier.
- * @property {number} hp Enemy health multiplier.
- * @property {number} dmg Enemy damage multiplier.
- * @property {number} speed Enemy speed multiplier (and event timer divisor).
- * @property {number} scoreMul Score multiplier.
- * @property {number} loot Loot quality multiplier.
- * @property {readonly string[]} start Starting weapon ids.
- * @property {number} startAmmo Starting ammunition multiplier.
- * @property {boolean} extraHeal Present in the legacy table but never read.
- */
+export type DifficultyId = 'easy' | 'normal' | 'hard' | 'nightmare'
+
+export interface DifficultyDefinition {
+  /** Stable identifier, also used for the best-score key. */
+  id: DifficultyId
+  /** Display name (French). */
+  label: string
+  /** Enemy count multiplier. */
+  count: number
+  /** Enemy health multiplier. */
+  hp: number
+  /** Enemy damage multiplier. */
+  dmg: number
+  /** Enemy speed multiplier (and event timer divisor). */
+  speed: number
+  /** Score multiplier. */
+  scoreMul: number
+  /** Loot quality multiplier. */
+  loot: number
+  /** Starting weapon ids. */
+  start: readonly string[]
+  /** Starting ammunition multiplier. */
+  startAmmo: number
+  /** Present in the legacy table but never read. */
+  extraHeal: boolean
+}
 
 /**
  * Difficulty definitions, keyed by id in the legacy order.
- *
- * @type {Readonly<Record<'easy'|'normal'|'hard'|'nightmare', DifficultyDefinition>>}
  */
-export const DIFFICULTIES: Readonly<Record<'easy' | 'normal' | 'hard' | 'nightmare', DifficultyDefinition>> = deepFreeze({
+export const DIFFICULTIES: Readonly<
+  Record<DifficultyId, DifficultyDefinition>
+> = deepFreeze({
   easy: {
     id: 'easy',
     label: 'FACILE',

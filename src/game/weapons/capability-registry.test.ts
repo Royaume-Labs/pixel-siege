@@ -39,7 +39,8 @@ describe('CapabilityRegistry', () => {
       registry.register(CAPABILITY_KINDS.DELIVERY, 'broken', { run: () => {} }),
     ).toThrow(/execute\(\)/)
     expect(() =>
-      registry.register(CAPABILITY_KINDS.MODIFIER, 'broken', null),
+      // Deliberately invalid input.
+      registry.register(CAPABILITY_KINDS.MODIFIER, 'broken', null!),
     ).toThrow(TypeError)
     expect(() =>
       registry.register(CAPABILITY_KINDS.PAYLOAD, 'broken', { apply: true }),

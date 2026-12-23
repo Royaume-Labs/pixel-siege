@@ -3,6 +3,7 @@ import {
   TILE_SIZE,
   WORLD_HALF_EXTENT,
 } from './world-constants.ts'
+import type { ColliderData } from './collision/collider.ts'
 import { CELL_SIZE } from './scenario/roads.ts'
 
 /**
@@ -12,6 +13,64 @@ import { CELL_SIZE } from './scenario/roads.ts'
  * no Three.js object and no gameplay entity; the future minimap UI and
  * renderer draw from it.
  */
+
+/** Fields of a collider the minimap reads. */
+export type MinimapCollider = Pick<
+  ColliderData,
+  'alive' | 'kind' | 'map' | 'minx' | 'maxx' | 'minz' | 'maxz'
+> & { structureId?: string | null }
+
+export type MinimapGroup = 'wall' | 'roof' | 'prop'
+
+export interface MinimapPoint {
+  x: number
+  y: number
+}
+
+export interface MinimapRect extends MinimapPoint {
+  width: number
+  height: number
+}
+
+export interface MinimapFootprint extends MinimapRect {
+  kind: string
+  group: MinimapGroup
+  color: string
+  structureId: string | null
+}
+
+export interface MinimapData {
+  size: number
+  halfExtent: number
+  background: string
+  road: Readonly<{
+    color: string | null
+    tiles: number
+    worldWidth: number
+    minimapWidth: number
+    segments: readonly Readonly<MinimapRect>[]
+  }>
+  plaza: Readonly<
+    MinimapRect & { color: string | null; worldSize: number }
+  > | null
+  footprints: readonly Readonly<MinimapFootprint>[]
+  spawn: Readonly<MinimapPoint>
+  keyLocations: readonly Readonly<MinimapPoint & { id: string }>[]
+  chestSpots: readonly Readonly<MinimapPoint & { inside: boolean }>[]
+  enemySpawnCandidates: readonly Readonly<MinimapPoint>[]
+}
+
+export interface MinimapSource {
+  colliders?: readonly MinimapCollider[]
+  theme?: { road?: string } | null
+  spawn?: { x: number; z: number }
+  enemySpawnCandidates?: readonly { x: number; z: number }[]
+  chestSpots?: readonly { x: number; z: number; inside?: boolean }[]
+  keyLocations?: readonly { id: string; x: number; z: number }[]
+  /** Road cells of a scenario world, absent on the legacy cross road. */
+  roads?: readonly { x: number; z: number }[] | null
+  halfExtent?: number
+}
 
 /** Side of the legacy minimap canvas, in pixels. */
 export const MINIMAP_SIZE = 128
@@ -38,24 +97,27 @@ export const MINIMAP_COLORS = Object.freeze({
 /**
  * Legacy `w2m(v)`: project a world coordinate on X or Z to minimap pixels.
  *
- * @param {number} value World coordinate in `[-WORLD_HALF_EXTENT, WORLD_HALF_EXTENT]`.
- * @returns {number} Pixel coordinate in `[0, MINIMAP_SIZE]`.
+ * @param value World coordinate in `[-WORLD_HALF_EXTENT, WORLD_HALF_EXTENT]`.
+ * @returns Pixel coordinate in `[0, MINIMAP_SIZE]`.
  */
-export function worldToMinimap(value: number, halfExtent = WORLD_HALF_EXTENT): number {
+export function worldToMinimap(
+  value: number,
+  halfExtent = WORLD_HALF_EXTENT,
+): number {
   return ((value + halfExtent) / (halfExtent * 2)) * MINIMAP_SIZE
 }
 
 /**
  * Project a world length (collider width, road width) to minimap pixels.
- *
- * @param {number} length
- * @returns {number}
  */
-export function minimapLength(length: number, halfExtent = WORLD_HALF_EXTENT): number {
+export function minimapLength(
+  length: number,
+  halfExtent = WORLD_HALF_EXTENT,
+): number {
   return (length / (halfExtent * 2)) * MINIMAP_SIZE
 }
 
-function footprintGroup(kind: string) {
+function footprintGroup(kind: string): MinimapGroup {
   if (kind === 'wall') return 'wall'
   if (kind === 'roof') return 'roof'
   return 'prop'
@@ -78,14 +140,7 @@ function freezePoint(x: number, z: number, halfExtent: number | undefined) {
  * (player spawn, key locations, chest spots, enemy spawn candidates) are
  * projected too and carry no gameplay state.
  *
- * @param {object} source
- * @param {readonly object[]} [source.colliders]
- * @param {{ road?: string }|null} [source.theme]
- * @param {{ x: number, z: number }} [source.spawn]
- * @param {readonly { x: number, z: number }[]} [source.enemySpawnCandidates]
- * @param {readonly { x: number, z: number, inside?: boolean }[]} [source.chestSpots]
- * @param {readonly { id: string, x: number, z: number }[]} [source.keyLocations]
- * @returns {object} Frozen minimap snapshot.
+ * @returns Frozen minimap snapshot.
  */
 export function createMinimapData({
   colliders = [],
@@ -96,7 +151,7 @@ export function createMinimapData({
   keyLocations = [],
   roads = null,
   halfExtent = WORLD_HALF_EXTENT,
-}: { colliders?: readonly object[]; theme?: { road?: string } | null; spawn?: { x: number; z: number }; enemySpawnCandidates?: readonly { x: number; z: number }[]; chestSpots?: readonly { x: number; z: number; inside?: boolean }[]; keyLocations?: readonly { id: string; x: number; z: number }[] } = {}): object {
+}: MinimapSource = {}): Readonly<MinimapData> {
   const project = (value: number) => worldToMinimap(value, halfExtent)
   const scale = (length: number) => minimapLength(length, halfExtent)
   const roadColor = theme?.road ?? null
@@ -105,7 +160,7 @@ export function createMinimapData({
   const centre = MINIMAP_SIZE / 2
   const plazaSize = scale(MINIMAP_PLAZA_SIZE)
 
-  const cells = roads?.map((piece: { x: number; z: number }) =>
+  const cells = roads?.map((piece) =>
     Object.freeze({
       x: project(piece.x - CELL_SIZE / 2),
       y: project(piece.z - CELL_SIZE / 2),
@@ -149,7 +204,7 @@ export function createMinimapData({
         height: plazaSize,
       })
 
-  const footprints = []
+  const footprints: Readonly<MinimapFootprint>[] = []
   for (const collider of colliders) {
     if (!collider.alive) continue
     if (collider.kind === 'border') continue

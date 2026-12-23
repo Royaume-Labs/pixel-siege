@@ -38,14 +38,15 @@ describe('WEAPONS', () => {
   it('keeps the infinite melee ammunition as Infinity', () => {
     const axe = WEAPONS.find((weapon) => weapon.id === 'axe')
 
-    expect(axe.mag).toBe(Number.POSITIVE_INFINITY)
-    expect(axe.ammoMax).toBe(Number.POSITIVE_INFINITY)
+    expect(axe!.mag).toBe(Number.POSITIVE_INFINITY)
+    expect(axe!.ammoMax).toBe(Number.POSITIVE_INFINITY)
   })
 
   it('is deeply immutable', () => {
     expectDeeplyFrozen(WEAPONS)
 
     expect(() => {
+      // @ts-expect-error -- deliberate mutation of a frozen table
       WEAPONS.pop()
     }).toThrow(TypeError)
     expect(() => {
@@ -54,7 +55,7 @@ describe('WEAPONS', () => {
 
     const rocket = WEAPONS.find((weapon) => weapon.id === 'rocket')
     expect(() => {
-      rocket.rocket.radius = 1
+      rocket!.rocket!.radius = 1
     }).toThrow(TypeError)
   })
 })

@@ -1,5 +1,9 @@
 import { STRUCTURE_CATEGORIES } from '../world-constants.ts'
-import { Structure } from './structure.ts'
+import {
+  Structure,
+  type StructureConfig,
+  type StructureState,
+} from './structure.ts'
 import {
   assertKnownFields,
   assertNonEmptyString,
@@ -21,7 +25,48 @@ const DEFAULT_DESTRUCTIBILITY = Object.freeze({
   score: 0,
 })
 
-function readCollision(value: { solid: undefined; kind: undefined; map: undefined } | null | undefined, label: string) {
+export interface PropCollision {
+  solid: boolean
+  kind: string
+  map: boolean
+}
+
+export interface PropDestructibility {
+  destructible: boolean
+  maxHp: number
+  score: number
+}
+
+export interface PropExplosion {
+  radius: number
+  enemyDamage: number
+  playerDamage: number
+  structureDamage: number
+}
+
+/** Prop fields as declared in a config or definition. */
+export interface PropFieldsInput {
+  collision?: Partial<PropCollision> | null
+  interaction?: Readonly<Record<string, unknown>> | null
+  destructibility?: Partial<PropDestructibility> | null
+  explosive?: boolean | null
+  explosion?: (Partial<PropExplosion> & { radius: number }) | null
+  environmentKind?: string | null
+}
+
+/** Normalized prop fields. */
+export interface PropFields {
+  collision: Readonly<PropCollision>
+  interaction: Readonly<Record<string, unknown>>
+  destructibility: Readonly<PropDestructibility>
+  explosive: boolean
+  explosion: Readonly<PropExplosion> | null
+  environmentKind: string | null
+}
+
+export type PropConfig = StructureConfig & PropFieldsInput
+
+function readCollision(value: PropFieldsInput['collision'], label: string) {
   if (value === undefined || value === null) return DEFAULT_COLLISION
   assertPlainObject(value, label)
   assertKnownFields(value, COLLISION_FIELDS, label)
@@ -40,7 +85,10 @@ function readCollision(value: { solid: undefined; kind: undefined; map: undefine
   return Object.freeze({ solid, kind, map })
 }
 
-function readDestructibility(value: { destructible: undefined; maxHp: undefined; score: undefined } | null | undefined, label: string) {
+function readDestructibility(
+  value: PropFieldsInput['destructibility'],
+  label: string,
+) {
   if (value === undefined || value === null) return DEFAULT_DESTRUCTIBILITY
   assertPlainObject(value, label)
   const destructible =
@@ -64,7 +112,7 @@ function readDestructibility(value: { destructible: undefined; maxHp: undefined;
   return Object.freeze({ destructible, maxHp, score })
 }
 
-function readExplosive(value: null | undefined, label: string) {
+function readExplosive(value: boolean | null | undefined, label: string) {
   if (value === undefined || value === null) return false
   if (typeof value !== 'boolean') {
     throw new TypeError(`${label} must be a boolean`)
@@ -72,7 +120,11 @@ function readExplosive(value: null | undefined, label: string) {
   return value
 }
 
-function readExplosion(value: { radius: any } | null | undefined, label: string, explosive: boolean) {
+function readExplosion(
+  value: PropFieldsInput['explosion'],
+  label: string,
+  explosive: boolean,
+) {
   if (value === undefined || value === null) return null
   assertPlainObject(value, label)
   if (!explosive) {
@@ -80,7 +132,10 @@ function readExplosion(value: { radius: any } | null | undefined, label: string,
       `${label} cannot be defined when the prop is not explosive`,
     )
   }
-  const readDamage = (entry: { [x: string]: any }, key: string) =>
+  const readDamage = (
+    entry: Partial<PropExplosion>,
+    key: 'enemyDamage' | 'playerDamage' | 'structureDamage',
+  ) =>
     entry[key] === undefined
       ? 0
       : assertNonNegativeNumber(entry[key], `${label} ${key}`)
@@ -92,7 +147,7 @@ function readExplosion(value: { radius: any } | null | undefined, label: string,
   })
 }
 
-function readEnvironmentKind(value: null | undefined, label: string) {
+function readEnvironmentKind(value: string | null | undefined, label: string) {
   if (value === undefined || value === null) return null
   return assertNonEmptyString(value, label)
 }
@@ -102,11 +157,12 @@ function readEnvironmentKind(value: null | undefined, label: string) {
  * Shared by the `Prop` constructor and the definition normalization so both
  * accept exactly the same prop data.
  *
- * @param {object} config
- * @param {string} label
- * @returns {object} Frozen normalized prop fields.
+ * @returns Frozen normalized prop fields.
  */
-export function readPropFields(config: object, label: string): object {
+export function readPropFields(
+  config: PropFieldsInput,
+  label: string,
+): Readonly<PropFields> {
   const explosive = readExplosive(config.explosive, `${label} explosive`)
   return Object.freeze({
     collision: readCollision(config.collision, `${label} collision`),
@@ -135,32 +191,33 @@ export function readPropFields(config: object, label: string): object {
 export class Prop extends Structure {
   static category = STRUCTURE_CATEGORIES.PROP
 
-  #collision
-  #interaction
-  #destructibility
-  #explosive
-  #explosion
-  #environmentKind
-  #hp
-  declare adaptation: any
+  #collision: PropFields['collision']
+  #interaction: PropFields['interaction']
+  #destructibility: PropFields['destructibility']
+  #explosive: boolean
+  #explosion: PropFields['explosion']
+  #environmentKind: string | null
+  #hp: number
+  /** Set by the scenario generator on the props it adapts to their site. */
+  declare adaptation: unknown
 
   /**
-   * @param {object} config Common structure config plus the prop fields.
-   * @param {{ solid?: boolean, kind?: string, map?: boolean }} [config.collision]
+   * @param config Common structure config plus the prop fields.
+   * @param config.collision
    *   Collision properties: `solid` defaults to true, `kind` (the legacy
    *   collider kind, e.g. `barrel`, `crate`, `prop`, `weak`) defaults to
    *   `prop`, `map` (the legacy minimap flag: whether the collider is drawn on
    *   the minimap) defaults to true.
-   * @param {object} [config.interaction] Read-only interaction metadata.
-   * @param {{ destructible?: boolean, maxHp?: number, score?: number }} [config.destructibility]
+   * @param config.interaction Read-only interaction metadata.
+   * @param config.destructibility
    *   Destructibility metadata; a destructible prop requires a positive `maxHp`.
-   * @param {boolean} [config.explosive] Whether the prop is an explosive object.
-   * @param {{ radius: number, enemyDamage?: number, playerDamage?: number, structureDamage?: number }} [config.explosion]
+   * @param config.explosive Whether the prop is an explosive object.
+   * @param config.explosion
    *   Explosive metadata, only allowed on an explosive prop.
-   * @param {string|null} [config.environmentKind] Environment category the prop
+   * @param config.environmentKind Environment category the prop
    *   is tracked under (e.g. `barrel`, `crate`, `lamp`).
    */
-  constructor(config: { collision?: { solid?: boolean; kind?: string; map?: boolean }; interaction?: object; destructibility?: { destructible?: boolean; maxHp?: number; score?: number }; explosive?: boolean; explosion?: { radius: number; enemyDamage?: number; playerDamage?: number; structureDamage?: number }; environmentKind?: string | null }) {
+  constructor(config: PropConfig) {
     super(config)
     const fields = readPropFields(config, `Prop "${this.id}"`)
 
@@ -214,7 +271,7 @@ export class Prop extends Structure {
   }
 
   /** Prop runtime state: the shared structure state plus remaining integrity. */
-  get state() {
+  get state(): Readonly<StructureState & { hp: number }> {
     return Object.freeze({ ...super.state, hp: this.#hp })
   }
 
@@ -223,8 +280,8 @@ export class Prop extends Structure {
    * ignore damage, like the legacy colliders.
    *
    * @protected
-   * @param {number} amount Already validated damage amount.
-   * @returns {boolean} True when the integrity reached zero.
+   * @param amount Already validated damage amount.
+   * @returns True when the integrity reached zero.
    */
   consumeDamage(amount: number): boolean {
     if (!this.#destructibility.destructible) return false

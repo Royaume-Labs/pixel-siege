@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   DAMAGE_TYPES,
   applyDamage,
+  type DamageTarget,
   createDamageSource,
   resolveDamageAttacker,
 } from './damage.ts'
@@ -51,8 +52,10 @@ describe('damage', () => {
   it('validates the target and the amount', () => {
     const target = { isAttacked: vi.fn(() => 0) }
 
-    expect(() => applyDamage(null, 1)).toThrow(TypeError)
-    expect(() => applyDamage({}, 1)).toThrow(/isAttacked/)
+    // The first two targets are deliberately invalid.
+
+    expect(() => applyDamage(null!, 1)).toThrow(TypeError)
+    expect(() => applyDamage({} as DamageTarget, 1)).toThrow(/isAttacked/)
     expect(() => applyDamage(target, -1)).toThrow(RangeError)
     expect(() => applyDamage(target, Number.NaN)).toThrow(RangeError)
     expect(() => applyDamage(target, Infinity)).toThrow(RangeError)

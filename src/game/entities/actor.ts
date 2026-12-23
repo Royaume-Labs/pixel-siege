@@ -1,5 +1,6 @@
 import { StatusEffects } from '../components/status-effects.ts'
-import { Entity } from './entity.ts'
+import type { EventEmitter } from '../core/event-bus.ts'
+import { Entity, type EntityOptions } from './entity.ts'
 
 /**
  * Facts emitted by every actor on the injected event bus.
@@ -8,6 +9,39 @@ export const ACTOR_EVENTS = Object.freeze({
   HIT: 'actor-hit',
   KILLED: 'actor-killed',
 })
+
+/** Push applied to an actor for `t` seconds, in metres per second. */
+export interface Knockback {
+  x: number
+  z: number
+  t: number
+}
+
+/**
+ * Who or what dealt damage: a structured source of the combat layer, the actor
+ * responsible, or `null` for environmental damage. Actors never read it.
+ */
+export type ActorDamageSource = object | null
+
+/** Payload of `actor-hit`. */
+export interface ActorHitEvent {
+  actor: Actor
+  damage: number
+  source: ActorDamageSource
+}
+
+/** Payload of `actor-killed`. */
+export interface ActorKilledEvent {
+  actor: Actor
+  source: ActorDamageSource
+}
+
+export interface ActorOptions extends EntityOptions {
+  /** Positive maximum health. */
+  maxHp: number
+  /** Event bus used to publish the actor facts. */
+  events: EventEmitter
+}
 
 /**
  * Anything that lives in the world, can be hit and can die: the player,
@@ -21,26 +55,15 @@ export const ACTOR_EVENTS = Object.freeze({
  * never by the actor itself.
  */
 export class Actor extends Entity {
-  declare alive: any
-  declare maxHp: any
-  declare hp: any
-  declare knock: null
+  declare maxHp: number
+  declare hp: number
+  /** Legacy knockback record, written by the combat layer for enemies. */
+  declare knock: Knockback | null
   declare statusEffects: StatusEffects
-  declare events: {
-    on: any; emit: (eventName: string, payload: unknown) => void 
-}
+  declare events: EventEmitter
   declare height: number
   declare radius: number
-  /**
-   * @param {object} options
-   * @param {number} options.id
-   * @param {string} options.type
-   * @param {{ x: number, y: number, z: number }} [options.position]
-   * @param {number} options.maxHp Positive maximum health.
-   * @param {{ emit: (eventName: string, payload: unknown) => void }} options.events
-   *   Event bus used to publish the actor facts.
-   */
-  constructor({ id, type, position, maxHp, events }: { id: number; type: string; position?: { x: number; y: number; z: number }; maxHp: number; events: { emit: (eventName: string, payload: unknown) => void } }) {
+  constructor({ id, type, position, maxHp, events }: ActorOptions) {
     super({ id, type, position })
 
     if (!Number.isFinite(maxHp) || maxHp <= 0) {
@@ -55,14 +78,11 @@ export class Actor extends Entity {
     this.events = events
     /** Status effects applied to the actor (bindings, slows, stuns…). */
     this.statusEffects = new StatusEffects()
-    /** Legacy knockback record, written by the combat layer for enemies. */
     this.knock = null
   }
 
   /**
    * Movement multiplier imposed by active status effects (`1` when free).
-   *
-   * @returns {number}
    */
   get movementScale(): number {
     return this.statusEffects ? this.statusEffects.movementScale : 1
@@ -76,16 +96,15 @@ export class Actor extends Entity {
    * when health reaches zero, `actor-killed` with `{ actor, source }` exactly
    * once before `die()`.
    *
-   * @param {number} damage Non-negative damage after the caller's modifiers.
-   * @param {Actor | { attacker: Actor|null, weaponId?: string|null, rarity?: string|null, damageType?: string } | null} [source]
+   * @param damage Non-negative damage after the caller's modifiers.
    *   Structured damage source created by the combat layer (see
    *   `weapons/damage.js`), or the actor responsible, `null` for
    *   environmental or unknown sources. Listeners read the attacker with
    *   `resolveDamageAttacker(source)`.
-   * @returns {number} Damage actually applied: `0` when the actor is dead,
+   * @returns Damage actually applied: `0` when the actor is dead,
    *   immune or the damage is zero.
    */
-  isAttacked(damage: number, source: Actor | { attacker: Actor | null; weaponId?: string | null; rarity?: string | null; damageType?: string } | null = null): number {
+  isAttacked(damage: number, source: ActorDamageSource = null): number {
     if (!Number.isFinite(damage) || damage < 0) {
       throw new RangeError('Damage must be a non-negative finite number')
     }
@@ -109,8 +128,8 @@ export class Actor extends Entity {
   /**
    * Raise health, clamped to `maxHp`. A dead actor is never revived.
    *
-   * @param {number} amount Non-negative amount of health to restore.
-   * @returns {number} Health actually restored.
+   * @param amount Non-negative amount of health to restore.
+   * @returns Health actually restored.
    */
   heal(amount: number): number {
     if (!Number.isFinite(amount) || amount < 0) {
@@ -127,8 +146,6 @@ export class Actor extends Entity {
    * Whether incoming damage is currently ignored. Subclasses override it with
    * their own rules (player invulnerability and shield, enemy spawn
    * protection); the base actor is never immune.
-   *
-   * @returns {boolean}
    */
   isImmune(): boolean {
     return false

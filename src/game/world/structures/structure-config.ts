@@ -1,5 +1,25 @@
 import { deepFreeze } from '../../../shared/utils/deep-freeze.ts'
-import { Collider } from '../collision/collider.ts'
+import { Collider, type ColliderData } from '../collision/collider.ts'
+
+/** Box size of a structure, in world units. */
+export interface Dimensions {
+  width: number
+  height: number
+  depth: number
+}
+
+/** Ground size of a structure. */
+export interface Footprint {
+  width: number
+  depth: number
+}
+
+/** World position. */
+export interface Position {
+  x: number
+  y: number
+  z: number
+}
 
 /**
  * Validation and normalization helpers shared by the structure classes.
@@ -11,7 +31,7 @@ import { Collider } from '../collision/collider.ts'
  * mutable object.
  */
 
-function isPlainObject(value: null) {
+function isPlainObject(value: unknown) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
     return false
   }
@@ -36,7 +56,11 @@ export function assertPlainObject(value: unknown, label: string) {
 }
 
 /** Refuse any key of `value` that is not part of the allowed field list. */
-export function assertKnownFields(value: { solid?: undefined; kind?: undefined; map?: undefined; min?: any; max?: any; chance?: any; start?: any; length?: any; spacing?: any; edge?: undefined; stop?: undefined; offsetX?: any; offsetZ?: any; size?: any; margin?: any; road?: any; pattern?: any; order?: any; minRadius?: any; count?: any; alongXChance?: undefined; variant?: undefined; scale?: undefined; companion?: undefined; rerollCount?: any; rows?: any; line?: { from: any; to: any; step: any }; placements?: any[]; radius?: any; startAngle?: any; angleStep?: any; source?: any; from?: any; to?: any; step?: any; x?: any; z?: any; width?: undefined; depth?: undefined; inset?: undefined; centerGap?: undefined; theme?: string | undefined }, allowed: string | readonly string[], label: string) {
+export function assertKnownFields(
+  value: object,
+  allowed: readonly string[],
+  label: string,
+) {
   for (const key of Object.keys(value)) {
     if (!allowed.includes(key)) {
       throw new TypeError(`${label} has an unknown field "${key}"`)
@@ -95,7 +119,8 @@ export function readBoundedNumber(
 }
 
 /** Deep clone plain data (primitives, arrays and plain objects). */
-export function clonePlainData(value: unknown, label: string) {
+export function clonePlainData<T>(value: T, label: string): T
+export function clonePlainData(value: unknown, label: string): unknown {
   if (value === null || typeof value !== 'object') {
     if (typeof value === 'function' || typeof value === 'symbol') {
       throw new TypeError(`${label} must contain plain data only`)
@@ -110,7 +135,7 @@ export function clonePlainData(value: unknown, label: string) {
   if (!isPlainObject(value)) {
     throw new TypeError(`${label} must contain plain data only`)
   }
-  const clone = {}
+  const clone: Record<string, unknown> = {}
   for (const [key, entry] of Object.entries(value)) {
     clone[key] = clonePlainData(entry, `${label}.${key}`)
   }
@@ -118,26 +143,37 @@ export function clonePlainData(value: unknown, label: string) {
 }
 
 /** Clone plain data into a deeply frozen read-only value. */
-export function readPlainData(value: any, label: string) {
+export function readPlainData<T>(value: T, label: string): T {
   return deepFreeze(clonePlainData(value, label))
 }
 
 /** Read a read-only data record, empty by default. */
-export function readRecord(value: object | null | undefined, label: string) {
+export function readRecord<T extends object = Record<string, unknown>>(
+  value: T | null | undefined,
+  label: string,
+): Readonly<T>
+export function readRecord(value: unknown, label: string): unknown {
   if (value === undefined || value === null) return deepFreeze({})
   assertPlainObject(value, label)
   return readPlainData(value, label)
 }
 
 /** Read an optional read-only data record, null by default. */
-export function readOptionalRecord(value: null | undefined, label: string) {
+export function readOptionalRecord<T extends object>(
+  value: T | null | undefined,
+  label: string,
+): Readonly<T> | null
+export function readOptionalRecord(value: unknown, label: string): unknown {
   if (value === undefined || value === null) return null
   assertPlainObject(value, label)
   return readPlainData(value, label)
 }
 
 /** Read a world position `{ x, y, z }`; `y` defaults to 0. */
-export function readPosition(value: { x: any; y: any; z: any }, label: string) {
+export function readPosition(
+  value: { x: number; y?: number; z: number },
+  label: string,
+): Readonly<Position> {
   assertPlainObject(value, label)
   if (!Number.isFinite(value.x) || !Number.isFinite(value.z)) {
     throw new TypeError(`${label} must expose finite x and z coordinates`)
@@ -154,7 +190,10 @@ export function readRotation(value: number | null | undefined, label: string) {
 }
 
 /** Read structure dimensions `{ width, height, depth }`, all positive. */
-export function readDimensions(value: { width: any; height: any; depth: any }, label: string) {
+export function readDimensions(
+  value: Dimensions,
+  label: string,
+): Readonly<Dimensions> {
   assertPlainObject(value, label)
   return Object.freeze({
     width: assertPositiveNumber(value.width, `${label}.width`),
@@ -164,7 +203,11 @@ export function readDimensions(value: { width: any; height: any; depth: any }, l
 }
 
 /** Read a ground footprint `{ width, depth }`, defaulting to dimensions. */
-export function readFootprint(value: { width: number; depth: number } | null | undefined, label: string, dimensions: Readonly<{ width: any; height: any; depth: any }>) {
+export function readFootprint(
+  value: Footprint | null | undefined,
+  label: string,
+  dimensions: Readonly<Footprint>,
+): Readonly<Footprint> {
   if (value === undefined || value === null) {
     return Object.freeze({
       width: dimensions.width,
@@ -185,7 +228,7 @@ export function readAssetId(value: string | null | undefined, label: string) {
 }
 
 /** Validate a single collider object and return it. */
-export function assertColliderObject(value: object | null, label: string) {
+export function assertColliderObject(value: unknown, label: string) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
     throw new TypeError(`${label} must be an object`)
   }
@@ -198,7 +241,10 @@ export function assertColliderObject(value: object | null, label: string) {
  * the same mutable collider: a plain descriptor becomes a plain clone, and a
  * `Collider` instance becomes an independent `Collider` instance.
  */
-export function readConfigColliders(value: any[] | null | undefined, label: string) {
+export function readConfigColliders(
+  value: readonly Partial<ColliderData>[] | null | undefined,
+  label: string,
+): Collider[] {
   if (value === undefined || value === null) return []
   if (!Array.isArray(value)) {
     throw new TypeError(`${label} must be an array of colliders`)
@@ -211,6 +257,6 @@ export function readConfigColliders(value: any[] | null | undefined, label: stri
     }
     seen.add(collider)
     if (collider instanceof Collider) return collider.clone()
-    return clonePlainData(collider, `${label}[${index}]`)
+    return clonePlainData(collider, `${label}[${index}]`) as Collider
   })
 }

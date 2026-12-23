@@ -8,9 +8,42 @@
  * routed through the systems that own it.
  */
 
+import type {
+  CapabilityConfig,
+  CombatContext,
+  HitDescriptor,
+} from '../types.ts'
+import type { BindConfig } from './status.ts'
+
+export interface DamagePayloadConfig extends CapabilityConfig {
+  minDamage?: number
+}
+
+export interface ExplodePayloadConfig extends CapabilityConfig {
+  radius?: number
+  damageFactor?: number
+  damagePlayer?: number
+  damageWorld?: number
+}
+
+export interface BindPayloadConfig extends CapabilityConfig, BindConfig {
+  status?: string
+}
+
+export interface KnockbackPayloadConfig extends CapabilityConfig {
+  strength?: number
+  duration?: number
+}
+
 /** Legacy damage payload: routes `hit.amount` through `Actor.isAttacked`. */
 export const damagePayload = Object.freeze({
-  apply(context, config = {}, hit: { target: any; amount: any; source?: any; damageType?: any }) {
+  apply(
+    context: Pick<CombatContext, 'applyDamage'>,
+    config: DamagePayloadConfig = {},
+    hit: Pick<HitDescriptor, 'target' | 'source' | 'damageType'> & {
+      amount: number
+    },
+  ) {
     if (!hit.target || !(hit.amount > 0)) return { applied: 0, killed: false }
     if (typeof hit.target.isImmune === 'function' && hit.target.isImmune()) {
       return { applied: 0, killed: false }
@@ -35,7 +68,11 @@ export const damagePayload = Object.freeze({
  * point.
  */
 export const explodePayload = Object.freeze({
-  apply(context, config = {}, hit: { point: any; amount: any; source?: any }) {
+  apply(
+    context: Pick<CombatContext, 'explode'>,
+    config: ExplodePayloadConfig = {},
+    hit: Pick<HitDescriptor, 'point' | 'source'> & { amount: number },
+  ) {
     const point = hit.point
     if (!point) return { exploded: false }
     context.explode({
@@ -58,7 +95,11 @@ export const explodePayload = Object.freeze({
  * rules; the definition only chooses how much buildup each hit adds.
  */
 export const bindPayload = Object.freeze({
-  apply(context, config = {}, hit: { target: any; source?: any; weaponId?: any }) {
+  apply(
+    context: Pick<CombatContext, 'applyStatus'>,
+    config: BindPayloadConfig = {},
+    hit: Pick<HitDescriptor, 'target' | 'source' | 'weaponId'>,
+  ) {
     if (!hit.target) return { statusApplied: false }
     context.applyStatus(hit.target, config.status ?? 'bind', config, {
       buildup: config.buildup,
@@ -74,7 +115,11 @@ export const bindPayload = Object.freeze({
  * the legacy melee arc (`melee.knock = 9`, `t = 0.18`).
  */
 export const knockbackPayload = Object.freeze({
-  apply(context, config = {}, hit: { target: any; knockback?: any }) {
+  apply(
+    context: Pick<CombatContext, 'knockback'>,
+    config: KnockbackPayloadConfig = {},
+    hit: Pick<HitDescriptor, 'target' | 'knockback'>,
+  ) {
     if (!hit.target || !hit.knockback) return { knocked: false }
     const strength = config.strength ?? 0
     context.knockback(

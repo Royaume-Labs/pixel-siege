@@ -2,6 +2,19 @@ import { DEFAULT_DELTA_TIME, MAX_DELTA_TIME } from './constants.ts'
 
 const MILLISECONDS_PER_SECOND = 1000
 
+/** What the loop drives every frame. */
+export interface LoopTarget {
+  update(dt: number): void
+  render(): void
+}
+
+/** Overrides of the browser timers, used by tests. */
+export interface LoopTimers {
+  requestFrame?: (callback: (timestamp: number) => void) => number
+  cancelFrame?: (frameId: number) => void
+  now?: () => number
+}
+
 /**
  * Animation loop driven by `requestAnimationFrame`.
  *
@@ -10,21 +23,20 @@ const MILLISECONDS_PER_SECOND = 1000
  * reads the game state; the game decides what to update.
  */
 export class GameLoop {
-  declare frameId: any
-  declare lastTime: any
-  declare running: any
+  declare frameId: number | null
+  declare lastTime: number | null
+  declare running: boolean
   declare now: () => number
   declare cancelFrame: (frameId: number) => void
   declare requestFrame: (callback: (timestamp: number) => void) => number
-  declare game: { update: (dt: number) => void; render: () => void }
+  declare game: LoopTarget
   /**
-   * @param {{ update: (dt: number) => void, render: () => void }} game
-   * @param {object} [timers] Optional overrides used by tests.
-   * @param {(callback: (timestamp: number) => void) => number} [timers.requestFrame]
-   * @param {(frameId: number) => void} [timers.cancelFrame]
-   * @param {() => number} [timers.now]
+   * @param timers Optional overrides used by tests.
    */
-  constructor(game: { update: (dt: number) => void; render: () => void }, { requestFrame, cancelFrame, now }: { requestFrame?: (callback: (timestamp: number) => void) => number; cancelFrame?: (frameId: number) => void; now?: () => number } = {}) {
+  constructor(
+    game: LoopTarget,
+    { requestFrame, cancelFrame, now }: LoopTimers = {},
+  ) {
     if (
       !game ||
       typeof game.update !== 'function' ||
@@ -37,9 +49,12 @@ export class GameLoop {
 
     this.game = game
     this.requestFrame =
-      requestFrame ?? ((callback: FrameRequestCallback) => globalThis.requestAnimationFrame(callback))
+      requestFrame ??
+      ((callback: FrameRequestCallback) =>
+        globalThis.requestAnimationFrame(callback))
     this.cancelFrame =
-      cancelFrame ?? ((frameId: number) => globalThis.cancelAnimationFrame(frameId))
+      cancelFrame ??
+      ((frameId: number) => globalThis.cancelAnimationFrame(frameId))
     this.now = now ?? (() => globalThis.performance.now())
     this.running = false
     this.frameId = null
@@ -75,8 +90,6 @@ export class GameLoop {
   /**
    * Animation-frame callback. Bound once so it can be registered and
    * cancelled as the same function reference.
-   *
-   * @param {number} timestamp
    */
   frame = (timestamp: number) => {
     if (!this.running) return
@@ -92,8 +105,8 @@ export class GameLoop {
     this.frameId = this.requestFrame(this.frame)
   }
 
-  #computeDelta(timestamp: unknown) {
-    let dt = (timestamp - this.lastTime) / MILLISECONDS_PER_SECOND
+  #computeDelta(timestamp: number) {
+    let dt = (timestamp - this.lastTime!) / MILLISECONDS_PER_SECOND
     if (Number.isFinite(timestamp)) {
       this.lastTime = timestamp
     }

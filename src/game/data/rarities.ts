@@ -1,20 +1,22 @@
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
-/**
- * @typedef {object} RarityDefinition
- * @property {string} id Stable identifier.
- * @property {string} name Display name (French).
- * @property {number} mul Damage multiplier.
- * @property {number} col Hex colour (0xRRGGBB).
- * @property {string} css CSS colour.
- */
+export interface RarityDefinition {
+  /** Stable identifier. */
+  id: string
+  /** Display name (French). */
+  name: string
+  /** Damage multiplier. */
+  mul: number
+  /** Hex colour (0xRRGGBB). */
+  col: number
+  /** CSS colour. */
+  css: string
+}
 
 /**
  * Rarity definitions, in the legacy order (ascending quality). The legacy
  * runtime writes an `idx` property onto these objects; that index is runtime
  * state and is deliberately absent here.
- *
- * @type {readonly RarityDefinition[]}
  */
 export const RARITIES: readonly RarityDefinition[] = deepFreeze([
   { id: 'common', name: 'COMMUN', mul: 1.0, col: 0xcfc7e6, css: '#cfc7e6' },

@@ -1,12 +1,15 @@
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
-/**
- * @typedef {object} ModDefinition
- * @property {string} id Stable identifier.
- * @property {string} name Display name (French).
- * @property {string} desc Display description (French).
- * @property {string} col CSS colour used by the mod picker.
- */
+export interface ModDefinition {
+  /** Stable identifier. */
+  id: string
+  /** Display name (French). */
+  name: string
+  /** Display description (French). */
+  desc: string
+  /** CSS colour used by the mod picker. */
+  col: string
+}
 
 /**
  * Mod definitions, in the legacy order. The legacy table carries no numeric
@@ -15,8 +18,6 @@ import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
  * `lootMul`) and inline `hasMod()` checks in the gameplay code. Those effect
  * values are not part of the data table and stay in the systems that will own
  * them.
- *
- * @type {readonly ModDefinition[]}
  */
 export const MODS: readonly ModDefinition[] = deepFreeze([
   {

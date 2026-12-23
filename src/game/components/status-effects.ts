@@ -1,4 +1,30 @@
 /**
+ * Mutable state of one effect. The fields are those the built-in capabilities
+ * expose; a capability defines which ones it fills.
+ */
+export interface StatusState {
+  buildup?: number
+  remaining?: number
+  immobilized?: boolean
+  strength?: number
+}
+
+/** Rules of one status, see `weapons/capabilities/status.js`. */
+export interface StatusCapability {
+  create(config: object): StatusState
+  apply(state: StatusState, config: object, application: object): unknown
+  tick(state: StatusState, config: object, dt: number): unknown
+  movementScale(state: StatusState, config: object): number
+  active?(state: StatusState, config: object): boolean
+}
+
+export interface StatusEntry {
+  capability: StatusCapability
+  config: object
+  state: StatusState
+}
+
+/**
  * Status-effect capability owned by an actor.
  *
  * The component stores active effects by identifier. Each effect is applied
@@ -9,10 +35,9 @@
  * frame and exposes the resulting `movementScale` to movement code.
  */
 export class StatusEffects {
-  declare removedScratch: any
-  declare effects: any
+  declare removedScratch: string[]
+  declare effects: Map<string, StatusEntry>
   constructor() {
-    /** @type {Map<string, { capability: object, config: object, state: object }>} */
     this.effects = new Map()
     this.removedScratch = []
   }
@@ -20,13 +45,18 @@ export class StatusEffects {
   /**
    * Apply one application of a status effect.
    *
-   * @param {string} id Status identifier (`bind`…).
-   * @param {object} capability Registered status capability.
-   * @param {object} config Status configuration from the weapon payload.
-   * @param {object} [application] Per-application values (`{ buildup, source, weaponId }`).
-   * @returns {object} The effect state after the application.
+   * @param id Status identifier (`bind`…).
+   * @param capability Registered status capability.
+   * @param config Status configuration from the weapon payload.
+   * @param application Per-application values (`{ buildup, source, weaponId }`).
+   * @returns The effect state after the application.
    */
-  apply(id: string, capability: object, config: object = {}, application: object = {}): object {
+  apply(
+    id: string,
+    capability: StatusCapability,
+    config: object = {},
+    application: object = {},
+  ): StatusState {
     let entry = this.effects.get(id)
     if (!entry) {
       entry = {
@@ -42,27 +72,19 @@ export class StatusEffects {
     return entry.state
   }
 
-  /**
-   * @param {string} id
-   * @returns {boolean}
-   */
   has(id: string): boolean {
     return this.effects.has(id)
   }
 
   /**
-   * @param {string} id
-   * @returns {object|null} Effect state or `null`.
+   * @returns Effect state or `null`.
    */
-  get(id: string): object | null {
+  get(id: string): StatusState | null {
     return this.effects.get(id)?.state ?? null
   }
 
   /**
    * Remove an effect immediately (escape condition, cleanse…).
-   *
-   * @param {string} id
-   * @returns {boolean}
    */
   remove(id: string): boolean {
     return this.effects.delete(id)
@@ -71,8 +93,7 @@ export class StatusEffects {
   /**
    * Advance every active effect by `dt` seconds and drop expired ones.
    *
-   * @param {number} dt
-   * @returns {string[]} Identifiers removed during this tick.
+   * @returns Identifiers removed during this tick.
    */
   tick(dt: number): string[] {
     const removed = this.removedScratch
@@ -95,8 +116,6 @@ export class StatusEffects {
   /**
    * Combined movement multiplier in `[0, 1]` applied by active effects
    * (`1` when no effect restricts movement).
-   *
-   * @returns {number}
    */
   get movementScale(): number {
     let scale = 1
@@ -109,16 +128,11 @@ export class StatusEffects {
 
   /**
    * Whether any active effect immobilizes the owner.
-   *
-   * @returns {boolean}
    */
   get immobilized(): boolean {
     return this.movementScale <= 0
   }
 
-  /**
-   * @returns {number}
-   */
   get size(): number {
     return this.effects.size
   }

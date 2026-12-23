@@ -100,15 +100,17 @@ describe('EVENTS', () => {
       EVENTS.storm.duration = 99
     }).toThrow(TypeError)
     expect(() => {
-      EVENTS.quake.shake.amplitude = 1
+      EVENTS.quake.shake!.amplitude = 1
     }).toThrow(TypeError)
     expect(() => {
-      EVENTS.shower.meteor.explosion.radius = 1
+      EVENTS.shower.meteor!.explosion.radius = 1
     }).toThrow(TypeError)
     expect(() => {
+      // @ts-expect-error -- deliberate mutation of a frozen table
       EVENT_KINDS.push('eclipse')
     }).toThrow(TypeError)
     expect(() => {
+      // @ts-expect-error -- deliberate mutation of a frozen table
       EVENT_SCHEDULING.earlyWaveBlocked.push('meteor')
     }).toThrow(TypeError)
   })

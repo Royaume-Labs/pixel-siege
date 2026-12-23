@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import type { Collider } from './collision/collider.ts'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
@@ -22,7 +23,7 @@ import { WorldGenerator } from './world-generator.ts'
 const legacyW2m = (value: number) =>
   ((value + WORLD_HALF_EXTENT) / (WORLD_HALF_EXTENT * 2)) * 128
 
-function mapCollider(overrides = {}) {
+function mapCollider(overrides: object = {}) {
   return {
     kind: 'wall',
     map: true,
@@ -39,7 +40,7 @@ function mapCollider(overrides = {}) {
   }
 }
 
-function createWorld(seed = 'ROYAUME') {
+function createWorld(seed: string | null = 'ROYAUME') {
   const world = new World({
     generator: new WorldGenerator({
       registry: createLegacyStructureRegistry(),
@@ -102,10 +103,10 @@ describe('createMinimapData', () => {
     })
 
     const plazaSide = minimapLength(MINIMAP_PLAZA_SIZE)
-    expect(snapshot.plaza.width).toBeCloseTo(plazaSide, 12)
-    expect(snapshot.plaza.height).toBeCloseTo(plazaSide, 12)
-    expect(snapshot.plaza.x).toBeCloseTo(64 - plazaSide / 2, 12)
-    expect(snapshot.plaza.y).toBeCloseTo(64 - plazaSide / 2, 12)
+    expect(snapshot.plaza!.width).toBeCloseTo(plazaSide, 12)
+    expect(snapshot.plaza!.height).toBeCloseTo(plazaSide, 12)
+    expect(snapshot.plaza!.x).toBeCloseTo(64 - plazaSide / 2, 12)
+    expect(snapshot.plaza!.y).toBeCloseTo(64 - plazaSide / 2, 12)
 
     expect(snapshot.spawn).toEqual({ x: 64, y: 64 })
     expect(snapshot.keyLocations).toEqual([{ id: 'plaza', x: 64, y: 64 }])
@@ -132,7 +133,7 @@ describe('createMinimapData', () => {
     const snapshot = createMinimapData({ colliders, theme })
 
     expect(snapshot.footprints).toHaveLength(3)
-    expect(snapshot.footprints.map((entry: { kind: any }) => entry.kind)).toEqual([
+    expect(snapshot.footprints.map((entry) => entry.kind)).toEqual([
       'wall',
       'roof',
       'prop',
@@ -182,7 +183,7 @@ describe('World minimap data', () => {
     const first = createWorld('ROYAUME')
     const second = createWorld('ROYAUME')
     expect(first.minimap).toEqual(second.minimap)
-    expect(first.minimap.footprints.length).toBeGreaterThan(0)
+    expect(first.minimap!.footprints.length).toBeGreaterThan(0)
 
     const fresh = first.minimap
     first.regenerate('PIXEL')
@@ -194,25 +195,29 @@ describe('World minimap data', () => {
   it('includes generated footprints, roads, theme colour and markers', () => {
     const world = createWorld('ROYAUME')
     const snapshot = world.minimap
-    expect(snapshot.road.color).toBe(world.theme.road)
-    expect(snapshot.footprints.length).toBeGreaterThan(0)
-    expect(snapshot.footprints.every((entry: { kind: string }) => entry.kind !== 'border')).toBe(
-      true,
-    )
+    expect(snapshot!.road.color).toBe(world.theme!.road)
+    expect(snapshot!.footprints.length).toBeGreaterThan(0)
     expect(
-      snapshot.footprints.filter((entry: { group: string }) => entry.group === 'wall').length,
+      snapshot!.footprints.every(
+        (entry: { kind: string }) => entry.kind !== 'border',
+      ),
+    ).toBe(true)
+    expect(
+      snapshot!.footprints.filter(
+        (entry: { group: string }) => entry.group === 'wall',
+      ).length,
     ).toBeGreaterThan(0)
-    expect(snapshot.spawn).toEqual({
+    expect(snapshot!.spawn).toEqual({
       x: worldToMinimap(world.spawn.x),
       y: worldToMinimap(world.spawn.z),
     })
-    expect(snapshot.keyLocations.map((entry: { id: any }) => entry.id)).toEqual(['plaza'])
-    expect(snapshot.chestSpots).toHaveLength(world.chestSpots.length)
-    expect(snapshot.enemySpawnCandidates).toHaveLength(
+    expect(snapshot!.keyLocations.map((entry) => entry.id)).toEqual(['plaza'])
+    expect(snapshot!.chestSpots).toHaveLength(world.chestSpots.length)
+    expect(snapshot!.enemySpawnCandidates).toHaveLength(
       world.enemySpawnCandidates.length,
     )
-    expect(Object.isFrozen(snapshot.footprints[0])).toBe(true)
-    expect(Object.isFrozen(snapshot.chestSpots[0])).toBe(true)
+    expect(Object.isFrozen(snapshot!.footprints[0])).toBe(true)
+    expect(Object.isFrozen(snapshot!.chestSpots[0])).toBe(true)
   })
 
   it('rebuilds when colliders or structures change at runtime', () => {
@@ -220,14 +225,16 @@ describe('World minimap data', () => {
     const before = world.minimap
     const building = world.buildings[0]
     expect(
-      before.footprints.some((entry: { structureId: any }) => entry.structureId === building.id),
+      before!.footprints.some((entry) => entry.structureId === building.id),
     ).toBe(true)
 
     world.removeStructure(building)
     const afterRemove = world.minimap
     expect(afterRemove).not.toBe(before)
     expect(
-      afterRemove.footprints.some((entry: { structureId: any }) => entry.structureId === building.id),
+      afterRemove!.footprints.some(
+        (entry) => entry.structureId === building.id,
+      ),
     ).toBe(false)
 
     const extra = mapCollider({
@@ -237,13 +244,17 @@ describe('World minimap data', () => {
       minz: 0,
       maxz: 2,
     })
-    world.addCollider(extra)
+    world.addCollider(extra as Collider)
     const afterAdd = world.minimap
     expect(afterAdd).not.toBe(afterRemove)
-    expect(afterAdd.footprints).toHaveLength(afterRemove.footprints.length + 1)
+    expect(afterAdd!.footprints).toHaveLength(
+      afterRemove!.footprints.length + 1,
+    )
 
-    world.removeCollider(extra)
-    expect(world.minimap.footprints).toHaveLength(afterRemove.footprints.length)
+    world.removeCollider(extra as Collider)
+    expect(world.minimap!.footprints).toHaveLength(
+      afterRemove!.footprints.length,
+    )
   })
 
   it('keeps no reference to previous colliders or structures', () => {
@@ -273,7 +284,7 @@ describe('World minimap data', () => {
 
   it('uses the theme road colour from the data layer', () => {
     const world = createWorld('ROYAUME')
-    const theme = THEMES.find((entry) => entry.id === world.theme.id)
-    expect(world.minimap.road.color).toBe(theme.road)
+    const theme = THEMES.find((entry) => entry.id === world.theme!.id)
+    expect(world.minimap!.road.color).toBe(theme!.road)
   })
 })

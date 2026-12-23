@@ -6,6 +6,7 @@ import {
   reloadMultiplier,
   startingAmmo,
 } from './weapon-modifiers.ts'
+import type { TriggerState, WeaponDefinition } from './types.ts'
 
 const RARITY_INDEX = new Map(
   RARITIES.map((rarity, index) => [rarity.id, index]),
@@ -19,15 +20,15 @@ const RARITY_INDEX = new Map(
  * (`def`, `rar`, `magSize`, `mag`, `ammo`, `dmgMulV`, `level`).
  */
 export class WeaponRuntime {
-  declare ammo: any
+  declare ammo: number
   declare mag: number
-  declare definition: any
-  declare magSize: any
-  declare rarity: any
-  declare id: any
-  declare damageMul: any
-  declare triggerState: any
-  declare initialAmmo: any
+  declare definition: WeaponDefinition
+  declare magSize: number
+  declare rarity: (typeof RARITIES)[number]
+  declare id: string
+  declare damageMul: number
+  declare triggerState: TriggerState
+  declare initialAmmo: number
   declare ammoMax: number
   declare level: number
   declare rarityIdx: number
@@ -38,7 +39,17 @@ export class WeaponRuntime {
    * @param {number} [options.ammoFactor] Difficulty starting ammo multiplier.
    * @param {readonly string[]} [options.mods] Mods applied at creation.
    */
-  constructor({ definition, rarityIdx = 0, ammoFactor = 1, mods = [] }: { definition: object; rarityIdx?: number; ammoFactor?: number; mods?: readonly string[] }) {
+  constructor({
+    definition,
+    rarityIdx = 0,
+    ammoFactor = 1,
+    mods = [],
+  }: {
+    definition?: WeaponDefinition
+    rarityIdx?: number
+    ammoFactor?: number
+    mods?: readonly string[]
+  }) {
     if (!definition || typeof definition !== 'object') {
       throw new TypeError('WeaponRuntime requires a definition')
     }
@@ -163,7 +174,7 @@ export class WeaponRuntime {
    * @param {string} rarityId
    * @returns {boolean}
    */
-  static rarityIndex(rarityId: string): boolean {
+  static rarityIndex(rarityId: string): number {
     const index = RARITY_INDEX.get(rarityId)
     if (index === undefined) {
       throw new RangeError(`Unknown rarity identifier: "${rarityId}"`)

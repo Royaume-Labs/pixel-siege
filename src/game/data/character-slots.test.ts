@@ -152,9 +152,11 @@ describe('character slots', () => {
   })
 
   it('rejects malformed loadouts', () => {
+    // @ts-expect-error -- deliberately invalid loadout
     expect(validateCharacterLoadout(null, TEST_EQUIPMENT)).toEqual([
       'loadout must be an object keyed by slot id',
     ])
+    // @ts-expect-error -- deliberately invalid loadout
     expect(validateCharacterLoadout([], TEST_EQUIPMENT)).toEqual([
       'loadout must be an object keyed by slot id',
     ])

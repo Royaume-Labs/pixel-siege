@@ -3,8 +3,13 @@ import {
   collidersOfKind,
   rayEnemies,
   rayWorld,
+  type CircleHit,
+  type EnemyHit,
+  type EnemyView,
+  type RayHit,
 } from './collision/collision-queries.ts'
-import { createMinimapData } from './minimap-data.ts'
+import type { Collider } from './collision/collider.ts'
+import { createMinimapData, type MinimapData } from './minimap-data.ts'
 import { SpawnManager } from './spawn-manager.ts'
 import {
   DEFAULT_SPAWN,
@@ -13,80 +18,86 @@ import {
   WORLD_HALF_EXTENT,
 } from './world-constants.ts'
 import { ColliderGrid } from './collision/collider-grid.ts'
+import type { ThemeDefinition } from '../data/themes.ts'
+import type {
+  ChestSpot,
+  GeneratedStructure,
+  KeyLocation,
+  Point,
+  WorldLayout,
+} from './scenario/types.ts'
+import type { ColliderOwner } from './structures/structure.ts'
 
 /** Shared empty list returned when a lookup finds nothing. */
-const EMPTY_LIST = Object.freeze([])
+const EMPTY_LIST: readonly never[] = Object.freeze([])
 
 /** Sampling distance of rays against the relief, in metres. */
 const TERRAIN_RAY_STEP = 0.25
-
-/**
- * @typedef {object} WorldPoint
- * @property {number} x
- * @property {number} z
- */
-
-/**
- * @typedef {object} WorldChestSpot
- * @property {number} x
- * @property {number} z
- * @property {boolean} inside
- */
-
-/**
- * @typedef {object} WorldLocation
- * @property {string} id
- * @property {number} x
- * @property {number} z
- */
 
 /**
  * A structure instance produced by the generator. `World` only relies on the
  * common `Structure` contract (`id`, `definitionId`, `category`, `colliders`,
  * `dispose()`); the concrete `Building` and `Prop` classes live in
  * `structures/`.
- *
- * @typedef {object} StructureInstance
- * @property {string} id Unique runtime instance id, unique within a world.
- * @property {string} definitionId Id of the definition the instance was built from.
- * @property {'building'|'prop'} category Category of the instance.
- * @property {object[]} colliders Colliders owned by the instance.
- * @property {() => void} dispose Releases the instance resources.
  */
+export interface StructureInstance extends GeneratedStructure {
+  attachColliderOwner?(owner: ColliderOwner): unknown
+  detachColliderOwner?(): void
+}
 
 /**
  * Output contract of a world generator. `World` adopts it as-is: it never
  * generates anything itself and never mutates the generated objects.
- *
- * @typedef {object} WorldGeneration
- * @property {string} seedStr Normalized seed string.
- * @property {number} seed Numeric seed (hash of `seedStr`).
- * @property {{ id: string }} theme Selected theme.
- * @property {StructureInstance[]} structures Every generated structure instance.
- * @property {object[]} colliders Flat collider collection of the world.
- * @property {WorldPoint} spawn Player spawn point.
- * @property {WorldPoint[]} [enemySpawnCandidates] Candidate enemy spawn points.
- * @property {WorldChestSpot[]} [chestSpots] Chest positions.
- * @property {WorldLocation[]} [keyLocations] Named important locations.
- * @property {Record<string, StructureInstance[]>} [environment] Tracked environment objects grouped by kind.
- * @property {Int8Array|null} [occupancy] `MAP_SIZE * MAP_SIZE` occupancy grid.
  */
+export interface WorldGeneration {
+  /** Normalized seed string. */
+  seedStr: string
+  /** Numeric seed (hash of `seedStr`). */
+  seed: number
+  /** Selected theme. */
+  theme: ThemeDefinition
+  /** Every generated structure instance. */
+  structures: readonly StructureInstance[]
+  /** Flat collider collection of the world. */
+  colliders: readonly Collider[]
+  /** Player spawn point. */
+  spawn: Point
+  /** Candidate enemy spawn points. */
+  enemySpawnCandidates?: readonly Point[] | null
+  /** Chest positions. */
+  chestSpots?: readonly (Point & { inside?: boolean })[] | null
+  /** Named important locations. */
+  keyLocations?: readonly KeyLocation[] | null
+  /** Tracked environment objects grouped by kind. */
+  environment?: Readonly<Record<string, readonly StructureInstance[]>> | null
+  /** `MAP_SIZE * MAP_SIZE` occupancy grid. */
+  occupancy?: Int8Array | null
+  layout?: WorldLayout | null
+}
+
+export interface GenerateOptions {
+  theme?: string
+}
 
 /**
  * A pure producer of generated worlds. `WorldGenerator` implements this
  * contract; tests may inject any object exposing `generate`.
- *
- * @typedef {object} WorldGeneratorLike
- * @property {(seedInput: unknown, options: object) => WorldGeneration} generate
  */
+export interface WorldGeneratorLike {
+  generate(seedInput: unknown, options?: GenerateOptions): WorldGeneration
+  /** Exposed by `WorldGenerator` for world saves. */
+  readonly registry?: unknown
+  readonly buildingCount?: number
+  readonly buildingCountSpread?: number
+}
 
-function assertNonEmptyString(value: string | any[], label: string) {
+function assertNonEmptyString(value: unknown, label: string) {
   if (typeof value !== 'string' || value.length === 0) {
     throw new TypeError(`${label} must be a non-empty string`)
   }
 }
 
-function assertPoint(value: { x: unknown; z: unknown } | null, label: string) {
+function assertPoint(value: Point, label: string) {
   if (
     value === null ||
     typeof value !== 'object' ||
@@ -97,7 +108,10 @@ function assertPoint(value: { x: unknown; z: unknown } | null, label: string) {
   }
 }
 
-function assertStructure(structure: { id: any; definitionId: any; category: string; colliders: any; dispose: any } | null, colliderSet: { has: (arg0: any) => any }) {
+function assertStructure(
+  structure: StructureInstance,
+  colliderSet: ReadonlySet<Collider>,
+) {
   if (structure === null || typeof structure !== 'object') {
     throw new TypeError('Generated structures must be objects')
   }
@@ -108,12 +122,12 @@ function assertStructure(structure: { id: any; definitionId: any; category: stri
     structure.category !== STRUCTURE_CATEGORIES.PROP
   ) {
     throw new TypeError(
-      `Structure "${structure.id}" has an unknown category: ${String(structure.category)}`,
+      `Structure "${structure.id}" has an unknown category: ${String((structure as { category: unknown }).category)}`,
     )
   }
   if (!Array.isArray(structure.colliders)) {
     throw new TypeError(
-      `Structure "${structure.id}" must expose a colliders array`,
+      `Structure "${(structure as { id: string }).id}" must expose a colliders array`,
     )
   }
   for (const collider of structure.colliders) {
@@ -124,15 +138,16 @@ function assertStructure(structure: { id: any; definitionId: any; category: stri
     }
   }
   if (typeof structure.dispose !== 'function') {
-    throw new TypeError(`Structure "${structure.id}" must expose dispose()`)
+    const { id } = structure as { id: string }
+    throw new TypeError(`Structure "${id}" must expose dispose()`)
   }
 }
 
-function collectColliders(colliders: any) {
+function collectColliders(colliders: readonly Collider[]) {
   if (!Array.isArray(colliders)) {
     throw new TypeError('Generated colliders must be an array')
   }
-  const colliderSet = new Set()
+  const colliderSet = new Set<Collider>()
   for (const collider of colliders) {
     if (collider === null || typeof collider !== 'object') {
       throw new TypeError('Generated colliders must be objects')
@@ -145,15 +160,19 @@ function collectColliders(colliders: any) {
   return colliderSet
 }
 
-function collectStructures(structures: any[], colliderSet: Set<unknown>) {
+function collectStructures(
+  structures: readonly StructureInstance[],
+  colliderSet: ReadonlySet<Collider>,
+) {
   if (!Array.isArray(structures)) {
     throw new TypeError('Generated structures must be an array')
   }
 
-  const structuresById = new Map()
-  const buildings = []
-  const props = []
-  const structuresByDefinition = new Map()
+  const structuresById = new Map<string, StructureInstance>()
+  const buildings: StructureInstance[] = []
+  const props: StructureInstance[] = []
+  // The lists are pushed to here, then frozen below.
+  const structuresByDefinition = new Map<string, StructureInstance[]>()
 
   for (const structure of structures) {
     assertStructure(structure, colliderSet)
@@ -175,7 +194,11 @@ function collectStructures(structures: any[], colliderSet: Set<unknown>) {
   }
 
   for (const [definitionId, list] of structuresByDefinition) {
-    structuresByDefinition.set(definitionId, Object.freeze(list))
+    // Nothing pushes to a frozen list: a removal replaces it.
+    structuresByDefinition.set(
+      definitionId,
+      Object.freeze(list) as StructureInstance[],
+    )
   }
 
   return {
@@ -187,9 +210,12 @@ function collectStructures(structures: any[], colliderSet: Set<unknown>) {
   }
 }
 
-function collectEnvironment(environment: { [s: string]: unknown } | ArrayLike<unknown> | null | undefined, structuresById: Map<any, any>) {
-  const byKind = new Map()
-  const kinds: any[] = []
+function collectEnvironment(
+  environment: WorldGeneration['environment'],
+  structuresById: ReadonlyMap<string, StructureInstance>,
+) {
+  const byKind = new Map<string, readonly StructureInstance[]>()
+  const kinds: string[] = []
 
   if (environment === undefined || environment === null) {
     return { byKind, kinds: Object.freeze(kinds) }
@@ -225,7 +251,9 @@ function collectEnvironment(environment: { [s: string]: unknown } | ArrayLike<un
   return { byKind, kinds: Object.freeze(kinds) }
 }
 
-function collectChestSpots(chestSpots: any[] | null | undefined) {
+function collectChestSpots(
+  chestSpots: WorldGeneration['chestSpots'],
+): readonly Readonly<ChestSpot>[] {
   if (chestSpots === undefined || chestSpots === null) return EMPTY_LIST
   if (!Array.isArray(chestSpots)) {
     throw new TypeError('Generated chestSpots must be an array')
@@ -247,7 +275,10 @@ function collectChestSpots(chestSpots: any[] | null | undefined) {
   )
 }
 
-function collectPoints(points: any[] | null | undefined, label: string) {
+function collectPoints(
+  points: readonly Point[] | null | undefined,
+  label: string,
+): readonly Readonly<Point>[] {
   if (points === undefined || points === null) return EMPTY_LIST
   if (!Array.isArray(points)) {
     throw new TypeError(`Generated ${label} must be an array`)
@@ -260,14 +291,17 @@ function collectPoints(points: any[] | null | undefined, label: string) {
   )
 }
 
-function collectKeyLocations(keyLocations: any[] | null | undefined) {
+function collectKeyLocations(keyLocations: WorldGeneration['keyLocations']) {
   if (keyLocations === undefined || keyLocations === null) {
-    return { list: EMPTY_LIST, byId: new Map() }
+    return {
+      list: EMPTY_LIST,
+      byId: new Map<string, Readonly<KeyLocation>>(),
+    }
   }
   if (!Array.isArray(keyLocations)) {
     throw new TypeError('Generated keyLocations must be an array')
   }
-  const byId = new Map()
+  const byId = new Map<string, Readonly<KeyLocation>>()
   const list = keyLocations.map((location, index) => {
     if (location === null || typeof location !== 'object') {
       throw new TypeError(`Generated key location #${index} must be an object`)
@@ -293,10 +327,9 @@ function collectKeyLocations(keyLocations: any[] | null | undefined) {
  * `World` adopts. Throws on any invalid or inconsistent entry so a broken
  * generation never replaces a valid world.
  *
- * @param {WorldGeneration} generation
- * @returns {object} Normalized world state.
+ * @returns Normalized world state.
  */
-function normalizeGeneration(generation: WorldGeneration): object {
+function normalizeGeneration(generation: WorldGeneration) {
   if (generation === null || typeof generation !== 'object') {
     throw new TypeError('World generation must return an object')
   }
@@ -326,7 +359,7 @@ function normalizeGeneration(generation: WorldGeneration): object {
   const keyLocationState = collectKeyLocations(generation.keyLocations)
   assertPoint(generation.spawn, 'Generated spawn')
 
-  let occupancy = null
+  let occupancy: Int8Array | null = null
   if (generation.occupancy !== undefined && generation.occupancy !== null) {
     if (
       !(generation.occupancy instanceof Int8Array) ||
@@ -374,39 +407,43 @@ function normalizeGeneration(generation: WorldGeneration): object {
  * the runtime state stays separated from the generation logic.
  */
 export class World {
-  #generator
+  #generator: WorldGeneratorLike | null
   #disposed = false
   #generated = false
   #seedStr = ''
   #seed = 0
-  #theme = null
-  #structures = EMPTY_LIST
-  #buildings = EMPTY_LIST
-  #props = EMPTY_LIST
-  #structuresById = new Map()
-  #structuresByDefinition = new Map()
-  #environment = new Map()
-  #environmentKinds = EMPTY_LIST
-  #colliders = []
-  #collidersView = null
-  #spawn = Object.freeze({ x: DEFAULT_SPAWN.x, z: DEFAULT_SPAWN.z })
-  #enemySpawnCandidates = EMPTY_LIST
-  #chestSpots = EMPTY_LIST
-  #keyLocations = EMPTY_LIST
-  #keyLocationsById = new Map()
-  #occupancy = null
-  #layout = null
+  #theme: ThemeDefinition | null = null
+  #structures: readonly StructureInstance[] = EMPTY_LIST
+  #buildings: readonly StructureInstance[] = EMPTY_LIST
+  #props: readonly StructureInstance[] = EMPTY_LIST
+  #structuresById = new Map<string, StructureInstance>()
+  #structuresByDefinition = new Map<string, readonly StructureInstance[]>()
+  #environment = new Map<string, readonly StructureInstance[]>()
+  #environmentKinds: readonly string[] = EMPTY_LIST
+  #colliders: Collider[] = []
+  #collidersView: readonly Collider[] | null = null
+  #spawn: Readonly<Point> = Object.freeze({
+    x: DEFAULT_SPAWN.x,
+    z: DEFAULT_SPAWN.z,
+  })
+  #enemySpawnCandidates: readonly Readonly<Point>[] = EMPTY_LIST
+  #chestSpots: readonly Readonly<ChestSpot>[] = EMPTY_LIST
+  #keyLocations: readonly Readonly<KeyLocation>[] = EMPTY_LIST
+  #keyLocationsById = new Map<string, Readonly<KeyLocation>>()
+  #occupancy: Int8Array | null = null
+  #layout: WorldLayout | null = null
   /** Built on the first query of a scenario world, dropped on any change. */
-  #grid = null
+  #grid: ColliderGrid | null = null
   #spawnManager = new SpawnManager()
-  #minimap = null
+  #minimap: Readonly<MinimapData> | null = null
 
   /**
-   * @param {object} [options]
-   * @param {WorldGeneratorLike|null} [options.generator] Producer used by
+   * @param options.generator Producer used by
    *   `regenerate()`. Without one the world stays empty and cannot regenerate.
    */
-  constructor({ generator = null }: { generator?: WorldGeneratorLike | null } = {}) {
+  constructor({
+    generator = null,
+  }: { generator?: WorldGeneratorLike | null } = {}) {
     if (generator !== null && typeof generator.generate !== 'function') {
       throw new TypeError(
         'World generator must expose a generate(seedInput, options) method',
@@ -444,22 +481,22 @@ export class World {
   }
 
   /** Selected theme of the current generation, null before one. */
-  get theme() {
+  get theme(): ThemeDefinition | null {
     return this.#theme
   }
 
   /** Read-only view of every structure instance of the world. */
-  get structures() {
+  get structures(): readonly StructureInstance[] {
     return this.#structures
   }
 
   /** Read-only view of the building instances of the world. */
-  get buildings() {
+  get buildings(): readonly StructureInstance[] {
     return this.#buildings
   }
 
   /** Read-only view of the prop instances of the world. */
-  get props() {
+  get props(): readonly StructureInstance[] {
     return this.#props
   }
 
@@ -469,7 +506,7 @@ export class World {
    * `removeCollider()` or `removeStructure()`, never by mutating this array.
    * The snapshot identity is stable until the collection changes.
    */
-  get colliders() {
+  get colliders(): readonly Collider[] {
     if (this.#collidersView === null) {
       this.#collidersView = Object.freeze(this.#colliders.slice())
     }
@@ -482,27 +519,27 @@ export class World {
   }
 
   /** Player spawn point of the current generation. */
-  get spawn() {
+  get spawn(): Readonly<Point> {
     return this.#spawn
   }
 
   /** Candidate enemy spawn points exposed to future spawn systems. */
-  get enemySpawnCandidates() {
+  get enemySpawnCandidates(): readonly Readonly<Point>[] {
     return this.#enemySpawnCandidates
   }
 
   /** Chest positions of the current generation. */
-  get chestSpots() {
+  get chestSpots(): readonly Readonly<ChestSpot>[] {
     return this.#chestSpots
   }
 
   /** Named important world locations. */
-  get keyLocations() {
+  get keyLocations(): readonly Readonly<KeyLocation>[] {
     return this.#keyLocations
   }
 
   /** Kind identifiers of the tracked environment objects. */
-  get environmentKinds() {
+  get environmentKinds(): readonly string[] {
     return this.#environmentKinds
   }
 
@@ -521,7 +558,7 @@ export class World {
    * and after `dispose()`. Rebuilt lazily when the collider collection
    * changes, so it never keeps a stale footprint.
    */
-  get minimap() {
+  get minimap(): Readonly<MinimapData> | null {
     if (!this.#generated) return null
     if (this.#minimap === null) {
       this.#minimap = createMinimapData({
@@ -550,7 +587,7 @@ export class World {
    * Roads, terrain and doorways of a scenario world (see
    * `scenario/types.ts`), or null for a flat world without them.
    */
-  get layout() {
+  get layout(): WorldLayout | null {
     return this.#layout
   }
 
@@ -562,10 +599,6 @@ export class World {
   /**
    * Ground height under `(x, z)`: the relief of the layout, else the legacy
    * flat ground.
-   *
-   * @param {number} x
-   * @param {number} z
-   * @returns {number}
    */
   heightAt(x: number, z: number): number {
     return this.#layout?.terrain.heightAt(x, z) ?? 0
@@ -581,11 +614,11 @@ export class World {
    * previous collider, spawn point and lookup is replaced, so no stale object
    * survives. `options` is forwarded untouched to the generator.
    *
-   * @param {unknown} seedInput Raw seed submitted by the player.
-   * @param {object} [options] Generator options.
-   * @returns {World} This world, for chaining.
+   * @param seedInput Raw seed submitted by the player.
+   * @param options Generator options.
+   * @returns This world, for chaining.
    */
-  regenerate(seedInput: unknown, options: object = {}): World {
+  regenerate(seedInput: unknown, options: GenerateOptions = {}): World {
     this.#assertNotDisposed()
     if (this.#generator === null) {
       throw new Error(
@@ -615,9 +648,6 @@ export class World {
 
   /**
    * Look up a structure instance by its runtime id.
-   *
-   * @param {string} instanceId
-   * @returns {StructureInstance|null}
    */
   getStructure(instanceId: string): StructureInstance | null {
     return this.#structuresById.get(instanceId) ?? null
@@ -625,19 +655,15 @@ export class World {
 
   /**
    * List every instance built from a definition, in generation order.
-   *
-   * @param {string} definitionId
-   * @returns {readonly StructureInstance[]}
    */
-  getStructuresByDefinition(definitionId: string): readonly StructureInstance[] {
+  getStructuresByDefinition(
+    definitionId: string,
+  ): readonly StructureInstance[] {
     return this.#structuresByDefinition.get(definitionId) ?? EMPTY_LIST
   }
 
   /**
    * List the tracked environment objects of one kind (barrels, crates, lamps…).
-   *
-   * @param {string} kind
-   * @returns {readonly StructureInstance[]}
    */
   getEnvironment(kind: string): readonly StructureInstance[] {
     return this.#environment.get(kind) ?? EMPTY_LIST
@@ -645,11 +671,8 @@ export class World {
 
   /**
    * Look up a named world location.
-   *
-   * @param {string} id
-   * @returns {WorldLocation|null}
    */
-  getKeyLocation(id: string): WorldLocation | null {
+  getKeyLocation(id: string): Readonly<KeyLocation> | null {
     return this.#keyLocationsById.get(id) ?? null
   }
 
@@ -662,18 +685,25 @@ export class World {
    * is inert: it returns `{ hit: false, support: null }` and leaves `pos`
    * untouched.
    *
-   * @param {{ x: number, z: number }} pos Circle centre; pushed out of the
+   * @param pos Circle centre; pushed out of the
    *   boxes when `doResolve` is true.
-   * @param {number} radius Circle radius.
-   * @param {number} feetY Y of the bottom of the body.
-   * @param {number} bodyHeight Height of the body.
-   * @param {boolean} [doResolve] Push `pos` out of every overlapping box.
-   * @param {{ hit: boolean, support: number|null }|null} [out] Optional
+   * @param radius Circle radius.
+   * @param feetY Y of the bottom of the body.
+   * @param bodyHeight Height of the body.
+   * @param doResolve Push `pos` out of every overlapping box.
+   * @param out Optional
    *   reusable result object (allocation-free hot path).
-   * @returns {{ hit: boolean, support: number|null }} `hit` is true when a box
+   * @returns `hit` is true when a box
    *   overlaps the circle, `support` is the highest top the feet rest on.
    */
-  collideCircle(pos: { x: number; z: number }, radius: number, feetY: number, bodyHeight: number, doResolve: boolean = false, out: { hit: boolean; support: number | null } | null = null): { hit: boolean; support: number | null } {
+  collideCircle(
+    pos: Point,
+    radius: number,
+    feetY: number,
+    bodyHeight: number,
+    doResolve: boolean = false,
+    out: CircleHit | null = null,
+  ): CircleHit {
     if (!this.#generated) {
       return collideCircle(
         EMPTY_LIST,
@@ -711,20 +741,23 @@ export class World {
    *
    * An empty or disposed world is inert and returns `null`.
    *
-   * @param {number} ox
-   * @param {number} oy
-   * @param {number} oz
-   * @param {number} dx
-   * @param {number} dy
-   * @param {number} dz
-   * @param {number} maxT Maximum distance.
-   * @param {object|null} [skipCollider] Collider ignored by the query.
-   * @param {{ t: number, col: object|null, ground: boolean }|null} [out]
-   * @returns {{ t: number, col: object|null, ground: boolean }|null} `ground`
+   * @param maxT Maximum distance.
+   * @param skipCollider Collider ignored by the query.
+   * @returns `ground`
    *   is true when the hit is the ground plane (`col` is then null), or null
    *   on a miss.
    */
-  rayWorld(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, maxT: number, skipCollider: object | null = null, out: { t: number; col: object | null; ground: boolean } | null = null): { t: number; col: object | null; ground: boolean } | null {
+  rayWorld(
+    ox: number,
+    oy: number,
+    oz: number,
+    dx: number,
+    dy: number,
+    dz: number,
+    maxT: number,
+    skipCollider: Collider | null = null,
+    out: RayHit<Collider> | null = null,
+  ): RayHit<Collider> | null {
     if (!this.#generated) return null
     const hit = rayWorld(
       this.#gridOrNull()?.along(ox, oz, dx, dz, maxT) ?? this.#colliders,
@@ -744,7 +777,7 @@ export class World {
     for (let t = TERRAIN_RAY_STEP; t < end; t += TERRAIN_RAY_STEP) {
       const ground = this.#layout.terrain.heightAt(ox + dx * t, oz + dz * t)
       if (oy + dy * t >= ground) continue
-      const result = out ?? {}
+      const result = out ?? ({} as RayHit<Collider>)
       result.t = t
       result.col = null
       result.ground = true
@@ -760,19 +793,23 @@ export class World {
    *
    * An empty or disposed world is inert and returns `null`.
    *
-   * @param {readonly object[]} enemies Candidate enemy views.
-   * @param {number} ox
-   * @param {number} oy
-   * @param {number} oz
-   * @param {number} dx
-   * @param {number} dy
-   * @param {number} dz
-   * @param {number} maxT Maximum distance.
-   * @param {readonly object[]|null} [ignore] Enemies to skip.
-   * @param {{ t: number, e: object }|null} [out]
-   * @returns {{ t: number, e: object }|null} Nearest hit or null.
+   * @param enemies Candidate enemy views.
+   * @param maxT Maximum distance.
+   * @param ignore Enemies to skip.
+   * @returns Nearest hit or null.
    */
-  rayEnemies(enemies: readonly object[], ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, maxT: number, ignore: readonly object[] | null = null, out: { t: number; e: object } | null = null): { t: number; e: object } | null {
+  rayEnemies<E extends EnemyView>(
+    enemies: readonly E[],
+    ox: number,
+    oy: number,
+    oz: number,
+    dx: number,
+    dy: number,
+    dz: number,
+    maxT: number,
+    ignore: readonly E[] | null = null,
+    out: EnemyHit<E> | null = null,
+  ): EnemyHit<E> | null {
     if (!this.#generated) return null
     return rayEnemies(enemies, ox, oy, oz, dx, dy, dz, maxT, ignore, out)
   }
@@ -782,10 +819,9 @@ export class World {
    * a frozen snapshot. Returns the shared empty list before generation, after
    * `dispose()` or when no collider matches.
    *
-   * @param {string} kind Legacy collider kind (`wall`, `roof`, `border`…).
-   * @returns {readonly object[]}
+   * @param kind Legacy collider kind (`wall`, `roof`, `border`…).
    */
-  collidersOfKind(kind: string): readonly object[] {
+  collidersOfKind(kind: string): readonly Collider[] {
     if (!this.#generated) return EMPTY_LIST
     const matches = collidersOfKind(this.#colliders, kind)
     return matches.length === 0 ? EMPTY_LIST : Object.freeze(matches)
@@ -794,10 +830,9 @@ export class World {
   /**
    * Register a collider created at runtime. Duplicate registration is ignored.
    *
-   * @param {object} collider
-   * @returns {boolean} True when the collider was added.
+   * @returns True when the collider was added.
    */
-  addCollider(collider: object): boolean {
+  addCollider(collider: Collider): boolean {
     if (this.#disposed) return false
     if (collider === null || typeof collider !== 'object') {
       throw new TypeError('Collider must be an object')
@@ -813,10 +848,9 @@ export class World {
   /**
    * Remove one collider from the world collection.
    *
-   * @param {object} collider
-   * @returns {boolean} True when the collider was registered and removed.
+   * @returns True when the collider was registered and removed.
    */
-  removeCollider(collider: object): boolean {
+  removeCollider(collider: Collider): boolean {
     if (this.#disposed) return false
     if (collider === null || typeof collider !== 'object') return false
     return this.#removeColliders([collider]) > 0
@@ -828,8 +862,7 @@ export class World {
    * lookup and collection stops referencing it. Future destruction systems go
    * through this method instead of mutating the world collections directly.
    *
-   * @param {StructureInstance} structure
-   * @returns {boolean} True when the structure belonged to the world.
+   * @returns True when the structure belonged to the world.
    */
   removeStructure(structure: StructureInstance): boolean {
     if (this.#disposed || structure === null || typeof structure !== 'object') {
@@ -856,7 +889,7 @@ export class World {
       structure.definitionId,
     )
     if (sameDefinition) {
-      const remaining = sameDefinition.filter((entry: any) => entry !== structure)
+      const remaining = sameDefinition.filter((entry) => entry !== structure)
       if (remaining.length === 0) {
         this.#structuresByDefinition.delete(structure.definitionId)
       } else {
@@ -869,7 +902,7 @@ export class World {
 
     for (const [kind, list] of this.#environment) {
       if (!list.includes(structure)) continue
-      const remaining = list.filter((entry: any) => entry !== structure)
+      const remaining = list.filter((entry) => entry !== structure)
       if (remaining.length === 0) {
         this.#environment.delete(kind)
         this.#environmentKinds = Object.freeze(
@@ -888,7 +921,7 @@ export class World {
     if (this.#layout === null) return null
     if (this.#grid === null) {
       const moving = new Set(
-        this.#layout.train.cars.map((car: { structureId: any }) => car.structureId),
+        this.#layout.train.cars.map((car): string | null => car.structureId),
       )
       this.#grid = new ColliderGrid(this.#colliders, (collider) =>
         moving.has(collider.structureId),
@@ -897,7 +930,7 @@ export class World {
     return this.#grid
   }
 
-  #adopt(next: { seedStr: string; seed: number; theme: null; structures: readonly never[]; buildings: readonly never[]; props: readonly never[]; structuresById: Map<any, any>; structuresByDefinition: Map<any, any>; environment: Map<any, any>; environmentKinds: readonly never[]; colliders: never[]; spawn: Readonly<{ x: 0; z: 0 }>; enemySpawnCandidates: readonly never[]; chestSpots: readonly never[]; keyLocations: readonly never[]; keyLocationsById: Map<any, any>; occupancy: Iterable<number> | null; layout: null }) {
+  #adopt(next: ReturnType<typeof normalizeGeneration>) {
     this.#grid = null
     this.#seedStr = next.seedStr
     this.#seed = next.seed
@@ -969,7 +1002,7 @@ export class World {
     }
   }
 
-  #removeColliders(colliders: any) {
+  #removeColliders(colliders: readonly Collider[]) {
     let removed = 0
     for (const collider of colliders) {
       const index = this.#colliders.indexOf(collider)

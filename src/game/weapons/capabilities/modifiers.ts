@@ -7,12 +7,31 @@
  * shot descriptor (`shot.*`); they never touch actors directly.
  */
 
+import type {
+  CapabilityConfig,
+  ExplosiveRound,
+  PelletFalloff,
+  Shot,
+} from '../types.ts'
+
+export interface PelletFalloffConfig
+  extends CapabilityConfig, Partial<PelletFalloff> {}
+
+export interface PierceConfig extends CapabilityConfig {
+  count?: number
+}
+
+export interface ExplosiveRoundConfig
+  extends CapabilityConfig, Partial<ExplosiveRound> {
+  melee?: boolean
+}
+
 /**
  * Legacy `pelletsFalloff`: multi-pellet weapons lose damage with distance
  * (`clamp(1 - dist / 26, 0.35, 1)`).
  */
 export const pelletFalloffModifier = Object.freeze({
-  apply(shot: { pierce?: number; falloff: any; explosiveRound?: null }, config = {}) {
+  apply(shot: Pick<Shot, 'falloff'>, config: PelletFalloffConfig = {}) {
     shot.falloff = {
       maxDistance: config.maxDistance ?? 26,
       minFactor: config.minFactor ?? 0.35,
@@ -22,7 +41,7 @@ export const pelletFalloffModifier = Object.freeze({
 
 /** Adds extra pierced targets to a hitscan shot (`shot.pierce += count`). */
 export const pierceModifier = Object.freeze({
-  apply(shot: { pierce: any; falloff?: null; explosiveRound?: null }, config = {}) {
+  apply(shot: Pick<Shot, 'pierce'>, config: PierceConfig = {}) {
     shot.pierce += config.count ?? 1
   },
 })
@@ -33,7 +52,7 @@ export const pierceModifier = Object.freeze({
  * legacy `hasMod('explosive') && !w.def.melee`.
  */
 export const explosiveRoundModifier = Object.freeze({
-  apply(shot: { pierce?: number; falloff?: null; explosiveRound: any }, config = {}) {
+  apply(shot: Pick<Shot, 'explosiveRound'>, config: ExplosiveRoundConfig = {}) {
     if (config.melee) return
     shot.explosiveRound = {
       radius: config.radius ?? 2.4,

@@ -1,18 +1,30 @@
 import { CAPABILITY_KINDS } from './capability-registry.ts'
 import { DAMAGE_TYPES } from './damage.ts'
+import type { WeaponRegistry } from './weapon-registry.ts'
+import type { WeaponRuntime } from './weapon-runtime.ts'
+import type {
+  CapabilityDescriptor,
+  CombatContext,
+  DeliveryResult,
+  HitDescriptor,
+  PayloadSummary,
+  Shot,
+  ShotContext,
+} from './types.ts'
 import { spreadMultiplier, weaponDamage } from './weapon-modifiers.ts'
 
 /**
  * Damage type attached to a hit for each built-in delivery. Custom deliveries
  * can pass their own `damageType` in the hit descriptor.
  */
-export const DELIVERY_DAMAGE_TYPES = Object.freeze({
-  hitscan: DAMAGE_TYPES.HITSCAN,
-  melee: DAMAGE_TYPES.MELEE,
-  projectile: DAMAGE_TYPES.PROJECTILE,
-  'flame-cone': DAMAGE_TYPES.FIRE,
-  'chain-lightning': DAMAGE_TYPES.CHAIN,
-})
+export const DELIVERY_DAMAGE_TYPES: Readonly<Record<string, string>> =
+  Object.freeze({
+    hitscan: DAMAGE_TYPES.HITSCAN,
+    melee: DAMAGE_TYPES.MELEE,
+    projectile: DAMAGE_TYPES.PROJECTILE,
+    'flame-cone': DAMAGE_TYPES.FIRE,
+    'chain-lightning': DAMAGE_TYPES.CHAIN,
+  })
 
 /**
  * Executes one weapon shot through the capability pipeline of the SDK.
@@ -31,12 +43,8 @@ export const DELIVERY_DAMAGE_TYPES = Object.freeze({
  * class.
  */
 export class WeaponExecutor {
-  declare registry: import("C:/Users/steel/Documents/Developpement/misc/pixel-siege/.claude/worktrees/ts/src/game/weapons/weapon-registry").WeaponRegistry
-  /**
-   * @param {object} options
-   * @param {import('./weapon-registry.ts').WeaponRegistry} options.registry
-   */
-  constructor({ registry }: { registry: import('./weapon-registry.ts').WeaponRegistry } = {}) {
+  declare registry: WeaponRegistry
+  constructor({ registry }: { registry?: WeaponRegistry } = {}) {
     if (!registry) {
       throw new TypeError('WeaponExecutor requires a weapon registry')
     }
@@ -45,17 +53,13 @@ export class WeaponExecutor {
 
   /**
    * Build the shot descriptor for a runtime instance.
-   *
-   * @param {import('./weapon-runtime.ts').WeaponRuntime} runtime
-   * @param {object} context Combat context.
-   * @returns {object}
    */
-  buildShot(runtime: import('./weapon-runtime.ts').WeaponRuntime, context: object): object {
+  buildShot(runtime: WeaponRuntime, context: ShotContext): Shot {
     const definition = runtime.definition
     const stats = definition.stats
     const mods = context.mods ?? []
     const deliveryType = definition.delivery.type
-    const shot = {
+    const shot: Shot = {
       weaponId: definition.id,
       definition,
       stats,
@@ -71,7 +75,7 @@ export class WeaponExecutor {
       source: context.source,
       beam: definition.presentation.beam ?? null,
       damageType:
-        definition.delivery.damageType ??
+        (definition.delivery.damageType as string | undefined) ??
         DELIVERY_DAMAGE_TYPES[deliveryType] ??
         DAMAGE_TYPES.HITSCAN,
       explosiveRound: null,
@@ -96,19 +100,18 @@ export class WeaponExecutor {
   /**
    * Execute one shot of the runtime weapon.
    *
-   * @param {import('./weapon-runtime.ts').WeaponRuntime} runtime
-   * @param {object} context Combat context built by the combat system.
-   * @returns {{ hit: boolean, killed: boolean, shot: object }}
+   * @param context Combat context built by the combat system.
    */
-  execute(runtime: import('./weapon-runtime.ts').WeaponRuntime, context: object): {
-    seen: any; hit: boolean; killed: boolean; shot: object 
-} {
+  execute(
+    runtime: WeaponRuntime,
+    context: CombatContext,
+  ): DeliveryResult & { hit: boolean; killed: boolean; shot: Shot } {
     const shot = this.buildShot(runtime, context)
     const delivery = this.registry.capabilities.require(
       CAPABILITY_KINDS.DELIVERY,
       runtime.definition.delivery.type,
     )
-    const result =
+    const result: DeliveryResult =
       delivery.execute(context, runtime.definition.delivery, shot) ?? {}
     return {
       hit: Boolean(result.hit),
@@ -122,13 +125,12 @@ export class WeaponExecutor {
    * Apply a payload list to a hit descriptor through the registered payload
    * capabilities. This is the only place gameplay effects (damage, explosion,
    * status, knockback) are triggered.
-   *
-   * @param {readonly object[]} payloads
-   * @param {object} context Combat context.
-   * @param {object} hit Hit descriptor.
-   * @returns {{ applied: number, killed: boolean, any: boolean, exploded: boolean, statusApplied: boolean, knocked: boolean }}
    */
-  applyPayloads(payloads: readonly object[], context: object, hit: object): { applied: number; killed: boolean; any: boolean; exploded: boolean; statusApplied: boolean; knocked: boolean } {
+  applyPayloads(
+    payloads: readonly CapabilityDescriptor[],
+    context: CombatContext,
+    hit: HitDescriptor,
+  ): PayloadSummary {
     let applied = 0
     let killed = false
     let any = false

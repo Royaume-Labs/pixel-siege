@@ -184,7 +184,22 @@ const GOLDEN_CASES = Object.freeze([
  * change to the draw order, the placement loop, the occupancy rules or the id
  * derivation moves at least one line.
  */
-function fingerprint(caseInput: Readonly<{ name: `theme:${any}`; seed: "GOLDEN"; theme: any; settings: Readonly<{ buildingCount: 9; buildingCountSpread: 3 }> }> | Readonly<{ name: "settings:count=4,spread=0"; seed: "GOLDEN"; theme: null; settings: Readonly<{ buildingCount: 4; buildingCountSpread: 0 }> }> | Readonly<{ name: "settings:count=6,spread=4,theme=neon"; seed: "SIEGE"; theme: "neon"; settings: Readonly<{ buildingCount: 6; buildingCountSpread: 4 }> }> | { settings: { buildingCount: number; buildingCountSpread: number }; name: `theme:${any}`; seed: "GOLDEN"; theme: any } | { settings: { buildingCount: number; buildingCountSpread: number }; name: "settings:count=4,spread=0"; seed: "GOLDEN"; theme: null } | { settings: { buildingCount: number; buildingCountSpread: number }; name: "settings:count=6,spread=4,theme=neon"; seed: "SIEGE"; theme: "neon" } | { seed: string; name: `theme:${any}`; theme: any; settings: Readonly<{ buildingCount: 9; buildingCountSpread: 3 }> } | { seed: string; name: "settings:count=4,spread=0"; theme: null; settings: Readonly<{ buildingCount: 4; buildingCountSpread: 0 }> } | { seed: string; name: "settings:count=6,spread=4,theme=neon"; theme: "neon"; settings: Readonly<{ buildingCount: 6; buildingCountSpread: 4 }> }, registry = createGoldenRegistry()) {
+interface GoldenCase {
+  name: string
+  seed: string
+  theme: string | null
+  settings: Readonly<{ buildingCount: number; buildingCountSpread: number }>
+}
+
+interface Fingerprint {
+  themeId: string
+  structures: readonly string[]
+}
+
+function fingerprint(
+  caseInput: GoldenCase,
+  registry = createGoldenRegistry(),
+): Readonly<Fingerprint> {
   const generator = new WorldGenerator({ registry, ...caseInput.settings })
   const options = caseInput.theme === null ? {} : { theme: caseInput.theme }
   const generation = generator.generate(caseInput.seed, options)
@@ -192,7 +207,7 @@ function fingerprint(caseInput: Readonly<{ name: `theme:${any}`; seed: "GOLDEN";
     themeId: generation.theme.id,
     structures: Object.freeze(
       generation.structures.map(
-        (structure: { id: any; definitionId: any; position: { x: any; y: any; z: any }; dimensions: { width: any; height: any; depth: any } }) =>
+        (structure) =>
           `${structure.id}|${structure.definitionId}|${structure.position.x},${structure.position.y},${structure.position.z}|${structure.dimensions.width},${structure.dimensions.height},${structure.dimensions.depth}`,
       ),
     ),
@@ -412,7 +427,9 @@ const GOLDEN_SNAPSHOT_V4 = Object.freeze({
   }),
 })
 
-const GOLDEN_SNAPSHOTS = Object.freeze({
+const GOLDEN_SNAPSHOTS: Readonly<
+  Record<number, Readonly<Record<string, Readonly<Fingerprint>>>>
+> = Object.freeze({
   [1]: GOLDEN_SNAPSHOT_V1,
   // Version 2 only adds what the generator used to drop: the decor colliders
   // (parapets, chimney, pillars, partitions, roof plots, rubble, column), the

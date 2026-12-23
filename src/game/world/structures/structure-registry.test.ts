@@ -88,16 +88,17 @@ describe('StructureRegistry', () => {
       expect(() =>
         registry.register(createHouseDefinition({ name: 'Other house' })),
       ).toThrow(/definition "house" is already registered/)
-      expect(() => registry.register(original)).toThrow(/already registered/)
+      expect(() => registry.register(original!)).toThrow(/already registered/)
 
       expect(registry.size).toBe(2)
       expect(registry.get('house')).toBe(original)
-      expect(registry.get('house').name).toBe('House')
+      expect(registry.get('house')!.name).toBe('House')
     })
 
     it('never registers an invalid definition', () => {
       const registry = new StructureRegistry()
 
+      // @ts-expect-error deliberately invalid input
       expect(() => registry.register({ id: 'house' })).toThrow(TypeError)
       expect(() =>
         registry.register(createHouseDefinition({ category: 'prop-pro' })),
@@ -128,8 +129,8 @@ describe('StructureRegistry', () => {
       expect(first.size).toBe(2)
       expect(second.size).toBe(2)
       expect(first.get('house')).not.toBe(second.get('house'))
-      expect(first.get('house').name).toBe('House')
-      expect(second.get('house').name).toBe('Second house')
+      expect(first.get('house')!.name).toBe('House')
+      expect(second.get('house')!.name).toBe('Second house')
       expect(first.has('tower')).toBe(false)
       expect(second.has('barrel')).toBe(false)
       expect(first.list().map((entry) => entry.id)).toEqual(['house', 'barrel'])
@@ -140,7 +141,9 @@ describe('StructureRegistry', () => {
       const registry = createRegistry()
 
       expect(registry.get('bunker')).toBeNull()
+      // @ts-expect-error deliberately invalid input
       expect(registry.get(null)).toBeNull()
+      // @ts-expect-error deliberately invalid input
       expect(registry.get(42)).toBeNull()
       expect(registry.has('bunker')).toBe(false)
       expect(registry.has(undefined)).toBe(false)
@@ -248,15 +251,18 @@ describe('StructureRegistry', () => {
     it('validates its filters', () => {
       const registry = createFilledRegistry()
 
+      // @ts-expect-error deliberately invalid input
       expect(() => registry.list({ category: 'wall' })).toThrow(
         /category filter must be one of building, prop/,
       )
       expect(() => registry.list({ theme: '' })).toThrow(
         /theme must be a non-empty string/,
       )
+      // @ts-expect-error deliberately invalid input
       expect(() => registry.list({ kind: 'building' })).toThrow(
         /unknown structure registry filter "kind"/i,
       )
+      // @ts-expect-error deliberately invalid input
       expect(() => registry.list('building')).toThrow(TypeError)
     })
   })
@@ -265,8 +271,12 @@ describe('StructureRegistry', () => {
     it('instantiates a Building or a Prop from the definition category', () => {
       const registry = createRegistry()
 
-      const house = registry.create('house', { position: { x: -8, z: 6 } })
-      const barrel = registry.create('barrel', { position: { x: 2, z: 3 } })
+      const house = registry.create('house', {
+        position: { x: -8, z: 6 },
+      }) as Building
+      const barrel = registry.create('barrel', {
+        position: { x: 2, z: 3 },
+      }) as Prop
 
       expect(house).toBeInstanceOf(Building)
       expect(house.definitionId).toBe('house')
@@ -277,7 +287,7 @@ describe('StructureRegistry', () => {
       expect(house.openings).toHaveLength(2)
       expect(house.metadata).toEqual({ family: 'civilian' })
       expect(house.position).toEqual({ x: -8, y: 0, z: 6 })
-      expect(house.entrances.map((entry: { id: any }) => entry.id)).toEqual(['door-S-0'])
+      expect(house.entrances.map((entry) => entry.id)).toEqual(['door-S-0'])
 
       expect(barrel).toBeInstanceOf(Prop)
       expect(barrel.definitionId).toBe('barrel')
@@ -304,7 +314,7 @@ describe('StructureRegistry', () => {
         metadata: { family: 'military' },
         openings: [{ side: 'E', start: 1, end: 3, type: 'door' }],
         colliders: [{ kind: 'wall', alive: true, solid: true }],
-      })
+      }) as Building
 
       expect(house.id).toBe('house-7')
       expect(house.position).toEqual({ x: 12, y: 0.5, z: -4 })
@@ -312,15 +322,15 @@ describe('StructureRegistry', () => {
       expect(house.assetId).toBe('house-b')
       expect(house.metadata).toEqual({ family: 'military' })
       expect(house.openings).toHaveLength(1)
-      expect(house.entrances.map((entry: { id: any }) => entry.id)).toEqual(['door-E-0'])
+      expect(house.entrances.map((entry) => entry.id)).toEqual(['door-E-0'])
       expect(house.colliders).toHaveLength(1)
-      expect(registry.get('house').openings).toHaveLength(2)
-      expect(registry.get('house').assetId).toBeNull()
+      expect(registry.get('house')!.openings).toHaveLength(2)
+      expect(registry.get('house')!.assetId).toBeNull()
 
       const barrel = registry.create('barrel', {
         destructibility: { destructible: true, maxHp: 10, score: 5 },
         collision: { solid: false, kind: 'barrel' },
-      })
+      }) as Prop
       expect(barrel.maxHp).toBe(10)
       expect(barrel.hp).toBe(10)
       expect(barrel.collision).toEqual({
@@ -333,8 +343,8 @@ describe('StructureRegistry', () => {
     it('generates unique instance ids when none is given', () => {
       const registry = createRegistry()
 
-      const first = registry.create('barrel')
-      const second = registry.create('barrel')
+      const first = registry.create('barrel') as Prop
+      const second = registry.create('barrel') as Prop
 
       expect(first.id).toBe('barrel-1')
       expect(second.id).toBe('barrel-2')
@@ -347,6 +357,7 @@ describe('StructureRegistry', () => {
       expect(() =>
         registry.create('house', { definitionId: 'bunker' }),
       ).toThrow(/cannot change "definitionId"/)
+      // @ts-expect-error deliberately invalid input
       expect(() => registry.create('house', { category: 'prop' })).toThrow(
         /cannot change "category"/,
       )
@@ -356,10 +367,13 @@ describe('StructureRegistry', () => {
       expect(() => registry.create('barrel', { openings: [] })).toThrow(
         /Unknown override "openings"/,
       )
+      // @ts-expect-error deliberately invalid input
       expect(() => registry.create('house', { hull: 2 })).toThrow(
         /Unknown override "hull"/,
       )
+      // @ts-expect-error deliberately invalid input
       expect(() => registry.create('house', null)).toThrow(TypeError)
+      // @ts-expect-error deliberately invalid input
       expect(() => registry.create('house', [])).toThrow(TypeError)
     })
 
@@ -371,6 +385,7 @@ describe('StructureRegistry', () => {
         /Unknown structure definition "bunker"/,
       )
       expect(() => registry.create('')).toThrow(TypeError)
+      // @ts-expect-error deliberately invalid input
       expect(() => registry.create(null)).toThrow(TypeError)
     })
 
@@ -392,8 +407,8 @@ describe('StructureRegistry', () => {
         environmentKind: 'generator',
       })
 
-      const observatory = registry.create('observatory')
-      const generator = registry.create('generator')
+      const observatory = registry.create('observatory') as Building
+      const generator = registry.create('generator') as Prop
 
       expect(observatory).toBeInstanceOf(Building)
       expect(observatory.definitionId).toBe('observatory')
@@ -414,8 +429,8 @@ describe('StructureRegistry', () => {
       const versions = registry.versions()
 
       expect(Object.keys(versions)).toEqual(['house', 'barrel'])
-      expect(versions.house).toBe(registry.get('house').version)
-      expect(versions.barrel).toBe(registry.get('barrel').version)
+      expect(versions.house).toBe(registry.get('house')!.version)
+      expect(versions.barrel).toBe(registry.get('barrel')!.version)
       expect(Object.isFrozen(versions)).toBe(true)
     })
 
@@ -438,7 +453,7 @@ describe('StructureRegistry', () => {
 
       expect(registry.verifyVersions(registry.versions())).toBe(true)
       expect(
-        registry.verifyVersions({ house: registry.get('house').version }),
+        registry.verifyVersions({ house: registry.get('house')!.version }),
       ).toBe(true)
       expect(registry.verifyVersions({})).toBe(true)
     })
@@ -471,8 +486,11 @@ describe('StructureRegistry', () => {
     it('rejects invalid version records', () => {
       const registry = createRegistry()
 
+      // @ts-expect-error deliberately invalid input
       expect(() => registry.verifyVersions(null)).toThrow(TypeError)
+      // @ts-expect-error deliberately invalid input
       expect(() => registry.verifyVersions([])).toThrow(TypeError)
+      // @ts-expect-error deliberately invalid input
       expect(() => registry.verifyVersions({ house: 42 })).toThrow(
         'Saved version of definition "house"',
       )
@@ -483,8 +501,12 @@ describe('StructureRegistry', () => {
   describe('instance isolation', () => {
     it('never shares mutable state between two instances of the same definition', () => {
       const registry = createRegistry()
-      const first = registry.create('barrel', { position: { x: 1, z: 1 } })
-      const second = registry.create('barrel', { position: { x: 1, z: 1 } })
+      const first = registry.create('barrel', {
+        position: { x: 1, z: 1 },
+      }) as Prop
+      const second = registry.create('barrel', {
+        position: { x: 1, z: 1 },
+      }) as Prop
 
       expect(first).not.toBe(second)
       expect(first.colliders[0]).not.toBe(second.colliders[0])
@@ -507,23 +529,23 @@ describe('StructureRegistry', () => {
     it('clones the definition colliders per instance and leaves the definition untouched', () => {
       const registry = createRegistry()
       const definition = registry.get('barrel')
-      const first = registry.create('barrel')
-      const second = registry.create('barrel')
+      const first = registry.create('barrel') as Prop
+      const second = registry.create('barrel') as Prop
 
-      expect(first.colliders[0]).not.toBe(definition.colliders[0])
+      expect(first.colliders[0]).not.toBe(definition!.colliders[0])
       expect(first.colliders[0]).not.toBe(second.colliders[0])
 
       first.colliders[0].kind = 'debris'
       first.colliders[0].alive = false
 
-      expect(definition.colliders[0]).toEqual({
+      expect(definition!.colliders[0]).toEqual({
         kind: 'barrel',
         alive: true,
         solid: true,
       })
       expect(second.colliders[0].kind).toBe('barrel')
       expect(second.colliders[0].alive).toBe(true)
-      expect(Object.isFrozen(definition.colliders[0])).toBe(true)
+      expect(Object.isFrozen(definition!.colliders[0])).toBe(true)
     })
 
     it('never exposes a mutable reference to a registered definition', () => {
@@ -531,12 +553,13 @@ describe('StructureRegistry', () => {
       const definition = registry.get('house')
 
       expect(Object.isFrozen(definition)).toBe(true)
-      expect(Object.isFrozen(definition.openings[0])).toBe(true)
-      expect(Object.isFrozen(definition.generation)).toBe(true)
+      expect(Object.isFrozen(definition!.openings![0])).toBe(true)
+      expect(Object.isFrozen(definition!.generation)).toBe(true)
       expect(() => {
-        definition.name = 'Hacked'
+        // @ts-expect-error deliberate write to a read-only view
+        definition!.name = 'Hacked'
       }).toThrow(TypeError)
-      expect(registry.get('house').name).toBe('House')
+      expect(registry.get('house')!.name).toBe('House')
     })
   })
 })

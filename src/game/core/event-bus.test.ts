@@ -118,7 +118,7 @@ describe('EventBus', () => {
 
   it('handles a listener removing another one during emission', () => {
     const bus = new EventBus()
-    const calls: any[] = []
+    const calls: unknown[] = []
     const removed = vi.fn(() => calls.push('removed'))
     const remover = vi.fn(() => {
       calls.push('remover')
@@ -198,8 +198,11 @@ describe('EventBus', () => {
     const bus = new EventBus()
 
     expect(() => bus.on('', vi.fn())).toThrow(TypeError)
+    // @ts-expect-error -- deliberately invalid input
     expect(() => bus.on(42, vi.fn())).toThrow(TypeError)
+    // @ts-expect-error -- deliberately invalid input
     expect(() => bus.on('actor-hit', null)).toThrow(TypeError)
+    // @ts-expect-error -- deliberately invalid input
     expect(() => bus.once('actor-hit', 'listener')).toThrow(TypeError)
   })
 })

@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import { SeededRandom } from '../core/rng.ts'
-import { PropPlacer, readPropSteps } from './prop-placement.ts'
+import type { GenerationRng } from './building-modules.ts'
+import type { StructureRegistry } from './structures/structure-registry.ts'
+import {
+  PropPlacer,
+  readPropSteps,
+  type PropStep,
+  type PropStepInput,
+} from './prop-placement.ts'
 import { createLegacyStructureRegistry } from './structures/legacy-buildings.ts'
 import { LEGACY_PROP_DEFINITIONS } from './structures/legacy-props.ts'
 import { Prop } from './structures/prop.ts'
@@ -11,6 +18,9 @@ import {
   TILE_SIZE,
   WORLD_HALF_EXTENT,
 } from './world-constants.ts'
+
+/** The road-line step shape, to read its own fields. */
+type RoadLine = Extract<PropStep, { pattern: 'road-line' }>
 
 const SEED_HEX = 'a079f804'
 const THEME_ID = 'ruins'
@@ -37,7 +47,7 @@ function allEntries() {
   }))
 }
 
-function createOccupancy(fill = OCCUPANCY.FREE) {
+function createOccupancy(fill: number = OCCUPANCY.FREE) {
   const occupancy = new Int8Array(MAP_SIZE * MAP_SIZE)
   occupancy.fill(fill)
   return occupancy
@@ -47,6 +57,10 @@ function createPlacer({
   occupancy = createOccupancy(),
   rng = new SeededRandom(7),
   registry = createLegacyStructureRegistry(),
+}: {
+  occupancy?: Int8Array
+  rng?: GenerationRng
+  registry?: StructureRegistry
 } = {}) {
   return new PropPlacer({
     occupancy,
@@ -74,34 +88,42 @@ function createScriptedRng({
   ranges = [],
   chances = [],
   picks = [],
+}: {
+  ints?: number[]
+  ranges?: number[]
+  chances?: boolean[]
+  picks?: unknown[]
 }) {
-  const calls: any[][] = []
+  const calls: (string | number)[][] = []
   return {
     calls,
-    int(min: any, max: any) {
+    next(): number {
+      throw new Error('next is not scripted')
+    },
+    int(min: number, max: number) {
       calls.push(['int', min, max])
       const value = ints.shift()
       if (value === undefined) throw new Error('int queue exhausted')
       return value
     },
-    range(min: any, max: any) {
+    range(min: number, max: number) {
       calls.push(['range', min, max])
       const value = ranges.shift()
       if (value === undefined) return (min + max) / 2
       return value
     },
-    chance(probability: any) {
+    chance(probability: number) {
       calls.push(['chance', probability])
       const value = chances.shift()
       if (value === undefined) return false
       return value
     },
-    pick(array: string | any[]) {
+    pick<T>(array: T[]): T {
       calls.push(['pick', array.length])
       const value = picks.shift()
-      return value === undefined ? array[0] : value
+      return value === undefined ? array[0] : (value as T)
     },
-    shuffle(array: string | any[]) {
+    shuffle<T>(array: T[]) {
       calls.push(['shuffle', array.length])
       return array.slice()
     },
@@ -114,8 +136,8 @@ describe('readPropSteps', () => {
 
     expect(Object.isFrozen(steps)).toBe(true)
     expect(steps.map((step) => step.pattern)).toEqual(['road-line', 'ring'])
-    expect(steps[0].line).toEqual({ from: -26, to: 26, step: 9 })
-    expect(steps[0].placements[0]).toEqual({
+    expect((steps[0] as RoadLine).line).toEqual({ from: -26, to: 26, step: 9 })
+    expect((steps[0] as RoadLine).placements[0]).toEqual({
       x: { kind: 'road', offset: 3.6 },
       z: { kind: 'fixed', value: -4.6 },
     })
@@ -139,9 +161,10 @@ describe('readPropSteps', () => {
   })
 
   it('fails loudly on an unknown pattern, field or malformed range', () => {
-    const withSteps = (step: { order: number; pattern: string; minRadius?: number; count?: number | { min: number; max: number }; colour?: string; radius?: number; startAngle?: number; angleStep?: number; rerollCount?: string }) => ({
+    const withSteps = (step: object) => ({
       id: 'broken',
-      generation: { placement: { steps: [step] } },
+      // Malformed on purpose.
+      generation: { placement: { steps: [step as PropStepInput] } },
     })
 
     expect(() =>
@@ -259,14 +282,16 @@ describe('PropPlacer', () => {
     expect(first).not.toBeNull()
     expect(second).not.toBeNull()
     expect(first).not.toEqual(second)
-    expect(first.x).not.toBe(0)
-    expect(Math.hypot(first.x, first.z)).toBeGreaterThanOrEqual(14)
-    expect(occupancy[first.j * MAP_SIZE + first.i]).toBe(OCCUPANCY.ACCESSORY)
-    expect(occupancy[second.j * MAP_SIZE + second.i]).toBe(OCCUPANCY.ACCESSORY)
+    expect(first!.x).not.toBe(0)
+    expect(Math.hypot(first!.x, first!.z)).toBeGreaterThanOrEqual(14)
+    expect(occupancy[first!.j * MAP_SIZE + first!.i]).toBe(OCCUPANCY.ACCESSORY)
+    expect(occupancy[second!.j * MAP_SIZE + second!.i]).toBe(
+      OCCUPANCY.ACCESSORY,
+    )
     expect(occupancy[blockedJ * MAP_SIZE + blockedI]).toBe(OCCUPANCY.STRUCTURE)
     // Tile centre of a cell: `(i + 0.5 - MAP/2) * TILE_SIZE`.
-    expect(first.x).toBe((first.i + 0.5 - MAP_SIZE / 2) * TILE_SIZE)
-    expect(first.z).toBe((first.j + 0.5 - MAP_SIZE / 2) * TILE_SIZE)
+    expect(first!.x).toBe((first!.i + 0.5 - MAP_SIZE / 2) * TILE_SIZE)
+    expect(first!.z).toBe((first!.j + 0.5 - MAP_SIZE / 2) * TILE_SIZE)
   })
 
   it('keeps the legacy border tiles out of the free spot list', () => {
@@ -304,7 +329,7 @@ describe('PropPlacer', () => {
       minRadius: 0,
       count: { min: 1, max: 3 },
       rerollCount: false,
-    }
+    } as PropStep
 
     const props = placer.placeAll([
       { definition: definitionById('rock'), steps: [step] },
@@ -330,7 +355,7 @@ describe('PropPlacer', () => {
       count: { min: 8, max: 12 },
       scale: { min: 0.9, max: 1.6 },
       rerollCount: true,
-    }
+    } as PropStep
 
     const props = placer.placeAll([
       { definition: definitionById('rock'), steps: [step] },
@@ -488,7 +513,7 @@ describe('PropPlacer', () => {
         size: { min: 1.1, max: 1.45 },
         margin: 4,
       },
-    }
+    } as PropStep
 
     const props = placer.placeAll([
       { definition: definitionById('crate'), steps: [step] },
@@ -523,7 +548,7 @@ describe('PropPlacer', () => {
         size: { min: 1.1, max: 1.45 },
         margin: 4,
       },
-    }
+    } as PropStep
 
     const props = placer.placeAll([
       { definition: definitionById('crate'), steps: [step] },

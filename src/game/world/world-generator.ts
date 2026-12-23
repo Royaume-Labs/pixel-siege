@@ -1,4 +1,4 @@
-import { THEMES } from '../data/themes.ts'
+import { THEMES, type ThemeDefinition } from '../data/themes.ts'
 import { SeededRandom, hashSeed } from '../core/rng.ts'
 import {
   createBuildingDecor,
@@ -7,8 +7,13 @@ import {
   rollOpenings,
   roofBands,
   ROOF_KINDS,
+  type BuildingBounds,
+  type BuildingDecor,
+  type GenerationRng,
+  type PendingProp,
+  type Roof,
 } from './building-modules.ts'
-import { Collider } from './collision/collider.ts'
+import { Collider, type ColliderData } from './collision/collider.ts'
 import { readOpeningSpec } from './opening-spec.ts'
 import { PropPlacer, readPropSteps } from './prop-placement.ts'
 import { createEnemySpawnCandidates } from './spawn-manager.ts'
@@ -28,7 +33,16 @@ import {
   WORLD_BORDER,
   WORLD_HALF_EXTENT,
 } from './world-constants.ts'
-import { StructureRegistry } from './structures/structure-registry.ts'
+import type { StructureRegistry } from './structures/structure-registry.ts'
+import type {
+  PlacementInput,
+  Range,
+  StructureDefinition,
+} from './structures/structure-definition.ts'
+import type { Building, Opening } from './structures/building.ts'
+import type { Prop } from './structures/prop.ts'
+import type { ChestSpot, KeyLocation, Point } from './scenario/types.ts'
+import type { GenerateOptions, WorldGeneration } from './world.ts'
 
 /** Half width (in tiles) of the legacy cross-shaped road, centre excluded. */
 const ROAD_HALF_WIDTH = 3
@@ -81,6 +95,25 @@ const EXPAND_FIELDS = Object.freeze(['width', 'depth'])
 
 const GENERATE_OPTIONS = Object.freeze(['theme'])
 
+type ChestSpotRule = Readonly<{
+  min: number
+  max: number
+  inset: number
+  centerGap: number
+}>
+
+/** A `WorldGeneration` with everything `WorldGenerator` fills. */
+export interface GeneratedWorld extends WorldGeneration {
+  structures: (Building | Prop)[]
+  colliders: Collider[]
+  spawn: Point
+  enemySpawnCandidates: Point[]
+  chestSpots: ChestSpot[]
+  keyLocations: readonly KeyLocation[]
+  environment: Record<string, Prop[]>
+  occupancy: Int8Array
+}
+
 /**
  * Key world locations emitted by the generator. The central plaza is kept
  * clear by the occupancy grid (its tiles are road tiles), so no structure can
@@ -90,7 +123,7 @@ export const WORLD_KEY_LOCATIONS = Object.freeze([
   Object.freeze({ id: 'plaza', x: DEFAULT_SPAWN.x, z: DEFAULT_SPAWN.z }),
 ])
 
-function readRange(value: { min: any; max: any }, label: string, options = {}) {
+function readRange(value: Range, label: string, options = {}): Range {
   assertPlainObject(value, label)
   assertKnownFields(value, RANGE_FIELDS, label)
   const min = readBoundedNumber(value.min, `${label} min`, options)
@@ -101,7 +134,11 @@ function readRange(value: { min: any; max: any }, label: string, options = {}) {
   return Object.freeze({ min, max })
 }
 
-function readTiles(raw: { width: undefined; depth: undefined } | null | undefined, definition: { id: any; footprint: { width: number; depth: number } }, margin: number) {
+function readTiles(
+  raw: PlacementInput['tiles'],
+  definition: Pick<StructureDefinition, 'id' | 'footprint'>,
+  margin: number,
+) {
   const label = `Definition "${definition.id}" placement tiles`
   const fallbackWidth = Math.max(
     1,
@@ -139,7 +176,10 @@ function readTiles(raw: { width: undefined; depth: undefined } | null | undefine
   return Object.freeze({ width, depth })
 }
 
-function readChestSpots(raw: { min: undefined; max: undefined; inset: undefined; centerGap: undefined } | null | undefined, label: string) {
+function readChestSpots(
+  raw: PlacementInput['chestSpots'],
+  label: string,
+): ChestSpotRule | null {
   if (raw === undefined || raw === null) return null
   assertPlainObject(raw, label)
   assertKnownFields(raw, CHEST_SPOT_FIELDS, label)
@@ -175,7 +215,7 @@ function readChestSpots(raw: { min: undefined; max: undefined; inset: undefined;
  * Read and validate the placement constraints of a definition. Unknown fields
  * throw so a typo in a definition fails loudly instead of being ignored.
  */
-function readPlacement(definition: { generation: { placement: any }; id: any; dimensions: { height: any } }) {
+function readPlacement(definition: Readonly<StructureDefinition>) {
   const raw = definition.generation.placement
   const label = `Definition "${definition.id}" placement`
   assertPlainObject(raw, label)
@@ -229,7 +269,10 @@ function readPlacement(definition: { generation: { placement: any }; id: any; di
   })
 }
 
-function readRoofExpand(raw: { width: undefined; depth: undefined } | null | undefined, label: string) {
+function readRoofExpand(
+  raw: { width?: number; depth?: number } | null | undefined,
+  label: string,
+) {
   if (raw === undefined || raw === null) {
     return Object.freeze({ width: 0, depth: 0 })
   }
@@ -251,7 +294,7 @@ function readRoofExpand(raw: { width: undefined; depth: undefined } | null | und
   })
 }
 
-function readRoofFlag(value: any, label: string) {
+function readRoofFlag(value: unknown, label: string) {
   if (typeof value !== 'boolean') {
     throw new TypeError(`${label} beforeDecor must be a boolean`)
   }
@@ -272,8 +315,9 @@ function readRoofFlag(value: any, label: string) {
  * Without it the roof comes after the decor, like the legacy warehouse
  * (pillars, then skylight bands) and lab (partitions, then roof).
  */
-function readRoof(definition: { structural: { roof: any }; id: any }) {
-  const raw = definition.structural.roof
+function readRoof(definition: Readonly<StructureDefinition>): Roof | null {
+  // Set on every building definition.
+  const raw = definition.structural!.roof
   if (raw === undefined || raw === null) return null
   const label = `Definition "${definition.id}" structural roof`
   assertPlainObject(raw, label)
@@ -297,28 +341,29 @@ function readRoof(definition: { structural: { roof: any }; id: any }) {
   }
 
   assertPlainObject(raw.bands, `${label} bands`)
-  assertKnownFields(raw.bands, BAND_FIELDS, `${label} bands`)
+  const bands = raw.bands!
+  assertKnownFields(bands, BAND_FIELDS, `${label} bands`)
   return Object.freeze({
     kind: ROOF_KINDS.BANDS,
     expand,
     thickness,
     beforeDecor,
-    strip: readBoundedNumber(raw.bands.strip, `${label} bands strip`, {
+    strip: readBoundedNumber(bands.strip, `${label} bands strip`, {
       minimum: 0,
       exclusiveMinimum: true,
     }),
-    middle: readBoundedNumber(raw.bands.middle, `${label} bands middle`, {
+    middle: readBoundedNumber(bands.middle, `${label} bands middle`, {
       minimum: 0,
       exclusiveMinimum: true,
     }),
-    overhang: readBoundedNumber(raw.bands.overhang, `${label} bands overhang`, {
+    overhang: readBoundedNumber(bands.overhang, `${label} bands overhang`, {
       minimum: 0,
     }),
   })
 }
 
 /** Read the selection weight of a definition; weight 0 means never picked. */
-function readWeight(definition: { generation: { weight: any }; id: any }) {
+function readWeight(definition: Readonly<StructureDefinition>) {
   const weight = definition.generation.weight
   readBoundedNumber(weight, `Definition "${definition.id}" weight`, {
     minimum: 0,
@@ -335,22 +380,22 @@ function normalizeSeed(seedInput: unknown) {
 /**
  * Legacy theme selection: `themeFor(seed) = THEMES[seed % THEMES.length]`.
  *
- * @param {number} seed Unsigned 32-bit numeric seed.
- * @returns {object} Frozen theme from `data/themes.js`.
+ * @param seed Unsigned 32-bit numeric seed.
+ * @returns Frozen theme from `data/themes.js`.
  */
-export function themeForSeed(seed: number): object {
+export function themeForSeed(seed: number): ThemeDefinition {
   return THEMES[seed % THEMES.length]
 }
 
 /**
  * Resolve a forced theme id against the theme table.
  *
- * @param {string} themeId Theme id from `data/themes.js`.
- * @returns {object} Frozen theme from `data/themes.js`.
- * @throws {TypeError} When the theme id is not a non-empty string.
- * @throws {RangeError} When the theme id is unknown.
+ * @param themeId Theme id from `data/themes.js`.
+ * @returns Frozen theme from `data/themes.js`.
+ * @throws TypeError When the theme id is not a non-empty string.
+ * @throws RangeError When the theme id is unknown.
  */
-export function resolveThemeId(themeId: string): object {
+export function resolveThemeId(themeId: string): ThemeDefinition {
   if (typeof themeId !== 'string' || themeId.length === 0) {
     throw new TypeError('World generator theme must be a non-empty theme id')
   }
@@ -384,7 +429,10 @@ function resolveTheme(seed: number, requestedTheme: string | null | undefined) {
  */
 function listPoolEntries(registry: StructureRegistry, themeId: string) {
   const theme = resolveThemeId(themeId)
-  const entries = []
+  const entries: {
+    definition: Readonly<StructureDefinition>
+    weight: number
+  }[] = []
   for (const definition of registry.list({ theme: theme.id })) {
     const weight = readWeight(definition)
     if (weight > 0) entries.push({ definition, weight })
@@ -399,11 +447,13 @@ function listPoolEntries(registry: StructureRegistry, themeId: string) {
  * and the version of every definition in it are part of what determines the
  * generated structures.
  *
- * @param {import('./structures/structure-registry.ts').StructureRegistry} registry
- * @param {string} themeId Theme id from `data/themes.js`.
- * @returns {readonly object[]} Frozen list of frozen definitions, in draw order.
+ * @param themeId Theme id from `data/themes.js`.
+ * @returns Frozen list of frozen definitions, in draw order.
  */
-export function drawPoolFor(registry: import('./structures/structure-registry.ts').StructureRegistry, themeId: string): readonly object[] {
+export function drawPoolFor(
+  registry: StructureRegistry,
+  themeId: string,
+): readonly Readonly<StructureDefinition>[] {
   return Object.freeze(
     listPoolEntries(registry, themeId).map((entry) => entry.definition),
   )
@@ -439,11 +489,11 @@ function createOccupancyGrid() {
  * tile of its `clearance` halo must still be free.
  */
 function isAreaFree(
-  occupancy: Int8Array<ArrayBuffer>,
+  occupancy: Int8Array,
   i0: number,
   j0: number,
-  widthTiles: any,
-  depthTiles: any,
+  widthTiles: number,
+  depthTiles: number,
   clearance: number,
   margin: number,
 ) {
@@ -466,7 +516,13 @@ function isAreaFree(
   return true
 }
 
-function markArea(occupancy: Int8Array<ArrayBuffer>, i0: number, j0: number, widthTiles: any, depthTiles: any) {
+function markArea(
+  occupancy: Int8Array,
+  i0: number,
+  j0: number,
+  widthTiles: number,
+  depthTiles: number,
+) {
   for (let j = j0; j < j0 + depthTiles; j++) {
     for (let i = i0; i < i0 + widthTiles; i++) {
       occupancy[cellIndex(i, j)] = OCCUPANCY.STRUCTURE
@@ -475,12 +531,12 @@ function markArea(occupancy: Int8Array<ArrayBuffer>, i0: number, j0: number, wid
 }
 
 /** Draw an integer range; a fixed range consumes no random draw. */
-function drawInt(rng: SeededRandom, min: any, max: any) {
+function drawInt(rng: GenerationRng, min: number, max: number) {
   return min === max ? min : rng.int(min, max)
 }
 
 /** Draw a float range; a fixed range consumes no random draw. */
-function drawRange(rng: SeededRandom, min: any, max: any) {
+function drawRange(rng: GenerationRng, min: number, max: number) {
   return min === max ? min : rng.range(min, max)
 }
 
@@ -488,7 +544,10 @@ function drawRange(rng: SeededRandom, min: any, max: any) {
  * Weighted definition pick: one `rng.next()` draw against the cumulative
  * weights, in registry order. Returns null when no definition has a weight.
  */
-function pickDefinition(entries: string | any[], rng: SeededRandom) {
+function pickDefinition<T extends { weight: number }>(
+  entries: readonly T[],
+  rng: GenerationRng,
+) {
   let total = 0
   for (const entry of entries) total += entry.weight
   if (total <= 0) return null
@@ -534,7 +593,12 @@ function createBorderColliders() {
   )
 }
 
-function roofSlabCollider(roof: { expand: { width: any }; thickness: any }, bounds: { id: any; x: any; width: any; height: any }, z: number, slabDepth: number) {
+function roofSlabCollider(
+  roof: Roof,
+  bounds: BuildingBounds,
+  z: number,
+  slabDepth: number,
+) {
   const { id, x, width, height } = bounds
   return Collider.fromBox({
     kind: 'roof',
@@ -550,7 +614,7 @@ function roofSlabCollider(roof: { expand: { width: any }; thickness: any }, boun
 }
 
 /** Roof colliders of a building: one slab, or the legacy warehouse bands. */
-function createRoofColliders(roof: { kind?: any; expand?: any; strip?: number; middle?: number; overhang?: number }, bounds: { z: any; depth: any }) {
+function createRoofColliders(roof: Roof, bounds: BuildingBounds) {
   if (roof.kind !== ROOF_KINDS.BANDS) {
     const { z, depth } = bounds
     return [roofSlabCollider(roof, bounds, z, depth + roof.expand.depth)]
@@ -566,8 +630,18 @@ function createRoofColliders(roof: { kind?: any; expand?: any; strip?: number; m
  * `structural.roof` (before or after the decor depending on `beforeDecor`),
  * and the decor boxes rolled by the building modules.
  */
-function createBuildingColliders(definition: object, roof: { beforeDecor: any } | null, bounds: { id: string; x: number; z: number; width: number; height: any; depth: number }, openings: object[], decor: { colliders: any; modules?: object[]; pendingProps?: object[] }) {
-  const colliders = createWallColliders(definition, bounds, openings)
+function createBuildingColliders(
+  definition: Readonly<StructureDefinition>,
+  roof: Roof | null,
+  bounds: BuildingBounds,
+  openings: readonly Opening[],
+  decor: BuildingDecor,
+): ColliderData[] {
+  const colliders: ColliderData[] = createWallColliders(
+    definition,
+    bounds,
+    openings,
+  )
   const roofFirst = roof !== null && roof.beforeDecor
   if (roofFirst) {
     for (const collider of createRoofColliders(roof, bounds)) {
@@ -590,7 +664,12 @@ function createBuildingColliders(definition: object, roof: { beforeDecor: any } 
  * rolled count is not greater than the number of spots already placed. The
  * quirk is part of the draw-order contract and is preserved as-is (§8).
  */
-function createChestSpots(definition: { id: any }, chestSpots: { max: number; inset: number; min: any; centerGap: number } | null, rng: SeededRandom, bounds: { id?: string; x: any; z: any; width: any; height?: any; depth: any }) {
+function createChestSpots(
+  definition: Readonly<StructureDefinition>,
+  chestSpots: ChestSpotRule | null,
+  rng: GenerationRng,
+  bounds: Pick<BuildingBounds, 'x' | 'z' | 'width' | 'depth'>,
+) {
   if (chestSpots === null || chestSpots.max === 0) return []
 
   const spanX = bounds.width / 2 - chestSpots.inset
@@ -601,7 +680,7 @@ function createChestSpots(definition: { id: any }, chestSpots: { max: number; in
     )
   }
 
-  const spots = []
+  const spots: ChestSpot[] = []
   for (
     let index = 0;
     index < drawInt(rng, chestSpots.min, chestSpots.max);
@@ -631,15 +710,14 @@ function readCount(value: number, label: string) {
  *
  * Two buildings can never share the same footprint origin (occupancy marks the
  * whole footprint and its clearance), so the id stays unique per world.
- *
- * @param {string} definitionId
- * @param {string} seedHex
- * @param {string} themeId
- * @param {number} i0
- * @param {number} j0
- * @returns {string}
  */
-function createInstanceId(definitionId: string, seedHex: string, themeId: string, i0: number, j0: number): string {
+function createInstanceId(
+  definitionId: string,
+  seedHex: string,
+  themeId: string,
+  i0: number,
+  j0: number,
+): string {
   return `${definitionId}-${seedHex}-${themeId}-${i0}-${j0}`
 }
 
@@ -676,24 +754,27 @@ function createInstanceId(definitionId: string, seedHex: string, themeId: string
  * never change what a seed places.
  */
 export class WorldGenerator {
-  #registry
-  #buildingCount
-  #buildingCountSpread
+  #registry: StructureRegistry
+  #buildingCount: number
+  #buildingCountSpread: number
 
   /**
-   * @param {object} options
-   * @param {import('./structures/structure-registry.ts').StructureRegistry} options.registry
+   * @param options.registry
    *   Registry the generator reads definitions from and creates instances in.
-   * @param {number} [options.buildingCount] Base number of buildings placed
+   * @param options.buildingCount Base number of buildings placed
    *   (legacy: 9).
-   * @param {number} [options.buildingCountSpread] Extra buildings rolled with
+   * @param options.buildingCountSpread Extra buildings rolled with
    *   `rng.int(0, spread)` (legacy: 3).
    */
   constructor({
     registry,
     buildingCount = DEFAULT_BUILDING_COUNT,
     buildingCountSpread = DEFAULT_BUILDING_COUNT_SPREAD,
-  }: { registry: import('./structures/structure-registry.ts').StructureRegistry; buildingCount?: number; buildingCountSpread?: number } = {}) {
+  }: {
+    registry: StructureRegistry
+    buildingCount?: number
+    buildingCountSpread?: number
+  }) {
     if (
       registry === null ||
       typeof registry !== 'object' ||
@@ -740,13 +821,12 @@ export class WorldGenerator {
   /**
    * Generate a world from a seed and an optional theme.
    *
-   * @param {unknown} seedInput Raw seed submitted by the player.
-   * @param {object} [options]
-   * @param {string} [options.theme] Theme id to force; defaults to the legacy
+   * @param seedInput Raw seed submitted by the player.
+   * @param options.theme Theme id to force; defaults to the legacy
    *   `themeFor(seed)` selection.
-   * @returns {object} `WorldGeneration` result validated by `World.regenerate()`.
+   * @returns `WorldGeneration` result validated by `World.regenerate()`.
    */
-  generate(seedInput: unknown, options: { theme?: string } = {}): object {
+  generate(seedInput: unknown, options: GenerateOptions = {}): GeneratedWorld {
     assertPlainObject(options, 'World generator options')
     assertKnownFields(options, GENERATE_OPTIONS, 'World generator options')
 
@@ -777,10 +857,10 @@ export class WorldGenerator {
       }))
 
     const occupancy = createOccupancyGrid()
-    const structures = []
+    const structures: (Building | Prop)[] = []
     const colliders = createBorderColliders()
-    const chestSpots = []
-    const pendingProps = []
+    const chestSpots: ChestSpot[] = []
+    const pendingProps: PendingProp[] = []
     const seedHex = seed.toString(16).padStart(8, '0')
 
     const want =
@@ -899,7 +979,7 @@ export class WorldGenerator {
       themeId: theme.id,
     })
     const props = placer.placeAll(propEntries, pendingProps)
-    const environment = {}
+    const environment: Record<string, Prop[]> = {}
     for (const prop of props) {
       structures.push(prop)
       for (const collider of prop.colliders) colliders.push(collider)

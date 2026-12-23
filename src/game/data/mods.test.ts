@@ -31,6 +31,7 @@ describe('MODS', () => {
       MODS[0].desc = 'changed'
     }).toThrow(TypeError)
     expect(() => {
+      // @ts-expect-error -- deliberate mutation of a frozen table
       MODS.splice(0, 1)
     }).toThrow(TypeError)
   })

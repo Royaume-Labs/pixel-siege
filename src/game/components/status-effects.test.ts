@@ -37,8 +37,8 @@ describe('StatusEffects', () => {
     effects.apply('bind', bindStatus, BIND_CONFIG, { buildup: 0.5 })
 
     expect(effects.size).toBe(1)
-    expect(effects.get('bind').buildup).toBe(1)
-    expect(effects.get('bind').immobilized).toBe(true)
+    expect(effects.get('bind')!.buildup).toBe(1)
+    expect(effects.get('bind')!.immobilized).toBe(true)
     expect(effects.movementScale).toBe(0)
     expect(effects.immobilized).toBe(true)
   })
@@ -68,7 +68,7 @@ describe('StatusEffects', () => {
 
     expect(effects.tick(0.5)).toEqual([])
     expect(effects.has('bind')).toBe(true)
-    expect(effects.get('bind').remaining).toBeCloseTo(1.5)
+    expect(effects.get('bind')!.remaining).toBeCloseTo(1.5)
 
     expect(effects.tick(2)).toEqual(['bind'])
     expect(effects.has('bind')).toBe(false)

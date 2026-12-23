@@ -21,15 +21,18 @@ describe('THEMES', () => {
     expectDeeplyFrozen(THEMES)
 
     expect(() => {
+      // @ts-expect-error -- deliberate mutation of a frozen table
       THEMES.push(THEMES[0])
     }).toThrow(TypeError)
     expect(() => {
       THEMES[0].fogD = 1
     }).toThrow(TypeError)
     expect(() => {
+      // @ts-expect-error -- deliberate mutation of a frozen table
       THEMES[0].ground.push('#000000')
     }).toThrow(TypeError)
     expect(() => {
+      // @ts-expect-error -- deliberate mutation of a frozen table
       THEMES[0].walls[0] = '#000000'
     }).toThrow(TypeError)
   })

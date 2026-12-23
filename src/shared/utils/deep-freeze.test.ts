@@ -38,7 +38,7 @@ describe('deepFreeze', () => {
   })
 
   it('handles circular references without overflowing the stack', () => {
-    const value = { name: 'cycle' }
+    const value: { name: string; self?: unknown } = { name: 'cycle' }
     value.self = value
 
     expect(deepFreeze(value)).toBe(value)

@@ -10,6 +10,46 @@
  * functions; `Collider` is the class the world and its structures create.
  */
 
+/** Fields of a collider, carried by `Collider` and by plain descriptors. */
+export interface ColliderData {
+  kind: string
+  map: boolean
+  structureId: string | null
+  minx: number
+  maxx: number
+  miny: number
+  maxy: number
+  minz: number
+  maxz: number
+  alive: boolean
+  solid: boolean
+  destructible: boolean
+  explosive: boolean
+  hp: number
+  maxhp: number
+  score: number
+}
+
+/** The six AABB bounds of a collider. */
+export type ColliderBounds = Pick<
+  ColliderData,
+  'minx' | 'maxx' | 'miny' | 'maxy' | 'minz' | 'maxz'
+>
+
+/** Constructor input: the bounds, the other fields falling back to defaults. */
+export type ColliderConfig = ColliderBounds &
+  Partial<Omit<ColliderData, keyof ColliderBounds>>
+
+/** `fromBox` input: a box standing on `y`, centred on `x` / `z`. */
+export type ColliderBox = Partial<ColliderData> & {
+  x: number
+  y?: number
+  z: number
+  width: number
+  height: number
+  depth: number
+}
+
 const DEFAULTS = Object.freeze({
   kind: 'wall',
   map: true,
@@ -23,7 +63,7 @@ const DEFAULTS = Object.freeze({
   score: 0,
 })
 
-function assertFiniteNumber(value: unknown, label: string) {
+function assertFiniteNumber(value: unknown, label: string): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
     throw new TypeError(`${label} must be a finite number`)
   }
@@ -45,14 +85,14 @@ function assertBoolean(value: boolean, label: string) {
   return value
 }
 
-function readKind(value: string | any[], label: string) {
+function readKind(value: unknown, label: string): string {
   if (typeof value !== 'string' || value.length === 0) {
     throw new TypeError(`${label} must be a non-empty string`)
   }
   return value
 }
 
-function readStructureId(value: string | any[] | null, label: string) {
+function readStructureId(value: unknown, label: string): string | null {
   if (value === null) return null
   if (typeof value !== 'string' || value.length === 0) {
     throw new TypeError(`${label} must be a non-empty string or null`)
@@ -61,7 +101,7 @@ function readStructureId(value: string | any[] | null, label: string) {
 }
 
 /** Read the six AABB bounds of a collider descriptor and check they form a box. */
-function readBounds(config: { minx: any; maxx: any; miny: any; maxy: any; minz: any; maxz: any; kind?: string | undefined; map?: boolean | undefined; structureId?: string | null | undefined; alive?: boolean | undefined; solid?: boolean | undefined; destructible?: boolean | undefined; explosive?: boolean | undefined; hp?: number | undefined; maxhp?: number | undefined; score?: number | undefined }, label: string) {
+function readBounds(config: ColliderBounds, label: string): ColliderBounds {
   const minx = assertFiniteNumber(config.minx, `${label} minx`)
   const maxx = assertFiniteNumber(config.maxx, `${label} maxx`)
   const miny = assertFiniteNumber(config.miny, `${label} miny`)
@@ -95,7 +135,7 @@ function readPositiveSize(value: number, label: string) {
  * structural comparisons keep working; lifecycle changes also go through the
  * explicit `setAlive`, `setSolid`, `deactivate` and `setStructureId` methods.
  */
-export class Collider {
+export class Collider implements ColliderData {
   declare kind: string
   declare maxz: number
   declare minz: number
@@ -104,36 +144,30 @@ export class Collider {
   declare maxx: number
   declare minx: number
   declare alive: boolean
-  declare structureId: string
+  declare structureId: string | null
   declare hp: number
-  declare score: any
-  declare maxhp: any
-  declare explosive: any
-  declare destructible: any
-  declare solid: any
-  declare map: any
+  declare score: number
+  declare maxhp: number
+  declare explosive: boolean
+  declare destructible: boolean
+  declare solid: boolean
+  declare map: boolean
   /**
-   * @param {object} config Legacy collider fields.
-   * @param {number} config.minx
-   * @param {number} config.maxx
-   * @param {number} config.miny
-   * @param {number} config.maxy
-   * @param {number} config.minz
-   * @param {number} config.maxz
-   * @param {string} [config.kind] Collider kind (legacy `kind`, default `wall`).
-   * @param {boolean} [config.map] Part of the minimap (`map`, default true).
-   * @param {string|null} [config.structureId] Owning structure instance id, or
+   * @param config Legacy collider fields.
+   * @param config.kind Collider kind (legacy `kind`, default `wall`).
+   * @param config.map Part of the minimap (`map`, default true).
+   * @param config.structureId Owning structure instance id, or
    *   null for a world-owned collider such as a border.
-   * @param {boolean} [config.alive] Whether the collider takes part in queries.
-   * @param {boolean} [config.solid] Whether the collider blocks movement.
-   * @param {boolean} [config.destructible] Whether the collider can be destroyed.
-   * @param {boolean} [config.explosive] Whether the collider belongs to an
+   * @param config.alive Whether the collider takes part in queries.
+   * @param config.solid Whether the collider blocks movement.
+   * @param config.destructible Whether the collider can be destroyed.
+   * @param config.explosive Whether the collider belongs to an
    *   explosive object.
-   * @param {number} [config.hp] Remaining hit points (`0` when not destructible).
-   * @param {number} [config.maxhp] Maximum hit points.
-   * @param {number} [config.score] Score granted when destroyed.
+   * @param config.hp Remaining hit points (`0` when not destructible).
+   * @param config.maxhp Maximum hit points.
+   * @param config.score Score granted when destroyed.
    */
-  constructor(config: { minx: number; maxx: number; miny: number; maxy: number; minz: number; maxz: number; kind?: string; map?: boolean; structureId?: string | null; alive?: boolean; solid?: boolean; destructible?: boolean; explosive?: boolean; hp?: number; maxhp?: number; score?: number }) {
+  constructor(config: ColliderConfig) {
     if (
       config === null ||
       typeof config !== 'object' ||
@@ -196,11 +230,10 @@ export class Collider {
    * Build a collider from the legacy `worldBox` geometry: a box standing on
    * `y`, centred on `x` / `z`, the bounds derived from its size.
    *
-   * @param {object} box Box descriptor: `{ x, y, z, width, height, depth }`
+   * @param box Box descriptor: `{ x, y, z, width, height, depth }`
    *   plus the optional legacy collider fields.
-   * @returns {Collider}
    */
-  static fromBox(box: object): Collider {
+  static fromBox(box: ColliderBox): Collider {
     if (box === null || typeof box !== 'object' || Array.isArray(box)) {
       throw new TypeError('Collider box must be an object')
     }
@@ -265,13 +298,13 @@ export class Collider {
   }
 
   /** Mark the collider alive or dead. Returns this collider, for chaining. */
-  setAlive(alive: number | boolean) {
+  setAlive(alive: boolean) {
     this.alive = assertBoolean(alive, 'Collider alive')
     return this
   }
 
   /** Mark the collider solid or not. Returns this collider, for chaining. */
-  setSolid(solid: string | boolean) {
+  setSolid(solid: boolean) {
     this.solid = assertBoolean(solid, 'Collider solid')
     return this
   }

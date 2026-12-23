@@ -10,6 +10,6 @@ export function expectDeeplyFrozen(value: unknown, seen = new Set()) {
   expect(Object.isFrozen(value)).toBe(true)
 
   for (const key of Object.keys(value)) {
-    expectDeeplyFrozen(value[key], seen)
+    expectDeeplyFrozen((value as Record<string, unknown>)[key], seen)
   }
 }

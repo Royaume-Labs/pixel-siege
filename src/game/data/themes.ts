@@ -1,30 +1,42 @@
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
-/**
- * @typedef {object} ThemeDefinition
- * @property {string} id Stable identifier, also used by the weather and world builders.
- * @property {string} name Display name (French).
- * @property {number} sky Hex colour (0xRRGGBB) of the sky and hemisphere light.
- * @property {number} fog Hex colour (0xRRGGBB) of the fog.
- * @property {number} fogD Base exponential fog density.
- * @property {number} sun Hex colour (0xRRGGBB) of the directional light.
- * @property {number} sunI Directional light intensity.
- * @property {number} hemi Hemisphere light intensity.
- * @property {readonly string[]} ground CSS colours of the ground texture palette.
- * @property {string} road CSS colour of roads and building floors.
- * @property {readonly string[]} walls CSS colours of the wall palette.
- * @property {number} trim Hex colour (0xRRGGBB) of structural accents.
- * @property {number} accent Hex colour (0xRRGGBB) of emissive accents.
- * @property {'dust'|'rain'|'snow'|'spores'} weather Weather variant driven by the theme.
- * @property {boolean} ember Present in the legacy table but never read.
- */
+export interface ThemeDefinition {
+  /** Stable identifier, also used by the weather and world builders. */
+  id: string
+  /** Display name (French). */
+  name: string
+  /** Hex colour (0xRRGGBB) of the sky and hemisphere light. */
+  sky: number
+  /** Hex colour (0xRRGGBB) of the fog. */
+  fog: number
+  /** Base exponential fog density. */
+  fogD: number
+  /** Hex colour (0xRRGGBB) of the directional light. */
+  sun: number
+  /** Directional light intensity. */
+  sunI: number
+  /** Hemisphere light intensity. */
+  hemi: number
+  /** CSS colours of the ground texture palette. */
+  ground: readonly string[]
+  /** CSS colour of roads and building floors. */
+  road: string
+  /** CSS colours of the wall palette. */
+  walls: readonly string[]
+  /** Hex colour (0xRRGGBB) of structural accents. */
+  trim: number
+  /** Hex colour (0xRRGGBB) of emissive accents. */
+  accent: number
+  /** Weather variant driven by the theme. */
+  weather: 'dust' | 'rain' | 'snow' | 'spores'
+  /** Present in the legacy table but never read. */
+  ember: boolean
+}
 
 /**
  * Environment themes, in the legacy order. The legacy `themeFor(seed)` picks
  * the theme with `seed % THEMES.length`; the selection logic is not data and
  * belongs to the world generator.
- *
- * @type {readonly ThemeDefinition[]}
  */
 export const THEMES: readonly ThemeDefinition[] = deepFreeze([
   {

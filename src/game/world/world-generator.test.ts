@@ -23,7 +23,15 @@ import {
   WorldGenerator,
   drawPoolFor,
   themeForSeed,
+  type GeneratedWorld,
 } from './world-generator.ts'
+import type { OpeningSpecInput } from './opening-spec.ts'
+import type { BuildingModule, RoofInput } from './structures/building.ts'
+import type {
+  PlacementInput,
+  StructureDefinitionInput,
+} from './structures/structure-definition.ts'
+import type { Position, Footprint } from './structures/structure-config.ts'
 
 const LEGACY_IDS = new Set([
   'house',
@@ -45,12 +53,12 @@ const LEGACY_PROP_IDS = new Set([
 ])
 
 /** Buildings of a generation (the legacy accessory props are excluded). */
-const buildingsOf = (generation: object) =>
-  generation.structures.filter((structure: any) => structure instanceof Building)
+const buildingsOf = (generation: GeneratedWorld) =>
+  generation.structures.filter((structure) => structure instanceof Building)
 
 /** Legacy accessory props of a generation. */
-const propsOf = (generation: object) =>
-  generation.structures.filter((structure: any) => structure instanceof Prop)
+const propsOf = (generation: GeneratedWorld) =>
+  generation.structures.filter((structure) => structure instanceof Prop)
 
 const SEEDS = [
   'ROYAUME',
@@ -77,7 +85,10 @@ const SEEDS = [
 
 const cellIndex = (i: number, j: number) => j * MAP_SIZE + i
 
-function tileRect(structure: { position: any; footprint: any }) {
+function tileRect(structure: {
+  position: Readonly<Position>
+  footprint: Readonly<Footprint>
+}) {
   const { position, footprint } = structure
   const width = Math.round(footprint.width / TILE_SIZE)
   const depth = Math.round(footprint.depth / TILE_SIZE)
@@ -90,7 +101,7 @@ function tileRect(structure: { position: any; footprint: any }) {
   return { i0, j0, width, depth }
 }
 
-function snapshot(generation: object) {
+function snapshot(generation: GeneratedWorld) {
   return {
     seedStr: generation.seedStr,
     seed: generation.seed,
@@ -100,7 +111,7 @@ function snapshot(generation: object) {
     chestSpots: generation.chestSpots,
     colliders: generation.colliders,
     occupancy: Array.from(generation.occupancy),
-    structures: generation.structures.map((structure: { id: any; definitionId: any; category: any; position: any; dimensions: any; footprint: any; colliders: any }) => ({
+    structures: generation.structures.map((structure) => ({
       id: structure.id,
       definitionId: structure.definitionId,
       category: structure.category,
@@ -120,9 +131,21 @@ function createLegacyGenerator() {
 
 function customDefinition(
   id: string,
-  { placement = {}, weight = 1, themes = null, roof = null } = {},
+  {
+    placement = {},
+    weight = 1,
+    themes = null,
+    roof = null,
+  }: {
+    placement?: PlacementInput & Record<string, unknown>
+    weight?: number
+    themes?: string[] | null
+    roof?: (RoofInput & Record<string, unknown>) | null
+    colliders?: never[]
+    structural?: object
+  } = {},
 ) {
-  const definition = {
+  const definition: StructureDefinitionInput = {
     id,
     category: STRUCTURE_CATEGORIES.BUILDING,
     dimensions: { width: 8, height: 3, depth: 8 },
@@ -145,16 +168,16 @@ function customDefinition(
   return definition
 }
 
-function createRegistry(...definitions) {
+function createRegistry(...definitions: StructureDefinitionInput[]) {
   const registry = new StructureRegistry()
   for (const definition of definitions) registry.register(definition)
   return registry
 }
 
-function expectValidLegacyPlacement(generation: object) {
+function expectValidLegacyPlacement(generation: GeneratedWorld) {
   const { occupancy } = generation
   const structures = buildingsOf(generation)
-  const rects = structures.map((structure: any) => ({
+  const rects = structures.map((structure) => ({
     structure,
     rect: tileRect(structure),
   }))
@@ -271,8 +294,8 @@ describe('WorldGenerator', () => {
       const second = snapshot(generator.generate('PIXEL'))
 
       expect(second).not.toEqual(first)
-      expect(second.structures.map((entry: { id: any }) => entry.id)).not.toEqual(
-        first.structures.map((entry: { id: any }) => entry.id),
+      expect(second.structures.map((entry) => entry.id)).not.toEqual(
+        first.structures.map((entry) => entry.id),
       )
     })
 
@@ -319,15 +342,17 @@ describe('WorldGenerator', () => {
       expect(() => generator.generate('ROYAUME', { theme: 'nowhere' })).toThrow(
         RangeError,
       )
-      expect(() => generator.generate('ROYAUME', { theme: 42 })).toThrow(
-        TypeError,
-      )
+      expect(() =>
+        // @ts-expect-error deliberately invalid theme
+        generator.generate('ROYAUME', { theme: 42 }),
+      ).toThrow(TypeError)
       expect(() => generator.generate('ROYAUME', { theme: '' })).toThrow(
         TypeError,
       )
-      expect(() => generator.generate('ROYAUME', { gravity: 1 })).toThrow(
-        /unknown field "gravity"/,
-      )
+      expect(() =>
+        // @ts-expect-error deliberately unknown option
+        generator.generate('ROYAUME', { gravity: 1 }),
+      ).toThrow(/unknown field "gravity"/)
     })
 
     it('never calls Math.random or Date.now in its source', () => {
@@ -350,14 +375,14 @@ describe('WorldGenerator', () => {
         expect(buildings.length).toBeGreaterThanOrEqual(9)
         expect(buildings.length).toBeLessThanOrEqual(12)
         expect(
-          buildings.every((entry: { definitionId: string }) => LEGACY_IDS.has(entry.definitionId)),
+          buildings.every((entry) => LEGACY_IDS.has(entry.definitionId)),
         ).toBe(true)
         // Every other structure of the world is a legacy accessory prop.
         expect(buildings.length + propsOf(generation).length).toBe(
           generation.structures.length,
         )
         expect(
-          propsOf(generation).every((entry: { definitionId: string }) =>
+          propsOf(generation).every((entry) =>
             LEGACY_PROP_IDS.has(entry.definitionId),
           ),
         ).toBe(true)
@@ -369,7 +394,7 @@ describe('WorldGenerator', () => {
       const generation = generator.generate('ROYAUME')
       const seedHex = generation.seed.toString(16).padStart(8, '0')
 
-      const ids = buildingsOf(generation).map((structure: { id: any; definitionId: any }) => {
+      const ids = buildingsOf(generation).map((structure) => {
         const { i0, j0 } = tileRect(structure)
         expect(structure.id).toBe(
           `${structure.definitionId}-${seedHex}-${generation.theme.id}-${i0}-${j0}`,
@@ -379,12 +404,12 @@ describe('WorldGenerator', () => {
       expect(new Set(ids).size).toBe(ids.length)
 
       const again = generator.generate('ROYAUME')
-      expect(buildingsOf(again).map((entry: { id: any }) => entry.id)).toEqual(ids)
+      expect(buildingsOf(again).map((entry) => entry.id)).toEqual(ids)
 
       const other = generator.generate('PIXEL')
       const otherHex = other.seed.toString(16).padStart(8, '0')
       expect(otherHex).not.toBe(seedHex)
-      expect(buildingsOf(other).map((entry: { id: any }) => entry.id)).not.toEqual(ids)
+      expect(buildingsOf(other).map((entry) => entry.id)).not.toEqual(ids)
     })
 
     it('puts the forced theme in the instance ids', () => {
@@ -396,11 +421,11 @@ describe('WorldGenerator', () => {
       expect(forced.theme.id).toBe('neon')
       expect(forced.structures.length).toBeGreaterThan(0)
       expect(
-        forced.structures.every((entry: { id: string | string[] }) => entry.id.includes('-neon-')),
+        forced.structures.every((entry) => entry.id.includes('-neon-')),
       ).toBe(true)
 
-      const baseIds = new Set(base.structures.map((entry: { id: any }) => entry.id))
-      expect(forced.structures.some((entry: { id: unknown }) => baseIds.has(entry.id))).toBe(
+      const baseIds = new Set(base.structures.map((entry) => entry.id))
+      expect(forced.structures.some((entry) => baseIds.has(entry.id))).toBe(
         false,
       )
     })
@@ -408,12 +433,12 @@ describe('WorldGenerator', () => {
     it('keeps the same ids when a definition that is never picked is registered', () => {
       const baseIds = createLegacyGenerator()
         .generate('ROYAUME')
-        .structures.map((entry: { id: any }) => entry.id)
+        .structures.map((entry) => entry.id)
       const registry = createLegacyStructureRegistry()
       registry.register(customDefinition('shed', { weight: 0 }))
       const generation = new WorldGenerator({ registry }).generate('ROYAUME')
 
-      expect(generation.structures.map((entry: { id: any }) => entry.id)).toEqual(baseIds)
+      expect(generation.structures.map((entry) => entry.id)).toEqual(baseIds)
     })
 
     it('never reuses an id for a structure shifted by a registry change', () => {
@@ -436,13 +461,13 @@ describe('WorldGenerator', () => {
         const base = createLegacyGenerator().generate(seed)
         const shifted = shiftedGenerator.generate(seed)
 
-        if (shifted.structures.some((entry: { definitionId: string }) => entry.definitionId === 'shed')) {
+        if (shifted.structures.some((entry) => entry.definitionId === 'shed')) {
           picked += 1
         }
         const baseById = new Map(
-          base.structures.map((entry: { id: any }) => [entry.id, entry]),
+          base.structures.map((entry) => [entry.id, entry]),
         )
-        const ids = new Set(shifted.structures.map((entry: { id: any }) => entry.id))
+        const ids = new Set(shifted.structures.map((entry) => entry.id))
         expect(ids.size).toBe(shifted.structures.length)
         for (const structure of shifted.structures) {
           const previous = baseById.get(structure.id)
@@ -465,10 +490,10 @@ describe('WorldGenerator', () => {
       const flat = new Set(generation.colliders)
 
       for (const structure of buildingsOf(generation)) {
-        const definition = registry.get(structure.definitionId)
-        const roofSpec = definition.structural.roof
+        const definition = registry.get(structure.definitionId)!
+        const roofSpec = definition.structural!.roof!
         const walls = structure.colliders.filter(
-          (collider: { kind: string }) => collider.kind === 'wall',
+          (collider) => collider.kind === 'wall',
         )
         expect(walls.length).toBeGreaterThanOrEqual(4)
 
@@ -478,7 +503,7 @@ describe('WorldGenerator', () => {
         for (const module of definition.modules ?? []) {
           if (module.kind === 'partition') thicknesses.push(module.thickness)
           if (module.kind === 'cross-partition') {
-            thicknesses.push(definition.wallThickness * module.thicknessRatio)
+            thicknesses.push(definition.wallThickness! * module.thicknessRatio!)
           }
           if (module.kind === 'pillar' || module.kind === 'column') {
             thicknesses.push(module.size)
@@ -488,8 +513,11 @@ describe('WorldGenerator', () => {
         const height = structure.dimensions.height
         // The legacy ruin column only stands above the wall height.
         const columnExtra = (definition.modules ?? [])
-          .filter((module: { kind: string }) => module.kind === 'column')
-          .reduce((tallest: number, module: { extraHeight: number }) => Math.max(tallest, module.extraHeight), 0)
+          .filter((module) => module.kind === 'column')
+          .reduce(
+            (tallest: number, module) => Math.max(tallest, module.extraHeight!),
+            0,
+          )
         for (const collider of structure.colliders) {
           expect(flat.has(collider)).toBe(true)
           expect(collider.structureId).toBe(structure.id)
@@ -509,47 +537,47 @@ describe('WorldGenerator', () => {
           const spans = [wall.maxx - wall.minx, wall.maxz - wall.minz]
           expect(
             thicknesses.some((value) =>
-              spans.some((span) => Math.abs(span - value) < 1e-9),
+              spans.some((span) => Math.abs(span - value!) < 1e-9),
             ),
           ).toBe(true)
         }
 
         // Every wall side keeps a full-height segment: openings never remove
         // the whole side.
-        const fullHeight = walls.filter((wall: { miny: number }) => wall.miny === 0)
+        const fullHeight = walls.filter((wall) => wall.miny === 0)
         expect(fullHeight.length).toBeGreaterThanOrEqual(1)
 
         const roofModules = structure.modules.filter(
-          (module: { kind: string }) => module.kind === 'roof' || module.kind === 'roof-bands',
+          (module) => module.kind === 'roof' || module.kind === 'roof-bands',
         )
         expect(roofModules.length).toBe(roofSpec === undefined ? 0 : 1)
 
         if (roofSpec === undefined) continue
         const expectedWidth =
-          structure.dimensions.width + (roofSpec.expand.width ?? 0)
+          structure.dimensions.width + (roofSpec.expand!.width ?? 0)
         const slabs = structure.colliders.filter(
-          (collider: { kind: string; maxx: number; minx: number; miny: number; maxy: number }) =>
+          (collider) =>
             collider.kind === 'roof' &&
             Math.abs(collider.maxx - collider.minx - expectedWidth) < 1e-9 &&
             Math.abs(collider.miny - height) < 1e-9 &&
             Math.abs(collider.maxy - height - roofSpec.thickness) < 1e-9,
         )
-        expect(slabs.every((slab: { map: boolean }) => slab.map === false)).toBe(true)
+        expect(slabs.every((slab) => slab.map === false)).toBe(true)
         if (roofSpec.bands === undefined) {
           expect(slabs.length).toBe(1)
           expect(slabs[0].maxz - slabs[0].minz).toBeCloseTo(
-            structure.dimensions.depth + roofSpec.expand.depth,
+            structure.dimensions.depth + roofSpec.expand!.depth!,
           )
         } else {
           // Warehouse skylight strips: strip, narrow middle strip, strip.
           expect(slabs.length).toBe(3)
           const depths = slabs
-            .map((slab: { maxz: number; minz: number }) => Number((slab.maxz - slab.minz).toFixed(9)))
+            .map((slab) => Number((slab.maxz - slab.minz).toFixed(9)))
             .sort((left: number, right: number) => left - right)
           expect(depths).toEqual([
-            roofSpec.bands.middle,
-            roofSpec.bands.strip,
-            roofSpec.bands.strip,
+            roofSpec.bands!.middle,
+            roofSpec.bands!.strip,
+            roofSpec.bands!.strip,
           ])
         }
       }
@@ -560,24 +588,26 @@ describe('WorldGenerator', () => {
       const generation = new WorldGenerator({ registry }).generate('ROYAUME')
 
       for (const structure of buildingsOf(generation)) {
-        const definition = registry.get(structure.definitionId)
-        const spec = definition.generation.placement.openings
+        const definition = registry.get(structure.definitionId)!
+        const spec = definition.generation.placement.openings!
         const walls = structure.colliders.filter(
-          (collider: { kind: string }) => collider.kind === 'wall',
+          (collider) => collider.kind === 'wall',
         )
         const modules = structure.modules
 
         if (spec.gaps !== undefined) {
-          expect(structure.openings.every((o: { type: string }) => o.type === 'gap')).toBe(true)
+          expect(structure.openings.every((o) => o.type === 'gap')).toBe(true)
           expect(structure.entrances).toEqual([])
         } else {
-          const doors = structure.openings.filter((o: { type: string }) => o.type === 'door')
-          const windows = structure.openings.filter((o: { type: string }) => o.type === 'window')
-          expect(doors.length).toBeLessThanOrEqual(spec.doors)
+          const doors = structure.openings.filter((o) => o.type === 'door')
+          const windows = structure.openings.filter((o) => o.type === 'window')
+          expect(doors.length).toBeLessThanOrEqual(spec.doors!)
           expect(structure.entrances.length).toBe(doors.length)
           if (spec.windows !== undefined) {
             const max =
-              typeof spec.windows === 'number' ? spec.windows : spec.windows.max
+              typeof spec.windows === 'number'
+                ? spec.windows
+                : spec.windows!.max
             expect(windows.length).toBeLessThanOrEqual(max)
           }
           for (const opening of structure.openings) {
@@ -588,19 +618,19 @@ describe('WorldGenerator', () => {
 
         // Outer wall modules carry the rolled openings; decor wall colliders
         // (pillars, partitions, columns) are not part of this layout.
-        const wallModules = modules.filter((module: { kind: string }) => module.kind === 'wall')
+        const wallModules = modules.filter((module) => module.kind === 'wall')
         expect(wallModules.length).toBeGreaterThanOrEqual(4)
         expect(walls.length).toBeGreaterThanOrEqual(wallModules.length)
-        const hasRoof = definition.structural.roof !== undefined
+        const hasRoof = definition.structural!.roof !== undefined
         expect(
           modules.filter(
-            (module: { kind: string }) => module.kind === 'roof' || module.kind === 'roof-bands',
+            (module) => module.kind === 'roof' || module.kind === 'roof-bands',
           ).length,
         ).toBe(hasRoof ? 1 : 0)
 
         // Each entrance is a door opening, exposed as a mutable access point.
         for (const entrance of structure.entrances) {
-          expect(structure.getEntrance(entrance.id).state).toBe('open')
+          expect(structure.getEntrance(entrance.id)!.state).toBe('open')
           expect(structure.setEntranceState(entrance.id, 'closed').state).toBe(
             'closed',
           )
@@ -612,7 +642,7 @@ describe('WorldGenerator', () => {
       const registry = createLegacyStructureRegistry()
       const generator = new WorldGenerator({ registry })
       const seen = new Set()
-      const decorColliderCount = (modules: any[]) =>
+      const decorColliderCount = (modules: readonly BuildingModule[]) =>
         modules.reduce((count: number, module: { kind: string }) => {
           if (module.kind === 'roof-parapet') return count + 4
           if (
@@ -641,16 +671,16 @@ describe('WorldGenerator', () => {
       ]) {
         const generation = generator.generate(seed)
         for (const structure of buildingsOf(generation)) {
-          const definition = registry.get(structure.definitionId)
+          const definition = registry.get(structure.definitionId)!
           const wallModules = structure.modules.filter(
-            (module: { kind: string }) => module.kind === 'wall',
+            (module) => module.kind === 'wall',
           ).length
-          const roofSpec = definition.structural.roof
+          const roofSpec = definition.structural!.roof!
           const roofSlabs =
             roofSpec === undefined ? 0 : roofSpec.bands === undefined ? 1 : 3
           const decor = decorColliderCount(structure.modules)
           const decorModules = structure.modules.filter(
-            (module: { kind: string }) =>
+            (module) =>
               module.kind !== 'wall' &&
               module.kind !== 'roof' &&
               module.kind !== 'roof-bands',
@@ -684,10 +714,10 @@ describe('WorldGenerator', () => {
       }).generate('ROYAUME')
 
       expect(generation.structures.length).toBe(1)
-      const [structure] = generation.structures
+      const [structure] = generation.structures as Building[]
       expect(structure.openings).toEqual([])
       expect(structure.colliders.length).toBe(4)
-      expect(structure.colliders.every((c: { miny: number }) => c.miny === 0)).toBe(true)
+      expect(structure.colliders.every((c) => c.miny === 0)).toBe(true)
     })
 
     it('places chest spots inside the building body with the legacy inset', () => {
@@ -701,9 +731,9 @@ describe('WorldGenerator', () => {
 
       for (const spot of generation.chestSpots) {
         expect(spot.inside).toBe(true)
-        const index = buildings.findIndex((structure: { definitionId?: any; position?: any; dimensions?: any }) => {
-          const { inset } = registry.get(structure.definitionId).generation
-            .placement.chestSpots
+        const index = buildings.findIndex((structure) => {
+          const inset = registry.get(structure.definitionId)!.generation
+            .placement.chestSpots!.inset!
           const { position, dimensions } = structure
           return (
             spot.x >= position.x - dimensions.width / 2 + inset &&
@@ -717,10 +747,10 @@ describe('WorldGenerator', () => {
       }
 
       for (const [index, structure] of buildings.entries()) {
-        const { chestSpots } = registry.get(structure.definitionId).generation
+        const { chestSpots } = registry.get(structure.definitionId)!.generation
           .placement
-        expect(used[index]).toBeGreaterThanOrEqual(chestSpots.min)
-        expect(used[index]).toBeLessThanOrEqual(chestSpots.max)
+        expect(used[index]).toBeGreaterThanOrEqual(chestSpots!.min!)
+        expect(used[index]).toBeLessThanOrEqual(chestSpots!.max!)
       }
     })
   })
@@ -807,7 +837,7 @@ describe('WorldGenerator', () => {
       return hash >>> 0
     }
 
-    function generationFingerprint(generation: object) {
+    function generationFingerprint(generation: GeneratedWorld) {
       let occupancyHash = 2166136261 >>> 0
       for (const cell of generation.occupancy) {
         occupancyHash ^= cell
@@ -818,17 +848,17 @@ describe('WorldGenerator', () => {
         structures: fnv1a(
           generation.structures
             .map(
-              (structure: { id: any; definitionId: any; position: { x: any; y: any; z: any }; dimensions: { width: any; height: any; depth: any } }) =>
+              (structure) =>
                 `${structure.id}|${structure.definitionId}|${structure.position.x},${structure.position.y},${structure.position.z}|${structure.dimensions.width},${structure.dimensions.height},${structure.dimensions.depth}`,
             )
             .join(';'),
         ),
         chestSpots: fnv1a(
-          generation.chestSpots.map((spot: { x: any; z: any }) => `${spot.x},${spot.z}`).join(';'),
+          generation.chestSpots.map((spot) => `${spot.x},${spot.z}`).join(';'),
         ),
         occupancy: occupancyHash,
         structureColliders: generation.structures.reduce(
-          (total: any, structure: { colliders: string | any[] }) => total + structure.colliders.length,
+          (total: number, structure) => total + structure.colliders.length,
           0,
         ),
       }
@@ -852,7 +882,7 @@ describe('WorldGenerator', () => {
 
         expect(generation.colliders.length).toBeGreaterThan(4)
         expect(
-          generation.colliders.filter((collider: { kind: string }) => collider.kind === 'border'),
+          generation.colliders.filter((collider) => collider.kind === 'border'),
         ).toEqual(borders)
 
         for (const [index, collider] of borders.entries()) {
@@ -905,7 +935,7 @@ describe('WorldGenerator', () => {
         ).toBe(true)
         expect(
           generation.colliders.every(
-            (collider: { solid: boolean; alive: boolean }) => collider.solid === true && collider.alive === true,
+            (collider) => collider.solid === true && collider.alive === true,
           ),
         ).toBe(true)
       }
@@ -957,9 +987,11 @@ describe('WorldGenerator', () => {
 
       for (const seed of BORDER_SEEDS) {
         const generation = generator.generate(seed)
-        expect(generationFingerprint(generation)).toEqual(expected[seed])
+        expect(generationFingerprint(generation)).toEqual(
+          expected[seed as keyof typeof expected],
+        )
         expect(generation.colliders).toHaveLength(
-          expected[seed].structureColliders + 4,
+          expected[seed as keyof typeof expected].structureColliders + 4,
         )
       }
     })
@@ -990,7 +1022,7 @@ describe('WorldGenerator', () => {
       const generation = generator.generate('ROYAUME')
       expect(generation.structures.length).toBe(4)
       expect(
-        generation.structures.every((entry: { definitionId: string }) =>
+        generation.structures.every((entry) =>
           ['observatory', 'generator'].includes(entry.definitionId),
         ),
       ).toBe(true)
@@ -1008,7 +1040,7 @@ describe('WorldGenerator', () => {
       // An empty world still keeps its four world-owned border colliders.
       expect(generation.colliders).toHaveLength(4)
       expect(
-        generation.colliders.every((collider: { kind: string }) => collider.kind === 'border'),
+        generation.colliders.every((collider) => collider.kind === 'border'),
       ).toBe(true)
       expect(generation.chestSpots).toEqual([])
       expect(generation.spawn).toEqual({ x: 0, z: 0 })
@@ -1037,7 +1069,7 @@ describe('WorldGenerator', () => {
         expect(generation.structures.length).toBe(3)
         expect(
           generation.structures.every(
-            (entry: { definitionId: string }) => entry.definitionId === 'visible',
+            (entry) => entry.definitionId === 'visible',
           ),
         ).toBe(true)
       }
@@ -1085,7 +1117,7 @@ describe('WorldGenerator', () => {
       const neon = generator.generate('ROYAUME', { theme: 'neon' })
       expect(neon.structures.length).toBe(2)
       expect(
-        neon.structures.every((entry: { definitionId: string }) => entry.definitionId === 'neon-only'),
+        neon.structures.every((entry) => entry.definitionId === 'neon-only'),
       ).toBe(true)
 
       const ruins = generator.generate('ROYAUME', { theme: 'ruins' })
@@ -1151,7 +1183,7 @@ describe('WorldGenerator', () => {
         }
 
         const [roof] = structure.colliders.filter(
-          (collider: { kind: string }) => collider.kind === 'roof',
+          (collider) => collider.kind === 'roof',
         )
         expect(roof.maxx - roof.minx).toBeCloseTo(
           structure.dimensions.width + 0.4,
@@ -1163,7 +1195,7 @@ describe('WorldGenerator', () => {
     })
 
     it('fails loudly on malformed placement or roof data', () => {
-      const generateWith = (definition: { id: any; category: "building"; dimensions: { width: number; height: number; depth: number }; footprint: { width: number; depth: number }; wallThickness: number; generation: { weight: number; themes: null; placement: { tiles: { width: { min: number; max: number }; depth: { min: number; max: number } }; height: { min: number; max: number }; inset: number; clearance: number; margin: number } } }) =>
+      const generateWith = (definition: StructureDefinitionInput) =>
         new WorldGenerator({
           registry: createRegistry(definition),
           buildingCount: 1,
@@ -1222,7 +1254,7 @@ describe('WorldGenerator', () => {
     })
 
     it('requires the window head to sit above the sill', () => {
-      const generateWith = (openings: { windows: number; sill?: number; head?: number }) =>
+      const generateWith = (openings: OpeningSpecInput) =>
         new WorldGenerator({
           registry: createRegistry(
             customDefinition('glazed', {
@@ -1276,9 +1308,11 @@ describe('WorldGenerator', () => {
       expect(custom.buildingCount).toBe(4)
       expect(custom.buildingCountSpread).toBe(1)
       expect(() => {
+        // @ts-expect-error deliberately writing to a read-only getter
         generator.buildingCount = 99
       }).toThrow(TypeError)
       expect(() => {
+        // @ts-expect-error deliberately writing to a read-only getter
         custom.buildingCountSpread = 99
       }).toThrow(TypeError)
       expect(custom.buildingCount).toBe(4)
@@ -1328,8 +1362,8 @@ describe('WorldGenerator', () => {
       const generation = generator.generate('ROYAUME')
       const baseline = generator.generate('ROYAUME')
 
-      expect(baseline.structures.map((structure: { id: any }) => structure.id)).toEqual(
-        generation.structures.map((structure: { id: any }) => structure.id),
+      expect(baseline.structures.map((structure) => structure.id)).toEqual(
+        generation.structures.map((structure) => structure.id),
       )
       expect(baseline.chestSpots).toEqual(generation.chestSpots)
       expect(baseline.enemySpawnCandidates).toEqual(
@@ -1384,8 +1418,11 @@ describe('WorldGenerator', () => {
 
   describe('construction', () => {
     it('requires a registry exposing list() and create()', () => {
+      // @ts-expect-error deliberately missing options
       expect(() => new WorldGenerator()).toThrow(TypeError)
+      // @ts-expect-error deliberately invalid registry
       expect(() => new WorldGenerator({ registry: {} })).toThrow(TypeError)
+      // @ts-expect-error deliberately invalid registry
       expect(() => new WorldGenerator({ registry: null })).toThrow(TypeError)
     })
 
@@ -1428,7 +1465,7 @@ describe('World with WorldGenerator', () => {
       true,
     )
     const borderColliders = world.colliders.filter(
-      (collider: { kind: string }) => collider.kind === 'border',
+      (collider) => collider.kind === 'border',
     )
     expect(borderColliders).toHaveLength(4)
     expect(world.colliderCount).toBe(
@@ -1449,7 +1486,7 @@ describe('World with WorldGenerator', () => {
     expect(world.occupancy).toHaveLength(MAP_SIZE * MAP_SIZE)
     for (const structure of world.structures) {
       expect(structure.definitionId).toBe(
-        registry.get(structure.definitionId).id,
+        registry.get(structure.definitionId)!.id,
       )
     }
   })
@@ -1459,20 +1496,21 @@ describe('World with WorldGenerator', () => {
 
     world.regenerate('ROYAUME', { theme: 'boreal' })
 
-    expect(world.theme.id).toBe('boreal')
+    expect(world.theme!.id).toBe('boreal')
   })
 
   it('regenerating the same seed yields the same ids with fresh instances', () => {
     const { world } = createWorld()
 
     world.regenerate('ROYAUME')
-    const first = world.structures
+    // Generated structures are Building or Prop instances.
+    const first = world.structures as readonly Building[]
     const firstIds = first.map((structure) => structure.id)
     const firstColliders = world.colliders
     const firstOccupancy = world.occupancy
 
     world.regenerate('ROYAUME')
-    const second = world.structures
+    const second = world.structures as readonly Building[]
 
     expect(second.map((structure) => structure.id)).toEqual(firstIds)
     expect(second).not.toBe(first)
@@ -1502,7 +1540,7 @@ describe('World with WorldGenerator', () => {
     expect(world.getStructure(structure.id)).toBeNull()
 
     // Destroying keeps the ruin and drops its colliders (destroy != dispose).
-    const victim = world.structures[0]
+    const victim = world.structures[0] as Building
     const count = world.colliderCount
     victim.destroy()
     expect(world.colliderCount).toBe(count - victim.colliders.length)
@@ -1515,13 +1553,13 @@ describe('World with WorldGenerator', () => {
     const { world } = createWorld()
     world.regenerate('ROYAUME')
     const firstBorders = world.colliders.filter(
-      (collider: { kind: string }) => collider.kind === 'border',
+      (collider) => collider.kind === 'border',
     )
     expect(firstBorders).toHaveLength(4)
 
     world.regenerate('PIXEL')
     const secondBorders = world.colliders.filter(
-      (collider: { kind: string }) => collider.kind === 'border',
+      (collider) => collider.kind === 'border',
     )
     expect(secondBorders).toHaveLength(4)
     for (const collider of firstBorders) {
@@ -1533,7 +1571,7 @@ describe('World with WorldGenerator', () => {
     expect(world.removeStructure(structure)).toBe(true)
     expect(world.colliders).toEqual(expect.arrayContaining(secondBorders))
     expect(
-      world.colliders.filter((collider: { kind: string }) => collider.kind === 'border'),
+      world.colliders.filter((collider) => collider.kind === 'border'),
     ).toEqual(secondBorders)
 
     world.dispose()

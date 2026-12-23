@@ -103,13 +103,14 @@ describe('legacy prop definitions', () => {
       expect(definition.generation.weight).toBe(1)
       expect(definition.generation.themes).toBeNull()
       // No render asset is registered yet: no visual asset id on the props.
+      // @ts-expect-error deliberately invalid input
       expect(definition.visual).toBeUndefined()
     }
   })
 
   it('reproduces the legacy collider box, collision flags and metadata', () => {
     for (const definition of LEGACY_PROP_DEFINITIONS) {
-      const expected = EXPECTED[definition.id]
+      const expected = EXPECTED[definition.id as keyof typeof EXPECTED]
       expect([
         definition.dimensions.width,
         definition.dimensions.height,
@@ -137,7 +138,7 @@ describe('legacy prop definitions', () => {
     const barrel = LEGACY_PROP_DEFINITIONS.find(
       (entry) => entry.id === 'barrel',
     )
-    expect(barrel.explosion).toEqual({
+    expect(barrel!.explosion).toEqual({
       radius: 4.2,
       enemyDamage: 100,
       playerDamage: 34,
@@ -151,7 +152,9 @@ describe('legacy prop definitions', () => {
         step.pattern,
         step.order,
       ])
-      expect(steps).toEqual(EXPECTED[definition.id].steps)
+      expect(steps).toEqual(
+        EXPECTED[definition.id as keyof typeof EXPECTED].steps,
+      )
     }
   })
 
@@ -169,7 +172,7 @@ describe('legacy prop definitions', () => {
     // count on every test, so those four steps declare `rerollCount`.
     const reRolled = LEGACY_PROP_DEFINITIONS.flatMap((definition) =>
       definition.generation.placement.steps
-        .filter((step) => step.rerollCount === true)
+        .filter((step) => 'rerollCount' in step && step.rerollCount === true)
         .map((step) => `${definition.id}:${step.order}`),
     )
     expect(reRolled).toEqual(['rock:2', 'tree:3', 'barrel:5', 'crate:6'])
@@ -183,14 +186,20 @@ describe('legacy prop definitions', () => {
       const prop = registry.create(id, {
         id: `${id}-test`,
         position: { x: 0, y: 0, z: 0 },
-      })
+      }) as Prop
       expect(prop).toBeInstanceOf(Prop)
       expect(prop.category).toBe(STRUCTURE_CATEGORIES.PROP)
       expect(prop.definitionId).toBe(id)
-      expect(prop.environmentKind ?? null).toBe(EXPECTED[id].environmentKind)
-      expect(prop.explosive).toBe(EXPECTED[id].explosive)
-      expect(prop.destructibility.destructible).toBe(EXPECTED[id].destructible)
-      expect(prop.maxHp).toBe(EXPECTED[id].maxHp)
+      expect(prop.environmentKind ?? null).toBe(
+        EXPECTED[id as keyof typeof EXPECTED].environmentKind,
+      )
+      expect(prop.explosive).toBe(
+        EXPECTED[id as keyof typeof EXPECTED].explosive,
+      )
+      expect(prop.destructibility.destructible).toBe(
+        EXPECTED[id as keyof typeof EXPECTED].destructible,
+      )
+      expect(prop.maxHp).toBe(EXPECTED[id as keyof typeof EXPECTED].maxHp)
     }
   })
 })

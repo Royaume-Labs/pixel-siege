@@ -4,10 +4,22 @@ import {
   DEFAULT_HEAD,
   DEFAULT_SILL,
   DEFAULT_WINDOW_WIDTH,
+  type GapsSpec,
+  type OpeningSpec,
 } from './opening-spec.ts'
-import { Collider } from './collision/collider.ts'
-import { OPENING_SIDES, OPENING_TYPES } from './world-constants.ts'
-import { SeededRandom } from '../core/rng.ts'
+import { Collider, type ColliderData } from './collision/collider.ts'
+import {
+  OPENING_SIDES,
+  OPENING_TYPES,
+  type OpeningSide,
+} from './world-constants.ts'
+import type {
+  BuildingModule,
+  Opening,
+  OpeningInput,
+} from './structures/building.ts'
+import type { StructureDefinition } from './structures/structure-definition.ts'
+import type { SeededRandom } from '../core/rng.ts'
 
 /**
  * Building modules: the openings rolled from a definition, the wall segments
@@ -18,7 +30,8 @@ import { SeededRandom } from '../core/rng.ts'
  * so a seed generates the same walls, doors, windows and gaps as v5.
  */
 
-const SIDES = OPENING_SIDES
+// `shuffle` and `pick` only read the list they are given.
+const SIDES = OPENING_SIDES as readonly OpeningSide[] as OpeningSide[]
 
 /**
  * Side order of the legacy ruin gap rolls: `buildRuin` calls `mkOps` for the
@@ -27,10 +40,73 @@ const SIDES = OPENING_SIDES
  * window sides in `N`, `S`, `E`, `W` order. The draw order is part of the
  * contract, so gaps use their own order.
  */
-const GAP_SIDES = Object.freeze(['N', 'S', 'W', 'E'])
+const GAP_SIDES = Object.freeze(['N', 'S', 'W', 'E'] as const)
 
 /** Roof shapes a building definition can declare. */
 export const ROOF_KINDS = Object.freeze({ SLAB: 'slab', BANDS: 'bands' })
+
+/** Draws used by world generation, so tests can script them. */
+export type GenerationRng = Pick<
+  SeededRandom,
+  'next' | 'int' | 'range' | 'chance' | 'pick' | 'shuffle'
+>
+
+export type Roof = Readonly<
+  {
+    expand: Readonly<{ width: number; depth: number }>
+    thickness: number
+    beforeDecor: boolean
+  } & (
+    | { kind: typeof ROOF_KINDS.SLAB }
+    | ({ kind: typeof ROOF_KINDS.BANDS } & RoofBandSizes)
+  )
+>
+
+export interface RoofBandSizes {
+  strip: number
+  middle: number
+  overhang: number
+}
+
+/** Body of a building instance. */
+export interface BuildingBounds {
+  id: string
+  x: number
+  z: number
+  width: number
+  depth: number
+  height: number
+}
+
+export interface WallSegment {
+  side: string
+  start: number
+  end: number
+  bottom: number
+  top: number
+}
+
+/** Prop a building module asks the placer to create later. */
+export interface PendingProp {
+  source: string
+  definitionId: string
+  x: number
+  z: number
+  size?: number
+}
+
+export interface BuildingDecor {
+  colliders: ColliderData[]
+  modules: BuildingModule[]
+  pendingProps: PendingProp[]
+}
+
+/** Definition fields read by the functions below. */
+type WallDefinition = Pick<StructureDefinition, 'wallThickness'>
+type DecorDefinition = Pick<
+  StructureDefinition,
+  'id' | 'modules' | 'wallThickness'
+>
 
 /** Legacy `buildWallSide` defaults and tolerances. */
 const SEGMENT_TOLERANCE = 0.04
@@ -53,10 +129,10 @@ const SIDE_LENGTHS = Object.freeze({
   S: 'width',
   E: 'depth',
   W: 'depth',
-})
+} as const)
 
 /** Draw an integer range; a fixed range consumes no random draw. */
-function drawInt(rng: SeededRandom, min: any, max: any) {
+function drawInt(rng: GenerationRng, min: number, max: number) {
   return min === max ? min : rng.int(min, max)
 }
 
@@ -71,13 +147,15 @@ function clamp(value: number, min: number, max: number) {
  * argument of the legacy call), then the door sides shuffle and door offsets,
  * then one `pick` and one `range` per window attempt.
  *
- * @param {object} spec Normalized opening spec of the definition.
- * @param {import('../core/rng.ts').SeededRandom} rng
- * @param {{ width: number, depth: number }} body Body size in world units.
- * @returns {{ side: string, start: number, end: number, type: string, height: number|null, sill: number|null, head: number|null }[]}
+ * @param spec Normalized opening spec of the definition.
+ * @param body Body size in world units.
  */
-export function rollOpenings(spec: object, rng: import('../core/rng.ts').SeededRandom, body: { width: number; depth: number }): { side: string; start: number; end: number; type: string; height: number | null; sill: number | null; head: number | null }[] {
-  const openings = []
+export function rollOpenings(
+  spec: Readonly<OpeningSpec>,
+  rng: GenerationRng,
+  body: { width: number; depth: number },
+): Opening[] {
+  const openings: Opening[] = []
 
   if (spec.gaps !== null) {
     for (const side of GAP_SIDES) {
@@ -154,12 +232,15 @@ export function rollOpenings(spec: object, rng: import('../core/rng.ts').SeededR
 /**
  * Legacy ruin `mkOps`: random wall breaches rolled along one side.
  *
- * @param {object} gaps Normalized gaps spec of the definition.
- * @param {import('../core/rng.ts').SeededRandom} rng
- * @param {number} length Wall length in world units.
+ * @param gaps Normalized gaps spec of the definition.
+ * @param length Wall length in world units.
  */
-function rollGaps(gaps: object, rng: import('../core/rng.ts').SeededRandom, length: number) {
-  const openings = []
+function rollGaps(
+  gaps: Readonly<GapsSpec>,
+  rng: GenerationRng,
+  length: number,
+): Omit<Opening, 'side'>[] {
+  const openings: Omit<Opening, 'side'>[] = []
   let cursor = rng.range(gaps.start.min, gaps.start.max)
   while (cursor < length - gaps.stop) {
     const chunk = rng.range(gaps.length.min, gaps.length.max)
@@ -184,11 +265,13 @@ function rollGaps(gaps: object, rng: import('../core/rng.ts').SeededRandom, leng
  * head, a window leaves a sill below and a lintel above, a gap leaves a full
  * breach.
  *
- * @param {object} wall `{ side, length, height }` of the wall.
- * @param {object[]} openings Openings of the whole building.
- * @returns {{ side: string, start: number, end: number, bottom: number, top: number }[]}
+ * @param wall `{ side, length, height }` of the wall.
+ * @param openings Openings of the whole building.
  */
-export function segmentWall(wall: object, openings: object[]): { side: string; start: number; end: number; bottom: number; top: number }[] {
+export function segmentWall(
+  wall: { side: string; length: number; height: number },
+  openings: readonly OpeningInput[],
+): WallSegment[] {
   const { side, length, height } = wall
   const relevant = openings
     .filter(
@@ -207,7 +290,7 @@ export function segmentWall(wall: object, openings: object[]): { side: string; s
     }))
     .sort((left, right) => left.start - right.start)
 
-  const segments = []
+  const segments: WallSegment[] = []
   let cursor = 0
   for (const opening of relevant) {
     if (opening.start > cursor + SEGMENT_TOLERANCE) {
@@ -268,17 +351,21 @@ export function segmentWall(wall: object, openings: object[]): { side: string; s
  * rolled openings, then each remaining segment becomes a solid `wall` slab
  * centred on the body edge (legacy `buildWallSide` layout).
  *
- * @param {object} definition Frozen building definition.
- * @param {{ x: number, z: number, width: number, depth: number, height: number, id: string }} bounds
- * @param {object[]} openings Openings rolled for the instance.
- * @returns {object[]} Wall collider descriptors.
+ * @param definition Frozen building definition.
+ * @param openings Openings rolled for the instance.
+ * @returns Wall collider descriptors.
  */
-export function createWallColliders(definition: object, bounds: { x: number; z: number; width: number; depth: number; height: number; id: string }, openings: object[]): object[] {
+export function createWallColliders(
+  definition: WallDefinition,
+  bounds: BuildingBounds,
+  openings: readonly OpeningInput[],
+): Collider[] {
   const { id, x, z, width, height, depth } = bounds
   const halfWidth = width / 2
   const halfDepth = depth / 2
-  const thickness = definition.wallThickness
-  const colliders = []
+  // Set on every building definition.
+  const thickness = definition.wallThickness!
+  const colliders: Collider[] = []
 
   const walls = [
     { side: 'N', length: width, originX: x - halfWidth, fixed: z - halfDepth },
@@ -320,11 +407,14 @@ export function createWallColliders(definition: object, bounds: { x: number; z: 
  * offset by `strip / 2` from the centre, transcribed from the legacy formula
  * `[cz - d/2 - overhang + strip/2, cz + strip/2, cz + d/2 + overhang - strip/2]`.
  *
- * @param {{ strip: number, middle: number, overhang: number }} roof Banded roof spec.
- * @param {{ z: number, depth: number }} bounds Building bounds.
- * @returns {{ z: number, depth: number }[]} Bands in build order.
+ * @param roof Banded roof spec.
+ * @param bounds Building bounds.
+ * @returns Bands in build order.
  */
-export function roofBands(roof: { strip: number; middle: number; overhang: number }, bounds: { z: number; depth: number }): { z: number; depth: number }[] {
+export function roofBands(
+  roof: RoofBandSizes,
+  bounds: { z: number; depth: number },
+): { z: number; depth: number }[] {
   const outer = bounds.depth / 2 + roof.overhang - roof.strip / 2
   return [
     { z: bounds.z - outer, depth: roof.strip },
@@ -338,15 +428,19 @@ export function roofBands(roof: { strip: number; middle: number; overhang: numbe
  * around the openings (`kind: 'wall'`) and the roof when the definition has
  * one (`kind: 'roof'`).
  *
- * @param {object} definition Frozen building definition.
- * @param {{ x: number, z: number, width: number, depth: number, height: number }} bounds
- * @param {object[]} openings Openings rolled for the instance.
- * @param {object|null} roof Normalized roof spec, or null.
- * @returns {object[]} Module descriptors.
+ * @param definition Frozen building definition.
+ * @param openings Openings rolled for the instance.
+ * @param roof Normalized roof spec, or null.
+ * @returns Module descriptors.
  */
-export function createBuildingModules(definition: object, bounds: { x: number; z: number; width: number; depth: number; height: number }, openings: object[], roof: object | null): object[] {
+export function createBuildingModules(
+  definition: WallDefinition,
+  bounds: Omit<BuildingBounds, 'id'>,
+  openings: readonly OpeningInput[],
+  roof: Roof | null,
+): BuildingModule[] {
   const { width, height, depth, x, z } = bounds
-  const modules = []
+  const modules: BuildingModule[] = []
   const walls = [
     { side: 'N', length: width, originX: x - width / 2, fixed: z - depth / 2 },
     { side: 'S', length: width, originX: x - width / 2, fixed: z + depth / 2 },
@@ -396,7 +490,19 @@ export function createBuildingModules(definition: object, bounds: { x: number; z
 }
 
 /** Box collider shared by every solid module (legacy `worldBox`). */
-function boxCollider(kind: string, map: boolean, structureId: string, box: { bottom: any; height: any; x: any; z: any; width: any; depth: any }) {
+function boxCollider(
+  kind: string,
+  map: boolean,
+  structureId: string,
+  box: {
+    bottom: number
+    height: number
+    x: number
+    z: number
+    width: number
+    depth: number
+  },
+) {
   return Collider.fromBox({
     kind,
     map,
@@ -410,8 +516,12 @@ function boxCollider(kind: string, map: boolean, structureId: string, box: { bot
   })
 }
 
-function readDecorNumber(module: { [x: string]: any }, key: string, label: string) {
-  const value = module[key]
+function readDecorNumber<T extends object>(
+  module: T,
+  key: keyof T & string,
+  label: string,
+) {
+  const value: unknown = module[key]
   if (typeof value !== 'number' || !Number.isFinite(value)) {
     throw new TypeError(`${label} ${key} must be a finite number`)
   }
@@ -442,18 +552,20 @@ function readDecorNumber(module: { [x: string]: any }, key: string, label: strin
  * The boxes standing on the roof (parapets, chimney, roof plots) sit on top of
  * the roof slab, at `height + roof.thickness` like their legacy builders.
  *
- * @param {object} definition Frozen building definition.
- * @param {import('../core/rng.ts').SeededRandom} rng
- * @param {{ x: number, z: number, width: number, depth: number, height: number, id: string }} bounds
- * @param {{ thickness: number }|null} [roof] Normalized roof spec, or null.
- * @returns {{ colliders: object[], modules: object[], pendingProps: object[] }}
+ * @param definition Frozen building definition.
+ * @param roof Normalized roof spec, or null.
  */
-export function createBuildingDecor(definition: object, rng: import('../core/rng.ts').SeededRandom, bounds: { x: number; z: number; width: number; depth: number; height: number; id: string }, roof: { thickness: number } | null = null): { colliders: object[]; modules: object[]; pendingProps: object[] } {
+export function createBuildingDecor(
+  definition: DecorDefinition,
+  rng: GenerationRng,
+  bounds: BuildingBounds,
+  roof: { thickness: number } | null = null,
+): BuildingDecor {
   const { id, x, z, width, height, depth } = bounds
   const roofTop = height + (roof === null ? 0 : roof.thickness)
-  const colliders: Collider[] = []
-  const modules: { kind: string; height?: number; thickness?: number; offset?: number; x?: number; z?: number; width?: number; size?: number; start?: number; end?: number; bottom?: number; top?: number; depth?: number }[] = []
-  const pendingProps: { source: string; definitionId: string; x: number; z: number; size: number }[] = []
+  const colliders: ColliderData[] = []
+  const modules: BuildingModule[] = []
+  const pendingProps: PendingProp[] = []
   if (!Array.isArray(definition.modules)) {
     return { colliders, modules, pendingProps }
   }
@@ -566,10 +678,10 @@ export function createBuildingDecor(definition: object, rng: import('../core/rng
         // Legacy `buildLab`: the partition runs from the inner face of the
         // outer walls (`th / 2`, the building wall thickness) even though the
         // partition itself is thinner (`th * 0.7`).
-        const startX = x - width / 2 + definition.wallThickness / 2
-        const endX = x + width / 2 - definition.wallThickness / 2
+        const startX = x - width / 2 + definition.wallThickness! / 2
+        const endX = x + width / 2 - definition.wallThickness! / 2
         const length = endX - startX
-        const openings = []
+        const openings: OpeningInput[] = []
         if (door !== null) {
           const doorStart = rng.range(
             readDecorNumber(door, 'min', label),
@@ -626,10 +738,10 @@ export function createBuildingDecor(definition: object, rng: import('../core/rng
         const shrink = readDecorNumber(module, 'shrink', label)
         const door = module.door === undefined ? null : module.door
         const fixedX = x + (rng.chance(chance) ? -1 : 1) * width * offset
-        const startZ = z - depth / 2 + definition.wallThickness / 2
-        const length = depth / 2 - definition.wallThickness / 2 - shrink
-        const thickness = definition.wallThickness * ratio
-        const openings = []
+        const startZ = z - depth / 2 + definition.wallThickness! / 2
+        const length = depth / 2 - definition.wallThickness! / 2 - shrink
+        const thickness = definition.wallThickness! * ratio
+        const openings: OpeningInput[] = []
         if (door !== null) {
           openings.push({
             side: 'N',
@@ -702,7 +814,8 @@ export function createBuildingDecor(definition: object, rng: import('../core/rng
         break
       }
       case 'rubble': {
-        const count = module.count
+        // A range for rubble, checked by its definition.
+        const count = module.count as { min: number; max: number }
         const lengthMin = readDecorNumber(module, 'lengthMin', label)
         const lengthMax = readDecorNumber(module, 'lengthMax', label)
         const heightMin = readDecorNumber(module, 'heightMin', label)

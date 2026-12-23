@@ -19,6 +19,41 @@ export const DEFAULT_WINDOW_WIDTH = 1.7
 export const DEFAULT_SILL = 1.0
 export const DEFAULT_HEAD = 2.2
 
+type Range = Readonly<{ min: number; max: number }>
+
+export interface GapsSpec {
+  chance: number
+  start: Range
+  length: Range
+  spacing: Range
+  edge: number
+  stop: number
+}
+
+/** Raw `generation.placement.openings` of a definition. */
+export interface OpeningSpecInput {
+  doors?: number
+  doorWidth?: number
+  doorHeight?: number
+  windows?: number | Range | null
+  windowWidth?: number
+  sill?: number
+  head?: number
+  gaps?: Partial<GapsSpec> | null
+}
+
+/** Normalized opening spec; `null` fields fall back to the defaults above. */
+export interface OpeningSpec {
+  doors?: number
+  doorWidth: number | null
+  doorHeight: number | null
+  windows: Range | null
+  windowWidth: number | null
+  sill: number | null
+  head: number | null
+  gaps: Readonly<GapsSpec> | null
+}
+
 const RANGE_FIELDS = Object.freeze(['min', 'max'])
 const OPENINGS_FIELDS = Object.freeze([
   'doors',
@@ -40,7 +75,7 @@ const GAPS_FIELDS = Object.freeze([
 ])
 const WINDOW_COUNT_FIELDS = Object.freeze(['min', 'max'])
 
-function readRange(value: { min: any; max: any }, label: string, options = {}) {
+function readRange(value: Range, label: string, options = {}): Range {
   assertPlainObject(value, label)
   assertKnownFields(value, RANGE_FIELDS, label)
   const min = readBoundedNumber(value.min, `${label} min`, options)
@@ -51,7 +86,10 @@ function readRange(value: { min: any; max: any }, label: string, options = {}) {
   return Object.freeze({ min, max })
 }
 
-function readWindowCount(raw: { min: undefined; max: undefined } | null | undefined, label: string) {
+function readWindowCount(
+  raw: OpeningSpecInput['windows'],
+  label: string,
+): Range | null {
   if (raw === undefined || raw === null) return null
   if (typeof raw === 'number') {
     return Object.freeze({
@@ -78,7 +116,10 @@ function readWindowCount(raw: { min: undefined; max: undefined } | null | undefi
   return Object.freeze({ min, max })
 }
 
-function readGaps(raw: { chance: undefined; start: any; length: any; spacing: any; edge: undefined; stop: undefined } | null | undefined, label: string) {
+function readGaps(
+  raw: OpeningSpecInput['gaps'],
+  label: string,
+): Readonly<GapsSpec> | null {
   if (raw === undefined || raw === null) return null
   assertPlainObject(raw, label)
   assertKnownFields(raw, GAPS_FIELDS, label)
@@ -89,7 +130,12 @@ function readGaps(raw: { chance: undefined; start: any; length: any; spacing: an
   if (chance > 1) {
     throw new RangeError(`${label} chance must be between 0 and 1`)
   }
-  const range = (value: undefined, name: string, fallback: number, options = { minimum: 0 }) =>
+  const range = (
+    value: Range | undefined,
+    name: string,
+    fallback: number,
+    options = { minimum: 0 },
+  ) =>
     value === undefined
       ? Object.freeze({ min: fallback, max: fallback })
       : readRange(value, `${label} ${name}`, options)
@@ -115,14 +161,19 @@ function readGaps(raw: { chance: undefined; start: any; length: any; spacing: an
  * only `sill` or only `head` is provided, it is compared against the default
  * value the roll uses for the missing bound.
  *
- * @param {unknown} raw Raw `generation.placement.openings` value.
- * @param {string} label Label of the enclosing field, used in error messages.
- * @returns {object|null} Frozen normalized spec, or null when absent.
- * @throws {TypeError|RangeError} When the spec is malformed or `head <= sill`.
+ * @param raw Raw `generation.placement.openings` value.
+ * @param label Label of the enclosing field, used in error messages.
+ * @returns Frozen normalized spec, or null when absent.
+ * @throws TypeError|RangeError When the spec is malformed or `head <= sill`.
  */
-export function readOpeningSpec(raw: unknown, label: string): object | null {
-  if (raw === undefined || raw === null) return null
-  assertPlainObject(raw, label)
+export function readOpeningSpec(
+  input: unknown,
+  label: string,
+): Readonly<OpeningSpec> | null {
+  if (input === undefined || input === null) return null
+  assertPlainObject(input, label)
+  // Checked as a plain object above; each field is validated below.
+  const raw = input as OpeningSpecInput
   assertKnownFields(raw, OPENINGS_FIELDS, label)
 
   const gaps = readGaps(raw.gaps, `${label} gaps`)
@@ -152,7 +203,11 @@ export function readOpeningSpec(raw: unknown, label: string): object | null {
   if (doors > 4) {
     throw new RangeError(`${label} doors must be at most 4`)
   }
-  const optional = (value: undefined, name: string, options: { integer?: boolean | undefined; minimum?: number | undefined; exclusiveMinimum?: boolean | undefined } | undefined) =>
+  const optional = (
+    value: number | undefined,
+    name: string,
+    options: Parameters<typeof readBoundedNumber>[2],
+  ) =>
     value === undefined
       ? null
       : readBoundedNumber(value, `${label} ${name}`, options)

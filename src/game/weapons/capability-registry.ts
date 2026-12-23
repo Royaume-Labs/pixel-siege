@@ -13,6 +13,8 @@
  * (the handler must expose the methods its kind requires).
  */
 
+import type { CapabilityKind, CapabilityMap } from './types.ts'
+
 export const CAPABILITY_KINDS = Object.freeze({
   TRIGGER: 'trigger',
   DELIVERY: 'delivery',
@@ -29,7 +31,7 @@ const CONTRACTS = Object.freeze({
   [CAPABILITY_KINDS.STATUS]: ['create', 'apply', 'tick', 'movementScale'],
 })
 
-function assertNonEmptyString(value: string | any[], label: string) {
+function assertNonEmptyString(value: unknown, label: string) {
   if (typeof value !== 'string' || value.length === 0) {
     throw new TypeError(`${label} must be a non-empty string`)
   }
@@ -39,10 +41,9 @@ function assertNonEmptyString(value: string | any[], label: string) {
  * Registry of composable weapon capabilities.
  */
 export class CapabilityRegistry {
-  declare disposed: any
-  declare kinds: any
+  declare disposed: boolean
+  declare kinds: Map<string, Map<string, object>>
   constructor() {
-    /** @type {Map<string, Map<string, object>>} */
     this.kinds = new Map()
     for (const kind of Object.values(CAPABILITY_KINDS)) {
       this.kinds.set(kind, new Map())
@@ -71,9 +72,11 @@ export class CapabilityRegistry {
         `Capability "${kind}:${id}" must be an object exposing its contract`,
       )
     }
-    const required = CONTRACTS[kind]
+    const required = CONTRACTS[kind as CapabilityKind]
     for (const method of required) {
-      if (typeof capability[method] !== 'function') {
+      if (
+        typeof (capability as Record<string, unknown>)[method] !== 'function'
+      ) {
         throw new TypeError(
           `Capability "${kind}:${id}" must expose a ${method}() function`,
         )
@@ -117,8 +120,12 @@ export class CapabilityRegistry {
    * @param {string} id
    * @returns {object|undefined}
    */
-  get(kind: string, id: string): object | undefined {
-    return this.kinds.get(kind)?.get(id)
+  get<K extends CapabilityKind>(
+    kind: K,
+    id: string,
+  ): CapabilityMap[K] | undefined {
+    // register() checked the contract of the kind.
+    return this.kinds.get(kind)?.get(id) as CapabilityMap[K] | undefined
   }
 
   /**
@@ -128,7 +135,7 @@ export class CapabilityRegistry {
    * @param {string} id
    * @returns {object}
    */
-  require(kind: string, id: string): object {
+  require<K extends CapabilityKind>(kind: K, id: string): CapabilityMap[K] {
     const capability = this.get(kind, id)
     if (!capability) {
       throw new RangeError(`Capability "${kind}:${id}" is not registered`)

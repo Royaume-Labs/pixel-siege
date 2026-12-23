@@ -438,7 +438,7 @@ describe('rayEnemies', () => {
 
   it('fills a caller-provided result object', () => {
     const enemy = makeEnemy()
-    const out = { t: 0, e: null }
+    const out = { t: 0, e: makeEnemy() }
     const result = rayEnemies([enemy], 0, 1, 0, 0, 0, 1, 20, null, out)
     expect(result).toBe(out)
     expect(out).toEqual({ t: 4, e: enemy })

@@ -1,4 +1,5 @@
 import { WORLD_HALF_EXTENT } from '../world-constants.ts'
+import type { ColliderBounds, ColliderData } from './collider.ts'
 
 /**
  * Pure collision queries over a collider collection, transcribing the legacy
@@ -40,7 +41,45 @@ function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
 }
 
-function fill(out: { t: number; col: object | null; ground: boolean } | null | undefined, t: number, col: object | null, ground: boolean) {
+/** Result of `collideCircle`. */
+export interface CircleHit {
+  hit: boolean
+  support: number | null
+}
+
+/** Result of `rayWorld`. */
+export interface RayHit<C = ColliderData> {
+  t: number
+  col: C | null
+  ground: boolean
+}
+
+/** Vertical cylinder seen by `rayEnemies`. */
+export interface EnemyView {
+  x: number
+  y: number
+  z: number
+  radius: number
+  height: number
+  dead?: boolean
+}
+
+/** Result of `rayEnemies`. */
+export interface EnemyHit<E = EnemyView> {
+  t: number
+  e: E
+}
+
+/** Fields the collision queries read from a collider. */
+export type QueryCollider = ColliderBounds &
+  Pick<ColliderData, 'alive' | 'solid'>
+
+function fill<C>(
+  out: RayHit<C> | null | undefined,
+  t: number,
+  col: C | null,
+  ground: boolean,
+): RayHit<C> {
   if (out === null || out === undefined) return { t, col, ground }
   out.t = t
   out.col = col
@@ -48,7 +87,11 @@ function fill(out: { t: number; col: object | null; ground: boolean } | null | u
   return out
 }
 
-function fillEnemy(out: { t: number; e: object } | null | undefined, t: number, enemy: object) {
+function fillEnemy<E>(
+  out: EnemyHit<E> | null | undefined,
+  t: number,
+  enemy: E,
+): EnemyHit<E> {
   if (out === null || out === undefined) return { t, e: enemy }
   out.t = t
   out.e = enemy
@@ -60,29 +103,29 @@ function fillEnemy(out: { t: number; e: object } | null | undefined, t: number, 
  * movement resolution. Mirrors the legacy `collideCircle(pos, rad, feetY,
  * bodyH, doResolve)`.
  *
- * @param {readonly object[]} colliders Collider collection, in emission order.
- * @param {{ x: number, z: number }} pos Circle centre; pushed out of the boxes
+ * @param colliders Collider collection, in emission order.
+ * @param pos Circle centre; pushed out of the boxes
  *   when `doResolve` is true.
- * @param {number} radius Circle radius.
- * @param {number} feetY Y of the bottom of the body.
- * @param {number} bodyHeight Height of the body.
- * @param {boolean} [doResolve] Push `pos` out of every overlapping box.
- * @param {{ hit: boolean, support: number|null }|null} [out] Optional reusable
+ * @param radius Circle radius.
+ * @param feetY Y of the bottom of the body.
+ * @param bodyHeight Height of the body.
+ * @param doResolve Push `pos` out of every overlapping box.
+ * @param out Optional reusable
  *   result object.
- * @returns {{ hit: boolean, support: number|null }} `hit` is true when a box
+ * @returns `hit` is true when a box
  *   overlaps the circle, `support` is the highest top the feet rest on (null
  *   when nothing supports them).
  */
 export function collideCircle(
-  colliders: readonly object[],
+  colliders: readonly QueryCollider[],
   pos: { x: number; z: number },
   radius: number,
   feetY: number,
   bodyHeight: number,
   doResolve: boolean = false,
-  out: { hit: boolean; support: number | null } | null = null,
-): { hit: boolean; support: number | null } {
-  const result =
+  out: CircleHit | null = null,
+): CircleHit {
+  const result: CircleHit =
     out === null || out === undefined ? { hit: false, support: null } : out
   result.hit = false
   result.support = null
@@ -149,16 +192,17 @@ export function collideCircle(
  * Slab ray / AABB test (legacy `rayAABB`). Returns the entry parameter `t` of
  * the first intersection, or `-1` when the ray misses or starts past the box.
  *
- * @param {number} ox
- * @param {number} oy
- * @param {number} oz
- * @param {number} dx
- * @param {number} dy
- * @param {number} dz
- * @param {object} collider
- * @returns {number} Entry `t` (>= 0), or `-1` on a miss.
+ * @returns Entry `t` (>= 0), or `-1` on a miss.
  */
-export function rayAABB(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, collider: object): number {
+export function rayAABB(
+  ox: number,
+  oy: number,
+  oz: number,
+  dx: number,
+  dy: number,
+  dz: number,
+  collider: ColliderBounds,
+): number {
   const c = collider
   let tmin = 0
   let tmax = 1e9
@@ -219,22 +263,14 @@ export function rayAABB(ox: number, oy: number, oz: number, dx: number, dy: numb
  * hit strictly closer than `maxT`, or the ground plane `y = 0` when the ray
  * goes down and hits it first.
  *
- * @param {readonly object[]} colliders
- * @param {number} ox
- * @param {number} oy
- * @param {number} oz
- * @param {number} dx
- * @param {number} dy
- * @param {number} dz
- * @param {number} maxT Maximum distance.
- * @param {object|null} [skipCollider] Collider ignored by the query.
- * @param {{ t: number, col: object|null, ground: boolean }|null} [out]
- * @returns {{ t: number, col: object|null, ground: boolean }|null} `ground`
+ * @param maxT Maximum distance.
+ * @param skipCollider Collider ignored by the query.
+ * @returns `ground`
  *   is true when the hit is the ground plane (`col` is then null), or null on
  *   a miss.
  */
-export function rayWorld(
-  colliders: readonly object[],
+export function rayWorld<C extends ColliderBounds & { alive: boolean }>(
+  colliders: readonly C[],
   ox: number,
   oy: number,
   oz: number,
@@ -242,11 +278,11 @@ export function rayWorld(
   dy: number,
   dz: number,
   maxT: number,
-  skipCollider: object | null = null,
-  out: { t: number; col: object | null; ground: boolean } | null = null,
-): { t: number; col: object | null; ground: boolean } | null {
+  skipCollider: C | null = null,
+  out: RayHit<C> | null = null,
+): RayHit<C> | null {
   let bestT = maxT
-  let best = null
+  let best: C | null = null
   for (let k = 0; k < colliders.length; k++) {
     const c = colliders[k]
     if (!c.alive) continue
@@ -271,20 +307,13 @@ export function rayWorld(
  * and the hit is rejected when the ray crosses the cylinder outside its
  * `[y, y + height]` band.
  *
- * @param {readonly object[]} enemies Candidate enemy views.
- * @param {number} ox
- * @param {number} oy
- * @param {number} oz
- * @param {number} dx
- * @param {number} dy
- * @param {number} dz
- * @param {number} maxT Maximum distance.
- * @param {readonly object[]|null} [ignore] Enemies to skip.
- * @param {{ t: number, e: object }|null} [out]
- * @returns {{ t: number, e: object }|null} Nearest hit or null.
+ * @param enemies Candidate enemy views.
+ * @param maxT Maximum distance.
+ * @param ignore Enemies to skip.
+ * @returns Nearest hit or null.
  */
-export function rayEnemies(
-  enemies: readonly object[],
+export function rayEnemies<E extends EnemyView>(
+  enemies: readonly E[],
   ox: number,
   oy: number,
   oz: number,
@@ -292,11 +321,11 @@ export function rayEnemies(
   dy: number,
   dz: number,
   maxT: number,
-  ignore: readonly object[] | null = null,
-  out: { t: number; e: object } | null = null,
-): { t: number; e: object } | null {
+  ignore: readonly E[] | null = null,
+  out: EnemyHit<E> | null = null,
+): EnemyHit<E> | null {
   let bestT = maxT
-  let best = null
+  let best: E | null = null
   for (const e of enemies) {
     if (e.dead === true) continue
     if (ignore !== null && ignore !== undefined && ignore.includes(e)) continue
@@ -326,12 +355,14 @@ export function rayEnemies(
 /**
  * Colliders of one kind, in collection order (category-filtered query).
  *
- * @param {readonly object[]} colliders
- * @param {string} kind Legacy collider kind (`wall`, `roof`, `border`, `prop`…).
- * @returns {object[]} Fresh array of the matching colliders.
+ * @param kind Legacy collider kind (`wall`, `roof`, `border`, `prop`…).
+ * @returns Fresh array of the matching colliders.
  */
-export function collidersOfKind(colliders: readonly object[], kind: string): object[] {
-  const matches = []
+export function collidersOfKind<C extends { kind: string }>(
+  colliders: readonly C[],
+  kind: string,
+): C[] {
+  const matches: C[] = []
   for (let k = 0; k < colliders.length; k++) {
     if (colliders[k].kind === kind) matches.push(colliders[k])
   }
@@ -343,10 +374,7 @@ export function collidersOfKind(colliders: readonly object[], kind: string): obj
  * shrunk by `margin` on every side (legacy `HALF - 3` free-spot rule when
  * `margin` is 3, `HALF - 4` generation guard when `margin` is 4).
  *
- * @param {number} x
- * @param {number} z
- * @param {number} [margin] Distance kept from the border, in world units.
- * @returns {boolean}
+ * @param margin Distance kept from the border, in world units.
  */
 export function isInsideWorldBounds(
   x: number,

@@ -1,4 +1,5 @@
 import { PLAYER_POSTURES } from '../../core/constants.ts'
+import type { EventEmitter } from '../../core/event-bus.ts'
 import {
   CHARACTER_BODIES,
   DEFAULT_CHARACTER_BODY,
@@ -16,10 +17,42 @@ import {
   PLAYER_VIEWS,
 } from './player-state.ts'
 
-const VALID_VIEWS = new Set(Object.values(PLAYER_VIEWS))
-const VALID_POSTURES = new Set(Object.values(PLAYER_POSTURES))
+export type PlayerView = (typeof PLAYER_VIEWS)[keyof typeof PLAYER_VIEWS]
+export type PlayerPosture =
+  (typeof PLAYER_POSTURES)[keyof typeof PLAYER_POSTURES]
+export type PlayerAnimationState =
+  (typeof PLAYER_ANIMATION_STATES)[keyof typeof PLAYER_ANIMATION_STATES]
 
-function validateView(view: string) {
+export interface PlayerSpawn {
+  /** Feet position; omitted coordinates default to the world origin. */
+  position?: { x: number; y?: number; z: number }
+  /** Initial yaw in radians (legacy `Math.PI`). */
+  yaw?: number
+  /** Initial pitch in radians. */
+  pitch?: number
+  view?: PlayerView
+}
+
+export interface PlayerOptions extends PlayerSpawn {
+  /** Run-unique id, defaults to `1`. */
+  id?: number
+  maxHp?: number
+  events: EventEmitter
+  posture?: PlayerPosture
+  /** Movement component override. */
+  movement?: PlayerMovement
+  /** Id of a `CHARACTER_BODIES` entry. */
+  body?: string
+  /** Id of a `HAIR_DYES` entry. */
+  hairDye?: string
+}
+
+const VALID_VIEWS: ReadonlySet<string> = new Set(Object.values(PLAYER_VIEWS))
+const VALID_POSTURES: ReadonlySet<string> = new Set(
+  Object.values(PLAYER_POSTURES),
+)
+
+function validateView(view: PlayerView) {
   if (!VALID_VIEWS.has(view)) {
     throw new RangeError(`Unknown player view: "${String(view)}"`)
   }
@@ -40,7 +73,7 @@ function validateView(view: string) {
  * Health changes only go through `Actor.isAttacked()` and `Actor.heal()`.
  */
 export class Player extends Actor {
-  declare disposed: any
+  declare disposed: boolean
   declare landingTimer: number
   declare shieldCd: number
   declare shieldT: number
@@ -50,43 +83,29 @@ export class Player extends Actor {
   declare vy: number
   declare pitch: number
   declare yaw: number
-  declare movement: any
-  declare posture: any
-  declare view: any
-  declare height: any
-  declare radius: any
-  declare hairDye: any
-  declare body: any
-  declare mods: never[]
+  declare movement: PlayerMovement
+  declare posture: PlayerPosture
+  declare view: PlayerView
+  declare hairDye: string
+  declare body: string
+  declare mods: string[]
   declare weaponry: Weaponry
-  /**
-   * @param {object} [options]
-   * @param {number} [options.id] Run-unique id, defaults to `1`.
-   * @param {{ x: number, y?: number, z: number }} [options.position] Feet
-   *   position; omitted coordinates default to the world origin.
-   * @param {number} [options.maxHp]
-   * @param {{ emit: (eventName: string, payload: unknown) => void }} options.events
-   * @param {number} [options.yaw] Initial yaw in radians (legacy `Math.PI`).
-   * @param {number} [options.pitch] Initial pitch in radians.
-   * @param {string} [options.view] One of `PLAYER_VIEWS`.
-   * @param {string} [options.posture] One of `PLAYER_POSTURES`.
-   * @param {PlayerMovement} [options.movement] Movement component override.
-   * @param {string} [options.body] Id of a `CHARACTER_BODIES` entry.
-   * @param {string} [options.hairDye] Id of a `HAIR_DYES` entry.
-   */
-  constructor({
-    id = 1,
-    position = { x: 0, y: 0, z: 0 },
-    maxHp = PLAYER_MOVEMENT.maxHealth,
-    events,
-    yaw = Math.PI,
-    pitch = 0,
-    view = PLAYER_VIEWS.THIRD_PERSON,
-    posture = PLAYER_POSTURES.STANDING,
-    movement,
-    body = DEFAULT_CHARACTER_BODY,
-    hairDye = DEFAULT_HAIR_DYE,
-  }: { id?: number; position?: { x: number; y?: number; z: number }; maxHp?: number; events: { emit: (eventName: string, payload: unknown) => void }; yaw?: number; pitch?: number; view?: string; posture?: string; movement?: PlayerMovement; body?: string; hairDye?: string } = {}) {
+  constructor(
+    {
+      id = 1,
+      position = { x: 0, y: 0, z: 0 },
+      maxHp = PLAYER_MOVEMENT.maxHealth,
+      events,
+      yaw = Math.PI,
+      pitch = 0,
+      view = PLAYER_VIEWS.THIRD_PERSON,
+      posture = PLAYER_POSTURES.STANDING,
+      movement,
+      body = DEFAULT_CHARACTER_BODY,
+      hairDye = DEFAULT_HAIR_DYE,
+      // `events` is required: the empty default only lets `Actor` reject it.
+    }: PlayerOptions = {} as PlayerOptions,
+  ) {
     if (!Object.hasOwn(CHARACTER_BODIES, body)) {
       throw new RangeError(`Unknown character body: "${body}"`)
     }
@@ -199,10 +218,8 @@ export class Player extends Actor {
   /**
    * Animation state label for the future animation layer. Returns `null` for
    * a dead player. Derived from movement state, never stored.
-   *
-   * @returns {string|null}
    */
-  get animationState(): string | null {
+  get animationState(): PlayerAnimationState | null {
     if (!this.alive) return null
     const movement = this.movement
     if (movement.isDashing) return PLAYER_ANIMATION_STATES.DASHING
@@ -225,19 +242,13 @@ export class Player extends Actor {
    * Reset the player for a new run: full health, spawn transform and cleared
    * timers, movement and death state. Keeps the id, dimensions, max health
    * and current view.
-   *
-   * @param {object} [options]
-   * @param {{ x: number, y?: number, z: number }} [options.position]
-   * @param {number} [options.yaw]
-   * @param {number} [options.pitch]
-   * @param {string} [options.view]
    */
   reset({
     position = { x: 0, y: 0, z: 0 },
     yaw = Math.PI,
     pitch = 0,
     view = this.view,
-  }: { position?: { x: number; y?: number; z: number }; yaw?: number; pitch?: number; view?: string } = {}) {
+  }: PlayerSpawn = {}) {
     this.position.x = position.x ?? 0
     this.position.y = position.y ?? 0
     this.position.z = position.z ?? 0
@@ -264,9 +275,9 @@ export class Player extends Actor {
   /**
    * Select the camera view.
    *
-   * @param {string} mode One of `PLAYER_VIEWS`.
+   * @param mode One of `PLAYER_VIEWS`.
    */
-  setViewMode(mode: string) {
+  setViewMode(mode: PlayerView) {
     this.view = validateView(mode)
   }
 
@@ -274,8 +285,6 @@ export class Player extends Actor {
    * Whether the camera and the character representation are in first-person
    * mode. A dead player always uses the first-person view, as in the legacy
    * `updateCamera` (`G.view === 0 || P.dead`).
-   *
-   * @returns {boolean}
    */
   isFirstPersonView(): boolean {
     return this.view === PLAYER_VIEWS.FIRST_PERSON || !this.alive
@@ -285,9 +294,9 @@ export class Player extends Actor {
    * Switch between first-person and third-person view. Emits
    * `player-view-changed` with `{ player, view }`.
    *
-   * @returns {string} The new view.
+   * @returns The new view.
    */
-  toggleView(): string {
+  toggleView(): PlayerView {
     this.view =
       this.view === PLAYER_VIEWS.FIRST_PERSON
         ? PLAYER_VIEWS.THIRD_PERSON
@@ -302,9 +311,9 @@ export class Player extends Actor {
   /**
    * Set the posture the character representation must follow.
    *
-   * @param {string} posture One of `PLAYER_POSTURES`.
+   * @param posture One of `PLAYER_POSTURES`.
    */
-  setPosture(posture: string) {
+  setPosture(posture: PlayerPosture) {
     if (!VALID_POSTURES.has(posture)) {
       throw new RangeError(`Unknown player posture: "${String(posture)}"`)
     }
@@ -314,8 +323,6 @@ export class Player extends Actor {
   /**
    * The player ignores damage while dead, during dash invulnerability or
    * while the shield is active (legacy `hurtPlayer` early returns).
-   *
-   * @returns {boolean}
    */
   isImmune(): boolean {
     return !this.alive || this.invuln > 0 || this.shieldT > 0

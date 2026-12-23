@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
+import type { Building } from './structures/building.ts'
+import type { WorldGeneration } from './world.ts'
+import type { StructureDefinitionInput } from './structures/structure-definition.ts'
 import { createLegacyStructureRegistry } from './structures/legacy-buildings.ts'
 import { StructureRegistry } from './structures/structure-registry.ts'
 import { World } from './world.ts'
@@ -37,20 +40,21 @@ describe('world save', () => {
 
       expect(save.format).toBe(WORLD_SAVE_FORMAT)
       expect(save.seedStr).toBe(world.seedStr)
-      expect(save.themeId).toBe(world.theme.id)
+      expect(save.themeId).toBe(world.theme!.id)
       const used = [...new Set(world.structures.map((s) => s.definitionId))]
       expect(used.length).toBeGreaterThan(0)
       expect(save.definitionVersions).toEqual(
-        Object.fromEntries(used.map((id) => [id, registry.get(id).version])),
+        Object.fromEntries(used.map((id) => [id, registry.get(id)!.version])),
       )
       expect(save.definitionPool).toEqual(
-        drawPoolFor(registry, world.theme.id).map((definition) => ({
+        drawPoolFor(registry, world.theme!.id).map((definition) => ({
           id: definition.id,
           version: definition.version,
         })),
       )
       expect(Object.isFrozen(save)).toBe(true)
       expect(() => {
+        // @ts-expect-error deliberate write to a read-only view
         save.seedStr = 'HACKED'
       }).toThrow(TypeError)
     })
@@ -78,7 +82,8 @@ describe('world save', () => {
       const source = new WorldGenerator({ registry })
       const world = new World({
         generator: {
-          generate: (seed: unknown, options: { theme?: string } | undefined) => source.generate(seed, options),
+          generate: (seed: unknown, options: { theme?: string } | undefined) =>
+            source.generate(seed, options),
         },
       })
       world.regenerate('ROYAUME')
@@ -114,7 +119,7 @@ describe('world save', () => {
 
       const save = createWorldSave(world, registry)
 
-      expect(save.definitionPool.map((entry: { id: any }) => entry.id)).toEqual([
+      expect(save.definitionPool.map((entry) => entry.id)).toEqual([
         'house',
         'warehouse',
         'lab',
@@ -130,7 +135,7 @@ describe('world save', () => {
         'lamp',
       ])
       for (const entry of save.definitionPool) {
-        expect(entry.version).toBe(registry.get(entry.id).version)
+        expect(entry.version).toBe(registry.get(entry.id)!.version)
       }
       expect(Object.isFrozen(save.definitionPool)).toBe(true)
       expect(Object.isFrozen(save.definitionPool[0])).toBe(true)
@@ -151,7 +156,7 @@ describe('world save', () => {
       const world = createWorld(registry)
 
       const ids = createWorldSave(world, registry).definitionPool.map(
-        (entry: { id: any }) => entry.id,
+        (entry) => entry.id,
       )
 
       expect(ids).not.toContain('oasis-stall')
@@ -198,8 +203,10 @@ describe('world save', () => {
       const registry = createLegacyStructureRegistry()
       const world = createWorld(registry)
 
+      // @ts-expect-error deliberately invalid input
       expect(() => createWorldSave(world, {})).toThrow(TypeError)
       expect(() =>
+        // @ts-expect-error deliberately invalid input
         createWorldSave(world, { versions: registry.versions.bind(registry) }),
       ).toThrow(TypeError)
     })
@@ -482,19 +489,19 @@ describe('world save', () => {
       restoreWorldFromSave(save, registry, loaded)
 
       expect(loaded.seedStr).toBe(saved.seedStr)
-      expect(loaded.theme.id).toBe(saved.theme.id)
+      expect(loaded.theme!.id).toBe(saved.theme!.id)
       expect(loaded.structures.map((entry) => entry.id)).toEqual(
         saved.structures.map((entry) => entry.id),
       )
       expect(
-        loaded.structures.map((entry) => ({
+        (loaded.structures as readonly Building[]).map((entry) => ({
           id: entry.id,
           definitionId: entry.definitionId,
           x: entry.position.x,
           z: entry.position.z,
         })),
       ).toEqual(
-        saved.structures.map((entry) => ({
+        (saved.structures as readonly Building[]).map((entry) => ({
           id: entry.id,
           definitionId: entry.definitionId,
           x: entry.position.x,
@@ -515,7 +522,7 @@ describe('world save', () => {
       restoreWorldFromSave(save, registry, loaded)
 
       const signature = (world: World) =>
-        world.structures.map((entry: { id: any; definitionId: any; position: { x: any; y: any; z: any }; dimensions: { width: any; height: any; depth: any } }) => ({
+        (world.structures as readonly Building[]).map((entry) => ({
           id: entry.id,
           definitionId: entry.definitionId,
           x: entry.position.x,
@@ -631,7 +638,7 @@ describe('world save', () => {
       const saved = createWorld(registry, 'SIEGE', config)
       const save = JSON.parse(JSON.stringify(createWorldSave(saved, registry)))
       const signature = (world: World) =>
-        world.structures.map((entry: { id: any; definitionId: any; position: { x: any; z: any } }) => ({
+        (world.structures as readonly Building[]).map((entry) => ({
           id: entry.id,
           definitionId: entry.definitionId,
           x: entry.position.x,
@@ -670,7 +677,8 @@ describe('world save', () => {
       const save = createWorldSave(createWorld(registry), registry)
       const withoutGenerator = new World()
       const customGenerator = new World({
-        generator: { generate: () => ({}) },
+        // An empty generation is enough: it is never asked for.
+        generator: { generate: () => ({}) as WorldGeneration },
       })
 
       expect(() =>
@@ -687,8 +695,21 @@ describe('world save', () => {
  * Definition cloned from the legacy tower with overridden generation data
  * (`themes` and `weight` live inside `generation`), optionally drifting it.
  */
-function towerVariant(registry: StructureRegistry, { id, themes = null, weight = 1, ...changes }: { id: string; themes: string[] | string[] | null; weight: number; dimensions?: { width: number; height: number; depth: number } }) {
-  const { version: _version, ...tower } = registry.get('tower')
+function towerVariant(
+  registry: StructureRegistry,
+  {
+    id,
+    themes = null,
+    weight = 1,
+    ...changes
+  }: {
+    id: string
+    themes: string[] | null
+    weight: number
+    dimensions?: { width: number; height: number; depth: number }
+  },
+) {
+  const { version: _version, ...tower } = registry.get('tower')!
   return {
     ...tower,
     ...changes,
@@ -698,7 +719,10 @@ function towerVariant(registry: StructureRegistry, { id, themes = null, weight =
 }
 
 /** Copy of a registry with extra definitions appended, in order. */
-function withDefinitions(registry: StructureRegistry, definitions: any[]) {
+function withDefinitions(
+  registry: StructureRegistry,
+  definitions: StructureDefinitionInput[],
+) {
   const extended = new StructureRegistry()
   for (const definition of registry.list()) extended.register(definition)
   for (const definition of definitions) extended.register(definition)
@@ -712,7 +736,7 @@ function withDefinitions(registry: StructureRegistry, definitions: any[]) {
 function addUnusedTower(registry: StructureRegistry, changes = {}) {
   const extended = new StructureRegistry()
   for (const definition of registry.list()) extended.register(definition)
-  const { version: _version, ...tower } = registry.get('tower')
+  const { version: _version, ...tower } = registry.get('tower')!
   extended.register({
     ...tower,
     ...changes,

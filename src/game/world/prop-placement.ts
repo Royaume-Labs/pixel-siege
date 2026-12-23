@@ -10,9 +10,19 @@ import {
   assertPlainObject,
   readBoundedNumber,
 } from './structures/structure-config.ts'
-import { Building } from './structures/building.ts'
-import { Prop } from './structures/prop.ts'
-import { SeededRandom } from '../core/rng.ts'
+import type { Prop } from './structures/prop.ts'
+import type { ColliderData } from './collision/collider.ts'
+import type { GenerationRng, PendingProp } from './building-modules.ts'
+import type {
+  GenerationInput,
+  Range,
+  StructureDefinition,
+} from './structures/structure-definition.ts'
+import type {
+  StructureOverrides,
+  StructureRegistry,
+} from './structures/structure-registry.ts'
+import type { Dimensions } from './structures/structure-config.ts'
 
 /**
  * Validation and deterministic placement of the legacy prop definitions
@@ -36,6 +46,115 @@ import { SeededRandom } from '../core/rng.ts'
  * stays inside `WORLD_HALF_EXTENT - margin`). A `rows` step draws `alongX`
  * then the count per row.
  */
+
+/** Raw step of `generation.placement.steps`. */
+export interface PropStepInput {
+  order: number
+  pattern: string
+  minRadius?: number
+  count?: number | Range
+  alongXChance?: number
+  variant?: number
+  scale?: Range
+  size?: Range
+  companion?: Companion
+  rerollCount?: boolean
+  rows?: number
+  spacing?: number
+  margin?: number
+  line?: Line
+  placements?: readonly {
+    x: number | { road: number }
+    z: number | { road: number }
+  }[]
+  radius?: number
+  startAngle?: number
+  angleStep?: number
+  source?: string
+}
+
+export type Companion = Readonly<{
+  chance: number
+  offsetX: Range
+  offsetZ: Range
+  size: Range
+  margin: number
+}>
+
+type Line = Readonly<{ from: number; to: number; step: number }>
+
+type Coordinate = Readonly<
+  { kind: 'fixed'; value: number } | { kind: 'road'; offset: number }
+>
+
+interface FreeSpotStep {
+  order: number
+  pattern: 'free-spot'
+  minRadius: number
+  count: Range
+  alongXChance: number | undefined
+  variant: number | undefined
+  scale: Range | undefined
+  size: Range | undefined
+  companion: Companion | undefined
+  rerollCount: boolean
+}
+
+interface RowsStep {
+  order: number
+  pattern: 'rows'
+  minRadius: number
+  rows: number
+  alongXChance: number
+  count: Range
+  spacing: number
+  margin: number
+}
+
+interface RoadLineStep {
+  order: number
+  pattern: 'road-line'
+  line: Line
+  placements: readonly Readonly<{ x: Coordinate; z: Coordinate }>[]
+}
+
+interface RingStep {
+  order: number
+  pattern: 'ring'
+  count: number
+  radius: number
+  startAngle: number
+  angleStep: number
+}
+
+interface AttachedStep {
+  order: number
+  pattern: 'attached'
+  source: string
+}
+
+/** Validated placement step. */
+export type PropStep = Readonly<
+  FreeSpotStep | RowsStep | RoadLineStep | RingStep | AttachedStep
+>
+
+/** Definition fields read by the placer. */
+export type PlaceableDefinition = Pick<
+  StructureDefinition,
+  | 'id'
+  | 'dimensions'
+  | 'metadata'
+  | 'collision'
+  | 'destructibility'
+  | 'explosive'
+>
+
+export interface Spot {
+  x: number
+  z: number
+  i: number
+  j: number
+}
 
 const PLACEMENT_FIELDS = Object.freeze(['steps'])
 const STEP_FIELDS = Object.freeze(['order', 'pattern'])
@@ -81,7 +200,7 @@ const RING_FIELDS = Object.freeze([
 ])
 const ATTACHED_FIELDS = Object.freeze([...STEP_FIELDS, 'source'])
 
-function readRange(value: { min: any; max: any }, label: string, options = {}) {
+function readRange(value: Range, label: string, options = {}): Range {
   assertPlainObject(value, label)
   assertKnownFields(value, RANGE_FIELDS, label)
   const min = readBoundedNumber(value.min, `${label} min`, options)
@@ -92,7 +211,7 @@ function readRange(value: { min: any; max: any }, label: string, options = {}) {
   return Object.freeze({ min, max })
 }
 
-function readCount(value: any, label: string) {
+function readCount(value: number | Range, label: string): Range {
   if (typeof value === 'number') {
     const count = readBoundedNumber(value, label, {
       integer: true,
@@ -103,7 +222,7 @@ function readCount(value: any, label: string) {
   return readRange(value, label, { integer: true, minimum: 0 })
 }
 
-function readProbability(value: any, label: string) {
+function readProbability(value: unknown, label: string) {
   const probability = readBoundedNumber(value, label, { minimum: 0 })
   if (probability > 1) {
     throw new RangeError(`${label} must be between 0 and 1`)
@@ -111,7 +230,7 @@ function readProbability(value: any, label: string) {
   return probability
 }
 
-function readRerollCount(value: undefined, label: string) {
+function readRerollCount(value: unknown, label: string) {
   if (value === undefined) return false
   if (typeof value !== 'boolean') {
     throw new TypeError(`${label} must be a boolean`)
@@ -119,7 +238,7 @@ function readRerollCount(value: undefined, label: string) {
   return value
 }
 
-function readCompanion(raw: { chance: any; offsetX: any; offsetZ: any; size: any; margin: any }, label: string) {
+function readCompanion(raw: Companion, label: string): Companion {
   assertPlainObject(raw, label)
   assertKnownFields(raw, COMPANION_FIELDS, label)
   return Object.freeze({
@@ -134,24 +253,28 @@ function readCompanion(raw: { chance: any; offsetX: any; offsetZ: any; size: any
   })
 }
 
-function readCoordinate(raw: { road: any }, label: string) {
+function readCoordinate(
+  raw: number | { road: number },
+  label: string,
+): Coordinate {
   if (typeof raw === 'number') {
     return Object.freeze({
-      kind: 'fixed',
+      kind: 'fixed' as const,
       value: readBoundedNumber(raw, label, { minimum: -Infinity }),
     })
   }
   assertPlainObject(raw, label)
   assertKnownFields(raw, ROAD_OFFSET_FIELDS, label)
   return Object.freeze({
-    kind: 'road',
+    kind: 'road' as const,
     offset: readBoundedNumber(raw.road, `${label} road`, {
       minimum: -Infinity,
     }),
   })
 }
 
-function readStep(raw: { pattern: any; order: any; minRadius: any; count: any; alongXChance: undefined; variant: undefined; scale: undefined; size: undefined; companion: undefined; rerollCount: any; rows: any; spacing: any; margin: any; line: { from: any; to: any; step: any }; placements: any[]; radius: any; startAngle: any; angleStep: any; source: any }, index: any, label: string) {
+// The readers reject a missing field at run time, hence the `!` below.
+function readStep(raw: PropStepInput, index: number, label: string): PropStep {
   assertPlainObject(raw, `${label} step ${index}`)
   const stepLabel = `${label} step ${index}`
   const pattern = assertNonEmptyString(raw.pattern, `${stepLabel} pattern`)
@@ -167,10 +290,11 @@ function readStep(raw: { pattern: any; order: any; minRadius: any; count: any; a
       assertKnownFields(raw, FREE_SPOT_FIELDS, stepLabel)
       return Object.freeze({
         ...base,
+        pattern,
         minRadius: readBoundedNumber(raw.minRadius, `${stepLabel} minRadius`, {
           minimum: 0,
         }),
-        count: readCount(raw.count, `${stepLabel} count`),
+        count: readCount(raw.count!, `${stepLabel} count`),
         alongXChance:
           raw.alongXChance === undefined
             ? undefined
@@ -210,6 +334,7 @@ function readStep(raw: { pattern: any; order: any; minRadius: any; count: any; a
       assertKnownFields(raw, ROWS_FIELDS, stepLabel)
       return Object.freeze({
         ...base,
+        pattern,
         minRadius: readBoundedNumber(raw.minRadius, `${stepLabel} minRadius`, {
           minimum: 0,
         }),
@@ -221,7 +346,7 @@ function readStep(raw: { pattern: any; order: any; minRadius: any; count: any; a
           raw.alongXChance,
           `${stepLabel} alongXChance`,
         ),
-        count: readCount(raw.count, `${stepLabel} count`),
+        count: readCount(raw.count!, `${stepLabel} count`),
         spacing: readBoundedNumber(raw.spacing, `${stepLabel} spacing`, {
           minimum: 0,
           exclusiveMinimum: true,
@@ -234,17 +359,17 @@ function readStep(raw: { pattern: any; order: any; minRadius: any; count: any; a
     case 'road-line': {
       assertKnownFields(raw, ROAD_LINE_FIELDS, stepLabel)
       assertPlainObject(raw.line, `${stepLabel} line`)
-      assertKnownFields(raw.line, LINE_FIELDS, `${stepLabel} line`)
+      assertKnownFields(raw.line!, LINE_FIELDS, `${stepLabel} line`)
       const line = Object.freeze({
-        from: readBoundedNumber(raw.line.from, `${stepLabel} line from`, {
+        from: readBoundedNumber(raw.line!.from, `${stepLabel} line from`, {
           integer: true,
           minimum: -Infinity,
         }),
-        to: readBoundedNumber(raw.line.to, `${stepLabel} line to`, {
+        to: readBoundedNumber(raw.line!.to, `${stepLabel} line to`, {
           integer: true,
           minimum: -Infinity,
         }),
-        step: readBoundedNumber(raw.line.step, `${stepLabel} line step`, {
+        step: readBoundedNumber(raw.line!.step, `${stepLabel} line step`, {
           integer: true,
           minimum: 1,
         }),
@@ -255,7 +380,7 @@ function readStep(raw: { pattern: any; order: any; minRadius: any; count: any; a
       if (!Array.isArray(raw.placements) || raw.placements.length === 0) {
         throw new TypeError(`${stepLabel} placements must be a non-empty array`)
       }
-      const placements = raw.placements.map((point: { x: any; z: any }, pointIndex: any) => {
+      const placements = raw.placements.map((point, pointIndex) => {
         const pointLabel = `${stepLabel} placements[${pointIndex}]`
         assertPlainObject(point, pointLabel)
         assertKnownFields(point, PLACEMENT_POINT_FIELDS, pointLabel)
@@ -266,6 +391,7 @@ function readStep(raw: { pattern: any; order: any; minRadius: any; count: any; a
       })
       return Object.freeze({
         ...base,
+        pattern,
         line,
         placements: Object.freeze(placements),
       })
@@ -274,6 +400,7 @@ function readStep(raw: { pattern: any; order: any; minRadius: any; count: any; a
       assertKnownFields(raw, RING_FIELDS, stepLabel)
       return Object.freeze({
         ...base,
+        pattern,
         count: readBoundedNumber(raw.count, `${stepLabel} count`, {
           integer: true,
           minimum: 0,
@@ -296,6 +423,7 @@ function readStep(raw: { pattern: any; order: any; minRadius: any; count: any; a
       assertKnownFields(raw, ATTACHED_FIELDS, stepLabel)
       return Object.freeze({
         ...base,
+        pattern,
         source: assertNonEmptyString(raw.source, `${stepLabel} source`),
       })
     }
@@ -308,11 +436,14 @@ function readStep(raw: { pattern: any; order: any; minRadius: any; count: any; a
  * Read and validate the placement steps of a prop definition. Returns a frozen
  * list (in declaration order; `PropPlacer` sorts every step by `order`).
  *
- * @param {object} definition Frozen prop definition.
- * @returns {readonly object[]} Frozen normalized steps.
+ * @param definition Frozen prop definition.
+ * @returns Frozen normalized steps.
  */
-export function readPropSteps(definition: object): readonly object[] {
-  const raw = definition.generation.placement
+export function readPropSteps(definition: {
+  id: string
+  generation?: GenerationInput | null
+}): readonly PropStep[] {
+  const raw = definition.generation!.placement!
   const label = `Definition "${definition.id}" placement`
   assertPlainObject(raw, label)
   assertKnownFields(raw, PLACEMENT_FIELDS, label)
@@ -323,17 +454,17 @@ export function readPropSteps(definition: object): readonly object[] {
     throw new TypeError(`${label} steps must be an array`)
   }
   return Object.freeze(
-    raw.steps.map((step: any, index: any) => readStep(step, index, label)),
+    raw.steps.map((step, index) => readStep(step, index, label)),
   )
 }
 
 /** Draw an integer count; a fixed range consumes no random draw. */
-function drawCount(rng: SeededRandom, range: { min: any; max: any }) {
+function drawCount(rng: GenerationRng, range: Range) {
   return range.min === range.max ? range.min : rng.int(range.min, range.max)
 }
 
 /** Draw a float range; a fixed range consumes no random draw. */
-function drawRange(rng: SeededRandom, range: { min: any; max: any }) {
+function drawRange(rng: GenerationRng, range: Range) {
   return range.min === range.max ? range.min : rng.range(range.min, range.max)
 }
 
@@ -342,7 +473,10 @@ function formatCoordinate(value: number) {
   return String(Number(value.toFixed(4)))
 }
 
-function resolveDimensions(definition: { dimensions: any }, { scale, size }: { scale: any; size: any }) {
+function resolveDimensions(
+  definition: PlaceableDefinition,
+  { scale, size }: Pick<Placement, 'scale' | 'size'>,
+): Dimensions {
   const base = definition.dimensions
   if (size !== undefined) {
     return { width: size, height: size, depth: size }
@@ -355,14 +489,31 @@ function resolveDimensions(definition: { dimensions: any }, { scale, size }: { s
   }
 }
 
+/** Where and how one prop is created. */
+interface Placement {
+  x: number
+  z: number
+  alongX?: boolean
+  variant?: number
+  scale?: number
+  size?: number
+}
+
 const INDESTRUCTIBLE = Object.freeze({
   destructible: false,
   maxHp: 0,
   score: 0,
 })
 
-function createPropColliders(definition: { explosive?: any; destructibility?: any; collision?: any }, id: string, dimensions: { width: any; height: any; depth: any }, x: number, z: number) {
-  const { collision } = definition
+function createPropColliders(
+  definition: PlaceableDefinition,
+  id: string,
+  dimensions: Dimensions,
+  x: number,
+  z: number,
+): ColliderData[] {
+  // Set on every prop definition.
+  const collision = definition.collision!
   const explosive = definition.explosive === true
   const destructibility = definition.destructibility ?? INDESTRUCTIBLE
   const { maxHp } = destructibility
@@ -400,22 +551,29 @@ function createPropColliders(definition: { explosive?: any; destructibility?: an
  * consumes it.
  */
 export class PropPlacer {
-  #occupancy
-  #rng
-  #registry
-  #seedHex
-  #themeId
-  #freeShuffled = null
+  #occupancy: Int8Array
+  #rng: GenerationRng
+  #registry: StructureRegistry
+  #seedHex: string
+  #themeId: string
+  #freeShuffled: { i: number; j: number }[] | null = null
 
   /**
-   * @param {object} options
-   * @param {Int8Array} options.occupancy Occupancy grid, mutated in place.
-   * @param {import('../core/rng.ts').SeededRandom} options.rng
-   * @param {import('./structures/structure-registry.ts').StructureRegistry} options.registry
-   * @param {string} options.seedHex
-   * @param {string} options.themeId
+   * @param options.occupancy Occupancy grid, mutated in place.
    */
-  constructor({ occupancy, rng, registry, seedHex, themeId }: { occupancy: Int8Array; rng: import('../core/rng.ts').SeededRandom; registry: import('./structures/structure-registry.ts').StructureRegistry; seedHex: string; themeId: string }) {
+  constructor({
+    occupancy,
+    rng,
+    registry,
+    seedHex,
+    themeId,
+  }: {
+    occupancy: Int8Array
+    rng: GenerationRng
+    registry: StructureRegistry
+    seedHex: string
+    themeId: string
+  }) {
     this.#occupancy = occupancy
     this.#rng = rng
     this.#registry = registry
@@ -427,14 +585,22 @@ export class PropPlacer {
    * Place every prop of every entry, in the legacy accessory order: all the
    * steps of the entries are merged and sorted by `order` (stable).
    *
-   * @param {readonly { definition: object, steps: readonly object[] }[]} entries
-   * @param {readonly { source: string, definitionId: string, x: number, z: number, size?: number }[]} [pendingProps]
+   * @param pendingProps
    *   Props collected while the buildings were rolled (legacy
    *   `WORLD.pendingCrates`), consumed by the `attached` steps.
-   * @returns {import('./structures/prop.ts').Prop[]}
    */
-  placeAll(entries: readonly { definition: object; steps: readonly object[] }[], pendingProps: readonly { source: string; definitionId: string; x: number; z: number; size?: number }[] = []): import('./structures/prop.ts').Prop[] {
-    const steps = []
+  placeAll(
+    entries: readonly {
+      definition: PlaceableDefinition
+      steps: readonly PropStep[]
+    }[],
+    pendingProps: readonly PendingProp[] = [],
+  ): Prop[] {
+    const steps: {
+      definition: PlaceableDefinition
+      step: PropStep
+      index: number
+    }[] = []
     for (const entry of entries) {
       for (const step of entry.steps) {
         steps.push({ definition: entry.definition, step, index: steps.length })
@@ -467,7 +633,7 @@ export class PropPlacer {
           break
         default:
           throw new TypeError(
-            `Definition "${definition.id}" placement pattern "${step.pattern}" is unknown`,
+            `Definition "${definition.id}" placement pattern "${(step as PropStepInput).pattern}" is unknown`,
           )
       }
     }
@@ -477,11 +643,8 @@ export class PropPlacer {
   /**
    * Take one free tile at least `minRadius` from the centre, mark it
    * `ACCESSORY` and consume it (legacy `takeSpot`).
-   *
-   * @param {number} minRadius
-   * @returns {{ x: number, z: number, i: number, j: number } | null}
    */
-  takeSpot(minRadius: number): { x: number; z: number; i: number; j: number } | null {
+  takeSpot(minRadius: number): Spot | null {
     const free = this.#freeSpots()
     for (let k = 0; k < free.length; k++) {
       const entry = free[k]
@@ -498,7 +661,7 @@ export class PropPlacer {
 
   #freeSpots() {
     if (this.#freeShuffled === null) {
-      const free = []
+      const free: { i: number; j: number }[] = []
       for (let j = 1; j < MAP_SIZE - 1; j++) {
         for (let i = 1; i < MAP_SIZE - 1; i++) {
           if (this.#occupancy[j * MAP_SIZE + i] === OCCUPANCY.FREE) {
@@ -511,7 +674,11 @@ export class PropPlacer {
     return this.#freeShuffled
   }
 
-  #placeFreeSpots(definition: any, step: { rerollCount: any; count: any }, props: any) {
+  #placeFreeSpots(
+    definition: PlaceableDefinition,
+    step: FreeSpotStep,
+    props: Prop[],
+  ) {
     const rng = this.#rng
     if (step.rerollCount) {
       // Legacy `for(i=0;i<rng.int(min,max);i++)`: the count expression is
@@ -528,7 +695,11 @@ export class PropPlacer {
     }
   }
 
-  #placeFreeSpot(definition: any, step: { minRadius: number; alongXChance: number | undefined; variant: undefined; scale: undefined; size: undefined; companion: undefined }, props: (Prop | Building)[]) {
+  #placeFreeSpot(
+    definition: PlaceableDefinition,
+    step: FreeSpotStep,
+    props: Prop[],
+  ) {
     const rng = this.#rng
     const spot = this.takeSpot(step.minRadius)
     if (spot === null) return
@@ -559,7 +730,12 @@ export class PropPlacer {
     }
   }
 
-  #placeCompanion(definition: any, companion: { chance: number; offsetX: { min: number; max: number }; offsetZ: { min: number; max: number }; margin: number; size: any }, spot: { x: number; z: number }, props: (Prop | Building)[]) {
+  #placeCompanion(
+    definition: PlaceableDefinition,
+    companion: Companion,
+    spot: Spot,
+    props: Prop[],
+  ) {
     const rng = this.#rng
     if (!rng.chance(companion.chance)) return
     const x = spot.x + rng.range(companion.offsetX.min, companion.offsetX.max)
@@ -570,7 +746,7 @@ export class PropPlacer {
     props.push(this.#create(definition, { x, z, size }))
   }
 
-  #placeRows(definition: any, step: { rows: number; minRadius: number; alongXChance: number; count: any; spacing: number; margin: number }, props: (Prop | Building)[]) {
+  #placeRows(definition: PlaceableDefinition, step: RowsStep, props: Prop[]) {
     const rng = this.#rng
     for (let row = 0; row < step.rows; row++) {
       const spot = this.takeSpot(step.minRadius)
@@ -587,7 +763,11 @@ export class PropPlacer {
     }
   }
 
-  #placeRoadLine(definition: any, step: { line: { from: any; to: any; step: any }; placements: any }, props: (Prop | Building)[]) {
+  #placeRoadLine(
+    definition: PlaceableDefinition,
+    step: RoadLineStep,
+    props: Prop[],
+  ) {
     const { from, to, step: increment } = step.line
     for (let i = from; i <= to; i += increment) {
       const road = (i + 0.5 - MAP_SIZE / 2) * TILE_SIZE
@@ -601,7 +781,7 @@ export class PropPlacer {
     }
   }
 
-  #placeRing(definition: any, step: { count: number; angleStep: number; startAngle: number; radius: number }, props: (Prop | Building)[]) {
+  #placeRing(definition: PlaceableDefinition, step: RingStep, props: Prop[]) {
     for (let index = 0; index < step.count; index++) {
       const angle = index * step.angleStep + step.startAngle
       props.push(
@@ -613,7 +793,12 @@ export class PropPlacer {
     }
   }
 
-  #placeAttached(definition: { id: any }, step: { source: any }, pendingProps: any, props: (Prop | Building)[]) {
+  #placeAttached(
+    definition: PlaceableDefinition,
+    step: AttachedStep,
+    pendingProps: readonly PendingProp[],
+    props: Prop[],
+  ) {
     for (const pending of pendingProps) {
       if (pending.source !== step.source) continue
       if (
@@ -632,7 +817,10 @@ export class PropPlacer {
     }
   }
 
-  #create(definition: { id: string; metadata: any }, { x, z, alongX, variant, scale, size }: any) {
+  #create(
+    definition: PlaceableDefinition,
+    { x, z, alongX, variant, scale, size }: Placement,
+  ): Prop {
     const dimensions = resolveDimensions(definition, { scale, size })
     const oriented =
       alongX === false
@@ -644,7 +832,7 @@ export class PropPlacer {
         : dimensions
     const id = `${definition.id}-${this.#seedHex}-${this.#themeId}-${formatCoordinate(x)}-${formatCoordinate(z)}`
     const colliders = createPropColliders(definition, id, oriented, x, z)
-    const overrides = {
+    const overrides: StructureOverrides = {
       id,
       position: { x, y: 0, z },
       dimensions: oriented,
@@ -654,6 +842,7 @@ export class PropPlacer {
     if (variant !== undefined) {
       overrides.metadata = { ...definition.metadata, variant }
     }
-    return this.#registry.create(definition.id, overrides)
+    // The placer only receives prop definitions.
+    return this.#registry.create(definition.id, overrides) as Prop
   }
 }

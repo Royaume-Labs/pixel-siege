@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest'
 
 import { EventBus } from '../core/event-bus.ts'
-import { Actor, ACTOR_EVENTS } from './actor.ts'
+import {
+  Actor,
+  ACTOR_EVENTS,
+  type ActorHitEvent,
+  type ActorKilledEvent,
+} from './actor.ts'
 
 function createActor({ maxHp = 100, id = 1 } = {}) {
   const events = new EventBus()
-  const hits: unknown[] = []
+  const hits: ActorHitEvent[] = []
   const kills: unknown[] = []
-  events.on(ACTOR_EVENTS.HIT, (payload) => hits.push(payload))
+  events.on(ACTOR_EVENTS.HIT, (payload: ActorHitEvent) => hits.push(payload))
   events.on(ACTOR_EVENTS.KILLED, (payload) => kills.push(payload))
   const actor = new Actor({ id, type: 'enemy', maxHp, events })
   return { actor, events, hits, kills }
@@ -28,6 +33,7 @@ describe('Actor', () => {
     expect(() => new Actor({ id: 1, type: 'enemy', maxHp: 0, events })).toThrow(
       RangeError,
     )
+    // @ts-expect-error -- deliberately missing event bus
     expect(() => new Actor({ id: 1, type: 'enemy', maxHp: 10 })).toThrow(
       TypeError,
     )
@@ -37,8 +43,8 @@ describe('Actor', () => {
     it('applies the damage and emits actor-hit after the change', () => {
       const { actor, events, hits } = createActor()
       const source = createActor({ id: 2 }).actor
-      let hpSeenByListener = null
-      events.on(ACTOR_EVENTS.HIT, ({ actor: hitActor }) => {
+      let hpSeenByListener: number | null = null
+      events.on(ACTOR_EVENTS.HIT, ({ actor: hitActor }: ActorHitEvent) => {
         hpSeenByListener = hitActor.hp
       })
 
@@ -66,9 +72,9 @@ describe('Actor', () => {
 
     it('emits actor-killed once, after actor-hit, then dies', () => {
       const { actor, events, kills } = createActor({ maxHp: 10 })
-      const order: any[] = []
+      const order: string[] = []
       events.on(ACTOR_EVENTS.HIT, () => order.push('hit'))
-      events.on(ACTOR_EVENTS.KILLED, ({ actor: killed }) =>
+      events.on(ACTOR_EVENTS.KILLED, ({ actor: killed }: ActorKilledEvent) =>
         order.push(killed.alive ? 'killed-before-die' : 'killed-after-die'),
       )
       const source = createActor({ id: 3 }).actor
@@ -127,14 +133,15 @@ describe('Actor', () => {
 
     it('ignores damage while immune', () => {
       class ProtectedActor extends Actor {
-        declare hp: any
         isImmune() {
           return true
         }
       }
       const events = new EventBus()
-      const hits: any[] = []
-      events.on(ACTOR_EVENTS.HIT, (payload) => hits.push(payload))
+      const hits: unknown[] = []
+      events.on(ACTOR_EVENTS.HIT, (payload: ActorHitEvent) =>
+        hits.push(payload),
+      )
       const actor = new ProtectedActor({
         id: 1,
         type: 'enemy',

@@ -9,7 +9,7 @@ import {
 
 function createContext() {
   return {
-    applyDamage: vi.fn(() => 10),
+    applyDamage: vi.fn((_target: object, _amount: number) => 10),
     explode: vi.fn(),
     applyStatus: vi.fn(),
     knockback: vi.fn(),
