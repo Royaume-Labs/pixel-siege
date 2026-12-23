@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1518,
+  "completed": 1522,
   "categories": [
     {
       "code": "01",
@@ -141,7 +141,7 @@
       "code": "22",
       "name": "PHARMACEUTICAL & LABORATORY",
       "directory": "22-pharmaceutical-laboratory",
-      "done": 4,
+      "done": 8,
       "total": 82
     },
     {
@@ -18432,7 +18432,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmacy",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharmacy-drawer-unit.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharmacy-drawer-unit.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharmacy-drawer-unit.png",
@@ -18444,7 +18444,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmacy",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharmacy-fridge.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharmacy-fridge.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharmacy-fridge.png",
@@ -18456,7 +18456,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmacy",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharmacy-cash-desk.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharmacy-cash-desk.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharmacy-cash-desk.png",
@@ -18468,7 +18468,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmacy",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharmacy-sign-green-cross.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharmacy-sign-green-cross.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharmacy-sign-green-cross.png",
