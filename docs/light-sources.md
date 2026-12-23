@@ -25,22 +25,22 @@ the models below emit light, plus the sun or moon, the sky and the muzzle flash.
 
 ## Kinds
 
-| Kind | Colour | Intensity | Range (m) | Models |
-| --- | --- | --- | --- | --- |
-| street | `0xffc877` | 90 | 28 | 2 |
-| flood | `0xf2f6ff` | 220 | 45 | 8 |
-| lamp | `0xffd29a` | 35 | 14 | 203 |
-| lantern | `0xffbe6a` | 25 | 12 | 28 |
-| window | `0xffc98a` | 20 | 12 | 251 |
-| neon | `0xff4fa0` | 30 | 14 | 19 |
-| screen | `0x8fc4ff` | 10 | 7 | 68 |
-| fire | `0xff7a2a` | 60 | 18 | 32 |
-| lava | `0xff5a1f` | 25 | 10 | 2 |
-| candle | `0xffa645` | 8 | 6 | 5 |
-| beacon | `0x4a7dff` | 30 | 18 | 35 |
-| signal | `0xff5040` | 12 | 10 | 14 |
-| vehicle | `0xfff2d0` | 20 | 12 | 87 |
-| led | `0x66ccff` | 4 | 4 | 6 |
+| Kind    | Colour     | Intensity | Range (m) | Models |
+| ------- | ---------- | --------- | --------- | ------ |
+| street  | `0xffc877` | 90        | 28        | 2      |
+| flood   | `0xf2f6ff` | 220       | 45        | 8      |
+| lamp    | `0xffd29a` | 35        | 14        | 203    |
+| lantern | `0xffbe6a` | 25        | 12        | 28     |
+| window  | `0xffc98a` | 20        | 12        | 251    |
+| neon    | `0xff4fa0` | 30        | 14        | 19     |
+| screen  | `0x8fc4ff` | 10        | 7         | 68     |
+| fire    | `0xff7a2a` | 60        | 18        | 32     |
+| lava    | `0xff5a1f` | 25        | 10        | 2      |
+| candle  | `0xffa645` | 8         | 6         | 5      |
+| beacon  | `0x4a7dff` | 30        | 18        | 35     |
+| signal  | `0xff5040` | 12        | 10        | 14     |
+| vehicle | `0xfff2d0` | 20        | 12        | 87     |
+| led     | `0x66ccff` | 4         | 4         | 6      |
 
 ## Models
 

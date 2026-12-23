@@ -114,7 +114,9 @@ describe('Game combat runtime', () => {
     const { game, input } = createGame()
     game.startRun()
     const fired: Record<string, unknown>[] = []
-    game.events.on(WEAPON_EVENTS.FIRED, (payload: Record<string, unknown>) => fired.push(payload))
+    game.events.on(WEAPON_EVENTS.FIRED, (payload: Record<string, unknown>) =>
+      fired.push(payload),
+    )
 
     game.update(0.016)
     expect(fired).toHaveLength(0)
@@ -159,12 +161,16 @@ describe('Game combat runtime', () => {
     const fired: Record<string, unknown>[] = []
     const impacts: Record<string, unknown>[] = []
     const explosions: Record<string, unknown>[] = []
-    game.events.on(WEAPON_EVENTS.FIRED, (payload: Record<string, unknown>) => fired.push(payload))
-    game.events.on(WEAPON_EVENTS.PROJECTILE_IMPACTED, (payload: Record<string, unknown>) =>
-      impacts.push(payload),
+    game.events.on(WEAPON_EVENTS.FIRED, (payload: Record<string, unknown>) =>
+      fired.push(payload),
     )
-    game.events.on(WEAPON_EVENTS.EXPLOSION, (payload: Record<string, unknown>) =>
-      explosions.push(payload),
+    game.events.on(
+      WEAPON_EVENTS.PROJECTILE_IMPACTED,
+      (payload: Record<string, unknown>) => impacts.push(payload),
+    )
+    game.events.on(
+      WEAPON_EVENTS.EXPLOSION,
+      (payload: Record<string, unknown>) => explosions.push(payload),
     )
 
     game.player!.weaponry.giveWeapon(game.weaponRegistry, 'rocket')
@@ -200,7 +206,9 @@ describe('Game combat runtime', () => {
       rarity: 'common',
       damageType: 'explosion',
     })
-    expect((explosions[0].source as { attacker: unknown }).attacker).toBe(game.player)
+    expect((explosions[0].source as { attacker: unknown }).attacker).toBe(
+      game.player,
+    )
     expect(game.projectileSystem!.projectiles).toHaveLength(0)
     expect(cameraController.addShake).toHaveBeenCalledWith(5.5 / 7)
   })
