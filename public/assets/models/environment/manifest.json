@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2234,
+  "completed": 2238,
   "categories": [
     {
       "code": "01",
@@ -190,7 +190,7 @@
       "code": "29",
       "name": "CONSTRUCTION SITE",
       "directory": "29-construction-site",
-      "done": 21,
+      "done": 25,
       "total": 56
     },
     {
@@ -27072,7 +27072,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Materials and supplies",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-brick-pallet.glb",
       "source": "29-construction-site/sources/construction-brick-pallet.bbmodel",
       "preview": "previews/29-construction-site/construction-brick-pallet.png",
@@ -27084,7 +27084,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Materials and supplies",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-cement-bag-stack.glb",
       "source": "29-construction-site/sources/construction-cement-bag-stack.bbmodel",
       "preview": "previews/29-construction-site/construction-cement-bag-stack.png",
@@ -27096,7 +27096,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Materials and supplies",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-paint-cans.glb",
       "source": "29-construction-site/sources/construction-paint-cans.bbmodel",
       "preview": "previews/29-construction-site/construction-paint-cans.png",
@@ -27108,7 +27108,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Access equipment",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-ladder-long.glb",
       "source": "29-construction-site/sources/construction-ladder-long.bbmodel",
       "preview": "previews/29-construction-site/construction-ladder-long.png",

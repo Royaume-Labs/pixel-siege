@@ -63,7 +63,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
-| 29. CONSTRUCTION SITE                           | 21   | 56    | 37.5%    |
+| 29. CONSTRUCTION SITE                           | 25   | 56    | 44.6%    |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
@@ -2965,13 +2965,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Materials and supplies
 
 - [x] Construction sand heap — `29-construction-site/construction-sand-heap.glb` — sand pile
-- [ ] Construction brick pallet — `29-construction-site/construction-brick-pallet.glb` — stacked bricks
-- [ ] Construction cement bag stack — `29-construction-site/construction-cement-bag-stack.glb` — bags
-- [ ] Construction paint cans — `29-construction-site/construction-paint-cans.glb` — paint bucket group
+- [x] Construction brick pallet — `29-construction-site/construction-brick-pallet.glb` — stacked bricks
+- [x] Construction cement bag stack — `29-construction-site/construction-cement-bag-stack.glb` — bags
+- [x] Construction paint cans — `29-construction-site/construction-paint-cans.glb` — paint bucket group
 
 ### Access equipment
 
-- [ ] Construction ladder long — `29-construction-site/construction-ladder-long.glb` — extension ladder
+- [x] Construction ladder long — `29-construction-site/construction-ladder-long.glb` — extension ladder
 - [ ] Construction trestle — `29-construction-site/construction-trestle.glb` — sawhorse
 
 ### Material stacks
