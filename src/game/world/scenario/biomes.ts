@@ -48,6 +48,18 @@ export const BIOMES: readonly Biome[] = [
     wooded: 0.75,
   },
   {
+    id: 'plain',
+    name: 'Plaine',
+    sea: 'none',
+    ground: ['#6f9a42', '#668f3b', '#7ba64c'],
+    road: '#5a4f3e',
+    sky: 0x9fd6f5,
+    buildings: [6, 12],
+    tree: 'tree',
+    forest: 0.25,
+    wooded: 0.25,
+  },
+  {
     id: 'desert',
     name: 'Désert',
     sea: 'none',

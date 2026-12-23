@@ -40,7 +40,7 @@ ray queries, and the view splits terrain and boxes into 128 m chunks, of which o
 ## Seed, kinds of world and damage
 
 A seed is `WORLD-DETAIL`. The first word decides the kind of world (city,
-forest, desert, beach or desert island), the relief, the roads, the districts'
+forest, plain, desert, beach or desert island), the relief, the roads, the districts'
 places and the rail line. The second decides the buildings, which doors are
 open, the props and the damage: each building is intact, burnt or ruined. A
 seed without a dash uses the same word for both. The development page draws a
@@ -48,6 +48,16 @@ random seed when the URL has none and shows it on screen.
 
 A force dome over a square with rounded corners closes the map. On a beach or
 an island the ground drops under the sea; roads and the line stay on causeways.
+
+## Models
+
+The view dresses the map with the environment catalogue
+(`src/game/render/environment-models.ts`): trees, rocks, wrecks, barrels, crates,
+containers, street lights, closed buildings, and the furniture of open ones.
+Colliders stay the generator's boxes and no random number is drawn; the variant
+comes from the structure id. Only the models a map uses are loaded, and a box
+stands in until then. Walls of enterable buildings, ruined buildings, the rail
+line and the train are still boxes.
 
 ## Rail line
 

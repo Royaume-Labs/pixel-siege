@@ -179,11 +179,7 @@ export class PlayerPhysicsSystem {
     }
 
     // Walking down a slope keeps the feet on it.
-    if (
-      this.world.layout &&
-      movement.onGround &&
-      player.feetY > support
-    ) {
+    if (this.world.layout && movement.onGround && player.feetY > support) {
       player.feetY = support
     }
 

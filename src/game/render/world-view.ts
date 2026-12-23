@@ -10,6 +10,12 @@ import {
 import type { RoadPiece, Side, WorldLayout } from '../world/scenario/types.ts'
 import { APRON, GROUND_BASE, HALF_EXTENT } from '../world/scenario/bounds.ts'
 import { outlineRadius } from '../world/scenario/boundary.ts'
+import {
+  placement,
+  planModels,
+  type Model,
+  type Placed,
+} from './environment-models.ts'
 
 const ROAD_WIDTH = 5
 /** Side of a render chunk: meshes outside the camera view are skipped. */
@@ -76,6 +82,12 @@ export interface ViewWorld {
     metadata: Readonly<Record<string, unknown>>
   } | null
   layout: WorldLayout
+  structures: readonly {
+    id: string
+    definitionId: string
+    colliders: readonly Collider[]
+    metadata: Readonly<Record<string, unknown>>
+  }[]
   theme: ViewTheme
   colliders: readonly Collider[]
 }
@@ -273,13 +285,13 @@ function pathGeometry(
 }
 
 /**
- * Grey-box representation of a scenario world: relief, road pieces and one box
- * per collider. Final models replace the boxes once they are registered.
+ * A scenario world: relief, road pieces, environment models, and boxes for what
+ * has no model (walls of enterable buildings, rail, train) or has not loaded.
  */
 export class WorldView {
   readonly group = new THREE.Group()
   private readonly disposables: { dispose(): void }[] = []
-  private readonly chunks: { mesh: THREE.Object3D; x: number; z: number }[] = []
+  private chunks: { mesh: THREE.Object3D; x: number; z: number }[] = []
   private readonly moving: {
     collider: Collider
     mesh: THREE.Mesh
@@ -287,8 +299,21 @@ export class WorldView {
     lift: number
   }[] = []
 
-  constructor(world: ViewWorld) {
+  private disposed = false
+
+  constructor(world: ViewWorld, loadModel?: (id: string) => Promise<Model>) {
     const { layout, theme } = world
+    // What a model stands for is boxed apart, until the model has loaded.
+    const dressed = new Map<string, Placed[]>()
+    const covered = new Set<Collider>()
+    if (loadModel) {
+      for (const item of planModels(world.structures, layout.biome.id)) {
+        const group = dressed.get(item.model)
+        if (group) group.push(item)
+        else dressed.set(item.model, [item])
+        for (const c of item.colliders) covered.add(c)
+      }
+    }
     // Train cars move: they get their own meshes instead of an instance.
     const train = layout.train.cars.flatMap(
       (car) => world.getStructure(car.structureId)!.colliders,
@@ -355,6 +380,7 @@ export class WorldView {
       else chunks.set(key, [entry])
     }
     for (const c of colliders) {
+      if (covered.has(c)) continue
       const color = new THREE.Color(colorOf[c.kind] ?? theme.walls[0])
       const owner = c.structureId ? world.getStructure(c.structureId) : null
       if (owner?.metadata.condition === 'burnt') color.lerp(BURNT, 0.8)
@@ -381,6 +407,44 @@ export class WorldView {
       this.group.add(boxes)
       const [i, j] = key.split(':').map(Number)
       this.chunked(boxes, i * CHUNK, j * CHUNK)
+    }
+
+    for (const [id, items] of dressed) {
+      const boxed = items.flatMap((item) => item.colliders)
+      const placeholders = this.instanced(
+        box,
+        material,
+        boxed.map((c) => ({
+          x: c.minx,
+          z: c.minz,
+          matrix: new THREE.Matrix4()
+            .makeScale(c.width, c.height, c.depth)
+            .setPosition(
+              (c.minx + c.maxx) / 2,
+              (c.miny + c.maxy) / 2,
+              (c.minz + c.maxz) / 2,
+            ),
+          color: new THREE.Color(theme.trim),
+        })),
+      )
+      loadModel!(id).then(
+        (model) => {
+          if (this.disposed) return
+          this.remove(placeholders)
+          this.instanced(
+            model.geometry,
+            model.material,
+            items.map((item) => ({
+              x: item.x,
+              z: item.z,
+              matrix: placement(model, item),
+              color: new THREE.Color(item.burnt ? BURNT : 0xffffff),
+            })),
+          )
+        },
+        // The placeholders stay: the map remains playable without the model.
+        (error: unknown) => console.warn(error),
+      )
     }
 
     // Unlit material: the lamps stay bright inside the dark gallery.
@@ -513,9 +577,48 @@ export class WorldView {
   }
 
   dispose(): void {
+    this.disposed = true
     this.group.removeFromParent()
     for (const resource of this.disposables) resource.dispose()
     this.disposables.length = 0
+  }
+
+  /** One instanced mesh per chunk, so that far chunks are not drawn. */
+  private instanced(
+    geometry: THREE.BufferGeometry,
+    material: THREE.Material,
+    entries: readonly {
+      x: number
+      z: number
+      matrix: THREE.Matrix4
+      color: THREE.Color
+    }[],
+  ): THREE.InstancedMesh[] {
+    const byChunk = new Map<string, (typeof entries)[number][]>()
+    for (const entry of entries) {
+      const key = `${Math.floor(entry.x / CHUNK)}:${Math.floor(entry.z / CHUNK)}`
+      const chunk = byChunk.get(key)
+      if (chunk) chunk.push(entry)
+      else byChunk.set(key, [entry])
+    }
+    return [...byChunk].map(([key, chunk]) => {
+      const mesh = new THREE.InstancedMesh(geometry, material, chunk.length)
+      chunk.forEach(({ matrix, color }, index) => {
+        mesh.setMatrixAt(index, matrix)
+        mesh.setColorAt(index, color)
+      })
+      this.track(mesh)
+      this.group.add(mesh)
+      const [i, j] = key.split(':').map(Number)
+      this.chunked(mesh, i * CHUNK, j * CHUNK)
+      return mesh
+    })
+  }
+
+  private remove(meshes: readonly THREE.InstancedMesh[]) {
+    const gone = new Set<THREE.Object3D>(meshes)
+    for (const mesh of meshes) mesh.removeFromParent()
+    this.chunks = this.chunks.filter(({ mesh }) => !gone.has(mesh))
   }
 
   private add(

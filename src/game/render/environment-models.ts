@@ -1,0 +1,286 @@
+import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { hashSeed } from '../core/rng.js'
+import type { Collider } from '../world/collision/collider.js'
+import type { Side } from '../world/scenario/types.ts'
+import { ModelLoader } from './model-loader.js'
+
+/*
+ * Which environment model dresses which part of a generated map. Rendering
+ * only: colliders stay the generator's boxes and no random number is drawn, so
+ * a seed still gives the same map. The variant comes from the structure id.
+ */
+
+const CITY = '05-vegetation-trees/'
+const HOUSES = '02-buildings-residential-civic/'
+const WORKS = '03-buildings-industrial-military/'
+const PROPS = '17-environment-props/'
+const WRECKS = '36-vehicle-wrecks-abandoned/'
+const FURNITURE = '13-furniture/'
+
+const list = (folder: string, ...slugs: string[]) =>
+  slugs.map((slug) => folder + slug)
+
+const TREES: Record<string, string[]> = {
+  city: list(
+    CITY,
+    'oak-tree',
+    'maple-tree',
+    'poplar-tree',
+    'young-tree-sapling',
+  ),
+  forest: list(CITY, 'oak-tree', 'birch-tree', 'pine-tree', 'spruce-tree'),
+  desert: list(CITY, 'dead-tree', 'acacia-tree', 'burnt-tree'),
+  plain: list(CITY, 'oak-tree', 'apple-tree', 'willow-tree', 'leafy-bush'),
+}
+const PALMS = list(CITY, 'palm-tree', 'date-palm')
+
+const PROP_MODELS: Record<string, string[]> = {
+  palm: PALMS,
+  rock: list(
+    '07-rocks-terrain/',
+    'large-boulder',
+    'medium-boulder',
+    'rock-cluster',
+    'mossy-boulder',
+  ),
+  barrel: list(PROPS, 'wooden-barrel', 'metal-barrel', 'rusted-barrel'),
+  crate: list(PROPS, 'wooden-crate', 'reinforced-crate'),
+  container: ['14-industrial-equipment/shipping-container'],
+  wreck: list(WRECKS, 'abandoned-rusted-sedan', 'abandoned-stripped-pickup'),
+  lamp: ['12-street-furniture-signage/streetlight'],
+}
+const BURNT_WRECKS = list(
+  WRECKS,
+  'smouldering-car-hulk',
+  'exploded-sedan-shell',
+)
+
+/** Buildings that cannot be entered are drawn as one model. */
+const BUILDING_MODELS: Record<string, string[]> = {
+  hospital: [`${HOUSES}hospital-building`],
+  clinic: [`${HOUSES}clinic`],
+  'police-station': [`${HOUSES}police-station`],
+  house: list(HOUSES, 'single-storey-house', 'two-storey-house'),
+  cottage: [`${HOUSES}detached-cottage`],
+  supermarket: [`${HOUSES}supermarket`],
+  'apartment-block': [`${HOUSES}low-rise-apartment-block`],
+  warehouse: list(WORKS, 'warehouse-building', 'port-warehouse'),
+  hangar: [`${WORKS}warehouse-building`],
+  'water-tower': [`${WORKS}water-tower`],
+  factory: [`${WORKS}factory-hall`],
+  bunker: [`${WORKS}concrete-command-bunker`],
+}
+
+/** Furniture model of an enterable building, by the height of its box. */
+const FURNITURE_MODELS: readonly {
+  height: number
+  models: string[]
+  medical?: string[]
+}[] = [
+  {
+    height: 0.6,
+    models: list(FURNITURE, 'single-bed', 'bunk-bed'),
+    medical: [`${FURNITURE}medical-bed`],
+  },
+  { height: 0.8, models: list(FURNITURE, 'wooden-table', 'office-desk') },
+  { height: 1.9, models: list(FURNITURE, 'shelf-unit', 'bookshelf') },
+  { height: 1.2, models: [`${PROPS}wooden-crate`] },
+]
+
+const MEDICAL = new Set(['hospital', 'clinic'])
+/** Rotation that turns a model front (`-z`) towards a side of the map. */
+const YAW: Record<Side, number> = {
+  n: 0,
+  w: Math.PI / 2,
+  s: Math.PI,
+  e: -Math.PI / 2,
+}
+/** Props kept at the size they were modelled; the rest is fitted to its box. */
+const NATURAL = new Set(['tree', 'palm', 'lamp'])
+
+export interface Placed {
+  /** `<category>/<slug>` of the environment manifest. */
+  model: string
+  /** Ground position of the model. */
+  x: number
+  y: number
+  z: number
+  yaw: number
+  /** Box the model is stretched into, or null for its own size. */
+  size: readonly [number, number, number] | null
+  burnt: boolean
+  /** Colliders the model stands for. */
+  colliders: readonly Collider[]
+}
+
+interface Dressed {
+  id: string
+  definitionId: string
+  colliders: readonly Collider[]
+  metadata: Readonly<Record<string, unknown>>
+}
+
+const pick = (options: readonly string[], key: string) =>
+  options[hashSeed(key) % options.length]
+
+function fitted(
+  model: string,
+  colliders: readonly Collider[],
+  yaw: number,
+  burnt: boolean,
+): Placed {
+  const min = (get: (c: Collider) => number) => Math.min(...colliders.map(get))
+  const max = (get: (c: Collider) => number) => Math.max(...colliders.map(get))
+  const [x0, x1] = [min((c) => c.minx), max((c) => c.maxx)]
+  const [y0, y1] = [min((c) => c.miny), max((c) => c.maxy)]
+  const [z0, z1] = [min((c) => c.minz), max((c) => c.maxz)]
+  return {
+    model,
+    x: (x0 + x1) / 2,
+    y: y0,
+    z: (z0 + z1) / 2,
+    yaw,
+    size: [x1 - x0, y1 - y0, z1 - z0],
+    burnt,
+    colliders,
+  }
+}
+
+/** Every model to draw on a map of `biome`. */
+export function planModels(
+  structures: readonly Dressed[],
+  biome: string,
+): Placed[] {
+  const placed: Placed[] = []
+  for (const { id, definitionId, colliders, metadata } of structures) {
+    const burnt = metadata.condition === 'burnt'
+    const trees = definitionId === 'tree'
+    const props = trees
+      ? (TREES[biome] ?? PALMS)
+      : definitionId === 'wreck' && burnt
+        ? BURNT_WRECKS
+        : PROP_MODELS[definitionId]
+    if (props) {
+      const model = pick(props, id)
+      if (trees || NATURAL.has(definitionId)) {
+        const [c] = colliders
+        placed.push({
+          model,
+          x: (c.minx + c.maxx) / 2,
+          y: c.miny,
+          z: (c.minz + c.maxz) / 2,
+          yaw: ((hashSeed(id) % 360) * Math.PI) / 180,
+          size: null,
+          burnt,
+          colliders,
+        })
+      } else {
+        const turn = hashSeed(id) % 2 ? Math.PI : 0
+        placed.push(fitted(model, colliders, turn, burnt))
+      }
+      continue
+    }
+
+    const building = BUILDING_MODELS[definitionId]
+    if (metadata.open) {
+      colliders.forEach((c, index) => {
+        if (c.kind !== 'furniture') return
+        const piece = FURNITURE_MODELS.find(
+          (entry) => Math.abs(c.maxy - c.miny - entry.height) < 0.05,
+        )
+        if (!piece) return
+        const models =
+          (MEDICAL.has(definitionId) && piece.medical) || piece.models
+        // Furniture is modelled wider than deep, beds the other way round.
+        const wide = c.maxx - c.minx >= c.maxz - c.minz
+        const yaw = wide === piece.height > 0.6 ? 0 : Math.PI / 2
+        placed.push(fitted(pick(models, `${id}:${index}`), [c], yaw, burnt))
+      })
+    } else if (building && metadata.condition !== 'ruined') {
+      // A ruined block keeps its broken boxes: a whole model would hide them.
+      const body = colliders.filter((c) => c.kind !== 'board')
+      placed.push({
+        ...fitted(
+          pick(building, id),
+          body,
+          YAW[metadata.side as Side] ?? 0,
+          burnt,
+        ),
+        colliders,
+      })
+    }
+  }
+  return placed
+}
+
+export interface Model {
+  geometry: THREE.BufferGeometry
+  material: THREE.Material
+}
+
+/** One geometry and one material out of a loaded glTF scene. */
+function flatten(scene: THREE.Object3D): Model {
+  const geometries: THREE.BufferGeometry[] = []
+  let source: THREE.MeshStandardMaterial | null = null
+  scene.updateMatrixWorld(true)
+  scene.traverse((node) => {
+    const mesh = node as THREE.Mesh
+    if (!mesh.isMesh) return
+    geometries.push(mesh.geometry.clone().applyMatrix4(mesh.matrixWorld))
+    source ??= mesh.material as THREE.MeshStandardMaterial
+  })
+  const geometry = mergeGeometries(geometries)
+  for (const part of geometries) part.dispose()
+  if (!geometry || !source) throw new Error('Unsupported environment model')
+  const { map, alphaTest, side, color } = source as THREE.MeshStandardMaterial
+  return {
+    geometry,
+    material: new THREE.MeshLambertMaterial({ map, alphaTest, side, color }),
+  }
+}
+
+/** Loads each model once; the cache lives as long as the game. */
+export function createModelSource(loader = new ModelLoader()) {
+  const cache = new Map<string, Promise<Model>>()
+  return (id: string): Promise<Model> => {
+    let model = cache.get(id)
+    if (!model) {
+      model = loader
+        .load(`/assets/models/environment/${id}.glb`)
+        .then((gltf) => flatten(gltf.scene as THREE.Object3D))
+      cache.set(id, model)
+    }
+    return model
+  }
+}
+
+const UP = new THREE.Vector3(0, 1, 0)
+
+/** Matrix that puts `model` at its place, stretched into its box if it has one. */
+export function placement(model: Model, at: Placed): THREE.Matrix4 {
+  const matrix = new THREE.Matrix4()
+  const turn = new THREE.Quaternion().setFromAxisAngle(UP, at.yaw)
+  const position = new THREE.Vector3(at.x, at.y, at.z)
+  if (!at.size)
+    return matrix.compose(position, turn, new THREE.Vector3(1, 1, 1))
+
+  model.geometry.computeBoundingBox()
+  const box = model.geometry.boundingBox!
+  const own = box.getSize(new THREE.Vector3())
+  const [width, height, depth] = at.size
+  // A quarter turn swaps which side of the model runs along `x`.
+  const quarter = Math.abs(Math.sin(at.yaw)) > 0.5
+  const scale = new THREE.Vector3(
+    (quarter ? depth : width) / own.x,
+    height / own.y,
+    (quarter ? width : depth) / own.z,
+  )
+  const centre = box.getCenter(new THREE.Vector3())
+  centre.y = box.min.y
+  return matrix
+    .compose(position, turn, scale)
+    .multiply(
+      new THREE.Matrix4().makeTranslation(-centre.x, -centre.y, -centre.z),
+    )
+}

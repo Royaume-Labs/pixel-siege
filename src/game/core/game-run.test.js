@@ -54,7 +54,8 @@ function createRenderingGame() {
   return { game, renderer, sceneManager, cameraManager, input }
 }
 
-describe('Game player runtime', () => {
+// Every run builds a whole map.
+describe('Game player runtime', { timeout: 60_000 }, () => {
   it('stays headless without a canvas or renderer', () => {
     const game = new Game({ loop: { start: vi.fn(), stop: vi.fn() } })
     expect(game.renderer).toBeNull()

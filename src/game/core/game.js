@@ -17,6 +17,7 @@ import { ModelFactory } from '../render/model-factory.js'
 import { ModelLoader } from '../render/model-loader.js'
 import { Renderer } from '../render/renderer.js'
 import { SceneManager } from '../render/scene-manager.js'
+import { createModelSource } from '../render/environment-models.ts'
 import { WorldView } from '../render/world-view.ts'
 import { ScenarioGenerator } from '../world/scenario/scenario-generator.ts'
 import { World } from '../world/world.js'
@@ -159,6 +160,8 @@ export class Game {
     this.owned.world = !world
     this.world = world ?? new World({ generator: new ScenarioGenerator() })
     this.worldView = null
+    /** Environment models, loaded in the browser only. */
+    this.loadModel = canvas ? createModelSource() : null
 
     this.input = input ?? new InputSystem({ eventBus: this.events, canvas })
     this.input.attach?.()
@@ -394,7 +397,7 @@ export class Game {
 
   #showWorld() {
     if (!this.sceneManager) return
-    this.worldView = new WorldView(this.world)
+    this.worldView = new WorldView(this.world, this.loadModel ?? undefined)
     this.sceneManager.add(this.worldView.group)
     this.renderer?.applyTheme?.(this.world.theme)
     if (this.world.layout && this.cameraManager) {
