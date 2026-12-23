@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2038,
+  "completed": 2042,
   "categories": [
     {
       "code": "01",
@@ -176,7 +176,7 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 55,
+      "done": 59,
       "total": 105
     },
     {
@@ -24720,7 +24720,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Church",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/church-pew.glb",
       "source": "27-education-civic-religious/sources/church-pew.bbmodel",
       "preview": "previews/27-education-civic-religious/church-pew.png",
@@ -24732,7 +24732,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Church",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/church-pulpit.glb",
       "source": "27-education-civic-religious/sources/church-pulpit.bbmodel",
       "preview": "previews/27-education-civic-religious/church-pulpit.png",
@@ -24744,7 +24744,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Church",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/church-organ.glb",
       "source": "27-education-civic-religious/sources/church-organ.bbmodel",
       "preview": "previews/27-education-civic-religious/church-organ.png",
@@ -24756,7 +24756,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Church",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/church-bell-tower.glb",
       "source": "27-education-civic-religious/sources/church-bell-tower.bbmodel",
       "preview": "previews/27-education-civic-religious/church-bell-tower.png",
