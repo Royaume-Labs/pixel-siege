@@ -59,7 +59,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
-| 25. RETAIL & COMMERCIAL                         | 30   | 104   | 28.8%    |
+| 25. RETAIL & COMMERCIAL                         | 34   | 104   | 32.7%    |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
@@ -2272,13 +2272,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Mannequin — `25-retail-commercial/mannequin.glb` — shop mannequin (non-character display)
 - [x] Fitting room — `25-retail-commercial/fitting-room.glb` — changing booth
 - [x] Shoe store shelf — `25-retail-commercial/shoe-store-shelf.glb` — wall shelf
-- [ ] Shoe store bench — `25-retail-commercial/shoe-store-bench.glb` — fitting bench
+- [x] Shoe store bench — `25-retail-commercial/shoe-store-bench.glb` — fitting bench
 
 ### Electronics, books and toys
 
-- [ ] Electronics store wall — `25-retail-commercial/electronics-store-wall.glb` — TV wall
-- [ ] Electronics store counter — `25-retail-commercial/electronics-store-counter.glb` — service counter
-- [ ] Bookstore shelf — `25-retail-commercial/bookstore-shelf.glb` — book display
+- [x] Electronics store wall — `25-retail-commercial/electronics-store-wall.glb` — TV wall
+- [x] Electronics store counter — `25-retail-commercial/electronics-store-counter.glb` — service counter
+- [x] Bookstore shelf — `25-retail-commercial/bookstore-shelf.glb` — book display
 - [ ] Bookstore reading corner — `25-retail-commercial/bookstore-reading-corner.glb` — sofa and table
 - [ ] Toy store shelf — `25-retail-commercial/toy-store-shelf.glb` — toy display
 

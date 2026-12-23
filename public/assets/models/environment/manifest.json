@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1790,
+  "completed": 1794,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 30,
+      "done": 34,
       "total": 104
     },
     {
@@ -21696,7 +21696,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Clothing and footwear",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/shoe-store-bench.glb",
       "source": "25-retail-commercial/sources/shoe-store-bench.bbmodel",
       "preview": "previews/25-retail-commercial/shoe-store-bench.png",
@@ -21708,7 +21708,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Electronics, books and toys",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/electronics-store-wall.glb",
       "source": "25-retail-commercial/sources/electronics-store-wall.bbmodel",
       "preview": "previews/25-retail-commercial/electronics-store-wall.png",
@@ -21720,7 +21720,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Electronics, books and toys",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/electronics-store-counter.glb",
       "source": "25-retail-commercial/sources/electronics-store-counter.bbmodel",
       "preview": "previews/25-retail-commercial/electronics-store-counter.png",
@@ -21732,7 +21732,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Electronics, books and toys",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/bookstore-shelf.glb",
       "source": "25-retail-commercial/sources/bookstore-shelf.bbmodel",
       "preview": "previews/25-retail-commercial/bookstore-shelf.png",
