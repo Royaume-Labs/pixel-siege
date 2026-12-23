@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1066,
+  "completed": 1070,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 0,
+      "done": 4,
       "total": 135
     },
     {
@@ -13008,7 +13008,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Storage and tanks",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/vertical-storage-tank.glb",
       "source": "14-industrial-equipment/sources/vertical-storage-tank.bbmodel",
       "preview": "previews/14-industrial-equipment/vertical-storage-tank.png",
@@ -13020,7 +13020,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Storage and tanks",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/horizontal-fuel-tank.glb",
       "source": "14-industrial-equipment/sources/horizontal-fuel-tank.bbmodel",
       "preview": "previews/14-industrial-equipment/horizontal-fuel-tank.png",
@@ -13032,7 +13032,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Storage and tanks",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/chemical-tank.glb",
       "source": "14-industrial-equipment/sources/chemical-tank.bbmodel",
       "preview": "previews/14-industrial-equipment/chemical-tank.png",
@@ -13044,7 +13044,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Storage and tanks",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/pressure-vessel.glb",
       "source": "14-industrial-equipment/sources/pressure-vessel.bbmodel",
       "preview": "previews/14-industrial-equipment/pressure-vessel.png",

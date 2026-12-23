@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 0    | 135   | 0.0%     |
+| 14. INDUSTRIAL EQUIPMENT                        | 4    | 135   | 3.0%     |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1359,10 +1359,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Storage and tanks
 
-- [ ] Vertical storage tank — `14-industrial-equipment/vertical-storage-tank.glb` — Upright cylindrical storage tank
-- [ ] Horizontal fuel tank — `14-industrial-equipment/horizontal-fuel-tank.glb` — Horizontal fuel storage tank
-- [ ] Chemical tank — `14-industrial-equipment/chemical-tank.glb` — Corrosion-resistant chemical tank
-- [ ] Pressure vessel — `14-industrial-equipment/pressure-vessel.glb` — Pressurised industrial vessel
+- [x] Vertical storage tank — `14-industrial-equipment/vertical-storage-tank.glb` — Upright cylindrical storage tank
+- [x] Horizontal fuel tank — `14-industrial-equipment/horizontal-fuel-tank.glb` — Horizontal fuel storage tank
+- [x] Chemical tank — `14-industrial-equipment/chemical-tank.glb` — Corrosion-resistant chemical tank
+- [x] Pressure vessel — `14-industrial-equipment/pressure-vessel.glb` — Pressurised industrial vessel
 - [ ] Gas sphere — `14-industrial-equipment/gas-sphere.glb` — Spherical gas storage tank
 - [ ] Gas cylinder — `14-industrial-equipment/gas-cylinder.glb` — Compressed gas cylinder
 - [ ] IBC tote — `14-industrial-equipment/ibc-tote.glb` — Caged liquid transport tank
