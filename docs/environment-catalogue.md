@@ -52,7 +52,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
 | 15. MILITARY PROPS                              | 125  | 125   | 100.0%   |
-| 16. DESTRUCTION & DEBRIS                        | 12   | 40    | 30.0%    |
+| 16. DESTRUCTION & DEBRIS                        | 16   | 40    | 40.0%    |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
 | 21. MILITARY BASE & COMPOUND                    | 0    | 84    | 0.0%     |
@@ -1662,10 +1662,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Damaged roof section — `16-destruction-debris/damaged-roof-section.glb` — Roof section with missing panels
 - [x] Collapsed roof — `16-destruction-debris/collapsed-roof.glb` — Fallen roof structure with beams
 - [x] Collapsed bridge span — `16-destruction-debris/collapsed-bridge-span.glb` — Broken bridge deck segment in water
-- [ ] Broken wall with rebar — `16-destruction-debris/broken-wall-with-rebar.glb` — Broken concrete wall showing rebar
-- [ ] Twisted steel beam — `16-destruction-debris/twisted-steel-beam.glb` — Bent girders for wrecked structures
-- [ ] Ruined stairway — `16-destruction-debris/ruined-stairway.glb` — Broken staircase fragment
-- [ ] Collapsed tunnel entrance — `16-destruction-debris/collapsed-tunnel-entrance.glb` — Caved-in tunnel portal blocked with rubble
+- [x] Broken wall with rebar — `16-destruction-debris/broken-wall-with-rebar.glb` — Broken concrete wall showing rebar
+- [x] Twisted steel beam — `16-destruction-debris/twisted-steel-beam.glb` — Bent girders for wrecked structures
+- [x] Ruined stairway — `16-destruction-debris/ruined-stairway.glb` — Broken staircase fragment
+- [x] Collapsed tunnel entrance — `16-destruction-debris/collapsed-tunnel-entrance.glb` — Caved-in tunnel portal blocked with rubble
 
 ### Vehicle and aircraft wrecks
 

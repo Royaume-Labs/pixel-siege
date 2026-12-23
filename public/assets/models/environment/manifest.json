@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1338,
+  "completed": 1342,
   "categories": [
     {
       "code": "01",
@@ -113,7 +113,7 @@
       "code": "16",
       "name": "DESTRUCTION & DEBRIS",
       "directory": "16-destruction-debris",
-      "done": 12,
+      "done": 16,
       "total": 40
     },
     {
@@ -16272,7 +16272,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Structural damage",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/broken-wall-with-rebar.glb",
       "source": "16-destruction-debris/sources/broken-wall-with-rebar.bbmodel",
       "preview": "previews/16-destruction-debris/broken-wall-with-rebar.png",
@@ -16284,7 +16284,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Structural damage",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/twisted-steel-beam.glb",
       "source": "16-destruction-debris/sources/twisted-steel-beam.bbmodel",
       "preview": "previews/16-destruction-debris/twisted-steel-beam.png",
@@ -16296,7 +16296,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Structural damage",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/ruined-stairway.glb",
       "source": "16-destruction-debris/sources/ruined-stairway.bbmodel",
       "preview": "previews/16-destruction-debris/ruined-stairway.png",
@@ -16308,7 +16308,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Structural damage",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/collapsed-tunnel-entrance.glb",
       "source": "16-destruction-debris/sources/collapsed-tunnel-entrance.bbmodel",
       "preview": "previews/16-destruction-debris/collapsed-tunnel-entrance.png",
