@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1146,
+  "completed": 1150,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 80,
+      "done": 84,
       "total": 135
     },
     {
@@ -13968,7 +13968,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/hydraulic-lift-table.glb",
       "source": "14-industrial-equipment/sources/hydraulic-lift-table.bbmodel",
       "preview": "previews/14-industrial-equipment/hydraulic-lift-table.png",
@@ -13980,7 +13980,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/hoist.glb",
       "source": "14-industrial-equipment/sources/hoist.bbmodel",
       "preview": "previews/14-industrial-equipment/hoist.png",
@@ -13992,7 +13992,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/jib-crane.glb",
       "source": "14-industrial-equipment/sources/jib-crane.bbmodel",
       "preview": "previews/14-industrial-equipment/jib-crane.png",
@@ -14004,7 +14004,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/mobile-crane-small.glb",
       "source": "14-industrial-equipment/sources/mobile-crane-small.bbmodel",
       "preview": "previews/14-industrial-equipment/mobile-crane-small.png",
