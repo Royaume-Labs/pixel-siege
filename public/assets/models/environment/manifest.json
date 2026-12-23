@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1966,
+  "completed": 1970,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 106,
+      "done": 110,
       "total": 123
     },
     {
@@ -23856,7 +23856,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Bowling",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/bowling-ball-rack.glb",
       "source": "26-restaurant-hotel-entertainment/sources/bowling-ball-rack.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/bowling-ball-rack.png",
@@ -23868,7 +23868,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Bowling",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/bowling-shoe-shelf.glb",
       "source": "26-restaurant-hotel-entertainment/sources/bowling-shoe-shelf.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/bowling-shoe-shelf.png",
@@ -23880,7 +23880,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Table games",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/billiards-table.glb",
       "source": "26-restaurant-hotel-entertainment/sources/billiards-table.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/billiards-table.png",
@@ -23892,7 +23892,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Table games",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/table-football.glb",
       "source": "26-restaurant-hotel-entertainment/sources/table-football.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/table-football.png",

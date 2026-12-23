@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 106  | 123   | 86.2%    |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 110  | 123   | 89.4%    |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2535,13 +2535,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Bowling lane — `26-restaurant-hotel-entertainment/bowling-lane.glb` — single lane
 - [x] Bowling pin set — `26-restaurant-hotel-entertainment/bowling-pin-set.glb` — pins
-- [ ] Bowling ball rack — `26-restaurant-hotel-entertainment/bowling-ball-rack.glb` — ball return
-- [ ] Bowling shoe shelf — `26-restaurant-hotel-entertainment/bowling-shoe-shelf.glb` — rental shelf
+- [x] Bowling ball rack — `26-restaurant-hotel-entertainment/bowling-ball-rack.glb` — ball return
+- [x] Bowling shoe shelf — `26-restaurant-hotel-entertainment/bowling-shoe-shelf.glb` — rental shelf
 
 ### Table games
 
-- [ ] Billiards table — `26-restaurant-hotel-entertainment/billiards-table.glb` — pool table
-- [ ] Table football — `26-restaurant-hotel-entertainment/table-football.glb` — foosball table
+- [x] Billiards table — `26-restaurant-hotel-entertainment/billiards-table.glb` — pool table
+- [x] Table football — `26-restaurant-hotel-entertainment/table-football.glb` — foosball table
 - [ ] Table tennis table — `26-restaurant-hotel-entertainment/table-tennis-table.glb` — ping-pong table
 - [ ] Darts board stand — `26-restaurant-hotel-entertainment/darts-board-stand.glb` — board with stand
 
