@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1450,
+  "completed": 1454,
   "categories": [
     {
       "code": "01",
@@ -134,7 +134,7 @@
       "code": "21",
       "name": "MILITARY BASE & COMPOUND",
       "directory": "21-military-base-compound",
-      "done": 20,
+      "done": 24,
       "total": 84
     },
     {
@@ -17616,7 +17616,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-garage.glb",
       "source": "21-military-base-compound/sources/base-garage.bbmodel",
       "preview": "previews/21-military-base-compound/base-garage.png",
@@ -17628,7 +17628,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-motor-pool-shed.glb",
       "source": "21-military-base-compound/sources/base-motor-pool-shed.bbmodel",
       "preview": "previews/21-military-base-compound/base-motor-pool-shed.png",
@@ -17640,7 +17640,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-fuel-station.glb",
       "source": "21-military-base-compound/sources/base-fuel-station.bbmodel",
       "preview": "previews/21-military-base-compound/base-fuel-station.png",
@@ -17652,7 +17652,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-ammunition-bunker.glb",
       "source": "21-military-base-compound/sources/base-ammunition-bunker.bbmodel",
       "preview": "previews/21-military-base-compound/base-ammunition-bunker.png",

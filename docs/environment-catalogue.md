@@ -55,7 +55,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
-| 21. MILITARY BASE & COMPOUND                    | 20   | 84    | 23.8%    |
+| 21. MILITARY BASE & COMPOUND                    | 24   | 84    | 28.6%    |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
@@ -1810,10 +1810,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Base library — `21-military-base-compound/base-library.glb` — small library
 - [x] Base PX store — `21-military-base-compound/base-px-store.glb` — base shop
 - [x] Base post office — `21-military-base-compound/base-post-office.glb` — mail room
-- [ ] Base garage — `21-military-base-compound/base-garage.glb` — maintenance garage
-- [ ] Base motor pool shed — `21-military-base-compound/base-motor-pool-shed.glb` — open vehicle shed
-- [ ] Base fuel station — `21-military-base-compound/base-fuel-station.glb` — base pump
-- [ ] Base ammunition bunker — `21-military-base-compound/base-ammunition-bunker.glb` — earth-covered depot (sealed)
+- [x] Base garage — `21-military-base-compound/base-garage.glb` — maintenance garage
+- [x] Base motor pool shed — `21-military-base-compound/base-motor-pool-shed.glb` — open vehicle shed
+- [x] Base fuel station — `21-military-base-compound/base-fuel-station.glb` — base pump
+- [x] Base ammunition bunker — `21-military-base-compound/base-ammunition-bunker.glb` — earth-covered depot (sealed)
 - [ ] Base ammo storage igloo — `21-military-base-compound/base-ammo-storage-igloo.glb` — concrete igloo (sealed)
 - [ ] Base armory vault — `21-military-base-compound/base-armory-vault.glb` — reinforced building (no weapons)
 - [ ] Base water tower — `21-military-base-compound/base-water-tower.glb` — elevated tank
