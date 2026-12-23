@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1446,
+  "completed": 1450,
   "categories": [
     {
       "code": "01",
@@ -134,7 +134,7 @@
       "code": "21",
       "name": "MILITARY BASE & COMPOUND",
       "directory": "21-military-base-compound",
-      "done": 16,
+      "done": 20,
       "total": 84
     },
     {
@@ -17568,7 +17568,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-gym.glb",
       "source": "21-military-base-compound/sources/base-gym.bbmodel",
       "preview": "previews/21-military-base-compound/base-gym.png",
@@ -17580,7 +17580,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-library.glb",
       "source": "21-military-base-compound/sources/base-library.bbmodel",
       "preview": "previews/21-military-base-compound/base-library.png",
@@ -17592,7 +17592,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-px-store.glb",
       "source": "21-military-base-compound/sources/base-px-store.bbmodel",
       "preview": "previews/21-military-base-compound/base-px-store.png",
@@ -17604,7 +17604,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-post-office.glb",
       "source": "21-military-base-compound/sources/base-post-office.bbmodel",
       "preview": "previews/21-military-base-compound/base-post-office.png",
