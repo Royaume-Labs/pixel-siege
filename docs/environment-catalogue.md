@@ -66,7 +66,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
-| 32. ENERGY, UTILITIES & TELECOM                 | 22   | 87    | 25.3%    |
+| 32. ENERGY, UTILITIES & TELECOM                 | 26   | 87    | 29.9%    |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
@@ -3405,13 +3405,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Wind turbine tower — `32-energy-utilities-telecom/wind-turbine-tower.glb` — tubular tower section for wind turbine assembly
 - [x] Wind turbine nacelle — `32-energy-utilities-telecom/wind-turbine-nacelle.glb` — nacelle housing at the top of a wind turbine
 - [x] Wind turbine blade — `32-energy-utilities-telecom/wind-turbine-blade.glb` — single rotor blade for wind turbine models
-- [ ] Wind turbine base — `32-energy-utilities-telecom/wind-turbine-base.glb` — concrete base pad anchoring a wind turbine
+- [x] Wind turbine base — `32-energy-utilities-telecom/wind-turbine-base.glb` — concrete base pad anchoring a wind turbine
 
 ### Solar power
 
-- [ ] Solar panel — `32-energy-utilities-telecom/solar-panel.glb` — single photovoltaic panel for roofs and ground arrays
-- [ ] Roof solar panel — `32-energy-utilities-telecom/roof-solar-panel.glb` — roof-mounted solar module for residential buildings
-- [ ] Solar ground array — `32-energy-utilities-telecom/solar-ground-array.glb` — ground-mounted solar array row for solar farms
+- [x] Solar panel — `32-energy-utilities-telecom/solar-panel.glb` — single photovoltaic panel for roofs and ground arrays
+- [x] Roof solar panel — `32-energy-utilities-telecom/roof-solar-panel.glb` — roof-mounted solar module for residential buildings
+- [x] Solar ground array — `32-energy-utilities-telecom/solar-ground-array.glb` — ground-mounted solar array row for solar farms
 - [ ] Solar tracker — `32-energy-utilities-telecom/solar-tracker.glb` — tracked panel on a mast for solar farm rows
 - [ ] Solar farm inverter — `32-energy-utilities-telecom/solar-farm-inverter.glb` — inverter cabinet beside a solar array
 - [ ] Solar water heater — `32-energy-utilities-telecom/solar-water-heater.glb` — roof solar water heater with storage tank

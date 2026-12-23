@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2482,
+  "completed": 2486,
   "categories": [
     {
       "code": "01",
@@ -211,7 +211,7 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 22,
+      "done": 26,
       "total": 87
     },
     {
@@ -30048,7 +30048,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Wind power",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/wind-turbine-base.glb",
       "source": "32-energy-utilities-telecom/sources/wind-turbine-base.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/wind-turbine-base.png",
@@ -30060,7 +30060,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Solar power",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/solar-panel.glb",
       "source": "32-energy-utilities-telecom/sources/solar-panel.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/solar-panel.png",
@@ -30072,7 +30072,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Solar power",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/roof-solar-panel.glb",
       "source": "32-energy-utilities-telecom/sources/roof-solar-panel.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/roof-solar-panel.png",
@@ -30084,7 +30084,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Solar power",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/solar-ground-array.glb",
       "source": "32-energy-utilities-telecom/sources/solar-ground-array.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/solar-ground-array.png",
