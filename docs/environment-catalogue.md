@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 57   | 125   | 45.6%    |
+| 15. MILITARY PROPS                              | 61   | 125   | 48.8%    |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1577,10 +1577,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Bunker table — `15-military-props/bunker-table.glb` — metal table with maps
 - [x] Bunker locker — `15-military-props/bunker-locker.glb` — military locker
 - [x] Bunker shelf — `15-military-props/bunker-shelf.glb` — supply shelf
-- [ ] Radio rack — `15-military-props/radio-rack.glb` — communications rack
-- [ ] Radio operator desk — `15-military-props/radio-operator-desk.glb` — radio table
-- [ ] Situation map table — `15-military-props/situation-map-table.glb` — map with markers
-- [ ] Command console — `15-military-props/command-console.glb` — command post desk
+- [x] Radio rack — `15-military-props/radio-rack.glb` — communications rack
+- [x] Radio operator desk — `15-military-props/radio-operator-desk.glb` — radio table
+- [x] Situation map table — `15-military-props/situation-map-table.glb` — map with markers
+- [x] Command console — `15-military-props/command-console.glb` — command post desk
 - [ ] Briefing podium — `15-military-props/briefing-podium.glb` — lectern and screen
 - [ ] Projector screen — `15-military-props/projector-screen.glb` — roll-down screen
 - [ ] Whiteboard map — `15-military-props/whiteboard-map.glb` — map board

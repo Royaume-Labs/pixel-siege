@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1258,
+  "completed": 1262,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 57,
+      "done": 61,
       "total": 125
     },
     {
@@ -15312,7 +15312,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/radio-rack.glb",
       "source": "15-military-props/sources/radio-rack.bbmodel",
       "preview": "previews/15-military-props/radio-rack.png",
@@ -15324,7 +15324,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/radio-operator-desk.glb",
       "source": "15-military-props/sources/radio-operator-desk.bbmodel",
       "preview": "previews/15-military-props/radio-operator-desk.png",
@@ -15336,7 +15336,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/situation-map-table.glb",
       "source": "15-military-props/sources/situation-map-table.bbmodel",
       "preview": "previews/15-military-props/situation-map-table.png",
@@ -15348,7 +15348,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/command-console.glb",
       "source": "15-military-props/sources/command-console.bbmodel",
       "preview": "previews/15-military-props/command-console.png",
