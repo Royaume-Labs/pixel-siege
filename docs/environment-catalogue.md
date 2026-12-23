@@ -56,7 +56,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
-| 22. PHARMACEUTICAL & LABORATORY                 | 8    | 82    | 9.8%     |
+| 22. PHARMACEUTICAL & LABORATORY                 | 12   | 82    | 14.6%    |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
@@ -1896,10 +1896,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Pharmaceutical production
 
-- [ ] Pharmaceutical factory — `22-pharmaceutical-laboratory/pharmaceutical-factory.glb` — production plant
-- [ ] Pharma cleanroom shell — `22-pharmaceutical-laboratory/pharma-cleanroom-shell.glb` — sterile room
-- [ ] Pharma cleanroom airlock — `22-pharmaceutical-laboratory/pharma-cleanroom-airlock.glb` — gowning airlock
-- [ ] Pharma gowning bench — `22-pharmaceutical-laboratory/pharma-gowning-bench.glb` — bench and lockers
+- [x] Pharmaceutical factory — `22-pharmaceutical-laboratory/pharmaceutical-factory.glb` — production plant
+- [x] Pharma cleanroom shell — `22-pharmaceutical-laboratory/pharma-cleanroom-shell.glb` — sterile room
+- [x] Pharma cleanroom airlock — `22-pharmaceutical-laboratory/pharma-cleanroom-airlock.glb` — gowning airlock
+- [x] Pharma gowning bench — `22-pharmaceutical-laboratory/pharma-gowning-bench.glb` — bench and lockers
 - [ ] Pharma mixing tank — `22-pharmaceutical-laboratory/pharma-mixing-tank.glb` — stainless tank
 - [ ] Pharma reactor vessel — `22-pharmaceutical-laboratory/pharma-reactor-vessel.glb` — jacketed reactor
 - [ ] Pharma filling line — `22-pharmaceutical-laboratory/pharma-filling-line.glb` — bottle filling conveyor

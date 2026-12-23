@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1522,
+  "completed": 1526,
   "categories": [
     {
       "code": "01",
@@ -141,7 +141,7 @@
       "code": "22",
       "name": "PHARMACEUTICAL & LABORATORY",
       "directory": "22-pharmaceutical-laboratory",
-      "done": 8,
+      "done": 12,
       "total": 82
     },
     {
@@ -18480,7 +18480,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharmaceutical-factory.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharmaceutical-factory.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharmaceutical-factory.png",
@@ -18492,7 +18492,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-cleanroom-shell.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-cleanroom-shell.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-cleanroom-shell.png",
@@ -18504,7 +18504,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-cleanroom-airlock.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-cleanroom-airlock.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-cleanroom-airlock.png",
@@ -18516,7 +18516,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-gowning-bench.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-gowning-bench.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-gowning-bench.png",
