@@ -59,7 +59,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
-| 25. RETAIL & COMMERCIAL                         | 18   | 104   | 17.3%    |
+| 25. RETAIL & COMMERCIAL                         | 22   | 104   | 21.2%    |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
@@ -2257,10 +2257,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Shopping mall
 
 - [x] Mall entrance atrium — `25-retail-commercial/mall-entrance-atrium.glb` — indoor mall hall
-- [ ] Mall escalator pair — `25-retail-commercial/mall-escalator-pair.glb` — up and down
-- [ ] Mall directory — `25-retail-commercial/mall-directory.glb` — mall map
-- [ ] Mall kiosk — `25-retail-commercial/mall-kiosk.glb` — small booth
-- [ ] Mall fountain — `25-retail-commercial/mall-fountain.glb` — indoor fountain
+- [x] Mall escalator pair — `25-retail-commercial/mall-escalator-pair.glb` — up and down
+- [x] Mall directory — `25-retail-commercial/mall-directory.glb` — mall map
+- [x] Mall kiosk — `25-retail-commercial/mall-kiosk.glb` — small booth
+- [x] Mall fountain — `25-retail-commercial/mall-fountain.glb` — indoor fountain
 - [ ] Mall bench — `25-retail-commercial/mall-bench.glb` — seating
 - [ ] Mall food court table — `25-retail-commercial/mall-food-court-table.glb` — table set
 - [ ] Mall store front — `25-retail-commercial/mall-store-front.glb` — shop front

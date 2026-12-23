@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1778,
+  "completed": 1782,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 18,
+      "done": 22,
       "total": 104
     },
     {
@@ -21552,7 +21552,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Shopping mall",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/mall-escalator-pair.glb",
       "source": "25-retail-commercial/sources/mall-escalator-pair.bbmodel",
       "preview": "previews/25-retail-commercial/mall-escalator-pair.png",
@@ -21564,7 +21564,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Shopping mall",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/mall-directory.glb",
       "source": "25-retail-commercial/sources/mall-directory.bbmodel",
       "preview": "previews/25-retail-commercial/mall-directory.png",
@@ -21576,7 +21576,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Shopping mall",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/mall-kiosk.glb",
       "source": "25-retail-commercial/sources/mall-kiosk.bbmodel",
       "preview": "previews/25-retail-commercial/mall-kiosk.png",
@@ -21588,7 +21588,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Shopping mall",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/mall-fountain.glb",
       "source": "25-retail-commercial/sources/mall-fountain.bbmodel",
       "preview": "previews/25-retail-commercial/mall-fountain.png",
