@@ -66,8 +66,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
-| 32. ENERGY, UTILITIES & TELECOM                 | 86   | 87    | 98.9%    |
-| 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
+| 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
+| 33. UNDERGROUND, SEWERS & CAVES                 | 3    | 57    | 5.3%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
@@ -3514,15 +3514,15 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Offshore platform helipad — `32-energy-utilities-telecom/offshore-platform-helipad.glb` — helipad deck attached to an offshore platform
 - [x] Offshore wind turbine — `32-energy-utilities-telecom/offshore-wind-turbine.glb` — sea turbine for offshore wind farm scenes
 - [x] Offshore buoy — `32-energy-utilities-telecom/offshore-buoy.glb` — floating marker buoy near shipping lanes and coasts
-- [ ] Undersea cable station — `32-energy-utilities-telecom/undersea-cable-station.glb` — landing station where subsea cables reach the shore
+- [x] Undersea cable station — `32-energy-utilities-telecom/undersea-cable-station.glb` — landing station where subsea cables reach the shore
 
 ## 33. UNDERGROUND, SEWERS & CAVES
 
 ### Sewer tunnels
 
-- [ ] Round sewer pipe — `33-underground-sewers-caves/round-sewer-pipe.glb` — large round concrete pipe segment for sewer runs
-- [ ] Oval sewer pipe — `33-underground-sewers-caves/oval-sewer-pipe.glb` — oval sewer tunnel segment for main collectors
-- [ ] Sewer tunnel junction — `33-underground-sewers-caves/sewer-tunnel-junction.glb` — Y junction between sewer tunnel segments
+- [x] Round sewer pipe — `33-underground-sewers-caves/round-sewer-pipe.glb` — large round concrete pipe segment for sewer runs
+- [x] Oval sewer pipe — `33-underground-sewers-caves/oval-sewer-pipe.glb` — oval sewer tunnel segment for main collectors
+- [x] Sewer tunnel junction — `33-underground-sewers-caves/sewer-tunnel-junction.glb` — Y junction between sewer tunnel segments
 - [ ] Sewer tunnel corner — `33-underground-sewers-caves/sewer-tunnel-corner.glb` — bend piece for turning a sewer tunnel
 - [ ] Sewer ladder shaft — `33-underground-sewers-caves/sewer-ladder-shaft.glb` — vertical access shaft with ladder for sewers
 - [ ] Sewer walkway — `33-underground-sewers-caves/sewer-walkway.glb` — raised walkway ledge along a sewer tunnel wall

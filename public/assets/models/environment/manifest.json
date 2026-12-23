@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2546,
+  "completed": 2550,
   "categories": [
     {
       "code": "01",
@@ -211,14 +211,14 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 86,
+      "done": 87,
       "total": 87
     },
     {
       "code": "33",
       "name": "UNDERGROUND, SEWERS & CAVES",
       "directory": "33-underground-sewers-caves",
-      "done": 0,
+      "done": 3,
       "total": 57
     },
     {
@@ -30816,7 +30816,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Coastal and offshore energy",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/undersea-cable-station.glb",
       "source": "32-energy-utilities-telecom/sources/undersea-cable-station.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/undersea-cable-station.png",
@@ -30828,7 +30828,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Sewer tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/round-sewer-pipe.glb",
       "source": "33-underground-sewers-caves/sources/round-sewer-pipe.bbmodel",
       "preview": "previews/33-underground-sewers-caves/round-sewer-pipe.png",
@@ -30840,7 +30840,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Sewer tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/oval-sewer-pipe.glb",
       "source": "33-underground-sewers-caves/sources/oval-sewer-pipe.bbmodel",
       "preview": "previews/33-underground-sewers-caves/oval-sewer-pipe.png",
@@ -30852,7 +30852,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Sewer tunnels",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/sewer-tunnel-junction.glb",
       "source": "33-underground-sewers-caves/sources/sewer-tunnel-junction.bbmodel",
       "preview": "previews/33-underground-sewers-caves/sewer-tunnel-junction.png",
