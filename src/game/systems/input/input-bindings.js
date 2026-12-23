@@ -1,5 +1,5 @@
 /**
- * Legacy input bindings recovered from `legacy/pixel-siege-3d.html`
+ * Legacy input bindings recovered from the former single-file game
  * (keydown / keyup / mousedown / mousemove / wheel / pointerlockchange
  * listeners around the `CONTRÔLES` section). They are frozen data: no system
  * may rebind them silently.

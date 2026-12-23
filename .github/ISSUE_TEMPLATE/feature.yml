@@ -39,11 +39,6 @@ body:
     validations:
       required: true
   - type: textarea
-    id: legacy
-    attributes:
-      label: Legacy reference
-      description: Line numbers in legacy/pixel-siege-3d.html, with exact values.
-  - type: textarea
     id: technical
     attributes:
       label: Technical details
@@ -73,6 +68,4 @@ body:
       label: Validation
       options:
         - label: npm run lint, format:check, test and build are green (listed in the PR)
-          required: true
-        - label: legacy/ is unchanged
           required: true

@@ -12,10 +12,10 @@ A system owns one cross-entity behavior and runs it every frame. It is a small c
 - Systems are created and owned by `Game` (or by the manager whose domain they serve) and live for a run or for the lifetime of the game. No system is a singleton, none is imported as a ready-made instance, none registers itself anywhere.
 - Dependencies are injected through the constructor (event bus, world, registries, render accessors, configuration). No module-level mutable state, no hidden globals, no `window` access outside `InputSystem`.
 - Keep systems short and cohesive. Behavior that belongs to one entity is a method on that entity; behavior that belongs to a single capability is a component; the rest is the system.
-- The legacy dispatch by flags (`rocket`, `flamer`, `ranged`, `flying`, `melee`) becomes polymorphism or data-driven tables inside the owning system or the relevant entity/component, not one giant `if` chain spread across systems.
+- Dispatch by flags (`rocket`, `flamer`, `ranged`, `flying`, `melee`) becomes polymorphism or data-driven tables inside the owning system or the relevant entity/component, not one giant `if` chain spread across systems.
 - Systems never import `core/game.js`, `ui/`, React, CSS or `three`.
 
-Suggested ownership (matching `docs/audit-legacy.md`):
+Suggested ownership:
 
 | System                    | Owns                                                                                                                                                          |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -49,7 +49,7 @@ Suggested ownership (matching `docs/audit-legacy.md`):
 
 - `dt` is elapsed seconds, already clamped by the game loop (`0.05` max). Systems never read the clock, never use `performance.now()` and never compute their own delta.
 - `update(dt)` only advances state for the current frame. It does not call `render`, does not await, does not schedule timers, and does not decide to pause or end the run: it emits facts and `Game` reacts.
-- Systems are called once per frame by `Game` in the fixed legacy order (player → enemies → enemy orbs → rockets → pickups → chests → beams → waves → events → camera → HUD). Do not reorder them and do not rely on an order that is not written in `Game`.
+- Systems are called once per frame by `Game` in the fixed order (player → enemies → enemy orbs → rockets → pickups → chests → beams → waves → events → camera → HUD). Do not reorder them and do not rely on an order that is not written in `Game`.
 - No allocations in `update`: reuse scratch vectors/objects stored on the instance, iterate with indexed loops, avoid array literals, closures and object spreads in hot paths.
 - Never mutate an entity collection while iterating it. Spawn requests and removals are queued and applied at the end of the update, through the owner of the collection.
 - Iterate only over what the system owns or was given. A system that needs another system's result reads it through the public state or reacts to its events.

@@ -16,15 +16,13 @@ One rule decides the language of everything in this repository: **visible to the
 - Issues, pull requests (title, description, review comments), commit messages, branch names and any writing on GitHub: English.
 - Code, identifiers, comments, documentation, test names, developer logs and error messages: English.
 - Files, directories, paths, asset folders, slugs and categories: English, kebab-case, ASCII (`textures-catalogue.md`, `public/assets/textures/01-terrain/green-grass.png`). No French path or file name anywhere, `public/` included.
-- Everything a player can read (labels, buttons, HUD, prompts, dialogs, tooltips, `<title>`, `alt`, `aria-label`): French, following the legacy wording unless a task asks for a change. See `src/ui/AGENTS.md`.
+- Everything a player can read (labels, buttons, HUD, prompts, dialogs, tooltips, `<title>`, `alt`, `aria-label`): French, following the existing wording unless a task asks for a change. See `src/ui/AGENTS.md`.
 - The only exception is a task that explicitly states otherwise for a specific item.
 
 ## Project
 
-Pixel Siege 3D is a 3D pixel-art arena shooter: ten waves, twelve weapons, five enemy types, twelve mods, supply chests, pickups, weather and world events. The game is being migrated from a single-file legacy implementation to a modular architecture.
+Pixel Siege 3D is a 3D pixel-art arena shooter: ten waves, twelve weapons, five enemy types, twelve mods, supply chests, pickups, weather and world events. The application is modular; the former single-file implementation has been removed and is not a reference. Do not restore it or build from it: the current code, its tests and the task are the reference. It remains in git history as a backup only.
 
-- `legacy/pixel-siege-3d.html` is the legacy game (v5, about 2 900 lines of game code in one IIFE with an embedded global Three.js build). It is the behavioural reference of the migration. Until the migration is validated, never modify, move, rename or delete anything in `legacy/`.
-- `docs/audit-legacy.md` is the technical audit of that file and the architectural reference for the migration. Read the relevant section before implementing a system.
 - `src/` is the new application. Gameplay is implemented progressively, task by task, one system at a time. Files are created when a task needs them: no placeholder classes, no speculative abstractions.
 
 ## Stack and commands
@@ -64,8 +62,7 @@ src/
 └── shared/
     ├── constants/      # values shared between layers
     └── utils/          # pure helpers with no game rule
-legacy/                 # frozen legacy build, read-only reference
-docs/                   # architecture references (legacy audit)
+docs/                   # architecture references
 ```
 
 Empty directories are tracked with a `.gitkeep` file. Do not leave dead modules behind.
@@ -133,9 +130,8 @@ The layers form a one-way graph. An import that points the wrong way is a bug.
 4. Preserve weapon damage calculations and difficulty multipliers (rarity factor, pellet falloff, difficulty and wave scaling).
 5. Preserve wave progression and enemy scaling (10 waves, spawn thresholds, spawn protection).
 6. Preserve existing input and camera behavior (pointer lock, automatic pause on lock loss, first/third person, sniper zoom, camera occlusion).
-7. Do not introduce gameplay features that do not exist in the legacy game.
 
-`docs/audit-legacy.md` documents the legacy formulas, thresholds and quirks that must be kept. When the legacy code and your intuition disagree, the legacy code is right until a task explicitly asks for a change.
+Formulas, thresholds and quirks pinned by tests stay as they are until a task explicitly asks for a change.
 
 ## Performance rules
 
@@ -167,6 +163,6 @@ Tests run with Vitest (`npm test`) in a Node environment by default, because gam
 
 ## Validation and git workflow
 
-Before considering a task complete, run `npm run lint`, `npm run format:check`, `npm test` and `npm run build`, and check that `legacy/` is unchanged (`git status legacy/`). Report what could not be verified.
+Before considering a task complete, run `npm run lint`, `npm run format:check`, `npm test` and `npm run build`. Report what could not be verified.
 
 Work on a dedicated branch and open or update a pull request. Use focused commits with clear messages (`feat:`, `fix:`, `refactor:`, `chore:`, `docs:`, `test:`). Rebase your branch onto `main` whenever the root or a scoped `AGENTS.md` file changes, so every open pull request follows the current rules. Never force-push a shared branch or rewrite shared history; rebasing your own feature branch onto `main` is expected.
