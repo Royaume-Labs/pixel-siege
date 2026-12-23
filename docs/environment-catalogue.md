@@ -69,7 +69,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
-| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 78   | 92    | 84.8%    |
+| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 82   | 92    | 89.1%    |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
@@ -3867,13 +3867,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Shipyard
 
-- [ ] Shipyard hull block — `35-industrial-military-extras/shipyard-hull-block.glb` — prefabricated hull section in a shipyard
-- [ ] Shipyard crane — `35-industrial-military-extras/shipyard-crane.glb` — gantry crane straddling a shipyard slipway
-- [ ] Shipyard hall — `35-industrial-military-extras/shipyard-hall.glb` — shipyard building hall with slipway
+- [x] Shipyard hull block — `35-industrial-military-extras/shipyard-hull-block.glb` — prefabricated hull section in a shipyard
+- [x] Shipyard crane — `35-industrial-military-extras/shipyard-crane.glb` — gantry crane straddling a shipyard slipway
+- [x] Shipyard hall — `35-industrial-military-extras/shipyard-hall.glb` — shipyard building hall with slipway
 
 ### Space launch facilities
 
-- [ ] Rocket launch pad — `35-industrial-military-extras/rocket-launch-pad.glb` — launch pad with flame trench for spaceports
+- [x] Rocket launch pad — `35-industrial-military-extras/rocket-launch-pad.glb` — launch pad with flame trench for spaceports
 - [ ] Rocket gantry — `35-industrial-military-extras/rocket-gantry.glb` — service tower beside a rocket on the pad
 - [ ] Rocket assembly hall — `35-industrial-military-extras/rocket-assembly-hall.glb` — high bay vertical assembly building for rockets
 - [ ] Rocket engine test stand — `35-industrial-military-extras/rocket-engine-test-stand.glb` — rocket engine test stand for space centre grounds

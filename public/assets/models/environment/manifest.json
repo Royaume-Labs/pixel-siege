@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2794,
+  "completed": 2798,
   "categories": [
     {
       "code": "01",
@@ -232,7 +232,7 @@
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 78,
+      "done": 82,
       "total": 92
     },
     {
@@ -33792,7 +33792,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Shipyard",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/shipyard-hull-block.glb",
       "source": "35-industrial-military-extras/sources/shipyard-hull-block.bbmodel",
       "preview": "previews/35-industrial-military-extras/shipyard-hull-block.png",
@@ -33804,7 +33804,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Shipyard",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/shipyard-crane.glb",
       "source": "35-industrial-military-extras/sources/shipyard-crane.bbmodel",
       "preview": "previews/35-industrial-military-extras/shipyard-crane.png",
@@ -33816,7 +33816,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Shipyard",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/shipyard-hall.glb",
       "source": "35-industrial-military-extras/sources/shipyard-hall.bbmodel",
       "preview": "previews/35-industrial-military-extras/shipyard-hall.png",
@@ -33828,7 +33828,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Space launch facilities",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/rocket-launch-pad.glb",
       "source": "35-industrial-military-extras/sources/rocket-launch-pad.bbmodel",
       "preview": "previews/35-industrial-military-extras/rocket-launch-pad.png",
