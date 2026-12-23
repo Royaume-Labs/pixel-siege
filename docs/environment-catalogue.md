@@ -65,7 +65,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
-| 31. PARKS, PLAYGROUNDS & SPORTS                 | 104  | 110   | 94.5%    |
+| 31. PARKS, PLAYGROUNDS & SPORTS                 | 108  | 110   | 98.2%    |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
@@ -3360,13 +3360,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Lookout points
 
 - [x] Lookout tower — `31-parks-playgrounds-sports/lookout-tower.glb` — forest tower
-- [ ] Lookout platform — `31-parks-playgrounds-sports/lookout-platform.glb` — viewing deck
+- [x] Lookout platform — `31-parks-playgrounds-sports/lookout-platform.glb` — viewing deck
 
 ### Forest and mountain posts
 
-- [ ] Mountain refuge — `31-parks-playgrounds-sports/mountain-refuge.glb` — alpine hut
-- [ ] Forest ranger station — `31-parks-playgrounds-sports/forest-ranger-station.glb` — station
-- [ ] Forest firewatch tower — `31-parks-playgrounds-sports/forest-firewatch-tower.glb` — tower
+- [x] Mountain refuge — `31-parks-playgrounds-sports/mountain-refuge.glb` — alpine hut
+- [x] Forest ranger station — `31-parks-playgrounds-sports/forest-ranger-station.glb` — station
+- [x] Forest firewatch tower — `31-parks-playgrounds-sports/forest-firewatch-tower.glb` — tower
 - [ ] Forest fire break — `31-parks-playgrounds-sports/forest-fire-break.glb` — gap
 
 ### Signage

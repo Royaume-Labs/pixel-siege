@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2454,
+  "completed": 2458,
   "categories": [
     {
       "code": "01",
@@ -204,7 +204,7 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 104,
+      "done": 108,
       "total": 110
     },
     {
@@ -29712,7 +29712,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Lookout points",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/lookout-platform.glb",
       "source": "31-parks-playgrounds-sports/sources/lookout-platform.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/lookout-platform.png",
@@ -29724,7 +29724,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Forest and mountain posts",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/mountain-refuge.glb",
       "source": "31-parks-playgrounds-sports/sources/mountain-refuge.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/mountain-refuge.png",
@@ -29736,7 +29736,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Forest and mountain posts",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/forest-ranger-station.glb",
       "source": "31-parks-playgrounds-sports/sources/forest-ranger-station.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/forest-ranger-station.png",
@@ -29748,7 +29748,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Forest and mountain posts",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/forest-firewatch-tower.glb",
       "source": "31-parks-playgrounds-sports/sources/forest-firewatch-tower.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/forest-firewatch-tower.png",
