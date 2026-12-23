@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2702,
+  "completed": 2706,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 98,
+      "done": 102,
       "total": 112
     },
     {
@@ -32688,7 +32688,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Boardwalk and beach",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/beach-chair.glb",
       "source": "34-urban-life-gta-style-locations/sources/beach-chair.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/beach-chair.png",
@@ -32700,7 +32700,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Boardwalk and beach",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/beach-cooler.glb",
       "source": "34-urban-life-gta-style-locations/sources/beach-cooler.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/beach-cooler.png",
@@ -32712,7 +32712,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Boardwalk and beach",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/tiki-bar.glb",
       "source": "34-urban-life-gta-style-locations/sources/tiki-bar.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/tiki-bar.png",
@@ -32724,7 +32724,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Pier and marina",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/pier.glb",
       "source": "34-urban-life-gta-style-locations/sources/pier.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/pier.png",
