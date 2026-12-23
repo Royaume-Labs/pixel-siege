@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2218,
+  "completed": 2222,
   "categories": [
     {
       "code": "01",
@@ -190,7 +190,7 @@
       "code": "29",
       "name": "CONSTRUCTION SITE",
       "directory": "29-construction-site",
-      "done": 5,
+      "done": 9,
       "total": 56
     },
     {
@@ -26880,7 +26880,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Site cabins and storage",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-site-container.glb",
       "source": "29-construction-site/sources/construction-site-container.bbmodel",
       "preview": "previews/29-construction-site/construction-site-container.png",
@@ -26892,7 +26892,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Cranes and hoists",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-crane-tower-base.glb",
       "source": "29-construction-site/sources/construction-crane-tower-base.bbmodel",
       "preview": "previews/29-construction-site/construction-crane-tower-base.png",
@@ -26904,7 +26904,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Cranes and hoists",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-crane-counterweight.glb",
       "source": "29-construction-site/sources/construction-crane-counterweight.bbmodel",
       "preview": "previews/29-construction-site/construction-crane-counterweight.png",
@@ -26916,7 +26916,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Cranes and hoists",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-crane-hook.glb",
       "source": "29-construction-site/sources/construction-crane-hook.bbmodel",
       "preview": "previews/29-construction-site/construction-crane-hook.png",

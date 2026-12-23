@@ -63,7 +63,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
-| 29. CONSTRUCTION SITE                           | 5    | 56    | 8.9%     |
+| 29. CONSTRUCTION SITE                           | 9    | 56    | 16.1%    |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
@@ -2934,13 +2934,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Construction site office cabin — `29-construction-site/construction-site-office-cabin.glb` — site cabin
 - [x] Construction site toilet cabin — `29-construction-site/construction-site-toilet-cabin.glb` — portable toilet
-- [ ] Construction site container — `29-construction-site/construction-site-container.glb` — storage
+- [x] Construction site container — `29-construction-site/construction-site-container.glb` — storage
 
 ### Cranes and hoists
 
-- [ ] Construction crane tower base — `29-construction-site/construction-crane-tower-base.glb` — base
-- [ ] Construction crane counterweight — `29-construction-site/construction-crane-counterweight.glb` — ballast
-- [ ] Construction crane hook — `29-construction-site/construction-crane-hook.glb` — lifting hook
+- [x] Construction crane tower base — `29-construction-site/construction-crane-tower-base.glb` — base
+- [x] Construction crane counterweight — `29-construction-site/construction-crane-counterweight.glb` — ballast
+- [x] Construction crane hook — `29-construction-site/construction-crane-hook.glb` — lifting hook
 - [ ] Construction hoist — `29-construction-site/construction-hoist.glb` — material lift
 
 ### Scaffolding
