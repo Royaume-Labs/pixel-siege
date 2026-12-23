@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2186,
+  "completed": 2190,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 98,
+      "done": 102,
       "total": 125
     },
     {
@@ -26496,7 +26496,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Metro tunnel",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/metro-maintenance-niche.glb",
       "source": "28-transport-hubs/sources/metro-maintenance-niche.bbmodel",
       "preview": "previews/28-transport-hubs/metro-maintenance-niche.png",
@@ -26508,7 +26508,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Metro tunnel",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/metro-emergency-door.glb",
       "source": "28-transport-hubs/sources/metro-emergency-door.bbmodel",
       "preview": "previews/28-transport-hubs/metro-emergency-door.png",
@@ -26520,7 +26520,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Metro tunnel",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/metro-cable-tray.glb",
       "source": "28-transport-hubs/sources/metro-cable-tray.bbmodel",
       "preview": "previews/28-transport-hubs/metro-cable-tray.png",
@@ -26532,7 +26532,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Metro tunnel",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/metro-ventilation-shaft.glb",
       "source": "28-transport-hubs/sources/metro-ventilation-shaft.bbmodel",
       "preview": "previews/28-transport-hubs/metro-ventilation-shaft.png",

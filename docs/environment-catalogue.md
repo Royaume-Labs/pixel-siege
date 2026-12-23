@@ -62,7 +62,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
-| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 98   | 125   | 78.4%    |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 102  | 125   | 81.6%    |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
@@ -2879,10 +2879,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Metro tunnel
 
 - [x] Metro tunnel mouth — `28-transport-hubs/metro-tunnel-mouth.glb` — rail tunnel opening
-- [ ] Metro maintenance niche — `28-transport-hubs/metro-maintenance-niche.glb` — side recess
-- [ ] Metro emergency door — `28-transport-hubs/metro-emergency-door.glb` — side door
-- [ ] Metro cable tray — `28-transport-hubs/metro-cable-tray.glb` — wall tray
-- [ ] Metro ventilation shaft — `28-transport-hubs/metro-ventilation-shaft.glb` — air shaft
+- [x] Metro maintenance niche — `28-transport-hubs/metro-maintenance-niche.glb` — side recess
+- [x] Metro emergency door — `28-transport-hubs/metro-emergency-door.glb` — side door
+- [x] Metro cable tray — `28-transport-hubs/metro-cable-tray.glb` — wall tray
+- [x] Metro ventilation shaft — `28-transport-hubs/metro-ventilation-shaft.glb` — air shaft
 - [ ] Metro train front — `28-transport-hubs/metro-train-front.glb` — cab
 
 ### Bus terminal and depot
