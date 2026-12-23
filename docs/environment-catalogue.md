@@ -63,7 +63,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
-| 29. CONSTRUCTION SITE                           | 25   | 56    | 44.6%    |
+| 29. CONSTRUCTION SITE                           | 29   | 56    | 51.8%    |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
@@ -2972,13 +2972,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Access equipment
 
 - [x] Construction ladder long — `29-construction-site/construction-ladder-long.glb` — extension ladder
-- [ ] Construction trestle — `29-construction-site/construction-trestle.glb` — sawhorse
+- [x] Construction trestle — `29-construction-site/construction-trestle.glb` — sawhorse
 
 ### Material stacks
 
-- [ ] Construction plank stack — `29-construction-site/construction-plank-stack.glb` — boards
-- [ ] Construction pipe stack — `29-construction-site/construction-pipe-stack.glb` — pipe rack
-- [ ] Construction insulation roll — `29-construction-site/construction-insulation-roll.glb` — wool rolls
+- [x] Construction plank stack — `29-construction-site/construction-plank-stack.glb` — boards
+- [x] Construction pipe stack — `29-construction-site/construction-pipe-stack.glb` — pipe rack
+- [x] Construction insulation roll — `29-construction-site/construction-insulation-roll.glb` — wool rolls
 - [ ] Construction plasterboard stack — `29-construction-site/construction-plasterboard-stack.glb` — boards
 - [ ] Construction window crate — `29-construction-site/construction-window-crate.glb` — glass crate
 - [ ] Construction door stack — `29-construction-site/construction-door-stack.glb` — doors

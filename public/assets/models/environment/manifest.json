@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2238,
+  "completed": 2242,
   "categories": [
     {
       "code": "01",
@@ -190,7 +190,7 @@
       "code": "29",
       "name": "CONSTRUCTION SITE",
       "directory": "29-construction-site",
-      "done": 25,
+      "done": 29,
       "total": 56
     },
     {
@@ -27120,7 +27120,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Access equipment",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-trestle.glb",
       "source": "29-construction-site/sources/construction-trestle.bbmodel",
       "preview": "previews/29-construction-site/construction-trestle.png",
@@ -27132,7 +27132,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Material stacks",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-plank-stack.glb",
       "source": "29-construction-site/sources/construction-plank-stack.bbmodel",
       "preview": "previews/29-construction-site/construction-plank-stack.png",
@@ -27144,7 +27144,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Material stacks",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-pipe-stack.glb",
       "source": "29-construction-site/sources/construction-pipe-stack.bbmodel",
       "preview": "previews/29-construction-site/construction-pipe-stack.png",
@@ -27156,7 +27156,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Material stacks",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-insulation-roll.glb",
       "source": "29-construction-site/sources/construction-insulation-roll.bbmodel",
       "preview": "previews/29-construction-site/construction-insulation-roll.png",
