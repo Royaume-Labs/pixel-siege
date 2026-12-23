@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2846,
+  "completed": 2850,
   "categories": [
     {
       "code": "01",
@@ -246,7 +246,7 @@
       "code": "37",
       "name": "CRIME SCENES & FORENSICS",
       "directory": "37-crime-scenes-forensics",
-      "done": 1,
+      "done": 5,
       "total": 26
     },
     {
@@ -34416,7 +34416,7 @@
       "category": "CRIME SCENES & FORENSICS",
       "categoryCode": "37",
       "subcategory": "Shot-up vehicles",
-      "status": "todo",
+      "status": "done",
       "model": "37-crime-scenes-forensics/bullet-riddled-suv.glb",
       "source": "37-crime-scenes-forensics/sources/bullet-riddled-suv.bbmodel",
       "preview": "previews/37-crime-scenes-forensics/bullet-riddled-suv.png",
@@ -34428,7 +34428,7 @@
       "category": "CRIME SCENES & FORENSICS",
       "categoryCode": "37",
       "subcategory": "Shot-up vehicles",
-      "status": "todo",
+      "status": "done",
       "model": "37-crime-scenes-forensics/bullet-riddled-van.glb",
       "source": "37-crime-scenes-forensics/sources/bullet-riddled-van.bbmodel",
       "preview": "previews/37-crime-scenes-forensics/bullet-riddled-van.png",
@@ -34440,7 +34440,7 @@
       "category": "CRIME SCENES & FORENSICS",
       "categoryCode": "37",
       "subcategory": "Shot-up vehicles",
-      "status": "todo",
+      "status": "done",
       "model": "37-crime-scenes-forensics/bullet-riddled-police-car.glb",
       "source": "37-crime-scenes-forensics/sources/bullet-riddled-police-car.bbmodel",
       "preview": "previews/37-crime-scenes-forensics/bullet-riddled-police-car.png",
@@ -34452,7 +34452,7 @@
       "category": "CRIME SCENES & FORENSICS",
       "categoryCode": "37",
       "subcategory": "Shot-up vehicles",
-      "status": "todo",
+      "status": "done",
       "model": "37-crime-scenes-forensics/bullet-riddled-truck-cab.glb",
       "source": "37-crime-scenes-forensics/sources/bullet-riddled-truck-cab.bbmodel",
       "preview": "previews/37-crime-scenes-forensics/bullet-riddled-truck-cab.png",

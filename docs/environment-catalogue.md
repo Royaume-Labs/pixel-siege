@@ -71,7 +71,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 92   | 92    | 100.0%   |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 37   | 37    | 100.0%   |
-| 37. CRIME SCENES & FORENSICS                    | 1    | 26    | 3.8%     |
+| 37. CRIME SCENES & FORENSICS                    | 5    | 26    | 19.2%    |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
 
 ## Production notes
@@ -3947,10 +3947,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Shot-up vehicles
 
 - [x] Bullet-riddled sedan — `37-crime-scenes-forensics/bullet-riddled-sedan.glb` — sedan covered in bullet holes with shattered glass
-- [ ] Bullet-riddled SUV — `37-crime-scenes-forensics/bullet-riddled-suv.glb` — off-road car shot up after an ambush
-- [ ] Bullet-riddled van — `37-crime-scenes-forensics/bullet-riddled-van.glb` — van pierced along its side panels
-- [ ] Bullet-riddled police car — `37-crime-scenes-forensics/bullet-riddled-police-car.glb` — patrol car shot up with broken light bar
-- [ ] Bullet-riddled truck cab — `37-crime-scenes-forensics/bullet-riddled-truck-cab.glb` — truck cab with holed windscreen and doors
+- [x] Bullet-riddled SUV — `37-crime-scenes-forensics/bullet-riddled-suv.glb` — off-road car shot up after an ambush
+- [x] Bullet-riddled van — `37-crime-scenes-forensics/bullet-riddled-van.glb` — van pierced along its side panels
+- [x] Bullet-riddled police car — `37-crime-scenes-forensics/bullet-riddled-police-car.glb` — patrol car shot up with broken light bar
+- [x] Bullet-riddled truck cab — `37-crime-scenes-forensics/bullet-riddled-truck-cab.glb` — truck cab with holed windscreen and doors
 - [ ] Sealed car with slumped driver — `37-crime-scenes-forensics/sealed-car-with-slumped-driver.glb` — taped-off car with a victim slumped over the wheel and blood stains
 - [ ] Sealed car with passenger victim — `37-crime-scenes-forensics/sealed-car-with-passenger-victim.glb` — taped-off car with a body in the passenger seat
 
