@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1362,
+  "completed": 1366,
   "categories": [
     {
       "code": "01",
@@ -113,7 +113,7 @@
       "code": "16",
       "name": "DESTRUCTION & DEBRIS",
       "directory": "16-destruction-debris",
-      "done": 36,
+      "done": 40,
       "total": 40
     },
     {
@@ -16560,7 +16560,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Small debris",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/plank-debris-pile.glb",
       "source": "16-destruction-debris/sources/plank-debris-pile.bbmodel",
       "preview": "previews/16-destruction-debris/plank-debris-pile.png",
@@ -16572,7 +16572,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Small debris",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/scrap-metal-pile.glb",
       "source": "16-destruction-debris/sources/scrap-metal-pile.bbmodel",
       "preview": "previews/16-destruction-debris/scrap-metal-pile.png",
@@ -16584,7 +16584,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Small debris",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/concrete-slab-debris.glb",
       "source": "16-destruction-debris/sources/concrete-slab-debris.bbmodel",
       "preview": "previews/16-destruction-debris/concrete-slab-debris.png",
@@ -16596,7 +16596,7 @@
       "category": "DESTRUCTION & DEBRIS",
       "categoryCode": "16",
       "subcategory": "Small debris",
-      "status": "todo",
+      "status": "done",
       "model": "16-destruction-debris/wire-coil-debris.glb",
       "source": "16-destruction-debris/sources/wire-coil-debris.bbmodel",
       "preview": "previews/16-destruction-debris/wire-coil-debris.png",

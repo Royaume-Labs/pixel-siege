@@ -52,7 +52,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
 | 15. MILITARY PROPS                              | 125  | 125   | 100.0%   |
-| 16. DESTRUCTION & DEBRIS                        | 36   | 40    | 90.0%    |
+| 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
 | 21. MILITARY BASE & COMPOUND                    | 0    | 84    | 0.0%     |
@@ -1692,10 +1692,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Bent road sign — `16-destruction-debris/bent-road-sign.glb` — Wrecked and twisted road sign
 - [x] Shattered glass pile — `16-destruction-debris/shattered-glass-pile.glb` — Heap of broken window glass
 - [x] Collapsed pipe segment — `16-destruction-debris/collapsed-pipe-segment.glb` — Bent broken industrial pipe
-- [ ] Plank debris pile — `16-destruction-debris/plank-debris-pile.glb` — Scattered broken planks
-- [ ] Scrap metal pile — `16-destruction-debris/scrap-metal-pile.glb` — Heap of twisted scrap metal
-- [ ] Concrete slab debris — `16-destruction-debris/concrete-slab-debris.glb` — Broken floor slab pieces
-- [ ] Wire coil debris — `16-destruction-debris/wire-coil-debris.glb` — Tangled fallen utility wire coil
+- [x] Plank debris pile — `16-destruction-debris/plank-debris-pile.glb` — Scattered broken planks
+- [x] Scrap metal pile — `16-destruction-debris/scrap-metal-pile.glb` — Heap of twisted scrap metal
+- [x] Concrete slab debris — `16-destruction-debris/concrete-slab-debris.glb` — Broken floor slab pieces
+- [x] Wire coil debris — `16-destruction-debris/wire-coil-debris.glb` — Tangled fallen utility wire coil
 
 ## 17. ENVIRONMENT PROPS & CLUTTER
 
