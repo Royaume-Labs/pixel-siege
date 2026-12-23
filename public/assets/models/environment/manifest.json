@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1238,
+  "completed": 1242,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 37,
+      "done": 41,
       "total": 125
     },
     {
@@ -15072,7 +15072,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/bunker-door-frame.glb",
       "source": "15-military-props/sources/bunker-door-frame.bbmodel",
       "preview": "previews/15-military-props/bunker-door-frame.png",
@@ -15084,7 +15084,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/anti-tank-ditch-segment.glb",
       "source": "15-military-props/sources/anti-tank-ditch-segment.bbmodel",
       "preview": "previews/15-military-props/anti-tank-ditch-segment.png",
@@ -15096,7 +15096,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/tank-trap-block.glb",
       "source": "15-military-props/sources/tank-trap-block.bbmodel",
       "preview": "previews/15-military-props/tank-trap-block.png",
@@ -15108,7 +15108,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/tank-barrier-i-beam.glb",
       "source": "15-military-props/sources/tank-barrier-i-beam.bbmodel",
       "preview": "previews/15-military-props/tank-barrier-i-beam.png",

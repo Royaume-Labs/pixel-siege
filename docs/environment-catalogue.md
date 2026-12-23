@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 37   | 125   | 29.6%    |
+| 15. MILITARY PROPS                              | 41   | 125   | 32.8%    |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1557,10 +1557,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Fortifications, shelters and supplies (extension)
 
 - [x] Watchtower small — `15-military-props/watchtower-small.glb` — wooden or steel tower
-- [ ] Bunker door frame — `15-military-props/bunker-door-frame.glb` — reinforced entrance
-- [ ] Anti-tank ditch segment — `15-military-props/anti-tank-ditch-segment.glb` — tank trap trench
-- [ ] Tank trap block — `15-military-props/tank-trap-block.glb` — concrete tetrahedron
-- [ ] Tank barrier I-beam — `15-military-props/tank-barrier-i-beam.glb` — steel obstacle
+- [x] Bunker door frame — `15-military-props/bunker-door-frame.glb` — reinforced entrance
+- [x] Anti-tank ditch segment — `15-military-props/anti-tank-ditch-segment.glb` — tank trap trench
+- [x] Tank trap block — `15-military-props/tank-trap-block.glb` — concrete tetrahedron
+- [x] Tank barrier I-beam — `15-military-props/tank-barrier-i-beam.glb` — steel obstacle
 - [ ] Bollard barrier heavy — `15-military-props/bollard-barrier-heavy.glb` — vehicle stopping post
 - [ ] Wire fence military — `15-military-props/wire-fence-military.glb` — high security fence
 - [ ] Gate checkpoint barrier — `15-military-props/gate-checkpoint-barrier.glb` — spiked chicane
