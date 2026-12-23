@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2398,
+  "completed": 2402,
   "categories": [
     {
       "code": "01",
@@ -204,7 +204,7 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 48,
+      "done": 52,
       "total": 110
     },
     {
@@ -29040,7 +29040,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Baseball",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-baseball-dugout.glb",
       "source": "31-parks-playgrounds-sports/sources/park-baseball-dugout.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-baseball-dugout.png",
@@ -29052,7 +29052,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Baseball",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-baseball-bleacher.glb",
       "source": "31-parks-playgrounds-sports/sources/park-baseball-bleacher.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-baseball-bleacher.png",
@@ -29064,7 +29064,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Baseball",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-scoreboard.glb",
       "source": "31-parks-playgrounds-sports/sources/park-scoreboard.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-scoreboard.png",
@@ -29076,7 +29076,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Athletics",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-athletics-track-tile.glb",
       "source": "31-parks-playgrounds-sports/sources/park-athletics-track-tile.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-athletics-track-tile.png",
