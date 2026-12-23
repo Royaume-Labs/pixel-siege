@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2374,
+  "completed": 2378,
   "categories": [
     {
       "code": "01",
@@ -204,7 +204,7 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 24,
+      "done": 28,
       "total": 110
     },
     {
@@ -28752,7 +28752,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Park features",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-flower-bed.glb",
       "source": "31-parks-playgrounds-sports/sources/park-flower-bed.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-flower-bed.png",
@@ -28764,7 +28764,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Park features",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-hedge-maze-segment.glb",
       "source": "31-parks-playgrounds-sports/sources/park-hedge-maze-segment.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-hedge-maze-segment.png",
@@ -28776,7 +28776,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Park features",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-topiary.glb",
       "source": "31-parks-playgrounds-sports/sources/park-topiary.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-topiary.png",
@@ -28788,7 +28788,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Park features",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-statue-fountain.glb",
       "source": "31-parks-playgrounds-sports/sources/park-statue-fountain.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-statue-fountain.png",

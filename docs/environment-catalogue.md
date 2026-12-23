@@ -65,7 +65,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
-| 31. PARKS, PLAYGROUNDS & SPORTS                 | 24   | 110   | 21.8%    |
+| 31. PARKS, PLAYGROUNDS & SPORTS                 | 28   | 110   | 25.5%    |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
@@ -3226,10 +3226,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Park bridge small — `31-parks-playgrounds-sports/park-bridge-small.glb` — garden bridge
 - [x] Park lantern — `31-parks-playgrounds-sports/park-lantern.glb` — path lantern
-- [ ] Park flower bed — `31-parks-playgrounds-sports/park-flower-bed.glb` — planted bed
-- [ ] Park hedge maze segment — `31-parks-playgrounds-sports/park-hedge-maze-segment.glb` — maze wall
-- [ ] Park topiary — `31-parks-playgrounds-sports/park-topiary.glb` — shaped bush
-- [ ] Park statue fountain — `31-parks-playgrounds-sports/park-statue-fountain.glb` — big fountain
+- [x] Park flower bed — `31-parks-playgrounds-sports/park-flower-bed.glb` — planted bed
+- [x] Park hedge maze segment — `31-parks-playgrounds-sports/park-hedge-maze-segment.glb` — maze wall
+- [x] Park topiary — `31-parks-playgrounds-sports/park-topiary.glb` — shaped bush
+- [x] Park statue fountain — `31-parks-playgrounds-sports/park-statue-fountain.glb` — big fountain
 - [ ] Park pergola vine — `31-parks-playgrounds-sports/park-pergola-vine.glb` — covered walk
 - [ ] Park band stage — `31-parks-playgrounds-sports/park-band-stage.glb` — stage
 
