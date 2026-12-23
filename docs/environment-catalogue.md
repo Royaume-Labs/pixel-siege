@@ -58,7 +58,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
-| 24. AUTOMOTIVE GARAGE & SERVICE                 | 50   | 84    | 59.5%    |
+| 24. AUTOMOTIVE GARAGE & SERVICE                 | 54   | 84    | 64.3%    |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
@@ -2188,10 +2188,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Used car lot flags — `24-automotive-garage-service/used-car-lot-flags.glb` — bunting string
 - [x] Used car lot office — `24-automotive-garage-service/used-car-lot-office.glb` — sales cabin
-- [ ] Used car lot sign — `24-automotive-garage-service/used-car-lot-sign.glb` — sale signboard
-- [ ] Car dealership showroom — `24-automotive-garage-service/car-dealership-showroom.glb` — glass showroom
-- [ ] Showroom turntable — `24-automotive-garage-service/showroom-turntable.glb` — rotating display
-- [ ] Showroom car stand — `24-automotive-garage-service/showroom-car-stand.glb` — display plinth
+- [x] Used car lot sign — `24-automotive-garage-service/used-car-lot-sign.glb` — sale signboard
+- [x] Car dealership showroom — `24-automotive-garage-service/car-dealership-showroom.glb` — glass showroom
+- [x] Showroom turntable — `24-automotive-garage-service/showroom-turntable.glb` — rotating display
+- [x] Showroom car stand — `24-automotive-garage-service/showroom-car-stand.glb` — display plinth
 
 ### Two-wheelers and tires
 

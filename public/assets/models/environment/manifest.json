@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1726,
+  "completed": 1730,
   "categories": [
     {
       "code": "01",
@@ -155,7 +155,7 @@
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 50,
+      "done": 54,
       "total": 84
     },
     {
@@ -20928,7 +20928,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Car sales and showroom",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/used-car-lot-sign.glb",
       "source": "24-automotive-garage-service/sources/used-car-lot-sign.bbmodel",
       "preview": "previews/24-automotive-garage-service/used-car-lot-sign.png",
@@ -20940,7 +20940,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Car sales and showroom",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/car-dealership-showroom.glb",
       "source": "24-automotive-garage-service/sources/car-dealership-showroom.bbmodel",
       "preview": "previews/24-automotive-garage-service/car-dealership-showroom.png",
@@ -20952,7 +20952,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Car sales and showroom",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/showroom-turntable.glb",
       "source": "24-automotive-garage-service/sources/showroom-turntable.bbmodel",
       "preview": "previews/24-automotive-garage-service/showroom-turntable.png",
@@ -20964,7 +20964,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Car sales and showroom",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/showroom-car-stand.glb",
       "source": "24-automotive-garage-service/sources/showroom-car-stand.bbmodel",
       "preview": "previews/24-automotive-garage-service/showroom-car-stand.png",
