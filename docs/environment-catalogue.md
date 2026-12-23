@@ -64,7 +64,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
-| 30. FARM & AGRICULTURE                          | 77   | 81    | 95.1%    |
+| 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
@@ -3172,13 +3172,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Farm tools
 
 - [x] Farm tool shed — `30-farm-agriculture/farm-tool-shed.glb` — small shed
-- [ ] Farm tool rack — `30-farm-agriculture/farm-tool-rack.glb` — wall rack
+- [x] Farm tool rack — `30-farm-agriculture/farm-tool-rack.glb` — wall rack
 
 ### Farmyard leisure
 
-- [ ] Farm rope swing — `30-farm-agriculture/farm-rope-swing.glb` — tree swing
-- [ ] Farm tyre swing — `30-farm-agriculture/farm-tyre-swing.glb` — swing
-- [ ] Farm sled — `30-farm-agriculture/farm-sled.glb` — wooden sled
+- [x] Farm rope swing — `30-farm-agriculture/farm-rope-swing.glb` — tree swing
+- [x] Farm tyre swing — `30-farm-agriculture/farm-tyre-swing.glb` — swing
+- [x] Farm sled — `30-farm-agriculture/farm-sled.glb` — wooden sled
 
 ## 31. PARKS, PLAYGROUNDS & SPORTS
 
