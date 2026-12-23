@@ -63,8 +63,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
-| 29. CONSTRUCTION SITE                           | 53   | 56    | 94.6%    |
-| 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
+| 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
+| 30. FARM & AGRICULTURE                          | 1    | 81    | 1.2%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
@@ -3021,18 +3021,18 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Pipe laying and waste
 
-- [ ] Construction pipe laying trench — `29-construction-site/construction-pipe-laying-trench.glb` — pipe trench
-- [ ] Construction dumpster — `29-construction-site/construction-dumpster.glb` — waste bin
+- [x] Construction pipe laying trench — `29-construction-site/construction-pipe-laying-trench.glb` — pipe trench
+- [x] Construction dumpster — `29-construction-site/construction-dumpster.glb` — waste bin
 
 ### Chimney work
 
-- [ ] Construction chimney scaffold — `29-construction-site/construction-chimney-scaffold.glb` — tower scaffolding
+- [x] Construction chimney scaffold — `29-construction-site/construction-chimney-scaffold.glb` — tower scaffolding
 
 ## 30. FARM & AGRICULTURE
 
 ### Farmhouse and barns
 
-- [ ] Farmhouse large — `30-farm-agriculture/farmhouse-large.glb` — big farm house
+- [x] Farmhouse large — `30-farm-agriculture/farmhouse-large.glb` — big farm house
 - [ ] Farm barn red — `30-farm-agriculture/farm-barn-red.glb` — classic barn
 - [ ] Farm barn hayloft — `30-farm-agriculture/farm-barn-hayloft.glb` — upper level
 

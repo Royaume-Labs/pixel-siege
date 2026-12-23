@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2266,
+  "completed": 2270,
   "categories": [
     {
       "code": "01",
@@ -190,14 +190,14 @@
       "code": "29",
       "name": "CONSTRUCTION SITE",
       "directory": "29-construction-site",
-      "done": 53,
+      "done": 56,
       "total": 56
     },
     {
       "code": "30",
       "name": "FARM & AGRICULTURE",
       "directory": "30-farm-agriculture",
-      "done": 0,
+      "done": 1,
       "total": 81
     },
     {
@@ -27456,7 +27456,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Pipe laying and waste",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-pipe-laying-trench.glb",
       "source": "29-construction-site/sources/construction-pipe-laying-trench.bbmodel",
       "preview": "previews/29-construction-site/construction-pipe-laying-trench.png",
@@ -27468,7 +27468,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Pipe laying and waste",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-dumpster.glb",
       "source": "29-construction-site/sources/construction-dumpster.bbmodel",
       "preview": "previews/29-construction-site/construction-dumpster.png",
@@ -27480,7 +27480,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Chimney work",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-chimney-scaffold.glb",
       "source": "29-construction-site/sources/construction-chimney-scaffold.bbmodel",
       "preview": "previews/29-construction-site/construction-chimney-scaffold.png",
@@ -27492,7 +27492,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Farmhouse and barns",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farmhouse-large.glb",
       "source": "30-farm-agriculture/sources/farmhouse-large.bbmodel",
       "preview": "previews/30-farm-agriculture/farmhouse-large.png",
