@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2158,
+  "completed": 2162,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 70,
+      "done": 74,
       "total": 125
     },
     {
@@ -26160,7 +26160,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Train station hall",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/train-station-departure-board.glb",
       "source": "28-transport-hubs/sources/train-station-departure-board.bbmodel",
       "preview": "previews/28-transport-hubs/train-station-departure-board.png",
@@ -26172,7 +26172,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Train station hall",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/train-station-clock.glb",
       "source": "28-transport-hubs/sources/train-station-clock.bbmodel",
       "preview": "previews/28-transport-hubs/train-station-clock.png",
@@ -26184,7 +26184,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Train station hall",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/train-station-bench.glb",
       "source": "28-transport-hubs/sources/train-station-bench.bbmodel",
       "preview": "previews/28-transport-hubs/train-station-bench.png",
@@ -26196,7 +26196,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Train station hall",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/train-station-kiosk.glb",
       "source": "28-transport-hubs/sources/train-station-kiosk.bbmodel",
       "preview": "previews/28-transport-hubs/train-station-kiosk.png",
