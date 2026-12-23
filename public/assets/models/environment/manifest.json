@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2838,
+  "completed": 2842,
   "categories": [
     {
       "code": "01",
@@ -239,7 +239,7 @@
       "code": "36",
       "name": "VEHICLE WRECKS & ABANDONED ZONES",
       "directory": "36-vehicle-wrecks-abandoned",
-      "done": 30,
+      "done": 34,
       "total": 37
     },
     {
@@ -34320,7 +34320,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Scattered vehicle parts",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/vehicle-glass-shard-scatter.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/vehicle-glass-shard-scatter.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/vehicle-glass-shard-scatter.png",
@@ -34332,7 +34332,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Scattered vehicle parts",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/spilled-truck-cargo.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/spilled-truck-cargo.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/spilled-truck-cargo.png",
@@ -34344,7 +34344,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Scattered vehicle parts",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/vehicle-fuel-fire-patch.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/vehicle-fuel-fire-patch.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/vehicle-fuel-fire-patch.png",
@@ -34356,7 +34356,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Scattered vehicle parts",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/vehicle-scorch-mark-decal.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/vehicle-scorch-mark-decal.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/vehicle-scorch-mark-decal.png",

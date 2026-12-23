@@ -70,7 +70,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 92   | 92    | 100.0%   |
-| 36. VEHICLE WRECKS & ABANDONED ZONES            | 30   | 37    | 81.1%    |
+| 36. VEHICLE WRECKS & ABANDONED ZONES            | 34   | 37    | 91.9%    |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
 
@@ -3931,10 +3931,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Broken axle with wheel — `36-vehicle-wrecks-abandoned/broken-axle-with-wheel.glb` — snapped axle for blast sites
 - [x] Detached truck wheel pair — `36-vehicle-wrecks-abandoned/detached-truck-wheel-pair.glb` — twin truck wheels torn from an axle
 - [x] Vehicle metal fragment scatter — `36-vehicle-wrecks-abandoned/vehicle-metal-fragment-scatter.glb` — small twisted metal pieces spread around an explosion
-- [ ] Vehicle glass shard scatter — `36-vehicle-wrecks-abandoned/vehicle-glass-shard-scatter.glb` — broken auto glass covering the ground
-- [ ] Spilled truck cargo — `36-vehicle-wrecks-abandoned/spilled-truck-cargo.glb` — crates and boxes fallen from a wrecked truck
-- [ ] Vehicle fuel fire patch — `36-vehicle-wrecks-abandoned/vehicle-fuel-fire-patch.glb` — burning puddle of leaked fuel
-- [ ] Vehicle scorch mark decal — `36-vehicle-wrecks-abandoned/vehicle-scorch-mark-decal.glb` — blackened ground under a burnt vehicle
+- [x] Vehicle glass shard scatter — `36-vehicle-wrecks-abandoned/vehicle-glass-shard-scatter.glb` — broken auto glass covering the ground
+- [x] Spilled truck cargo — `36-vehicle-wrecks-abandoned/spilled-truck-cargo.glb` — crates and boxes fallen from a wrecked truck
+- [x] Vehicle fuel fire patch — `36-vehicle-wrecks-abandoned/vehicle-fuel-fire-patch.glb` — burning puddle of leaked fuel
+- [x] Vehicle scorch mark decal — `36-vehicle-wrecks-abandoned/vehicle-scorch-mark-decal.glb` — blackened ground under a burnt vehicle
 
 ### Zone set pieces
 
