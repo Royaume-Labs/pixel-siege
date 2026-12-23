@@ -61,7 +61,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
-| 27. EDUCATION, CIVIC & RELIGIOUS                | 59   | 105   | 56.2%    |
+| 27. EDUCATION, CIVIC & RELIGIOUS                | 63   | 105   | 60.0%    |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
@@ -2652,10 +2652,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Church pulpit — `27-education-civic-religious/church-pulpit.glb` — lecture stand
 - [x] Church organ — `27-education-civic-religious/church-organ.glb` — pipe organ
 - [x] Church bell tower — `27-education-civic-religious/church-bell-tower.glb` — tower
-- [ ] Church bell — `27-education-civic-religious/church-bell.glb` — large bell
-- [ ] Church stained window — `27-education-civic-religious/church-stained-window.glb` — coloured window
-- [ ] Church confessional — `27-education-civic-religious/church-confessional.glb` — booth
-- [ ] Church font — `27-education-civic-religious/church-font.glb` — baptismal basin
+- [x] Church bell — `27-education-civic-religious/church-bell.glb` — large bell
+- [x] Church stained window — `27-education-civic-religious/church-stained-window.glb` — coloured window
+- [x] Church confessional — `27-education-civic-religious/church-confessional.glb` — booth
+- [x] Church font — `27-education-civic-religious/church-font.glb` — baptismal basin
 - [ ] Church candle stand — `27-education-civic-religious/church-candle-stand.glb` — votive rack
 - [ ] Church cross — `27-education-civic-religious/church-cross.glb` — standing cross
 

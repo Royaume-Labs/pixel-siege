@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2042,
+  "completed": 2046,
   "categories": [
     {
       "code": "01",
@@ -176,7 +176,7 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 59,
+      "done": 63,
       "total": 105
     },
     {
@@ -24768,7 +24768,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Church",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/church-bell.glb",
       "source": "27-education-civic-religious/sources/church-bell.bbmodel",
       "preview": "previews/27-education-civic-religious/church-bell.png",
@@ -24780,7 +24780,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Church",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/church-stained-window.glb",
       "source": "27-education-civic-religious/sources/church-stained-window.bbmodel",
       "preview": "previews/27-education-civic-religious/church-stained-window.png",
@@ -24792,7 +24792,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Church",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/church-confessional.glb",
       "source": "27-education-civic-religious/sources/church-confessional.bbmodel",
       "preview": "previews/27-education-civic-religious/church-confessional.png",
@@ -24804,7 +24804,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Church",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/church-font.glb",
       "source": "27-education-civic-religious/sources/church-font.bbmodel",
       "preview": "previews/27-education-civic-religious/church-font.png",
