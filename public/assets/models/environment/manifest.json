@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2426,
+  "completed": 2430,
   "categories": [
     {
       "code": "01",
@@ -204,7 +204,7 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 76,
+      "done": 80,
       "total": 110
     },
     {
@@ -29376,7 +29376,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Stadium",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/stadium-roof.glb",
       "source": "31-parks-playgrounds-sports/sources/stadium-roof.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/stadium-roof.png",
@@ -29388,7 +29388,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Stadium",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/stadium-floodlight-tower.glb",
       "source": "31-parks-playgrounds-sports/sources/stadium-floodlight-tower.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/stadium-floodlight-tower.png",
@@ -29400,7 +29400,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Stadium",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/stadium-tunnel.glb",
       "source": "31-parks-playgrounds-sports/sources/stadium-tunnel.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/stadium-tunnel.png",
@@ -29412,7 +29412,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Stadium",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/stadium-gate.glb",
       "source": "31-parks-playgrounds-sports/sources/stadium-gate.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/stadium-gate.png",
