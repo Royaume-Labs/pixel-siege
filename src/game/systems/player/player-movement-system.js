@@ -1,0 +1,221 @@
+import { INPUT_ACTIONS } from '../input/input-bindings.js'
+import {
+  PLAYER_EVENTS,
+  PLAYER_LOOK,
+} from '../../entities/player/player-state.js'
+
+function clamp(value, min, max) {
+  return value < min ? min : value > max ? max : value
+}
+
+function lerp(from, to, t) {
+  return from + (to - from) * t
+}
+
+/**
+ * Player movement: mouse look, view toggle, jump/dash triggers and
+ * horizontal displacement.
+ *
+ * One frame, in legacy order: apply the accumulated mouse look, handle the
+ * view toggle, process the dash and jump edges (before timers, like the legacy
+ * keydown handlers that ran before `updatePlayer`), tick the player timers,
+ * integrate horizontal velocity, resolve horizontal collisions through
+ * `PlayerPhysicsSystem` and finally let it apply gravity and landings.
+ *
+ * The system never duplicates collision formulas: it always goes through
+ * `World.collideCircle` via the physics system.
+ */
+export class PlayerMovementSystem {
+  /**
+   * @param {object} options
+   * @param {import('../../entities/player/player.js').Player} options.player
+   * @param {import('../input/input-system.js').InputSystem} options.input
+   * @param {import('./player-physics-system.js').PlayerPhysicsSystem} options.physics
+   * @param {{ emit: (eventName: string, payload: unknown) => void }} options.events
+   */
+  constructor({ player, input, physics, events } = {}) {
+    if (!player) {
+      throw new TypeError('PlayerMovementSystem requires a player')
+    }
+    if (!input) {
+      throw new TypeError('PlayerMovementSystem requires an input system')
+    }
+    if (!physics) {
+      throw new TypeError('PlayerMovementSystem requires a physics system')
+    }
+    if (!events || typeof events.emit !== 'function') {
+      throw new TypeError('PlayerMovementSystem requires an event bus')
+    }
+
+    this.player = player
+    this.input = input
+    this.physics = physics
+    this.events = events
+    this.look = { x: 0, y: 0 }
+    this.disposed = false
+  }
+
+  /**
+   * Advance the player by one frame.
+   *
+   * @param {number} dt Clamped frame delta in seconds.
+   */
+  update(dt) {
+    const player = this.player
+    if (this.disposed || !player || !player.alive) return
+
+    this.#applyLook(player)
+    this.#handleViewToggle(player)
+    this.#handleDash(player)
+    this.#handleJump(player)
+    this.#tickTimers(player, dt)
+    this.#moveHorizontal(player, dt)
+
+    const support = this.physics.resolveHorizontal(player)
+    this.physics.updateVertical(player, dt, support)
+  }
+
+  /**
+   * Movement axes from held keys, legacy order:
+   * `mx = right - left`, `mz = forward - backward`.
+   *
+   * @returns {{ mx: number, mz: number }}
+   */
+  readAxes() {
+    const mx =
+      (this.input.isDown(INPUT_ACTIONS.RIGHT) ? 1 : 0) -
+      (this.input.isDown(INPUT_ACTIONS.LEFT) ? 1 : 0)
+    const mz =
+      (this.input.isDown(INPUT_ACTIONS.FORWARD) ? 1 : 0) -
+      (this.input.isDown(INPUT_ACTIONS.BACKWARD) ? 1 : 0)
+    return { mx, mz }
+  }
+
+  dispose() {
+    if (this.disposed) return
+    this.player = null
+    this.input = null
+    this.physics = null
+    this.events = null
+    this.disposed = true
+  }
+
+  #applyLook(player) {
+    const look = this.input.consumeLook(this.look)
+    if (look.x === 0 && look.y === 0) return
+    player.yaw -= look.x * PLAYER_LOOK.sensitivity
+    player.pitch = clamp(
+      player.pitch - look.y * PLAYER_LOOK.sensitivity,
+      -PLAYER_LOOK.pitchLimit,
+      PLAYER_LOOK.pitchLimit,
+    )
+  }
+
+  #handleViewToggle(player) {
+    if (this.input.wasPressed(INPUT_ACTIONS.TOGGLE_VIEW)) {
+      player.toggleView()
+    }
+  }
+
+  #handleDash(player) {
+    if (!this.input.wasPressed(INPUT_ACTIONS.DASH)) return
+    const movement = player.movement
+    if (!player.alive || !movement.canDash) return
+
+    const { mx, mz } = this.readAxes()
+    const sy = Math.sin(player.yaw)
+    const cy = Math.cos(player.yaw)
+    let dx
+    let dz
+    if (mx !== 0 || mz !== 0) {
+      const length = Math.hypot(mx, mz)
+      dx = (mx * cy - mz * sy) / length
+      dz = (-mx * sy - mz * cy) / length
+    } else {
+      dx = -sy
+      dz = -cy
+    }
+
+    movement.startDash(dx, dz)
+    player.invuln = Math.max(player.invuln, movement.config.dashInvulnerability)
+    this.events.emit(PLAYER_EVENTS.DASHED, {
+      player,
+      direction: { x: dx, z: dz },
+    })
+  }
+
+  #handleJump(player) {
+    if (!this.input.wasPressed(INPUT_ACTIONS.JUMP)) return
+    this.physics.jump(player)
+  }
+
+  #tickTimers(player, dt) {
+    player.invuln = Math.max(0, player.invuln - dt)
+    player.hurtT = Math.max(0, player.hurtT - dt)
+    player.recoil = lerp(
+      player.recoil,
+      0,
+      Math.min(1, dt * player.movement.config.recoilDecay),
+    )
+    player.landingTimer = Math.max(0, player.landingTimer - dt)
+    player.movement.tick(dt)
+  }
+
+  #moveHorizontal(player, dt) {
+    const movement = player.movement
+    const config = movement.config
+    const { mx, mz } = this.readAxes()
+    const moving = mx !== 0 || mz !== 0
+
+    const sy = Math.sin(player.yaw)
+    const cy = Math.cos(player.yaw)
+    let wx = 0
+    let wz = 0
+    if (moving) {
+      const length = Math.hypot(mx, mz)
+      const nmx = mx / length
+      const nmz = mz / length
+      wx = nmx * cy - nmz * sy
+      wz = -nmx * sy - nmz * cy
+    }
+
+    // Legacy quirk: while dashing the speed multiplier is bypassed
+    // (`6.4 * (P.dashT > 0 ? 1 : moveMul())`).
+    const baseSpeed =
+      config.baseSpeed * (movement.dashT > 0 ? 1 : movement.speedMultiplier)
+    let vx = wx * baseSpeed
+    let vz = wz * baseSpeed
+    if (!movement.onGround) {
+      vx *= config.airMoveFactor
+      vz *= config.airMoveFactor
+    }
+    if (movement.dashT > 0) {
+      vx += movement.dashDir.x * config.dashSpeed
+      vz += movement.dashDir.z * config.dashSpeed
+    }
+    if (movement.forwardBoost > 0.01) {
+      vx += movement.forwardBoostDir.x * movement.forwardBoost
+      vz += movement.forwardBoostDir.z * movement.forwardBoost
+      movement.forwardBoost = Math.max(
+        0,
+        movement.forwardBoost - dt * config.superJumpForwardDecay,
+      )
+    }
+
+    player.position.x += vx * dt
+    player.position.z += vz * dt
+
+    movement.moving = moving
+    if (moving && movement.onGround) {
+      movement.walkPhase += dt * baseSpeed * config.walkPhaseRate
+    } else {
+      movement.walkPhase = lerp(
+        movement.walkPhase,
+        0,
+        dt * config.walkPhaseDecay,
+      )
+    }
+    movement.bobT +=
+      dt * (moving ? baseSpeed * config.walkPhaseRate : config.idleBobRate)
+  }
+}

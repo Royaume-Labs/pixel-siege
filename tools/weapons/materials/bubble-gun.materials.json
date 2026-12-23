@@ -1,0 +1,225 @@
+{
+  "weapon": "bubble-gun",
+  "default": "painted-metal",
+  "rules": [
+    {
+      "material": "accent",
+      "cubes": [
+        "barrel_shroud",
+        "bolt_valve_ring_1",
+        "bolt_valve_ring_2",
+        "charging_handle_ring_1",
+        "charging_handle_ring_2",
+        "grip_cap",
+        "handguard_brand_plate",
+        "handguard_front_lip",
+        "mag_base_lip",
+        "mag_cap",
+        "receiver_front_collar",
+        "receiver_label_stripe_left",
+        "receiver_label_stripe_right",
+        "receiver_motor_band",
+        "receiver_rear_cap",
+        "sight_front_ear_left",
+        "sight_front_ear_right",
+        "sight_rear_bridge",
+        "stock_brace_web",
+        "stock_tail_band",
+        "trigger_safety",
+        "wand_hoop_bottom",
+        "wand_hoop_corner_bl",
+        "wand_hoop_corner_br",
+        "wand_hoop_corner_tl",
+        "wand_hoop_corner_tr",
+        "wand_hoop_left",
+        "wand_hoop_right",
+        "wand_hoop_top"
+      ]
+    },
+    {
+      "material": "brass",
+      "cubes": [
+        "barrel_air_cylinder_band",
+        "barrel_collar_front",
+        "bolt_piston_head",
+        "mag_pickup_elbow",
+        "muzzle_neck_collar",
+        "receiver_feed_fitting",
+        "receiver_gauge_ring",
+        "sight_rear_knob"
+      ]
+    },
+    {
+      "material": "cream",
+      "cubes": [
+        "handguard_panel_left",
+        "handguard_panel_right",
+        "mag_label_band",
+        "receiver_gauge_face",
+        "receiver_label_left",
+        "receiver_label_right",
+        "receiver_top_plate",
+        "wand_film_sheen"
+      ]
+    },
+    {
+      "material": "emissive",
+      "cubes": [
+        "muzzle_glow_core",
+        "receiver_gauge_needle",
+        "receiver_power_led",
+        "sight_front_dot",
+        "sight_rear_dot_left",
+        "sight_rear_dot_right"
+      ]
+    },
+    {
+      "material": "film",
+      "cubes": [
+        "mag_label_stripe",
+        "receiver_label_bubble_left",
+        "receiver_label_bubble_right",
+        "sight_front_bubble",
+        "wand_film_center",
+        "wand_film_left",
+        "wand_film_lower",
+        "wand_film_right",
+        "wand_film_upper"
+      ]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "barrel_air_cylinder_cap",
+        "barrel_nozzle_neck",
+        "barrel_top_rail",
+        "barrel_tube",
+        "bolt_piston_rod",
+        "charging_handle_knob_stem",
+        "charging_handle_rail",
+        "grip_cap_screw",
+        "guard_bar_bottom",
+        "guard_bar_front",
+        "guard_bar_rear",
+        "mag_cap_ring",
+        "muzzle_bracket_bottom",
+        "muzzle_bracket_left",
+        "muzzle_bracket_right",
+        "muzzle_bracket_top",
+        "muzzle_seal_ring",
+        "receiver_cap_latch",
+        "receiver_motor_vent_1",
+        "receiver_motor_vent_2",
+        "receiver_motor_vent_3",
+        "receiver_rivet_1",
+        "receiver_rivet_2",
+        "receiver_rivet_3",
+        "receiver_rivet_4",
+        "receiver_sling_loop_front",
+        "receiver_sling_loop_rear",
+        "receiver_vent_left",
+        "receiver_vent_right",
+        "sight_front_post",
+        "sight_rear_left",
+        "sight_rear_right",
+        "stock_rivet_left",
+        "stock_rivet_right",
+        "stock_sling_loop",
+        "trigger_blade"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": [
+        "barrel_shroud_band_front",
+        "barrel_shroud_band_rear",
+        "receiver_body",
+        "stock_butt_plate"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "barrel_air_cylinder",
+        "barrel_rib_1",
+        "barrel_rib_2",
+        "barrel_rib_3",
+        "bolt_guide_shoe",
+        "charging_handle_knob",
+        "grip_body",
+        "grip_trigger_reach",
+        "handguard_body",
+        "mag_base",
+        "mag_rib_left",
+        "mag_rib_right",
+        "receiver_motor_housing",
+        "sight_front_base",
+        "sight_rear_base",
+        "stock_arm_bottom",
+        "stock_arm_top"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "grip_backstrap",
+        "grip_front_strap",
+        "grip_panel_left",
+        "grip_panel_right",
+        "handguard_rib_1",
+        "handguard_rib_2",
+        "handguard_rib_3",
+        "handguard_rib_4",
+        "stock_butt_pad",
+        "stock_cheek_rest"
+      ]
+    },
+    {
+      "material": "soap-blue",
+      "cubes": ["mag_bottle_body", "mag_bottle_neck"]
+    }
+  ],
+  "materials": {
+    "accent": {
+      "metallic": 0.2,
+      "roughness": 0.45
+    },
+    "brass": {
+      "metallic": 0.85,
+      "roughness": 0.38
+    },
+    "cream": {
+      "metallic": 0,
+      "roughness": 0.7
+    },
+    "emissive": {
+      "metallic": 0,
+      "roughness": 0.35,
+      "emissive": [0.35, 0.92, 1]
+    },
+    "film": {
+      "metallic": 0.1,
+      "roughness": 0.22
+    },
+    "metal": {
+      "metallic": 0.88,
+      "roughness": 0.32
+    },
+    "painted-metal": {
+      "metallic": 0.3,
+      "roughness": 0.48
+    },
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.85
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.94
+    },
+    "soap-blue": {
+      "metallic": 0.05,
+      "roughness": 0.2
+    }
+  }
+}

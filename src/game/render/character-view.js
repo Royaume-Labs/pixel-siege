@@ -30,7 +30,7 @@ const STRAFE_THRESHOLD = 0.1
  * Gait direction of a moving player, from its velocity in its own frame:
  * `forward`, `backward`, `left` or `right`. Forward wins on diagonals.
  */
-function gaitDirection({ velocity, yaw }) {
+function gaitDirection({ yaw }, velocity) {
   const sin = Math.sin(yaw)
   const cos = Math.cos(yaw)
   const forward = -velocity.x * sin - velocity.z * cos
@@ -64,21 +64,26 @@ const PRONE_GAITS = Object.freeze({
 /**
  * Clip the third-person representation plays for a player state.
  *
- * @param {import('../entities/player.js').Player} player
+ * @param {import('../entities/player/player.js').Player} player
+ * @param {{ x: number, z: number }} [velocity] Ground velocity in m/s.
  * @returns {{ name: string, loop: boolean }}
  */
-export function selectCharacterClip(player) {
+export function selectCharacterClip(player, velocity = { x: 0, z: 0 }) {
   const { posture, moving, grounded } = player
   const loop = (name) => ({ name, loop: true })
   const once = (name) => ({ name, loop: false })
   switch (posture) {
     case PLAYER_POSTURES.CROUCHED:
       return loop(
-        moving ? CROUCHED_GAITS[gaitDirection(player)] : 'anim-idle-crouched',
+        moving
+          ? CROUCHED_GAITS[gaitDirection(player, velocity)]
+          : 'anim-idle-crouched',
       )
     case PLAYER_POSTURES.PRONE:
       return loop(
-        moving ? PRONE_GAITS[gaitDirection(player)] : 'anim-idle-prone',
+        moving
+          ? PRONE_GAITS[gaitDirection(player, velocity)]
+          : 'anim-idle-prone',
       )
     case PLAYER_POSTURES.SLIDING:
       return loop('anim-slide-glide')
@@ -86,12 +91,14 @@ export function selectCharacterClip(player) {
       return once('anim-roll-forward')
     default:
       if (!grounded) {
-        return player.velocity.y > 0
+        return player.vy > 0
           ? loop('anim-jump-airborne')
           : once('anim-jump-descent')
       }
       return loop(
-        moving ? STANDING_GAITS[gaitDirection(player)] : 'anim-idle-breathing',
+        moving
+          ? STANDING_GAITS[gaitDirection(player, velocity)]
+          : 'anim-idle-breathing',
       )
   }
 }
@@ -170,9 +177,11 @@ function applyFirstPersonArms(rig) {
   rig.setBoneRotation('arm_lower_right', FPS_ARM_LOWER_PITCH)
 }
 
-function applyFirstPersonPose(rig, player, rollAngle) {
+function applyFirstPersonPose(rig, player, rollAngle, armsVisible) {
   rig.resetPose()
   rig.setRegionVisible(CHARACTER_REGIONS.HEAD, false)
+  rig.setRegionVisible(CHARACTER_REGIONS.ARMS, armsVisible)
+  rig.setRegionVisible(CHARACTER_REGIONS.HANDS, armsVisible)
 
   switch (player.posture) {
     case PLAYER_POSTURES.CROUCHED:
@@ -259,6 +268,8 @@ export class PlayerCharacterView {
     this.loading = null
     this.disposed = false
     this.rollAngle = 0
+    this.armsVisible = true
+    this.lastPosition = null
   }
 
   /**
@@ -306,7 +317,7 @@ export class PlayerCharacterView {
    * Synchronise both representations with the player state.
    *
    * @param {number} dt Frame delta in seconds.
-   * @param {import('../entities/player.js').Player} player
+   * @param {import('../entities/player/player.js').Player} player
    */
   update(dt, player) {
     this.#assertNotDisposed()
@@ -342,13 +353,41 @@ export class PlayerCharacterView {
       this.rollAngle = 0
     }
 
-    applyFirstPersonPose(fps, player, this.rollAngle)
+    applyFirstPersonPose(fps, player, this.rollAngle, this.armsVisible)
+    tps.setRegionVisible(CHARACTER_REGIONS.ARMS, this.armsVisible)
+    tps.setRegionVisible(CHARACTER_REGIONS.HANDS, this.armsVisible)
     // No `resetPose` here: the mixer owns every bone of this rig.
-    const { name, loop } = selectCharacterClip(player)
+    const { name, loop } = selectCharacterClip(
+      player,
+      this.#velocity(dt, player),
+    )
     tps.playClip(name, { loop, fade: CLIP_FADE })
 
     fps.update(dt)
     tps.update(dt)
+  }
+
+  // The player keeps no horizontal velocity: read it from its displacement.
+  #velocity(dt, { position }) {
+    const last = this.lastPosition
+    const velocity =
+      last && dt > 0
+        ? { x: (position.x - last.x) / dt, z: (position.z - last.z) / dt }
+        : { x: 0, z: 0 }
+    this.lastPosition = { x: position.x, z: position.z }
+    return velocity
+  }
+
+  /**
+   * Show or hide the character own arms and hands. The rigged weapon view
+   * ships its own arms and hands meshes driven by the weapon clips, so a
+   * loaded weapon hides this view's arms to avoid doubled limbs.
+   *
+   * @param {boolean} visible
+   */
+  setArmsVisible(visible) {
+    this.#assertNotDisposed()
+    this.armsVisible = Boolean(visible)
   }
 
   /**

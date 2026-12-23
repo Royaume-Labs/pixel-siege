@@ -1,0 +1,185 @@
+{
+  "weapon": "shrink-ray-cannon",
+  "default": "painted-metal",
+  "rules": [
+    {
+      "material": "accent",
+      "cubes": [
+        "bolt_plunger_rod",
+        "charging_handle_knob",
+        "handguard_rib_1",
+        "handguard_rib_2",
+        "handguard_rib_3",
+        "handguard_rib_4",
+        "muzzle_prong_left",
+        "muzzle_prong_right",
+        "muzzle_prong_top",
+        "receiver_side_panel_left",
+        "receiver_side_panel_right",
+        "trigger_shoe"
+      ]
+    },
+    {
+      "material": "brass",
+      "cubes": [
+        "barrel_collar_front",
+        "barrel_collar_rear",
+        "barrel_conduit_clamp_1",
+        "barrel_conduit_clamp_2",
+        "barrel_top_conduit",
+        "bolt_cap",
+        "casing_shell",
+        "charging_handle_rib",
+        "mag_cap",
+        "muzzle_focus_ring_front",
+        "muzzle_focus_ring_rear",
+        "receiver_gauge_body",
+        "receiver_label_emblem",
+        "sight_rear_knob",
+        "stock_serial_plate"
+      ]
+    },
+    {
+      "material": "copper",
+      "cubes": [
+        "barrel_coil_ring_1",
+        "barrel_coil_ring_2",
+        "barrel_coil_ring_3",
+        "barrel_coil_ring_4",
+        "mag_band",
+        "muzzle_emitter_coil_1",
+        "muzzle_emitter_coil_2"
+      ]
+    },
+    {
+      "material": "crystal",
+      "cubes": ["bolt_core", "muzzle_lens_core"]
+    },
+    {
+      "material": "emissive",
+      "cubes": [
+        "barrel_energy_cell",
+        "mag_window_back",
+        "mag_window_front",
+        "muzzle_lens",
+        "receiver_gauge_needle",
+        "sight_front_dot",
+        "sight_rear_dot_left",
+        "sight_rear_dot_right"
+      ]
+    },
+    {
+      "material": "label",
+      "cubes": ["receiver_gauge_face", "receiver_label_plate"]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "barrel_main",
+        "barrel_under_rail",
+        "bolt_body",
+        "casing_rim",
+        "charging_handle_arm",
+        "charging_handle_pin",
+        "grip_base_cap",
+        "handguard_front_cap",
+        "handguard_rear_cap",
+        "muzzle_housing",
+        "muzzle_lens_rim",
+        "receiver_front_collar",
+        "receiver_port_lip",
+        "receiver_rear_block",
+        "receiver_sling_loop_front",
+        "receiver_sling_loop_rear",
+        "receiver_top_plate",
+        "sight_front_base",
+        "sight_front_ear_left",
+        "sight_front_ear_right",
+        "sight_front_post",
+        "sight_rear_base",
+        "sight_rear_post_left",
+        "sight_rear_post_right",
+        "stock_bracket",
+        "stock_butt_plate",
+        "trigger_blade",
+        "trigger_guard_bar",
+        "trigger_guard_front",
+        "trigger_guard_rear"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": ["mag_body", "receiver_body", "stock_body", "stock_wrist"]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "grip_body",
+        "grip_upper",
+        "handguard_body",
+        "receiver_rail_block_1",
+        "receiver_rail_block_2",
+        "receiver_rail_block_3",
+        "receiver_vent_left",
+        "receiver_vent_right",
+        "stock_cheek_rest"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "grip_panel_left",
+        "grip_panel_right",
+        "grip_rib_1",
+        "grip_rib_2",
+        "handguard_panel_left",
+        "handguard_panel_right",
+        "mag_base",
+        "stock_butt_pad"
+      ]
+    }
+  ],
+  "materials": {
+    "accent": {
+      "metallic": 0.3,
+      "roughness": 0.4
+    },
+    "brass": {
+      "metallic": 0.8,
+      "roughness": 0.42
+    },
+    "copper": {
+      "metallic": 0.85,
+      "roughness": 0.38
+    },
+    "crystal": {
+      "metallic": 0.1,
+      "roughness": 0.2
+    },
+    "emissive": {
+      "metallic": 0.0,
+      "roughness": 0.35,
+      "emissive": [0.3, 0.95, 0.95]
+    },
+    "label": {
+      "metallic": 0.0,
+      "roughness": 0.68
+    },
+    "metal": {
+      "metallic": 0.86,
+      "roughness": 0.34
+    },
+    "painted-metal": {
+      "metallic": 0.35,
+      "roughness": 0.48
+    },
+    "polymer": {
+      "metallic": 0.0,
+      "roughness": 0.86
+    },
+    "rubber": {
+      "metallic": 0.0,
+      "roughness": 0.94
+    }
+  }
+}

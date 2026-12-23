@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { CHARACTER_BODIES } from './character-bodies.js'
 import { DEFAULT_HAIR_DYE, HAIR_DYES } from './hair-dyes.js'
-import { expectDeeplyFrozen } from './legacy-source.test-helper.js'
+import { expectDeeplyFrozen } from './frozen.test-helper.js'
 import { ASSET_PATHS, HAIR_DYE_TEXTURES } from '../render/asset-registry.js'
 
 describe('HAIR_DYES', () => {

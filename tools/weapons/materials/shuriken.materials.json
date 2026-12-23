@@ -1,0 +1,146 @@
+{
+  "weapon": "shuriken",
+  "default": "metal",
+  "rules": [
+    {
+      "material": "steel",
+      "cubes": [
+        "blade_point_right_1",
+        "blade_point_right_2",
+        "blade_point_right_3",
+        "blade_point_left_1",
+        "blade_point_left_2",
+        "blade_point_left_3",
+        "blade_point_top_1",
+        "blade_point_top_2",
+        "blade_point_top_3",
+        "blade_point_bottom_1",
+        "blade_point_bottom_2",
+        "blade_point_bottom_3"
+      ]
+    },
+    {
+      "material": "steel-edge",
+      "cubes": [
+        "blade_point_right_edge_top_1",
+        "blade_point_right_edge_bottom_1",
+        "blade_point_right_edge_top_2",
+        "blade_point_right_edge_bottom_2",
+        "blade_point_right_edge_top_3",
+        "blade_point_right_edge_bottom_3",
+        "blade_point_right_tip",
+        "blade_point_left_edge_top_1",
+        "blade_point_left_edge_bottom_1",
+        "blade_point_left_edge_top_2",
+        "blade_point_left_edge_bottom_2",
+        "blade_point_left_edge_top_3",
+        "blade_point_left_edge_bottom_3",
+        "blade_point_left_tip",
+        "blade_point_top_edge_left_1",
+        "blade_point_top_edge_right_1",
+        "blade_point_top_edge_left_2",
+        "blade_point_top_edge_right_2",
+        "blade_point_top_edge_left_3",
+        "blade_point_top_edge_right_3",
+        "blade_point_top_tip",
+        "blade_point_bottom_edge_left_1",
+        "blade_point_bottom_edge_right_1",
+        "blade_point_bottom_edge_left_2",
+        "blade_point_bottom_edge_right_2",
+        "blade_point_bottom_edge_left_3",
+        "blade_point_bottom_edge_right_3",
+        "blade_point_bottom_tip"
+      ]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "collar_top",
+        "collar_bottom",
+        "collar_left",
+        "collar_right",
+        "core_plate",
+        "latch_rib_top",
+        "latch_rib_bottom"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": [
+        "collar_lug_top_left",
+        "collar_lug_top_right",
+        "collar_lug_bottom_left",
+        "collar_lug_bottom_right",
+        "core_cap",
+        "latch_body"
+      ]
+    },
+    {
+      "material": "brass",
+      "cubes": [
+        "collar_rivet_top_left",
+        "collar_rivet_top_right",
+        "collar_rivet_bottom_left",
+        "collar_rivet_bottom_right",
+        "grip_stud_top_left",
+        "grip_stud_top_right",
+        "grip_stud_bottom_left",
+        "grip_stud_bottom_right",
+        "core_ring",
+        "latch_pin_left",
+        "latch_pin_right"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": ["grip_core"]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "grip_band_left_1",
+        "grip_band_right_1",
+        "grip_band_top_1",
+        "grip_band_bottom_1",
+        "grip_band_left_2",
+        "grip_band_right_2",
+        "grip_band_top_2",
+        "grip_band_bottom_2",
+        "grip_band_left_3",
+        "grip_band_right_3",
+        "grip_band_top_3",
+        "grip_band_bottom_3"
+      ]
+    }
+  ],
+  "materials": {
+    "steel": {
+      "metallic": 0.9,
+      "roughness": 0.3
+    },
+    "steel-edge": {
+      "metallic": 0.94,
+      "roughness": 0.2
+    },
+    "metal": {
+      "metallic": 0.86,
+      "roughness": 0.36
+    },
+    "painted-metal": {
+      "metallic": 0.42,
+      "roughness": 0.58
+    },
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.84
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.95
+    },
+    "brass": {
+      "metallic": 0.88,
+      "roughness": 0.36
+    }
+  }
+}

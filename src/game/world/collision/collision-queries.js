@@ -348,7 +348,12 @@ export function collidersOfKind(colliders, kind) {
  * @param {number} [margin] Distance kept from the border, in world units.
  * @returns {boolean}
  */
-export function isInsideWorldBounds(x, z, margin = 0) {
-  const limit = WORLD_HALF_EXTENT - margin
+export function isInsideWorldBounds(
+  x,
+  z,
+  margin = 0,
+  halfExtent = WORLD_HALF_EXTENT,
+) {
+  const limit = halfExtent - margin
   return !(Math.abs(x) > limit || Math.abs(z) > limit)
 }

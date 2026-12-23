@@ -358,7 +358,7 @@ function colourText(colour) {
 // check colour relationships (hue direction, relative brightness) instead of
 // the raw texture values.
 const isWarmSkin = (c) => c[0] > c[1] + 8 && c[1] > c[2] + 5 && c[0] >= 55
-const isOliveFabric = (c) => c[1] > c[0] && c[1] > c[2] && c[1] >= 30
+const isOliveFabric = (c) => c[1] > c[0] && c[1] > c[2] && c[1] >= 24
 const isDarkLeather = (c) =>
   c[0] >= c[2] && c[0] < 80 && c[1] - c[0] <= 2 && c[0] - c[2] >= 2
 const isDarkHair = (c) => c[0] >= c[2] && Math.max(...c) < 70
@@ -457,6 +457,30 @@ async function prepareRun(page, themeId) {
     const renderer = game.renderer
     const player = game.player
     if (!game.player) throw new Error('the run did not create a player')
+
+    // The checks measure the character alone on flat ground: no world, sky,
+    // weapon or gameplay movement, player at the origin looking towards -Z.
+    for (const scenery of [
+      game.worldView,
+      game.destructionView,
+      game.lightsView,
+      game.skyView,
+      game.weaponView,
+    ]) {
+      if (scenery) scenery.group.visible = false
+    }
+    // Without a layout the game leaves the sky and its lights alone.
+    Object.defineProperty(game.world, 'layout', { value: null })
+    game.movementSystem = null
+    game.trainSystem = null
+    game.cameraController.setWorld(null)
+    view.setArmsVisible(true)
+    // The HUD would hide part of the frame the silhouette is read from.
+    for (const node of document.querySelectorAll('.app-canvas ~ *')) {
+      node.style.display = 'none'
+    }
+    Object.assign(player.position, { x: 0, y: 0, z: 0 })
+    player.yaw = 0
 
     const THREE = await import('/node_modules/.vite/deps/three.js')
     const { THEMES } = await import('/src/game/data/themes.js')

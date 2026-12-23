@@ -12,33 +12,44 @@ A system owns one cross-entity behavior and runs it every frame. It is a small c
 - Systems are created and owned by `Game` (or by the manager whose domain they serve) and live for a run or for the lifetime of the game. No system is a singleton, none is imported as a ready-made instance, none registers itself anywhere.
 - Dependencies are injected through the constructor (event bus, world, registries, render accessors, configuration). No module-level mutable state, no hidden globals, no `window` access outside `InputSystem`.
 - Keep systems short and cohesive. Behavior that belongs to one entity is a method on that entity; behavior that belongs to a single capability is a component; the rest is the system.
-- The legacy dispatch by flags (`rocket`, `flamer`, `ranged`, `flying`, `melee`) becomes polymorphism or data-driven tables inside the owning system or the relevant entity/component, not one giant `if` chain spread across systems.
+- Dispatch by flags (`rocket`, `flamer`, `ranged`, `flying`, `melee`) becomes polymorphism or data-driven tables inside the owning system or the relevant entity/component, not one giant `if` chain spread across systems.
 - Systems never import `core/game.js`, `ui/`, React, CSS or `three`.
 
-Suggested ownership (matching `docs/audit-legacy.md`):
+Suggested ownership:
 
-| System                 | Owns                                                                                                                                                          |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `InputSystem`          | Keyboard, mouse, wheel and pointer-lock listeners; exposes an input state and button edges. The only system allowed to touch DOM events.                      |
-| `PlayerMovementSystem` | Player displacement, dash, jump / super-jump / slam, gravity, collisions and support.                                                                         |
-| `EnemyAiSystem`        | Line of sight, engagement range, strafing, firing decisions, melee contact, flying, separation, obstacle avoidance.                                           |
-| `CombatSystem`         | Firing, reloading, weapon switching, hitscan rays, melee arcs, flamethrower, Tesla chain, pellet falloff and damage application through `Actor.isAttacked()`. |
-| `ProjectileSystem`     | Enemy orbs and player rockets: motion, gravity, world and actor hits, expiration.                                                                             |
-| `ExplosionSystem`      | `explode()`: radius queries, damage to actors through `isAttacked()`, collider destruction requests, barrel chains.                                           |
-| `PickupSystem`         | Pickup physics, magnet, lifetime, collection.                                                                                                                 |
-| `ChestSystem`          | Chest opening, loot rolls, proximity highlight, supply drops.                                                                                                 |
-| `WaveSystem`           | Wave queue, spawn points, spawn protection, wave completion and scaling.                                                                                      |
-| `EventSystem`          | Timed world events (meteor, shower, supply, storm, quake) and their effects.                                                                                  |
-| `FxSystem`             | Beams, camera shake, hit flash and particle requests through render-owned pools.                                                                              |
-| `CameraController`     | First/third person, zoom FOV, shake offset, camera occlusion.                                                                                                 |
-| `AudioSystem`          | WebAudio synthesis and sound triggering.                                                                                                                      |
-| `HudBridge`            | Throttled (about 10 Hz) immutable snapshots and facts published to the UI.                                                                                    |
+| System                    | Owns                                                                                                                                                          |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `InputSystem`             | Keyboard, mouse, wheel and pointer-lock listeners; exposes an input state and button edges. The only system allowed to touch DOM events.                      |
+| `PlayerMovementSystem`    | Player look, view toggle, dash, jump / super-jump triggers, player timers and horizontal displacement relative to yaw.                                        |
+| `PlayerPhysicsSystem`     | Gravity, ground support, jumps, landings, slam impact facts, collision resolution through `World.collideCircle` and world bound constraints.                  |
+| `PlayerInteractionSystem` | Registry and dispatch of world interaction handlers on the `interact` edge; no chest, pickup or inventory logic.                                              |
+| `EnemyAiSystem`           | Line of sight, engagement range, strafing, firing decisions, melee contact, flying, separation, obstacle avoidance.                                           |
+| `CombatSystem`            | Firing, reloading, weapon switching, hitscan rays, melee arcs, flamethrower, Tesla chain, pellet falloff and damage application through `Actor.isAttacked()`. |
+| `ProjectileSystem`        | Enemy orbs and player rockets: motion, gravity, world and actor hits, expiration.                                                                             |
+| `ExplosionSystem`         | `explode()`: radius queries, damage to actors through `isAttacked()`, collider destruction requests, barrel chains.                                           |
+| `PickupSystem`            | Pickup physics, magnet, lifetime, collection.                                                                                                                 |
+| `ChestSystem`             | Chest opening, loot rolls, proximity highlight, supply drops.                                                                                                 |
+| `WaveSystem`              | Wave queue, spawn points, spawn protection, wave completion and scaling.                                                                                      |
+| `EventSystem`             | Timed world events (meteor, shower, supply, storm, quake) and their effects.                                                                                  |
+| `FxSystem`                | Beams, camera shake, hit flash and particle requests through render-owned pools.                                                                              |
+| `CameraController`        | First/third person pose, zoom FOV, recoil pitch, shake offset, third-person occlusion through `World.rayWorld`.                                               |
+| `AudioSystem`             | WebAudio synthesis and sound triggering.                                                                                                                      |
+| `HudBridge`               | Throttled (about 10 Hz) immutable snapshots and facts published to the UI.                                                                                    |
+
+## Player domain rules
+
+- `Player` and `PlayerMovement` hold state and rules only. Input produces intentions (`InputSystem`), `PlayerMovementSystem` applies look, dash, jump triggers, timers and horizontal displacement, `PlayerPhysicsSystem` applies gravity, support, landing and collision resolution, `CameraController` follows the resulting transform. Never invert those roles.
+- Collision and ray queries go through the `World` API (`collideCircle`, `rayWorld`). No player or camera system reimplements a collision formula, and none of them iterates `world.colliders`.
+- One frame of player movement ends with `physics.resolveHorizontal(player)` then `physics.updateVertical(player, dt, support)`; the camera and the character view update after that in the same frame so there is no frame delay between movement and camera.
+- Gameplay facts are emitted, never commanded: `player-jumped`, `player-super-jumped`, `player-dashed`, `player-landed`, `player-slam-impact`, `player-view-changed`, `player-interacted`. Slam/landing damage, explosions, dust and audio belong to the future combat, explosion and FX systems, which subscribe to those facts.
+- `InputSystem` is the only DOM input owner and the only place `Game` reads actions from. Pointer-lock loss is emitted as `pointer-lock-lost`; `Game` decides to pause.
+- `CameraController` never reads input and never mutates the player; the only randomness it may use is the injected visual `random` source for shake.
 
 ## `update(dt)` conventions
 
 - `dt` is elapsed seconds, already clamped by the game loop (`0.05` max). Systems never read the clock, never use `performance.now()` and never compute their own delta.
 - `update(dt)` only advances state for the current frame. It does not call `render`, does not await, does not schedule timers, and does not decide to pause or end the run: it emits facts and `Game` reacts.
-- Systems are called once per frame by `Game` in the fixed legacy order (player → enemies → enemy orbs → rockets → pickups → chests → beams → waves → events → camera → HUD). Do not reorder them and do not rely on an order that is not written in `Game`.
+- Systems are called once per frame by `Game` in the fixed order (player → enemies → enemy orbs → rockets → pickups → chests → beams → waves → events → camera → HUD). Do not reorder them and do not rely on an order that is not written in `Game`.
 - No allocations in `update`: reuse scratch vectors/objects stored on the instance, iterate with indexed loops, avoid array literals, closures and object spreads in hot paths.
 - Never mutate an entity collection while iterating it. Spawn requests and removals are queued and applied at the end of the update, through the owner of the collection.
 - Iterate only over what the system owns or was given. A system that needs another system's result reads it through the public state or reacts to its events.

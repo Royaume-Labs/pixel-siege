@@ -1,0 +1,142 @@
+{
+  "weapon": "magnum-revolver",
+  "default": "painted-metal",
+  "rules": [
+    {
+      "material": "emissive",
+      "cubes": [
+        "sight_rear_white_left",
+        "sight_rear_white_right",
+        "sight_front_insert"
+      ]
+    },
+    {
+      "material": "brass",
+      "cubes": [
+        "cylinder_round_top",
+        "cylinder_round_upper_right",
+        "cylinder_round_lower_right",
+        "cylinder_round_bottom",
+        "cylinder_round_lower_left",
+        "cylinder_round_upper_left",
+        "grip_medallion_left",
+        "grip_medallion_right",
+        "casing_shell"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "cylinder_flute_left_1",
+        "cylinder_flute_right_1",
+        "cylinder_flute_left_2",
+        "cylinder_flute_right_2",
+        "cylinder_flute_left_3",
+        "cylinder_flute_right_3",
+        "cylinder_chamber_top",
+        "cylinder_chamber_upper_right",
+        "cylinder_chamber_lower_right",
+        "cylinder_chamber_bottom",
+        "cylinder_chamber_lower_left",
+        "cylinder_chamber_upper_left",
+        "barrel_rib_vent_1",
+        "barrel_rib_vent_2",
+        "barrel_rib_vent_3",
+        "barrel_rib_vent_4",
+        "handguard_slot_left_1",
+        "handguard_slot_right_1",
+        "handguard_slot_left_2",
+        "handguard_slot_right_2",
+        "handguard_slot_left_3",
+        "handguard_slot_right_3",
+        "muzzle_bore",
+        "hammer_spur_groove_1",
+        "hammer_spur_groove_2",
+        "hammer_spur_groove_3",
+        "grip_backstrap",
+        "grip_groove_upper",
+        "grip_groove_mid",
+        "grip_groove_lower",
+        "latch_serration_1",
+        "latch_serration_2"
+      ]
+    },
+    {
+      "material": "wood",
+      "cubes": [
+        "grip_top",
+        "grip_upper",
+        "grip_mid",
+        "grip_low",
+        "grip_heel",
+        "grip_panel_left",
+        "grip_panel_right"
+      ]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "receiver_serial_plate",
+        "receiver_pin_front",
+        "receiver_pin_rear",
+        "receiver_cylinder_stop",
+        "cylinder_body",
+        "cylinder_bevel_top",
+        "cylinder_bevel_bottom",
+        "cylinder_bevel_left",
+        "cylinder_bevel_right",
+        "cylinder_rear_plate",
+        "cylinder_front_plate",
+        "crane_arm",
+        "crane_pivot",
+        "ejector_rod",
+        "ejector_head",
+        "barrel_main",
+        "barrel_muzzle_band",
+        "handguard_front_cap",
+        "sight_rear_base",
+        "sight_rear_blade_left",
+        "sight_rear_blade_right",
+        "sight_rear_screw_right",
+        "sight_front_ramp",
+        "sight_front_step",
+        "sight_front_blade",
+        "muzzle_crown",
+        "hammer_spine",
+        "hammer_spur",
+        "hammer_nose",
+        "trigger_blade",
+        "grip_butt_cap",
+        "latch_thumbpiece",
+        "latch_slide"
+      ]
+    }
+  ],
+  "materials": {
+    "brass": {
+      "metallic": 0.9,
+      "roughness": 0.35
+    },
+    "emissive": {
+      "metallic": 0,
+      "roughness": 0.4,
+      "emissive": [0.95, 0.3, 0.14]
+    },
+    "metal": {
+      "metallic": 0.85,
+      "roughness": 0.34
+    },
+    "painted-metal": {
+      "metallic": 0.35,
+      "roughness": 0.62
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.95
+    },
+    "wood": {
+      "metallic": 0,
+      "roughness": 0.78
+    }
+  }
+}

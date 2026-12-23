@@ -1,0 +1,169 @@
+{
+  "weapon": "sticky-bomb",
+  "default": "painted-metal",
+  "rules": [
+    {
+      "material": "adhesive",
+      "cubes": [
+        "goo_blob_top",
+        "goo_drip_back",
+        "goo_drip_front",
+        "goo_drip_left",
+        "goo_drip_right",
+        "goo_sphere_-1_core",
+        "goo_sphere_-1_x",
+        "goo_sphere_-1_y",
+        "goo_sphere_-2_core",
+        "goo_sphere_-2_x",
+        "goo_sphere_-2_y",
+        "goo_sphere_-3_core",
+        "goo_sphere_-3_x",
+        "goo_sphere_-3_y",
+        "goo_sphere_0_core",
+        "goo_sphere_0_x",
+        "goo_sphere_0_y",
+        "goo_sphere_1_core",
+        "goo_sphere_1_x",
+        "goo_sphere_1_y",
+        "goo_sphere_2_core",
+        "goo_sphere_2_x",
+        "goo_sphere_2_y",
+        "goo_sphere_3_core",
+        "goo_sphere_3_x",
+        "goo_sphere_3_y"
+      ]
+    },
+    {
+      "material": "brass",
+      "cubes": [
+        "lanyard_eye_left",
+        "lanyard_eye_right",
+        "lanyard_eye_top",
+        "pin_head",
+        "pin_ring_bottom",
+        "pin_ring_left",
+        "pin_ring_right",
+        "pin_ring_top",
+        "pin_shaft"
+      ]
+    },
+    {
+      "material": "emissive",
+      "cubes": [
+        "fuze_band_back",
+        "fuze_band_front",
+        "fuze_band_left",
+        "fuze_band_right",
+        "label_badge",
+        "striker_dot"
+      ]
+    },
+    {
+      "material": "label",
+      "cubes": [
+        "label_band_bottom",
+        "label_band_left",
+        "label_band_right",
+        "label_band_top"
+      ]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "base_hub",
+        "base_hub_ring",
+        "hoop_bottom",
+        "hoop_left",
+        "hoop_right",
+        "hoop_top",
+        "lever_arm_low",
+        "lever_arm_mid",
+        "lever_arm_top",
+        "lever_hinge",
+        "lever_rib",
+        "lever_tab",
+        "striker_plate",
+        "striker_post"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": [
+        "base_cap_core",
+        "base_cap_x",
+        "base_cap_y",
+        "fuze_head_core",
+        "fuze_head_x",
+        "fuze_head_y",
+        "handle_neck_core",
+        "handle_neck_x",
+        "handle_neck_y"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": ["fuze_base_core", "fuze_base_x", "fuze_base_y"]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "handle_ring_1_x",
+        "handle_ring_1_y",
+        "handle_ring_2_x",
+        "handle_ring_2_y",
+        "handle_ring_3_x",
+        "handle_ring_3_y"
+      ]
+    },
+    {
+      "material": "wood",
+      "cubes": [
+        "handle_butt_core",
+        "handle_butt_x",
+        "handle_butt_y",
+        "handle_core",
+        "handle_slab_x",
+        "handle_slab_y"
+      ]
+    }
+  ],
+  "materials": {
+    "adhesive": {
+      "metallic": 0,
+      "roughness": 0.34
+    },
+    "brass": {
+      "metallic": 0.8,
+      "roughness": 0.42
+    },
+    "emissive": {
+      "metallic": 0,
+      "roughness": 0.35,
+      "emissive": [1.0, 0.48, 0.14]
+    },
+    "label": {
+      "metallic": 0,
+      "roughness": 0.78
+    },
+    "metal": {
+      "metallic": 0.86,
+      "roughness": 0.32
+    },
+    "painted-metal": {
+      "metallic": 0.4,
+      "roughness": 0.55
+    },
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.86
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.94
+    },
+    "wood": {
+      "metallic": 0,
+      "roughness": 0.72
+    }
+  }
+}

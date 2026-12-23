@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CHARACTER_BODIES, DEFAULT_CHARACTER_BODY } from './character-bodies.js'
-import { expectDeeplyFrozen } from './legacy-source.test-helper.js'
+import { expectDeeplyFrozen } from './frozen.test-helper.js'
 
 describe('CHARACTER_BODIES', () => {
   it('offers a male and a female body, male by default', () => {

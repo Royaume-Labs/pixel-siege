@@ -1,0 +1,177 @@
+{
+  "weapon": "magic-wand",
+  "default": "wood",
+  "materials": {
+    "accent": {
+      "metallic": 0.15,
+      "roughness": 0.76
+    },
+    "brass": {
+      "metallic": 0.8,
+      "roughness": 0.42
+    },
+    "crystal": {
+      "metallic": 0.05,
+      "roughness": 0.2,
+      "emissive": [0.42, 0.22, 0.95]
+    },
+    "emissive": {
+      "metallic": 0,
+      "roughness": 0.28,
+      "emissive": [0.74, 0.5, 1]
+    },
+    "emissive-cyan": {
+      "metallic": 0,
+      "roughness": 0.26,
+      "emissive": [0.32, 0.82, 1]
+    },
+    "gold": {
+      "metallic": 0.86,
+      "roughness": 0.3
+    },
+    "leather": {
+      "metallic": 0,
+      "roughness": 0.9
+    },
+    "metal": {
+      "metallic": 0.86,
+      "roughness": 0.34
+    },
+    "wood": {
+      "metallic": 0,
+      "roughness": 0.84
+    },
+    "wood-dark": {
+      "metallic": 0,
+      "roughness": 0.88
+    }
+  },
+  "rules": [
+    {
+      "material": "accent",
+      "cubes": [
+        "grip_tassel_cord_1",
+        "grip_tassel_cord_2",
+        "grip_tassel_knot",
+        "handguard_guard_left",
+        "handguard_guard_right"
+      ]
+    },
+    {
+      "material": "brass",
+      "cubes": [
+        "barrel_shaft_mid_step",
+        "barrel_shaft_tip_band",
+        "charge_ring_band",
+        "grip_collar_upper",
+        "grip_heel_collar",
+        "grip_pommel_cap",
+        "grip_pommel_hub",
+        "handguard_collar",
+        "handguard_guard_bottom",
+        "head_core_plate",
+        "head_ferrule",
+        "mag_crystal_cap",
+        "mag_socket_plate",
+        "star_arm_bottom",
+        "star_arm_left",
+        "star_arm_right",
+        "star_arm_top",
+        "star_shoulder_bl",
+        "star_shoulder_br",
+        "star_shoulder_tl",
+        "star_shoulder_tr"
+      ]
+    },
+    {
+      "material": "crystal",
+      "cubes": [
+        "barrel_shard_left",
+        "barrel_shard_right",
+        "barrel_shard_top",
+        "grip_pommel_gem",
+        "handguard_guard_gem",
+        "mag_crystal_core",
+        "mag_crystal_facet_front",
+        "mag_crystal_facet_left",
+        "mag_crystal_facet_right",
+        "mag_crystal_shard_left",
+        "mag_crystal_shard_right",
+        "muzzle_orb_facet_bottom",
+        "muzzle_orb_facet_left",
+        "muzzle_orb_facet_right",
+        "muzzle_orb_facet_top"
+      ]
+    },
+    {
+      "material": "emissive",
+      "cubes": ["muzzle_orb_core", "muzzle_orb_tip"]
+    },
+    {
+      "material": "emissive-cyan",
+      "cubes": [
+        "charge_ring_rune_left",
+        "charge_ring_rune_right",
+        "charge_ring_rune_top",
+        "muzzle_spark_a",
+        "muzzle_spark_b",
+        "muzzle_spark_c"
+      ]
+    },
+    {
+      "material": "gold",
+      "cubes": [
+        "barrel_rune_ring",
+        "barrel_shaft_lower_band",
+        "barrel_wrap_spiral_1",
+        "barrel_wrap_spiral_2",
+        "charge_ring_back_lip",
+        "charge_ring_front_lip",
+        "charge_ring_knob_tip",
+        "grip_collar_upper_ring",
+        "grip_pommel_gem_cap",
+        "grip_spiral_band_1",
+        "grip_spiral_band_2",
+        "grip_spiral_band_3",
+        "grip_tassel_tip",
+        "handguard_collar_back_ring",
+        "handguard_collar_front_ring",
+        "handguard_guard_tip_left",
+        "handguard_guard_tip_right",
+        "head_ferrule_ring",
+        "mag_crystal_band",
+        "mag_crystal_cap_stud",
+        "star_tip_bottom",
+        "star_tip_left",
+        "star_tip_right",
+        "star_tip_top"
+      ]
+    },
+    {
+      "material": "leather",
+      "cubes": [
+        "barrel_wrap_lower",
+        "grip_wrap_band_1",
+        "grip_wrap_band_2",
+        "grip_wrap_band_3",
+        "grip_wrap_band_4"
+      ]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "charge_ring_knob_stem",
+        "handguard_pin_left",
+        "handguard_pin_right"
+      ]
+    },
+    {
+      "material": "wood",
+      "cubes": ["barrel_shaft_mid", "grip_handle_waist", "grip_thumb_rest"]
+    },
+    {
+      "material": "wood-dark",
+      "cubes": ["barrel_shaft_lower", "barrel_shaft_upper", "grip_handle_core"]
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "weapon": "flashbang",
+  "default": "painted-metal",
+  "rules": [
+    {
+      "material": "brass",
+      "cubes": [
+        "pin_head",
+        "pin_ring_bottom",
+        "pin_ring_left",
+        "pin_ring_right",
+        "pin_ring_top",
+        "pin_shaft"
+      ]
+    },
+    {
+      "material": "emissive",
+      "cubes": [
+        "flash_slit_low_back",
+        "flash_slit_low_front",
+        "flash_slit_low_left",
+        "flash_slit_low_right",
+        "flash_slit_top_back",
+        "flash_slit_top_front",
+        "flash_slit_top_left",
+        "flash_slit_top_right",
+        "fuze_band_x",
+        "fuze_band_y",
+        "label_badge",
+        "striker_dot"
+      ]
+    },
+    {
+      "material": "label",
+      "cubes": [
+        "label_band_back",
+        "label_band_front",
+        "label_band_left",
+        "label_band_right"
+      ]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "base_hub",
+        "base_ring_x",
+        "base_ring_y",
+        "collar_core",
+        "collar_slab_x",
+        "collar_slab_y",
+        "fuze_head_core",
+        "fuze_head_x",
+        "fuze_head_y",
+        "fuze_neck_core",
+        "fuze_neck_x",
+        "fuze_neck_y",
+        "lever_arm_low",
+        "lever_arm_mid",
+        "lever_arm_top",
+        "lever_hinge",
+        "lever_tab",
+        "striker_plate",
+        "striker_post"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": ["base_core", "body_core", "body_slab_x", "body_slab_y"]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "base_plate",
+        "collar_lip_x",
+        "collar_lip_y",
+        "flash_vent_low_back",
+        "flash_vent_low_front",
+        "flash_vent_low_left",
+        "flash_vent_low_right",
+        "flash_vent_top_back",
+        "flash_vent_top_front",
+        "flash_vent_top_left",
+        "flash_vent_top_right"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "base_hub_ring",
+        "body_rib_low_x",
+        "body_rib_low_y",
+        "body_rib_top_x",
+        "body_rib_top_y",
+        "collar_knurl_x",
+        "collar_knurl_y",
+        "lever_rib"
+      ]
+    }
+  ],
+  "materials": {
+    "painted-metal": {
+      "metallic": 0.4,
+      "roughness": 0.55
+    },
+    "metal": {
+      "metallic": 0.86,
+      "roughness": 0.32
+    },
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.86
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.94
+    },
+    "brass": {
+      "metallic": 0.8,
+      "roughness": 0.42
+    },
+    "emissive": {
+      "metallic": 0,
+      "roughness": 0.35,
+      "emissive": [1.0, 0.48, 0.14]
+    },
+    "label": {
+      "metallic": 0,
+      "roughness": 0.78
+    }
+  }
+}

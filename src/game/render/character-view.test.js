@@ -2,8 +2,8 @@ import * as THREE from 'three'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { PLAYER_POSTURES, PLAYER_VIEWS } from '../core/constants.js'
 import { EventBus } from '../core/event-bus.js'
-import { Player } from '../entities/player.js'
-import { CameraController } from '../systems/camera-controller.js'
+import { Player } from '../entities/player/player.js'
+import { CameraController } from '../systems/camera/camera-controller.js'
 import { HAIR_DYE_TEXTURES } from './asset-registry.js'
 import { CameraManager } from './camera-manager.js'
 import { CHARACTER_REGIONS } from './character-rig.js'
@@ -30,7 +30,10 @@ afterAll(() => {
 })
 
 function createPlayer() {
-  return new Player({ id: 1, events: new EventBus() })
+  const player = new Player({ id: 1, events: new EventBus() })
+  // These render tests use the character model forward axis (-Z) as reference.
+  player.yaw = 0
+  return player
 }
 
 async function createView(player, { withCamera = false } = {}) {
@@ -173,11 +176,14 @@ describe('PlayerCharacterView', () => {
   it('picks a third-person clip that exists for every player state', async () => {
     const player = createPlayer()
     const { view } = await createView(player)
-    const clip = (state, velocity = {}) => {
-      Object.assign(player, { moving: false, grounded: true }, state)
-      player.velocity = { x: 0, y: 0, z: 0, ...velocity }
+    player.yaw = 0
+    const clip = (state, { x = 0, y = 0, z = 0 } = {}) => {
+      Object.assign(player, { moving: false, grounded: true, vy: y }, state)
       player.setPosture(state.posture ?? PLAYER_POSTURES.STANDING)
-      view.update(0.016, player)
+      view.update(0.1, player)
+      player.position.x += x * 0.1
+      player.position.z += z * 0.1
+      view.update(0.1, player)
       return view.thirdPerson.activeAction.getClip().name
     }
     const moving = { moving: true }
@@ -277,6 +283,33 @@ describe('PlayerCharacterView', () => {
     expect(headHeight(PLAYER_POSTURES.PRONE)).toBeLessThan(0.6)
     expect(headHeight(PLAYER_POSTURES.SLIDING)).toBeLessThan(1.2)
     expect(headHeight(PLAYER_POSTURES.STANDING)).toBeCloseTo(standing, 1)
+  })
+
+  it('hides its own arms and hands while a rigged weapon view is loaded', async () => {
+    const player = createPlayer()
+    const { view } = await createView(player)
+    view.update(0.016, player)
+    expect(view.firstPerson.isRegionVisible(CHARACTER_REGIONS.ARMS)).toBe(true)
+    expect(view.thirdPerson.isRegionVisible(CHARACTER_REGIONS.HANDS)).toBe(true)
+
+    view.setArmsVisible(false)
+    view.update(0.016, player)
+    for (const rig of [view.firstPerson, view.thirdPerson]) {
+      expect(rig.isRegionVisible(CHARACTER_REGIONS.ARMS)).toBe(false)
+      expect(rig.isRegionVisible(CHARACTER_REGIONS.HANDS)).toBe(false)
+      for (const region of [
+        CHARACTER_REGIONS.TORSO,
+        CHARACTER_REGIONS.LEGS,
+        CHARACTER_REGIONS.FEET,
+      ]) {
+        expect(rig.isRegionVisible(region)).toBe(true)
+      }
+    }
+
+    view.setArmsVisible(true)
+    view.update(0.016, player)
+    expect(view.firstPerson.isRegionVisible(CHARACTER_REGIONS.ARMS)).toBe(true)
+    expect(view.thirdPerson.isRegionVisible(CHARACTER_REGIONS.HANDS)).toBe(true)
   })
 
   it('disposes both instances, detaches the group and refuses further updates', async () => {

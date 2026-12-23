@@ -1,0 +1,26 @@
+name: TypeScript migration
+description: Step of the TypeScript migration
+title: "[TS N] refactor(typescript): short description"
+labels: ["area:typescript", "priority:p0", "order:strict", "type:refactor"]
+body:
+  - type: input
+    id: step
+    attributes:
+      label: Step (TS 1 to TS 5)
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ] npm run typecheck is green
+        - [ ] No behaviour change
+    validations:
+      required: true
