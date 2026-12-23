@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2418,
+  "completed": 2422,
   "categories": [
     {
       "code": "01",
@@ -204,7 +204,7 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 68,
+      "done": 72,
       "total": 110
     },
     {
@@ -29280,7 +29280,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Swimming pool",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-pool-ladder.glb",
       "source": "31-parks-playgrounds-sports/sources/park-pool-ladder.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-pool-ladder.png",
@@ -29292,7 +29292,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Swimming pool",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-pool-diving-board.glb",
       "source": "31-parks-playgrounds-sports/sources/park-pool-diving-board.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-pool-diving-board.png",
@@ -29304,7 +29304,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Swimming pool",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-pool-lifeguard-chair.glb",
       "source": "31-parks-playgrounds-sports/sources/park-pool-lifeguard-chair.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-pool-lifeguard-chair.png",
@@ -29316,7 +29316,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Swimming pool",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-pool-slide.glb",
       "source": "31-parks-playgrounds-sports/sources/park-pool-slide.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-pool-slide.png",

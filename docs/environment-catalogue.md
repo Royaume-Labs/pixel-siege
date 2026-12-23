@@ -65,7 +65,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
-| 31. PARKS, PLAYGROUNDS & SPORTS                 | 68   | 110   | 61.8%    |
+| 31. PARKS, PLAYGROUNDS & SPORTS                 | 72   | 110   | 65.5%    |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
@@ -3309,10 +3309,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Swimming pool
 
 - [x] Park swimming pool — `31-parks-playgrounds-sports/park-swimming-pool.glb` — outdoor pool
-- [ ] Park pool ladder — `31-parks-playgrounds-sports/park-pool-ladder.glb` — ladder
-- [ ] Park pool diving board — `31-parks-playgrounds-sports/park-pool-diving-board.glb` — board
-- [ ] Park pool lifeguard chair — `31-parks-playgrounds-sports/park-pool-lifeguard-chair.glb` — tall chair
-- [ ] Park pool slide — `31-parks-playgrounds-sports/park-pool-slide.glb` — water slide
+- [x] Park pool ladder — `31-parks-playgrounds-sports/park-pool-ladder.glb` — ladder
+- [x] Park pool diving board — `31-parks-playgrounds-sports/park-pool-diving-board.glb` — board
+- [x] Park pool lifeguard chair — `31-parks-playgrounds-sports/park-pool-lifeguard-chair.glb` — tall chair
+- [x] Park pool slide — `31-parks-playgrounds-sports/park-pool-slide.glb` — water slide
 - [ ] Park kids pool — `31-parks-playgrounds-sports/park-kids-pool.glb` — splash pool
 - [ ] Park changing cabin — `31-parks-playgrounds-sports/park-changing-cabin.glb` — cabin
 - [ ] Park shower pole — `31-parks-playgrounds-sports/park-shower-pole.glb` — outdoor shower
