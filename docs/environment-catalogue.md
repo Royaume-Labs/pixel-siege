@@ -66,7 +66,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
-| 32. ENERGY, UTILITIES & TELECOM                 | 50   | 87    | 57.5%    |
+| 32. ENERGY, UTILITIES & TELECOM                 | 54   | 87    | 62.1%    |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
@@ -3454,13 +3454,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Sewage treatment
 
-- [ ] Sewage plant building — `32-energy-utilities-telecom/sewage-plant-building.glb` — main building for a wastewater treatment plant
-- [ ] Sewage lagoon — `32-energy-utilities-telecom/sewage-lagoon.glb` — open settling pond for wastewater treatment
-- [ ] Sewage digester — `32-energy-utilities-telecom/sewage-digester.glb` — egg-shaped digester tank for sludge treatment
+- [x] Sewage plant building — `32-energy-utilities-telecom/sewage-plant-building.glb` — main building for a wastewater treatment plant
+- [x] Sewage lagoon — `32-energy-utilities-telecom/sewage-lagoon.glb` — open settling pond for wastewater treatment
+- [x] Sewage digester — `32-energy-utilities-telecom/sewage-digester.glb` — egg-shaped digester tank for sludge treatment
 
 ### Waste and incineration
 
-- [ ] Garbage incinerator — `32-energy-utilities-telecom/garbage-incinerator.glb` — incineration plant block for waste disposal scenes
+- [x] Garbage incinerator — `32-energy-utilities-telecom/garbage-incinerator.glb` — incineration plant block for waste disposal scenes
 - [ ] Garbage dump pile — `32-energy-utilities-telecom/garbage-dump-pile.glb` — heap of mixed refuse for illegal dump scenes
 - [ ] Garbage tip bay — `32-energy-utilities-telecom/garbage-tip-bay.glb` — tip bay where refuse trucks unload
 

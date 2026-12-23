@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2510,
+  "completed": 2514,
   "categories": [
     {
       "code": "01",
@@ -211,7 +211,7 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 50,
+      "done": 54,
       "total": 87
     },
     {
@@ -30384,7 +30384,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Sewage treatment",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/sewage-plant-building.glb",
       "source": "32-energy-utilities-telecom/sources/sewage-plant-building.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/sewage-plant-building.png",
@@ -30396,7 +30396,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Sewage treatment",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/sewage-lagoon.glb",
       "source": "32-energy-utilities-telecom/sources/sewage-lagoon.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/sewage-lagoon.png",
@@ -30408,7 +30408,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Sewage treatment",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/sewage-digester.glb",
       "source": "32-energy-utilities-telecom/sources/sewage-digester.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/sewage-digester.png",
@@ -30420,7 +30420,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Waste and incineration",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/garbage-incinerator.glb",
       "source": "32-energy-utilities-telecom/sources/garbage-incinerator.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/garbage-incinerator.png",
