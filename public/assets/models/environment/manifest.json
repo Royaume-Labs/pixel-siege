@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1806,
+  "completed": 1810,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 46,
+      "done": 50,
       "total": 104
     },
     {
@@ -21888,7 +21888,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Butcher and bakery",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/butcher-block.glb",
       "source": "25-retail-commercial/sources/butcher-block.bbmodel",
       "preview": "previews/25-retail-commercial/butcher-block.png",
@@ -21900,7 +21900,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Butcher and bakery",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/bakery-oven.glb",
       "source": "25-retail-commercial/sources/bakery-oven.bbmodel",
       "preview": "previews/25-retail-commercial/bakery-oven.png",
@@ -21912,7 +21912,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Butcher and bakery",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/bakery-display-case.glb",
       "source": "25-retail-commercial/sources/bakery-display-case.bbmodel",
       "preview": "previews/25-retail-commercial/bakery-display-case.png",
@@ -21924,7 +21924,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Butcher and bakery",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/bakery-rack.glb",
       "source": "25-retail-commercial/sources/bakery-rack.bbmodel",
       "preview": "previews/25-retail-commercial/bakery-rack.png",
