@@ -64,7 +64,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
-| 30. FARM & AGRICULTURE                          | 33   | 81    | 40.7%    |
+| 30. FARM & AGRICULTURE                          | 37   | 81    | 45.7%    |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
@@ -3086,10 +3086,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Field machinery
 
 - [x] Farm plow — `30-farm-agriculture/farm-plow.glb` — plow implement
-- [ ] Farm harrow — `30-farm-agriculture/farm-harrow.glb` — harrow
-- [ ] Farm seeder — `30-farm-agriculture/farm-seeder.glb` — seed drill
-- [ ] Farm sprayer — `30-farm-agriculture/farm-sprayer.glb` — crop sprayer
-- [ ] Farm baler — `30-farm-agriculture/farm-baler.glb` — round baler
+- [x] Farm harrow — `30-farm-agriculture/farm-harrow.glb` — harrow
+- [x] Farm seeder — `30-farm-agriculture/farm-seeder.glb` — seed drill
+- [x] Farm sprayer — `30-farm-agriculture/farm-sprayer.glb` — crop sprayer
+- [x] Farm baler — `30-farm-agriculture/farm-baler.glb` — round baler
 - [ ] Farm hay trailer — `30-farm-agriculture/farm-hay-trailer.glb` — flat trailer
 - [ ] Farm manure spreader — `30-farm-agriculture/farm-manure-spreader.glb` — spreader
 

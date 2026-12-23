@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2302,
+  "completed": 2306,
   "categories": [
     {
       "code": "01",
@@ -197,7 +197,7 @@
       "code": "30",
       "name": "FARM & AGRICULTURE",
       "directory": "30-farm-agriculture",
-      "done": 33,
+      "done": 37,
       "total": 81
     },
     {
@@ -27888,7 +27888,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Field machinery",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-harrow.glb",
       "source": "30-farm-agriculture/sources/farm-harrow.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-harrow.png",
@@ -27900,7 +27900,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Field machinery",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-seeder.glb",
       "source": "30-farm-agriculture/sources/farm-seeder.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-seeder.png",
@@ -27912,7 +27912,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Field machinery",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-sprayer.glb",
       "source": "30-farm-agriculture/sources/farm-sprayer.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-sprayer.png",
@@ -27924,7 +27924,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Field machinery",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-baler.glb",
       "source": "30-farm-agriculture/sources/farm-baler.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-baler.png",
