@@ -66,7 +66,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
-| 32. ENERGY, UTILITIES & TELECOM                 | 34   | 87    | 39.1%    |
+| 32. ENERGY, UTILITIES & TELECOM                 | 38   | 87    | 43.7%    |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
@@ -3426,13 +3426,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Biogas plant dome — `32-energy-utilities-telecom/biogas-plant-dome.glb` — dome digester for biogas plant scenes
 - [x] Biomass boiler plant — `32-energy-utilities-telecom/biomass-boiler-plant.glb` — wood-chip boiler plant for rural energy sites
-- [ ] Geothermal plant — `32-energy-utilities-telecom/geothermal-plant.glb` — steam plant block for geothermal energy fields
+- [x] Geothermal plant — `32-energy-utilities-telecom/geothermal-plant.glb` — steam plant block for geothermal energy fields
 
 ### Oil extraction and refining
 
-- [ ] Oil well — `32-energy-utilities-telecom/oil-well.glb` — small pump well for oil extraction fields
-- [ ] Oil derrick — `32-energy-utilities-telecom/oil-derrick.glb` — old wooden derrick for historic oil field scenes
-- [ ] Oil storage tank farm — `32-energy-utilities-telecom/oil-storage-tank-farm.glb` — row of cylindrical oil tanks inside a bund
+- [x] Oil well — `32-energy-utilities-telecom/oil-well.glb` — small pump well for oil extraction fields
+- [x] Oil derrick — `32-energy-utilities-telecom/oil-derrick.glb` — old wooden derrick for historic oil field scenes
+- [x] Oil storage tank farm — `32-energy-utilities-telecom/oil-storage-tank-farm.glb` — row of cylindrical oil tanks inside a bund
 - [ ] Refinery tower — `32-energy-utilities-telecom/refinery-tower.glb` — cracking tower for oil refinery silhouettes
 - [ ] Oil pipeline rack — `32-energy-utilities-telecom/oil-pipeline-rack.glb` — pipe rack carrying an above-ground oil pipeline
 - [ ] Oil export terminal — `32-energy-utilities-telecom/oil-export-terminal.glb` — export pier and loading terminal for tankers

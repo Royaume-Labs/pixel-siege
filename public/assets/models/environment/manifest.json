@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2494,
+  "completed": 2498,
   "categories": [
     {
       "code": "01",
@@ -211,7 +211,7 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 34,
+      "done": 38,
       "total": 87
     },
     {
@@ -30192,7 +30192,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Biogas, biomass and geothermal",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/geothermal-plant.glb",
       "source": "32-energy-utilities-telecom/sources/geothermal-plant.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/geothermal-plant.png",
@@ -30204,7 +30204,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Oil extraction and refining",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/oil-well.glb",
       "source": "32-energy-utilities-telecom/sources/oil-well.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/oil-well.png",
@@ -30216,7 +30216,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Oil extraction and refining",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/oil-derrick.glb",
       "source": "32-energy-utilities-telecom/sources/oil-derrick.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/oil-derrick.png",
@@ -30228,7 +30228,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Oil extraction and refining",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/oil-storage-tank-farm.glb",
       "source": "32-energy-utilities-telecom/sources/oil-storage-tank-farm.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/oil-storage-tank-farm.png",
