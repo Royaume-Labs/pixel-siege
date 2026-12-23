@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1266,
+  "completed": 1270,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 65,
+      "done": 69,
       "total": 125
     },
     {
@@ -15408,7 +15408,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/obstacle-course-wall.glb",
       "source": "15-military-props/sources/obstacle-course-wall.bbmodel",
       "preview": "previews/15-military-props/obstacle-course-wall.png",
@@ -15420,7 +15420,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/obstacle-net.glb",
       "source": "15-military-props/sources/obstacle-net.bbmodel",
       "preview": "previews/15-military-props/obstacle-net.png",
@@ -15432,7 +15432,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/obstacle-log.glb",
       "source": "15-military-props/sources/obstacle-log.bbmodel",
       "preview": "previews/15-military-props/obstacle-log.png",
@@ -15444,7 +15444,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/rope-climb-frame.glb",
       "source": "15-military-props/sources/rope-climb-frame.bbmodel",
       "preview": "previews/15-military-props/rope-climb-frame.png",
