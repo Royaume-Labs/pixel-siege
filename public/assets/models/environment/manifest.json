@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2854,
+  "completed": 2858,
   "categories": [
     {
       "code": "01",
@@ -246,7 +246,7 @@
       "code": "37",
       "name": "CRIME SCENES & FORENSICS",
       "directory": "37-crime-scenes-forensics",
-      "done": 9,
+      "done": 13,
       "total": 26
     },
     {
@@ -34512,7 +34512,7 @@
       "category": "CRIME SCENES & FORENSICS",
       "categoryCode": "37",
       "subcategory": "Victims and traces",
-      "status": "todo",
+      "status": "done",
       "model": "37-crime-scenes-forensics/chalk-body-outline.glb",
       "source": "37-crime-scenes-forensics/sources/chalk-body-outline.bbmodel",
       "preview": "previews/37-crime-scenes-forensics/chalk-body-outline.png",
@@ -34524,7 +34524,7 @@
       "category": "CRIME SCENES & FORENSICS",
       "categoryCode": "37",
       "subcategory": "Victims and traces",
-      "status": "todo",
+      "status": "done",
       "model": "37-crime-scenes-forensics/blood-pool-decal.glb",
       "source": "37-crime-scenes-forensics/sources/blood-pool-decal.bbmodel",
       "preview": "previews/37-crime-scenes-forensics/blood-pool-decal.png",
@@ -34536,7 +34536,7 @@
       "category": "CRIME SCENES & FORENSICS",
       "categoryCode": "37",
       "subcategory": "Victims and traces",
-      "status": "todo",
+      "status": "done",
       "model": "37-crime-scenes-forensics/blood-splatter-decal.glb",
       "source": "37-crime-scenes-forensics/sources/blood-splatter-decal.bbmodel",
       "preview": "previews/37-crime-scenes-forensics/blood-splatter-decal.png",
@@ -34548,7 +34548,7 @@
       "category": "CRIME SCENES & FORENSICS",
       "categoryCode": "37",
       "subcategory": "Victims and traces",
-      "status": "todo",
+      "status": "done",
       "model": "37-crime-scenes-forensics/blood-drag-trail.glb",
       "source": "37-crime-scenes-forensics/sources/blood-drag-trail.bbmodel",
       "preview": "previews/37-crime-scenes-forensics/blood-drag-trail.png",

@@ -71,7 +71,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 92   | 92    | 100.0%   |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 37   | 37    | 100.0%   |
-| 37. CRIME SCENES & FORENSICS                    | 9    | 26    | 34.6%    |
+| 37. CRIME SCENES & FORENSICS                    | 13   | 26    | 50.0%    |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
 
 ## Production notes
@@ -3958,10 +3958,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Covered body under sheet — `37-crime-scenes-forensics/covered-body-under-sheet.glb` — sheet-covered victim on the ground
 - [x] Zipped body bag — `37-crime-scenes-forensics/zipped-body-bag.glb` — closed body bag awaiting transport
-- [ ] Chalk body outline — `37-crime-scenes-forensics/chalk-body-outline.glb` — chalk outline marking where a victim lay
-- [ ] Blood pool decal — `37-crime-scenes-forensics/blood-pool-decal.glb` — dark pool of blood on the ground
-- [ ] Blood splatter decal — `37-crime-scenes-forensics/blood-splatter-decal.glb` — splatter for walls and vehicle panels
-- [ ] Blood drag trail — `37-crime-scenes-forensics/blood-drag-trail.glb` — smeared trail leading away from a scene
+- [x] Chalk body outline — `37-crime-scenes-forensics/chalk-body-outline.glb` — chalk outline marking where a victim lay
+- [x] Blood pool decal — `37-crime-scenes-forensics/blood-pool-decal.glb` — dark pool of blood on the ground
+- [x] Blood splatter decal — `37-crime-scenes-forensics/blood-splatter-decal.glb` — splatter for walls and vehicle panels
+- [x] Blood drag trail — `37-crime-scenes-forensics/blood-drag-trail.glb` — smeared trail leading away from a scene
 - [ ] Bullet casing scatter — `37-crime-scenes-forensics/bullet-casing-scatter.glb` — spent casings around a shooting
 - [ ] Bullet hole decal cluster — `37-crime-scenes-forensics/bullet-hole-decal-cluster.glb` — bullet impacts for walls and doors
 
