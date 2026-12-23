@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1374,
+  "completed": 1378,
   "categories": [
     {
       "code": "01",
@@ -120,7 +120,7 @@
       "code": "17",
       "name": "ENVIRONMENT PROPS & CLUTTER",
       "directory": "17-environment-props",
-      "done": 8,
+      "done": 12,
       "total": 39
     },
     {
@@ -16704,7 +16704,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Containers and storage",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/bottle-crate.glb",
       "source": "17-environment-props/sources/bottle-crate.bbmodel",
       "preview": "previews/17-environment-props/bottle-crate.png",
@@ -16716,7 +16716,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Containers and storage",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/toolbox.glb",
       "source": "17-environment-props/sources/toolbox.bbmodel",
       "preview": "previews/17-environment-props/toolbox.png",
@@ -16728,7 +16728,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Containers and storage",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/gas-can.glb",
       "source": "17-environment-props/sources/gas-can.bbmodel",
       "preview": "previews/17-environment-props/gas-can.png",
@@ -16740,7 +16740,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Containers and storage",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/propane-tank.glb",
       "source": "17-environment-props/sources/propane-tank.bbmodel",
       "preview": "previews/17-environment-props/propane-tank.png",
