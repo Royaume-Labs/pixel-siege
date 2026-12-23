@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 1    | 125   | 0.8%     |
+| 15. MILITARY PROPS                              | 5    | 125   | 4.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1512,10 +1512,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Fortifications
 
 - [x] Sandbag wall segment — `15-military-props/sandbag-wall-segment.glb` — Straight stacked sandbag wall segment
-- [ ] Sandbag corner — `15-military-props/sandbag-corner.glb` — Corner segment for sandbag walls
-- [ ] Sandbag emplacement — `15-military-props/sandbag-emplacement.glb` — Curved sandbag firing emplacement
-- [ ] Sandbag stack — `15-military-props/sandbag-stack.glb` — Small stacked sandbag block
-- [ ] HESCO bastion — `15-military-props/hesco-bastion.glb` — Wire-mesh and fabric defensive bastion
+- [x] Sandbag corner — `15-military-props/sandbag-corner.glb` — Corner segment for sandbag walls
+- [x] Sandbag emplacement — `15-military-props/sandbag-emplacement.glb` — Curved sandbag firing emplacement
+- [x] Sandbag stack — `15-military-props/sandbag-stack.glb` — Small stacked sandbag block
+- [x] HESCO bastion — `15-military-props/hesco-bastion.glb` — Wire-mesh and fabric defensive bastion
 - [ ] Dragon's teeth — `15-military-props/dragons-teeth.glb` — Row of concrete anti-tank blocks
 - [ ] Czech hedgehog — `15-military-props/czech-hedgehog.glb` — Steel anti-tank hedgehog obstacle
 - [ ] Concrete road block — `15-military-props/concrete-road-block.glb` — Heavy concrete roadblock module

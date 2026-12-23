@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1202,
+  "completed": 1206,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 1,
+      "done": 5,
       "total": 125
     },
     {
@@ -14640,7 +14640,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/sandbag-corner.glb",
       "source": "15-military-props/sources/sandbag-corner.bbmodel",
       "preview": "previews/15-military-props/sandbag-corner.png",
@@ -14652,7 +14652,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/sandbag-emplacement.glb",
       "source": "15-military-props/sources/sandbag-emplacement.bbmodel",
       "preview": "previews/15-military-props/sandbag-emplacement.png",
@@ -14664,7 +14664,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/sandbag-stack.glb",
       "source": "15-military-props/sources/sandbag-stack.bbmodel",
       "preview": "previews/15-military-props/sandbag-stack.png",
@@ -14676,7 +14676,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/hesco-bastion.glb",
       "source": "15-military-props/sources/hesco-bastion.bbmodel",
       "preview": "previews/15-military-props/hesco-bastion.png",
