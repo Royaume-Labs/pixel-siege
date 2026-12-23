@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1826,
+  "completed": 1830,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 66,
+      "done": 70,
       "total": 104
     },
     {
@@ -22128,7 +22128,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Jewellery and second-hand goods",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/pawn-shop-counter.glb",
       "source": "25-retail-commercial/sources/pawn-shop-counter.bbmodel",
       "preview": "previews/25-retail-commercial/pawn-shop-counter.png",
@@ -22140,7 +22140,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Jewellery and second-hand goods",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/pawn-shop-shelf.glb",
       "source": "25-retail-commercial/sources/pawn-shop-shelf.bbmodel",
       "preview": "previews/25-retail-commercial/pawn-shop-shelf.png",
@@ -22152,7 +22152,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Jewellery and second-hand goods",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/antique-shop-shelf.glb",
       "source": "25-retail-commercial/sources/antique-shop-shelf.bbmodel",
       "preview": "previews/25-retail-commercial/antique-shop-shelf.png",
@@ -22164,7 +22164,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Jewellery and second-hand goods",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/antique-shop-table.glb",
       "source": "25-retail-commercial/sources/antique-shop-table.bbmodel",
       "preview": "previews/25-retail-commercial/antique-shop-table.png",

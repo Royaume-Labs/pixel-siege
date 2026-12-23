@@ -59,7 +59,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
-| 25. RETAIL & COMMERCIAL                         | 66   | 104   | 63.5%    |
+| 25. RETAIL & COMMERCIAL                         | 70   | 104   | 67.3%    |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
@@ -2329,10 +2329,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Jewellery counter — `25-retail-commercial/jewellery-counter.glb` — glass counter
 - [x] Jewellery display — `25-retail-commercial/jewellery-display.glb` — display bust
-- [ ] Pawn shop counter — `25-retail-commercial/pawn-shop-counter.glb` — barred counter
-- [ ] Pawn shop shelf — `25-retail-commercial/pawn-shop-shelf.glb` — mixed goods
-- [ ] Antique shop shelf — `25-retail-commercial/antique-shop-shelf.glb` — old goods
-- [ ] Antique shop table — `25-retail-commercial/antique-shop-table.glb` — furniture display
+- [x] Pawn shop counter — `25-retail-commercial/pawn-shop-counter.glb` — barred counter
+- [x] Pawn shop shelf — `25-retail-commercial/pawn-shop-shelf.glb` — mixed goods
+- [x] Antique shop shelf — `25-retail-commercial/antique-shop-shelf.glb` — old goods
+- [x] Antique shop table — `25-retail-commercial/antique-shop-table.glb` — furniture display
 
 ### Thrift store
 
