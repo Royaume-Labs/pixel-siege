@@ -59,7 +59,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
-| 25. RETAIL & COMMERCIAL                         | 82   | 104   | 78.8%    |
+| 25. RETAIL & COMMERCIAL                         | 86   | 104   | 82.7%    |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
@@ -2354,13 +2354,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Laundromat dryer row — `25-retail-commercial/laundromat-dryer-row.glb` — coin dryers
 - [x] Laundromat folding table — `25-retail-commercial/laundromat-folding-table.glb` — folding bench
 - [x] Dry cleaner counter — `25-retail-commercial/dry-cleaner-counter.glb` — cleaner counter
-- [ ] Dry cleaner conveyor — `25-retail-commercial/dry-cleaner-conveyor.glb` — garment rail
+- [x] Dry cleaner conveyor — `25-retail-commercial/dry-cleaner-conveyor.glb` — garment rail
 
 ### Personal care and spa
 
-- [ ] Barber chair — `25-retail-commercial/barber-chair.glb` — salon chair
-- [ ] Barber station — `25-retail-commercial/barber-station.glb` — mirror and shelf
-- [ ] Hair salon dryer — `25-retail-commercial/hair-salon-dryer.glb` — dryer hood
+- [x] Barber chair — `25-retail-commercial/barber-chair.glb` — salon chair
+- [x] Barber station — `25-retail-commercial/barber-station.glb` — mirror and shelf
+- [x] Hair salon dryer — `25-retail-commercial/hair-salon-dryer.glb` — dryer hood
 - [ ] Hair salon wash basin — `25-retail-commercial/hair-salon-wash-basin.glb` — salon sink
 - [ ] Nail salon desk — `25-retail-commercial/nail-salon-desk.glb` — manicure desk
 - [ ] Tattoo parlour chair — `25-retail-commercial/tattoo-parlour-chair.glb` — studio chair

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1842,
+  "completed": 1846,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 82,
+      "done": 86,
       "total": 104
     },
     {
@@ -22320,7 +22320,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Laundry and dry cleaning",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/dry-cleaner-conveyor.glb",
       "source": "25-retail-commercial/sources/dry-cleaner-conveyor.bbmodel",
       "preview": "previews/25-retail-commercial/dry-cleaner-conveyor.png",
@@ -22332,7 +22332,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Personal care and spa",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/barber-chair.glb",
       "source": "25-retail-commercial/sources/barber-chair.bbmodel",
       "preview": "previews/25-retail-commercial/barber-chair.png",
@@ -22344,7 +22344,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Personal care and spa",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/barber-station.glb",
       "source": "25-retail-commercial/sources/barber-station.bbmodel",
       "preview": "previews/25-retail-commercial/barber-station.png",
@@ -22356,7 +22356,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Personal care and spa",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/hair-salon-dryer.glb",
       "source": "25-retail-commercial/sources/hair-salon-dryer.bbmodel",
       "preview": "previews/25-retail-commercial/hair-salon-dryer.png",
