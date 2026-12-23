@@ -1,0 +1,124 @@
+#!/usr/bin/env node
+// Writes the glass of every environment model the game places into
+// `src/game/data/model-glass.json`: model bounds and pane boxes, in metres,
+// read from the Blockbench sources. A cube is glass when its name says so or
+// when its atlas swatch has the glass tint (car cabins, shelter walls).
+//
+// Usage: node tools/environment/extract-glass.mjs
+
+import { readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { inflateSync } from 'node:zlib'
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
+const MODELS = join(ROOT, 'public', 'assets', 'models', 'environment')
+const OUTPUT = join(ROOT, 'src', 'game', 'data', 'model-glass.json')
+const UNITS_PER_METER = 16
+const GLASS_NAME = /glass|pane|glow|^lights_|^lamp_/
+
+function decodePng(buffer) {
+  let offset = 8
+  let width = 0
+  let height = 0
+  let colorType = 6
+  let palette = null
+  const idat = []
+  while (offset < buffer.length) {
+    const length = buffer.readUInt32BE(offset)
+    const type = buffer.toString('ascii', offset + 4, offset + 8)
+    const data = buffer.subarray(offset + 8, offset + 8 + length)
+    if (type === 'IHDR') {
+      width = data.readUInt32BE(0)
+      height = data.readUInt32BE(4)
+      colorType = data[9]
+    } else if (type === 'PLTE') palette = data
+    else if (type === 'IDAT') idat.push(data)
+    offset += length + 12
+  }
+  const channels = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[colorType]
+  const stride = width * channels
+  const raw = inflateSync(Buffer.concat(idat))
+  const pixels = Buffer.alloc(stride * height)
+  for (let y = 0; y < height; y += 1) {
+    const filter = raw[y * (stride + 1)]
+    for (let x = 0; x < stride; x += 1) {
+      const a = x >= channels ? pixels[y * stride + x - channels] : 0
+      const b = y ? pixels[(y - 1) * stride + x] : 0
+      const c = y && x >= channels ? pixels[(y - 1) * stride + x - channels] : 0
+      const p = a + b - c
+      const [pa, pb, pc] = [Math.abs(p - a), Math.abs(p - b), Math.abs(p - c)]
+      const paeth = pa <= pb && pa <= pc ? a : pb <= pc ? b : c
+      const predicted = [0, a, b, (a + b) >> 1, paeth][filter]
+      pixels[y * stride + x] = (raw[y * (stride + 1) + 1 + x] + predicted) & 255
+    }
+  }
+  return {
+    width,
+    colorAt(x, y) {
+      const i = y * stride + x * channels
+      const at = colorType === 3 ? pixels[i] * 3 : i
+      const source = colorType === 3 ? palette : pixels
+      return [source[at], source[at + 1], source[at + 2]]
+    },
+  }
+}
+
+/** Dark teal of the glass swatches. */
+const tinted = ([r, g, b]) => r <= 60 && g - r >= 18 && b - g >= 6 && b <= 100
+
+function glassOf(id) {
+  const [category, slug] = id.split('/')
+  const file = join(MODELS, category, 'sources', `${slug}.bbmodel`)
+  const model = JSON.parse(readFileSync(file))
+  const atlas = decodePng(
+    Buffer.from(model.textures[0].source.split(',')[1], 'base64'),
+  )
+  const scale = atlas.width / (model.resolution?.width ?? atlas.width)
+  const metres = (value) => Math.round((value / UNITS_PER_METER) * 1000) / 1000
+  const min = [Infinity, Infinity, Infinity]
+  const max = [-Infinity, -Infinity, -Infinity]
+  const glass = []
+  for (const cube of model.elements) {
+    for (let axis = 0; axis < 3; axis += 1) {
+      min[axis] = Math.min(min[axis], cube.from[axis])
+      max[axis] = Math.max(max[axis], cube.to[axis])
+    }
+    const face = cube.faces.north ?? cube.faces.east
+    const [u1, v1, u2, v2] = face.uv
+    const color = atlas.colorAt(
+      Math.floor(((u1 + u2) / 2) * scale),
+      Math.floor(((v1 + v2) / 2) * scale),
+    )
+    // Furniture has teal books and fabric: only its named glass counts.
+    const swatch = category !== '13-furniture' && tinted(color)
+    if (GLASS_NAME.test(cube.name) || swatch) {
+      glass.push([...cube.from, ...cube.to].map(metres))
+    }
+  }
+  return { bounds: [...min, ...max].map(metres), glass }
+}
+
+// The models the game can place: every slug `environment-models.ts` names.
+const mapping = readFileSync(
+  join(ROOT, 'src', 'game', 'render', 'environment-models.ts'),
+  'utf8',
+)
+const manifest = JSON.parse(readFileSync(join(MODELS, 'manifest.json')))
+const ids = JSON.stringify(manifest).match(/\d\d-[a-z-]+\/[a-z0-9-]+(?=\.glb)/g)
+const used = [...new Set(ids)]
+  .filter((id) => new RegExp(`['/}]${id.split('/')[1]}['\`]`).test(mapping))
+  .sort()
+
+const table = {}
+for (const id of used) {
+  const entry = glassOf(id)
+  if (entry.glass.length) table[id] = entry
+}
+writeFileSync(OUTPUT, `${JSON.stringify(table)}\n`)
+console.log(
+  `${Object.keys(table).length}/${used.length} models with glass`,
+  Object.entries(table)
+    .map(([id, entry]) => `${id.split('/')[1]}:${entry.glass.length}`)
+    .join(' '),
+)

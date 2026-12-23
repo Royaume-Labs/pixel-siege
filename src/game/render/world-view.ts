@@ -31,6 +31,9 @@ export interface ViewAssets {
   texture(name: string): THREE.Texture
 }
 
+/** Change of an instance, from the ground point it stands on. */
+export type Reshape = (foot: THREE.Vector3) => THREE.Matrix4
+
 const ROAD_WIDTH = 5
 /** Side of a render chunk: meshes outside the camera view are skipped. */
 const CHUNK = 128
@@ -315,6 +318,8 @@ function pathGeometry(
 }
 
 interface BoxEntry {
+  /** Structure the instance stands for, to reshape it once broken. */
+  id?: string | null
   x: number
   z: number
   matrix: THREE.Matrix4
@@ -326,6 +331,7 @@ function boxEntry(
   min: readonly number[],
   max: readonly number[],
   color: THREE.Color,
+  id?: string | null,
 ): BoxEntry {
   const matrix = new THREE.Matrix4()
     .makeScale(max[0] - min[0], max[1] - min[1], max[2] - min[2])
@@ -334,7 +340,7 @@ function boxEntry(
       (min[1] + max[1]) / 2,
       (min[2] + max[2]) / 2,
     )
-  return { x: min[0], z: min[2], matrix, color }
+  return { x: min[0], z: min[2], matrix, color, id }
 }
 
 /**
@@ -356,6 +362,13 @@ export class WorldView {
     start: number
     lift: number
   }[] = []
+
+  /** Instances of each structure, with the matrix they were built with. */
+  private readonly parts = new Map<
+    string,
+    { mesh: THREE.InstancedMesh; index: number; matrix: THREE.Matrix4 }[]
+  >()
+  private readonly reshaped = new Map<string, Reshape>()
 
   private disposed = false
   private readonly field: { material: THREE.Material; opacity: number }[] = []
@@ -469,12 +482,13 @@ export class WorldView {
       max: readonly number[],
       kind: string,
       hex: THREE.ColorRepresentation,
+      id?: string | null,
     ) => {
       const look = skin(kind)
       // A textured box keeps its own colours.
       const color = new THREE.Color(look === material ? hex : 0xffffff)
       const group = groups.get(look)
-      const entry = boxEntry(min, max, color)
+      const entry = boxEntry(min, max, color, id)
       if (group) group.push(entry)
       else groups.set(look, [entry])
     }
@@ -490,6 +504,7 @@ export class WorldView {
         [c.maxx, c.maxy, c.maxz],
         damaged && condition ? `wall-${condition}` : c.kind,
         color,
+        c.structureId,
       )
     }
     for (const { kind, min, max } of layout.decor) {
@@ -507,6 +522,7 @@ export class WorldView {
             [c.minx, c.miny, c.minz],
             [c.maxx, c.maxy, c.maxz],
             new THREE.Color(theme.trim),
+            c.structureId,
           ),
         ),
       )
@@ -518,6 +534,7 @@ export class WorldView {
             model.geometry,
             model.material,
             items.map((item) => ({
+              id: item.colliders[0].structureId,
               x: item.x,
               z: item.z,
               matrix: placement(model, item),
@@ -677,6 +694,32 @@ export class WorldView {
   }
 
   /**
+   * Move what stands for a structure, now and when its model arrives.
+   * `change` gets the foot of the instance.
+   */
+  reshape(id: string, change: Reshape): void {
+    this.reshaped.set(id, change)
+    for (const part of this.parts.get(id) ?? []) this.apply(part, change)
+  }
+
+  private apply(
+    {
+      mesh,
+      index,
+      matrix,
+    }: { mesh: THREE.InstancedMesh; index: number; matrix: THREE.Matrix4 },
+    change: Reshape,
+  ) {
+    mesh.geometry.computeBoundingBox()
+    const box = mesh.geometry.boundingBox!
+    const foot = box.getCenter(new THREE.Vector3()).setY(box.min.y)
+    const moved = change(foot.applyMatrix4(matrix)).multiply(matrix)
+    mesh.setMatrixAt(index, moved)
+    mesh.instanceMatrix.needsUpdate = true
+    mesh.computeBoundingSphere()
+  }
+
+  /**
    * The force field is plain by day and barely there once it gets dark.
    * @param dark 0 in full daylight, 1 at night.
    */
@@ -697,12 +740,7 @@ export class WorldView {
   private instanced(
     geometry: THREE.BufferGeometry,
     material: THREE.Material,
-    entries: readonly {
-      x: number
-      z: number
-      matrix: THREE.Matrix4
-      color: THREE.Color
-    }[],
+    entries: readonly BoxEntry[],
     range = DRAW_DISTANCE,
   ): THREE.InstancedMesh[] {
     const byChunk = new Map<string, (typeof entries)[number][]>()
@@ -714,9 +752,16 @@ export class WorldView {
     }
     return [...byChunk].map(([key, chunk]) => {
       const mesh = new THREE.InstancedMesh(geometry, material, chunk.length)
-      chunk.forEach(({ matrix, color }, index) => {
+      chunk.forEach(({ matrix, color, id }, index) => {
         mesh.setMatrixAt(index, matrix)
         mesh.setColorAt(index, color)
+        if (!id) return
+        const part = { mesh, index, matrix }
+        const parts = this.parts.get(id)
+        if (parts) parts.push(part)
+        else this.parts.set(id, [part])
+        const change = this.reshaped.get(id)
+        if (change) this.apply(part, change)
       })
       mesh.castShadow = mesh.receiveShadow = true
       this.track(mesh)

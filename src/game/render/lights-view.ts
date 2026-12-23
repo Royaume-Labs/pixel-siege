@@ -23,6 +23,14 @@ export interface Position {
   z: number
 }
 
+/** A lamp about to fail: mostly on, with short dips. */
+const flickering = (time: number) =>
+  Math.sin(time * 37) * Math.sin(time * 13) > -0.2 ? 1 : 0.1
+
+export interface Post extends Position {
+  id?: string
+}
+
 export class LightsView {
   readonly group = new THREE.Group()
   private readonly lamps = Array.from(
@@ -34,12 +42,26 @@ export class LightsView {
   private cooldown = 0
   private glow = 0
 
-  private readonly posts: readonly Position[]
+  private posts: readonly Post[]
+  private near: readonly Post[] = []
+  private readonly failing = new Set<string>()
+  private time = 0
 
   /** @param posts Bulb position of every street lamp of the map. */
-  constructor(posts: readonly Position[]) {
+  constructor(posts: readonly Post[]) {
     this.posts = posts
     this.group.add(...this.lamps, this.flash)
+  }
+
+  /** The lamp is broken: its light goes out for good. */
+  remove(id: string): void {
+    this.posts = this.posts.filter((post) => post.id !== id)
+    this.refresh = 0
+  }
+
+  /** The lamp is damaged: its light flickers from now on. */
+  flicker(id: string): void {
+    this.failing.add(id)
   }
 
   /**
@@ -57,14 +79,19 @@ export class LightsView {
       this.refresh = REFRESH_SECONDS
       const away = (post: Position) =>
         (post.x - viewer.x) ** 2 + (post.z - viewer.z) ** 2
-      const near = [...this.posts].sort((a, b) => away(a) - away(b))
+      this.near = [...this.posts].sort((a, b) => away(a) - away(b))
       this.lamps.forEach((lamp, index) => {
-        const post = near[index]
+        const post = this.near[index]
         if (post) lamp.position.set(post.x, post.y, post.z)
       })
     }
+    this.time += dt
     this.lamps.forEach((lamp, index) => {
-      lamp.intensity = index < this.posts.length ? LAMP_INTENSITY * night : 0
+      const post = this.near[index]
+      const failing = post?.id !== undefined && this.failing.has(post.id)
+      lamp.intensity = post
+        ? LAMP_INTENSITY * night * (failing ? flickering(this.time) : 1)
+        : 0
     })
 
     this.cooldown -= dt

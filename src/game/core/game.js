@@ -8,6 +8,7 @@ import { INPUT_EVENTS, InputSystem } from '../systems/input/input-system.js'
 import { PlayerInteractionSystem } from '../systems/player/player-interaction-system.js'
 import { PlayerMovementSystem } from '../systems/player/player-movement-system.js'
 import { PlayerPhysicsSystem } from '../systems/player/player-physics-system.js'
+import { DestructionSystem } from '../systems/destruction-system.ts'
 import { TrainSystem } from '../systems/train-system.ts'
 import { AssetManager } from '../render/asset-manager.js'
 import { ASSET_TYPES, registerKnownAssets } from '../render/asset-registry.js'
@@ -17,7 +18,12 @@ import { ModelFactory } from '../render/model-factory.js'
 import { ModelLoader } from '../render/model-loader.js'
 import { Renderer } from '../render/renderer.js'
 import { SceneManager } from '../render/scene-manager.js'
-import { createModelSource, WIND } from '../render/environment-models.ts'
+import { DestructionView } from '../render/destruction-view.ts'
+import {
+  createModelSource,
+  planModels,
+  WIND,
+} from '../render/environment-models.ts'
 import { LightsView } from '../render/lights-view.ts'
 import { SkyView } from '../render/sky-view.ts'
 import { createTextureSource } from '../render/surfaces.ts'
@@ -25,6 +31,7 @@ import { WorldView } from '../render/world-view.ts'
 import { ScenarioGenerator } from '../world/scenario/scenario-generator.ts'
 import { atmosphereAt } from '../world/environment/atmosphere.ts'
 import { World } from '../world/world.js'
+import { glassPanes } from '../world/glass-panes.ts'
 import { DEFAULT_SEED } from '../world/world-constants.js'
 
 /**
@@ -174,6 +181,9 @@ export class Game {
     this.forcedSky = sky
     this.skyView = null
     this.lightsView = null
+    /** Run-scoped breaking of glass and props. */
+    this.destructionSystem = null
+    this.destructionView = null
 
     this.input = input ?? new InputSystem({ eventBus: this.events, canvas })
     this.input.attach?.()
@@ -282,7 +292,15 @@ export class Game {
       this.trainSystem?.update(this.time)
       this.movementSystem?.update(dt)
       this.interaction?.update?.(dt, this.player)
-      if (!this.overview) this.cameraController?.update?.(dt, this.player)
+      if (!this.overview && this.cameraController) {
+        this.cameraController.update?.(dt, this.player)
+        this.destructionSystem?.update(
+          dt,
+          this.input?.isDown?.(INPUT_ACTIONS.FIRE) ?? false,
+          this.cameraController.pose,
+        )
+      }
+      this.destructionView?.update(dt)
       this.characterView?.update?.(dt, this.player)
       this.worldView?.update(this.cameraManager?.camera.position)
       this.#updateSky(dt)
@@ -397,6 +415,7 @@ export class Game {
     this.cameraController?.setWorld?.(this.world)
     this.cameraController?.setPlayer?.(this.player)
     this.#showWorld()
+    this.#armDestruction()
 
     if (this.modelFactory && this.sceneManager) {
       const view = new PlayerCharacterView({ modelFactory: this.modelFactory })
@@ -429,6 +448,25 @@ export class Game {
     if (this.renderer?.fog) this.renderer.fog.density = 0
   }
 
+  #armDestruction() {
+    const { layout } = this.world ?? {}
+    if (!layout) return
+    const placed = planModels(this.world.structures, layout.biome.id)
+    this.destructionSystem = new DestructionSystem({
+      world: this.world,
+      events: this.events,
+      panes: glassPanes(placed, layout.decor),
+    })
+    if (!this.worldView) return
+    this.destructionView = new DestructionView({
+      events: this.events,
+      world: this.worldView,
+      lights: () => this.lightsView,
+      heightAt: (x, z) => this.world.heightAt(x, z),
+    })
+    this.sceneManager.add(this.destructionView.group)
+  }
+
   #updateSky(dt) {
     // No sky over the map seen from above: it would hide it in fog.
     if (!this.renderer?.sunLight || !this.cameraManager || this.overview) return
@@ -459,7 +497,15 @@ export class Game {
     if (!this.lightsView) {
       const posts = this.world.structures
         .filter((structure) => structure.definitionId === 'lamp')
-        .map(({ colliders: [c] }) => ({ x: c.minx, y: c.maxy, z: c.minz }))
+        .flatMap(({ id, colliders: [c] }) => {
+          // The bulb hangs where the glass of the model is; a lamp whose
+          // glass is already broken gives no light.
+          const bulb = this.destructionSystem?.glassOf(id)
+          if (!bulb) return [{ id, x: c.minx, y: c.maxy, z: c.minz }]
+          if (!this.destructionSystem.isWhole(bulb)) return []
+          const [minx, miny, minz, maxx, , maxz] = bulb.box
+          return [{ id, x: (minx + maxx) / 2, y: miny, z: (minz + maxz) / 2 }]
+        })
       this.lightsView = new LightsView(posts)
       this.sceneManager.add(this.lightsView.group)
       // The character loads later than the world and casts a shadow too.
@@ -488,6 +534,9 @@ export class Game {
   #teardownRun() {
     this.lightsView?.dispose()
     this.lightsView = null
+    this.destructionView?.dispose()
+    this.destructionView = null
+    this.destructionSystem = null
     this.skyView?.dispose()
     this.skyView = null
     this.movementSystem?.dispose?.()
