@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1774,
+  "completed": 1778,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 14,
+      "done": 18,
       "total": 104
     },
     {
@@ -21504,7 +21504,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Supermarket",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/supermarket-sign-hanging.glb",
       "source": "25-retail-commercial/sources/supermarket-sign-hanging.bbmodel",
       "preview": "previews/25-retail-commercial/supermarket-sign-hanging.png",
@@ -21516,7 +21516,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Supermarket",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/supermarket-entrance-doors.glb",
       "source": "25-retail-commercial/sources/supermarket-entrance-doors.bbmodel",
       "preview": "previews/25-retail-commercial/supermarket-entrance-doors.png",
@@ -21528,7 +21528,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Supermarket",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/supermarket-delivery-dock.glb",
       "source": "25-retail-commercial/sources/supermarket-delivery-dock.bbmodel",
       "preview": "previews/25-retail-commercial/supermarket-delivery-dock.png",
@@ -21540,7 +21540,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Shopping mall",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/mall-entrance-atrium.glb",
       "source": "25-retail-commercial/sources/mall-entrance-atrium.bbmodel",
       "preview": "previews/25-retail-commercial/mall-entrance-atrium.png",

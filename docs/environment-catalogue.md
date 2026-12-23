@@ -59,7 +59,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
-| 25. RETAIL & COMMERCIAL                         | 14   | 104   | 13.5%    |
+| 25. RETAIL & COMMERCIAL                         | 18   | 104   | 17.3%    |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
@@ -2250,13 +2250,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Supermarket butcher counter — `25-retail-commercial/supermarket-butcher-counter.glb` — meat counter
 - [x] Supermarket fish counter — `25-retail-commercial/supermarket-fish-counter.glb` — fish counter
 - [x] Supermarket promo stand — `25-retail-commercial/supermarket-promo-stand.glb` — cardboard display
-- [ ] Supermarket sign hanging — `25-retail-commercial/supermarket-sign-hanging.glb` — aisle sign
-- [ ] Supermarket entrance doors — `25-retail-commercial/supermarket-entrance-doors.glb` — automatic doors
-- [ ] Supermarket delivery dock — `25-retail-commercial/supermarket-delivery-dock.glb` — rear dock
+- [x] Supermarket sign hanging — `25-retail-commercial/supermarket-sign-hanging.glb` — aisle sign
+- [x] Supermarket entrance doors — `25-retail-commercial/supermarket-entrance-doors.glb` — automatic doors
+- [x] Supermarket delivery dock — `25-retail-commercial/supermarket-delivery-dock.glb` — rear dock
 
 ### Shopping mall
 
-- [ ] Mall entrance atrium — `25-retail-commercial/mall-entrance-atrium.glb` — indoor mall hall
+- [x] Mall entrance atrium — `25-retail-commercial/mall-entrance-atrium.glb` — indoor mall hall
 - [ ] Mall escalator pair — `25-retail-commercial/mall-escalator-pair.glb` — up and down
 - [ ] Mall directory — `25-retail-commercial/mall-directory.glb` — mall map
 - [ ] Mall kiosk — `25-retail-commercial/mall-kiosk.glb` — small booth
