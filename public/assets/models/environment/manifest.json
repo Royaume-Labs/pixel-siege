@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1874,
+  "completed": 1878,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 14,
+      "done": 18,
       "total": 123
     },
     {
@@ -22704,7 +22704,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Restaurant",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/restaurant-dish-washer.glb",
       "source": "26-restaurant-hotel-entertainment/sources/restaurant-dish-washer.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/restaurant-dish-washer.png",
@@ -22716,7 +22716,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Restaurant",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/restaurant-hanging-pots.glb",
       "source": "26-restaurant-hotel-entertainment/sources/restaurant-hanging-pots.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/restaurant-hanging-pots.png",
@@ -22728,7 +22728,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Restaurant",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/restaurant-extractor-hood-large.glb",
       "source": "26-restaurant-hotel-entertainment/sources/restaurant-extractor-hood-large.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/restaurant-extractor-hood-large.png",
@@ -22740,7 +22740,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Restaurant",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/restaurant-host-stand.glb",
       "source": "26-restaurant-hotel-entertainment/sources/restaurant-host-stand.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/restaurant-host-stand.png",
