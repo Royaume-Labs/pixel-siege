@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2010,
+  "completed": 2014,
   "categories": [
     {
       "code": "01",
@@ -176,7 +176,7 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 27,
+      "done": 31,
       "total": 105
     },
     {
@@ -24384,7 +24384,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Kindergarten",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/kindergarten-mini-chair.glb",
       "source": "27-education-civic-religious/sources/kindergarten-mini-chair.bbmodel",
       "preview": "previews/27-education-civic-religious/kindergarten-mini-chair.png",
@@ -24396,7 +24396,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Kindergarten",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/kindergarten-shelf.glb",
       "source": "27-education-civic-religious/sources/kindergarten-shelf.bbmodel",
       "preview": "previews/27-education-civic-religious/kindergarten-shelf.png",
@@ -24408,7 +24408,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Library",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/library-shelf-tall.glb",
       "source": "27-education-civic-religious/sources/library-shelf-tall.bbmodel",
       "preview": "previews/27-education-civic-religious/library-shelf-tall.png",
@@ -24420,7 +24420,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Library",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/library-card-catalogue.glb",
       "source": "27-education-civic-religious/sources/library-card-catalogue.bbmodel",
       "preview": "previews/27-education-civic-religious/library-card-catalogue.png",

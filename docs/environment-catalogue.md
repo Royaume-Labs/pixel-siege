@@ -61,7 +61,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
-| 27. EDUCATION, CIVIC & RELIGIOUS                | 27   | 105   | 25.7%    |
+| 27. EDUCATION, CIVIC & RELIGIOUS                | 31   | 105   | 29.5%    |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
@@ -2599,13 +2599,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Kindergarten room shell — `27-education-civic-religious/kindergarten-room-shell.glb` — nursery class
 - [x] Kindergarten kids table — `27-education-civic-religious/kindergarten-kids-table.glb` — small table
-- [ ] Kindergarten mini chair — `27-education-civic-religious/kindergarten-mini-chair.glb` — small chair
-- [ ] Kindergarten shelf — `27-education-civic-religious/kindergarten-shelf.glb` — low shelf
+- [x] Kindergarten mini chair — `27-education-civic-religious/kindergarten-mini-chair.glb` — small chair
+- [x] Kindergarten shelf — `27-education-civic-religious/kindergarten-shelf.glb` — low shelf
 
 ### Library
 
-- [ ] Library shelf tall — `27-education-civic-religious/library-shelf-tall.glb` — big shelf
-- [ ] Library card catalogue — `27-education-civic-religious/library-card-catalogue.glb` — drawer cabinet
+- [x] Library shelf tall — `27-education-civic-religious/library-shelf-tall.glb` — big shelf
+- [x] Library card catalogue — `27-education-civic-religious/library-card-catalogue.glb` — drawer cabinet
 - [ ] Library desk — `27-education-civic-religious/library-desk.glb` — help desk
 - [ ] Library reading chair — `27-education-civic-religious/library-reading-chair.glb` — armchair
 - [ ] Library ladder — `27-education-civic-religious/library-ladder.glb` — rolling ladder
