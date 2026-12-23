@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1914,
+  "completed": 1918,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 54,
+      "done": 58,
       "total": 123
     },
     {
@@ -23184,7 +23184,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Karaoke",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/karaoke-room-shell.glb",
       "source": "26-restaurant-hotel-entertainment/sources/karaoke-room-shell.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/karaoke-room-shell.png",
@@ -23196,7 +23196,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Hotel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/hotel-lobby-shell.glb",
       "source": "26-restaurant-hotel-entertainment/sources/hotel-lobby-shell.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/hotel-lobby-shell.png",
@@ -23208,7 +23208,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Hotel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/hotel-front-desk.glb",
       "source": "26-restaurant-hotel-entertainment/sources/hotel-front-desk.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/hotel-front-desk.png",
@@ -23220,7 +23220,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Hotel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/hotel-bell-cart.glb",
       "source": "26-restaurant-hotel-entertainment/sources/hotel-bell-cart.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/hotel-bell-cart.png",

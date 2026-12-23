@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 54   | 123   | 43.9%    |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 58   | 123   | 47.2%    |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2452,13 +2452,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Karaoke
 
 - [x] Karaoke screen — `26-restaurant-hotel-entertainment/karaoke-screen.glb` — lyrics monitor
-- [ ] Karaoke room shell — `26-restaurant-hotel-entertainment/karaoke-room-shell.glb` — private room
+- [x] Karaoke room shell — `26-restaurant-hotel-entertainment/karaoke-room-shell.glb` — private room
 
 ### Hotel
 
-- [ ] Hotel lobby shell — `26-restaurant-hotel-entertainment/hotel-lobby-shell.glb` — entrance hall
-- [ ] Hotel front desk — `26-restaurant-hotel-entertainment/hotel-front-desk.glb` — key desk
-- [ ] Hotel bell cart — `26-restaurant-hotel-entertainment/hotel-bell-cart.glb` — luggage cart
+- [x] Hotel lobby shell — `26-restaurant-hotel-entertainment/hotel-lobby-shell.glb` — entrance hall
+- [x] Hotel front desk — `26-restaurant-hotel-entertainment/hotel-front-desk.glb` — key desk
+- [x] Hotel bell cart — `26-restaurant-hotel-entertainment/hotel-bell-cart.glb` — luggage cart
 - [ ] Hotel luggage stack — `26-restaurant-hotel-entertainment/hotel-luggage-stack.glb` — suitcase pile
 - [ ] Hotel room shell — `26-restaurant-hotel-entertainment/hotel-room-shell.glb` — double room
 - [ ] Hotel suite shell — `26-restaurant-hotel-entertainment/hotel-suite-shell.glb` — luxury suite
