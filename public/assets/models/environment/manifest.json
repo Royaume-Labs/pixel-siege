@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1150,
+  "completed": 1154,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 84,
+      "done": 88,
       "total": 135
     },
     {
@@ -14016,7 +14016,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/engine-hoist.glb",
       "source": "14-industrial-equipment/sources/engine-hoist.bbmodel",
       "preview": "previews/14-industrial-equipment/engine-hoist.png",
@@ -14028,7 +14028,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/vacuum-tank.glb",
       "source": "14-industrial-equipment/sources/vacuum-tank.bbmodel",
       "preview": "previews/14-industrial-equipment/vacuum-tank.png",
@@ -14040,7 +14040,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/silo-auger.glb",
       "source": "14-industrial-equipment/sources/silo-auger.bbmodel",
       "preview": "previews/14-industrial-equipment/silo-auger.png",
@@ -14052,7 +14052,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/grain-bucket-elevator.glb",
       "source": "14-industrial-equipment/sources/grain-bucket-elevator.bbmodel",
       "preview": "previews/14-industrial-equipment/grain-bucket-elevator.png",
