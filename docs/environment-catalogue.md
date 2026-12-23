@@ -64,7 +64,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
-| 30. FARM & AGRICULTURE                          | 29   | 81    | 35.8%    |
+| 30. FARM & AGRICULTURE                          | 33   | 81    | 40.7%    |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
@@ -3079,13 +3079,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Fuel and grain handling
 
 - [x] Farm fuel tank — `30-farm-agriculture/farm-fuel-tank.glb` — diesel tank
-- [ ] Farm grain dryer — `30-farm-agriculture/farm-grain-dryer.glb` — drying tower
-- [ ] Farm grain bin — `30-farm-agriculture/farm-grain-bin.glb` — round bin
-- [ ] Farm grain auger — `30-farm-agriculture/farm-grain-auger.glb` — screw
+- [x] Farm grain dryer — `30-farm-agriculture/farm-grain-dryer.glb` — drying tower
+- [x] Farm grain bin — `30-farm-agriculture/farm-grain-bin.glb` — round bin
+- [x] Farm grain auger — `30-farm-agriculture/farm-grain-auger.glb` — screw
 
 ### Field machinery
 
-- [ ] Farm plow — `30-farm-agriculture/farm-plow.glb` — plow implement
+- [x] Farm plow — `30-farm-agriculture/farm-plow.glb` — plow implement
 - [ ] Farm harrow — `30-farm-agriculture/farm-harrow.glb` — harrow
 - [ ] Farm seeder — `30-farm-agriculture/farm-seeder.glb` — seed drill
 - [ ] Farm sprayer — `30-farm-agriculture/farm-sprayer.glb` — crop sprayer

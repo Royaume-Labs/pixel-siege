@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2298,
+  "completed": 2302,
   "categories": [
     {
       "code": "01",
@@ -197,7 +197,7 @@
       "code": "30",
       "name": "FARM & AGRICULTURE",
       "directory": "30-farm-agriculture",
-      "done": 29,
+      "done": 33,
       "total": 81
     },
     {
@@ -27840,7 +27840,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Fuel and grain handling",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-grain-dryer.glb",
       "source": "30-farm-agriculture/sources/farm-grain-dryer.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-grain-dryer.png",
@@ -27852,7 +27852,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Fuel and grain handling",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-grain-bin.glb",
       "source": "30-farm-agriculture/sources/farm-grain-bin.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-grain-bin.png",
@@ -27864,7 +27864,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Fuel and grain handling",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-grain-auger.glb",
       "source": "30-farm-agriculture/sources/farm-grain-auger.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-grain-auger.png",
@@ -27876,7 +27876,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Field machinery",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-plow.glb",
       "source": "30-farm-agriculture/sources/farm-plow.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-plow.png",
