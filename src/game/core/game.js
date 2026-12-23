@@ -31,9 +31,20 @@ import { createTextureSource } from '../render/surfaces.ts'
 import { WorldView } from '../render/world-view.ts'
 import { ScenarioGenerator } from '../world/scenario/scenario-generator.ts'
 import { atmosphereAt } from '../world/environment/atmosphere.ts'
+import { PlayerWeaponView } from '../render/weapon-view.js'
 import { World } from '../world/world.js'
 import { glassPanes } from '../world/glass-panes.ts'
 import { DEFAULT_SEED } from '../world/world-constants.js'
+
+/**
+ * Default weapon runtime flags read by the weapon animation resolver. No
+ * combat runtime exists yet: the game owns this object so a future weapon
+ * system can set `action`, `aiming` and `sprinting` without touching the
+ * rendering layer.
+ */
+function createWeaponState() {
+  return { action: null, aiming: false, sprinting: false }
+}
 
 /**
  * State machine transitions of the game. Each transition method only runs
@@ -218,6 +229,10 @@ export class Game {
     this.characterView = null
     this.characterReady = null
     this.characterLoadError = null
+    this.weaponView = null
+    this.weaponReady = null
+    this.weaponLoadError = null
+    this.weaponState = createWeaponState()
 
     // Legacy: losing the pointer lock during a run opens the pause screen.
     this.events.on(INPUT_EVENTS.POINTER_LOCK_LOST, () => {
@@ -305,8 +320,22 @@ export class Game {
       this.characterView?.update?.(dt, this.player)
       this.worldView?.update(this.cameraManager?.camera.position)
       this.#updateSky(dt)
+      this.weaponView?.update(dt, this.player, this.weaponState)
     }
     this.input?.endFrame?.()
+  }
+
+  /**
+   * Trigger a one-shot weapon animation action (`fire`, `reload`, `inspect`,
+   * `equip`, `unequip`) on the equipped weapon representations. No-op until
+   * the weapon view is loaded.
+   *
+   * @param {string} action One of `WEAPON_ANIMATION_ACTIONS`.
+   */
+  playWeaponAction(action) {
+    this.#assertNotDisposed()
+    if (!this.weaponView || !this.weaponView.loaded) return
+    this.weaponView.playAction(action)
   }
 
   /**
@@ -417,6 +446,7 @@ export class Game {
     this.cameraController?.setPlayer?.(this.player)
     this.#showWorld()
     this.#armDestruction()
+    this.weaponState = createWeaponState()
 
     if (this.modelFactory && this.sceneManager) {
       const view = new PlayerCharacterView({ modelFactory: this.modelFactory })
@@ -425,6 +455,20 @@ export class Game {
       this.characterReady = view.load().catch((error) => {
         this.characterLoadError = error
       })
+      const weaponView = new PlayerWeaponView({
+        modelFactory: this.modelFactory,
+      })
+      this.weaponView = weaponView
+      this.sceneManager.add(weaponView.group)
+      this.weaponReady = weaponView
+        .load()
+        .then(() => {
+          if (this.weaponView !== weaponView || !weaponView.loaded) return
+          view.setArmsVisible(false)
+        })
+        .catch((error) => {
+          this.weaponLoadError = error
+        })
     }
   }
 
@@ -530,6 +574,11 @@ export class Game {
     this.destructionSystem = null
     this.skyView?.dispose()
     this.skyView = null
+    this.weaponView?.dispose()
+    this.weaponView = null
+    this.weaponReady = null
+    this.weaponLoadError = null
+    this.weaponState = createWeaponState()
     this.movementSystem?.dispose?.()
     this.movementSystem = null
     this.trainSystem = null

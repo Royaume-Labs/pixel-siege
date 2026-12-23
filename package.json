@@ -18,6 +18,7 @@
     "environment:issue:check": "node scripts/sync-environment-issue.mjs --check",
     "weapons:issue": "node scripts/sync-weapon-issue.mjs --issue",
     "weapons:issue:check": "node scripts/sync-weapon-issue.mjs --check",
+    "weapons:anim-audit": "node tools/weapons/audit-weapon-animations.mjs",
     "character:previews": "node tools/character/render-character-previews.mjs"
   },
   "dependencies": {

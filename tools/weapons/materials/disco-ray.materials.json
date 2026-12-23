@@ -1,0 +1,256 @@
+{
+  "weapon": "disco-ray",
+  "default": "painted-metal",
+  "rules": [
+    {
+      "material": "accent",
+      "cubes": [
+        "charging_handle_knob",
+        "grip_rib_1",
+        "grip_rib_2",
+        "handguard_rib_1",
+        "handguard_rib_2",
+        "handguard_rib_3",
+        "handguard_rib_4",
+        "trigger_shoe"
+      ]
+    },
+    {
+      "material": "brass",
+      "cubes": [
+        "barrel_cell_cap_front",
+        "barrel_cell_cap_rear",
+        "barrel_conduit_clamp_1",
+        "barrel_conduit_clamp_2",
+        "bolt_cap",
+        "bolt_plunger_rod",
+        "casing_shell",
+        "charging_handle_rib",
+        "mag_cap",
+        "muzzle_ring_front",
+        "receiver_gauge_body",
+        "receiver_label_emblem",
+        "sight_rear_knob",
+        "stock_serial_plate"
+      ]
+    },
+    {
+      "material": "copper",
+      "cubes": [
+        "barrel_shroud_ring_1",
+        "barrel_shroud_ring_2",
+        "barrel_shroud_ring_3",
+        "barrel_shroud_ring_4",
+        "mag_band"
+      ]
+    },
+    {
+      "material": "emissive-cyan",
+      "cubes": [
+        "barrel_energy_cell",
+        "handguard_light_left",
+        "handguard_light_right",
+        "mag_window_back",
+        "mag_window_front",
+        "receiver_stud_left_2",
+        "receiver_stud_right_1",
+        "receiver_stud_right_4",
+        "sight_front_dot",
+        "sight_rear_dot_left",
+        "sight_rear_dot_right"
+      ]
+    },
+    {
+      "material": "emissive-gold",
+      "cubes": [
+        "muzzle_halo_bottom",
+        "muzzle_halo_left",
+        "muzzle_halo_right",
+        "muzzle_halo_top",
+        "receiver_stud_left_3",
+        "receiver_stud_right_2"
+      ]
+    },
+    {
+      "material": "emissive-pink",
+      "cubes": [
+        "barrel_light_tube",
+        "bolt_core",
+        "receiver_gauge_needle",
+        "receiver_stud_left_1",
+        "receiver_stud_left_4",
+        "receiver_stud_right_3"
+      ]
+    },
+    {
+      "material": "label",
+      "cubes": ["receiver_gauge_face", "receiver_label_plate"]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "barrel_collar_front",
+        "barrel_collar_rear",
+        "barrel_main",
+        "barrel_top_conduit",
+        "barrel_under_rail",
+        "bolt_body",
+        "casing_rim",
+        "charging_handle_arm",
+        "charging_handle_pin",
+        "grip_base_cap",
+        "handguard_front_cap",
+        "handguard_rear_cap",
+        "muzzle_housing",
+        "muzzle_neck",
+        "receiver_front_collar",
+        "receiver_port_lip",
+        "receiver_rear_block",
+        "receiver_side_panel_left",
+        "receiver_side_panel_right",
+        "receiver_sling_loop_front",
+        "receiver_sling_loop_rear",
+        "sight_front_base",
+        "sight_front_ear_left",
+        "sight_front_ear_right",
+        "sight_front_post",
+        "sight_rear_base",
+        "sight_rear_post_left",
+        "sight_rear_post_right",
+        "stock_bracket",
+        "stock_butt_plate",
+        "trigger_blade",
+        "trigger_guard_bar",
+        "trigger_guard_front",
+        "trigger_guard_rear"
+      ]
+    },
+    {
+      "material": "mirror",
+      "cubes": [
+        "disco_tile_01",
+        "disco_tile_02",
+        "disco_tile_03",
+        "disco_tile_04",
+        "disco_tile_05",
+        "disco_tile_06",
+        "disco_tile_07",
+        "disco_tile_08",
+        "disco_tile_09",
+        "disco_tile_10",
+        "disco_tile_11",
+        "disco_tile_12",
+        "disco_tile_13",
+        "disco_tile_14",
+        "disco_tile_15",
+        "disco_tile_16",
+        "disco_tile_17",
+        "disco_tile_18",
+        "disco_tile_19",
+        "disco_tile_20",
+        "disco_tile_21",
+        "disco_tile_22",
+        "disco_tile_23",
+        "disco_tile_24",
+        "disco_tile_25",
+        "disco_tile_26",
+        "disco_tile_27",
+        "disco_tile_28",
+        "disco_tile_29",
+        "disco_tile_30",
+        "disco_tile_31",
+        "disco_tile_32",
+        "disco_tile_33"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": [
+        "grip_upper",
+        "mag_body",
+        "muzzle_ring_rear",
+        "receiver_body",
+        "receiver_top_plate",
+        "stock_body",
+        "stock_wrist"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "grip_body",
+        "handguard_body",
+        "receiver_rail_block_1",
+        "receiver_rail_block_2",
+        "receiver_rail_block_3",
+        "receiver_vent_left",
+        "receiver_vent_right",
+        "stock_cheek_rest"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "grip_panel_left",
+        "grip_panel_right",
+        "handguard_panel_left",
+        "handguard_panel_right",
+        "mag_base",
+        "stock_butt_pad"
+      ]
+    }
+  ],
+  "materials": {
+    "accent": {
+      "metallic": 0.55,
+      "roughness": 0.3
+    },
+    "brass": {
+      "metallic": 0.8,
+      "roughness": 0.42
+    },
+    "copper": {
+      "metallic": 0.85,
+      "roughness": 0.38
+    },
+    "emissive-cyan": {
+      "metallic": 0.0,
+      "roughness": 0.32,
+      "emissive": [0.25, 0.95, 1.0]
+    },
+    "emissive-gold": {
+      "metallic": 0.0,
+      "roughness": 0.32,
+      "emissive": [1.0, 0.75, 0.22]
+    },
+    "emissive-pink": {
+      "metallic": 0.0,
+      "roughness": 0.32,
+      "emissive": [1.0, 0.25, 0.72]
+    },
+    "label": {
+      "metallic": 0.0,
+      "roughness": 0.68
+    },
+    "metal": {
+      "metallic": 0.86,
+      "roughness": 0.32
+    },
+    "mirror": {
+      "metallic": 0.92,
+      "roughness": 0.12
+    },
+    "painted-metal": {
+      "metallic": 0.35,
+      "roughness": 0.46
+    },
+    "polymer": {
+      "metallic": 0.0,
+      "roughness": 0.86
+    },
+    "rubber": {
+      "metallic": 0.0,
+      "roughness": 0.94
+    }
+  }
+}

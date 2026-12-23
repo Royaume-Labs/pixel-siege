@@ -1,0 +1,155 @@
+{
+  "weapon": "rocket-launcher",
+  "default": "painted-metal",
+  "rules": [
+    {
+      "material": "brass",
+      "cubes": [
+        "bolt_firing_pin",
+        "casing_shell",
+        "mag_rocket_band",
+        "receiver_serial_tag"
+      ]
+    },
+    {
+      "material": "emissive",
+      "cubes": [
+        "sight_front_dot",
+        "sight_rear_dot_left",
+        "sight_rear_dot_right"
+      ]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "bolt_body",
+        "bolt_face",
+        "bolt_lug_left",
+        "bolt_lug_right",
+        "charging_handle_slide",
+        "grip_screw",
+        "handguard_clamp_front",
+        "handguard_clamp_rear",
+        "mag_fin_bottom",
+        "mag_fin_left",
+        "mag_fin_right",
+        "mag_fin_top",
+        "mag_rocket_tail",
+        "muzzle_bell",
+        "muzzle_ring_1",
+        "muzzle_ring_2",
+        "receiver_band_front",
+        "receiver_band_mid",
+        "receiver_band_rear",
+        "receiver_label_plate",
+        "receiver_rivet_1",
+        "receiver_rivet_2",
+        "receiver_rivet_3",
+        "receiver_sling_loop_front",
+        "receiver_sling_loop_rear",
+        "receiver_venturi",
+        "receiver_venturi_lip",
+        "sight_front_base",
+        "sight_front_ear_left",
+        "sight_front_ear_right",
+        "sight_front_post",
+        "sight_rear_base",
+        "sight_rear_post_left",
+        "sight_rear_post_right",
+        "sight_rear_ring_bottom",
+        "sight_rear_ring_top",
+        "trigger_blade",
+        "trigger_guard_bottom",
+        "trigger_guard_front",
+        "trigger_guard_rear",
+        "trigger_pivot"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": [
+        "mag_rocket_body",
+        "mag_rocket_nose",
+        "muzzle_lip",
+        "receiver_body",
+        "receiver_grip_boss",
+        "receiver_rail_base",
+        "receiver_trigger_housing"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "charging_handle_knob",
+        "grip_heel",
+        "grip_low",
+        "grip_mid",
+        "grip_top",
+        "grip_trigger_guard_mount",
+        "grip_upper",
+        "handguard_heat_shield",
+        "receiver_port_cover"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "charging_handle_rib_1",
+        "charging_handle_rib_2",
+        "grip_backstrap",
+        "grip_panel_left",
+        "grip_panel_right",
+        "handguard_panel_left",
+        "handguard_panel_right",
+        "handguard_vent_left",
+        "handguard_vent_right",
+        "muzzle_bore",
+        "receiver_bolt_track",
+        "receiver_rail_slot_1",
+        "receiver_rail_slot_2",
+        "receiver_rail_slot_3",
+        "receiver_venturi_bore"
+      ]
+    },
+    {
+      "material": "wood",
+      "cubes": [
+        "handguard_body",
+        "handguard_rib_1",
+        "handguard_rib_2",
+        "handguard_rib_3"
+      ]
+    }
+  ],
+  "materials": {
+    "brass": {
+      "metallic": 0.8,
+      "roughness": 0.42
+    },
+    "emissive": {
+      "metallic": 0,
+      "roughness": 0.35,
+      "emissive": [0.95, 0.36, 0.1]
+    },
+    "metal": {
+      "metallic": 0.86,
+      "roughness": 0.34
+    },
+    "painted-metal": {
+      "metallic": 0.4,
+      "roughness": 0.58
+    },
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.86
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.94
+    },
+    "wood": {
+      "metallic": 0,
+      "roughness": 0.78
+    }
+  }
+}

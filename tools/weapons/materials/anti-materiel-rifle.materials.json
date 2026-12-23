@@ -1,0 +1,117 @@
+{
+  "weapon": "anti-materiel-rifle",
+  "default": "metal",
+  "rules": [
+    {
+      "material": "painted-metal",
+      "cubes": [
+        "handguard_body",
+        "handguard_rear_spine",
+        "receiver_panel_left",
+        "receiver_panel_right",
+        "scope_eyepiece_bell",
+        "scope_objective_bell",
+        "scope_sunshade_left",
+        "scope_sunshade_right",
+        "scope_sunshade_top",
+        "scope_tube_front",
+        "scope_tube_main",
+        "scope_tube_rear"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "charging_knob",
+        "ejection_port_recess",
+        "grip_cap",
+        "grip_low",
+        "grip_mid",
+        "grip_top",
+        "handguard_panel_left",
+        "handguard_panel_right",
+        "handguard_vent_left_1",
+        "handguard_vent_left_2",
+        "handguard_vent_left_3",
+        "handguard_vent_left_4",
+        "handguard_vent_right_1",
+        "handguard_vent_right_2",
+        "handguard_vent_right_3",
+        "handguard_vent_right_4",
+        "mag_base_plate",
+        "mag_floor_latch",
+        "muzzle_port_left_1",
+        "muzzle_port_left_2",
+        "muzzle_port_right_1",
+        "muzzle_port_right_2",
+        "muzzle_port_top_1",
+        "muzzle_port_top_2",
+        "muzzle_port_top_3",
+        "stock_body",
+        "stock_bridge",
+        "stock_comb",
+        "stock_wrist"
+      ]
+    },
+    {
+      "material": "emissive",
+      "cubes": ["scope_turret_mark"]
+    },
+    {
+      "material": "lens-blue",
+      "cubes": ["scope_eyepiece_lens", "scope_objective_lens"]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "bipod_foot_left",
+        "bipod_foot_right",
+        "grip_check_left",
+        "grip_check_right",
+        "mag_witness_left",
+        "mag_witness_right",
+        "muzzle_bore",
+        "scope_focus_ring",
+        "stock_butt_pad",
+        "stock_cheek_riser",
+        "stock_monopod_foot",
+        "stock_pad_rib"
+      ]
+    },
+    {
+      "material": "brass",
+      "cubes": ["casing_shell", "mag_round_case", "mag_round_tip"]
+    }
+  ],
+  "materials": {
+    "metal": {
+      "metallic": 0.86,
+      "roughness": 0.34
+    },
+    "painted-metal": {
+      "metallic": 0.55,
+      "roughness": 0.48
+    },
+    "polymer": {
+      "metallic": 0.0,
+      "roughness": 0.8
+    },
+    "rubber": {
+      "metallic": 0.0,
+      "roughness": 0.95
+    },
+    "brass": {
+      "metallic": 0.9,
+      "roughness": 0.3
+    },
+    "lens-blue": {
+      "metallic": 0.35,
+      "roughness": 0.12
+    },
+    "emissive": {
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "emissive": [1.0, 0.62, 0.2]
+    }
+  }
+}
