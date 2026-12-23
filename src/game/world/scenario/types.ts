@@ -28,8 +28,8 @@ export interface Partition {
   axis: 'u' | 'v'
   /** Position of the wall along the other axis. */
   at: number
-  /** Centre of the doorway along the wall. */
-  door: number
+  /** Centre of each doorway along the wall, in order. */
+  doors: readonly number[]
 }
 
 export interface Furniture {

@@ -215,7 +215,11 @@ export class InputSystem {
    */
   requestPointerLock() {
     const target = this.canvas ?? this.documentTarget
-    target?.requestPointerLock?.()
+    // Raw mouse deltas: with OS acceleration Chromium on Windows sometimes
+    // reports a huge jump. Browsers without the option reject, then lock plain.
+    target
+      ?.requestPointerLock?.({ unadjustedMovement: true })
+      ?.catch?.(() => target.requestPointerLock())
   }
 
   /**
