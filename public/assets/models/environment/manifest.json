@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2138,
+  "completed": 2142,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 50,
+      "done": 54,
       "total": 125
     },
     {
@@ -25920,7 +25920,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port berths",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-crane-base.glb",
       "source": "28-transport-hubs/sources/port-crane-base.bbmodel",
       "preview": "previews/28-transport-hubs/port-crane-base.png",
@@ -25932,7 +25932,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port berths",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-ro-ro-ramp.glb",
       "source": "28-transport-hubs/sources/port-ro-ro-ramp.bbmodel",
       "preview": "previews/28-transport-hubs/port-ro-ro-ramp.png",
@@ -25944,7 +25944,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port passenger terminal",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-passenger-terminal.glb",
       "source": "28-transport-hubs/sources/port-passenger-terminal.bbmodel",
       "preview": "previews/28-transport-hubs/port-passenger-terminal.png",
@@ -25956,7 +25956,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port passenger terminal",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-ticket-kiosk.glb",
       "source": "28-transport-hubs/sources/port-ticket-kiosk.bbmodel",
       "preview": "previews/28-transport-hubs/port-ticket-kiosk.png",

@@ -62,7 +62,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
-| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 50   | 125   | 40.0%    |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 54   | 125   | 43.2%    |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
@@ -2798,13 +2798,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Port fuel bunker barge — `28-transport-hubs/port-fuel-bunker-barge.glb` — bunker barge
 - [x] Port tanker berth — `28-transport-hubs/port-tanker-berth.glb` — oil jetty
 - [x] Port gantry — `28-transport-hubs/port-gantry.glb` — loading gantry
-- [ ] Port crane base — `28-transport-hubs/port-crane-base.glb` — rail base
-- [ ] Port ro-ro ramp — `28-transport-hubs/port-ro-ro-ramp.glb` — car ferry ramp
+- [x] Port crane base — `28-transport-hubs/port-crane-base.glb` — rail base
+- [x] Port ro-ro ramp — `28-transport-hubs/port-ro-ro-ramp.glb` — car ferry ramp
 
 ### Port passenger terminal
 
-- [ ] Port passenger terminal — `28-transport-hubs/port-passenger-terminal.glb` — ferry hall
-- [ ] Port ticket kiosk — `28-transport-hubs/port-ticket-kiosk.glb` — ticket stand
+- [x] Port passenger terminal — `28-transport-hubs/port-passenger-terminal.glb` — ferry hall
+- [x] Port ticket kiosk — `28-transport-hubs/port-ticket-kiosk.glb` — ticket stand
 
 ### Port fish market
 
