@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1682,
+  "completed": 1686,
   "categories": [
     {
       "code": "01",
@@ -155,7 +155,7 @@
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 6,
+      "done": 10,
       "total": 84
     },
     {
@@ -20400,7 +20400,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Engine and drivetrain",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-engine-block.glb",
       "source": "24-automotive-garage-service/sources/garage-engine-block.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-engine-block.png",
@@ -20412,7 +20412,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Engine and drivetrain",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-transmission-jack.glb",
       "source": "24-automotive-garage-service/sources/garage-transmission-jack.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-transmission-jack.png",
@@ -20424,7 +20424,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Engine and drivetrain",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-floor-jack.glb",
       "source": "24-automotive-garage-service/sources/garage-floor-jack.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-floor-jack.png",
@@ -20436,7 +20436,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Workshop tools",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-tool-cart.glb",
       "source": "24-automotive-garage-service/sources/garage-tool-cart.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-tool-cart.png",

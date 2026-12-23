@@ -58,7 +58,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
-| 24. AUTOMOTIVE GARAGE & SERVICE                 | 6    | 84    | 7.1%     |
+| 24. AUTOMOTIVE GARAGE & SERVICE                 | 10   | 84    | 11.9%    |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
@@ -2120,13 +2120,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Engine and drivetrain
 
 - [x] Garage engine stand — `24-automotive-garage-service/garage-engine-stand.glb` — engine bracket
-- [ ] Garage engine block — `24-automotive-garage-service/garage-engine-block.glb` — dismantled engine
-- [ ] Garage transmission jack — `24-automotive-garage-service/garage-transmission-jack.glb` — low jack
-- [ ] Garage floor jack — `24-automotive-garage-service/garage-floor-jack.glb` — trolley jack
+- [x] Garage engine block — `24-automotive-garage-service/garage-engine-block.glb` — dismantled engine
+- [x] Garage transmission jack — `24-automotive-garage-service/garage-transmission-jack.glb` — low jack
+- [x] Garage floor jack — `24-automotive-garage-service/garage-floor-jack.glb` — trolley jack
 
 ### Workshop tools
 
-- [ ] Garage tool cart — `24-automotive-garage-service/garage-tool-cart.glb` — mechanic cart
+- [x] Garage tool cart — `24-automotive-garage-service/garage-tool-cart.glb` — mechanic cart
 - [ ] Garage tool chest large — `24-automotive-garage-service/garage-tool-chest-large.glb` — steel chest
 - [ ] Garage workbench — `24-automotive-garage-service/garage-workbench.glb` — heavy bench
 - [ ] Garage vise — `24-automotive-garage-service/garage-vise.glb` — bench vise
