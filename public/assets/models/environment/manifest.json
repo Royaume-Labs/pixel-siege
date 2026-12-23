@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1718,
+  "completed": 1722,
   "categories": [
     {
       "code": "01",
@@ -155,7 +155,7 @@
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 42,
+      "done": 46,
       "total": 84
     },
     {
@@ -20832,7 +20832,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Fuel station",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/fuel-station-air-pump.glb",
       "source": "24-automotive-garage-service/sources/fuel-station-air-pump.bbmodel",
       "preview": "previews/24-automotive-garage-service/fuel-station-air-pump.png",
@@ -20844,7 +20844,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Fuel station",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/fuel-station-car-wash.glb",
       "source": "24-automotive-garage-service/sources/fuel-station-car-wash.bbmodel",
       "preview": "previews/24-automotive-garage-service/fuel-station-car-wash.png",
@@ -20856,7 +20856,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Fuel station",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/underground-fuel-tank-cap.glb",
       "source": "24-automotive-garage-service/sources/underground-fuel-tank-cap.bbmodel",
       "preview": "previews/24-automotive-garage-service/underground-fuel-tank-cap.png",
@@ -20868,7 +20868,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Truck stop",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/truck-stop-building.glb",
       "source": "24-automotive-garage-service/sources/truck-stop-building.bbmodel",
       "preview": "previews/24-automotive-garage-service/truck-stop-building.png",

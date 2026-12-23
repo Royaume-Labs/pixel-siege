@@ -58,7 +58,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
-| 24. AUTOMOTIVE GARAGE & SERVICE                 | 42   | 84    | 50.0%    |
+| 24. AUTOMOTIVE GARAGE & SERVICE                 | 46   | 84    | 54.8%    |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
@@ -2174,13 +2174,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Diesel pump large — `24-automotive-garage-service/diesel-pump-large.glb` — truck diesel pump
 - [x] Fuel station shop shelf — `24-automotive-garage-service/fuel-station-shop-shelf.glb` — store shelf
 - [x] Fuel station coffee machine — `24-automotive-garage-service/fuel-station-coffee-machine.glb` — self-serve
-- [ ] Fuel station air pump — `24-automotive-garage-service/fuel-station-air-pump.glb` — tyre air station
-- [ ] Fuel station car wash — `24-automotive-garage-service/fuel-station-car-wash.glb` — automatic wash
-- [ ] Underground fuel tank cap — `24-automotive-garage-service/underground-fuel-tank-cap.glb` — fill point
+- [x] Fuel station air pump — `24-automotive-garage-service/fuel-station-air-pump.glb` — tyre air station
+- [x] Fuel station car wash — `24-automotive-garage-service/fuel-station-car-wash.glb` — automatic wash
+- [x] Underground fuel tank cap — `24-automotive-garage-service/underground-fuel-tank-cap.glb` — fill point
 
 ### Truck stop
 
-- [ ] Truck stop building — `24-automotive-garage-service/truck-stop-building.glb` — roadside diner
+- [x] Truck stop building — `24-automotive-garage-service/truck-stop-building.glb` — roadside diner
 - [ ] Truck stop shower — `24-automotive-garage-service/truck-stop-shower.glb` — trucker facilities
 - [ ] Truck weigh station — `24-automotive-garage-service/truck-weigh-station.glb` — road scale
 
