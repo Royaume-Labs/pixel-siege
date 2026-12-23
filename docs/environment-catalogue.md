@@ -68,7 +68,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 54   | 112   | 48.2%    |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 58   | 112   | 51.8%    |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3681,10 +3681,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Back-yard swing — `34-urban-life-gta-style-locations/back-yard-swing.glb` — garden swing bench for backyard family scenes
 - [x] Back-yard pool — `34-urban-life-gta-style-locations/back-yard-pool.glb` — small swimming pool for backyard scenes
 - [x] Back-yard barbecue — `34-urban-life-gta-style-locations/back-yard-barbecue.glb` — charcoal barbecue grill for backyard cookouts
-- [ ] Back-yard shed — `34-urban-life-gta-style-locations/back-yard-shed.glb` — small wooden shed for backyard storage
-- [ ] Back-yard trampoline — `34-urban-life-gta-style-locations/back-yard-trampoline.glb` — backyard trampoline with safety net
-- [ ] Back-yard patio set — `34-urban-life-gta-style-locations/back-yard-patio-set.glb` — patio table and chairs for backyard terraces
-- [ ] Back-yard hot tub — `34-urban-life-gta-style-locations/back-yard-hot-tub.glb` — garden hot tub for backyard relaxation scenes
+- [x] Back-yard shed — `34-urban-life-gta-style-locations/back-yard-shed.glb` — small wooden shed for backyard storage
+- [x] Back-yard trampoline — `34-urban-life-gta-style-locations/back-yard-trampoline.glb` — backyard trampoline with safety net
+- [x] Back-yard patio set — `34-urban-life-gta-style-locations/back-yard-patio-set.glb` — patio table and chairs for backyard terraces
+- [x] Back-yard hot tub — `34-urban-life-gta-style-locations/back-yard-hot-tub.glb` — garden hot tub for backyard relaxation scenes
 - [ ] Back-yard garden bed — `34-urban-life-gta-style-locations/back-yard-garden-bed.glb` — raised vegetable bed for backyard gardens
 - [ ] Back-yard compost bin — `34-urban-life-gta-style-locations/back-yard-compost-bin.glb` — compost bin for backyard gardening scenes
 - [ ] Back-yard mailbox — `34-urban-life-gta-style-locations/back-yard-mailbox.glb` — post box at the back gate of a yard
