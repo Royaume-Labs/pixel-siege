@@ -144,3 +144,26 @@ Decorative models only need to be at real scale.
   enemy system exists yet).
 - World saves for scenario worlds.
 - Horizontal movement input on `main` (delivered by the player systems task).
+
+## Sites
+
+Towns leave some blocks to sites (`sites.ts`, data in `data/sites.ts`): at most
+24 per map and half of the free blocks, so each seed shows a different hand.
+
+- **Crime scene** (none, one or two per map): police tape, one of three staged
+  scenes (a body, a shoot-out, the forensic team) and patrol vehicles. Category
+  37 appears nowhere else.
+- **Police patrol**: one to three vehicles at the kerb of every police station,
+  light bars flashing.
+- **Themed compounds** (hospital, garage, school, farmyard, airport, nightclub
+  and so on): room shells the player walks into, furnished along their walls
+  with what belongs there, then a yard set out in rows. Some are limited to the
+  biomes where they make sense.
+
+`model-bounds.json` (`node tools/environment/build-model-bounds.mjs`, rerun
+when models change) holds the size, collision boxes and light bar of every
+model. A site loads its models only when the viewer is within 180 m.
+
+Never placed on their own: modular architecture, interior wall, corridor and
+door pieces, road, ground and bridge pieces. A few models are too large for a
+block (airliner, cargo plane, hangars) or rarely fit a room.

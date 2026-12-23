@@ -16,6 +16,7 @@ import {
   type Model,
   type Placed,
 } from './environment-models.ts'
+import { SiteView } from './site-view.ts'
 import {
   BOXES,
   GROUNDS,
@@ -358,6 +359,7 @@ export class WorldView {
   }[] = []
 
   private disposed = false
+  private sites: SiteView | null = null
   private readonly field: { material: THREE.Material; opacity: number }[] = []
 
   constructor(world: ViewWorld, assets?: ViewAssets) {
@@ -380,8 +382,17 @@ export class WorldView {
     const moving = new Set(train)
     const glass = world.colliders.filter((c) => c.kind === 'glass')
     const colliders = world.colliders.filter(
-      (c) => !moving.has(c) && c.kind !== 'glass' && c.kind !== 'border',
+      (c) =>
+        !moving.has(c) &&
+        c.kind !== 'glass' &&
+        c.kind !== 'border' &&
+        // Drawn by their models alone.
+        c.kind !== 'site',
     )
+    if (assets) {
+      this.sites = new SiteView(layout.sites, (id) => assets.model(id))
+      this.group.add(this.sites.group)
+    }
     const surfaces = GROUNDS[layout.biome.id] ?? GROUNDS.city
     const textured = <T extends THREE.Material>(
       mesh: { material: T },
@@ -663,6 +674,7 @@ export class WorldView {
    */
   update(viewer?: { x: number; y: number; z: number }): void {
     if (viewer) {
+      this.sites?.update(viewer, performance.now() / 1000)
       for (const { mesh, x, z, range } of this.chunks) {
         mesh.visible =
           viewer.y > OVERVIEW_HEIGHT ||
@@ -688,6 +700,7 @@ export class WorldView {
 
   dispose(): void {
     this.disposed = true
+    this.sites?.dispose()
     this.group.removeFromParent()
     for (const resource of this.disposables) resource.dispose()
     this.disposables.length = 0

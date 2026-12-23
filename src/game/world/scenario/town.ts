@@ -19,6 +19,11 @@ const ALLEY = 3
 const SIDEWALK = 1.5
 const PARK_CHANCE = 0.09
 const CAR_PARK_CHANCE = 0.07
+/** Most blocks left to sites, and their share of the free blocks. */
+const SITE_MOST = 24
+const SITE_SHARE = 0.5
+/** Sites are drawn among this many free blocks nearest the middle. */
+const SITE_REACH = 70
 
 interface Settlement {
   /** Blocks of the middle town and of a district, across and down. */
@@ -381,6 +386,8 @@ export interface TownPlan {
   landmarks: Map<TownLot, number>
   fixtures: Fixture[]
   pavements: Decor[]
+  /** Blocks left empty for a site. */
+  sites: Rect[]
 }
 
 /**
@@ -395,14 +402,16 @@ export function buildTowns(options: {
   districts: readonly { i: number; j: number; scenario: ScenarioSpec }[]
   height: number
   free: (rect: Rect) => boolean
+  siteRng: SeededRandom
 }): TownPlan {
-  const { rng, biome, towns, districts, height, free } = options
+  const { rng, biome, towns, districts, height, free, siteRng } = options
   const settlement = SETTLEMENTS[biome] ?? SETTLEMENTS.city
   const plan: TownPlan = {
     lots: [],
     landmarks: new Map(),
     fixtures: [],
     pavements: [],
+    sites: [],
   }
   const blocks = towns.flatMap((town, index) =>
     Array.from({ length: town.columns * town.rows }, (_, n) => ({
@@ -433,12 +442,26 @@ export function buildTowns(options: {
     if (near) claimed.set(near, index)
   })
 
+  const middle = ({ rect }: (typeof blocks)[number]) =>
+    Math.hypot(rect.minx + rect.maxx, rect.minz + rect.maxz)
+  const open = blocks.filter((block) => !claimed.has(block) && free(block.rect))
+  const reserved = new Set(
+    siteRng
+      .shuffle(open.sort((a, b) => middle(a) - middle(b)).slice(0, SITE_REACH))
+      .slice(0, Math.min(SITE_MOST, Math.ceil(open.length * SITE_SHARE))),
+  )
+  plan.sites = [...reserved].map((block) => block.rect)
+
   for (const block of blocks) {
     const { town, rect } = block
     const district = claimed.get(block)
     const roll = rng.next()
     if (free(rect)) plan.pavements.push(...pavement(rect, height))
     const kerb = pavementFixtures(rng, rect)
+    if (reserved.has(block)) {
+      plan.fixtures.push(...kerb)
+      continue
+    }
     if (district === undefined && roll < PARK_CHANCE) {
       plan.fixtures.push(
         ...kerb,

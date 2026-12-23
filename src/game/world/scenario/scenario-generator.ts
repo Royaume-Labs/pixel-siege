@@ -25,6 +25,7 @@ import {
   townCells,
   type Rect,
 } from './town.ts'
+import { patrolCars, planSites } from './sites.ts'
 import { BUILDING_SPECS, PROP_SIZES, SCENARIOS } from './catalog.ts'
 import {
   CROSSING_COLUMNS,
@@ -55,6 +56,7 @@ import {
 import {
   CELL_SIZE,
   GRID_SIZE,
+  STEPS,
   cellCentre,
   cellKey,
   createRoads,
@@ -331,7 +333,26 @@ export class ScenarioGenerator {
       districts: districtCells,
       height: RAIL_HEIGHT,
       free,
+      siteRng: detail('site-blocks'),
     })
+    const sites = planSites({
+      rng: detail('sites'),
+      biome: biome.id,
+      blocks: town.sites,
+      height: RAIL_HEIGHT,
+    })
+    const patrols = detail('patrols')
+    for (const lot of town.lots) {
+      if (lot.spec.id !== 'police-station') continue
+      patrolCars(
+        sites,
+        patrols,
+        lot,
+        STEPS[lot.side],
+        lot.spec.depth / 2 + 3.3,
+        RAIL_HEIGHT,
+      )
+    }
     const lots = town.lots
     const landmarks = [...town.landmarks.keys()]
     for (const cell of townKeys) taken.add(cell)
@@ -550,8 +571,15 @@ export class ScenarioGenerator {
         )
       }
     }
+    // Nothing of the street stands inside a patrol car.
+    const patrolled = sites.sites
+      .filter((site) => site.id === 'police-patrol')
+      .flatMap((site) => site.items)
     for (const { kind, x, z, yaw } of town.fixtures) {
       if (atSea(x, z) > -6) continue
+      if (patrolled.some((car) => Math.hypot(car.x - x, car.z - z) < 4)) {
+        continue
+      }
       if (Math.hypot(x - spawn.x, z - spawn.z) < 8) continue
       addProp(kind === 'tree' ? biome.tree : kind, x, z, yaw)
     }
@@ -562,6 +590,8 @@ export class ScenarioGenerator {
       // A corner of the cell is never on the carriageway of any piece.
       addProp('lamp', road.x + LAMP_OFFSET, road.z + LAMP_OFFSET)
     }
+
+    colliders.push(...sites.colliders)
 
     const layout: WorldLayout = {
       biome,
@@ -574,6 +604,7 @@ export class ScenarioGenerator {
         z: cellCentre(at.j),
       })),
       groundBase: GROUND_BASE,
+      sites: sites.sites,
       scenario,
       terrain,
       roads,
