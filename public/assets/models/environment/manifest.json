@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1850,
+  "completed": 1854,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 90,
+      "done": 94,
       "total": 104
     },
     {
@@ -22416,7 +22416,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Personal care and spa",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/spa-massage-table.glb",
       "source": "25-retail-commercial/sources/spa-massage-table.bbmodel",
       "preview": "previews/25-retail-commercial/spa-massage-table.png",
@@ -22428,7 +22428,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Personal care and spa",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/spa-tub.glb",
       "source": "25-retail-commercial/sources/spa-tub.bbmodel",
       "preview": "previews/25-retail-commercial/spa-tub.png",
@@ -22440,7 +22440,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Gym and fitness",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/gym-equipment-treadmill.glb",
       "source": "25-retail-commercial/sources/gym-equipment-treadmill.bbmodel",
       "preview": "previews/25-retail-commercial/gym-equipment-treadmill.png",
@@ -22452,7 +22452,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Gym and fitness",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/gym-bench-press.glb",
       "source": "25-retail-commercial/sources/gym-bench-press.bbmodel",
       "preview": "previews/25-retail-commercial/gym-bench-press.png",
