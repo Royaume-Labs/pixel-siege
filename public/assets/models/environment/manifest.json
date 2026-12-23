@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1422,
+  "completed": 1426,
   "categories": [
     {
       "code": "01",
@@ -127,7 +127,7 @@
       "code": "18",
       "name": "WATER & COASTAL OBJECTS",
       "directory": "18-water-coastal",
-      "done": 17,
+      "done": 21,
       "total": 25
     },
     {
@@ -17280,7 +17280,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Waterfront fittings",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/lifebuoy-stand.glb",
       "source": "18-water-coastal/sources/lifebuoy-stand.bbmodel",
       "preview": "previews/18-water-coastal/lifebuoy-stand.png",
@@ -17292,7 +17292,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Beach and fishing props",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/lifeguard-tower.glb",
       "source": "18-water-coastal/sources/lifeguard-tower.bbmodel",
       "preview": "previews/18-water-coastal/lifeguard-tower.png",
@@ -17304,7 +17304,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Beach and fishing props",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/beach-umbrella.glb",
       "source": "18-water-coastal/sources/beach-umbrella.bbmodel",
       "preview": "previews/18-water-coastal/beach-umbrella.png",
@@ -17316,7 +17316,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Beach and fishing props",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/sun-lounger.glb",
       "source": "18-water-coastal/sources/sun-lounger.bbmodel",
       "preview": "previews/18-water-coastal/sun-lounger.png",
