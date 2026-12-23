@@ -58,7 +58,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
-| 24. AUTOMOTIVE GARAGE & SERVICE                 | 34   | 84    | 40.5%    |
+| 24. AUTOMOTIVE GARAGE & SERVICE                 | 38   | 84    | 45.2%    |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
@@ -2163,13 +2163,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Car wash brush — `24-automotive-garage-service/car-wash-brush.glb` — rotating brush
 - [x] Car wash bay — `24-automotive-garage-service/car-wash-bay.glb` — self-service bay
 - [x] Car wash dryer — `24-automotive-garage-service/car-wash-dryer.glb` — blower
-- [ ] Car vacuum station — `24-automotive-garage-service/car-vacuum-station.glb` — vacuum pole
+- [x] Car vacuum station — `24-automotive-garage-service/car-vacuum-station.glb` — vacuum pole
 
 ### Fuel station
 
-- [ ] Fuel station building — `24-automotive-garage-service/fuel-station-building.glb` — petrol station shop
-- [ ] Fuel station canopy — `24-automotive-garage-service/fuel-station-canopy.glb` — pump canopy
-- [ ] Fuel pump — `24-automotive-garage-service/fuel-pump.glb` — single pump
+- [x] Fuel station building — `24-automotive-garage-service/fuel-station-building.glb` — petrol station shop
+- [x] Fuel station canopy — `24-automotive-garage-service/fuel-station-canopy.glb` — pump canopy
+- [x] Fuel pump — `24-automotive-garage-service/fuel-pump.glb` — single pump
 - [ ] Fuel pump double — `24-automotive-garage-service/fuel-pump-double.glb` — double-sided pump
 - [ ] Diesel pump large — `24-automotive-garage-service/diesel-pump-large.glb` — truck diesel pump
 - [ ] Fuel station shop shelf — `24-automotive-garage-service/fuel-station-shop-shelf.glb` — store shelf

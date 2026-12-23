@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1710,
+  "completed": 1714,
   "categories": [
     {
       "code": "01",
@@ -155,7 +155,7 @@
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 34,
+      "done": 38,
       "total": 84
     },
     {
@@ -20736,7 +20736,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Car wash",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/car-vacuum-station.glb",
       "source": "24-automotive-garage-service/sources/car-vacuum-station.bbmodel",
       "preview": "previews/24-automotive-garage-service/car-vacuum-station.png",
@@ -20748,7 +20748,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Fuel station",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/fuel-station-building.glb",
       "source": "24-automotive-garage-service/sources/fuel-station-building.bbmodel",
       "preview": "previews/24-automotive-garage-service/fuel-station-building.png",
@@ -20760,7 +20760,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Fuel station",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/fuel-station-canopy.glb",
       "source": "24-automotive-garage-service/sources/fuel-station-canopy.bbmodel",
       "preview": "previews/24-automotive-garage-service/fuel-station-canopy.png",
@@ -20772,7 +20772,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Fuel station",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/fuel-pump.glb",
       "source": "24-automotive-garage-service/sources/fuel-pump.bbmodel",
       "preview": "previews/24-automotive-garage-service/fuel-pump.png",
