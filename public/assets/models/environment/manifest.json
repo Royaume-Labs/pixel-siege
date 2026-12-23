@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2410,
+  "completed": 2414,
   "categories": [
     {
       "code": "01",
@@ -204,7 +204,7 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 60,
+      "done": 64,
       "total": 110
     },
     {
@@ -29184,7 +29184,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Ice rink and curling",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-ice-rink.glb",
       "source": "31-parks-playgrounds-sports/sources/park-ice-rink.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-ice-rink.png",
@@ -29196,7 +29196,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Ice rink and curling",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-curling-lane.glb",
       "source": "31-parks-playgrounds-sports/sources/park-curling-lane.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-curling-lane.png",
@@ -29208,7 +29208,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Volleyball",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-beach-volleyball-court.glb",
       "source": "31-parks-playgrounds-sports/sources/park-beach-volleyball-court.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-beach-volleyball-court.png",
@@ -29220,7 +29220,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Volleyball",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-volleyball-net.glb",
       "source": "31-parks-playgrounds-sports/sources/park-volleyball-net.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-volleyball-net.png",

@@ -65,7 +65,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
-| 31. PARKS, PLAYGROUNDS & SPORTS                 | 60   | 110   | 54.5%    |
+| 31. PARKS, PLAYGROUNDS & SPORTS                 | 64   | 110   | 58.2%    |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
@@ -3292,13 +3292,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Ice rink and curling
 
-- [ ] Park ice rink — `31-parks-playgrounds-sports/park-ice-rink.glb` — open rink
-- [ ] Park curling lane — `31-parks-playgrounds-sports/park-curling-lane.glb` — lane
+- [x] Park ice rink — `31-parks-playgrounds-sports/park-ice-rink.glb` — open rink
+- [x] Park curling lane — `31-parks-playgrounds-sports/park-curling-lane.glb` — lane
 
 ### Volleyball
 
-- [ ] Park beach volleyball court — `31-parks-playgrounds-sports/park-beach-volleyball-court.glb` — court
-- [ ] Park volleyball net — `31-parks-playgrounds-sports/park-volleyball-net.glb` — net
+- [x] Park beach volleyball court — `31-parks-playgrounds-sports/park-beach-volleyball-court.glb` — court
+- [x] Park volleyball net — `31-parks-playgrounds-sports/park-volleyball-net.glb` — net
 
 ### Cricket and rugby
 
