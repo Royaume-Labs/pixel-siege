@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2102,
+  "completed": 2106,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 14,
+      "done": 18,
       "total": 125
     },
     {
@@ -25488,7 +25488,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport control and rescue",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-control-room-shell.glb",
       "source": "28-transport-hubs/sources/airport-control-room-shell.bbmodel",
       "preview": "previews/28-transport-hubs/airport-control-room-shell.png",
@@ -25500,7 +25500,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport control and rescue",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-radar-console.glb",
       "source": "28-transport-hubs/sources/airport-radar-console.bbmodel",
       "preview": "previews/28-transport-hubs/airport-radar-console.png",
@@ -25512,7 +25512,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport control and rescue",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-tower-glass-cab.glb",
       "source": "28-transport-hubs/sources/airport-tower-glass-cab.bbmodel",
       "preview": "previews/28-transport-hubs/airport-tower-glass-cab.png",
@@ -25524,7 +25524,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport control and rescue",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-fire-station.glb",
       "source": "28-transport-hubs/sources/airport-fire-station.bbmodel",
       "preview": "previews/28-transport-hubs/airport-fire-station.png",
