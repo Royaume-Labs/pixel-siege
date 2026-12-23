@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1410,
+  "completed": 1414,
   "categories": [
     {
       "code": "01",
@@ -127,7 +127,7 @@
       "code": "18",
       "name": "WATER & COASTAL OBJECTS",
       "directory": "18-water-coastal",
-      "done": 5,
+      "done": 9,
       "total": 25
     },
     {
@@ -17136,7 +17136,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Docks and piers",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/boat-ramp.glb",
       "source": "18-water-coastal/sources/boat-ramp.bbmodel",
       "preview": "previews/18-water-coastal/boat-ramp.png",
@@ -17148,7 +17148,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Docks and piers",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/wooden-pontoon.glb",
       "source": "18-water-coastal/sources/wooden-pontoon.bbmodel",
       "preview": "previews/18-water-coastal/wooden-pontoon.png",
@@ -17160,7 +17160,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Docks and piers",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/floating-platform.glb",
       "source": "18-water-coastal/sources/floating-platform.bbmodel",
       "preview": "previews/18-water-coastal/floating-platform.png",
@@ -17172,7 +17172,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Docks and piers",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/harbour-crane.glb",
       "source": "18-water-coastal/sources/harbour-crane.bbmodel",
       "preview": "previews/18-water-coastal/harbour-crane.png",
