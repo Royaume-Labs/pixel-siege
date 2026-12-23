@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1650,
+  "completed": 1654,
   "categories": [
     {
       "code": "01",
@@ -148,7 +148,7 @@
       "code": "23",
       "name": "HOSPITAL & MEDICAL",
       "directory": "23-hospital-medical",
-      "done": 54,
+      "done": 58,
       "total": 80
     },
     {
@@ -20016,7 +20016,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Hospital grounds and support areas",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-corridor-handrail.glb",
       "source": "23-hospital-medical/sources/hospital-corridor-handrail.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-corridor-handrail.png",
@@ -20028,7 +20028,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Hospital grounds and support areas",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-signboard.glb",
       "source": "23-hospital-medical/sources/hospital-signboard.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-signboard.png",
@@ -20040,7 +20040,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Hospital grounds and support areas",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-waiting-room-shell.glb",
       "source": "23-hospital-medical/sources/hospital-waiting-room-shell.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-waiting-room-shell.png",
@@ -20052,7 +20052,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Hospital grounds and support areas",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-cafeteria-shell.glb",
       "source": "23-hospital-medical/sources/hospital-cafeteria-shell.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-cafeteria-shell.png",

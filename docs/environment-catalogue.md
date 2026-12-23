@@ -57,7 +57,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
-| 23. HOSPITAL & MEDICAL                          | 54   | 80    | 67.5%    |
+| 23. HOSPITAL & MEDICAL                          | 58   | 80    | 72.5%    |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
@@ -2065,10 +2065,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Hospital isolation tent — `23-hospital-medical/hospital-isolation-tent.glb` — isolation ward
 - [x] Hospital disinfection station — `23-hospital-medical/hospital-disinfection-station.glb` — wall gel station
 - [x] Hospital elevator large — `23-hospital-medical/hospital-elevator-large.glb` — bed lift
-- [ ] Hospital corridor handrail — `23-hospital-medical/hospital-corridor-handrail.glb` — wall rail
-- [ ] Hospital signboard — `23-hospital-medical/hospital-signboard.glb` — wayfinding sign
-- [ ] Hospital waiting room shell — `23-hospital-medical/hospital-waiting-room-shell.glb` — patient lounge
-- [ ] Hospital cafeteria shell — `23-hospital-medical/hospital-cafeteria-shell.glb` — canteen
+- [x] Hospital corridor handrail — `23-hospital-medical/hospital-corridor-handrail.glb` — wall rail
+- [x] Hospital signboard — `23-hospital-medical/hospital-signboard.glb` — wayfinding sign
+- [x] Hospital waiting room shell — `23-hospital-medical/hospital-waiting-room-shell.glb` — patient lounge
+- [x] Hospital cafeteria shell — `23-hospital-medical/hospital-cafeteria-shell.glb` — canteen
 - [ ] Hospital chapel shell — `23-hospital-medical/hospital-chapel-shell.glb` — small chapel
 
 ### Pharmacy and laboratory
