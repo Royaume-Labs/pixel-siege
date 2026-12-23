@@ -67,7 +67,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
-| 33. UNDERGROUND, SEWERS & CAVES                 | 27   | 57    | 47.4%    |
+| 33. UNDERGROUND, SEWERS & CAVES                 | 31   | 57    | 54.4%    |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
@@ -3556,13 +3556,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Mine cart — `33-underground-sewers-caves/mine-cart.glb` — ore wagon for mine rail tracks
 - [x] Mine cart rail — `33-underground-sewers-caves/mine-cart-rail.glb` — narrow-gauge rail section for mine carts
 - [x] Mine ore pile — `33-underground-sewers-caves/mine-ore-pile.glb` — heap of extracted ore inside a mine area
-- [ ] Mine ore chute — `33-underground-sewers-caves/mine-ore-chute.glb` — chute dropping ore from a higher level
-- [ ] Mine ore crusher — `33-underground-sewers-caves/mine-ore-crusher.glb` — crusher unit for processing ore underground
-- [ ] Mine conveyor — `33-underground-sewers-caves/mine-conveyor.glb` — belt conveyor moving ore inside a mine
+- [x] Mine ore chute — `33-underground-sewers-caves/mine-ore-chute.glb` — chute dropping ore from a higher level
+- [x] Mine ore crusher — `33-underground-sewers-caves/mine-ore-crusher.glb` — crusher unit for processing ore underground
+- [x] Mine conveyor — `33-underground-sewers-caves/mine-conveyor.glb` — belt conveyor moving ore inside a mine
 
 ### Mine shaft and machinery
 
-- [ ] Mine shaft cage — `33-underground-sewers-caves/mine-shaft-cage.glb` — lift cage running down a mine shaft
+- [x] Mine shaft cage — `33-underground-sewers-caves/mine-shaft-cage.glb` — lift cage running down a mine shaft
 - [ ] Mine pump — `33-underground-sewers-caves/mine-pump.glb` — drainage pump removing water from mine levels
 - [ ] Mine ventilator — `33-underground-sewers-caves/mine-ventilator.glb` — ventilation fan for underground mine air
 - [ ] Mine lamp rack — `33-underground-sewers-caves/mine-lamp-rack.glb` — rack of lamps for mine staging areas

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2574,
+  "completed": 2578,
   "categories": [
     {
       "code": "01",
@@ -218,7 +218,7 @@
       "code": "33",
       "name": "UNDERGROUND, SEWERS & CAVES",
       "directory": "33-underground-sewers-caves",
-      "done": 27,
+      "done": 31,
       "total": 57
     },
     {
@@ -31152,7 +31152,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Mine haulage and ore",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/mine-ore-chute.glb",
       "source": "33-underground-sewers-caves/sources/mine-ore-chute.bbmodel",
       "preview": "previews/33-underground-sewers-caves/mine-ore-chute.png",
@@ -31164,7 +31164,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Mine haulage and ore",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/mine-ore-crusher.glb",
       "source": "33-underground-sewers-caves/sources/mine-ore-crusher.bbmodel",
       "preview": "previews/33-underground-sewers-caves/mine-ore-crusher.png",
@@ -31176,7 +31176,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Mine haulage and ore",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/mine-conveyor.glb",
       "source": "33-underground-sewers-caves/sources/mine-conveyor.bbmodel",
       "preview": "previews/33-underground-sewers-caves/mine-conveyor.png",
@@ -31188,7 +31188,7 @@
       "category": "UNDERGROUND, SEWERS & CAVES",
       "categoryCode": "33",
       "subcategory": "Mine shaft and machinery",
-      "status": "todo",
+      "status": "done",
       "model": "33-underground-sewers-caves/mine-shaft-cage.glb",
       "source": "33-underground-sewers-caves/sources/mine-shaft-cage.bbmodel",
       "preview": "previews/33-underground-sewers-caves/mine-shaft-cage.png",
