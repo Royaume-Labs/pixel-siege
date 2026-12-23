@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1170,
+  "completed": 1174,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 104,
+      "done": 108,
       "total": 135
     },
     {
@@ -14256,7 +14256,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/emergency-shower.glb",
       "source": "14-industrial-equipment/sources/emergency-shower.bbmodel",
       "preview": "previews/14-industrial-equipment/emergency-shower.png",
@@ -14268,7 +14268,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/safety-cabinet.glb",
       "source": "14-industrial-equipment/sources/safety-cabinet.bbmodel",
       "preview": "previews/14-industrial-equipment/safety-cabinet.png",
@@ -14280,7 +14280,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/chemical-spill-kit.glb",
       "source": "14-industrial-equipment/sources/chemical-spill-kit.bbmodel",
       "preview": "previews/14-industrial-equipment/chemical-spill-kit.png",
@@ -14292,7 +14292,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/hazard-sign-set.glb",
       "source": "14-industrial-equipment/sources/hazard-sign-set.bbmodel",
       "preview": "previews/14-industrial-equipment/hazard-sign-set.png",

@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 104  | 135   | 77.0%    |
+| 14. INDUSTRIAL EQUIPMENT                        | 108  | 135   | 80.0%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1475,10 +1475,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Fire sprinkler pipe — `14-industrial-equipment/fire-sprinkler-pipe.glb` — overhead pipe
 - [x] Fire hose cabinet — `14-industrial-equipment/fire-hose-cabinet.glb` — wall hose reel
 - [x] Fire alarm panel — `14-industrial-equipment/fire-alarm-panel.glb` — control panel
-- [ ] Emergency shower — `14-industrial-equipment/emergency-shower.glb` — safety shower and eyewash
-- [ ] Safety cabinet — `14-industrial-equipment/safety-cabinet.glb` — flammable storage cabinet
-- [ ] Chemical spill kit — `14-industrial-equipment/chemical-spill-kit.glb` — spill containment kit
-- [ ] Hazard sign set — `14-industrial-equipment/hazard-sign-set.glb` — industrial warning signs
+- [x] Emergency shower — `14-industrial-equipment/emergency-shower.glb` — safety shower and eyewash
+- [x] Safety cabinet — `14-industrial-equipment/safety-cabinet.glb` — flammable storage cabinet
+- [x] Chemical spill kit — `14-industrial-equipment/chemical-spill-kit.glb` — spill containment kit
+- [x] Hazard sign set — `14-industrial-equipment/hazard-sign-set.glb` — industrial warning signs
 - [ ] Lockout box — `14-industrial-equipment/lockout-box.glb` — lock-out tag-out station
 - [ ] Tool wall — `14-industrial-equipment/tool-wall.glb` — peg board of tools
 - [ ] Tool chest — `14-industrial-equipment/tool-chest.glb` — rolling tool box
