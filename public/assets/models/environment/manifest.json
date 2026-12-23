@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1862,
+  "completed": 1866,
   "categories": [
     {
       "code": "01",
@@ -162,14 +162,14 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 102,
+      "done": 104,
       "total": 104
     },
     {
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 4,
+      "done": 6,
       "total": 123
     },
     {
@@ -22560,7 +22560,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Gym and fitness",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/boxing-ring.glb",
       "source": "25-retail-commercial/sources/boxing-ring.bbmodel",
       "preview": "previews/25-retail-commercial/boxing-ring.png",
@@ -22572,7 +22572,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Gym and fitness",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/yoga-mat.glb",
       "source": "25-retail-commercial/sources/yoga-mat.bbmodel",
       "preview": "previews/25-retail-commercial/yoga-mat.png",
@@ -22584,7 +22584,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Restaurant",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/restaurant-booth.glb",
       "source": "26-restaurant-hotel-entertainment/sources/restaurant-booth.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/restaurant-booth.png",
@@ -22596,7 +22596,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Restaurant",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/restaurant-table-square.glb",
       "source": "26-restaurant-hotel-entertainment/sources/restaurant-table-square.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/restaurant-table-square.png",

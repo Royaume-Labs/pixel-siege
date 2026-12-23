@@ -59,8 +59,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
-| 25. RETAIL & COMMERCIAL                         | 102  | 104   | 98.1%    |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
+| 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 6    | 123   | 4.9%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2380,15 +2380,15 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Gym exercise bike — `25-retail-commercial/gym-exercise-bike.glb` — stationary bike
 - [x] Gym cable machine — `25-retail-commercial/gym-cable-machine.glb` — machine stack
 - [x] Gym punching bag — `25-retail-commercial/gym-punching-bag.glb` — hanging bag
-- [ ] Boxing ring — `25-retail-commercial/boxing-ring.glb` — corner ring
-- [ ] Yoga mat — `25-retail-commercial/yoga-mat.glb` — floor mat
+- [x] Boxing ring — `25-retail-commercial/boxing-ring.glb` — corner ring
+- [x] Yoga mat — `25-retail-commercial/yoga-mat.glb` — floor mat
 
 ## 26. RESTAURANT, HOTEL & ENTERTAINMENT
 
 ### Restaurant
 
-- [ ] Restaurant booth — `26-restaurant-hotel-entertainment/restaurant-booth.glb` — corner seating
-- [ ] Restaurant table square — `26-restaurant-hotel-entertainment/restaurant-table-square.glb` — four-seat table
+- [x] Restaurant booth — `26-restaurant-hotel-entertainment/restaurant-booth.glb` — corner seating
+- [x] Restaurant table square — `26-restaurant-hotel-entertainment/restaurant-table-square.glb` — four-seat table
 - [ ] Restaurant bar counter — `26-restaurant-hotel-entertainment/restaurant-bar-counter.glb` — long bar
 - [ ] Restaurant kitchen island — `26-restaurant-hotel-entertainment/restaurant-kitchen-island.glb` — cook line
 - [ ] Restaurant stove line — `26-restaurant-hotel-entertainment/restaurant-stove-line.glb` — large range
