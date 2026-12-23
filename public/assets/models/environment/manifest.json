@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1846,
+  "completed": 1850,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 86,
+      "done": 90,
       "total": 104
     },
     {
@@ -22368,7 +22368,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Personal care and spa",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/hair-salon-wash-basin.glb",
       "source": "25-retail-commercial/sources/hair-salon-wash-basin.bbmodel",
       "preview": "previews/25-retail-commercial/hair-salon-wash-basin.png",
@@ -22380,7 +22380,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Personal care and spa",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/nail-salon-desk.glb",
       "source": "25-retail-commercial/sources/nail-salon-desk.bbmodel",
       "preview": "previews/25-retail-commercial/nail-salon-desk.png",
@@ -22392,7 +22392,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Personal care and spa",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/tattoo-parlour-chair.glb",
       "source": "25-retail-commercial/sources/tattoo-parlour-chair.bbmodel",
       "preview": "previews/25-retail-commercial/tattoo-parlour-chair.png",
@@ -22404,7 +22404,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Personal care and spa",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/tattoo-parlour-wall.glb",
       "source": "25-retail-commercial/sources/tattoo-parlour-wall.bbmodel",
       "preview": "previews/25-retail-commercial/tattoo-parlour-wall.png",

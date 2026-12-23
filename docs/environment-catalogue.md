@@ -59,7 +59,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
-| 25. RETAIL & COMMERCIAL                         | 86   | 104   | 82.7%    |
+| 25. RETAIL & COMMERCIAL                         | 90   | 104   | 86.5%    |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
@@ -2361,10 +2361,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Barber chair — `25-retail-commercial/barber-chair.glb` — salon chair
 - [x] Barber station — `25-retail-commercial/barber-station.glb` — mirror and shelf
 - [x] Hair salon dryer — `25-retail-commercial/hair-salon-dryer.glb` — dryer hood
-- [ ] Hair salon wash basin — `25-retail-commercial/hair-salon-wash-basin.glb` — salon sink
-- [ ] Nail salon desk — `25-retail-commercial/nail-salon-desk.glb` — manicure desk
-- [ ] Tattoo parlour chair — `25-retail-commercial/tattoo-parlour-chair.glb` — studio chair
-- [ ] Tattoo parlour wall — `25-retail-commercial/tattoo-parlour-wall.glb` — flash art wall
+- [x] Hair salon wash basin — `25-retail-commercial/hair-salon-wash-basin.glb` — salon sink
+- [x] Nail salon desk — `25-retail-commercial/nail-salon-desk.glb` — manicure desk
+- [x] Tattoo parlour chair — `25-retail-commercial/tattoo-parlour-chair.glb` — studio chair
+- [x] Tattoo parlour wall — `25-retail-commercial/tattoo-parlour-wall.glb` — flash art wall
 - [ ] Spa massage table — `25-retail-commercial/spa-massage-table.glb` — treatment table
 - [ ] Spa tub — `25-retail-commercial/spa-tub.glb` — hot tub
 
