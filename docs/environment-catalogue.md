@@ -65,7 +65,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
-| 31. PARKS, PLAYGROUNDS & SPORTS                 | 64   | 110   | 58.2%    |
+| 31. PARKS, PLAYGROUNDS & SPORTS                 | 68   | 110   | 61.8%    |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
@@ -3302,13 +3302,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Cricket and rugby
 
-- [ ] Park cricket pitch — `31-parks-playgrounds-sports/park-cricket-pitch.glb` — pitch
-- [ ] Park cricket sight screen — `31-parks-playgrounds-sports/park-cricket-sight-screen.glb` — screen
-- [ ] Park rugby goal — `31-parks-playgrounds-sports/park-rugby-goal.glb` — posts
+- [x] Park cricket pitch — `31-parks-playgrounds-sports/park-cricket-pitch.glb` — pitch
+- [x] Park cricket sight screen — `31-parks-playgrounds-sports/park-cricket-sight-screen.glb` — screen
+- [x] Park rugby goal — `31-parks-playgrounds-sports/park-rugby-goal.glb` — posts
 
 ### Swimming pool
 
-- [ ] Park swimming pool — `31-parks-playgrounds-sports/park-swimming-pool.glb` — outdoor pool
+- [x] Park swimming pool — `31-parks-playgrounds-sports/park-swimming-pool.glb` — outdoor pool
 - [ ] Park pool ladder — `31-parks-playgrounds-sports/park-pool-ladder.glb` — ladder
 - [ ] Park pool diving board — `31-parks-playgrounds-sports/park-pool-diving-board.glb` — board
 - [ ] Park pool lifeguard chair — `31-parks-playgrounds-sports/park-pool-lifeguard-chair.glb` — tall chair

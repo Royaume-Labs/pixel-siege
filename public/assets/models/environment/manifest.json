@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2414,
+  "completed": 2418,
   "categories": [
     {
       "code": "01",
@@ -204,7 +204,7 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 64,
+      "done": 68,
       "total": 110
     },
     {
@@ -29232,7 +29232,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Cricket and rugby",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-cricket-pitch.glb",
       "source": "31-parks-playgrounds-sports/sources/park-cricket-pitch.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-cricket-pitch.png",
@@ -29244,7 +29244,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Cricket and rugby",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-cricket-sight-screen.glb",
       "source": "31-parks-playgrounds-sports/sources/park-cricket-sight-screen.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-cricket-sight-screen.png",
@@ -29256,7 +29256,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Cricket and rugby",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-rugby-goal.glb",
       "source": "31-parks-playgrounds-sports/sources/park-rugby-goal.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-rugby-goal.png",
@@ -29268,7 +29268,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Swimming pool",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/park-swimming-pool.glb",
       "source": "31-parks-playgrounds-sports/sources/park-swimming-pool.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/park-swimming-pool.png",
