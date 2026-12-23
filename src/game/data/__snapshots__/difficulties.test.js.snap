@@ -1,0 +1,67 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`DIFFICULTIES > keeps the definitions unchanged 1`] = `
+{
+  "easy": {
+    "count": 0.7,
+    "dmg": 0.65,
+    "extraHeal": true,
+    "hp": 0.7,
+    "id": "easy",
+    "label": "FACILE",
+    "loot": 1.5,
+    "scoreMul": 0.7,
+    "speed": 0.9,
+    "start": [
+      "pistol",
+      "smg",
+    ],
+    "startAmmo": 1.2,
+  },
+  "hard": {
+    "count": 1.25,
+    "dmg": 1.2,
+    "extraHeal": false,
+    "hp": 1.2,
+    "id": "hard",
+    "label": "DIFFICILE",
+    "loot": 0.75,
+    "scoreMul": 1.5,
+    "speed": 1.08,
+    "start": [
+      "pistol",
+    ],
+    "startAmmo": 0.85,
+  },
+  "nightmare": {
+    "count": 1.5,
+    "dmg": 1.4,
+    "extraHeal": false,
+    "hp": 1.45,
+    "id": "nightmare",
+    "label": "CAUCHEMAR",
+    "loot": 0.55,
+    "scoreMul": 2.2,
+    "speed": 1.18,
+    "start": [
+      "pistol",
+    ],
+    "startAmmo": 0.7,
+  },
+  "normal": {
+    "count": 1,
+    "dmg": 1,
+    "extraHeal": false,
+    "hp": 1,
+    "id": "normal",
+    "label": "NORMAL",
+    "loot": 1,
+    "scoreMul": 1,
+    "speed": 1,
+    "start": [
+      "pistol",
+    ],
+    "startAmmo": 1,
+  },
+}
+`;

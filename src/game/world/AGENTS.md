@@ -6,6 +6,8 @@ The architecture reference for this domain is [`docs/world-architecture.md`](../
 
 The world is the generated environment of a run: its seed, its theme, its structures, its colliders and the positions gameplay systems need (player spawn, enemy spawn candidates, chest spots). It describes _what exists and what blocks movement_; it never renders anything and never owns gameplay entities.
 
+The former single-file game has been removed. Where this file says "legacy", read it as the origin of the current behaviour, not as a source to consult.
+
 ## World ownership and lifecycle
 
 - `World` is the single owner of the generated environment. It holds the normalized seed string, the numeric seed, the theme, the structure instances, the collider collection, the spawn data and the minimap data.
@@ -27,7 +29,7 @@ The world is the generated environment of a run: its seed, its theme, its struct
 - **The draw order is part of the contract.** The seed roll, the per-attempt weighted definition pick (one `rng.next()`), the tile width and depth rolls, the tile position rolls, the height roll and the chest spot rolls happen in that exact order, as documented on `WorldGenerator`. Fixed ranges (`min === max`) consume no draw. Do not add a draw, remove a draw, or move a draw without updating the module documentation and the determinism tests.
 - New content must not disturb the existing draw sequences: extra randomness either happens in its own isolated block after the existing draws or uses its own `SeededRandom` stream derived from the seed. A definition that is not eligible (wrong theme, weight 0) never changes a sequence it does not take part in.
 - When the legacy has an inconsistency or a rounding quirk that affects placement, it is preserved as-is. Fixing it changes worlds for existing seeds and is a separate, explicit decision.
-- Determinism is verified by the generator tests (same seed + theme = identical world, ids and colliders included; different seeds = different worlds), by the World integration tests and by the legacy-parity fixtures (`world-legacy-parity.test.js` replays the recorded output of the frozen legacy `genWorld` — structures, placements, colliders, spawns, chests, occupancy and the full draw stream — for the seeds of `src/game/world/__fixtures__/legacy-worlds`, regenerated with `npm run fixtures:legacy-world`).
+- Determinism is verified by the generator tests (same seed + theme = identical world, ids and colliders included; different seeds = different worlds), by the World integration tests and the golden test.
 
 ## Structure hierarchy
 

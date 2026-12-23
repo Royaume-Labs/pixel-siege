@@ -827,7 +827,6 @@ Only the identifier-based readiness below is in scope.
 - [ ] **Automated tests**
   - [ ] Slot, catalogue, conflict and serialisation unit tests pass (`npm test`)
   - [ ] `npm run lint`, `npm run format:check`, `npm test`, `npm run build` pass
-  - [ ] `legacy/` untouched
 - [ ] **In-game validation**
   - [ ] Base character loaded and animated in FPS and TPS
   - [ ] Every equipment asset tested in game with its checklist ticked

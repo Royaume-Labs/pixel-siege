@@ -20,8 +20,6 @@ Related documents:
   direction and validation commands.
 - [`src/game/world/AGENTS.md`](../src/game/world/AGENTS.md) — the scoped
   rules of this domain (ownership, determinism, colliders, cleanup).
-- [`audit-legacy.md`](audit-legacy.md) — the technical audit of the legacy
-  build: legacy formulas, quirks and the migration plan. Not duplicated here.
 - [`data-layer.md`](data-layer.md) — the frozen theme table (`THEMES`) the
   generator reads.
 - [`asset-pipeline.md`](asset-pipeline.md) — how external models and textures
@@ -628,7 +626,7 @@ The spawn point is `DEFAULT_SPAWN` `(0, 0)`.
   a recorded snapshot fails, and an algorithm change without a bump fails the
   fingerprint comparison. Older snapshots stay as the record of each version.
 - Legacy inconsistencies and rounding quirks that affect placement are kept
-  as-is (the full list lives in [`audit-legacy.md`](audit-legacy.md)); fixing
+  as-is; fixing
   one changes worlds for existing seeds and is a separate, explicit decision.
 
 ### Legacy content and legacy parity

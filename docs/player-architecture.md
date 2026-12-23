@@ -4,7 +4,7 @@ This document describes the player stack delivered by Task 07: the logical
 `Player` entity, its movement component, the input abstraction, the movement
 and physics systems, the interaction entry point, the camera controller and how
 `Game` wires them in a run. It covers the code as delivered and does not
-duplicate the legacy formulas listed in [`audit-legacy.md`](audit-legacy.md).
+duplicate the established formulas.
 
 Related documents:
 
@@ -26,7 +26,7 @@ Related documents:
 | `entities/player/player-state.js`             | `PLAYER_DIMENSIONS`, `PLAYER_MOVEMENT`, `PLAYER_LOOK`, `PLAYER_ANIMATION_STATES`, `PLAYER_EVENTS`    | Player constants derived from `core/constants.js`, look, dash, jump, slam and boundary values, animation state labels, event names.                              |
 | `entities/player/player.js`                   | `Player`                                                                                             | Logical player state and rules: health through `Actor`, dimensions, view, posture, timers, animation state label, reset and disposal.                            |
 | `components/player/player-movement.js`        | `PlayerMovement`                                                                                     | Movement capability owned by the player: grounded state, jump chain, dash timers, super-jump forward boost, speed multiplier, walk cycle values.                 |
-| `systems/input/input-bindings.js`             | `INPUT_ACTIONS`, `KEY_BINDINGS`, `MOUSE_BINDINGS`, `WHEEL_ACTION`, `HELD_ACTIONS`, `parseWeaponSlot` | Frozen legacy bindings recovered from `legacy/pixel-siege-3d.html`.                                                                                              |
+| `systems/input/input-bindings.js`             | `INPUT_ACTIONS`, `KEY_BINDINGS`, `MOUSE_BINDINGS`, `WHEEL_ACTION`, `HELD_ACTIONS`, `parseWeaponSlot` | Frozen legacy bindings recovered from the former single-file game.                                                                                               |
 | `systems/input/input-system.js`               | `InputSystem`, `INPUT_EVENTS`                                                                        | The only DOM input owner: keyboard, mouse, wheel, pointer lock, focus loss; exposes held state, edges, look delta and wheel steps.                               |
 | `systems/player/player-movement-system.js`    | `PlayerMovementSystem`                                                                               | One frame of player movement: mouse look, view toggle, dash and jump edges, timers, horizontal displacement, then horizontal collision and vertical physics.     |
 | `systems/player/player-physics-system.js`     | `PlayerPhysicsSystem`                                                                                | Gravity, ground support, jumps, landings, slam impact facts, collision resolution through `World.collideCircle` and world bound clamping.                        |
@@ -382,7 +382,7 @@ by `register` remove a handler; `dispose()` clears every handler.
 
 ## 12. Constants and legacy parity
 
-Values preserved from `legacy/pixel-siege-3d.html` and pinned by tests:
+Values preserved from the former single-file game and pinned by tests:
 radius `0.4`, height `1.78`, eye height `1.64`, third-person head height
 `1.55`, gravity `25`, jump `8.6`, super-jump `9.8`, super-jump forward boost
 `7.2` decaying at `14`/s, dash speed `13` for `0.2` s, dash invulnerability
@@ -393,5 +393,3 @@ air movement factor `0.8`, landing tolerance `0.001`, ground loss tolerance
 recoil pitch factor `0.05`, shake amplitude `0.35` decaying at `2.4`/s,
 shoulder offset `0.75`, camera distance `4.9`, minimum distance `0.6`,
 occlusion margin `0.35`, camera floor `0.35`, look-ahead `12`.
-
-`legacy/` is untouched by this task.
