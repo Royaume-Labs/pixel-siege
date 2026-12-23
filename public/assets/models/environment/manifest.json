@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1794,
+  "completed": 1798,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 34,
+      "done": 38,
       "total": 104
     },
     {
@@ -21744,7 +21744,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Electronics, books and toys",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/bookstore-reading-corner.glb",
       "source": "25-retail-commercial/sources/bookstore-reading-corner.bbmodel",
       "preview": "previews/25-retail-commercial/bookstore-reading-corner.png",
@@ -21756,7 +21756,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Electronics, books and toys",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/toy-store-shelf.glb",
       "source": "25-retail-commercial/sources/toy-store-shelf.bbmodel",
       "preview": "previews/25-retail-commercial/toy-store-shelf.png",
@@ -21768,7 +21768,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Market and fresh produce",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/grocery-crate-stack.glb",
       "source": "25-retail-commercial/sources/grocery-crate-stack.bbmodel",
       "preview": "previews/25-retail-commercial/grocery-crate-stack.png",
@@ -21780,7 +21780,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Market and fresh produce",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/market-stall-canvas.glb",
       "source": "25-retail-commercial/sources/market-stall-canvas.bbmodel",
       "preview": "previews/25-retail-commercial/market-stall-canvas.png",
