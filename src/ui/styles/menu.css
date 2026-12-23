@@ -67,11 +67,6 @@
   text-transform: uppercase;
 }
 
-.menu-screen__seed .ui-button {
-  /* Lines up with the input, which casts a 4 unit shadow. */
-  margin-bottom: calc(5 * var(--ui-unit));
-}
-
 .menu-screen__controls {
   margin: calc(18 * var(--ui-unit)) 0;
 }
@@ -100,10 +95,6 @@
 
 .menu-screen__join .ui-field__input {
   text-transform: uppercase;
-}
-
-.menu-screen__join .ui-button {
-  margin-bottom: calc(5 * var(--ui-unit));
 }
 
 .menu-screen__column > .ui-heading + .ui-button {

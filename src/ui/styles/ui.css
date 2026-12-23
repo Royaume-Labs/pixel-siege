@@ -7,6 +7,8 @@
   --ui-unit: min(calc(100vw / 1280), calc(100vh / 720));
 }
 
+/* Buttons and fields share one height, so they line up side by side. */
+
 /* Panel */
 
 .ui-panel {
@@ -205,6 +207,7 @@
 /* Buttons */
 
 .ui-button {
+  min-height: calc(48 * var(--ui-unit));
   padding: calc(10 * var(--ui-unit)) calc(18 * var(--ui-unit));
   font-family: var(--font-hud);
   font-size: calc(22 * var(--ui-unit));
@@ -236,6 +239,7 @@
 }
 
 .ui-button--small {
+  min-height: calc(36 * var(--ui-unit));
   padding: calc(6 * var(--ui-unit)) calc(12 * var(--ui-unit));
   font-size: calc(18 * var(--ui-unit));
 }
@@ -401,8 +405,9 @@
 }
 
 .ui-field__input {
+  height: calc(48 * var(--ui-unit));
   min-width: 0;
-  padding: calc(8 * var(--ui-unit)) calc(12 * var(--ui-unit));
+  padding: 0 calc(12 * var(--ui-unit));
   font-family: var(--font-hud);
   font-size: calc(22 * var(--ui-unit));
   letter-spacing: 0.12em;

@@ -98,9 +98,7 @@ export function DeploymentScreen({
             value={seed}
             onChange={(event) => onSeedChange(event.target.value)}
           />
-          <Button size="small" onClick={() => onSeedChange(randomSeed())}>
-            ALÉATOIRE
-          </Button>
+          <Button onClick={() => onSeedChange(randomSeed())}>ALÉATOIRE</Button>
         </div>
         <Button type="submit" variant="primary">
           DÉPLOYER

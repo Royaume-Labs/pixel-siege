@@ -44,7 +44,7 @@ export function MultiplayerScreen({ onHost, onJoin, onBack }) {
             value={code}
             onChange={(event) => setCode(event.target.value)}
           />
-          <Button type="submit" size="small" disabled={!onJoin || !trimmed}>
+          <Button type="submit" disabled={!onJoin || !trimmed}>
             REJOINDRE
           </Button>
         </form>
