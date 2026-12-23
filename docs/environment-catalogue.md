@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 48   | 135   | 35.6%    |
+| 14. INDUSTRIAL EQUIPMENT                        | 52   | 135   | 38.5%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1419,10 +1419,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Hydraulic press large — `14-industrial-equipment/hydraulic-press-large.glb` — factory press
 - [x] CNC machine — `14-industrial-equipment/cnc-machine.glb` — computer-controlled mill
-- [ ] Industrial robot arm — `14-industrial-equipment/industrial-robot-arm.glb` — assembly arm
-- [ ] Drill press — `14-industrial-equipment/drill-press.glb` — floor drill
-- [ ] Band saw — `14-industrial-equipment/band-saw.glb` — workshop saw
-- [ ] Table saw — `14-industrial-equipment/table-saw.glb` — woodworking saw
+- [x] Industrial robot arm — `14-industrial-equipment/industrial-robot-arm.glb` — assembly arm
+- [x] Drill press — `14-industrial-equipment/drill-press.glb` — floor drill
+- [x] Band saw — `14-industrial-equipment/band-saw.glb` — workshop saw
+- [x] Table saw — `14-industrial-equipment/table-saw.glb` — woodworking saw
 - [ ] Grinder bench — `14-industrial-equipment/grinder-bench.glb` — bench grinder
 - [ ] Industrial sewing machine — `14-industrial-equipment/industrial-sewing-machine.glb` — textile machine
 - [ ] Forging hammer — `14-industrial-equipment/forging-hammer.glb` — heavy forging machine

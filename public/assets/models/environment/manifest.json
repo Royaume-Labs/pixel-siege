@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1114,
+  "completed": 1118,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 48,
+      "done": 52,
       "total": 135
     },
     {
@@ -13584,7 +13584,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/industrial-robot-arm.glb",
       "source": "14-industrial-equipment/sources/industrial-robot-arm.bbmodel",
       "preview": "previews/14-industrial-equipment/industrial-robot-arm.png",
@@ -13596,7 +13596,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/drill-press.glb",
       "source": "14-industrial-equipment/sources/drill-press.bbmodel",
       "preview": "previews/14-industrial-equipment/drill-press.png",
@@ -13608,7 +13608,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/band-saw.glb",
       "source": "14-industrial-equipment/sources/band-saw.bbmodel",
       "preview": "previews/14-industrial-equipment/band-saw.png",
@@ -13620,7 +13620,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/table-saw.glb",
       "source": "14-industrial-equipment/sources/table-saw.bbmodel",
       "preview": "previews/14-industrial-equipment/table-saw.png",
