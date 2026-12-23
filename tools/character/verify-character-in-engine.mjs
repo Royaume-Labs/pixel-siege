@@ -452,7 +452,7 @@ function renderSilhouetteSheet(shown, area) {
 async function prepareRun(page, themeId) {
   return page.evaluate(async (requestedTheme) => {
     const game = window.__pixelSiegeGame
-    await game.characterReady
+    await Promise.all([game.characterReady, game.weaponReady])
     game.stop()
 
     const view = game.characterView
@@ -476,6 +476,8 @@ async function prepareRun(page, themeId) {
     game.movementSystem = null
     game.trainSystem = null
     game.cameraController.setWorld(null)
+    // The game update shows the weapon view again: take it out of the scene.
+    game.weaponView?.group.removeFromParent()
     view.setArmsVisible(true)
     // The HUD would hide part of the frame the silhouette is read from.
     for (const node of document.querySelectorAll('.app-canvas ~ *')) {
@@ -687,7 +689,11 @@ async function verifyProductionBuild(browser) {
       if (response.url().endsWith(GLB_PATH)) glbStatus = response.status()
     })
     await page.goto(url, { waitUntil: 'load', timeout: LOAD_TIMEOUT_MS })
-    await page.waitForTimeout(2500)
+    // Through the menu, as a player: JOUER, SOLO, deploy.
+    await page.getByRole('button', { name: /^JOUER/ }).click()
+    await page.getByRole('button', { name: /^SOLO/ }).click()
+    await page.locator('button[type="submit"]').click()
+    await page.waitForTimeout(10000)
     const shot = decodePng(await page.screenshot({ type: 'png' }))
     let drawn = 0
     for (let index = 0; index < shot.data.length; index += 4) {
@@ -770,6 +776,11 @@ async function main() {
     })
 
     await page.goto(baseUrl, { waitUntil: 'load', timeout: LOAD_TIMEOUT_MS })
+    await page.waitForFunction(() => window.__pixelSiegeGame, null, {
+      timeout: LOAD_TIMEOUT_MS,
+    })
+    // The app opens on the menu: start the run it would start.
+    await page.evaluate(() => window.__pixelSiegeGame.startRun())
     await page.waitForFunction(
       () =>
         Boolean(
@@ -800,7 +811,7 @@ async function main() {
     check(info.disposed === false, 'the game instance is live')
     check(
       info.state === 'playing',
-      'the app starts directly on a run',
+      'a run starts from the menu state',
       info.state,
     )
     check(

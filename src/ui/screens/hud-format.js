@@ -49,3 +49,9 @@ export function getHealthTone(current, max) {
   if (percent < 60) return 'mid'
   return 'high'
 }
+
+/** Seconds as `m:ss`. */
+export function formatTime(seconds) {
+  const whole = Math.floor(seconds)
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
+}

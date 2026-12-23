@@ -23,6 +23,7 @@
     "character:verify": "node tools/character/verify-character-in-engine.mjs"
   },
   "dependencies": {
+    "@base-ui/react": "^1.10.0",
     "@fontsource/vt323": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

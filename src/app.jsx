@@ -1,105 +1,195 @@
 import { useEffect, useRef, useState } from 'react'
 import { CORE_EVENTS, GAME_STATES } from './game/core/constants.js'
 import { Game } from './game/core/game.js'
+import { DIFFICULTIES } from './game/data/difficulties.js'
+import { MODS } from './game/data/mods.js'
+import { WEAPONS } from './game/data/weapons.js'
+import { randomSeed } from './shared/utils/random-seed.js'
+import { useGameState } from './ui/hooks/use-game-state.js'
+import { EndScreen } from './ui/screens/end-screen.jsx'
 import { Hud } from './ui/screens/hud.jsx'
 import { HUD_PLACEHOLDER_SNAPSHOT } from './ui/screens/hud-placeholder-snapshot.js'
+import { LoadingScreen } from './ui/screens/loading-screen.jsx'
+import { MenuScreen } from './ui/screens/menu-screen.jsx'
 import { MissileTargeting } from './ui/screens/missile-targeting.jsx'
+import { ModsScreen } from './ui/screens/mods-screen.jsx'
+import { PauseScreen } from './ui/screens/pause-screen.jsx'
+import { DEFAULT_SETTINGS } from './ui/screens/default-settings.js'
+import { WebglScreen } from './ui/screens/webgl-screen.jsx'
 
-/** Two random words of letters and digits: the world, then its details. */
-function randomSeed() {
-  const word = () =>
-    Math.random().toString(36).slice(2, 7).toUpperCase().padEnd(5, '0')
-  return `${word()}-${word()}`
-}
+// Plain values for the menu: the UI never imports game data itself.
+const MENU_DIFFICULTIES = Object.values(DIFFICULTIES).map((difficulty) => ({
+  id: difficulty.id,
+  label: difficulty.label,
+  weapons: difficulty.start.map(
+    (id) => WEAPONS.find((weapon) => weapon.id === id).name,
+  ),
+  count: difficulty.count,
+  health: difficulty.hp,
+  damage: difficulty.dmg,
+  loot: difficulty.loot,
+  score: difficulty.scoreMul,
+}))
 
 /** The placeholder snapshot with what the run publishes laid over it. */
 function withLive(snapshot, live) {
   if (!live) return snapshot
-  const { heading, position, health, dead, launcher } = live
+  const { heading, position, health, dead, launcher, weapons } = live
   return {
     ...snapshot,
     heading,
     position,
     dead,
     launcher,
+    weapons,
     vitals: { ...snapshot.vitals, health },
   }
 }
 
 export function App() {
   const canvasRef = useRef(null)
-  const gameRef = useRef(null)
+  const [game, setGame] = useState(null)
+  const [failed, setFailed] = useState(false)
+  const [loading, setLoading] = useState(false)
   const [map, setMap] = useState('')
   const [live, setLive] = useState(null)
-  const [targeting, setTargeting] = useState(false)
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS)
+  const state = useGameState(game)
 
   useEffect(() => {
-    const canvas = canvasRef.current
-    const width = window.innerWidth
-    const height = window.innerHeight
-    // Developer helpers until the menu exists: `?seed=ABC&overview`.
+    // Developer helpers: `?seed=ABC&overview&hour=22&weather=storm`.
     const params = new URLSearchParams(window.location.search)
-    const seed = params.get('seed') || randomSeed()
-    const game = new Game({
-      canvas,
-      width,
-      height,
-      seed,
-      overview: params.has('overview'),
-      // `?hour=22&weather=storm` freeze the sky.
-      sky: {
-        hour: params.has('hour') ? Number(params.get('hour')) : undefined,
-        weather: params.get('weather') ?? undefined,
-      },
-    })
-    gameRef.current = game
-    const unsubscribe = [
-      game.events.on(CORE_EVENTS.HUD_UPDATED, setLive),
-      game.events.on(CORE_EVENTS.GAME_STATE_CHANGED, ({ state }) =>
-        setTargeting(state === GAME_STATES.TARGETING),
-      ),
-    ]
+    let created
+    try {
+      created = new Game({
+        canvas: canvasRef.current,
+        width: window.innerWidth,
+        height: window.innerHeight,
+        seed: params.get('seed') || randomSeed(),
+        // Playtest loadout until pickups exist: two guns and the melee weapon.
+        loadout: ['rifle', 'shotgun', 'axe'],
+        overview: params.has('overview'),
+        sky: {
+          hour: params.has('hour') ? Number(params.get('hour')) : undefined,
+          weather: params.get('weather') ?? undefined,
+        },
+      })
+    } catch (error) {
+      console.error('Cannot start the game', error)
+      setFailed(true)
+      return undefined
+    }
+    const unsubscribe = created.events.on(CORE_EVENTS.HUD_UPDATED, setLive)
     const handleResize = () =>
-      game.resize(window.innerWidth, window.innerHeight)
+      created.resize(window.innerWidth, window.innerHeight)
     window.addEventListener('resize', handleResize)
-    game.start()
-    // No menu screen exists yet: the app opens directly on a run so the
-    // rendered scene and the player character are live. Replace with the
-    // menu screen task when it lands.
-    game.startRun()
+    created.start()
+    if (params.has('overview')) created.startRun()
+    setGame(created)
     if (import.meta.env.DEV) {
       // Dev-only handle read by the in-engine character verification tool
       // (tools/character/verify-character-in-engine.mjs). The production
       // build drops the branch.
-      window.__pixelSiegeGame = game
+      window.__pixelSiegeGame = created
     }
-    const biome = game.world.layout?.biome.name ?? ''
-    setMap(`${biome} · seed ${seed}`)
 
     return () => {
       window.removeEventListener('resize', handleResize)
-      for (const off of unsubscribe) off()
-      if (import.meta.env.DEV && window.__pixelSiegeGame === game) {
+      unsubscribe()
+      if (import.meta.env.DEV && window.__pixelSiegeGame === created) {
         delete window.__pixelSiegeGame
       }
-      game.dispose()
+      created.dispose()
     }
   }, [])
+
+  // A menu over the run needs the mouse back.
+  useEffect(() => {
+    if (state === GAME_STATES.PAUSED || state === GAME_STATES.MODS) {
+      game.input.exitPointerLock()
+    }
+  }, [game, state])
+
+  // The game has no difficulty runtime yet: only the seed reaches it.
+  function play(seed) {
+    setLive(null)
+    game.startRun(seed)
+    game.input.requestPointerLock()
+    const biome = game.world.layout?.biome.name ?? ''
+    setMap(`${biome} · seed ${seed}`)
+    setLoading(true)
+    Promise.all([game.characterReady, game.weaponReady]).finally(() =>
+      setLoading(false),
+    )
+  }
+
+  function resume() {
+    game.resume()
+    game.input.requestPointerLock()
+  }
+
+  if (failed) return <WebglScreen />
+
+  const inRun =
+    state === GAME_STATES.PLAYING ||
+    state === GAME_STATES.PAUSED ||
+    state === GAME_STATES.MODS ||
+    state === GAME_STATES.TARGETING
+  const snapshot = withLive(HUD_PLACEHOLDER_SNAPSHOT, live)
 
   return (
     <>
       <canvas className="app-canvas" ref={canvasRef} />
-      <div className="app-seed">{map}</div>
       {/* Placeholder data for what the game does not publish yet. */}
-      <Hud snapshot={withLive(HUD_PLACEHOLDER_SNAPSHOT, live)} />
-      {targeting && live && (
+      {inRun && (
+        <>
+          <div className="app-seed">{map}</div>
+          <Hud snapshot={snapshot} />
+        </>
+      )}
+      {state === GAME_STATES.TARGETING && live && (
         <MissileTargeting
           limit={live.mapLimit}
           position={live.position}
-          onFire={(target) => gameRef.current.closeTargeting(target)}
-          onCancel={() => gameRef.current.closeTargeting()}
+          onFire={(target) => game.closeTargeting(target)}
+          onCancel={() => game.closeTargeting()}
         />
       )}
+      {state === GAME_STATES.MENU && game && (
+        <MenuScreen
+          difficulties={MENU_DIFFICULTIES}
+          settings={settings}
+          onSettingsChange={setSettings}
+          onPlay={({ seed }) => play(seed)}
+        />
+      )}
+      {state === GAME_STATES.PAUSED && (
+        <PauseScreen
+          run={snapshot.run}
+          // Empty weapon slots are not listed.
+          weapons={snapshot.weapons.items.filter(Boolean)}
+          mods={[]}
+          settings={settings}
+          onSettingsChange={setSettings}
+          onResume={resume}
+          onQuit={() => game.abandonRun()}
+        />
+      )}
+      {/* No wave system yet: nothing opens the picker or ends a run. */}
+      {state === GAME_STATES.MODS && (
+        <ModsScreen mods={MODS.slice(0, 3)} onPick={() => game.closeMods()} />
+      )}
+      {state === GAME_STATES.END && (
+        <EndScreen
+          result={{ ...snapshot.run, victory: false, time: game.time }}
+          onReplay={() => {
+            game.returnToMenu()
+            play(randomSeed())
+          }}
+          onMenu={() => game.returnToMenu()}
+        />
+      )}
+      {loading && state === GAME_STATES.PLAYING && <LoadingScreen />}
     </>
   )
 }

@@ -19,10 +19,18 @@ afterAll(() => {
 })
 
 function createStubInput() {
-  const state = { forward: false, pressed: new Set() }
+  const state = { forward: false, aim: false, slot: null, pressed: new Set() }
   return {
     state,
-    isDown: (action) => action === 'move-forward' && state.forward,
+    isDown: (action) =>
+      (action === 'move-forward' && state.forward) ||
+      (action === INPUT_ACTIONS.AIM && state.aim),
+    consumeWheelSteps: () => 0,
+    consumeWeaponSlot: () => {
+      const { slot } = state
+      state.slot = null
+      return slot
+    },
     wasPressed: (action) => state.pressed.has(action),
     consumeLook: (out = { x: 0, y: 0 }) => {
       out.x = 0
@@ -50,6 +58,7 @@ function createRenderingGame() {
     cameraManager,
     assetManager: pipeline.assetManager,
     modelFactory: pipeline.modelFactory,
+    loadout: ['rifle', 'shotgun', 'axe'],
     input,
   })
   return { game, renderer, sceneManager, cameraManager, input }
@@ -167,10 +176,10 @@ describe('Game player runtime', { timeout: 60_000 }, () => {
     expect(game.weaponView.state).toBe('run')
     expect(game.weaponView.thirdPerson.isPlayingClip('tp_run')).toBe(true)
 
-    game.weaponState.aiming = true
+    input.state.aim = true
     game.update(0.016)
     expect(game.weaponView.state).toBe('ads')
-    game.weaponState.aiming = false
+    input.state.aim = false
 
     game.playWeaponAction('reload')
     expect(game.weaponView.thirdPerson.isPlayingClip('tp_reload')).toBe(true)
@@ -179,6 +188,29 @@ describe('Game player runtime', { timeout: 60_000 }, () => {
     game.pause()
     game.update(0.016)
     expect(game.weaponView.thirdPerson.isPlayingClip('tp_reload')).toBe(true)
+  })
+
+  it('switches the weapon in hand with the digit keys', async () => {
+    const { game, input, cameraManager } = createRenderingGame()
+    game.startRun()
+    await game.weaponReady
+    game.player.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
+    game.player.pitch = 0.8
+
+    input.state.slot = 2
+    game.update(0.016)
+    expect(game.player.weaponry.current.id).toBe('shotgun')
+    expect(game.weaponView.modelId).toBe('WEAPON_SHOTGUN')
+    expect(game.weaponView.firstPerson.isPlayingClip('fp_equip')).toBe(true)
+    // The first-person arms follow the camera, pitch included.
+    expect(
+      game.weaponView.anchor.quaternion.angleTo(
+        cameraManager.camera.quaternion,
+      ),
+    ).toBeCloseTo(0, 6)
+    expect(
+      game.weaponView.anchor.position.distanceTo(cameraManager.camera.position),
+    ).toBeCloseTo(0, 6)
   })
 
   it('updates the player, the camera and the character view while playing', async () => {
