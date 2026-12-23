@@ -68,7 +68,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 66   | 112   | 58.9%    |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 70   | 112   | 62.5%    |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3696,10 +3696,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Front yards and suburban streets
 
 - [x] Front porch — `34-urban-life-gta-style-locations/front-porch.glb` — covered front porch for suburban houses
-- [ ] Front porch swing — `34-urban-life-gta-style-locations/front-porch-swing.glb` — hanging bench swing for a front porch
-- [ ] Front steps — `34-urban-life-gta-style-locations/front-steps.glb` — three concrete steps up to a front door
-- [ ] Front door — `34-urban-life-gta-style-locations/front-door.glb` — residential entry door with frame and step
-- [ ] Garage door sectional — `34-urban-life-gta-style-locations/garage-door-sectional.glb` — sectional roll-up garage door for suburban homes
+- [x] Front porch swing — `34-urban-life-gta-style-locations/front-porch-swing.glb` — hanging bench swing for a front porch
+- [x] Front steps — `34-urban-life-gta-style-locations/front-steps.glb` — three concrete steps up to a front door
+- [x] Front door — `34-urban-life-gta-style-locations/front-door.glb` — residential entry door with frame and step
+- [x] Garage door sectional — `34-urban-life-gta-style-locations/garage-door-sectional.glb` — sectional roll-up garage door for suburban homes
 - [ ] Suburban fence white — `34-urban-life-gta-style-locations/suburban-fence-white.glb` — white picket fence for suburban front yards
 - [ ] Suburban hedge — `34-urban-life-gta-style-locations/suburban-hedge.glb` — clipped hedge lining a suburban front yard
 - [ ] Suburban lawn tile — `34-urban-life-gta-style-locations/suburban-lawn-tile.glb` — grass lawn tile for suburban lots

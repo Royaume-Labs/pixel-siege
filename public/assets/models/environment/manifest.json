@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2670,
+  "completed": 2674,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 66,
+      "done": 70,
       "total": 112
     },
     {
@@ -32304,7 +32304,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Front yards and suburban streets",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/front-porch-swing.glb",
       "source": "34-urban-life-gta-style-locations/sources/front-porch-swing.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/front-porch-swing.png",
@@ -32316,7 +32316,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Front yards and suburban streets",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/front-steps.glb",
       "source": "34-urban-life-gta-style-locations/sources/front-steps.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/front-steps.png",
@@ -32328,7 +32328,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Front yards and suburban streets",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/front-door.glb",
       "source": "34-urban-life-gta-style-locations/sources/front-door.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/front-door.png",
@@ -32340,7 +32340,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Front yards and suburban streets",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/garage-door-sectional.glb",
       "source": "34-urban-life-gta-style-locations/sources/garage-door-sectional.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/garage-door-sectional.png",
