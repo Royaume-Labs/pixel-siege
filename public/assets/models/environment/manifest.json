@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2506,
+  "completed": 2510,
   "categories": [
     {
       "code": "01",
@@ -211,7 +211,7 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 46,
+      "done": 50,
       "total": 87
     },
     {
@@ -30336,7 +30336,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Water supply",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/water-reservoir.glb",
       "source": "32-energy-utilities-telecom/sources/water-reservoir.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/water-reservoir.png",
@@ -30348,7 +30348,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Water supply",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/water-pump-house.glb",
       "source": "32-energy-utilities-telecom/sources/water-pump-house.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/water-pump-house.png",
@@ -30360,7 +30360,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Water supply",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/water-filter-bed.glb",
       "source": "32-energy-utilities-telecom/sources/water-filter-bed.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/water-filter-bed.png",
@@ -30372,7 +30372,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Water supply",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/water-treatment-plant.glb",
       "source": "32-energy-utilities-telecom/sources/water-treatment-plant.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/water-treatment-plant.png",

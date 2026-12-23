@@ -66,7 +66,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
-| 32. ENERGY, UTILITIES & TELECOM                 | 46   | 87    | 52.9%    |
+| 32. ENERGY, UTILITIES & TELECOM                 | 50   | 87    | 57.5%    |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
@@ -3447,10 +3447,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Tall water tower — `32-energy-utilities-telecom/tall-water-tower.glb` — tall elevated water tower landmark for towns
 - [x] Small water tower — `32-energy-utilities-telecom/small-water-tower.glb` — compact water tower for rural and industrial sites
-- [ ] Water reservoir — `32-energy-utilities-telecom/water-reservoir.glb` — covered reservoir tank for water storage yards
-- [ ] Water pump house — `32-energy-utilities-telecom/water-pump-house.glb` — pump house building beside a water source
-- [ ] Water filter bed — `32-energy-utilities-telecom/water-filter-bed.glb` — open filter basin for a water treatment plant
-- [ ] Water treatment plant — `32-energy-utilities-telecom/water-treatment-plant.glb` — main treatment building for a waterworks site
+- [x] Water reservoir — `32-energy-utilities-telecom/water-reservoir.glb` — covered reservoir tank for water storage yards
+- [x] Water pump house — `32-energy-utilities-telecom/water-pump-house.glb` — pump house building beside a water source
+- [x] Water filter bed — `32-energy-utilities-telecom/water-filter-bed.glb` — open filter basin for a water treatment plant
+- [x] Water treatment plant — `32-energy-utilities-telecom/water-treatment-plant.glb` — main treatment building for a waterworks site
 
 ### Sewage treatment
 
