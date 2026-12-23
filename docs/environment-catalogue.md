@@ -58,7 +58,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
-| 24. AUTOMOTIVE GARAGE & SERVICE                 | 62   | 84    | 73.8%    |
+| 24. AUTOMOTIVE GARAGE & SERVICE                 | 66   | 84    | 78.6%    |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
@@ -2206,10 +2206,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Scrapyard crane — `24-automotive-garage-service/scrapyard-crane.glb` — magnet crane
 - [x] Scrapyard car crusher — `24-automotive-garage-service/scrapyard-car-crusher.glb` — crushing machine
 - [x] Scrapyard car stack — `24-automotive-garage-service/scrapyard-car-stack.glb` — stacked wrecks
-- [ ] Scrapyard fence — `24-automotive-garage-service/scrapyard-fence.glb` — corrugated fence
-- [ ] Scrapyard shack — `24-automotive-garage-service/scrapyard-shack.glb` — office shed
-- [ ] Scrapyard scale — `24-automotive-garage-service/scrapyard-scale.glb` — weigh station
-- [ ] Junk pile — `24-automotive-garage-service/junk-pile.glb` — mixed scrap pile
+- [x] Scrapyard fence — `24-automotive-garage-service/scrapyard-fence.glb` — corrugated fence
+- [x] Scrapyard shack — `24-automotive-garage-service/scrapyard-shack.glb` — office shed
+- [x] Scrapyard scale — `24-automotive-garage-service/scrapyard-scale.glb` — weigh station
+- [x] Junk pile — `24-automotive-garage-service/junk-pile.glb` — mixed scrap pile
 - [ ] Rusty engine — `24-automotive-garage-service/rusty-engine.glb` — discarded engine
 - [ ] Rusty bicycle — `24-automotive-garage-service/rusty-bicycle.glb` — abandoned bike
 - [ ] Abandoned tire pile — `24-automotive-garage-service/abandoned-tire-pile.glb` — tyre heap

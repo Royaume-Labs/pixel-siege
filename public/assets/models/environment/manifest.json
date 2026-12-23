@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1738,
+  "completed": 1742,
   "categories": [
     {
       "code": "01",
@@ -155,7 +155,7 @@
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 62,
+      "done": 66,
       "total": 84
     },
     {
@@ -21072,7 +21072,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Scrapyard",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/scrapyard-fence.glb",
       "source": "24-automotive-garage-service/sources/scrapyard-fence.bbmodel",
       "preview": "previews/24-automotive-garage-service/scrapyard-fence.png",
@@ -21084,7 +21084,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Scrapyard",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/scrapyard-shack.glb",
       "source": "24-automotive-garage-service/sources/scrapyard-shack.bbmodel",
       "preview": "previews/24-automotive-garage-service/scrapyard-shack.png",
@@ -21096,7 +21096,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Scrapyard",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/scrapyard-scale.glb",
       "source": "24-automotive-garage-service/sources/scrapyard-scale.bbmodel",
       "preview": "previews/24-automotive-garage-service/scrapyard-scale.png",
@@ -21108,7 +21108,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Scrapyard",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/junk-pile.glb",
       "source": "24-automotive-garage-service/sources/junk-pile.bbmodel",
       "preview": "previews/24-automotive-garage-service/junk-pile.png",
