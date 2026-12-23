@@ -17,7 +17,7 @@ import { ModelFactory } from '../render/model-factory.js'
 import { ModelLoader } from '../render/model-loader.js'
 import { Renderer } from '../render/renderer.js'
 import { SceneManager } from '../render/scene-manager.js'
-import { createModelSource, WIND } from '../render/environment-models.ts'
+import { createModelSource, GLOW, WIND } from '../render/environment-models.ts'
 import { LightsView } from '../render/lights-view.ts'
 import { SkyView } from '../render/sky-view.ts'
 import { createTextureSource } from '../render/surfaces.ts'
@@ -457,10 +457,7 @@ export class Game {
 
   #updateLights(sky, dt) {
     if (!this.lightsView) {
-      const posts = this.world.structures
-        .filter((structure) => structure.definitionId === 'lamp')
-        .map(({ colliders: [c] }) => ({ x: c.minx, y: c.maxy, z: c.minz }))
-      this.lightsView = new LightsView(posts)
+      this.lightsView = new LightsView(this.worldView?.emitters ?? [])
       this.sceneManager.add(this.lightsView.group)
       // The character loads later than the world and casts a shadow too.
       this.characterReady?.then(() =>
@@ -481,6 +478,7 @@ export class Game {
       : null
     const night = Math.min(1, Math.max(0, 0.6 - sky.sun * 3))
     this.lightsView.update(night, position, muzzle, dt)
+    GLOW.night.value = night
     // Fades sooner than the lamps light up: thin lines glare on a dim sky.
     this.worldView?.dim(Math.min(1, Math.max(0, 1 - sky.sun * 2)))
   }

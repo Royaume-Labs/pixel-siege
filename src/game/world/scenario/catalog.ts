@@ -28,6 +28,9 @@ const COUNTER: [number, number, number] = [2, 0.6, 0.9]
 const FRIDGE: [number, number, number] = [0.7, 0.7, 1.75]
 const WARDROBE: [number, number, number] = [1.2, 0.6, 2.05]
 const CHAIR: [number, number, number] = [0.6, 0.6, 1.05]
+const FLOOR_LAMP: [number, number, number] = [0.5, 0.5, 1.6]
+const TELEVISION: [number, number, number] = [1.4, 0.5, 1.4]
+const VENDING: [number, number, number] = [1.1, 0.75, 1.85]
 
 /** A shop, a cafe or an office: counter in front, shelves and seats behind. */
 const SHOP: InteriorPlan = {
@@ -39,6 +42,7 @@ const SHOP: InteriorPlan = {
     item('chair', CHAIR, 0.74, 0.25),
     item('fridge', FRIDGE, 0.1, 0.9),
     item('crate', CRATE, 0.82, 0.86),
+    item('vending-machine', VENDING, 0.9, 0.6),
   ],
   loot: [
     { u: 0.45, v: 0.88 },
@@ -56,6 +60,8 @@ const HOME: InteriorPlan = {
     item('counter', COUNTER, 0.2, 0.92),
     item('fridge', FRIDGE, 0.45, 0.92),
     item('wardrobe', WARDROBE, 0.68, 0.92),
+    item('television', TELEVISION, 0.25, 0.1),
+    item('floor-lamp', FLOOR_LAMP, 0.08, 0.6),
   ],
   loot: [
     { u: 0.12, v: 0.85 },
@@ -205,4 +211,11 @@ export const PROP_SIZES: Readonly<Record<string, [number, number, number]>> = {
   hydrant: [0.4, 0.8, 0.4],
   mailbox: [0.5, 1.2, 0.5],
   'bus-shelter': [3, 2.4, 1],
+  'traffic-light': [0.5, 4.6, 0.5],
+  'park-lamp': [0.5, 4.7, 0.5],
+  floodlight: [1.5, 13, 1.5],
+  atm: [1.5, 2.2, 0.7],
+  'neon-sign': [0.7, 5, 0.5],
+  'burning-barrel': [0.8, 1, 0.8],
+  campfire: [1, 0.4, 1],
 }

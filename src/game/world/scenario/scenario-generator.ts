@@ -8,6 +8,7 @@ import {
   STRUCTURE_CATEGORIES,
 } from '../world-constants.js'
 import { resolveThemeId, themeForSeed } from '../world-generator.js'
+import { OCCUPIED_PERCENT, PANE_PERCENT, litSeed } from './occupancy.ts'
 import { BIOMES, SEA_BED, SEA_LEVEL, offshore } from './biomes.ts'
 import { boundaryColliders } from './boundary.ts'
 import { GROUND_BASE, HALF_EXTENT } from './bounds.ts'
@@ -164,14 +165,19 @@ function weather(
 }
 
 /** Dark panes on the four walls of an enterable building, floor by floor. */
-function windowsOf(spec: BuildingSpec, at: Placement): Decor[] {
+function windowsOf(
+  spec: BuildingSpec,
+  at: Placement,
+  id: string | null,
+): Decor[] {
   const { box } = localFrame(spec, at)
   const { width: w, depth: d, height: h } = spec
   const panes: Decor[] = []
   const pane = (u: [number, number], v: [number, number], y: number) => {
     const c = box(u, v, [y, y + 1.1], 'window')
+    const on = id !== null && litSeed(`${id}:${panes.length}`, PANE_PERCENT) > 0
     panes.push({
-      kind: 'window',
+      kind: on ? 'window-lit' : 'window',
       min: [c.minx, c.miny, c.minz],
       max: [c.maxx, c.maxy, c.maxz],
     })
@@ -419,7 +425,9 @@ export class ScenarioGenerator {
         { open, landmark, side: lot.side, condition },
       )
       if (open && condition !== 'ruined') {
-        windows.push(...windowsOf(lot.spec, at))
+        const occupied =
+          condition === 'intact' && litSeed(id, OCCUPIED_PERCENT) > 0
+        windows.push(...windowsOf(lot.spec, at, occupied ? id : null))
       }
       if (!open) return
       const { point } = localFrame(lot.spec, at)

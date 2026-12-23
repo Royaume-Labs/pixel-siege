@@ -19,6 +19,7 @@ const ALLEY = 3
 const SIDEWALK = 1.5
 const PARK_CHANCE = 0.09
 const CAR_PARK_CHANCE = 0.07
+const TRAFFIC_LIGHT_CHANCE = 0.3
 
 interface Settlement {
   /** Blocks of the middle town and of a district, across and down. */
@@ -326,7 +327,16 @@ function furnish(
 function pavementFixtures(rng: SeededRandom, block: Rect): Fixture[] {
   const fixtures: Fixture[] = []
   const out = SIDEWALK - 0.5
-  const kinds = ['bench', 'bin', 'hydrant', 'mailbox', 'bin', 'bus-shelter']
+  const kinds = [
+    'bench',
+    'bin',
+    'hydrant',
+    'mailbox',
+    'bin',
+    'bus-shelter',
+    'atm',
+    'neon-sign',
+  ]
   for (const [z, yaw] of [
     [block.minz - out, 0],
     [block.maxz + out, Math.PI],
@@ -336,6 +346,10 @@ function pavementFixtures(rng: SeededRandom, block: Rect): Fixture[] {
       if (lamp) fixtures.push({ kind: 'lamp', x, z, yaw })
       else if (rng.chance(0.35)) {
         fixtures.push({ kind: rng.pick([...kinds]), x, z, yaw })
+      }
+      // A traffic light at the near corner of some blocks.
+      if (x === block.minx + 4 && rng.chance(TRAFFIC_LIGHT_CHANCE)) {
+        fixtures.push({ kind: 'traffic-light', x: x - 4, z, yaw })
       }
       // A car left along the kerb, on the carriageway.
       if (rng.chance(0.1)) {
@@ -442,12 +456,24 @@ export function buildTowns(options: {
     if (district === undefined && roll < PARK_CHANCE) {
       plan.fixtures.push(
         ...kerb,
-        ...furnish(rng, rect, [], ['tree', 'tree', 'bench', 'bush'], 7, 0.6),
+        ...furnish(
+          rng,
+          rect,
+          [],
+          ['tree', 'tree', 'bench', 'bush', 'park-lamp', 'campfire'],
+          7,
+          0.6,
+        ),
       )
       continue
     }
     if (district === undefined && roll < PARK_CHANCE + CAR_PARK_CHANCE) {
-      plan.fixtures.push(...kerb, ...furnish(rng, rect, [], ['car'], 7, 0.45))
+      plan.fixtures.push(...kerb, ...furnish(rng, rect, [], ['car'], 7, 0.45), {
+        kind: 'floodlight',
+        x: rect.minx + 2,
+        z: rect.minz + 2,
+        yaw: 0,
+      })
       continue
     }
     // Shops and towers in the inner blocks of the middle town, homes around;
@@ -488,7 +514,14 @@ export function buildTowns(options: {
       ),
     )
     plan.fixtures.push(
-      ...furnish(rng, rect, lots, ['tree', 'crate', 'barrel', 'bush'], 8, 0.35),
+      ...furnish(
+        rng,
+        rect,
+        lots,
+        ['tree', 'crate', 'barrel', 'bush', 'tree', 'burning-barrel'],
+        8,
+        0.35,
+      ),
     )
   }
   return plan

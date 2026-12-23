@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { LIGHT_SOURCES } from '../data/light-sources.ts'
 import type { Collider } from '../world/collision/collider.js'
 import { CELL_SIZE, ROAD_LINKS, STEPS } from '../world/scenario/roads.ts'
 import {
@@ -16,6 +17,7 @@ import {
   type Model,
   type Placed,
 } from './environment-models.ts'
+import type { Emitter } from './lights-view.ts'
 import {
   BOXES,
   GROUNDS,
@@ -50,6 +52,10 @@ const APRON_STEP = 32
 const BURNT = new THREE.Color(0x1b1512)
 /** A tint over the model texture: darkened, still readable. */
 const BURNT_MODEL = 0x6b5d52
+/** How far out of its pane the light of a room shines. */
+const PANE_REACH = 0.8
+/** One light stands for all the lit panes closer than this. */
+const ROOM_SPACING = 10
 
 /**
  * Geodesic force field: a subdivided icosahedron (near equal triangles), its
@@ -264,6 +270,7 @@ const DECOR_COLORS: Record<string, number> = {
   rail: 0x9aa0a6,
   earth: 0x6b5a3c,
   lamp: 0xfff2b0,
+  'window-lit': 0x1c2b3a,
   leaves: 0x2f7d3a,
   window: 0x1c2b3a,
   sidewalk: 0x9a9a96,
@@ -343,6 +350,9 @@ function boxEntry(
  */
 export class WorldView {
   readonly group = new THREE.Group()
+  /** Sources of light of the map; the models add theirs once loaded. */
+  readonly emitters: Emitter[] = []
+  private panes: THREE.MeshLambertMaterial | null = null
   private readonly disposables: { dispose(): void }[] = []
   private chunks: {
     mesh: THREE.Object3D
@@ -452,6 +462,16 @@ export class WorldView {
     // One material per texture; boxes without one share the flat material.
     const skins = new Map<string, THREE.Material>()
     const skin = (kind: string) => {
+      // Rooms with a light on: dark glass by day, warm at night.
+      if (kind === 'window-lit') {
+        this.panes ??= this.track(
+          new THREE.MeshLambertMaterial({
+            emissive: 0xc9925a,
+            emissiveIntensity: 0,
+          }),
+        )
+        return this.panes
+      }
       const name = assets && BOXES[kind]
       if (!name) return material
       let found = skins.get(name)
@@ -495,6 +515,7 @@ export class WorldView {
     for (const { kind, min, max } of layout.decor) {
       if (kind !== 'lamp') place(min, max, kind, DECOR_COLORS[kind])
     }
+    this.decorEmitters(layout)
     for (const [look, entries] of groups) this.instanced(box, look, entries)
 
     for (const [id, items] of dressed) {
@@ -514,15 +535,38 @@ export class WorldView {
         (model) => {
           if (this.disposed) return
           this.remove(placeholders)
+          const source = LIGHT_SOURCES[id]
           this.instanced(
             model.geometry,
             model.material,
-            items.map((item) => ({
-              x: item.x,
-              z: item.z,
-              matrix: placement(model, item),
-              color: new THREE.Color(item.burnt ? BURNT_MODEL : 0xffffff),
-            })),
+            items.map((item) => {
+              const matrix = placement(model, item)
+              // Panes alone and parked vehicles shine only where `lit`.
+              const always =
+                source && source.lamps.length > 0 && source.kind !== 'vehicle'
+              if (source && (always || item.lit > 0)) {
+                const at = new THREE.Vector3(...source.at).applyMatrix4(matrix)
+                const { color, intensity, range } = source
+                const { colliders } = item
+                const { x, y, z } = at
+                this.emitters.push({
+                  x,
+                  y,
+                  z,
+                  color,
+                  intensity,
+                  range,
+                  colliders,
+                })
+              }
+              return {
+                x: item.x,
+                z: item.z,
+                matrix,
+                color: new THREE.Color(item.burnt ? BURNT_MODEL : 0xffffff),
+                lit: item.lit,
+              }
+            }),
             DETAIL.test(id) ? DETAIL_DISTANCE : MODEL_DISTANCE,
           )
         },
@@ -676,11 +720,41 @@ export class WorldView {
     }
   }
 
+  /** Light of the lamps of the tunnel and of the rooms left on. */
+  private decorEmitters(layout: WorldLayout) {
+    const rooms: { x: number; z: number }[] = []
+    for (const { kind, min, max } of layout.decor) {
+      if (kind !== 'lamp' && kind !== 'window-lit') continue
+      const x = (min[0] + max[0]) / 2
+      const y = (min[1] + max[1]) / 2
+      const z = (min[2] + max[2]) / 2
+      // A pane lies flat against its wall: step out across its thin side.
+      const thin = max[0] - min[0] < max[2] - min[2]
+      const pane = kind === 'window-lit'
+      if (pane) {
+        const near = (room: { x: number; z: number }) =>
+          Math.hypot(room.x - x, room.z - z) < ROOM_SPACING
+        if (rooms.some(near)) continue
+        rooms.push({ x, z })
+      }
+      this.emitters.push({
+        x: x + (pane && thin ? PANE_REACH : 0),
+        y,
+        z: z + (pane && !thin ? PANE_REACH : 0),
+        color: pane ? 0xffc98a : DECOR_COLORS.lamp,
+        intensity: pane ? 12 : 20,
+        range: 10,
+        colliders: [],
+      })
+    }
+  }
+
   /**
    * The force field is plain by day and barely there once it gets dark.
    * @param dark 0 in full daylight, 1 at night.
    */
   dim(dark: number): void {
+    if (this.panes) this.panes.emissiveIntensity = dark
     for (const { material, opacity } of this.field) {
       material.opacity = opacity * (1 - 0.94 * dark)
     }
@@ -702,6 +776,7 @@ export class WorldView {
       z: number
       matrix: THREE.Matrix4
       color: THREE.Color
+      lit?: number
     }[],
     range = DRAW_DISTANCE,
   ): THREE.InstancedMesh[] {
@@ -713,7 +788,13 @@ export class WorldView {
       else byChunk.set(key, [entry])
     }
     return [...byChunk].map(([key, chunk]) => {
-      const mesh = new THREE.InstancedMesh(geometry, material, chunk.length)
+      const mesh = new THREE.InstancedMesh(
+        geometry.hasAttribute('glow')
+          ? this.withLit(geometry, chunk)
+          : geometry,
+        material,
+        chunk.length,
+      )
       chunk.forEach(({ matrix, color }, index) => {
         mesh.setMatrixAt(index, matrix)
         mesh.setColorAt(index, color)
@@ -725,6 +806,26 @@ export class WorldView {
       this.chunked(mesh, i * CHUNK, j * CHUNK, range)
       return mesh
     })
+  }
+
+  /** The same vertex buffers, plus which instances have their light on. */
+  private withLit(
+    geometry: THREE.BufferGeometry,
+    chunk: readonly { lit?: number }[],
+  ) {
+    const own = new THREE.BufferGeometry()
+    for (const [name, attribute] of Object.entries(geometry.attributes)) {
+      own.setAttribute(name, attribute)
+    }
+    own.setIndex(geometry.index)
+    own.setAttribute(
+      'lit',
+      new THREE.InstancedBufferAttribute(
+        Float32Array.from(chunk, ({ lit = 0 }) => lit),
+        1,
+      ),
+    )
+    return this.track(own)
   }
 
   private remove(meshes: readonly THREE.InstancedMesh[]) {
