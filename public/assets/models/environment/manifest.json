@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1126,
+  "completed": 1130,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 60,
+      "done": 64,
       "total": 135
     },
     {
@@ -13728,7 +13728,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/steel-coil.glb",
       "source": "14-industrial-equipment/sources/steel-coil.bbmodel",
       "preview": "previews/14-industrial-equipment/steel-coil.png",
@@ -13740,7 +13740,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/steel-beam-stack.glb",
       "source": "14-industrial-equipment/sources/steel-beam-stack.bbmodel",
       "preview": "previews/14-industrial-equipment/steel-beam-stack.png",
@@ -13752,7 +13752,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/rebar-bundle.glb",
       "source": "14-industrial-equipment/sources/rebar-bundle.bbmodel",
       "preview": "previews/14-industrial-equipment/rebar-bundle.png",
@@ -13764,7 +13764,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/lumber-stack.glb",
       "source": "14-industrial-equipment/sources/lumber-stack.bbmodel",
       "preview": "previews/14-industrial-equipment/lumber-stack.png",
