@@ -58,7 +58,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
-| 24. AUTOMOTIVE GARAGE & SERVICE                 | 58   | 84    | 69.0%    |
+| 24. AUTOMOTIVE GARAGE & SERVICE                 | 62   | 84    | 73.8%    |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
@@ -2202,10 +2202,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Scrapyard
 
-- [ ] Scrapyard gate — `24-automotive-garage-service/scrapyard-gate.glb` — scrapyard entrance
-- [ ] Scrapyard crane — `24-automotive-garage-service/scrapyard-crane.glb` — magnet crane
-- [ ] Scrapyard car crusher — `24-automotive-garage-service/scrapyard-car-crusher.glb` — crushing machine
-- [ ] Scrapyard car stack — `24-automotive-garage-service/scrapyard-car-stack.glb` — stacked wrecks
+- [x] Scrapyard gate — `24-automotive-garage-service/scrapyard-gate.glb` — scrapyard entrance
+- [x] Scrapyard crane — `24-automotive-garage-service/scrapyard-crane.glb` — magnet crane
+- [x] Scrapyard car crusher — `24-automotive-garage-service/scrapyard-car-crusher.glb` — crushing machine
+- [x] Scrapyard car stack — `24-automotive-garage-service/scrapyard-car-stack.glb` — stacked wrecks
 - [ ] Scrapyard fence — `24-automotive-garage-service/scrapyard-fence.glb` — corrugated fence
 - [ ] Scrapyard shack — `24-automotive-garage-service/scrapyard-shack.glb` — office shed
 - [ ] Scrapyard scale — `24-automotive-garage-service/scrapyard-scale.glb` — weigh station

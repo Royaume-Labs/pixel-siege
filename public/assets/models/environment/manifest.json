@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1734,
+  "completed": 1738,
   "categories": [
     {
       "code": "01",
@@ -155,7 +155,7 @@
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 58,
+      "done": 62,
       "total": 84
     },
     {
@@ -21024,7 +21024,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Scrapyard",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/scrapyard-gate.glb",
       "source": "24-automotive-garage-service/sources/scrapyard-gate.bbmodel",
       "preview": "previews/24-automotive-garage-service/scrapyard-gate.png",
@@ -21036,7 +21036,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Scrapyard",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/scrapyard-crane.glb",
       "source": "24-automotive-garage-service/sources/scrapyard-crane.bbmodel",
       "preview": "previews/24-automotive-garage-service/scrapyard-crane.png",
@@ -21048,7 +21048,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Scrapyard",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/scrapyard-car-crusher.glb",
       "source": "24-automotive-garage-service/sources/scrapyard-car-crusher.bbmodel",
       "preview": "previews/24-automotive-garage-service/scrapyard-car-crusher.png",
@@ -21060,7 +21060,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Scrapyard",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/scrapyard-car-stack.glb",
       "source": "24-automotive-garage-service/sources/scrapyard-car-stack.bbmodel",
       "preview": "previews/24-automotive-garage-service/scrapyard-car-stack.png",
