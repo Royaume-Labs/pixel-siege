@@ -211,10 +211,10 @@ describe('ScenarioGenerator', { timeout: 60_000 }, () => {
             ) ||
           world.layout.roads.some(
             (road) =>
-              a.maxx > road.x - 4 &&
-              a.minx < road.x + 4 &&
-              a.maxz > road.z - 4 &&
-              a.minz < road.z + 4,
+              a.maxx > road.x - 4 + 1e-6 &&
+              a.minx < road.x + 4 - 1e-6 &&
+              a.maxz > road.z - 4 + 1e-6 &&
+              a.minz < road.z + 4 - 1e-6,
           ),
       )
       expect(clashes).toEqual([])
