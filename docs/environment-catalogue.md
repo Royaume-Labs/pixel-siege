@@ -52,7 +52,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
 | 15. MILITARY PROPS                              | 125  | 125   | 100.0%   |
-| 16. DESTRUCTION & DEBRIS                        | 4    | 40    | 10.0%    |
+| 16. DESTRUCTION & DEBRIS                        | 8    | 40    | 20.0%    |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
 | 21. MILITARY BASE & COMPOUND                    | 0    | 84    | 0.0%     |
@@ -1654,10 +1654,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Concrete rubble chunk — `16-destruction-debris/concrete-rubble-chunk.glb` — Broken concrete chunk for rubble fields
 - [x] Brick rubble pile — `16-destruction-debris/brick-rubble-pile.glb` — Heap of broken bricks and mortar
 - [x] Collapsed wall segment — `16-destruction-debris/collapsed-wall-segment.glb` — Partially collapsed wall with exposed bricks
-- [ ] Ruined house shell — `16-destruction-debris/ruined-house-shell.glb` — Burned-out residential house shell
-- [ ] Ruined apartment shell — `16-destruction-debris/ruined-apartment-shell.glb` — Partially collapsed apartment block section
-- [ ] Ruined factory shell — `16-destruction-debris/ruined-factory-shell.glb` — Destroyed factory hall skeleton
-- [ ] Ruined bunker shell — `16-destruction-debris/ruined-bunker-shell.glb` — Breached concrete bunker ruin
+- [x] Ruined house shell — `16-destruction-debris/ruined-house-shell.glb` — Burned-out residential house shell
+- [x] Ruined apartment shell — `16-destruction-debris/ruined-apartment-shell.glb` — Partially collapsed apartment block section
+- [x] Ruined factory shell — `16-destruction-debris/ruined-factory-shell.glb` — Destroyed factory hall skeleton
+- [x] Ruined bunker shell — `16-destruction-debris/ruined-bunker-shell.glb` — Breached concrete bunker ruin
 - [ ] Bombed building corner — `16-destruction-debris/bombed-building-corner.glb` — Blown building corner piece
 - [ ] Damaged roof section — `16-destruction-debris/damaged-roof-section.glb` — Roof section with missing panels
 - [ ] Collapsed roof — `16-destruction-debris/collapsed-roof.glb` — Fallen roof structure with beams
