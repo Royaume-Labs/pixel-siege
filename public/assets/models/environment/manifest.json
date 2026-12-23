@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1854,
+  "completed": 1858,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 94,
+      "done": 98,
       "total": 104
     },
     {
@@ -22464,7 +22464,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Gym and fitness",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/gym-squat-rack.glb",
       "source": "25-retail-commercial/sources/gym-squat-rack.bbmodel",
       "preview": "previews/25-retail-commercial/gym-squat-rack.png",
@@ -22476,7 +22476,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Gym and fitness",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/gym-dumbbell-rack.glb",
       "source": "25-retail-commercial/sources/gym-dumbbell-rack.bbmodel",
       "preview": "previews/25-retail-commercial/gym-dumbbell-rack.png",
@@ -22488,7 +22488,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Gym and fitness",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/gym-mirror-wall.glb",
       "source": "25-retail-commercial/sources/gym-mirror-wall.bbmodel",
       "preview": "previews/25-retail-commercial/gym-mirror-wall.png",
@@ -22500,7 +22500,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Gym and fitness",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/gym-locker-row.glb",
       "source": "25-retail-commercial/sources/gym-locker-row.bbmodel",
       "preview": "previews/25-retail-commercial/gym-locker-row.png",
