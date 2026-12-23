@@ -61,7 +61,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
-| 27. EDUCATION, CIVIC & RELIGIOUS                | 19   | 105   | 18.1%    |
+| 27. EDUCATION, CIVIC & RELIGIOUS                | 23   | 105   | 21.9%    |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
@@ -2588,10 +2588,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### University
 
-- [ ] University lecture hall — `27-education-civic-religious/university-lecture-hall.glb` — tiered hall
-- [ ] University lecture seat — `27-education-civic-religious/university-lecture-seat.glb` — fixed seat
-- [ ] University podium — `27-education-civic-religious/university-podium.glb` — lectern
-- [ ] University quad bench — `27-education-civic-religious/university-quad-bench.glb` — campus bench
+- [x] University lecture hall — `27-education-civic-religious/university-lecture-hall.glb` — tiered hall
+- [x] University lecture seat — `27-education-civic-religious/university-lecture-seat.glb` — fixed seat
+- [x] University podium — `27-education-civic-religious/university-podium.glb` — lectern
+- [x] University quad bench — `27-education-civic-religious/university-quad-bench.glb` — campus bench
 - [ ] University library reading table — `27-education-civic-religious/university-library-reading-table.glb` — study table
 - [ ] University dorm room shell — `27-education-civic-religious/university-dorm-room-shell.glb` — student room
 

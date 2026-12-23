@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2002,
+  "completed": 2006,
   "categories": [
     {
       "code": "01",
@@ -176,7 +176,7 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 19,
+      "done": 23,
       "total": 105
     },
     {
@@ -24288,7 +24288,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "University",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/university-lecture-hall.glb",
       "source": "27-education-civic-religious/sources/university-lecture-hall.bbmodel",
       "preview": "previews/27-education-civic-religious/university-lecture-hall.png",
@@ -24300,7 +24300,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "University",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/university-lecture-seat.glb",
       "source": "27-education-civic-religious/sources/university-lecture-seat.bbmodel",
       "preview": "previews/27-education-civic-religious/university-lecture-seat.png",
@@ -24312,7 +24312,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "University",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/university-podium.glb",
       "source": "27-education-civic-religious/sources/university-podium.bbmodel",
       "preview": "previews/27-education-civic-religious/university-podium.png",
@@ -24324,7 +24324,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "University",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/university-quad-bench.glb",
       "source": "27-education-civic-religious/sources/university-quad-bench.bbmodel",
       "preview": "previews/27-education-civic-religious/university-quad-bench.png",
