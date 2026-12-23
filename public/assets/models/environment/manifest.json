@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1870,
+  "completed": 1874,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 10,
+      "done": 14,
       "total": 123
     },
     {
@@ -22656,7 +22656,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Restaurant",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/restaurant-grill.glb",
       "source": "26-restaurant-hotel-entertainment/sources/restaurant-grill.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/restaurant-grill.png",
@@ -22668,7 +22668,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Restaurant",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/restaurant-walk-in-fridge.glb",
       "source": "26-restaurant-hotel-entertainment/sources/restaurant-walk-in-fridge.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/restaurant-walk-in-fridge.png",
@@ -22680,7 +22680,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Restaurant",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/restaurant-prep-table.glb",
       "source": "26-restaurant-hotel-entertainment/sources/restaurant-prep-table.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/restaurant-prep-table.png",
@@ -22692,7 +22692,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Restaurant",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/restaurant-dish-station.glb",
       "source": "26-restaurant-hotel-entertainment/sources/restaurant-dish-station.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/restaurant-dish-station.png",

@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 10   | 123   | 8.1%     |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 14   | 123   | 11.4%    |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2393,10 +2393,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Restaurant kitchen island — `26-restaurant-hotel-entertainment/restaurant-kitchen-island.glb` — cook line
 - [x] Restaurant stove line — `26-restaurant-hotel-entertainment/restaurant-stove-line.glb` — large range
 - [x] Restaurant fryer — `26-restaurant-hotel-entertainment/restaurant-fryer.glb` — deep fat fryer
-- [ ] Restaurant grill — `26-restaurant-hotel-entertainment/restaurant-grill.glb` — flat top grill
-- [ ] Restaurant walk-in fridge — `26-restaurant-hotel-entertainment/restaurant-walk-in-fridge.glb` — cold room
-- [ ] Restaurant prep table — `26-restaurant-hotel-entertainment/restaurant-prep-table.glb` — steel prep table
-- [ ] Restaurant dish station — `26-restaurant-hotel-entertainment/restaurant-dish-station.glb` — dishwash area
+- [x] Restaurant grill — `26-restaurant-hotel-entertainment/restaurant-grill.glb` — flat top grill
+- [x] Restaurant walk-in fridge — `26-restaurant-hotel-entertainment/restaurant-walk-in-fridge.glb` — cold room
+- [x] Restaurant prep table — `26-restaurant-hotel-entertainment/restaurant-prep-table.glb` — steel prep table
+- [x] Restaurant dish station — `26-restaurant-hotel-entertainment/restaurant-dish-station.glb` — dishwash area
 - [ ] Restaurant dish washer — `26-restaurant-hotel-entertainment/restaurant-dish-washer.glb` — commercial washer
 - [ ] Restaurant hanging pots — `26-restaurant-hotel-entertainment/restaurant-hanging-pots.glb` — pot rack
 - [ ] Restaurant extractor hood large — `26-restaurant-hotel-entertainment/restaurant-extractor-hood-large.glb` — long hood
