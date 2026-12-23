@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1278,
+  "completed": 1282,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 77,
+      "done": 81,
       "total": 125
     },
     {
@@ -15552,7 +15552,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/water-bladder.glb",
       "source": "15-military-props/sources/water-bladder.bbmodel",
       "preview": "previews/15-military-props/water-bladder.png",
@@ -15564,7 +15564,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/water-trailer.glb",
       "source": "15-military-props/sources/water-trailer.bbmodel",
       "preview": "previews/15-military-props/water-trailer.png",
@@ -15576,7 +15576,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/field-generator.glb",
       "source": "15-military-props/sources/field-generator.bbmodel",
       "preview": "previews/15-military-props/field-generator.png",
@@ -15588,7 +15588,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/field-fuel-bladder.glb",
       "source": "15-military-props/sources/field-fuel-bladder.bbmodel",
       "preview": "previews/15-military-props/field-fuel-bladder.png",

@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 77   | 125   | 61.6%    |
+| 15. MILITARY PROPS                              | 81   | 125   | 64.8%    |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1597,10 +1597,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Mess hall bench — `15-military-props/mess-hall-bench.glb` — canteen bench
 - [x] Serving line counter — `15-military-props/serving-line-counter.glb` — food line
 - [x] Field shower — `15-military-props/field-shower.glb` — outdoor shower tent
-- [ ] Water bladder — `15-military-props/water-bladder.glb` — field water tank
-- [ ] Water trailer — `15-military-props/water-trailer.glb` — towed water tank
-- [ ] Field generator — `15-military-props/field-generator.glb` — portable generator
-- [ ] Field fuel bladder — `15-military-props/field-fuel-bladder.glb` — flexible fuel tank
+- [x] Water bladder — `15-military-props/water-bladder.glb` — field water tank
+- [x] Water trailer — `15-military-props/water-trailer.glb` — towed water tank
+- [x] Field generator — `15-military-props/field-generator.glb` — portable generator
+- [x] Field fuel bladder — `15-military-props/field-fuel-bladder.glb` — flexible fuel tank
 - [ ] Ammo bunker shelf — `15-military-props/ammo-bunker-shelf.glb` — empty storage racks
 - [ ] Pallet of ammo boxes — `15-military-props/pallet-of-ammo-boxes.glb` — stacked boxes (sealed)
 - [ ] Fuel drum stack — `15-military-props/fuel-drum-stack.glb` — stacked drums
