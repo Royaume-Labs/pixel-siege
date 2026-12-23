@@ -62,8 +62,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
-| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 122  | 125   | 97.6%    |
-| 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
+| 29. CONSTRUCTION SITE                           | 1    | 56    | 1.8%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
@@ -2918,15 +2918,15 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Ice rink
 
-- [ ] Ice rink — `28-transport-hubs/ice-rink.glb` — ice floor
-- [ ] Hockey goal — `28-transport-hubs/hockey-goal.glb` — ice goal
-- [ ] Hockey boards — `28-transport-hubs/hockey-boards.glb` — rink wall
+- [x] Ice rink — `28-transport-hubs/ice-rink.glb` — ice floor
+- [x] Hockey goal — `28-transport-hubs/hockey-goal.glb` — ice goal
+- [x] Hockey boards — `28-transport-hubs/hockey-boards.glb` — rink wall
 
 ## 29. CONSTRUCTION SITE
 
 ### Site fencing and hoarding
 
-- [ ] Construction fence panel — `29-construction-site/construction-fence-panel.glb` — temporary fence
+- [x] Construction fence panel — `29-construction-site/construction-fence-panel.glb` — temporary fence
 - [ ] Construction fence gate — `29-construction-site/construction-fence-gate.glb` — site gate
 - [ ] Construction hoarding — `29-construction-site/construction-hoarding.glb` — plywood wall
 

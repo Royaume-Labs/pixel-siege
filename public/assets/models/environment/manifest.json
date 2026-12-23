@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2210,
+  "completed": 2214,
   "categories": [
     {
       "code": "01",
@@ -183,14 +183,14 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 122,
+      "done": 125,
       "total": 125
     },
     {
       "code": "29",
       "name": "CONSTRUCTION SITE",
       "directory": "29-construction-site",
-      "done": 0,
+      "done": 1,
       "total": 56
     },
     {
@@ -26784,7 +26784,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Ice rink",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/ice-rink.glb",
       "source": "28-transport-hubs/sources/ice-rink.bbmodel",
       "preview": "previews/28-transport-hubs/ice-rink.png",
@@ -26796,7 +26796,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Ice rink",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/hockey-goal.glb",
       "source": "28-transport-hubs/sources/hockey-goal.bbmodel",
       "preview": "previews/28-transport-hubs/hockey-goal.png",
@@ -26808,7 +26808,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Ice rink",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/hockey-boards.glb",
       "source": "28-transport-hubs/sources/hockey-boards.bbmodel",
       "preview": "previews/28-transport-hubs/hockey-boards.png",
@@ -26820,7 +26820,7 @@
       "category": "CONSTRUCTION SITE",
       "categoryCode": "29",
       "subcategory": "Site fencing and hoarding",
-      "status": "todo",
+      "status": "done",
       "model": "29-construction-site/construction-fence-panel.glb",
       "source": "29-construction-site/sources/construction-fence-panel.bbmodel",
       "preview": "previews/29-construction-site/construction-fence-panel.png",
