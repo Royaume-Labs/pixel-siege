@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 34   | 123   | 27.6%    |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 38   | 123   | 30.9%    |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2423,13 +2423,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Sushi bar belt — `26-restaurant-hotel-entertainment/sushi-bar-belt.glb` — conveyor sushi
 - [x] Food stall wok — `26-restaurant-hotel-entertainment/food-stall-wok.glb` — street wok stand
 - [x] Kebab grill — `26-restaurant-hotel-entertainment/kebab-grill.glb` — spit grill
-- [ ] Hot dog cart — `26-restaurant-hotel-entertainment/hot-dog-cart.glb` — street cart
-- [ ] Pretzel stand — `26-restaurant-hotel-entertainment/pretzel-stand.glb` — street stand
-- [ ] Coffee cart — `26-restaurant-hotel-entertainment/coffee-cart.glb` — mobile cafe
+- [x] Hot dog cart — `26-restaurant-hotel-entertainment/hot-dog-cart.glb` — street cart
+- [x] Pretzel stand — `26-restaurant-hotel-entertainment/pretzel-stand.glb` — street stand
+- [x] Coffee cart — `26-restaurant-hotel-entertainment/coffee-cart.glb` — mobile cafe
 
 ### Pub
 
-- [ ] Pub bar counter — `26-restaurant-hotel-entertainment/pub-bar-counter.glb` — wooden bar
+- [x] Pub bar counter — `26-restaurant-hotel-entertainment/pub-bar-counter.glb` — wooden bar
 - [ ] Pub tap rack — `26-restaurant-hotel-entertainment/pub-tap-rack.glb` — beer taps
 - [ ] Pub keg — `26-restaurant-hotel-entertainment/pub-keg.glb` — beer barrel
 - [ ] Pub dartboard — `26-restaurant-hotel-entertainment/pub-dartboard.glb` — wall dartboard

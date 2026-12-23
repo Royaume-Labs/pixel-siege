@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1894,
+  "completed": 1898,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 34,
+      "done": 38,
       "total": 123
     },
     {
@@ -22944,7 +22944,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Street food and mobile catering",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/hot-dog-cart.glb",
       "source": "26-restaurant-hotel-entertainment/sources/hot-dog-cart.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/hot-dog-cart.png",
@@ -22956,7 +22956,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Street food and mobile catering",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/pretzel-stand.glb",
       "source": "26-restaurant-hotel-entertainment/sources/pretzel-stand.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/pretzel-stand.png",
@@ -22968,7 +22968,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Street food and mobile catering",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/coffee-cart.glb",
       "source": "26-restaurant-hotel-entertainment/sources/coffee-cart.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/coffee-cart.png",
@@ -22980,7 +22980,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Pub",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/pub-bar-counter.glb",
       "source": "26-restaurant-hotel-entertainment/sources/pub-bar-counter.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/pub-bar-counter.png",
