@@ -57,7 +57,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
-| 23. HOSPITAL & MEDICAL                          | 70   | 80    | 87.5%    |
+| 23. HOSPITAL & MEDICAL                          | 74   | 80    | 92.5%    |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
@@ -2090,13 +2090,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Veterinary cage rack — `23-hospital-medical/veterinary-cage-rack.glb` — pet cages (empty)
 - [x] Optician shop shell — `23-hospital-medical/optician-shop-shell.glb` — eyewear shop
 - [x] Physio gym equipment set — `23-hospital-medical/physio-gym-equipment-set.glb` — rehab bars
-- [ ] Parallel bars — `23-hospital-medical/parallel-bars.glb` — walking rehab
-- [ ] Treadmill clinic — `23-hospital-medical/treadmill-clinic.glb` — rehab treadmill
+- [x] Parallel bars — `23-hospital-medical/parallel-bars.glb` — walking rehab
+- [x] Treadmill clinic — `23-hospital-medical/treadmill-clinic.glb` — rehab treadmill
 
 ### Long-term care and accessibility
 
-- [ ] Nursing home room shell — `23-hospital-medical/nursing-home-room-shell.glb` — care room
-- [ ] Nursing home lounge shell — `23-hospital-medical/nursing-home-lounge-shell.glb` — common room
+- [x] Nursing home room shell — `23-hospital-medical/nursing-home-room-shell.glb` — care room
+- [x] Nursing home lounge shell — `23-hospital-medical/nursing-home-lounge-shell.glb` — common room
 - [ ] Wheelchair ramp indoor — `23-hospital-medical/wheelchair-ramp-indoor.glb` — accessibility ramp
 
 ### Funeral services

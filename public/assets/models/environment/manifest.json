@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1666,
+  "completed": 1670,
   "categories": [
     {
       "code": "01",
@@ -148,7 +148,7 @@
       "code": "23",
       "name": "HOSPITAL & MEDICAL",
       "directory": "23-hospital-medical",
-      "done": 70,
+      "done": 74,
       "total": 80
     },
     {
@@ -20208,7 +20208,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Specialist clinics and therapy",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/parallel-bars.glb",
       "source": "23-hospital-medical/sources/parallel-bars.bbmodel",
       "preview": "previews/23-hospital-medical/parallel-bars.png",
@@ -20220,7 +20220,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Specialist clinics and therapy",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/treadmill-clinic.glb",
       "source": "23-hospital-medical/sources/treadmill-clinic.bbmodel",
       "preview": "previews/23-hospital-medical/treadmill-clinic.png",
@@ -20232,7 +20232,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Long-term care and accessibility",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/nursing-home-room-shell.glb",
       "source": "23-hospital-medical/sources/nursing-home-room-shell.bbmodel",
       "preview": "previews/23-hospital-medical/nursing-home-room-shell.png",
@@ -20244,7 +20244,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Long-term care and accessibility",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/nursing-home-lounge-shell.glb",
       "source": "23-hospital-medical/sources/nursing-home-lounge-shell.bbmodel",
       "preview": "previews/23-hospital-medical/nursing-home-lounge-shell.png",
