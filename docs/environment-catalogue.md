@@ -53,8 +53,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
 | 15. MILITARY PROPS                              | 125  | 125   | 100.0%   |
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
-| 17. ENVIRONMENT PROPS & CLUTTER                 | 36   | 39    | 92.3%    |
-| 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
+| 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
+| 18. WATER & COASTAL OBJECTS                     | 1    | 25    | 4.0%     |
 | 21. MILITARY BASE & COMPOUND                    | 0    | 84    | 0.0%     |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
@@ -1746,15 +1746,15 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Shopping cart — `17-environment-props/shopping-cart.glb` — Abandoned shopping cart
 - [x] Suitcase — `17-environment-props/suitcase.glb` — Discarded travel suitcase
-- [ ] Backpack — `17-environment-props/backpack.glb` — Dropped field backpack
-- [ ] Rope coil — `17-environment-props/rope-coil.glb` — Coiled utility rope
-- [ ] Tarp bundle — `17-environment-props/tarp-bundle.glb` — Folded tarp bundle
+- [x] Backpack — `17-environment-props/backpack.glb` — Dropped field backpack
+- [x] Rope coil — `17-environment-props/rope-coil.glb` — Coiled utility rope
+- [x] Tarp bundle — `17-environment-props/tarp-bundle.glb` — Folded tarp bundle
 
 ## 18. WATER & COASTAL OBJECTS
 
 ### Docks and piers
 
-- [ ] Wooden dock segment — `18-water-coastal/wooden-dock-segment.glb` — Straight timber pier deck segment
+- [x] Wooden dock segment — `18-water-coastal/wooden-dock-segment.glb` — Straight timber pier deck segment
 - [ ] Wooden dock corner — `18-water-coastal/wooden-dock-corner.glb` — Corner module for timber docks
 - [ ] Concrete pier segment — `18-water-coastal/concrete-pier-segment.glb` — Concrete quay deck segment
 - [ ] Concrete pier corner — `18-water-coastal/concrete-pier-corner.glb` — Corner module for concrete piers

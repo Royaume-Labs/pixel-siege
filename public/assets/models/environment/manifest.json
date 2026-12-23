@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1402,
+  "completed": 1406,
   "categories": [
     {
       "code": "01",
@@ -120,14 +120,14 @@
       "code": "17",
       "name": "ENVIRONMENT PROPS & CLUTTER",
       "directory": "17-environment-props",
-      "done": 36,
+      "done": 39,
       "total": 39
     },
     {
       "code": "18",
       "name": "WATER & COASTAL OBJECTS",
       "directory": "18-water-coastal",
-      "done": 0,
+      "done": 1,
       "total": 25
     },
     {
@@ -17040,7 +17040,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Personal and misc items",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/backpack.glb",
       "source": "17-environment-props/sources/backpack.bbmodel",
       "preview": "previews/17-environment-props/backpack.png",
@@ -17052,7 +17052,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Personal and misc items",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/rope-coil.glb",
       "source": "17-environment-props/sources/rope-coil.bbmodel",
       "preview": "previews/17-environment-props/rope-coil.png",
@@ -17064,7 +17064,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Personal and misc items",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/tarp-bundle.glb",
       "source": "17-environment-props/sources/tarp-bundle.bbmodel",
       "preview": "previews/17-environment-props/tarp-bundle.png",
@@ -17076,7 +17076,7 @@
       "category": "WATER & COASTAL OBJECTS",
       "categoryCode": "18",
       "subcategory": "Docks and piers",
-      "status": "todo",
+      "status": "done",
       "model": "18-water-coastal/wooden-dock-segment.glb",
       "source": "18-water-coastal/sources/wooden-dock-segment.bbmodel",
       "preview": "previews/18-water-coastal/wooden-dock-segment.png",
