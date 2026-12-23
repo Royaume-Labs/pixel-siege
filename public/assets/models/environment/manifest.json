@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1214,
+  "completed": 1218,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 13,
+      "done": 17,
       "total": 125
     },
     {
@@ -14784,7 +14784,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/trench-duckboard.glb",
       "source": "15-military-props/sources/trench-duckboard.bbmodel",
       "preview": "previews/15-military-props/trench-duckboard.png",
@@ -14796,7 +14796,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/foxhole-cover.glb",
       "source": "15-military-props/sources/foxhole-cover.bbmodel",
       "preview": "previews/15-military-props/foxhole-cover.png",
@@ -14808,7 +14808,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/firing-pit.glb",
       "source": "15-military-props/sources/firing-pit.bbmodel",
       "preview": "previews/15-military-props/firing-pit.png",
@@ -14820,7 +14820,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/observation-post.glb",
       "source": "15-military-props/sources/observation-post.bbmodel",
       "preview": "previews/15-military-props/observation-post.png",
