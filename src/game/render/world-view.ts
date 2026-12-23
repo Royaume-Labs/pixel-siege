@@ -16,6 +16,20 @@ import {
   type Model,
   type Placed,
 } from './environment-models.ts'
+import {
+  BOXES,
+  GROUNDS,
+  LAKE_TEXTURE,
+  PATH_TEXTURE,
+  SEA_TEXTURE,
+  worldTextured,
+} from './surfaces.ts'
+
+/** What the browser can load; without it the map is drawn in flat colours. */
+export interface ViewAssets {
+  model(id: string): Promise<Model>
+  texture(name: string): THREE.Texture
+}
 
 const ROAD_WIDTH = 5
 /** Side of a render chunk: meshes outside the camera view are skipped. */
@@ -148,6 +162,8 @@ function terrainGeometry(
   const colors: number[] = []
   const indices: number[] = []
   const shades = palette.map((hex) => new THREE.Color(hex))
+  // Share of the second ground texture at each vertex.
+  const blends: number[] = []
   const cells = CHUNK / VERTEX_SPACING
   const stride = cells + 1
   for (let dz = 0; dz <= cells; dz++) {
@@ -158,6 +174,11 @@ function terrainGeometry(
         ix * VERTEX_SPACING - HALF_EXTENT,
         terrain.vertex(ix, iz),
         iz * VERTEX_SPACING - HALF_EXTENT,
+      )
+      const x = ix * VERTEX_SPACING
+      const z = iz * VERTEX_SPACING
+      blends.push(
+        THREE.MathUtils.smoothstep(noise('ground', x, z, 40), 0.4, 0.6),
       )
       const shade = shades[(ix * 7 + iz * 13 + ix * iz) % shades.length]
       colors.push(shade.r, shade.g, shade.b)
@@ -175,6 +196,7 @@ function terrainGeometry(
     new THREE.Float32BufferAttribute(positions, 3),
   )
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+  geometry.setAttribute('blend', new THREE.Float32BufferAttribute(blends, 1))
   geometry.setIndex(indices)
   geometry.computeVertexNormals()
   return geometry
@@ -284,6 +306,29 @@ function pathGeometry(
   return geometry
 }
 
+interface BoxEntry {
+  x: number
+  z: number
+  matrix: THREE.Matrix4
+  color: THREE.Color
+}
+
+/** Instance of the unit box filling `min` to `max`. */
+function boxEntry(
+  min: readonly number[],
+  max: readonly number[],
+  color: THREE.Color,
+): BoxEntry {
+  const matrix = new THREE.Matrix4()
+    .makeScale(max[0] - min[0], max[1] - min[1], max[2] - min[2])
+    .setPosition(
+      (min[0] + max[0]) / 2,
+      (min[1] + max[1]) / 2,
+      (min[2] + max[2]) / 2,
+    )
+  return { x: min[0], z: min[2], matrix, color }
+}
+
 /**
  * A scenario world: relief, road pieces, environment models, and boxes for what
  * has no model (walls of enterable buildings, rail, train) or has not loaded.
@@ -300,13 +345,14 @@ export class WorldView {
   }[] = []
 
   private disposed = false
+  private lattice: THREE.Material | null = null
 
-  constructor(world: ViewWorld, loadModel?: (id: string) => Promise<Model>) {
+  constructor(world: ViewWorld, assets?: ViewAssets) {
     const { layout, theme } = world
     // What a model stands for is boxed apart, until the model has loaded.
     const dressed = new Map<string, Placed[]>()
     const covered = new Set<Collider>()
-    if (loadModel) {
+    if (assets) {
       for (const item of planModels(world.structures, layout.biome.id)) {
         const group = dressed.get(item.model)
         if (group) group.push(item)
@@ -323,13 +369,28 @@ export class WorldView {
     const colliders = world.colliders.filter(
       (c) => !moving.has(c) && c.kind !== 'glass' && c.kind !== 'border',
     )
+    const surfaces = GROUNDS[layout.biome.id] ?? GROUNDS.city
+    const textured = <T extends THREE.Material>(
+      mesh: { material: T },
+      name: string,
+      second?: string,
+    ) => {
+      if (!assets) return
+      worldTextured(
+        mesh.material,
+        assets.texture(name),
+        second ? assets.texture(second) : undefined,
+      )
+    }
+    const [soil, patch] = surfaces.ground
     const step = CHUNK / VERTEX_SPACING
     for (let iz = 0; iz < VERTEX_COUNT - 1; iz += step) {
       for (let ix = 0; ix < VERTEX_COUNT - 1; ix += step) {
         const ground = this.add(
           terrainGeometry(layout.terrain, theme.ground, ix, iz),
-          { vertexColors: true },
+          { vertexColors: !assets },
         )
+        textured(ground, soil, patch)
         this.chunked(
           ground,
           ix * VERTEX_SPACING - HALF_EXTENT,
@@ -337,13 +398,25 @@ export class WorldView {
         )
       }
     }
-    this.add(apronGeometry(layout), { color: theme.ground[0] })
-    this.add(roadGeometry(layout.terrain, layout.roads), { color: theme.road })
-
-    this.add(pathGeometry(layout.terrain, layout.paths), {
-      color: 0x8a6a45,
-      side: THREE.DoubleSide,
-    })
+    textured(
+      this.add(apronGeometry(layout), {
+        color: assets ? 0xffffff : theme.ground[0],
+      }),
+      soil,
+    )
+    textured(
+      this.add(roadGeometry(layout.terrain, layout.roads), {
+        color: assets ? 0xffffff : theme.road,
+      }),
+      surfaces.road,
+    )
+    textured(
+      this.add(pathGeometry(layout.terrain, layout.paths), {
+        color: assets ? 0xffffff : 0x8a6a45,
+        side: THREE.DoubleSide,
+      }),
+      PATH_TEXTURE,
+    )
 
     const colorOf: Record<string, THREE.ColorRepresentation> = {
       wall: theme.walls[0],
@@ -363,71 +436,68 @@ export class WorldView {
     }
     const box = this.track(new THREE.BoxGeometry(1, 1, 1))
     const material = this.track(new THREE.MeshLambertMaterial())
-    // One instanced mesh per chunk, so that far chunks are not drawn.
-    const chunks = new Map<
-      string,
-      { min: readonly number[]; max: readonly number[]; color: THREE.Color }[]
-    >()
+    // One material per texture; boxes without one share the flat material.
+    const skins = new Map<string, THREE.Material>()
+    const skin = (kind: string) => {
+      const name = assets && BOXES[kind]
+      if (!name) return material
+      let found = skins.get(name)
+      if (!found) {
+        found = this.track(
+          worldTextured(new THREE.MeshLambertMaterial(), assets.texture(name)),
+        )
+        skins.set(name, found)
+      }
+      return found
+    }
+    const groups = new Map<THREE.Material, BoxEntry[]>()
     const place = (
       min: readonly number[],
       max: readonly number[],
+      kind: string,
       hex: THREE.ColorRepresentation,
     ) => {
-      const key = `${Math.floor(min[0] / CHUNK)}:${Math.floor(min[2] / CHUNK)}`
-      const entry = { min, max, color: new THREE.Color(hex) }
-      const chunk = chunks.get(key)
-      if (chunk) chunk.push(entry)
-      else chunks.set(key, [entry])
+      const look = skin(kind)
+      // A textured box keeps its own colours.
+      const color = new THREE.Color(look === material ? hex : 0xffffff)
+      const group = groups.get(look)
+      const entry = boxEntry(min, max, color)
+      if (group) group.push(entry)
+      else groups.set(look, [entry])
     }
     for (const c of colliders) {
       if (covered.has(c)) continue
       const color = new THREE.Color(colorOf[c.kind] ?? theme.walls[0])
       const owner = c.structureId ? world.getStructure(c.structureId) : null
-      if (owner?.metadata.condition === 'burnt') color.lerp(BURNT, 0.8)
-      place([c.minx, c.miny, c.minz], [c.maxx, c.maxy, c.maxz], color)
+      const condition = owner?.metadata.condition
+      if (condition === 'burnt') color.lerp(BURNT, 0.8)
+      const damaged = c.kind === 'wall' && condition !== 'intact'
+      place(
+        [c.minx, c.miny, c.minz],
+        [c.maxx, c.maxy, c.maxz],
+        damaged && condition ? `wall-${condition}` : c.kind,
+        color,
+      )
     }
     for (const { kind, min, max } of layout.decor) {
-      if (kind !== 'lamp') place(min, max, DECOR_COLORS[kind])
+      if (kind !== 'lamp') place(min, max, kind, DECOR_COLORS[kind])
     }
-
-    const matrix = new THREE.Matrix4()
-    for (const [key, entries] of chunks) {
-      const boxes = new THREE.InstancedMesh(box, material, entries.length)
-      entries.forEach(({ min, max, color }, index) => {
-        matrix.makeScale(max[0] - min[0], max[1] - min[1], max[2] - min[2])
-        matrix.setPosition(
-          (min[0] + max[0]) / 2,
-          (min[1] + max[1]) / 2,
-          (min[2] + max[2]) / 2,
-        )
-        boxes.setMatrixAt(index, matrix)
-        boxes.setColorAt(index, color)
-      })
-      this.track(boxes)
-      this.group.add(boxes)
-      const [i, j] = key.split(':').map(Number)
-      this.chunked(boxes, i * CHUNK, j * CHUNK)
-    }
+    for (const [look, entries] of groups) this.instanced(box, look, entries)
 
     for (const [id, items] of dressed) {
       const boxed = items.flatMap((item) => item.colliders)
       const placeholders = this.instanced(
         box,
         material,
-        boxed.map((c) => ({
-          x: c.minx,
-          z: c.minz,
-          matrix: new THREE.Matrix4()
-            .makeScale(c.width, c.height, c.depth)
-            .setPosition(
-              (c.minx + c.maxx) / 2,
-              (c.miny + c.maxy) / 2,
-              (c.minz + c.maxz) / 2,
-            ),
-          color: new THREE.Color(theme.trim),
-        })),
+        boxed.map((c) =>
+          boxEntry(
+            [c.minx, c.miny, c.minz],
+            [c.maxx, c.maxy, c.maxz],
+            new THREE.Color(theme.trim),
+          ),
+        ),
       )
-      loadModel!(id).then(
+      assets!.model(id).then(
         (model) => {
           if (this.disposed) return
           this.remove(placeholders)
@@ -480,6 +550,7 @@ export class WorldView {
         }),
       )
       this.group.add(new THREE.Mesh(field, material))
+      if (options.wireframe) this.lattice = material
     }
 
     if (layout.sea !== null) {
@@ -487,7 +558,14 @@ export class WorldView {
       const sea = new THREE.PlaneGeometry(side, side)
       sea.rotateX(-Math.PI / 2)
       sea.translate(0, layout.sea, 0)
-      this.add(sea, { color: 0x1f8fb8, transparent: true, opacity: 0.75 })
+      textured(
+        this.add(sea, {
+          color: assets ? 0xffffff : 0x1f8fb8,
+          transparent: true,
+          opacity: 0.8,
+        }),
+        SEA_TEXTURE,
+      )
     }
 
     const { water } = layout
@@ -502,13 +580,16 @@ export class WorldView {
         water.level,
         (water.minz + water.maxz) / 2,
       )
-      this.add(surface, {
-        color: 0x1f6fa8,
-        transparent: true,
-        opacity: 0.55,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-      })
+      textured(
+        this.add(surface, {
+          color: assets ? 0xffffff : 0x1f6fa8,
+          transparent: true,
+          opacity: 0.55,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        }),
+        LAKE_TEXTURE,
+      )
     }
 
     const pane = this.track(
@@ -534,9 +615,13 @@ export class WorldView {
     for (const c of train) {
       let body = materials.get(c.kind)
       if (!body) {
-        body = this.track(
-          new THREE.MeshLambertMaterial({ color: colorOf[c.kind] }),
-        )
+        const look = skin(c.kind)
+        body =
+          look === material
+            ? this.track(
+                new THREE.MeshLambertMaterial({ color: colorOf[c.kind] }),
+              )
+            : look
         materials.set(c.kind, body)
       }
       const mesh = new THREE.Mesh(box, body)
@@ -547,6 +632,7 @@ export class WorldView {
         (c.minz + c.maxz) / 2,
       )
       mesh.visible = c.alive
+      mesh.castShadow = mesh.receiveShadow = true
       this.moving.push({
         collider: c,
         mesh,
@@ -574,6 +660,11 @@ export class WorldView {
       mesh.position.y = collider.miny - lift
       mesh.visible = collider.alive
     }
+  }
+
+  /** The force field glows less at night, so the stars stay visible. */
+  dim(night: number): void {
+    if (this.lattice) this.lattice.opacity = 0.22 - night * 0.17
   }
 
   dispose(): void {
@@ -607,6 +698,7 @@ export class WorldView {
         mesh.setMatrixAt(index, matrix)
         mesh.setColorAt(index, color)
       })
+      mesh.castShadow = mesh.receiveShadow = true
       this.track(mesh)
       this.group.add(mesh)
       const [i, j] = key.split(':').map(Number)
@@ -627,6 +719,7 @@ export class WorldView {
   ) {
     const material = this.track(new THREE.MeshLambertMaterial(options))
     const mesh = new THREE.Mesh(this.track(geometry), material)
+    mesh.receiveShadow = true
     this.group.add(mesh)
     return mesh
   }

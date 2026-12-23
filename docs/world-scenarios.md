@@ -40,7 +40,7 @@ ray queries, and the view splits terrain and boxes into 128 m chunks, of which o
 ## Seed, kinds of world and damage
 
 A seed is `WORLD-DETAIL`. The first word decides the kind of world (city,
-forest, plain, desert, beach or desert island), the relief, the roads, the districts'
+forest, plain, snow, desert, beach or desert island), the relief, the roads, the districts'
 places and the rail line. The second decides the buildings, which doors are
 open, the props and the damage: each building is intact, burnt or ruined. A
 seed without a dash uses the same word for both. The development page draws a
@@ -58,6 +58,17 @@ Colliders stay the generator's boxes and no random number is drawn; the variant
 comes from the structure id. Only the models a map uses are loaded, and a box
 stands in until then. Walls of enterable buildings, ruined buildings, the rail
 line and the train are still boxes.
+
+## Surfaces, sky and weather
+
+Ground, roads, boxes and water use the texture catalogue, projected from world
+position (`src/game/render/surfaces.ts`). Time of day (a day lasts ten
+minutes), weather (changes every 90 s), wind and temperature are a pure function
+of seed, biome and run time (`src/game/world/environment/atmosphere.ts`), drawn
+by `src/game/render/sky-view.ts`. Neither changes gameplay. For testing:
+`?hour=22&weather=storm`. The sun casts shadows around the player, the eight
+nearest street lamps light up at night, and holding the fire button flashes a
+light (until the weapon system drives it).
 
 ## Rail line
 

@@ -32,6 +32,7 @@ const TREES: Record<string, string[]> = {
   forest: list(CITY, 'oak-tree', 'birch-tree', 'pine-tree', 'spruce-tree'),
   desert: list(CITY, 'dead-tree', 'acacia-tree', 'burnt-tree'),
   plain: list(CITY, 'oak-tree', 'apple-tree', 'willow-tree', 'leafy-bush'),
+  snow: list(CITY, 'pine-tree', 'spruce-tree', 'fir-tree', 'tall-pine'),
 }
 const PALMS = list(CITY, 'palm-tree', 'date-palm')
 
@@ -158,9 +159,11 @@ export function planModels(
     const trees = definitionId === 'tree'
     const props = trees
       ? (TREES[biome] ?? PALMS)
-      : definitionId === 'wreck' && burnt
-        ? BURNT_WRECKS
-        : PROP_MODELS[definitionId]
+      : definitionId === 'rock' && biome === 'snow'
+        ? ['07-rocks-terrain/snow-capped-rock']
+        : definitionId === 'wreck' && burnt
+          ? BURNT_WRECKS
+          : PROP_MODELS[definitionId]
     if (props) {
       const model = pick(props, id)
       if (trees || NATURAL.has(definitionId)) {
@@ -219,8 +222,36 @@ export interface Model {
   material: THREE.Material
 }
 
+/** Shared by every foliage material; the game sets it each frame. */
+export const WIND = { time: { value: 0 }, strength: { value: 0 } }
+
+/** Bends what grows, more the higher above its foot. */
+function swaying(material: THREE.Material) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.windTime = WIND.time
+    shader.uniforms.windStrength = WIND.strength
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+         uniform float windTime;
+         uniform float windStrength;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+         float phase = instanceMatrix[3].x * 0.31 + instanceMatrix[3].z * 0.17;
+         float bend = max(position.y - 1.0, 0.0) * 0.03 * windStrength;
+         transformed.x += sin(windTime * 1.7 + phase) * bend + bend * 0.6;
+         transformed.z += cos(windTime * 1.3 + phase) * bend * 0.5;`,
+      )
+  }
+  material.customProgramCacheKey = () => 'swaying'
+  return material
+}
+
 /** One geometry and one material out of a loaded glTF scene. */
-function flatten(scene: THREE.Object3D): Model {
+function flatten(scene: THREE.Object3D, grows: boolean): Model {
   const geometries: THREE.BufferGeometry[] = []
   let source: THREE.MeshStandardMaterial | null = null
   scene.updateMatrixWorld(true)
@@ -234,10 +265,13 @@ function flatten(scene: THREE.Object3D): Model {
   for (const part of geometries) part.dispose()
   if (!geometry || !source) throw new Error('Unsupported environment model')
   const { map, alphaTest, side, color } = source as THREE.MeshStandardMaterial
-  return {
-    geometry,
-    material: new THREE.MeshLambertMaterial({ map, alphaTest, side, color }),
-  }
+  const material = new THREE.MeshLambertMaterial({
+    map,
+    alphaTest,
+    side,
+    color,
+  })
+  return { geometry, material: grows ? swaying(material) : material }
 }
 
 /** Loads each model once; the cache lives as long as the game. */
@@ -248,7 +282,9 @@ export function createModelSource(loader = new ModelLoader()) {
     if (!model) {
       model = loader
         .load(`/assets/models/environment/${id}.glb`)
-        .then((gltf) => flatten(gltf.scene as THREE.Object3D))
+        .then((gltf) =>
+          flatten(gltf.scene as THREE.Object3D, id.startsWith(CITY)),
+        )
       cache.set(id, model)
     }
     return model

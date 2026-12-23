@@ -27,6 +27,11 @@ export function App() {
       height,
       seed,
       overview: params.has('overview'),
+      // `?hour=22&weather=storm` freeze the sky.
+      sky: {
+        hour: params.has('hour') ? Number(params.get('hour')) : undefined,
+        weather: params.get('weather') ?? undefined,
+      },
     })
     const handleResize = () =>
       game.resize(window.innerWidth, window.innerHeight)
