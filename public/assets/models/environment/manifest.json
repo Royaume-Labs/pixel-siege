@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2498,
+  "completed": 2502,
   "categories": [
     {
       "code": "01",
@@ -211,7 +211,7 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 38,
+      "done": 42,
       "total": 87
     },
     {
@@ -30240,7 +30240,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Oil extraction and refining",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/refinery-tower.glb",
       "source": "32-energy-utilities-telecom/sources/refinery-tower.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/refinery-tower.png",
@@ -30252,7 +30252,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Oil extraction and refining",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/oil-pipeline-rack.glb",
       "source": "32-energy-utilities-telecom/sources/oil-pipeline-rack.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/oil-pipeline-rack.png",
@@ -30264,7 +30264,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Oil extraction and refining",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/oil-export-terminal.glb",
       "source": "32-energy-utilities-telecom/sources/oil-export-terminal.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/oil-export-terminal.png",
@@ -30276,7 +30276,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Gas supply",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/gas-wellhead.glb",
       "source": "32-energy-utilities-telecom/sources/gas-wellhead.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/gas-wellhead.png",
