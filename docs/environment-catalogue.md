@@ -67,7 +67,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
-| 33. UNDERGROUND, SEWERS & CAVES                 | 19   | 57    | 33.3%    |
+| 33. UNDERGROUND, SEWERS & CAVES                 | 23   | 57    | 40.4%    |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
@@ -3542,13 +3542,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Utility tunnel junction — `33-underground-sewers-caves/utility-tunnel-junction.glb` — crossing junction between utility tunnels
 - [x] Utility tunnel door — `33-underground-sewers-caves/utility-tunnel-door.glb` — metal service door inside a utility tunnel
 - [x] Tunnel cage lamp — `33-underground-sewers-caves/tunnel-cage-lamp.glb` — caged wall lamp for tunnels and service corridors
-- [ ] Tunnel signs — `33-underground-sewers-caves/tunnel-signs.glb` — number plates marking tunnel sections
+- [x] Tunnel signs — `33-underground-sewers-caves/tunnel-signs.glb` — number plates marking tunnel sections
 
 ### Mine tunnels and supports
 
-- [ ] Mine tunnel segment — `33-underground-sewers-caves/mine-tunnel-segment.glb` — timbered tunnel segment for underground mine levels
-- [ ] Mine tunnel junction — `33-underground-sewers-caves/mine-tunnel-junction.glb` — crossing between two mine tunnel segments
-- [ ] Mine tunnel end — `33-underground-sewers-caves/mine-tunnel-end.glb` — dead-end wall closing a mine tunnel
+- [x] Mine tunnel segment — `33-underground-sewers-caves/mine-tunnel-segment.glb` — timbered tunnel segment for underground mine levels
+- [x] Mine tunnel junction — `33-underground-sewers-caves/mine-tunnel-junction.glb` — crossing between two mine tunnel segments
+- [x] Mine tunnel end — `33-underground-sewers-caves/mine-tunnel-end.glb` — dead-end wall closing a mine tunnel
 - [ ] Mine timber support — `33-underground-sewers-caves/mine-timber-support.glb` — wooden frame support set for mine tunnels
 
 ### Mine haulage and ore
