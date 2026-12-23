@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2850,
+  "completed": 2854,
   "categories": [
     {
       "code": "01",
@@ -246,7 +246,7 @@
       "code": "37",
       "name": "CRIME SCENES & FORENSICS",
       "directory": "37-crime-scenes-forensics",
-      "done": 5,
+      "done": 9,
       "total": 26
     },
     {
@@ -34464,7 +34464,7 @@
       "category": "CRIME SCENES & FORENSICS",
       "categoryCode": "37",
       "subcategory": "Shot-up vehicles",
-      "status": "todo",
+      "status": "done",
       "model": "37-crime-scenes-forensics/sealed-car-with-slumped-driver.glb",
       "source": "37-crime-scenes-forensics/sources/sealed-car-with-slumped-driver.bbmodel",
       "preview": "previews/37-crime-scenes-forensics/sealed-car-with-slumped-driver.png",
@@ -34476,7 +34476,7 @@
       "category": "CRIME SCENES & FORENSICS",
       "categoryCode": "37",
       "subcategory": "Shot-up vehicles",
-      "status": "todo",
+      "status": "done",
       "model": "37-crime-scenes-forensics/sealed-car-with-passenger-victim.glb",
       "source": "37-crime-scenes-forensics/sources/sealed-car-with-passenger-victim.bbmodel",
       "preview": "previews/37-crime-scenes-forensics/sealed-car-with-passenger-victim.png",
@@ -34488,7 +34488,7 @@
       "category": "CRIME SCENES & FORENSICS",
       "categoryCode": "37",
       "subcategory": "Victims and traces",
-      "status": "todo",
+      "status": "done",
       "model": "37-crime-scenes-forensics/covered-body-under-sheet.glb",
       "source": "37-crime-scenes-forensics/sources/covered-body-under-sheet.bbmodel",
       "preview": "previews/37-crime-scenes-forensics/covered-body-under-sheet.png",
@@ -34500,7 +34500,7 @@
       "category": "CRIME SCENES & FORENSICS",
       "categoryCode": "37",
       "subcategory": "Victims and traces",
-      "status": "todo",
+      "status": "done",
       "model": "37-crime-scenes-forensics/zipped-body-bag.glb",
       "source": "37-crime-scenes-forensics/sources/zipped-body-bag.bbmodel",
       "preview": "previews/37-crime-scenes-forensics/zipped-body-bag.png",
