@@ -68,7 +68,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 106  | 112   | 94.6%    |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 110  | 112   | 98.2%    |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3745,10 +3745,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Pier bench — `34-urban-life-gta-style-locations/pier-bench.glb` — wooden bench along a pier
 - [x] Fish and chip shop — `34-urban-life-gta-style-locations/fish-and-chip-shop.glb` — seaside fish and chip shop for harbour fronts
 - [x] Fishing shop — `34-urban-life-gta-style-locations/fishing-shop.glb` — tackle shop with rods and nets for harbour towns
-- [ ] Boat shop — `34-urban-life-gta-style-locations/boat-shop.glb` — boat chandler shop for marinas
-- [ ] Marina office — `34-urban-life-gta-style-locations/marina-office.glb` — small harbour office hut at a marina
-- [ ] Marina fuel dock — `34-urban-life-gta-style-locations/marina-fuel-dock.glb` — fuel pier for refuelling boats at a marina
-- [ ] Marina slip — `34-urban-life-gta-style-locations/marina-slip.glb` — wooden dock slip for mooring a boat
+- [x] Boat shop — `34-urban-life-gta-style-locations/boat-shop.glb` — boat chandler shop for marinas
+- [x] Marina office — `34-urban-life-gta-style-locations/marina-office.glb` — small harbour office hut at a marina
+- [x] Marina fuel dock — `34-urban-life-gta-style-locations/marina-fuel-dock.glb` — fuel pier for refuelling boats at a marina
+- [x] Marina slip — `34-urban-life-gta-style-locations/marina-slip.glb` — wooden dock slip for mooring a boat
 - [ ] Boat lift — `34-urban-life-gta-style-locations/boat-lift.glb` — boat hoist lifting a boat out of the water
 - [ ] Boat storage rack — `34-urban-life-gta-style-locations/boat-storage-rack.glb` — dry stack rack storing boats at a marina
 

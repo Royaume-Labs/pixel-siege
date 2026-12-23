@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2710,
+  "completed": 2714,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 106,
+      "done": 110,
       "total": 112
     },
     {
@@ -32784,7 +32784,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Pier and marina",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/boat-shop.glb",
       "source": "34-urban-life-gta-style-locations/sources/boat-shop.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/boat-shop.png",
@@ -32796,7 +32796,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Pier and marina",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/marina-office.glb",
       "source": "34-urban-life-gta-style-locations/sources/marina-office.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/marina-office.png",
@@ -32808,7 +32808,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Pier and marina",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/marina-fuel-dock.glb",
       "source": "34-urban-life-gta-style-locations/sources/marina-fuel-dock.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/marina-fuel-dock.png",
@@ -32820,7 +32820,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Pier and marina",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/marina-slip.glb",
       "source": "34-urban-life-gta-style-locations/sources/marina-slip.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/marina-slip.png",
