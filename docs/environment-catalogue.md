@@ -58,8 +58,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
-| 24. AUTOMOTIVE GARAGE & SERVICE                 | 82   | 84    | 97.6%    |
-| 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
+| 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
+| 25. RETAIL & COMMERCIAL                         | 2    | 104   | 1.9%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
@@ -2229,15 +2229,15 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Race tower — `24-automotive-garage-service/race-tower.glb` — timing tower
 - [x] Drag strip lights — `24-automotive-garage-service/drag-strip-lights.glb` — Christmas tree lights
 - [x] Karting track tile — `24-automotive-garage-service/karting-track-tile.glb` — kart track
-- [ ] Go-kart — `24-automotive-garage-service/go-kart.glb` — small kart
-- [ ] Bumper car — `24-automotive-garage-service/bumper-car.glb` — fairground car
+- [x] Go-kart — `24-automotive-garage-service/go-kart.glb` — small kart
+- [x] Bumper car — `24-automotive-garage-service/bumper-car.glb` — fairground car
 
 ## 25. RETAIL & COMMERCIAL
 
 ### Supermarket
 
-- [ ] Supermarket shelf aisle — `25-retail-commercial/supermarket-shelf-aisle.glb` — grocery shelf
-- [ ] Supermarket end cap — `25-retail-commercial/supermarket-end-cap.glb` — end display
+- [x] Supermarket shelf aisle — `25-retail-commercial/supermarket-shelf-aisle.glb` — grocery shelf
+- [x] Supermarket end cap — `25-retail-commercial/supermarket-end-cap.glb` — end display
 - [ ] Supermarket checkout counter — `25-retail-commercial/supermarket-checkout-counter.glb` — till lane
 - [ ] Supermarket self checkout — `25-retail-commercial/supermarket-self-checkout.glb` — kiosk
 - [ ] Supermarket shopping basket — `25-retail-commercial/supermarket-shopping-basket.glb` — hand basket

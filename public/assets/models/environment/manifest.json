@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1758,
+  "completed": 1762,
   "categories": [
     {
       "code": "01",
@@ -155,14 +155,14 @@
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 82,
+      "done": 84,
       "total": 84
     },
     {
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 0,
+      "done": 2,
       "total": 104
     },
     {
@@ -21312,7 +21312,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Motorsport and leisure",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/go-kart.glb",
       "source": "24-automotive-garage-service/sources/go-kart.bbmodel",
       "preview": "previews/24-automotive-garage-service/go-kart.png",
@@ -21324,7 +21324,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Motorsport and leisure",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/bumper-car.glb",
       "source": "24-automotive-garage-service/sources/bumper-car.bbmodel",
       "preview": "previews/24-automotive-garage-service/bumper-car.png",
@@ -21336,7 +21336,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Supermarket",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/supermarket-shelf-aisle.glb",
       "source": "25-retail-commercial/sources/supermarket-shelf-aisle.bbmodel",
       "preview": "previews/25-retail-commercial/supermarket-shelf-aisle.png",
@@ -21348,7 +21348,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Supermarket",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/supermarket-end-cap.glb",
       "source": "25-retail-commercial/sources/supermarket-end-cap.bbmodel",
       "preview": "previews/25-retail-commercial/supermarket-end-cap.png",
