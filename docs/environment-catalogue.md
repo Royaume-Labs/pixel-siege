@@ -61,7 +61,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
-| 27. EDUCATION, CIVIC & RELIGIOUS                | 87   | 105   | 82.9%    |
+| 27. EDUCATION, CIVIC & RELIGIOUS                | 91   | 105   | 86.7%    |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
@@ -2698,10 +2698,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Fountain plaza — `27-education-civic-religious/fountain-plaza.glb` — square fountain
 - [x] Town square statue — `27-education-civic-religious/town-square-statue.glb` — monument
 - [x] Town hall clock — `27-education-civic-religious/town-hall-clock.glb` — clock tower
-- [ ] City council chamber shell — `27-education-civic-religious/city-council-chamber-shell.glb` — council room
-- [ ] Council chamber desk — `27-education-civic-religious/council-chamber-desk.glb` — semi-circle desk
-- [ ] Voting booth — `27-education-civic-religious/voting-booth.glb` — election booth
-- [ ] Ballot box — `27-education-civic-religious/ballot-box.glb` — clear box
+- [x] City council chamber shell — `27-education-civic-religious/city-council-chamber-shell.glb` — council room
+- [x] Council chamber desk — `27-education-civic-religious/council-chamber-desk.glb` — semi-circle desk
+- [x] Voting booth — `27-education-civic-religious/voting-booth.glb` — election booth
+- [x] Ballot box — `27-education-civic-religious/ballot-box.glb` — clear box
 
 ### Diplomatic and border services
 
