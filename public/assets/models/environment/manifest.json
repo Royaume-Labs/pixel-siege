@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1298,
+  "completed": 1302,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 97,
+      "done": 101,
       "total": 125
     },
     {
@@ -15792,7 +15792,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/antenna-array.glb",
       "source": "15-military-props/sources/antenna-array.bbmodel",
       "preview": "previews/15-military-props/antenna-array.png",
@@ -15804,7 +15804,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/camouflage-tent-large.glb",
       "source": "15-military-props/sources/camouflage-tent-large.bbmodel",
       "preview": "previews/15-military-props/camouflage-tent-large.png",
@@ -15816,7 +15816,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/observation-bunker-slit.glb",
       "source": "15-military-props/sources/observation-bunker-slit.bbmodel",
       "preview": "previews/15-military-props/observation-bunker-slit.png",
@@ -15828,7 +15828,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/machine-gun-nest-base.glb",
       "source": "15-military-props/sources/machine-gun-nest-base.bbmodel",
       "preview": "previews/15-military-props/machine-gun-nest-base.png",
