@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1602,
+  "completed": 1606,
   "categories": [
     {
       "code": "01",
@@ -148,7 +148,7 @@
       "code": "23",
       "name": "HOSPITAL & MEDICAL",
       "directory": "23-hospital-medical",
-      "done": 6,
+      "done": 10,
       "total": 80
     },
     {
@@ -19440,7 +19440,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Wards and patient rooms",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-icu-room-shell.glb",
       "source": "23-hospital-medical/sources/hospital-icu-room-shell.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-icu-room-shell.png",
@@ -19452,7 +19452,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Wards and patient rooms",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-icu-bed.glb",
       "source": "23-hospital-medical/sources/hospital-icu-bed.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-icu-bed.png",
@@ -19464,7 +19464,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Wards and patient rooms",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-iv-pole.glb",
       "source": "23-hospital-medical/sources/hospital-iv-pole.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-iv-pole.png",
@@ -19476,7 +19476,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Wards and patient rooms",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-vital-monitor.glb",
       "source": "23-hospital-medical/sources/hospital-vital-monitor.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-vital-monitor.png",

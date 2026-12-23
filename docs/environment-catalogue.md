@@ -57,7 +57,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
-| 23. HOSPITAL & MEDICAL                          | 6    | 80    | 7.5%     |
+| 23. HOSPITAL & MEDICAL                          | 10   | 80    | 12.5%    |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
@@ -1993,10 +1993,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Hospital ward shell — `23-hospital-medical/hospital-ward-shell.glb` — multi-bed ward
 - [x] Hospital private room shell — `23-hospital-medical/hospital-private-room-shell.glb` — single room
-- [ ] Hospital ICU room shell — `23-hospital-medical/hospital-icu-room-shell.glb` — intensive care
-- [ ] Hospital ICU bed — `23-hospital-medical/hospital-icu-bed.glb` — intensive care bed
-- [ ] Hospital IV pole — `23-hospital-medical/hospital-iv-pole.glb` — drip stand
-- [ ] Hospital vital monitor — `23-hospital-medical/hospital-vital-monitor.glb` — bedside monitor
+- [x] Hospital ICU room shell — `23-hospital-medical/hospital-icu-room-shell.glb` — intensive care
+- [x] Hospital ICU bed — `23-hospital-medical/hospital-icu-bed.glb` — intensive care bed
+- [x] Hospital IV pole — `23-hospital-medical/hospital-iv-pole.glb` — drip stand
+- [x] Hospital vital monitor — `23-hospital-medical/hospital-vital-monitor.glb` — bedside monitor
 - [ ] Hospital ventilator — `23-hospital-medical/hospital-ventilator.glb` — breathing machine
 
 ### Emergency and patient support
