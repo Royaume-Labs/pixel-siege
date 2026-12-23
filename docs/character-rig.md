@@ -258,3 +258,9 @@ key and the playback are game code.
   rotations procedurally: the mixer caches the bone values it found when an action started.
 - The player view still uses its procedural poses: playing these clips in game, and checking them in
   FPS and TPS, is game code still to be written.
+
+## Clips in game
+
+`selectCharacterClip` (`src/game/render/character-view.js`) picks the clip of the third-person rig from the
+player posture, movement and vertical velocity. The first-person rig keeps procedural poses. Sprint, door
+breach, swimming and gesture clips have no gameplay trigger yet.

@@ -10,6 +10,7 @@ import { CHARACTER_REGIONS } from './character-rig.js'
 import {
   CHARACTER_FPS_BACKWARD_OFFSET,
   PlayerCharacterView,
+  selectCharacterClip,
 } from './character-view.js'
 import { createCharacterModelFactory } from './character-test-helper.js'
 
@@ -163,10 +164,37 @@ describe('PlayerCharacterView', () => {
       expect(view.firstPerson.isRegionVisible(region)).toBe(true)
     }
 
-    const fpsLeg = view.firstPerson.getBone('leg_upper_left').rotation.x
-    const tpsLeg = view.thirdPerson.getBone('leg_upper_left').rotation.x
-    expect(fpsLeg).not.toBe(0)
-    expect(fpsLeg).toBeCloseTo(tpsLeg)
+    expect(view.firstPerson.getBone('leg_upper_left').rotation.x).not.toBe(0)
+    expect(view.thirdPerson.activeAction.getClip().name).toBe(
+      selectCharacterClip(player).name,
+    )
+  })
+
+  it('picks a third-person clip that exists for every player state', async () => {
+    const player = createPlayer()
+    const { view } = await createView(player)
+    const clip = (state, velocity = {}) => {
+      Object.assign(player, { moving: false, grounded: true }, state)
+      player.velocity = { x: 0, y: 0, z: 0, ...velocity }
+      player.setPosture(state.posture ?? PLAYER_POSTURES.STANDING)
+      view.update(0.016, player)
+      return view.thirdPerson.activeAction.getClip().name
+    }
+    const moving = { moving: true }
+
+    expect(clip({})).toBe('anim-idle-breathing')
+    expect(clip(moving, { z: -6 })).toBe('anim-run-forward')
+    expect(clip(moving, { z: 6 })).toBe('anim-walk-backward')
+    expect(clip(moving, { x: -6 })).toBe('anim-run-strafe-left')
+    expect(clip(moving, { x: 6 })).toBe('anim-run-strafe-right')
+    expect(clip({ grounded: false }, { y: 4 })).toBe('anim-jump-airborne')
+    expect(clip({ grounded: false }, { y: -4 })).toBe('anim-jump-descent')
+    for (const posture of Object.values(PLAYER_POSTURES)) {
+      expect(() => clip({ posture })).not.toThrow()
+      for (const velocity of [{ x: -6 }, { x: 6 }, { z: -6 }, { z: 6 }]) {
+        expect(() => clip({ posture, ...moving }, velocity)).not.toThrow()
+      }
+    }
   })
 
   it('frames the first-person arms and hands in the lower view, centre clear', async () => {
@@ -230,89 +258,25 @@ describe('PlayerCharacterView', () => {
     },
   )
 
-  it('follows walking, jumping and every posture with the visible body', async () => {
+  it('follows every posture with the visible third-person body', async () => {
     const player = createPlayer()
     const { view } = await createView(player)
     const head = view.thirdPerson.getBone('head')
-    const worldHead = new THREE.Vector3()
+    const headHeight = (posture) => {
+      player.setPosture(posture)
+      // Long enough for the cross-fade to finish.
+      view.update(0.016, player)
+      view.update(0.3, player)
+      view.group.updateMatrixWorld(true)
+      return head.getWorldPosition(new THREE.Vector3()).y
+    }
 
-    player.moving = true
-    player.walkPhase = Math.PI / 2
-    view.update(0.016, player)
-    expect(view.thirdPerson.getBone('leg_upper_left').rotation.x).toBeCloseTo(
-      0.8,
-    )
-    expect(view.thirdPerson.getBone('leg_upper_right').rotation.x).toBeCloseTo(
-      -0.8,
-    )
-    expect(view.thirdPerson.getBone('arm_upper_left').rotation.x).toBeCloseTo(
-      -0.4,
-    )
-    expect(view.thirdPerson.getBone('arm_upper_right').rotation.x).toBeCloseTo(
-      0.4,
-    )
-    expect(view.firstPerson.getBone('arm_upper_left').rotation.x).toBeCloseTo(
-      0.9,
-    )
-
-    player.grounded = false
-    view.update(0.016, player)
-    expect(view.thirdPerson.getBone('leg_upper_left').rotation.x).toBeCloseTo(
-      -0.5,
-    )
-    expect(view.thirdPerson.getBone('leg_upper_right').rotation.x).toBeCloseTo(
-      0.4,
-    )
-    expect(view.thirdPerson.getBone('arm_upper_left').rotation.x).toBeCloseTo(
-      -0.3,
-    )
-
-    player.grounded = true
-    player.moving = false
-    player.setPosture(PLAYER_POSTURES.STANDING)
-    view.update(0.016, player)
-    view.group.updateMatrixWorld(true)
-    head.getWorldPosition(worldHead)
-    const standingHeadY = worldHead.y
-    expect(standingHeadY).toBeCloseTo(1.545, 2)
-
-    player.setPosture(PLAYER_POSTURES.CROUCHED)
-    view.update(0.016, player)
-    view.group.updateMatrixWorld(true)
-    head.getWorldPosition(worldHead)
-    expect(worldHead.y).toBeLessThan(standingHeadY - 0.2)
-    expect(view.thirdPerson.getBone('hips').position.y).toBeLessThan(0.95)
-
-    player.setPosture(PLAYER_POSTURES.PRONE)
-    view.update(0.016, player)
-    view.group.updateMatrixWorld(true)
-    head.getWorldPosition(worldHead)
-    expect(view.thirdPerson.getBone('root').rotation.x).toBeCloseTo(
-      -Math.PI / 2,
-    )
-    expect(worldHead.y).toBeLessThan(0.5)
-    expect(worldHead.z).toBeLessThan(-1)
-
-    player.setPosture(PLAYER_POSTURES.SLIDING)
-    view.update(0.016, player)
-    view.group.updateMatrixWorld(true)
-    head.getWorldPosition(worldHead)
-    expect(worldHead.y).toBeLessThan(1.2)
-    expect(view.thirdPerson.getBone('leg_upper_right').rotation.x).toBeCloseTo(
-      1.35,
-    )
-
-    player.setPosture(PLAYER_POSTURES.ROLLING)
-    view.update(0.1, player)
-    const firstRollAngle = view.thirdPerson.getBone('root').rotation.x
-    view.update(0.1, player)
-    const secondRollAngle = view.thirdPerson.getBone('root').rotation.x
-    expect(firstRollAngle).toBeGreaterThan(0)
-    expect(secondRollAngle).toBeGreaterThan(firstRollAngle)
-
-    player.setPosture(PLAYER_POSTURES.STANDING)
-    view.update(0.016, player)
-    expect(view.thirdPerson.getBone('root').rotation.x).toBeCloseTo(0)
+    const standing = headHeight(PLAYER_POSTURES.STANDING)
+    expect(standing).toBeGreaterThan(1.4)
+    expect(headHeight(PLAYER_POSTURES.CROUCHED)).toBeLessThan(standing - 0.2)
+    expect(headHeight(PLAYER_POSTURES.PRONE)).toBeLessThan(0.6)
+    expect(headHeight(PLAYER_POSTURES.SLIDING)).toBeLessThan(1.2)
+    expect(headHeight(PLAYER_POSTURES.STANDING)).toBeCloseTo(standing, 1)
   })
 
   it('disposes both instances, detaches the group and refuses further updates', async () => {

@@ -38,7 +38,7 @@ non-applicable sub-item is marked `N/A` with a justification, never ticked.
   - [x] Textures created, UVs checked, materials applied
   - [x] Modular body parts split so equipment can replace or cover them
   - [x] Origin at the feet, centred X/Z, +Y up, 1.78 m body height and 0.4 m radius respected
-  - [ ] Exported as `.glb`, loaded in game and verified
+  - [x] Exported as `.glb`, loaded in game and verified
 - [ ] **Female character base** — `character-base-female`
   - [x] Shared contract documented: same rig, regions and clips as `character-base`
   - [x] Distinct female style designed (face, hair, body shape, base outfit)
@@ -500,27 +500,27 @@ grenade use) are **out of scope**: weapons are produced separately. Only the
 rig, hands and attachment points are prepared for them.
 
 - [ ] **Idle standing** — `anim-idle-standing`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Timing and motion verified (loop, no popping)
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Idle breathing** — `anim-idle-breathing`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Subtle body motion verified (loop, no popping)
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Idle crouched** — `anim-idle-crouched`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Timing and motion verified (loop, no popping)
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Idle prone** — `anim-idle-prone`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Timing and motion verified (loop, no popping)
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Idle post-action** — `anim-idle-post-action`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Timing and motion verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
@@ -530,112 +530,112 @@ rig, hands and attachment points are prepared for them.
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Walk forward** — `anim-walk-forward`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Foot contact and stride verified against walk speed
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Walk backward** — `anim-walk-backward`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Foot contact and stride verified against walk speed
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Walk strafe left** — `anim-walk-strafe-left`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Foot contact and stride verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Walk strafe right** — `anim-walk-strafe-right`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Foot contact and stride verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Run forward** — `anim-run-forward`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Cadence and amplitude verified against run speed
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Run strafe left** — `anim-run-strafe-left`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Cadence and amplitude verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Run strafe right** — `anim-run-strafe-right`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Cadence and amplitude verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Sprint** — `anim-sprint`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Forward lean and cadence verified against sprint speed
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Acceleration** — `anim-accelerate`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Start-up lean and first steps verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Deceleration** — `anim-decelerate`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Braking motion verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Stop** — `anim-stop`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Settling motion verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Turn in place** — `anim-turn-in-place`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Weight shift and foot re-planting verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Direction change** — `anim-direction-change`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Pivot foot motion verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Jump prepare and launch** — `anim-jump-prepare-launch`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Crouch compression and push-off verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Jump airborne** — `anim-jump-airborne`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Aerial pose and limb placement verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Jump descent** — `anim-jump-descent`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Descent pose verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Jump landing** — `anim-jump-landing`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Absorption and recovery from height verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Run to jump transition** — `anim-run-to-jump`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Momentum continuity verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Stand to crouch** — `anim-stand-to-crouch`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Body lowering verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Crouch to stand** — `anim-crouch-to-stand`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Body raising verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Crouch walk** — `anim-crouch-walk`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Stride verified against crouch speed
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Crouch strafe** — `anim-crouch-strafe`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Stride verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
@@ -645,27 +645,27 @@ rig, hands and attachment points are prepared for them.
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Stand to prone** — `anim-stand-to-prone`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Body lowering and hand support verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Crouch to prone** — `anim-crouch-to-prone`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Body lowering verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Crawl forward** — `anim-crawl-forward`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Limb crawl cycle verified (loop, no popping)
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Crawl backward** — `anim-crawl-backward`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Backward crawl cycle verified (loop, no popping)
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Crawl strafe** — `anim-crawl-strafe`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Lateral crawl cycle verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
@@ -675,12 +675,12 @@ rig, hands and attachment points are prepared for them.
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Prone to crouch** — `anim-prone-to-crouch`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Rising phase verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Prone to stand** — `anim-prone-to-stand`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [ ] Rising phase verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
@@ -695,7 +695,7 @@ rig, hands and attachment points are prepared for them.
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Slide glide** — `anim-slide-glide`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [x] Ground glide pose verified (legs and arms coherent)
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
@@ -705,47 +705,47 @@ rig, hands and attachment points are prepared for them.
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Slide exit** — `anim-slide-exit`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [x] Exit to crouch or stand verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Forward roll** — `anim-roll-forward`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [x] Full 360° rotation with tuck verified, no limb break
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Backward roll** — `anim-roll-backward`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [x] Full 360° rotation with tuck verified, no limb break
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Roll recovery** — `anim-roll-recovery`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [x] Return to standing verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Fall forward** — `anim-fall-forward`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [x] Loss of balance and ground contact verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Fall backward** — `anim-fall-backward`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [x] Loss of balance and ground contact verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Fall lateral** — `anim-fall-lateral`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [x] Side fall and ground contact verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Get up** — `anim-get-up`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [x] Rise from the ground verified
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
 - [ ] **Impact reaction** — `anim-impact-reaction`
-  - [ ] Clip created on the character rig in Blockbench
+  - [x] Clip created on the character rig in Blockbench
   - [x] Hit reaction readable and short enough for gameplay
   - [ ] FPS and TPS playback verified
   - [ ] Transition in/out verified in game
@@ -831,7 +831,7 @@ rig, hands and attachment points are prepared for them.
 - [ ] **FPS/TPS rendering integration**
   - [x] FPS body visibility rules implemented (legs and torso visible when looking down)
   - [ ] TPS instance built from the same loadout
-  - [ ] Animation mixer per instance using the existing animation integration
+  - [x] Animation mixer per instance using the existing animation integration
   - [ ] Camera, scale and orientation verified in game
 - [ ] **Animation state integration**
   - [ ] Gameplay states mapped to clips (idle, locomotion, jump, crouch, slide, roll, prone)

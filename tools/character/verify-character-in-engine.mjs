@@ -8,7 +8,7 @@
 //
 //   - the GLB loads through `AssetManager` -> `ModelLoader` -> `ModelFactory`
 //     (no console error, no failed request), both FPS and TPS rigs resolve
-//     their 78 bones, 6 region meshes and 79 clips (`character-base.glb`);
+//     their 78 bones, 6 region meshes and every clip (`character-base.glb`);
 //   - the clip API runs on the real GLB (`playClip`, `restart`, `stopClip`);
 //   - the third-person view at gameplay camera distance (4.9 m behind the
 //     shoulder, FOV 78) draws the model at the projected height, and its
@@ -485,6 +485,9 @@ async function prepareRun(page, themeId) {
     const restartTime = tps.activeAction.time
     tps.stopClip()
     tps.resetPose()
+    // The silhouette contract is measured on the model rest pose, not on a
+    // frame of the idle clip the view would play.
+    tps.playClip = () => {}
 
     return {
       state: game.state,
