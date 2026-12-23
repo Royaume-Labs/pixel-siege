@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 18   | 123   | 14.6%    |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 22   | 123   | 17.9%    |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2401,13 +2401,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Restaurant hanging pots — `26-restaurant-hotel-entertainment/restaurant-hanging-pots.glb` — pot rack
 - [x] Restaurant extractor hood large — `26-restaurant-hotel-entertainment/restaurant-extractor-hood-large.glb` — long hood
 - [x] Restaurant host stand — `26-restaurant-hotel-entertainment/restaurant-host-stand.glb` — front podium
-- [ ] Restaurant menu stand — `26-restaurant-hotel-entertainment/restaurant-menu-stand.glb` — menu lectern
-- [ ] Restaurant coat check — `26-restaurant-hotel-entertainment/restaurant-coat-check.glb` — cloakroom
-- [ ] Restaurant wine cooler — `26-restaurant-hotel-entertainment/restaurant-wine-cooler.glb` — wine fridge
+- [x] Restaurant menu stand — `26-restaurant-hotel-entertainment/restaurant-menu-stand.glb` — menu lectern
+- [x] Restaurant coat check — `26-restaurant-hotel-entertainment/restaurant-coat-check.glb` — cloakroom
+- [x] Restaurant wine cooler — `26-restaurant-hotel-entertainment/restaurant-wine-cooler.glb` — wine fridge
 
 ### Fast food
 
-- [ ] Pizza oven — `26-restaurant-hotel-entertainment/pizza-oven.glb` — wood-fired oven
+- [x] Pizza oven — `26-restaurant-hotel-entertainment/pizza-oven.glb` — wood-fired oven
 - [ ] Burger counter — `26-restaurant-hotel-entertainment/burger-counter.glb` — fast food counter
 - [ ] Fast food menu board — `26-restaurant-hotel-entertainment/fast-food-menu-board.glb` — lit menu
 - [ ] Fast food drive-through window — `26-restaurant-hotel-entertainment/fast-food-drive-through-window.glb` — service window

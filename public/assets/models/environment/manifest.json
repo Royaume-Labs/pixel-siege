@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1878,
+  "completed": 1882,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 18,
+      "done": 22,
       "total": 123
     },
     {
@@ -22752,7 +22752,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Restaurant",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/restaurant-menu-stand.glb",
       "source": "26-restaurant-hotel-entertainment/sources/restaurant-menu-stand.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/restaurant-menu-stand.png",
@@ -22764,7 +22764,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Restaurant",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/restaurant-coat-check.glb",
       "source": "26-restaurant-hotel-entertainment/sources/restaurant-coat-check.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/restaurant-coat-check.png",
@@ -22776,7 +22776,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Restaurant",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/restaurant-wine-cooler.glb",
       "source": "26-restaurant-hotel-entertainment/sources/restaurant-wine-cooler.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/restaurant-wine-cooler.png",
@@ -22788,7 +22788,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Fast food",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/pizza-oven.glb",
       "source": "26-restaurant-hotel-entertainment/sources/pizza-oven.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/pizza-oven.png",
