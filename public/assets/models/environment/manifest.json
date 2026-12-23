@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2714,
+  "completed": 2718,
   "categories": [
     {
       "code": "01",
@@ -225,14 +225,14 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 110,
+      "done": 112,
       "total": 112
     },
     {
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 0,
+      "done": 2,
       "total": 92
     },
     {
@@ -32832,7 +32832,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Pier and marina",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/boat-lift.glb",
       "source": "34-urban-life-gta-style-locations/sources/boat-lift.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/boat-lift.png",
@@ -32844,7 +32844,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Pier and marina",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/boat-storage-rack.glb",
       "source": "34-urban-life-gta-style-locations/sources/boat-storage-rack.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/boat-storage-rack.png",
@@ -32856,7 +32856,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Automotive and electronics factories",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/car-factory-shell.glb",
       "source": "35-industrial-military-extras/sources/car-factory-shell.bbmodel",
       "preview": "previews/35-industrial-military-extras/car-factory-shell.png",
@@ -32868,7 +32868,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Automotive and electronics factories",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/car-factory-line.glb",
       "source": "35-industrial-military-extras/sources/car-factory-line.bbmodel",
       "preview": "previews/35-industrial-military-extras/car-factory-line.png",

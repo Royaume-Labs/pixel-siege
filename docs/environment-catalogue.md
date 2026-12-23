@@ -68,8 +68,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 110  | 112   | 98.2%    |
-| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
+| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 2    | 92    | 2.2%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
@@ -3749,15 +3749,15 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Marina office — `34-urban-life-gta-style-locations/marina-office.glb` — small harbour office hut at a marina
 - [x] Marina fuel dock — `34-urban-life-gta-style-locations/marina-fuel-dock.glb` — fuel pier for refuelling boats at a marina
 - [x] Marina slip — `34-urban-life-gta-style-locations/marina-slip.glb` — wooden dock slip for mooring a boat
-- [ ] Boat lift — `34-urban-life-gta-style-locations/boat-lift.glb` — boat hoist lifting a boat out of the water
-- [ ] Boat storage rack — `34-urban-life-gta-style-locations/boat-storage-rack.glb` — dry stack rack storing boats at a marina
+- [x] Boat lift — `34-urban-life-gta-style-locations/boat-lift.glb` — boat hoist lifting a boat out of the water
+- [x] Boat storage rack — `34-urban-life-gta-style-locations/boat-storage-rack.glb` — dry stack rack storing boats at a marina
 
 ## 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)
 
 ### Automotive and electronics factories
 
-- [ ] Car factory shell — `35-industrial-military-extras/car-factory-shell.glb` — large assembly hall shell for a car factory
-- [ ] Car factory line — `35-industrial-military-extras/car-factory-line.glb` — assembly line conveyor with chassis for car plants
+- [x] Car factory shell — `35-industrial-military-extras/car-factory-shell.glb` — large assembly hall shell for a car factory
+- [x] Car factory line — `35-industrial-military-extras/car-factory-line.glb` — assembly line conveyor with chassis for car plants
 - [ ] Car factory robot — `35-industrial-military-extras/car-factory-robot.glb` — welding robot arm for automotive assembly lines
 - [ ] Car factory car body — `35-industrial-military-extras/car-factory-car-body.glb` — raw car body shell on the assembly line
 - [ ] Car factory engine cradle — `35-industrial-military-extras/car-factory-engine-cradle.glb` — engine cradle jig on a car production line
