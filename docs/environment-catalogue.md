@@ -69,7 +69,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
-| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 18   | 92    | 19.6%    |
+| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 22   | 92    | 23.9%    |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
@@ -3783,10 +3783,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Cement, steel and glass works
 
 - [x] Cement plant — `35-industrial-military-extras/cement-plant.glb` — cement works block for heavy industry zones
-- [ ] Cement kiln — `35-industrial-military-extras/cement-kiln.glb` — rotary kiln drum for cement plants
-- [ ] Cement silo — `35-industrial-military-extras/cement-silo.glb` — tall cement silo beside a plant
-- [ ] Steel mill — `35-industrial-military-extras/steel-mill.glb` — steel works hall for heavy industrial districts
-- [ ] Steel crucible — `35-industrial-military-extras/steel-crucible.glb` — steel ladle crucible for foundries and steel mills
+- [x] Cement kiln — `35-industrial-military-extras/cement-kiln.glb` — rotary kiln drum for cement plants
+- [x] Cement silo — `35-industrial-military-extras/cement-silo.glb` — tall cement silo beside a plant
+- [x] Steel mill — `35-industrial-military-extras/steel-mill.glb` — steel works hall for heavy industrial districts
+- [x] Steel crucible — `35-industrial-military-extras/steel-crucible.glb` — steel ladle crucible for foundries and steel mills
 - [ ] Foundry — `35-industrial-military-extras/foundry.glb` — foundry hall for metal casting scenes
 - [ ] Foundry mould — `35-industrial-military-extras/foundry-mould.glb` — casting mould box for foundry floors
 - [ ] Glass factory — `35-industrial-military-extras/glass-factory.glb` — glassworks furnace hall for industrial zones

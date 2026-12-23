@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2734,
+  "completed": 2738,
   "categories": [
     {
       "code": "01",
@@ -232,7 +232,7 @@
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 18,
+      "done": 22,
       "total": 92
     },
     {
@@ -33072,7 +33072,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Cement, steel and glass works",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/cement-kiln.glb",
       "source": "35-industrial-military-extras/sources/cement-kiln.bbmodel",
       "preview": "previews/35-industrial-military-extras/cement-kiln.png",
@@ -33084,7 +33084,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Cement, steel and glass works",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/cement-silo.glb",
       "source": "35-industrial-military-extras/sources/cement-silo.bbmodel",
       "preview": "previews/35-industrial-military-extras/cement-silo.png",
@@ -33096,7 +33096,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Cement, steel and glass works",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/steel-mill.glb",
       "source": "35-industrial-military-extras/sources/steel-mill.bbmodel",
       "preview": "previews/35-industrial-military-extras/steel-mill.png",
@@ -33108,7 +33108,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Cement, steel and glass works",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/steel-crucible.glb",
       "source": "35-industrial-military-extras/sources/steel-crucible.bbmodel",
       "preview": "previews/35-industrial-military-extras/steel-crucible.png",
