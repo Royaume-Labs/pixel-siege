@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1314,
+  "completed": 1318,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 113,
+      "done": 117,
       "total": 125
     },
     {
@@ -15984,7 +15984,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/gun-free-cleaning-bench.glb",
       "source": "15-military-props/sources/gun-free-cleaning-bench.bbmodel",
       "preview": "previews/15-military-props/gun-free-cleaning-bench.png",
@@ -15996,7 +15996,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/boot-rack.glb",
       "source": "15-military-props/sources/boot-rack.bbmodel",
       "preview": "previews/15-military-props/boot-rack.png",
@@ -16008,7 +16008,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/gear-locker-bench.glb",
       "source": "15-military-props/sources/gear-locker-bench.bbmodel",
       "preview": "previews/15-military-props/gear-locker-bench.png",
@@ -16020,7 +16020,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/army-cot-stack.glb",
       "source": "15-military-props/sources/army-cot-stack.bbmodel",
       "preview": "previews/15-military-props/army-cot-stack.png",
