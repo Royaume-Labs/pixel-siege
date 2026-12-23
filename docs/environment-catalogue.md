@@ -55,7 +55,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
-| 21. MILITARY BASE & COMPOUND                    | 0    | 84    | 0.0%     |
+| 21. MILITARY BASE & COMPOUND                    | 4    | 84    | 4.8%     |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
@@ -1790,10 +1790,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Base buildings and grounds
 
-- [ ] Base main gate — `21-military-base-compound/base-main-gate.glb` — entry gate
-- [ ] Base guard shack — `21-military-base-compound/base-guard-shack.glb` — gate booth
-- [ ] Base perimeter fence — `21-military-base-compound/base-perimeter-fence.glb` — long fence
-- [ ] Base perimeter tower — `21-military-base-compound/base-perimeter-tower.glb` — perimeter tower
+- [x] Base main gate — `21-military-base-compound/base-main-gate.glb` — entry gate
+- [x] Base guard shack — `21-military-base-compound/base-guard-shack.glb` — gate booth
+- [x] Base perimeter fence — `21-military-base-compound/base-perimeter-fence.glb` — long fence
+- [x] Base perimeter tower — `21-military-base-compound/base-perimeter-tower.glb` — perimeter tower
 - [ ] Base flag square — `21-military-base-compound/base-flag-square.glb` — flag and plinth
 - [ ] Base headquarters building — `21-military-base-compound/base-headquarters-building.glb` — command HQ
 - [ ] Base briefing building — `21-military-base-compound/base-briefing-building.glb` — training HQ
