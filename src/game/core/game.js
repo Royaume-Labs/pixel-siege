@@ -11,6 +11,7 @@ import { DIFFICULTIES } from '../data/difficulties.js'
 import { AIM_ZOOM, WEAPON_MODELS } from '../data/weapon-models.js'
 import { WEAPONS } from '../data/weapons.js'
 import { Player } from '../entities/player/player.js'
+import { PLAYER_EVENTS } from '../entities/player/player-state.js'
 import { createWeaponRegistry } from '../weapons/weapon-arsenal.js'
 import { WEAPON_EVENTS } from '../weapons/weapon-events.js'
 import { CameraController } from '../systems/camera/camera-controller.js'
@@ -120,6 +121,8 @@ const TRANSITIONS = Object.freeze({
 })
 
 const EMPTY_ENEMIES = Object.freeze([])
+/** Camera shake of a shoulder charge breaking a door. */
+const DOOR_BREACH_SHAKE = 0.35
 
 function clamp(value, min, max) {
   return value < min ? min : value > max ? max : value
@@ -319,6 +322,11 @@ export class Game {
     // Legacy: losing the pointer lock during a run opens the pause screen.
     this.events.on(INPUT_EVENTS.POINTER_LOCK_LOST, () => {
       if (this.state === GAME_STATES.PLAYING) this.pause()
+    })
+
+    this.events.on(PLAYER_EVENTS.DOOR_BREACHED, ({ door, direction }) => {
+      this.worldView?.burstDoor(door, direction)
+      this.cameraController?.addShake(DOOR_BREACH_SHAKE)
     })
 
     // Legacy `explode`: a large blast shakes the camera
@@ -788,6 +796,7 @@ export class Game {
       this.input?.isDown?.(INPUT_ACTIONS.AIM),
     )
     this.weaponState.aiming = aiming
+    this.weaponState.sprinting = this.player.movement.sprinting
     const aimZoom = aiming ? AIM_ZOOM : 1
     this.cameraController?.setZoom?.(stats?.zoom > 1 ? stats.zoom : aimZoom)
   }

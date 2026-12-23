@@ -14,6 +14,8 @@ const CELL = 0.1
 
 const ROOF_THICKNESS = 0.3
 const BOARD_DEPTH = 0.15
+/** Depth range of a door leaf inside the front wall. */
+const DOOR_LEAF: [number, number] = [0.1, 0.2]
 
 export interface Placement {
   /** World centre of the footprint. */
@@ -172,6 +174,20 @@ function interiorOf(spec: BuildingSpec): Interior {
   const interior = { walls, furniture: placed }
   interiors.set(spec, interior)
   return interior
+}
+
+/** Shut leaf in the front doorway, broken open by a sprinting player. */
+export function createDoorCollider(
+  spec: BuildingSpec,
+  at: Placement,
+): Collider {
+  const door0 = (spec.width - DOOR_WIDTH) / 2
+  return localFrame(spec, at).box(
+    [door0, door0 + DOOR_WIDTH],
+    DOOR_LEAF,
+    [0, DOOR_HEIGHT],
+    'door',
+  )
 }
 
 /**

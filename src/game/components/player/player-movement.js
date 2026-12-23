@@ -36,6 +36,12 @@ export class PlayerMovement {
     this.forwardBoost = 0
     this.forwardBoostDir = { x: 0, z: -1 }
 
+    this.sprinting = false
+    /** Seconds sprinted without being stopped. */
+    this.sprintTime = 0
+    /** Shoulder charge in progress: `{ door, time, x, z }`, else null. */
+    this.breach = null
+
     this.speedMultiplier = 1
     this.moving = false
     this.walkPhase = 0

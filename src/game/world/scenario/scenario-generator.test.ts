@@ -20,6 +20,11 @@ interface TestWorld {
   halfExtent: number
   spawnManager: { isInsideBounds(x: number, z: number): boolean }
   spawn: { x: number; z: number }
+  colliders: readonly {
+    kind: string
+    structureId: string | null
+    alive: boolean
+  }[]
   heightAt(x: number, z: number): number
   collideCircle(
     position: { x: number; z: number },
@@ -221,13 +226,28 @@ describe('ScenarioGenerator', { timeout: 60_000 }, () => {
     }
   })
 
+  it('shuts some doorways, the same ones for the same seed', () => {
+    const leaves = (world: ReturnType<typeof createWorld>) =>
+      world.colliders.filter((c) => c.kind === 'door')
+    const world = createWorld(SEEDS[0])
+    const shut = leaves(world).length
+    expect(shut).toBeGreaterThan(0)
+    expect(shut).toBeLessThan(world.layout.doors.length)
+    expect(leaves(createWorld(SEEDS[0]))).toEqual(leaves(world))
+  })
+
   it('lets the player walk through the door of every open building', () => {
     const radius = PLAYER_CONSTANTS.RADIUS
     expect(DOOR_WIDTH).toBeGreaterThan(radius * 2)
     let doors = 0
     for (const seed of SEEDS) {
       const world = createWorld(seed)
-      for (const { outside, inside } of world.layout.doors) {
+      const shut = new Set(
+        world.colliders
+          .filter((c) => c.kind === 'door')
+          .map((c) => c.structureId),
+      )
+      for (const { structureId, outside, inside } of world.layout.doors) {
         for (let t = 0; t <= 1; t += 0.05) {
           const position = {
             x: outside.x + (inside.x - outside.x) * t,
@@ -235,7 +255,11 @@ describe('ScenarioGenerator', { timeout: 60_000 }, () => {
           }
           const feet = world.heightAt(position.x, position.z)
           const { hit } = world.collideCircle(position, radius, feet, 1.78)
-          expect(hit, `${seed} door at ${position.x},${position.z}`).toBe(false)
+          // A shut leaf is the only thing allowed in a doorway.
+          if (!shut.has(structureId))
+            expect(hit, `${seed} door at ${position.x},${position.z}`).toBe(
+              false,
+            )
         }
         doors += 1
       }

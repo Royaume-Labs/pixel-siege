@@ -41,7 +41,7 @@ function gaitDirection({ yaw }, velocity) {
   return right < 0 ? 'left' : 'right'
 }
 
-// The legacy run speed is the only ground speed, so upright gaits run.
+// Upright gaits run; sprinting forward swaps in `anim-sprint`.
 const STANDING_GAITS = Object.freeze({
   forward: 'anim-run-forward',
   backward: 'anim-walk-backward',
@@ -72,6 +72,7 @@ export function selectCharacterClip(player, velocity = { x: 0, z: 0 }) {
   const { posture, moving, grounded } = player
   const loop = (name) => ({ name, loop: true })
   const once = (name) => ({ name, loop: false })
+  if (player.movement?.breach) return once('anim-door-breach')
   switch (posture) {
     case PLAYER_POSTURES.CROUCHED:
       return loop(
@@ -95,11 +96,15 @@ export function selectCharacterClip(player, velocity = { x: 0, z: 0 }) {
           ? loop('anim-jump-airborne')
           : once('anim-jump-descent')
       }
-      return loop(
-        moving
-          ? STANDING_GAITS[gaitDirection(player, velocity)]
-          : 'anim-idle-breathing',
-      )
+      if (!moving) return loop('anim-idle-breathing')
+      {
+        const gait = gaitDirection(player, velocity)
+        return loop(
+          gait === 'forward' && player.movement?.sprinting
+            ? 'anim-sprint'
+            : STANDING_GAITS[gait],
+        )
+      }
   }
 }
 

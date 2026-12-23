@@ -20,6 +20,7 @@ import { boundaryColliders } from './boundary.ts'
 import { GROUND_BASE, HALF_EXTENT } from './bounds.ts'
 import {
   createBuildingColliders,
+  createDoorCollider,
   localFrame,
   type Placement,
 } from './buildings.ts'
@@ -91,6 +92,8 @@ import type {
 
 /** Chance that the landmark of a scenario can be entered. */
 const LANDMARK_OPEN_CHANCE = 0.5
+/** Share of the open buildings whose front door is shut. */
+const SHUT_DOOR_PERCENT = 50
 /** Chance that any other enterable building is open. */
 const BUILDING_OPEN_CHANCE = 0.3
 /** Chance of a rock on a free cell outside the woods. */
@@ -496,17 +499,26 @@ export class ScenarioGenerator {
       const open = lot.spec.interior !== null && roll
       const at = { x: lot.x, y: RAIL_HEIGHT, z: lot.z, side: lot.side }
       const condition = conditionStream.pickCondition()
-      const id = add(
-        lot.spec.id,
-        { x: at.x, y: at.y, z: at.z },
-        weather(
-          createBuildingColliders(lot.spec, at, open),
-          condition,
-          at.y,
-          conditionStream.stream,
-        ),
-        { open, landmark, side: lot.side, condition },
+      const own = weather(
+        createBuildingColliders(lot.spec, at, open),
+        condition,
+        at.y,
+        conditionStream.stream,
       )
+      // Hashed from the lot, so no random stream moves.
+      if (
+        open &&
+        condition !== 'ruined' &&
+        hashSeed(`${detailKey}:shut:${index}`) % 100 < SHUT_DOOR_PERCENT
+      ) {
+        own.push(createDoorCollider(lot.spec, at))
+      }
+      const id = add(lot.spec.id, { x: at.x, y: at.y, z: at.z }, own, {
+        open,
+        landmark,
+        side: lot.side,
+        condition,
+      })
       if (open && condition !== 'ruined') {
         const occupied =
           condition === 'intact' && litSeed(id, OCCUPIED_PERCENT) > 0
