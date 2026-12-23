@@ -1,0 +1,185 @@
+{
+  "weapon": "plunger-launcher",
+  "default": "painted-metal",
+  "rules": [
+    {
+      "material": "accent",
+      "cubes": ["barrel_hazard_band", "receiver_hazard_panel"]
+    },
+    {
+      "material": "brass",
+      "cubes": [
+        "bolt_firing_pin",
+        "casing_shell",
+        "mag_cassette_band",
+        "muzzle_plunger_ferrule",
+        "receiver_air_valve",
+        "receiver_serial_tag"
+      ]
+    },
+    {
+      "material": "emissive",
+      "cubes": [
+        "receiver_gauge_needle",
+        "sight_front_dot",
+        "sight_rear_dot_left",
+        "sight_rear_dot_right"
+      ]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "barrel_lug",
+        "barrel_mid_band",
+        "barrel_top_pipe",
+        "barrel_tube",
+        "bolt_body",
+        "bolt_face",
+        "bolt_lug_left",
+        "bolt_lug_right",
+        "charging_handle_slide",
+        "grip_screw",
+        "handguard_clamp_front",
+        "handguard_clamp_rear",
+        "mag_cassette_rim",
+        "mag_cassette_valve",
+        "muzzle_bell",
+        "muzzle_ring_1",
+        "muzzle_ring_2",
+        "receiver_breech_block",
+        "receiver_cap_latch",
+        "receiver_gauge_plate",
+        "receiver_rail_base",
+        "receiver_rivet_1",
+        "receiver_rivet_2",
+        "receiver_rivet_3",
+        "receiver_sling_loop_front",
+        "receiver_sling_loop_rear",
+        "receiver_tank_band_front",
+        "receiver_tank_band_rear",
+        "sight_front_base",
+        "sight_front_ear_left",
+        "sight_front_ear_right",
+        "sight_front_post",
+        "sight_rear_base",
+        "sight_rear_post_left",
+        "sight_rear_post_right",
+        "sight_rear_ring_bottom",
+        "sight_rear_ring_top",
+        "stock_bolt_plate",
+        "stock_sling_swivel",
+        "trigger_blade",
+        "trigger_guard_bottom",
+        "trigger_guard_front",
+        "trigger_guard_rear",
+        "trigger_pivot"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": [
+        "barrel_breech_collar",
+        "barrel_pressure_shield",
+        "mag_cassette_body",
+        "mag_cassette_shell",
+        "muzzle_lip",
+        "receiver_body",
+        "receiver_grip_boss",
+        "receiver_trigger_housing"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "charging_handle_knob",
+        "grip_heel",
+        "grip_low",
+        "grip_mid",
+        "grip_top",
+        "grip_trigger_guard_mount",
+        "grip_upper",
+        "receiver_port_cover",
+        "stock_cheek_rest"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "charging_handle_rib_1",
+        "charging_handle_rib_2",
+        "grip_backstrap",
+        "grip_panel_left",
+        "grip_panel_right",
+        "handguard_panel_left",
+        "handguard_panel_right",
+        "muzzle_bore",
+        "receiver_rail_slot_1",
+        "receiver_rail_slot_2",
+        "receiver_rail_slot_3",
+        "receiver_valve_track",
+        "stock_butt_pad"
+      ]
+    },
+    {
+      "material": "rubber-red",
+      "cubes": [
+        "mag_plunger_head",
+        "muzzle_plunger_cup",
+        "muzzle_plunger_cup_lip"
+      ]
+    },
+    {
+      "material": "wood",
+      "cubes": [
+        "handguard_body",
+        "handguard_rib_1",
+        "handguard_rib_2",
+        "handguard_rib_3",
+        "muzzle_plunger_rod",
+        "stock_body",
+        "stock_butt",
+        "stock_comb",
+        "stock_wrist"
+      ]
+    }
+  ],
+  "materials": {
+    "accent": {
+      "metallic": 0.35,
+      "roughness": 0.5
+    },
+    "brass": {
+      "metallic": 0.8,
+      "roughness": 0.42
+    },
+    "emissive": {
+      "metallic": 0,
+      "roughness": 0.35,
+      "emissive": [0.98, 0.55, 0.12]
+    },
+    "metal": {
+      "metallic": 0.86,
+      "roughness": 0.34
+    },
+    "painted-metal": {
+      "metallic": 0.4,
+      "roughness": 0.58
+    },
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.86
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.94
+    },
+    "rubber-red": {
+      "metallic": 0,
+      "roughness": 0.88
+    },
+    "wood": {
+      "metallic": 0,
+      "roughness": 0.78
+    }
+  }
+}

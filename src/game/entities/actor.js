@@ -1,3 +1,4 @@
+import { StatusEffects } from '../components/status-effects.js'
 import { Entity } from './entity.js'
 
 /**
@@ -42,6 +43,19 @@ export class Actor extends Entity {
     this.maxHp = maxHp
     this.hp = maxHp
     this.events = events
+    /** Status effects applied to the actor (bindings, slows, stuns…). */
+    this.statusEffects = new StatusEffects()
+    /** Legacy knockback record, written by the combat layer for enemies. */
+    this.knock = null
+  }
+
+  /**
+   * Movement multiplier imposed by active status effects (`1` when free).
+   *
+   * @returns {number}
+   */
+  get movementScale() {
+    return this.statusEffects ? this.statusEffects.movementScale : 1
   }
 
   /**
@@ -53,8 +67,11 @@ export class Actor extends Entity {
    * once before `die()`.
    *
    * @param {number} damage Non-negative damage after the caller's modifiers.
-   * @param {Actor | null} [source] Actor responsible, `null` for environmental
-   *   or unknown sources. Only its public identity may be read by listeners.
+   * @param {Actor | { attacker: Actor|null, weaponId?: string|null, rarity?: string|null, damageType?: string } | null} [source]
+   *   Structured damage source created by the combat layer (see
+   *   `weapons/damage.js`), or the actor responsible, `null` for
+   *   environmental or unknown sources. Listeners read the attacker with
+   *   `resolveDamageAttacker(source)`.
    * @returns {number} Damage actually applied: `0` when the actor is dead,
    *   immune or the damage is zero.
    */

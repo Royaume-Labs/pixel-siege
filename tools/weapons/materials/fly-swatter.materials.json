@@ -1,0 +1,107 @@
+{
+  "weapon": "fly-swatter",
+  "default": "polymer",
+  "rules": [
+    {
+      "material": "accent",
+      "cubes": [
+        "butt_cap_hub",
+        "butt_hang_loop_l",
+        "butt_hang_loop_r",
+        "butt_hang_loop_tip",
+        "grip_medallion",
+        "handguard_ferrule_ring",
+        "head_accent_strip_bottom",
+        "head_accent_strip_top",
+        "head_corner_bl",
+        "head_corner_br",
+        "head_corner_tl",
+        "head_corner_tr",
+        "lock_thumb_latch"
+      ]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "butt_cap_plate",
+        "grip_heel_collar",
+        "handguard_pin_l",
+        "handguard_pin_r",
+        "handguard_socket",
+        "head_hub_cap",
+        "lock_collar_ring_back",
+        "lock_collar_ring_front",
+        "lock_latch_pin",
+        "shaft_band",
+        "shaft_step_ring",
+        "shaft_tip"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "grip_core",
+        "grip_finger_ridge",
+        "grip_palm_swell",
+        "grip_thumb_rest",
+        "handguard_ferrule",
+        "handguard_guard_bottom",
+        "handguard_guard_top",
+        "head_hub",
+        "head_rim_bottom",
+        "head_rim_left",
+        "head_rim_right",
+        "head_rim_top",
+        "head_spine_h",
+        "head_spine_v"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "butt_cap_plug",
+        "grip_rib_1",
+        "grip_rib_2",
+        "grip_rib_3",
+        "grip_rib_4",
+        "grip_rib_5",
+        "grip_side_panel_l",
+        "grip_side_panel_r",
+        "lock_collar_sleeve"
+      ]
+    },
+    {
+      "material": "steel",
+      "cubes": [
+        "head_mesh_h_b",
+        "head_mesh_h_t",
+        "head_mesh_v_l",
+        "head_mesh_v_r",
+        "shaft_lower",
+        "shaft_mid"
+      ]
+    }
+  ],
+  "materials": {
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.86
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.94
+    },
+    "metal": {
+      "metallic": 0.86,
+      "roughness": 0.34
+    },
+    "steel": {
+      "metallic": 0.9,
+      "roughness": 0.3
+    },
+    "accent": {
+      "metallic": 0.35,
+      "roughness": 0.5
+    }
+  }
+}

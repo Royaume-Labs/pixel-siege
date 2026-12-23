@@ -1,0 +1,41 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`RARITIES > keeps the definitions unchanged 1`] = `
+[
+  {
+    "col": 13617126,
+    "css": "#cfc7e6",
+    "id": "common",
+    "mul": 1,
+    "name": "COMMUN",
+  },
+  {
+    "col": 6025354,
+    "css": "#5bf08a",
+    "id": "uncommon",
+    "mul": 1.12,
+    "name": "PEU COMMUN",
+  },
+  {
+    "col": 5941759,
+    "css": "#5aa9ff",
+    "id": "rare",
+    "mul": 1.26,
+    "name": "RARE",
+  },
+  {
+    "col": 12615167,
+    "css": "#c07dff",
+    "id": "epic",
+    "mul": 1.42,
+    "name": "ÉPIQUE",
+  },
+  {
+    "col": 16757575,
+    "css": "#ffb347",
+    "id": "legendary",
+    "mul": 1.65,
+    "name": "LÉGENDAIRE",
+  },
+]
+`;

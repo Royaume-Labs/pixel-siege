@@ -1,9 +1,29 @@
-import { CORE_EVENTS, GAME_STATES } from './constants.js'
+import {
+  CORE_EVENTS,
+  GAME_STATES,
+  HUD_INTERVAL,
+  RESPAWN_SECONDS,
+} from './constants.js'
 import { EventBus } from './event-bus.js'
 import { GameLoop } from './game-loop.js'
-import { Player } from '../entities/player.js'
-import { CameraController } from '../systems/camera-controller.js'
-import { PlayerMovementSystem } from '../systems/player-movement-system.js'
+import { hashSeed, SeededRandom } from './rng.js'
+import { DIFFICULTIES } from '../data/difficulties.js'
+import { Player } from '../entities/player/player.js'
+import { createWeaponRegistry } from '../weapons/weapon-arsenal.js'
+import { WEAPON_EVENTS } from '../weapons/weapon-events.js'
+import { CameraController } from '../systems/camera/camera-controller.js'
+import { CombatSystem } from '../systems/combat/combat-system.js'
+import { ExplosionSystem } from '../systems/combat/explosion-system.js'
+import { ProjectileSystem } from '../systems/combat/projectile-system.js'
+import { StatusEffectSystem } from '../systems/combat/status-effect-system.js'
+import { INPUT_ACTIONS } from '../systems/input/input-bindings.js'
+import { INPUT_EVENTS, InputSystem } from '../systems/input/input-system.js'
+import { PlayerInteractionSystem } from '../systems/player/player-interaction-system.js'
+import { PlayerMovementSystem } from '../systems/player/player-movement-system.js'
+import { PlayerPhysicsSystem } from '../systems/player/player-physics-system.js'
+import { DestructionSystem } from '../systems/destruction-system.ts'
+import { MissileSystem } from '../systems/missile-system.ts'
+import { TrainSystem } from '../systems/train-system.ts'
 import { AssetManager } from '../render/asset-manager.js'
 import { ASSET_TYPES, registerKnownAssets } from '../render/asset-registry.js'
 import { CameraManager } from '../render/camera-manager.js'
@@ -12,6 +32,34 @@ import { ModelFactory } from '../render/model-factory.js'
 import { ModelLoader } from '../render/model-loader.js'
 import { Renderer } from '../render/renderer.js'
 import { SceneManager } from '../render/scene-manager.js'
+import { DestructionView } from '../render/destruction-view.ts'
+import {
+  createModelSource,
+  GLOW,
+  planModels,
+  WIND,
+} from '../render/environment-models.ts'
+import { LightsView } from '../render/lights-view.ts'
+import { MissileView } from '../render/missile-view.ts'
+import { SkyView } from '../render/sky-view.ts'
+import { createTextureSource } from '../render/surfaces.ts'
+import { WorldView } from '../render/world-view.ts'
+import { ScenarioGenerator } from '../world/scenario/scenario-generator.ts'
+import { atmosphereAt } from '../world/environment/atmosphere.ts'
+import { PlayerWeaponView } from '../render/weapon-view.js'
+import { World } from '../world/world.js'
+import { glassPanes } from '../world/glass-panes.ts'
+import { DEFAULT_SEED } from '../world/world-constants.js'
+
+/**
+ * Default weapon runtime flags read by the weapon animation resolver. No
+ * combat runtime exists yet: the game owns this object so a future weapon
+ * system can set `action`, `aiming` and `sprinting` without touching the
+ * rendering layer.
+ */
+function createWeaponState() {
+  return { action: null, aiming: false, sprinting: false }
+}
 
 /**
  * State machine transitions of the game. Each transition method only runs
@@ -31,6 +79,10 @@ const TRANSITIONS = Object.freeze({
     from: GAME_STATES.PAUSED,
     to: GAME_STATES.PLAYING,
   }),
+  abandonRun: Object.freeze({
+    from: GAME_STATES.PAUSED,
+    to: GAME_STATES.MENU,
+  }),
   openMods: Object.freeze({
     from: GAME_STATES.PLAYING,
     to: GAME_STATES.MODS,
@@ -43,11 +95,25 @@ const TRANSITIONS = Object.freeze({
     from: GAME_STATES.PLAYING,
     to: GAME_STATES.END,
   }),
+  openTargeting: Object.freeze({
+    from: GAME_STATES.PLAYING,
+    to: GAME_STATES.TARGETING,
+  }),
+  closeTargeting: Object.freeze({
+    from: GAME_STATES.TARGETING,
+    to: GAME_STATES.PLAYING,
+  }),
   returnToMenu: Object.freeze({
     from: GAME_STATES.END,
     to: GAME_STATES.MENU,
   }),
 })
+
+const EMPTY_ENEMIES = Object.freeze([])
+
+function clamp(value, min, max) {
+  return value < min ? min : value > max ? max : value
+}
 
 /**
  * Game orchestrator and state machine.
@@ -55,9 +121,28 @@ const TRANSITIONS = Object.freeze({
  * This is the only core file allowed to wire the other game layers. It owns
  * the lifecycle, the event bus, the loop, the state machine and, when a
  * canvas or rendering dependencies are supplied, the rendering stack (scene,
- * camera, WebGL renderer and asset pipeline) together with the player
- * runtime started by `startRun()`. Without a canvas or renderer the game
- * stays headless, which keeps it runnable in a plain Node test environment.
+ * camera, WebGL renderer and asset pipeline) together with the run-scoped
+ * player stack started by `startRun()`:
+ *
+ * - `InputSystem` produces input state and actions;
+ * - `Player` holds the logical player state;
+ * - `PlayerPhysicsSystem` applies gravity, support, jumps, landings and
+ *   collision resolution through the `World` collision API;
+ * - `PlayerMovementSystem` turns input into look, view, dash, jump and
+ *   horizontal movement;
+ * - `CombatSystem` turns input into weapon selection, reloads and shots
+ *   through the weapon SDK, spawns projectiles and explosions and applies
+ *   damage and status effects;
+ * - `ProjectileSystem`, `ExplosionSystem` and `StatusEffectSystem` resolve
+ *   projectile impacts, area damage and active status effects;
+ * - `PlayerInteractionSystem` dispatches the interact action to registered
+ *   handlers;
+ * - `CameraController` follows the resulting player transform last;
+ * - `PlayerCharacterView` mirrors the player on the character rig (when the
+ *   rendering stack exists).
+ *
+ * Without a canvas or renderer the game stays headless, which keeps it
+ * runnable in a plain Node test environment.
  */
 export class Game {
   /**
@@ -74,6 +159,22 @@ export class Game {
    * @param {CameraManager} [dependencies.cameraManager]
    * @param {AssetManager} [dependencies.assetManager]
    * @param {ModelFactory} [dependencies.modelFactory]
+   * @param {string} [dependencies.seed] World seed of the next runs.
+   * @param {World} [dependencies.world] World instance; a scenario map is
+   *   generated by default.
+   * @param {boolean} [dependencies.overview] Look at the whole map from above
+   *   instead of following the player.
+   * @param {{ hour?: number, weather?: string }} [dependencies.sky] Freezes
+   *   the time of day or the weather.
+   * @param {InputSystem} [dependencies.input]
+   * @param {PlayerPhysicsSystem} [dependencies.physics]
+   * @param {PlayerInteractionSystem} [dependencies.interaction]
+   * @param {CameraController} [dependencies.cameraController]
+   * @param {object} [dependencies.camera] Camera object driven by the camera
+   *   controller when no `CameraManager` is supplied.
+   * @param {import('../weapons/weapon-registry.js').WeaponRegistry} [dependencies.weaponRegistry]
+   *   Weapon registry; a registry with the 12 legacy weapons is created by
+   *   default.
    */
   constructor({
     eventBus,
@@ -87,6 +188,16 @@ export class Game {
     cameraManager = null,
     assetManager = null,
     modelFactory = null,
+    seed = DEFAULT_SEED,
+    world,
+    overview = false,
+    sky = {},
+    input,
+    physics,
+    interaction,
+    cameraController,
+    camera = null,
+    weaponRegistry = null,
   } = {}) {
     this.events = eventBus ?? new EventBus()
     this.loop = loop ?? new GameLoop(this)
@@ -112,12 +223,96 @@ export class Game {
     this.modelFactory = stack.modelFactory
     this.owned = stack.owned
 
+    this.seed = seed
+    this.overview = overview
+    this.owned.world = !world
+    this.world = world ?? new World({ generator: new ScenarioGenerator() })
+    this.worldView = null
+    /** Environment models and textures, loaded in the browser only. */
+    this.assets = canvas
+      ? { model: createModelSource(), texture: createTextureSource() }
+      : null
+    this.forcedSky = sky
+    this.skyView = null
+    this.lightsView = null
+    /** Run-scoped breaking of glass and props. */
+    this.destructionSystem = null
+    this.destructionView = null
+
+    this.input = input ?? new InputSystem({ eventBus: this.events, canvas })
+    this.input.attach?.()
+
+    this.physics =
+      physics ??
+      new PlayerPhysicsSystem({ world: this.world, events: this.events })
+    this.interaction =
+      interaction ??
+      new PlayerInteractionSystem({
+        input: this.input,
+        events: this.events,
+        world: this.world,
+      })
+
+    /** Run-scoped missile launcher, `null` on a map without one. */
+    this.missileSystem = null
+    this.missileView = null
+    this.hudTimer = 0
+    this.deadTimer = 0
+    this.interaction.register?.('missile-launcher', {
+      enabled: ({ player }) =>
+        this.missileSystem?.phase === 'ready' &&
+        this.missileSystem.isNear(player.position),
+      interact: () => {
+        this.openTargeting()
+        return true
+      },
+    })
+
+    this.cameraController =
+      cameraController ??
+      (this.cameraManager || camera
+        ? new CameraController({
+            world: this.world,
+            cameraManager: this.cameraManager,
+            camera,
+          })
+        : null)
+
+    /** Weapon definitions and capability registry (lives for the game). */
+    this.owned.weaponRegistry = !weaponRegistry
+    this.weaponRegistry = weaponRegistry ?? createWeaponRegistry()
+    /** Seeded gameplay RNG of the current run, `null` outside a run. */
+    this.rng = null
+
+    /** Run-scoped player, `null` outside a run. */
     this.player = null
+    /** Run-scoped movement system, `null` outside a run. */
     this.movementSystem = null
-    this.cameraController = null
+    /** Run-scoped combat systems, `null` outside a run. */
+    this.combatSystem = null
+    this.projectileSystem = null
+    this.explosionSystem = null
+    this.statusEffectSystem = null
+    this.trainSystem = null
     this.characterView = null
     this.characterReady = null
     this.characterLoadError = null
+    this.weaponView = null
+    this.weaponReady = null
+    this.weaponLoadError = null
+    this.weaponState = createWeaponState()
+
+    // Legacy: losing the pointer lock during a run opens the pause screen.
+    this.events.on(INPUT_EVENTS.POINTER_LOCK_LOST, () => {
+      if (this.state === GAME_STATES.PLAYING) this.pause()
+    })
+
+    // Legacy `explode`: a large blast shakes the camera
+    // (`G.shake = max(G.shake, clamp(radius / 7, 0.25, 1.1))`).
+    this.events.on(WEAPON_EVENTS.EXPLOSION, (payload) => {
+      if (!this.cameraController || payload.radius <= 2.5) return
+      this.cameraController.addShake(clamp(payload.radius / 7, 0.25, 1.1))
+    })
   }
 
   /**
@@ -137,19 +332,26 @@ export class Game {
   }
 
   /**
-   * Stop the loop, release every listener and make the instance unusable.
-   * Safe to call several times.
+   * Stop the loop, release every listener, run object and the resources the
+   * game created itself, then make the instance unusable. Safe to call
+   * several times.
    */
   dispose() {
     if (this.disposed) return
 
     this.loop.stop()
     this.#teardownRun()
+    this.interaction?.dispose?.()
+    this.physics?.dispose?.()
+    this.cameraController?.dispose?.()
+    if (this.owned.weaponRegistry) this.weaponRegistry?.dispose()
+    this.input?.dispose?.()
     if (this.owned.renderer) this.renderer?.dispose()
     if (this.owned.sceneManager) this.sceneManager?.dispose()
     if (this.owned.cameraManager) this.cameraManager?.dispose()
     if (this.owned.modelFactory) this.modelFactory?.dispose()
     if (this.owned.assetManager) this.assetManager?.dispose()
+    if (this.owned.world) this.world?.dispose?.()
     this.events.clear()
     this.disposed = true
   }
@@ -159,14 +361,77 @@ export class Game {
    * the playing state, so menus, pause and mod selection freeze gameplay
    * while rendering keeps running.
    *
+   * Legacy frame order: input is already tracked, the player moves and lands,
+   * interactions consume their edge, then the camera and the character
+   * representation follow the resulting player transform on the same frame.
+   *
    * @param {number} dt Clamped frame delta in seconds.
    */
   update(dt) {
     if (this.disposed || this.state !== GAME_STATES.PLAYING) return
+
+    if (
+      this.input?.wasPressed?.(INPUT_ACTIONS.PAUSE) ||
+      this.input?.wasPressed?.(INPUT_ACTIONS.TOGGLE_PAUSE)
+    ) {
+      this.pause()
+      return
+    }
+
     this.time += dt
-    this.movementSystem?.update(dt)
-    this.cameraController?.update(dt)
-    this.characterView?.update(dt, this.player)
+
+    if (this.player) {
+      // The shooter watches the liftoff: no walking, no shooting.
+      const filming = this.missileSystem?.phase === 'liftoff'
+      this.trainSystem?.update(this.time)
+      if (!filming) {
+        this.movementSystem?.update(dt)
+        this.combatSystem?.update(dt)
+        this.interaction?.update?.(dt, this.player)
+      }
+      this.projectileSystem?.update(dt)
+      this.statusEffectSystem?.update(dt)
+      this.cameraController?.setZoom?.(
+        this.player.weaponry.current?.definition.stats.zoom ?? 1,
+      )
+      this.missileSystem?.update(dt)
+      this.#updateRespawn(dt)
+      if (filming && this.cameraManager) {
+        this.missileView?.film(this.cameraManager.camera)
+      } else if (!this.overview && this.cameraController) {
+        this.cameraController.update?.(dt, this.player)
+        this.destructionSystem?.update(
+          dt,
+          this.input?.isDown?.(INPUT_ACTIONS.FIRE) ?? false,
+          this.cameraController.pose,
+        )
+      }
+      this.destructionView?.update(dt)
+      this.missileView?.update(dt)
+      this.characterView?.update?.(dt, this.player)
+      this.worldView?.update(this.cameraManager?.camera.position)
+      this.#updateSky(dt)
+      this.weaponView?.update(dt, this.player, this.weaponState)
+      this.hudTimer -= dt
+      if (this.hudTimer <= 0) {
+        this.hudTimer = HUD_INTERVAL
+        this.#publishHud()
+      }
+    }
+    this.input?.endFrame?.()
+  }
+
+  /**
+   * Trigger a one-shot weapon animation action (`fire`, `reload`, `inspect`,
+   * `equip`, `unequip`) on the equipped weapon representations. No-op until
+   * the weapon view is loaded.
+   *
+   * @param {string} action One of `WEAPON_ANIMATION_ACTIONS`.
+   */
+  playWeaponAction(action) {
+    this.#assertNotDisposed()
+    if (!this.weaponView || !this.weaponView.loaded) return
+    this.weaponView.playAction(action)
   }
 
   /**
@@ -174,6 +439,7 @@ export class Game {
    * state; it is a no-op when the game has no renderer or camera.
    */
   render() {
+    if (this.disposed) return
     if (!this.renderer || !this.cameraManager) return
     this.renderer.render(this.cameraManager)
   }
@@ -192,13 +458,18 @@ export class Game {
   }
 
   /**
-   * Start a run from the menu and reset the run clock.
+   * Start a run from the menu: regenerate the world from `seed`, spawn the
+   * player at the world spawn, create the player systems and the character
+   * representation, reset the run clock and enter the playing state.
+   *
+   * @param {unknown} [seed] Seed string; defaults to the current game seed.
    */
-  startRun() {
+  startRun(seed = this.seed) {
     this.#assertTransition('startRun')
+    this.seed = seed
     this.#teardownRun()
     this.time = 0
-    this.#createRunObjects()
+    this.#prepareRun(seed)
     this.#applyState(TRANSITIONS.startRun.to)
   }
 
@@ -217,6 +488,14 @@ export class Game {
   }
 
   /**
+   * Give up a paused run: release its objects and go back to the menu.
+   */
+  abandonRun() {
+    this.#transition('abandonRun')
+    this.#teardownRun()
+  }
+
+  /**
    * Open the mod picker at the end of a wave.
    */
   openMods() {
@@ -230,8 +509,30 @@ export class Game {
     this.#transition('closeMods')
   }
 
+  /** The player is at the launcher: freeze the run and free the pointer. */
+  openTargeting() {
+    this.#transition('openTargeting')
+    this.input?.exitPointerLock?.()
+  }
+
   /**
-   * End the current run (victory or defeat).
+   * Leave the coordinate prompt, launching at `target` when given.
+   *
+   * @param {{ x: number, z: number }} [target]
+   * @returns {boolean} False when the launcher refused the coordinates; the
+   *   prompt then stays open.
+   */
+  closeTargeting(target) {
+    this.#assertTransition('closeTargeting')
+    if (target && !this.missileSystem?.launch(target.x, target.z)) return false
+    this.input?.endFrame?.()
+    this.#applyState(TRANSITIONS.closeTargeting.to)
+    this.input?.requestPointerLock?.()
+    return true
+  }
+
+  /**
+   * End the current run (victory or defeat) and release the run objects.
    */
   endRun() {
     this.#transition('endRun')
@@ -243,18 +544,42 @@ export class Game {
    */
   returnToMenu() {
     this.#transition('returnToMenu')
-    this.#teardownRun()
   }
 
-  #createRunObjects() {
-    this.player = new Player({ id: 1, events: this.events })
-    this.movementSystem = new PlayerMovementSystem({ player: this.player })
-    this.cameraController = this.cameraManager
-      ? new CameraController({
-          player: this.player,
-          cameraManager: this.cameraManager,
-        })
+  #prepareRun(seed) {
+    if (this.world?.generator && typeof this.world.regenerate === 'function') {
+      this.world.regenerate(seed)
+    }
+
+    const { x = 0, z = 0 } = this.world?.spawn ?? {}
+    this.rng = new SeededRandom(hashSeed(`combat:${String(seed)}`))
+    this.player = new Player({
+      id: 1,
+      events: this.events,
+      position: { x, y: this.world?.heightAt?.(x, z) ?? 0, z },
+    })
+    this.#giveStartingWeapons()
+    this.trainSystem = this.world?.layout
+      ? new TrainSystem({ world: this.world, player: this.player })
       : null
+    this.movementSystem = new PlayerMovementSystem({
+      player: this.player,
+      input: this.input,
+      physics: this.physics,
+      events: this.events,
+    })
+    this.#createCombatSystems()
+
+    this.cameraController?.reset?.()
+    this.cameraController?.setWorld?.(this.world)
+    this.cameraController?.setPlayer?.(this.player)
+    this.#showWorld()
+    this.#armDestruction()
+    this.weaponState = createWeaponState()
+    this.#armMissile()
+    this.hudTimer = 0
+    this.deadTimer = 0
+
     if (this.modelFactory && this.sceneManager) {
       const view = new PlayerCharacterView({ modelFactory: this.modelFactory })
       this.characterView = view
@@ -262,16 +587,265 @@ export class Game {
       this.characterReady = view.load().catch((error) => {
         this.characterLoadError = error
       })
+      const weaponView = new PlayerWeaponView({
+        modelFactory: this.modelFactory,
+      })
+      this.weaponView = weaponView
+      this.sceneManager.add(weaponView.group)
+      this.weaponReady = weaponView
+        .load()
+        .then(() => {
+          if (this.weaponView !== weaponView || !weaponView.loaded) return
+          view.setArmsVisible(false)
+        })
+        .catch((error) => {
+          this.weaponLoadError = error
+        })
     }
   }
 
+  /**
+   * Give the starting weapons of the run. Difficulty selection does not exist
+   * yet (progression task): the legacy normal loadout is used (`pistol` only,
+   * `startAmmo` 1.0). Mods are owned by the player and applied to the weapon
+   * instances and formulas by the combat layer.
+   */
+  #giveStartingWeapons() {
+    const difficulty = DIFFICULTIES.normal
+    const weaponry = this.player.weaponry
+    for (const id of difficulty.start) {
+      weaponry.pushStartingWeapon(
+        this.weaponRegistry.createInstance(id, {
+          rarityIdx: 0,
+          ammoFactor: difficulty.startAmmo,
+          mods: this.player.mods,
+        }),
+      )
+    }
+  }
+
+  /**
+   * Build the run-scoped combat stack. Order matters: the explosion, status
+   * and projectile systems are created first so the combat system can route
+   * every payload to its owner, and the projectile system resolves impacts
+   * through the combat system.
+   */
+  #createCombatSystems() {
+    const events = this.events
+    this.explosionSystem = new ExplosionSystem({
+      events,
+      world: this.world,
+      getEnemies: () => EMPTY_ENEMIES,
+      getPlayer: () => this.player,
+      damageCollider: null,
+    })
+    this.statusEffectSystem = new StatusEffectSystem({
+      capabilities: this.weaponRegistry.capabilities,
+      events,
+    })
+    this.projectileSystem = new ProjectileSystem({
+      events,
+      world: this.world,
+      getEnemyViews: () => this.combatSystem?.collectEnemyViews() ?? [],
+      onImpact: (projectile, record) =>
+        this.combatSystem?.handleProjectileImpact(projectile, record),
+    })
+    this.combatSystem = new CombatSystem({
+      player: this.player,
+      input: this.input,
+      world: this.world,
+      registry: this.weaponRegistry,
+      events,
+      explosions: this.explosionSystem,
+      projectiles: this.projectileSystem,
+      statuses: this.statusEffectSystem,
+      getEnemies: () => EMPTY_ENEMIES,
+      random: () => this.rng.next(),
+    })
+  }
+
+  #showWorld() {
+    if (!this.sceneManager) return
+    this.worldView = new WorldView(this.world, this.assets ?? undefined)
+    this.sceneManager.add(this.worldView.group)
+    this.renderer?.applyTheme?.(this.world.theme)
+    if (this.world.layout && this.cameraManager) {
+      // The far side of the dome must not be clipped.
+      this.cameraManager.camera.far = this.world.halfExtent * 2
+      this.cameraManager.camera.updateProjectionMatrix()
+    }
+    if (!this.overview || !this.cameraManager) return
+    const { camera } = this.cameraManager
+    const half = this.world.halfExtent
+    camera.position.set(0, half * 1.9, half * 1.25)
+    camera.lookAt(0, 0, half * 0.1)
+    camera.far = half * 6
+    camera.updateProjectionMatrix()
+    // The theme fog would hide the map from that far.
+    if (this.renderer?.fog) this.renderer.fog.density = 0
+  }
+
+  #armDestruction() {
+    const { layout } = this.world ?? {}
+    if (!layout) return
+    const placed = planModels(this.world.structures, layout.biome.id)
+    this.destructionSystem = new DestructionSystem({
+      world: this.world,
+      events: this.events,
+      panes: glassPanes(placed, layout.decor),
+    })
+    if (!this.worldView) return
+    this.destructionView = new DestructionView({
+      events: this.events,
+      world: this.worldView,
+      lights: () => this.lightsView,
+      heightAt: (x, z) => this.world.heightAt(x, z),
+    })
+    this.sceneManager.add(this.destructionView.group)
+  }
+
+  #armMissile() {
+    const launcher = this.world?.layout?.launcher
+    if (!launcher) return
+    const heightAt = (x, z) => this.world.heightAt(x, z)
+    this.missileSystem = new MissileSystem({
+      launcher,
+      halfExtent: this.world.halfExtent,
+      heightAt,
+      events: this.events,
+      actors: () => [this.player],
+      destruction: this.destructionSystem,
+    })
+    if (!this.sceneManager || !this.assets) return
+    this.missileView = new MissileView({
+      system: this.missileSystem,
+      events: this.events,
+      heightAt,
+    })
+    this.sceneManager.add(this.missileView.group)
+  }
+
+  // ponytail: comes back at the spawn, until the end screen exists.
+  #updateRespawn(dt) {
+    if (this.player.alive) return
+    this.deadTimer += dt
+    if (this.deadTimer < RESPAWN_SECONDS) return
+    this.deadTimer = 0
+    const { x = 0, z = 0 } = this.world.spawn ?? {}
+    this.player.reset({ position: { x, y: this.world.heightAt(x, z), z } })
+  }
+
+  #publishHud() {
+    const { player, missileSystem: missile } = this
+    const { x, z } = player.position
+    const degrees = (-player.yaw * 180) / Math.PI
+    this.events.emit(CORE_EVENTS.HUD_UPDATED, {
+      position: { x: Math.round(x), z: Math.round(z) },
+      heading: ((degrees % 360) + 360) % 360,
+      health: { current: Math.ceil(player.hp), max: player.maxHp },
+      dead: !player.alive,
+      mapLimit: Math.floor(this.world.halfExtent),
+      launcher: missile && {
+        x: Math.round(missile.launcher.x),
+        z: Math.round(missile.launcher.z),
+        phase: missile.phase,
+        rearmSeconds: Math.ceil(missile.rearmLeft),
+        inRange: missile.isNear(player.position),
+      },
+    })
+  }
+
+  #updateSky(dt) {
+    // No sky over the map seen from above: it would hide it in fog.
+    if (!this.renderer?.sunLight || !this.cameraManager || this.overview) return
+    if (!this.world.layout) return
+    if (!this.skyView) {
+      this.skyView = new SkyView()
+      this.sceneManager.add(this.skyView.group)
+    }
+    const sky = atmosphereAt(
+      this.seed,
+      this.world.layout.biome.id,
+      this.time,
+      this.forcedSky,
+    )
+    this.skyView.update(
+      sky,
+      this.renderer,
+      this.cameraManager.camera,
+      dt,
+      this.time,
+    )
+    WIND.time.value = this.time
+    WIND.strength.value = sky.wind
+    this.#updateLights(sky, dt)
+  }
+
+  #updateLights(sky, dt) {
+    if (!this.lightsView) {
+      this.lightsView = new LightsView(this.worldView?.emitters ?? [])
+      this.sceneManager.add(this.lightsView.group)
+      // The character loads later than the world and casts a shadow too.
+      this.characterReady?.then(() =>
+        this.characterView?.group.traverse((node) => {
+          node.castShadow = node.receiveShadow = true
+        }),
+      )
+    }
+    // ponytail: the flash follows the held trigger; the weapon system will
+    // drive it from real shots.
+    const { position, yaw } = this.player
+    const muzzle = this.input?.isDown?.(INPUT_ACTIONS.FIRE)
+      ? {
+          x: position.x - Math.sin(yaw) * 0.9,
+          y: position.y + 1.4,
+          z: position.z - Math.cos(yaw) * 0.9,
+        }
+      : null
+    this.lightsView.update(sky.hour, position, muzzle, dt)
+    GLOW.hour.value = sky.hour
+    this.worldView?.switchPanes(sky.hour)
+    // Fades sooner than the lamps light up: thin lines glare on a dim sky.
+    this.worldView?.dim(Math.min(1, Math.max(0, 1 - sky.sun * 2)))
+  }
+
   #teardownRun() {
+    this.combatSystem?.dispose?.()
+    this.combatSystem = null
+    this.projectileSystem?.dispose?.()
+    this.projectileSystem = null
+    this.explosionSystem?.dispose?.()
+    this.explosionSystem = null
+    this.statusEffectSystem?.dispose?.()
+    this.statusEffectSystem = null
+    this.rng = null
+    this.lightsView?.dispose()
+    this.lightsView = null
+    this.destructionView?.dispose()
+    this.destructionView = null
+    this.destructionSystem = null
+    this.missileView?.dispose()
+    this.missileView = null
+    this.missileSystem = null
+    this.skyView?.dispose()
+    this.skyView = null
+    this.weaponView?.dispose()
+    this.weaponView = null
+    this.weaponReady = null
+    this.weaponLoadError = null
+    this.weaponState = createWeaponState()
+    this.movementSystem?.dispose?.()
+    this.movementSystem = null
+    this.trainSystem = null
+    this.worldView?.dispose()
+    this.worldView = null
+    this.player?.dispose?.()
+    this.player = null
     this.characterView?.dispose()
     this.characterView = null
     this.characterReady = null
-    this.cameraController = null
-    this.movementSystem = null
-    this.player = null
+    this.characterLoadError = null
+    this.cameraController?.reset?.()
   }
 
   #transition(name) {
@@ -291,6 +865,7 @@ export class Game {
   #applyState(nextState) {
     const previousState = this.state
     this.state = nextState
+    this.input?.setActive?.(nextState === GAME_STATES.PLAYING)
 
     // Payload: { state, previousState } — read-only for listeners.
     this.events.emit(CORE_EVENTS.GAME_STATE_CHANGED, {
@@ -335,6 +910,7 @@ function createRenderingStack({
       cameraManager: false,
       assetManager: false,
       modelFactory: false,
+      weaponRegistry: false,
     },
   }
   if (!canvas) return stack

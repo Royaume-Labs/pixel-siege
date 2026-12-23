@@ -1,0 +1,17 @@
+name: Documentation
+description: Documentation or workflow rules only
+title: "[Docs] docs(scope): short description"
+labels: ["type:docs", "order:free", "priority:p2"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Files to update
+    validations:
+      required: true

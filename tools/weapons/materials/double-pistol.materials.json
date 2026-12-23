@@ -1,0 +1,208 @@
+{
+  "weapon": "double-pistol",
+  "default": "painted-metal",
+  "rules": [
+    {
+      "material": "emissive",
+      "cubes": [
+        "safety_dot_left",
+        "safety_dot_left_off",
+        "sight_front_dot",
+        "sight_front_dot_off",
+        "sight_rear_dot_left",
+        "sight_rear_dot_left_off",
+        "sight_rear_dot_right",
+        "sight_rear_dot_right_off"
+      ]
+    },
+    {
+      "material": "brass",
+      "cubes": [
+        "casing_shell",
+        "frame_medallion_left",
+        "frame_medallion_left_off",
+        "frame_medallion_right",
+        "frame_medallion_right_off",
+        "grip_medallion_left",
+        "grip_medallion_left_off",
+        "grip_medallion_right",
+        "grip_medallion_right_off",
+        "mag_round_top",
+        "mag_round_top_off",
+        "trigger_blade",
+        "trigger_blade_off"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "frame_rail_slot_1",
+        "frame_rail_slot_1_off",
+        "frame_rail_slot_2",
+        "frame_rail_slot_2_off",
+        "frame_rail_slot_3",
+        "frame_rail_slot_3_off",
+        "grip_panel_left",
+        "grip_panel_left_off",
+        "grip_panel_right",
+        "grip_panel_right_off",
+        "mag_witness_left_1",
+        "mag_witness_left_1_off",
+        "mag_witness_left_2",
+        "mag_witness_left_2_off",
+        "muzzle_bore",
+        "muzzle_bore_off",
+        "muzzle_port_left",
+        "muzzle_port_left_off",
+        "muzzle_port_right",
+        "muzzle_port_right_off",
+        "muzzle_port_top",
+        "muzzle_port_top_off",
+        "slide_ejection_port",
+        "slide_ejection_port_off"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "charging_handle_left",
+        "charging_handle_left_off",
+        "charging_handle_right",
+        "charging_handle_right_off",
+        "grip_backstrap_lower",
+        "grip_backstrap_lower_off",
+        "grip_backstrap_upper",
+        "grip_backstrap_upper_off",
+        "grip_low",
+        "grip_low_off",
+        "grip_mid",
+        "grip_mid_off",
+        "grip_top",
+        "grip_top_off",
+        "handguard_body",
+        "handguard_body_off",
+        "mag_basepad",
+        "mag_basepad_off",
+        "magwell_flare",
+        "magwell_flare_off",
+        "magwell_front_lip",
+        "magwell_front_lip_off",
+        "trigger_guard_bottom",
+        "trigger_guard_bottom_off",
+        "trigger_guard_front",
+        "trigger_guard_front_off"
+      ]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "barrel_chamber",
+        "barrel_chamber_off",
+        "barrel_muzzle",
+        "barrel_muzzle_off",
+        "charging_handle_block",
+        "charging_handle_block_off",
+        "frame_front_block",
+        "frame_front_block_off",
+        "hammer_spur",
+        "hammer_spur_off",
+        "handguard_rail_block",
+        "handguard_rail_block_off",
+        "mag_body",
+        "mag_body_off",
+        "mag_floorplate",
+        "mag_floorplate_off",
+        "mag_follower",
+        "mag_follower_off",
+        "mag_release_button",
+        "mag_release_button_off",
+        "muzzle_baffle_front",
+        "muzzle_baffle_front_off",
+        "muzzle_lock_ring",
+        "muzzle_lock_ring_off",
+        "receiver_body",
+        "receiver_body_off",
+        "recoil_guide_rod",
+        "recoil_guide_rod_off",
+        "recoil_spring_ring_1",
+        "recoil_spring_ring_1_off",
+        "recoil_spring_ring_2",
+        "recoil_spring_ring_2_off",
+        "safety_lever_left",
+        "safety_lever_left_off",
+        "safety_lever_right",
+        "safety_lever_right_off",
+        "sight_front_base",
+        "sight_front_base_off",
+        "sight_front_post",
+        "sight_front_post_off",
+        "sight_rear_base",
+        "sight_rear_base_off",
+        "sight_rear_post_left",
+        "sight_rear_post_left_off",
+        "sight_rear_post_right",
+        "sight_rear_post_right_off",
+        "slide_extractor",
+        "slide_extractor_off",
+        "slide_front_underside",
+        "slide_front_underside_off",
+        "slide_rear_plate",
+        "slide_rear_plate_off",
+        "slide_serration_left_1",
+        "slide_serration_left_1_off",
+        "slide_serration_left_2",
+        "slide_serration_left_2_off",
+        "slide_serration_left_3",
+        "slide_serration_left_3_off",
+        "slide_serration_right_1",
+        "slide_serration_right_1_off",
+        "slide_serration_right_2",
+        "slide_serration_right_2_off",
+        "slide_serration_right_3",
+        "slide_serration_right_3_off",
+        "takedown_pin_left",
+        "takedown_pin_left_off",
+        "takedown_pin_right",
+        "takedown_pin_right_off"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": [
+        "muzzle_body",
+        "muzzle_body_off",
+        "slide_body",
+        "slide_body_off",
+        "slide_top_rib",
+        "slide_top_rib_off"
+      ]
+    }
+  ],
+  "materials": {
+    "painted-metal": {
+      "metallic": 0.45,
+      "roughness": 0.55
+    },
+    "metal": {
+      "metallic": 0.85,
+      "roughness": 0.34
+    },
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.86
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.95
+    },
+    "brass": {
+      "metallic": 0.8,
+      "roughness": 0.42
+    },
+    "emissive": {
+      "metallic": 0,
+      "roughness": 0.4,
+      "emissive": [0.95, 0.62, 0.2]
+    }
+  }
+}

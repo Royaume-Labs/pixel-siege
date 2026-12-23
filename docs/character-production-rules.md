@@ -79,7 +79,7 @@ its own animations only.
 - Paths, folders, slugs and categories are English, kebab-case and ASCII.
 - Origin at the feet, centred X/Z, +Y up, body height 1.78 m and collision
   radius 0.4 m matching the gameplay constants in `src/game/core/constants.js`.
-- Do not create empty speculative folders. Do not modify `legacy/`.
+- Do not create empty speculative folders.
 
 ## Modularity rules
 
@@ -168,6 +168,5 @@ wait for the next session.
 - Never commit directly on `main`; rebase onto `main` when the root or a
   scoped `AGENTS.md` changes; never force-push a shared branch.
 - Before declaring a task complete, run `npm run lint`, `npm run format:check`,
-  `npm test` and `npm run build`, and check that `legacy/` is unchanged with
-  `git status legacy/`. Report any check that could not run, and why.
+  `npm test` and `npm run build`. Report any check that could not run, and why.
 - Open or update a pull request following the repository workflow.

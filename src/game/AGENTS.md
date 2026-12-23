@@ -48,9 +48,9 @@ The full table is in `/AGENTS.md`. In addition to it:
 
 ## Game loop conventions
 
-- `GameLoop` owns `requestAnimationFrame`, computes `dt` in seconds and clamps it to `MAX_DELTA_TIME` (`0.05`), as in the legacy `frame()`.
+- `GameLoop` owns `requestAnimationFrame`, computes `dt` in seconds and clamps it to `MAX_DELTA_TIME` (`0.05`).
 - The loop calls `game.update(dt)` then `game.render()`; rendering keeps running while paused and in menus, gameplay updates do not.
-- `Game.update(dt)` calls systems in a fixed, explicit order. The legacy order is preserved: player → enemies → enemy orbs → rockets → pickups → chests → beams → waves → events → camera → HUD. Any change to this order is a gameplay change and must be requested explicitly.
+- `Game.update(dt)` calls systems in a fixed, explicit order. The order is: player → enemies → enemy orbs → rockets → pickups → chests → beams → waves → events → camera → HUD. Any change to this order is a gameplay change and must be requested explicitly.
 - Each system exposes `update(dt)` and may expose `reset()` / `dispose()`. It receives `dt` only, never the raw timestamp.
 - No `new` allocations, array literals, closures, DOM reads or Three.js object creation inside per-frame methods when a reusable field or pool can do the job. Preallocate pools at run start.
 - Keep systems stateless toward the outside world: everything a system needs comes from its constructor or its arguments.
@@ -72,5 +72,5 @@ The full table is in `/AGENTS.md`. In addition to it:
 - Preserve the existing RNG API and semantics (`int`, `pick`, `chance`, `range`, `shuffle`) and the exact order of draws inside world generation. Two runs with the same seed and difficulty must produce the same world, chests, pickups and enemy rolls.
 - Do not move a random draw into another layer, loop, or system, and do not skip a draw because a branch is unused today: the order is part of the contract.
 - Rendering, particles, weather visuals, audio and UI never consume the gameplay RNG.
-- Physics and combat use the same formulas and constants as the legacy game (see `docs/audit-legacy.md`), named in `core/constants.js` or `data/` rather than inline numbers.
-- Deterministic behavior must be covered by tests: same seed → same output, known legacy values preserved.
+- Physics and combat use named formulas and constants, in `core/constants.js` or `data/` rather than inline numbers.
+- Deterministic behavior must be covered by tests: same seed → same output, known values preserved.

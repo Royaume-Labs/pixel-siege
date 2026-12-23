@@ -1,0 +1,179 @@
+{
+  "weapon": "remote-explosive",
+  "default": "painted-metal",
+  "rules": [
+    {
+      "material": "brass",
+      "cubes": [
+        "battery_contact_l",
+        "battery_contact_r",
+        "pin_head",
+        "pin_ring_bottom",
+        "pin_ring_inner",
+        "pin_ring_outer",
+        "pin_ring_top",
+        "pin_shaft"
+      ]
+    },
+    {
+      "material": "emissive",
+      "cubes": [
+        "battery_led",
+        "label_side_badge",
+        "label_top_badge",
+        "led_arm",
+        "led_fire",
+        "led_link"
+      ]
+    },
+    {
+      "material": "explosive",
+      "cubes": [
+        "charge_lower_core",
+        "charge_lower_x",
+        "charge_lower_y",
+        "charge_upper_core",
+        "charge_upper_x",
+        "charge_upper_y"
+      ]
+    },
+    {
+      "material": "label",
+      "cubes": ["label_side_sheet", "label_top_sheet", "receiver_plate"]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "antenna_base",
+        "antenna_collar",
+        "antenna_rod_low",
+        "battery_latch",
+        "lever_arm_low",
+        "lever_arm_mid",
+        "lever_arm_top",
+        "lever_hinge",
+        "lever_rib",
+        "lever_tab",
+        "strap_buckle",
+        "strap_buckle_clip"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": [
+        "battery_x",
+        "battery_y",
+        "handle_butt_core",
+        "handle_butt_x",
+        "handle_butt_y",
+        "handle_neck_core",
+        "handle_neck_x",
+        "handle_neck_y",
+        "keypad_plate",
+        "receiver_base_core",
+        "receiver_base_x",
+        "receiver_base_y"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "battery_cap_core",
+        "battery_core",
+        "handle_core",
+        "handle_slab_x",
+        "handle_slab_y",
+        "key_1",
+        "key_2",
+        "key_3",
+        "key_4",
+        "receiver_body_core",
+        "receiver_body_x",
+        "receiver_body_y"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "antenna_rod_tip",
+        "battery_rib_bottom",
+        "battery_rib_top",
+        "handle_ring_1_x",
+        "handle_ring_1_y",
+        "handle_ring_2_x",
+        "handle_ring_2_y",
+        "handle_ring_3_x",
+        "handle_ring_3_y"
+      ]
+    },
+    {
+      "material": "webbing",
+      "cubes": [
+        "strap_a_bottom",
+        "strap_a_left",
+        "strap_a_right",
+        "strap_a_top",
+        "strap_b_bottom",
+        "strap_b_left",
+        "strap_b_right",
+        "strap_b_top"
+      ]
+    },
+    {
+      "material": "wire",
+      "cubes": [
+        "cord_coil_low",
+        "cord_coil_top",
+        "wire_plug_a",
+        "wire_plug_b",
+        "wire_run_a",
+        "wire_run_b",
+        "wire_run_c",
+        "wire_run_d"
+      ]
+    }
+  ],
+  "materials": {
+    "brass": {
+      "metallic": 0.8,
+      "roughness": 0.42
+    },
+    "emissive": {
+      "metallic": 0,
+      "roughness": 0.35,
+      "emissive": [1.0, 0.48, 0.14]
+    },
+    "explosive": {
+      "metallic": 0,
+      "roughness": 0.82
+    },
+    "label": {
+      "metallic": 0,
+      "roughness": 0.78
+    },
+    "metal": {
+      "metallic": 0.86,
+      "roughness": 0.32
+    },
+    "painted-metal": {
+      "metallic": 0.4,
+      "roughness": 0.55
+    },
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.86
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.94
+    },
+    "webbing": {
+      "metallic": 0,
+      "roughness": 0.9
+    },
+    "wire": {
+      "metallic": 0,
+      "roughness": 0.7
+    }
+  }
+}

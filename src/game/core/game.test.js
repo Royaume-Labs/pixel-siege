@@ -3,10 +3,12 @@ import { CORE_EVENTS, GAME_STATES } from './constants.js'
 import { EventBus } from './event-bus.js'
 import { Game } from './game.js'
 import { GameLoop } from './game-loop.js'
+import { World } from '../world/world.js'
 
 function createGame() {
   const loop = { start: vi.fn(), stop: vi.fn() }
-  const game = new Game({ loop })
+  // State rules only: an empty world spares a map generation per run.
+  const game = new Game({ loop, world: new World() })
   return { game, loop }
 }
 
@@ -22,6 +24,10 @@ function reachState(game, state) {
     game.openMods()
     return
   }
+  if (state === GAME_STATES.TARGETING) {
+    game.openTargeting()
+    return
+  }
   if (state === GAME_STATES.END) {
     game.endRun()
   }
@@ -33,8 +39,11 @@ const TRANSITION_METHODS = [
   'resume',
   'openMods',
   'closeMods',
+  'openTargeting',
+  'closeTargeting',
   'endRun',
   'returnToMenu',
+  'abandonRun',
 ]
 
 const ALLOWED_TRANSITIONS = {
@@ -42,9 +51,14 @@ const ALLOWED_TRANSITIONS = {
   [GAME_STATES.PLAYING]: [
     ['pause', GAME_STATES.PAUSED],
     ['openMods', GAME_STATES.MODS],
+    ['openTargeting', GAME_STATES.TARGETING],
     ['endRun', GAME_STATES.END],
   ],
-  [GAME_STATES.PAUSED]: [['resume', GAME_STATES.PLAYING]],
+  [GAME_STATES.TARGETING]: [['closeTargeting', GAME_STATES.PLAYING]],
+  [GAME_STATES.PAUSED]: [
+    ['resume', GAME_STATES.PLAYING],
+    ['abandonRun', GAME_STATES.MENU],
+  ],
   [GAME_STATES.MODS]: [['closeMods', GAME_STATES.PLAYING]],
   [GAME_STATES.END]: [['returnToMenu', GAME_STATES.MENU]],
 }
@@ -251,7 +265,7 @@ describe('Game', () => {
       }),
     )
 
-    const game = new Game()
+    const game = new Game({ world: new World() })
     const updateSpy = vi.spyOn(game, 'update')
     const renderSpy = vi.spyOn(game, 'render')
 
