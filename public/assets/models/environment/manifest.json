@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2054,
+  "completed": 2058,
   "categories": [
     {
       "code": "01",
@@ -176,7 +176,7 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 71,
+      "done": 75,
       "total": 105
     },
     {
@@ -24912,7 +24912,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Temple",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/temple-bell.glb",
       "source": "27-education-civic-religious/sources/temple-bell.bbmodel",
       "preview": "previews/27-education-civic-religious/temple-bell.png",
@@ -24924,7 +24924,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Synagogue",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/synagogue-shell.glb",
       "source": "27-education-civic-religious/sources/synagogue-shell.bbmodel",
       "preview": "previews/27-education-civic-religious/synagogue-shell.png",
@@ -24936,7 +24936,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Cathedral",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/cathedral-facade.glb",
       "source": "27-education-civic-religious/sources/cathedral-facade.bbmodel",
       "preview": "previews/27-education-civic-religious/cathedral-facade.png",
@@ -24948,7 +24948,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Cemetery and memorial",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/cemetery-gate.glb",
       "source": "27-education-civic-religious/sources/cemetery-gate.bbmodel",
       "preview": "previews/27-education-civic-religious/cemetery-gate.png",
