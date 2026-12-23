@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 100  | 135   | 74.1%    |
+| 14. INDUSTRIAL EQUIPMENT                        | 104  | 135   | 77.0%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1471,10 +1471,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] HVAC rooftop unit — `14-industrial-equipment/hvac-rooftop-unit.glb` — air conditioning unit
 - [x] Air duct large — `14-industrial-equipment/air-duct-large.glb` — ventilation duct
 - [x] Water pipe manifold — `14-industrial-equipment/water-pipe-manifold.glb` — valve manifold
-- [ ] Steam pipe insulated — `14-industrial-equipment/steam-pipe-insulated.glb` — lagged pipe
-- [ ] Fire sprinkler pipe — `14-industrial-equipment/fire-sprinkler-pipe.glb` — overhead pipe
-- [ ] Fire hose cabinet — `14-industrial-equipment/fire-hose-cabinet.glb` — wall hose reel
-- [ ] Fire alarm panel — `14-industrial-equipment/fire-alarm-panel.glb` — control panel
+- [x] Steam pipe insulated — `14-industrial-equipment/steam-pipe-insulated.glb` — lagged pipe
+- [x] Fire sprinkler pipe — `14-industrial-equipment/fire-sprinkler-pipe.glb` — overhead pipe
+- [x] Fire hose cabinet — `14-industrial-equipment/fire-hose-cabinet.glb` — wall hose reel
+- [x] Fire alarm panel — `14-industrial-equipment/fire-alarm-panel.glb` — control panel
 - [ ] Emergency shower — `14-industrial-equipment/emergency-shower.glb` — safety shower and eyewash
 - [ ] Safety cabinet — `14-industrial-equipment/safety-cabinet.glb` — flammable storage cabinet
 - [ ] Chemical spill kit — `14-industrial-equipment/chemical-spill-kit.glb` — spill containment kit

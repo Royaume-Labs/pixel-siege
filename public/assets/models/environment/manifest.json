@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1166,
+  "completed": 1170,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 100,
+      "done": 104,
       "total": 135
     },
     {
@@ -14208,7 +14208,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/steam-pipe-insulated.glb",
       "source": "14-industrial-equipment/sources/steam-pipe-insulated.bbmodel",
       "preview": "previews/14-industrial-equipment/steam-pipe-insulated.png",
@@ -14220,7 +14220,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/fire-sprinkler-pipe.glb",
       "source": "14-industrial-equipment/sources/fire-sprinkler-pipe.bbmodel",
       "preview": "previews/14-industrial-equipment/fire-sprinkler-pipe.png",
@@ -14232,7 +14232,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/fire-hose-cabinet.glb",
       "source": "14-industrial-equipment/sources/fire-hose-cabinet.bbmodel",
       "preview": "previews/14-industrial-equipment/fire-hose-cabinet.png",
@@ -14244,7 +14244,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/fire-alarm-panel.glb",
       "source": "14-industrial-equipment/sources/fire-alarm-panel.bbmodel",
       "preview": "previews/14-industrial-equipment/fire-alarm-panel.png",
