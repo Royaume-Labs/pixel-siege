@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2806,
+  "completed": 2810,
   "categories": [
     {
       "code": "01",
@@ -232,14 +232,14 @@
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 90,
+      "done": 92,
       "total": 92
     },
     {
       "code": "36",
       "name": "VEHICLE WRECKS & ABANDONED ZONES",
       "directory": "36-vehicle-wrecks-abandoned",
-      "done": 0,
+      "done": 2,
       "total": 37
     },
     {
@@ -33936,7 +33936,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Mission control",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/mission-control-console.glb",
       "source": "35-industrial-military-extras/sources/mission-control-console.bbmodel",
       "preview": "previews/35-industrial-military-extras/mission-control-console.png",
@@ -33948,7 +33948,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Mission control",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/giant-wall-screen.glb",
       "source": "35-industrial-military-extras/sources/giant-wall-screen.bbmodel",
       "preview": "previews/35-industrial-military-extras/giant-wall-screen.png",
@@ -33960,7 +33960,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Abandoned vehicles",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/abandoned-rusted-sedan.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/abandoned-rusted-sedan.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/abandoned-rusted-sedan.png",
@@ -33972,7 +33972,7 @@
       "category": "VEHICLE WRECKS & ABANDONED ZONES",
       "categoryCode": "36",
       "subcategory": "Abandoned vehicles",
-      "status": "todo",
+      "status": "done",
       "model": "36-vehicle-wrecks-abandoned/abandoned-stripped-pickup.glb",
       "source": "36-vehicle-wrecks-abandoned/sources/abandoned-stripped-pickup.bbmodel",
       "preview": "previews/36-vehicle-wrecks-abandoned/abandoned-stripped-pickup.png",
