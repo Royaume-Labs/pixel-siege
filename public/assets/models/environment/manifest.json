@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1550,
+  "completed": 1554,
   "categories": [
     {
       "code": "01",
@@ -141,7 +141,7 @@
       "code": "22",
       "name": "PHARMACEUTICAL & LABORATORY",
       "directory": "22-pharmaceutical-laboratory",
-      "done": 36,
+      "done": 40,
       "total": 82
     },
     {
@@ -18816,7 +18816,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-incubator.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-incubator.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-incubator.png",
@@ -18828,7 +18828,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-microscope.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-microscope.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-microscope.png",
@@ -18840,7 +18840,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-pipette-stand.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-pipette-stand.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-pipette-stand.png",
@@ -18852,7 +18852,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-test-tube-rack.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-test-tube-rack.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-test-tube-rack.png",

@@ -56,7 +56,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
-| 22. PHARMACEUTICAL & LABORATORY                 | 36   | 82    | 43.9%    |
+| 22. PHARMACEUTICAL & LABORATORY                 | 40   | 82    | 48.8%    |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
@@ -1924,10 +1924,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Pharma analysis instrument — `22-pharmaceutical-laboratory/pharma-analysis-instrument.glb` — HPLC-style machine
 - [x] Pharma balance — `22-pharmaceutical-laboratory/pharma-balance.glb` — precision scale
 - [x] Pharma centrifuge — `22-pharmaceutical-laboratory/pharma-centrifuge.glb` — lab centrifuge
-- [ ] Pharma incubator — `22-pharmaceutical-laboratory/pharma-incubator.glb` — culture oven
-- [ ] Pharma microscope — `22-pharmaceutical-laboratory/pharma-microscope.glb` — lab microscope
-- [ ] Pharma pipette stand — `22-pharmaceutical-laboratory/pharma-pipette-stand.glb` — rack of pipettes
-- [ ] Pharma test tube rack — `22-pharmaceutical-laboratory/pharma-test-tube-rack.glb` — tube rack
+- [x] Pharma incubator — `22-pharmaceutical-laboratory/pharma-incubator.glb` — culture oven
+- [x] Pharma microscope — `22-pharmaceutical-laboratory/pharma-microscope.glb` — lab microscope
+- [x] Pharma pipette stand — `22-pharmaceutical-laboratory/pharma-pipette-stand.glb` — rack of pipettes
+- [x] Pharma test tube rack — `22-pharmaceutical-laboratory/pharma-test-tube-rack.glb` — tube rack
 - [ ] Pharma flask set — `22-pharmaceutical-laboratory/pharma-flask-set.glb` — glassware group
 - [ ] Pharma beaker set — `22-pharmaceutical-laboratory/pharma-beaker-set.glb` — glassware group
 - [ ] Pharma glovebox — `22-pharmaceutical-laboratory/pharma-glovebox.glb` — sealed isolator
