@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1562,
+  "completed": 1566,
   "categories": [
     {
       "code": "01",
@@ -141,7 +141,7 @@
       "code": "22",
       "name": "PHARMACEUTICAL & LABORATORY",
       "directory": "22-pharmaceutical-laboratory",
-      "done": 48,
+      "done": 52,
       "total": 82
     },
     {
@@ -18960,7 +18960,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-eye-wash-station.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-eye-wash-station.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-eye-wash-station.png",
@@ -18972,7 +18972,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-safety-shower.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-safety-shower.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-safety-shower.png",
@@ -18984,7 +18984,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-lab-coat-hook.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-lab-coat-hook.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-lab-coat-hook.png",
@@ -18996,7 +18996,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-lab-sink.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-lab-sink.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-lab-sink.png",

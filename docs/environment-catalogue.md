@@ -56,7 +56,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
-| 22. PHARMACEUTICAL & LABORATORY                 | 48   | 82    | 58.5%    |
+| 22. PHARMACEUTICAL & LABORATORY                 | 52   | 82    | 63.4%    |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
@@ -1936,10 +1936,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Pharma gas bottle rack — `22-pharmaceutical-laboratory/pharma-gas-bottle-rack.glb` — lab cylinders
 - [x] Pharma waste bin biohazard — `22-pharmaceutical-laboratory/pharma-waste-bin-biohazard.glb` — red waste bin
 - [x] Pharma sharps container — `22-pharmaceutical-laboratory/pharma-sharps-container.glb` — needle bin
-- [ ] Pharma eye wash station — `22-pharmaceutical-laboratory/pharma-eye-wash-station.glb` — emergency eye wash
-- [ ] Pharma safety shower — `22-pharmaceutical-laboratory/pharma-safety-shower.glb` — emergency shower
-- [ ] Pharma lab coat hook — `22-pharmaceutical-laboratory/pharma-lab-coat-hook.glb` — coat rack
-- [ ] Pharma lab sink — `22-pharmaceutical-laboratory/pharma-lab-sink.glb` — deep sink with gooseneck
+- [x] Pharma eye wash station — `22-pharmaceutical-laboratory/pharma-eye-wash-station.glb` — emergency eye wash
+- [x] Pharma safety shower — `22-pharmaceutical-laboratory/pharma-safety-shower.glb` — emergency shower
+- [x] Pharma lab coat hook — `22-pharmaceutical-laboratory/pharma-lab-coat-hook.glb` — coat rack
+- [x] Pharma lab sink — `22-pharmaceutical-laboratory/pharma-lab-sink.glb` — deep sink with gooseneck
 - [ ] Pharma lab stool — `22-pharmaceutical-laboratory/pharma-lab-stool.glb` — height stool
 - [ ] Pharma lab shell — `22-pharmaceutical-laboratory/pharma-lab-shell.glb` — laboratory room
 - [ ] Pharma research office — `22-pharmaceutical-laboratory/pharma-research-office.glb` — lab-adjacent office
