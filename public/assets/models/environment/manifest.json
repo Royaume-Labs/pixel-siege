@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1686,
+  "completed": 1690,
   "categories": [
     {
       "code": "01",
@@ -155,7 +155,7 @@
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 10,
+      "done": 14,
       "total": 84
     },
     {
@@ -20448,7 +20448,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Workshop tools",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-tool-chest-large.glb",
       "source": "24-automotive-garage-service/sources/garage-tool-chest-large.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-tool-chest-large.png",
@@ -20460,7 +20460,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Workshop tools",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-workbench.glb",
       "source": "24-automotive-garage-service/sources/garage-workbench.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-workbench.png",
@@ -20472,7 +20472,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Workshop tools",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-vise.glb",
       "source": "24-automotive-garage-service/sources/garage-vise.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-vise.png",
@@ -20484,7 +20484,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Workshop tools",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-air-compressor.glb",
       "source": "24-automotive-garage-service/sources/garage-air-compressor.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-air-compressor.png",
