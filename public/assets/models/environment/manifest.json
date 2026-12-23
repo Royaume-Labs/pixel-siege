@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2150,
+  "completed": 2154,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 62,
+      "done": 66,
       "total": 125
     },
     {
@@ -26064,7 +26064,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port harbour",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-bollard-row.glb",
       "source": "28-transport-hubs/sources/port-bollard-row.bbmodel",
       "preview": "previews/28-transport-hubs/port-bollard-row.png",
@@ -26076,7 +26076,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port harbour",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-fender-tyre.glb",
       "source": "28-transport-hubs/sources/port-fender-tyre.bbmodel",
       "preview": "previews/28-transport-hubs/port-fender-tyre.png",
@@ -26088,7 +26088,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port harbour",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-lifebuoy-rack.glb",
       "source": "28-transport-hubs/sources/port-lifebuoy-rack.bbmodel",
       "preview": "previews/28-transport-hubs/port-lifebuoy-rack.png",
@@ -26100,7 +26100,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port harbour",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-harbour-office.glb",
       "source": "28-transport-hubs/sources/port-harbour-office.bbmodel",
       "preview": "previews/28-transport-hubs/port-harbour-office.png",
