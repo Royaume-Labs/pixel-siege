@@ -6,6 +6,9 @@ import {
 } from './constants.js'
 import { EventBus } from './event-bus.js'
 import { GameLoop } from './game-loop.js'
+import { Loadout } from '../components/player/loadout.js'
+import { AIM_ZOOM, START_LOADOUT } from '../data/loadout.js'
+import { RARITIES } from '../data/rarities.js'
 import { Player } from '../entities/player/player.js'
 import { CameraController } from '../systems/camera/camera-controller.js'
 import { INPUT_ACTIONS } from '../systems/input/input-bindings.js'
@@ -44,10 +47,8 @@ import { glassPanes } from '../world/glass-panes.ts'
 import { DEFAULT_SEED } from '../world/world-constants.js'
 
 /**
- * Default weapon runtime flags read by the weapon animation resolver. No
- * combat runtime exists yet: the game owns this object so a future weapon
- * system can set `action`, `aiming` and `sprinting` without touching the
- * rendering layer.
+ * Weapon flags read by the weapon animation resolver. The game drives
+ * `aiming`; a future combat system will drive `action` and `sprinting`.
  */
 function createWeaponState() {
   return { action: null, aiming: false, sprinting: false }
@@ -263,6 +264,8 @@ export class Game {
     this.weaponReady = null
     this.weaponLoadError = null
     this.weaponState = createWeaponState()
+    /** Run-scoped weapons of the player, `null` outside a run. */
+    this.loadout = null
 
     // Legacy: losing the pointer lock during a run opens the pause screen.
     this.events.on(INPUT_EVENTS.POINTER_LOCK_LOST, () => {
@@ -344,6 +347,7 @@ export class Game {
       }
       this.missileSystem?.update(dt)
       this.#updateRespawn(dt)
+      if (!filming) this.#updateWeapons()
       if (filming && this.cameraManager) {
         this.missileView?.film(this.cameraManager.camera)
       } else if (!this.overview && this.cameraController) {
@@ -359,7 +363,13 @@ export class Game {
       this.characterView?.update?.(dt, this.player)
       this.worldView?.update(this.cameraManager?.camera.position)
       this.#updateSky(dt)
-      this.weaponView?.update(dt, this.player, this.weaponState)
+      if (this.weaponView) this.weaponView.group.visible = !filming
+      this.weaponView?.update(
+        dt,
+        this.player,
+        this.weaponState,
+        this.cameraManager?.camera,
+      )
       this.hudTimer -= dt
       if (this.hudTimer <= 0) {
         this.hudTimer = HUD_INTERVAL
@@ -514,6 +524,7 @@ export class Game {
     this.#armDestruction()
     this.weaponState = createWeaponState()
     this.#armMissile()
+    this.loadout = new Loadout()
     this.hudTimer = 0
     this.deadTimer = 0
 
@@ -526,6 +537,7 @@ export class Game {
       })
       const weaponView = new PlayerWeaponView({
         modelFactory: this.modelFactory,
+        modelIds: START_LOADOUT.map(({ assetId }) => assetId),
       })
       this.weaponView = weaponView
       this.sceneManager.add(weaponView.group)
@@ -612,6 +624,31 @@ export class Game {
     this.player.reset({ position: { x, y: this.world.heightAt(x, z), z } })
   }
 
+  /** Weapon switching and aiming, before the camera reads the zoom. */
+  #updateWeapons() {
+    const { input, loadout } = this
+    const slot = input?.consumeWeaponSlot?.() ?? null
+    const steps = input?.consumeWheelSteps?.() ?? 0
+    let switched = false
+    if (slot !== null) switched = loadout.select(slot - 1)
+    else if (steps !== 0) switched = loadout.cycle(steps)
+    else if (input?.wasPressed?.(INPUT_ACTIONS.SWITCH_WEAPON)) {
+      switched = loadout.cycle(1)
+    }
+    if (switched) {
+      this.weaponView?.equip(loadout.current.assetId)
+      this.hudTimer = 0
+    }
+
+    const { definition } = loadout.current
+    const aiming =
+      this.player.alive &&
+      !definition.melee &&
+      (input?.isDown?.(INPUT_ACTIONS.AIM) ?? false)
+    this.weaponState.aiming = aiming
+    this.cameraController?.setZoom?.(aiming ? (definition.zoom ?? AIM_ZOOM) : 1)
+  }
+
   #publishHud() {
     const { player, missileSystem: missile } = this
     const { x, z } = player.position
@@ -621,6 +658,21 @@ export class Game {
       heading: ((degrees % 360) + 360) % 360,
       health: { current: Math.ceil(player.hp), max: player.maxHp },
       dead: !player.alive,
+      weapons: {
+        activeSlot: this.loadout.activeSlot,
+        items: this.loadout.items.map(
+          ({ definition, model, magazine, reserve }) => ({
+            name: definition.name,
+            type: definition.type,
+            model,
+            // Every starting weapon is common until loot exists.
+            rarity: { name: RARITIES[0].name, color: RARITIES[0].css },
+            // The melee weapon has no ammunition counter.
+            magazine: definition.melee ? undefined : magazine,
+            reserve: definition.melee ? undefined : reserve,
+          }),
+        ),
+      },
       mapLimit: Math.floor(this.world.halfExtent),
       launcher: missile && {
         x: Math.round(missile.launcher.x),
@@ -702,6 +754,7 @@ export class Game {
     this.weaponReady = null
     this.weaponLoadError = null
     this.weaponState = createWeaponState()
+    this.loadout = null
     this.movementSystem?.dispose?.()
     this.movementSystem = null
     this.trainSystem = null

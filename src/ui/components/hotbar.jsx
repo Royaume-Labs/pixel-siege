@@ -8,7 +8,7 @@ export const HOTBAR_SLOT_COUNT = 3
  * Empty slots are still drawn so the layout stays fixed.
  *
  * @param {{
- *   items: ({ name: string, icon: string, rarity: { color: string } } | null)[],
+ *   items: ({ name: string, model: string, rarity: { color: string } } | null)[],
  *   activeSlot: number,
  * }} props `items[i]` fills slot `i + 1`; the last slot is the melee one.
  */

@@ -15,13 +15,14 @@ function randomSeed() {
 /** The placeholder snapshot with what the run publishes laid over it. */
 function withLive(snapshot, live) {
   if (!live) return snapshot
-  const { heading, position, health, dead, launcher } = live
+  const { heading, position, health, dead, launcher, weapons } = live
   return {
     ...snapshot,
     heading,
     position,
     dead,
     launcher,
+    weapons,
     vitals: { ...snapshot.vitals, health },
   }
 }

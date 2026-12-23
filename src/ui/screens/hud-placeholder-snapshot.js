@@ -36,7 +36,7 @@ export const HUD_PLACEHOLDER_SNAPSHOT = Object.freeze({
       {
         name: 'PULSE-R',
         type: "FUSIL D'ASSAUT",
-        icon: 'rifle',
+        model: 'assault-rifle',
         rarity: RARE,
         magazine: 24,
         reserve: 120,
@@ -44,12 +44,12 @@ export const HUD_PLACEHOLDER_SNAPSHOT = Object.freeze({
       {
         name: 'ÉCLATEUR',
         type: 'FUSIL À POMPE',
-        icon: 'shotgun',
+        model: 'shotgun',
         rarity: EPIC,
         magazine: 6,
         reserve: 18,
       },
-      { name: 'TRANCHOIR', type: 'MÊLÉE', icon: 'knife', rarity: COMMON },
+      { name: 'TRANCHOIR', type: 'MÊLÉE', model: 'knife', rarity: COMMON },
     ],
   },
   minimap: {

@@ -233,7 +233,7 @@ describe('InputSystem', () => {
     expect(input.consumeLook()).toEqual({ x: 0, y: 0 })
   })
 
-  it('handles fire and dash mouse buttons and requests pointer lock', () => {
+  it('handles fire and aim mouse buttons and requests pointer lock', () => {
     const canvas = createTarget()
     const { input, documentTarget, windowTarget } = setup({ canvas })
 
@@ -246,14 +246,18 @@ describe('InputSystem', () => {
     expect(input.isDown(INPUT_ACTIONS.FIRE)).toBe(false)
 
     canvas.dispatch('mousedown', { button: 2 })
-    expect(input.wasPressed(INPUT_ACTIONS.DASH)).toBe(true)
+    expect(input.wasPressed(INPUT_ACTIONS.AIM)).toBe(true)
+    expect(input.isDown(INPUT_ACTIONS.AIM)).toBe(true)
+    expect(input.isDown(INPUT_ACTIONS.FIRE)).toBe(false)
+    windowTarget.dispatch('mouseup', { button: 2 })
+    expect(input.isDown(INPUT_ACTIONS.AIM)).toBe(false)
     // Legacy requests the lock on every click while no element holds it.
     expect(canvas.requestPointerLock).toHaveBeenCalledTimes(2)
 
     input.endFrame()
     canvas.dispatch('mousedown', { button: 1 })
     expect(input.wasPressed(INPUT_ACTIONS.FIRE)).toBe(false)
-    expect(input.wasPressed(INPUT_ACTIONS.DASH)).toBe(false)
+    expect(input.wasPressed(INPUT_ACTIONS.AIM)).toBe(false)
 
     // Once pointer lock is held, clicking no longer requests it again.
     documentTarget.pointerLockElement = canvas

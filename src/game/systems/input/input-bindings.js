@@ -20,7 +20,7 @@ export const INPUT_ACTIONS = Object.freeze({
   /** Legacy slam is the second-jump path, not a separate key. */
   SLAM: 'slam',
   FIRE: 'fire',
-  /** Reserved for future aiming (legacy right button is dash). */
+  /** Held: aim down sights (right button; Shift still dashes). */
   AIM: 'aim',
   INTERACT: 'interact',
   RELOAD: 'reload',
@@ -70,6 +70,7 @@ export const HELD_ACTIONS = Object.freeze(
     INPUT_ACTIONS.RIGHT,
     INPUT_ACTIONS.DASH,
     INPUT_ACTIONS.FIRE,
+    INPUT_ACTIONS.AIM,
   ]),
 )
 
@@ -81,7 +82,7 @@ export const GLOBAL_EDGE_ACTIONS = Object.freeze(
 /** Mouse button (`MouseEvent.button`) bindings. */
 export const MOUSE_BINDINGS = Object.freeze({
   0: INPUT_ACTIONS.FIRE,
-  2: INPUT_ACTIONS.DASH,
+  2: INPUT_ACTIONS.AIM,
 })
 
 /** Actions bound to the mouse wheel (`deltaY` sign gives the direction). */

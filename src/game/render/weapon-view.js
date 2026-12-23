@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { PLAYER_CONSTANTS } from '../core/constants.js'
 import { ASSET_IDS } from './asset-registry.js'
 import { CHARACTER_FPS_BACKWARD_OFFSET } from './character-view.js'
 import {
@@ -12,6 +13,10 @@ import {
  * the `fp_*` clips and the third-person representation playing the `tp_*`
  * clips. Both instances carry the character arms and hands of the asset.
  *
+ * The first-person representation hangs from an anchor that copies the camera,
+ * so the arms keep their authored framing when looking up or down. Every
+ * carried weapon is loaded once; `equip` only swaps which one shows.
+ *
  * The view only reads player state and never writes it. It is optional: it is
  * built by the game when a weapon asset is equipped, and the character view
  * hides its own procedural arms while it is loaded.
@@ -20,16 +25,27 @@ export class PlayerWeaponView {
   /**
    * @param {object} dependencies
    * @param {{ create: Function }} dependencies.modelFactory
-   * @param {string} [dependencies.modelId] Rigged weapon asset identifier.
+   * @param {string} [dependencies.modelId] Rigged weapon asset in hand.
+   * @param {string[]} [dependencies.modelIds] Every carried weapon asset.
    */
-  constructor({ modelFactory, modelId = ASSET_IDS.WEAPON_ASSAULT_RIFLE } = {}) {
+  constructor({
+    modelFactory,
+    modelId = ASSET_IDS.WEAPON_ASSAULT_RIFLE,
+    modelIds = [modelId],
+  } = {}) {
     if (!modelFactory || typeof modelFactory.create !== 'function') {
       throw new TypeError('PlayerWeaponView requires a model factory')
     }
     this.modelFactory = modelFactory
     this.modelId = modelId
+    this.modelIds = modelIds
+    /** Loaded `{ fps, tps }` players by asset identifier. */
+    this.rigs = new Map()
     this.group = new THREE.Group()
     this.group.name = 'player-weapon'
+    this.anchor = new THREE.Group()
+    this.anchor.name = 'first-person-anchor'
+    this.group.add(this.anchor)
     this.firstPerson = null
     this.thirdPerson = null
     this.loaded = false
@@ -52,26 +68,64 @@ export class PlayerWeaponView {
   }
 
   async #createRigs() {
-    const [fpsInstance, tpsInstance] = await Promise.all([
-      this.modelFactory.create(this.modelId, { castShadow: true }),
-      this.modelFactory.create(this.modelId, { castShadow: true }),
-    ])
+    const instances = await Promise.all(
+      this.modelIds.flatMap((id) => [
+        this.modelFactory.create(id, { castShadow: true }),
+        this.modelFactory.create(id, { castShadow: true }),
+      ]),
+    )
     if (this.disposed) {
-      fpsInstance.dispose()
-      tpsInstance.dispose()
+      for (const instance of instances) instance.dispose()
       return this
     }
-    this.firstPerson = new WeaponAnimationPlayer({
-      instance: fpsInstance,
-      firstPerson: true,
+    this.modelIds.forEach((id, index) => {
+      const [fpsInstance, tpsInstance] = instances.slice(index * 2)
+      const fps = new WeaponAnimationPlayer({
+        instance: fpsInstance,
+        firstPerson: true,
+      })
+      const tps = new WeaponAnimationPlayer({
+        instance: tpsInstance,
+        firstPerson: false,
+      })
+      // Model space: the camera sits at eye height, on the model face.
+      fps.root.position.set(
+        0,
+        -PLAYER_CONSTANTS.EYE_HEIGHT,
+        CHARACTER_FPS_BACKWARD_OFFSET,
+      )
+      this.anchor.add(fps.root)
+      this.group.add(tps.root)
+      fps.root.visible = tps.root.visible = false
+      this.rigs.set(id, { fps, tps })
     })
-    this.thirdPerson = new WeaponAnimationPlayer({
-      instance: tpsInstance,
-      firstPerson: false,
-    })
-    this.group.add(this.firstPerson.root, this.thirdPerson.root)
+    this.#show(this.modelId)
     this.loaded = true
     return this
+  }
+
+  /**
+   * Take another carried weapon in hand, playing its draw animation.
+   *
+   * @param {string} modelId One of the constructor `modelIds`.
+   */
+  equip(modelId) {
+    this.#assertNotDisposed()
+    if (modelId === this.modelId) return
+    this.modelId = modelId
+    if (!this.loaded) return
+    this.#show(modelId)
+    this.playAction('equip')
+  }
+
+  #show(modelId) {
+    if (this.firstPerson) {
+      this.firstPerson.root.visible = false
+      this.thirdPerson.root.visible = false
+    }
+    const { fps, tps } = this.rigs.get(modelId)
+    this.firstPerson = fps
+    this.thirdPerson = tps
   }
 
   /**
@@ -94,8 +148,9 @@ export class PlayerWeaponView {
    * @param {import('../entities/player/player.js').Player} player
    * @param {object} [weaponState] Weapon runtime flags read by
    *   `resolveWeaponAnimationState` (`action`, `aiming`, `sprinting`).
+   * @param {THREE.Object3D} [camera] Camera the first-person arms follow.
    */
-  update(dt, player, weaponState = {}) {
+  update(dt, player, weaponState = {}, camera = null) {
     this.#assertNotDisposed()
     if (!this.loaded || !player) return
 
@@ -106,14 +161,10 @@ export class PlayerWeaponView {
     fps.root.visible = firstPerson
     tps.root.visible = !firstPerson
 
-    const forwardX = -Math.sin(player.yaw)
-    const forwardZ = -Math.cos(player.yaw)
-    fps.root.position.set(
-      player.position.x - forwardX * CHARACTER_FPS_BACKWARD_OFFSET,
-      player.position.y,
-      player.position.z - forwardZ * CHARACTER_FPS_BACKWARD_OFFSET,
-    )
-    fps.root.rotation.set(0, player.yaw, 0)
+    if (camera) {
+      this.anchor.position.copy(camera.position)
+      this.anchor.quaternion.copy(camera.quaternion)
+    }
     tps.root.position.set(
       player.position.x,
       player.position.y,
@@ -135,10 +186,13 @@ export class PlayerWeaponView {
    */
   dispose() {
     if (this.disposed) return
-    this.firstPerson?.dispose()
-    this.thirdPerson?.dispose()
-    this.firstPerson?.instance.dispose()
-    this.thirdPerson?.instance.dispose()
+    for (const { fps, tps } of this.rigs.values()) {
+      for (const rig of [fps, tps]) {
+        rig.dispose()
+        rig.instance.dispose()
+      }
+    }
+    this.rigs.clear()
     this.group.removeFromParent()
     this.firstPerson = null
     this.thirdPerson = null
