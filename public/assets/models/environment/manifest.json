@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1526,
+  "completed": 1530,
   "categories": [
     {
       "code": "01",
@@ -141,7 +141,7 @@
       "code": "22",
       "name": "PHARMACEUTICAL & LABORATORY",
       "directory": "22-pharmaceutical-laboratory",
-      "done": 12,
+      "done": 16,
       "total": 82
     },
     {
@@ -18528,7 +18528,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-mixing-tank.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-mixing-tank.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-mixing-tank.png",
@@ -18540,7 +18540,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-reactor-vessel.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-reactor-vessel.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-reactor-vessel.png",
@@ -18552,7 +18552,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-filling-line.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-filling-line.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-filling-line.png",
@@ -18564,7 +18564,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-capsule-machine.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-capsule-machine.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-capsule-machine.png",
