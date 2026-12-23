@@ -57,7 +57,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
-| 23. HOSPITAL & MEDICAL                          | 46   | 80    | 57.5%    |
+| 23. HOSPITAL & MEDICAL                          | 50   | 80    | 62.5%    |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
@@ -2054,13 +2054,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Hospital morgue shell — `23-hospital-medical/hospital-morgue-shell.glb` — cold room
 - [x] Hospital morgue drawer wall — `23-hospital-medical/hospital-morgue-drawer-wall.glb` — cold drawers
-- [ ] Hospital morgue table — `23-hospital-medical/hospital-morgue-table.glb` — steel table
-- [ ] Hospital autopsy table — `23-hospital-medical/hospital-autopsy-table.glb` — drained table
+- [x] Hospital morgue table — `23-hospital-medical/hospital-morgue-table.glb` — steel table
+- [x] Hospital autopsy table — `23-hospital-medical/hospital-autopsy-table.glb` — drained table
 
 ### Hospital grounds and support areas
 
-- [ ] Hospital helipad — `23-hospital-medical/hospital-helipad.glb` — roof pad
-- [ ] Hospital ambulance bay — `23-hospital-medical/hospital-ambulance-bay.glb` — covered bay
+- [x] Hospital helipad — `23-hospital-medical/hospital-helipad.glb` — roof pad
+- [x] Hospital ambulance bay — `23-hospital-medical/hospital-ambulance-bay.glb` — covered bay
 - [ ] Hospital oxygen tank rack — `23-hospital-medical/hospital-oxygen-tank-rack.glb` — gas cylinder rack
 - [ ] Hospital isolation tent — `23-hospital-medical/hospital-isolation-tent.glb` — isolation ward
 - [ ] Hospital disinfection station — `23-hospital-medical/hospital-disinfection-station.glb` — wall gel station

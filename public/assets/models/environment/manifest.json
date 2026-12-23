@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1642,
+  "completed": 1646,
   "categories": [
     {
       "code": "01",
@@ -148,7 +148,7 @@
       "code": "23",
       "name": "HOSPITAL & MEDICAL",
       "directory": "23-hospital-medical",
-      "done": 46,
+      "done": 50,
       "total": 80
     },
     {
@@ -19920,7 +19920,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Morgue",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-morgue-table.glb",
       "source": "23-hospital-medical/sources/hospital-morgue-table.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-morgue-table.png",
@@ -19932,7 +19932,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Morgue",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-autopsy-table.glb",
       "source": "23-hospital-medical/sources/hospital-autopsy-table.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-autopsy-table.png",
@@ -19944,7 +19944,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Hospital grounds and support areas",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-helipad.glb",
       "source": "23-hospital-medical/sources/hospital-helipad.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-helipad.png",
@@ -19956,7 +19956,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Hospital grounds and support areas",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-ambulance-bay.glb",
       "source": "23-hospital-medical/sources/hospital-ambulance-bay.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-ambulance-bay.png",
