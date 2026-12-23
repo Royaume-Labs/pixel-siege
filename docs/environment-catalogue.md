@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 28   | 135   | 20.7%    |
+| 14. INDUSTRIAL EQUIPMENT                        | 32   | 135   | 23.7%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1396,10 +1396,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 ### Production and handling
 
 - [x] Tower crane — `14-industrial-equipment/tower-crane.glb` — Tall construction tower crane
-- [ ] Gantry crane — `14-industrial-equipment/gantry-crane.glb` — Rail-mounted gantry crane
-- [ ] Overhead crane — `14-industrial-equipment/overhead-crane.glb` — Bridge crane with hoist
-- [ ] Conveyor belt segment — `14-industrial-equipment/conveyor-belt-segment.glb` — Straight conveyor belt segment
-- [ ] Conveyor hopper — `14-industrial-equipment/conveyor-hopper.glb` — Feed hopper for conveyors
+- [x] Gantry crane — `14-industrial-equipment/gantry-crane.glb` — Rail-mounted gantry crane
+- [x] Overhead crane — `14-industrial-equipment/overhead-crane.glb` — Bridge crane with hoist
+- [x] Conveyor belt segment — `14-industrial-equipment/conveyor-belt-segment.glb` — Straight conveyor belt segment
+- [x] Conveyor hopper — `14-industrial-equipment/conveyor-hopper.glb` — Feed hopper for conveyors
 - [ ] Industrial rack — `14-industrial-equipment/industrial-rack.glb` — Pallet racking bay
 - [ ] Pallet — `14-industrial-equipment/pallet.glb` — Standard wooden pallet
 - [ ] Pallet jack — `14-industrial-equipment/pallet-jack.glb` — Manual pallet jack

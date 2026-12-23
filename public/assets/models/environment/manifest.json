@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1094,
+  "completed": 1098,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 28,
+      "done": 32,
       "total": 135
     },
     {
@@ -13344,7 +13344,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Production and handling",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/gantry-crane.glb",
       "source": "14-industrial-equipment/sources/gantry-crane.bbmodel",
       "preview": "previews/14-industrial-equipment/gantry-crane.png",
@@ -13356,7 +13356,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Production and handling",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/overhead-crane.glb",
       "source": "14-industrial-equipment/sources/overhead-crane.bbmodel",
       "preview": "previews/14-industrial-equipment/overhead-crane.png",
@@ -13368,7 +13368,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Production and handling",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/conveyor-belt-segment.glb",
       "source": "14-industrial-equipment/sources/conveyor-belt-segment.bbmodel",
       "preview": "previews/14-industrial-equipment/conveyor-belt-segment.png",
@@ -13380,7 +13380,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Production and handling",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/conveyor-hopper.glb",
       "source": "14-industrial-equipment/sources/conveyor-hopper.bbmodel",
       "preview": "previews/14-industrial-equipment/conveyor-hopper.png",
