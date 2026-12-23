@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2290,
+  "completed": 2294,
   "categories": [
     {
       "code": "01",
@@ -197,7 +197,7 @@
       "code": "30",
       "name": "FARM & AGRICULTURE",
       "directory": "30-farm-agriculture",
-      "done": 21,
+      "done": 25,
       "total": 81
     },
     {
@@ -27744,7 +27744,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Feeding and water supply",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-windpump.glb",
       "source": "30-farm-agriculture/sources/farm-windpump.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-windpump.png",
@@ -27756,7 +27756,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Feeding and water supply",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-well.glb",
       "source": "30-farm-agriculture/sources/farm-well.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-well.png",
@@ -27768,7 +27768,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Dairy",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-milking-machine.glb",
       "source": "30-farm-agriculture/sources/farm-milking-machine.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-milking-machine.png",
@@ -27780,7 +27780,7 @@
       "category": "FARM & AGRICULTURE",
       "categoryCode": "30",
       "subcategory": "Dairy",
-      "status": "todo",
+      "status": "done",
       "model": "30-farm-agriculture/farm-milk-tank.glb",
       "source": "30-farm-agriculture/sources/farm-milk-tank.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-milk-tank.png",

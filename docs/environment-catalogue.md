@@ -64,7 +64,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
-| 30. FARM & AGRICULTURE                          | 21   | 81    | 25.9%    |
+| 30. FARM & AGRICULTURE                          | 25   | 81    | 30.9%    |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
@@ -3062,13 +3062,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Farm feeding trough — `30-farm-agriculture/farm-feeding-trough.glb` — metal trough
 - [x] Farm water trough — `30-farm-agriculture/farm-water-trough.glb` — big trough
 - [x] Farm water pump — `30-farm-agriculture/farm-water-pump.glb` — hand pump
-- [ ] Farm windpump — `30-farm-agriculture/farm-windpump.glb` — water windmill
-- [ ] Farm well — `30-farm-agriculture/farm-well.glb` — stone well
+- [x] Farm windpump — `30-farm-agriculture/farm-windpump.glb` — water windmill
+- [x] Farm well — `30-farm-agriculture/farm-well.glb` — stone well
 
 ### Dairy
 
-- [ ] Farm milking machine — `30-farm-agriculture/farm-milking-machine.glb` — dairy unit
-- [ ] Farm milk tank — `30-farm-agriculture/farm-milk-tank.glb` — steel tank
+- [x] Farm milking machine — `30-farm-agriculture/farm-milking-machine.glb` — dairy unit
+- [x] Farm milk tank — `30-farm-agriculture/farm-milk-tank.glb` — steel tank
 - [ ] Farm milk cans — `30-farm-agriculture/farm-milk-cans.glb` — cans
 
 ### Farmyard buildings
