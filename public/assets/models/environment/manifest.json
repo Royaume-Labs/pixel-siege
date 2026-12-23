@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1750,
+  "completed": 1754,
   "categories": [
     {
       "code": "01",
@@ -155,7 +155,7 @@
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 74,
+      "done": 78,
       "total": 84
     },
     {
@@ -21216,7 +21216,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Motorsport and leisure",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/racing-pit-lane.glb",
       "source": "24-automotive-garage-service/sources/racing-pit-lane.bbmodel",
       "preview": "previews/24-automotive-garage-service/racing-pit-lane.png",
@@ -21228,7 +21228,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Motorsport and leisure",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/racing-pit-garage.glb",
       "source": "24-automotive-garage-service/sources/racing-pit-garage.bbmodel",
       "preview": "previews/24-automotive-garage-service/racing-pit-garage.png",
@@ -21240,7 +21240,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Motorsport and leisure",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/race-tyre-wall.glb",
       "source": "24-automotive-garage-service/sources/race-tyre-wall.bbmodel",
       "preview": "previews/24-automotive-garage-service/race-tyre-wall.png",
@@ -21252,7 +21252,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Motorsport and leisure",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/race-grandstand.glb",
       "source": "24-automotive-garage-service/sources/race-grandstand.bbmodel",
       "preview": "previews/24-automotive-garage-service/race-grandstand.png",

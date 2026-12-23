@@ -58,7 +58,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
-| 24. AUTOMOTIVE GARAGE & SERVICE                 | 74   | 84    | 88.1%    |
+| 24. AUTOMOTIVE GARAGE & SERVICE                 | 78   | 84    | 92.9%    |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
@@ -2221,10 +2221,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Drive-in speaker post — `24-automotive-garage-service/drive-in-speaker-post.glb` — car speaker
 - [x] Racing track curb — `24-automotive-garage-service/racing-track-curb.glb` — circuit kerb
 - [x] Racing starting grid — `24-automotive-garage-service/racing-starting-grid.glb` — painted grid
-- [ ] Racing pit lane — `24-automotive-garage-service/racing-pit-lane.glb` — pit row
-- [ ] Racing pit garage — `24-automotive-garage-service/racing-pit-garage.glb` — pit bay
-- [ ] Race tyre wall — `24-automotive-garage-service/race-tyre-wall.glb` — safety tyres
-- [ ] Race grandstand — `24-automotive-garage-service/race-grandstand.glb` — stadium seating
+- [x] Racing pit lane — `24-automotive-garage-service/racing-pit-lane.glb` — pit row
+- [x] Racing pit garage — `24-automotive-garage-service/racing-pit-garage.glb` — pit bay
+- [x] Race tyre wall — `24-automotive-garage-service/race-tyre-wall.glb` — safety tyres
+- [x] Race grandstand — `24-automotive-garage-service/race-grandstand.glb` — stadium seating
 - [ ] Race flag marshals post — `24-automotive-garage-service/race-flag-marshals-post.glb` — marshal tower
 - [ ] Race tower — `24-automotive-garage-service/race-tower.glb` — timing tower
 - [ ] Drag strip lights — `24-automotive-garage-service/drag-strip-lights.glb` — Christmas tree lights
