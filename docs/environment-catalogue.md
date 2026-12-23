@@ -68,7 +68,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
-| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 6    | 112   | 5.4%     |
+| 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 10   | 112   | 8.9%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
@@ -3618,10 +3618,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Liquor store — `34-urban-life-gta-style-locations/liquor-store.glb` — corner liquor shop for urban and suburban street corners
 - [x] Pawn shop building — `34-urban-life-gta-style-locations/pawn-shop-building.glb` — street-front pawn shop with barred windows for run-down commercial streets
 - [x] Check cashing shop — `34-urban-life-gta-style-locations/check-cashing-shop.glb` — small cash advance storefront for commercial strips
-- [ ] Tattoo shop building — `34-urban-life-gta-style-locations/tattoo-shop-building.glb` — street-level tattoo parlour storefront for town businesses
-- [ ] Barber shop building — `34-urban-life-gta-style-locations/barber-shop-building.glb` — barber shop front with barber pole for neighbourhood streets
-- [ ] Nail salon building — `34-urban-life-gta-style-locations/nail-salon-building.glb` — small nail salon storefront for suburban shopping rows
-- [ ] Laundromat building — `34-urban-life-gta-style-locations/laundromat-building.glb` — laundromat storefront for residential neighbourhood blocks
+- [x] Tattoo shop building — `34-urban-life-gta-style-locations/tattoo-shop-building.glb` — street-level tattoo parlour storefront for town businesses
+- [x] Barber shop building — `34-urban-life-gta-style-locations/barber-shop-building.glb` — barber shop front with barber pole for neighbourhood streets
+- [x] Nail salon building — `34-urban-life-gta-style-locations/nail-salon-building.glb` — small nail salon storefront for suburban shopping rows
+- [x] Laundromat building — `34-urban-life-gta-style-locations/laundromat-building.glb` — laundromat storefront for residential neighbourhood blocks
 - [ ] Diner building — `34-urban-life-gta-style-locations/diner-building.glb` — classic roadside diner building for highway stops
 - [ ] Diner counter — `34-urban-life-gta-style-locations/diner-counter.glb` — stool counter interior piece for diner scenes
 - [ ] Diner booth — `34-urban-life-gta-style-locations/diner-booth.glb` — vinyl booth seating for diner interiors

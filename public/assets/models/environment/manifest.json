@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2610,
+  "completed": 2614,
   "categories": [
     {
       "code": "01",
@@ -225,7 +225,7 @@
       "code": "34",
       "name": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "directory": "34-urban-life-gta-style-locations",
-      "done": 6,
+      "done": 10,
       "total": 112
     },
     {
@@ -31584,7 +31584,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/tattoo-shop-building.glb",
       "source": "34-urban-life-gta-style-locations/sources/tattoo-shop-building.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/tattoo-shop-building.png",
@@ -31596,7 +31596,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/barber-shop-building.glb",
       "source": "34-urban-life-gta-style-locations/sources/barber-shop-building.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/barber-shop-building.png",
@@ -31608,7 +31608,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/nail-salon-building.glb",
       "source": "34-urban-life-gta-style-locations/sources/nail-salon-building.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/nail-salon-building.png",
@@ -31620,7 +31620,7 @@
       "category": "URBAN LIFE & GTA-STYLE LOCATIONS",
       "categoryCode": "34",
       "subcategory": "Strip malls and roadside shops",
-      "status": "todo",
+      "status": "done",
       "model": "34-urban-life-gta-style-locations/laundromat-building.glb",
       "source": "34-urban-life-gta-style-locations/sources/laundromat-building.bbmodel",
       "preview": "previews/34-urban-life-gta-style-locations/laundromat-building.png",
