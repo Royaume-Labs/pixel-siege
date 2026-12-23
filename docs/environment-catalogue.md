@@ -61,7 +61,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
-| 27. EDUCATION, CIVIC & RELIGIOUS                | 23   | 105   | 21.9%    |
+| 27. EDUCATION, CIVIC & RELIGIOUS                | 27   | 105   | 25.7%    |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
@@ -2592,13 +2592,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] University lecture seat — `27-education-civic-religious/university-lecture-seat.glb` — fixed seat
 - [x] University podium — `27-education-civic-religious/university-podium.glb` — lectern
 - [x] University quad bench — `27-education-civic-religious/university-quad-bench.glb` — campus bench
-- [ ] University library reading table — `27-education-civic-religious/university-library-reading-table.glb` — study table
-- [ ] University dorm room shell — `27-education-civic-religious/university-dorm-room-shell.glb` — student room
+- [x] University library reading table — `27-education-civic-religious/university-library-reading-table.glb` — study table
+- [x] University dorm room shell — `27-education-civic-religious/university-dorm-room-shell.glb` — student room
 
 ### Kindergarten
 
-- [ ] Kindergarten room shell — `27-education-civic-religious/kindergarten-room-shell.glb` — nursery class
-- [ ] Kindergarten kids table — `27-education-civic-religious/kindergarten-kids-table.glb` — small table
+- [x] Kindergarten room shell — `27-education-civic-religious/kindergarten-room-shell.glb` — nursery class
+- [x] Kindergarten kids table — `27-education-civic-religious/kindergarten-kids-table.glb` — small table
 - [ ] Kindergarten mini chair — `27-education-civic-religious/kindergarten-mini-chair.glb` — small chair
 - [ ] Kindergarten shelf — `27-education-civic-religious/kindergarten-shelf.glb` — low shelf
 

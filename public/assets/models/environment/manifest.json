@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2006,
+  "completed": 2010,
   "categories": [
     {
       "code": "01",
@@ -176,7 +176,7 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 23,
+      "done": 27,
       "total": 105
     },
     {
@@ -24336,7 +24336,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "University",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/university-library-reading-table.glb",
       "source": "27-education-civic-religious/sources/university-library-reading-table.bbmodel",
       "preview": "previews/27-education-civic-religious/university-library-reading-table.png",
@@ -24348,7 +24348,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "University",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/university-dorm-room-shell.glb",
       "source": "27-education-civic-religious/sources/university-dorm-room-shell.bbmodel",
       "preview": "previews/27-education-civic-religious/university-dorm-room-shell.png",
@@ -24360,7 +24360,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Kindergarten",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/kindergarten-room-shell.glb",
       "source": "27-education-civic-religious/sources/kindergarten-room-shell.bbmodel",
       "preview": "previews/27-education-civic-religious/kindergarten-room-shell.png",
@@ -24372,7 +24372,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Kindergarten",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/kindergarten-kids-table.glb",
       "source": "27-education-civic-religious/sources/kindergarten-kids-table.bbmodel",
       "preview": "previews/27-education-civic-religious/kindergarten-kids-table.png",
