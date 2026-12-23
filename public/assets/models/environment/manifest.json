@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1506,
+  "completed": 1510,
   "categories": [
     {
       "code": "01",
@@ -134,7 +134,7 @@
       "code": "21",
       "name": "MILITARY BASE & COMPOUND",
       "directory": "21-military-base-compound",
-      "done": 76,
+      "done": 80,
       "total": 84
     },
     {
@@ -18288,7 +18288,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Hardened shelters, naval facilities and training areas",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/training-camp-tower.glb",
       "source": "21-military-base-compound/sources/training-camp-tower.bbmodel",
       "preview": "previews/21-military-base-compound/training-camp-tower.png",
@@ -18300,7 +18300,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Hardened shelters, naval facilities and training areas",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/training-camp-rope-tower.glb",
       "source": "21-military-base-compound/sources/training-camp-rope-tower.bbmodel",
       "preview": "previews/21-military-base-compound/training-camp-rope-tower.png",
@@ -18312,7 +18312,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Hardened shelters, naval facilities and training areas",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/training-camp-rifle-range-hut.glb",
       "source": "21-military-base-compound/sources/training-camp-rifle-range-hut.bbmodel",
       "preview": "previews/21-military-base-compound/training-camp-rifle-range-hut.png",
@@ -18324,7 +18324,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Hardened shelters, naval facilities and training areas",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/quarantine-tent.glb",
       "source": "21-military-base-compound/sources/quarantine-tent.bbmodel",
       "preview": "previews/21-military-base-compound/quarantine-tent.png",
