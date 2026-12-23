@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { CHARACTER_BODIES } from '../data/character-bodies.js'
 import { readFileSync } from 'node:fs'
 import { AssetManager } from './asset-manager.js'
 import {
   ASSET_IDS,
   ASSET_PATHS,
+  CHARACTER_BODY_MODELS,
   ASSET_TYPES,
   DEFAULT_ASSET_BASE_PATH,
   registerKnownAssets,
@@ -30,6 +32,15 @@ describe('asset registry', () => {
     expect(
       assetManager.resolvePath(ASSET_PATHS[ASSET_IDS.CHARACTER_BASE]),
     ).toBe('/assets/models/character/character-base.glb')
+  })
+
+  it('maps every character body to a registered model', () => {
+    expect(Object.keys(CHARACTER_BODY_MODELS)).toEqual(
+      Object.keys(CHARACTER_BODIES),
+    )
+    for (const assetId of Object.values(CHARACTER_BODY_MODELS)) {
+      expect(ASSET_PATHS[assetId]).toBeDefined()
+    }
   })
 
   it('is idempotent and keeps the path table immutable', () => {

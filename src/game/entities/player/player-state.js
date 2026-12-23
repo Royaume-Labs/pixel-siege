@@ -44,6 +44,13 @@ export const PLAYER_MOVEMENT = Object.freeze({
   superJumpImpulse: 9.8,
   superJumpForwardSpeed: 7.2,
   superJumpForwardDecay: 14,
+  /** Sprint is Shift held while running forward; the press still dashes. */
+  sprintMultiplier: 1.5,
+  /** Seconds of sprint needed before a door gives way. */
+  sprintRunUp: 0.25,
+  /** Shoulder impact and length of the `anim-door-breach` clip, in seconds. */
+  breachImpactTime: 0.25,
+  breachDuration: 0.58,
   dashSpeed: 13,
   dashDuration: 0.2,
   dashInvulnerability: 0.28,
@@ -102,6 +109,8 @@ export const PLAYER_EVENTS = Object.freeze({
   JUMPED: 'player-jumped',
   SUPER_JUMPED: 'player-super-jumped',
   DASHED: 'player-dashed',
+  /** `{ player, door, direction }`: a shoulder charge broke a door open. */
+  DOOR_BREACHED: 'player-door-breached',
   LANDED: 'player-landed',
   SLAM_IMPACT: 'player-slam-impact',
   VIEW_CHANGED: 'player-view-changed',

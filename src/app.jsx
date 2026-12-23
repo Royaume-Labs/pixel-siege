@@ -88,10 +88,19 @@ export function App() {
     if (equipment) created.setEquipment(equipment)
     if (params.has('overview')) created.startRun()
     setGame(created)
+    if (import.meta.env.DEV) {
+      // Dev-only handle read by the in-engine character verification tool
+      // (tools/character/verify-character-in-engine.mjs). The production
+      // build drops the branch.
+      window.__pixelSiegeGame = created
+    }
 
     return () => {
       window.removeEventListener('resize', handleResize)
       unsubscribe()
+      if (import.meta.env.DEV && window.__pixelSiegeGame === created) {
+        delete window.__pixelSiegeGame
+      }
       created.dispose()
     }
   }, [])

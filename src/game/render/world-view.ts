@@ -64,6 +64,9 @@ const BURNT_MODEL = 0x6b5d52
 const PANE_REACH = 0.8
 /** One light stands for all the lit panes closer than this. */
 const ROOM_SPACING = 10
+const DOOR_COLOR = 0x6b4226
+/** How far a breached door swings, in radians. */
+const DOOR_SWING = (Math.PI * 5) / 9
 
 /** Phase of the group named by a `window-lit-<n>` decor. */
 const panePhase = (kind: string) =>
@@ -390,6 +393,7 @@ export class WorldView {
   private readonly reshaped = new Map<string, Reshape>()
   private readonly darkened = new Set<string>()
 
+  private readonly doors = new Map<Collider, THREE.Group>()
   private disposed = false
   private sites: SiteView | null = null
   private readonly field: { material: THREE.Material; opacity: number }[] = []
@@ -413,11 +417,12 @@ export class WorldView {
     )
     const moving = new Set(train)
     const glass = world.colliders.filter((c) => c.kind === 'glass')
+    const doors = world.colliders.filter((c) => c.kind === 'door')
     const colliders = world.colliders.filter(
       (c) =>
         !moving.has(c) &&
         // `site` colliders are drawn by their models alone.
-        !['glass', 'border', 'launcher', 'site'].includes(c.kind),
+        !['glass', 'border', 'launcher', 'site', 'door'].includes(c.kind),
     )
     if (assets) {
       this.sites = new SiteView(layout.sites, (id) => assets.model(id))
@@ -722,6 +727,11 @@ export class WorldView {
       this.group.add(mesh)
     }
 
+    const leaf = this.track(
+      new THREE.MeshLambertMaterial({ color: DOOR_COLOR }),
+    )
+    for (const c of doors) this.hangDoor(box, leaf, c)
+
     const materials = new Map<string, THREE.Material>()
     for (const c of train) {
       let body = materials.get(c.kind)
@@ -772,6 +782,43 @@ export class WorldView {
       mesh.position.y = collider.miny - lift
       mesh.visible = collider.alive
     }
+  }
+
+  // The leaf hangs from a hinge at one end, so a breach can swing it.
+  private hangDoor(
+    box: THREE.BufferGeometry,
+    material: THREE.Material,
+    door: Collider,
+  ) {
+    const alongX = door.width > door.depth
+    const hinge = new THREE.Group()
+    hinge.position.set(
+      alongX ? door.minx : (door.minx + door.maxx) / 2,
+      (door.miny + door.maxy) / 2,
+      alongX ? (door.minz + door.maxz) / 2 : door.minz,
+    )
+    const mesh = new THREE.Mesh(box, material)
+    mesh.scale.set(door.width, door.height, door.depth)
+    mesh.position.set(
+      alongX ? door.width / 2 : 0,
+      0,
+      alongX ? 0 : door.depth / 2,
+    )
+    mesh.castShadow = mesh.receiveShadow = true
+    hinge.add(mesh)
+    this.group.add(hinge)
+    this.chunked(hinge, door.minx - CHUNK / 2, door.minz - CHUNK / 2)
+    this.doors.set(door, hinge)
+  }
+
+  /** Swing a broken door away from the charge that broke it. */
+  burstDoor(door: Collider, direction: { x: number; z: number }): void {
+    const hinge = this.doors.get(door)
+    if (!hinge) return
+    hinge.rotation.y =
+      door.width > door.depth
+        ? -Math.sign(direction.z) * DOOR_SWING
+        : Math.sign(direction.x) * DOOR_SWING
   }
 
   /** Light of the lamps of the tunnel and of the rooms left on. */

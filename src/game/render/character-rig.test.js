@@ -46,7 +46,31 @@ describe('CharacterRig', () => {
         expect(mesh.skeleton.bones).toHaveLength(78)
       }
     }
-    expect(rig.clips.size).toBe(7)
+    expect(rig.clips.size).toBe(87)
+    expect(rig.hasClip('anim-run-forward')).toBe(true)
+    expect(rig.hasClip('anim-idle-standing-to-crouched')).toBe(true)
+    expect(rig.hasClip('anim-idle-prone-to-standing')).toBe(true)
+    expect(rig.hasClip('anim-crouch-idle-to-walk')).toBe(true)
+    expect(rig.hasClip('anim-crouch-walk-to-walk')).toBe(true)
+    expect(rig.hasClip('anim-ground-rotate')).toBe(true)
+    expect(rig.hasClip('anim-slide-start')).toBe(true)
+    expect(rig.hasClip('anim-slide-drop')).toBe(true)
+    expect(rig.hasClip('anim-slide-decelerate')).toBe(true)
+    expect(rig.hasClip('anim-slide-exit')).toBe(true)
+    expect(rig.hasClip('anim-roll-forward')).toBe(true)
+    expect(rig.hasClip('anim-roll-backward')).toBe(true)
+    expect(rig.hasClip('anim-roll-recovery')).toBe(true)
+    expect(rig.hasClip('anim-fall-forward')).toBe(true)
+    expect(rig.hasClip('anim-fall-backward')).toBe(true)
+    expect(rig.hasClip('anim-fall-lateral')).toBe(true)
+    expect(rig.hasClip('anim-impact-reaction')).toBe(true)
+    expect(rig.hasClip('anim-head-rotation')).toBe(true)
+    expect(rig.hasClip('anim-torso-rotation')).toBe(true)
+    expect(rig.hasClip('anim-body-tilt')).toBe(true)
+    expect(rig.hasClip('anim-gesture-middle-finger')).toBe(true)
+    expect(rig.hasClip('anim-gesture-fist-bump')).toBe(true)
+    expect(rig.hasClip('anim-slide-glide')).toBe(true)
+    expect(rig.hasClip('anim-crouch-idle-to-strafe-left')).toBe(true)
 
     rig.dispose()
   })
@@ -87,6 +111,51 @@ describe('CharacterRig', () => {
     expect(arm.rotation.x).toBeCloseTo(0)
     expect(arm.quaternion.angleTo(new THREE.Quaternion())).toBeCloseTo(0)
     expect(hips.position.y).toBeCloseTo(restHips.y)
+
+    rig.dispose()
+  })
+
+  it('plays a character animation clip with rest-relative bone offsets', async () => {
+    const rig = await createRig()
+    const hips = rig.getBone('hips')
+    const legLeft = rig.getBone('leg_upper_left')
+    const restHips = hips.position.clone()
+
+    expect(rig.hasClip('anim-run-forward')).toBe(true)
+    expect(rig.hasClip('anim-idle-crouched')).toBe(true)
+    expect(rig.getClipDuration('anim-run-forward')).toBeCloseTo(0.72)
+
+    rig.playClip('anim-run-forward', { loop: true })
+    rig.update(0.18)
+    expect(legLeft.rotation.x).toBeCloseTo((-18.35 * Math.PI) / 180, 2)
+    expect(rig.getBone('leg_upper_right').rotation.x).toBeCloseTo(
+      (81.8 * Math.PI) / 180,
+      2,
+    )
+
+    // The clip is already active: requesting it again keeps it running.
+    const action = rig.activeAction
+    rig.playClip('anim-run-forward', { loop: true })
+    expect(rig.activeAction).toBe(action)
+
+    // Crouch clip moves the hips down from the rest position.
+    rig.playClip('anim-idle-crouched', { loop: true, fade: 0.05 })
+    rig.update(0.4)
+    expect(hips.position.y).toBeCloseTo(restHips.y - 0.4, 2)
+
+    // Stopping restores the mixer state so a procedural pose or a new clip
+    // can take over the bones again.
+    rig.stopClip()
+    expect(rig.activeAction).toBeNull()
+    rig.resetPose()
+    expect(hips.position.y).toBeCloseTo(restHips.y)
+
+    // Restarting the active clip rewinds it instead of keeping it running.
+    rig.playClip('anim-run-forward', { loop: true })
+    rig.update(0.3)
+    rig.playClip('anim-run-forward', { loop: true, restart: true })
+    rig.update(0.05)
+    expect(rig.activeAction.time).toBeCloseTo(0.05, 3)
 
     rig.dispose()
   })

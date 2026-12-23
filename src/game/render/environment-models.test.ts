@@ -1,10 +1,17 @@
 // @ts-expect-error: the project has no Node type definitions.
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import bounds from '../data/model-bounds.json'
 import { BIOMES } from '../world/scenario/biomes.ts'
+import { BUILDING_SPECS } from '../world/scenario/catalog.ts'
 import { ScenarioGenerator } from '../world/scenario/scenario-generator.ts'
 import { World } from '../world/world.js'
-import { GLOW_CODE, glowCode, planModels } from './environment-models.ts'
+import {
+  BUILDING_MODELS,
+  GLOW_CODE,
+  glowCode,
+  planModels,
+} from './environment-models.ts'
 
 describe('planModels', { timeout: 60_000 }, () => {
   const world = new World({ generator: new ScenarioGenerator() })
@@ -54,5 +61,24 @@ describe('glowCode', () => {
     expect(new Set(spots).size).toBe(6)
     for (const code of spots) expect(code).toBeLessThan(0.5)
     for (const code of spots) expect(code).toBeGreaterThan(0.05)
+  })
+})
+
+describe('building models', () => {
+  it('are not squashed or stretched out of shape', () => {
+    for (const spec of Object.values(BUILDING_SPECS)) {
+      for (const model of BUILDING_MODELS[spec.id] ?? []) {
+        const [x0, y0, z0, x1, y1, z1] = (
+          bounds as Record<string, { box: number[] }>
+        )[model].box
+        const ratios = [
+          spec.width / (x1 - x0),
+          spec.height / (y1 - y0),
+          spec.depth / (z1 - z0),
+        ]
+        const spread = Math.max(...ratios) / Math.min(...ratios)
+        expect(spread, `${spec.id} as ${model}`).toBeLessThan(1.3)
+      }
+    }
   })
 })

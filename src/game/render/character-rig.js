@@ -174,6 +174,11 @@ export class CharacterRig {
 
   /**
    * Restore every bone to the rest pose of the exported rig.
+   *
+   * The mixer keeps a cached copy of the values it found on the bones when an
+   * action started; writing to a bone outside the mixer while an action is
+   * running leaves that action unable to drive the property again. Stop the
+   * clip (`stopClip`) before resetting the pose, then play the next clip.
    */
   resetPose() {
     for (const [name, bone] of this.bones) {
@@ -223,26 +228,71 @@ export class CharacterRig {
   }
 
   /**
+   * Whether the rig exports a clip with that name.
+   *
+   * @param {string} name
+   * @returns {boolean}
+   */
+  hasClip(name) {
+    return this.clips.has(name)
+  }
+
+  /**
+   * Duration of an exported clip in seconds, or 0 when the rig has no such
+   * clip.
+   *
+   * @param {string} name
+   * @returns {number}
+   */
+  getClipDuration(name) {
+    return this.clips.get(name)?.duration ?? 0
+  }
+
+  /**
    * Play one exported clip on the instance mixer.
    *
-   * @param {string} name Clip name (for example `pose_hand_rest`).
+   * Requesting the clip that is already active keeps it running instead of
+   * restarting it, so a state machine can call this every frame. A positive
+   * `fade` cross-fades from the previous clip over that many seconds.
+   *
+   * @param {string} name Clip name (for example `pose_hand_rest` or `anim-run-forward`).
    * @param {object} [options]
    * @param {boolean} [options.loop]
+   * @param {number} [options.fade]
+   * @param {boolean} [options.restart]
+   * @returns {THREE.AnimationAction}
    */
-  playClip(name, { loop = false } = {}) {
+  playClip(name, { loop = false, fade = 0, restart = false } = {}) {
     const clip = this.clips.get(name)
     if (!clip) {
       throw new Error(`Unknown character clip: "${name}"`)
     }
-    if (this.activeAction) {
-      this.activeAction.stop()
+    if (this.activeAction?.getClip() === clip && !restart) {
+      return this.activeAction
     }
+    const previous = this.activeAction
     const action = this.mixer.clipAction(clip)
     action.reset()
     action.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity)
     action.clampWhenFinished = true
     action.play()
+    // Restarting the active clip reuses the same action: stopping it as if it
+    // were the previous one would deactivate the action that was just started.
+    if (previous && previous !== action) {
+      if (fade > 0) previous.crossFadeTo(action, fade, false)
+      else previous.stop()
+    }
     this.activeAction = action
+    return action
+  }
+
+  /**
+   * Stop the active clip. Idempotent.
+   */
+  stopClip() {
+    if (!this.activeAction) return
+    this.activeAction.stop()
+    this.activeAction = null
   }
 
   /**

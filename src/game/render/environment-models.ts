@@ -82,15 +82,15 @@ const BURNT_WRECKS = list(
 )
 
 /** Buildings that cannot be entered are drawn as one model. */
-const BUILDING_MODELS: Record<string, string[]> = {
+export const BUILDING_MODELS: Record<string, string[]> = {
   hospital: [`${HOUSES}hospital-building`],
   clinic: [`${HOUSES}clinic`],
   'police-station': [`${HOUSES}police-station`],
-  house: list(HOUSES, 'single-storey-house', 'two-storey-house'),
+  house: [`${HOUSES}single-storey-house`],
   cottage: [`${HOUSES}detached-cottage`],
   supermarket: [`${HOUSES}supermarket`],
   'apartment-block': [`${HOUSES}low-rise-apartment-block`],
-  warehouse: list(WORKS, 'warehouse-building', 'port-warehouse'),
+  warehouse: [`${WORKS}warehouse-building`],
   hangar: [`${WORKS}warehouse-building`],
   'water-tower': [`${WORKS}water-tower`],
   factory: [`${WORKS}factory-hall`],

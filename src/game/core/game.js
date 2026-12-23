@@ -11,6 +11,7 @@ import { DIFFICULTIES } from '../data/difficulties.js'
 import { AIM_ZOOM, WEAPON_MODELS } from '../data/weapon-models.js'
 import { WEAPONS } from '../data/weapons.js'
 import { Player } from '../entities/player/player.js'
+import { PLAYER_EVENTS } from '../entities/player/player-state.js'
 import { createWeaponRegistry } from '../weapons/weapon-arsenal.js'
 import { WEAPON_EVENTS } from '../weapons/weapon-events.js'
 import { CameraController } from '../systems/camera/camera-controller.js'
@@ -27,9 +28,17 @@ import { DestructionSystem } from '../systems/destruction-system.ts'
 import { MissileSystem } from '../systems/missile-system.ts'
 import { TrainSystem } from '../systems/train-system.ts'
 import { AssetManager } from '../render/asset-manager.js'
-import { ASSET_TYPES, registerKnownAssets } from '../render/asset-registry.js'
+import {
+  ASSET_TYPES,
+  CHARACTER_BODY_MODELS,
+  HAIR_DYE_TEXTURES,
+  registerKnownAssets,
+} from '../render/asset-registry.js'
 import { CameraManager } from '../render/camera-manager.js'
-import { PlayerCharacterView } from '../render/character-view.js'
+import {
+  createTextureLoader,
+  PlayerCharacterView,
+} from '../render/character-view.js'
 import { validateEquipmentList } from '../data/character-equipment.js'
 import { ModelFactory } from '../render/model-factory.js'
 import { ModelLoader } from '../render/model-loader.js'
@@ -113,6 +122,8 @@ const TRANSITIONS = Object.freeze({
 })
 
 const EMPTY_ENEMIES = Object.freeze([])
+/** Camera shake of a shoulder charge breaking a door. */
+const DOOR_BREACH_SHAKE = 0.35
 
 function clamp(value, min, max) {
   return value < min ? min : value > max ? max : value
@@ -316,6 +327,11 @@ export class Game {
       if (this.state === GAME_STATES.PLAYING) this.pause()
     })
 
+    this.events.on(PLAYER_EVENTS.DOOR_BREACHED, ({ door, direction }) => {
+      this.worldView?.burstDoor(door, direction)
+      this.cameraController?.addShake(DOOR_BREACH_SHAKE)
+    })
+
     // Legacy `explode`: a large blast shakes the camera
     // (`G.shake = max(G.shake, clamp(radius / 7, 0.25, 1.1))`).
     this.events.on(WEAPON_EVENTS.SWITCHED, ({ weaponId }) => {
@@ -498,13 +514,18 @@ export class Game {
    * representation, reset the run clock and enter the playing state.
    *
    * @param {unknown} [seed] Seed string; defaults to the current game seed.
+   * @param {object} [appearance]
+   * @param {string} [appearance.body] Player body, id of a `CHARACTER_BODIES`
+   *   entry; the default body when omitted.
+   * @param {string} [appearance.hairDye] Id of a `HAIR_DYES` entry; the default
+   *   hair colour when omitted.
    */
-  startRun(seed = this.seed) {
+  startRun(seed = this.seed, { body, hairDye } = {}) {
     this.#assertTransition('startRun')
     this.seed = seed
     this.#teardownRun()
     this.time = 0
-    this.#prepareRun(seed)
+    this.#prepareRun(seed, { body, hairDye })
     this.#applyState(TRANSITIONS.startRun.to)
   }
 
@@ -581,7 +602,7 @@ export class Game {
     this.#transition('returnToMenu')
   }
 
-  #prepareRun(seed) {
+  #prepareRun(seed, { body, hairDye }) {
     if (this.world?.generator && typeof this.world.regenerate === 'function') {
       this.world.regenerate(seed)
     }
@@ -592,6 +613,8 @@ export class Game {
       id: 1,
       events: this.events,
       position: { x, y: this.world?.heightAt?.(x, z) ?? 0, z },
+      body,
+      hairDye,
     })
     this.#giveStartingWeapons()
     this.trainSystem = this.world?.layout
@@ -616,7 +639,12 @@ export class Game {
     this.deadTimer = 0
 
     if (this.modelFactory && this.sceneManager) {
-      const view = new PlayerCharacterView({ modelFactory: this.modelFactory })
+      const view = new PlayerCharacterView({
+        modelFactory: this.modelFactory,
+        modelId: CHARACTER_BODY_MODELS[this.player.body],
+        assetManager: this.assetManager,
+        hairTextureId: HAIR_DYE_TEXTURES[this.player.body][this.player.hairDye],
+      })
       this.characterView = view
       this.sceneManager.add(view.group)
       this.characterReady = view.load().catch((error) => {
@@ -786,6 +814,7 @@ export class Game {
       this.input?.isDown?.(INPUT_ACTIONS.AIM),
     )
     this.weaponState.aiming = aiming
+    this.weaponState.sprinting = this.player.movement.sprinting
     const aimZoom = aiming ? AIM_ZOOM : 1
     this.cameraController?.setZoom?.(stats?.zoom > 1 ? stats.zoom : aimZoom)
   }
@@ -1015,7 +1044,10 @@ function createRenderingStack({
   if (!stack.assetManager) {
     const modelLoader = new ModelLoader()
     stack.assetManager = new AssetManager({
-      loaders: { [ASSET_TYPES.MODEL]: modelLoader },
+      loaders: {
+        [ASSET_TYPES.MODEL]: modelLoader,
+        [ASSET_TYPES.TEXTURE]: createTextureLoader(),
+      },
     })
     registerKnownAssets(stack.assetManager)
     stack.owned.assetManager = true

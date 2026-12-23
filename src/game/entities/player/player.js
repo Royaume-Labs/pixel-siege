@@ -1,4 +1,9 @@
 import { PLAYER_POSTURES } from '../../core/constants.js'
+import {
+  CHARACTER_BODIES,
+  DEFAULT_CHARACTER_BODY,
+} from '../../data/character-bodies.js'
+import { DEFAULT_HAIR_DYE, HAIR_DYES } from '../../data/hair-dyes.js'
 import { Actor } from '../actor.js'
 import { PlayerMovement } from '../../components/player/player-movement.js'
 import { Weaponry } from '../../components/player/weaponry.js'
@@ -47,6 +52,8 @@ export class Player extends Actor {
    * @param {string} [options.view] One of `PLAYER_VIEWS`.
    * @param {string} [options.posture] One of `PLAYER_POSTURES`.
    * @param {PlayerMovement} [options.movement] Movement component override.
+   * @param {string} [options.body] Id of a `CHARACTER_BODIES` entry.
+   * @param {string} [options.hairDye] Id of a `HAIR_DYES` entry.
    */
   constructor({
     id = 1,
@@ -58,7 +65,15 @@ export class Player extends Actor {
     view = PLAYER_VIEWS.THIRD_PERSON,
     posture = PLAYER_POSTURES.STANDING,
     movement,
+    body = DEFAULT_CHARACTER_BODY,
+    hairDye = DEFAULT_HAIR_DYE,
   } = {}) {
+    if (!Object.hasOwn(CHARACTER_BODIES, body)) {
+      throw new RangeError(`Unknown character body: "${body}"`)
+    }
+    if (!Object.hasOwn(HAIR_DYES, hairDye)) {
+      throw new RangeError(`Unknown hair dye: "${hairDye}"`)
+    }
     super({
       id,
       type: 'player',
@@ -71,6 +86,9 @@ export class Player extends Actor {
       events,
     })
 
+    /** Appearance only: every body has the same collider and stats. */
+    this.body = body
+    this.hairDye = hairDye
     this.radius = PLAYER_DIMENSIONS.radius
     this.height = PLAYER_DIMENSIONS.height
     this.vy = 0
