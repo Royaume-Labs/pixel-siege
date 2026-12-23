@@ -51,7 +51,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 85   | 125   | 68.0%    |
+| 15. MILITARY PROPS                              | 89   | 125   | 71.2%    |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
@@ -1605,10 +1605,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Pallet of ammo boxes — `15-military-props/pallet-of-ammo-boxes.glb` — stacked boxes (sealed)
 - [x] Fuel drum stack — `15-military-props/fuel-drum-stack.glb` — stacked drums
 - [x] Cargo net bundle — `15-military-props/cargo-net-bundle.glb` — net on pallet
-- [ ] Parachute crate — `15-military-props/parachute-crate.glb` — airdrop pallet
-- [ ] Container command — `15-military-props/container-command.glb` — military container office
-- [ ] Container barracks — `15-military-props/container-barracks.glb` — modular living container
-- [ ] Container bunk module — `15-military-props/container-bunk-module.glb` — sleeping container
+- [x] Parachute crate — `15-military-props/parachute-crate.glb` — airdrop pallet
+- [x] Container command — `15-military-props/container-command.glb` — military container office
+- [x] Container barracks — `15-military-props/container-barracks.glb` — modular living container
+- [x] Container bunk module — `15-military-props/container-bunk-module.glb` — sleeping container
 - [ ] Container armoury — `15-military-props/container-armoury.glb` — weapon-free storage container
 - [ ] Chain link kennel — `15-military-props/chain-link-kennel.glb` — guard dog enclosure
 - [ ] Helicopter landing marker — `15-military-props/helicopter-landing-marker.glb` — H pad marker

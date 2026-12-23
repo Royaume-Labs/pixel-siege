@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1286,
+  "completed": 1290,
   "categories": [
     {
       "code": "01",
@@ -106,7 +106,7 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 85,
+      "done": 89,
       "total": 125
     },
     {
@@ -15648,7 +15648,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/parachute-crate.glb",
       "source": "15-military-props/sources/parachute-crate.bbmodel",
       "preview": "previews/15-military-props/parachute-crate.png",
@@ -15660,7 +15660,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/container-command.glb",
       "source": "15-military-props/sources/container-command.bbmodel",
       "preview": "previews/15-military-props/container-command.png",
@@ -15672,7 +15672,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/container-barracks.glb",
       "source": "15-military-props/sources/container-barracks.bbmodel",
       "preview": "previews/15-military-props/container-barracks.png",
@@ -15684,7 +15684,7 @@
       "category": "MILITARY PROPS",
       "categoryCode": "15",
       "subcategory": "Fortifications, shelters and supplies (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "15-military-props/container-bunk-module.glb",
       "source": "15-military-props/sources/container-bunk-module.bbmodel",
       "preview": "previews/15-military-props/container-bunk-module.png",
