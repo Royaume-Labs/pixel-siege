@@ -476,6 +476,19 @@ export function buildWeapon(bbmodel, rules, atlas, { scale, slug }) {
     round((chargingHandleBox.min[1] + chargingHandleBox.max[1]) / 2, 4),
     round(chargingHandleBox.min[2], 4),
   ]
+  // Height of the sight line: top of the scope or rear sight, else of the
+  // whole weapon.
+  const sightCubes = bbmodel.elements.filter((cube) =>
+    /^(scope|sight_rear)/.test(cube.name),
+  )
+  const sightHeight = round(
+    Math.max(
+      ...(sightCubes.length > 0 ? sightCubes : bbmodel.elements).map(
+        (cube) => Math.max(cube.from[1], cube.to[1]) * scale,
+      ),
+    ),
+    4,
+  )
   const magazineNode = `${slug}_magazine`
   const chargingHandleNode = `${slug}_charging_handle`
 
@@ -489,6 +502,7 @@ export function buildWeapon(bbmodel, rules, atlas, { scale, slug }) {
       handguard,
       magazine,
       chargingHandle,
+      sightHeight,
       magazineNode,
       chargingHandleNode,
     },

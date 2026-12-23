@@ -282,13 +282,14 @@ describe('weapon rigged bbmodel companion', () => {
       const group = model.groups.find((candidate) => candidate.name === name)
       expect(group.rotation.some((value) => Math.abs(value) > 1)).toBe(true)
     }
-    for (const name of ['tp_idle', 'fp_idle']) {
-      const clip = model.animations.find((animation) => animation.name === name)
-      for (const animator of Object.values(clip.animators)) {
-        for (const keyframe of animator.keyframes) {
-          if (keyframe.time !== 0) continue
-          expect(keyframe.data_points[0]).toEqual({ x: '0', y: '0', z: '0' })
-        }
+    // `fp_idle` has its own viewmodel framing, so only `tp_idle` starts at rest.
+    const idle = model.animations.find(
+      (animation) => animation.name === 'tp_idle',
+    )
+    for (const animator of Object.values(idle.animators)) {
+      for (const keyframe of animator.keyframes) {
+        if (keyframe.time !== 0) continue
+        expect(keyframe.data_points[0]).toEqual({ x: '0', y: '0', z: '0' })
       }
     }
     // The weapon itself stays under `hand_right` with its attachment rotation.

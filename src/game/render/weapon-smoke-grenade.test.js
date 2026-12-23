@@ -74,10 +74,10 @@ describe('smoke grenade weapon asset', () => {
     for (const name of ['hand_right', 'hand_left', `${SLUG}-weapon`]) {
       expect(groupNames.has(name)).toBe(true)
     }
-    expect(model.animations.map((animation) => animation.name)).toHaveLength(24)
+    expect(model.animations.map((animation) => animation.name)).toHaveLength(36)
   })
 
-  it('embeds the weapon tree, 24 character-rig clips and part tracks', () => {
+  it('embeds the weapon tree, 36 character-rig clips and part tracks', () => {
     const json = readGlbJson(GLB_PATH)
     expect(json.asset.extras.weapon).toBe(SLUG)
     expect(json.asset.extras.rigVersion).toBe(1)
@@ -103,7 +103,7 @@ describe('smoke grenade weapon asset', () => {
       'polymer',
       'rubber',
     ])
-    expect(json.animations.map((a) => a.name)).toHaveLength(24)
+    expect(json.animations.map((a) => a.name)).toHaveLength(36)
     const reload = json.animations.find((a) => a.name === 'tp_reload')
     const targets = reload.channels.map(
       (channel) => json.nodes[channel.target.node].name,

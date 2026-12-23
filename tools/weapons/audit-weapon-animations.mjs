@@ -30,7 +30,25 @@ const CLIPS = [
   'fall',
 ]
 
-const LOOP_CLIPS = new Set(['idle', 'run', 'sprint', 'crouch', 'ads'])
+/** Charged throw clips, only carried by thrown weapons. */
+const THROW_CLIPS = [
+  'throw_ready',
+  'throw_hold',
+  'throw_release',
+  'lob_ready',
+  'lob_hold',
+  'lob_release',
+]
+
+const LOOP_CLIPS = new Set([
+  'idle',
+  'run',
+  'sprint',
+  'crouch',
+  'ads',
+  'throw_hold',
+  'lob_hold',
+])
 const STATIC_CLIPS = new Set([
   'idle',
   'run',
@@ -151,7 +169,10 @@ export function auditWeaponAnimations(buffer, slug) {
     if (!animations.has(name)) errors.push(`clip missing: ${name}`)
   }
   for (const name of animations.keys()) {
-    if (!expected.includes(name)) errors.push(`unexpected clip: ${name}`)
+    const state = name.replace(/^(fp|tp)_/, '')
+    if (!expected.includes(name) && !THROW_CLIPS.includes(state)) {
+      errors.push(`unexpected clip: ${name}`)
+    }
   }
 
   for (const [name, tracks] of animations) {

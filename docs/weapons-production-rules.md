@@ -121,3 +121,12 @@ per weapon (`PROFILES`): melee and thrown weapons are held one-handed with a
 swing or throw on `fire`, grenades pull the pin with the left hand, the baseball
 bat keeps both hands stacked on the handle, and the semi-automatic shotgun
 loads shell by shell. Every other weapon uses the default long-gun states.
+
+Thrown weapons also carry `throw_ready`, `throw_hold`, `throw_release`,
+`lob_ready`, `lob_hold` and `lob_release` (36 clips instead of 24). The item
+leaves the hand 0.14 s into a `*_release` clip; `*_hold` loops while the button
+is down.
+
+In first person the guns share one viewmodel framing (`FP_GRIP`, `FP_ROT`), and
+`fp_ads` puts the sight line on the camera axis with the shoulders moved in
+(`ADS_SHOULDERS`). `tp_idle` stays the rest pose of the Blockbench companion.

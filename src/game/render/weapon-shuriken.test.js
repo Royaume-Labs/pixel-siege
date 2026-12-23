@@ -105,10 +105,10 @@ describe('shuriken weapon asset', () => {
     for (const name of ['hand_right', 'hand_left', `${SLUG}-weapon`]) {
       expect(groupNames.has(name)).toBe(true)
     }
-    expect(model.animations.map((animation) => animation.name)).toHaveLength(24)
+    expect(model.animations.map((animation) => animation.name)).toHaveLength(36)
   })
 
-  it('embeds the weapon tree, 24 character-rig clips and part tracks', () => {
+  it('embeds the weapon tree, 36 character-rig clips and part tracks', () => {
     const json = readGlbJson(GLB_PATH)
     expect(json.asset.extras.weapon).toBe(SLUG)
     expect(json.asset.extras.rigVersion).toBe(1)
@@ -137,7 +137,7 @@ describe('shuriken weapon asset', () => {
     ])
     expect(json.meshes).toHaveLength(7)
     expect(json.images).toHaveLength(3)
-    expect(json.animations.map((a) => a.name)).toHaveLength(24)
+    expect(json.animations.map((a) => a.name)).toHaveLength(36)
     const clips = json.animations.map((a) => a.name)
     for (const state of [
       'idle',

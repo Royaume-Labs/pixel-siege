@@ -166,6 +166,29 @@ const LOW_READY_HOLDS = {
 }
 
 /**
+ * First-person viewmodel framing, in character space (the camera sits at
+ * height 1.64 looking -Z). The receiver of a long gun lands low and right of
+ * the crosshair; the arms start from moved shoulders so that neither shoulder
+ * nor elbow crosses the screen at the in-game 78 degree field of view.
+ */
+const FP_ROT = [4, 9, -4]
+const FP_SHOULDERS = {
+  right: [0.4, 1.16, -0.08],
+  left: [0.0, 1.2, -0.34],
+}
+/** Aiming centres the weapon, so the shoulders come in for the arms to reach. */
+const ADS_SHOULDERS = {
+  right: [0.22, 1.3, -0.14],
+  left: [-0.08, 1.24, -0.38],
+}
+/** Camera height, and how far under it the top of the sight sits. */
+const EYE_HEIGHT = 1.64
+const SIGHT_CLEARANCE = 0.008
+
+/** Where the right palm sits: the assault rifle grip, receiver as reference. */
+const FP_GRIP = [0.21, 1.47, -0.32]
+
+/**
  * Curl applied to the right index finger when the trigger is pulled: the
  * trigger-grip pose slerps towards the fist pose by this fraction, so the
  * fingertip presses the trigger blade without closing the whole hand.
@@ -175,6 +198,9 @@ const TRIGGER_PULL_CURL = 0.25
 // ---------------------------------------------------------------------------
 // Melee and thrown weapons
 // ---------------------------------------------------------------------------
+
+/** Seconds into a `*_release` clip at which the item leaves the hand. */
+const RELEASE_TIME = 0.14
 
 /** Weapons handled unlike a box-fed long gun. */
 const PROFILES = {
@@ -223,6 +249,86 @@ const THROW = [
   { t: 0.26, pos: [-0.04, 0.08, -0.14], rot: [-45, 12, 0] },
   { t: 0.5, ...STILL },
 ]
+
+/** Arm cocked for an overhand throw, and held low for a short lob. */
+const COCKED = { pos: [0.08, 0.16, 0.08], rot: [60, -15, -10] }
+const LOW_COCKED = { pos: [0.02, -0.1, 0.04], rot: [-25, 0, 0] }
+
+/**
+ * Charged throw, split so that gameplay can hold it as long as the button is
+ * down: `*_ready` (pin and wind up, once), `*_hold` (loop), `*_release` (once,
+ * the item leaves the hand at `RELEASE_TIME`). `throw_*` is the long throw,
+ * `lob_*` the short one.
+ */
+function chargedThrowStates(anchors, hasPin) {
+  const hold = { fp: ONE_HAND_HOLD, tp: ONE_HAND_HOLD }
+  const free = { free: FREE_LEFT_WRIST, fingers: 'handguard' }
+  const pin = { at: () => anchors.chargingHandle, fingers: 'fist' }
+  const ready = [
+    { t: 0, ...free },
+    ...(hasPin
+      ? [
+          { t: 0.14, ...pin },
+          { t: 0.24, ...pin },
+        ]
+      : []),
+    { t: 0.4, ...free },
+  ]
+  const state = (duration, keys, left, loop = false) => ({
+    duration,
+    loop,
+    attack: true,
+    absolute: hold,
+    warp: keyedWarp(keys),
+    left,
+  })
+  const still = [{ t: 0, ...free }]
+  const stages = (cocked, release) => [
+    state(
+      0.6,
+      [
+        { t: 0, ...STILL },
+        { t: 0.3, ...STILL },
+        { t: 0.6, ...cocked },
+      ],
+      ready,
+    ),
+    state(
+      1,
+      [
+        { t: 0, ...cocked },
+        { t: 1, ...cocked },
+      ],
+      still,
+      true,
+    ),
+    state(
+      0.45,
+      [
+        { t: 0, ...cocked },
+        { t: RELEASE_TIME, ...release },
+        { t: 0.45, ...STILL },
+      ],
+      still,
+    ),
+  ]
+  const [throwReady, throwHold, throwRelease] = stages(COCKED, {
+    pos: [-0.06, 0.08, -0.16],
+    rot: [-45, 12, 0],
+  })
+  const [lobReady, lobHold, lobRelease] = stages(LOW_COCKED, {
+    pos: [-0.04, 0.02, -0.14],
+    rot: [25, 5, 0],
+  })
+  return {
+    throw_ready: throwReady,
+    throw_hold: throwHold,
+    throw_release: throwRelease,
+    lob_ready: lobReady,
+    lob_hold: lobHold,
+    lob_release: lobRelease,
+  }
+}
 
 /** Time-dependent additive motion going through `keys`, eased between them. */
 function keyedWarp(keys) {
@@ -287,6 +393,10 @@ function applyProfile(states, profile, anchors, partDelta) {
       ? attack
       : attack.map((key) => ({ ...key, pos: v3.scale(key.pos, 0.3) })),
   )
+  states.fire.attack = true
+  if (thrown) {
+    Object.assign(states, chargedThrowStates(anchors, profile === 'grenade'))
+  }
   if (profile === 'grenade') {
     // The left hand pulls the pin before the arm winds up.
     const free = { free: FREE_LEFT_WRIST, fingers: 'handguard' }
@@ -800,15 +910,29 @@ export function buildWeaponRigClips({
   const warnings = new Set()
   const clips = []
 
-  const arm = (side) => ({
-    root: rig.restWorld[`arm_upper_${side}`],
-    elbow: rig.restWorld[`arm_lower_${side}`],
-    wrist: rig.restWorld[`hand_${side}`],
-  })
-  const arms = { right: arm('right'), left: arm('left') }
+  const arm = (side, root = rig.restWorld[`arm_upper_${side}`]) => {
+    const moved = v3.sub(root, rig.restWorld[`arm_upper_${side}`])
+    return {
+      root,
+      elbow: v3.add(rig.restWorld[`arm_lower_${side}`], moved),
+      wrist: v3.add(rig.restWorld[`hand_${side}`], moved),
+    }
+  }
+  const armsBy = {
+    tp: { right: arm('right'), left: arm('left') },
+    fp: {
+      right: arm('right', FP_SHOULDERS.right),
+      left: arm('left', FP_SHOULDERS.left),
+    },
+    ads: {
+      right: arm('right', ADS_SHOULDERS.right),
+      left: arm('left', ADS_SHOULDERS.left),
+    },
+  }
+  // Elbows drop below the viewmodel in first person, so they stay off screen.
   const poles = {
-    right: [0.46, 1.02, 0.24],
-    left: [-0.42, 1.08, 0.1],
+    tp: { right: [0.46, 1.02, 0.24], left: [-0.42, 1.08, 0.1] },
+    fp: { right: [0.6, 0.6, -0.2], left: [-0.25, 0.5, -0.45] },
   }
 
   const rightFingers = fingerPose('trigger', 'right', rig.poseClips)
@@ -829,7 +953,7 @@ export function buildWeaponRigClips({
     )
   }
 
-  for (const stateName of WEAPON_RIG_STATES) {
+  for (const stateName of Object.keys(states)) {
     const state = states[stateName]
     const partClip = partClips[stateName] ?? null
     const tracks = partClip?.tracks ?? {}
@@ -838,7 +962,24 @@ export function buildWeaponRigClips({
       sampleTrack(tracks[nodeName]?.position, time, [0, 0, 0])
 
     for (const perspective of ['fp', 'tp']) {
-      const hold = state.absolute?.[perspective] ?? HOLDS[perspective]
+      const aiming = perspective === 'fp' && stateName === 'ads'
+      const shoulders = aiming ? ADS_SHOULDERS : FP_SHOULDERS
+      const arms = armsBy[aiming ? 'ads' : perspective]
+      let hold = state.absolute?.[perspective] ?? HOLDS[perspective]
+      // Aiming in first person puts the sight line on the camera axis.
+      if (perspective === 'fp' && stateName === 'ads' && !profile) {
+        const y = EYE_HEIGHT - anchors.sightHeight - SIGHT_CLEARANCE
+        hold = { pos: [0, y, hold.pos[2] + 0.08], rot: [0, 0, 0] }
+      }
+      // In first person every state but aiming shares the viewmodel framing:
+      // the right palm stays at one spot on screen, whatever the weapon.
+      if (perspective === 'fp' && stateName !== 'ads') {
+        // Swung and thrown weapons keep their own angle, long guns share one.
+        const isLongGun = !profile || profile === 'shell-by-shell'
+        const rot = isLongGun ? FP_ROT : hold.rot
+        const gripOffset = q.rotate(q.fromEulerDeg(rot), anchors.grip)
+        hold = { pos: v3.sub(FP_GRIP, gripOffset), rot }
+      }
       const delta = state.delta ?? { pos: [0, 0, 0], rot: [0, 0, 0] }
       const basePos = v3.add(hold.pos, delta.pos)
       const baseRot = v3.add(hold.rot, delta.rot)
@@ -848,6 +989,11 @@ export function buildWeaponRigClips({
         const u = duration > 0 ? time / duration : 0
         let warp = { pos: [0, 0, 0], rot: [0, 0, 0] }
         if (state.warp) warp = state.warp(time, u)
+
+        // The viewmodel arm is already extended: an attack travels less far.
+        if (profile && perspective === 'fp' && state.attack) {
+          warp = { ...warp, pos: v3.scale(warp.pos, 0.3) }
+        }
         let sway = { pos: [0, 0, 0], rot: [0, 0, 0] }
         if (state.sway) {
           const phase = Math.sin(2 * Math.PI * state.sway.cycles * u)
@@ -862,10 +1008,17 @@ export function buildWeaponRigClips({
         const rootPos = sampleTrack(rootTrack?.position, time, [0, 0, 0])
         const rootRot = sampleTrack(rootTrack?.rotation, time, [0, 0, 0])
         const quat = q.mul(worldQuat, q.fromEulerDeg(rootRot))
-        const pos = v3.add(
+        let pos = v3.add(
           v3.add(v3.add(basePos, warp.pos), sway.pos),
           q.rotate(worldQuat, rootPos),
         )
+        // A viewmodel attack swings around the palm, not the weapon origin, so
+        // that a long weapon does not drag the wrist out of reach.
+        if (profile && perspective === 'fp' && state.attack) {
+          const palm = (rotation) => q.rotate(rotation, anchors.grip)
+          const rest = q.fromEulerDeg(baseRot)
+          pos = v3.add(pos, v3.sub(palm(rest), palm(quat)))
+        }
         return { pos, quat }
       }
 
@@ -958,7 +1111,7 @@ export function buildWeaponRigClips({
           ...arms.right,
           target: rightTarget,
           handQuat: rightQuat,
-          pole: poles.right,
+          pole: poles[perspective].right,
           warnings,
           label: `${perspective}_${stateName} right`,
         })
@@ -968,7 +1121,7 @@ export function buildWeaponRigClips({
           ...arms.left,
           target: left.target,
           handQuat: left.quat,
-          pole: poles.left,
+          pole: poles[perspective].left,
           warnings,
           label: `${perspective}_${stateName} left`,
         })
@@ -990,6 +1143,22 @@ export function buildWeaponRigClips({
       }
 
       const timeArray = new Float32Array(times)
+      if (perspective === 'fp') {
+        for (const side of ['right', 'left']) {
+          // Shoulder bones carry no rest rotation: the local translation is
+          // the offset from the shoulder.
+          const local = v3.sub(
+            shoulders[side],
+            rig.restWorld[`shoulder_${side}`],
+          )
+          channels.push({
+            node: `arm_upper_${side}`,
+            path: 'translation',
+            times: new Float32Array([0, duration]),
+            values: new Float32Array([...local, ...local]),
+          })
+        }
+      }
       for (const [bone, values] of Object.entries(boneTracks)) {
         const flattened = new Float32Array(values.length * 4)
         values.forEach((quat, index) => flattened.set(quat, index * 4))
