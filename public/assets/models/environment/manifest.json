@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1438,
+  "completed": 1442,
   "categories": [
     {
       "code": "01",
@@ -134,7 +134,7 @@
       "code": "21",
       "name": "MILITARY BASE & COMPOUND",
       "directory": "21-military-base-compound",
-      "done": 8,
+      "done": 12,
       "total": 84
     },
     {
@@ -17472,7 +17472,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-barracks-double.glb",
       "source": "21-military-base-compound/sources/base-barracks-double.bbmodel",
       "preview": "previews/21-military-base-compound/base-barracks-double.png",
@@ -17484,7 +17484,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-mess-hall.glb",
       "source": "21-military-base-compound/sources/base-mess-hall.bbmodel",
       "preview": "previews/21-military-base-compound/base-mess-hall.png",
@@ -17496,7 +17496,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-kitchen-building.glb",
       "source": "21-military-base-compound/sources/base-kitchen-building.bbmodel",
       "preview": "previews/21-military-base-compound/base-kitchen-building.png",
@@ -17508,7 +17508,7 @@
       "category": "MILITARY BASE & COMPOUND",
       "categoryCode": "21",
       "subcategory": "Base buildings and grounds",
-      "status": "todo",
+      "status": "done",
       "model": "21-military-base-compound/base-laundry-building.glb",
       "source": "21-military-base-compound/sources/base-laundry-building.bbmodel",
       "preview": "previews/21-military-base-compound/base-laundry-building.png",
