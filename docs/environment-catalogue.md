@@ -55,7 +55,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
-| 21. MILITARY BASE & COMPOUND                    | 48   | 84    | 57.1%    |
+| 21. MILITARY BASE & COMPOUND                    | 52   | 84    | 61.9%    |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
@@ -1841,10 +1841,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Underground bunker junction — `21-military-base-compound/underground-bunker-junction.glb` — corridor crossing
 - [x] Underground bunker stair — `21-military-base-compound/underground-bunker-stair.glb` — spiral stair
 - [x] Underground bunker elevator — `21-military-base-compound/underground-bunker-elevator.glb` — freight lift
-- [ ] Underground bunker airlock — `21-military-base-compound/underground-bunker-airlock.glb` — sealed door chamber
-- [ ] Underground bunker decon shower — `21-military-base-compound/underground-bunker-decon-shower.glb` — decontamination room
-- [ ] Underground bunker armoury cage — `21-military-base-compound/underground-bunker-armoury-cage.glb` — empty storage cage
-- [ ] Underground bunker control room — `21-military-base-compound/underground-bunker-control-room.glb` — monitor wall
+- [x] Underground bunker airlock — `21-military-base-compound/underground-bunker-airlock.glb` — sealed door chamber
+- [x] Underground bunker decon shower — `21-military-base-compound/underground-bunker-decon-shower.glb` — decontamination room
+- [x] Underground bunker armoury cage — `21-military-base-compound/underground-bunker-armoury-cage.glb` — empty storage cage
+- [x] Underground bunker control room — `21-military-base-compound/underground-bunker-control-room.glb` — monitor wall
 - [ ] Underground bunker command table — `21-military-base-compound/underground-bunker-command-table.glb` — table with plan
 - [ ] Underground bunker mess — `21-military-base-compound/underground-bunker-mess.glb` — tables and hot plates
 - [ ] Underground bunker bunk room — `21-military-base-compound/underground-bunker-bunk-room.glb` — dorm
