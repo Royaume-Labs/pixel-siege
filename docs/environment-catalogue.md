@@ -66,7 +66,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
-| 32. ENERGY, UTILITIES & TELECOM                 | 2    | 87    | 2.3%     |
+| 32. ENERGY, UTILITIES & TELECOM                 | 6    | 87    | 6.9%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
@@ -3379,10 +3379,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Coal power plant — `32-energy-utilities-telecom/coal-power-plant.glb` — coal-fired power plant block for energy districts
 - [x] Gas power plant — `32-energy-utilities-telecom/gas-power-plant.glb` — gas-fired power plant block for utility districts
-- [ ] Hydro power plant — `32-energy-utilities-telecom/hydro-power-plant.glb` — hydroelectric powerhouse hall for dam sites
-- [ ] Nuclear reactor building — `32-energy-utilities-telecom/nuclear-reactor-building.glb` — reactor containment dome for nuclear plants
-- [ ] Nuclear cooling tower — `32-energy-utilities-telecom/nuclear-cooling-tower.glb` — hyperboloid cooling tower landmark for power plants
-- [ ] Power plant control room — `32-energy-utilities-telecom/power-plant-control-room.glb` — control console interior for plant operation scenes
+- [x] Hydro power plant — `32-energy-utilities-telecom/hydro-power-plant.glb` — hydroelectric powerhouse hall for dam sites
+- [x] Nuclear reactor building — `32-energy-utilities-telecom/nuclear-reactor-building.glb` — reactor containment dome for nuclear plants
+- [x] Nuclear cooling tower — `32-energy-utilities-telecom/nuclear-cooling-tower.glb` — hyperboloid cooling tower landmark for power plants
+- [x] Power plant control room — `32-energy-utilities-telecom/power-plant-control-room.glb` — control console interior for plant operation scenes
 - [ ] Turbine hall shell — `32-energy-utilities-telecom/turbine-hall-shell.glb` — open turbine hall structure for large industrial roofs
 - [ ] Steam turbine — `32-energy-utilities-telecom/steam-turbine.glb` — large turbine unit inside a power plant hall
 - [ ] Power generator — `32-energy-utilities-telecom/power-generator.glb` — plant generator unit for turbine hall interiors

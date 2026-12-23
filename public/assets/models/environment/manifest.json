@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2462,
+  "completed": 2466,
   "categories": [
     {
       "code": "01",
@@ -211,7 +211,7 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 2,
+      "done": 6,
       "total": 87
     },
     {
@@ -29808,7 +29808,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Power plants",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/hydro-power-plant.glb",
       "source": "32-energy-utilities-telecom/sources/hydro-power-plant.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/hydro-power-plant.png",
@@ -29820,7 +29820,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Power plants",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/nuclear-reactor-building.glb",
       "source": "32-energy-utilities-telecom/sources/nuclear-reactor-building.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/nuclear-reactor-building.png",
@@ -29832,7 +29832,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Power plants",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/nuclear-cooling-tower.glb",
       "source": "32-energy-utilities-telecom/sources/nuclear-cooling-tower.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/nuclear-cooling-tower.png",
@@ -29844,7 +29844,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Power plants",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/power-plant-control-room.glb",
       "source": "32-energy-utilities-telecom/sources/power-plant-control-room.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/power-plant-control-room.png",
