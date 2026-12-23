@@ -113,7 +113,9 @@ export class PlayerWeaponView {
     this.#assertNotDisposed()
     if (modelId === this.modelId) return
     this.modelId = modelId
-    if (!this.loaded) return
+    // ponytail: only the starting weapons are preloaded; pickups will need
+    // to load their model here.
+    if (!this.loaded || !this.rigs.has(modelId)) return
     this.#show(modelId)
     this.playAction('equip')
   }

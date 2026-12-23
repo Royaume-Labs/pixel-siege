@@ -25,6 +25,7 @@ function createStubInput() {
     isDown: (action) =>
       (action === 'move-forward' && state.forward) ||
       (action === INPUT_ACTIONS.AIM && state.aim),
+    consumeWheelSteps: () => 0,
     consumeWeaponSlot: () => {
       const { slot } = state
       state.slot = null
@@ -57,6 +58,7 @@ function createRenderingGame() {
     cameraManager,
     assetManager: pipeline.assetManager,
     modelFactory: pipeline.modelFactory,
+    loadout: ['rifle', 'shotgun', 'axe'],
     input,
   })
   return { game, renderer, sceneManager, cameraManager, input }
@@ -184,7 +186,7 @@ describe('Game player runtime', { timeout: 60_000 }, () => {
 
     input.state.slot = 2
     game.update(0.016)
-    expect(game.loadout.current.id).toBe('shotgun')
+    expect(game.player.weaponry.current.id).toBe('shotgun')
     expect(game.weaponView.modelId).toBe('WEAPON_SHOTGUN')
     expect(game.weaponView.firstPerson.isPlayingClip('fp_equip')).toBe(true)
     // The first-person arms follow the camera, pitch included.

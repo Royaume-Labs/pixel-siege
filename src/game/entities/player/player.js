@@ -1,6 +1,7 @@
 import { PLAYER_POSTURES } from '../../core/constants.js'
 import { Actor } from '../actor.js'
 import { PlayerMovement } from '../../components/player/player-movement.js'
+import { Weaponry } from '../../components/player/weaponry.js'
 import {
   PLAYER_ANIMATION_STATES,
   PLAYER_DIMENSIONS,
@@ -87,6 +88,10 @@ export class Player extends Actor {
     this.landingTimer = 0
 
     this.movement = movement ?? new PlayerMovement()
+    /** Weapon inventory and firing state (legacy `P.weapons`, `P.curW`…). */
+    this.weaponry = new Weaponry()
+    /** Active mod identifiers (legacy `G.mods`), owned by the run. */
+    this.mods = []
     this.disposed = false
   }
 
@@ -212,7 +217,11 @@ export class Player extends Actor {
     this.shieldT = 0
     this.shieldCd = 0
     this.landingTimer = 0
+    this.mods = []
+    this.statusEffects.clear()
+    this.knock = null
     this.movement.reset()
+    this.weaponry.reset()
   }
 
   /**
@@ -303,6 +312,8 @@ export class Player extends Actor {
     if (this.disposed) return
     this.alive = false
     this.movement.reset()
+    this.weaponry.reset()
+    this.statusEffects.clear()
     this.disposed = true
   }
 }

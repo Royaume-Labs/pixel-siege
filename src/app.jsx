@@ -46,6 +46,8 @@ export function App() {
       width,
       height,
       seed,
+      // Playtest loadout until pickups exist: two guns and the melee weapon.
+      loadout: ['rifle', 'shotgun', 'axe'],
       overview: params.has('overview'),
       // `?hour=22&weather=storm` freeze the sky.
       sky: {
