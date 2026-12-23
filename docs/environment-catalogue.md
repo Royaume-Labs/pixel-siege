@@ -50,7 +50,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 11. INFRASTRUCTURE                              | 154  | 154   | 100.0%   |
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
-| 14. INDUSTRIAL EQUIPMENT                        | 108  | 135   | 80.0%    |
+| 14. INDUSTRIAL EQUIPMENT                        | 112  | 135   | 83.0%    |
 | 15. MILITARY PROPS                              | 0    | 125   | 0.0%     |
 | 16. DESTRUCTION & DEBRIS                        | 0    | 40    | 0.0%     |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 0    | 39    | 0.0%     |
@@ -1479,10 +1479,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Safety cabinet — `14-industrial-equipment/safety-cabinet.glb` — flammable storage cabinet
 - [x] Chemical spill kit — `14-industrial-equipment/chemical-spill-kit.glb` — spill containment kit
 - [x] Hazard sign set — `14-industrial-equipment/hazard-sign-set.glb` — industrial warning signs
-- [ ] Lockout box — `14-industrial-equipment/lockout-box.glb` — lock-out tag-out station
-- [ ] Tool wall — `14-industrial-equipment/tool-wall.glb` — peg board of tools
-- [ ] Tool chest — `14-industrial-equipment/tool-chest.glb` — rolling tool box
-- [ ] Parts bin rack — `14-industrial-equipment/parts-bin-rack.glb` — small parts shelving
+- [x] Lockout box — `14-industrial-equipment/lockout-box.glb` — lock-out tag-out station
+- [x] Tool wall — `14-industrial-equipment/tool-wall.glb` — peg board of tools
+- [x] Tool chest — `14-industrial-equipment/tool-chest.glb` — rolling tool box
+- [x] Parts bin rack — `14-industrial-equipment/parts-bin-rack.glb` — small parts shelving
 - [ ] Welding bench — `14-industrial-equipment/welding-bench.glb` — steel welding table
 - [ ] Welding gas cart — `14-industrial-equipment/welding-gas-cart.glb` — gas cylinder trolley
 - [ ] Air hose reel — `14-industrial-equipment/air-hose-reel.glb` — wall hose reel

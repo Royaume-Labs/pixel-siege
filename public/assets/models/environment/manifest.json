@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1174,
+  "completed": 1178,
   "categories": [
     {
       "code": "01",
@@ -99,7 +99,7 @@
       "code": "14",
       "name": "INDUSTRIAL EQUIPMENT",
       "directory": "14-industrial-equipment",
-      "done": 108,
+      "done": 112,
       "total": 135
     },
     {
@@ -14304,7 +14304,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/lockout-box.glb",
       "source": "14-industrial-equipment/sources/lockout-box.bbmodel",
       "preview": "previews/14-industrial-equipment/lockout-box.png",
@@ -14316,7 +14316,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/tool-wall.glb",
       "source": "14-industrial-equipment/sources/tool-wall.bbmodel",
       "preview": "previews/14-industrial-equipment/tool-wall.png",
@@ -14328,7 +14328,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/tool-chest.glb",
       "source": "14-industrial-equipment/sources/tool-chest.bbmodel",
       "preview": "previews/14-industrial-equipment/tool-chest.png",
@@ -14340,7 +14340,7 @@
       "category": "INDUSTRIAL EQUIPMENT",
       "categoryCode": "14",
       "subcategory": "Industrial machinery and plant (extension)",
-      "status": "todo",
+      "status": "done",
       "model": "14-industrial-equipment/parts-bin-rack.glb",
       "source": "14-industrial-equipment/sources/parts-bin-rack.bbmodel",
       "preview": "previews/14-industrial-equipment/parts-bin-rack.png",
