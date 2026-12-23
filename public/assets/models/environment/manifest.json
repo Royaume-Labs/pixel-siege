@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1830,
+  "completed": 1834,
   "categories": [
     {
       "code": "01",
@@ -162,7 +162,7 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 70,
+      "done": 74,
       "total": 104
     },
     {
@@ -22176,7 +22176,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Thrift store",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/thrift-store-rack.glb",
       "source": "25-retail-commercial/sources/thrift-store-rack.bbmodel",
       "preview": "previews/25-retail-commercial/thrift-store-rack.png",
@@ -22188,7 +22188,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Convenience store and kiosks",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/convenience-store-counter.glb",
       "source": "25-retail-commercial/sources/convenience-store-counter.bbmodel",
       "preview": "previews/25-retail-commercial/convenience-store-counter.png",
@@ -22200,7 +22200,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Convenience store and kiosks",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/convenience-store-fridge.glb",
       "source": "25-retail-commercial/sources/convenience-store-fridge.bbmodel",
       "preview": "previews/25-retail-commercial/convenience-store-fridge.png",
@@ -22212,7 +22212,7 @@
       "category": "RETAIL & COMMERCIAL",
       "categoryCode": "25",
       "subcategory": "Convenience store and kiosks",
-      "status": "todo",
+      "status": "done",
       "model": "25-retail-commercial/convenience-store-rack.glb",
       "source": "25-retail-commercial/sources/convenience-store-rack.bbmodel",
       "preview": "previews/25-retail-commercial/convenience-store-rack.png",

@@ -59,7 +59,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
-| 25. RETAIL & COMMERCIAL                         | 70   | 104   | 67.3%    |
+| 25. RETAIL & COMMERCIAL                         | 74   | 104   | 71.2%    |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
@@ -2336,13 +2336,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Thrift store
 
-- [ ] Thrift store rack — `25-retail-commercial/thrift-store-rack.glb` — clothes rack
+- [x] Thrift store rack — `25-retail-commercial/thrift-store-rack.glb` — clothes rack
 
 ### Convenience store and kiosks
 
-- [ ] Convenience store counter — `25-retail-commercial/convenience-store-counter.glb` — corner shop till
-- [ ] Convenience store fridge — `25-retail-commercial/convenience-store-fridge.glb` — drinks fridge
-- [ ] Convenience store rack — `25-retail-commercial/convenience-store-rack.glb` — snack rack
+- [x] Convenience store counter — `25-retail-commercial/convenience-store-counter.glb` — corner shop till
+- [x] Convenience store fridge — `25-retail-commercial/convenience-store-fridge.glb` — drinks fridge
+- [x] Convenience store rack — `25-retail-commercial/convenience-store-rack.glb` — snack rack
 - [ ] Convenience store hot dog roller — `25-retail-commercial/convenience-store-hot-dog-roller.glb` — heater
 - [ ] Convenience store magazine rack — `25-retail-commercial/convenience-store-magazine-rack.glb` — press rack
 - [ ] Lottery stand — `25-retail-commercial/lottery-stand.glb` — ticket kiosk
