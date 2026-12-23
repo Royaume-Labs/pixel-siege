@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 62   | 123   | 50.4%    |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 66   | 123   | 53.7%    |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2463,10 +2463,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Hotel room shell — `26-restaurant-hotel-entertainment/hotel-room-shell.glb` — double room
 - [x] Hotel suite shell — `26-restaurant-hotel-entertainment/hotel-suite-shell.glb` — luxury suite
 - [x] Hotel bed — `26-restaurant-hotel-entertainment/hotel-bed.glb` — large bed
-- [ ] Hotel minibar — `26-restaurant-hotel-entertainment/hotel-minibar.glb` — room fridge
-- [ ] Hotel safe — `26-restaurant-hotel-entertainment/hotel-safe.glb` — in-room safe
-- [ ] Hotel desk — `26-restaurant-hotel-entertainment/hotel-desk.glb` — writing desk
-- [ ] Hotel corridor segment — `26-restaurant-hotel-entertainment/hotel-corridor-segment.glb` — room corridor
+- [x] Hotel minibar — `26-restaurant-hotel-entertainment/hotel-minibar.glb` — room fridge
+- [x] Hotel safe — `26-restaurant-hotel-entertainment/hotel-safe.glb` — in-room safe
+- [x] Hotel desk — `26-restaurant-hotel-entertainment/hotel-desk.glb` — writing desk
+- [x] Hotel corridor segment — `26-restaurant-hotel-entertainment/hotel-corridor-segment.glb` — room corridor
 - [ ] Hotel door — `26-restaurant-hotel-entertainment/hotel-door.glb` — numbered door
 - [ ] Hotel cleaning cart — `26-restaurant-hotel-entertainment/hotel-cleaning-cart.glb` — housekeeping cart
 - [ ] Hotel elevator — `26-restaurant-hotel-entertainment/hotel-elevator.glb` — guest lift

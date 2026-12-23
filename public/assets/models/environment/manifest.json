@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1922,
+  "completed": 1926,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 62,
+      "done": 66,
       "total": 123
     },
     {
@@ -23280,7 +23280,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Hotel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/hotel-minibar.glb",
       "source": "26-restaurant-hotel-entertainment/sources/hotel-minibar.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/hotel-minibar.png",
@@ -23292,7 +23292,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Hotel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/hotel-safe.glb",
       "source": "26-restaurant-hotel-entertainment/sources/hotel-safe.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/hotel-safe.png",
@@ -23304,7 +23304,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Hotel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/hotel-desk.glb",
       "source": "26-restaurant-hotel-entertainment/sources/hotel-desk.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/hotel-desk.png",
@@ -23316,7 +23316,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Hotel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/hotel-corridor-segment.glb",
       "source": "26-restaurant-hotel-entertainment/sources/hotel-corridor-segment.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/hotel-corridor-segment.png",
