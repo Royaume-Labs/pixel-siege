@@ -14,9 +14,13 @@
     "textures:issue": "node scripts/sync-texture-issue.mjs --issue",
     "textures:issue:check": "node scripts/sync-texture-issue.mjs --check",
     "environment:issue": "node scripts/sync-environment-issue.mjs --issue",
-    "environment:issue:check": "node scripts/sync-environment-issue.mjs --check"
+    "environment:issue:check": "node scripts/sync-environment-issue.mjs --check",
+    "weapons:issue": "node scripts/sync-weapon-issue.mjs --issue",
+    "weapons:issue:check": "node scripts/sync-weapon-issue.mjs --check",
+    "character:previews": "node tools/character/render-character-previews.mjs"
   },
   "dependencies": {
+    "@fontsource/vt323": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0"
@@ -25,6 +29,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.3.0",
     "oxlint": "^1.97.0",
     "prettier": "^3.10.3",
     "vite": "^8.4.3",

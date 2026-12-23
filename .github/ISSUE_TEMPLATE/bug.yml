@@ -1,0 +1,34 @@
+name: Bug
+description: Defect in existing behaviour
+title: "[Bug] fix(scope): short description"
+labels: ["type:fix", "order:free", "priority:p1"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [area:player, area:weapons, area:enemies, area:progression, area:ui, area:world, area:environment, area:character, area:assets, area:typescript, area:integration, area:multiplayer]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: root-cause
+    attributes:
+      label: Root cause (if known)

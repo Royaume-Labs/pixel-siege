@@ -8,6 +8,7 @@
  */
 export const ASSET_IDS = Object.freeze({
   PLAYER_MODEL: 'PLAYER_MODEL',
+  CHARACTER_BASE: 'CHARACTER_BASE',
   ENEMY_GRUNT: 'ENEMY_GRUNT',
   ENEMY_DRONE: 'ENEMY_DRONE',
   WEAPON_PISTOL: 'WEAPON_PISTOL',
@@ -28,3 +29,27 @@ export const ASSET_TYPES = Object.freeze({
  * Default public directory where external assets are served from.
  */
 export const DEFAULT_ASSET_BASE_PATH = '/assets/'
+
+/**
+ * Paths of the assets that are present in the repository, relative to the
+ * asset base path. They are registered on the `AssetManager` by the
+ * composition root (`registerKnownAssets`), never hardcoded in gameplay code.
+ */
+export const ASSET_PATHS = Object.freeze({
+  [ASSET_IDS.CHARACTER_BASE]: 'models/character/character-base.glb',
+})
+
+/**
+ * Register every known asset path on an asset manager.
+ *
+ * @param {{ register: (id: string, path: string) => string }} assetManager
+ * @returns The asset manager.
+ */
+export function registerKnownAssets(assetManager) {
+  for (const [id, path] of Object.entries(ASSET_PATHS)) {
+    if (!assetManager.has(id)) {
+      assetManager.register(id, path)
+    }
+  }
+  return assetManager
+}

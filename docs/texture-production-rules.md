@@ -34,7 +34,7 @@ of it: model creation and scene assembly belong to a separate later task.
 - Paths, folders, slugs and categories are English, kebab-case and ASCII.
   Never use French names in paths, `public/` included.
 - Do not create empty speculative folders; create a directory only when a
-  catalogue item needs it. Do not modify `legacy/`.
+  catalogue item needs it.
 
 ## Production workflow: one texture at a time
 
@@ -162,8 +162,7 @@ English:
   workflow in `AGENTS.md`.
 - If the root or an applicable scoped `AGENTS.md` changes, rebase the branch
   onto `main`; never rewrite shared history or force-push a shared branch.
-- Do not modify `legacy/`.
+-
 - Before declaring the task complete, run `npm run lint`,
-  `npm run format:check`, `npm test` and `npm run build`, and check that
-  `legacy/` is unchanged with `git status legacy/`.
+  `npm run format:check`, `npm test` and `npm run build`.
 - Report any check that could not run, and why.

@@ -30,6 +30,43 @@ its own animations only.
 - One artistic family across the whole character and its equipment. No copying
   of proprietary models, textures or designs.
 
+## Textures: resolution, format and filtering
+
+- Format: one PNG bitmap per material, 8-bit RGBA, no interlacing, stored in
+  `public/assets/textures/character/<slug>/` and named after the material in
+  kebab-case (`fabric_olive` → `fabric-olive.png`, `skin` → `skin.png`,
+  `boot_dark` → `boot-dark.png`, ...).
+- Resolution: 32×32 px for body, clothing and equipment materials, 8×8 px for
+  micro-materials (eyes, lenses, small emblems). Texel density target is about
+  32 texels per metre (8 UV units per bitmap texel on Blockbench's 256-unit UV
+  space, i.e. roughly 256 UV units per metre), so every face is mapped with an
+  explicit UV rectangle at the same density.
+- Filtering: nearest-neighbour (`THREE.NearestFilter`, glTF sampler
+  `nearest`), clamp-to-edge wrapping, no mipmap blending; pixel art stays
+  crisp at gameplay distance and in both FPS and TPS views.
+- Every material is exported inside the `.glb` (embedded bitmaps) and reused
+  through the material pipeline; the material/texture table of each asset is
+  documented in its `docs/character-<slug>.md` page (base:
+  `docs/character-base.md`).
+- Layout per asset: the asset folder holds exactly the bitmaps its materials
+  reference, no shared atlas across assets.
+- Layout per variant: a variant replaces the bitmap of the concerned material
+  in the same folder with a `<material>-<variant>.png` file and is declared as
+  a variant entry pointing to the same model, never a duplicated geometry.
+
+## Previews
+
+- Every produced character asset ships a 256x256 px transparent PNG preview at
+  `public/assets/models/character/previews/<slug>.png`, rendered from its
+  exported `.glb` with a fixed orthographic three-quarter front view and
+  nearest-neighbour texture sampling (same convention as the environmental
+  previews).
+- Render or refresh the previews with `npm run character:previews` (every
+  `.glb` in the character models folder) or
+  `node tools/character/render-character-previews.mjs <slug>` for one asset.
+- The preview is part of the deliverable: a completed entry shows its preview
+  in the Preview column of its tracking issue. Untouched entries keep a dash.
+
 ## Source of truth and directory layout
 
 - `docs/character-catalogue.md` is the canonical checklist of assets and
@@ -42,7 +79,7 @@ its own animations only.
 - Paths, folders, slugs and categories are English, kebab-case and ASCII.
 - Origin at the feet, centred X/Z, +Y up, body height 1.78 m and collision
   radius 0.4 m matching the gameplay constants in `src/game/core/constants.js`.
-- Do not create empty speculative folders. Do not modify `legacy/`.
+- Do not create empty speculative folders.
 
 ## Modularity rules
 
@@ -128,6 +165,5 @@ wait for the next session.
 - Never commit directly on `main`; rebase onto `main` when the root or a
   scoped `AGENTS.md` changes; never force-push a shared branch.
 - Before declaring a task complete, run `npm run lint`, `npm run format:check`,
-  `npm test` and `npm run build`, and check that `legacy/` is unchanged with
-  `git status legacy/`. Report any check that could not run, and why.
+  `npm test` and `npm run build`. Report any check that could not run, and why.
 - Open or update a pull request following the repository workflow.

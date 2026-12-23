@@ -1,0 +1,193 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { GAME_STATES, PLAYER_VIEWS } from './constants.js'
+import { Game } from './game.js'
+import { INPUT_ACTIONS } from '../systems/input/input-bindings.js'
+import { INPUT_EVENTS } from '../systems/input/input-system.js'
+import { SceneManager } from '../render/scene-manager.js'
+import { CameraManager } from '../render/camera-manager.js'
+import { createCharacterModelFactory } from '../render/character-test-helper.js'
+
+let pipeline
+
+beforeAll(async () => {
+  pipeline = await createCharacterModelFactory()
+})
+
+afterAll(() => {
+  pipeline.assetManager.dispose()
+})
+
+function createStubInput() {
+  const state = { forward: false, pressed: new Set() }
+  return {
+    state,
+    isDown: (action) => action === 'move-forward' && state.forward,
+    wasPressed: (action) => state.pressed.has(action),
+    consumeLook: (out = { x: 0, y: 0 }) => {
+      out.x = 0
+      out.y = 0
+      return out
+    },
+    endFrame: vi.fn(),
+    attach: vi.fn(),
+    setActive: vi.fn(),
+    dispose: vi.fn(),
+  }
+}
+
+function createRenderingGame() {
+  const renderer = { render: vi.fn(), resize: vi.fn(), dispose: vi.fn() }
+  const sceneManager = new SceneManager()
+  const cameraManager = new CameraManager()
+  cameraManager.resize(16, 9)
+  const loop = { start: vi.fn(), stop: vi.fn() }
+  const input = createStubInput()
+  const game = new Game({
+    loop,
+    renderer,
+    sceneManager,
+    cameraManager,
+    assetManager: pipeline.assetManager,
+    modelFactory: pipeline.modelFactory,
+    input,
+  })
+  return { game, renderer, sceneManager, cameraManager, input }
+}
+
+describe('Game player runtime', () => {
+  it('stays headless without a canvas or renderer', () => {
+    const game = new Game({ loop: { start: vi.fn(), stop: vi.fn() } })
+    expect(game.renderer).toBeNull()
+    expect(game.cameraManager).toBeNull()
+    expect(game.characterView).toBeNull()
+
+    game.startRun()
+    expect(game.player).not.toBeNull()
+    expect(game.movementSystem).not.toBeNull()
+    expect(game.cameraController).toBeNull()
+    expect(game.characterView).toBeNull()
+    expect(() => game.render()).not.toThrow()
+  })
+
+  it('creates the player runtime on startRun and tears it down on endRun', () => {
+    const { game, sceneManager } = createRenderingGame()
+
+    game.startRun()
+    expect(game.state).toBe(GAME_STATES.PLAYING)
+    expect(game.player).not.toBeNull()
+    expect(game.movementSystem).not.toBeNull()
+    expect(game.cameraController).not.toBeNull()
+    expect(game.characterView).not.toBeNull()
+    expect(sceneManager.has(game.characterView.group)).toBe(true)
+
+    game.endRun()
+    expect(game.state).toBe(GAME_STATES.END)
+    expect(game.player).toBeNull()
+    expect(game.characterView).toBeNull()
+    expect(sceneManager.children).toHaveLength(0)
+  })
+
+  it('loads the real character model into the scene through the asset pipeline', async () => {
+    const { game, sceneManager } = createRenderingGame()
+    game.startRun()
+    await game.characterReady
+
+    expect(game.characterLoadError).toBeNull()
+    expect(game.characterView.loaded).toBe(true)
+    const names = []
+    sceneManager.scene.traverse((node) => {
+      names.push(node.name)
+    })
+    expect(names).toContain('character-base-torso')
+    expect(names).toContain('head')
+    expect(names).toContain('hand_right')
+  })
+
+  it('updates the player, the camera and the character view while playing', async () => {
+    const { game, cameraManager, input } = createRenderingGame()
+    game.startRun()
+    await game.characterReady
+
+    // Legacy start yaw is Math.PI: forward = (-sin yaw, -cos yaw) = world +Z.
+    input.state.forward = true
+    game.update(0.05)
+    input.state.forward = false
+    expect(game.player.position.z).toBeGreaterThan(0)
+    expect(game.player.moving).toBe(true)
+    expect(game.characterView.thirdPerson.root.position.z).toBeCloseTo(
+      game.player.position.z,
+      6,
+    )
+    expect(cameraManager.camera.position.z).toBeLessThan(game.player.position.z)
+
+    const cameraBefore = cameraManager.camera.position.clone()
+    game.pause()
+    game.update(0.05)
+    expect(game.player.position.z).toBeGreaterThan(0)
+    expect(cameraManager.camera.position.equals(cameraBefore)).toBe(true)
+  })
+
+  it('switches the rendered character between TPS and FPS with the player view', async () => {
+    const { game } = createRenderingGame()
+    game.startRun()
+    await game.characterReady
+
+    game.update(0.016)
+    expect(game.characterView.thirdPerson.root.visible).toBe(true)
+    expect(game.characterView.firstPerson.root.visible).toBe(false)
+
+    game.player.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
+    game.update(0.016)
+    expect(game.characterView.firstPerson.root.visible).toBe(true)
+    expect(game.characterView.thirdPerson.root.visible).toBe(false)
+  })
+
+  it('pauses the run when the pointer lock is lost', () => {
+    const { game } = createRenderingGame()
+    game.events.emit(INPUT_EVENTS.POINTER_LOCK_LOST, {})
+    expect(game.state).toBe(GAME_STATES.MENU)
+
+    game.startRun()
+    expect(game.state).toBe(GAME_STATES.PLAYING)
+    game.events.emit(INPUT_EVENTS.POINTER_LOCK_LOST, {})
+    expect(game.state).toBe(GAME_STATES.PAUSED)
+  })
+
+  it('dispatches the interact action to the registered handlers', () => {
+    const { game, input } = createRenderingGame()
+    game.startRun()
+    const interact = vi.fn(() => true)
+    game.interaction.register('chest', { interact })
+
+    game.update(0.016)
+    expect(interact).not.toHaveBeenCalled()
+
+    input.state.pressed.add(INPUT_ACTIONS.INTERACT)
+    game.update(0.016)
+    expect(interact).toHaveBeenCalledTimes(1)
+    expect(input.endFrame).toHaveBeenCalled()
+  })
+
+  it('renders the scene through the camera in every state', async () => {
+    const { game, renderer, cameraManager } = createRenderingGame()
+    game.render()
+    expect(renderer.render).toHaveBeenCalledWith(cameraManager)
+
+    game.startRun()
+    await game.characterReady
+    game.update(0.016)
+    game.render()
+    expect(renderer.render).toHaveBeenCalledTimes(2)
+    game.pause()
+    game.render()
+    expect(renderer.render).toHaveBeenCalledTimes(3)
+  })
+
+  it('forwards viewport resizes to the renderer and the camera', () => {
+    const { game, renderer, cameraManager } = createRenderingGame()
+    game.resize(640, 360, 1.5)
+
+    expect(renderer.resize).toHaveBeenCalledWith(640, 360, 1.5)
+    expect(cameraManager.camera.aspect).toBeCloseTo(640 / 360, 6)
+  })
+})

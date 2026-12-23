@@ -1,0 +1,1062 @@
+{
+  "generatedBy": "npm run weapons:issue",
+  "catalogue": "docs/weapons-catalogue.md",
+  "total": 56,
+  "completed": 0,
+  "sections": [
+    {
+      "code": "A",
+      "name": "Assault rifles and battle rifles",
+      "complete": 0,
+      "weapons": 5,
+      "checklist": {
+        "done": 0,
+        "total": 50
+      }
+    },
+    {
+      "code": "B",
+      "name": "Compact machine guns",
+      "complete": 0,
+      "weapons": 3,
+      "checklist": {
+        "done": 0,
+        "total": 30
+      }
+    },
+    {
+      "code": "C",
+      "name": "Shotguns",
+      "complete": 0,
+      "weapons": 4,
+      "checklist": {
+        "done": 0,
+        "total": 40
+      }
+    },
+    {
+      "code": "D",
+      "name": "Sniper rifles",
+      "complete": 0,
+      "weapons": 4,
+      "checklist": {
+        "done": 0,
+        "total": 40
+      }
+    },
+    {
+      "code": "E",
+      "name": "Machine guns",
+      "complete": 0,
+      "weapons": 3,
+      "checklist": {
+        "done": 0,
+        "total": 30
+      }
+    },
+    {
+      "code": "F",
+      "name": "Pistols and revolvers",
+      "complete": 0,
+      "weapons": 5,
+      "checklist": {
+        "done": 0,
+        "total": 50
+      }
+    },
+    {
+      "code": "G",
+      "name": "Heavy weapons",
+      "complete": 0,
+      "weapons": 5,
+      "checklist": {
+        "done": 0,
+        "total": 50
+      }
+    },
+    {
+      "code": "H",
+      "name": "Melee weapons",
+      "complete": 0,
+      "weapons": 2,
+      "checklist": {
+        "done": 0,
+        "total": 18
+      }
+    },
+    {
+      "code": "I",
+      "name": "Explosives and projectiles",
+      "complete": 0,
+      "weapons": 7,
+      "checklist": {
+        "done": 0,
+        "total": 70
+      }
+    },
+    {
+      "code": "J",
+      "name": "Humorous and special weapons",
+      "complete": 0,
+      "weapons": 18,
+      "checklist": {
+        "done": 4,
+        "total": 193
+      }
+    }
+  ],
+  "weapons": [
+    {
+      "number": 1,
+      "name": "Assault rifle",
+      "slug": "assault-rifle",
+      "section": "A",
+      "role": "Modular 30-round assault rifle, the baseline automatic primary",
+      "status": "in-progress",
+      "model": "public/assets/models/weapons/assault-rifle.glb",
+      "source": "public/assets/models/weapons/sources/assault-rifle.bbmodel",
+      "textures": "public/assets/textures/weapons/assault-rifle/assault-rifle.png",
+      "preview": "public/assets/models/weapons/previews/assault-rifle.png",
+      "pullRequest": "[#113](https://github.com/Royaume-Labs/pixel-siege/pull/113) (open)",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 2,
+      "name": "Heavy assault rifle",
+      "slug": "heavy-assault-rifle",
+      "section": "A",
+      "role": "Heavier assault rifle with a larger magazine, more recoil and slower handling",
+      "status": "in-progress",
+      "model": "public/assets/models/weapons/heavy-assault-rifle.glb",
+      "source": "public/assets/models/weapons/sources/heavy-assault-rifle.bbmodel",
+      "textures": "public/assets/textures/weapons/heavy-assault-rifle/heavy-assault-rifle.png",
+      "preview": "public/assets/models/weapons/previews/heavy-assault-rifle.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 3,
+      "name": "Burst rifle",
+      "slug": "burst-rifle",
+      "section": "A",
+      "role": "Assault rifle firing controlled bursts",
+      "status": "todo",
+      "model": "public/assets/models/weapons/burst-rifle.glb",
+      "source": "public/assets/models/weapons/sources/burst-rifle.bbmodel",
+      "textures": "public/assets/textures/weapons/burst-rifle/burst-rifle.png",
+      "preview": "public/assets/models/weapons/previews/burst-rifle.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 4,
+      "name": "Battle rifle",
+      "slug": "battle-rifle",
+      "section": "A",
+      "role": "Full-power semi-automatic rifle for accurate long-range shots",
+      "status": "todo",
+      "model": "public/assets/models/weapons/battle-rifle.glb",
+      "source": "public/assets/models/weapons/sources/battle-rifle.bbmodel",
+      "textures": "public/assets/textures/weapons/battle-rifle/battle-rifle.png",
+      "preview": "public/assets/models/weapons/previews/battle-rifle.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 5,
+      "name": "Tactical carbine",
+      "slug": "tactical-carbine",
+      "section": "A",
+      "role": "Short, light carbine with quick handling for close quarters",
+      "status": "todo",
+      "model": "public/assets/models/weapons/tactical-carbine.glb",
+      "source": "public/assets/models/weapons/sources/tactical-carbine.bbmodel",
+      "textures": "public/assets/textures/weapons/tactical-carbine/tactical-carbine.png",
+      "preview": "public/assets/models/weapons/previews/tactical-carbine.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 6,
+      "name": "Compact machine gun",
+      "slug": "compact-machine-gun",
+      "section": "B",
+      "role": "Light machine gun with a high fire rate and a small magazine",
+      "status": "todo",
+      "model": "public/assets/models/weapons/compact-machine-gun.glb",
+      "source": "public/assets/models/weapons/sources/compact-machine-gun.bbmodel",
+      "textures": "public/assets/textures/weapons/compact-machine-gun/compact-machine-gun.png",
+      "preview": "public/assets/models/weapons/previews/compact-machine-gun.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 7,
+      "name": "High-capacity machine gun",
+      "slug": "high-capacity-machine-gun",
+      "section": "B",
+      "role": "Machine gun built around an oversized magazine for sustained fire",
+      "status": "todo",
+      "model": "public/assets/models/weapons/high-capacity-machine-gun.glb",
+      "source": "public/assets/models/weapons/sources/high-capacity-machine-gun.bbmodel",
+      "textures": "public/assets/textures/weapons/high-capacity-machine-gun/high-capacity-machine-gun.png",
+      "preview": "public/assets/models/weapons/previews/high-capacity-machine-gun.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 8,
+      "name": "Suppressed machine gun",
+      "slug": "suppressed-machine-gun",
+      "section": "B",
+      "role": "Machine gun whose suppressor keeps shots quiet and the muzzle flash small",
+      "status": "todo",
+      "model": "public/assets/models/weapons/suppressed-machine-gun.glb",
+      "source": "public/assets/models/weapons/sources/suppressed-machine-gun.bbmodel",
+      "textures": "public/assets/textures/weapons/suppressed-machine-gun/suppressed-machine-gun.png",
+      "preview": "public/assets/models/weapons/previews/suppressed-machine-gun.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 9,
+      "name": "Shotgun",
+      "slug": "shotgun",
+      "section": "C",
+      "role": "Pump-action shotgun firing a spread of pellets",
+      "status": "todo",
+      "model": "public/assets/models/weapons/shotgun.glb",
+      "source": "public/assets/models/weapons/sources/shotgun.bbmodel",
+      "textures": "public/assets/textures/weapons/shotgun/shotgun.png",
+      "preview": "public/assets/models/weapons/previews/shotgun.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 10,
+      "name": "Double-barrel shotgun",
+      "slug": "double-barrel-shotgun",
+      "section": "C",
+      "role": "Break-open two-shot shotgun: heavy close-range burst, slow reload",
+      "status": "todo",
+      "model": "public/assets/models/weapons/double-barrel-shotgun.glb",
+      "source": "public/assets/models/weapons/sources/double-barrel-shotgun.bbmodel",
+      "textures": "public/assets/textures/weapons/double-barrel-shotgun/double-barrel-shotgun.png",
+      "preview": "public/assets/models/weapons/previews/double-barrel-shotgun.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 11,
+      "name": "Semi-automatic shotgun",
+      "slug": "semi-automatic-shotgun",
+      "section": "C",
+      "role": "Magazine-fed shotgun firing as fast as the trigger is pulled",
+      "status": "todo",
+      "model": "public/assets/models/weapons/semi-automatic-shotgun.glb",
+      "source": "public/assets/models/weapons/sources/semi-automatic-shotgun.bbmodel",
+      "textures": "public/assets/textures/weapons/semi-automatic-shotgun/semi-automatic-shotgun.png",
+      "preview": "public/assets/models/weapons/previews/semi-automatic-shotgun.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 12,
+      "name": "Automatic shotgun",
+      "slug": "automatic-shotgun",
+      "section": "C",
+      "role": "Full-auto shotgun fed by a drum magazine",
+      "status": "todo",
+      "model": "public/assets/models/weapons/automatic-shotgun.glb",
+      "source": "public/assets/models/weapons/sources/automatic-shotgun.bbmodel",
+      "textures": "public/assets/textures/weapons/automatic-shotgun/automatic-shotgun.png",
+      "preview": "public/assets/models/weapons/previews/automatic-shotgun.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 13,
+      "name": "Semi-automatic sniper rifle",
+      "slug": "semi-automatic-sniper-rifle",
+      "section": "D",
+      "role": "Scoped semi-automatic sniper rifle for mid and long range",
+      "status": "todo",
+      "model": "public/assets/models/weapons/semi-automatic-sniper-rifle.glb",
+      "source": "public/assets/models/weapons/sources/semi-automatic-sniper-rifle.bbmodel",
+      "textures": "public/assets/textures/weapons/semi-automatic-sniper-rifle/semi-automatic-sniper-rifle.png",
+      "preview": "public/assets/models/weapons/previews/semi-automatic-sniper-rifle.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 14,
+      "name": "Bolt-action rifle",
+      "slug": "bolt-action-rifle",
+      "section": "D",
+      "role": "Bolt-action rifle with high single-shot damage and a slow bolt cycle",
+      "status": "todo",
+      "model": "public/assets/models/weapons/bolt-action-rifle.glb",
+      "source": "public/assets/models/weapons/sources/bolt-action-rifle.bbmodel",
+      "textures": "public/assets/textures/weapons/bolt-action-rifle/bolt-action-rifle.png",
+      "preview": "public/assets/models/weapons/previews/bolt-action-rifle.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 15,
+      "name": "Anti-materiel rifle",
+      "slug": "anti-materiel-rifle",
+      "section": "D",
+      "role": "Heavy anti-materiel rifle with a scope and a bipod",
+      "status": "todo",
+      "model": "public/assets/models/weapons/anti-materiel-rifle.glb",
+      "source": "public/assets/models/weapons/sources/anti-materiel-rifle.bbmodel",
+      "textures": "public/assets/textures/weapons/anti-materiel-rifle/anti-materiel-rifle.png",
+      "preview": "public/assets/models/weapons/previews/anti-materiel-rifle.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 16,
+      "name": "Heavy sniper rifle",
+      "slug": "heavy-sniper-rifle",
+      "section": "D",
+      "role": "Heavy scoped sniper rifle: maximum precision damage, very slow to handle",
+      "status": "todo",
+      "model": "public/assets/models/weapons/heavy-sniper-rifle.glb",
+      "source": "public/assets/models/weapons/sources/heavy-sniper-rifle.bbmodel",
+      "textures": "public/assets/textures/weapons/heavy-sniper-rifle/heavy-sniper-rifle.png",
+      "preview": "public/assets/models/weapons/previews/heavy-sniper-rifle.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 17,
+      "name": "High-rate machine gun",
+      "slug": "high-rate-machine-gun",
+      "section": "E",
+      "role": "Machine gun built for volume of fire, wider spread",
+      "status": "todo",
+      "model": "public/assets/models/weapons/high-rate-machine-gun.glb",
+      "source": "public/assets/models/weapons/sources/high-rate-machine-gun.bbmodel",
+      "textures": "public/assets/textures/weapons/high-rate-machine-gun/high-rate-machine-gun.png",
+      "preview": "public/assets/models/weapons/previews/high-rate-machine-gun.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 18,
+      "name": "Belt-fed machine gun",
+      "slug": "belt-fed-machine-gun",
+      "section": "E",
+      "role": "Belt-fed machine gun with a long ammo belt and a long reload",
+      "status": "todo",
+      "model": "public/assets/models/weapons/belt-fed-machine-gun.glb",
+      "source": "public/assets/models/weapons/sources/belt-fed-machine-gun.bbmodel",
+      "textures": "public/assets/textures/weapons/belt-fed-machine-gun/belt-fed-machine-gun.png",
+      "preview": "public/assets/models/weapons/previews/belt-fed-machine-gun.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 19,
+      "name": "Heavy machine gun",
+      "slug": "heavy-machine-gun",
+      "section": "E",
+      "role": "Heavy machine gun on a bipod: high damage, heavy movement penalty",
+      "status": "todo",
+      "model": "public/assets/models/weapons/heavy-machine-gun.glb",
+      "source": "public/assets/models/weapons/sources/heavy-machine-gun.bbmodel",
+      "textures": "public/assets/textures/weapons/heavy-machine-gun/heavy-machine-gun.png",
+      "preview": "public/assets/models/weapons/previews/heavy-machine-gun.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 20,
+      "name": "Pistol",
+      "slug": "pistol",
+      "section": "F",
+      "role": "Standard semi-automatic sidearm",
+      "status": "todo",
+      "model": "public/assets/models/weapons/pistol.glb",
+      "source": "public/assets/models/weapons/sources/pistol.bbmodel",
+      "textures": "public/assets/textures/weapons/pistol/pistol.png",
+      "preview": "public/assets/models/weapons/previews/pistol.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 21,
+      "name": "Semi-automatic pistol",
+      "slug": "semi-automatic-pistol",
+      "section": "F",
+      "role": "Faster-cycling semi-automatic sidearm",
+      "status": "todo",
+      "model": "public/assets/models/weapons/semi-automatic-pistol.glb",
+      "source": "public/assets/models/weapons/sources/semi-automatic-pistol.bbmodel",
+      "textures": "public/assets/textures/weapons/semi-automatic-pistol/semi-automatic-pistol.png",
+      "preview": "public/assets/models/weapons/previews/semi-automatic-pistol.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 22,
+      "name": "Magnum revolver",
+      "slug": "magnum-revolver",
+      "section": "F",
+      "role": "Six-shot revolver: heavy damage per round, slow reload",
+      "status": "todo",
+      "model": "public/assets/models/weapons/magnum-revolver.glb",
+      "source": "public/assets/models/weapons/sources/magnum-revolver.bbmodel",
+      "textures": "public/assets/textures/weapons/magnum-revolver/magnum-revolver.png",
+      "preview": "public/assets/models/weapons/previews/magnum-revolver.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 23,
+      "name": "Double pistol",
+      "slug": "double-pistol",
+      "section": "F",
+      "role": "Pair of pistols fired in alternating shots",
+      "status": "todo",
+      "model": "public/assets/models/weapons/double-pistol.glb",
+      "source": "public/assets/models/weapons/sources/double-pistol.bbmodel",
+      "textures": "public/assets/textures/weapons/double-pistol/double-pistol.png",
+      "preview": "public/assets/models/weapons/previews/double-pistol.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 24,
+      "name": "Compact pistol",
+      "slug": "compact-pistol",
+      "section": "F",
+      "role": "Small, fast-handling backup pistol",
+      "status": "todo",
+      "model": "public/assets/models/weapons/compact-pistol.glb",
+      "source": "public/assets/models/weapons/sources/compact-pistol.bbmodel",
+      "textures": "public/assets/textures/weapons/compact-pistol/compact-pistol.png",
+      "preview": "public/assets/models/weapons/previews/compact-pistol.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 25,
+      "name": "Rocket launcher",
+      "slug": "rocket-launcher",
+      "section": "G",
+      "role": "Shoulder rocket launcher with explosive splash damage",
+      "status": "todo",
+      "model": "public/assets/models/weapons/rocket-launcher.glb",
+      "source": "public/assets/models/weapons/sources/rocket-launcher.bbmodel",
+      "textures": "public/assets/textures/weapons/rocket-launcher/rocket-launcher.png",
+      "preview": "public/assets/models/weapons/previews/rocket-launcher.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 26,
+      "name": "Rotary grenade launcher",
+      "slug": "rotary-grenade-launcher",
+      "section": "G",
+      "role": "Revolving drum grenade launcher, one grenade per chamber",
+      "status": "todo",
+      "model": "public/assets/models/weapons/rotary-grenade-launcher.glb",
+      "source": "public/assets/models/weapons/sources/rotary-grenade-launcher.bbmodel",
+      "textures": "public/assets/textures/weapons/rotary-grenade-launcher/rotary-grenade-launcher.png",
+      "preview": "public/assets/models/weapons/previews/rotary-grenade-launcher.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 27,
+      "name": "Flamethrower",
+      "slug": "flamethrower",
+      "section": "G",
+      "role": "Fuel-tank sprayer projecting a short-range flame stream",
+      "status": "todo",
+      "model": "public/assets/models/weapons/flamethrower.glb",
+      "source": "public/assets/models/weapons/sources/flamethrower.bbmodel",
+      "textures": "public/assets/textures/weapons/flamethrower/flamethrower.png",
+      "preview": "public/assets/models/weapons/previews/flamethrower.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 28,
+      "name": "Energy weapon",
+      "slug": "energy-weapon",
+      "section": "G",
+      "role": "Energy weapon powered by rechargeable energy cells",
+      "status": "todo",
+      "model": "public/assets/models/weapons/energy-weapon.glb",
+      "source": "public/assets/models/weapons/sources/energy-weapon.bbmodel",
+      "textures": "public/assets/textures/weapons/energy-weapon/energy-weapon.png",
+      "preview": "public/assets/models/weapons/previews/energy-weapon.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 29,
+      "name": "Minigun",
+      "slug": "minigun",
+      "section": "G",
+      "role": "Spinning multi-barrel minigun with a very high fire rate",
+      "status": "todo",
+      "model": "public/assets/models/weapons/minigun.glb",
+      "source": "public/assets/models/weapons/sources/minigun.bbmodel",
+      "textures": "public/assets/textures/weapons/minigun/minigun.png",
+      "preview": "public/assets/models/weapons/previews/minigun.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 30,
+      "name": "Knife",
+      "slug": "knife",
+      "section": "H",
+      "role": "Melee knife: fast swing, short reach",
+      "status": "todo",
+      "model": "public/assets/models/weapons/knife.glb",
+      "source": "public/assets/models/weapons/sources/knife.bbmodel",
+      "textures": "public/assets/textures/weapons/knife/knife.png",
+      "preview": "public/assets/models/weapons/previews/knife.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 9
+      }
+    },
+    {
+      "number": 31,
+      "name": "Baseball bat",
+      "slug": "baseball-bat",
+      "section": "H",
+      "role": "Melee baseball bat: slower swing, wider knockback",
+      "status": "todo",
+      "model": "public/assets/models/weapons/baseball-bat.glb",
+      "source": "public/assets/models/weapons/sources/baseball-bat.bbmodel",
+      "textures": "public/assets/textures/weapons/baseball-bat/baseball-bat.png",
+      "preview": "public/assets/models/weapons/previews/baseball-bat.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 9
+      }
+    },
+    {
+      "number": 32,
+      "name": "Explosive grenade launcher",
+      "slug": "explosive-grenade-launcher",
+      "section": "I",
+      "role": "Single-shot grenade launcher with a larger blast",
+      "status": "todo",
+      "model": "public/assets/models/weapons/explosive-grenade-launcher.glb",
+      "source": "public/assets/models/weapons/sources/explosive-grenade-launcher.bbmodel",
+      "textures": "public/assets/textures/weapons/explosive-grenade-launcher/explosive-grenade-launcher.png",
+      "preview": "public/assets/models/weapons/previews/explosive-grenade-launcher.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 33,
+      "name": "Smoke grenade",
+      "slug": "smoke-grenade",
+      "section": "I",
+      "role": "Thrown smoke grenade that conceals an area",
+      "status": "todo",
+      "model": "public/assets/models/weapons/smoke-grenade.glb",
+      "source": "public/assets/models/weapons/sources/smoke-grenade.bbmodel",
+      "textures": "public/assets/textures/weapons/smoke-grenade/smoke-grenade.png",
+      "preview": "public/assets/models/weapons/previews/smoke-grenade.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 34,
+      "name": "Flashbang",
+      "slug": "flashbang",
+      "section": "I",
+      "role": "Thrown flashbang that blinds enemies near the impact",
+      "status": "todo",
+      "model": "public/assets/models/weapons/flashbang.glb",
+      "source": "public/assets/models/weapons/sources/flashbang.bbmodel",
+      "textures": "public/assets/textures/weapons/flashbang/flashbang.png",
+      "preview": "public/assets/models/weapons/previews/flashbang.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 35,
+      "name": "Molotov cocktail",
+      "slug": "molotov-cocktail",
+      "section": "I",
+      "role": "Thrown bottle that ignites a fire area on impact",
+      "status": "todo",
+      "model": "public/assets/models/weapons/molotov-cocktail.glb",
+      "source": "public/assets/models/weapons/sources/molotov-cocktail.bbmodel",
+      "textures": "public/assets/textures/weapons/molotov-cocktail/molotov-cocktail.png",
+      "preview": "public/assets/models/weapons/previews/molotov-cocktail.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 36,
+      "name": "Sticky bomb",
+      "slug": "sticky-bomb",
+      "section": "I",
+      "role": "Thrown bomb that sticks to what it touches, then explodes",
+      "status": "todo",
+      "model": "public/assets/models/weapons/sticky-bomb.glb",
+      "source": "public/assets/models/weapons/sources/sticky-bomb.bbmodel",
+      "textures": "public/assets/textures/weapons/sticky-bomb/sticky-bomb.png",
+      "preview": "public/assets/models/weapons/previews/sticky-bomb.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 37,
+      "name": "Remote explosive",
+      "slug": "remote-explosive",
+      "section": "I",
+      "role": "Placed explosive detonated remotely",
+      "status": "todo",
+      "model": "public/assets/models/weapons/remote-explosive.glb",
+      "source": "public/assets/models/weapons/sources/remote-explosive.bbmodel",
+      "textures": "public/assets/textures/weapons/remote-explosive/remote-explosive.png",
+      "preview": "public/assets/models/weapons/previews/remote-explosive.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 38,
+      "name": "Shuriken",
+      "slug": "shuriken",
+      "section": "I",
+      "role": "Thrown shuriken: fast and silent",
+      "status": "todo",
+      "model": "public/assets/models/weapons/shuriken.glb",
+      "source": "public/assets/models/weapons/sources/shuriken.bbmodel",
+      "textures": "public/assets/textures/weapons/shuriken/shuriken.png",
+      "preview": "public/assets/models/weapons/previews/shuriken.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 39,
+      "name": "Toilet paper launcher",
+      "slug": "toilet-paper-launcher",
+      "section": "J",
+      "role": "Launcher firing a paper roll that unrolls in flight and wraps the target",
+      "status": "in-progress",
+      "model": "public/assets/models/weapons/toilet-paper-launcher.glb",
+      "source": "public/assets/models/weapons/sources/toilet-paper-launcher.bbmodel",
+      "textures": "public/assets/textures/weapons/toilet-paper-launcher/toilet-paper-launcher.png",
+      "preview": "public/assets/models/weapons/previews/toilet-paper-launcher.png",
+      "pullRequest": "WIP `agent/feat/weapon-toilet-paper-launcher`",
+      "checklist": {
+        "done": 4,
+        "total": 13
+      }
+    },
+    {
+      "number": 40,
+      "name": "Toilet paper roller",
+      "slug": "toilet-paper-roller",
+      "section": "J",
+      "role": "Winding roller that wraps paper strips around the target",
+      "status": "todo",
+      "model": "public/assets/models/weapons/toilet-paper-roller.glb",
+      "source": "public/assets/models/weapons/sources/toilet-paper-roller.bbmodel",
+      "textures": "public/assets/textures/weapons/toilet-paper-roller/toilet-paper-roller.png",
+      "preview": "public/assets/models/weapons/previews/toilet-paper-roller.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 13
+      }
+    },
+    {
+      "number": 41,
+      "name": "Fly swatter",
+      "slug": "fly-swatter",
+      "section": "J",
+      "role": "Melee fly swatter with a comedic swing",
+      "status": "todo",
+      "model": "public/assets/models/weapons/fly-swatter.glb",
+      "source": "public/assets/models/weapons/sources/fly-swatter.bbmodel",
+      "textures": "public/assets/textures/weapons/fly-swatter/fly-swatter.png",
+      "preview": "public/assets/models/weapons/previews/fly-swatter.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 9
+      }
+    },
+    {
+      "number": 42,
+      "name": "Plunger launcher",
+      "slug": "plunger-launcher",
+      "section": "J",
+      "role": "Launcher firing plungers that stick to what they hit",
+      "status": "todo",
+      "model": "public/assets/models/weapons/plunger-launcher.glb",
+      "source": "public/assets/models/weapons/sources/plunger-launcher.bbmodel",
+      "textures": "public/assets/textures/weapons/plunger-launcher/plunger-launcher.png",
+      "preview": "public/assets/models/weapons/previews/plunger-launcher.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 43,
+      "name": "Water balloon launcher",
+      "slug": "water-balloon-launcher",
+      "section": "J",
+      "role": "Launcher firing water balloons that splash on impact",
+      "status": "todo",
+      "model": "public/assets/models/weapons/water-balloon-launcher.glb",
+      "source": "public/assets/models/weapons/sources/water-balloon-launcher.bbmodel",
+      "textures": "public/assets/textures/weapons/water-balloon-launcher/water-balloon-launcher.png",
+      "preview": "public/assets/models/weapons/previews/water-balloon-launcher.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 44,
+      "name": "Magic wand",
+      "slug": "magic-wand",
+      "section": "J",
+      "role": "Wand with a sparkling magic effect on use",
+      "status": "todo",
+      "model": "public/assets/models/weapons/magic-wand.glb",
+      "source": "public/assets/models/weapons/sources/magic-wand.bbmodel",
+      "textures": "public/assets/textures/weapons/magic-wand/magic-wand.png",
+      "preview": "public/assets/models/weapons/previews/magic-wand.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 45,
+      "name": "Banana launcher",
+      "slug": "banana-launcher",
+      "section": "J",
+      "role": "Launcher firing bananas that leave a peel behind",
+      "status": "todo",
+      "model": "public/assets/models/weapons/banana-launcher.glb",
+      "source": "public/assets/models/weapons/sources/banana-launcher.bbmodel",
+      "textures": "public/assets/textures/weapons/banana-launcher/banana-launcher.png",
+      "preview": "public/assets/models/weapons/previews/banana-launcher.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 46,
+      "name": "Drain unclogger cannon",
+      "slug": "drain-unclogger-cannon",
+      "section": "J",
+      "role": "Unclogger cannon firing a plunger-like projectile",
+      "status": "todo",
+      "model": "public/assets/models/weapons/drain-unclogger-cannon.glb",
+      "source": "public/assets/models/weapons/sources/drain-unclogger-cannon.bbmodel",
+      "textures": "public/assets/textures/weapons/drain-unclogger-cannon/drain-unclogger-cannon.png",
+      "preview": "public/assets/models/weapons/previews/drain-unclogger-cannon.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 47,
+      "name": "Sauce launcher",
+      "slug": "sauce-launcher",
+      "section": "J",
+      "role": "Sauce launcher with selectable sauces, each with its own on-hit effect",
+      "status": "todo",
+      "model": "public/assets/models/weapons/sauce-launcher.glb",
+      "source": "public/assets/models/weapons/sources/sauce-launcher.bbmodel",
+      "textures": "public/assets/textures/weapons/sauce-launcher/sauce-launcher.png",
+      "preview": "public/assets/models/weapons/previews/sauce-launcher.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 13
+      }
+    },
+    {
+      "number": 48,
+      "name": "Ketchup launcher",
+      "slug": "ketchup-launcher",
+      "section": "J",
+      "role": "Ketchup launcher with its own model, sharing the sauce liquid and impact resources",
+      "status": "todo",
+      "model": "public/assets/models/weapons/ketchup-launcher.glb",
+      "source": "public/assets/models/weapons/sources/ketchup-launcher.bbmodel",
+      "textures": "public/assets/textures/weapons/ketchup-launcher/ketchup-launcher.png",
+      "preview": "public/assets/models/weapons/previews/ketchup-launcher.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 11
+      }
+    },
+    {
+      "number": 49,
+      "name": "Snowball launcher",
+      "slug": "snowball-launcher",
+      "section": "J",
+      "role": "Launcher firing snowballs",
+      "status": "todo",
+      "model": "public/assets/models/weapons/snowball-launcher.glb",
+      "source": "public/assets/models/weapons/sources/snowball-launcher.bbmodel",
+      "textures": "public/assets/textures/weapons/snowball-launcher/snowball-launcher.png",
+      "preview": "public/assets/models/weapons/previews/snowball-launcher.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 50,
+      "name": "Confetti cannon",
+      "slug": "confetti-cannon",
+      "section": "J",
+      "role": "Cannon firing a burst of confetti",
+      "status": "todo",
+      "model": "public/assets/models/weapons/confetti-cannon.glb",
+      "source": "public/assets/models/weapons/sources/confetti-cannon.bbmodel",
+      "textures": "public/assets/textures/weapons/confetti-cannon/confetti-cannon.png",
+      "preview": "public/assets/models/weapons/previews/confetti-cannon.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 51,
+      "name": "Fart cannon",
+      "slug": "fart-cannon",
+      "section": "J",
+      "role": "Cannon firing gas projectiles",
+      "status": "todo",
+      "model": "public/assets/models/weapons/fart-cannon.glb",
+      "source": "public/assets/models/weapons/sources/fart-cannon.bbmodel",
+      "textures": "public/assets/textures/weapons/fart-cannon/fart-cannon.png",
+      "preview": "public/assets/models/weapons/previews/fart-cannon.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 52,
+      "name": "Duck launcher",
+      "slug": "duck-launcher",
+      "section": "J",
+      "role": "Launcher firing rubber ducks that bounce, land and stay on the ground",
+      "status": "todo",
+      "model": "public/assets/models/weapons/duck-launcher.glb",
+      "source": "public/assets/models/weapons/sources/duck-launcher.bbmodel",
+      "textures": "public/assets/textures/weapons/duck-launcher/duck-launcher.png",
+      "preview": "public/assets/models/weapons/previews/duck-launcher.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 14
+      }
+    },
+    {
+      "number": 53,
+      "name": "Shrink ray cannon",
+      "slug": "shrink-ray-cannon",
+      "section": "J",
+      "role": "Ray cannon that shrinks what it hits",
+      "status": "todo",
+      "model": "public/assets/models/weapons/shrink-ray-cannon.glb",
+      "source": "public/assets/models/weapons/sources/shrink-ray-cannon.bbmodel",
+      "textures": "public/assets/textures/weapons/shrink-ray-cannon/shrink-ray-cannon.png",
+      "preview": "public/assets/models/weapons/previews/shrink-ray-cannon.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 54,
+      "name": "Propulsion cannon",
+      "slug": "propulsion-cannon",
+      "section": "J",
+      "role": "Cannon whose blast propels the player or the targets",
+      "status": "todo",
+      "model": "public/assets/models/weapons/propulsion-cannon.glb",
+      "source": "public/assets/models/weapons/sources/propulsion-cannon.bbmodel",
+      "textures": "public/assets/textures/weapons/propulsion-cannon/propulsion-cannon.png",
+      "preview": "public/assets/models/weapons/previews/propulsion-cannon.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 55,
+      "name": "Disco ray",
+      "slug": "disco-ray",
+      "section": "J",
+      "role": "Ray weapon with a dancing disco effect",
+      "status": "todo",
+      "model": "public/assets/models/weapons/disco-ray.glb",
+      "source": "public/assets/models/weapons/sources/disco-ray.bbmodel",
+      "textures": "public/assets/textures/weapons/disco-ray/disco-ray.png",
+      "preview": "public/assets/models/weapons/previews/disco-ray.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    },
+    {
+      "number": 56,
+      "name": "Bubble gun",
+      "slug": "bubble-gun",
+      "section": "J",
+      "role": "Gun firing floating bubble projectiles",
+      "status": "todo",
+      "model": "public/assets/models/weapons/bubble-gun.glb",
+      "source": "public/assets/models/weapons/sources/bubble-gun.bbmodel",
+      "textures": "public/assets/textures/weapons/bubble-gun/bubble-gun.png",
+      "preview": "public/assets/models/weapons/previews/bubble-gun.png",
+      "pullRequest": "—",
+      "checklist": {
+        "done": 0,
+        "total": 10
+      }
+    }
+  ]
+}
