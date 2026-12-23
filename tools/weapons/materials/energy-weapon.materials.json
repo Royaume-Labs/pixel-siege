@@ -1,0 +1,182 @@
+{
+  "weapon": "energy-weapon",
+  "default": "painted-metal",
+  "rules": [
+    {
+      "material": "brass",
+      "cubes": [
+        "barrel_coil_1",
+        "barrel_coil_2",
+        "barrel_coil_3",
+        "barrel_coil_4",
+        "bolt_lug_left",
+        "bolt_lug_right",
+        "charging_handle_pivot",
+        "mag_cell_contact_1",
+        "mag_cell_contact_2",
+        "mag_cell_latch",
+        "muzzle_coil",
+        "receiver_coolant_fitting",
+        "receiver_serial_tag",
+        "receiver_terminal_1",
+        "receiver_terminal_2",
+        "trigger_blade"
+      ]
+    },
+    {
+      "material": "emissive",
+      "cubes": [
+        "barrel_coil_glow_1",
+        "barrel_coil_glow_2",
+        "barrel_coil_glow_3",
+        "barrel_coil_glow_lower_1",
+        "barrel_coil_glow_lower_2",
+        "bolt_chamber_core",
+        "handguard_conduit",
+        "mag_cell_window_left",
+        "mag_cell_window_right",
+        "muzzle_bore",
+        "muzzle_lens",
+        "receiver_core_window_left",
+        "receiver_core_window_right",
+        "receiver_gauge_cell_1",
+        "receiver_gauge_cell_2",
+        "receiver_gauge_cell_3",
+        "receiver_gauge_cell_4",
+        "sight_front_dot",
+        "sight_rear_dot_left",
+        "sight_rear_dot_right",
+        "sight_rear_holo_pane"
+      ]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "barrel_clamp_rear",
+        "barrel_collar",
+        "barrel_rail_lower",
+        "barrel_rail_upper",
+        "barrel_shroud_ring_1",
+        "barrel_shroud_ring_2",
+        "barrel_tube",
+        "bolt_body",
+        "bolt_face",
+        "bolt_stem",
+        "charging_handle_rib_1",
+        "charging_handle_rib_2",
+        "charging_handle_slide",
+        "grip_screw",
+        "grip_trigger_guard_mount",
+        "handguard_clamp_front",
+        "handguard_clamp_rear",
+        "handguard_heat_shield",
+        "mag_cell_band_front",
+        "mag_cell_band_rear",
+        "mag_cell_top",
+        "muzzle_collar",
+        "muzzle_lip",
+        "muzzle_prong_left",
+        "muzzle_prong_right",
+        "muzzle_prong_top",
+        "receiver_band_front",
+        "receiver_band_rear",
+        "receiver_cooling_fin_1",
+        "receiver_cooling_fin_2",
+        "receiver_cooling_fin_3",
+        "receiver_cooling_fin_4",
+        "receiver_gauge_house",
+        "receiver_label_plate",
+        "receiver_rail_slot_1",
+        "receiver_rail_slot_2",
+        "receiver_rail_slot_3",
+        "receiver_rail_slot_4",
+        "receiver_rear_cap",
+        "receiver_rivet_1",
+        "receiver_rivet_2",
+        "receiver_rivet_3",
+        "receiver_side_plate_left",
+        "receiver_side_plate_right",
+        "receiver_sling_loop_front",
+        "receiver_sling_loop_rear",
+        "receiver_top_rail",
+        "sight_front_base",
+        "sight_front_ear_left",
+        "sight_front_ear_right",
+        "sight_front_post",
+        "sight_rear_base",
+        "sight_rear_post_left",
+        "sight_rear_post_right",
+        "sight_rear_ring_bottom",
+        "sight_rear_ring_top",
+        "trigger_guard_bottom",
+        "trigger_guard_front",
+        "trigger_guard_rear",
+        "trigger_pivot"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": [
+        "barrel_shroud",
+        "handguard_body",
+        "mag_cell_body",
+        "muzzle_shroud",
+        "receiver_body",
+        "receiver_grip_boss"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "charging_handle_knob",
+        "grip_low",
+        "grip_mid",
+        "grip_top",
+        "grip_upper",
+        "handguard_panel_left",
+        "handguard_panel_right",
+        "receiver_trigger_housing"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "grip_backstrap",
+        "grip_heel",
+        "grip_panel_left",
+        "grip_panel_right",
+        "handguard_rib_1",
+        "handguard_rib_2",
+        "handguard_rib_3",
+        "mag_cell_cap"
+      ]
+    }
+  ],
+  "materials": {
+    "brass": {
+      "metallic": 0.8,
+      "roughness": 0.42
+    },
+    "emissive": {
+      "metallic": 0,
+      "roughness": 0.35,
+      "emissive": [0.18, 0.72, 0.96]
+    },
+    "metal": {
+      "metallic": 0.86,
+      "roughness": 0.34
+    },
+    "painted-metal": {
+      "metallic": 0.4,
+      "roughness": 0.58
+    },
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.86
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.94
+    }
+  }
+}

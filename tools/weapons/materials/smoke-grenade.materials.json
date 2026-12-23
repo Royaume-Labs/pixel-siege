@@ -1,0 +1,118 @@
+{
+  "weapon": "smoke-grenade",
+  "default": "painted-metal",
+  "rules": [
+    {
+      "material": "brass",
+      "cubes": [
+        "pin_head",
+        "pin_ring_bottom",
+        "pin_ring_left",
+        "pin_ring_right",
+        "pin_ring_top",
+        "pin_shaft"
+      ]
+    },
+    {
+      "material": "emissive",
+      "cubes": ["fuze_band_x", "fuze_band_y", "label_badge", "striker_dot"]
+    },
+    {
+      "material": "label",
+      "cubes": ["label_band_back", "label_band_front"]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "base_hub",
+        "base_ring_x",
+        "base_ring_y",
+        "canister_rib_mid_x",
+        "canister_rib_mid_y",
+        "collar_core",
+        "collar_slab_x",
+        "collar_slab_y",
+        "fuze_neck_core",
+        "fuze_neck_x",
+        "fuze_neck_y",
+        "lever_arm_low",
+        "lever_arm_mid",
+        "lever_arm_top",
+        "lever_hinge",
+        "lever_tab",
+        "striker_plate",
+        "striker_post"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": [
+        "base_core",
+        "canister_core",
+        "canister_slab_x",
+        "canister_slab_y",
+        "fuze_head_core",
+        "fuze_head_x",
+        "fuze_head_y"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "base_plate",
+        "collar_lip_x",
+        "collar_lip_y",
+        "grip_panel_left",
+        "grip_panel_right",
+        "lever_rib",
+        "smoke_vent_back",
+        "smoke_vent_front",
+        "smoke_vent_left",
+        "smoke_vent_right"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "base_hub_ring",
+        "canister_rib_low_x",
+        "canister_rib_low_y",
+        "canister_rib_top_x",
+        "canister_rib_top_y",
+        "collar_knurl_x",
+        "collar_knurl_y"
+      ]
+    }
+  ],
+  "materials": {
+    "painted-metal": {
+      "metallic": 0.4,
+      "roughness": 0.58
+    },
+    "metal": {
+      "metallic": 0.86,
+      "roughness": 0.32
+    },
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.86
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.94
+    },
+    "brass": {
+      "metallic": 0.8,
+      "roughness": 0.42
+    },
+    "emissive": {
+      "metallic": 0,
+      "roughness": 0.35,
+      "emissive": [1.0, 0.5, 0.16]
+    },
+    "label": {
+      "metallic": 0,
+      "roughness": 0.78
+    }
+  }
+}

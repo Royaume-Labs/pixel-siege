@@ -1,0 +1,82 @@
+{
+  "weapon": "bolt-action-rifle",
+  "default": "metal",
+  "rules": [
+    {
+      "material": "wood",
+      "cubes": [
+        "grip_low",
+        "grip_mid",
+        "grip_top",
+        "handguard_body",
+        "handguard_spacer",
+        "handguard_upper",
+        "stock_belly",
+        "stock_body",
+        "stock_cheek_rest",
+        "stock_comb",
+        "stock_nose",
+        "stock_toe"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "ejection_port_recess",
+        "grip_cap",
+        "handguard_tip",
+        "mag_base_plate"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "grip_check_left",
+        "grip_check_right",
+        "mag_witness_left",
+        "muzzle_bore",
+        "stock_butt_pad",
+        "stock_pad_rib"
+      ]
+    },
+    {
+      "material": "brass",
+      "cubes": ["casing_shell", "mag_round_case", "mag_round_tip"]
+    },
+    {
+      "material": "emissive",
+      "cubes": [
+        "sight_front_tip",
+        "sight_rear_dot_left",
+        "sight_rear_dot_right"
+      ]
+    }
+  ],
+  "materials": {
+    "metal": {
+      "metallic": 0.85,
+      "roughness": 0.36
+    },
+    "wood": {
+      "metallic": 0.0,
+      "roughness": 0.78
+    },
+    "polymer": {
+      "metallic": 0.0,
+      "roughness": 0.8
+    },
+    "rubber": {
+      "metallic": 0.0,
+      "roughness": 0.95
+    },
+    "brass": {
+      "metallic": 0.9,
+      "roughness": 0.3
+    },
+    "emissive": {
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "emissive": [1.0, 0.62, 0.2]
+    }
+  }
+}

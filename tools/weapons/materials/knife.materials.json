@@ -1,0 +1,114 @@
+{
+  "weapon": "knife",
+  "default": "metal",
+  "rules": [
+    {
+      "material": "steel",
+      "cubes": [
+        "blade_body",
+        "blade_ricasso",
+        "blade_serration_1",
+        "blade_serration_2",
+        "blade_serration_3",
+        "blade_serration_4",
+        "blade_serration_5",
+        "blade_spine",
+        "blade_tip_1",
+        "blade_tip_2",
+        "blade_tip_3",
+        "blade_tip_4"
+      ]
+    },
+    {
+      "material": "steel-edge",
+      "cubes": [
+        "blade_edge",
+        "blade_tip_5",
+        "blade_tip_6",
+        "blade_tip_edge_1",
+        "blade_tip_edge_2",
+        "blade_tip_edge_3"
+      ]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "blade_fuller_left",
+        "blade_fuller_right",
+        "guard_center",
+        "latch_rib_1",
+        "latch_rib_2",
+        "pommel_plate"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": ["guard_bottom", "guard_top", "latch_body", "pommel_cap"]
+    },
+    {
+      "material": "brass",
+      "cubes": [
+        "grip_rivet_left_1",
+        "grip_rivet_left_2",
+        "grip_rivet_left_3",
+        "grip_rivet_right_1",
+        "grip_rivet_right_2",
+        "grip_rivet_right_3",
+        "guard_pin_left",
+        "guard_pin_right",
+        "latch_pin_left",
+        "latch_pin_right",
+        "pommel_lanyard_ring"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": ["grip_backstrap", "grip_core"]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "grip_rib_left_1",
+        "grip_rib_left_2",
+        "grip_rib_left_3",
+        "grip_rib_left_4",
+        "grip_rib_right_1",
+        "grip_rib_right_2",
+        "grip_rib_right_3",
+        "grip_rib_right_4",
+        "grip_scale_left",
+        "grip_scale_right"
+      ]
+    }
+  ],
+  "materials": {
+    "steel": {
+      "metallic": 0.9,
+      "roughness": 0.3
+    },
+    "steel-edge": {
+      "metallic": 0.94,
+      "roughness": 0.2
+    },
+    "metal": {
+      "metallic": 0.86,
+      "roughness": 0.36
+    },
+    "painted-metal": {
+      "metallic": 0.42,
+      "roughness": 0.58
+    },
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.84
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.95
+    },
+    "brass": {
+      "metallic": 0.88,
+      "roughness": 0.36
+    }
+  }
+}
