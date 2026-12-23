@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2162,
+  "completed": 2166,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 74,
+      "done": 78,
       "total": 125
     },
     {
@@ -26208,7 +26208,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Train station platform",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/train-station-platform-sign.glb",
       "source": "28-transport-hubs/sources/train-station-platform-sign.bbmodel",
       "preview": "previews/28-transport-hubs/train-station-platform-sign.png",
@@ -26220,7 +26220,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Train station platform",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/train-station-underpass.glb",
       "source": "28-transport-hubs/sources/train-station-underpass.bbmodel",
       "preview": "previews/28-transport-hubs/train-station-underpass.png",
@@ -26232,7 +26232,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Train station platform",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/train-station-canopy.glb",
       "source": "28-transport-hubs/sources/train-station-canopy.bbmodel",
       "preview": "previews/28-transport-hubs/train-station-canopy.png",
@@ -26244,7 +26244,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Train station platform",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/train-station-lamp.glb",
       "source": "28-transport-hubs/sources/train-station-lamp.bbmodel",
       "preview": "previews/28-transport-hubs/train-station-lamp.png",

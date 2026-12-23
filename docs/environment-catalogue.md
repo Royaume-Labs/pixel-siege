@@ -62,7 +62,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
-| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 74   | 125   | 59.2%    |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 78   | 125   | 62.4%    |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
@@ -2840,10 +2840,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Train station platform
 
-- [ ] Train station platform sign — `28-transport-hubs/train-station-platform-sign.glb` — platform number
-- [ ] Train station underpass — `28-transport-hubs/train-station-underpass.glb` — pedestrian tunnel
-- [ ] Train station canopy — `28-transport-hubs/train-station-canopy.glb` — roof over platform
-- [ ] Train station lamp — `28-transport-hubs/train-station-lamp.glb` — platform lamp
+- [x] Train station platform sign — `28-transport-hubs/train-station-platform-sign.glb` — platform number
+- [x] Train station underpass — `28-transport-hubs/train-station-underpass.glb` — pedestrian tunnel
+- [x] Train station canopy — `28-transport-hubs/train-station-canopy.glb` — roof over platform
+- [x] Train station lamp — `28-transport-hubs/train-station-lamp.glb` — platform lamp
 - [ ] Train station luggage trolley — `28-transport-hubs/train-station-luggage-trolley.glb` — cart
 - [ ] Train station luggage lockers — `28-transport-hubs/train-station-luggage-lockers.glb` — locker row
 - [ ] Train station waiting room — `28-transport-hubs/train-station-waiting-room.glb` — hall room
