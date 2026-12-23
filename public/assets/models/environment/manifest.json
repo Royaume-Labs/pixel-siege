@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2114,
+  "completed": 2118,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 26,
+      "done": 30,
       "total": 125
     },
     {
@@ -25632,7 +25632,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport aprons and hangars",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-de-icing-truck.glb",
       "source": "28-transport-hubs/sources/airport-de-icing-truck.bbmodel",
       "preview": "previews/28-transport-hubs/airport-de-icing-truck.png",
@@ -25644,7 +25644,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport aprons and hangars",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-windsock.glb",
       "source": "28-transport-hubs/sources/airport-windsock.bbmodel",
       "preview": "previews/28-transport-hubs/airport-windsock.png",
@@ -25656,7 +25656,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport aprons and hangars",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-runway-sign.glb",
       "source": "28-transport-hubs/sources/airport-runway-sign.bbmodel",
       "preview": "previews/28-transport-hubs/airport-runway-sign.png",
@@ -25668,7 +25668,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Airport aprons and hangars",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/airport-approach-lights.glb",
       "source": "28-transport-hubs/sources/airport-approach-lights.bbmodel",
       "preview": "previews/28-transport-hubs/airport-approach-lights.png",

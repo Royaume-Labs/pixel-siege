@@ -62,7 +62,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
-| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 26   | 125   | 20.8%    |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 30   | 125   | 24.0%    |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
@@ -2759,10 +2759,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Airport apron light — `28-transport-hubs/airport-apron-light.glb` — mast light
 - [x] Airport fuel depot — `28-transport-hubs/airport-fuel-depot.glb` — tank farm
 - [x] Airport ground power unit — `28-transport-hubs/airport-ground-power-unit.glb` — mobile power
-- [ ] Airport de-icing truck — `28-transport-hubs/airport-de-icing-truck.glb` — spray truck
-- [ ] Airport windsock — `28-transport-hubs/airport-windsock.glb` — sock
-- [ ] Airport runway sign — `28-transport-hubs/airport-runway-sign.glb` — yellow sign
-- [ ] Airport approach lights — `28-transport-hubs/airport-approach-lights.glb` — lighting row
+- [x] Airport de-icing truck — `28-transport-hubs/airport-de-icing-truck.glb` — spray truck
+- [x] Airport windsock — `28-transport-hubs/airport-windsock.glb` — sock
+- [x] Airport runway sign — `28-transport-hubs/airport-runway-sign.glb` — yellow sign
+- [x] Airport approach lights — `28-transport-hubs/airport-approach-lights.glb` — lighting row
 
 ### Airport cargo
 
