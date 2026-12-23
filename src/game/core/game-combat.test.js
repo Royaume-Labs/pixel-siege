@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { GAME_STATES } from './constants.js'
 import { Game } from './game.js'
+import { World } from '../world/world.js'
 import { hashSeed, SeededRandom } from './rng.js'
 import { WEAPON_EVENTS } from '../weapons/weapon-events.js'
 import { INPUT_ACTIONS } from '../systems/input/input-bindings.js'
@@ -29,7 +30,7 @@ function createGame() {
   const loop = { start: vi.fn(), stop: vi.fn() }
   const input = createInput()
   const cameraController = createCameraController()
-  const game = new Game({ loop, input, cameraController })
+  const game = new Game({ loop, input, cameraController, world: new World() })
   return { game, loop, input, cameraController }
 }
 

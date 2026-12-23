@@ -1,0 +1,184 @@
+{
+  "weapon": "snowball-launcher",
+  "default": "painted-metal",
+  "materials": {
+    "painted-metal": {
+      "metallic": 0.32,
+      "roughness": 0.6
+    },
+    "ice-paint": {
+      "metallic": 0.28,
+      "roughness": 0.52
+    },
+    "metal": {
+      "metallic": 0.86,
+      "roughness": 0.34
+    },
+    "brass": {
+      "metallic": 0.8,
+      "roughness": 0.42
+    },
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.86
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.94
+    },
+    "snow": {
+      "metallic": 0,
+      "roughness": 0.72
+    },
+    "emissive": {
+      "metallic": 0,
+      "roughness": 0.32,
+      "emissive": [0.28, 0.78, 0.98]
+    }
+  },
+  "rules": [
+    {
+      "material": "brass",
+      "cubes": [
+        "bolt_firing_pin",
+        "grip_screw",
+        "mag_hopper_valve",
+        "receiver_air_valve",
+        "receiver_serial_tag",
+        "receiver_valve_cap",
+        "trigger_pivot"
+      ]
+    },
+    {
+      "material": "emissive",
+      "cubes": [
+        "receiver_gauge_face",
+        "sight_front_dot",
+        "sight_rear_dot_left",
+        "sight_rear_dot_right"
+      ]
+    },
+    {
+      "material": "ice-paint",
+      "cubes": [
+        "barrel_cooling_ring_1",
+        "barrel_cooling_ring_2",
+        "barrel_ice_band",
+        "barrel_pipe_clamp_1",
+        "barrel_pipe_clamp_2",
+        "handguard_clamp_rear",
+        "handguard_ice_stripe",
+        "mag_hopper_chute",
+        "mag_hopper_lid",
+        "mag_label",
+        "muzzle_ring_1",
+        "muzzle_ring_2",
+        "muzzle_snowball_dimple",
+        "receiver_emblem_arm_h",
+        "receiver_emblem_arm_v",
+        "receiver_frost_panel_left",
+        "receiver_frost_panel_right",
+        "stock_ice_stripe"
+      ]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "barrel_breech_collar",
+        "barrel_lug",
+        "barrel_mid_band",
+        "barrel_top_pipe",
+        "bolt_body",
+        "bolt_face",
+        "bolt_lug_left",
+        "bolt_lug_right",
+        "charging_handle_rib_1",
+        "charging_handle_rib_2",
+        "charging_handle_slide",
+        "grip_trigger_guard_mount",
+        "handguard_clamp_front",
+        "mag_hopper_band_front",
+        "mag_hopper_band_rear",
+        "muzzle_lip",
+        "receiver_band_front",
+        "receiver_band_rear",
+        "receiver_breech_block",
+        "receiver_emblem_plate",
+        "receiver_gauge_rim",
+        "receiver_rail_base",
+        "receiver_rivet_1",
+        "receiver_rivet_2",
+        "receiver_rivet_3",
+        "receiver_sling_loop_front",
+        "receiver_sling_loop_rear",
+        "receiver_valve_track",
+        "sight_front_base",
+        "sight_front_ear_left",
+        "sight_front_ear_right",
+        "sight_front_post",
+        "sight_rear_base",
+        "sight_rear_post_left",
+        "sight_rear_post_right",
+        "sight_rear_ring_bottom",
+        "sight_rear_ring_top",
+        "stock_screw",
+        "stock_sling_swivel",
+        "trigger_blade",
+        "trigger_guard_bottom",
+        "trigger_guard_front",
+        "trigger_guard_rear"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "charging_handle_knob",
+        "grip_backstrap",
+        "grip_heel",
+        "grip_low",
+        "grip_mid",
+        "grip_top",
+        "grip_upper",
+        "mag_latch",
+        "muzzle_bore",
+        "receiver_gauge_needle",
+        "receiver_port_cover",
+        "receiver_rail_slot_1",
+        "receiver_rail_slot_2",
+        "receiver_rail_slot_3"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "grip_panel_left",
+        "grip_panel_right",
+        "handguard_panel_left",
+        "handguard_panel_right",
+        "handguard_rib_1",
+        "handguard_rib_2",
+        "handguard_rib_3",
+        "stock_butt_pad",
+        "stock_cheek_rest"
+      ]
+    },
+    {
+      "material": "snow",
+      "cubes": [
+        "barrel_frost_cap",
+        "barrel_frost_drip",
+        "mag_snowball_1",
+        "mag_snowball_2",
+        "mag_snowball_3",
+        "muzzle_frost_cap",
+        "muzzle_frost_drip",
+        "muzzle_frost_icicle_1",
+        "muzzle_frost_icicle_2",
+        "muzzle_snowball_core",
+        "muzzle_snowball_top",
+        "receiver_frost_ridge_1",
+        "receiver_frost_ridge_2"
+      ]
+    }
+  ]
+}

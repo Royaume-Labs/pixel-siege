@@ -1,0 +1,233 @@
+{
+  "weapon": "automatic-shotgun",
+  "default": "painted-metal",
+  "rules": [
+    {
+      "material": "brass",
+      "cubes": ["casing_brass", "drum_feed_brass", "drum_witness_brass"]
+    },
+    {
+      "material": "emissive",
+      "cubes": [
+        "selector_auto_mark",
+        "sight_front_bead",
+        "sight_rear_dot_left",
+        "sight_rear_dot_right"
+      ]
+    },
+    {
+      "material": "hull-red",
+      "cubes": ["casing_shell", "drum_feed_shell", "drum_witness_shell"]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "barrel_chamber",
+        "barrel_link",
+        "barrel_main",
+        "barrel_ring_rear",
+        "barrel_shroud_bottom",
+        "barrel_shroud_post_1",
+        "barrel_shroud_post_2",
+        "barrel_shroud_post_3",
+        "barrel_shroud_ring_1",
+        "barrel_shroud_ring_2",
+        "barrel_shroud_ring_3",
+        "barrel_shroud_top",
+        "bolt_body",
+        "bolt_cam_pin",
+        "bolt_extractor",
+        "bolt_lug",
+        "charging_handle_bar",
+        "drum_bevel_bottom",
+        "drum_bevel_front",
+        "drum_bevel_rear",
+        "drum_bevel_top",
+        "drum_feed_lip",
+        "drum_feed_tower",
+        "drum_hub",
+        "drum_latch",
+        "drum_rear_plate",
+        "drum_side_left",
+        "drum_side_right",
+        "ejection_port_lip",
+        "foregrip_cap",
+        "foregrip_mount",
+        "gas_block",
+        "gas_piston_rod",
+        "handguard_cap_front",
+        "handguard_cap_rear",
+        "handguard_rail_left",
+        "handguard_rail_right",
+        "handguard_rail_top",
+        "handguard_screw_1",
+        "handguard_screw_2",
+        "mag_well_lip",
+        "muzzle_brake",
+        "muzzle_brake_collar",
+        "rail_base",
+        "rail_tooth_1",
+        "rail_tooth_2",
+        "rail_tooth_3",
+        "rail_tooth_4",
+        "rail_tooth_5",
+        "rail_tooth_6",
+        "receiver_charging_track",
+        "receiver_deflector",
+        "receiver_panel_left",
+        "receiver_panel_right",
+        "receiver_qd_socket_left",
+        "receiver_qd_socket_right",
+        "receiver_rivet_1",
+        "receiver_rivet_2",
+        "receiver_rivet_3",
+        "receiver_rivet_4",
+        "receiver_sling_loop",
+        "safety_button",
+        "selector_lever",
+        "selector_semi_mark",
+        "sight_front_base",
+        "sight_front_mount",
+        "sight_front_post",
+        "sight_front_wing_left",
+        "sight_front_wing_right",
+        "sight_rear_base",
+        "sight_rear_knob",
+        "sight_rear_protector_left",
+        "sight_rear_protector_right",
+        "sight_rear_ring_bottom",
+        "sight_rear_ring_top",
+        "stock_sling_loop",
+        "stock_tube",
+        "stock_tube_lockring",
+        "trigger_blade",
+        "trigger_guard_bottom",
+        "trigger_guard_front",
+        "trigger_guard_rear",
+        "trigger_safety_blade"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": [
+        "barrel_shroud_left",
+        "barrel_shroud_right",
+        "drum_body",
+        "receiver_body",
+        "receiver_lower"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "bolt_release_button",
+        "charging_handle_knob_left",
+        "charging_handle_knob_right",
+        "drum_face_plate",
+        "drum_winding_key",
+        "foregrip_grip",
+        "grip_low",
+        "grip_mid",
+        "grip_top",
+        "handguard_body",
+        "safety_collar",
+        "selector_paddle",
+        "stock_adjustment_lever",
+        "stock_body",
+        "stock_comb",
+        "stock_wrist"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "barrel_vent_left_1",
+        "barrel_vent_left_2",
+        "barrel_vent_left_3",
+        "barrel_vent_left_4",
+        "barrel_vent_left_5",
+        "barrel_vent_left_6",
+        "barrel_vent_left_7",
+        "barrel_vent_right_1",
+        "barrel_vent_right_2",
+        "barrel_vent_right_3",
+        "barrel_vent_right_4",
+        "barrel_vent_right_5",
+        "barrel_vent_right_6",
+        "barrel_vent_right_7",
+        "charging_handle_knurl_left",
+        "charging_handle_knurl_right",
+        "drum_rib_bottom",
+        "drum_rib_left",
+        "drum_rib_right",
+        "drum_rib_top",
+        "ejection_port_recess",
+        "foregrip_rib_1",
+        "foregrip_rib_2",
+        "foregrip_rib_3",
+        "foregrip_rib_4",
+        "grip_cap",
+        "grip_texture_panel_left",
+        "grip_texture_panel_right",
+        "handguard_panel_left",
+        "handguard_panel_right",
+        "handguard_rib_1",
+        "handguard_rib_2",
+        "handguard_rib_3",
+        "handguard_rib_4",
+        "handguard_vent_left_1",
+        "handguard_vent_left_2",
+        "handguard_vent_left_3",
+        "handguard_vent_left_4",
+        "handguard_vent_right_1",
+        "handguard_vent_right_2",
+        "handguard_vent_right_3",
+        "handguard_vent_right_4",
+        "mag_well_recess",
+        "muzzle_bore",
+        "muzzle_port_left_1",
+        "muzzle_port_left_2",
+        "muzzle_port_right_1",
+        "muzzle_port_right_2",
+        "muzzle_port_top_1",
+        "muzzle_port_top_2",
+        "safety_detent",
+        "selector_detent",
+        "stock_butt_pad",
+        "stock_cheek_pad",
+        "stock_pad_rib"
+      ]
+    }
+  ],
+  "materials": {
+    "brass": {
+      "metallic": 0.9,
+      "roughness": 0.35
+    },
+    "emissive": {
+      "metallic": 0,
+      "roughness": 0.4,
+      "emissive": [0.95, 0.3, 0.14]
+    },
+    "hull-red": {
+      "metallic": 0,
+      "roughness": 0.8
+    },
+    "metal": {
+      "metallic": 0.85,
+      "roughness": 0.34
+    },
+    "painted-metal": {
+      "metallic": 0.35,
+      "roughness": 0.62
+    },
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.85
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.95
+    }
+  }
+}

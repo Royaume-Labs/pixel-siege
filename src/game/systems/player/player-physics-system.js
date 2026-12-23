@@ -37,10 +37,20 @@ export class PlayerPhysicsSystem {
 
     this.world = world
     this.events = events
-    this.bounds = WORLD_HALF_EXTENT - PLAYER_MOVEMENT.worldBoundMargin
     /** Reusable collision result object (allocation-free hot path). */
     this.collision = { hit: false, support: null }
     this.disposed = false
+  }
+
+  /** Playable half size; follows the map the world currently holds. */
+  get bounds() {
+    const half = this.world?.halfExtent ?? WORLD_HALF_EXTENT
+    return half - PLAYER_MOVEMENT.worldBoundMargin
+  }
+
+  /** Lowest support: the legacy ground plane, none on a map with relief. */
+  get floor() {
+    return this.world?.layout ? -Infinity : 0
   }
 
   /**
@@ -83,7 +93,7 @@ export class PlayerPhysicsSystem {
       this.collision,
     )
     const support = result?.support ?? null
-    return support === null ? 0 : Math.max(0, support)
+    return support === null ? 0 : Math.max(this.floor, support)
   }
 
   /**
@@ -143,7 +153,7 @@ export class PlayerPhysicsSystem {
     const support =
       supportTop === null || supportTop === undefined
         ? 0
-        : Math.max(0, supportTop)
+        : Math.max(this.floor, supportTop)
 
     if (!movement.onGround || player.vy > 0) {
       player.vy -= config.gravity * dt
@@ -168,12 +178,8 @@ export class PlayerPhysicsSystem {
       movement.onGround = false
     }
 
-    // Elevated without support: drop back to the support height (legacy).
-    if (
-      movement.onGround &&
-      Math.abs(player.feetY - support) > config.groundLossTolerance &&
-      player.feetY > support
-    ) {
+    // Walking down a slope keeps the feet on it.
+    if (this.world.layout && movement.onGround && player.feetY > support) {
       player.feetY = support
     }
 

@@ -2,9 +2,7 @@
 
 3D pixel-art arena shooter, rewritten in React + Vite + Three.js.
 
-The legacy version (`legacy/pixel-siege-3d.html`) remains the behavioural
-reference during the migration. The technical audit and migration plan are in
-[`docs/audit-legacy.md`](docs/audit-legacy.md), the static data layer
+The static data layer
 (`src/game/data/`) is described in [`docs/data-layer.md`](docs/data-layer.md),
 the rendering foundation and external asset pipeline are documented in
 [`docs/asset-pipeline.md`](docs/asset-pipeline.md), and the deterministic world
@@ -33,7 +31,6 @@ npm test             # run Vitest once
 | `src/game/`                   | game engine, ES modules without React: `core/`, `data/`, `entities/`, `components/`, `systems/`, `world/`, `render/` |
 | `src/ui/`                     | React interface: `components/`, `screens/`, `hooks/`, `styles/`                                                      |
 | `src/shared/`                 | shared constants and utilities                                                                                       |
-| `legacy/`                     | self-contained old HTML build, read-only reference, temporary                                                        |
-| `docs/`                       | technical audit of the legacy version, data layer, asset pipeline and world architecture documentation               |
+| `docs/`                       | data layer, asset pipeline and world architecture documentation                                                      |
 
 Detailed responsibilities of each folder are in the matching `AGENTS.md` files.

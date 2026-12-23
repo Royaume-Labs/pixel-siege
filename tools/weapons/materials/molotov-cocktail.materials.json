@@ -1,0 +1,112 @@
+{
+  "weapon": "molotov-cocktail",
+  "default": "glass",
+  "rules": [
+    {
+      "material": "brass",
+      "cubes": [
+        "cap_crown_x",
+        "cap_crown_y",
+        "cap_dot",
+        "cap_skirt_x",
+        "cap_skirt_y",
+        "cap_top"
+      ]
+    },
+    {
+      "material": "emissive",
+      "cubes": ["ember_dot", "ember_tip"]
+    },
+    {
+      "material": "fabric",
+      "cubes": [
+        "rag_collar_back",
+        "rag_collar_front",
+        "rag_collar_x",
+        "rag_collar_y",
+        "rag_knot",
+        "rag_tail_1",
+        "rag_tail_2",
+        "rag_tail_3",
+        "rag_tail_4",
+        "rag_tail_5"
+      ]
+    },
+    {
+      "material": "glass",
+      "cubes": [
+        "base_core",
+        "base_punt",
+        "base_rim_x",
+        "base_rim_y",
+        "body_band_x",
+        "body_band_y",
+        "body_core",
+        "body_highlight",
+        "body_slab_x",
+        "body_slab_y",
+        "mouth_lip_x",
+        "mouth_lip_y",
+        "neck_band_x",
+        "neck_band_y",
+        "neck_core",
+        "neck_x",
+        "neck_y",
+        "shoulder_high_core",
+        "shoulder_high_x",
+        "shoulder_high_y",
+        "shoulder_low_core",
+        "shoulder_low_x",
+        "shoulder_low_y"
+      ]
+    },
+    {
+      "material": "label",
+      "cubes": [
+        "label_back",
+        "label_badge",
+        "label_front",
+        "label_left",
+        "label_right",
+        "label_stamp"
+      ]
+    },
+    {
+      "material": "liquid",
+      "cubes": [
+        "fuel_core",
+        "fuel_slab_x",
+        "fuel_slab_y",
+        "fuel_surface_x",
+        "fuel_surface_y"
+      ]
+    }
+  ],
+  "materials": {
+    "brass": {
+      "metallic": 0.82,
+      "roughness": 0.4
+    },
+    "emissive": {
+      "metallic": 0,
+      "roughness": 0.35,
+      "emissive": [1, 0.48, 0.14]
+    },
+    "fabric": {
+      "metallic": 0,
+      "roughness": 0.95
+    },
+    "glass": {
+      "metallic": 0.08,
+      "roughness": 0.16
+    },
+    "label": {
+      "metallic": 0,
+      "roughness": 0.86
+    },
+    "liquid": {
+      "metallic": 0,
+      "roughness": 0.32
+    }
+  }
+}

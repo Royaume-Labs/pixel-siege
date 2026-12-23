@@ -1,0 +1,193 @@
+{
+  "weapon": "water-balloon-launcher",
+  "default": "painted-metal",
+  "materials": {
+    "accent": {
+      "metallic": 0.15,
+      "roughness": 0.78
+    },
+    "brass": {
+      "metallic": 0.8,
+      "roughness": 0.42
+    },
+    "emissive": {
+      "metallic": 0,
+      "roughness": 0.32,
+      "emissive": [0.28, 0.78, 0.98]
+    },
+    "glass-blue": {
+      "metallic": 0.1,
+      "roughness": 0.22
+    },
+    "metal": {
+      "metallic": 0.86,
+      "roughness": 0.34
+    },
+    "painted-metal": {
+      "metallic": 0.4,
+      "roughness": 0.56
+    },
+    "polymer": {
+      "metallic": 0,
+      "roughness": 0.86
+    },
+    "rubber": {
+      "metallic": 0,
+      "roughness": 0.94
+    },
+    "rubber-blue": {
+      "metallic": 0,
+      "roughness": 0.86
+    }
+  },
+  "rules": [
+    {
+      "material": "accent",
+      "cubes": [
+        "barrel_stripe_band",
+        "handguard_rib_1",
+        "handguard_rib_2",
+        "handguard_rib_3",
+        "muzzle_balloon_band",
+        "receiver_stripe_panel"
+      ]
+    },
+    {
+      "material": "brass",
+      "cubes": [
+        "bolt_firing_pin",
+        "casing_shell",
+        "mag_pod_band",
+        "mag_pod_valve",
+        "receiver_air_valve",
+        "receiver_bottle_cap",
+        "receiver_serial_tag"
+      ]
+    },
+    {
+      "material": "emissive",
+      "cubes": [
+        "receiver_gauge_needle",
+        "sight_front_dot",
+        "sight_rear_dot_left",
+        "sight_rear_dot_right"
+      ]
+    },
+    {
+      "material": "glass-blue",
+      "cubes": ["mag_pod_body", "receiver_water_bottle"]
+    },
+    {
+      "material": "metal",
+      "cubes": [
+        "barrel_breech_collar",
+        "barrel_lug",
+        "barrel_mid_band",
+        "barrel_top_pipe",
+        "bolt_body",
+        "bolt_face",
+        "bolt_lug_left",
+        "bolt_lug_right",
+        "charging_handle_slide",
+        "grip_screw",
+        "handguard_clamp_front",
+        "handguard_clamp_rear",
+        "mag_pod_rim",
+        "muzzle_ring_1",
+        "muzzle_ring_2",
+        "receiver_band_front",
+        "receiver_band_rear",
+        "receiver_breech_block",
+        "receiver_cap_latch",
+        "receiver_gauge_plate",
+        "receiver_rail_base",
+        "receiver_rivet_1",
+        "receiver_rivet_2",
+        "receiver_rivet_3",
+        "receiver_sling_loop_front",
+        "receiver_sling_loop_rear",
+        "sight_front_base",
+        "sight_front_ear_left",
+        "sight_front_ear_right",
+        "sight_front_post",
+        "sight_rear_base",
+        "sight_rear_post_left",
+        "sight_rear_post_right",
+        "sight_rear_ring_bottom",
+        "sight_rear_ring_top",
+        "stock_bolt_plate",
+        "stock_sling_swivel",
+        "trigger_blade",
+        "trigger_guard_bottom",
+        "trigger_guard_front",
+        "trigger_guard_rear",
+        "trigger_pivot"
+      ]
+    },
+    {
+      "material": "painted-metal",
+      "cubes": [
+        "barrel_pressure_shield",
+        "barrel_tube",
+        "grip_top",
+        "handguard_body",
+        "mag_pod_cap",
+        "mag_pod_shell",
+        "muzzle_bell",
+        "muzzle_lip",
+        "receiver_body",
+        "receiver_grip_boss",
+        "receiver_trigger_housing",
+        "stock_body",
+        "stock_butt",
+        "stock_comb",
+        "stock_wrist"
+      ]
+    },
+    {
+      "material": "polymer",
+      "cubes": [
+        "charging_handle_knob",
+        "grip_heel",
+        "grip_low",
+        "grip_mid",
+        "grip_trigger_guard_mount",
+        "grip_upper",
+        "receiver_port_cover",
+        "stock_cheek_rest"
+      ]
+    },
+    {
+      "material": "rubber",
+      "cubes": [
+        "charging_handle_rib_1",
+        "charging_handle_rib_2",
+        "grip_backstrap",
+        "grip_panel_left",
+        "grip_panel_right",
+        "handguard_panel_left",
+        "handguard_panel_right",
+        "muzzle_balloon_knot",
+        "muzzle_bore",
+        "receiver_bottle_strap_1",
+        "receiver_bottle_strap_2",
+        "receiver_rail_slot_1",
+        "receiver_rail_slot_2",
+        "receiver_rail_slot_3",
+        "receiver_valve_track",
+        "stock_butt_pad"
+      ]
+    },
+    {
+      "material": "rubber-blue",
+      "cubes": [
+        "mag_pod_balloon_1",
+        "mag_pod_balloon_2",
+        "muzzle_balloon_core",
+        "muzzle_balloon_neck",
+        "muzzle_balloon_slab_x",
+        "muzzle_balloon_slab_y"
+      ]
+    }
+  ]
+}
