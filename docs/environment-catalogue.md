@@ -69,7 +69,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 112  | 112   | 100.0%   |
-| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 34   | 92    | 37.0%    |
+| 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 38   | 92    | 41.3%    |
 | 36. VEHICLE WRECKS & ABANDONED ZONES            | 0    | 37    | 0.0%     |
 | 37. CRIME SCENES & FORENSICS                    | 0    | 26    | 0.0%     |
 | 38. NIGHTLIFE & STRIP CLUBS                     | 0    | 16    | 0.0%     |
@@ -3805,10 +3805,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Chemical and explosives plants
 
-- [ ] Chemical plant — `35-industrial-military-extras/chemical-plant.glb` — chemical works with pipe racks for refinery districts
-- [ ] Chemical reactor tower — `35-industrial-military-extras/chemical-reactor-tower.glb` — tall reactor column for chemical plants
-- [ ] Chemical storage sphere — `35-industrial-military-extras/chemical-storage-sphere.glb` — spherical pressure storage tank for chemical plants
-- [ ] Fertiliser plant — `35-industrial-military-extras/fertiliser-plant.glb` — fertiliser production plant for industrial outskirts
+- [x] Chemical plant — `35-industrial-military-extras/chemical-plant.glb` — chemical works with pipe racks for refinery districts
+- [x] Chemical reactor tower — `35-industrial-military-extras/chemical-reactor-tower.glb` — tall reactor column for chemical plants
+- [x] Chemical storage sphere — `35-industrial-military-extras/chemical-storage-sphere.glb` — spherical pressure storage tank for chemical plants
+- [x] Fertiliser plant — `35-industrial-military-extras/fertiliser-plant.glb` — fertiliser production plant for industrial outskirts
 - [ ] Fertiliser bag stack — `35-industrial-military-extras/fertiliser-bag-stack.glb` — stacked fertiliser sacks in a storage yard
 - [ ] Fireworks factory — `35-industrial-military-extras/fireworks-factory.glb` — small fireworks factory shed for back-lot industry
 - [ ] Fireworks crate — `35-industrial-military-extras/fireworks-crate.glb` — sealed fireworks crate prop for fireworks scenes

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2750,
+  "completed": 2754,
   "categories": [
     {
       "code": "01",
@@ -232,7 +232,7 @@
       "code": "35",
       "name": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "directory": "35-industrial-military-extras",
-      "done": 34,
+      "done": 38,
       "total": 92
     },
     {
@@ -33264,7 +33264,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Chemical and explosives plants",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/chemical-plant.glb",
       "source": "35-industrial-military-extras/sources/chemical-plant.bbmodel",
       "preview": "previews/35-industrial-military-extras/chemical-plant.png",
@@ -33276,7 +33276,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Chemical and explosives plants",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/chemical-reactor-tower.glb",
       "source": "35-industrial-military-extras/sources/chemical-reactor-tower.bbmodel",
       "preview": "previews/35-industrial-military-extras/chemical-reactor-tower.png",
@@ -33288,7 +33288,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Chemical and explosives plants",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/chemical-storage-sphere.glb",
       "source": "35-industrial-military-extras/sources/chemical-storage-sphere.bbmodel",
       "preview": "previews/35-industrial-military-extras/chemical-storage-sphere.png",
@@ -33300,7 +33300,7 @@
       "category": "INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)",
       "categoryCode": "35",
       "subcategory": "Chemical and explosives plants",
-      "status": "todo",
+      "status": "done",
       "model": "35-industrial-military-extras/fertiliser-plant.glb",
       "source": "35-industrial-military-extras/sources/fertiliser-plant.bbmodel",
       "preview": "previews/35-industrial-military-extras/fertiliser-plant.png",
