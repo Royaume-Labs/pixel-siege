@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1554,
+  "completed": 1558,
   "categories": [
     {
       "code": "01",
@@ -141,7 +141,7 @@
       "code": "22",
       "name": "PHARMACEUTICAL & LABORATORY",
       "directory": "22-pharmaceutical-laboratory",
-      "done": 40,
+      "done": 44,
       "total": 82
     },
     {
@@ -18864,7 +18864,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-flask-set.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-flask-set.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-flask-set.png",
@@ -18876,7 +18876,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-beaker-set.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-beaker-set.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-beaker-set.png",
@@ -18888,7 +18888,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-glovebox.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-glovebox.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-glovebox.png",
@@ -18900,7 +18900,7 @@
       "category": "PHARMACEUTICAL & LABORATORY",
       "categoryCode": "22",
       "subcategory": "Pharmaceutical production",
-      "status": "todo",
+      "status": "done",
       "model": "22-pharmaceutical-laboratory/pharma-biosafety-cabinet.glb",
       "source": "22-pharmaceutical-laboratory/sources/pharma-biosafety-cabinet.bbmodel",
       "preview": "previews/22-pharmaceutical-laboratory/pharma-biosafety-cabinet.png",

@@ -56,7 +56,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
-| 22. PHARMACEUTICAL & LABORATORY                 | 40   | 82    | 48.8%    |
+| 22. PHARMACEUTICAL & LABORATORY                 | 44   | 82    | 53.7%    |
 | 23. HOSPITAL & MEDICAL                          | 0    | 80    | 0.0%     |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 0    | 84    | 0.0%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
@@ -1928,10 +1928,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Pharma microscope — `22-pharmaceutical-laboratory/pharma-microscope.glb` — lab microscope
 - [x] Pharma pipette stand — `22-pharmaceutical-laboratory/pharma-pipette-stand.glb` — rack of pipettes
 - [x] Pharma test tube rack — `22-pharmaceutical-laboratory/pharma-test-tube-rack.glb` — tube rack
-- [ ] Pharma flask set — `22-pharmaceutical-laboratory/pharma-flask-set.glb` — glassware group
-- [ ] Pharma beaker set — `22-pharmaceutical-laboratory/pharma-beaker-set.glb` — glassware group
-- [ ] Pharma glovebox — `22-pharmaceutical-laboratory/pharma-glovebox.glb` — sealed isolator
-- [ ] Pharma biosafety cabinet — `22-pharmaceutical-laboratory/pharma-biosafety-cabinet.glb` — class II cabinet
+- [x] Pharma flask set — `22-pharmaceutical-laboratory/pharma-flask-set.glb` — glassware group
+- [x] Pharma beaker set — `22-pharmaceutical-laboratory/pharma-beaker-set.glb` — glassware group
+- [x] Pharma glovebox — `22-pharmaceutical-laboratory/pharma-glovebox.glb` — sealed isolator
+- [x] Pharma biosafety cabinet — `22-pharmaceutical-laboratory/pharma-biosafety-cabinet.glb` — class II cabinet
 - [ ] Pharma chemical fridge — `22-pharmaceutical-laboratory/pharma-chemical-fridge.glb` — lab fridge
 - [ ] Pharma gas bottle rack — `22-pharmaceutical-laboratory/pharma-gas-bottle-rack.glb` — lab cylinders
 - [ ] Pharma waste bin biohazard — `22-pharmaceutical-laboratory/pharma-waste-bin-biohazard.glb` — red waste bin
