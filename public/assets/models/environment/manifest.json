@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1678,
+  "completed": 1682,
   "categories": [
     {
       "code": "01",
@@ -155,7 +155,7 @@
       "code": "24",
       "name": "AUTOMOTIVE GARAGE & SERVICE",
       "directory": "24-automotive-garage-service",
-      "done": 2,
+      "done": 6,
       "total": 84
     },
     {
@@ -20352,7 +20352,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Garage bays and lifts",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-four-post-lift.glb",
       "source": "24-automotive-garage-service/sources/garage-four-post-lift.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-four-post-lift.png",
@@ -20364,7 +20364,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Garage bays and lifts",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-scissor-lift.glb",
       "source": "24-automotive-garage-service/sources/garage-scissor-lift.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-scissor-lift.png",
@@ -20376,7 +20376,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Garage bays and lifts",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-pit.glb",
       "source": "24-automotive-garage-service/sources/garage-pit.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-pit.png",
@@ -20388,7 +20388,7 @@
       "category": "AUTOMOTIVE GARAGE & SERVICE",
       "categoryCode": "24",
       "subcategory": "Engine and drivetrain",
-      "status": "todo",
+      "status": "done",
       "model": "24-automotive-garage-service/garage-engine-stand.glb",
       "source": "24-automotive-garage-service/sources/garage-engine-stand.bbmodel",
       "preview": "previews/24-automotive-garage-service/garage-engine-stand.png",

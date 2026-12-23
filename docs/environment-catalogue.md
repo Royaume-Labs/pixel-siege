@@ -58,7 +58,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
-| 24. AUTOMOTIVE GARAGE & SERVICE                 | 2    | 84    | 2.4%     |
+| 24. AUTOMOTIVE GARAGE & SERVICE                 | 6    | 84    | 7.1%     |
 | 25. RETAIL & COMMERCIAL                         | 0    | 104   | 0.0%     |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 4    | 123   | 3.3%     |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
@@ -2113,13 +2113,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Garage bay shell — `24-automotive-garage-service/garage-bay-shell.glb` — repair bay
 - [x] Garage two-post lift — `24-automotive-garage-service/garage-two-post-lift.glb` — vehicle lift
-- [ ] Garage four-post lift — `24-automotive-garage-service/garage-four-post-lift.glb` — drive-on lift
-- [ ] Garage scissor lift — `24-automotive-garage-service/garage-scissor-lift.glb` — low-profile lift
-- [ ] Garage pit — `24-automotive-garage-service/garage-pit.glb` — inspection pit
+- [x] Garage four-post lift — `24-automotive-garage-service/garage-four-post-lift.glb` — drive-on lift
+- [x] Garage scissor lift — `24-automotive-garage-service/garage-scissor-lift.glb` — low-profile lift
+- [x] Garage pit — `24-automotive-garage-service/garage-pit.glb` — inspection pit
 
 ### Engine and drivetrain
 
-- [ ] Garage engine stand — `24-automotive-garage-service/garage-engine-stand.glb` — engine bracket
+- [x] Garage engine stand — `24-automotive-garage-service/garage-engine-stand.glb` — engine bracket
 - [ ] Garage engine block — `24-automotive-garage-service/garage-engine-block.glb` — dismantled engine
 - [ ] Garage transmission jack — `24-automotive-garage-service/garage-transmission-jack.glb` — low jack
 - [ ] Garage floor jack — `24-automotive-garage-service/garage-floor-jack.glb` — trolley jack
