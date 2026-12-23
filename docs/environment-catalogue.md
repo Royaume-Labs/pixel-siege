@@ -62,7 +62,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
-| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 46   | 125   | 36.8%    |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 50   | 125   | 40.0%    |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 0    | 110   | 0.0%     |
@@ -2791,13 +2791,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Port warehouse large — `28-transport-hubs/port-warehouse-large.glb` — cargo shed
 - [x] Port customs office — `28-transport-hubs/port-customs-office.glb` — harbour office
 - [x] Port tug berth — `28-transport-hubs/port-tug-berth.glb` — pier
-- [ ] Port pilot house — `28-transport-hubs/port-pilot-house.glb` — office tower
+- [x] Port pilot house — `28-transport-hubs/port-pilot-house.glb` — office tower
 
 ### Port berths
 
-- [ ] Port fuel bunker barge — `28-transport-hubs/port-fuel-bunker-barge.glb` — bunker barge
-- [ ] Port tanker berth — `28-transport-hubs/port-tanker-berth.glb` — oil jetty
-- [ ] Port gantry — `28-transport-hubs/port-gantry.glb` — loading gantry
+- [x] Port fuel bunker barge — `28-transport-hubs/port-fuel-bunker-barge.glb` — bunker barge
+- [x] Port tanker berth — `28-transport-hubs/port-tanker-berth.glb` — oil jetty
+- [x] Port gantry — `28-transport-hubs/port-gantry.glb` — loading gantry
 - [ ] Port crane base — `28-transport-hubs/port-crane-base.glb` — rail base
 - [ ] Port ro-ro ramp — `28-transport-hubs/port-ro-ro-ramp.glb` — car ferry ramp
 

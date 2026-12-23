@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2134,
+  "completed": 2138,
   "categories": [
     {
       "code": "01",
@@ -183,7 +183,7 @@
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 46,
+      "done": 50,
       "total": 125
     },
     {
@@ -25872,7 +25872,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port buildings",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-pilot-house.glb",
       "source": "28-transport-hubs/sources/port-pilot-house.bbmodel",
       "preview": "previews/28-transport-hubs/port-pilot-house.png",
@@ -25884,7 +25884,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port berths",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-fuel-bunker-barge.glb",
       "source": "28-transport-hubs/sources/port-fuel-bunker-barge.bbmodel",
       "preview": "previews/28-transport-hubs/port-fuel-bunker-barge.png",
@@ -25896,7 +25896,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port berths",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-tanker-berth.glb",
       "source": "28-transport-hubs/sources/port-tanker-berth.bbmodel",
       "preview": "previews/28-transport-hubs/port-tanker-berth.png",
@@ -25908,7 +25908,7 @@
       "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "categoryCode": "28",
       "subcategory": "Port berths",
-      "status": "todo",
+      "status": "done",
       "model": "28-transport-hubs/port-gantry.glb",
       "source": "28-transport-hubs/sources/port-gantry.bbmodel",
       "preview": "previews/28-transport-hubs/port-gantry.png",
