@@ -53,7 +53,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
 | 15. MILITARY PROPS                              | 125  | 125   | 100.0%   |
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
-| 17. ENVIRONMENT PROPS & CLUTTER                 | 16   | 39    | 41.0%    |
+| 17. ENVIRONMENT PROPS & CLUTTER                 | 20   | 39    | 51.3%    |
 | 18. WATER & COASTAL OBJECTS                     | 0    | 25    | 0.0%     |
 | 21. MILITARY BASE & COMPOUND                    | 0    | 84    | 0.0%     |
 | 22. PHARMACEUTICAL & LABORATORY                 | 0    | 82    | 0.0%     |
@@ -1720,10 +1720,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 - [x] Garbage bag — `17-environment-props/garbage-bag.glb` — Tied black refuse bag
 - [x] Garbage bag pile — `17-environment-props/garbage-bag-pile.glb` — Pile of refuse bags
-- [ ] Dumpster — `17-environment-props/dumpster.glb` — Large wheeled skip dumpster
-- [ ] Wheelie bin — `17-environment-props/wheelie-bin.glb` — Household wheeled bin
-- [ ] Skip container — `17-environment-props/skip-container.glb` — Metal builders' skip container
-- [ ] Tire — `17-environment-props/tire.glb` — Loose vehicle tire
+- [x] Dumpster — `17-environment-props/dumpster.glb` — Large wheeled skip dumpster
+- [x] Wheelie bin — `17-environment-props/wheelie-bin.glb` — Household wheeled bin
+- [x] Skip container — `17-environment-props/skip-container.glb` — Metal builders' skip container
+- [x] Tire — `17-environment-props/tire.glb` — Loose vehicle tire
 - [ ] Tire stack — `17-environment-props/tire-stack.glb` — Stack of vehicle tires
 - [ ] Newspaper stack — `17-environment-props/newspaper-stack.glb` — Stack of bundled newspapers
 

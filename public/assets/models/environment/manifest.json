@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1382,
+  "completed": 1386,
   "categories": [
     {
       "code": "01",
@@ -120,7 +120,7 @@
       "code": "17",
       "name": "ENVIRONMENT PROPS & CLUTTER",
       "directory": "17-environment-props",
-      "done": 16,
+      "done": 20,
       "total": 39
     },
     {
@@ -16800,7 +16800,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Waste and recycling",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/dumpster.glb",
       "source": "17-environment-props/sources/dumpster.bbmodel",
       "preview": "previews/17-environment-props/dumpster.png",
@@ -16812,7 +16812,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Waste and recycling",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/wheelie-bin.glb",
       "source": "17-environment-props/sources/wheelie-bin.bbmodel",
       "preview": "previews/17-environment-props/wheelie-bin.png",
@@ -16824,7 +16824,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Waste and recycling",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/skip-container.glb",
       "source": "17-environment-props/sources/skip-container.bbmodel",
       "preview": "previews/17-environment-props/skip-container.png",
@@ -16836,7 +16836,7 @@
       "category": "ENVIRONMENT PROPS & CLUTTER",
       "categoryCode": "17",
       "subcategory": "Waste and recycling",
-      "status": "todo",
+      "status": "done",
       "model": "17-environment-props/tire.glb",
       "source": "17-environment-props/sources/tire.bbmodel",
       "preview": "previews/17-environment-props/tire.png",
