@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1638,
+  "completed": 1642,
   "categories": [
     {
       "code": "01",
@@ -148,7 +148,7 @@
       "code": "23",
       "name": "HOSPITAL & MEDICAL",
       "directory": "23-hospital-medical",
-      "done": 42,
+      "done": 46,
       "total": 80
     },
     {
@@ -19872,7 +19872,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Maternity and nursery",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-baby-cot.glb",
       "source": "23-hospital-medical/sources/hospital-baby-cot.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-baby-cot.png",
@@ -19884,7 +19884,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Maternity and nursery",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-delivery-room-shell.glb",
       "source": "23-hospital-medical/sources/hospital-delivery-room-shell.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-delivery-room-shell.png",
@@ -19896,7 +19896,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Morgue",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-morgue-shell.glb",
       "source": "23-hospital-medical/sources/hospital-morgue-shell.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-morgue-shell.png",
@@ -19908,7 +19908,7 @@
       "category": "HOSPITAL & MEDICAL",
       "categoryCode": "23",
       "subcategory": "Morgue",
-      "status": "todo",
+      "status": "done",
       "model": "23-hospital-medical/hospital-morgue-drawer-wall.glb",
       "source": "23-hospital-medical/sources/hospital-morgue-drawer-wall.bbmodel",
       "preview": "previews/23-hospital-medical/hospital-morgue-drawer-wall.png",
