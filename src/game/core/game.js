@@ -1,4 +1,9 @@
-import { CORE_EVENTS, GAME_STATES } from './constants.js'
+import {
+  CORE_EVENTS,
+  GAME_STATES,
+  HUD_INTERVAL,
+  RESPAWN_SECONDS,
+} from './constants.js'
 import { EventBus } from './event-bus.js'
 import { GameLoop } from './game-loop.js'
 import { Player } from '../entities/player/player.js'
@@ -9,6 +14,7 @@ import { PlayerInteractionSystem } from '../systems/player/player-interaction-sy
 import { PlayerMovementSystem } from '../systems/player/player-movement-system.js'
 import { PlayerPhysicsSystem } from '../systems/player/player-physics-system.js'
 import { DestructionSystem } from '../systems/destruction-system.ts'
+import { MissileSystem } from '../systems/missile-system.ts'
 import { TrainSystem } from '../systems/train-system.ts'
 import { AssetManager } from '../render/asset-manager.js'
 import { ASSET_TYPES, registerKnownAssets } from '../render/asset-registry.js'
@@ -26,6 +32,7 @@ import {
   WIND,
 } from '../render/environment-models.ts'
 import { LightsView } from '../render/lights-view.ts'
+import { MissileView } from '../render/missile-view.ts'
 import { SkyView } from '../render/sky-view.ts'
 import { createTextureSource } from '../render/surfaces.ts'
 import { WorldView } from '../render/world-view.ts'
@@ -75,6 +82,14 @@ const TRANSITIONS = Object.freeze({
   endRun: Object.freeze({
     from: GAME_STATES.PLAYING,
     to: GAME_STATES.END,
+  }),
+  openTargeting: Object.freeze({
+    from: GAME_STATES.PLAYING,
+    to: GAME_STATES.TARGETING,
+  }),
+  closeTargeting: Object.freeze({
+    from: GAME_STATES.TARGETING,
+    to: GAME_STATES.PLAYING,
   }),
   returnToMenu: Object.freeze({
     from: GAME_STATES.END,
@@ -211,6 +226,21 @@ export class Game {
         world: this.world,
       })
 
+    /** Run-scoped missile launcher, `null` on a map without one. */
+    this.missileSystem = null
+    this.missileView = null
+    this.hudTimer = 0
+    this.deadTimer = 0
+    this.interaction.register?.('missile-launcher', {
+      enabled: ({ player }) =>
+        this.missileSystem?.phase === 'ready' &&
+        this.missileSystem.isNear(player.position),
+      interact: () => {
+        this.openTargeting()
+        return true
+      },
+    })
+
     this.cameraController =
       cameraController ??
       (this.cameraManager || camera
@@ -305,10 +335,18 @@ export class Game {
     this.time += dt
 
     if (this.player) {
+      // The shooter watches the liftoff: no walking, no shooting.
+      const filming = this.missileSystem?.phase === 'liftoff'
       this.trainSystem?.update(this.time)
-      this.movementSystem?.update(dt)
-      this.interaction?.update?.(dt, this.player)
-      if (!this.overview && this.cameraController) {
+      if (!filming) {
+        this.movementSystem?.update(dt)
+        this.interaction?.update?.(dt, this.player)
+      }
+      this.missileSystem?.update(dt)
+      this.#updateRespawn(dt)
+      if (filming && this.cameraManager) {
+        this.missileView?.film(this.cameraManager.camera)
+      } else if (!this.overview && this.cameraController) {
         this.cameraController.update?.(dt, this.player)
         this.destructionSystem?.update(
           dt,
@@ -317,10 +355,16 @@ export class Game {
         )
       }
       this.destructionView?.update(dt)
+      this.missileView?.update(dt)
       this.characterView?.update?.(dt, this.player)
       this.worldView?.update(this.cameraManager?.camera.position)
       this.#updateSky(dt)
       this.weaponView?.update(dt, this.player, this.weaponState)
+      this.hudTimer -= dt
+      if (this.hudTimer <= 0) {
+        this.hudTimer = HUD_INTERVAL
+        this.#publishHud()
+      }
     }
     this.input?.endFrame?.()
   }
@@ -405,6 +449,28 @@ export class Game {
     this.#transition('closeMods')
   }
 
+  /** The player is at the launcher: freeze the run and free the pointer. */
+  openTargeting() {
+    this.#transition('openTargeting')
+    this.input?.exitPointerLock?.()
+  }
+
+  /**
+   * Leave the coordinate prompt, launching at `target` when given.
+   *
+   * @param {{ x: number, z: number }} [target]
+   * @returns {boolean} False when the launcher refused the coordinates; the
+   *   prompt then stays open.
+   */
+  closeTargeting(target) {
+    this.#assertTransition('closeTargeting')
+    if (target && !this.missileSystem?.launch(target.x, target.z)) return false
+    this.input?.endFrame?.()
+    this.#applyState(TRANSITIONS.closeTargeting.to)
+    this.input?.requestPointerLock?.()
+    return true
+  }
+
   /**
    * End the current run (victory or defeat) and release the run objects.
    */
@@ -447,6 +513,9 @@ export class Game {
     this.#showWorld()
     this.#armDestruction()
     this.weaponState = createWeaponState()
+    this.#armMissile()
+    this.hudTimer = 0
+    this.deadTimer = 0
 
     if (this.modelFactory && this.sceneManager) {
       const view = new PlayerCharacterView({ modelFactory: this.modelFactory })
@@ -512,6 +581,57 @@ export class Game {
     this.sceneManager.add(this.destructionView.group)
   }
 
+  #armMissile() {
+    const launcher = this.world?.layout?.launcher
+    if (!launcher) return
+    const heightAt = (x, z) => this.world.heightAt(x, z)
+    this.missileSystem = new MissileSystem({
+      launcher,
+      halfExtent: this.world.halfExtent,
+      heightAt,
+      events: this.events,
+      actors: () => [this.player],
+      destruction: this.destructionSystem,
+    })
+    if (!this.sceneManager || !this.assets) return
+    this.missileView = new MissileView({
+      system: this.missileSystem,
+      events: this.events,
+      heightAt,
+    })
+    this.sceneManager.add(this.missileView.group)
+  }
+
+  // ponytail: comes back at the spawn, until the end screen exists.
+  #updateRespawn(dt) {
+    if (this.player.alive) return
+    this.deadTimer += dt
+    if (this.deadTimer < RESPAWN_SECONDS) return
+    this.deadTimer = 0
+    const { x = 0, z = 0 } = this.world.spawn ?? {}
+    this.player.reset({ position: { x, y: this.world.heightAt(x, z), z } })
+  }
+
+  #publishHud() {
+    const { player, missileSystem: missile } = this
+    const { x, z } = player.position
+    const degrees = (-player.yaw * 180) / Math.PI
+    this.events.emit(CORE_EVENTS.HUD_UPDATED, {
+      position: { x: Math.round(x), z: Math.round(z) },
+      heading: ((degrees % 360) + 360) % 360,
+      health: { current: Math.ceil(player.hp), max: player.maxHp },
+      dead: !player.alive,
+      mapLimit: Math.floor(this.world.halfExtent),
+      launcher: missile && {
+        x: Math.round(missile.launcher.x),
+        z: Math.round(missile.launcher.z),
+        phase: missile.phase,
+        rearmSeconds: Math.ceil(missile.rearmLeft),
+        inRange: missile.isNear(player.position),
+      },
+    })
+  }
+
   #updateSky(dt) {
     // No sky over the map seen from above: it would hide it in fog.
     if (!this.renderer?.sunLight || !this.cameraManager || this.overview) return
@@ -572,6 +692,9 @@ export class Game {
     this.destructionView?.dispose()
     this.destructionView = null
     this.destructionSystem = null
+    this.missileView?.dispose()
+    this.missileView = null
+    this.missileSystem = null
     this.skyView?.dispose()
     this.skyView = null
     this.weaponView?.dispose()

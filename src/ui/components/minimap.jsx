@@ -13,9 +13,18 @@ const ROAD_WIDTH = 12
  *   walls: { x: number, y: number, width: number, height: number }[],
  *   chests: { x: number, y: number, content: 'weapon' | 'supply' }[],
  *   enemies: { x: number, y: number, type: string }[],
+ *   position?: { x: number, z: number },
+ *   launcher?: { x: number, z: number } | null,
  * }} props
  */
-export function Minimap({ heading, walls, chests, enemies }) {
+export function Minimap({
+  heading,
+  walls,
+  chests,
+  enemies,
+  position,
+  launcher,
+}) {
   const roadOffset = (SIZE - ROAD_WIDTH) / 2
 
   return (
@@ -65,6 +74,16 @@ export function Minimap({ heading, walls, chests, enemies }) {
           d="M0 -6L4.5 5L0 2.5L-4.5 5Z"
         />
       </svg>
+      {position && (
+        <p className="minimap__coordinates">
+          X {position.x} · Z {position.z}
+        </p>
+      )}
+      {launcher && (
+        <p className="minimap__coordinates minimap__coordinates--launcher">
+          Missiles : X {launcher.x} · Z {launcher.z}
+        </p>
+      )}
     </Panel>
   )
 }

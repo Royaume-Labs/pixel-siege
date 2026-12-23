@@ -2,10 +2,21 @@ import { CompassBar } from '../components/compass-bar.jsx'
 import { Crosshair } from '../components/crosshair.jsx'
 import { Hotbar } from '../components/hotbar.jsx'
 import { Minimap } from '../components/minimap.jsx'
+import { Panel } from '../components/panel.jsx'
 import { ObjectivesPanel } from '../components/objectives-panel.jsx'
 import { Vitals } from '../components/vitals.jsx'
 import { WaveStatus } from '../components/wave-status.jsx'
 import { WeaponPanel } from '../components/weapon-panel.jsx'
+
+const LAUNCHER_PROMPTS = Object.freeze({
+  ready: 'F : lancer un missile',
+  liftoff: 'Décollage',
+  flight: 'Missile en vol',
+})
+
+function launcherPrompt({ phase, rearmSeconds }) {
+  return LAUNCHER_PROMPTS[phase] ?? `Rechargement : ${rearmSeconds} s`
+}
 
 /**
  * In-game HUD overlay. Renders a read-only HUD snapshot; it never mutates the
@@ -25,7 +36,22 @@ export function Hud({ snapshot }) {
         <ObjectivesPanel tasks={objectives} />
       </div>
       <CompassBar heading={heading} />
-      <Minimap heading={heading} {...minimap} />
+      <Minimap
+        heading={heading}
+        {...minimap}
+        position={snapshot.position}
+        launcher={snapshot.launcher}
+      />
+      {snapshot.launcher?.inRange && (
+        <Panel as="p" className="hud__prompt" role="status">
+          {launcherPrompt(snapshot.launcher)}
+        </Panel>
+      )}
+      {snapshot.dead && (
+        <p className="hud__death" role="status">
+          VOUS ÊTES MORT
+        </p>
+      )}
       <Vitals
         health={vitals.health}
         shield={vitals.shield}
