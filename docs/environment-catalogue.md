@@ -61,7 +61,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
-| 27. EDUCATION, CIVIC & RELIGIOUS                | 91   | 105   | 86.7%    |
+| 27. EDUCATION, CIVIC & RELIGIOUS                | 95   | 105   | 90.5%    |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
 | 30. FARM & AGRICULTURE                          | 0    | 81    | 0.0%     |
@@ -2705,10 +2705,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Diplomatic and border services
 
-- [ ] Embassy gate — `27-education-civic-religious/embassy-gate.glb` — diplomatic gate
-- [ ] Embassy building — `27-education-civic-religious/embassy-building.glb` — embassy
-- [ ] Consulate sign — `27-education-civic-religious/consulate-sign.glb` — brass plate
-- [ ] Customs desk — `27-education-civic-religious/customs-desk.glb` — border control
+- [x] Embassy gate — `27-education-civic-religious/embassy-gate.glb` — diplomatic gate
+- [x] Embassy building — `27-education-civic-religious/embassy-building.glb` — embassy
+- [x] Consulate sign — `27-education-civic-religious/consulate-sign.glb` — brass plate
+- [x] Customs desk — `27-education-civic-religious/customs-desk.glb` — border control
 - [ ] Passport booth — `27-education-civic-religious/passport-booth.glb` — control booth
 - [ ] Border barrier arm — `27-education-civic-religious/border-barrier-arm.glb` — arm gate
 - [ ] Border crossing canopy — `27-education-civic-religious/border-crossing-canopy.glb` — cover

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2074,
+  "completed": 2078,
   "categories": [
     {
       "code": "01",
@@ -176,7 +176,7 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 91,
+      "done": 95,
       "total": 105
     },
     {
@@ -25152,7 +25152,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Diplomatic and border services",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/embassy-gate.glb",
       "source": "27-education-civic-religious/sources/embassy-gate.bbmodel",
       "preview": "previews/27-education-civic-religious/embassy-gate.png",
@@ -25164,7 +25164,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Diplomatic and border services",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/embassy-building.glb",
       "source": "27-education-civic-religious/sources/embassy-building.bbmodel",
       "preview": "previews/27-education-civic-religious/embassy-building.png",
@@ -25176,7 +25176,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Diplomatic and border services",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/consulate-sign.glb",
       "source": "27-education-civic-religious/sources/consulate-sign.bbmodel",
       "preview": "previews/27-education-civic-religious/consulate-sign.png",
@@ -25188,7 +25188,7 @@
       "category": "EDUCATION, CIVIC & RELIGIOUS",
       "categoryCode": "27",
       "subcategory": "Diplomatic and border services",
-      "status": "todo",
+      "status": "done",
       "model": "27-education-civic-religious/customs-desk.glb",
       "source": "27-education-civic-religious/sources/customs-desk.bbmodel",
       "preview": "previews/27-education-civic-religious/customs-desk.png",
