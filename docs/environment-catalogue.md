@@ -66,7 +66,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
-| 32. ENERGY, UTILITIES & TELECOM                 | 26   | 87    | 29.9%    |
+| 32. ENERGY, UTILITIES & TELECOM                 | 30   | 87    | 34.5%    |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
 | 35. INDUSTRIAL & MILITARY EXTRAS (BUILDINGS)    | 0    | 92    | 0.0%     |
@@ -3412,13 +3412,13 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Solar panel — `32-energy-utilities-telecom/solar-panel.glb` — single photovoltaic panel for roofs and ground arrays
 - [x] Roof solar panel — `32-energy-utilities-telecom/roof-solar-panel.glb` — roof-mounted solar module for residential buildings
 - [x] Solar ground array — `32-energy-utilities-telecom/solar-ground-array.glb` — ground-mounted solar array row for solar farms
-- [ ] Solar tracker — `32-energy-utilities-telecom/solar-tracker.glb` — tracked panel on a mast for solar farm rows
-- [ ] Solar farm inverter — `32-energy-utilities-telecom/solar-farm-inverter.glb` — inverter cabinet beside a solar array
-- [ ] Solar water heater — `32-energy-utilities-telecom/solar-water-heater.glb` — roof solar water heater with storage tank
+- [x] Solar tracker — `32-energy-utilities-telecom/solar-tracker.glb` — tracked panel on a mast for solar farm rows
+- [x] Solar farm inverter — `32-energy-utilities-telecom/solar-farm-inverter.glb` — inverter cabinet beside a solar array
+- [x] Solar water heater — `32-energy-utilities-telecom/solar-water-heater.glb` — roof solar water heater with storage tank
 
 ### Hydroelectric
 
-- [ ] Hydro dam — `32-energy-utilities-telecom/hydro-dam.glb` — concrete dam wall for river and reservoir scenes
+- [x] Hydro dam — `32-energy-utilities-telecom/hydro-dam.glb` — concrete dam wall for river and reservoir scenes
 - [ ] Hydro penstock — `32-energy-utilities-telecom/hydro-penstock.glb` — pressure pipe running down from a dam
 - [ ] Hydro intake gate — `32-energy-utilities-telecom/hydro-intake-gate.glb` — intake gate structure at the dam reservoir
 

@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2486,
+  "completed": 2490,
   "categories": [
     {
       "code": "01",
@@ -211,7 +211,7 @@
       "code": "32",
       "name": "ENERGY, UTILITIES & TELECOM",
       "directory": "32-energy-utilities-telecom",
-      "done": 26,
+      "done": 30,
       "total": 87
     },
     {
@@ -30096,7 +30096,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Solar power",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/solar-tracker.glb",
       "source": "32-energy-utilities-telecom/sources/solar-tracker.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/solar-tracker.png",
@@ -30108,7 +30108,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Solar power",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/solar-farm-inverter.glb",
       "source": "32-energy-utilities-telecom/sources/solar-farm-inverter.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/solar-farm-inverter.png",
@@ -30120,7 +30120,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Solar power",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/solar-water-heater.glb",
       "source": "32-energy-utilities-telecom/sources/solar-water-heater.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/solar-water-heater.png",
@@ -30132,7 +30132,7 @@
       "category": "ENERGY, UTILITIES & TELECOM",
       "categoryCode": "32",
       "subcategory": "Hydroelectric",
-      "status": "todo",
+      "status": "done",
       "model": "32-energy-utilities-telecom/hydro-dam.glb",
       "source": "32-energy-utilities-telecom/sources/hydro-dam.bbmodel",
       "preview": "previews/32-energy-utilities-telecom/hydro-dam.png",
