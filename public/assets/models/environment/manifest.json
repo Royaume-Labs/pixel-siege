@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 1918,
+  "completed": 1922,
   "categories": [
     {
       "code": "01",
@@ -169,7 +169,7 @@
       "code": "26",
       "name": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "directory": "26-restaurant-hotel-entertainment",
-      "done": 58,
+      "done": 62,
       "total": 123
     },
     {
@@ -23232,7 +23232,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Hotel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/hotel-luggage-stack.glb",
       "source": "26-restaurant-hotel-entertainment/sources/hotel-luggage-stack.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/hotel-luggage-stack.png",
@@ -23244,7 +23244,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Hotel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/hotel-room-shell.glb",
       "source": "26-restaurant-hotel-entertainment/sources/hotel-room-shell.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/hotel-room-shell.png",
@@ -23256,7 +23256,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Hotel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/hotel-suite-shell.glb",
       "source": "26-restaurant-hotel-entertainment/sources/hotel-suite-shell.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/hotel-suite-shell.png",
@@ -23268,7 +23268,7 @@
       "category": "RESTAURANT, HOTEL & ENTERTAINMENT",
       "categoryCode": "26",
       "subcategory": "Hotel",
-      "status": "todo",
+      "status": "done",
       "model": "26-restaurant-hotel-entertainment/hotel-bed.glb",
       "source": "26-restaurant-hotel-entertainment/sources/hotel-bed.bbmodel",
       "preview": "previews/26-restaurant-hotel-entertainment/hotel-bed.png",

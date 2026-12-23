@@ -60,7 +60,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
 | 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
-| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 58   | 123   | 47.2%    |
+| 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 62   | 123   | 50.4%    |
 | 27. EDUCATION, CIVIC & RELIGIOUS                | 0    | 105   | 0.0%     |
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 0    | 125   | 0.0%     |
 | 29. CONSTRUCTION SITE                           | 0    | 56    | 0.0%     |
@@ -2459,10 +2459,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Hotel lobby shell — `26-restaurant-hotel-entertainment/hotel-lobby-shell.glb` — entrance hall
 - [x] Hotel front desk — `26-restaurant-hotel-entertainment/hotel-front-desk.glb` — key desk
 - [x] Hotel bell cart — `26-restaurant-hotel-entertainment/hotel-bell-cart.glb` — luggage cart
-- [ ] Hotel luggage stack — `26-restaurant-hotel-entertainment/hotel-luggage-stack.glb` — suitcase pile
-- [ ] Hotel room shell — `26-restaurant-hotel-entertainment/hotel-room-shell.glb` — double room
-- [ ] Hotel suite shell — `26-restaurant-hotel-entertainment/hotel-suite-shell.glb` — luxury suite
-- [ ] Hotel bed — `26-restaurant-hotel-entertainment/hotel-bed.glb` — large bed
+- [x] Hotel luggage stack — `26-restaurant-hotel-entertainment/hotel-luggage-stack.glb` — suitcase pile
+- [x] Hotel room shell — `26-restaurant-hotel-entertainment/hotel-room-shell.glb` — double room
+- [x] Hotel suite shell — `26-restaurant-hotel-entertainment/hotel-suite-shell.glb` — luxury suite
+- [x] Hotel bed — `26-restaurant-hotel-entertainment/hotel-bed.glb` — large bed
 - [ ] Hotel minibar — `26-restaurant-hotel-entertainment/hotel-minibar.glb` — room fridge
 - [ ] Hotel safe — `26-restaurant-hotel-entertainment/hotel-safe.glb` — in-room safe
 - [ ] Hotel desk — `26-restaurant-hotel-entertainment/hotel-desk.glb` — writing desk
