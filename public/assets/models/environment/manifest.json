@@ -2,7 +2,7 @@
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
   "total": 2887,
-  "completed": 2358,
+  "completed": 2362,
   "categories": [
     {
       "code": "01",
@@ -204,7 +204,7 @@
       "code": "31",
       "name": "PARKS, PLAYGROUNDS & SPORTS",
       "directory": "31-parks-playgrounds-sports",
-      "done": 8,
+      "done": 12,
       "total": 110
     },
     {
@@ -28560,7 +28560,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Playground surfaces and fixtures",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/playground-hopscotch-tile.glb",
       "source": "31-parks-playgrounds-sports/sources/playground-hopscotch-tile.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/playground-hopscotch-tile.png",
@@ -28572,7 +28572,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Playground surfaces and fixtures",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/playground-fence.glb",
       "source": "31-parks-playgrounds-sports/sources/playground-fence.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/playground-fence.png",
@@ -28584,7 +28584,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Playground surfaces and fixtures",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/playground-bench.glb",
       "source": "31-parks-playgrounds-sports/sources/playground-bench.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/playground-bench.png",
@@ -28596,7 +28596,7 @@
       "category": "PARKS, PLAYGROUNDS & SPORTS",
       "categoryCode": "31",
       "subcategory": "Playground surfaces and fixtures",
-      "status": "todo",
+      "status": "done",
       "model": "31-parks-playgrounds-sports/playground-surface-tile.glb",
       "source": "31-parks-playgrounds-sports/sources/playground-surface-tile.bbmodel",
       "preview": "previews/31-parks-playgrounds-sports/playground-surface-tile.png",

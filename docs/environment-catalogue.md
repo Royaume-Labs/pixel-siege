@@ -65,7 +65,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
 | 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
-| 31. PARKS, PLAYGROUNDS & SPORTS                 | 8    | 110   | 7.3%     |
+| 31. PARKS, PLAYGROUNDS & SPORTS                 | 12   | 110   | 10.9%    |
 | 32. ENERGY, UTILITIES & TELECOM                 | 0    | 87    | 0.0%     |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 0    | 57    | 0.0%     |
 | 34. URBAN LIFE & GTA-STYLE LOCATIONS            | 0    | 112   | 0.0%     |
@@ -3195,10 +3195,10 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 
 ### Playground surfaces and fixtures
 
-- [ ] Playground hopscotch tile — `31-parks-playgrounds-sports/playground-hopscotch-tile.glb` — painted tile
-- [ ] Playground fence — `31-parks-playgrounds-sports/playground-fence.glb` — play area fence
-- [ ] Playground bench — `31-parks-playgrounds-sports/playground-bench.glb` — parent bench
-- [ ] Playground surface tile — `31-parks-playgrounds-sports/playground-surface-tile.glb` — rubber tile
+- [x] Playground hopscotch tile — `31-parks-playgrounds-sports/playground-hopscotch-tile.glb` — painted tile
+- [x] Playground fence — `31-parks-playgrounds-sports/playground-fence.glb` — play area fence
+- [x] Playground bench — `31-parks-playgrounds-sports/playground-bench.glb` — parent bench
+- [x] Playground surface tile — `31-parks-playgrounds-sports/playground-surface-tile.glb` — rubber tile
 
 ### Park paths and entrance
 
