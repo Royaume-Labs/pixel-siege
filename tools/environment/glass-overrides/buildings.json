@@ -1,0 +1,145 @@
+{
+  "02-buildings-residential-civic/bakery": {
+    "add": ["fascia_panel"]
+  },
+  "02-buildings-residential-civic/bank-building": {
+    "add": ["fanlight", "sign_face"],
+    "remove": ["lamp_base_w", "lamp_base_e", "lamp_cap_w", "lamp_cap_e"]
+  },
+  "02-buildings-residential-civic/bar-building": {
+    "add": ["sign_panel", "blade_panel"],
+    "remove": [
+      "lantern_w_arm",
+      "lantern_w_cap",
+      "lantern_e_arm",
+      "lantern_e_cap"
+    ]
+  },
+  "02-buildings-residential-civic/cafe-building": {
+    "add": ["fascia_panel", "gable_panel", "lantern_w_core", "lantern_e_core"]
+  },
+  "02-buildings-residential-civic/church": {
+    "remove": ["lamp_base_w", "lamp_base_e", "lamp_cap_w", "lamp_cap_e"]
+  },
+  "02-buildings-residential-civic/cinema": {
+    "add": [
+      "kiosk_window",
+      "kiosk_sign",
+      "blade_letter",
+      "sign_face",
+      "back_lamp"
+    ]
+  },
+  "02-buildings-residential-civic/clinic": {
+    "add": [
+      "sl_w_gl",
+      "sl_e_gl",
+      "door_fan",
+      "canopy_led",
+      "cross_low",
+      "cross_mid",
+      "cross_top",
+      "pylon_face",
+      "sign_face"
+    ],
+    "remove": ["lamp_top_w", "lamp_top_e", "lamp_bot_w", "lamp_bot_e"]
+  },
+  "02-buildings-residential-civic/corner-shop": {
+    "add": ["sign_face"],
+    "remove": ["lamp_arm_w", "lamp_arm_e", "lamp_cap_w", "lamp_cap_e"]
+  },
+  "02-buildings-residential-civic/high-rise-apartment-tower": {
+    "add": ["entry_lamp"]
+  },
+  "02-buildings-residential-civic/hospital-building": {
+    "add": ["pylon_panel", "pylon_face", "sign_face"],
+    "remove": ["lamp_w_bot", "lamp_w_top", "lamp_e_bot", "lamp_e_top"]
+  },
+  "02-buildings-residential-civic/hotel-building": {
+    "add": [
+      "sign_panel",
+      "sidelight_l",
+      "sidelight_r",
+      "leaf_l",
+      "leaf_r",
+      "soffit_light_w",
+      "soffit_light_e"
+    ],
+    "remove": [
+      "lantern_w_arm",
+      "lantern_w_cap",
+      "lantern_e_arm",
+      "lantern_e_cap"
+    ]
+  },
+  "02-buildings-residential-civic/library": {
+    "add": ["door_fanlight", "rear_vision"],
+    "remove": [
+      "post_base_w",
+      "post_base_e",
+      "post_pole_w",
+      "post_pole_e",
+      "post_cap_w",
+      "post_cap_e"
+    ]
+  },
+  "02-buildings-residential-civic/office-building": {
+    "add": ["sign_face", "door_leaf_w", "door_leaf_e"],
+    "remove": ["lamp_top_l", "lamp_top_r", "lamp_bot_l", "lamp_bot_r"]
+  },
+  "02-buildings-residential-civic/office-tower": {
+    "add": ["sign_face", "door_leaf_w", "door_leaf_e", "beacon"],
+    "remove": ["lamp_top_w", "lamp_top_e", "lamp_bot_w", "lamp_bot_e"]
+  },
+  "02-buildings-residential-civic/police-station": {
+    "add": ["sign_face", "mast_beacon"],
+    "remove": [
+      "lamp_base_w",
+      "lamp_base_e",
+      "lamp_cap_w",
+      "lamp_cap_e",
+      "back_lamp_cap",
+      "beacon_base",
+      "beacon_cap"
+    ]
+  },
+  "02-buildings-residential-civic/post-office": {
+    "add": ["sign_face"],
+    "remove": ["lamp_base_w", "lamp_base_e", "lamp_cap_w", "lamp_cap_e"]
+  },
+  "02-buildings-residential-civic/repair-garage": {
+    "add": ["sign_face"],
+    "remove": ["lamp_base_w", "lamp_base_d", "lamp_cap_w", "lamp_cap_d"]
+  },
+  "02-buildings-residential-civic/restaurant-building": {
+    "add": [
+      "menu_panel",
+      "leaf_w_gl",
+      "leaf_e_gl",
+      "canopy_light",
+      "blade_face",
+      "sign_face"
+    ],
+    "remove": ["lamp_top_l", "lamp_top_r", "lamp_bot_l", "lamp_bot_r"]
+  },
+  "02-buildings-residential-civic/supermarket": {
+    "add": ["totem_panel", "sign_panel"]
+  },
+  "03-buildings-industrial-military/concrete-command-bunker": {
+    "remove": ["props"]
+  },
+  "03-buildings-industrial-military/factory-hall": {
+    "remove": ["lamp_pole", "lamp_arm", "lamp_head"]
+  },
+  "03-buildings-industrial-military/warehouse-building": {
+    "add": ["sign_face", "sign_e_face"],
+    "remove": [
+      "lamp0_base",
+      "lamp0_pole",
+      "lamp0_head",
+      "lamp1_base",
+      "lamp1_pole",
+      "lamp1_head"
+    ]
+  }
+}

@@ -131,6 +131,11 @@ The layers form a one-way graph. An import that points the wrong way is a bug.
 5. Preserve wave progression and enemy scaling (10 waves, spawn thresholds, spawn protection).
 6. Preserve existing input and camera behavior (pointer lock, automatic pause on lock loss, first/third person, sniper zoom, camera occlusion).
 
+Owner-approved exception to rules 1, 2 and 6: the game's maps come from the
+scenario generator (`docs/world-scenarios.md`), with relief, road networks and
+enterable buildings. The legacy generator keeps its parity rules, and
+`hashSeed` / `mulberry32` stay the only source of randomness.
+
 Formulas, thresholds and quirks pinned by tests stay as they are until a task explicitly asks for a change.
 
 ## Performance rules

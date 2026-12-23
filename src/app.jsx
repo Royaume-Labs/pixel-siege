@@ -1,16 +1,38 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Game } from './game/core/game.js'
 import { Hud } from './ui/screens/hud.jsx'
 import { HUD_PLACEHOLDER_SNAPSHOT } from './ui/screens/hud-placeholder-snapshot.js'
 
+/** Two random words of letters and digits: the world, then its details. */
+function randomSeed() {
+  const word = () =>
+    Math.random().toString(36).slice(2, 7).toUpperCase().padEnd(5, '0')
+  return `${word()}-${word()}`
+}
+
 export function App() {
   const canvasRef = useRef(null)
+  const [map, setMap] = useState('')
 
   useEffect(() => {
     const canvas = canvasRef.current
     const width = window.innerWidth
     const height = window.innerHeight
-    const game = new Game({ canvas, width, height })
+    // Developer helpers until the menu exists: `?seed=ABC&overview`.
+    const params = new URLSearchParams(window.location.search)
+    const seed = params.get('seed') || randomSeed()
+    const game = new Game({
+      canvas,
+      width,
+      height,
+      seed,
+      overview: params.has('overview'),
+      // `?hour=22&weather=storm` freeze the sky.
+      sky: {
+        hour: params.has('hour') ? Number(params.get('hour')) : undefined,
+        weather: params.get('weather') ?? undefined,
+      },
+    })
     const handleResize = () =>
       game.resize(window.innerWidth, window.innerHeight)
     window.addEventListener('resize', handleResize)
@@ -19,6 +41,8 @@ export function App() {
     // rendered scene and the player character are live. Replace with the
     // menu screen task when it lands.
     game.startRun()
+    const biome = game.world.layout?.biome.name ?? ''
+    setMap(`${biome} · seed ${seed}`)
 
     return () => {
       window.removeEventListener('resize', handleResize)
@@ -29,6 +53,7 @@ export function App() {
   return (
     <>
       <canvas className="app-canvas" ref={canvasRef} />
+      <div className="app-seed">{map}</div>
       {/* Placeholder data until the game-facing HUD bridge publishes snapshots. */}
       <Hud snapshot={HUD_PLACEHOLDER_SNAPSHOT} />
     </>

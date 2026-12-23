@@ -3,3 +3,4 @@ dist
 package-lock.json
 legacy
 public/assets/models/environment/manifest.json
+src/game/data/model-bounds.json

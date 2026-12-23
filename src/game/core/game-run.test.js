@@ -55,7 +55,8 @@ function createRenderingGame() {
   return { game, renderer, sceneManager, cameraManager, input }
 }
 
-describe('Game player runtime', () => {
+// Every run builds a whole map.
+describe('Game player runtime', { timeout: 60_000 }, () => {
   it('stays headless without a canvas or renderer', () => {
     const game = new Game({ loop: { start: vi.fn(), stop: vi.fn() } })
     expect(game.renderer).toBeNull()
@@ -173,10 +174,11 @@ describe('Game player runtime', () => {
     await game.characterReady
 
     // Legacy start yaw is Math.PI: forward = (-sin yaw, -cos yaw) = world +Z.
+    const startZ = game.player.position.z
     input.state.forward = true
     game.update(0.05)
     input.state.forward = false
-    expect(game.player.position.z).toBeGreaterThan(0)
+    expect(game.player.position.z).toBeGreaterThan(startZ)
     expect(game.player.moving).toBe(true)
     expect(game.characterView.thirdPerson.root.position.z).toBeCloseTo(
       game.player.position.z,
@@ -187,7 +189,7 @@ describe('Game player runtime', () => {
     const cameraBefore = cameraManager.camera.position.clone()
     game.pause()
     game.update(0.05)
-    expect(game.player.position.z).toBeGreaterThan(0)
+    expect(game.player.position.z).toBeGreaterThan(startZ)
     expect(cameraManager.camera.position.equals(cameraBefore)).toBe(true)
   })
 
