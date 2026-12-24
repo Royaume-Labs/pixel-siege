@@ -32,6 +32,10 @@ export const INPUT_ACTIONS = Object.freeze({
   TOGGLE_AUDIO: 'toggle-audio',
   PAUSE: 'pause',
   TOGGLE_PAUSE: 'toggle-pause',
+  OPEN_CHAT: 'open-chat',
+  /** Held: speak in the voice chat. */
+  PUSH_TO_TALK: 'push-to-talk',
+  TOGGLE_VOICE: 'toggle-voice',
 })
 
 export type InputAction = (typeof INPUT_ACTIONS)[keyof typeof INPUT_ACTIONS]
@@ -58,6 +62,9 @@ export const KEY_BINDINGS: Readonly<Record<string, InputAction>> =
     KeyE: INPUT_ACTIONS.SHIELD,
     KeyV: INPUT_ACTIONS.TOGGLE_VIEW,
     KeyM: INPUT_ACTIONS.TOGGLE_AUDIO,
+    KeyT: INPUT_ACTIONS.OPEN_CHAT,
+    KeyB: INPUT_ACTIONS.PUSH_TO_TALK,
+    KeyN: INPUT_ACTIONS.TOGGLE_VOICE,
     Tab: INPUT_ACTIONS.SWITCH_WEAPON,
     Escape: INPUT_ACTIONS.PAUSE,
     KeyP: INPUT_ACTIONS.TOGGLE_PAUSE,
@@ -76,6 +83,7 @@ export const HELD_ACTIONS: ReadonlySet<InputAction> = Object.freeze(
     INPUT_ACTIONS.DASH,
     INPUT_ACTIONS.FIRE,
     INPUT_ACTIONS.AIM,
+    INPUT_ACTIONS.PUSH_TO_TALK,
   ]),
 )
 

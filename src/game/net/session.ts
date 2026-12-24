@@ -16,12 +16,21 @@ export type SnapshotMessage = { type: 'snapshot'; data: unknown }
 /** Sent by a player to the host. */
 export type InputMessage = { type: 'input'; data: unknown }
 
-export type PlayerMessage = StartRunMessage | SnapshotMessage | InputMessage
+/** Sent by a player to everyone, itself included. */
+export type ChatMessage = { type: 'chat'; text: string }
+
+/** Voice connection setup, to one other player or to all of them. */
+export type SignalMessage = { type: 'signal'; to?: number; data: unknown }
+
+export type PlayerMessage =
+  StartRunMessage | SnapshotMessage | InputMessage | ChatMessage | SignalMessage
 
 export type SessionMessage =
   | StartRunMessage
   | SnapshotMessage
   | (InputMessage & { from: number })
+  | (ChatMessage & { from: number })
+  | { type: 'signal'; from: number; data: unknown }
   | { type: 'peer-joined'; id: number }
   | { type: 'peer-left'; id: number }
   /** The connection is gone; the session is over. */

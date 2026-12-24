@@ -12,6 +12,8 @@ export interface LobbyScreenProps {
   difficulty: string
   onDifficultyChange: (difficulty: string) => void
   onStart: () => void
+  voiceEnabled: boolean
+  onToggleVoice: () => void
   onLeave: () => void
 }
 
@@ -22,6 +24,8 @@ export function LobbyScreen({
   difficulty,
   onDifficultyChange,
   onStart,
+  voiceEnabled,
+  onToggleVoice,
   onLeave,
 }: LobbyScreenProps) {
   useEscape(onLeave)
@@ -30,7 +34,10 @@ export function LobbyScreen({
     <Screen
       label="Salon"
       className="menu-screen"
-      hints={[{ keys: 'Échap', label: 'Quitter' }]}
+      hints={[
+        { keys: 'T', label: 'Tchat' },
+        { keys: 'Échap', label: 'Quitter' },
+      ]}
     >
       <div className="menu-screen__column">
         <Heading
@@ -55,6 +62,9 @@ export function LobbyScreen({
             </Button>
           </>
         )}
+        <Button aria-pressed={voiceEnabled} onClick={onToggleVoice}>
+          {voiceEnabled ? 'COUPER LE VOCAL' : 'ACTIVER LE VOCAL'}
+        </Button>
         <Button autoFocus={!lobby.host} onClick={onLeave}>
           QUITTER
         </Button>

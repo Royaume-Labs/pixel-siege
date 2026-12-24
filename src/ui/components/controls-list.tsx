@@ -12,6 +12,9 @@ const CONTROLS = [
   ['V', 'Vue 1re / 3e personne'],
   ['Échap / P', 'Pause'],
   ['M', 'Son'],
+  ['T', 'Tchat (multijoueur)'],
+  ['B', 'Parler, maintenir'],
+  ['N', 'Activer le tchat vocal'],
 ]
 
 /** Every binding of the game, one action per line. */

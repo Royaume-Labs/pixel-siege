@@ -96,6 +96,7 @@ import { createGuestLink } from '../systems/multiplayer/guest-link.ts'
 import { createHostLink } from '../systems/multiplayer/host-link.ts'
 import type { Link, LinkContext } from '../systems/multiplayer/context.ts'
 import type { Session } from '../net/session.ts'
+import type { VoiceScene } from '../../shared/types/voice.ts'
 import { PlaceholderView } from '../render/placeholder-view.ts'
 import { EnemyView } from '../render/enemy-view.ts'
 import { STRIKE_AT } from '../render/spawn-effects.ts'
@@ -743,6 +744,13 @@ export class Game {
       return
     }
 
+    if (playing && this.input?.wasPressed?.(INPUT_ACTIONS.OPEN_CHAT)) {
+      this.events.emit(CORE_EVENTS.CHAT_REQUESTED, {})
+    }
+    if (playing && this.input?.wasPressed?.(INPUT_ACTIONS.TOGGLE_VOICE)) {
+      this.events.emit(CORE_EVENTS.VOICE_TOGGLE_REQUESTED, {})
+    }
+
     this.time += dt
     this.destructionSystem?.update()
 
@@ -930,6 +938,35 @@ export class Game {
    */
   resume() {
     this.#transition('resume')
+  }
+
+  /**
+   * While a text is typed over the run, the keyboard and mouse leave the
+   * character alone and the pointer is free. The run goes on.
+   */
+  setTyping(typing: boolean) {
+    const playing = this.state === GAME_STATES.PLAYING
+    this.input?.setActive?.(!typing && playing)
+    if (typing) {
+      this.input?.release?.()
+      this.input?.exitPointerLock?.()
+    } else if (playing) {
+      this.input?.requestPointerLock?.()
+    }
+  }
+
+  /** Where the local player hears from, and where the others speak from. */
+  voiceScene(): VoiceScene {
+    const { player, link } = this
+    if (!player || !link) return { listener: null, speakers: [] }
+    return {
+      listener: { ...player.position, yaw: player.yaw },
+      // A remote player is numbered after its place in the session, from 1.
+      speakers: link.others.map((other) => ({
+        id: other.id - 1,
+        ...other.position,
+      })),
+    }
   }
 
   /** Switch between the first and third person views. */
