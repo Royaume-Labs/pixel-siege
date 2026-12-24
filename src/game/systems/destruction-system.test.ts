@@ -284,6 +284,9 @@ describe('destructibility definitions', () => {
         removeStructure: ({ id }) => structures.delete(id),
         collidersOfKind: () => [],
         removeCollider: () => false,
+        heightAt: () => 0,
+        crater: () => false,
+        surfaceAt: () => null,
         rayWorld: () => null,
       },
     })

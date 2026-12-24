@@ -1623,6 +1623,7 @@ export class Game {
       world: this.worldView,
       lights: () => this.lightsView,
       heightAt: (x, z) => this.world.heightAt(x, z),
+      texture: this.assets?.texture,
     })
     this.sceneManager!.add(this.destructionView.group)
   }

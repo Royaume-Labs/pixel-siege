@@ -4,6 +4,7 @@
  * Purely visual: no gameplay state and no gameplay random draw.
  */
 import * as THREE from 'three'
+import { CraterMarks, type Crater } from './crater-marks.ts'
 import { DESTRUCTIBLES } from '../data/destructibles.ts'
 import { DESTRUCTION_EVENTS } from '../systems/destruction-system.ts'
 import type { Box } from '../world/glass-panes.ts'
@@ -59,6 +60,7 @@ export interface DestructionViewOptions {
     reshape(id: string, change: Reshape): void
     darken(id: string): void
     levelSites(x: number, z: number, radius: number): void
+    deform(x: number, z: number, radius: number): void
   }
   lights: () => {
     remove(id: string): void
@@ -66,6 +68,8 @@ export interface DestructionViewOptions {
     shatter(box: Box): void
   } | null
   heightAt: (x: number, z: number) => number
+  /** Absent without assets: flat colours stand in. */
+  texture?: (name: string) => THREE.Texture
 }
 
 const UP = new THREE.Vector3(0, 1, 0)
@@ -101,10 +105,13 @@ export class DestructionView {
   /** Props no longer standing: a hole where their glass was would float. */
   private readonly gone = new Set<string>()
   private cursor = 0
+  private readonly craters: CraterMarks
   private readonly dummy = new THREE.Object3D()
 
   constructor(options: DestructionViewOptions) {
     this.options = options
+    this.craters = new CraterMarks(options)
+    this.group.add(this.craters.group)
     this.holes = new THREE.InstancedMesh(
       this.box,
       new THREE.MeshLambertMaterial(),
@@ -131,6 +138,7 @@ export class DestructionView {
       events.on(DESTRUCTION_EVENTS.PROP_DAMAGED, this.damaged),
       events.on(DESTRUCTION_EVENTS.PROP_DESTROYED, this.destroyed),
       events.on(DESTRUCTION_EVENTS.AREA_LEVELLED, this.levelled),
+      events.on(DESTRUCTION_EVENTS.GROUND_CRATERED, this.cratered),
     ]
   }
 
@@ -183,6 +191,7 @@ export class DestructionView {
   dispose(): void {
     for (const off of this.unsubscribe) off()
     this.group.removeFromParent()
+    this.craters.dispose()
     this.box.dispose()
     for (const mesh of [this.holes, this.shards]) {
       ;(mesh.material as THREE.Material).dispose()
@@ -277,6 +286,12 @@ export class DestructionView {
     radius: number
   }) => {
     this.options.world.levelSites(x, z, radius)
+  }
+
+  private readonly cratered = (crater: Crater & { dug: boolean }) => {
+    const { x, z, radius } = crater
+    if (crater.dug) this.options.world.deform(x, z, radius)
+    this.craters.add(crater)
   }
 
   private readonly damaged = ({ structureId }: { structureId: string }) => {

@@ -2,6 +2,7 @@
  * What shots and explosions break: fragile props wear down then disappear
  * from the world, and glass shatters. Facts only; the render layer shows them.
  */
+import type { CraterSurface } from '../data/craters.ts'
 import { DestructibleRegistry } from './destructible-registry.ts'
 import { rayAABB } from '../world/collision/collision-queries.ts'
 import { ColliderGrid } from '../world/collision/collider-grid.ts'
@@ -20,7 +21,12 @@ export const DESTRUCTION_EVENTS = Object.freeze({
   GLASS_BROKEN: 'glass-broken',
   /** `{ x, z, radius }`: a blast levelled the scenery there. */
   AREA_LEVELLED: 'area-levelled',
+  /** `{ x, z, radius, surface, dug }`: a blast marked the ground there. */
+  GROUND_CRATERED: 'ground-cratered',
 })
+
+/** Smaller blasts, or blasts higher above the ground, leave it whole. */
+const CRATER = { minBlast: 3, maxRadius: 12, depthShare: 0.15, maxDepth: 0.7 }
 
 /** No blast levels these: the line and the launcher stay usable. */
 const INDESTRUCTIBLE = [
@@ -63,6 +69,9 @@ export interface DestructibleWorld {
   removeStructure(structure: Structure): boolean
   collidersOfKind(kind: string): readonly object[]
   removeCollider(collider: Collider): boolean
+  heightAt(x: number, z: number): number
+  crater(x: number, z: number, radius: number, depth: number): boolean
+  surfaceAt(x: number, z: number): CraterSurface | null
   rayWorld(
     ox: number,
     oy: number,
@@ -194,10 +203,24 @@ export class DestructionSystem {
         radius: levelRadius,
       })
     }
+    this.dig(x, y, z, radius)
     for (const bounds of this.grid.near(x, z, radius)) {
       const { pane } = this.byBounds.get(bounds)!
       if (gap(bounds, x, y, z) <= radius) this.shatter(pane, null)
     }
+  }
+
+  private dig(x: number, y: number, z: number, blast: number): void {
+    if (blast < CRATER.minBlast) return
+    if (y - this.world.heightAt(x, z) > blast / 2) return
+    const radius = Math.min(CRATER.maxRadius, blast * 0.8)
+    const depth = Math.min(CRATER.maxDepth, blast * CRATER.depthShare)
+    const surface = this.world.surfaceAt(x, z)
+    if (!surface) return
+    // Roads stay level: they are only broken and littered.
+    const dug = this.world.crater(x, z, radius, depth)
+    const mark = { x, z, radius, surface, dug }
+    this.events.emit(DESTRUCTION_EVENTS.GROUND_CRATERED, mark)
   }
 
   /** Start of a frame: take down what earlier blasts left waiting. */

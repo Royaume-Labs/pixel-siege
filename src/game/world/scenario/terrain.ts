@@ -15,6 +15,9 @@ const SMOOTHING_PASSES = 6
 const ROAD_SMOOTHING_PASSES = 24
 const VERTICES_PER_CELL = CELL_SIZE / VERTEX_SPACING
 
+/** Deepest that craters, however many overlap, dig under the natural ground. */
+export const MAX_CRATER_DEPTH = 1
+
 /** A flattened rectangle of ground, in world coordinates. */
 export interface Pad {
   minx: number
@@ -111,8 +114,62 @@ export function roadHeights(
 export class Terrain {
   readonly heights: Float32Array
 
+  /** Heights before the first crater, by vertex index. */
+  #dug = new Map<number, number>()
+
   constructor(heights: Float32Array) {
     this.heights = heights
+  }
+
+  /**
+   * Scoop a bowl out of the ground, sparing the vertices `keep` holds.
+   * @returns False when nothing moved.
+   */
+  dig(
+    x: number,
+    z: number,
+    radius: number,
+    depth: number,
+    keep: (x: number, z: number, height: number) => boolean,
+  ): boolean {
+    const vertex = (at: number) => (at + HALF_EXTENT) / VERTEX_SPACING
+    const clamp = (value: number) =>
+      Math.min(VERTEX_COUNT - 1, Math.max(0, value))
+    let moved = false
+    for (
+      let iz = clamp(Math.ceil(vertex(z - radius)));
+      iz <= clamp(Math.floor(vertex(z + radius)));
+      iz++
+    ) {
+      for (
+        let ix = clamp(Math.ceil(vertex(x - radius)));
+        ix <= clamp(Math.floor(vertex(x + radius)));
+        ix++
+      ) {
+        const vx = ix * VERTEX_SPACING - HALF_EXTENT
+        const vz = iz * VERTEX_SPACING - HALF_EXTENT
+        const share = Math.hypot(vx - x, vz - z) / radius
+        const index = iz * VERTEX_COUNT + ix
+        const height = this.heights[index]
+        if (share >= 1 || keep(vx, vz, height)) continue
+        const natural = this.#dug.get(index) ?? height
+        const target = Math.max(
+          natural - MAX_CRATER_DEPTH,
+          height - depth * (1 - share * share),
+        )
+        if (target >= height) continue
+        this.#dug.set(index, natural)
+        this.heights[index] = target
+        moved = true
+      }
+    }
+    return moved
+  }
+
+  /** Fill every crater, for a new run on the same map. */
+  restore() {
+    for (const [index, height] of this.#dug) this.heights[index] = height
+    this.#dug.clear()
   }
 
   vertex(ix: number, iz: number): number {

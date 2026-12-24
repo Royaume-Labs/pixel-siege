@@ -405,6 +405,12 @@ export class WorldView {
 
   private readonly doors = new Map<Collider, THREE.Group>()
   private disposed = false
+  private readonly grounds: {
+    mesh: THREE.Mesh
+    x: number
+    z: number
+    build: () => THREE.BufferGeometry
+  }[] = []
   private sites: SiteView | null = null
   private readonly field: { material: THREE.Material; opacity: number }[] = []
 
@@ -465,6 +471,19 @@ export class WorldView {
         ground.geometry.setIndex((triangles ??= ground.geometry.index!))
         // The textures give the ground its colours.
         if (assets) ground.geometry.deleteAttribute('color')
+        this.grounds.push({
+          mesh: ground,
+          x: ix * VERTEX_SPACING - HALF_EXTENT,
+          z: iz * VERTEX_SPACING - HALF_EXTENT,
+          build: () => {
+            const geometry = compactGeometry(
+              terrainGeometry(layout.terrain, theme.ground, ix, iz),
+            )
+            geometry.setIndex(ground.geometry.index)
+            if (assets) geometry.deleteAttribute('color')
+            return geometry
+          },
+        })
         textured(ground, soil, patch)
         this.chunked(
           ground,
@@ -875,6 +894,19 @@ export class WorldView {
   switchPanes(hour: number): void {
     for (const [phase, material] of this.panes) {
       material.emissiveIntensity = isSwitchedOn(hour, phase) ? 1 : 0
+    }
+  }
+
+  /** Redraw the ground after a crater dug it. */
+  deform(x: number, z: number, radius: number): void {
+    const reach = radius + VERTEX_SPACING
+    for (const ground of this.grounds) {
+      const near = (at: number, from: number) =>
+        at > from - reach && at < from + CHUNK + reach
+      if (!near(x, ground.x) || !near(z, ground.z)) continue
+      const geometry = this.track(ground.build())
+      ground.mesh.geometry.dispose()
+      ground.mesh.geometry = geometry
     }
   }
 
