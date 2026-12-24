@@ -13,6 +13,7 @@ import {
   HEADLESS_RUN,
   type WoundSource,
 } from './enemy-wounds.ts'
+import { MACHINE_KINDS } from '../data/wounds.ts'
 import { GoreEffects } from './gore-effects.ts'
 import {
   ramp,
@@ -414,7 +415,10 @@ export class EnemyView {
     view.box = null
     view.body.add(object)
     view.rig = { mixer, actions, bones }
-    if (view.wounds) view.injury = new EnemyWounds(object, this.gore)
+    if (view.wounds) {
+      const machine = MACHINE_KINDS.has(view.group.userData.kind as string)
+      view.injury = new EnemyWounds(object, this.gore, machine)
+    }
   }
 
   #animate(view: View, enemy: EnemyViewSource, dt: number) {

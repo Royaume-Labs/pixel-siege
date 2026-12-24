@@ -1,6 +1,6 @@
 import type { EnemyDefinition } from '../../data/enemies.ts'
 import { ENEMY_TUNING } from '../../data/enemy-behaviour-profiles.ts'
-import { DISMEMBERABLE_KINDS, WOUND_TUNING } from '../../data/wounds.ts'
+import { isDismemberable, WOUND_TUNING } from '../../data/wounds.ts'
 import {
   createWounds,
   damageFactor,
@@ -94,7 +94,7 @@ export class Enemy extends Actor {
     this.spawnDuration = ENEMY_TUNING.spawnTime
     this.spawnT = this.spawnDuration
     this.state = 'spawning'
-    this.wounds = DISMEMBERABLE_KINDS.has(options.kind) ? createWounds() : null
+    this.wounds = isDismemberable(options.kind) ? createWounds() : null
   }
 
   /** Where a shot crosses the body, with its damage multiplier. */

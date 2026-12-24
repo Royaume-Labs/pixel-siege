@@ -21,6 +21,7 @@ export const HEADLESS_RUN = 0.75
 export const HEADLESS_FALL = 0.4
 
 const HOLE_RADIUS = 0.17
+const SPARKS = [new THREE.Color(0xffd84a), new THREE.Color(0xfff6c0)]
 const TWIST = 0.85
 const TWIST_DECAY = 4.5
 const LIE = -1.2
@@ -50,8 +51,11 @@ export class EnemyWounds {
   #crawl = 0
   #gore: GoreEffects
 
-  constructor(model: THREE.Object3D, gore: GoreEffects) {
+  #machine: boolean
+
+  constructor(model: THREE.Object3D, gore: GoreEffects, machine = false) {
     this.#gore = gore
+    this.#machine = machine
     this.#body = new Dismemberable(model, gore.material, gore.inside, gore.box)
   }
 
@@ -72,7 +76,7 @@ export class EnemyWounds {
         // A head bursts: no piece, only bits and blood.
         this.headless = true
         for (const piece of cut.pieces) piece.geometry.dispose()
-        this.#gore.spray(cut.centre, push, floor, 160, cut.colours)
+        this.#spray(cut.centre, push, floor, 160, cut.colours)
         continue
       }
       if (limb === 'legs') this.crawling = true
@@ -82,8 +86,19 @@ export class EnemyWounds {
     while (this.#holes < wounds.holes.length) {
       const hole = wounds.holes[this.#holes++]
       const cut = this.#body.pierce(hole.x, hole.y, hole.front, HOLE_RADIUS)
-      if (cut) this.#gore.spray(cut.centre, push, floor, 45, cut.colours)
+      if (cut) this.#spray(cut.centre, push, floor, 45, cut.colours)
     }
+  }
+
+  #spray(
+    from: THREE.Vector3,
+    push: THREE.Vector3,
+    floor: number,
+    count: number,
+    colours: readonly THREE.Color[],
+  ) {
+    const bits = this.#machine ? [...colours, ...SPARKS] : colours
+    this.#gore.spray(from, push, floor, count, bits, !this.#machine)
   }
 
   /** Lays the body down and drags it with its arms. */
