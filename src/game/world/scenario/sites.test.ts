@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SeededRandom } from '../../core/rng.ts'
-import { CATALOGUE, placeable, planSites } from './sites.ts'
+import { BIOMES } from './biomes.ts'
+import { CATALOGUE, planSites } from './sites.ts'
 
 const BLOCKS = Array.from({ length: 30 }, (_, index) => ({
   minx: index * 80,
@@ -54,9 +55,22 @@ describe('sites', () => {
     }
   })
 
-  it('can place every model that is not a building part', () => {
-    const found = placeable()
-    const left = CATALOGUE.filter((entry) => !found.has(entry.id))
-    expect(left).toEqual([])
-  })
+  it('places every model that is not a building part, across seeds', () => {
+    const biomes = BIOMES.map((biome) => biome.id)
+    const blocks = Array.from({ length: 24 }, (_, i) => ({
+      minx: i * 80,
+      maxx: i * 80 + 70,
+      minz: 0,
+      maxz: 46,
+    }))
+    const left = new Set(CATALOGUE.map((entry) => entry.id))
+    for (let seed = 0; seed < 2100 && left.size > 0; seed++) {
+      const biome = biomes[seed % biomes.length]
+      const rng = new SeededRandom(seed)
+      for (const site of planSites({ rng, biome, blocks, height: 0 }).sites) {
+        for (const item of site.items) left.delete(item.model)
+      }
+    }
+    expect([...left]).toEqual([])
+  }, 120000)
 })

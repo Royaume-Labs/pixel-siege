@@ -156,6 +156,8 @@ export interface WorldLayout {
 
 export interface ChestSpot extends Point {
   inside: boolean
+  /** Loot table of the camp or loot site it belongs to. */
+  table?: string
 }
 
 export interface KeyLocation extends Point {

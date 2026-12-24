@@ -166,8 +166,11 @@ when models change) holds the size, collision boxes and light bar of every
 model. A site loads its models only when the viewer is within 180 m.
 
 Never placed on their own: modular architecture, interior wall, corridor and
-door pieces, road, ground and bridge pieces. A few models are too large for a
-block (airliner, cargo plane, hangars) or rarely fit a room.
+door pieces, road, ground and bridge pieces. Long or awkward pieces (ships, race
+track, bowling lane) have sites that lay them in rows. Every other model turns
+up across seeds, which `sites.test.ts` checks over the catalogue; one map only
+ever shows a small part of it. The playable map is a fixed square of 3584 m: no
+chunk streaming, no infinite terrain.
 
 ## Missile launcher
 
