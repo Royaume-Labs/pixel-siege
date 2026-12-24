@@ -1,22 +1,26 @@
-import type { Session, SessionMessage } from './session.ts'
+import type { PlayerMessage, Session, SessionMessage } from './session.ts'
 
-/** Solo play: one player, and every message comes straight back. */
+/** Solo play: one player, host of itself, and no socket. */
 export class LocalSession implements Session {
   code: string | null = null
   #listeners = new Set<(message: SessionMessage) => void>()
 
+  // Not `async`: the code is set before the promise is even awaited.
   host() {
     this.code = 'LOCAL'
-    return this.code
+    return Promise.resolve(this.code)
   }
 
   join(code: string) {
     this.code = code
+    return Promise.resolve()
   }
 
-  send(message: SessionMessage) {
+  send(message: PlayerMessage) {
     if (this.code === null) throw new Error('Not in a session')
-    for (const listener of this.#listeners) listener(message)
+    const delivered: SessionMessage =
+      message.type === 'input' ? { ...message, from: 0 } : message
+    for (const listener of this.#listeners) listener(delivered)
   }
 
   receive(listener: (message: SessionMessage) => void) {

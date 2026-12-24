@@ -156,7 +156,10 @@ export function App() {
   })
   // Subscribed on every render: `play` reads the current choices.
   useEffect(() =>
-    session.receive(({ seed, difficulty }) => void play(seed, difficulty)),
+    session.receive((message) => {
+      if (message.type !== 'start-run') return
+      void play(message.seed, message.difficulty)
+    }),
   )
 
   useEffect(() => {

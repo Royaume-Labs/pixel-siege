@@ -33,4 +33,4 @@ The legacy single-file game is gone from the tree and lives in git history.
 
 ## Sessions
 
-`game/net/` holds the `Session` interface (host, join, send, receive, leave). Solo play uses `LocalSession`, which hands every message back at once. Only the start of a run goes through it so far; player commands follow with the transport (#148).
+`game/net/` holds the `Session` interface. Solo play uses `LocalSession`; `SocketSession` goes through `server/session-relay.ts` on `/api/session`, served by `npm run dev`, `preview` and `start`. The relay gives a five-character code, admits four players, rejects malformed messages and closes the session when the host leaves. The host is authoritative: it alone sends `start-run` and `snapshot`, players send `input`. The game does not send inputs or snapshots yet (#149), and no screen opens a session yet (#150).
