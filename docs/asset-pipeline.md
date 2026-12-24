@@ -225,3 +225,10 @@ requirements enforced by the loader:
   vertex), and export animations as named clips on the same armature.
 - Do not include placeholder or generated assets in the repository until the
   project owner supplies the real ones.
+
+## 10. Validation and fallbacks
+
+- `resolveAssetPath` rejects empty paths, `..` segments and backslashes.
+- `asset-files.test.ts` fails when a registered file is missing or its header does not match its extension.
+- A failed load rejects with the asset identifier and path, and can be retried.
+- Weapon slots resolve rarity override, then weapon default, then no asset (the renderer's default material). An unregistered optional variant is skipped.
