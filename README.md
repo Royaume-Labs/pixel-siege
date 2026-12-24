@@ -18,6 +18,7 @@ npm install
 npm run dev          # development server
 npm run build        # production build in dist/
 npm run preview      # serve the production build
+npm start            # production server, see docs/hosting.md
 npm run lint         # oxlint
 npm run format       # format with Prettier
 npm run format:check # check formatting without writing
