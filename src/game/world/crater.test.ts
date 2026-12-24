@@ -47,4 +47,11 @@ describe('craters', () => {
     world.layout!.terrain.restore()
     expect(world.heightAt(x, z)).toBeGreaterThanOrEqual(before)
   })
+
+  it('tells the roads from the open ground', () => {
+    const { x, z } = dig()
+    const road = world.layout!.roads[0]
+    expect(world.surfaceAt(x, z)).not.toBeNull()
+    expect(world.surfaceAt(road.x, road.z)).not.toBeNull()
+  })
 })

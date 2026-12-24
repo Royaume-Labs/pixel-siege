@@ -26,6 +26,11 @@ import type {
   Point,
   WorldLayout,
 } from './scenario/types.ts'
+import {
+  BIOME_GROUND,
+  BIOME_ROAD,
+  type CraterSurface,
+} from '../data/craters.ts'
 import { CELL_SIZE, cellKey } from './scenario/roads.ts'
 import { MAX_CRATER_DEPTH, VERTEX_SPACING } from './scenario/terrain.ts'
 import type { ColliderOwner } from './structures/structure.ts'
@@ -607,6 +612,20 @@ export class World {
    */
   heightAt(x: number, z: number): number {
     return this.#layout?.terrain.heightAt(x, z) ?? 0
+  }
+
+  /** What a blast would hit there; `null` in the sea or without terrain. */
+  surfaceAt(x: number, z: number): CraterSurface | null {
+    const layout = this.#layout
+    if (!layout) return null
+    if (layout.sea !== null && this.heightAt(x, z) < layout.sea) return null
+    const cell = (at: number) =>
+      Math.floor((at + layout.halfExtent) / CELL_SIZE)
+    const key = cellKey(cell(x), cell(z))
+    const { id } = layout.biome
+    return layout.roads.some((road) => cellKey(road.i, road.j) === key)
+      ? (BIOME_ROAD[id] ?? 'soil')
+      : (BIOME_GROUND[id] ?? 'soil')
   }
 
   /**
