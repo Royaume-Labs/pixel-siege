@@ -1,8 +1,8 @@
 {
   "generatedBy": "npm run environment:issue",
   "catalogue": "docs/environment-catalogue.md",
-  "total": 2887,
-  "completed": 2887,
+  "total": 2897,
+  "completed": 2897,
   "categories": [
     {
       "code": "01",
@@ -106,8 +106,8 @@
       "code": "15",
       "name": "MILITARY PROPS",
       "directory": "15-military-props",
-      "done": 125,
-      "total": 125
+      "done": 126,
+      "total": 126
     },
     {
       "code": "16",
@@ -148,8 +148,8 @@
       "code": "23",
       "name": "HOSPITAL & MEDICAL",
       "directory": "23-hospital-medical",
-      "done": 80,
-      "total": 80
+      "done": 81,
+      "total": 81
     },
     {
       "code": "24",
@@ -162,8 +162,8 @@
       "code": "25",
       "name": "RETAIL & COMMERCIAL",
       "directory": "25-retail-commercial",
-      "done": 104,
-      "total": 104
+      "done": 105,
+      "total": 105
     },
     {
       "code": "26",
@@ -176,15 +176,15 @@
       "code": "27",
       "name": "EDUCATION, CIVIC & RELIGIOUS",
       "directory": "27-education-civic-religious",
-      "done": 105,
-      "total": 105
+      "done": 109,
+      "total": 109
     },
     {
       "code": "28",
       "name": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
       "directory": "28-transport-hubs",
-      "done": 125,
-      "total": 125
+      "done": 127,
+      "total": 127
     },
     {
       "code": "29",
@@ -197,8 +197,8 @@
       "code": "30",
       "name": "FARM & AGRICULTURE",
       "directory": "30-farm-agriculture",
-      "done": 81,
-      "total": 81
+      "done": 82,
+      "total": 82
     },
     {
       "code": "31",
@@ -15055,6 +15055,18 @@
       "useCase": "Pyrotechnic signal flare storage box"
     },
     {
+      "id": "15-military-props/gun-rack-wall",
+      "name": "Gun rack (wall, empty)",
+      "category": "MILITARY PROPS",
+      "categoryCode": "15",
+      "subcategory": "Supplies and signals",
+      "status": "done",
+      "model": "15-military-props/gun-rack-wall.glb",
+      "source": "15-military-props/sources/gun-rack-wall.bbmodel",
+      "preview": "previews/15-military-props/gun-rack-wall.png",
+      "useCase": "empty rifle rack of an armoury or a police station"
+    },
+    {
       "id": "15-military-props/watchtower-small",
       "name": "Watchtower small",
       "category": "MILITARY PROPS",
@@ -19411,6 +19423,18 @@
       "useCase": "triage area"
     },
     {
+      "id": "23-hospital-medical/clinic-reception-desk",
+      "name": "Clinic reception desk",
+      "category": "HOSPITAL & MEDICAL",
+      "categoryCode": "23",
+      "subcategory": "Hospital entrance and admission",
+      "status": "done",
+      "model": "23-hospital-medical/clinic-reception-desk.glb",
+      "source": "23-hospital-medical/sources/clinic-reception-desk.bbmodel",
+      "preview": "previews/23-hospital-medical/clinic-reception-desk.png",
+      "useCase": "small desk of a clinic waiting room"
+    },
+    {
       "id": "23-hospital-medical/hospital-ward-shell",
       "name": "Hospital ward shell",
       "category": "HOSPITAL & MEDICAL",
@@ -21941,6 +21965,18 @@
       "source": "25-retail-commercial/sources/bakery-proofing-cabinet.bbmodel",
       "preview": "previews/25-retail-commercial/bakery-proofing-cabinet.png",
       "useCase": "tall cabinet"
+    },
+    {
+      "id": "25-retail-commercial/bakery-bread-shelf",
+      "name": "Bakery bread shelf",
+      "category": "RETAIL & COMMERCIAL",
+      "categoryCode": "25",
+      "subcategory": "Butcher and bakery",
+      "status": "done",
+      "model": "25-retail-commercial/bakery-bread-shelf.glb",
+      "source": "25-retail-commercial/sources/bakery-bread-shelf.bbmodel",
+      "preview": "previews/25-retail-commercial/bakery-bread-shelf.png",
+      "useCase": "loaves and baguettes behind the bakery counter"
     },
     {
       "id": "25-retail-commercial/cafe-counter",
@@ -25147,6 +25183,30 @@
       "useCase": "clear box"
     },
     {
+      "id": "27-education-civic-religious/bank-teller-counter",
+      "name": "Bank teller counter",
+      "category": "EDUCATION, CIVIC & RELIGIOUS",
+      "categoryCode": "27",
+      "subcategory": "Civic",
+      "status": "done",
+      "model": "27-education-civic-religious/bank-teller-counter.glb",
+      "source": "27-education-civic-religious/sources/bank-teller-counter.bbmodel",
+      "preview": "previews/27-education-civic-religious/bank-teller-counter.png",
+      "useCase": "glazed counter where the bank serves its customers"
+    },
+    {
+      "id": "27-education-civic-religious/bank-safe-deposit-wall",
+      "name": "Bank safe deposit wall",
+      "category": "EDUCATION, CIVIC & RELIGIOUS",
+      "categoryCode": "27",
+      "subcategory": "Civic",
+      "status": "done",
+      "model": "27-education-civic-religious/bank-safe-deposit-wall.glb",
+      "source": "27-education-civic-religious/sources/bank-safe-deposit-wall.bbmodel",
+      "preview": "previews/27-education-civic-religious/bank-safe-deposit-wall.png",
+      "useCase": "wall of deposit boxes in a bank vault"
+    },
+    {
       "id": "27-education-civic-religious/embassy-gate",
       "name": "Embassy gate",
       "category": "EDUCATION, CIVIC & RELIGIOUS",
@@ -25313,6 +25373,30 @@
       "source": "27-education-civic-religious/sources/parcel-locker-wall.bbmodel",
       "preview": "previews/27-education-civic-religious/parcel-locker-wall.png",
       "useCase": "automated lockers"
+    },
+    {
+      "id": "27-education-civic-religious/police-front-desk",
+      "name": "Police front desk",
+      "category": "EDUCATION, CIVIC & RELIGIOUS",
+      "categoryCode": "27",
+      "subcategory": "Public services",
+      "status": "done",
+      "model": "27-education-civic-religious/police-front-desk.glb",
+      "source": "27-education-civic-religious/sources/police-front-desk.bbmodel",
+      "preview": "previews/27-education-civic-religious/police-front-desk.png",
+      "useCase": "public desk of a police station"
+    },
+    {
+      "id": "27-education-civic-religious/police-cell-bars-wall",
+      "name": "Police cell bars wall",
+      "category": "EDUCATION, CIVIC & RELIGIOUS",
+      "categoryCode": "27",
+      "subcategory": "Public services",
+      "status": "done",
+      "model": "27-education-civic-religious/police-cell-bars-wall.glb",
+      "source": "27-education-civic-religious/sources/police-cell-bars-wall.bbmodel",
+      "preview": "previews/27-education-civic-religious/police-cell-bars-wall.png",
+      "useCase": "barred front of a holding cell, open in the middle"
     },
     {
       "id": "28-transport-hubs/airport-terminal-building",
@@ -26201,6 +26285,30 @@
       "source": "28-transport-hubs/sources/train-station-kiosk.bbmodel",
       "preview": "previews/28-transport-hubs/train-station-kiosk.png",
       "useCase": "snack kiosk"
+    },
+    {
+      "id": "28-transport-hubs/station-departure-board-wall",
+      "name": "Station departure board (wall)",
+      "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
+      "categoryCode": "28",
+      "subcategory": "Train station hall",
+      "status": "done",
+      "model": "28-transport-hubs/station-departure-board-wall.glb",
+      "source": "28-transport-hubs/sources/station-departure-board-wall.bbmodel",
+      "preview": "previews/28-transport-hubs/station-departure-board-wall.png",
+      "useCase": "wall board of a small station hall"
+    },
+    {
+      "id": "28-transport-hubs/station-hall-clock-wall",
+      "name": "Station hall clock (wall)",
+      "category": "TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)",
+      "categoryCode": "28",
+      "subcategory": "Train station hall",
+      "status": "done",
+      "model": "28-transport-hubs/station-hall-clock-wall.glb",
+      "source": "28-transport-hubs/sources/station-hall-clock-wall.bbmodel",
+      "preview": "previews/28-transport-hubs/station-hall-clock-wall.png",
+      "useCase": "wall clock of a small station hall"
     },
     {
       "id": "28-transport-hubs/train-station-platform-sign",
@@ -27641,6 +27749,18 @@
       "source": "30-farm-agriculture/sources/farm-rabbit-hutch.bbmodel",
       "preview": "previews/30-farm-agriculture/farm-rabbit-hutch.png",
       "useCase": "hutch"
+    },
+    {
+      "id": "30-farm-agriculture/barn-horse-box",
+      "name": "Barn horse box",
+      "category": "FARM & AGRICULTURE",
+      "categoryCode": "30",
+      "subcategory": "Livestock housing",
+      "status": "done",
+      "model": "30-farm-agriculture/barn-horse-box.glb",
+      "source": "30-farm-agriculture/sources/barn-horse-box.bbmodel",
+      "preview": "previews/30-farm-agriculture/barn-horse-box.png",
+      "useCase": "single open box with straw and a trough"
     },
     {
       "id": "30-farm-agriculture/farm-silo-tower",

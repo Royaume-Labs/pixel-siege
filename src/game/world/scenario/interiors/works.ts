@@ -49,6 +49,7 @@ function hangar(): InteriorPlan {
       floor.right('industry:warehouse-shelf-unit', 3),
       floor.right('industry:warehouse-shelf-unit', 6.4),
       floor.right('military:medical-chest', 9.4),
+      floor.front('military:gun-rack-wall', 3.4),
 
       at('aircraft:light-utility-helicopter', 10.5, 7),
       at('props:wooden-crate', 16.2, 11),
@@ -71,8 +72,7 @@ function barn(): InteriorPlan {
       floor.back('ground:hay-bale', 1.3),
       floor.back('ground:hay-bale', 3.2),
       floor.back('ground:hay-bale', 5.1),
-      at('ground:hay-bale', 1.3, 6.4),
-      floor.left('farm:farm-feeding-trough', 3.4),
+      floor.left('farm:barn-horse-box', 5.6),
       floor.right('farm:farm-hay-rack', 3),
       floor.right('farm:farm-tool-rack', 6.4, { y: 0.2 }),
 

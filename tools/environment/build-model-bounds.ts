@@ -36,6 +36,8 @@ const CUBE = 24
 /** Heights between which a cube stops the player. */
 const STEP = 0.35
 const HEAD = 1.8
+/** Models with a doorway to pass, thin as they are. */
+const DOORWAY = /cell-bars/
 /** Detailed models keep one box, unless the player is meant to walk in. */
 const MOST_BOXES = 24
 const WALK_IN = /shell|tunnel|corridor|canopy|gate|arch|pavilion|shelter|bridge/
@@ -98,7 +100,7 @@ function measure(file: string, slug: string) {
   const entry: Entry = { box: flat(all) }
   if (bars.length) entry.bars = bars.map(flat)
   if (size.y <= STEP + 0.05) entry.solids = []
-  else if (size.x >= 3 && size.z >= 3 && size.y >= 2) {
+  else if (DOORWAY.test(slug) || (size.x >= 3 && size.z >= 3 && size.y >= 2)) {
     const floor = all.min.y
     const solids = cubes.filter(
       (c) => c.max.y - floor > STEP && c.min.y - floor < HEAD,

@@ -51,20 +51,20 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 | 12. STREET FURNITURE & SIGNAGE                  | 97   | 97    | 100.0%   |
 | 13. FURNITURE                                   | 211  | 211   | 100.0%   |
 | 14. INDUSTRIAL EQUIPMENT                        | 135  | 135   | 100.0%   |
-| 15. MILITARY PROPS                              | 125  | 125   | 100.0%   |
+| 15. MILITARY PROPS                              | 126  | 126   | 100.0%   |
 | 16. DESTRUCTION & DEBRIS                        | 40   | 40    | 100.0%   |
 | 17. ENVIRONMENT PROPS & CLUTTER                 | 39   | 39    | 100.0%   |
 | 18. WATER & COASTAL OBJECTS                     | 25   | 25    | 100.0%   |
 | 21. MILITARY BASE & COMPOUND                    | 84   | 84    | 100.0%   |
 | 22. PHARMACEUTICAL & LABORATORY                 | 82   | 82    | 100.0%   |
-| 23. HOSPITAL & MEDICAL                          | 80   | 80    | 100.0%   |
+| 23. HOSPITAL & MEDICAL                          | 81   | 81    | 100.0%   |
 | 24. AUTOMOTIVE GARAGE & SERVICE                 | 84   | 84    | 100.0%   |
-| 25. RETAIL & COMMERCIAL                         | 104  | 104   | 100.0%   |
+| 25. RETAIL & COMMERCIAL                         | 105  | 105   | 100.0%   |
 | 26. RESTAURANT, HOTEL & ENTERTAINMENT           | 123  | 123   | 100.0%   |
-| 27. EDUCATION, CIVIC & RELIGIOUS                | 105  | 105   | 100.0%   |
-| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 125  | 125   | 100.0%   |
+| 27. EDUCATION, CIVIC & RELIGIOUS                | 109  | 109   | 100.0%   |
+| 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO) | 127  | 127   | 100.0%   |
 | 29. CONSTRUCTION SITE                           | 56   | 56    | 100.0%   |
-| 30. FARM & AGRICULTURE                          | 81   | 81    | 100.0%   |
+| 30. FARM & AGRICULTURE                          | 82   | 82    | 100.0%   |
 | 31. PARKS, PLAYGROUNDS & SPORTS                 | 110  | 110   | 100.0%   |
 | 32. ENERGY, UTILITIES & TELECOM                 | 87   | 87    | 100.0%   |
 | 33. UNDERGROUND, SEWERS & CAVES                 | 57   | 57    | 100.0%   |
@@ -1553,6 +1553,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Field map table — `15-military-props/field-map-table.glb` — Folding planning table with map
 - [x] Footlocker — `15-military-props/footlocker.glb` — Soldier's wooden footlocker
 - [x] Flare box — `15-military-props/flare-box.glb` — Pyrotechnic signal flare storage box
+- [x] Gun rack (wall, empty) — `15-military-props/gun-rack-wall.glb` — empty rifle rack of an armoury or a police station
 
 ### Fortifications, shelters and supplies (extension)
 
@@ -1988,6 +1989,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Hospital reception desk — `23-hospital-medical/hospital-reception-desk.glb` — admissions
 - [x] Hospital waiting chair row — `23-hospital-medical/hospital-waiting-chair-row.glb` — fixed chairs
 - [x] Hospital triage room shell — `23-hospital-medical/hospital-triage-room-shell.glb` — triage area
+- [x] Clinic reception desk — `23-hospital-medical/clinic-reception-desk.glb` — small desk of a clinic waiting room
 
 ### Wards and patient rooms
 
@@ -2305,6 +2307,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Bakery display case — `25-retail-commercial/bakery-display-case.glb` — glass cabinet
 - [x] Bakery rack — `25-retail-commercial/bakery-rack.glb` — cooling rack
 - [x] Bakery proofing cabinet — `25-retail-commercial/bakery-proofing-cabinet.glb` — tall cabinet
+- [x] Bakery bread shelf — `25-retail-commercial/bakery-bread-shelf.glb` — loaves and baguettes behind the bakery counter
 
 ### Cafe
 
@@ -2702,6 +2705,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Council chamber desk — `27-education-civic-religious/council-chamber-desk.glb` — semi-circle desk
 - [x] Voting booth — `27-education-civic-religious/voting-booth.glb` — election booth
 - [x] Ballot box — `27-education-civic-religious/ballot-box.glb` — clear box
+- [x] Bank teller counter — `27-education-civic-religious/bank-teller-counter.glb` — glazed counter where the bank serves its customers
+- [x] Bank safe deposit wall — `27-education-civic-religious/bank-safe-deposit-wall.glb` — wall of deposit boxes in a bank vault
 
 ### Diplomatic and border services
 
@@ -2722,6 +2727,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Post office counter — `27-education-civic-religious/post-office-counter.glb` — window
 - [x] Post box — `27-education-civic-religious/post-box.glb` — red mailbox
 - [x] Parcel locker wall — `27-education-civic-religious/parcel-locker-wall.glb` — automated lockers
+- [x] Police front desk — `27-education-civic-religious/police-front-desk.glb` — public desk of a police station
+- [x] Police cell bars wall — `27-education-civic-religious/police-cell-bars-wall.glb` — barred front of a holding cell, open in the middle
 
 ## 28. TRANSPORT HUBS (AIRPORT, PORT, RAIL, METRO)
 
@@ -2837,6 +2844,8 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Train station clock — `28-transport-hubs/train-station-clock.glb` — hall clock
 - [x] Train station bench — `28-transport-hubs/train-station-bench.glb` — waiting bench
 - [x] Train station kiosk — `28-transport-hubs/train-station-kiosk.glb` — snack kiosk
+- [x] Station departure board (wall) — `28-transport-hubs/station-departure-board-wall.glb` — wall board of a small station hall
+- [x] Station hall clock (wall) — `28-transport-hubs/station-hall-clock-wall.glb` — wall clock of a small station hall
 
 ### Train station platform
 
@@ -3048,6 +3057,7 @@ a checkbox per entry no longer fits the GitHub issue body cap.
 - [x] Farm duck pond — `30-farm-agriculture/farm-duck-pond.glb` — pond
 - [x] Farm goat shed — `30-farm-agriculture/farm-goat-shed.glb` — goat shelter
 - [x] Farm rabbit hutch — `30-farm-agriculture/farm-rabbit-hutch.glb` — hutch
+- [x] Barn horse box — `30-farm-agriculture/barn-horse-box.glb` — single open box with straw and a trough
 
 ### Silos and feed storage
 
