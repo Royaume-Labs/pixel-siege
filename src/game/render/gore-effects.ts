@@ -54,6 +54,7 @@ export class GoreEffects {
   #nextStain = 0
   #dummy = new THREE.Object3D()
   #tint = new THREE.Color()
+  #bloody = true
 
   constructor() {
     this.group.name = 'gore'
@@ -77,6 +78,13 @@ export class GoreEffects {
     }
   }
 
+  /** Without blood only bits of what was hit fly, and nothing stains. */
+  set bloody(bloody: boolean) {
+    this.#bloody = bloody
+    this.inside.color.setHex(bloody ? 0x2a0303 : 0x14141a)
+    this.#patches.visible = bloody
+  }
+
   /** The box of the dark cores, shared with the models. */
   get box() {
     return this.#box
@@ -90,6 +98,7 @@ export class GoreEffects {
     count: number,
     colours: readonly THREE.Color[] = [],
   ) {
+    if (!this.#bloody && colours.length === 0) return
     for (let i = 0; i < count; i++) {
       const at = this.#nextDrop
       this.#nextDrop = (at + 1) % DROPS
@@ -103,7 +112,7 @@ export class GoreEffects {
       drop.life = 0.6 + Math.random() * 0.8
       drop.floor = floor
       // Half blood, half bits of what was hit.
-      const bit = colours.length > 0 && i % 2 === 0
+      const bit = colours.length > 0 && (!this.#bloody || i % 2 === 0)
       drop.size = bit ? 0.07 : 0.03 + Math.random() * 0.04
       drop.stains = !bit && i % 11 === 1
       this.#cubes.setColorAt(

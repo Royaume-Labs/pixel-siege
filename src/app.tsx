@@ -18,6 +18,12 @@ import { randomSeed } from './shared/utils/random-seed.ts'
 import { saveBestScore, useBestScores } from './ui/hooks/use-best-scores.ts'
 import { useLobby } from './ui/hooks/use-lobby.ts'
 import { useGameState } from './ui/hooks/use-game-state.ts'
+import { useKeyLabels } from './ui/hooks/use-key-labels.ts'
+import {
+  currentSettings,
+  saveSettings,
+  useSettings,
+} from './ui/hooks/use-settings.ts'
 import { EndScreen } from './ui/screens/end-screen.tsx'
 import { Hud } from './ui/screens/hud.tsx'
 import { LobbyScreen } from './ui/screens/lobby-screen.tsx'
@@ -27,7 +33,6 @@ import { MenuScreen } from './ui/screens/menu-screen.tsx'
 import { MissileTargeting } from './ui/screens/missile-targeting.tsx'
 import { ModsScreen } from './ui/screens/mods-screen.tsx'
 import { PauseScreen } from './ui/screens/pause-screen.tsx'
-import { DEFAULT_SETTINGS } from './ui/screens/default-settings.ts'
 import type { Appearance } from './ui/screens/wardrobe-screen.tsx'
 import { WebglScreen } from './ui/screens/webgl-screen.tsx'
 
@@ -79,8 +84,22 @@ function initialAppearance(): Appearance {
   }
 }
 
+function toggleMute() {
+  const settings = currentSettings()
+  const { audio } = settings
+  saveSettings({ ...settings, audio: { ...audio, muted: !audio.muted } })
+}
+
+function saveFullscreen(fullscreen: boolean) {
+  const settings = currentSettings()
+  saveSettings({ ...settings, display: { ...settings.display, fullscreen } })
+}
+
 /** The HUD of a run: only what the game publishes, nothing made up. */
-function hudSnapshot(live: HudUpdate): HudSnapshot {
+function hudSnapshot(
+  live: HudUpdate,
+  keys: { dash: string; jump: string },
+): HudSnapshot {
   const {
     heading,
     position,
@@ -119,8 +138,8 @@ function hudSnapshot(live: HudUpdate): HudSnapshot {
       : [],
     vitals: { health },
     abilities: [
-      { key: 'MAJ', label: 'BOOST', cooldown: dashCooldown },
-      { key: 'ESPACE', label: '×2 SUPER SAUT', cooldown: 0 },
+      { key: keys.dash, label: 'BOOST', cooldown: dashCooldown },
+      { key: keys.jump, label: '×2 SUPER SAUT', cooldown: 0 },
     ],
     minimap: {
       ...minimap,
@@ -140,7 +159,8 @@ export function App() {
   const [loading, setLoading] = useState(false)
   const [map, setMap] = useState('')
   const [live, setLive] = useState<HudUpdate | null>(null)
-  const [settings, setSettings] = useState(DEFAULT_SETTINGS)
+  const [settings, setSettings] = useSettings()
+  const keyLabel = useKeyLabels()
   const [appearance, setAppearance] = useState(initialAppearance)
   const [difficulty, setDifficulty] = useState('normal')
   const state = useGameState(game)
@@ -195,6 +215,10 @@ export function App() {
     const handleResize = () =>
       created.resize(window.innerWidth, window.innerHeight)
     window.addEventListener('resize', handleResize)
+    const unsubscribeMute = created.events.on(
+      CORE_EVENTS.MUTE_TOGGLED,
+      toggleMute,
+    )
     created.start()
     let disposed = false
     if (params.has('overview')) {
@@ -219,12 +243,35 @@ export function App() {
       disposed = true
       window.removeEventListener('resize', handleResize)
       unsubscribe()
+      unsubscribeMute()
       if (import.meta.env.DEV && window.__pixelSiegeGame === created) {
         delete window.__pixelSiegeGame
       }
       created.dispose()
     }
   }, [maps])
+
+  useEffect(() => {
+    game?.applySettings(settings, window.devicePixelRatio)
+  }, [game, settings])
+
+  // Asked right after the click on the switch, as the browser requires.
+  const { fullscreen } = settings.display
+  useEffect(() => {
+    if (fullscreen === Boolean(document.fullscreenElement)) return
+    const change = fullscreen
+      ? document.documentElement.requestFullscreen?.()
+      : document.exitFullscreen?.()
+    // Refused after a reload: the switch then turns itself off.
+    change?.catch(() => saveFullscreen(false))
+  }, [fullscreen])
+
+  // Escape or F11 leaves the full screen without the switch.
+  useEffect(() => {
+    const follow = () => saveFullscreen(Boolean(document.fullscreenElement))
+    document.addEventListener('fullscreenchange', follow)
+    return () => document.removeEventListener('fullscreenchange', follow)
+  }, [])
 
   // A menu over the run needs the mouse back.
   useEffect(() => {
@@ -279,7 +326,15 @@ export function App() {
     state === GAME_STATES.PAUSED ||
     state === GAME_STATES.MODS ||
     state === GAME_STATES.TARGETING
-  const snapshot = live && hudSnapshot(live)
+  const { bindings } = settings.controls
+  const firstKey = (codes: readonly string[]) =>
+    codes[0] ? keyLabel(codes[0]).toUpperCase() : '—'
+  const snapshot =
+    live &&
+    hudSnapshot(live, {
+      dash: firstKey(bindings.dash),
+      jump: firstKey(bindings.jump),
+    })
 
   return (
     <>
@@ -287,7 +342,12 @@ export function App() {
       {inRun && snapshot && (
         <>
           <div className="app-seed">{map}</div>
-          <Hud snapshot={snapshot} />
+          <Hud
+            snapshot={snapshot}
+            settings={settings.hud}
+            interactKey={firstKey(bindings.interact)}
+            fps={settings.display.showFps ? live.fps : undefined}
+          />
         </>
       )}
       {state === GAME_STATES.TARGETING && live && (

@@ -1,0 +1,53 @@
+import type { BindableAction } from '../shared/constants/controls.ts'
+
+/** Rebindable actions by group, in the order they are listed. */
+export const CONTROL_GROUPS: {
+  title: string
+  actions: [BindableAction, string][]
+}[] = [
+  {
+    title: 'DÉPLACEMENT',
+    actions: [
+      ['move-forward', 'Avancer'],
+      ['move-backward', 'Reculer'],
+      ['move-left', 'Aller à gauche'],
+      ['move-right', 'Aller à droite'],
+      ['jump', 'Sauter, deux fois pour le super saut'],
+      ['dash', 'Boost, maintenir pour sprinter'],
+    ],
+  },
+  {
+    title: 'COMBAT',
+    actions: [
+      ['fire', 'Tirer'],
+      ['aim', 'Viser'],
+      ['reload', 'Recharger'],
+      ['interact', 'Ramasser une arme, utiliser'],
+      ['drop-weapon', 'Déposer l’arme en main'],
+      ['switch-weapon', 'Arme suivante'],
+    ],
+  },
+  {
+    title: 'ARMES',
+    actions: Array.from({ length: 9 }, (_, index) => [
+      `weapon-${index + 1}` as BindableAction,
+      `Emplacement ${index + 1}`,
+    ]),
+  },
+  {
+    title: 'COMMUNICATION',
+    actions: [
+      ['open-chat', 'Ouvrir le tchat'],
+      ['push-to-talk', 'Appuyer pour parler'],
+      ['toggle-voice', 'Activer le tchat vocal'],
+    ],
+  },
+  {
+    title: 'DIVERS',
+    actions: [
+      ['toggle-view', 'Vue 1re / 3e personne'],
+      ['toggle-audio', 'Couper le son'],
+      ['toggle-pause', 'Pause (Échap aussi)'],
+    ],
+  },
+]

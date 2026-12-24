@@ -1,4 +1,4 @@
-import type { Settings } from './default-settings.ts'
+import type { Settings } from '../../shared/types/settings.ts'
 import { useState } from 'react'
 import { randomSeed } from '../../shared/utils/random-seed.ts'
 import { ControlsSheet } from './controls-sheet.tsx'

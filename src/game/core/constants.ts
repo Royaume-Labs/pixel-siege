@@ -33,6 +33,8 @@ export const CORE_EVENTS = Object.freeze({
   PLAYER_VIEW_ERROR: 'player-view-error',
   /** Read-only HUD snapshot of the run, about ten times a second. */
   HUD_UPDATED: 'hud-updated',
+  /** The mute key was pressed; the interface owns the setting. */
+  MUTE_TOGGLED: 'mute-toggled',
 })
 
 /** Seconds between two HUD snapshots. */
