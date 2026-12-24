@@ -20,6 +20,8 @@ export const DESTRUCTION_EVENTS = Object.freeze({
   GLASS_BROKEN: 'glass-broken',
   /** `{ x, z, radius }`: a blast levelled the scenery there. */
   AREA_LEVELLED: 'area-levelled',
+  /** `{ x, z, radius }`: something exploded there. */
+  BLAST: 'blast',
 })
 
 /** No blast levels these: the line and the launcher stay usable. */
@@ -177,6 +179,7 @@ export class DestructionSystem {
         prop.colliders.some((c) => gap(c, x, y, z) <= radius),
     )
     for (const prop of reached) this.queue(prop, 'blast')
+    this.events.emit(DESTRUCTION_EVENTS.BLAST, { x, z, radius })
     if (levelRadius > 0) {
       const levelled = [...this.world.props, ...this.world.buildings].filter(
         (structure) =>

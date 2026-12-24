@@ -182,3 +182,7 @@ the missile and damages actors and scenery (`data/missile.ts` holds the tuning).
 ## Liquids, fire, fog and weather
 
 `data/materials.ts` gives each of them a stable id, its textures and its states. The sea and the lakes use the flowing water state. Rain, snow and dust draw a `light` or `heavy` level for each weather slot, and a storm has its own (`WEATHER_LEVELS`).
+
+## Liquids, fire and fog
+
+`data/volumes.ts` is the catalogue of the volumes placed in a world: puddles that rain fills and a dry sky empties, lava vents that flow then cool (desert and island), fires lit by blasts that spread downwind and burn out (they die fast in rain or snow), and banks of fog that ride the wind. They stand around the viewer, on open ground only, and follow the seed. They are visual: nothing there hurts or blocks.

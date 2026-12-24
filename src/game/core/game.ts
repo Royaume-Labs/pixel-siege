@@ -64,6 +64,7 @@ import { PlayerInteractionSystem } from '../systems/player/player-interaction-sy
 import { PlayerMovementSystem } from '../systems/player/player-movement-system.ts'
 import { PlayerPhysicsSystem } from '../systems/player/player-physics-system.ts'
 import {
+  DESTRUCTION_EVENTS,
   DestructionSystem,
   directionOf,
 } from '../systems/destruction-system.ts'
@@ -122,6 +123,8 @@ import { SkyView } from '../render/sky-view.ts'
 import { createTextureSource } from '../render/surfaces.ts'
 import { WorldView } from '../render/world-view.ts'
 import type { ViewAssets, ViewWorld } from '../render/world-view.ts'
+import { CELL_SIZE } from '../world/scenario/roads.ts'
+import { EffectsView } from '../render/effects-view.ts'
 import { atmosphereAt } from '../world/environment/atmosphere.ts'
 import { PlayerWeaponView } from '../render/weapon-view.ts'
 import { World } from '../world/world.ts'
@@ -345,6 +348,8 @@ export class Game {
   declare lightsView: LightsView | null
   declare destructionSystem: DestructionSystem | null
   declare destructionView: DestructionView | null
+  effectsView: EffectsView | null = null
+  #effectsOff: (() => void) | null = null
   declare input: InputSystem
   declare physics: PlayerPhysicsSystem
   declare interaction: PlayerInteractionSystem
@@ -1817,7 +1822,37 @@ export class Game {
     )
     WIND.time.value = this.time
     WIND.strength.value = sky.wind
+    this.effectsView ??= this.#createEffects()
+    this.effectsView.update(this.player!.position, sky, this.time, dt)
     this.#updateLights(sky, dt)
+  }
+
+  #createEffects() {
+    const { world } = this
+    const layout = world.layout!
+    const paved = new Set(layout.roads.map((road) => `${road.i},${road.j}`))
+    const cell = (at: number) =>
+      Math.floor((at + layout.halfExtent) / CELL_SIZE)
+    const view = new EffectsView({
+      seed: this.seed,
+      biome: layout.biome.id,
+      heightAt: (x, z) => world.heightAt(x, z),
+      texture: this.assets?.texture,
+      isOpen: (x, z, radius) => {
+        const height = world.heightAt(x, z)
+        if (layout.sea !== null && height < layout.sea + 0.3) return false
+        if (paved.has(`${cell(x)},${cell(z)}`)) return false
+        const at = { x, y: height, z }
+        return !world.collideCircle(at, radius, height, 2).hit
+      },
+    })
+    this.#effectsOff = this.events.on(
+      DESTRUCTION_EVENTS.BLAST,
+      ({ x, z, radius }: { x: number; z: number; radius: number }) =>
+        view.blast(x, z, radius),
+    )
+    this.sceneManager!.add(view.group)
+    return view
   }
 
   #updateLights(sky: { hour: number; sun: number }, dt: number) {
@@ -1896,6 +1931,10 @@ export class Game {
     this.missileSystem = null
     this.skyView?.dispose()
     this.skyView = null
+    this.#effectsOff?.()
+    this.#effectsOff = null
+    this.effectsView?.dispose()
+    this.effectsView = null
     this.weaponView?.dispose()
     this.weaponView = null
     this.weaponReady = null
