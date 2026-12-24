@@ -42,6 +42,8 @@ const MODS = [
 function pause(multiplayer: boolean) {
   return (
     <PauseScreen
+      onChangeView={nothing}
+      onRestart={nothing}
       multiplayer={multiplayer}
       run={HUD_PLACEHOLDER_SNAPSHOT.run}
       weapons={HUD_PLACEHOLDER_SNAPSHOT.weapons.items.filter((item) => !!item)}

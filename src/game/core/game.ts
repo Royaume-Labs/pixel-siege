@@ -801,6 +801,11 @@ export class Game {
     this.#transition('resume')
   }
 
+  /** Switch between the first and third person views. */
+  toggleView() {
+    this.player?.toggleView()
+  }
+
   /**
    * Give up a paused run: release its objects and go back to the menu.
    */

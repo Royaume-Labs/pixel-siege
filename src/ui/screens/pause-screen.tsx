@@ -5,6 +5,7 @@ import { ConfirmDialog } from '../components/confirm-dialog.tsx'
 import { useEscape } from '../hooks/use-escape.ts'
 import { ControlsSheet } from './controls-sheet.tsx'
 import { EntryMenu } from './entry-menu.tsx'
+import { formatNumber } from './hud-format.ts'
 import {
   InventoryScreen,
   type InventoryScreenProps,
@@ -13,7 +14,7 @@ import { SettingsScreen } from './settings-screen.tsx'
 
 export interface PauseScreenProps {
   /** Absent while the game has no waves. */
-  run?: Pick<HudRun, 'wave' | 'waveCount' | 'difficulty'>
+  run?: Pick<HudRun, 'wave' | 'waveCount' | 'difficulty' | 'score' | 'kills'>
   multiplayer?: boolean
   weapons: InventoryScreenProps['weapons']
   mods: InventoryScreenProps['mods']
@@ -21,6 +22,8 @@ export interface PauseScreenProps {
   onSettingsChange: (settings: Settings) => void
   onResume: () => void
   onQuit: () => void
+  onChangeView: () => void
+  onRestart: () => void
 }
 
 /**
@@ -36,10 +39,12 @@ export function PauseScreen({
   onSettingsChange,
   onResume,
   onQuit,
+  onChangeView,
+  onRestart,
 }: PauseScreenProps) {
   // `null`, or the page or dialog opened from the menu.
   const [open, setOpen] = useState<
-    'inventory' | 'controls' | 'settings' | 'quit' | null
+    'inventory' | 'controls' | 'settings' | 'quit' | 'restart' | null
   >(null)
   const veil = multiplayer ? 'dim' : 'blur'
   const close = () => setOpen(null)
@@ -68,7 +73,7 @@ export function PauseScreen({
   }
 
   const progress = run
-    ? `Vague ${run.wave} sur ${run.waveCount}, ${run.difficulty}.`
+    ? `Vague ${run.wave} sur ${run.waveCount}, ${run.difficulty}. Score ${formatNumber(run.score)}, ${formatNumber(run.kills)} éliminations.`
     : 'Revenir à la partie.'
 
   return (
@@ -80,6 +85,11 @@ export function PauseScreen({
       hints={[{ keys: 'Échap', label: 'Reprendre' }]}
       entries={[
         { label: 'REPRENDRE', brief: progress, onSelect: onResume },
+        {
+          label: 'CHANGER DE VUE',
+          brief: 'Première ou troisième personne.',
+          onSelect: onChangeView,
+        },
         {
           label: 'INVENTAIRE',
           brief: 'Vos armes et vos mods.',
@@ -96,6 +106,11 @@ export function PauseScreen({
           onSelect: () => setOpen('settings'),
         },
         {
+          label: 'RECOMMENCER',
+          brief: 'Relancer la même carte depuis la première vague.',
+          onSelect: () => setOpen('restart'),
+        },
+        {
           label: 'ABANDONNER',
           brief: 'Quitter la partie et revenir au menu.',
           onSelect: () => setOpen('quit'),
@@ -103,6 +118,15 @@ export function PauseScreen({
       ]}
     >
       {open === 'controls' && <ControlsSheet onClose={close} />}
+      {open === 'restart' && (
+        <ConfirmDialog
+          title="RECOMMENCER ?"
+          message="La progression de la partie sera perdue."
+          confirmLabel="RECOMMENCER"
+          onConfirm={onRestart}
+          onCancel={close}
+        />
+      )}
       {open === 'quit' && (
         <ConfirmDialog
           title="ABANDONNER ?"

@@ -14,10 +14,21 @@ describe('PauseScreen', () => {
   })
 
   function render() {
-    const handlers = { onResume: vi.fn(), onQuit: vi.fn() }
+    const handlers = {
+      onResume: vi.fn(),
+      onQuit: vi.fn(),
+      onChangeView: vi.fn(),
+      onRestart: vi.fn(),
+    }
     rendered = renderElement(
       <PauseScreen
-        run={{ wave: 2, waveCount: 10, difficulty: 'NORMAL' }}
+        run={{
+          wave: 2,
+          waveCount: 10,
+          difficulty: 'NORMAL',
+          score: 0,
+          kills: 0,
+        }}
         weapons={[]}
         mods={[]}
         settings={DEFAULT_SETTINGS}
@@ -68,6 +79,20 @@ describe('PauseScreen', () => {
     expect(document.querySelector('[role="dialog"]')).toBeNull()
     expect(onResume).not.toHaveBeenCalled()
     expect(onQuit).not.toHaveBeenCalled()
+  })
+
+  it('restarts only once confirmed', () => {
+    const { onRestart } = render()
+
+    click('RECOMMENCER')
+    expect(onRestart).not.toHaveBeenCalled()
+    act(() =>
+      document
+        .querySelector('[role="dialog"] .ui-button--primary')!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true })),
+    )
+
+    expect(onRestart).toHaveBeenCalledOnce()
   })
 
   it('quits once confirmed', () => {
