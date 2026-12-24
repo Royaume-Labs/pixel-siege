@@ -26,6 +26,8 @@ import type {
   Point,
   WorldLayout,
 } from './scenario/types.ts'
+import { CELL_SIZE, cellKey } from './scenario/roads.ts'
+import { MAX_CRATER_DEPTH, VERTEX_SPACING } from './scenario/terrain.ts'
 import type { ColliderOwner } from './structures/structure.ts'
 
 /** Shared empty list returned when a lookup finds nothing. */
@@ -434,6 +436,8 @@ export class World {
   #layout: WorldLayout | null = null
   /** Built on the first query of a scenario world, dropped on any change. */
   #grid: ColliderGrid | null = null
+  /** Road-grid cells under a road or a path, filled by the first crater. */
+  #paved: Set<number> | null = null
   #spawnManager = new SpawnManager()
   #minimap: Readonly<MinimapData> | null = null
 
@@ -602,6 +606,56 @@ export class World {
    */
   heightAt(x: number, z: number): number {
     return this.#layout?.terrain.heightAt(x, z) ?? 0
+  }
+
+  /**
+   * An explosion digs the ground of a scenario world. Roads, paths, the line,
+   * the shore and the foot of everything built stay as they are.
+   * @returns False when the ground did not move.
+   */
+  crater(x: number, z: number, radius: number, depth: number): boolean {
+    const layout = this.#layout
+    if (!layout) return false
+    const cell = (at: number) =>
+      Math.floor((at + layout.halfExtent) / CELL_SIZE)
+    this.#paved ??= new Set([
+      ...layout.roads.map((road) => cellKey(road.i, road.j)),
+      ...layout.paths.flat().map((p) => cellKey(cell(p.x), cell(p.z))),
+    ])
+    const paved = this.#paved
+    // A vertex shapes the triangles one spacing around it.
+    const margin = VERTEX_SPACING
+    const reach = radius + margin
+    const colliders = this.#gridOrNull()?.near(x, z, reach) ?? this.#colliders
+    const built = [
+      ...colliders.map((c) => [c.minx, c.maxx, c.minz, c.maxz, c.miny]),
+      ...layout.decor
+        .filter(
+          ({ min, max }) =>
+            max[0] > x - reach &&
+            min[0] < x + reach &&
+            max[2] > z - reach &&
+            min[2] < z + reach,
+        )
+        .map(({ min, max }) => [min[0], max[0], min[2], max[2], min[1]]),
+    ]
+    const keep = (vx: number, vz: number, height: number) =>
+      Math.abs(vz - layout.rail.z) <= CELL_SIZE ||
+      (layout.sea !== null && height < layout.sea + MAX_CRATER_DEPTH) ||
+      [-margin, margin].some((dx) =>
+        [-margin, margin].some((dz) =>
+          paved.has(cellKey(cell(vx + dx), cell(vz + dz))),
+        ),
+      ) ||
+      built.some(
+        ([minx, maxx, minz, maxz, miny]) =>
+          vx > minx - margin &&
+          vx < maxx + margin &&
+          vz > minz - margin &&
+          vz < maxz + margin &&
+          miny < height + 1,
+      )
+    return layout.terrain.dig(x, z, radius, depth, keep)
   }
 
   /**
@@ -953,6 +1007,9 @@ export class World {
     this.#occupancy =
       next.occupancy === null ? null : Int8Array.from(next.occupancy)
     this.#layout = next.layout
+    // A cached map comes back without the craters of the run before.
+    this.#layout?.terrain.restore()
+    this.#paved = null
     this.#spawnManager = new SpawnManager({
       colliders: this.#colliders,
       spawn: this.#spawn,
