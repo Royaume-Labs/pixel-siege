@@ -186,7 +186,7 @@ describe('DestructionSystem', () => {
     system.blast(1, 1, -9, 3)
 
     expect(world.getStructure('target')).toBeNull()
-    expect(names()).toEqual(['prop-destroyed', 'glass-broken'])
+    expect(names()).toEqual(['prop-destroyed', 'glass-broken', 'blast'])
     expect(facts[0][1].cause).toBe('blast')
   })
 
@@ -195,7 +195,7 @@ describe('DestructionSystem', () => {
 
     system.blast(20, 1, -10, 3)
 
-    expect(names()).toEqual([])
+    expect(names()).toEqual(['blast'])
   })
 })
 
