@@ -518,3 +518,13 @@
   flex-direction: column;
   gap: calc(12 * var(--ui-unit));
 }
+
+.hud__notice {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.5rem;
+  white-space: nowrap;
+  text-shadow: 0 2px 0 #000;
+}

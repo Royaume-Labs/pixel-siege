@@ -12,7 +12,8 @@ import {
 import { SettingsScreen } from './settings-screen.tsx'
 
 export interface PauseScreenProps {
-  run: Pick<HudRun, 'wave' | 'waveCount' | 'difficulty'>
+  /** Absent while the game has no waves. */
+  run?: Pick<HudRun, 'wave' | 'waveCount' | 'difficulty'>
   multiplayer?: boolean
   weapons: InventoryScreenProps['weapons']
   mods: InventoryScreenProps['mods']
@@ -66,7 +67,9 @@ export function PauseScreen({
     )
   }
 
-  const progress = `Vague ${run.wave} sur ${run.waveCount}, ${run.difficulty}.`
+  const progress = run
+    ? `Vague ${run.wave} sur ${run.waveCount}, ${run.difficulty}.`
+    : 'Revenir à la partie.'
 
   return (
     <EntryMenu

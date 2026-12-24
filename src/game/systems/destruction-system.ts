@@ -22,8 +22,6 @@ export const DESTRUCTION_EVENTS = Object.freeze({
   AREA_LEVELLED: 'area-levelled',
 })
 
-/** Seconds between two shots of a held trigger, as long as the muzzle flash. */
-const SHOT_INTERVAL = 0.12
 /** No blast levels these: the line and the launcher stay usable. */
 const INDESTRUCTIBLE = [
   'missile-launcher',
@@ -103,7 +101,6 @@ export class DestructionSystem {
   private readonly byStructure = new Map<string, Glazing[]>()
   private readonly broken = new Set<Pane>()
   private readonly damage = new Map<string, number>()
-  private cooldown = 0
 
   constructor({
     world,
@@ -128,12 +125,14 @@ export class DestructionSystem {
     this.grid = new ColliderGrid([...this.byBounds.keys()], () => false)
   }
 
-  /** @param pose Camera pose of this frame: shots follow the screen centre. */
-  update(dt: number, firing: boolean, pose: AimPose): void {
-    this.cooldown -= dt
-    if (!firing || this.cooldown > 0) return
-    this.cooldown = SHOT_INTERVAL
-    this.shoot(pose.position, directionOf(pose))
+  /**
+   * One shot or swing that left the weapon in hand.
+   *
+   * @param pose Camera pose of this frame: shots follow the screen centre.
+   * @param range Reach from the camera, short for a melee weapon.
+   */
+  fire(pose: AimPose, range = RANGE): void {
+    this.shoot(pose.position, directionOf(pose), range)
   }
 
   /** First pane of a structure (the bulb of a street lamp), if it has glass. */
@@ -188,14 +187,14 @@ export class DestructionSystem {
     }
   }
 
-  private shoot(from: Vector, direction: Vector): void {
+  private shoot(from: Vector, direction: Vector, range: number): void {
     const { x, y, z } = direction
-    const hit = this.world.rayWorld(from.x, from.y, from.z, x, y, z, RANGE)
+    const hit = this.world.rayWorld(from.x, from.y, from.z, x, y, z, range)
     const id = hit?.col?.structureId ?? null
 
     let glass: Pane | null = null
-    let near = RANGE
-    for (const bounds of this.grid.along(from.x, from.z, x, z, RANGE)) {
+    let near = range
+    for (const bounds of this.grid.along(from.x, from.z, x, z, range)) {
       const { pane } = this.byBounds.get(bounds)!
       if (!this.isWhole(pane)) continue
       const t = rayAABB(from.x, from.y, from.z, x, y, z, bounds)

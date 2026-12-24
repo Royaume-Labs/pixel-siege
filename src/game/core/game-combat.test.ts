@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { GAME_STATES } from './constants.ts'
+import { CORE_EVENTS, GAME_STATES } from './constants.ts'
+import type { HudUpdate } from '../../shared/types/hud.ts'
 import { Game } from './game.ts'
 import { World } from '../world/world.ts'
 import { hashSeed, SeededRandom } from './rng.ts'
@@ -297,5 +298,47 @@ describe('Game progression', () => {
     expect(game.progression).toMatchObject({ wave: 0, score: 0, phase: 'idle' })
     expect(game.loot!.chests).toHaveLength(0)
     expect(game.player!.mods).toEqual([])
+  })
+})
+
+describe('Game run flow', () => {
+  function startWaves() {
+    const setup = createGame(createBoxWorld())
+    const huds: HudUpdate[] = []
+    setup.game.events.on<HudUpdate>(CORE_EVENTS.HUD_UPDATED, (hud) =>
+      huds.push(hud),
+    )
+    setup.game.startRun('alpha', { difficulty: 'easy' })
+    setup.game.startWaves()
+    return { ...setup, huds }
+  }
+
+  it('publishes the wave, then the mods to choose once it is cleared', () => {
+    const { game, huds } = startWaves()
+    game.update(0.05)
+    expect(huds.at(-1)!.run).toMatchObject({ wave: 1, difficulty: 'FACILE' })
+
+    for (let i = 0; i < 2000 && game.state === GAME_STATES.PLAYING; i++) {
+      for (const enemy of game.enemySystem!.enemies) enemy.isAttacked(1e6)
+      game.player!.invuln = 1
+      game.update(0.05)
+    }
+    expect(game.state).toBe(GAME_STATES.MODS)
+    const { offer } = huds.at(-1)!.run!
+    expect(offer).toHaveLength(3)
+
+    game.chooseMod(offer[0].id)
+    expect(game.state).toBe(GAME_STATES.PLAYING)
+    expect(game.progression!.wave).toBe(2)
+  })
+
+  it('ends the run when the player dies during the waves', () => {
+    const { game, huds } = startWaves()
+    game.player!.isAttacked(1e6)
+    for (let i = 0; i < 400 && game.state === GAME_STATES.PLAYING; i++) {
+      game.update(0.05)
+    }
+    expect(game.state).toBe(GAME_STATES.END)
+    expect(huds.at(-1)!.run).toMatchObject({ victory: false, wave: 1 })
   })
 })

@@ -1,3 +1,5 @@
+import { World } from '../world/world.ts'
+import { ScenarioGenerator } from '../world/scenario/scenario-generator.ts'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { GAME_STATES, PLAYER_VIEWS } from './constants.ts'
 import { Game } from './game.ts'
@@ -67,6 +69,7 @@ function createRenderingGame() {
     assetManager: pipeline.assetManager,
     modelFactory: pipeline.modelFactory,
     loadout: ['rifle', 'shotgun', 'axe'],
+    world: new World({ generator: new ScenarioGenerator() }),
     input: input as unknown as InputSystem,
   })
   return { game, renderer, sceneManager, cameraManager, input }
@@ -75,7 +78,10 @@ function createRenderingGame() {
 // Every run builds a whole map.
 describe('Game player runtime', { timeout: 60_000 }, () => {
   it('stays headless without a canvas or renderer', () => {
-    const game = new Game({ loop: { start: vi.fn(), stop: vi.fn() } })
+    const game = new Game({
+      loop: { start: vi.fn(), stop: vi.fn() },
+      world: new World({ generator: new ScenarioGenerator() }),
+    })
     expect(game.renderer).toBeNull()
     expect(game.cameraManager).toBeNull()
     expect(game.characterView).toBeNull()

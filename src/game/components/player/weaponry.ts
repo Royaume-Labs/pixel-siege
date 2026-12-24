@@ -175,6 +175,51 @@ export class Weaponry {
   }
 
   /**
+   * Take a runtime lying on the ground, keeping its ammunition and rarity, and
+   * hold it. A duplicate gives its rounds and its better rarity to the carried
+   * weapon; otherwise a full loadout hands back the replaced runtime.
+   *
+   * @returns `taken` is false when a duplicate has nothing to give.
+   */
+  take(runtime: WeaponRuntime): {
+    taken: boolean
+    dropped: WeaponRuntime | null
+  } {
+    const slotOfSame = this.weapons.findIndex(
+      (weapon) => weapon?.id === runtime.id,
+    )
+    const same = this.weapons[slotOfSame]
+    if (same) {
+      const upgraded = same.upgradeRarity(runtime.rarityIdx)
+      const rounds = runtime.ammo + runtime.mag
+      const added = Number.isFinite(rounds) ? same.addAmmo(rounds) : 0
+      return { taken: upgraded || added > 0, dropped: null }
+    }
+    const slot =
+      this.#freeSlot(runtime) ??
+      (isMelee(runtime)
+        ? MELEE_SLOT
+        : this.curW === MELEE_SLOT
+          ? this.lastGun
+          : this.curW)
+    const dropped = this.weapons[slot]
+    this.weapons[slot] = runtime
+    this.select(slot, { silent: true })
+    return { taken: true, dropped }
+  }
+
+  /** Let go of the weapon in hand and hold the next one, if any. */
+  drop(): WeaponRuntime | null {
+    const dropped = this.current
+    if (!dropped) return null
+    this.weapons[this.curW] = null
+    this.reloadT = 0
+    const next = this.weapons.findIndex(Boolean)
+    if (next >= 0) this.select(next)
+    return dropped
+  }
+
+  /**
    * Add an already created runtime to a fresh inventory (run start), without
    * the auto-equip rule of `giveWeapon`.
    *

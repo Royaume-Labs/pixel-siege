@@ -32,6 +32,46 @@ export interface HudWeapons {
   items: readonly (HudWeapon | null)[]
 }
 
+export interface MapRect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** Surroundings of the player in a 128 x 128 map space, north up. */
+export interface HudSurroundings {
+  walls: MapRect[]
+  roads: MapRect[]
+}
+
+export interface HudMod {
+  id: string
+  name: string
+  desc: string
+  col: string
+}
+
+/** Progress of a run with waves. */
+export interface HudProgress {
+  wave: number
+  waveCount: number
+  score: number
+  kills: number
+  /** Enemies of the wave not yet dead. */
+  remaining: number
+  difficulty: string
+  seed: string
+  victory: boolean
+  mods: readonly HudMod[]
+  /** Mods to choose from between two waves. */
+  offer: readonly HudMod[]
+  /** Short message about what just happened, `null` without one. */
+  notice: string | null
+  chests: { x: number; y: number; content: 'weapon' | 'supply' }[]
+  enemies: { x: number; y: number; type: string }[]
+}
+
 /** Payload of the `CORE_EVENTS.HUD_UPDATED` event. */
 export interface HudUpdate {
   position: MapPosition
@@ -41,4 +81,13 @@ export interface HudUpdate {
   weapons: HudWeapons
   mapLimit: number
   launcher: HudLauncher | null
+  /** Name of the weapon that can be picked up, `null` without one. */
+  pickup: string | null
+  /** Remaining dash cooldown in seconds. */
+  dashCooldown: number
+  minimap: HudSurroundings
+  /** `null` while no wave was started. */
+  run: HudProgress | null
+  /** A chest is within reach. */
+  chestInReach: boolean
 }
