@@ -169,7 +169,7 @@ Never placed on their own: modular architecture, interior wall, corridor and
 door pieces, road, ground and bridge pieces. Long or awkward pieces (ships, race
 track, bowling lane) have sites that lay them in rows. Every other model turns
 up across seeds, which `sites.test.ts` checks over the catalogue; one map only
-ever shows a small part of it. The playable map is a fixed square of 1 km: no
+ever shows a small part of it. The playable map is a fixed square of 3584 m: no
 chunk streaming, no infinite terrain.
 
 ## Missile launcher
