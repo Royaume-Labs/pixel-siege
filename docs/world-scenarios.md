@@ -175,3 +175,7 @@ Every map gets one launcher on the nearest free square around the spawn
 (`layout.launcher`), flattened like a building lot. Its coordinates show under
 the minimap. `F` next to it asks for target coordinates; `MissileSystem` flies
 the missile and damages actors and scenery (`data/missile.ts` holds the tuning).
+
+## Liquids, fire, fog and weather
+
+`data/materials.ts` gives each of them a stable id, its textures and its states. The sea and the lakes use the flowing water state. Rain, snow and dust draw a `light` or `heavy` level for each weather slot, and a storm has its own (`WEATHER_LEVELS`).

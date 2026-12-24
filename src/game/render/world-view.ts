@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { MATERIALS } from '../data/materials.ts'
 import { LIGHT_SOURCES } from '../data/light-sources.ts'
 import type { Collider } from '../world/collision/collider.ts'
 import { CELL_SIZE, ROAD_LINKS, STEPS } from '../world/scenario/roads.ts'
@@ -405,6 +406,7 @@ export class WorldView {
 
   private readonly doors = new Map<Collider, THREE.Group>()
   private disposed = false
+  private readonly waterDrift = new THREE.Vector2()
   private sites: SiteView | null = null
   private readonly field: { material: THREE.Material; opacity: number }[] = []
 
@@ -444,12 +446,14 @@ export class WorldView {
       mesh: { material: T },
       name: string,
       second?: string,
+      drift?: THREE.Vector2,
     ) => {
       if (!assets) return
       worldTextured(
         mesh.material,
         assets.texture(name),
         second ? assets.texture(second) : undefined,
+        drift,
       )
     }
     const [soil, patch] = surfaces.ground
@@ -701,6 +705,8 @@ export class WorldView {
           opacity: 0.8,
         }),
         SEA_TEXTURE,
+        undefined,
+        this.waterDrift,
       )
     }
 
@@ -725,6 +731,8 @@ export class WorldView {
           depthWrite: false,
         }),
         LAKE_TEXTURE,
+        undefined,
+        this.waterDrift,
       )
     }
 
@@ -789,6 +797,9 @@ export class WorldView {
    * chunks around the viewer.
    */
   update(viewer?: { x: number; y: number; z: number }): void {
+    const [dx, dz] = MATERIALS.water.states.flowing.drift
+    const seconds = performance.now() / 1000
+    this.waterDrift.set((dx * seconds) % 1, (dz * seconds) % 1)
     if (viewer) {
       this.sites?.update(viewer, performance.now() / 1000)
       for (const { mesh, x, z, range } of this.chunks) {
