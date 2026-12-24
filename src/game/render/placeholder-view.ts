@@ -17,7 +17,11 @@ export interface PlaceholderSource {
     id: number
     x: number
     z: number
-    container: { state: string }
+    content: { type: string }
+    container: {
+      state: string
+      definition: { slots: readonly Point[] }
+    }
   }[]
 }
 
@@ -26,6 +30,12 @@ const PICKUP_COLOURS: Record<string, number> = {
   apple: 0xff5a5a,
   ammo: 0xffd447,
   shield: 0x7df9ff,
+}
+const CONTENT_COLOURS: Record<string, number> = {
+  ...PICKUP_COLOURS,
+  weapon: 0xd8d8e0,
+  points: 0xffa13c,
+  maxhp: 0xff6ad5,
 }
 const ORB_COLOUR = 0x9dff5e
 const CHEST_COLOUR = 0xc8913a
@@ -60,13 +70,24 @@ export class PlaceholderView {
       const shape = this.#shape(`chest-${chest.id}`, () =>
         this.#mesh(CHEST_COLOUR, 1.1, 0.8, 0.8),
       ) as THREE.Mesh
-      shape.position.set(
-        chest.x,
-        this.#heightAt(chest.x, chest.z) + 0.4,
-        chest.z,
-      )
-      if (chest.container.state !== 'closed')
+      const floor = this.#heightAt(chest.x, chest.z)
+      const { state, definition } = chest.container
+      // An open chest is a shallow tray, so that its items stand out of it.
+      const height = state === 'closed' ? 0.8 : 0.3
+      shape.position.set(chest.x, floor + height / 2, chest.z)
+      shape.scale.y = height
+      if (state !== 'closed')
         shape.material = this.#material(OPENED_CHEST_COLOUR)
+      if (state !== 'open') continue
+      const [slot] = definition.slots
+      this.#shape(`content-${chest.id}`, () =>
+        this.#mesh(
+          CONTENT_COLOURS[chest.content.type] ?? 0xffffff,
+          0.35,
+          0.25,
+          0.35,
+        ),
+      ).position.set(chest.x + slot.x, floor + slot.y, chest.z + slot.z)
     }
     for (const [key, shape] of this.#shapes) {
       if (this.#seen.has(key)) continue

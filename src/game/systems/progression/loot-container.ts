@@ -15,19 +15,24 @@ export class LootContainer {
   /** Without its animation the container is open at once. */
   open(animated: boolean) {
     if (this.state !== 'closed') return false
-    this.#timer = this.definition.openSeconds
+    const { openSeconds, revealSeconds } = this.definition
+    this.#timer = animated ? openSeconds : revealSeconds
     this.state = animated ? 'opening' : 'open'
     return true
   }
 
   update(dt: number) {
-    if (this.state !== 'opening') return
+    if (this.state !== 'opening' && this.state !== 'open') return
     this.#timer -= dt
-    if (this.#timer <= 0) this.state = 'open'
+    if (this.state === 'opening' && this.#timer <= 0) {
+      this.state = 'open'
+      this.#timer = this.definition.revealSeconds
+    }
   }
 
+  /** Only once the items have been in sight long enough. */
   empty() {
-    if (this.state !== 'open') return false
+    if (this.state !== 'open' || this.#timer > 0) return false
     this.state = 'emptied'
     return true
   }
