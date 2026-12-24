@@ -244,6 +244,13 @@ const SHOTS = {
   axe: sound([
     noise(500, 2200, 0.18, { gain: 0.35, attack: 0.05, filter: 'bandpass' }),
   ]),
+  // Thrown by hand: a whoosh, the blast has its own sound.
+  grenade: sound([
+    noise(700, 2000, 0.22, { gain: 0.3, attack: 0.06, filter: 'bandpass' }),
+  ]),
+  molotov: sound([
+    noise(500, 1600, 0.3, { gain: 0.3, attack: 0.08, filter: 'bandpass' }),
+  ]),
 }
 
 const RELOADS = {
@@ -269,6 +276,8 @@ const RELOADS = {
     click(1800, 1, 0.4),
   ]),
   axe: sound([click(1500, 0, 0.3)]),
+  grenade: sound([click(2600, 0, 0.4), click(1800, 0.2, 0.4)]),
+  molotov: sound([click(900, 0, 0.35), click(2200, 0.25, 0.3)]),
 }
 
 /** A voice: a rough tone sliding under a breath. */

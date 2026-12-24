@@ -4,13 +4,15 @@ import {
   automaticTrigger,
   burstTrigger,
   tapTrigger,
+  chargeTrigger,
 } from './triggers.ts'
-import type { TriggerState } from '../types.ts'
+import type { TriggerInput, TriggerState } from '../types.ts'
 
 describe('trigger capabilities', () => {
   it('registers the built-in triggers by id', () => {
     expect(BUILTIN_TRIGGERS).toEqual({
       tap: tapTrigger,
+      charge: chargeTrigger,
       automatic: automaticTrigger,
       burst: burstTrigger,
     })
@@ -94,5 +96,29 @@ describe('trigger capabilities', () => {
     burstTrigger.fire(first, { pressed: true, held: false, dt: 0 })
     expect(first.remaining).toBe(2)
     expect(second).toEqual({})
+  })
+})
+
+describe('chargeTrigger', () => {
+  const step = (state: TriggerState, input: TriggerInput) =>
+    chargeTrigger.fire(state, { dt: 0.6, ...input })
+
+  it('throws on release, further the longer the hold', () => {
+    const state: { power?: number } = {}
+    expect(step(state, { pressed: true, held: true })).toBe(0)
+    expect(step(state, {})).toBe(1)
+    const short = state.power!
+    step(state, { pressed: true, held: true })
+    step(state, { held: true })
+    expect(step(state, {})).toBe(1)
+    expect(state.power).toBeGreaterThan(short)
+    expect(state.power).toBe(1)
+  })
+
+  it('lobs short on the second button', () => {
+    const state: { power?: number } = {}
+    expect(step(state, { altPressed: true })).toBe(1)
+    expect(state.power).toBeLessThan(0.3)
+    expect(step(state, {})).toBe(0)
   })
 })

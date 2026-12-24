@@ -27,13 +27,14 @@ const LEGACY_IDS = [
   'axe',
   'duals',
 ]
+const ALL_IDS = [...LEGACY_IDS, 'grenade', 'molotov']
 
 describe('weapon arsenal', () => {
-  it('exposes the 12 legacy weapons in legacy order', () => {
+  it('exposes the legacy weapons in order, then the thrown ones', () => {
     const definitions = buildLegacyWeaponDefinitions()
 
-    expect(definitions.map((definition) => definition.id)).toEqual(LEGACY_IDS)
-    expect(WEAPONS.map((row) => row.id)).toEqual(LEGACY_IDS)
+    expect(definitions.map((definition) => definition.id)).toEqual(ALL_IDS)
+    expect(WEAPONS.map((row) => row.id)).toEqual(ALL_IDS)
   })
 
   it('preloads every built-in capability kind', () => {
@@ -43,6 +44,7 @@ describe('weapon arsenal', () => {
       'tap',
       'automatic',
       'burst',
+      'charge',
     ])
     expect(capabilities.list(CAPABILITY_KINDS.DELIVERY)).toEqual([
       'hitscan',
@@ -99,7 +101,9 @@ describe('weapon arsenal', () => {
       const definition = buildLegacyWeaponDefinition(row)
       const profile = LEGACY_WEAPON_PROFILES[row.id]
 
-      expect(definition.trigger.type).toBe(row.auto ? 'automatic' : 'tap')
+      expect(definition.trigger.type).toBe(
+        row.thrown ? 'charge' : row.auto ? 'automatic' : 'tap',
+      )
       expect(definition.trigger.type).toBe(profile.trigger.type)
       expect(definition.delivery.type).toBe(profile.delivery.type)
       expect(definition.presentation.modelAssetId).toBe(
@@ -228,7 +232,7 @@ describe('weapon arsenal', () => {
   it('creates a registry with the 12 legacy weapons and usable runtimes', () => {
     const registry = createWeaponRegistry()
 
-    expect(registry.list()).toEqual(LEGACY_IDS)
+    expect(registry.list()).toEqual(ALL_IDS)
     for (const id of LEGACY_IDS) {
       const runtime = registry.createInstance(id)
       expect(runtime.id).toBe(id)
@@ -254,6 +258,6 @@ describe('weapon arsenal', () => {
 
     expect(registry.capabilities).toBe(capabilities)
     expect(capabilities.has(CAPABILITY_KINDS.DELIVERY, 'stream')).toBe(true)
-    expect(registry.list()).toHaveLength(12)
+    expect(registry.list()).toHaveLength(14)
   })
 })

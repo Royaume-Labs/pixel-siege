@@ -57,9 +57,44 @@ export const burstTrigger = Object.freeze({
   },
 })
 
+export interface ChargeConfig extends CapabilityConfig {
+  /** Seconds of holding for the longest throw. */
+  seconds?: number
+  /** Power of the short lob of the second button. */
+  lob?: number
+}
+
+/** Power of a throw released at once. */
+const MIN_CHARGE = 0.3
+
+/**
+ * Hold to wind up, release to throw: the longer the hold, the further. The
+ * second button lobs short. The power, 0 to 1, stays in `state.power`.
+ */
+export const chargeTrigger = Object.freeze({
+  fire(state: TriggerState, input: TriggerInput, config: ChargeConfig = {}) {
+    const seconds = config.seconds ?? 1.2
+    if (input.altPressed) {
+      state.charge = undefined
+      state.power = config.lob ?? 0.15
+      return 1
+    }
+    if (input.pressed) state.charge = 0
+    if (state.charge === undefined) return 0
+    if (input.held) {
+      state.charge = Math.min(1, state.charge + (input.dt ?? 0) / seconds)
+      return 0
+    }
+    state.power = MIN_CHARGE + (1 - MIN_CHARGE) * state.charge
+    state.charge = undefined
+    return 1
+  },
+})
+
 /** Built-in trigger capabilities, keyed by capability id. */
 export const BUILTIN_TRIGGERS = Object.freeze({
   tap: tapTrigger,
   automatic: automaticTrigger,
   burst: burstTrigger,
+  charge: chargeTrigger,
 })

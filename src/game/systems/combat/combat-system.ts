@@ -160,6 +160,7 @@ export class CombatSystem {
   declare impactHit: HitDescriptor
   declare rayOrigin: Vec3
   declare muzzle: Vec3
+  #triggered: WeaponRuntime | null = null
   declare triggerInput: Required<TriggerInput>
   declare random: () => number
   declare getEnemies: NonNullable<CombatSystemOptions['getEnemies']>
@@ -216,7 +217,12 @@ export class CombatSystem {
     this.enemyViews = []
     /** FX accumulator of the current shot (`{ beams, particles }`). */
     this.fx = { beams: [], particles: [] }
-    this.triggerInput = { pressed: false, held: false, dt: 0 }
+    this.triggerInput = {
+      pressed: false,
+      held: false,
+      altPressed: false,
+      dt: 0,
+    }
     this.muzzle = { x: 0, y: 0, z: 0 }
     this.rayOrigin = { x: 0, y: 0, z: 0 }
     this.dynamicModifiers = []
@@ -274,7 +280,13 @@ export class CombatSystem {
         this.input!.wasPressed?.(INPUT_ACTIONS.FIRE),
       )
       triggerInput.held = Boolean(this.input!.isDown?.(INPUT_ACTIONS.FIRE))
+      triggerInput.altPressed = Boolean(
+        this.input!.wasPressed?.(INPUT_ACTIONS.AIM),
+      )
       triggerInput.dt = dt
+      // A throw being wound up is dropped with its weapon.
+      if (weapon !== this.#triggered) weapon.triggerState.charge = undefined
+      this.#triggered = weapon
       const requested = trigger.fire(
         weapon.triggerState,
         triggerInput,
@@ -529,6 +541,7 @@ export class CombatSystem {
     this.#applyRecoil(player, definition.stats.recoil ?? 0)
 
     const context = this.#prepareShot(player, weapon, mods)
+    context.power = weapon.triggerState.power
     const result = this.executor!.execute(weapon, context)
     if (definition.delivery.type === 'melee') {
       weaponry.swingT = weaponry.swingDur

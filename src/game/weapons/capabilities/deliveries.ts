@@ -34,6 +34,10 @@ export interface MeleeConfig extends CapabilityConfig {
 }
 
 export interface ProjectileConfig extends CapabilityConfig {
+  /** Speed of the weakest throw; `speed` without one. */
+  minSpeed?: number
+  /** Upward speed added to the aim. */
+  lift?: number
   speed?: number
   gravity?: number
   life?: number
@@ -384,7 +388,9 @@ export const meleeDelivery = Object.freeze({
 /** Legacy rocket launcher (and any explosive projectile weapon). */
 export const projectileDelivery = Object.freeze({
   execute(context: CombatContext, config: ProjectileConfig, shot: Shot) {
-    const speed = config.speed ?? 34
+    const top = config.speed ?? 34
+    const least = config.minSpeed ?? top
+    const speed = least + (top - least) * (shot.power ?? 1)
     const gravity = config.gravity ?? 2
     const life = config.life ?? 4
     const damageMultiplier = config.damageMultiplier ?? 1
@@ -403,7 +409,7 @@ export const projectileDelivery = Object.freeze({
       y: shot.muzzle.y,
       z: shot.muzzle.z,
       vx: direction.x * speed,
-      vy: direction.y * speed,
+      vy: direction.y * speed + (config.lift ?? 0),
       vz: direction.z * speed,
       gravity,
       life,

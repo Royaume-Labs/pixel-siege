@@ -73,6 +73,7 @@ export class WeaponExecutor {
       muzzle: context.muzzle,
       payload: definition.payload,
       source: context.source,
+      power: context.power,
       beam: definition.presentation.beam ?? null,
       damageType:
         (definition.delivery.damageType as string | undefined) ??
