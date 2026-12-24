@@ -53,6 +53,7 @@ src/
 │   ├── entities/       # Entity → Actor → Player / Enemy, plus Projectile, Pickup, Chest, Meteor
 │   ├── components/     # reusable capabilities owned by entities
 │   ├── systems/        # cross-entity behaviour, each with update(dt)
+│   ├── net/            # session interface, offline for now
 │   ├── world/          # deterministic world generation, colliders, collision queries
 │   └── render/         # Three.js renderer, model factory, particle pool, weather
 ├── ui/                 # React interface only
@@ -118,6 +119,7 @@ The layers form a one-way graph. An import that points the wrong way is a bug.
 | `src/game/entities/`    | `shared/`, `core/`, `data/`, `components/`                                      | systems, world, render, `ui/`, React                                                                         |
 | `src/game/world/`       | `shared/`, `core/`, `data/`, `entities/`, `components/`                         | systems, `ui/`, React                                                                                        |
 | `src/game/render/`      | `shared/`, `core/`, `data/`, Three.js                                           | systems, `ui/`, React; it reads entity state and never mutates it                                            |
+| `src/game/net/`         | `shared/`                                                                       | DOM, React, Three.js, systems, render                                                                        |
 | `src/game/systems/`     | everything in `game/` except the `Game` orchestrator                            | `ui/`, React, DOM (the input system alone owns DOM input listeners)                                          |
 | `src/ui/`               | React, `shared/`, the game-facing interface (HUD bridge, commands, event names) | entities, systems internals, world, render, components, `core/game.ts`, Three.js, direct game state mutation |
 | `src/game/core/game.ts` | the whole `game/` tree                                                          | `ui/`, React, DOM                                                                                            |

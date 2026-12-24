@@ -1,0 +1,39 @@
+import { describe, expect, it, vi } from 'vitest'
+import { LocalSession } from './local-session.ts'
+import type { SessionMessage } from './session.ts'
+
+const START: SessionMessage = {
+  type: 'start-run',
+  seed: 'ABC',
+  difficulty: 'normal',
+}
+
+describe('LocalSession', () => {
+  it('hosts or joins under a code', () => {
+    const session = new LocalSession()
+    expect(session.code).toBeNull()
+    expect(session.host()).toBe(session.code)
+    session.join('XYZ')
+    expect(session.code).toBe('XYZ')
+  })
+
+  it('hands every message back until the listener stops', () => {
+    const session = new LocalSession()
+    const listener = vi.fn()
+    session.host()
+    const stop = session.receive(listener)
+
+    session.send(START)
+    stop()
+    session.send(START)
+
+    expect(listener).toHaveBeenCalledExactlyOnceWith(START)
+  })
+
+  it('cannot send once left', () => {
+    const session = new LocalSession()
+    session.host()
+    session.leave()
+    expect(() => session.send(START)).toThrow('Not in a session')
+  })
+})

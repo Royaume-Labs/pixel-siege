@@ -30,3 +30,7 @@ The legacy single-file game is gone from the tree and lives in git history.
 2. Enemies, pickups and chests are temporary boxes; no sound.
 3. No shield key, world events, difficulty records, settings effects or multiplayer.
 4. `format:check` fails on the GitHub issue templates.
+
+## Sessions
+
+`game/net/` holds the `Session` interface (host, join, send, receive, leave). Solo play uses `LocalSession`, which hands every message back at once. Only the start of a run goes through it so far; player commands follow with the transport (#148).
