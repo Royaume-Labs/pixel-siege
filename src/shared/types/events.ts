@@ -5,6 +5,8 @@ export type GameEventName =
   | 'area-levelled'
   | 'enemy-hurt-player'
   | 'boss-stage-changed'
+  | 'chat-requested'
+  | 'voice-toggle-requested'
   | 'enemy-killed'
   | 'enemy-orb-fired'
   | 'enemy-orb-impacted'

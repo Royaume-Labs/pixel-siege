@@ -33,6 +33,9 @@ export const CORE_EVENTS = Object.freeze({
   PLAYER_VIEW_ERROR: 'player-view-error',
   /** Read-only HUD snapshot of the run, about ten times a second. */
   HUD_UPDATED: 'hud-updated',
+  /** The player asked to type a chat line. */
+  CHAT_REQUESTED: 'chat-requested',
+  VOICE_TOGGLE_REQUESTED: 'voice-toggle-requested',
   /** The mute key was pressed; the interface owns the setting. */
   MUTE_TOGGLED: 'mute-toggled',
 })

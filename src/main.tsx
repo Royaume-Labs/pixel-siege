@@ -7,6 +7,7 @@ import './ui/styles/ui.css'
 import './ui/styles/base-ui.css'
 import './ui/styles/hud.css'
 import './ui/styles/menu.css'
+import './ui/styles/chat.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

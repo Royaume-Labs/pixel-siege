@@ -16,6 +16,9 @@ import {
 
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const HOST_ID = 0
+/** Chat lines a player may send within the window; the rest is dropped. */
+const CHAT_BURST = 5
+const CHAT_WINDOW_MS = 5000
 
 interface Room {
   players: Map<number, WebSocket>
@@ -79,13 +82,37 @@ export function attachSessionRelay(server: UpgradeServer) {
     return { code, room, id }
   }
 
-  const forward = (room: Room, id: number, text: string) => {
+  const forward = (
+    room: Room,
+    id: number,
+    text: string,
+    chatTimes: number[],
+  ) => {
     const message = parsePlayerMessage(text)
-    // Only a player sends inputs, and the host sends everything else.
-    if (!message || (message.type === 'input') === (id === HOST_ID)) {
-      console.error(`Message from player ${id} rejected`)
+    const reject = () => console.error(`Message from player ${id} rejected`)
+    if (!message) return reject()
+    if (message.type === 'chat') {
+      const now = Date.now()
+      while (chatTimes.length && now - chatTimes[0] >= CHAT_WINDOW_MS) {
+        chatTimes.shift()
+      }
+      if (chatTimes.length >= CHAT_BURST) return
+      chatTimes.push(now)
+      for (const peer of room.players.values()) {
+        send(peer, { ...message, from: id })
+      }
       return
     }
+    if (message.type === 'signal') {
+      for (const [other, peer] of room.players) {
+        if (other === id) continue
+        if (message.to !== undefined && other !== message.to) continue
+        send(peer, { type: 'signal', from: id, data: message.data })
+      }
+      return
+    }
+    // Only a player sends inputs, and the host sends everything else.
+    if ((message.type === 'input') === (id === HOST_ID)) return reject()
     if (message.type === 'input') {
       send(room.players.get(HOST_ID)!, { ...message, from: id })
       return
@@ -97,10 +124,11 @@ export function attachSessionRelay(server: UpgradeServer) {
 
   sockets.on('connection', (socket: WebSocket) => {
     let seat: { code: string; room: Room; id: number } | undefined
+    const chatTimes: number[] = []
     // An oversized or broken frame closes the socket; `close` cleans up.
     socket.on('error', (error) => console.error('Session socket', error))
     socket.on('message', (data) => {
-      if (seat) forward(seat.room, seat.id, String(data))
+      if (seat) forward(seat.room, seat.id, String(data), chatTimes)
       else seat = enter(socket, String(data))
     })
     socket.on('close', () => {

@@ -92,6 +92,39 @@ describe('session relay', () => {
     players[0].session.leave()
   })
 
+  it('passes chat to everyone and signals to the one they name', async () => {
+    const [host, guest, other] = [player(), player(), player()]
+    const code = await host.session.host()
+    await guest.session.join(code)
+    await other.session.join(code)
+    const chats = (inbox: SessionMessage[]) =>
+      inbox.filter((message) => message.type === 'chat')
+    const signals = (inbox: SessionMessage[]) =>
+      inbox.filter((message) => message.type === 'signal')
+
+    guest.session.send({ type: 'signal', to: 2, data: 'one' })
+    guest.session.send({ type: 'signal', data: 'all' })
+    for (let line = 0; line < 8; line++) {
+      guest.session.send({ type: 'chat', text: ` salut\n${line} ` })
+    }
+    host.session.send({ type: 'chat', text: 'fin' })
+
+    await eventually(() => expect(chats(guest.inbox)).toHaveLength(6))
+    // A burst is cut short, and lines are cleaned.
+    expect(chats(host.inbox)).toHaveLength(6)
+    expect(chats(other.inbox)[0]).toEqual({
+      type: 'chat',
+      text: 'salut 0',
+      from: 1,
+    })
+    expect(signals(host.inbox)).toEqual([
+      { type: 'signal', from: 1, data: 'all' },
+    ])
+    expect(signals(other.inbox)).toHaveLength(2)
+    expect(signals(guest.inbox)).toEqual([])
+    host.session.leave()
+  })
+
   it('refuses a malformed first message', async () => {
     const socket = new WebSocket(url)
     const reply = new Promise<string>((resolve) =>

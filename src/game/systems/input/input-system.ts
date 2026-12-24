@@ -142,7 +142,7 @@ export class InputSystem {
     this.wheelHandler = (event: Event) => this.#onWheel(event as WheelEvent)
     this.contextMenuHandler = (event: Event) => event?.preventDefault?.()
     this.pointerLockHandler = () => this.#onPointerLockChange()
-    this.blurHandler = () => this.#onBlur()
+    this.blurHandler = () => this.release()
   }
 
   /** Apply the player's keys and mouse options. */
@@ -441,7 +441,8 @@ export class InputSystem {
     this.wheelSteps += event.deltaY > 0 ? 1 : -1
   }
 
-  #onBlur() {
+  /** Forget what is held, as when another window takes the keyboard. */
+  release() {
     if (this.disposed) return
     this.#release()
     this.pressed.clear()

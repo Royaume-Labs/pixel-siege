@@ -47,3 +47,11 @@ The legacy single-file game is gone from the tree and lives in git history.
 - Fallen players are back with the next wave; the run ends when all have fallen.
 
 Known limits: the host's tab must stay visible (the loop stops otherwise), there is no joining mid-run, the host trusts reported movement and hits, and only the host launches the missile.
+
+### Chat and voice
+
+Between players only. `chat` messages go through the relay to everyone, the sender included; it cleans them, caps them at 200 characters and drops bursts. T opens the chat (`ui/components/chat-box.tsx`); the run goes on while typing.
+
+The voice chat is off until a player turns it on (N, or the lobby button). Voices travel directly between players over WebRTC (`ui/voice/`); the relay only carries `signal` messages. In a run each voice fades with distance and is panned to its side (`ui/voice/spatialize.ts`); in the lobby everyone is heard alike. B is push-to-talk.
+
+The browser only grants the microphone on HTTPS or `localhost`. Connections use a public STUN server and no TURN relay, so two players behind strict networks may not hear each other.

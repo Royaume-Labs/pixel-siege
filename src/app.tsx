@@ -16,6 +16,11 @@ import { DEFAULT_HAIR_DYE, HAIR_DYES } from './game/data/hair-dyes.ts'
 import { WEAPONS } from './game/data/weapons.ts'
 import { randomSeed } from './shared/utils/random-seed.ts'
 import { saveBestScore, useBestScores } from './ui/hooks/use-best-scores.ts'
+import { useChat } from './ui/hooks/use-chat.ts'
+import { useKey } from './ui/hooks/use-key.ts'
+import { useVoice } from './ui/hooks/use-voice.ts'
+import { ChatBox } from './ui/components/chat-box.tsx'
+import { VoiceStatus } from './ui/components/voice-status.tsx'
 import { useLobby } from './ui/hooks/use-lobby.ts'
 import { useGameState } from './ui/hooks/use-game-state.ts'
 import { useKeyLabels } from './ui/hooks/use-key-labels.ts'
@@ -178,6 +183,49 @@ export function App() {
     } else if (message.type === 'closed') {
       quitRun()
     }
+  })
+
+  // Chat and voice only exist between players.
+  const online = lobby ? session : null
+  const chat = useChat(online)
+  const voice = useVoice(game, online, settings.voice)
+  const [typingIn, setTypingIn] = useState<string | null>(null)
+  // The chat closes by itself when the screen under it changes.
+  if (typingIn && typingIn !== state) setTypingIn(null)
+  const chatOpen = !!online && typingIn === state
+  const canChat = !!online && settings.chat.enabled
+
+  function toggleVoice() {
+    const { voice } = settings
+    setSettings({ ...settings, voice: { ...voice, enabled: !voice.enabled } })
+  }
+
+  function openChat() {
+    game!.setTyping(true)
+    setTypingIn(game!.state)
+  }
+
+  function closeChat() {
+    setTypingIn(null)
+    game!.setTyping(false)
+  }
+
+  // In a run the keys go through the game; the lobby has no run to ask.
+  useKey(
+    settings.controls.bindings['open-chat'],
+    canChat && state === GAME_STATES.MENU ? openChat : undefined,
+  )
+  // Subscribed on every render: the handlers read the current choices.
+  useEffect(() => {
+    const stops = [
+      game?.events.on(CORE_EVENTS.CHAT_REQUESTED, () => {
+        if (canChat) openChat()
+      }),
+      game?.events.on(CORE_EVENTS.VOICE_TOGGLE_REQUESTED, () => {
+        if (online) toggleVoice()
+      }),
+    ]
+    return () => stops.forEach((stop) => stop?.())
   })
 
   /** Back to the menu from wherever the run of a session stands. */
@@ -371,6 +419,9 @@ export function App() {
               difficulty,
             })
           }
+          voiceEnabled={settings.voice.enabled}
+          onToggleVoice={toggleVoice}
+          chatKey={firstKey(settings.controls.bindings['open-chat'])}
           onLeave={leave}
         />
       )}
@@ -443,6 +494,33 @@ export function App() {
             if (lobby) leave()
           }}
         />
+      )}
+      {online && (
+        // Out of the run, a menu holds the left of the screen.
+        <div
+          className={
+            state === GAME_STATES.PLAYING
+              ? 'chat-layer'
+              : 'chat-layer chat-layer--menu'
+          }
+        >
+          <VoiceStatus
+            state={voice}
+            pushToTalk={settings.voice.mode === 'push-to-talk'}
+            talkKey={firstKey(bindings['push-to-talk'])}
+            toggleKey={firstKey(bindings['toggle-voice'])}
+          />
+          {settings.chat.enabled && (
+            <ChatBox
+              lines={chat.lines}
+              open={chatOpen}
+              maxLength={chat.maxLength}
+              settings={settings.chat}
+              onSend={chat.send}
+              onClose={closeChat}
+            />
+          )}
+        </div>
       )}
       {loading && <LoadingScreen />}
       {error && state === GAME_STATES.MENU && (
