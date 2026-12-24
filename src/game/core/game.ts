@@ -1290,7 +1290,7 @@ export class Game {
       offer: progression.offer.map(describe),
       notice: this.notice?.text ?? null,
       chests: minimapPoints(
-        loot!.chests.filter((chest) => !chest.opened),
+        loot!.chests.filter((chest) => chest.container.state === 'closed'),
         player!.position,
       ).map(({ point, x, y }) => ({
         x,

@@ -27,7 +27,7 @@ export interface PlaceholderSource {
     id: number
     x: number
     z: number
-    opened: boolean
+    container: { state: string }
   }[]
 }
 
@@ -89,7 +89,8 @@ export class PlaceholderView {
         this.#heightAt(chest.x, chest.z) + 0.4,
         chest.z,
       )
-      if (chest.opened) shape.material = this.#material(OPENED_CHEST_COLOUR)
+      if (chest.container.state !== 'closed')
+        shape.material = this.#material(OPENED_CHEST_COLOUR)
     }
     for (const [key, shape] of this.#shapes) {
       if (this.#seen.has(key)) continue

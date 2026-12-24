@@ -20,7 +20,7 @@ describe('PlaceholderView', () => {
       ],
       orbs: [{ x: 0, y: 1, z: 0 }],
       pickups: [{ id: 1, kind: 'ammo', x: 0, y: 1, z: 0 }],
-      chests: [{ id: 2, x: 0, z: 0, opened: false }],
+      chests: [{ id: 2, x: 0, z: 0, container: { state: 'closed' } }],
     })
     expect(view.group.children).toHaveLength(4)
     expect(view.group.children[3].position.y).toBe(2.4)
