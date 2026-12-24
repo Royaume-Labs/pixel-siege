@@ -24,6 +24,15 @@ The game does not load these models yet; enemies are still drawn as boxes.
 Dedicated models, outside the 100 monsters of #175. One every ten waves. They
 have an extra `summon` clip; the aura and life phases are done in code.
 
+They are voxel models (vertex colours, no texture, one bone per voxel, 20k to 56k
+triangles), and generated from Python instead of Blockbench, so they have no
+`.bbmodel` source:
+
+```sh
+pip install -r tools/enemies/requirements.txt
+python3 -I tools/enemies/bosses.py [slug...]
+```
+
 | Wave | Slug              | Height / radius (m) |
 | ---- | ----------------- | ------------------- |
 | 10   | `gravedigger`     | 3.4 / 1.0           |
