@@ -624,6 +624,7 @@ export class WorldView {
                   range,
                   phase: item.phase,
                   flame: source.kind === 'fire' || source.kind === 'candle',
+                  kind: source.kind,
                   // Across the truss, whichever way the rig is turned.
                   sweep: source.lamps.includes('spots')
                     ? [

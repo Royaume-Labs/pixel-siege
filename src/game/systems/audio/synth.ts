@@ -1,0 +1,253 @@
+/*
+ * WebAudio synthesis of the recipes of `data/sounds.ts`. The only file that
+ * talks to the audio device; the game runs without it in Node.
+ */
+import {
+  LOOPS,
+  type LoopId,
+  type SoundBus,
+  type SoundDefinition,
+} from '../../data/sounds.ts'
+
+/** Volumes of the player, 0 to 100. */
+export interface AudioMix {
+  master: number
+  effects: number
+  ambience: number
+  music: number
+  interface: number
+  muted: boolean
+}
+
+export const DEFAULT_MIX: Readonly<AudioMix> = Object.freeze({
+  master: 80,
+  effects: 80,
+  ambience: 60,
+  music: 60,
+  interface: 80,
+  muted: false,
+})
+
+/** What the audio system needs from a sound output. */
+export interface SoundOutput {
+  play(sound: SoundDefinition, gain: number, pan: number, rate: number): void
+  /** Set the level of a continuous bed, 0 to 1. */
+  setLoop(id: LoopId, level: number): void
+  setMix(mix: AudioMix): void
+  /** Silence the world (effects and ambience), not the interface. */
+  setWorldPaused(paused: boolean): void
+  dispose(): void
+}
+
+/** Layers that may sound at once; further ones are dropped. */
+const MAX_VOICES = 96
+const NOISE_SECONDS = 2
+/** Seconds a level takes to settle. */
+const GLIDE = 0.15
+
+export class Synth implements SoundOutput {
+  private context: BaseAudioContext | null = null
+  private noise: AudioBuffer | null = null
+  private master: GainNode | null = null
+  private readonly buses = new Map<SoundBus, GainNode>()
+  private readonly loops = new Map<LoopId, GainNode>()
+  private mix: AudioMix = DEFAULT_MIX
+  private paused = false
+  private voices = 0
+  private readonly create: () => BaseAudioContext | null
+
+  constructor(
+    create: () => BaseAudioContext | null = () =>
+      typeof AudioContext === 'function' ? new AudioContext() : null,
+  ) {
+    this.create = create
+  }
+
+  play(sound: SoundDefinition, gain: number, pan: number, rate: number) {
+    const context = this.ready()
+    if (!context) return
+    if (this.paused && sound.bus !== 'interface') return
+    let out: AudioNode = this.buses.get(sound.bus)!
+    if (pan !== 0) {
+      const panner = context.createStereoPanner()
+      panner.pan.value = pan
+      panner.connect(out)
+      out = panner
+    }
+    const now = context.currentTime
+    for (const layer of sound.layers) {
+      if (this.voices >= MAX_VOICES) return
+      const start = now + layer.delay
+      const end = start + layer.duration
+      const envelope = context.createGain()
+      envelope.gain.setValueAtTime(0.0001, start)
+      envelope.gain.linearRampToValueAtTime(
+        layer.gain * gain,
+        start + layer.attack,
+      )
+      envelope.gain.exponentialRampToValueAtTime(0.0001, end)
+      envelope.connect(out)
+      const filter = context.createBiquadFilter()
+      filter.type = layer.filter
+      filter.Q.value = layer.q
+      filter.connect(envelope)
+      let source: AudioScheduledSourceNode
+      if (layer.wave === 'noise') {
+        const buffer = context.createBufferSource()
+        buffer.buffer = this.noise
+        buffer.loop = true
+        buffer.playbackRate.value = rate
+        sweep(filter.frequency, layer.from * rate, layer.to * rate, start, end)
+        source = buffer
+      } else {
+        const oscillator = context.createOscillator()
+        oscillator.type = layer.wave
+        sweep(
+          oscillator.frequency,
+          layer.from * rate,
+          layer.to * rate,
+          start,
+          end,
+        )
+        filter.frequency.value =
+          layer.filter === 'highpass' ? layer.to / 2 : 12000
+        source = oscillator
+      }
+      source.connect(filter)
+      this.voices++
+      source.onended = () => {
+        this.voices--
+        source.disconnect()
+        filter.disconnect()
+        envelope.disconnect()
+      }
+      source.start(start)
+      source.stop(end)
+    }
+  }
+
+  setLoop(id: LoopId, level: number) {
+    // A silent bed is not built.
+    if (level <= 0 && !this.loops.has(id)) return
+    const context = this.ready()
+    if (!context) return
+    const node = this.loops.get(id) ?? this.startLoop(context, id)
+    node.gain.setTargetAtTime(
+      level * LOOPS[id].gain,
+      context.currentTime,
+      GLIDE,
+    )
+  }
+
+  setMix(mix: AudioMix) {
+    this.mix = mix
+    this.applyMix()
+  }
+
+  setWorldPaused(paused: boolean) {
+    this.paused = paused
+    this.applyMix()
+  }
+
+  dispose() {
+    if (this.context instanceof AudioContext) void this.context.close()
+    this.context = null
+    this.loops.clear()
+    this.buses.clear()
+  }
+
+  /** The device opens at the first sound; browsers resume it after a click. */
+  private ready(): BaseAudioContext | null {
+    if (this.context) {
+      if (this.context.state === 'suspended') {
+        void (this.context as AudioContext).resume?.()
+      }
+      return this.context
+    }
+    const context = this.create()
+    if (!context) return null
+    this.context = context
+    const limiter = context.createDynamicsCompressor()
+    limiter.connect(context.destination)
+    this.master = context.createGain()
+    this.master.connect(limiter)
+    for (const bus of ['effects', 'ambience', 'interface'] as const) {
+      const node = context.createGain()
+      node.connect(this.master)
+      this.buses.set(bus, node)
+    }
+    this.noise = context.createBuffer(
+      1,
+      context.sampleRate * NOISE_SECONDS,
+      context.sampleRate,
+    )
+    const samples = this.noise.getChannelData(0)
+    // A fixed pseudo-random sequence: the gameplay RNG stays untouched.
+    let state = 1
+    for (let i = 0; i < samples.length; i++) {
+      state = (state * 48271) % 2147483647
+      samples[i] = (state / 2147483647) * 2 - 1
+    }
+    this.applyMix()
+    return context
+  }
+
+  private applyMix() {
+    if (!this.master) return
+    const { muted, master } = this.mix
+    this.master.gain.value = muted ? 0 : master / 100
+    for (const [bus, node] of this.buses) {
+      const silent = this.paused && bus !== 'interface'
+      node.gain.value = silent ? 0 : this.mix[bus] / 100
+    }
+  }
+
+  private startLoop(context: BaseAudioContext, id: LoopId): GainNode {
+    const { wave, frequency, filter, q, rate, depth, bus } = LOOPS[id]
+    const level = context.createGain()
+    level.gain.value = 0
+    level.connect(this.buses.get(bus)!)
+    const swell = context.createGain()
+    swell.gain.value = 1 - depth / 2
+    swell.connect(level)
+    if (rate > 0) {
+      const lfo = context.createOscillator()
+      lfo.frequency.value = rate
+      const amount = context.createGain()
+      amount.gain.value = depth / 2
+      lfo.connect(amount).connect(swell.gain)
+      lfo.start()
+    }
+    const node = context.createBiquadFilter()
+    node.type = filter
+    node.frequency.value = frequency
+    node.Q.value = q
+    node.connect(swell)
+    if (wave === 'noise') {
+      const source = context.createBufferSource()
+      source.buffer = this.noise
+      source.loop = true
+      source.connect(node)
+      source.start()
+    } else {
+      const source = context.createOscillator()
+      source.type = wave
+      source.frequency.value = frequency
+      source.connect(node)
+      source.start()
+    }
+    this.loops.set(id, level)
+    return level
+  }
+}
+
+function sweep(
+  param: AudioParam,
+  from: number,
+  to: number,
+  start: number,
+  end: number,
+) {
+  param.setValueAtTime(from, start)
+  param.exponentialRampToValueAtTime(to, end)
+}

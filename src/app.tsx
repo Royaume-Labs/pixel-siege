@@ -23,6 +23,7 @@ import { ChatBox } from './ui/components/chat-box.tsx'
 import { VoiceStatus } from './ui/components/voice-status.tsx'
 import { useLobby } from './ui/hooks/use-lobby.ts'
 import { useGameState } from './ui/hooks/use-game-state.ts'
+import { useInterfaceSounds } from './ui/hooks/use-interface-sounds.ts'
 import { useKeyLabels } from './ui/hooks/use-key-labels.ts'
 import {
   currentSettings,
@@ -320,6 +321,8 @@ export function App() {
     document.addEventListener('fullscreenchange', follow)
     return () => document.removeEventListener('fullscreenchange', follow)
   }, [])
+
+  useInterfaceSounds(game)
 
   // A menu over the run needs the mouse back.
   useEffect(() => {

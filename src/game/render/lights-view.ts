@@ -43,6 +43,8 @@ export interface Emitter extends Position {
   phase: number
   /** Fire: burns day and night, and its light wavers. */
   flame?: boolean
+  /** Kind of its light source, unset for scenery lamps. */
+  kind?: string
   /** Ground the light of a moving spot travels, both ways from `x, z`. */
   sweep?: readonly [number, number]
   /** It stops emitting once all of these are destroyed. */
