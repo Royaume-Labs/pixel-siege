@@ -397,3 +397,7 @@ progression): `weapon-fired`, `weapon-reload-started`, `weapon-reload-finished`,
   WebGL); no in-browser manual run was performed for this task.
 - **Dual muzzle:** the legacy `duals` second muzzle (`muzzle2`) is not
   modelled; the default muzzle is used for every weapon.
+
+## Thrown weapons
+
+The grenade and the cocktail come on top of the legacy twelve. They use the `charge` trigger: hold the fire button to wind up and release to throw, the longer the hold the further (full after 1.2 s); the right button lobs short at once. The throw is a projectile under gravity that explodes on impact or after 2.5 s.

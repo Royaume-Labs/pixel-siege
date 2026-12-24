@@ -24,6 +24,8 @@ export const WEAPON_MODELS: Readonly<Record<string, WeaponModel>> = deepFreeze({
   tesla: weaponModel('energy-weapon'),
   axe: weaponModel('knife'),
   duals: weaponModel('double-pistol'),
+  grenade: weaponModel('flashbang'),
+  molotov: weaponModel('molotov-cocktail'),
 })
 
 /** Aim zoom of the guns that declare none; the sniper keeps its own. */

@@ -46,6 +46,7 @@ export interface WeaponStats {
   flamer?: { range?: number }
   tesla?: { range?: number; chain?: number }
   melee?: { range?: number; arc?: number; knock?: number }
+  thrown?: { radius: number }
 }
 
 export interface BeamConfig {
@@ -256,6 +257,8 @@ export interface ShotContext {
   rayOrigin: Vec3
   muzzle: Vec3
   source?: DamageSource | object | null
+  /** Strength of a charged throw, 0 to 1. */
+  power?: number
 }
 
 /** Context handed to capabilities by the combat system. */
@@ -321,6 +324,7 @@ export interface Shot {
   muzzle: Vec3
   payload: readonly CapabilityDescriptor[]
   source?: DamageSource | object | null
+  power?: number
   beam: BeamConfig | null
   damageType: string
   explosiveRound: ExplosiveRound | null
@@ -337,12 +341,18 @@ export interface DeliveryResult {
 export interface TriggerState {
   remaining?: number
   timer?: number
+  /** Wind-up of a throw being held, 0 to 1. */
+  charge?: number
+  /** Strength of the throw asked, 0 to 1. */
+  power?: number
   [key: string]: unknown
 }
 
 export interface TriggerInput {
   pressed?: boolean
   held?: boolean
+  /** The second button went down. */
+  altPressed?: boolean
   dt?: number
 }
 

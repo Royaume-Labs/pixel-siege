@@ -3,7 +3,7 @@ import { WEAPONS } from './weapons.ts'
 import { expectDeeplyFrozen } from './frozen.test-helper.ts'
 
 describe('WEAPONS', () => {
-  it('contains the twelve weapons in order', () => {
+  it('contains the twelve legacy weapons then the thrown ones', () => {
     expect(WEAPONS.map((weapon) => weapon.id)).toEqual([
       'pistol',
       'smg',
@@ -17,6 +17,8 @@ describe('WEAPONS', () => {
       'tesla',
       'axe',
       'duals',
+      'grenade',
+      'molotov',
     ])
   })
 

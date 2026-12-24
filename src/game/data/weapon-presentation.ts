@@ -106,4 +106,12 @@ export const LEGACY_WEAPON_PRESENTATION: Readonly<
     beam: { color: 0xfff2c0, life: 0.12, thickness: 0.05 },
   }),
   duals: weaponPresentation({ modelAssetId: 'WEAPON_DUALS', sfx: 'pistol' }),
+  grenade: weaponPresentation({
+    modelAssetId: 'WEAPON_GRENADE',
+    sfx: 'melee',
+  }),
+  molotov: weaponPresentation({
+    modelAssetId: 'WEAPON_MOLOTOV',
+    sfx: 'melee',
+  }),
 })

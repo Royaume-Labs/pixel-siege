@@ -696,9 +696,11 @@ export class Game {
       WEAPON_EVENTS.FIRED,
       ({ weaponId }: { weaponId: string }) => {
         this.playWeaponAction('fire')
-        const melee = WEAPONS.find(({ id }) => id === weaponId)?.melee
-        this.shotReach = melee?.range ?? Infinity
-        if (!melee) this.muzzleFlash = MUZZLE_FLASH_SECONDS
+        const row = WEAPONS.find(({ id }) => id === weaponId)
+        // A thrown weapon neither flashes nor breaks what is aimed at.
+        if (row?.thrown) return
+        this.shotReach = row?.melee?.range ?? Infinity
+        if (!row?.melee) this.muzzleFlash = MUZZLE_FLASH_SECONDS
       },
     )
     this.events.on(WEAPON_EVENTS.RELOAD_STARTED, () =>

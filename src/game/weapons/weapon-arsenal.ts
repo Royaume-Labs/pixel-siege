@@ -69,6 +69,17 @@ function buildLegacyPayload(row: LegacyWeaponRow, profile: LegacyProfile) {
       },
     ]
   }
+  if (row.thrown) {
+    return [
+      { type: 'damage' },
+      {
+        type: 'explode',
+        radius: row.thrown.radius,
+        damagePlayer: 0,
+        damageWorld: LEGACY_COMBAT_TUNING.rocketExplosionWorldDamage,
+      },
+    ]
+  }
   return (
     (profile.payload as CapabilityDescriptor[] | undefined) ?? [
       { type: 'damage' },
@@ -148,6 +159,7 @@ export function buildLegacyWeaponDefinition(
       flamer: row.flamer,
       tesla: row.tesla,
       melee: row.melee,
+      thrown: row.thrown,
     },
     trigger: profile.trigger,
     delivery: buildLegacyDelivery(row, profile),

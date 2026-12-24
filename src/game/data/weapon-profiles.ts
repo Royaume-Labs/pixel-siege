@@ -1,5 +1,19 @@
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
+/** Hold to wind up a long throw, right button for a short lob. */
+const THROWN = {
+  trigger: { type: 'charge', seconds: 1.2, lob: 0.15 },
+  delivery: {
+    type: 'projectile',
+    minSpeed: 8,
+    speed: 24,
+    lift: 4,
+    gravity: 14,
+    life: 2.5,
+    minY: 0.05,
+  },
+}
+
 /** Choice of one SDK capability, plus its own configuration. */
 export interface CapabilityChoice {
   type: string
@@ -70,6 +84,8 @@ export const LEGACY_WEAPON_PROFILES: Readonly<Record<string, WeaponProfile>> =
       trigger: { type: 'automatic' },
       delivery: { type: 'hitscan' },
     },
+    grenade: THROWN,
+    molotov: THROWN,
   })
 
 /**

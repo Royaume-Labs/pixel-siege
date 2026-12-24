@@ -44,6 +44,8 @@ export interface WeaponDefinition {
   flamer?: { range: number }
   /** Tesla cone reach and chain count. */
   tesla?: { range: number; chain: number }
+  /** Blast of a weapon thrown by hand, charged by holding the trigger. */
+  thrown?: { radius: number }
   /** Melee reach, arc and knockback. */
   melee?: { range: number; arc: number; knock: number }
 }
@@ -266,5 +268,41 @@ export const WEAPONS: readonly WeaponDefinition[] = deepFreeze([
     color: '#ff7ad9',
     recoil: 0.03,
     tier: 2,
+  },
+  {
+    id: 'grenade',
+    name: 'PIGNE-44',
+    type: 'ARME DE JET',
+    dmg: 140,
+    cd: 0.9,
+    auto: false,
+    mag: 1,
+    ammoMax: 6,
+    reload: 0.7,
+    spread: 0,
+    pellets: 1,
+    sfx: 'melee',
+    color: '#7a8a4a',
+    recoil: 0,
+    tier: 2,
+    thrown: { radius: 5 },
+  },
+  {
+    id: 'molotov',
+    name: 'BRAISE',
+    type: 'ARME DE JET',
+    dmg: 60,
+    cd: 0.9,
+    auto: false,
+    mag: 1,
+    ammoMax: 6,
+    reload: 0.7,
+    spread: 0,
+    pellets: 1,
+    sfx: 'melee',
+    color: '#ff7a2a',
+    recoil: 0,
+    tier: 2,
+    thrown: { radius: 4 },
   },
 ])
