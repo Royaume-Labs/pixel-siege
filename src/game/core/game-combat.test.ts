@@ -342,3 +342,26 @@ describe('Game run flow', () => {
     expect(huds.at(-1)!.run).toMatchObject({ victory: false, wave: 1 })
   })
 })
+
+describe('Game restarts', () => {
+  it('leaves no listener behind after repeated runs', () => {
+    const { game } = createGame(createBoxWorld())
+    for (let run = 0; run < 3; run++) {
+      game.startRun('alpha')
+      game.startWaves()
+      game.pause()
+      game.abandonRun()
+    }
+    game.startRun('alpha')
+    game.startWaves()
+    const brute = game.enemySystem!.spawn('brute', { x: 30, z: 0 })
+    for (let i = 0; i < 12; i++) game.enemySystem!.update(0.05)
+    brute.isAttacked(1e6)
+    // One listener each: one kill, one score, one pair of heavy drops.
+    expect(game.enemySystem!.kills).toBe(1)
+    expect(game.progression!.score).toBe(brute.definition.score)
+    expect(
+      game.loot!.pickups.filter(({ kind }) => kind === 'health').length,
+    ).toBeLessThanOrEqual(2)
+  })
+})
