@@ -30,6 +30,8 @@ export type SessionMessage =
 export interface Session {
   /** Code others join with; `null` outside a session. */
   readonly code: string | null
+  /** This player within the session; the host is `0`. */
+  readonly id: number
   host(): Promise<string>
   join(code: string): Promise<void>
   send(message: PlayerMessage): void

@@ -3,6 +3,7 @@ import type { PlayerMessage, Session, SessionMessage } from './session.ts'
 /** Solo play: one player, host of itself, and no socket. */
 export class LocalSession implements Session {
   code: string | null = null
+  readonly id = 0
   #listeners = new Set<(message: SessionMessage) => void>()
 
   // Not `async`: the code is set before the promise is even awaited.

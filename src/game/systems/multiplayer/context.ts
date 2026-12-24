@@ -1,0 +1,39 @@
+/* What a link may touch of the run it is wired into. */
+import type { EventBus } from '../../core/event-bus.ts'
+import type { Player } from '../../entities/player/player.ts'
+import type { Session } from '../../net/session.ts'
+import type { WeaponRegistry } from '../../weapons/weapon-registry.ts'
+import type { World } from '../../world/world.ts'
+import type { DestructionSystem } from '../destruction-system.ts'
+import type { EnemySystem } from '../enemies/enemy-system.ts'
+import type { GroundWeaponSystem } from '../ground-weapon-system.ts'
+import type { MissileSystem } from '../missile-system.ts'
+import type { LootSystem } from '../progression/loot-system.ts'
+import type { ProgressionSystem } from '../progression/progression-system.ts'
+
+export interface LinkContext {
+  session: Session
+  events: EventBus
+  player: Player
+  world: World
+  weapons: WeaponRegistry
+  enemies: () => EnemySystem
+  progression: () => ProgressionSystem
+  loot: () => LootSystem
+  ground: () => GroundWeaponSystem | null
+  destruction: () => DestructionSystem | null
+  missile: () => MissileSystem | null
+  /** The run is over for everyone. */
+  end(): void
+}
+
+/** The part a session plays in a run, on the host or on a guest. */
+export interface Link {
+  readonly role: 'host' | 'guest'
+  /** The players on the other machines. */
+  readonly others: readonly Player[]
+  update(dt: number): void
+  /** A scenery change made by the local player. */
+  act(action: import('./messages.ts').SceneAction): void
+  dispose(): void
+}

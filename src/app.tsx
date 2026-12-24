@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CORE_EVENTS, GAME_STATES } from './game/core/constants.ts'
 import { Game } from './game/core/game.ts'
-import { LocalSession } from './game/net/local-session.ts'
 import { ServerMap } from './game/world/server-map.ts'
 import { World } from './game/world/world.ts'
 import {
@@ -17,9 +16,11 @@ import { DEFAULT_HAIR_DYE, HAIR_DYES } from './game/data/hair-dyes.ts'
 import { WEAPONS } from './game/data/weapons.ts'
 import { randomSeed } from './shared/utils/random-seed.ts'
 import { saveBestScore, useBestScores } from './ui/hooks/use-best-scores.ts'
+import { useLobby } from './ui/hooks/use-lobby.ts'
 import { useGameState } from './ui/hooks/use-game-state.ts'
 import { EndScreen } from './ui/screens/end-screen.tsx'
 import { Hud } from './ui/screens/hud.tsx'
+import { LobbyScreen } from './ui/screens/lobby-screen.tsx'
 import type { HudSnapshot, HudUpdate } from './ui/screens/hud-types.ts'
 import { LoadingScreen } from './ui/screens/loading-screen.tsx'
 import { MenuScreen } from './ui/screens/menu-screen.tsx'
@@ -149,18 +150,24 @@ export function App() {
   useEffect(() => {
     if (state === GAME_STATES.END && score) saveBestScore(difficulty, score)
   }, [state, score, difficulty])
-  const [session] = useState(() => {
-    const local = new LocalSession()
-    local.host()
-    return local
-  })
-  // Subscribed on every render: `play` reads the current choices.
-  useEffect(() =>
-    session.receive((message) => {
-      if (message.type !== 'start-run') return
+  const { session, lobby, error, host, join, leave } = useLobby((message) => {
+    if (message.type === 'start-run') {
+      // Still on the end screen of the previous run.
+      if (game!.state === GAME_STATES.END) game!.returnToMenu()
       void play(message.seed, message.difficulty)
-    }),
-  )
+    } else if (message.type === 'closed') {
+      quitRun()
+    }
+  })
+
+  /** Back to the menu from wherever the run of a session stands. */
+  function quitRun() {
+    if (game!.state === GAME_STATES.TARGETING) game!.closeTargeting()
+    if (game!.state === GAME_STATES.MODS) game!.closeMods()
+    if (game!.state === GAME_STATES.PLAYING) game!.pause()
+    if (game!.state === GAME_STATES.PAUSED) game!.abandonRun()
+    if (game!.state === GAME_STATES.END) game!.returnToMenu()
+  }
 
   useEffect(() => {
     // Developer helpers: `?seed=ABC&overview&hour=22&weather=storm&equipment=balaclava,hoodie`.
@@ -245,6 +252,7 @@ export function App() {
         ...appearance,
         weapons: [...start, 'axe'],
         difficulty: chosen as keyof typeof DIFFICULTIES,
+        session,
       })
       game!.startWaves()
       const biome = game!.world.layout?.biome.name ?? ''
@@ -290,8 +298,25 @@ export function App() {
           onCancel={() => game!.closeTargeting()}
         />
       )}
-      {state === GAME_STATES.MENU && game && (
+      {state === GAME_STATES.MENU && game && lobby && (
+        <LobbyScreen
+          lobby={lobby}
+          difficulties={MENU_DIFFICULTIES}
+          difficulty={difficulty}
+          onDifficultyChange={setDifficulty}
+          onStart={() =>
+            session.send({
+              type: 'start-run',
+              seed: randomSeed(),
+              difficulty,
+            })
+          }
+          onLeave={leave}
+        />
+      )}
+      {state === GAME_STATES.MENU && game && !lobby && (
         <MenuScreen
+          multiplayer={{ onHost: host, onJoin: join }}
           difficulties={MENU_DIFFICULTIES}
           bestScores={bestScores}
           settings={settings}
@@ -311,7 +336,11 @@ export function App() {
           settings={settings}
           onSettingsChange={setSettings}
           onResume={resume}
-          onQuit={() => game!.abandonRun()}
+          multiplayer={!!lobby}
+          onQuit={() => {
+            game!.abandonRun()
+            if (lobby) leave()
+          }}
           onChangeView={() => {
             game!.toggleView()
             resume()
@@ -340,12 +369,27 @@ export function App() {
           }}
           onReplay={() => {
             game!.returnToMenu()
-            session.send({ type: 'start-run', seed: randomSeed(), difficulty })
+            // A session goes back to its lobby, where the host restarts.
+            if (!lobby) {
+              session.send({
+                type: 'start-run',
+                seed: randomSeed(),
+                difficulty,
+              })
+            }
           }}
-          onMenu={() => game!.returnToMenu()}
+          onMenu={() => {
+            game!.returnToMenu()
+            if (lobby) leave()
+          }}
         />
       )}
       {loading && <LoadingScreen />}
+      {error && state === GAME_STATES.MENU && (
+        <p className="app-seed" role="alert">
+          {error}
+        </p>
+      )}
       {mapError && state === GAME_STATES.MENU && (
         <p className="app-seed" role="alert">
           Impossible de charger la carte. Réessayez.

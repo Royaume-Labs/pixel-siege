@@ -49,6 +49,8 @@ export interface EnemySystemOptions {
   events: EventBus
   world: EnemyWorld
   getPlayer: () => Player | null
+  /** Every player of the run; `getPlayer` alone when absent. */
+  getPlayers?: () => readonly Player[]
   /** Gameplay RNG draw in `[0, 1)`. */
   random: () => number
   difficulty?: DifficultyDefinition
@@ -67,6 +69,15 @@ const FIRST_ENEMY_ID = 1000
 
 function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
+}
+
+/** The closest living player, any of them when all are down. */
+function nearest(players: readonly Player[], from: Vector3Like) {
+  const range = ({ alive, position }: Player) =>
+    alive ? Math.hypot(position.x - from.x, position.z - from.z) : Infinity
+  return players.reduce((best, player) =>
+    range(player) < range(best) ? player : best,
+  )
 }
 
 /**
@@ -138,13 +149,42 @@ export class EnemySystem {
 
   update(dt: number) {
     this.#time += dt
-    const player = this.#options.getPlayer()
+    const players = this.#players()
     this.#removeDead()
-    if (player) {
-      for (const enemy of this.#enemies) this.#updateEnemy(enemy, player, dt)
-      this.#updateOrbs(player, dt)
+    if (players.length) {
+      for (const enemy of this.#enemies) {
+        this.#updateEnemy(enemy, nearest(players, enemy.position), dt)
+      }
+      this.#updateOrbs(players, dt)
     }
     this.#removeDead()
+  }
+
+  /** An enemy whose state comes from the host of a session. */
+  adopt(id: number, kind: string, position: Vector3Like, wave: number) {
+    const enemy = this.registry.create(kind, {
+      id,
+      position: { ...position },
+      difficulty: this.#difficulty,
+      wave,
+      events: this.#options.events,
+      random: this.#options.random,
+    })
+    this.#enemies.push(enemy)
+    return enemy
+  }
+
+  /** Forget an adopted enemy, without any kill. */
+  release(enemy: Enemy) {
+    const index = this.#enemies.indexOf(enemy)
+    if (index >= 0) this.#enemies.splice(index, 1)
+  }
+
+  #players() {
+    const { getPlayers, getPlayer } = this.#options
+    if (getPlayers) return getPlayers()
+    const player = getPlayer()
+    return player ? [player] : []
   }
 
   reset() {
@@ -349,7 +389,7 @@ export class EnemySystem {
     this.#options.events.emit(ENEMY_EVENTS.ORB_FIRED, { orb })
   }
 
-  #updateOrbs(player: Player, dt: number) {
+  #updateOrbs(players: readonly Player[], dt: number) {
     const { world, events } = this.#options
     for (let i = this.orbs.length - 1; i >= 0; i--) {
       const orb = this.orbs[i]
@@ -366,15 +406,19 @@ export class EnemySystem {
         orb.life <= 0 ||
         Math.abs(orb.x) > world.halfExtent ||
         Math.abs(orb.z) > world.halfExtent
-      const x = orb.x - player.position.x
-      const y = orb.y - (player.position.y + 1)
-      const z = orb.z - player.position.z
-      if (
+      const player =
         !gone &&
-        player.alive &&
-        x * x + z * z < ENEMY_TUNING.orbHitDistanceSq &&
-        Math.abs(y) < ENEMY_TUNING.orbHitHeight
-      ) {
+        players.find((player) => {
+          const x = orb.x - player.position.x
+          const y = orb.y - (player.position.y + 1)
+          const z = orb.z - player.position.z
+          return (
+            player.alive &&
+            x * x + z * z < ENEMY_TUNING.orbHitDistanceSq &&
+            Math.abs(y) < ENEMY_TUNING.orbHitHeight
+          )
+        })
+      if (player) {
         this.#hurt(player, orb.damage, orb.owner, DAMAGE_TYPES.PROJECTILE)
         gone = true
       }
