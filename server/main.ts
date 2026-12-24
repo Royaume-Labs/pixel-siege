@@ -1,9 +1,10 @@
-/* Production server: the map API and the built client of `dist/`. */
+/* Production server: the map API, the sessions and the built client of `dist/`. */
 import { createReadStream, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { handleMapRequest } from './map-api.ts'
+import { attachSessionRelay } from './session-relay.ts'
 
 const ROOT = fileURLToPath(new URL('../dist', import.meta.url))
 const PORT = Number(process.env.PORT ?? 4173)
@@ -18,7 +19,7 @@ const TYPES: Readonly<Record<string, string>> = {
   '.woff2': 'font/woff2',
 }
 
-createServer((request, response) => {
+const server = createServer((request, response) => {
   if (handleMapRequest(request, response)) return
   const { pathname } = new URL(request.url ?? '/', 'http://localhost')
   try {
@@ -38,6 +39,8 @@ createServer((request, response) => {
   } catch {
     response.writeHead(404).end()
   }
-}).listen(PORT, () => {
+})
+attachSessionRelay(server)
+server.listen(PORT, () => {
   console.log(`Pixel Siege server listening on http://localhost:${PORT}`)
 })

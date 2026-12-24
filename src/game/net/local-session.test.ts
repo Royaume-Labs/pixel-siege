@@ -9,11 +9,11 @@ const START: SessionMessage = {
 }
 
 describe('LocalSession', () => {
-  it('hosts or joins under a code', () => {
+  it('hosts or joins under a code', async () => {
     const session = new LocalSession()
     expect(session.code).toBeNull()
-    expect(session.host()).toBe(session.code)
-    session.join('XYZ')
+    await expect(session.host()).resolves.toBe(session.code)
+    await session.join('XYZ')
     expect(session.code).toBe('XYZ')
   })
 
