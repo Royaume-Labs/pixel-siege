@@ -8,6 +8,7 @@ import { Enemy } from '../../entities/enemy/enemy.ts'
 import { MegaBoss } from '../../entities/enemy/mega-boss.ts'
 import {
   MEGA_BOSSES,
+  MEGA_BOSS_MINIONS,
   MEGA_BOSS_TUNING,
   type MegaBossDefinition,
 } from '../../data/mega-bosses.ts'
@@ -129,6 +130,7 @@ export function createEnemyRegistry() {
   for (const [id, definition] of Object.entries({
     ...MONSTERS,
     ...MEGA_BOSSES,
+    ...MEGA_BOSS_MINIONS,
   })) {
     registry.register({ ...definition, id })
   }
