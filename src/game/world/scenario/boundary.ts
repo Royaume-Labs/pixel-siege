@@ -1,4 +1,4 @@
-import { Collider } from '../collision/collider.js'
+import { Collider } from '../collision/collider.ts'
 import { HALF_EXTENT } from './bounds.ts'
 import type { Point } from './types.ts'
 

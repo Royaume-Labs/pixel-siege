@@ -121,7 +121,7 @@ wait for the next session.
 ## Tracking issue and catalogue sync
 
 The tracking issue (#27) is generated, never edited by hand.
-`scripts/sync-texture-issue.mjs` reads `docs/textures-catalogue.md`, checks every
+`scripts/sync-texture-issue.ts` reads `docs/textures-catalogue.md`, checks every
 listed PNG in `public/assets/textures/` (PNG signature and 128×128 px
 dimensions), rewrites the catalogue checkboxes and progress table to match, and
 regenerates the issue body: the progress table, then one table per category

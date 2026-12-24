@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { Collider } from '../world/collision/collider.js'
+import type { Collider } from '../world/collision/collider.ts'
 import { isSwitchedOn } from '../world/scenario/occupancy.ts'
 
 /*

@@ -1,4 +1,4 @@
-import { hashSeed } from '../../core/rng.js'
+import { hashSeed } from '../../core/rng.ts'
 
 /*
  * Time of day, weather, wind and temperature of a map: a pure function of the

@@ -4,7 +4,7 @@ Source: `public/assets/models/character/sources/beanie.bbmodel`
 Export: `public/assets/models/character/beanie.glb`
 Textures: `public/assets/textures/character/beanie/`
 Preview: `public/assets/models/character/previews/beanie.png`
-Exporter: `tools/character/export-equipment-glb.mjs <source.bbmodel> <output.glb>`
+Exporter: `tools/character/export-equipment-glb.ts <source.bbmodel> <output.glb>`
 
 Catalogue entry: `docs/character-catalogue.md` section 3 (Helmets and head
 accessories), fourth entry. Slot: `head`, mount: `attach_head` at
@@ -71,14 +71,14 @@ beanie (root, extras.attachPoint = attach_head)
 
 - `asset.extras.rigVersion` and `scenes[0].extras.rigVersion` are `1`.
 - Asset id `CHARACTER_BEANIE` → `models/character/beanie.glb` in
-  `src/game/render/asset-registry.js`.
+  `src/game/render/asset-registry.ts`.
 - Preview rendered from the exported `.glb` with
-  `node tools/character/render-character-previews.mjs beanie`
+  `node tools/character/render-character-previews.ts beanie`
   (256×256 transparent PNG).
 
 ## Slot system registration
 
-- `src/game/data/character-equipment.js`: entry `beanie`, slot `head`
+- `src/game/data/character-equipment.ts`: entry `beanie`, slot `head`
   (capacity 1, the slot of the caps, the helmets, the goggles, the headset and
   the night vision goggles), attach point `attach_head`, materials listed in
   the `.glb` primitive order.

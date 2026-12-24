@@ -32,7 +32,7 @@ Cannot be worn with: `bedroll`.
 
 ## Bodies
 
-Registered in `character-equipment.js`; fits the female body with the shared model. Worn previews:
+Registered in `character-equipment.ts`; fits the female body with the shared model. Worn previews:
 `public/assets/models/character/previews/worn/folding-shovel-male.png` and
 `folding-shovel-female.png`.
 

@@ -12,19 +12,19 @@ The domain is a set of small classes with one responsibility each, organised by 
 
 | Layer         | Role                                                                             | Examples                                                                                                |
 | ------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `core/`       | Infrastructure without gameplay rules                                            | `game-loop.js`, `event-bus.js`, `rng.js`, `constants.js`, `game.js`                                     |
-| `data/`       | Pure frozen tables and definitions                                               | `themes.js`, `difficulties.js`, `weapons.js`, `rarities.js`, `mods.js`, `enemies.js`, `events.js`       |
-| `entities/`   | Identity, state and lifecycle of things that exist in the world                  | `entity.js`, `actor.js`, `player.js`, `enemy.js`, `projectile.js`, `pickup.js`, `chest.js`, `meteor.js` |
-| `components/` | Reusable capabilities owned by an entity                                         | `health.js`, `weaponry.js`, `ai-profile.js`, `rig.js`                                                   |
-| `systems/`    | Cross-entity behaviour applied every frame                                       | `combat-system.js`, `enemy-ai-system.js`, `wave-system.js`, `camera-controller.js`                      |
-| `world/`      | Deterministic generation, colliders, collision and raycast queries, minimap data | `world.js`, `world-generator.js`, `collider.js`, `buildings.js`, `props.js`, `collision.js`             |
-| `render/`     | Three.js scene, procedural models, particles, weather                            | `renderer.js`, `model-factory.js`, `particle-pool.js`, `weather.js`                                     |
+| `core/`       | Infrastructure without gameplay rules                                            | `game-loop.ts`, `event-bus.ts`, `rng.ts`, `constants.ts`, `game.ts`                                     |
+| `data/`       | Pure frozen tables and definitions                                               | `themes.ts`, `difficulties.ts`, `weapons.ts`, `rarities.ts`, `mods.ts`, `enemies.ts`, `events.ts`       |
+| `entities/`   | Identity, state and lifecycle of things that exist in the world                  | `entity.ts`, `actor.ts`, `player.ts`, `enemy.js`, `projectile.js`, `pickup.js`, `chest.js`, `meteor.js` |
+| `components/` | Reusable capabilities owned by an entity                                         | `health.js`, `weaponry.ts`, `ai-profile.js`, `rig.js`                                                   |
+| `systems/`    | Cross-entity behaviour applied every frame                                       | `combat-system.ts`, `enemy-ai-system.js`, `wave-system.js`, `camera-controller.ts`                      |
+| `world/`      | Deterministic generation, colliders, collision and raycast queries, minimap data | `world.ts`, `world-generator.ts`, `collider.ts`, `buildings.ts`, `props.js`, `collision.js`             |
+| `render/`     | Three.js scene, procedural models, particles, weather                            | `renderer.ts`, `model-factory.ts`, `particle-pool.ts`, `weather.js`                                     |
 
 - **Data** is declarative and immutable: objects are frozen, contain no runtime state, no functions that mutate anything, and no Three.js objects. Runtime state lives on entities, components, systems or the `Game` instance, never in `data/`.
 - **Components** are capabilities owned by one entity (`actor.health`, `actor.weaponry`). They are not managers, singletons or global registries, and they never iterate over other entities.
 - **Systems** own all behavior that involves several entities. When behavior needs to loop over actors, colliders or projectiles, it belongs in a system, not in an entity.
 - **Managers** such as `World` own one domain: its data and its lifetime. They are created by `Game`, not by other systems or entities.
-- **`core/game.js`** is the composition root and the state machine (`menu`, `playing`, `paused`, `mods`, `end`). It builds the world, renderer, systems and entities, registers the update order, and tears everything down. It is the only core file allowed to import the other layers.
+- **`core/game.ts`** is the composition root and the state machine (`menu`, `playing`, `paused`, `mods`, `end`). It builds the world, renderer, systems and entities, registers the update order, and tears everything down. It is the only core file allowed to import the other layers.
 
 ### Lifecycle of a run
 
@@ -42,7 +42,7 @@ The full table is in `/AGENTS.md`. In addition to it:
 - `data/` has no dependency on any other game layer.
 - `render/` reads gameplay state (entity transforms, visibility, flash timers) and never writes it. It never emits gameplay events.
 - `world/` generates the static scene and owns colliders; it never ticks actors.
-- `systems/` never import `core/game.js`. `Game` depends on systems, never the reverse.
+- `systems/` never import `core/game.ts`. `Game` depends on systems, never the reverse.
 - Only `render/` and `world/` (static scene graph) import `three`. Other layers use plain data and access the 3D objects handed to them.
 - No circular imports. If two modules need each other, move the shared concept down a layer (usually to `core/` or `data/`).
 
@@ -57,7 +57,7 @@ The full table is in `/AGENTS.md`. In addition to it:
 
 ## EventBus usage
 
-`EventBus` (`core/event-bus.js`) is a minimal synchronous emitter with `on`, `once`, `off`, `emit` and `clear`. It has no dependencies and no knowledge of gameplay.
+`EventBus` (`core/event-bus.ts`) is a minimal synchronous emitter with `on`, `once`, `off`, `emit` and `clear`. It has no dependencies and no knowledge of gameplay.
 
 - Event names are English, kebab-case, in the past tense for facts: `actor-hit`, `actor-killed`, `collider-destroyed`, `weapon-fired`, `wave-started`, `wave-ended`, `game-state-changed`, `run-ended`.
 - Payloads are plain objects documented at the emission site and at every subscription. Keep payloads immutable by convention: listeners read, they do not mutate the arguments.
@@ -68,9 +68,9 @@ The full table is in `/AGENTS.md`. In addition to it:
 
 ## Deterministic simulation requirements
 
-- Never call `Math.random()`. Every random value comes from the seeded generator in `core/rng.js` (`hashSeed` with FNV-1a + `SeededRandom` wrapping `mulberry32`).
+- Never call `Math.random()`. Every random value comes from the seeded generator in `core/rng.ts` (`hashSeed` with FNV-1a + `SeededRandom` wrapping `mulberry32`).
 - Preserve the existing RNG API and semantics (`int`, `pick`, `chance`, `range`, `shuffle`) and the exact order of draws inside world generation. Two runs with the same seed and difficulty must produce the same world, chests, pickups and enemy rolls.
 - Do not move a random draw into another layer, loop, or system, and do not skip a draw because a branch is unused today: the order is part of the contract.
 - Rendering, particles, weather visuals, audio and UI never consume the gameplay RNG.
-- Physics and combat use named formulas and constants, in `core/constants.js` or `data/` rather than inline numbers.
+- Physics and combat use named formulas and constants, in `core/constants.ts` or `data/` rather than inline numbers.
 - Deterministic behavior must be covered by tests: same seed → same output, known values preserved.

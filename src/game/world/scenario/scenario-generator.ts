@@ -1,13 +1,13 @@
-import { SeededRandom, hashSeed } from '../../core/rng.js'
-import { Collider } from '../collision/collider.js'
-import { createEnemySpawnCandidates } from '../spawn-manager.js'
-import { StructureRegistry } from '../structures/structure-registry.js'
+import { SeededRandom, hashSeed } from '../../core/rng.ts'
+import { Collider } from '../collision/collider.ts'
+import { createEnemySpawnCandidates } from '../spawn-manager.ts'
+import { StructureRegistry } from '../structures/structure-registry.ts'
 import {
   DEFAULT_SEED,
   MAX_SEED_LENGTH,
   STRUCTURE_CATEGORIES,
-} from '../world-constants.js'
-import { resolveThemeId, themeForSeed } from '../world-generator.js'
+} from '../world-constants.ts'
+import { resolveThemeId, themeForSeed } from '../world-generator.ts'
 import {
   OCCUPIED_PERCENT,
   PANE_GROUPS,
@@ -287,9 +287,9 @@ export class ScenarioGenerator {
         .toUpperCase()
         .slice(0, MAX_SEED_LENGTH) || DEFAULT_SEED
     const seed = hashSeed(seedStr)
-    const theme = (
-      options.theme ? resolveThemeId(options.theme) : themeForSeed(seed)
-    ) as { id: string }
+    const theme = options.theme
+      ? resolveThemeId(options.theme)
+      : themeForSeed(seed)
     // `WORLD-DETAIL`: the first part decides the kind of world and its ground
     // plan, the second what stands on it.
     const [worldKey, detailKey = worldKey] = seedStr.split('-')

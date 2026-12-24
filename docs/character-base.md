@@ -4,11 +4,11 @@ Source: `public/assets/models/character/sources/character-base.bbmodel`
 Export: `public/assets/models/character/character-base.glb`
 Textures: `public/assets/textures/character/character-base/`
 
-| Step                                  | Tool                                                                       |
-| ------------------------------------- | -------------------------------------------------------------------------- |
-| Body, bitmaps and clips to `.bbmodel` | `tools/character/build-character-base.mjs <source.bbmodel> <textures-dir>` |
-| Clip library / pose solver            | `tools/character/character-clips.mjs`, `tools/character/pose-solver.mjs`   |
-| `.bbmodel` to `.glb`                  | `tools/character/export-character-glb.mjs <source.bbmodel> <output.glb>`   |
+| Step                                  | Tool                                                                      |
+| ------------------------------------- | ------------------------------------------------------------------------- |
+| Body, bitmaps and clips to `.bbmodel` | `tools/character/build-character-base.ts <source.bbmodel> <textures-dir>` |
+| Clip library / pose solver            | `tools/character/character-clips.ts`, `tools/character/pose-solver.ts`    |
+| `.bbmodel` to `.glb`                  | `tools/character/export-character-glb.ts <source.bbmodel> <output.glb>`   |
 
 The builder needs Blockbench open with its local MCP bridge and no project loaded. It replaces the
 cubes, the bitmaps and the clips of the library, and refuses to save if the rig or any clip comes
@@ -52,10 +52,10 @@ coplanar, hidden-cube and side-name findings are not reliable here.
 
 The player chooses between a male and a female body.
 
-| Variant | Model                       | Described in                               |
-| ------- | --------------------------- | ------------------------------------------ |
-| male    | `character-base.glb`        | `tools/character/build-character-base.mjs` |
-| female  | `character-base-female.glb` | `tools/character/female-body.mjs`          |
+| Variant | Model                       | Described in                              |
+| ------- | --------------------------- | ----------------------------------------- |
+| male    | `character-base.glb`        | `tools/character/build-character-base.ts` |
+| female  | `character-base-female.glb` | `tools/character/female-body.ts`          |
 
 Every variant keeps what weapons, equipment and animations rely on:
 
@@ -72,18 +72,18 @@ bun sits where the back of a helmet ends.
 Build it with a copy of the male source, which carries the rig and the hand-made clips:
 
 ```sh
-node tools/character/build-character-base.mjs \
+node tools/character/build-character-base.ts \
   public/assets/models/character/sources/character-base-female.bbmodel \
   public/assets/textures/character/character-base-female female
 ```
 
 In game, `game.startRun({ body, hairDye })` takes `male` (default) or `female`, ids of
-`src/game/data/character-bodies.js`. Both only change the appearance. The menu that offers the
+`src/game/data/character-bodies.ts`. Both only change the appearance. The menu that offers the
 choice and the saved choice are still to be written with the menu screen.
 
 ## Hair dyes
 
-`src/game/data/hair-dyes.js` lists the dyes: brown (default, embedded in the models), black, blond,
+`src/game/data/hair-dyes.ts` lists the dyes: brown (default, embedded in the models), black, blond,
 red, grey, white and green. The builder paints one `hair-<dye>.png` per dye and per
 body, changing only the hair ramp: eyes and clipped scalp keep their colours, eyebrows follow the
 dye. At run start the character view swaps that bitmap on its own copy of the `hair` material.

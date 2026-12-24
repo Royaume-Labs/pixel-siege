@@ -31,7 +31,7 @@ Cannot be worn with: nothing outside its own slot.
 
 ## Bodies
 
-Registered in `character-equipment.js`; has its own female fit in `models/character/female/`. Worn previews:
+Registered in `character-equipment.ts`; has its own female fit in `models/character/female/`. Worn previews:
 `public/assets/models/character/previews/worn/winter-gloves-male.png` and
 `winter-gloves-female.png`.
 

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { Atmosphere } from '../world/environment/atmosphere.ts'
-import { WeatherRenderer } from './weather-renderer.js'
+import { WeatherRenderer } from './weather-renderer.ts'
 
 /*
  * Draws an `Atmosphere`: sky with sun, stars and clouds, the two scene lights

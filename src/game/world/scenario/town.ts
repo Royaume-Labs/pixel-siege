@@ -1,4 +1,4 @@
-import type { SeededRandom } from '../../core/rng.js'
+import type { SeededRandom } from '../../core/rng.ts'
 import { HALF_EXTENT } from './bounds.ts'
 import { BUILDING_SPECS } from './catalog.ts'
 import { CELL_SIZE, GRID_SIZE } from './roads.ts'

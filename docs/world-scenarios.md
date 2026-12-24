@@ -161,7 +161,7 @@ Towns leave some blocks to sites (`sites.ts`, data in `data/sites.ts`): at most
   vehicles parked by the street, other things grouped by kind. Some are limited
   to the biomes where they make sense.
 
-`model-bounds.json` (`node tools/environment/build-model-bounds.mjs`, rerun
+`model-bounds.json` (`node tools/environment/build-model-bounds.ts`, rerun
 when models change) holds the size, collision boxes and light bar of every
 model. A site loads its models only when the viewer is within 180 m.
 

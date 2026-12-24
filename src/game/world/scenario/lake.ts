@@ -1,4 +1,4 @@
-import { Collider } from '../collision/collider.js'
+import { Collider } from '../collision/collider.ts'
 import { HALF_EXTENT } from './bounds.ts'
 import { RAIL_HEIGHT } from './rail.ts'
 import { CELL_SIZE, cellKey } from './roads.ts'

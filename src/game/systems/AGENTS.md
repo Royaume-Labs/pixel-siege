@@ -13,7 +13,7 @@ A system owns one cross-entity behavior and runs it every frame. It is a small c
 - Dependencies are injected through the constructor (event bus, world, registries, render accessors, configuration). No module-level mutable state, no hidden globals, no `window` access outside `InputSystem`.
 - Keep systems short and cohesive. Behavior that belongs to one entity is a method on that entity; behavior that belongs to a single capability is a component; the rest is the system.
 - Dispatch by flags (`rocket`, `flamer`, `ranged`, `flying`, `melee`) becomes polymorphism or data-driven tables inside the owning system or the relevant entity/component, not one giant `if` chain spread across systems.
-- Systems never import `core/game.js`, `ui/`, React, CSS or `three`.
+- Systems never import `core/game.ts`, `ui/`, React, CSS or `three`.
 
 Suggested ownership:
 

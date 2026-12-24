@@ -4,7 +4,7 @@
  * Purely visual: no gameplay state and no gameplay random draw.
  */
 import * as THREE from 'three'
-import { TOPPLING_PROPS } from '../data/fragile-props.js'
+import { TOPPLING_PROPS } from '../data/fragile-props.ts'
 import { DESTRUCTION_EVENTS } from '../systems/destruction-system.ts'
 import type { Box } from '../world/glass-panes.ts'
 import type { Reshape } from './world-view.ts'

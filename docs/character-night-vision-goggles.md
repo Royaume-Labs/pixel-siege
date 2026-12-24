@@ -4,7 +4,7 @@ Source: `public/assets/models/character/sources/night-vision-goggles.bbmodel`
 Export: `public/assets/models/character/night-vision-goggles.glb`
 Textures: `public/assets/textures/character/night-vision-goggles/`
 Preview: `public/assets/models/character/previews/night-vision-goggles.png`
-Exporter: `tools/character/export-equipment-glb.mjs <source.bbmodel> <output.glb>`
+Exporter: `tools/character/export-equipment-glb.ts <source.bbmodel> <output.glb>`
 
 Catalogue entry: `docs/character-catalogue.md` section 2 (Head and facial
 elements), seventh entry. Slot: `head`, mount: `attach_head` at `(0, 1.760, 0)`,
@@ -62,11 +62,11 @@ night-vision-goggles (root, extras.attachPoint = attach_head)
 
 - `asset.extras.rigVersion` and `scenes[0].extras.rigVersion` are `1`.
 - Asset id `CHARACTER_NIGHT_VISION_GOGGLES` → `models/character/night-vision-goggles.glb`
-  in `src/game/render/asset-registry.js`.
+  in `src/game/render/asset-registry.ts`.
 
 ## Slot system registration
 
-- `src/game/data/character-equipment.js`: entry `night-vision-goggles`, slot `head`
+- `src/game/data/character-equipment.ts`: entry `night-vision-goggles`, slot `head`
   (capacity 1), attach point `attach_head`.
 - `conflictsWith: ['tactical-goggles', 'tactical-headset', 'gas-mask']`: the
   goggles and the headset share the single `head` slot and both occupy the brow

@@ -4,7 +4,7 @@ Source: `public/assets/models/character/sources/tactical-helmet.bbmodel`
 Export: `public/assets/models/character/tactical-helmet.glb`
 Textures: `public/assets/textures/character/tactical-helmet/`
 Preview: `public/assets/models/character/previews/tactical-helmet.png`
-Exporter: `tools/character/export-equipment-glb.mjs <source.bbmodel> <output.glb>`
+Exporter: `tools/character/export-equipment-glb.ts <source.bbmodel> <output.glb>`
 
 Catalogue entry: `docs/character-catalogue.md` section 3 (Helmets and head
 accessories), second entry. Slot: `head`, mount: `attach_head` at
@@ -104,14 +104,14 @@ tactical-helmet (root, extras.attachPoint = attach_head)
 
 - `asset.extras.rigVersion` and `scenes[0].extras.rigVersion` are `1`.
 - Asset id `CHARACTER_TACTICAL_HELMET` → `models/character/tactical-helmet.glb`
-  in `src/game/render/asset-registry.js`.
+  in `src/game/render/asset-registry.ts`.
 - Preview rendered from the exported `.glb` with
-  `node tools/character/render-character-previews.mjs tactical-helmet`
+  `node tools/character/render-character-previews.ts tactical-helmet`
   (256×256 transparent PNG).
 
 ## Slot system registration
 
-- `src/game/data/character-equipment.js`: entry `tactical-helmet`, slot `head`
+- `src/game/data/character-equipment.ts`: entry `tactical-helmet`, slot `head`
   (capacity 1, the slot of the goggles, the headset, the night vision goggles
   and the military helmet), attach point `attach_head`.
 - `conflictsWith: ['military-helmet', 'tactical-goggles', 'tactical-headset',
@@ -166,6 +166,6 @@ tactical-helmet (root, extras.attachPoint = attach_head)
   stays unticked.
 - The source `.bbmodel` (98 cubes, 6 materials, explicit UV rectangles) was
   generated without a Blockbench MCP session (instances shared with the
-  parallel run); the exporter (`export-equipment-glb.mjs`) re-imports the
+  parallel run); the exporter (`export-equipment-glb.ts`) re-imports the
   source and validates the UV layout, and the assets test suite checks the
   export structure.

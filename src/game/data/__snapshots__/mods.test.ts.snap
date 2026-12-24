@@ -1,0 +1,78 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`MODS > keeps the definitions unchanged 1`] = `
+[
+  {
+    "col": "#8fe4ff",
+    "desc": "Rechargement 35% plus rapide sur toutes les armes",
+    "id": "fastreload",
+    "name": "RECHARGE ÉCLAIR",
+  },
+  {
+    "col": "#ffe066",
+    "desc": "Cadence de tir +18%",
+    "id": "rapidfire",
+    "name": "GÂCHETTE LÉGÈRE",
+  },
+  {
+    "col": "#ffd447",
+    "desc": "+40% de munitions max et chargeurs remplis",
+    "id": "bigmag",
+    "name": "CHARGEURS XL",
+  },
+  {
+    "col": "#7df9ff",
+    "desc": "Bouclier : +2s de durée et -30% de recharge",
+    "id": "shieldplus",
+    "name": "NOYAU DE BOUCLIER",
+  },
+  {
+    "col": "#ff8a5a",
+    "desc": "Boost : recharge deux fois plus vite",
+    "id": "dashplus",
+    "name": "PROPULSEUR",
+  },
+  {
+    "col": "#ff5fa2",
+    "desc": "+8 PV par élimination",
+    "id": "vampire",
+    "name": "VAMPIRISME",
+  },
+  {
+    "col": "#ffb347",
+    "desc": "Chaque balle explose autour de la cible touchée",
+    "id": "explosive",
+    "name": "BALLES EXPLOSIVES",
+  },
+  {
+    "col": "#9aa3b8",
+    "desc": "-25% de dégâts subis",
+    "id": "hardened",
+    "name": "ARMURE RÉACTIVE",
+  },
+  {
+    "col": "#5bf08a",
+    "desc": "+15% de dégâts et dispersion réduite",
+    "id": "hawk",
+    "name": "ŒIL DE FAUCON",
+  },
+  {
+    "col": "#b48cff",
+    "desc": "+50% de munitions dans les caisses et les coffres",
+    "id": "scavenger",
+    "name": "RÉCUPÉRATEUR",
+  },
+  {
+    "col": "#5bf08a",
+    "desc": "+50% de soins sur les trousses et les pommes",
+    "id": "siphon",
+    "name": "SIPHON",
+  },
+  {
+    "col": "#ffd447",
+    "desc": "+25% de butin de qualité dans les coffres",
+    "id": "lucky",
+    "name": "CHANCEUX",
+  },
+]
+`;

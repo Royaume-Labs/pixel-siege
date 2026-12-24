@@ -12,14 +12,14 @@ another, the outward faces of the outer one must stay outside the inner one.
 
 ## Bodies
 
-`tools/character/fit-equipment.mjs <body.bbmodel>` pushes the horizontal faces
+`tools/character/fit-equipment.ts <body.bbmodel>` pushes the horizontal faces
 past a body and the layers worn under them. The shared sources are fitted to the
 male body of `agent/feat/character-animations`; the female fits are written with
 `--out public/assets/models/character/sources/female` and exported to
 `models/character/female/`. Both fits leave nothing clipping in the rest pose.
 The female body is not in the game yet, so `femaleModel` is declared but unused.
 
-Worn previews: `tools/character/render-worn-previews.mjs <body.bbmodel> <variant>`.
+Worn previews: `tools/character/render-worn-previews.ts <body.bbmodel> <variant>`.
 
 ## Runtime
 
@@ -67,7 +67,7 @@ variants are declared but not swapped at runtime.
 ## Refused combinations
 
 Beyond one item per slot and the `conflictsWith` lists already in
-`character-equipment.js`:
+`character-equipment.ts`:
 
 - `military-cap`, `beanie`, `field-hat`, `baby-bonnet-propeller`, `beret`, `bandana`, `ushanka`, `traffic-cone-hat` with `balaclava`, `gas-mask`, `tactical-headset`, `tactical-goggles`, `night-vision-goggles`
 - `baby-bonnet-propeller` with `face-mask`, `neck-gaiter`, `shemagh`

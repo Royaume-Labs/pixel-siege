@@ -1,0 +1,28 @@
+import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
+
+export interface HairDyeDefinition {
+  /** Stable identifier, safe to save or send. */
+  id: string
+  /** Display name (French). */
+  label: string
+  /** Mid tone of the dye, for swatches and texture painting. */
+  color: string
+}
+
+/**
+ * Hair colours the player can choose, for every body. `brown` is the bitmap
+ * embedded in the models; `tools/character/build-character-base.ts` paints one
+ * `hair-<id>.png` per other dye and per body.
+ */
+export const HAIR_DYES: Readonly<Record<string, HairDyeDefinition>> =
+  deepFreeze({
+    brown: { id: 'brown', label: 'Châtain', color: '#392b21' },
+    black: { id: 'black', label: 'Noir', color: '#1c1a1c' },
+    blond: { id: 'blond', label: 'Blond', color: '#c29b58' },
+    red: { id: 'red', label: 'Roux', color: '#8f4222' },
+    grey: { id: 'grey', label: 'Gris', color: '#8d8d92' },
+    white: { id: 'white', label: 'Blanc', color: '#cfccc4' },
+    green: { id: 'green', label: 'Vert', color: '#3a7446' },
+  })
+
+export const DEFAULT_HAIR_DYE = HAIR_DYES.brown.id

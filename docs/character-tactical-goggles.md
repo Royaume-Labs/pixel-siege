@@ -4,7 +4,7 @@ Source: `public/assets/models/character/sources/tactical-goggles.bbmodel`
 Export: `public/assets/models/character/tactical-goggles.glb`
 Textures: `public/assets/textures/character/tactical-goggles/`
 Preview: `public/assets/models/character/previews/tactical-goggles.png`
-Exporter: `tools/character/export-equipment-glb.mjs <source.bbmodel> <output.glb>`
+Exporter: `tools/character/export-equipment-glb.ts <source.bbmodel> <output.glb>`
 
 Catalogue entry: `docs/character-catalogue.md` section 2 (Head and facial
 elements), third entry. Slot: `head`, mount: `attach_head_ears` at
@@ -54,11 +54,11 @@ tactical-goggles (root, extras.attachPoint = attach_head_ears)
 
 - `asset.extras.rigVersion` and `scenes[0].extras.rigVersion` are `1`.
 - Asset id `CHARACTER_TACTICAL_GOGGLES` → `models/character/tactical-goggles.glb`
-  in `src/game/render/asset-registry.js`.
+  in `src/game/render/asset-registry.ts`.
 
 ## Slot system registration
 
-- `src/game/data/character-equipment.js`: entry `tactical-goggles`, slot `head`
+- `src/game/data/character-equipment.ts`: entry `tactical-goggles`, slot `head`
   (capacity 1), attach point `attach_head_ears`.
 - It sits in `head`, so it coexists with the `face` slot (`balaclava`,
   `face-mask`): `{ face: 'balaclava', head: 'tactical-goggles' }` validates.

@@ -1,4 +1,4 @@
-import type { Collider } from '../collision/collider.js'
+import type { Collider } from '../collision/collider.ts'
 import type { Terrain } from './terrain.ts'
 
 /** Side of the map a building front faces. North is `-z`. */
@@ -178,11 +178,19 @@ export interface WorldLayout {
   doors: readonly Doorway[]
 }
 
+export interface ChestSpot extends Point {
+  inside: boolean
+}
+
+export interface KeyLocation extends Point {
+  id: string
+}
+
 export interface GeneratedStructure {
   id: string
   definitionId: string
   category: 'building' | 'prop'
-  colliders: Collider[]
+  colliders: readonly Collider[]
   metadata: Readonly<Record<string, unknown>>
   dispose(): void
 }

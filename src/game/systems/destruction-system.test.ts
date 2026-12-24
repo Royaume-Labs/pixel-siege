@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { EventBus } from '../core/event-bus.js'
-import { Collider } from '../world/collision/collider.js'
+import { EventBus } from '../core/event-bus.ts'
+import { Collider } from '../world/collision/collider.ts'
+import { THEMES } from '../data/themes.ts'
 import type { Pane } from '../world/glass-panes.ts'
-import { World } from '../world/world.js'
+import { World } from '../world/world.ts'
 import { DESTRUCTION_EVENTS, DestructionSystem } from './destruction-system.ts'
 
 /** A world holding one prop of `definitionId`, 10 m ahead towards `-z`. */
@@ -21,7 +22,7 @@ function worldWith(definitionId: string) {
     generate: () => ({
       seedStr: 'TEST',
       seed: 1,
-      theme: { id: 'test' },
+      theme: THEMES[0],
       spawn: { x: 0, z: 0 },
       colliders: [collider],
       structures: [
@@ -30,6 +31,7 @@ function worldWith(definitionId: string) {
           definitionId,
           category: 'prop' as const,
           colliders: [collider],
+          metadata: {},
           dispose: () => {},
         },
       ],
@@ -63,9 +65,7 @@ function setup(definitionId: string, panes: Pane[] = []) {
     )
   }
   const system = new DestructionSystem({
-    world: world as unknown as ConstructorParameters<
-      typeof DestructionSystem
-    >[0]['world'],
+    world,
     events,
     panes,
   })
@@ -219,9 +219,7 @@ describe('DestructionSystem blast', () => {
     world.addCollider(site)
     const events = new EventBus()
     const system = new DestructionSystem({
-      world: world as unknown as ConstructorParameters<
-        typeof DestructionSystem
-      >[0]['world'],
+      world,
       events,
     })
 

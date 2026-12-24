@@ -1,7 +1,7 @@
-import type { SeededRandom } from '../../core/rng.js'
+import type { SeededRandom } from '../../core/rng.ts'
 import BOUNDS from '../../data/model-bounds.json'
 import { BUILDING_PARTS, SITES, type SiteSpec } from '../../data/sites.ts'
-import { Collider } from '../collision/collider.js'
+import { Collider } from '../collision/collider.ts'
 import type { Rect } from './town.ts'
 import type { Site, SiteItem } from './types.ts'
 

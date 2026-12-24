@@ -92,8 +92,8 @@ Notes
   `sticky-bomb`, `flashbang` have one pair each; `magnum-revolver` and
   `semi-automatic-sniper-rifle` one `unpaired_side` pair each.
 - Fixing these findings changes geometry, so any fix must re-export the `.glb` and the
-  rigged `.bbmodel` (`tools/weapons/export-weapon-rigged-glb.mjs`,
-  `tools/weapons/export-weapon-rigged-bbmodel.mjs`), re-render the 256 preview and re-run
+  rigged `.bbmodel` (`tools/weapons/export-weapon-rigged-glb.ts`,
+  `tools/weapons/export-weapon-rigged-bbmodel.ts`), re-render the 256 preview and re-run
   the weapon tests.
 - Reproduction: open a free Blockbench MCP slot, load the source with
   `Codecs.project.load`, then call `check_model`. The session used for this audit was
@@ -170,7 +170,7 @@ the `.glb` and the 256 preview were re-exported from it.
 
 Result on the offline port: 43 -> 1 coplanar pair (the buried slide/frame one), 0 `proud`,
 0 `flush`. Re-export: 0 IK warning, 24 clips, 888 triangles; preview re-rendered (17.5%
-coverage). `weapon-pistol.test.js` gained a regression test that replays the same rule on
+coverage). `weapon-pistol.test.ts` gained a regression test that replays the same rule on
 the source and expects no visible pair. `check_model` / `analyze_animation` themselves were
 not run on this pass (MCP session busy) and nothing was verified in game.
 
@@ -184,7 +184,7 @@ Second per-weapon cleanup of the `coplanar_overlap` findings, on `compact-pistol
 - Parts parked inside a bigger part: magazine ribs (`mag_body_rib_left/right` at ±0.13..0.16 inside `mag_body`) and the top round (`mag_round_top` y 0.12-0.16, z to 1.38, inside the receiver). These add 2 `hidden_cube` findings (the two ribs) in exchange for removing the flicker surfaces.
 - Tolerated (buried, cannot flicker): slide and handguard inside the receiver, rear plate under the beavertail, panel joins, ejection port and breech block tops.
 
-Result on the offline port: 54 -> 13 coplanar pairs (all `buried`), 0 `proud`, 0 `flush`. Re-export: 0 IK warning, 24 clips, 876 triangles; preview re-rendered (20.8% coverage). `weapon-compact-pistol.test.js` gained a regression test replaying the same rule on the source and expecting no visible pair (5 tests). `check_model` / `analyze_animation` themselves were not run on this pass (MCP session busy) and nothing was verified in game.
+Result on the offline port: 54 -> 13 coplanar pairs (all `buried`), 0 `proud`, 0 `flush`. Re-export: 0 IK warning, 24 clips, 876 triangles; preview re-rendered (20.8% coverage). `weapon-compact-pistol.test.ts` gained a regression test replaying the same rule on the source and expecting no visible pair (5 tests). `check_model` / `analyze_animation` themselves were not run on this pass (MCP session busy) and nothing was verified in game.
 
 ## Z-fighting manual pass — `belt-fed-machine-gun` (22/12/2026, slot 20)
 
@@ -201,7 +201,7 @@ Third per-weapon cleanup of the `coplanar_overlap` findings, on `belt-fed-machin
 - Grip and trigger guard: `grip_cap` widened to x ±0.33, texture panels to x ±0.30..±0.33 (z to 1.84), trigger guard legs narrowed to x ±0.06 and inset to z 0.40..0.50 / 1.50..1.60.
 - Ammo box and belt: `ammo_box_rib_rear` moved back to z 0.29..0.41 (0.05 u behind the trigger guard face), `ammo_box_latch_front` y -1.30..-1.06 and z -2.13..-2.00, `ammo_box_canvas_flap` x -0.86..-0.64, y -1.02..-0.88, `ammo_box_feed_slot` y -1.06..-0.90, the five `belt_link_*` narrowed to x -0.87..-0.71 and 0.04 thick (y top 0.04 under the round top).
 
-Result on the offline port: 85 -> 0 flagged pairs (0 `proud`, 0 `flush`, 0 `buried`). Re-export: 0 IK warning, 24 clips, 1908 triangles; preview re-rendered (6.7% coverage). `weapon-belt-fed-machine-gun.test.js` gained a regression test replaying the same rule on the source and expecting no visible pair (5 tests). `check_model` / `analyze_animation` themselves were not run on this pass (MCP session held by another slot) and nothing was verified in game.
+Result on the offline port: 85 -> 0 flagged pairs (0 `proud`, 0 `flush`, 0 `buried`). Re-export: 0 IK warning, 24 clips, 1908 triangles; preview re-rendered (6.7% coverage). `weapon-belt-fed-machine-gun.test.ts` gained a regression test replaying the same rule on the source and expecting no visible pair (5 tests). `check_model` / `analyze_animation` themselves were not run on this pass (MCP session held by another slot) and nothing was verified in game.
 
 ## Z-fighting manual pass — `sticky-bomb` (22/12/2026, slot 24)
 
@@ -240,7 +240,7 @@ rigged `.bbmodel`, the `.glb` and the 256 preview were re-exported from it.
 
 Result on the offline port: 60 -> 10 coplanar pairs (all `buried`), 0 `proud`, 0 `flush`.
 Re-export: 0 IK warning, 24 clips, 996 triangles; rigged bbmodel re-exported; preview
-re-rendered (32.0% coverage, silhouette bounding box unchanged). `weapon-sticky-bomb.test.js`
+re-rendered (32.0% coverage, silhouette bounding box unchanged). `weapon-sticky-bomb.test.ts`
 gained a regression test replaying the same rule on the source and expecting no visible
 pair (4 -> 5 tests). `check_model` / `analyze_animation` themselves were not run on this
 pass (MCP session busy) and nothing was verified in game.

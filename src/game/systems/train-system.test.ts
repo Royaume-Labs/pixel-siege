@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Collider } from '../world/collision/collider.js'
+import type { Collider } from '../world/collision/collider.ts'
 import { ScenarioGenerator } from '../world/scenario/scenario-generator.ts'
 import { CAR_FLOOR } from '../world/scenario/rail.ts'
 import {
@@ -8,12 +8,13 @@ import {
   tripSeconds,
 } from '../world/scenario/train.ts'
 import type { WorldLayout } from '../world/scenario/types.ts'
-import { World } from '../world/world.js'
+import { World } from '../world/world.ts'
+import type { WorldGeneratorLike } from '../world/world.ts'
 import { TrainSystem } from './train-system.ts'
 
 interface TestWorld {
   layout: WorldLayout
-  getStructure(id: string): { colliders: Collider[] }
+  getStructure(id: string): { colliders: readonly Collider[] }
   collideCircle(
     position: { x: number; z: number },
     radius: number,
@@ -25,8 +26,9 @@ interface TestWorld {
 
 const createRide = (seed: string) => {
   const world = new World({
-    generator: new ScenarioGenerator() as never,
-  }).regenerate(seed) as unknown as TestWorld
+    // Its theme is a partial `ThemeDefinition`, which the world only carries.
+    generator: new ScenarioGenerator() as unknown as WorldGeneratorLike,
+  }).regenerate(seed) as TestWorld
   const { train } = world.layout
   const floor = train.height + CAR_FLOOR
   const platform = train.side * 2.5

@@ -65,7 +65,7 @@ its own animations only.
   previews).
 - Render or refresh the previews with `npm run character:previews` (every
   `.glb` in the character models folder) or
-  `node tools/character/render-character-previews.mjs <slug>` for one asset.
+  `node tools/character/render-character-previews.ts <slug>` for one asset.
 - The preview is part of the deliverable: a completed entry shows its preview
   in the Preview column of its tracking issue. Untouched entries keep a dash.
 
@@ -80,7 +80,7 @@ its own animations only.
   - character textures: `public/assets/textures/character/<slug>/`
 - Paths, folders, slugs and categories are English, kebab-case and ASCII.
 - Origin at the feet, centred X/Z, +Y up, body height 1.78 m and collision
-  radius 0.4 m matching the gameplay constants in `src/game/core/constants.js`.
+  radius 0.4 m matching the gameplay constants in `src/game/core/constants.ts`.
 - Do not create empty speculative folders.
 
 ## Modularity rules
@@ -90,7 +90,7 @@ its own animations only.
 - Never build a full model per loadout combination and never build a monolithic
   character: body parts are designed to accept interchangeable equipment.
 - A paired or articulated asset (gloves, boots, sleeves) holds one group per
-  mount or rig bone it follows, named after it; `export-equipment-glb.mjs`
+  mount or rig bone it follows, named after it; `export-equipment-glb.ts`
   exports each as its own node.
 - Each asset declares its slot, its attachment point and its compatibility
   constraints. Two assets must never occupy the same space without a declared

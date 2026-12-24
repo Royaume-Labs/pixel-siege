@@ -30,7 +30,7 @@ atlas per weapon (`<weapon-slug>.png`) plus one atlas per rarity variant
 - One model per weapon, one `.bbmodel` source and one `.glb` export with the
   same slug, plus one matching preview PNG.
 - Previews are rendered from the exported `.glb` with
-  `node tools/weapons/render-weapon-preview.mjs <slug>`: 256×256 px transparent
+  `node tools/weapons/render-weapon-preview.ts <slug>`: 256×256 px transparent
   PNG, fixed three-quarter view with the weapon axis horizontal, same lighting
   and fill ratio as the environment previews.
 - The catalogue, the manifest and the tracking issue are kept in sync by

@@ -4,10 +4,10 @@ Source: `public/assets/models/character/sources/balaclava.bbmodel`
 Export: `public/assets/models/character/balaclava.glb`
 Textures: `public/assets/textures/character/balaclava/`
 Preview: `public/assets/models/character/previews/balaclava.png`
-Exporter: `tools/character/export-equipment-glb.mjs <source.bbmodel> <output.glb>`
+Exporter: `tools/character/export-equipment-glb.ts <source.bbmodel> <output.glb>`
 
 Catalogue entry: `docs/character-catalogue.md` section 2 (Head and facial elements), first entry.
-Slot: `face` (`src/game/data/character-slots.js`), mount: `attach_head` at `(0, 1.76, 0)`.
+Slot: `face` (`src/game/data/character-slots.ts`), mount: `attach_head` at `(0, 1.76, 0)`.
 
 ## Geometry
 
@@ -57,18 +57,18 @@ balaclava (root, extras.attachPoint = attach_head)
 - Attaching the root (or the `attach_head` node) to the `attach_head` bone of an
   instantiated `CharacterRig` lands the balaclava at its modelled place.
 - Asset id `CHARACTER_BALACLAVA` → `models/character/balaclava.glb` in
-  `src/game/render/asset-registry.js`.
+  `src/game/render/asset-registry.ts`.
 
 ## Slot system registration
 
-- `src/game/data/character-equipment.js`: entry `balaclava`, slot `face`,
+- `src/game/data/character-equipment.ts`: entry `balaclava`, slot `face`,
   attach point `attach_head`, materials `fabric_black` / `fabric_rib`, no
   conflicts yet.
-- `src/game/data/character-slots.js`: slot `face` (capacity 1) accepts mounts
+- `src/game/data/character-slots.ts`: slot `face` (capacity 1) accepts mounts
   `attach_head` and `attach_head_face`.
 - Validated loadout: `{ face: 'balaclava' }` (and coexists with a future `head`
-  slot helmet). Tested in `character-slots.test.js`, `character-equipment.test.js`
-  and `character-equipment-assets.test.js` (glb structure, base mount, rig
+  slot helmet). Tested in `character-slots.test.ts`, `character-equipment.test.ts`
+  and `character-equipment-assets.test.ts` (glb structure, base mount, rig
   version, textures, source and preview).
 
 ## Compatibility and z-fighting

@@ -1,0 +1,256 @@
+import { describe, expect, it, vi } from 'vitest'
+import { GAME_STATES } from './constants.ts'
+import { Game } from './game.ts'
+import { World } from '../world/world.ts'
+import { hashSeed, SeededRandom } from './rng.ts'
+import { WEAPON_EVENTS } from '../weapons/weapon-events.ts'
+import { INPUT_ACTIONS } from '../systems/input/input-bindings.ts'
+import { createStubInput } from '../systems/player/player-test-world.ts'
+import type { StubInput } from '../systems/player/player-test-world.ts'
+import type { CameraController } from '../systems/camera/camera-controller.ts'
+
+function createInput() {
+  const input = createStubInput()
+  input.consumeWeaponSlot = () => null
+  input.consumeWheelSteps = () => 0
+  return input
+}
+
+function createCameraController() {
+  return {
+    reset: vi.fn(),
+    setWorld: vi.fn(),
+    setPlayer: vi.fn(),
+    setZoom: vi.fn(),
+    update: vi.fn(),
+    addShake: vi.fn(),
+    dispose: vi.fn(),
+  }
+}
+
+function createGame() {
+  const loop = { start: vi.fn(), stop: vi.fn() }
+  const input = createInput()
+  const cameraController = createCameraController()
+  const game = new Game({
+    loop,
+    input,
+    // Partial stub: only the members the game calls.
+    cameraController: cameraController as unknown as CameraController,
+    world: new World(),
+  })
+  return { game, loop, input, cameraController }
+}
+
+function pressFire(game: Game, input: StubInput, dt = 0.016) {
+  input.pressed.add(INPUT_ACTIONS.FIRE)
+  input.down.add(INPUT_ACTIONS.FIRE)
+  game.update(dt)
+  input.down.delete(INPUT_ACTIONS.FIRE)
+}
+
+describe('Game combat runtime', () => {
+  it('creates the combat stack and a seeded RNG on startRun', () => {
+    const { game } = createGame()
+    expect(game.combatSystem).toBeNull()
+    expect(game.projectileSystem).toBeNull()
+    expect(game.explosionSystem).toBeNull()
+    expect(game.statusEffectSystem).toBeNull()
+    expect(game.rng).toBeNull()
+
+    game.startRun('alpha')
+
+    expect(game.combatSystem).not.toBeNull()
+    expect(game.projectileSystem).not.toBeNull()
+    expect(game.explosionSystem).not.toBeNull()
+    expect(game.statusEffectSystem).not.toBeNull()
+    expect(game.rng).toBeInstanceOf(SeededRandom)
+
+    const expected = new SeededRandom(hashSeed('combat:alpha'))
+    expect(game.rng!.next()).toBe(expected.next())
+    expect(game.rng!.next()).toBe(expected.next())
+  })
+
+  it('resets the seeded combat RNG identically for the same seed', () => {
+    const first = createGame()
+    const second = createGame()
+    first.game.startRun('royaume-42')
+    second.game.startRun('royaume-42')
+
+    expect(first.game.rng!.next()).toBe(second.game.rng!.next())
+    expect(first.game.rng!.next()).toBe(second.game.rng!.next())
+
+    first.game.endRun()
+    first.game.returnToMenu()
+    first.game.startRun('royaume-42')
+    const reference = new SeededRandom(hashSeed('combat:royaume-42'))
+    expect(first.game.rng!.next()).toBe(reference.next())
+
+    first.game.endRun()
+    first.game.returnToMenu()
+    first.game.startRun('other-seed')
+    const other = new SeededRandom(hashSeed('combat:other-seed'))
+    expect(first.game.rng!.next()).toBe(other.next())
+  })
+
+  it('gives the normal starting loadout: one pistol with 12/96 ammunition', () => {
+    const { game } = createGame()
+
+    game.startRun()
+
+    const weaponry = game.player!.weaponry
+    expect(weaponry.length).toBe(1)
+    expect(weaponry.curW).toBe(0)
+    const pistol = weaponry.current
+    expect(pistol!.id).toBe('pistol')
+    expect(pistol!.rarity.id).toBe('common')
+    expect(pistol!.mag).toBe(12)
+    expect(pistol!.ammo).toBe(96)
+    expect(pistol!.definition.trigger.type).toBe('tap')
+    expect(pistol!.definition.delivery.type).toBe('hitscan')
+  })
+
+  it('fires the starting pistol through input during game.update()', () => {
+    const { game, input } = createGame()
+    game.startRun()
+    const fired: Record<string, unknown>[] = []
+    game.events.on(WEAPON_EVENTS.FIRED, (payload: Record<string, unknown>) =>
+      fired.push(payload),
+    )
+
+    game.update(0.016)
+    expect(fired).toHaveLength(0)
+
+    pressFire(game, input)
+
+    expect(fired).toHaveLength(1)
+    expect(fired[0]).toMatchObject({
+      player: game.player,
+      weaponId: 'pistol',
+      rarity: 'common',
+      hit: false,
+      spawned: false,
+    })
+    expect(game.player!.weaponry.current!.mag).toBe(11)
+    expect(game.player!.recoil).toBeGreaterThan(0)
+    expect(game.player!.pitch).toBeGreaterThan(0)
+    expect(game.player!.weaponry.fireCd).toBeGreaterThan(0)
+    expect(input.pressed.size).toBe(0)
+  })
+
+  it('updates the camera zoom from the equipped weapon', () => {
+    const { game, cameraController } = createGame()
+    game.startRun()
+
+    game.update(0.016)
+    expect(cameraController.setZoom).toHaveBeenLastCalledWith(1)
+
+    game.player!.weaponry.giveWeapon(game.weaponRegistry, 'sniper')
+    expect(game.player!.weaponry.current!.id).toBe('sniper')
+    game.update(0.016)
+    expect(cameraController.setZoom).toHaveBeenLastCalledWith(2.6)
+
+    game.player!.weaponry.select(0)
+    game.update(0.016)
+    expect(cameraController.setZoom).toHaveBeenLastCalledWith(1)
+  })
+
+  it('spawns a rocket and resolves its impact through game.update()', () => {
+    const { game, input, cameraController } = createGame()
+    game.startRun()
+    const fired: Record<string, unknown>[] = []
+    const impacts: Record<string, unknown>[] = []
+    const explosions: Record<string, unknown>[] = []
+    game.events.on(WEAPON_EVENTS.FIRED, (payload: Record<string, unknown>) =>
+      fired.push(payload),
+    )
+    game.events.on(
+      WEAPON_EVENTS.PROJECTILE_IMPACTED,
+      (payload: Record<string, unknown>) => impacts.push(payload),
+    )
+    game.events.on(
+      WEAPON_EVENTS.EXPLOSION,
+      (payload: Record<string, unknown>) => explosions.push(payload),
+    )
+
+    game.player!.weaponry.giveWeapon(game.weaponRegistry, 'rocket')
+    expect(game.player!.weaponry.current!.id).toBe('rocket')
+    // Let the swap delay and the switch cooldown elapse.
+    for (let i = 0; i < 6; i++) game.update(0.05)
+
+    pressFire(game, input, 0.001)
+
+    expect(fired).toHaveLength(1)
+    expect(fired[0]).toMatchObject({ weaponId: 'rocket', spawned: true })
+    expect(game.projectileSystem!.projectiles).toHaveLength(1)
+    const projectile = game.projectileSystem!.projectiles[0]
+    expect(projectile.weaponId).toBe('rocket')
+    expect(
+      projectile.payloads.map((payload: { type: string }) => payload.type),
+    ).toEqual(['damage', 'explode'])
+
+    for (let i = 0; i < 200 && explosions.length === 0; i++) {
+      game.update(0.05)
+    }
+
+    expect(impacts).toHaveLength(1)
+    expect(impacts[0].weaponId).toBe('rocket')
+    expect(explosions).toHaveLength(1)
+    expect(explosions[0]).toMatchObject({
+      radius: 5.5,
+      hits: 0,
+      playerHit: false,
+    })
+    expect(explosions[0].source).toMatchObject({
+      weaponId: 'rocket',
+      rarity: 'common',
+      damageType: 'explosion',
+    })
+    expect((explosions[0].source as { attacker: unknown }).attacker).toBe(
+      game.player,
+    )
+    expect(game.projectileSystem!.projectiles).toHaveLength(0)
+    expect(cameraController.addShake).toHaveBeenCalledWith(5.5 / 7)
+  })
+
+  it('tears the combat stack down on endRun, returnToMenu and dispose', () => {
+    const { game } = createGame()
+    game.startRun()
+    const registry = game.weaponRegistry
+    expect(registry.disposed).toBe(false)
+
+    game.endRun()
+    expect(game.state).toBe(GAME_STATES.END)
+    expect(game.player).toBeNull()
+    expect(game.movementSystem).toBeNull()
+    expect(game.combatSystem).toBeNull()
+    expect(game.projectileSystem).toBeNull()
+    expect(game.explosionSystem).toBeNull()
+    expect(game.statusEffectSystem).toBeNull()
+    expect(game.rng).toBeNull()
+    expect(game.weaponRegistry).toBe(registry)
+    expect(registry.disposed).toBe(false)
+
+    game.returnToMenu()
+    expect(game.state).toBe(GAME_STATES.MENU)
+    expect(game.combatSystem).toBeNull()
+    expect(game.projectileSystem).toBeNull()
+    expect(game.explosionSystem).toBeNull()
+    expect(game.statusEffectSystem).toBeNull()
+    expect(game.rng).toBeNull()
+
+    game.startRun()
+    expect(game.combatSystem).not.toBeNull()
+    expect(game.rng).not.toBeNull()
+
+    game.dispose()
+    expect(game.disposed).toBe(true)
+    expect(game.player).toBeNull()
+    expect(game.combatSystem).toBeNull()
+    expect(game.projectileSystem).toBeNull()
+    expect(game.explosionSystem).toBeNull()
+    expect(game.statusEffectSystem).toBeNull()
+    expect(game.rng).toBeNull()
+    expect(registry.disposed).toBe(true)
+  })
+})

@@ -1,4 +1,4 @@
-import { hashSeed } from '../../core/rng.js'
+import { hashSeed } from '../../core/rng.ts'
 
 /**
  * Whether the thing called `key` is one of the `percent` that have a light on:

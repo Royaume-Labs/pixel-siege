@@ -35,7 +35,7 @@ Cannot be worn with: `back-plate`.
 
 ## Bodies
 
-Registered in `character-equipment.js`; has its own female fit in `models/character/female/`. Worn previews:
+Registered in `character-equipment.ts`; has its own female fit in `models/character/female/`. Worn previews:
 `public/assets/models/character/previews/worn/radio-backpack-male.png` and
 `radio-backpack-female.png`.
 

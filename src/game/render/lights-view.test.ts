@@ -3,9 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { LightsView, type Emitter } from './lights-view.ts'
 
 const lit = (view: LightsView) =>
-  view.group.children.filter(
-    (light) => (light as unknown as { intensity: number }).intensity > 0,
-  ).length
+  view.group.children.filter((light) => (light as PointLight).intensity > 0)
+    .length
 
 const source = (colliders: Emitter['colliders'] = []): Emitter => ({
   x: 5,
