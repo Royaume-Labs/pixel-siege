@@ -35,6 +35,7 @@ import { WAVES } from '../data/waves.ts'
 import { MODS, type ModDefinition } from '../data/mods.ts'
 import type { HudBoss, HudProgress } from '../../shared/types/hud.ts'
 import { MEGA_BOSSES, MEGA_BOSS_TUNING } from '../data/mega-bosses.ts'
+import { SPAWN_DURATIONS, spawnStyleOf } from '../data/spawn-styles.ts'
 import {
   BOSS_STAGE_CHANGED,
   MegaBoss,
@@ -76,7 +77,7 @@ import {
 } from '../render/character-view.ts'
 import { validateEquipmentList } from '../data/character-equipment.ts'
 import { ModelFactory } from '../render/model-factory.ts'
-import { ModelLoader } from '../render/model-loader.ts'
+import { ModelLoader, type GltfResource } from '../render/model-loader.ts'
 import { Renderer } from '../render/renderer.ts'
 import { SceneManager } from '../render/scene-manager.ts'
 import { DestructionView } from '../render/destruction-view.ts'
@@ -88,6 +89,8 @@ import {
 } from '../render/environment-models.ts'
 import { LightsView } from '../render/lights-view.ts'
 import { PlaceholderView } from '../render/placeholder-view.ts'
+import { EnemyView } from '../render/enemy-view.ts'
+import { STRIKE_AT } from '../render/spawn-effects.ts'
 import { MissileView } from '../render/missile-view.ts'
 import { SkyView } from '../render/sky-view.ts'
 import { createTextureSource } from '../render/surfaces.ts'
@@ -325,6 +328,7 @@ export class Game {
   declare loot: LootSystem | null
   declare placeholderView: PlaceholderView | null
   declare bossAuraView: BossAuraView | null
+  declare enemyView: EnemyView | null
   declare difficulty: DifficultyDefinition
   declare notice: { text: string; left: number } | null
   declare trainSystem: TrainSystem | null
@@ -510,6 +514,7 @@ export class Game {
     this.loot = null
     this.placeholderView = null
     this.bossAuraView = null
+    this.enemyView = null
     this.difficulty = DIFFICULTIES.normal
     this.notice = null
     this.trainSystem = null
@@ -700,12 +705,15 @@ export class Game {
       this.bossAuraView?.update(
         dt,
         this.enemySystem!.enemies.filter(
-          (enemy): enemy is MegaBoss => enemy instanceof MegaBoss,
+          // No aura before the lightning has brought the boss.
+          (enemy): enemy is MegaBoss =>
+            enemy instanceof MegaBoss &&
+            enemy.spawnT < enemy.spawnDuration * (1 - STRIKE_AT),
         ) as unknown as AuraSource[],
       )
+      this.enemyView?.update(dt, this.enemySystem!.enemies)
       if (this.placeholderView) {
         this.placeholderView.update({
-          enemies: this.enemySystem!.enemies,
           orbs: this.enemySystem!.orbs,
           pickups: this.loot!.pickups,
           chests: this.loot!.chests,
@@ -1104,6 +1112,7 @@ export class Game {
       getPlayer: () => this.player,
       random: () => enemyRng.next(),
       difficulty: this.difficulty,
+      spawnTime: (kind) => SPAWN_DURATIONS[spawnStyleOf(kind)],
     })
     this.#createProgression(seed)
     if (this.sceneManager) {
@@ -1113,6 +1122,24 @@ export class Game {
       this.sceneManager.add(this.placeholderView.group)
       this.bossAuraView = new BossAuraView()
       this.sceneManager.add(this.bossAuraView.group)
+      this.enemyView = new EnemyView({
+        load: this.#enemyModels(),
+        heightAt: (x, z) => this.world.heightAt(x, z),
+      })
+      this.sceneManager.add(this.enemyView.group)
+    }
+  }
+
+  /** Loader of the enemy models, none without a browser. */
+  #enemyModels() {
+    const { assets, assetManager } = this
+    if (!assets || !assetManager) return undefined
+    return (kind: string) => {
+      const id = `enemy-model:${kind}`
+      if (!assetManager.has(id)) {
+        assetManager.register(id, `models/enemies/${kind}.glb`)
+      }
+      return assetManager.load(id) as Promise<GltfResource>
     }
   }
 
@@ -1423,6 +1450,7 @@ export class Game {
     this.placeholderView?.dispose()
     this.placeholderView = null
     this.bossAuraView?.dispose()
+    this.enemyView?.dispose()
     this.bossAuraView = null
     this.loot?.dispose()
     this.loot = null

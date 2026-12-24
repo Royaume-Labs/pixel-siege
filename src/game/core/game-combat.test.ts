@@ -266,7 +266,8 @@ describe('Game enemies', () => {
     const system = game.enemySystem!
     const { x, z } = game.player!.position
     const enemy = system.spawn('brute', { x, z: z - 3 })
-    for (let i = 0; i < 10; i++) game.update(0.05)
+    // Past its entrance, during which it cannot be hit.
+    while (enemy.spawnT > 0) game.update(0.05)
     game.player!.yaw = 0
     game.player!.pitch = 0
     const before = enemy.hp
@@ -355,7 +356,7 @@ describe('Game restarts', () => {
     game.startRun('alpha')
     game.startWaves()
     const brute = game.enemySystem!.spawn('brute', { x: 30, z: 0 })
-    for (let i = 0; i < 12; i++) game.enemySystem!.update(0.05)
+    while (brute.spawnT > 0) game.enemySystem!.update(0.05)
     brute.isAttacked(1e6)
     // One listener each: one kill, one score, one pair of heavy drops.
     expect(game.enemySystem!.kills).toBe(1)

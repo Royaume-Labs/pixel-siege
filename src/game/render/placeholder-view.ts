@@ -1,6 +1,5 @@
 /*
- * Temporary shapes for what has no model yet: enemies, their orbs, pickups and
- * chests. Delete this file (and its one use in `Game`) once the models exist.
+ * Temporary shapes for what has no model yet: enemy orbs, pickups and chests. Delete this file (and its one use in `Game`) once the models exist.
  * Read-only over the objects it is given.
  */
 import * as THREE from 'three'
@@ -12,15 +11,6 @@ interface Point {
 }
 
 export interface PlaceholderSource {
-  enemies: readonly {
-    id: number
-    alive: boolean
-    position: Point
-    yaw: number
-    radius: number
-    height: number
-    definition: { col: number; eye: number }
-  }[]
   orbs: readonly Point[]
   pickups: readonly (Point & { id: number; kind: string })[]
   chests: readonly {
@@ -54,22 +44,8 @@ export class PlaceholderView {
     this.group.name = 'placeholders'
   }
 
-  update({ enemies, orbs, pickups, chests }: PlaceholderSource) {
+  update({ orbs, pickups, chests }: PlaceholderSource) {
     this.#seen.clear()
-    for (const enemy of enemies) {
-      if (!enemy.alive) continue
-      const { position, radius, height, definition } = enemy
-      const shape = this.#shape(`enemy-${enemy.id}`, () => {
-        const body = this.#mesh(definition.col, radius * 2, height, radius * 2)
-        body.position.y = height / 2
-        // The eye shows where the enemy looks (-Z).
-        const eye = this.#mesh(definition.eye, radius, height * 0.1, 0.1)
-        eye.position.set(0, height * 0.75, -radius)
-        return new THREE.Group().add(body, eye)
-      })
-      shape.position.set(position.x, position.y, position.z)
-      shape.rotation.y = enemy.yaw
-    }
     orbs.forEach((orb, index) => {
       this.#shape(`orb-${index}`, () =>
         this.#mesh(ORB_COLOUR, 0.3, 0.3, 0.3),

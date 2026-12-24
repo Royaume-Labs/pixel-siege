@@ -17,7 +17,7 @@ The game publishes it on a timer and right before opening the mod picker or endi
 
 ## Temporary visuals
 
-`render/placeholder-view.ts` draws enemies, orbs, pickups and chests as plain boxes. Replace it when the models exist.
+`render/placeholder-view.ts` draws enemy orbs, pickups and chests as plain boxes. Replace it when the models exist. Enemies have their models (`render/enemy-view.ts`).
 
 ## Not wired
 
