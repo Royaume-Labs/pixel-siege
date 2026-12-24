@@ -50,6 +50,9 @@ export function resolveAssetPath(
   if (typeof path !== 'string' || path.length === 0) {
     throw new TypeError('Asset path must be a non-empty string')
   }
+  if (path.includes('\\') || path.split('/').includes('..')) {
+    throw new TypeError(`Invalid asset path: "${path}"`)
+  }
   if (ABSOLUTE_PATH.test(path) || path.startsWith('/')) return path
 
   const prefix = basePath.endsWith('/') ? basePath : `${basePath}/`

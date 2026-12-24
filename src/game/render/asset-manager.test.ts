@@ -244,3 +244,18 @@ describe('AssetManager', () => {
     expect(manager.loaders.get('model')).toBe(loader)
   })
 })
+
+describe('asset path validation', () => {
+  it('rejects traversal and backslashes, naming the path', () => {
+    for (const path of [
+      '../secret.glb',
+      'models/../../a.glb',
+      'models\\a.glb',
+    ]) {
+      expect(() => resolveAssetPath(path)).toThrow(
+        `Invalid asset path: "${path}"`,
+      )
+    }
+    expect(resolveAssetPath('models/a..b.glb')).toBe('/assets/models/a..b.glb')
+  })
+})
