@@ -17,7 +17,7 @@ export interface PlayerCharacterViewOptions {
   assetManager?: Pick<AssetManager, 'load'> | null
   /** Dyed hair bitmap; the model keeps its own colour without it. */
   hairTextureId?: string | null
-  /** Passed by the composition root; the view does not read it yet. */
+  /** Body the equipment is fitted to. */
   body?: string
 }
 
@@ -302,6 +302,7 @@ export class PlayerCharacterView {
       modelId = ASSET_IDS.CHARACTER_BASE,
       assetManager = null,
       hairTextureId = null,
+      body,
     }: PlayerCharacterViewOptions = {} as PlayerCharacterViewOptions,
   ) {
     if (!modelFactory || typeof modelFactory.create !== 'function') {
@@ -309,6 +310,7 @@ export class PlayerCharacterView {
     }
     this.modelFactory = modelFactory
     this.modelId = modelId
+    this.body = body
     this.assetManager = assetManager
     this.hairTextureId = hairTextureId
     this.hairMaterial = null

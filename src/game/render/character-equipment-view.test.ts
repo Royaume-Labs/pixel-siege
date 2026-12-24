@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   CHARACTER_EQUIPMENT,
   validateEquipmentList,
@@ -60,6 +60,19 @@ describe('character equipment view', () => {
     expect(view.thirdPerson!.isRegionVisible('feet')).toBe(false)
     await view.setEquipment([])
     expect(view.thirdPerson!.isRegionVisible('feet')).toBe(true)
+    view.dispose()
+  })
+
+  it('mounts the female fit on a female body', async () => {
+    const { modelFactory } = await createCharacterModelFactory()
+    const create = vi.spyOn(modelFactory, 'create')
+    const view = new PlayerCharacterView({ modelFactory, body: 'female' })
+
+    await view.setEquipment(['combat-shirt'])
+
+    expect(create.mock.calls.map(([id]) => id)).toContain(
+      'CHARACTER_COMBAT_SHIRT_FEMALE',
+    )
     view.dispose()
   })
 
