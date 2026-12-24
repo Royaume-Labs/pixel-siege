@@ -1,5 +1,6 @@
 import type { SeededRandom } from '../../core/rng.ts'
 import BOUNDS from '../../data/model-bounds.json' with { type: 'json' }
+import type { LootSiteDefinition } from '../../data/loot-sites.ts'
 import { BUILDING_PARTS, SITES, type SiteSpec } from '../../data/sites.ts'
 import { Collider } from '../collision/collider.ts'
 import type { Rect } from './town.ts'
@@ -633,6 +634,20 @@ export function planSites(options: {
     })
   })
   return plan
+}
+
+/** A survival camp or loot site: its props around the chest, on the relief. */
+export function lootCamp(
+  plan: SitePlan,
+  definition: LootSiteDefinition,
+  { x, z }: { x: number; z: number },
+  heightAt: (x: number, z: number) => number,
+) {
+  const items: SiteItem[] = []
+  for (const [model, dx, dz] of definition.props) {
+    put(plan, items, model, x + dx, heightAt(x + dx, z + dz), z + dz, SOUTH)
+  }
+  plan.sites.push({ id: definition.id, x, z, items })
 }
 
 /** Patrol cars along the kerb in front of a police station. */
