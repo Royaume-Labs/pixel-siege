@@ -39,6 +39,12 @@ export interface WeaponRigPair {
  * built by the game when a weapon asset is equipped, and the character view
  * hides its own procedural arms while it is loaded.
  */
+/** Puts clothes on the arms under `root`; `dispose` takes them off. */
+export type ArmsDresser = (
+  root: THREE.Object3D,
+  firstPerson: boolean,
+) => Promise<{ dispose(): void }>
+
 export class PlayerWeaponView {
   declare loaded: boolean
   declare group: THREE.Group
@@ -52,6 +58,9 @@ export class PlayerWeaponView {
   declare loading: Promise<PlayerWeaponView> | null
   declare modelIds: string[]
   declare modelFactory: ModelSource
+  declare dresser: ArmsDresser | null
+  declare clothes: { dispose(): void }[]
+  declare outfit: number
   constructor(
     {
       modelFactory,
@@ -78,6 +87,34 @@ export class PlayerWeaponView {
     this.loading = null
     this.disposed = false
     this.state = null
+    this.dresser = null
+    this.clothes = []
+    this.outfit = 0
+  }
+
+  /** Clothe the arms of every weapon, those loaded later included. */
+  async dress(dresser: ArmsDresser) {
+    this.#assertNotDisposed()
+    this.dresser = dresser
+    this.outfit++
+    for (const worn of this.clothes.splice(0)) worn.dispose()
+    await Promise.all(
+      [...this.rigs.values()].map((pair) => this.#dressPair(pair)),
+    )
+  }
+
+  async #dressPair({ fps, tps }: WeaponRigPair) {
+    const { dresser, outfit } = this
+    if (!dresser) return
+    const worn = await Promise.all([
+      dresser(fps.root, true),
+      dresser(tps.root, false),
+    ])
+    if (this.disposed || outfit !== this.outfit) {
+      for (const piece of worn) piece.dispose()
+      return
+    }
+    this.clothes.push(...worn)
   }
 
   /**
@@ -129,6 +166,7 @@ export class PlayerWeaponView {
     this.group.add(tps.root)
     fps.root.visible = tps.root.visible = false
     this.rigs.set(id, { fps, tps })
+    await this.#dressPair({ fps, tps })
   }
 
   /**
@@ -227,6 +265,7 @@ export class PlayerWeaponView {
    */
   dispose() {
     if (this.disposed) return
+    for (const worn of this.clothes.splice(0)) worn.dispose()
     for (const { fps, tps } of this.rigs.values()) {
       for (const rig of [fps, tps]) {
         rig.dispose()

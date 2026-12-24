@@ -2,9 +2,13 @@ import * as THREE from 'three'
 import { PLAYER_POSTURES } from '../core/constants.ts'
 import { ASSET_IDS } from './asset-registry.ts'
 import {
+  applyCamo,
   createEquipmentInstances,
+  dressArms,
+  retextured,
   RigEquipment,
 } from './character-equipment-view.ts'
+import { getCharacterEquipment } from '../data/character-equipment.ts'
 import { CHARACTER_REGIONS, CharacterRig } from './character-rig.ts'
 import type { Player } from '../entities/player/player.ts'
 import type { AssetManager } from './asset-manager.ts'
@@ -248,20 +252,6 @@ function applyFirstPersonPose(
 export const createTextureLoader = () => new THREE.TextureLoader()
 
 /** Copy of the model's hair material carrying another bitmap, same sampling. */
-function dyedMaterial(material: HairMaterial, texture: THREE.Texture) {
-  const map = material.map!
-  texture.flipY = map.flipY
-  texture.colorSpace = map.colorSpace
-  texture.magFilter = map.magFilter
-  texture.minFilter = map.minFilter
-  texture.wrapS = map.wrapS
-  texture.wrapT = map.wrapT
-  texture.generateMipmaps = map.generateMipmaps
-  texture.needsUpdate = true
-  const dyed = material.clone()
-  dyed.map = texture
-  return dyed
-}
 
 /**
  * Renders one player character through two independent rig instances built
@@ -289,6 +279,10 @@ export class PlayerCharacterView {
   declare loading: Promise<PlayerCharacterView> | null
   declare lastPosition: { x: number; z: number } | null
   declare equipmentRequest: number
+  /** What `setEquipment` last mounted. */
+  declare worn: { ids: readonly string[]; camo: string }
+  /** Nothing threatens: between two waves. */
+  declare relaxed: boolean
   declare armsVisible: boolean
   declare rollAngle: number
   declare hairMaterial: THREE.Material | null
@@ -325,6 +319,8 @@ export class PlayerCharacterView {
     this.armsVisible = true
     this.equipment = []
     this.equipmentRequest = 0
+    this.worn = { ids: [], camo: '' }
+    this.relaxed = false
     this.lastPosition = null
   }
 
@@ -365,7 +361,7 @@ export class PlayerCharacterView {
     this.group.traverse((node) => {
       const mesh = node as THREE.Mesh<THREE.BufferGeometry, HairMaterial>
       if (mesh.material?.name !== 'hair') return
-      this.hairMaterial ??= dyedMaterial(mesh.material, texture)
+      this.hairMaterial ??= retextured(mesh.material, texture)
       mesh.material = this.hairMaterial
     })
   }
@@ -419,6 +415,7 @@ export class PlayerCharacterView {
     )
     tps.playClip(name, { loop, fade: CLIP_FADE })
 
+    for (const worn of this.equipment) worn.relax(this.relaxed)
     this.equipment[0]?.update(true, this.armsVisible)
     this.equipment[1]?.update(false, true)
 
@@ -442,15 +439,14 @@ export class PlayerCharacterView {
    * one. A later call supersedes a pending one.
    *
    * @param ids A valid combination of equipment ids.
+   * @param [camo] Texture variant of the pieces that have one.
    */
-  async setEquipment(ids: readonly string[]) {
+  async setEquipment(ids: readonly string[], camo = '') {
     const request = ++this.equipmentRequest
     await this.load()
     const rigs = [this.firstPerson!, this.thirdPerson!]
     const instances = await Promise.all(
-      rigs.map(() =>
-        createEquipmentInstances(this.modelFactory, ids, this.body),
-      ),
+      rigs.map(() => this.#instances(ids, camo)),
     )
     if (this.disposed || request !== this.equipmentRequest) {
       for (const instance of instances.flat()) instance.dispose()
@@ -460,6 +456,43 @@ export class PlayerCharacterView {
     this.equipment = rigs.map(
       (rig, i) => new RigEquipment(rig, ids, instances[i]),
     )
+    this.worn = { ids, camo }
+  }
+
+  /** Put the arm pieces of what is worn on the arms of a weapon model. */
+  async dressArms(arms: THREE.Object3D, firstPerson = false) {
+    const { ids, camo } = this.worn
+    const instances = await this.#instances(ids, camo)
+    return dressArms(this.firstPerson!, arms, ids, instances, firstPerson)
+  }
+
+  async #instances(ids: readonly string[], camo: string) {
+    const instances = await createEquipmentInstances(
+      this.modelFactory,
+      ids,
+      this.body,
+    )
+    await Promise.all(
+      ids.map(async (id, i) => {
+        const variant = getCharacterEquipment(id).variants.find(
+          (entry) => entry.id === camo,
+        )
+        if (!variant || !this.assetManager) return
+        const texture = await this.assetManager.load(`CAMO_${id}_${camo}`)
+        const [material] = Object.keys(variant.textures)
+        const copies = applyCamo(
+          instances[i],
+          material,
+          texture as THREE.Texture,
+        )
+        const { dispose } = instances[i]
+        instances[i].dispose = () => {
+          for (const copy of copies) copy.dispose()
+          dispose.call(instances[i])
+        }
+      }),
+    )
+    return instances
   }
 
   /**

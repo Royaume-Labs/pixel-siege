@@ -28,8 +28,9 @@ moves onto the rig node it is named after. Pack and vest offsets come from
 `getMountOffset`. Head items are hidden in first person, arm and hand items
 follow the character arms (hidden while a weapon view draws its own), and closed
 footwear hides the base feet. `?equipment=id,id` tries a loadout in development.
-`propeller_spin` loops; `gaiter_pull_down` has no trigger yet, and texture
-variants are declared but not swapped at runtime.
+`propeller_spin` loops; `gaiter_pull_down` plays between two waves. The wardrobe's
+camouflage choice swaps the texture variants. Gloves, watch and bracelet also
+show on the arms of the weapon models (hands and wrists only in first person).
 
 ## Layer order (inner to outer)
 

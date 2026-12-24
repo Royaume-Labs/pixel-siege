@@ -28,7 +28,7 @@ describe('MenuScreen', () => {
         onPlay={() => {}}
         // The wardrobe is never opened by these tests.
         wardrobe={{ bodies: [], hairDyes: [], items: [], toggle: (w) => w }}
-        appearance={{ body: 'male', hairDye: 'brown', equipment: [] }}
+        appearance={{ body: 'male', hairDye: 'brown', equipment: [], camo: '' }}
         onAppearanceChange={() => {}}
         {...props}
       />,
