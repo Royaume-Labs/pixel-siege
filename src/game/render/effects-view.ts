@@ -55,19 +55,16 @@ export class EffectsView {
   readonly #fog: THREE.InstancedMesh
   readonly #dummy = new THREE.Object3D()
   readonly #colour = new THREE.Color()
-  readonly #owned: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[] =
-    []
+  readonly #owned: (THREE.BufferGeometry | THREE.Material)[] = []
 
   constructor(options: EffectsViewOptions) {
     this.#options = options
     this.group.name = 'effects'
     const { texture } = options
-    // Its own copy: the texture slides while the source may be shared.
-    const skin = (name: string, flat: number) => {
-      if (!texture) return { color: flat }
-      const map = this.#own(texture(name).clone())
-      return { map }
-    }
+    // Not copied: a clone made before the image arrives never gets it. Only the
+    // lava slides, and nothing else wears its texture.
+    const skin = (name: string, flat: number) =>
+      texture ? { map: texture(name) } : { color: flat }
     const disc = this.#own(
       new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2),
     )
@@ -304,9 +301,7 @@ export class EffectsView {
     this.#commit(this.#fog, count)
   }
 
-  #own<T extends THREE.BufferGeometry | THREE.Material | THREE.Texture>(
-    owned: T,
-  ) {
+  #own<T extends THREE.BufferGeometry | THREE.Material>(owned: T) {
     this.#owned.push(owned)
     return owned
   }

@@ -19,9 +19,16 @@ const TYPES: Readonly<Record<string, string>> = {
   '.woff2': 'font/woff2',
 }
 
+/** `assets/name-hash.ext`, written by Vite. */
+const BUNDLE = /^\/assets\/[^/]+-[\w-]{8}\.\w+$/
+
 const server = createServer((request, response) => {
   if (handleMapRequest(request, response)) return
   const { pathname } = new URL(request.url ?? '/', 'http://localhost')
+  if (pathname === '/health') {
+    response.writeHead(200, { 'Content-Type': 'text/plain' }).end('ok')
+    return
+  }
   try {
     const path = normalize(
       join(
@@ -29,12 +36,24 @@ const server = createServer((request, response) => {
         pathname === '/' ? 'index.html' : decodeURIComponent(pathname),
       ),
     )
-    if (!path.startsWith(ROOT + sep) || !statSync(path).isFile()) {
+    const stats = statSync(path)
+    if (!path.startsWith(ROOT + sep) || !stats.isFile()) {
       throw new Error('Not a file of the build')
     }
-    response.writeHead(200, {
+    // Vite names its bundles after their content; the rest is checked again.
+    const etag = `"${stats.size}-${Math.floor(stats.mtimeMs)}"`
+    const headers = {
       'Content-Type': TYPES[extname(path)] ?? 'application/octet-stream',
-    })
+      'Cache-Control': BUNDLE.test(pathname)
+        ? 'public, max-age=31536000, immutable'
+        : 'no-cache',
+      ETag: etag,
+    }
+    if (request.headers['if-none-match'] === etag) {
+      response.writeHead(304, headers).end()
+      return
+    }
+    response.writeHead(200, { ...headers, 'Content-Length': stats.size })
     createReadStream(path).pipe(response)
   } catch {
     response.writeHead(404).end()
