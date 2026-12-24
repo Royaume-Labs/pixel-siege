@@ -17,6 +17,6 @@ export const LOOT_CONTAINERS: Readonly<
     openAnimation: 'open',
     openSeconds: 0.6,
     revealSeconds: 0.8,
-    slots: [{ x: 0, y: 0.45, z: 0 }],
+    slots: [{ x: 0, y: 0.3, z: 0 }],
   },
 })

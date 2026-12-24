@@ -1,4 +1,5 @@
 import { LOOT_CONTAINERS } from '../../data/loot-containers.ts'
+import { styleOfTable, type ChestStyle } from '../../data/loot-models.ts'
 import { LootContainer } from './loot-container.ts'
 import { HEAVY_DROPS, LOOT, type PickupKind } from '../../data/loot.ts'
 import { rollChestContent, rollEnemyDrop } from './loot-rolls.ts'
@@ -32,6 +33,8 @@ export interface Pickup {
 }
 
 export interface Chest {
+  /** Which model holds it. */
+  style?: ChestStyle
   id: number
   x: number
   z: number
@@ -162,6 +165,7 @@ export class LootSystem {
         table,
       }),
       container: new LootContainer(LOOT_CONTAINERS.chest),
+      style: styleOfTable(table),
     }
     this.chests.push(chest)
     events.emit(LOOT_EVENTS.CHEST_SPAWNED, { chest })

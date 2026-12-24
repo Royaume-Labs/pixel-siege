@@ -115,6 +115,7 @@ import { createHostLink } from '../systems/multiplayer/host-link.ts'
 import type { Link, LinkContext } from '../systems/multiplayer/context.ts'
 import type { Session } from '../net/session.ts'
 import type { VoiceScene } from '../../shared/types/voice.ts'
+import { LootView } from '../render/loot-view.ts'
 import { PlaceholderView } from '../render/placeholder-view.ts'
 import { EnemyView } from '../render/enemy-view.ts'
 import { STRIKE_AT } from '../render/spawn-effects.ts'
@@ -380,6 +381,8 @@ export class Game {
   declare progression: ProgressionSystem | null
   declare loot: LootSystem | null
   declare placeholderView: PlaceholderView | null
+  lootView: LootView | null = null
+  chestWeaponsView: GroundWeaponsView | null = null
   declare bossAuraView: BossAuraView | null
   declare enemyView: EnemyView | null
   declare difficulty: DifficultyDefinition
@@ -596,6 +599,8 @@ export class Game {
     /** Pickups and chests of the run. */
     this.loot = null
     this.placeholderView = null
+    this.lootView = null
+    this.chestWeaponsView = null
     this.bossAuraView = null
     this.enemyView = null
     this.session = null
@@ -847,11 +852,10 @@ export class Game {
       )
       this.enemyView?.update(dt, this.enemySystem!.enemies)
       if (this.placeholderView) {
-        this.placeholderView.update({
-          orbs: this.enemySystem!.orbs,
-          pickups: this.loot!.pickups,
-          chests: this.loot!.chests,
-        })
+        this.placeholderView.update({ orbs: this.enemySystem!.orbs })
+        const at = this.player!.position
+        this.lootView!.update(dt, this.loot!, at)
+        this.chestWeaponsView?.update(dt, this.lootView!.weapons, at)
       }
       this.statusEffectSystem?.update(dt)
       if (!filming) this.#updateAim()
@@ -1521,10 +1525,17 @@ export class Game {
     })
     this.#createProgression(seed)
     if (this.sceneManager) {
-      this.placeholderView = new PlaceholderView((x, z) =>
-        this.world.heightAt(x, z),
-      )
+      this.placeholderView = new PlaceholderView()
       this.sceneManager.add(this.placeholderView.group)
+      this.lootView = new LootView({
+        load: this.#lootModels(),
+        heightAt: (x, z) => this.world.heightAt(x, z),
+      })
+      this.sceneManager.add(this.lootView.group)
+      if (this.modelFactory) {
+        this.chestWeaponsView = new GroundWeaponsView(this.modelFactory)
+        this.sceneManager.add(this.chestWeaponsView.group)
+      }
       this.bossAuraView = new BossAuraView()
       this.sceneManager.add(this.bossAuraView.group)
       this.enemyView = new EnemyView({
@@ -1536,6 +1547,18 @@ export class Game {
   }
 
   /** Loader of the enemy models, none without a browser. */
+  #lootModels() {
+    const { assets, assetManager } = this
+    if (!assets || !assetManager) return undefined
+    return (name: string) => {
+      const id = `loot-model:${name}`
+      if (!assetManager.has(id)) {
+        assetManager.register(id, `models/loot/${name}.glb`)
+      }
+      return assetManager.load(id) as Promise<GltfResource>
+    }
+  }
+
   #enemyModels() {
     const { assets, assetManager } = this
     if (!assets || !assetManager) return undefined
@@ -1568,6 +1591,8 @@ export class Game {
       world: this.world,
       difficulty,
       random: () => lootRng.next(),
+      // Every chest model has its opening clip.
+      hasAnimation: () => true,
       wave: () => progression.wave,
       context: () =>
         this.player && {
@@ -1914,6 +1939,10 @@ export class Game {
     this.interaction.unregister?.('loot-chest')
     this.placeholderView?.dispose()
     this.placeholderView = null
+    this.lootView?.dispose()
+    this.lootView = null
+    this.chestWeaponsView?.dispose()
+    this.chestWeaponsView = null
     this.bossAuraView?.dispose()
     this.enemyView?.dispose()
     this.bossAuraView = null

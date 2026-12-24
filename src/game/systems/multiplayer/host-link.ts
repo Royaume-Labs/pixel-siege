@@ -155,10 +155,12 @@ export function createHostLink(context: LinkContext): Link {
       'chests',
       loot.chests,
       (chest) => chest.id,
-      ({ x, z, content, container }) => ({
+      ({ x, z, content, container, style }) => ({
         x: round(x),
         z: round(z),
         content: content.type,
+        weapon: content.weaponId ?? '',
+        style: style ?? 'wooden',
         state: container.state,
       }),
     )
