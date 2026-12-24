@@ -279,5 +279,24 @@ def build(slug,outdir=OUT,res=56):
     n,h=export(c,a,f"{outdir}/{slug}.glb",res,HEIGHT[slug])
     print(slug,n,"tris",h,"m",os.path.getsize(f"{outdir}/{slug}.glb")//1024,"KB",flush=True)
 
+SPAWN_SCALE=.3  # the small copies a boss calls (#207)
+
+def enlarge_head(c,k=1.4):
+    """spawns read as small versions of their master: same design, bigger head"""
+    pivot=c.joints["neck"][1]; grow=lambda p:pivot+(p-pivot)*k
+    head=("head","jaw")
+    c.prims=[(p[:2]+(grow(p[2]),grow(p[3]),p[4]*k,p[5]*k)+p[6:]) if p[0]=="cap" and p[1] in head else
+             (p[:2]+(grow(p[2]),p[3]*k,p[4],p[5]*k)+p[6:]) if p[0]=="box" and p[1] in head else p for p in c.prims]
+    c.rigid=[(b,grow(v),f,col,mat) if b in head else (b,v,f,col,mat) for b,v,f,col,mat in c.rigid]
+    for j in head: c.joints[j]=(c.joints[j][0],grow(c.joints[j][1]))
+
+def build_spawn(slug,outdir=OUT):
+    """<slug>-spawn: what the boss calls during the fight"""
+    c,flags=BOSSES[slug](); flags=flags if isinstance(flags,dict) else dict(ranged=flags)
+    if slug=="sky-reaper": flags=dict(flags,ranged=True)
+    enlarge_head(c,1.25); a=clips(c,summon=False,**flags); extra(c,a); c.slug=f"{slug}-spawn"
+    n,h=export(c,a,f"{outdir}/{c.slug}.glb",26,round(HEIGHT[slug]*SPAWN_SCALE,2))
+    print(c.slug,n,"tris",h,"m",os.path.getsize(f"{outdir}/{c.slug}.glb")//1024,"KB",flush=True)
+
 if __name__=="__main__":
-    for s in sys.argv[1:] or BOSSES: build(s)
+    for s in sys.argv[1:] or BOSSES: build(s); build_spawn(s)

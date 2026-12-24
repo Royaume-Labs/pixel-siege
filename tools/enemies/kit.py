@@ -98,8 +98,11 @@ class Creature:
     def voxels(s,res):
         """-> V, {(i,j,k): [colour, bone index, material]}"""
         H=s.H; V=H/res; names=list(s.joints); grid={}
+        # nothing thinner than a voxel
+        s.prims=[p[:4]+(max(p[4],V*.6),max(p[5],V*.6))+p[6:] if p[0]=="cap" and not p[8] else p for p in s.prims]
         bb=[s.bounds(p) for p in s.prims]
-        lo=np.min([b[0] for b in bb],0)-2*V; hi=np.max([b[1] for b in bb],0)+2*V
+        every=bb+[(r[1].min(0),r[1].max(0)) for r in s.rigid]
+        lo=np.min([b[0] for b in every],0)-2*V; hi=np.max([b[1] for b in every],0)+2*V
         lo=np.floor(lo/V)*V
         ax=[np.arange(lo[i]+V/2,hi[i],V) for i in range(3)]
         D=np.full([len(a) for a in ax],H); near=np.zeros(D.shape,int)
@@ -110,7 +113,7 @@ class Creature:
             else:
                 w=v<o; near[sl]=np.where(w,n,near[sl]); D[sl]=np.minimum(o,v)
         idx=np.argwhere(D<V*.18); P=lo+(idx+.5)*V
-        C=np.array([s.color(p[6]) for p in s.prims])[near[tuple(idx.T)]]
+        C=np.array([s.color(p[6]) for p in s.prims] or [(0,0,0)])[near[tuple(idx.T)]]
         for p in s.prims:
             if p[8] and p[6]!="skin":
                 w=(s.dist(p,P[:,0],P[:,1],P[:,2])<V)[:,None]; C=np.where(w,s.color(p[6]),C)
@@ -121,7 +124,7 @@ class Creature:
         for (c,r,col) in getattr(s,"zones",[]):
             w=(np.linalg.norm((P-np.array(c)*H)/(np.array(r)*H),axis=1)<1+.25*noise(Q,21,7))[:,None]; C=np.where(w,s.color(col),C)
         C=C*rg.choice((.84,.93,1,1,1.09),len(C))[:,None]
-        for (i,j,k),n,c in zip(map(tuple,idx),near[tuple(idx.T)],C): grid[(i,j,k)]=[c,names.index(s.prims[n][1]),"skin"]
+        for (i,j,k),n,c in zip(map(tuple,idx),near[tuple(idx.T)] if s.prims else [],C): grid[(i,j,k)]=[c,names.index(s.prims[n][1]),"skin"]
         for bone,v,f,c,mat in s.rigid:
             tri=v[f]; col=c[f].mean(1); pts=[]; cols=[]
             for t,cc in zip(tri,col):
@@ -184,7 +187,7 @@ def export(s,anims,path,res=56,height=None):
         total+=len(F); top=max(top,V[:,1].max())
         W8=np.round(W*255).astype(int); W8[:,0]+=255-W8.sum(1)
         col=np.c_[np.round(lin(C)*255),np.full(len(C),255)].astype(np.uint8)
-        at={"POSITION":acc(V.astype("<f4"),5126,"VEC3",34962,minmax=True),"NORMAL":acc(N.astype("<f4"),5126,"VEC3",34962),
+        at={"POSITION":acc(V.astype("<f4"),5126,"VEC3",34962,minmax=True),
             "JOINTS_0":acc(J.astype(np.uint8),5121,"VEC4",34962),"WEIGHTS_0":acc(W8.astype(np.uint8),5121,"VEC4",34962,norm=True)}
         m={"name":key.split("#")[0],"doubleSided":False,"pbrMetallicRoughness":{"roughnessFactor":.55,"metallicFactor":.05}}
         if key.startswith("glow"):
