@@ -33,10 +33,19 @@ import {
 } from '../systems/progression/loot-system.ts'
 import { WAVES } from '../data/waves.ts'
 import { MODS, type ModDefinition } from '../data/mods.ts'
-import type { HudProgress } from '../../shared/types/hud.ts'
+import type { HudBoss, HudProgress } from '../../shared/types/hud.ts'
+import { MEGA_BOSSES, MEGA_BOSS_TUNING } from '../data/mega-bosses.ts'
+import {
+  BOSS_STAGE_CHANGED,
+  MegaBoss,
+  type BossStageEvent,
+} from '../entities/enemy/mega-boss.ts'
+import { BossAuraView, type AuraSource } from '../render/boss-aura-view.ts'
 import {
   PROGRESSION_EVENTS,
   ProgressionSystem,
+  megaBossOf,
+  tierOf,
 } from '../systems/progression/progression-system.ts'
 import { CombatSystem } from '../systems/combat/combat-system.ts'
 import { ExplosionSystem } from '../systems/combat/explosion-system.ts'
@@ -171,6 +180,19 @@ function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
 }
 
+function describeBoss(boss: MegaBoss | undefined): HudBoss | null {
+  if (!boss) return null
+  return {
+    kind: boss.kind,
+    name: boss.definition.label,
+    health: Math.ceil(boss.hp),
+    maxHealth: Math.ceil(boss.maxHp),
+    stage: boss.stage + 1,
+    stages: MEGA_BOSS_TUNING.stages.length,
+    guarded: boss.guardT > 0,
+  }
+}
+
 type CharacterBody = keyof typeof CHARACTER_BODY_MODELS
 
 /** Frozen time of day or weather, for development. */
@@ -302,6 +324,7 @@ export class Game {
   declare progression: ProgressionSystem | null
   declare loot: LootSystem | null
   declare placeholderView: PlaceholderView | null
+  declare bossAuraView: BossAuraView | null
   declare difficulty: DifficultyDefinition
   declare notice: { text: string; left: number } | null
   declare trainSystem: TrainSystem | null
@@ -486,6 +509,7 @@ export class Game {
     /** Pickups and chests of the run. */
     this.loot = null
     this.placeholderView = null
+    this.bossAuraView = null
     this.difficulty = DIFFICULTIES.normal
     this.notice = null
     this.trainSystem = null
@@ -533,8 +557,19 @@ export class Game {
     })
     this.events.on(
       PROGRESSION_EVENTS.WAVE_STARTED,
-      ({ wave }: { wave: number }) => this.#notify(`VAGUE ${wave}`),
+      ({ wave }: { wave: number }) => {
+        const boss = megaBossOf(wave)
+        const tier = WAVES.tiers[tierOf(wave)]
+        let headline = tier.fromWave === wave ? tier.name : null
+        if (boss) headline = MEGA_BOSSES[boss].label
+        const suffix = headline ? ` : ${headline.toUpperCase()}` : ''
+        this.#notify(`VAGUE ${wave}${suffix}`)
+      },
     )
+    this.events.on(BOSS_STAGE_CHANGED, ({ stage }: BossStageEvent) => {
+      this.#notify(`LE BOSS PASSE AU PALIER ${stage + 1}`)
+      this.cameraController?.addShake(HURT_SHAKE)
+    })
     this.events.on(LOOT_EVENTS.CHEST_OPENED, ({ chest }: { chest: Chest }) => {
       this.#notify(CHEST_NOTICES[chest.content.type] ?? 'COFFRE OUVERT')
     })
@@ -662,6 +697,12 @@ export class Game {
       this.projectileSystem?.update(dt)
       this.enemySystem?.update(dt)
       this.loot?.update(dt)
+      this.bossAuraView?.update(
+        dt,
+        this.enemySystem!.enemies.filter(
+          (enemy): enemy is MegaBoss => enemy instanceof MegaBoss,
+        ) as unknown as AuraSource[],
+      )
       if (this.placeholderView) {
         this.placeholderView.update({
           enemies: this.enemySystem!.enemies,
@@ -1070,6 +1111,8 @@ export class Game {
         this.world.heightAt(x, z),
       )
       this.sceneManager.add(this.placeholderView.group)
+      this.bossAuraView = new BossAuraView()
+      this.sceneManager.add(this.bossAuraView.group)
     }
   }
 
@@ -1289,6 +1332,7 @@ export class Game {
       mods: MODS.filter(({ id }) => player!.mods.includes(id)).map(describe),
       offer: progression.offer.map(describe),
       notice: this.notice?.text ?? null,
+      boss: describeBoss(enemies.find((enemy) => enemy instanceof MegaBoss)),
       chests: minimapPoints(
         loot!.chests.filter((chest) => !chest.opened),
         player!.position,
@@ -1378,6 +1422,8 @@ export class Game {
     this.interaction.unregister?.('loot-chest')
     this.placeholderView?.dispose()
     this.placeholderView = null
+    this.bossAuraView?.dispose()
+    this.bossAuraView = null
     this.loot?.dispose()
     this.loot = null
     this.progression?.dispose()

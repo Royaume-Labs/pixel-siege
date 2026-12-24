@@ -36,13 +36,7 @@ function setup(
 describe('EnemyRegistry', () => {
   it('holds the five legacy archetypes with their legacy values', () => {
     const registry = createEnemyRegistry()
-    expect(registry.ids()).toEqual([
-      'grunt',
-      'runner',
-      'spitter',
-      'brute',
-      'drone',
-    ])
+    expect(registry.ids().slice(0, 5)).toEqual(Object.keys(ENEMIES))
     expect(registry.get('brute')).toMatchObject(ENEMIES.brute)
   })
 
@@ -50,7 +44,7 @@ describe('EnemyRegistry', () => {
     const registry = createEnemyRegistry()
     const grunt = registry.get('grunt')
     expect(() => registry.register(grunt)).toThrow(RangeError)
-    expect(() => registry.get('boss')).toThrow(RangeError)
+    expect(() => registry.get('nothing')).toThrow(RangeError)
     expect(() => new EnemyRegistry().register({ ...grunt, speed: 0 })).toThrow(
       RangeError,
     )

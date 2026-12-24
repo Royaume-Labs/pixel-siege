@@ -1,17 +1,5 @@
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
-export interface WaveBand {
-  kind: string
-  /** First wave the band applies to. */
-  fromWave: number
-  /** Roll interval `[min, min + width)` of one enemy. */
-  min: number
-  width: number
-  /** Extra width per wave past `fromWave - 1`, capped by `maxWidth`. */
-  widthPerWave?: number
-  maxWidth?: number
-}
-
 /** Legacy `WAVES_TOTAL`, `startWave` and `updateWaves`. */
 export const WAVES = deepFreeze({
   total: 500,
@@ -28,28 +16,78 @@ export const WAVES = deepFreeze({
   countPerExtraPlayer: 0.5,
   /** Enemies alive at once; the rest of the wave waits. Not measured yet. */
   liveCap: 48,
-  /** No boss archetype exists yet: a boss wave adds brutes. */
-  boss: { every: 25, kind: 'brute', count: 6 },
-  /** Kind of a roll outside every band. */
-  fallbackKind: 'grunt',
-  bands: [
-    { kind: 'runner', fromWave: 2, min: 0, width: 0.28 },
-    { kind: 'spitter', fromWave: 3, min: 0.28, width: 0.14 },
-    { kind: 'drone', fromWave: 4, min: 0.42, width: 0.12 },
+  /**
+   * Escalation of a run: each tier brings its monsters, mixed with those of
+   * the tiers before. `heavyShare` caps the heavy ones of a wave.
+   */
+  tiers: [
     {
-      kind: 'brute',
-      fromWave: 5,
-      min: 0.54,
-      width: 0,
-      widthPerWave: 0.025,
-      maxWidth: 0.12,
+      name: 'Les infectés',
+      fromWave: 1,
+      heavyShare: 0.15,
+      kinds: [
+        'grunt',
+        'runner',
+        'crawler',
+        'shambler',
+        'office-worker',
+        'farmer',
+      ],
     },
-  ] as WaveBand[],
-  /** Enemies queued on top of the rolled ones. */
-  extras: [
-    { kind: 'brute', fromWave: 5 },
-    { kind: 'brute', fromWave: 8 },
+    {
+      name: 'Les infectés armés',
+      fromWave: 6,
+      heavyShare: 0.15,
+      kinds: [
+        'sprinter',
+        'cook',
+        'soldier-husk',
+        'firefighter',
+        'child-clown',
+        'scavenger',
+        'raider-rifleman',
+        'raider-shotgunner',
+      ],
+    },
+    {
+      name: 'Les mutants',
+      fromWave: 12,
+      heavyShare: 0.15,
+      kinds: [
+        'spitter',
+        'spine-thrower',
+        'leaper',
+        'blade-arm',
+        'shell-back',
+        'bloated-one',
+        'hound',
+        'drone',
+      ],
+    },
+    {
+      name: 'Les colosses',
+      fromWave: 20,
+      heavyShare: 0.35,
+      kinds: ['brute', 'charger', 'hulk', 'bear', 'reef-brute', 'silverback'],
+    },
+    {
+      name: 'Les démons',
+      fromWave: 30,
+      heavyShare: 0.15,
+      kinds: [
+        'burning-one',
+        'electric-one',
+        'smoke-wraith',
+        'shadow',
+        'necromancer',
+        'radiant-one',
+      ],
+    },
   ],
+  /** Share of the featured kind and of the second; the others split the rest. */
+  lineupShares: { featured: 0.4, second: 0.25 },
+  /** Kinds in a wave, by tier. */
+  lineupSizes: [2, 3, 4, 4, 5],
   firstSpawnDelay: 0.5,
   spawnInterval: { min: 0.22, max: 0.5 },
   /** Fixed interval after a heavy enemy. */

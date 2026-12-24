@@ -51,6 +51,8 @@ export class Enemy extends Actor {
   declare avoidDir: number
   declare stuckT: number
   declare phase: number
+  /** Id of the boss that called this enemy, `null` for the others. */
+  declare summonedBy: number | null
 
   constructor(options: EnemyOptions) {
     const { id, position, maxHp, events, definition } = options
@@ -71,6 +73,7 @@ export class Enemy extends Actor {
     this.avoidT = 0
     this.stuckT = 0
     this.phase = options.phase
+    this.summonedBy = null
     this.spawnT = ENEMY_TUNING.spawnTime
     this.state = 'spawning'
   }

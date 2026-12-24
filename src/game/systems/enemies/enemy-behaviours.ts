@@ -1,5 +1,10 @@
 import { ENEMY_TUNING } from '../../data/enemy-behaviour-profiles.ts'
 import type { Enemy } from '../../entities/enemy/enemy.ts'
+import { MegaBoss } from '../../entities/enemy/mega-boss.ts'
+import {
+  MEGA_BOSS_TUNING,
+  type MegaBossDefinition,
+} from '../../data/mega-bosses.ts'
 
 /** What one enemy perceives during one frame. */
 export interface BehaviourContext {
@@ -22,6 +27,8 @@ export interface BehaviourContext {
   random: () => number
   meleeHit(push: number): void
   fireOrb(): void
+  /** Call `count` monsters of `kind` around the enemy. */
+  summon(kind: string, count: number): void
 }
 
 export interface EnemyBehaviour {
@@ -147,6 +154,23 @@ const avoidObstacles: EnemyBehaviour = {
   },
 }
 
+/** A mega boss calls for help, more often and in numbers as it weakens. */
+const summon: EnemyBehaviour = {
+  id: 'summon',
+  update(context) {
+    const { enemy, dt } = context
+    if (!(enemy instanceof MegaBoss)) return
+    enemy.summonT -= dt
+    if (enemy.summonT > 0) return
+    const { summonCooldown, summonCount } = MEGA_BOSS_TUNING.stages[enemy.stage]
+    enemy.summonT = summonCooldown
+    context.summon(
+      (enemy.definition as MegaBossDefinition).boss.minion,
+      summonCount,
+    )
+  },
+}
+
 /** Open set of behaviour modules, referenced by id from the profiles. */
 export class EnemyBehaviourRegistry {
   #behaviours = new Map<string, EnemyBehaviour>()
@@ -179,6 +203,7 @@ export function createEnemyBehaviourRegistry() {
     hover,
     separation,
     avoidObstacles,
+    summon,
   ]) {
     registry.register(behaviour)
   }
