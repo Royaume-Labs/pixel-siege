@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { CORE_EVENTS, GAME_STATES } from './game/core/constants.ts'
 import { Game } from './game/core/game.ts'
+import { LocalSession } from './game/net/local-session.ts'
 import { ServerMap } from './game/world/server-map.ts'
 import { World } from './game/world/world.ts'
 import {
@@ -148,6 +149,15 @@ export function App() {
   useEffect(() => {
     if (state === GAME_STATES.END && score) saveBestScore(difficulty, score)
   }, [state, score, difficulty])
+  const [session] = useState(() => {
+    const local = new LocalSession()
+    local.host()
+    return local
+  })
+  // Subscribed on every render: `play` reads the current choices.
+  useEffect(() =>
+    session.receive(({ seed, difficulty }) => void play(seed, difficulty)),
+  )
 
   useEffect(() => {
     // Developer helpers: `?seed=ABC&overview&hour=22&weather=storm&equipment=balaclava,hoodie`.
@@ -283,7 +293,7 @@ export function App() {
           bestScores={bestScores}
           settings={settings}
           onSettingsChange={setSettings}
-          onPlay={({ seed, difficulty }) => void play(seed, difficulty)}
+          onPlay={(choice) => session.send({ type: 'start-run', ...choice })}
           wardrobe={MENU_WARDROBE}
           appearance={appearance}
           onAppearanceChange={setAppearance}
@@ -327,7 +337,7 @@ export function App() {
           }}
           onReplay={() => {
             game!.returnToMenu()
-            void play(randomSeed())
+            session.send({ type: 'start-run', seed: randomSeed(), difficulty })
           }}
           onMenu={() => game!.returnToMenu()}
         />
