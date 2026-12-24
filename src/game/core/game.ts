@@ -9,7 +9,11 @@ import type { HudUpdate } from '../../shared/types/hud.ts'
 import { EventBus } from './event-bus.ts'
 import { GameLoop } from './game-loop.ts'
 import { hashSeed, SeededRandom } from './rng.ts'
-import { DIFFICULTIES } from '../data/difficulties.ts'
+import {
+  DIFFICULTIES,
+  type DifficultyDefinition,
+  type DifficultyId,
+} from '../data/difficulties.ts'
 import { AIM_ZOOM, WEAPON_MODELS } from '../data/weapon-models.ts'
 import { WEAPONS } from '../data/weapons.ts'
 import { Player } from '../entities/player/player.ts'
@@ -22,7 +26,14 @@ import { WEAPON_EVENTS } from '../weapons/weapon-events.ts'
 import { CameraController } from '../systems/camera/camera-controller.ts'
 import type { ControllableCamera } from '../systems/camera/camera-controller.ts'
 import { ENEMY_EVENTS, EnemySystem } from '../systems/enemies/enemy-system.ts'
-import { LootSystem } from '../systems/progression/loot-system.ts'
+import {
+  LOOT_EVENTS,
+  LootSystem,
+  type Chest,
+} from '../systems/progression/loot-system.ts'
+import { WAVES } from '../data/waves.ts'
+import { MODS, type ModDefinition } from '../data/mods.ts'
+import type { HudProgress } from '../../shared/types/hud.ts'
 import {
   PROGRESSION_EVENTS,
   ProgressionSystem,
@@ -40,7 +51,7 @@ import { DestructionSystem } from '../systems/destruction-system.ts'
 import { MissileSystem } from '../systems/missile-system.ts'
 import { GroundWeaponSystem } from '../systems/ground-weapon-system.ts'
 import { GroundWeaponsView } from '../render/ground-weapons-view.ts'
-import { minimapAround } from '../world/hud-minimap.ts'
+import { minimapAround, minimapPoints } from '../world/hud-minimap.ts'
 import { TrainSystem } from '../systems/train-system.ts'
 import { AssetManager } from '../render/asset-manager.ts'
 import {
@@ -67,6 +78,7 @@ import {
   WIND,
 } from '../render/environment-models.ts'
 import { LightsView } from '../render/lights-view.ts'
+import { PlaceholderView } from '../render/placeholder-view.ts'
 import { MissileView } from '../render/missile-view.ts'
 import { SkyView } from '../render/sky-view.ts'
 import { createTextureSource } from '../render/surfaces.ts'
@@ -139,11 +151,20 @@ const TRANSITIONS = Object.freeze({
   }),
 })
 
-const EMPTY_ENEMIES: readonly never[] = Object.freeze([])
 /** Seconds the light of a muzzle flash lasts. */
 const MUZZLE_FLASH_SECONDS = 0.12
 /** Camera shake of a shoulder charge breaking a door. */
 const DOOR_BREACH_SHAKE = 0.35
+/** Seconds a HUD message stays. */
+const NOTICE_SECONDS = 2.5
+const CHEST_NOTICES: Readonly<Record<string, string>> = {
+  weapon: 'ARME TROUVÉE',
+  ammo: 'CAISSE DE MUNITIONS',
+  health: 'SOINS',
+  shield: 'BOUCLIER RECHARGÉ',
+  points: 'POINTS BONUS',
+  maxhp: '+20 PV MAX',
+}
 const HURT_SHAKE = 0.35
 
 function clamp(value: number, min: number, max: number) {
@@ -198,6 +219,7 @@ export interface RunAppearance {
   hairDye?: string
   /** Weapon ids carried by this run, instead of the game loadout. */
   weapons?: readonly string[]
+  difficulty?: DifficultyId
   /** Applied through `setEquipment()`, ignored by `startRun()`. */
   equipment?: readonly string[]
 }
@@ -279,6 +301,9 @@ export class Game {
   declare enemySystem: EnemySystem | null
   declare progression: ProgressionSystem | null
   declare loot: LootSystem | null
+  declare placeholderView: PlaceholderView | null
+  declare difficulty: DifficultyDefinition
+  declare notice: { text: string; left: number } | null
   declare trainSystem: TrainSystem | null
   declare characterView: PlayerCharacterView | null
   declare characterReady: Promise<unknown> | null
@@ -460,6 +485,9 @@ export class Game {
     this.progression = null
     /** Pickups and chests of the run. */
     this.loot = null
+    this.placeholderView = null
+    this.difficulty = DIFFICULTIES.normal
+    this.notice = null
     this.trainSystem = null
     this.characterView = null
     this.characterReady = null
@@ -494,8 +522,22 @@ export class Game {
       this.cameraController?.addShake(HURT_SHAKE)
       this.hudTimer = 0
     })
-    this.events.on(PROGRESSION_EVENTS.WAVE_CLEARED, () => this.openMods())
-    this.events.on(PROGRESSION_EVENTS.RUN_COMPLETED, () => this.endRun())
+    // The screens that follow read the last HUD publication.
+    this.events.on(PROGRESSION_EVENTS.WAVE_CLEARED, () => {
+      this.#publishHud()
+      this.openMods()
+    })
+    this.events.on(PROGRESSION_EVENTS.RUN_COMPLETED, () => {
+      this.#publishHud()
+      this.endRun()
+    })
+    this.events.on(
+      PROGRESSION_EVENTS.WAVE_STARTED,
+      ({ wave }: { wave: number }) => this.#notify(`VAGUE ${wave}`),
+    )
+    this.events.on(LOOT_EVENTS.CHEST_OPENED, ({ chest }: { chest: Chest }) => {
+      this.#notify(CHEST_NOTICES[chest.content.type] ?? 'COFFRE OUVERT')
+    })
     // Legacy `explode`: a large blast shakes the camera
     // (`G.shake = max(G.shake, clamp(radius / 7, 0.25, 1.1))`).
     this.events.on(
@@ -613,10 +655,20 @@ export class Game {
       this.projectileSystem?.update(dt)
       this.enemySystem?.update(dt)
       this.loot?.update(dt)
+      if (this.placeholderView) {
+        this.placeholderView.update({
+          enemies: this.enemySystem!.enemies,
+          orbs: this.enemySystem!.orbs,
+          pickups: this.loot!.pickups,
+          chests: this.loot!.chests,
+        })
+      }
       this.statusEffectSystem?.update(dt)
       if (!filming) this.#updateAim()
       this.missileSystem?.update(dt)
       this.#updateRespawn(dt)
+      // The death of the player may have ended the run.
+      if (!this.player) return
       if (filming && this.cameraManager) {
         this.missileView?.film(this.cameraManager.camera)
       } else if (!this.overview && this.cameraController) {
@@ -646,6 +698,7 @@ export class Game {
         this.#publishHud()
       }
       this.progression?.update(dt)
+      if (this.notice && (this.notice.left -= dt) <= 0) this.notice = null
     }
     this.input?.endFrame?.()
   }
@@ -714,12 +767,14 @@ export class Game {
    */
   startRun(
     seed: string = this.seed,
-    { body, hairDye, weapons }: RunAppearance = {},
+    { body, hairDye, weapons, difficulty = 'normal' }: RunAppearance = {},
   ) {
     this.#assertTransition('startRun')
     this.seed = seed
     this.#teardownRun()
     this.time = 0
+    this.difficulty = DIFFICULTIES[difficulty]
+    this.notice = null
     this.runWeapons = weapons ?? this.startingWeapons
     this.#prepareRun(seed, { body, hairDye })
     this.#applyState(TRANSITIONS.startRun.to)
@@ -898,7 +953,7 @@ export class Game {
    * instances and formulas by the combat layer.
    */
   #giveStartingWeapons() {
-    const difficulty = DIFFICULTIES.normal
+    const { difficulty } = this
     const player = this.player!
     const weaponry = player.weaponry
     for (const id of this.runWeapons) {
@@ -1000,12 +1055,19 @@ export class Game {
       world: this.world,
       getPlayer: () => this.player,
       random: () => enemyRng.next(),
+      difficulty: this.difficulty,
     })
     this.#createProgression(seed)
+    if (this.sceneManager) {
+      this.placeholderView = new PlaceholderView((x, z) =>
+        this.world.heightAt(x, z),
+      )
+      this.sceneManager.add(this.placeholderView.group)
+    }
   }
 
   #createProgression(seed: string) {
-    const difficulty = DIFFICULTIES.normal
+    const { difficulty } = this
     const waveRng = new SeededRandom(hashSeed(`waves:${seed}`))
     const lootRng = new SeededRandom(hashSeed(`loot:${seed}`))
     const progression = new ProgressionSystem({
@@ -1029,6 +1091,10 @@ export class Game {
           weapons: this.weaponRegistry,
           ammoFactor: difficulty.startAmmo,
           addScore: (points) => progression.addScore(points),
+          drop: (weapon) => {
+            const { x, y, z } = this.player!.position
+            this.groundWeapons?.add(weapon, x, y, z)
+          },
         },
     })
     this.interaction.register?.('loot-chest', {
@@ -1112,6 +1178,12 @@ export class Game {
     this.deadTimer += dt
     if (this.deadTimer < RESPAWN_SECONDS) return
     this.deadTimer = 0
+    // A death ends a run with waves (legacy `endGame(false)`).
+    if (this.progression && this.progression.phase !== 'idle') {
+      this.#publishHud()
+      this.endRun()
+      return
+    }
     const { x = 0, z = 0 } = this.world.spawn ?? {}
     player.reset({ position: { x, y: this.world.heightAt(x, z), z } })
     // The reset empties the inventory.
@@ -1148,6 +1220,8 @@ export class Game {
         ? WEAPONS.find(({ id }) => id === pickup.runtime.id)!.name
         : null,
       dashCooldown: player.movement.dashCd,
+      run: this.#runHud(),
+      chestInReach: Boolean(this.loot?.chestNear(player.position)),
       minimap: minimapAround(this.world, player.position),
       position: { x: Math.round(x), z: Math.round(z) },
       heading: ((degrees % 360) + 360) % 360,
@@ -1179,6 +1253,48 @@ export class Game {
         inRange: missile.isNear(player.position),
       },
     } satisfies HudUpdate)
+  }
+
+  #notify(text: string) {
+    this.notice = { text, left: NOTICE_SECONDS }
+    this.hudTimer = 0
+  }
+
+  #runHud(): HudProgress | null {
+    const { progression, enemySystem, loot, player } = this
+    if (!progression || progression.phase === 'idle') return null
+    const describe = ({ id, name, desc, col }: ModDefinition) => ({
+      id,
+      name,
+      desc,
+      col,
+    })
+    const enemies = enemySystem!.enemies.filter((enemy) => enemy.alive)
+    return {
+      wave: progression.wave,
+      waveCount: WAVES.total,
+      score: progression.score,
+      kills: enemySystem!.kills,
+      remaining: progression.pending + enemies.length,
+      difficulty: this.difficulty.label,
+      seed: this.seed,
+      victory: progression.phase === 'completed',
+      mods: MODS.filter(({ id }) => player!.mods.includes(id)).map(describe),
+      offer: progression.offer.map(describe),
+      notice: this.notice?.text ?? null,
+      chests: minimapPoints(
+        loot!.chests.filter((chest) => !chest.opened),
+        player!.position,
+      ).map(({ point, x, y }) => ({
+        x,
+        y,
+        content: point.content.type === 'weapon' ? 'weapon' : 'supply',
+      })),
+      enemies: minimapPoints(
+        enemies.map(({ kind, position }) => ({ kind, ...position })),
+        player!.position,
+      ).map(({ point, x, y }) => ({ x, y, type: point.kind })),
+    }
   }
 
   #updateSky(dt: number) {
@@ -1253,6 +1369,8 @@ export class Game {
     this.statusEffectSystem?.dispose?.()
     this.statusEffectSystem = null
     this.interaction.unregister?.('loot-chest')
+    this.placeholderView?.dispose()
+    this.placeholderView = null
     this.loot?.dispose()
     this.loot = null
     this.progression?.dispose()

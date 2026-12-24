@@ -58,5 +58,7 @@ export interface HudSnapshot {
   position?: MapPosition
   dead?: boolean
   pickup?: string | null
+  notice?: string | null
+  chestInReach?: boolean
   launcher?: HudLauncher | null
 }

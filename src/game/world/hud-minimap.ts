@@ -9,6 +9,21 @@ const RADIUS = 48
 /** Lower boxes, furniture and props, are left out. */
 const WALL_HEIGHT = 2
 
+/** Positions within the minimap, in its own space. */
+export function minimapPoints<T extends { x: number; z: number }>(
+  points: readonly T[],
+  { x, z }: { x: number; z: number },
+) {
+  const scale = MAP_SIZE_PX / (RADIUS * 2)
+  return points
+    .filter((p) => Math.abs(p.x - x) < RADIUS && Math.abs(p.z - z) < RADIUS)
+    .map((point) => ({
+      point,
+      x: Math.round((point.x - x + RADIUS) * scale),
+      y: Math.round((point.z - z + RADIUS) * scale),
+    }))
+}
+
 export function minimapAround(
   world: Pick<World, 'colliders' | 'layout'>,
   { x, z }: { x: number; z: number },

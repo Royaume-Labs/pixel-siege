@@ -59,6 +59,18 @@ export function Hud({ snapshot }: HudProps) {
           F : ramasser {snapshot.pickup}
         </Panel>
       )}
+      {snapshot.chestInReach &&
+        !snapshot.pickup &&
+        !snapshot.launcher?.inRange && (
+          <Panel as="p" className="hud__prompt" role="status">
+            F : ouvrir le coffre
+          </Panel>
+        )}
+      {snapshot.notice && (
+        <p className="hud__notice" role="status">
+          {snapshot.notice}
+        </p>
+      )}
       {snapshot.dead && (
         <p className="hud__death" role="status">
           VOUS ÊTES MORT

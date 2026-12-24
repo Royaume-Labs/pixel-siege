@@ -1,6 +1,7 @@
 import { LOOT, MOD_TIMERS } from '../../data/loot.ts'
 import type { Player } from '../../entities/player/player.ts'
 import type { WeaponRegistry } from '../../weapons/weapon-registry.ts'
+import type { WeaponRuntime } from '../../weapons/weapon-runtime.ts'
 import type { ChestContent } from './loot-rolls.ts'
 
 /** What a reward may change. */
@@ -9,6 +10,8 @@ export interface RewardContext {
   weapons: WeaponRegistry
   ammoFactor: number
   addScore(points: number): void
+  /** Put a replaced weapon on the ground. */
+  drop?(weapon: WeaponRuntime): void
 }
 
 export type Reward = (context: RewardContext, content: ChestContent) => void
@@ -53,12 +56,13 @@ export const PICKUP_REWARDS: Readonly<Record<string, Reward>> = {
 
 /** Chest contents (legacy `grantChest`). */
 export const CHEST_REWARDS: Readonly<Record<string, Reward>> = {
-  weapon: ({ player, weapons, ammoFactor }, { weaponId, rarity }) => {
-    player.weaponry.giveWeapon(weapons, weaponId!, {
+  weapon: ({ player, weapons, ammoFactor, drop }, { weaponId, rarity }) => {
+    const { dropped } = player.weaponry.giveWeapon(weapons, weaponId!, {
       rarityIdx: rarity,
       ammoFactor,
       mods: player.mods,
     })
+    if (dropped) drop?.(dropped)
   },
   ammo: ({ player }) => addAmmo(player, LOOT.chest.ammoRatio),
   health: ({ player }) => heal(player, LOOT.chest.health),

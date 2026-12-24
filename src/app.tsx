@@ -13,7 +13,6 @@ import {
 } from './game/data/character-equipment.ts'
 import { DIFFICULTIES } from './game/data/difficulties.ts'
 import { DEFAULT_HAIR_DYE, HAIR_DYES } from './game/data/hair-dyes.ts'
-import { MODS } from './game/data/mods.ts'
 import { WEAPONS } from './game/data/weapons.ts'
 import { randomSeed } from './shared/utils/random-seed.ts'
 import { useGameState } from './ui/hooks/use-game-state.ts'
@@ -57,7 +56,7 @@ declare global {
   }
 }
 
-// No wave system yet: nothing ends a run, so nothing fills this.
+// A run without waves has nothing to show.
 const NO_RUN = {
   wave: 0,
   waveCount: 0,
@@ -89,6 +88,8 @@ function hudSnapshot(live: HudUpdate): HudSnapshot {
     pickup,
     dashCooldown,
     minimap,
+    run,
+    chestInReach,
   } = live
   return {
     heading,
@@ -97,13 +98,27 @@ function hudSnapshot(live: HudUpdate): HudSnapshot {
     launcher,
     weapons,
     pickup,
-    objectives: [],
+    run: run ?? undefined,
+    notice: run?.notice ?? null,
+    chestInReach,
+    objectives: run
+      ? [
+          {
+            label: `Éliminer la vague (${run.remaining} restants)`,
+            done: false,
+          },
+        ]
+      : [],
     vitals: { health },
     abilities: [
       { key: 'MAJ', label: 'BOOST', cooldown: dashCooldown },
       { key: 'ESPACE', label: '×2 SUPER SAUT', cooldown: 0 },
     ],
-    minimap: { ...minimap, chests: [], enemies: [] },
+    minimap: {
+      ...minimap,
+      chests: run?.chests ?? [],
+      enemies: run?.enemies ?? [],
+    },
     crosshair: { spread: 0.2 },
   }
 }
@@ -181,12 +196,15 @@ export function App() {
 
   // A menu over the run needs the mouse back.
   useEffect(() => {
-    if (state === GAME_STATES.PAUSED || state === GAME_STATES.MODS) {
+    if (
+      state === GAME_STATES.PAUSED ||
+      state === GAME_STATES.MODS ||
+      state === GAME_STATES.END
+    ) {
       game!.input.exitPointerLock()
     }
   }, [game, state])
 
-  // Difficulty only picks the loadout until the progression tasks.
   async function play(seed: string, chosen = difficulty) {
     setLive(null)
     setDifficulty(chosen)
@@ -198,7 +216,12 @@ export function App() {
       await maps.load(seed)
       game!.setEquipment(appearance.equipment)
       const { start } = DIFFICULTIES[chosen as keyof typeof DIFFICULTIES]
-      game!.startRun(seed, { ...appearance, weapons: [...start, 'axe'] })
+      game!.startRun(seed, {
+        ...appearance,
+        weapons: [...start, 'axe'],
+        difficulty: chosen as keyof typeof DIFFICULTIES,
+      })
+      game!.startWaves()
       const biome = game!.world.layout?.biome.name ?? ''
       setMap(`${biome} · seed ${seed}`)
       await Promise.all([game!.characterReady, game!.weaponReady])
@@ -257,20 +280,29 @@ export function App() {
         <PauseScreen
           // Empty weapon slots are not listed.
           weapons={snapshot?.weapons.items.filter((item) => !!item) ?? []}
-          mods={[]}
+          run={snapshot?.run}
+          mods={live?.run?.mods ?? []}
           settings={settings}
           onSettingsChange={setSettings}
           onResume={resume}
           onQuit={() => game!.abandonRun()}
         />
       )}
-      {/* No wave system yet: nothing opens the picker or ends a run. */}
-      {state === GAME_STATES.MODS && (
-        <ModsScreen mods={MODS.slice(0, 3)} onPick={() => game!.closeMods()} />
+      {state === GAME_STATES.MODS && live?.run && (
+        <ModsScreen
+          mods={live.run.offer}
+          onPick={(id) => {
+            game!.chooseMod(id)
+            game!.input.requestPointerLock()
+          }}
+        />
       )}
       {state === GAME_STATES.END && (
         <EndScreen
-          result={{ ...NO_RUN, victory: false, time: game!.time }}
+          result={{
+            ...(live?.run ?? { ...NO_RUN, victory: false }),
+            time: game!.time,
+          }}
           onReplay={() => {
             game!.returnToMenu()
             void play(randomSeed())
