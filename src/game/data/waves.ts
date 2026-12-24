@@ -14,11 +14,22 @@ export interface WaveBand {
 
 /** Legacy `WAVES_TOTAL`, `startWave` and `updateWaves`. */
 export const WAVES = deepFreeze({
-  total: 10,
+  total: 500,
+  /** Waves 1 to here keep the legacy sizes. */
+  legacyTotal: 10,
   countBase: 5,
   countPerWave: 3.3,
   minCount: 3,
   maxCount: 46,
+  /** Past `legacyTotal`. */
+  lateCountPerWave: 0.5,
+  lateMaxCount: 200,
+  /** Extra size per player past the first. */
+  countPerExtraPlayer: 0.5,
+  /** Enemies alive at once; the rest of the wave waits. Not measured yet. */
+  liveCap: 48,
+  /** No boss archetype exists yet: a boss wave adds brutes. */
+  boss: { every: 25, kind: 'brute', count: 6 },
   /** Kind of a roll outside every band. */
   fallbackKind: 'grunt',
   bands: [

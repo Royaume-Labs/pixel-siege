@@ -11,7 +11,7 @@
 | `systems/progression/loot-rolls.ts`         | Pure reward rolls                                              |
 | `systems/progression/rewards.ts`            | What each pickup and chest reward does                         |
 
-`Game` creates both systems per run, each with its own seeded stream (`waves:<seed>`, `loot:<seed>`). `game.startWaves()` places the chests and starts wave 1; a cleared wave opens the mod screen and `game.chooseMod(id)` starts the next one; wave 10 ends the run.
+`Game` creates both systems per run, each with its own seeded stream (`waves:<seed>`, `loot:<seed>`). `game.startWaves()` places the chests and starts wave 1; a cleared wave opens the mod screen and `game.chooseMod(id)` starts the next one; wave 500 ends the run. Waves 1 to 10 keep the legacy sizes; later ones grow by `lateCountPerWave` up to `lateMaxCount`, health and speed stop rising after `maxHpSteps` and `maxSpeedSteps`, every 25th wave adds brutes, at most `liveCap` enemies are alive at once, and waves chain once every mod is owned.
 
 `startWaves()` is not called automatically: enemies, pickups and chests have no visuals, and the HUD does not show waves yet.
 

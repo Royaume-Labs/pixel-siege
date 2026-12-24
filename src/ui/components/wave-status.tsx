@@ -5,7 +5,7 @@ import { Panel } from './panel.tsx'
 export type WaveStatusProps = HudRun
 
 /**
- * Wave counter with one pip per wave, score, kills, difficulty and seed, at
+ * Wave counter with pips for the current ten waves, score, kills, difficulty and seed, at
  * the top left.
  */
 export function WaveStatus({
@@ -16,6 +16,9 @@ export function WaveStatus({
   difficulty,
   seed,
 }: WaveStatusProps) {
+  // One pip per wave of the current block of ten.
+  const first = Math.floor((wave - 1) / 10) * 10 + 1
+  const pips = Math.max(0, Math.min(10, waveCount - first + 1))
   return (
     <Panel as="section" className="wave-status" aria-label="Partie en cours">
       <h2 className="wave-status__title ui-title">
@@ -23,8 +26,8 @@ export function WaveStatus({
         <span className="wave-status__total"> / {waveCount}</span>
       </h2>
       <ol className="wave-status__pips" aria-hidden="true">
-        {Array.from({ length: waveCount }, (_, index) => {
-          const number = index + 1
+        {Array.from({ length: pips }, (_, index) => {
+          const number = first + index
           const state =
             number < wave ? 'done' : number === wave ? 'current' : 'next'
           return (

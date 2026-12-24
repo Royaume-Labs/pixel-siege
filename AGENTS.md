@@ -138,6 +138,9 @@ scenario generator (`docs/world-scenarios.md`), with relief, road networks and
 enterable buildings. The legacy generator keeps its parity rules, and
 `hashSeed` / `mulberry32` stay the only source of randomness.
 
+Owner-approved exception to rules 5 and 7: a run lasts 500 waves (#165).
+Waves 1 to 10 keep the legacy values.
+
 Formulas, thresholds and quirks pinned by tests stay as they are until a task explicitly asks for a change.
 
 ## Performance rules

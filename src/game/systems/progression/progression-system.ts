@@ -34,15 +34,33 @@ export interface ProgressionSystemOptions {
   random: Draw
 }
 
-/** Kinds of one wave, in spawn order (legacy `startWave`). */
-export function waveQueue(wave: number, countFactor: number, random: Draw) {
-  const total = Math.min(
-    WAVES.maxCount,
-    Math.max(
-      WAVES.minCount,
-      Math.round((WAVES.countBase + wave * WAVES.countPerWave) * countFactor),
-    ),
+const playerFactor = (players: number) =>
+  1 + (players - 1) * WAVES.countPerExtraPlayer
+
+/** Rolled enemies of a wave; never shrinks as waves go by. */
+function waveSize(wave: number, factor: number) {
+  const legacy = (at: number) =>
+    Math.round((WAVES.countBase + at * WAVES.countPerWave) * factor)
+  if (wave <= WAVES.legacyTotal) {
+    return Math.min(WAVES.maxCount, Math.max(WAVES.minCount, legacy(wave)))
+  }
+  const late = Math.round(
+    (WAVES.countBase +
+      WAVES.legacyTotal * WAVES.countPerWave +
+      (wave - WAVES.legacyTotal) * WAVES.lateCountPerWave) *
+      factor,
   )
+  return Math.min(WAVES.lateMaxCount, Math.max(WAVES.minCount, late))
+}
+
+/** Kinds of one wave, in spawn order (legacy `startWave`). */
+export function waveQueue(
+  wave: number,
+  countFactor: number,
+  random: Draw,
+  players = 1,
+) {
+  const total = waveSize(wave, countFactor * playerFactor(players))
   const queue: string[] = []
   for (let i = 0; i < total; i++) {
     const roll = random()
@@ -60,6 +78,10 @@ export function waveQueue(wave: number, countFactor: number, random: Draw) {
   }
   for (const extra of WAVES.extras) {
     if (wave >= extra.fromWave) queue.push(extra.kind)
+  }
+  const { every, kind, count } = WAVES.boss
+  if (wave % every === 0) {
+    for (let i = 0; i < count; i++) queue.push(kind)
   }
   return queue
 }
@@ -89,9 +111,9 @@ export class ProgressionSystem {
     return this.#queue.length
   }
 
-  /** Start the first wave. */
-  start() {
-    if (this.phase === 'idle') this.#startWave(1)
+  /** Start the waves, from the first one unless told otherwise. */
+  start(wave = 1) {
+    if (this.phase === 'idle') this.#startWave(wave)
   }
 
   addScore(points: number) {
@@ -192,6 +214,8 @@ export class ProgressionSystem {
   #spawnNext(player: Player, dt: number) {
     this.#timer -= dt
     if (this.#timer > 0) return
+    const alive = this.#options.enemies.enemies.filter((enemy) => enemy.alive)
+    if (alive.length >= WAVES.liveCap) return
     const spot = this.#spawnSpot(player)
     if (!spot) return
     const { enemies, difficulty, random } = this.#options
@@ -256,6 +280,11 @@ export class ProgressionSystem {
       ;[pool[i], pool[j]] = [pool[j], pool[i]]
     }
     this.offer = pool.slice(0, WAVES.modChoices)
+    // Every mod is owned: nothing to choose between waves.
+    if (this.offer.length === 0) {
+      this.#startWave(wave + 1)
+      return
+    }
     this.phase = 'choosing'
     events.emit(PROGRESSION_EVENTS.WAVE_CLEARED, { wave, offer: this.offer })
   }

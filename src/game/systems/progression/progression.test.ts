@@ -1,3 +1,5 @@
+import { MODS } from '../../data/mods.ts'
+import { WAVES } from '../../data/waves.ts'
 import { describe, expect, it } from 'vitest'
 import { EventBus } from '../../core/event-bus.ts'
 import { hashSeed, SeededRandom } from '../../core/rng.ts'
@@ -59,15 +61,17 @@ function setup() {
       addScore: (points) => progression.addScore(points),
     }),
   })
-  /** Spawn the whole wave, then kill it. */
+  /** Spawn the whole wave, killing as it goes. */
   const clearWave = () => {
-    for (let i = 0; progression.pending > 0 && i < 5000; i++) {
+    const wave = progression.wave
+    for (let i = 0; i < 5000; i++) {
       progression.update(DT)
+      if (progression.wave !== wave || progression.phase !== 'fighting') return
+      if (i % 20 !== 19) continue
+      for (let j = 0; j < 12; j++) enemies.update(DT)
+      for (const enemy of [...enemies.enemies]) enemy.isAttacked(1e6)
+      enemies.update(DT)
     }
-    for (let i = 0; i < 12; i++) enemies.update(DT)
-    for (const enemy of [...enemies.enemies]) enemy.isAttacked(1e6)
-    enemies.update(DT)
-    progression.update(DT)
   }
   return { events, player, enemies, progression, loot, clearWave }
 }
@@ -93,23 +97,58 @@ describe('waves', () => {
     expect(waveQueue(7, 1, stream('s'))).toEqual(waveQueue(7, 1, stream('s')))
   })
 
-  it('spawns, offers three mods, and completes after ten waves', () => {
-    const { progression, events, clearWave, player } = setup()
+  it('never shrinks between normal waves, up to wave 500', () => {
+    for (const factor of [0.7, 1, 1.5]) {
+      let previous = 0
+      for (let wave = 1; wave <= WAVES.total; wave++) {
+        if (wave % WAVES.boss.every === 0) continue
+        const { length } = waveQueue(wave, factor, stream('m'))
+        expect(length).toBeGreaterThanOrEqual(previous)
+        previous = length
+      }
+    }
+  })
+
+  it('adds brutes on boss waves and more enemies per player', () => {
+    const size = (wave: number, players = 1) =>
+      waveQueue(wave, 1, stream('b'), players).length
+    expect(size(25) - size(24)).toBeGreaterThanOrEqual(WAVES.boss.count)
+    expect(size(20, 2)).toBeGreaterThan(size(20))
+  })
+
+  it('completes on the last wave', () => {
+    const { progression, events, clearWave } = setup()
     let completed = 0
     events.on(PROGRESSION_EVENTS.RUN_COMPLETED, () => completed++)
-    progression.start()
-    for (let wave = 1; wave <= 10; wave++) {
-      expect(progression.wave).toBe(wave)
-      clearWave()
-      if (wave === 10) break
-      expect(progression.phase).toBe('choosing')
-      expect(progression.offer).toHaveLength(3)
-      progression.chooseMod(progression.offer[0].id)
-    }
+    progression.start(WAVES.total)
+    clearWave()
     expect(completed).toBe(1)
     expect(progression.phase).toBe('completed')
-    expect(new Set(player.mods).size).toBe(9)
+  })
+
+  it('offers three mods, then chains waves once all are owned', () => {
+    const { progression, events, clearWave, player } = setup()
+    progression.start()
+    for (let wave = 1; wave <= MODS.length; wave++) {
+      expect(progression.wave).toBe(wave)
+      clearWave()
+      expect(progression.offer).toHaveLength(
+        Math.min(3, MODS.length - wave + 1),
+      )
+      progression.chooseMod(progression.offer[0].id)
+    }
+    clearWave()
+    expect(progression.wave).toBe(MODS.length + 2)
+    expect(progression.phase).toBe('fighting')
+    expect(new Set(player.mods).size).toBe(MODS.length)
     expect(progression.score).toBeGreaterThan(0)
+  })
+
+  it('keeps at most the live cap of enemies alive', () => {
+    const { progression, enemies } = setup()
+    progression.start(100)
+    for (let i = 0; i < 5000; i++) progression.update(DT)
+    expect(enemies.enemies).toHaveLength(WAVES.liveCap)
   })
 
   it('refuses a mod that is not on offer', () => {
