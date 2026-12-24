@@ -56,29 +56,30 @@ function waveSize(wave: number, factor: number) {
   return Math.min(WAVES.lateMaxCount, Math.max(WAVES.minCount, late))
 }
 
-/** Step through the roster from one wave to the next. */
-const ROTATION = 4
+/** Index in `WAVES.tiers` of the tier of a wave. */
+export function tierOf(wave: number) {
+  return WAVES.tiers.findLastIndex((tier) => wave >= tier.fromWave)
+}
 
 /**
- * The three kinds of a wave (fewer when the roster is small), the featured one
- * first. A kind is featured on the wave it appears, and never twice in a row.
+ * The kinds of a wave, the featured one first: two from its tier, in turn, and
+ * the rest from the tiers before.
  */
 export function waveLineup(wave: number) {
-  let lineup: string[] = []
-  for (let at = 1; at <= wave; at++) {
-    const pool = WAVES.roster.filter((entry) => at >= entry.fromWave)
-    const fresh = pool.filter((entry) => entry.fromWave === at)
-    let first = (at * ROTATION) % pool.length
-    if (pool[first].kind === lineup[0]) first = (first + 1) % pool.length
-    const third = Math.floor(pool.length / 3) || 1
-    const rotated = [0, third, 2 * third].map(
-      (offset) => pool[(first + offset) % pool.length],
-    )
-    lineup = [
-      ...new Set([...fresh, ...rotated].map((entry) => entry.kind)),
-    ].slice(0, WAVES.lineupShares.length)
+  const index = tierOf(wave)
+  const { kinds, fromWave } = WAVES.tiers[index]
+  const step = wave - fromWave
+  const older = WAVES.tiers.slice(0, index).flatMap((tier) => tier.kinds)
+  const pool = older.length > 0 ? older : kinds
+  const lineup = new Set(
+    [0, Math.ceil(kinds.length / 2)].map(
+      (offset) => kinds[(step + offset) % kinds.length],
+    ),
+  )
+  for (let i = 0; lineup.size < WAVES.lineupSizes[index]; i++) {
+    lineup.add(pool[(wave * 3 + i) % pool.length])
   }
-  return lineup
+  return [...lineup]
 }
 
 /** Kind of the mega boss of a wave, `null` on a normal wave. */
@@ -103,15 +104,20 @@ export function waveQueue(
   const total = boss ? Math.round(size * MEGA_BOSS_TUNING.escortShare) : size
   const lineup = waveLineup(wave)
   const light = lineup.find((kind) => !isHeavy(kind)) ?? 'grunt'
-  let heavies = Math.max(1, Math.floor(total * WAVES.maxHeavyShare))
+  const { heavyShare } = WAVES.tiers[tierOf(wave)]
+  let heavies = Math.max(1, Math.floor(total * heavyShare))
+  const { featured, second } = WAVES.lineupShares
   const queue: string[] = []
   for (let i = 0; i < total; i++) {
     // The first ones show the whole lineup; the others are rolled.
     let kind = lineup[i]
     if (!kind) {
-      let roll = random()
-      const index = WAVES.lineupShares.findIndex((share) => (roll -= share) < 0)
-      kind = lineup[index] ?? lineup[0]
+      const roll = random()
+      const rest = (roll - featured - second) / (1 - featured - second)
+      if (roll < featured) kind = lineup[0]
+      else if (roll < featured + second) kind = lineup[1]
+      else
+        kind = lineup[2 + Math.floor(rest * (lineup.length - 2))] ?? lineup[0]
     }
     if (isHeavy(kind) && heavies-- <= 0) kind = light
     queue.push(kind)

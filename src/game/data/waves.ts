@@ -16,28 +16,78 @@ export const WAVES = deepFreeze({
   countPerExtraPlayer: 0.5,
   /** Enemies alive at once; the rest of the wave waits. Not measured yet. */
   liveCap: 48,
-  /** Monsters a wave can draw from, by the wave they appear at. */
-  roster: [
-    { kind: 'grunt', fromWave: 1 },
-    { kind: 'shambler', fromWave: 1 },
-    { kind: 'runner', fromWave: 2 },
-    { kind: 'office-worker', fromWave: 2 },
-    { kind: 'spitter', fromWave: 3 },
-    { kind: 'sprinter', fromWave: 3 },
-    { kind: 'drone', fromWave: 4 },
-    { kind: 'crawler', fromWave: 4 },
-    { kind: 'brute', fromWave: 5 },
-    { kind: 'farmer', fromWave: 7 },
-    { kind: 'bloated-one', fromWave: 8 },
-    { kind: 'cook', fromWave: 10 },
-    { kind: 'soldier-husk', fromWave: 11 },
-    { kind: 'firefighter', fromWave: 13 },
-    { kind: 'child-clown', fromWave: 14 },
+  /**
+   * Escalation of a run: each tier brings its monsters, mixed with those of
+   * the tiers before. `heavyShare` caps the heavy ones of a wave.
+   */
+  tiers: [
+    {
+      name: 'Les infectés',
+      fromWave: 1,
+      heavyShare: 0.15,
+      kinds: [
+        'grunt',
+        'runner',
+        'crawler',
+        'shambler',
+        'office-worker',
+        'farmer',
+      ],
+    },
+    {
+      name: 'Les infectés armés',
+      fromWave: 6,
+      heavyShare: 0.15,
+      kinds: [
+        'sprinter',
+        'cook',
+        'soldier-husk',
+        'firefighter',
+        'child-clown',
+        'scavenger',
+        'raider-rifleman',
+        'raider-shotgunner',
+      ],
+    },
+    {
+      name: 'Les mutants',
+      fromWave: 12,
+      heavyShare: 0.15,
+      kinds: [
+        'spitter',
+        'spine-thrower',
+        'leaper',
+        'blade-arm',
+        'shell-back',
+        'bloated-one',
+        'hound',
+        'drone',
+      ],
+    },
+    {
+      name: 'Les colosses',
+      fromWave: 20,
+      heavyShare: 0.35,
+      kinds: ['brute', 'charger', 'hulk', 'bear', 'reef-brute', 'silverback'],
+    },
+    {
+      name: 'Les démons',
+      fromWave: 30,
+      heavyShare: 0.15,
+      kinds: [
+        'burning-one',
+        'electric-one',
+        'smoke-wraith',
+        'shadow',
+        'necromancer',
+        'radiant-one',
+      ],
+    },
   ],
-  /** Share of each of the three kinds of a wave, the featured one first. */
-  lineupShares: [0.5, 0.25, 0.25],
-  /** Most of a wave that may be heavy monsters. */
-  maxHeavyShare: 0.15,
+  /** Share of the featured kind and of the second; the others split the rest. */
+  lineupShares: { featured: 0.4, second: 0.25 },
+  /** Kinds in a wave, by tier. */
+  lineupSizes: [2, 3, 4, 4, 5],
   firstSpawnDelay: 0.5,
   spawnInterval: { min: 0.22, max: 0.5 },
   /** Fixed interval after a heavy enemy. */

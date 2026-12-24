@@ -45,6 +45,7 @@ import {
   PROGRESSION_EVENTS,
   ProgressionSystem,
   megaBossOf,
+  tierOf,
 } from '../systems/progression/progression-system.ts'
 import { CombatSystem } from '../systems/combat/combat-system.ts'
 import { ExplosionSystem } from '../systems/combat/explosion-system.ts'
@@ -558,11 +559,11 @@ export class Game {
       PROGRESSION_EVENTS.WAVE_STARTED,
       ({ wave }: { wave: number }) => {
         const boss = megaBossOf(wave)
-        this.#notify(
-          boss
-            ? `VAGUE ${wave} : ${MEGA_BOSSES[boss].label.toUpperCase()}`
-            : `VAGUE ${wave}`,
-        )
+        const tier = WAVES.tiers[tierOf(wave)]
+        let headline = tier.fromWave === wave ? tier.name : null
+        if (boss) headline = MEGA_BOSSES[boss].label
+        const suffix = headline ? ` : ${headline.toUpperCase()}` : ''
+        this.#notify(`VAGUE ${wave}${suffix}`)
       },
     )
     this.events.on(BOSS_STAGE_CHANGED, ({ stage }: BossStageEvent) => {

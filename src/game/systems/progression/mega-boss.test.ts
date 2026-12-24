@@ -35,25 +35,41 @@ describe('wave variety', () => {
     }
   })
 
-  it('features each monster on the wave it appears', () => {
-    for (const { kind, fromWave } of WAVES.roster) {
-      expect(waveQueue(fromWave, 1, () => 0.9)).toContain(kind)
-    }
+  it('features every monster of a tier before the next one', () => {
+    WAVES.tiers.forEach(({ fromWave, kinds }, i) => {
+      const end = WAVES.tiers[i + 1]?.fromWave ?? fromWave + kinds.length
+      const seen = new Set<string>()
+      for (let wave = fromWave; wave < end; wave++) {
+        for (const kind of waveLineup(wave)) seen.add(kind)
+      }
+      expect([...seen]).toEqual(expect.arrayContaining([...kinds]))
+    })
+  })
+
+  it('escalates from simple infected to demons', () => {
+    expect(waveLineup(1)).toContain('grunt')
+    expect(waveLineup(5)).not.toContain('brute')
+    expect(waveLineup(30)).toContain('burning-one')
+    expect(waveLineup(30)).toHaveLength(5)
   })
 
   it('only draws registered kinds', () => {
     const registry = createEnemyRegistry()
-    for (const { kind } of WAVES.roster) expect(registry.ids()).toContain(kind)
+    for (const { kinds } of WAVES.tiers) {
+      expect(registry.ids()).toEqual(expect.arrayContaining([...kinds]))
+    }
     for (const [id, { boss }] of Object.entries(MEGA_BOSSES)) {
       expect(registry.ids()).toEqual(expect.arrayContaining([id, boss.minion]))
     }
   })
 
-  it('keeps heavy monsters rare', () => {
-    for (let wave = 5; wave <= 60; wave++) {
+  it('caps the heavy monsters of a wave', () => {
+    const registry = createEnemyRegistry()
+    for (let wave = 1; wave <= 60; wave++) {
+      if (megaBossOf(wave)) continue
       const queue = waveQueue(wave, 1, () => 0.1)
-      const brutes = queue.filter((kind) => kind === 'brute').length
-      expect(brutes).toBeLessThanOrEqual(queue.length * WAVES.maxHeavyShare)
+      const heavy = queue.filter((kind) => registry.get(kind).heavy).length
+      expect(heavy).toBeLessThanOrEqual(queue.length * 0.35)
     }
   })
 })
