@@ -22,6 +22,11 @@ import { WEAPON_EVENTS } from '../weapons/weapon-events.ts'
 import { CameraController } from '../systems/camera/camera-controller.ts'
 import type { ControllableCamera } from '../systems/camera/camera-controller.ts'
 import { ENEMY_EVENTS, EnemySystem } from '../systems/enemies/enemy-system.ts'
+import { LootSystem } from '../systems/progression/loot-system.ts'
+import {
+  PROGRESSION_EVENTS,
+  ProgressionSystem,
+} from '../systems/progression/progression-system.ts'
 import { CombatSystem } from '../systems/combat/combat-system.ts'
 import { ExplosionSystem } from '../systems/combat/explosion-system.ts'
 import { ProjectileSystem } from '../systems/combat/projectile-system.ts'
@@ -272,6 +277,8 @@ export class Game {
   declare explosionSystem: ExplosionSystem | null
   declare statusEffectSystem: StatusEffectSystem | null
   declare enemySystem: EnemySystem | null
+  declare progression: ProgressionSystem | null
+  declare loot: LootSystem | null
   declare trainSystem: TrainSystem | null
   declare characterView: PlayerCharacterView | null
   declare characterReady: Promise<unknown> | null
@@ -449,6 +456,10 @@ export class Game {
     this.explosionSystem = null
     this.statusEffectSystem = null
     this.enemySystem = null
+    /** Waves, score and mods; waves start with `startWaves()`. */
+    this.progression = null
+    /** Pickups and chests of the run. */
+    this.loot = null
     this.trainSystem = null
     this.characterView = null
     this.characterReady = null
@@ -483,6 +494,8 @@ export class Game {
       this.cameraController?.addShake(HURT_SHAKE)
       this.hudTimer = 0
     })
+    this.events.on(PROGRESSION_EVENTS.WAVE_CLEARED, () => this.openMods())
+    this.events.on(PROGRESSION_EVENTS.RUN_COMPLETED, () => this.endRun())
     // Legacy `explode`: a large blast shakes the camera
     // (`G.shake = max(G.shake, clamp(radius / 7, 0.25, 1.1))`).
     this.events.on(
@@ -599,6 +612,7 @@ export class Game {
       }
       this.projectileSystem?.update(dt)
       this.enemySystem?.update(dt)
+      this.loot?.update(dt)
       this.statusEffectSystem?.update(dt)
       if (!filming) this.#updateAim()
       this.missileSystem?.update(dt)
@@ -631,6 +645,7 @@ export class Game {
         this.hudTimer = HUD_INTERVAL
         this.#publishHud()
       }
+      this.progression?.update(dt)
     }
     this.input?.endFrame?.()
   }
@@ -737,6 +752,24 @@ export class Game {
    */
   openMods() {
     this.#transition('openMods')
+  }
+
+  /**
+   * Start the waves of the current run. Not automatic yet: enemies, pickups
+   * and chests have no visuals, and the HUD does not show waves.
+   */
+  startWaves() {
+    this.#assertNotDisposed()
+    if (!this.progression || this.progression.phase !== 'idle') return
+    this.loot!.placeChests()
+    this.progression.start()
+  }
+
+  /** Take an offered mod; the next wave starts. */
+  chooseMod(id: string) {
+    this.#assertTransition('closeMods')
+    this.progression!.chooseMod(id)
+    this.closeMods()
   }
 
   /**
@@ -968,6 +1001,43 @@ export class Game {
       getPlayer: () => this.player,
       random: () => enemyRng.next(),
     })
+    this.#createProgression(seed)
+  }
+
+  #createProgression(seed: string) {
+    const difficulty = DIFFICULTIES.normal
+    const waveRng = new SeededRandom(hashSeed(`waves:${seed}`))
+    const lootRng = new SeededRandom(hashSeed(`loot:${seed}`))
+    const progression = new ProgressionSystem({
+      events: this.events,
+      world: this.world,
+      enemies: this.enemySystem!,
+      getPlayer: () => this.player,
+      difficulty,
+      random: () => waveRng.next(),
+    })
+    this.progression = progression
+    this.loot = new LootSystem({
+      events: this.events,
+      world: this.world,
+      difficulty,
+      random: () => lootRng.next(),
+      wave: () => progression.wave,
+      context: () =>
+        this.player && {
+          player: this.player,
+          weapons: this.weaponRegistry,
+          ammoFactor: difficulty.startAmmo,
+          addScore: (points) => progression.addScore(points),
+        },
+    })
+    this.interaction.register?.('loot-chest', {
+      enabled: ({ player }) => Boolean(this.loot?.chestNear(player.position)),
+      interact: ({ player }) => {
+        const chest = this.loot?.chestNear(player.position)
+        return chest ? this.loot!.open(chest) : false
+      },
+    })
   }
 
   #showWorld() {
@@ -1182,6 +1252,11 @@ export class Game {
     this.explosionSystem = null
     this.statusEffectSystem?.dispose?.()
     this.statusEffectSystem = null
+    this.interaction.unregister?.('loot-chest')
+    this.loot?.dispose()
+    this.loot = null
+    this.progression?.dispose()
+    this.progression = null
     this.enemySystem?.dispose()
     this.enemySystem = null
     this.rng = null

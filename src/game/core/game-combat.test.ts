@@ -278,3 +278,24 @@ describe('Game enemies', () => {
     expect(system.enemies).toHaveLength(0)
   })
 })
+
+describe('Game progression', () => {
+  it('starts waves on request only and resets them with the run', () => {
+    const { game } = createGame(createBoxWorld())
+    game.startRun('alpha')
+    for (let i = 0; i < 40; i++) game.update(0.05)
+    expect(game.enemySystem!.enemies).toHaveLength(0)
+
+    game.startWaves()
+    for (let i = 0; i < 40; i++) game.update(0.05)
+    expect(game.progression!.wave).toBe(1)
+    expect(game.enemySystem!.enemies.length).toBeGreaterThan(0)
+
+    game.pause()
+    game.abandonRun()
+    game.startRun('alpha')
+    expect(game.progression).toMatchObject({ wave: 0, score: 0, phase: 'idle' })
+    expect(game.loot!.chests).toHaveLength(0)
+    expect(game.player!.mods).toEqual([])
+  })
+})
