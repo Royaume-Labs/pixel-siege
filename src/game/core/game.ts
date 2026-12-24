@@ -455,9 +455,14 @@ export class Game {
     this.world = world ?? new World()
     this.worldView = null
     /** Environment models and textures, loaded in the browser only. */
-    this.assets = canvas
-      ? { model: createModelSource(), texture: createTextureSource() }
-      : null
+    this.assets = null
+    if (canvas) {
+      const model = createModelSource()
+      this.assets = { model, texture: createTextureSource() }
+      canvas.addEventListener?.('webglcontextrestored', () => {
+        model.restore().catch((error: unknown) => console.warn(error))
+      })
+    }
     this.forcedSky = sky
     this.skyView = null
     this.lightsView = null

@@ -13,6 +13,7 @@ import {
 } from '../world/scenario/occupancy.ts'
 import type { Furnishing } from '../world/scenario/buildings.ts'
 import type { Side } from '../world/scenario/types.ts'
+import { compactGeometry } from './compact-geometry.ts'
 import { ModelLoader } from './model-loader.ts'
 
 /*
@@ -507,28 +508,49 @@ function flatten(
     color,
   })
   const bent = grows ? swaying(material) : material
+  compactGeometry(geometry)
   return { geometry, material: light ? glowing(bent, light) : bent }
+}
+
+/** Frees the decoded image once it is on the GPU: it is not read again. */
+function releaseImage(map: THREE.Texture) {
+  map.onUpdate = () => (map.image as { close?(): void }).close?.()
 }
 
 /** Loads each model once; the cache lives as long as the game. */
 export function createModelSource(loader = new ModelLoader()) {
   const cache = new Map<string, Promise<Model>>()
-  return (id: string): Promise<Model> => {
+  const load = async (id: string) => {
+    const gltf = await loader.load(`/assets/models/environment/${id}.glb`)
+    return flatten(
+      gltf.scene as THREE.Object3D,
+      id.startsWith(CITY),
+      LIGHT_SOURCES[id],
+    )
+  }
+  const source = (id: string): Promise<Model> => {
     let model = cache.get(id)
     if (!model) {
-      model = loader
-        .load(`/assets/models/environment/${id}.glb`)
-        .then((gltf) =>
-          flatten(
-            gltf.scene as THREE.Object3D,
-            id.startsWith(CITY),
-            LIGHT_SOURCES[id],
-          ),
-        )
+      model = load(id).then((loaded) => {
+        const { map } = loaded.material as THREE.MeshLambertMaterial
+        if (map) releaseImage(map)
+        return loaded
+      })
       cache.set(id, model)
     }
     return model
   }
+  /** A restored WebGL context lost the textures: read their images again. */
+  source.restore = async () => {
+    for (const [id, pending] of cache) {
+      const { map } = (await pending).material as THREE.MeshLambertMaterial
+      if (!map) continue
+      const fresh = (await load(id)).material as THREE.MeshLambertMaterial
+      map.image = fresh.map!.image
+      map.needsUpdate = true
+    }
+  }
+  return source
 }
 
 const UP = new THREE.Vector3(0, 1, 0)

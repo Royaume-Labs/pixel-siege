@@ -26,7 +26,7 @@ The legacy single-file game is gone from the tree and lives in git history.
 
 ## Known limitations, by priority
 
-1. Headless Chromium runs out of memory within a minute of play (also on `main`); not diagnosed.
+1. A run holds about 1.4 GB in headless Chromium without a GPU, stable over a minute; the terrain and every environment model of the map stay loaded.
 2. Pickups and chests are temporary boxes; no sound.
 3. No shield key, world events, difficulty records or settings effects.
 4. `format:check` fails on the GitHub issue templates.

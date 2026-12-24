@@ -18,6 +18,7 @@ import {
   type Model,
   type Placed,
 } from './environment-models.ts'
+import { compactGeometry } from './compact-geometry.ts'
 import type { Emitter } from './lights-view.ts'
 import { SiteView } from './site-view.ts'
 import {
@@ -225,7 +226,14 @@ function terrainGeometry(
     new THREE.Float32BufferAttribute(positions, 3),
   )
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
-  geometry.setAttribute('blend', new THREE.Float32BufferAttribute(blends, 1))
+  geometry.setAttribute(
+    'blend',
+    new THREE.BufferAttribute(
+      Uint8Array.from(blends, (blend) => Math.round(blend * 255)),
+      1,
+      true,
+    ),
+  )
   geometry.setIndex(indices)
   geometry.computeVertexNormals()
   return geometry
@@ -446,12 +454,17 @@ export class WorldView {
     }
     const [soil, patch] = surfaces.ground
     const step = CHUNK / VERTEX_SPACING
+    // Every chunk has the same triangles: one index serves them all.
+    let triangles: THREE.BufferAttribute | null = null
     for (let iz = 0; iz < VERTEX_COUNT - 1; iz += step) {
       for (let ix = 0; ix < VERTEX_COUNT - 1; ix += step) {
         const ground = this.add(
           terrainGeometry(layout.terrain, theme.ground, ix, iz),
           { vertexColors: !assets },
         )
+        ground.geometry.setIndex((triangles ??= ground.geometry.index!))
+        // The textures give the ground its colours.
+        if (assets) ground.geometry.deleteAttribute('color')
         textured(ground, soil, patch)
         this.chunked(
           ground,
@@ -968,6 +981,8 @@ export class WorldView {
         if (this.darkened.has(id)) this.unlight(part)
       })
       mesh.castShadow = mesh.receiveShadow = true
+      // Stays at the origin: thousands of matrices not recomputed each frame.
+      mesh.matrixAutoUpdate = mesh.matrixWorldAutoUpdate = false
       this.track(mesh)
       this.group.add(mesh)
       const [i, j] = key.split(':').map(Number)
@@ -1014,7 +1029,7 @@ export class WorldView {
     options: THREE.MeshLambertMaterialParameters,
   ) {
     const material = this.track(new THREE.MeshLambertMaterial(options))
-    const mesh = new THREE.Mesh(this.track(geometry), material)
+    const mesh = new THREE.Mesh(this.track(compactGeometry(geometry)), material)
     mesh.receiveShadow = true
     this.group.add(mesh)
     return mesh
