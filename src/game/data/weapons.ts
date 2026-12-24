@@ -1,3 +1,4 @@
+import { ARSENAL, type ArsenalEntry } from './arsenal.ts'
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
 /** One row of the legacy weapon table. */
@@ -55,7 +56,7 @@ export interface WeaponDefinition {
  * weapons that declare them in the legacy table (for example `pierce` on the
  * sniper and railgun, `zoom` on the sniper alone).
  */
-export const WEAPONS: readonly WeaponDefinition[] = deepFreeze([
+const BASE_WEAPONS: readonly WeaponDefinition[] = [
   {
     id: 'pistol',
     name: 'PIOCHE-9',
@@ -305,4 +306,19 @@ export const WEAPONS: readonly WeaponDefinition[] = deepFreeze([
     tier: 2,
     thrown: { radius: 4 },
   },
+]
+
+/** A catalogue weapon: the numbers of its base, changed by its own. */
+function fromArsenal({
+  base,
+  binds: _binds,
+  ...own
+}: ArsenalEntry): WeaponDefinition {
+  const row = BASE_WEAPONS.find(({ id }) => id === base)!
+  return { ...row, ...own }
+}
+
+export const WEAPONS: readonly WeaponDefinition[] = deepFreeze([
+  ...BASE_WEAPONS,
+  ...ARSENAL.map(fromArsenal),
 ])

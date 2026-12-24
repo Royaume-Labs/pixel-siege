@@ -56,6 +56,7 @@ function buildLegacyPayload(row: LegacyWeaponRow, profile: LegacyProfile) {
         strength: row.melee.knock,
         duration: LEGACY_COMBAT_TUNING.meleeKnockDuration,
       },
+      ...(profile.payload?.filter(({ type }) => type === 'bind') ?? []),
     ]
   }
   if (row.rocket) {
@@ -67,6 +68,8 @@ function buildLegacyPayload(row: LegacyWeaponRow, profile: LegacyProfile) {
         damagePlayer: 0,
         damageWorld: LEGACY_COMBAT_TUNING.rocketExplosionWorldDamage,
       },
+      // A launcher that wraps keeps its blast as well.
+      ...(profile.payload?.filter(({ type }) => type === 'bind') ?? []),
     ]
   }
   if (row.thrown) {
