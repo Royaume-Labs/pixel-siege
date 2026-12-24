@@ -42,6 +42,8 @@ export class Enemy extends Actor {
   declare speed: number
   declare damage: number
   declare spawnT: number
+  /** Length of the entrance `spawnT` counts down. */
+  declare spawnDuration: number
   declare attackCd: number
   declare fireCd: number
   declare yaw: number
@@ -74,7 +76,8 @@ export class Enemy extends Actor {
     this.stuckT = 0
     this.phase = options.phase
     this.summonedBy = null
-    this.spawnT = ENEMY_TUNING.spawnTime
+    this.spawnDuration = ENEMY_TUNING.spawnTime
+    this.spawnT = this.spawnDuration
     this.state = 'spawning'
   }
 

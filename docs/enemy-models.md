@@ -23,7 +23,22 @@ node tools/weapons/render-weapon-preview.ts <slug> --upright \
   --out public/assets/models/enemies/previews/<slug>.png
 ```
 
-The game does not load these models yet; enemies are still drawn as boxes.
+In game, `render/enemy-view.ts` loads the model of each monster and plays its
+clips (`death` included). A box stands in until the model is there.
+
+## Entrances
+
+`data/spawn-styles.ts` says how each monster arrives (out of the ground, a
+portal, a silk thread, a bolt of lightning for the mega bosses…) and for how
+long, during which it neither moves nor, until the very end, can be hit.
+`render/enemy-view.ts` moves the body, `render/spawn-effects.ts` draws the
+scenery around it.
+
+Film every entrance (needs ffmpeg):
+
+```sh
+node tools/enemies/record-spawns.ts monster-spawns.mp4
+```
 
 ## Mega bosses (issue #207)
 

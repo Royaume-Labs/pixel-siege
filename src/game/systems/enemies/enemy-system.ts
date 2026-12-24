@@ -54,6 +54,8 @@ export interface EnemySystemOptions {
   difficulty?: DifficultyDefinition
   registry?: EnemyRegistry
   behaviours?: EnemyBehaviourRegistry
+  /** Length of the entrance of a kind, when not the default one. */
+  spawnTime?: (kind: string) => number
 }
 
 const MAX_COLLISION_RADIUS = 1
@@ -118,6 +120,15 @@ export class EnemySystem {
       events,
       random,
     })
+    if (this.#options.spawnTime) {
+      enemy.spawnDuration = this.#options.spawnTime(kind)
+      enemy.spawnT = enemy.spawnDuration
+    }
+    // Comes in facing its target.
+    const player = this.#options.getPlayer()
+    if (player) {
+      enemy.yaw = Math.atan2(x - player.position.x, z - player.position.z)
+    }
     // Fail here, not mid-frame, on a behaviour id that does not exist.
     for (const id of enemy.behaviours) this.#behaviours.require(id)
     this.#enemies.push(enemy)
