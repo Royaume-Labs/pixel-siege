@@ -48,12 +48,16 @@ interface Gltf {
         POSITION: number
         NORMAL?: number
         TEXCOORD_0?: number
+        COLOR_0?: number
       }
       indices?: number
       material: number
     }[]
   }[]
-  materials?: { pbrMetallicRoughness?: { baseColorFactor?: number[] } }[]
+  materials?: {
+    emissiveFactor?: number[]
+    pbrMetallicRoughness?: { baseColorFactor?: number[] }
+  }[]
   images?: { bufferView?: number; uri?: string }[]
   accessors: {
     bufferView: number
@@ -85,6 +89,7 @@ interface Triangle {
   corners: Corner[]
   normal: Vec3
   factor: number[]
+  unlit: boolean
 }
 
 interface Scene {
@@ -117,6 +122,11 @@ function cross(a: Vec3, b: Vec3): Vec3 {
     a[2] * b[0] - a[0] * b[2],
     a[0] * b[1] - a[1] * b[0],
   ]
+}
+
+// Vertex colours and emissive factors are linear, the preview works in sRGB.
+function toSrgb(value: number) {
+  return value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055
 }
 
 // --- PNG ------------------------------------------------------------------
@@ -494,7 +504,21 @@ function collectTriangles(glb: Glb, texture: Image | null): Scene {
         const indices = primitive.indices
           ? readAccessor(glb, primitive.indices).values
           : Array.from({ length: positions.count }, (_, index) => index)
-        const factor = materialFactor(primitive.material)
+        const emissive = materials[primitive.material]?.emissiveFactor
+        const unlit = emissive?.some((value) => value > 0) ?? false
+        const factor = unlit
+          ? [...emissive!.map(toSrgb), 1]
+          : materialFactor(primitive.material)
+        const colors =
+          primitive.attributes.COLOR_0 !== undefined && !unlit
+            ? readAccessor(glb, primitive.attributes.COLOR_0)
+            : null
+        const colorScale = colors
+          ? glb.json.accessors[primitive.attributes.COLOR_0!]!.componentType ===
+            5121
+            ? 1 / 255
+            : 1
+          : 1
         const worldPositions = new Array<Vec3>(positions.count)
         const worldNormals = new Array<Vec3 | null>(positions.count)
         for (let index = 0; index < positions.count; index += 1) {
@@ -535,7 +559,21 @@ function collectTriangles(glb: Glb, texture: Image | null): Scene {
             ) as Vec3
             normal = normalize(cross(edgeA, edgeB))
           }
-          triangles.push({ corners, normal, factor })
+          const tint = colors
+            ? factor.map((value, channel) => {
+                if (channel === 3) return value
+                const sum = [0, 1, 2].reduce(
+                  (total, corner) =>
+                    total +
+                    colors.values[
+                      indices[index + corner]! * colors.components + channel
+                    ]!,
+                  0,
+                )
+                return value * toSrgb((sum / 3) * colorScale)
+              })
+            : factor
+          triangles.push({ corners, normal, factor: tint, unlit })
         }
       }
     }
@@ -642,7 +680,7 @@ function renderPreview({ triangles, points, texture }: Scene) {
     const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
     if (Math.abs(area) < 1e-9) continue
     const light = Math.max(0, dot(normal, LIGHT_DIRECTION))
-    const shade = 0.62 + 0.38 * light
+    const shade = triangle.unlit ? 1 : 0.62 + 0.38 * light
     const startX = Math.max(0, Math.floor(Math.min(x0, x1, x2)))
     const endX = Math.min(size - 1, Math.ceil(Math.max(x0, x1, x2)))
     const startY = Math.max(0, Math.floor(Math.min(y0, y1, y2)))
