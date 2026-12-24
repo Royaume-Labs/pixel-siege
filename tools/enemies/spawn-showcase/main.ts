@@ -180,6 +180,7 @@ function actor(kind: string, id: number, x: number, z: number, from: number) {
     kind,
     alive: true,
     hp: 100,
+    maxHp: 100,
     position: { x, y: flying ? 1.4 : 0, z },
     yaw: 0,
     radius: Math.min(definition.radius, size.x / 2 + 0.2),

@@ -5,6 +5,7 @@
 import * as THREE from 'three'
 
 import { Dismemberable } from './dismember.ts'
+import { anatomyOf, MACHINE_KINDS, type Posture } from '../data/wounds.ts'
 import type { GoreEffects } from './gore-effects.ts'
 
 /** Wounds as the game records them. */
@@ -22,29 +23,29 @@ export const HEADLESS_FALL = 0.4
 
 const HOLE_RADIUS = 0.17
 const SPARKS = [new THREE.Color(0xffd84a), new THREE.Color(0xfff6c0)]
+const LOW_DROP = 0.3
 const TWIST = 0.85
 const TWIST_DECAY = 4.5
 const LIE = -1.2
-const BONES = {
-  head: ['head', 'jaw'],
-  armRight: ['arm_upper_right', 'arm_lower_right', 'hand_right'],
-  armLeft: ['arm_upper_left', 'arm_lower_left', 'hand_left'],
-  legs: [
-    'leg_upper_right',
-    'leg_lower_right',
-    'foot_right',
-    'leg_upper_left',
-    'leg_lower_left',
-    'foot_left',
-  ],
+/** Bones of each limb, by the names the models use. */
+const PARTS = {
+  head: /^(head|jaw)$/,
+  armRight: /^((arm_upper|arm_lower|hand)_right|wing_right|bit_claw_right)/,
+  armLeft: /^((arm_upper|arm_lower|hand)_left|wing_left|bit_claw_left)/,
+  legs: /^(leg|foot|spider)_/,
 } as const
 const LIMBS = ['head', 'armRight', 'armLeft', 'legs'] as const
+/** Numbered bits, rotors and segments of the bodies that shed. */
+const PIECE = /^(bit|spin|seg)_(\d+|saw)$/
+/** Health lost at which the last piece but one is gone. */
+const SHED_UNTIL = 0.9
 
 export class EnemyWounds {
   /** Yaw added by the shock of a torn arm, in radians. */
   twist = 0
   crawling = false
   headless = false
+  readonly posture: Posture
   #body: Dismemberable
   #done = new Set<string>()
   #holes = 0
@@ -52,11 +53,36 @@ export class EnemyWounds {
   #gore: GoreEffects
 
   #machine: boolean
+  #bones: string[] = []
+  /** Bones of each sheddable piece, the first to fall last. */
+  #pieces: string[][]
+  #shed = 0
 
-  constructor(model: THREE.Object3D, gore: GoreEffects, machine = false) {
+  constructor(model: THREE.Object3D, gore: GoreEffects, kind = '') {
     this.#gore = gore
-    this.#machine = machine
+    this.#machine = MACHINE_KINDS.has(kind)
+    this.posture = anatomyOf(kind)?.posture ?? 'flying'
     this.#body = new Dismemberable(model, gore.material, gore.inside, gore.box)
+    model.traverse((node) => {
+      if ((node as THREE.Bone).isBone) this.#bones.push(node.name)
+    })
+    // Only the bodies with no part to aim at come apart with their health.
+    this.#pieces = anatomyOf(kind) ? [] : this.#numbered()
+  }
+
+  /** Drops pieces as health runs out: `lost` is the share already gone. */
+  shed(lost: number, forward: THREE.Vector3, floor: number) {
+    const count = this.#pieces.length
+    // One of them stays on, unless there is only one.
+    const total = count > 1 ? count - 1 : count
+    const due = Math.min(total, Math.floor((lost / SHED_UNTIL) * total))
+    const push = forward.clone().multiplyScalar(-2)
+    while (this.#shed < due) {
+      const cut = this.#body.sever(this.#pieces[count - 1 - this.#shed++])
+      if (!cut) continue
+      this.#gore.throw(cut, push, floor)
+      if (this.#machine) this.#spray(cut.centre, push, floor, 30, cut.colours)
+    }
   }
 
   /**
@@ -70,7 +96,9 @@ export class EnemyWounds {
     for (const limb of LIMBS) {
       if (!wounds[limb] || this.#done.has(limb)) continue
       this.#done.add(limb)
-      const cut = this.#body.sever(BONES[limb])
+      const cut = this.#body.sever(
+        this.#bones.filter((bone) => PARTS[limb].test(bone)),
+      )
       if (!cut) continue
       if (limb === 'head') {
         // A head bursts: no piece, only bits and blood.
@@ -79,7 +107,7 @@ export class EnemyWounds {
         this.#spray(cut.centre, push, floor, 160, cut.colours)
         continue
       }
-      if (limb === 'legs') this.crawling = true
+      if (limb === 'legs') this.crawling = this.posture !== 'flying'
       else this.twist = limb === 'armRight' ? -TWIST : TWIST
       this.#gore.throw(cut, push, floor)
     }
@@ -114,6 +142,11 @@ export class EnemyWounds {
     if (!this.crawling) return
     this.#crawl += dt
     const fall = Math.min(1, this.#crawl / 0.35)
+    if (this.posture === 'low') {
+      // Already level: it only drops on its belly.
+      body.position.set(0, -height * LOW_DROP * fall, 0)
+      return
+    }
     body.rotation.x = LIE * fall
     // The hips, half way up, end just above the ground and behind the middle.
     body.position.set(0, -height * 0.02 * fall, height * 0.42 * fall)
@@ -125,5 +158,22 @@ export class EnemyWounds {
 
   dispose() {
     this.#body.dispose()
+  }
+
+  #numbered() {
+    const found = new Map<number, string[]>()
+    for (const bone of this.#bones) {
+      const [, group, at] = PIECE.exec(bone) ?? []
+      if (!group) continue
+      // Its own wings, and the legs that hang from a segment.
+      const attached = new RegExp(
+        group === 'seg' ? `^leg_${Number(at) + 1}_` : `^wing_${at}_`,
+      )
+      found.set(Number(at) || 0, [
+        bone,
+        ...this.#bones.filter((other) => attached.test(other)),
+      ])
+    }
+    return [...found].sort(([a], [b]) => a - b).map(([, bones]) => bones)
   }
 }

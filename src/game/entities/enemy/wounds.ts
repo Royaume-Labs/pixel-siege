@@ -2,7 +2,7 @@
  * Where a shot lands on a body and what it tears off. Pure rules: the view
  * only reads the resulting `Wounds`.
  */
-import { WOUND_TUNING } from '../../data/wounds.ts'
+import { WOUND_TUNING, type Anatomy } from '../../data/wounds.ts'
 import type { Vector3Like } from '../entity.ts'
 
 export type BodyZone = 'head' | 'torso' | 'armLeft' | 'armRight' | 'legs'
@@ -32,6 +32,7 @@ export interface Body {
   yaw: number
   height: number
   maxHp: number
+  radius: number
 }
 
 export function createWounds(): Wounds {
@@ -52,6 +53,7 @@ export function locateHit(
   crawling: boolean,
   origin: Vector3Like,
   direction: Vector3Like,
+  anatomy: Anatomy,
 ): WoundHit {
   const { position, yaw, height } = body
   const flat = direction.x * direction.x + direction.z * direction.z
@@ -65,7 +67,39 @@ export function locateHit(
   const x = dx * Math.cos(yaw) - dz * Math.sin(yaw)
   const z = dx * Math.sin(yaw) + dz * Math.cos(yaw)
   const y = origin.y + direction.y * t - position.y
-  return { zone: zoneAt(x, y / height, direction, yaw, crawling), x, y, z }
+  const level = y / height
+  const found =
+    anatomy.posture === 'low'
+      ? lowZoneAt(x, level, z, body.radius)
+      : zoneAt(x, level, direction, yaw, crawling)
+  return { zone: existing(found, anatomy), x, y, z }
+}
+
+/** A shot at a part the body does not have lands on the torso. */
+function existing(zone: BodyZone, { head, arms, legs }: Anatomy): BodyZone {
+  if (zone === 'head') return head ? zone : 'torso'
+  if (zone === 'legs') return legs ? zone : 'torso'
+  if (zone === 'torso') return zone
+  return arms ? zone : 'torso'
+}
+
+/** A body on all fours: the head sticks out in front, towards `-z`. */
+function lowZoneAt(
+  x: number,
+  level: number,
+  z: number,
+  radius: number,
+): BodyZone {
+  const side = Math.abs(x)
+  const inFront = z < -radius * 0.5 && level >= WOUND_TUNING.lowLegsBelow
+  const onTop =
+    level >= WOUND_TUNING.lowHeadFrom &&
+    side < Math.max(WOUND_TUNING.headHalfWidth, radius * 0.45) &&
+    z < 0.05
+  if (inFront || onTop) return 'head'
+  if (level < WOUND_TUNING.lowLegsBelow) return 'legs'
+  if (side > radius * 0.6) return x > 0 ? 'armRight' : 'armLeft'
+  return 'torso'
 }
 
 function zoneAt(

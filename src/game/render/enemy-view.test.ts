@@ -7,6 +7,7 @@ function enemy(kind: string, duration: number): EnemyViewSource {
     id: 1000,
     kind,
     alive: true,
+    maxHp: 100,
     hp: 10,
     position: { x: 1, y: 0, z: 2 },
     yaw: 0,
