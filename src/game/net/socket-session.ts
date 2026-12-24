@@ -4,6 +4,7 @@ import type { PlayerMessage, Session, SessionMessage } from './session.ts'
 
 export class SocketSession implements Session {
   code: string | null = null
+  id = 0
   #socket: WebSocket | null = null
   #listeners = new Set<(message: SessionMessage) => void>()
   readonly url: string
@@ -53,6 +54,7 @@ export class SocketSession implements Session {
           SessionMessage | Welcome
         if (message.type === 'welcome') {
           this.code = message.code
+          this.id = message.id
           resolve(message.code)
         } else if (message.type === 'error') {
           reject(new Error(message.reason))

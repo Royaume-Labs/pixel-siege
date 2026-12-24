@@ -21,7 +21,7 @@ The game publishes it on a timer and right before opening the mod picker or endi
 
 ## Not wired
 
-The shield bar (no activation key yet) and the multiplayer screen. The audio,
+The shield bar (no activation key yet). The audio,
 chat and voice settings are stored but wait for their systems.
 
 ## Settings

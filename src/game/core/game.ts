@@ -94,6 +94,10 @@ import {
   WIND,
 } from '../render/environment-models.ts'
 import { LightsView } from '../render/lights-view.ts'
+import { createGuestLink } from '../systems/multiplayer/guest-link.ts'
+import { createHostLink } from '../systems/multiplayer/host-link.ts'
+import type { Link, LinkContext } from '../systems/multiplayer/context.ts'
+import type { Session } from '../net/session.ts'
 import { PlaceholderView } from '../render/placeholder-view.ts'
 import { EnemyView } from '../render/enemy-view.ts'
 import { STRIKE_AT } from '../render/spawn-effects.ts'
@@ -190,6 +194,13 @@ const CHEST_NOTICES: Readonly<Record<string, string>> = {
 }
 const HURT_SHAKE = 0.35
 
+/** States in which a session keeps the run going behind a menu. */
+const SESSION_STATES: ReadonlySet<string> = new Set([
+  GAME_STATES.PAUSED,
+  GAME_STATES.MODS,
+  GAME_STATES.TARGETING,
+])
+
 function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
 }
@@ -257,6 +268,8 @@ export interface RunAppearance {
   /** Weapon ids carried by this run, instead of the game loadout. */
   weapons?: readonly string[]
   difficulty?: DifficultyId
+  /** Session the run is played in with others. */
+  session?: Session | null
   /** Applied through `setEquipment()`, ignored by `startRun()`. */
   equipment?: readonly string[]
 }
@@ -345,6 +358,12 @@ export class Game {
   declare difficulty: DifficultyDefinition
   declare announcement: (HudAnnouncement & { left: number }) | null
   declare notice: { text: string; left: number } | null
+  /** Session of the current run, `null` in solo. */
+  declare session: Session | null
+  declare link: Link | null
+  declare otherViews: Map<Player, PlayerCharacterView>
+  /** Mods were offered while a menu was open. */
+  declare pendingMods: boolean
   declare trainSystem: TrainSystem | null
   declare characterView: PlayerCharacterView | null
   declare characterReady: Promise<unknown> | null
@@ -444,9 +463,14 @@ export class Game {
     this.world = world ?? new World()
     this.worldView = null
     /** Environment models and textures, loaded in the browser only. */
-    this.assets = canvas
-      ? { model: createModelSource(), texture: createTextureSource() }
-      : null
+    this.assets = null
+    if (canvas) {
+      const model = createModelSource()
+      this.assets = { model, texture: createTextureSource() }
+      canvas.addEventListener?.('webglcontextrestored', () => {
+        model.restore().catch((error: unknown) => console.warn(error))
+      })
+    }
     this.forcedSky = sky
     this.skyView = null
     this.lightsView = null
@@ -479,7 +503,9 @@ export class Game {
     this.shotReach = null
     this.muzzleFlash = 0
     this.interaction.register?.('missile-launcher', {
+      // Only the host may launch in a session.
       enabled: ({ player }) =>
+        this.link?.role !== 'guest' &&
         this.missileSystem?.phase === 'ready' &&
         this.missileSystem.isNear(player.position),
       interact: () => {
@@ -530,6 +556,10 @@ export class Game {
     this.placeholderView = null
     this.bossAuraView = null
     this.enemyView = null
+    this.session = null
+    this.link = null
+    this.otherViews = new Map()
+    this.pendingMods = false
     this.difficulty = DIFFICULTIES.normal
     this.notice = null
     this.announcement = null
@@ -559,6 +589,12 @@ export class Game {
         direction: { x: number; z: number }
       }) => {
         this.worldView?.burstDoor(door, direction)
+        this.link?.act({
+          type: 'breach',
+          ...this.player!.position,
+          dx: direction.x,
+          dz: direction.z,
+        })
         this.cameraController?.addShake(DOOR_BREACH_SHAKE)
       },
     )
@@ -570,7 +606,8 @@ export class Game {
     // The screens that follow read the last HUD publication.
     this.events.on(PROGRESSION_EVENTS.WAVE_CLEARED, () => {
       this.#publishHud()
-      this.openMods()
+      if (this.state === GAME_STATES.PLAYING) this.openMods()
+      else this.pendingMods = true
     })
     this.events.on(PROGRESSION_EVENTS.RUN_COMPLETED, () => {
       this.#publishHud()
@@ -579,6 +616,7 @@ export class Game {
     this.events.on(
       PROGRESSION_EVENTS.WAVE_STARTED,
       ({ wave }: { wave: number }) => {
+        this.#reviveForWave()
         const boss = megaBossOf(wave)
         const tier = WAVES.tiers[tierOf(wave)]
         let headline = tier.fromWave === wave ? tier.name : null
@@ -623,6 +661,11 @@ export class Game {
     )
     this.events.on(WEAPON_EVENTS.RELOAD_STARTED, () =>
       this.playWeaponAction('reload'),
+    )
+    this.events.on(
+      WEAPON_EVENTS.EXPLOSION,
+      ({ x, y, z, radius }: Record<'x' | 'y' | 'z' | 'radius', number>) =>
+        this.link?.act({ type: 'blast', x, y, z, radius }),
     )
     // Rockets and explosive rounds break what is fragile, like the missile.
     this.events.on(
@@ -689,11 +732,20 @@ export class Game {
    * @param dt Clamped frame delta in seconds.
    */
   update(dt: number) {
-    if (this.disposed || this.state !== GAME_STATES.PLAYING) return
+    if (this.disposed) return
+    const playing = this.state === GAME_STATES.PLAYING
+    // In a session the others play on while this player is in a menu.
+    if (!playing && !(this.link && SESSION_STATES.has(this.state))) return
+    if (playing && this.pendingMods) {
+      this.pendingMods = false
+      this.openMods()
+      return
+    }
 
     if (
-      this.input?.wasPressed?.(INPUT_ACTIONS.PAUSE) ||
-      this.input?.wasPressed?.(INPUT_ACTIONS.TOGGLE_PAUSE)
+      playing &&
+      (this.input?.wasPressed?.(INPUT_ACTIONS.PAUSE) ||
+        this.input?.wasPressed?.(INPUT_ACTIONS.TOGGLE_PAUSE))
     ) {
       this.pause()
       return
@@ -725,8 +777,13 @@ export class Game {
         this.interaction?.update?.(dt, this.player)
       }
       this.projectileSystem?.update(dt)
-      this.enemySystem?.update(dt)
+      // A guest mirrors the enemies of the host instead of running them.
+      if (this.link?.role !== 'guest') this.enemySystem?.update(dt)
       this.loot?.update(dt)
+      this.link?.update(dt)
+      // The session may have ended the run.
+      if (!this.player) return
+      this.#updateOthers(dt)
       this.bossAuraView?.update(
         dt,
         this.enemySystem!.enemies.filter(
@@ -778,7 +835,8 @@ export class Game {
         this.hudTimer = HUD_INTERVAL
         this.#publishHud()
       }
-      this.progression?.update(dt)
+      if (this.link?.role !== 'guest') this.progression?.update(dt)
+      else this.progression!.tickShield(this.player, dt)
       if (this.notice && (this.notice.left -= dt) <= 0) this.notice = null
       if (this.announcement && (this.announcement.left -= dt) <= 0) {
         this.announcement = null
@@ -888,11 +946,18 @@ export class Game {
    */
   startRun(
     seed: string = this.seed,
-    { body, hairDye, weapons, difficulty = 'normal' }: RunAppearance = {},
+    {
+      body,
+      hairDye,
+      weapons,
+      difficulty = 'normal',
+      session = null,
+    }: RunAppearance = {},
   ) {
     this.#assertTransition('startRun')
     this.seed = seed
     this.#teardownRun()
+    this.session = session
     this.time = 0
     this.difficulty = DIFFICULTIES[difficulty]
     this.notice = null
@@ -945,6 +1010,8 @@ export class Game {
    */
   startWaves() {
     this.#assertNotDisposed()
+    // The waves of a guest are those of its host.
+    if (this.link?.role === 'guest') return
     if (!this.progression || this.progression.phase !== 'idle') return
     this.loot!.placeChests()
     this.progression.start()
@@ -953,7 +1020,12 @@ export class Game {
   /** Take an offered mod; the break before the next wave starts. */
   chooseMod(id: string) {
     this.#assertTransition('closeMods')
-    this.progression!.chooseMod(id)
+    if (this.link?.role === 'guest') {
+      this.progression!.applyMod(id)
+      this.progression!.offer = []
+    } else {
+      this.progression!.chooseMod(id)
+    }
     this.closeMods()
   }
 
@@ -1036,6 +1108,7 @@ export class Game {
     this.#armDestruction()
     this.weaponState = createWeaponState()
     this.#armMissile()
+    this.#joinSession()
     this.hudTimer = 0
     this.deadTimer = 0
 
@@ -1126,8 +1199,10 @@ export class Game {
   #breakWhatWasHit() {
     const pose = this.cameraController?.pose
     if (this.shotReach === null || !pose) return
+    const shot = { type: 'shot', pose: structuredClone(pose) } as const
     if (this.shotReach === Infinity) {
       this.destructionSystem?.fire(pose)
+      this.link?.act({ ...shot, reach: null })
       return
     }
     // The camera may stand behind the player: a swing reaches from the body.
@@ -1138,6 +1213,74 @@ export class Game {
       pose.position.z - z,
     )
     this.destructionSystem?.fire(pose, toBody + this.shotReach)
+    this.link?.act({ ...shot, reach: toBody + this.shotReach })
+  }
+
+  #joinSession() {
+    const { session } = this
+    if (!session?.code || session.code === 'LOCAL') return
+    const context: LinkContext = {
+      session,
+      events: this.events,
+      player: this.player!,
+      world: this.world,
+      weapons: this.weaponRegistry,
+      enemies: () => this.enemySystem!,
+      progression: () => this.progression!,
+      loot: () => this.loot!,
+      ground: () => this.groundWeapons,
+      destruction: () => this.destructionSystem,
+      missile: () => this.missileSystem,
+      end: () => {
+        this.#publishHud()
+        // A menu may be open over the run.
+        this.#applyState(GAME_STATES.PLAYING)
+        this.endRun()
+      },
+    }
+    this.link =
+      session.id === 0 ? createHostLink(context) : createGuestLink(context)
+  }
+
+  /** A player who fell is back when the next wave starts. */
+  #reviveForWave() {
+    const player = this.player
+    if (!this.link || !player || player.alive) return
+    const { x = 0, z = 0 } = this.world.spawn ?? {}
+    player.reset({ position: { x, y: this.world.heightAt(x, z), z } })
+    this.#giveStartingWeapons()
+    this.#announceWeapon()
+  }
+
+  /** Characters of the players on the other machines. */
+  #updateOthers(dt: number) {
+    const others = this.link?.others ?? []
+    for (const [other, view] of this.otherViews) {
+      if (others.includes(other)) continue
+      view.dispose()
+      this.otherViews.delete(other)
+    }
+    if (!this.modelFactory || !this.sceneManager) return
+    for (const other of others) {
+      let view = this.otherViews.get(other)
+      if (!view) {
+        view = new PlayerCharacterView({
+          modelFactory: this.modelFactory,
+          body: other.body,
+          modelId: CHARACTER_BODY_MODELS[other.body as CharacterBody],
+          assetManager: this.assetManager,
+          hairTextureId:
+            HAIR_DYE_TEXTURES[other.body as CharacterBody][other.hairDye],
+        })
+        this.sceneManager.add(view.group)
+        void view.load().catch((error: unknown) => {
+          this.characterLoadError = error
+        })
+        this.otherViews.set(other, view)
+      }
+      view.update(dt, other)
+      view.group.visible = other.alive
+    }
   }
 
   /**
@@ -1184,6 +1327,8 @@ export class Game {
       events,
       world: this.world,
       getPlayer: () => this.player,
+      getPlayers: () =>
+        this.player ? [this.player, ...(this.link?.others ?? [])] : [],
       random: () => enemyRng.next(),
       difficulty: this.difficulty,
       spawnTime: (kind) => SPAWN_DURATIONS[spawnStyleOf(kind)],
@@ -1226,6 +1371,8 @@ export class Game {
       world: this.world,
       enemies: this.enemySystem!,
       getPlayer: () => this.player,
+      getTarget: () => this.link?.others.find(({ alive }) => alive) ?? null,
+      playerCount: () => 1 + (this.link?.others.length ?? 0),
       difficulty,
       random: () => waveRng.next(),
     })
@@ -1310,7 +1457,16 @@ export class Game {
       halfExtent: this.world.halfExtent,
       heightAt,
       events: this.events,
-      actors: () => [this.player!, ...(this.enemySystem?.enemies ?? [])],
+      // On a guest, the host alone applies the blast to the enemies.
+      actors: () => [
+        this.player!,
+        ...(this.link?.role === 'guest'
+          ? []
+          : [
+              ...(this.link?.others ?? []),
+              ...(this.enemySystem?.enemies ?? []),
+            ]),
+      ],
       destruction: this.destructionSystem,
     })
     if (!this.sceneManager || !this.assets) return
@@ -1325,7 +1481,8 @@ export class Game {
   // ponytail: comes back at the spawn, until the end screen exists.
   #updateRespawn(dt: number) {
     const player = this.player!
-    if (player.alive) return
+    // In a session the fallen wait for the next wave; the host ends the run.
+    if (player.alive || this.link) return
     this.deadTimer += dt
     if (this.deadTimer < RESPAWN_SECONDS) return
     this.deadTimer = 0
@@ -1520,6 +1677,11 @@ export class Game {
   }
 
   #teardownRun() {
+    this.link?.dispose()
+    this.link = null
+    for (const view of this.otherViews.values()) view.dispose()
+    this.otherViews.clear()
+    this.pendingMods = false
     this.combatSystem?.dispose?.()
     this.combatSystem = null
     this.projectileSystem?.dispose?.()

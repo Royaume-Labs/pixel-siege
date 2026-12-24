@@ -1,0 +1,44 @@
+/* What the players of a session tell each other, above the replicated tables. */
+import type { BodyZone, WoundHit } from '../../entities/enemy/wounds.ts'
+import type { ChestContent } from '../progression/loot-rolls.ts'
+import type { AimPose } from '../destruction-system.ts'
+import type { Row } from '../../net/world-delta.ts'
+
+export type Point = { x: number; y: number; z: number }
+
+/** Changes of the scenery, played by every player. */
+export type SceneAction =
+  | { type: 'shot'; pose: AimPose; reach: number | null }
+  | { type: 'blast'; x: number; y: number; z: number; radius: number }
+  | ({ type: 'breach'; dx: number; dz: number } & Point)
+  | ({ type: 'weapon-added'; weapon: string } & Point)
+  | ({ type: 'weapon-removed'; weapon: string } & Point)
+
+/** Player to host. */
+export type GuestMessage =
+  | { type: 'ready' }
+  | { type: 'pose'; row: Row }
+  | { type: 'hit'; enemy: number; damage: number }
+  | {
+      type: 'wound'
+      enemy: number
+      hit: WoundHit & { zone: BodyZone }
+      damage: number
+      shot: number
+    }
+  | { type: 'open'; chest: number }
+  | { type: 'take'; pickup: number }
+  | SceneAction
+
+/** Host to players, sent with the snapshots. */
+export type HostEvent =
+  | { type: 'hurt'; to: number; damage: number }
+  | {
+      type: 'reward'
+      to: number
+      source: 'pickup' | 'chest'
+      content: ChestContent
+    }
+  | { type: 'launch'; x: number; z: number }
+  | { type: 'end'; victory: boolean }
+  | (SceneAction & { from: number })

@@ -26,11 +26,24 @@ The legacy single-file game is gone from the tree and lives in git history.
 
 ## Known limitations, by priority
 
-1. Headless Chromium runs out of memory within a minute of play (also on `main`); not diagnosed.
+1. A run holds about 1.4 GB in headless Chromium without a GPU, stable over a minute; the terrain and every environment model of the map stay loaded.
 2. Pickups and chests are temporary boxes; no sound.
-3. No shield key, world events, sound, chat or multiplayer.
+3. No shield key, world events, difficulty records, sound or chat.
 4. `format:check` fails on the GitHub issue templates.
 
 ## Sessions
 
-`game/net/` holds the `Session` interface. Solo play uses `LocalSession`; `SocketSession` goes through `server/session-relay.ts` on `/api/session`, served by `npm run dev`, `preview` and `start`. The relay gives a five-character code, admits four players, rejects malformed messages and closes the session when the host leaves. The host is authoritative: it alone sends `start-run` and `snapshot`, players send `input`. The game does not send inputs or snapshots yet (#149), and no screen opens a session yet (#150).
+`game/net/` holds the `Session` interface. Solo play uses `LocalSession`; `SocketSession` goes through `server/session-relay.ts` on `/api/session`, served by `npm run dev`, `preview` and `start`. The relay gives a five-character code, admits four players, rejects malformed messages and closes the session when the host leaves. The host is authoritative: it alone sends `start-run` and `snapshot`, players send `input`. The menu hosts or joins a session (`ui/hooks/use-lobby.ts`), then waits in the lobby until the host starts; everybody comes back to it between runs.
+
+### Replication
+
+`world-delta.ts` describes the replicated world as tables (players, enemies, orbs, chests, pickups, run) and diffs them; `replication.ts` sends a full snapshot to newcomers, then changes and one-shot events.
+
+`systems/multiplayer/` fills and applies these tables; `Game` creates one link per run.
+
+- The host simulates enemies, waves, score, chests and pickups for everyone.
+- Each player moves, takes damage and picks mods on their own machine. A guest reports its hits, which the host applies.
+- Shots, blasts, breached doors and ground weapons are replayed on every machine. The map itself comes from the server by seed.
+- Fallen players are back with the next wave; the run ends when all have fallen.
+
+Known limits: the host's tab must stay visible (the loop stops otherwise), there is no joining mid-run, the host trusts reported movement and hits, and only the host launches the missile.

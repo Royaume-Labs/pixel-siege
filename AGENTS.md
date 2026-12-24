@@ -53,7 +53,7 @@ src/
 │   ├── entities/       # Entity → Actor → Player / Enemy, plus Projectile, Pickup, Chest, Meteor
 │   ├── components/     # reusable capabilities owned by entities
 │   ├── systems/        # cross-entity behaviour, each with update(dt)
-│   ├── net/            # session interface, offline for now
+│   ├── net/            # sessions, relay client and replication
 │   ├── world/          # deterministic world generation, colliders, collision queries
 │   └── render/         # Three.js renderer, model factory, particle pool, weather
 ├── ui/                 # React interface only

@@ -1,7 +1,8 @@
 /* The weapons lying near the player, drawn from their rigged models. */
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { WEAPON_MODELS } from '../data/weapon-models.ts'
-import type { ModelInstance, ModelSource } from './model-factory.ts'
+import type { ModelSource } from './model-factory.ts'
 
 /** Past this distance a weapon on the ground is not worth a draw call. */
 const VIEW_DISTANCE = 50
@@ -20,13 +21,16 @@ interface Lying {
 
 interface Shown {
   group: THREE.Group
-  instance: ModelInstance | null
 }
 
 export class GroundWeaponsView {
   readonly group = new THREE.Group()
   private readonly shown = new Map<number, Shown>()
   private readonly modelFactory: ModelSource
+  /** A weapon lies still: one mesh per material, shared by all its copies. */
+  private readonly merged = new Map<string, Promise<THREE.Object3D>>()
+  private readonly geometries: THREE.BufferGeometry[] = []
+  private disposed = false
   private angle = 0
 
   constructor(modelFactory: ModelSource) {
@@ -55,21 +59,22 @@ export class GroundWeaponsView {
   }
 
   dispose(): void {
+    this.disposed = true
     for (const [id, shown] of this.shown) this.remove(id, shown)
+    for (const geometry of this.geometries) geometry.dispose()
     this.group.removeFromParent()
   }
 
   private add(item: Lying): Shown {
-    const shown: Shown = { group: new THREE.Group(), instance: null }
+    const { assetId } = WEAPON_MODELS[item.runtime.id]
+    const shown: Shown = { group: new THREE.Group() }
     shown.group.position.set(item.x, item.y + HOVER, item.z)
     this.shown.set(item.id, shown)
     this.group.add(shown.group)
-    this.modelFactory
-      .create(WEAPON_MODELS[item.runtime.id].assetId, { castShadow: true })
-      .then((instance) => {
-        if (this.shown.get(item.id) !== shown) return instance.dispose()
-        shown.instance = instance
-        shown.group.add(centred(instance.object))
+    this.model(assetId)
+      .then((object) => {
+        if (this.shown.get(item.id) !== shown) return
+        shown.group.add(object.clone())
       })
       .catch((error: unknown) =>
         console.error('Cannot show a weapon on the ground', error),
@@ -77,10 +82,51 @@ export class GroundWeaponsView {
     return shown
   }
 
-  private remove(id: number, { group, instance }: Shown): void {
+  private model(assetId: string): Promise<THREE.Object3D> {
+    let model = this.merged.get(assetId)
+    if (!model) {
+      model = this.modelFactory
+        .create(assetId, { castShadow: true })
+        .then((instance) => {
+          const object = this.merge(centred(instance.object))
+          instance.dispose()
+          return object
+        })
+      this.merged.set(assetId, model)
+    }
+    return model
+  }
+
+  /** The visible meshes of `object`, baked into one per material. */
+  private merge(object: THREE.Object3D): THREE.Object3D {
+    object.updateMatrixWorld(true)
+    const parts = new Map<THREE.Material, THREE.BufferGeometry[]>()
+    object.traverseVisible((node) => {
+      const mesh = node as THREE.Mesh
+      if (!mesh.isMesh) return
+      const material = mesh.material as THREE.Material
+      const part = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld)
+      const group = parts.get(material)
+      if (group) group.push(part)
+      else parts.set(material, [part])
+    })
+    const result = new THREE.Group()
+    for (const [material, group] of parts) {
+      const geometry = mergeGeometries(group)
+      for (const part of group) part.dispose()
+      if (!geometry) throw new Error('Unsupported weapon model')
+      if (this.disposed) geometry.dispose()
+      else this.geometries.push(geometry)
+      const mesh = new THREE.Mesh(geometry, material)
+      mesh.castShadow = true
+      result.add(mesh)
+    }
+    return result
+  }
+
+  private remove(id: number, { group }: Shown): void {
     this.shown.delete(id)
     group.removeFromParent()
-    instance?.dispose()
   }
 }
 
