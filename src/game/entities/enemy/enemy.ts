@@ -1,0 +1,91 @@
+import type { EnemyDefinition } from '../../data/enemies.ts'
+import { ENEMY_TUNING } from '../../data/enemy-behaviour-profiles.ts'
+import { Actor, type ActorDamageSource } from '../actor.ts'
+import type { EventEmitter } from '../../core/event-bus.ts'
+import type { Vector3Like } from '../entity.ts'
+
+export type EnemyState = 'spawning' | 'moving' | 'holding' | 'dead'
+
+export interface EnemyOptions {
+  id: number
+  kind: string
+  definition: EnemyDefinition
+  /** Behaviour ids, in execution order. */
+  behaviours: readonly string[]
+  events: EventEmitter
+  position: Vector3Like
+  /** Stats already scaled by difficulty and wave. */
+  maxHp: number
+  speed: number
+  damage: number
+  attackCd: number
+  fireCd: number
+  yaw: number
+  /** `1` or `-1`. */
+  strafe: number
+  strafeT: number
+  avoidDir: number
+  /** Offset of the hover swing. */
+  phase: number
+}
+
+/**
+ * Runtime state of one enemy. Definitions stay frozen; behaviour lives in the
+ * enemy system, which is the only writer of these fields besides the combat
+ * layer (`knock`).
+ */
+export class Enemy extends Actor {
+  declare kind: string
+  declare definition: EnemyDefinition
+  declare behaviours: readonly string[]
+  declare state: EnemyState
+  declare speed: number
+  declare damage: number
+  declare spawnT: number
+  declare attackCd: number
+  declare fireCd: number
+  declare yaw: number
+  declare strafe: number
+  declare strafeT: number
+  declare avoidT: number
+  declare avoidDir: number
+  declare stuckT: number
+  declare phase: number
+
+  constructor(options: EnemyOptions) {
+    const { id, position, maxHp, events, definition } = options
+    super({ id, type: 'enemy', position, maxHp, events })
+    this.kind = options.kind
+    this.definition = definition
+    this.behaviours = options.behaviours
+    this.radius = definition.radius
+    this.height = definition.height
+    this.speed = options.speed
+    this.damage = options.damage
+    this.attackCd = options.attackCd
+    this.fireCd = options.fireCd
+    this.yaw = options.yaw
+    this.strafe = options.strafe
+    this.strafeT = options.strafeT
+    this.avoidDir = options.avoidDir
+    this.avoidT = 0
+    this.stuckT = 0
+    this.phase = options.phase
+    this.spawnT = ENEMY_TUNING.spawnTime
+    this.state = 'spawning'
+  }
+
+  override isImmune() {
+    return this.spawnT > ENEMY_TUNING.spawnProtection
+  }
+
+  /** Legacy `damageEnemy`: a hit always removes at least one health point. */
+  override isAttacked(damage: number, source: ActorDamageSource = null) {
+    return super.isAttacked(damage > 0 ? Math.max(1, damage) : damage, source)
+  }
+
+  override die() {
+    this.state = 'dead'
+    super.die()
+  }
+}

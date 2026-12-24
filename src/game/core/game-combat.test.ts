@@ -5,7 +5,10 @@ import { World } from '../world/world.ts'
 import { hashSeed, SeededRandom } from './rng.ts'
 import { WEAPON_EVENTS } from '../weapons/weapon-events.ts'
 import { INPUT_ACTIONS } from '../systems/input/input-bindings.ts'
-import { createStubInput } from '../systems/player/player-test-world.ts'
+import {
+  createBoxWorld,
+  createStubInput,
+} from '../systems/player/player-test-world.ts'
 import type { StubInput } from '../systems/player/player-test-world.ts'
 import type { CameraController } from '../systems/camera/camera-controller.ts'
 
@@ -28,7 +31,7 @@ function createCameraController() {
   }
 }
 
-function createGame() {
+function createGame(world = new World()) {
   const loop = { start: vi.fn(), stop: vi.fn() }
   const input = createInput()
   const cameraController = createCameraController()
@@ -37,7 +40,7 @@ function createGame() {
     input,
     // Partial stub: only the members the game calls.
     cameraController: cameraController as unknown as CameraController,
-    world: new World(),
+    world,
   })
   return { game, loop, input, cameraController }
 }
@@ -252,5 +255,26 @@ describe('Game combat runtime', () => {
     expect(game.statusEffectSystem).toBeNull()
     expect(game.rng).toBeNull()
     expect(registry.disposed).toBe(true)
+  })
+})
+
+describe('Game enemies', () => {
+  it('wires enemies into combat and releases them with the run', () => {
+    const { game, input } = createGame(createBoxWorld())
+    game.startRun('alpha')
+    const system = game.enemySystem!
+    const { x, z } = game.player!.position
+    const enemy = system.spawn('brute', { x, z: z - 3 })
+    for (let i = 0; i < 10; i++) game.update(0.05)
+    game.player!.yaw = 0
+    game.player!.pitch = 0
+    const before = enemy.hp
+    pressFire(game, input)
+    expect(enemy.hp).toBeLessThan(before)
+
+    game.pause()
+    game.abandonRun()
+    expect(game.enemySystem).toBeNull()
+    expect(system.enemies).toHaveLength(0)
   })
 })
