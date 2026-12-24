@@ -24,15 +24,15 @@ The game does not load these models yet; enemies are still drawn as boxes.
 Dedicated models, outside the 100 monsters of #175. One every ten waves. They
 have an extra `summon` clip; the aura and life phases are done in code.
 
-| Wave | Slug | Height / radius (m) |
-| --- | --- | --- |
-| 10 | `gravedigger` | 3.4 / 1.0 |
-| 20 | `voltaic-butcher` | 3.6 / 1.1 |
-| 30 | `brood-mother` | 3.2 / 1.3 |
-| 40 | `storm-colossus` | 4.2 / 1.4 |
-| 50 | `plague-doctor` | 3.6 / 0.9 |
-| 60 | `iron-warden` | 3.8 / 1.2 |
-| 70 | `ash-queen` | 3.7 / 1.0 |
-| 80 | `frost-titan` | 4.4 / 1.5 |
-| 90 | `sky-reaper` | 3.0 / 1.2 (flying) |
-| 100 | `void-overlord` | 4.8 / 1.5 |
+| Wave | Slug              | Height / radius (m) |
+| ---- | ----------------- | ------------------- |
+| 10   | `gravedigger`     | 3.4 / 1.0           |
+| 20   | `voltaic-butcher` | 3.6 / 1.1           |
+| 30   | `brood-mother`    | 3.2 / 1.3           |
+| 40   | `storm-colossus`  | 4.2 / 1.4           |
+| 50   | `plague-doctor`   | 3.6 / 0.9           |
+| 60   | `iron-warden`     | 3.8 / 1.2           |
+| 70   | `ash-queen`       | 3.7 / 1.0           |
+| 80   | `frost-titan`     | 4.4 / 1.5           |
+| 90   | `sky-reaper`      | 3.0 / 1.2 (flying)  |
+| 100  | `void-overlord`   | 4.8 / 1.5           |
