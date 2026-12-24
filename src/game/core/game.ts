@@ -21,6 +21,7 @@ import { createWeaponRegistry } from '../weapons/weapon-arsenal.ts'
 import { WEAPON_EVENTS } from '../weapons/weapon-events.ts'
 import { CameraController } from '../systems/camera/camera-controller.ts'
 import type { ControllableCamera } from '../systems/camera/camera-controller.ts'
+import { ENEMY_EVENTS, EnemySystem } from '../systems/enemies/enemy-system.ts'
 import { CombatSystem } from '../systems/combat/combat-system.ts'
 import { ExplosionSystem } from '../systems/combat/explosion-system.ts'
 import { ProjectileSystem } from '../systems/combat/projectile-system.ts'
@@ -138,6 +139,7 @@ const EMPTY_ENEMIES: readonly never[] = Object.freeze([])
 const MUZZLE_FLASH_SECONDS = 0.12
 /** Camera shake of a shoulder charge breaking a door. */
 const DOOR_BREACH_SHAKE = 0.35
+const HURT_SHAKE = 0.35
 
 function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
@@ -269,6 +271,7 @@ export class Game {
   declare projectileSystem: ProjectileSystem | null
   declare explosionSystem: ExplosionSystem | null
   declare statusEffectSystem: StatusEffectSystem | null
+  declare enemySystem: EnemySystem | null
   declare trainSystem: TrainSystem | null
   declare characterView: PlayerCharacterView | null
   declare characterReady: Promise<unknown> | null
@@ -445,6 +448,7 @@ export class Game {
     this.projectileSystem = null
     this.explosionSystem = null
     this.statusEffectSystem = null
+    this.enemySystem = null
     this.trainSystem = null
     this.characterView = null
     this.characterReady = null
@@ -475,6 +479,10 @@ export class Game {
       },
     )
 
+    this.events.on(ENEMY_EVENTS.PLAYER_HURT, () => {
+      this.cameraController?.addShake(HURT_SHAKE)
+      this.hudTimer = 0
+    })
     // Legacy `explode`: a large blast shakes the camera
     // (`G.shake = max(G.shake, clamp(radius / 7, 0.25, 1.1))`).
     this.events.on(
@@ -590,6 +598,7 @@ export class Game {
         this.interaction?.update?.(dt, this.player)
       }
       this.projectileSystem?.update(dt)
+      this.enemySystem?.update(dt)
       this.statusEffectSystem?.update(dt)
       if (!filming) this.#updateAim()
       this.missileSystem?.update(dt)
@@ -800,7 +809,7 @@ export class Game {
       physics: this.physics,
       events: this.events,
     })
-    this.#createCombatSystems()
+    this.#createCombatSystems(seed)
 
     this.cameraController?.reset?.()
     this.cameraController?.setWorld?.(this.world)
@@ -919,12 +928,12 @@ export class Game {
    * every payload to its owner, and the projectile system resolves impacts
    * through the combat system.
    */
-  #createCombatSystems() {
+  #createCombatSystems(seed: string) {
     const events = this.events
     this.explosionSystem = new ExplosionSystem({
       events,
       world: this.world,
-      getEnemies: () => EMPTY_ENEMIES,
+      getEnemies: () => this.enemySystem?.enemies ?? [],
       getPlayer: () => this.player,
       damageCollider: null,
     })
@@ -948,8 +957,16 @@ export class Game {
       explosions: this.explosionSystem,
       projectiles: this.projectileSystem,
       statuses: this.statusEffectSystem,
-      getEnemies: () => EMPTY_ENEMIES,
+      getEnemies: () => this.enemySystem?.enemies ?? [],
       random: () => this.rng!.next(),
+    })
+    // Its own stream: enemies never shift the weapon draws of a seed.
+    const enemyRng = new SeededRandom(hashSeed(`enemy:${seed}`))
+    this.enemySystem = new EnemySystem({
+      events,
+      world: this.world,
+      getPlayer: () => this.player,
+      random: () => enemyRng.next(),
     })
   }
 
@@ -1006,7 +1023,7 @@ export class Game {
       halfExtent: this.world.halfExtent,
       heightAt,
       events: this.events,
-      actors: () => [this.player!],
+      actors: () => [this.player!, ...(this.enemySystem?.enemies ?? [])],
       destruction: this.destructionSystem,
     })
     if (!this.sceneManager || !this.assets) return
@@ -1165,6 +1182,8 @@ export class Game {
     this.explosionSystem = null
     this.statusEffectSystem?.dispose?.()
     this.statusEffectSystem = null
+    this.enemySystem?.dispose()
+    this.enemySystem = null
     this.rng = null
     this.lightsView?.dispose()
     this.lightsView = null

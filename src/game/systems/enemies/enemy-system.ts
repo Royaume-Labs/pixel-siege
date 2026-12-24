@@ -1,0 +1,371 @@
+import { DIFFICULTIES } from '../../data/difficulties.ts'
+import { ENEMY_TUNING } from '../../data/enemy-behaviour-profiles.ts'
+import { ACTOR_EVENTS, type ActorKilledEvent } from '../../entities/actor.ts'
+import { Enemy } from '../../entities/enemy/enemy.ts'
+import {
+  DAMAGE_TYPES,
+  applyDamage,
+  createDamageSource,
+} from '../../weapons/damage.ts'
+import {
+  createEnemyBehaviourRegistry,
+  type BehaviourContext,
+  type EnemyBehaviourRegistry,
+} from './enemy-behaviours.ts'
+import { createEnemyRegistry, type EnemyRegistry } from './enemy-registry.ts'
+import type { DifficultyDefinition } from '../../data/difficulties.ts'
+import type { EventBus } from '../../core/event-bus.ts'
+import type { Player } from '../../entities/player/player.ts'
+import type { Vector3Like } from '../../entities/entity.ts'
+import type { World } from '../../world/world.ts'
+
+export const ENEMY_EVENTS = Object.freeze({
+  SPAWNED: 'enemy-spawned',
+  KILLED: 'enemy-killed',
+  ORB_FIRED: 'enemy-orb-fired',
+  ORB_IMPACTED: 'enemy-orb-impacted',
+  PLAYER_HURT: 'enemy-hurt-player',
+})
+
+/** Enemy projectile in flight. */
+export interface EnemyOrb extends Vector3Like {
+  vx: number
+  vy: number
+  vz: number
+  damage: number
+  life: number
+  owner: Enemy
+}
+
+export type EnemyWorld = Pick<
+  World,
+  'collideCircle' | 'rayWorld' | 'heightAt' | 'halfExtent'
+>
+
+export interface EnemySystemOptions {
+  events: EventBus
+  world: EnemyWorld
+  getPlayer: () => Player | null
+  /** Gameplay RNG draw in `[0, 1)`. */
+  random: () => number
+  difficulty?: DifficultyDefinition
+  registry?: EnemyRegistry
+  behaviours?: EnemyBehaviourRegistry
+}
+
+/** Ids below are kept for the players. */
+const FIRST_ENEMY_ID = 1000
+
+function clamp(value: number, min: number, max: number) {
+  return value < min ? min : value > max ? max : value
+}
+
+/**
+ * Owns the enemies of a run and their projectiles: spawn, behaviours,
+ * movement against the world, attacks and cleanup. Score, loot and waves
+ * belong to the listeners of `ENEMY_EVENTS`.
+ */
+export class EnemySystem {
+  readonly registry: EnemyRegistry
+  readonly orbs: EnemyOrb[] = []
+  /** Enemies killed during the run. */
+  kills = 0
+  #enemies: Enemy[] = []
+  #behaviours: EnemyBehaviourRegistry
+  #options: EnemySystemOptions
+  #difficulty: DifficultyDefinition
+  #nextId = FIRST_ENEMY_ID
+  #time = 0
+  #unsubscribe: () => void
+
+  constructor(options: EnemySystemOptions) {
+    this.#options = options
+    this.#difficulty = options.difficulty ?? DIFFICULTIES.normal
+    this.registry = options.registry ?? createEnemyRegistry()
+    this.#behaviours = options.behaviours ?? createEnemyBehaviourRegistry()
+    this.#unsubscribe = options.events.on(
+      ACTOR_EVENTS.KILLED,
+      ({ actor }: ActorKilledEvent) => this.#onKilled(actor),
+    )
+  }
+
+  /** Live enemies. Dead ones leave at the end of the next update. */
+  get enemies(): readonly Enemy[] {
+    return this.#enemies
+  }
+
+  spawn(kind: string, { x, z }: { x: number; z: number }, wave = 1) {
+    const { world, events, random } = this.#options
+    const ground = world.heightAt(x, z)
+    const lift = this.registry.get(kind).flying
+      ? ENEMY_TUNING.spawnHoverHeight
+      : 0
+    const enemy = this.registry.create(kind, {
+      id: this.#nextId++,
+      position: { x, y: ground + lift, z },
+      difficulty: this.#difficulty,
+      wave,
+      events,
+      random,
+    })
+    // Fail here, not mid-frame, on a behaviour id that does not exist.
+    for (const id of enemy.behaviours) this.#behaviours.require(id)
+    this.#enemies.push(enemy)
+    events.emit(ENEMY_EVENTS.SPAWNED, { enemy })
+    return enemy
+  }
+
+  update(dt: number) {
+    this.#time += dt
+    const player = this.#options.getPlayer()
+    this.#removeDead()
+    if (player) {
+      for (const enemy of this.#enemies) this.#updateEnemy(enemy, player, dt)
+      this.#updateOrbs(player, dt)
+    }
+    this.#removeDead()
+  }
+
+  reset() {
+    this.#enemies.length = 0
+    this.orbs.length = 0
+    this.kills = 0
+    this.#time = 0
+  }
+
+  dispose() {
+    this.reset()
+    this.#unsubscribe()
+  }
+
+  #removeDead() {
+    for (let i = this.#enemies.length - 1; i >= 0; i--) {
+      if (!this.#enemies[i].alive) this.#enemies.splice(i, 1)
+    }
+  }
+
+  #updateEnemy(enemy: Enemy, player: Player, dt: number) {
+    if (!enemy.alive) return
+    if (enemy.spawnT > 0) {
+      enemy.spawnT -= dt
+      if (enemy.spawnT > 0) return
+    }
+    const { world, random } = this.#options
+    const { position } = enemy
+    const x = position.x - player.position.x
+    const z = position.z - player.position.z
+    const distance = Math.hypot(x, z) || 1
+    const away = { x: x / distance, z: z / distance }
+
+    // Face the target (models look towards -Z).
+    let turn = Math.atan2(x, z) - enemy.yaw
+    turn = Math.atan2(Math.sin(turn), Math.cos(turn))
+    enemy.yaw += clamp(
+      turn,
+      -ENEMY_TUNING.turnRate * dt,
+      ENEMY_TUNING.turnRate * dt,
+    )
+
+    const move = { x: 0, z: 0 }
+    if (enemy.knock) {
+      move.x += enemy.knock.x
+      move.z += enemy.knock.z
+      enemy.knock.t -= dt
+      enemy.knock.x *= 0.86
+      enemy.knock.z *= 0.86
+      if (enemy.knock.t <= 0) enemy.knock = null
+    }
+
+    // A dead player is not a target.
+    if (player.alive) {
+      const aim = this.#aim(enemy, player)
+      const context: BehaviourContext = {
+        enemy,
+        others: this.#enemies,
+        away,
+        distance,
+        aim,
+        visible: aim.visible,
+        move,
+        dt,
+        time: this.#time,
+        ground: world.heightAt(position.x, position.z),
+        difficultySpeed: this.#difficulty.speed,
+        random,
+        meleeHit: (push) => {
+          this.#hurt(player, enemy.damage, enemy, DAMAGE_TYPES.MELEE)
+          // Legacy quirk: the push moves the player towards the attacker.
+          player.position.x += away.x * push
+          player.position.z += away.z * push
+        },
+        fireOrb: () => this.#fireOrb(enemy, aim),
+      }
+      enemy.state = 'moving'
+      for (const id of enemy.behaviours) {
+        this.#behaviours.require(id).update(context)
+      }
+    }
+
+    this.#move(enemy, move, dt)
+  }
+
+  /** Line of sight from the enemy eyes to the player. */
+  #aim(enemy: Enemy, player: Player) {
+    const { position, height, definition } = enemy
+    const x = player.position.x - position.x
+    const y =
+      player.position.y +
+      ENEMY_TUNING.aimHeight -
+      (position.y + height * ENEMY_TUNING.eyeRatio)
+    const z = player.position.z - position.z
+    const length = Math.hypot(x, y, z) || 1
+    const reach = definition.ranged
+      ? (definition.range ?? 0) + 2
+      : ENEMY_TUNING.sightDistance
+    const aim = { x: x / length, y: y / length, z: z / length }
+    const blocked = this.#options.world.rayWorld(
+      position.x,
+      position.y + height * ENEMY_TUNING.eyeRatio,
+      position.z,
+      aim.x,
+      aim.y,
+      aim.z,
+      Math.min(length, reach),
+    )
+    return { ...aim, visible: !blocked }
+  }
+
+  #move(enemy: Enemy, move: { x: number; z: number }, dt: number) {
+    const { world, random } = this.#options
+    const { position, definition } = enemy
+    const fromX = position.x
+    const fromZ = position.z
+    position.x += move.x * dt
+    position.z += move.z * dt
+    const { support } = world.collideCircle(
+      position,
+      enemy.radius * 0.82,
+      definition.flying ? position.y - 0.6 : position.y,
+      definition.flying ? 1.2 : enemy.height,
+      true,
+    )
+
+    const wanted = Math.hypot(move.x, move.z) * dt
+    const got = Math.hypot(position.x - fromX, position.z - fromZ)
+    if (wanted > 0.004 && got < wanted * 0.35) {
+      enemy.stuckT += dt
+      if (enemy.stuckT > ENEMY_TUNING.stuckTime) {
+        enemy.stuckT = 0
+        enemy.avoidT = ENEMY_TUNING.avoidTime
+        if (random() < 0.35) enemy.avoidDir *= -1
+      }
+    } else {
+      enemy.stuckT = Math.max(0, enemy.stuckT - dt * 0.5)
+    }
+
+    const limit = world.halfExtent - ENEMY_TUNING.worldMargin
+    position.x = clamp(position.x, -limit, limit)
+    position.z = clamp(position.z, -limit, limit)
+    if (!definition.flying) {
+      position.y = support ?? world.heightAt(position.x, position.z)
+    }
+  }
+
+  #fireOrb(enemy: Enemy, aim: Vector3Like) {
+    const speed = enemy.definition.projSpd ?? 0
+    const orb: EnemyOrb = {
+      x: enemy.position.x,
+      y: enemy.position.y + enemy.height * ENEMY_TUNING.eyeRatio,
+      z: enemy.position.z,
+      vx: aim.x * speed,
+      vy: aim.y * speed + ENEMY_TUNING.orbSpeedLift,
+      vz: aim.z * speed,
+      damage: enemy.damage * ENEMY_TUNING.orbDamageFactor,
+      life: ENEMY_TUNING.orbLife,
+      owner: enemy,
+    }
+    this.orbs.push(orb)
+    this.#options.events.emit(ENEMY_EVENTS.ORB_FIRED, { orb })
+  }
+
+  #updateOrbs(player: Player, dt: number) {
+    const { world, events } = this.#options
+    for (let i = this.orbs.length - 1; i >= 0; i--) {
+      const orb = this.orbs[i]
+      const fromX = orb.x
+      const fromY = orb.y
+      const fromZ = orb.z
+      orb.life -= dt
+      orb.x += orb.vx * dt
+      orb.y += orb.vy * dt
+      orb.z += orb.vz * dt
+      orb.vy -= ENEMY_TUNING.orbGravity * dt
+
+      let gone =
+        orb.life <= 0 ||
+        Math.abs(orb.x) > world.halfExtent ||
+        Math.abs(orb.z) > world.halfExtent
+      const x = orb.x - player.position.x
+      const y = orb.y - (player.position.y + 1)
+      const z = orb.z - player.position.z
+      if (
+        !gone &&
+        player.alive &&
+        x * x + z * z < ENEMY_TUNING.orbHitDistanceSq &&
+        Math.abs(y) < ENEMY_TUNING.orbHitHeight
+      ) {
+        this.#hurt(player, orb.damage, orb.owner, DAMAGE_TYPES.PROJECTILE)
+        gone = true
+      }
+      if (!gone) {
+        const sx = orb.x - fromX
+        const sy = orb.y - fromY
+        const sz = orb.z - fromZ
+        const step = Math.hypot(sx, sy, sz)
+        gone =
+          step > 0 &&
+          world.rayWorld(
+            fromX,
+            fromY,
+            fromZ,
+            sx / step,
+            sy / step,
+            sz / step,
+            step + 0.18,
+          ) !== null
+      }
+      if (gone) {
+        this.orbs.splice(i, 1)
+        events.emit(ENEMY_EVENTS.ORB_IMPACTED, { orb })
+      }
+    }
+  }
+
+  /** Legacy `hurtPlayer`: hardened mod, then a short invulnerability. */
+  #hurt(player: Player, amount: number, enemy: Enemy, damageType: string) {
+    const damage = player.mods.includes('hardened')
+      ? amount * ENEMY_TUNING.hardenedDamageFactor
+      : amount
+    const applied = applyDamage(
+      player,
+      damage,
+      createDamageSource({ attacker: enemy, damageType }),
+    )
+    if (applied === 0) return
+    player.invuln = ENEMY_TUNING.playerInvulnerability
+    player.hurtT = ENEMY_TUNING.playerHurtTime
+    this.#options.events.emit(ENEMY_EVENTS.PLAYER_HURT, { enemy, damage })
+  }
+
+  #onKilled(actor: unknown) {
+    if (!(actor instanceof Enemy) || !this.#enemies.includes(actor)) return
+    this.kills += 1
+    const player = this.#options.getPlayer()
+    if (player?.mods.includes('vampire')) player.heal(ENEMY_TUNING.vampireHeal)
+    this.#options.events.emit(ENEMY_EVENTS.KILLED, {
+      enemy: actor,
+      score: actor.definition.score,
+      corpseTime: ENEMY_TUNING.corpseTime,
+    })
+  }
+}
