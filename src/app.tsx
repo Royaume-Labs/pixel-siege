@@ -319,7 +319,7 @@ export function App() {
           onRestart={() => {
             const seed = live!.run!.seed
             game!.abandonRun()
-            void play(seed)
+            session.send({ type: 'start-run', seed, difficulty })
           }}
         />
       )}
