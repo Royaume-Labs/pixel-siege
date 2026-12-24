@@ -23,6 +23,8 @@ export const DESTRUCTION_EVENTS = Object.freeze({
   AREA_LEVELLED: 'area-levelled',
   /** `{ x, z, radius, surface, dug }`: a blast marked the ground there. */
   GROUND_CRATERED: 'ground-cratered',
+  /** `{ x, z, radius }`: something exploded there. */
+  BLAST: 'blast',
 })
 
 /** Smaller blasts, or blasts higher above the ground, leave it whole. */
@@ -186,6 +188,7 @@ export class DestructionSystem {
         prop.colliders.some((c) => gap(c, x, y, z) <= radius),
     )
     for (const prop of reached) this.queue(prop, 'blast')
+    this.events.emit(DESTRUCTION_EVENTS.BLAST, { x, z, radius })
     if (levelRadius > 0) {
       const levelled = [...this.world.props, ...this.world.buildings].filter(
         (structure) =>

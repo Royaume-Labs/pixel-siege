@@ -1,4 +1,5 @@
 import { hashSeed } from '../../core/rng.ts'
+import { WEATHER_LEVELS, type WeatherLevel } from '../../data/materials.ts'
 
 /*
  * Time of day, weather, wind and temperature of a map: a pure function of the
@@ -72,6 +73,8 @@ export interface Atmosphere {
   fall: number
   wind: number
   fog: number
+  /** Intensity of what falls, or null when nothing does. */
+  level: WeatherLevel | null
   temperature: number
   /** Lightning brightness, 0 to 1. */
   flash: number
@@ -95,9 +98,23 @@ export function atmosphereAt(
     climate.weathers[
       hashSeed(`${seed}:weather:${index}`) % climate.weathers.length
     ]
+  // Hashed apart, so that the weathers of a seed stay what they were.
+  const levelOf = (name: Weather, index: number): WeatherLevel | null => {
+    if (SKIES[name].fall === 0) return null
+    if (name === 'storm') return 'storm'
+    return hashSeed(`${seed}:level:${index}`) % 2 ? 'heavy' : 'light'
+  }
+  const skyOf = (index: number): Sky => {
+    const name = of(index)
+    const level = levelOf(name, index)
+    const sky = SKIES[name]
+    if (!level) return sky
+    const scale = WEATHER_LEVELS[level]
+    return { ...sky, fall: sky.fall * scale.fall, fog: sky.fog * scale.fog }
+  }
   const weather = of(slot)
-  const before = SKIES[slot === 0 ? weather : of(slot - 1)]
-  const after = SKIES[weather]
+  const before = skyOf(Math.max(0, slot - 1))
+  const after = skyOf(slot)
   const blend = Math.min(1, (time - slot * WEATHER_SECONDS) / BLEND_SECONDS)
   const mix = (key: keyof Sky) =>
     before[key] + (after[key] - before[key]) * blend
@@ -116,6 +133,7 @@ export function atmosphereAt(
     fall: mix('fall'),
     wind: mix('wind'),
     fog: mix('fog'),
+    level: levelOf(weather, slot),
     temperature: climate.temperature + sun * 7 + mix('chill'),
     flash: struck ? 1 - (time / FLASH_SECONDS - strike) : 0,
   }

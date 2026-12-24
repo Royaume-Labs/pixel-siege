@@ -98,8 +98,11 @@ export function worldTextured<T extends THREE.Material>(
   material: T,
   texture: THREE.Texture,
   second?: THREE.Texture,
+  /** Offset of the texture, moved by the caller to make a surface flow. */
+  drift = new THREE.Vector2(),
 ): T {
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.drift = { value: drift }
     shader.uniforms.surface = { value: texture }
     shader.uniforms.surfaceB = { value: second ?? texture }
     shader.vertexShader = shader.vertexShader
@@ -126,6 +129,7 @@ export function worldTextured<T extends THREE.Material>(
       .replace(
         '#include <common>',
         `#include <common>
+         uniform vec2 drift;
          uniform sampler2D surface;
          uniform sampler2D surfaceB;
          varying vec3 vSurface;
@@ -136,6 +140,7 @@ export function worldTextured<T extends THREE.Material>(
         '#include <map_fragment>',
         `vec2 surfaceUv = vFacing.y > 0.5 ? vSurface.xz
            : vFacing.x > 0.5 ? vSurface.zy : vSurface.xy;
+         surfaceUv += drift;
          diffuseColor *= mix(
            texture2D(surface, surfaceUv),
            texture2D(surfaceB, surfaceUv),
