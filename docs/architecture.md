@@ -34,3 +34,7 @@ The legacy single-file game is gone from the tree and lives in git history.
 ## Sessions
 
 `game/net/` holds the `Session` interface. Solo play uses `LocalSession`; `SocketSession` goes through `server/session-relay.ts` on `/api/session`, served by `npm run dev`, `preview` and `start`. The relay gives a five-character code, admits four players, rejects malformed messages and closes the session when the host leaves. The host is authoritative: it alone sends `start-run` and `snapshot`, players send `input`. The game does not send inputs or snapshots yet (#149), and no screen opens a session yet (#150).
+
+### Replication
+
+`world-delta.ts` describes the replicated world as tables (players, enemies, projectiles, containers, destroyed structures) and diffs them; `replication.ts` sends a full snapshot to newcomers, then changes and one-shot events. `Game` does not fill or apply these tables yet, and there is no prediction (#149).
