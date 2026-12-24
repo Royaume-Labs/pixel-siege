@@ -32,6 +32,19 @@ export interface HudWeapons {
   items: readonly (HudWeapon | null)[]
 }
 
+export interface MapRect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** Surroundings of the player in a 128 x 128 map space, north up. */
+export interface HudSurroundings {
+  walls: MapRect[]
+  roads: MapRect[]
+}
+
 /** Payload of the `CORE_EVENTS.HUD_UPDATED` event. */
 export interface HudUpdate {
   position: MapPosition
@@ -41,4 +54,9 @@ export interface HudUpdate {
   weapons: HudWeapons
   mapLimit: number
   launcher: HudLauncher | null
+  /** Name of the weapon that can be picked up, `null` without one. */
+  pickup: string | null
+  /** Remaining dash cooldown in seconds. */
+  dashCooldown: number
+  minimap: HudSurroundings
 }

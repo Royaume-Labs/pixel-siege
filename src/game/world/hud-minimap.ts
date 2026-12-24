@@ -1,0 +1,53 @@
+/* What the minimap of the HUD draws: roads and walls around a position. */
+import type { HudSurroundings, MapRect } from '../../shared/types/hud.ts'
+import { CELL_SIZE } from './scenario/roads.ts'
+import type { World } from './world.ts'
+
+const MAP_SIZE_PX = 128
+/** Metres from the player to an edge of the minimap. */
+const RADIUS = 48
+/** Lower boxes, furniture and props, are left out. */
+const WALL_HEIGHT = 2
+
+export function minimapAround(
+  world: Pick<World, 'colliders' | 'layout'>,
+  { x, z }: { x: number; z: number },
+): HudSurroundings {
+  const scale = MAP_SIZE_PX / (RADIUS * 2)
+  const rect = (
+    minx: number,
+    maxx: number,
+    minz: number,
+    maxz: number,
+  ): MapRect => ({
+    x: Math.round((minx - x + RADIUS) * scale),
+    y: Math.round((minz - z + RADIUS) * scale),
+    width: Math.max(1, Math.round((maxx - minx) * scale)),
+    height: Math.max(1, Math.round((maxz - minz) * scale)),
+  })
+  const near = (minx: number, maxx: number, minz: number, maxz: number) =>
+    maxx > x - RADIUS &&
+    minx < x + RADIUS &&
+    maxz > z - RADIUS &&
+    minz < z + RADIUS
+
+  const walls: MapRect[] = []
+  for (const c of world.colliders) {
+    if (!c.map || c.maxy - c.miny < WALL_HEIGHT) continue
+    if (near(c.minx, c.maxx, c.minz, c.maxz)) {
+      walls.push(rect(c.minx, c.maxx, c.minz, c.maxz))
+    }
+  }
+  const roads: MapRect[] = []
+  const half = CELL_SIZE / 2
+  for (const road of world.layout?.roads ?? []) {
+    const box = [
+      road.x - half,
+      road.x + half,
+      road.z - half,
+      road.z + half,
+    ] as const
+    if (near(...box)) roads.push(rect(...box))
+  }
+  return { walls, roads }
+}

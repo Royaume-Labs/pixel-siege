@@ -44,7 +44,7 @@ export class PlayerWeaponView {
   declare group: THREE.Group
   declare thirdPerson: WeaponAnimationPlayer<ModelInstance> | null
   declare firstPerson: WeaponAnimationPlayer<ModelInstance> | null
-  declare modelId: string
+  declare modelId: string | null
   declare disposed: boolean
   declare state: WeaponAnimationState | null
   declare anchor: THREE.Group
@@ -94,66 +94,75 @@ export class PlayerWeaponView {
   }
 
   async #createRigs() {
-    const instances = await Promise.all(
-      this.modelIds.flatMap((id) => [
-        this.modelFactory.create(id, { castShadow: true }),
-        this.modelFactory.create(id, { castShadow: true }),
-      ]),
-    )
-    if (this.disposed) {
-      for (const instance of instances) instance.dispose()
-      return this
-    }
-    this.modelIds.forEach((id, index) => {
-      const [fpsInstance, tpsInstance] = instances.slice(index * 2)
-      const fps = new WeaponAnimationPlayer({
-        instance: fpsInstance,
-        firstPerson: true,
-      })
-      const tps = new WeaponAnimationPlayer({
-        instance: tpsInstance,
-        firstPerson: false,
-      })
-      // Model space: the camera sits at eye height, on the model face.
-      fps.root.position.set(
-        0,
-        -PLAYER_CONSTANTS.EYE_HEIGHT,
-        CHARACTER_FPS_BACKWARD_OFFSET,
-      )
-      this.anchor.add(fps.root)
-      this.group.add(tps.root)
-      fps.root.visible = tps.root.visible = false
-      this.rigs.set(id, { fps, tps })
-    })
-    this.#show(this.modelId)
+    await Promise.all(this.modelIds.map((id) => this.#addRig(id)))
+    if (this.disposed) return this
     this.loaded = true
+    this.#show(this.modelId)
     return this
   }
 
+  async #addRig(id: string) {
+    const [fpsInstance, tpsInstance] = await Promise.all([
+      this.modelFactory.create(id, { castShadow: true }),
+      this.modelFactory.create(id, { castShadow: true }),
+    ])
+    if (this.disposed || this.rigs.has(id)) {
+      fpsInstance.dispose()
+      tpsInstance.dispose()
+      return
+    }
+    const fps = new WeaponAnimationPlayer({
+      instance: fpsInstance,
+      firstPerson: true,
+    })
+    const tps = new WeaponAnimationPlayer({
+      instance: tpsInstance,
+      firstPerson: false,
+    })
+    // Model space: the camera sits at eye height, on the model face.
+    fps.root.position.set(
+      0,
+      -PLAYER_CONSTANTS.EYE_HEIGHT,
+      CHARACTER_FPS_BACKWARD_OFFSET,
+    )
+    this.anchor.add(fps.root)
+    this.group.add(tps.root)
+    fps.root.visible = tps.root.visible = false
+    this.rigs.set(id, { fps, tps })
+  }
+
   /**
-   * Take another carried weapon in hand, playing its draw animation.
-   *
-   * @param modelId One of the constructor `modelIds`.
+   * Take another weapon in hand, playing its draw animation; a weapon picked
+   * up during the run is loaded here. `null` empties the hands.
    */
-  equip(modelId: string) {
+  equip(modelId: string | null) {
     this.#assertNotDisposed()
     if (modelId === this.modelId) return
     this.modelId = modelId
-    // ponytail: only the starting weapons are preloaded; pickups will need
-    // to load their model here.
-    if (!this.loaded || !this.rigs.has(modelId)) return
+    if (!this.loaded) return
     this.#show(modelId)
-    this.playAction('equip')
+    if (modelId === null) return
+    if (this.rigs.has(modelId)) {
+      this.playAction('equip')
+      return
+    }
+    this.#addRig(modelId)
+      .then(() => {
+        if (this.disposed || this.modelId !== modelId) return
+        this.#show(modelId)
+        this.playAction('equip')
+      })
+      .catch((error: unknown) => console.error('Cannot load a weapon', error))
   }
 
-  #show(modelId: string) {
+  #show(modelId: string | null) {
     if (this.firstPerson) {
       this.firstPerson.root.visible = false
       this.thirdPerson!.root.visible = false
     }
-    const { fps, tps } = this.rigs.get(modelId)!
-    this.firstPerson = fps
-    this.thirdPerson = tps
+    const rig = modelId === null ? undefined : this.rigs.get(modelId)
+    this.firstPerson = rig?.fps ?? null
+    this.thirdPerson = rig?.tps ?? null
   }
 
   /**
@@ -164,9 +173,8 @@ export class PlayerWeaponView {
    */
   playAction(action: string) {
     this.#assertNotDisposed()
-    if (!this.loaded) return
-    this.firstPerson!.playAction(action)
-    this.thirdPerson!.playAction(action)
+    this.firstPerson?.playAction(action)
+    this.thirdPerson?.playAction(action)
   }
 
   /**
@@ -185,7 +193,7 @@ export class PlayerWeaponView {
     camera: THREE.Object3D | null = null,
   ) {
     this.#assertNotDisposed()
-    if (!this.loaded || !player) return
+    if (!this.loaded || !this.firstPerson || !player) return
 
     const firstPerson = player.isFirstPersonView()
     const fps = this.firstPerson!

@@ -1,5 +1,5 @@
 import type { SeededRandom } from '../../core/rng.ts'
-import BOUNDS from '../../data/model-bounds.json'
+import BOUNDS from '../../data/model-bounds.json' with { type: 'json' }
 import { BUILDING_PARTS, SITES, type SiteSpec } from '../../data/sites.ts'
 import { Collider } from '../collision/collider.ts'
 import type { Rect } from './town.ts'
