@@ -317,6 +317,146 @@
   border-radius: calc(0 * var(--hud-unit));
 }
 
+/* Wave announcement */
+
+.wave-announcement {
+  position: absolute;
+  top: calc(150 * var(--hud-unit));
+  left: 0;
+  right: 0;
+  padding: calc(14 * var(--hud-unit)) 0;
+  text-align: center;
+  text-transform: uppercase;
+  animation: wave-card 3.4s linear forwards;
+}
+
+.wave-announcement__band {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-hud-panel) 30% 70%,
+    transparent
+  );
+  border-block: calc(4 * var(--hud-unit)) solid var(--color-hud-yellow);
+  border-image: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-hud-yellow) 30% 70%,
+      transparent
+    )
+    1;
+  animation: wave-band 3.4s cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+}
+
+.hud .wave-announcement__kicker,
+.hud .wave-announcement__total {
+  font-size: calc(28 * var(--hud-unit));
+  letter-spacing: calc(6 * var(--hud-unit));
+}
+
+.hud .wave-announcement__kicker {
+  animation: wave-slide-left 0.45s 0.2s steps(7) both;
+}
+
+.hud .wave-announcement__total {
+  color: #b9aee6;
+  animation: wave-slide-right 0.45s 0.55s steps(7) both;
+}
+
+.hud .wave-announcement__number {
+  font-size: calc(132 * var(--hud-unit));
+  line-height: 0.95;
+  color: var(--color-hud-yellow);
+  text-shadow:
+    0 calc(6 * var(--hud-unit)) 0 #000,
+    0 0 calc(24 * var(--hud-unit)) rgb(255 180 40 / 60%);
+}
+
+.wave-announcement__digit {
+  display: inline-block;
+  animation: wave-stamp 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.hud .wave-announcement__headline {
+  margin-top: calc(6 * var(--hud-unit));
+  font-size: calc(24 * var(--hud-unit));
+  color: #ff6a5a;
+  animation: wave-blink-in 0.6s 0.9s steps(1) both;
+}
+
+@keyframes wave-card {
+  0%,
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(calc(-40 * var(--hud-unit))) scale(1.06);
+  }
+}
+
+@keyframes wave-band {
+  0% {
+    transform: scaleX(0);
+  }
+
+  9%,
+  86% {
+    transform: scaleX(1);
+  }
+
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes wave-slide-left {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-220 * var(--hud-unit)));
+  }
+}
+
+@keyframes wave-slide-right {
+  from {
+    opacity: 0;
+    transform: translateX(calc(220 * var(--hud-unit)));
+  }
+}
+
+@keyframes wave-stamp {
+  from {
+    opacity: 0;
+    transform: scale(3.2) translateY(calc(-14 * var(--hud-unit)));
+  }
+}
+
+@keyframes wave-blink-in {
+  0%,
+  40% {
+    opacity: 0;
+  }
+
+  20%,
+  60%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave-announcement__band,
+  .wave-announcement p,
+  .wave-announcement__digit {
+    animation: none !important;
+  }
+}
+
 /* Objectives */
 
 .hud ul.objectives-panel {
