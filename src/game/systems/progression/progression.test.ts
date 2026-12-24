@@ -249,6 +249,10 @@ describe('LootSystem', () => {
     expect(loot.chestNear({ x: 0, z: 0 })).toBe(chest)
     expect(loot.open(chest)).toBe(true)
     expect(loot.open(chest)).toBe(false)
+    // The content stays in sight before it is taken.
+    expect(progression.score).toBe(0)
+    loot.update(1)
+    loot.update(1)
     expect(progression.score).toBe(250)
     expect(loot.chestNear({ x: 0, z: 0 })).toBeNull()
   })

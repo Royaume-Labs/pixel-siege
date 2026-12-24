@@ -215,6 +215,8 @@ export function planModels(
 ): Placed[] {
   const placed: Placed[] = []
   for (const { id, definitionId, colliders, metadata } of structures) {
+    // A loot site is drawn by the models of its layout entry.
+    if (colliders.length === 0) continue
     const burnt = metadata.condition === 'burnt'
     const trees = definitionId === 'tree'
     const props = trees
