@@ -401,3 +401,9 @@ progression): `weapon-fired`, `weapon-reload-started`, `weapon-reload-finished`,
 ## Thrown weapons
 
 The grenade and the cocktail come on top of the legacy twelve. They use the `charge` trigger: hold the fire button to wind up and release to throw, the longer the hold the further (full after 1.2 s); the right button lobs short at once. The throw is a projectile under gravity that explodes on impact or after 2.5 s.
+
+## Catalogue weapons
+
+`data/arsenal.ts` adds the other 43 weapons, which completes the 56 of the catalogue (the railgun and the tesla gun share the energy weapon model). Each entry names a `base` weapon: it borrows its delivery, trigger, recoil pose and sounds, and overrides its numbers. `binds` adds the wrapping status. They come out of chests like the others.
+
+Behaviours of their own (smoke, blinding, sticking, remote detonation, bouncing, shrinking, propelling, sauces on the ground) are not implemented: those weapons currently act as their base.

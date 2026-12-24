@@ -2,6 +2,7 @@
  * Every sound of the game, as synthesis recipes: there is no audio file to
  * load or to license. The audio system picks an id, the synth plays it.
  */
+import { ARSENAL } from './arsenal.ts'
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
 export type SoundBus = 'effects' | 'ambience' | 'interface'
@@ -280,6 +281,12 @@ const RELOADS = {
   molotov: sound([click(900, 0, 0.35), click(2200, 0.25, 0.3)]),
 }
 
+/** A catalogue weapon sounds as its base does. */
+function asBase<V>(sounds: Record<string, V>) {
+  const borrowed = ARSENAL.map(({ id, base }) => [id, sounds[base]])
+  return { ...sounds, ...(Object.fromEntries(borrowed) as Record<string, V>) }
+}
+
 /** A voice: a rough tone sliding under a breath. */
 const voice = (from: number, to: number, length: number, gain = 0.25) =>
   sound(
@@ -316,8 +323,8 @@ const PREFIXED = <K extends string>(
 export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
   ...PREFIXED('step', STEPS),
   ...PREFIXED('impact', IMPACTS),
-  ...PREFIXED('shot', SHOTS),
-  ...PREFIXED('reload', RELOADS),
+  ...PREFIXED('shot', asBase(SHOTS)),
+  ...PREFIXED('reload', asBase(RELOADS)),
   'reload-done': sound([click(2000, 0, 0.45), click(2800, 0.07, 0.4)]),
   'weapon-empty': sound([click(3000, 0, 0.5)]),
   'weapon-switch': sound([click(1200, 0, 0.3), click(2100, 0.09, 0.35)]),

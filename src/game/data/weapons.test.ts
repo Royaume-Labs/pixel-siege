@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { ARSENAL } from './arsenal.ts'
 import { WEAPONS } from './weapons.ts'
 import { expectDeeplyFrozen } from './frozen.test-helper.ts'
 
@@ -19,6 +20,7 @@ describe('WEAPONS', () => {
       'duals',
       'grenade',
       'molotov',
+      ...ARSENAL.map(({ id }) => id),
     ])
   })
 

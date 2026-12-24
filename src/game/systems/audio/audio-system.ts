@@ -381,7 +381,9 @@ export class AudioSystem {
       if (!silent) this.play('weapon-switch', null, 0.7)
     })
     on('weapon-dropped', () => this.play('weapon-drop'))
-    on('weapon-projectile-impacted', (p: At) => this.play('impact-metal', p))
+    on('weapon-projectile-impacted', ({ point }: { point: At }) =>
+      this.play('impact-metal', point),
+    )
     on('surface-hit', (p: At & { material: Material }) =>
       this.play(`impact-${p.material}`, p, 0.9),
     )

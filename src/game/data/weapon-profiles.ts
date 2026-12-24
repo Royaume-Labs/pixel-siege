@@ -1,4 +1,22 @@
+import { ARSENAL } from './arsenal.ts'
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
+
+/** A catalogue weapon fires as its base does; some wrap what they hit. */
+function withArsenal(profiles: Record<string, WeaponProfile>) {
+  for (const { id, base, binds } of ARSENAL) {
+    const profile = profiles[base]
+    profiles[id] = binds
+      ? {
+          ...profile,
+          payload: [
+            { type: 'damage' },
+            { type: 'bind', buildup: 0.5, duration: 3 },
+          ],
+        }
+      : profile
+  }
+  return profiles
+}
 
 /** Hold to wind up a long throw, right button for a short lob. */
 const THROWN = {
@@ -34,59 +52,61 @@ export interface WeaponProfile {
  * `data/weapons.ts` when the arsenal definitions are built.
  */
 export const LEGACY_WEAPON_PROFILES: Readonly<Record<string, WeaponProfile>> =
-  deepFreeze({
-    pistol: {
-      trigger: { type: 'tap' },
-      delivery: { type: 'hitscan' },
-    },
-    smg: {
-      trigger: { type: 'automatic' },
-      delivery: { type: 'hitscan' },
-    },
-    shotgun: {
-      trigger: { type: 'tap' },
-      delivery: { type: 'hitscan' },
-      modifiers: [{ type: 'pellet-falloff' }],
-    },
-    rifle: {
-      trigger: { type: 'automatic' },
-      delivery: { type: 'hitscan' },
-    },
-    sniper: {
-      trigger: { type: 'tap' },
-      delivery: { type: 'hitscan' },
-    },
-    railgun: {
-      trigger: { type: 'tap' },
-      delivery: { type: 'hitscan' },
-    },
-    minigun: {
-      trigger: { type: 'automatic' },
-      delivery: { type: 'hitscan' },
-    },
-    rocket: {
-      trigger: { type: 'tap' },
-      delivery: { type: 'projectile' },
-    },
-    flamer: {
-      trigger: { type: 'automatic' },
-      delivery: { type: 'flame-cone' },
-    },
-    tesla: {
-      trigger: { type: 'automatic' },
-      delivery: { type: 'chain-lightning' },
-    },
-    axe: {
-      trigger: { type: 'automatic' },
-      delivery: { type: 'melee' },
-    },
-    duals: {
-      trigger: { type: 'automatic' },
-      delivery: { type: 'hitscan' },
-    },
-    grenade: THROWN,
-    molotov: THROWN,
-  })
+  deepFreeze(
+    withArsenal({
+      pistol: {
+        trigger: { type: 'tap' },
+        delivery: { type: 'hitscan' },
+      },
+      smg: {
+        trigger: { type: 'automatic' },
+        delivery: { type: 'hitscan' },
+      },
+      shotgun: {
+        trigger: { type: 'tap' },
+        delivery: { type: 'hitscan' },
+        modifiers: [{ type: 'pellet-falloff' }],
+      },
+      rifle: {
+        trigger: { type: 'automatic' },
+        delivery: { type: 'hitscan' },
+      },
+      sniper: {
+        trigger: { type: 'tap' },
+        delivery: { type: 'hitscan' },
+      },
+      railgun: {
+        trigger: { type: 'tap' },
+        delivery: { type: 'hitscan' },
+      },
+      minigun: {
+        trigger: { type: 'automatic' },
+        delivery: { type: 'hitscan' },
+      },
+      rocket: {
+        trigger: { type: 'tap' },
+        delivery: { type: 'projectile' },
+      },
+      flamer: {
+        trigger: { type: 'automatic' },
+        delivery: { type: 'flame-cone' },
+      },
+      tesla: {
+        trigger: { type: 'automatic' },
+        delivery: { type: 'chain-lightning' },
+      },
+      axe: {
+        trigger: { type: 'automatic' },
+        delivery: { type: 'melee' },
+      },
+      duals: {
+        trigger: { type: 'automatic' },
+        delivery: { type: 'hitscan' },
+      },
+      grenade: THROWN,
+      molotov: THROWN,
+    }),
+  )
 
 /**
  * Legacy combat tuning values that are not part of the weapon table: traced

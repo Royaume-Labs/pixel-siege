@@ -122,7 +122,7 @@ function registerCustomCapabilities(capabilities: CapabilityRegistry) {
 
 function toiletPaperDefinition(triggerType = 'tap') {
   return defineWeapon({
-    id: 'toilet-paper-launcher',
+    id: 'example-wrapper',
     stats: {
       damage: 0,
       cooldown: 0.1,
@@ -244,13 +244,13 @@ describe('Weapon SDK custom capabilities', () => {
     expect(capabilities.has(CAPABILITY_KINDS.PAYLOAD, 'wrap')).toBe(true)
     expect(capabilities.has(CAPABILITY_KINDS.DELIVERY, 'hitscan')).toBe(true)
     expect(registry.list()).toContain('pistol')
-    expect(registry.list()).toHaveLength(14)
+    expect(registry.list()).toHaveLength(57)
 
     const definition = toiletPaperDefinition()
     registry.register(definition)
-    expect(registry.require('toilet-paper-launcher')).toBe(definition)
+    expect(registry.require('example-wrapper')).toBe(definition)
 
-    const runtime = registry.createInstance('toilet-paper-launcher', {
+    const runtime = registry.createInstance('example-wrapper', {
       rarityIdx: 2,
     })
     expect(runtime.rarity.id).toBe('rare')
@@ -283,7 +283,7 @@ describe('Weapon SDK custom capabilities', () => {
     fire(ctx)
     expect(ctx.fired).toHaveLength(1)
     expect(ctx.fired[0]).toMatchObject({
-      weaponId: 'toilet-paper-launcher',
+      weaponId: 'example-wrapper',
       hit: true,
       spawned: false,
     })

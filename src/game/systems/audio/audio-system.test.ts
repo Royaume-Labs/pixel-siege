@@ -78,6 +78,17 @@ describe('AudioSystem', () => {
     expect(played()).toEqual([SOUNDS['shot-rifle'], SOUNDS.jump])
   })
 
+  it('places the sound of a projectile where it hit', () => {
+    const { events, output, audio } = setup()
+    audio.update(0.1, scene())
+    output.play.mockClear()
+
+    events.emit('weapon-projectile-impacted', { point: { x: 3, y: 0, z: 0 } })
+
+    const [[, gain, pan]] = output.play.mock.calls
+    expect(Number.isFinite(gain) && Number.isFinite(pan)).toBe(true)
+  })
+
   it('steps on the material under the feet after a stride', () => {
     const { audio, played } = setup()
     const run = scene()

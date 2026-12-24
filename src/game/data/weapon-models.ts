@@ -1,3 +1,4 @@
+import { ARSENAL } from './arsenal.ts'
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
 export interface WeaponModel {
@@ -26,6 +27,7 @@ export const WEAPON_MODELS: Readonly<Record<string, WeaponModel>> = deepFreeze({
   duals: weaponModel('double-pistol'),
   grenade: weaponModel('flashbang'),
   molotov: weaponModel('molotov-cocktail'),
+  ...Object.fromEntries(ARSENAL.map(({ id }) => [id, weaponModel(id)])),
 })
 
 /** Aim zoom of the guns that declare none; the sniper keeps its own. */

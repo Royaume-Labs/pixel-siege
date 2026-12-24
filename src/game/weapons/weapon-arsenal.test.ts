@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { ARSENAL } from '../data/arsenal.ts'
 import { WEAPONS } from '../data/weapons.ts'
 import {
   LEGACY_COMBAT_TUNING,
@@ -27,7 +28,12 @@ const LEGACY_IDS = [
   'axe',
   'duals',
 ]
-const ALL_IDS = [...LEGACY_IDS, 'grenade', 'molotov']
+const ALL_IDS = [
+  ...LEGACY_IDS,
+  'grenade',
+  'molotov',
+  ...ARSENAL.map(({ id }) => id),
+]
 
 describe('weapon arsenal', () => {
   it('exposes the legacy weapons in order, then the thrown ones', () => {
@@ -258,6 +264,6 @@ describe('weapon arsenal', () => {
 
     expect(registry.capabilities).toBe(capabilities)
     expect(capabilities.has(CAPABILITY_KINDS.DELIVERY, 'stream')).toBe(true)
-    expect(registry.list()).toHaveLength(14)
+    expect(registry.list()).toHaveLength(57)
   })
 })
