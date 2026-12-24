@@ -146,7 +146,11 @@ export function createGuestLink(context: LinkContext): Link {
         id: Number(key),
         x: Number(row.x),
         z: Number(row.z),
-        content: { type: row.content as string },
+        content: {
+          type: row.content as string,
+          weaponId: (row.weapon as string) || undefined,
+        },
+        style: row.style as Chest['style'],
         container: new LootContainer(LOOT_CONTAINERS.chest),
       }
       chest.container.state = row.state as LootContainer['state']
