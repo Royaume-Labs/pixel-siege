@@ -18,6 +18,7 @@ export interface MinimapProps extends HudMinimap {
 export function Minimap({
   heading,
   walls,
+  roads,
   chests,
   enemies,
   position,
@@ -34,16 +35,18 @@ export function Minimap({
         role="img"
         aria-label="Carte"
       >
-        <path
-          className="minimap__road"
-          d={`M0 ${roadOffset}h${SIZE}v${ROAD_WIDTH}h-${SIZE}zM${roadOffset} 0h${ROAD_WIDTH}v${SIZE}h-${ROAD_WIDTH}z`}
-        />
-        {walls.map((wall) => (
-          <rect
-            key={`${wall.x}-${wall.y}-${wall.width}-${wall.height}`}
-            className="minimap__wall"
-            {...wall}
+        {roads ? (
+          roads.map((road, index) => (
+            <rect key={index} className="minimap__road" {...road} />
+          ))
+        ) : (
+          <path
+            className="minimap__road"
+            d={`M0 ${roadOffset}h${SIZE}v${ROAD_WIDTH}h-${SIZE}zM${roadOffset} 0h${ROAD_WIDTH}v${SIZE}h-${ROAD_WIDTH}z`}
           />
+        )}
+        {walls.map((wall, index) => (
+          <rect key={index} className="minimap__wall" {...wall} />
         ))}
         {chests.map((chest) => (
           <rect

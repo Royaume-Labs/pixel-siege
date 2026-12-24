@@ -17,5 +17,5 @@
       "/src/*": ["./src/*"]
     }
   },
-  "include": ["scripts", "tools", "vite.config.ts"]
+  "include": ["scripts", "server", "tools", "vite.config.ts"]
 }

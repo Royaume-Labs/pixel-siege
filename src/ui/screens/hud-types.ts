@@ -5,13 +5,15 @@ import type {
   HudUpdate,
   HudWeapons,
   MapPosition,
+  MapRect,
 } from '../../shared/types/hud.ts'
 
 export type * from '../../shared/types/hud.ts'
 
 export interface HudVitals {
   health: HudUpdate['health']
-  shield: { active: boolean; cooldown: number; charge: number }
+  /** Absent while the game has no shield. */
+  shield?: { active: boolean; cooldown: number; charge: number }
 }
 
 export interface HudAbility {
@@ -36,14 +38,17 @@ export interface HudRun {
 }
 
 export interface HudMinimap {
-  walls: { x: number; y: number; width: number; height: number }[]
+  walls: MapRect[]
+  /** The two crossing roads of the showcase when absent. */
+  roads?: MapRect[]
   chests: { x: number; y: number; content: 'weapon' | 'supply' }[]
   enemies: { x: number; y: number; type: string }[]
 }
 
 export interface HudSnapshot {
   heading: number
-  run: HudRun
+  /** Absent while the game has no waves nor score. */
+  run?: HudRun
   objectives: HudObjective[]
   vitals: HudVitals
   abilities: HudAbility[]
@@ -52,5 +57,6 @@ export interface HudSnapshot {
   crosshair: { spread: number }
   position?: MapPosition
   dead?: boolean
+  pickup?: string | null
   launcher?: HudLauncher | null
 }

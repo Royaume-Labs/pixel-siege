@@ -39,8 +39,8 @@ export function Hud({ snapshot }: HudProps) {
   return (
     <div className="hud">
       <div className="hud__top-left">
-        <WaveStatus {...run} />
-        <ObjectivesPanel tasks={objectives} />
+        {run && <WaveStatus {...run} />}
+        {objectives.length > 0 && <ObjectivesPanel tasks={objectives} />}
       </div>
       <CompassBar heading={heading} />
       <Minimap
@@ -52,6 +52,11 @@ export function Hud({ snapshot }: HudProps) {
       {snapshot.launcher?.inRange && (
         <Panel as="p" className="hud__prompt" role="status">
           {launcherPrompt(snapshot.launcher)}
+        </Panel>
+      )}
+      {snapshot.pickup && !snapshot.launcher?.inRange && (
+        <Panel as="p" className="hud__prompt" role="status">
+          F : ramasser {snapshot.pickup}
         </Panel>
       )}
       {snapshot.dead && (

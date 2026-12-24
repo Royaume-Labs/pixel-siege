@@ -70,7 +70,7 @@ function setup(definitionId: string, panes: Pane[] = []) {
     panes,
   })
   /** One shot, far enough from the previous one to be fired. */
-  const shoot = (pose = AHEAD) => system.update(0.2, true, pose)
+  const shoot = (pose = AHEAD) => system.fire(pose)
   const names = () => facts.map(([name]) => name)
   return { world, system, facts, names, shoot }
 }
@@ -160,20 +160,9 @@ describe('DestructionSystem', () => {
     expect(names()).toEqual(['prop-destroyed'])
   })
 
-  it('paces the shots of a held trigger', () => {
-    const { system, names } = setup('crate')
-
-    system.update(0.01, true, AHEAD)
-    system.update(0.01, true, AHEAD)
-
-    expect(names()).toEqual(['prop-damaged'])
-  })
-
-  it('does nothing without the trigger', () => {
+  it('does not reach past the range of the weapon', () => {
     const { system, names } = setup('lamp')
-
-    system.update(0.016, false, AHEAD)
-
+    system.fire(AHEAD, 1)
     expect(names()).toEqual([])
   })
 

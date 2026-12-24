@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { CORE_EVENTS, GAME_STATES } from './game/core/constants.ts'
 import { Game } from './game/core/game.ts'
+import { ServerMap } from './game/world/server-map.ts'
+import { World } from './game/world/world.ts'
 import {
   CHARACTER_BODIES,
   DEFAULT_CHARACTER_BODY,
@@ -18,7 +20,6 @@ import { useGameState } from './ui/hooks/use-game-state.ts'
 import { EndScreen } from './ui/screens/end-screen.tsx'
 import { Hud } from './ui/screens/hud.tsx'
 import type { HudSnapshot, HudUpdate } from './ui/screens/hud-types.ts'
-import { HUD_PLACEHOLDER_SNAPSHOT } from './ui/screens/hud-placeholder-snapshot.ts'
 import { LoadingScreen } from './ui/screens/loading-screen.tsx'
 import { MenuScreen } from './ui/screens/menu-screen.tsx'
 import { MissileTargeting } from './ui/screens/missile-targeting.tsx'
@@ -56,6 +57,16 @@ declare global {
   }
 }
 
+// No wave system yet: nothing ends a run, so nothing fills this.
+const NO_RUN = {
+  wave: 0,
+  waveCount: 0,
+  score: 0,
+  kills: 0,
+  difficulty: '',
+  seed: '',
+}
+
 /** `?equipment=balaclava,hoodie`, developer helper. */
 function initialAppearance(): Appearance {
   const list = new URLSearchParams(window.location.search).get('equipment')
@@ -66,33 +77,49 @@ function initialAppearance(): Appearance {
   }
 }
 
-/** The placeholder snapshot with what the run publishes laid over it. */
-function withLive(
-  snapshot: Readonly<HudSnapshot>,
-  live: HudUpdate | null,
-): Readonly<HudSnapshot> {
-  if (!live) return snapshot
-  const { heading, position, health, dead, launcher, weapons } = live
+/** The HUD of a run: only what the game publishes, nothing made up. */
+function hudSnapshot(live: HudUpdate): HudSnapshot {
+  const {
+    heading,
+    position,
+    health,
+    dead,
+    launcher,
+    weapons,
+    pickup,
+    dashCooldown,
+    minimap,
+  } = live
   return {
-    ...snapshot,
     heading,
     position,
     dead,
     launcher,
     weapons,
-    vitals: { ...snapshot.vitals, health },
+    pickup,
+    objectives: [],
+    vitals: { health },
+    abilities: [
+      { key: 'MAJ', label: 'BOOST', cooldown: dashCooldown },
+      { key: 'ESPACE', label: '×2 SUPER SAUT', cooldown: 0 },
+    ],
+    minimap: { ...minimap, chests: [], enemies: [] },
+    crosshair: { spread: 0.2 },
   }
 }
 
 export function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [game, setGame] = useState<Game | null>(null)
+  const [maps] = useState(() => new ServerMap())
+  const [mapError, setMapError] = useState(false)
   const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(false)
   const [map, setMap] = useState('')
   const [live, setLive] = useState<HudUpdate | null>(null)
   const [settings, setSettings] = useState(DEFAULT_SETTINGS)
   const [appearance, setAppearance] = useState(initialAppearance)
+  const [difficulty, setDifficulty] = useState('normal')
   const state = useGameState(game)
 
   useEffect(() => {
@@ -105,8 +132,7 @@ export function App() {
         width: window.innerWidth,
         height: window.innerHeight,
         seed: params.get('seed') || randomSeed(),
-        // Playtest loadout until pickups exist: two guns and the melee weapon.
-        loadout: ['rifle', 'shotgun', 'axe'],
+        world: new World({ generator: maps }),
         overview: params.has('overview'),
         sky: {
           hour: params.has('hour') ? Number(params.get('hour')) : undefined,
@@ -123,10 +149,16 @@ export function App() {
       created.resize(window.innerWidth, window.innerHeight)
     window.addEventListener('resize', handleResize)
     created.start()
+    let disposed = false
     if (params.has('overview')) {
-      const { equipment } = initialAppearance()
-      created.setEquipment(equipment)
-      created.startRun()
+      maps
+        .load(created.seed)
+        .then(() => {
+          if (disposed) return
+          created.setEquipment(initialAppearance().equipment)
+          created.startRun()
+        })
+        .catch((error: unknown) => console.error('Cannot load the map', error))
     }
     setGame(created)
     if (import.meta.env.DEV) {
@@ -137,6 +169,7 @@ export function App() {
     }
 
     return () => {
+      disposed = true
       window.removeEventListener('resize', handleResize)
       unsubscribe()
       if (import.meta.env.DEV && window.__pixelSiegeGame === created) {
@@ -144,7 +177,7 @@ export function App() {
       }
       created.dispose()
     }
-  }, [])
+  }, [maps])
 
   // A menu over the run needs the mouse back.
   useEffect(() => {
@@ -153,18 +186,29 @@ export function App() {
     }
   }, [game, state])
 
-  // The game has no difficulty runtime yet: only the seed reaches it.
-  function play(seed: string) {
+  // Difficulty only picks the loadout until the progression tasks.
+  async function play(seed: string, chosen = difficulty) {
     setLive(null)
-    game!.setEquipment(appearance.equipment)
-    game!.startRun(seed, appearance)
-    game!.input.requestPointerLock()
-    const biome = game!.world.layout?.biome.name ?? ''
-    setMap(`${biome} · seed ${seed}`)
+    setDifficulty(chosen)
+    setMapError(false)
     setLoading(true)
-    Promise.all([game!.characterReady, game!.weaponReady]).finally(() =>
-      setLoading(false),
-    )
+    // Asked now: the browser only grants it right after the click.
+    game!.input.requestPointerLock()
+    try {
+      await maps.load(seed)
+      game!.setEquipment(appearance.equipment)
+      const { start } = DIFFICULTIES[chosen as keyof typeof DIFFICULTIES]
+      game!.startRun(seed, { ...appearance, weapons: [...start, 'axe'] })
+      const biome = game!.world.layout?.biome.name ?? ''
+      setMap(`${biome} · seed ${seed}`)
+      await Promise.all([game!.characterReady, game!.weaponReady])
+    } catch (error) {
+      console.error('Cannot start the run', error)
+      game!.input.exitPointerLock()
+      setMapError(true)
+    } finally {
+      setLoading(false)
+    }
   }
 
   function resume() {
@@ -179,13 +223,12 @@ export function App() {
     state === GAME_STATES.PAUSED ||
     state === GAME_STATES.MODS ||
     state === GAME_STATES.TARGETING
-  const snapshot = withLive(HUD_PLACEHOLDER_SNAPSHOT, live)
+  const snapshot = live && hudSnapshot(live)
 
   return (
     <>
       <canvas className="app-canvas" ref={canvasRef} />
-      {/* Placeholder data for what the game does not publish yet. */}
-      {inRun && (
+      {inRun && snapshot && (
         <>
           <div className="app-seed">{map}</div>
           <Hud snapshot={snapshot} />
@@ -204,7 +247,7 @@ export function App() {
           difficulties={MENU_DIFFICULTIES}
           settings={settings}
           onSettingsChange={setSettings}
-          onPlay={({ seed }) => play(seed)}
+          onPlay={({ seed, difficulty }) => void play(seed, difficulty)}
           wardrobe={MENU_WARDROBE}
           appearance={appearance}
           onAppearanceChange={setAppearance}
@@ -212,9 +255,8 @@ export function App() {
       )}
       {state === GAME_STATES.PAUSED && (
         <PauseScreen
-          run={snapshot.run}
           // Empty weapon slots are not listed.
-          weapons={snapshot.weapons.items.filter((item) => !!item)}
+          weapons={snapshot?.weapons.items.filter((item) => !!item) ?? []}
           mods={[]}
           settings={settings}
           onSettingsChange={setSettings}
@@ -228,15 +270,20 @@ export function App() {
       )}
       {state === GAME_STATES.END && (
         <EndScreen
-          result={{ ...snapshot.run, victory: false, time: game!.time }}
+          result={{ ...NO_RUN, victory: false, time: game!.time }}
           onReplay={() => {
             game!.returnToMenu()
-            play(randomSeed())
+            void play(randomSeed())
           }}
           onMenu={() => game!.returnToMenu()}
         />
       )}
-      {loading && state === GAME_STATES.PLAYING && <LoadingScreen />}
+      {loading && <LoadingScreen />}
+      {mapError && state === GAME_STATES.MENU && (
+        <p className="app-seed" role="alert">
+          Impossible de charger la carte. Réessayez.
+        </p>
+      )}
     </>
   )
 }

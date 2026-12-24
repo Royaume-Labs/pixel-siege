@@ -3,7 +3,7 @@
  * (`data/model-glass.json`) and the window boxes of the enterable buildings.
  * Pure data, so that gameplay can aim at it without the renderer.
  */
-import MODEL_GLASS from '../data/model-glass.json'
+import MODEL_GLASS from '../data/model-glass.json' with { type: 'json' }
 
 /** `[minx, miny, minz, maxx, maxy, maxz]`. */
 export type Box = readonly number[]

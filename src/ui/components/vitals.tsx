@@ -25,20 +25,22 @@ export function Vitals({ health, shield, abilities }: VitalsProps) {
         current={health.current}
         max={health.max}
       />
-      <VitalRow
-        icon="shield"
-        label="Bouclier"
-        tone={shield.cooldown > 0 ? 'recharging' : 'shield'}
-        text={getShieldText(shield)}
-        current={shield.charge}
-        max={1}
-      />
+      {shield && (
+        <VitalRow
+          icon="shield"
+          label="Bouclier"
+          tone={shield.cooldown > 0 ? 'recharging' : 'shield'}
+          text={getShieldText(shield)}
+          current={shield.charge}
+          max={1}
+        />
+      )}
       <AbilityBar abilities={abilities} />
     </section>
   )
 }
 
-function getShieldText({ active, cooldown }: HudVitals['shield']) {
+function getShieldText({ active, cooldown }: NonNullable<HudVitals['shield']>) {
   if (active) return 'ACTIF'
   if (cooldown > 0) return `${cooldown.toFixed(1)}s`
   return 'PRÊT'
