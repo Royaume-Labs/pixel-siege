@@ -77,11 +77,15 @@ export class EnemyRegistry {
       events: spawn.events,
       position: spawn.position,
       maxHp:
-        definition.hp * difficulty.hp * (1 + step * ENEMY_TUNING.hpPerWave),
+        definition.hp *
+        difficulty.hp *
+        (1 + Math.min(step, ENEMY_TUNING.maxHpSteps) * ENEMY_TUNING.hpPerWave),
       speed:
         definition.speed *
         difficulty.speed *
-        (1 + step * ENEMY_TUNING.speedPerWave),
+        (1 +
+          Math.min(step, ENEMY_TUNING.maxSpeedSteps) *
+            ENEMY_TUNING.speedPerWave),
       damage: definition.dmg * difficulty.dmg,
       attackCd: between(0.2, 0.9),
       fireCd: between(0.8, definition.fireCd ?? 2),

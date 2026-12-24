@@ -9,6 +9,9 @@ export const ENEMY_TUNING = deepFreeze({
   spawnProtection: 0.25,
   hpPerWave: 0.07,
   speedPerWave: 0.012,
+  /** Waves of growth after which health and speed stop rising. */
+  maxHpSteps: 39,
+  maxSpeedSteps: 14,
   /** Turn rate towards the player, in radians per second. */
   turnRate: 6,
   /** Melee reach beyond the enemy radius. */
