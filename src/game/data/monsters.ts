@@ -16,7 +16,7 @@ function monster(label: string, stats: Stats): MonsterDefinition {
 }
 
 /**
- * Infected civilians and uniforms, rows 6 to 15, 17 and 18 of the monster
+ * Infected civilians and uniforms, rows 6 to 9, 11, 13 to 15, 17 and 18 of the monster
  * catalogue (#175). Their special actions are not implemented yet.
  */
 export const MONSTERS: Readonly<Record<string, MonsterDefinition>> = deepFreeze(
