@@ -1,34 +1,36 @@
-const CONTROLS = [
-  ['ZQSD / WASD', 'Se déplacer'],
-  ['Souris', 'Viser'],
-  ['Clic gauche', 'Tirer'],
-  ['Espace', 'Sauter'],
-  ['Espace ×2', 'Super saut'],
-  ['Maj', 'Boost, maintenir pour sprinter'],
-  ['1-9 / Molette', 'Changer d’arme'],
-  ['R', 'Recharger'],
-  ['F', 'Ramasser une arme, utiliser'],
-  ['G', 'Déposer l’arme en main'],
-  ['V', 'Vue 1re / 3e personne'],
-  ['Échap / P', 'Pause'],
-  ['M', 'Son'],
-  ['T', 'Tchat (multijoueur)'],
-  ['B', 'Parler, maintenir'],
-  ['N', 'Activer le tchat vocal'],
-]
+import type { Bindings } from '../../shared/constants/controls.ts'
+import { CONTROL_GROUPS } from '../controls-labels.ts'
+import { useKeyLabels } from '../hooks/use-key-labels.ts'
 
 /** Every binding of the game, one action per line. */
-export function ControlsList() {
+export function ControlsList({ bindings }: { bindings: Bindings }) {
+  const label = useKeyLabels()
   return (
     <dl className="ui-list">
-      {CONTROLS.map(([keys, effect]) => (
-        <div key={keys}>
-          <dt>{effect}</dt>
-          <dd>
-            <kbd className="ui-kbd">{keys}</kbd>
-          </dd>
-        </div>
-      ))}
+      {CONTROL_GROUPS.flatMap((group) => group.actions).map(
+        ([action, effect]) => (
+          <div key={action}>
+            <dt>{effect}</dt>
+            <dd>
+              <kbd className="ui-kbd">
+                {bindings[action].map(label).join(' / ') || '—'}
+              </kbd>
+            </dd>
+          </div>
+        ),
+      )}
+      <div>
+        <dt>Regarder</dt>
+        <dd>
+          <kbd className="ui-kbd">Souris</kbd>
+        </dd>
+      </div>
+      <div>
+        <dt>Changer d’arme</dt>
+        <dd>
+          <kbd className="ui-kbd">Molette</kbd>
+        </dd>
+      </div>
     </dl>
   )
 }

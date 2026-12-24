@@ -4,7 +4,9 @@
  * `calc(N * var(--hud-unit))`: one unit is one pixel at 1280 x 720.
  */
 .hud {
-  --hud-unit: min(calc(100vw / 1280), calc(100vh / 720));
+  --hud-unit: calc(
+    min(calc(100vw / 1280), calc(100vh / 720)) * var(--hud-scale, 1)
+  );
   --ui-unit: var(--hud-unit);
 
   position: fixed;
@@ -808,7 +810,7 @@
 .crosshair__arm,
 .crosshair__dot {
   position: absolute;
-  background: #eaffff;
+  background: var(--crosshair-color, #eaffff);
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.65);
 }
 
@@ -888,4 +890,14 @@
   font-size: 1.5rem;
   white-space: nowrap;
   text-shadow: 0 2px 0 #000;
+}
+
+.hud__fps {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  margin: 0;
+  translate: -50% 0;
+  font-size: calc(14 * var(--hud-unit));
+  color: var(--color-hud-muted);
 }

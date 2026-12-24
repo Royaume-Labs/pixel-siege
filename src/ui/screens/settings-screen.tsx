@@ -1,21 +1,17 @@
 import type { ScreenVeil } from '../components/screen.tsx'
-import type { Settings } from './default-settings.ts'
+import {
+  DEFAULT_SETTINGS,
+  SETTING_RANGES,
+} from '../../shared/constants/settings.ts'
+import type { Settings } from '../../shared/types/settings.ts'
 import { BaseSelect } from '../base/select.tsx'
 import { BaseSlider } from '../base/slider.tsx'
 import { BaseSwitch } from '../base/switch.tsx'
 import { BaseTabs } from '../base/tabs.tsx'
-import { ControlsList } from '../components/controls-list.tsx'
+import { Button } from '../components/button.tsx'
+import { KeyBindings } from '../components/key-bindings.tsx'
 import { OptionGroup } from '../components/option-group.tsx'
 import { PageScreen } from '../components/page-screen.tsx'
-
-const SLIDERS: {
-  key: 'master' | 'effects' | 'music'
-  label: string
-}[] = [
-  { key: 'master', label: 'Volume général' },
-  { key: 'effects', label: 'Effets' },
-  { key: 'music', label: 'Musique' },
-]
 
 const VIEWS = [
   { value: 'first', label: '1re PERSONNE' },
@@ -28,6 +24,20 @@ const QUALITIES = [
   { value: 'low', label: 'BASSE' },
 ]
 
+const CROSSHAIRS = [
+  { value: 'white', label: 'BLANC' },
+  { value: 'green', label: 'VERT' },
+  { value: 'yellow', label: 'JAUNE' },
+  { value: 'cyan', label: 'CYAN' },
+  { value: 'red', label: 'ROUGE' },
+  { value: 'none', label: 'AUCUN' },
+]
+
+const VOICE_MODES = [
+  { value: 'push-to-talk', label: 'APPUYER POUR PARLER' },
+  { value: 'open', label: 'MICRO OUVERT' },
+]
+
 export interface SettingsScreenProps {
   settings: Readonly<Settings>
   onChange: (settings: Settings) => void
@@ -35,84 +45,290 @@ export interface SettingsScreenProps {
   onBack: () => void
 }
 
-/**
- * Audio, controls and display settings. The game does not read them yet, and
- * the screen says so.
- */
+/** Every setting of the player: controls, display, HUD, audio and chat. */
 export function SettingsScreen({
   settings,
   onChange,
   veil,
   onBack,
 }: SettingsScreenProps) {
-  const set =
-    <K extends keyof Settings>(key: K) =>
-    (value: Settings[K]) =>
-      onChange({ ...settings, [key]: value })
+  /** Fields of one section of the settings. */
+  function section<S extends keyof Settings>(name: S) {
+    const values = settings[name]
+    const set =
+      <K extends keyof Settings[S]>(key: K) =>
+      (value: Settings[S][K]) =>
+        onChange({ ...settings, [name]: { ...values, [key]: value } })
+    const reset = (
+      <Button
+        onClick={() =>
+          onChange({ ...settings, [name]: DEFAULT_SETTINGS[name] })
+        }
+      >
+        VALEURS PAR DÉFAUT
+      </Button>
+    )
+    return { values, set, reset }
+  }
 
-  const audio = (
+  const slider = (
+    label: string,
+    value: number,
+    range: { min: number; max: number; step: number },
+    onValueChange: (value: number) => void,
+  ) => (
+    <BaseSlider
+      label={label}
+      value={value}
+      min={range.min}
+      max={range.max}
+      step={range.step}
+      onValueChange={onValueChange}
+    />
+  )
+
+  const controls = section('controls')
+  const display = section('display')
+  const hud = section('hud')
+  const audio = section('audio')
+  const chat = section('chat')
+  const voice = section('voice')
+  const { percent } = SETTING_RANGES
+
+  const controlsTab = (
     <div className="ui-form">
-      {SLIDERS.map((slider) => (
-        <BaseSlider
-          key={slider.key}
-          label={slider.label}
-          value={settings[slider.key]}
-          onValueChange={set(slider.key)}
-        />
-      ))}
+      {slider(
+        'Sensibilité de la souris',
+        controls.values.sensitivity,
+        SETTING_RANGES.sensitivity,
+        controls.set('sensitivity'),
+      )}
+      {slider(
+        'Sensibilité en visée',
+        controls.values.aimSensitivity,
+        SETTING_RANGES.aimSensitivity,
+        controls.set('aimSensitivity'),
+      )}
       <BaseSwitch
-        label="Couper le son"
-        checked={settings.muted}
-        onCheckedChange={set('muted')}
+        label="Inverser l’axe vertical"
+        checked={controls.values.invertY}
+        onCheckedChange={controls.set('invertY')}
+      />
+      <BaseSwitch
+        label="Viser par appui (sans maintenir)"
+        checked={controls.values.toggleAim}
+        onCheckedChange={controls.set('toggleAim')}
+      />
+      <BaseSwitch
+        label="Sprinter par appui (sans maintenir)"
+        checked={controls.values.toggleSprint}
+        onCheckedChange={controls.set('toggleSprint')}
+      />
+      <KeyBindings
+        bindings={controls.values.bindings}
+        onChange={controls.set('bindings')}
       />
     </div>
   )
 
-  const controls = (
-    <div className="ui-form">
-      <p className="ui-note">Les touches ne sont pas encore modifiables.</p>
-      <ControlsList />
-    </div>
-  )
-
-  const display = (
+  const displayTab = (
     <div className="ui-form">
       <OptionGroup
         legend="Vue par défaut"
         options={VIEWS}
-        value={settings.view}
-        onChange={set('view')}
+        value={display.values.view}
+        onChange={(value) =>
+          display.set('view')(value as Settings['display']['view'])
+        }
       />
       <div>
         <span className="ui-note">Qualité graphique</span>
         <BaseSelect
           label="Qualité graphique"
           items={QUALITIES}
-          value={settings.quality}
-          onValueChange={(value) => set('quality')(value!)}
+          value={display.values.quality}
+          onValueChange={(value) =>
+            display.set('quality')(value as Settings['display']['quality'])
+          }
         />
       </div>
+      {slider(
+        'Champ de vision',
+        display.values.fov,
+        SETTING_RANGES.fov,
+        display.set('fov'),
+      )}
+      {slider(
+        'Images par seconde (0 : sans limite)',
+        display.values.maxFps,
+        SETTING_RANGES.maxFps,
+        display.set('maxFps'),
+      )}
+      {slider(
+        'Secousses de la caméra',
+        display.values.screenShake,
+        percent,
+        display.set('screenShake'),
+      )}
       <BaseSwitch
         label="Plein écran"
-        checked={settings.fullscreen}
-        onCheckedChange={set('fullscreen')}
+        checked={display.values.fullscreen}
+        onCheckedChange={display.set('fullscreen')}
       />
+      <BaseSwitch
+        label="Sang"
+        checked={display.values.blood}
+        onCheckedChange={display.set('blood')}
+      />
+      <BaseSwitch
+        label="Compteur d’images par seconde"
+        checked={display.values.showFps}
+        onCheckedChange={display.set('showFps')}
+      />
+      {display.reset}
+    </div>
+  )
+
+  const hudTab = (
+    <div className="ui-form">
+      {slider(
+        'Taille de l’interface',
+        hud.values.scale,
+        SETTING_RANGES.scale,
+        hud.set('scale'),
+      )}
+      <BaseSwitch
+        label="Boussole"
+        checked={hud.values.compass}
+        onCheckedChange={hud.set('compass')}
+      />
+      <BaseSwitch
+        label="Mini-carte"
+        checked={hud.values.minimap}
+        onCheckedChange={hud.set('minimap')}
+      />
+      <OptionGroup
+        legend="Viseur"
+        options={CROSSHAIRS}
+        value={hud.values.crosshair}
+        onChange={(value) =>
+          hud.set('crosshair')(value as Settings['hud']['crosshair'])
+        }
+      />
+      {hud.reset}
+    </div>
+  )
+
+  const audioTab = (
+    <div className="ui-form">
+      {slider(
+        'Volume général',
+        audio.values.master,
+        percent,
+        audio.set('master'),
+      )}
+      {slider('Effets', audio.values.effects, percent, audio.set('effects'))}
+      {slider(
+        'Ambiance',
+        audio.values.ambience,
+        percent,
+        audio.set('ambience'),
+      )}
+      {slider('Musique', audio.values.music, percent, audio.set('music'))}
+      {slider(
+        'Interface',
+        audio.values.interface,
+        percent,
+        audio.set('interface'),
+      )}
+      <BaseSwitch
+        label="Couper le son"
+        checked={audio.values.muted}
+        onCheckedChange={audio.set('muted')}
+      />
+      {audio.reset}
+    </div>
+  )
+
+  const chatTab = (
+    <div className="ui-form">
+      <BaseSwitch
+        label="Tchat écrit"
+        checked={chat.values.enabled}
+        onCheckedChange={chat.set('enabled')}
+      />
+      {slider(
+        'Opacité du fond',
+        chat.values.opacity,
+        percent,
+        chat.set('opacity'),
+      )}
+      {slider(
+        'Taille du texte',
+        chat.values.fontScale,
+        SETTING_RANGES.scale,
+        chat.set('fontScale'),
+      )}
+      <BaseSwitch
+        label="Tchat vocal de proximité"
+        checked={voice.values.enabled}
+        onCheckedChange={voice.set('enabled')}
+      />
+      <OptionGroup
+        legend="Micro"
+        options={VOICE_MODES}
+        value={voice.values.mode}
+        onChange={(value) =>
+          voice.set('mode')(value as Settings['voice']['mode'])
+        }
+      />
+      {slider(
+        'Volume des voix',
+        voice.values.volume,
+        percent,
+        voice.set('volume'),
+      )}
+      {slider(
+        'Gain du micro',
+        voice.values.micGain,
+        SETTING_RANGES.micGain,
+        voice.set('micGain'),
+      )}
+      {slider(
+        'Portée des voix (mètres)',
+        voice.values.range,
+        SETTING_RANGES.range,
+        voice.set('range'),
+      )}
+      <Button
+        onClick={() =>
+          onChange({
+            ...settings,
+            chat: DEFAULT_SETTINGS.chat,
+            voice: DEFAULT_SETTINGS.voice,
+          })
+        }
+      >
+        VALEURS PAR DÉFAUT
+      </Button>
     </div>
   )
 
   return (
     <PageScreen
       title="PARAMÈTRES"
-      subtitle="Appliqués au jeu dans une prochaine version"
+      subtitle="Enregistrés dans ce navigateur"
       veil={veil}
       wide
       onBack={onBack}
     >
       <BaseTabs
         tabs={[
-          { label: 'AUDIO', content: audio },
-          { label: 'CONTRÔLES', content: controls },
-          { label: 'AFFICHAGE', content: display },
+          { label: 'CONTRÔLES', content: controlsTab },
+          { label: 'AFFICHAGE', content: displayTab },
+          { label: 'INTERFACE', content: hudTab },
+          { label: 'AUDIO', content: audioTab },
+          { label: 'TCHAT', content: chatTab },
         ]}
       />
     </PageScreen>

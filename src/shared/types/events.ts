@@ -17,6 +17,7 @@ export type GameEventName =
   | 'hud-updated'
   | 'missile-exploded'
   | 'missile-launched'
+  | 'mute-toggled'
   | 'player-dashed'
   | 'player-door-breached'
   | 'player-interacted'

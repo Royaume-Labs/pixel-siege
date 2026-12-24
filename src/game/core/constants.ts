@@ -36,6 +36,8 @@ export const CORE_EVENTS = Object.freeze({
   /** The player asked to type a chat line. */
   CHAT_REQUESTED: 'chat-requested',
   VOICE_TOGGLE_REQUESTED: 'voice-toggle-requested',
+  /** The mute key was pressed; the interface owns the setting. */
+  MUTE_TOGGLED: 'mute-toggled',
 })
 
 /** Seconds between two HUD snapshots. */

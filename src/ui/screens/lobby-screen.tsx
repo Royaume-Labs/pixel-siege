@@ -14,6 +14,7 @@ export interface LobbyScreenProps {
   onStart: () => void
   voiceEnabled: boolean
   onToggleVoice: () => void
+  chatKey: string
   onLeave: () => void
 }
 
@@ -26,6 +27,7 @@ export function LobbyScreen({
   onStart,
   voiceEnabled,
   onToggleVoice,
+  chatKey,
   onLeave,
 }: LobbyScreenProps) {
   useEscape(onLeave)
@@ -35,7 +37,7 @@ export function LobbyScreen({
       label="Salon"
       className="menu-screen"
       hints={[
-        { keys: 'T', label: 'Tchat' },
+        { keys: chatKey, label: 'Tchat' },
         { keys: 'Échap', label: 'Quitter' },
       ]}
     >
