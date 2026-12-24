@@ -1,4 +1,5 @@
 import type { Collider } from '../collision/collider.ts'
+import type { InteriorPlan } from './interiors/plan.ts'
 import type { Terrain } from './terrain.ts'
 
 /** Side of the map a building front faces. North is `-z`. */
@@ -21,31 +22,6 @@ export interface RoadPiece {
   /** Connected neighbours, a combination of the `ROAD_LINKS` bits. */
   links: number
   shape: RoadShape
-}
-
-/** A room divider of an enterable building, in fractions of its body. */
-export interface Partition {
-  axis: 'u' | 'v'
-  /** Position of the wall along the other axis. */
-  at: number
-  /** Centre of each doorway along the wall, in order. */
-  doors: readonly number[]
-}
-
-export interface Furniture {
-  kind: string
-  width: number
-  depth: number
-  height: number
-  /** Centre, in fractions of the body: `u` along the front, `v` from it. */
-  u: number
-  v: number
-}
-
-export interface InteriorPlan {
-  partitions: readonly Partition[]
-  furniture: readonly Furniture[]
-  loot: readonly { u: number; v: number }[]
 }
 
 export interface BuildingSpec {

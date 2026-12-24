@@ -1,4 +1,5 @@
 import { Collider } from '../collision/collider.ts'
+import { PIECE_BOUNDS } from './interiors/plan.ts'
 import type { BuildingSpec, Point, Side } from './types.ts'
 import { STEPS } from './roads.ts'
 
@@ -6,11 +7,6 @@ export const WALL_THICKNESS = 0.3
 /** Clear width and height of every doorway (the player is 0.8 m by 1.78 m). */
 export const DOOR_WIDTH = 1.4
 export const DOOR_HEIGHT = 2.4
-/** Furniture stays this far out on both sides of a doorway. */
-const DOOR_CLEARANCE = 0.9
-const BODY_RADIUS = 0.4
-/** Grid step of the walkability check. */
-const CELL = 0.1
 
 const ROOF_THICKNESS = 0.3
 const BOARD_DEPTH = 0.15
@@ -61,119 +57,116 @@ export function localFrame(spec: BuildingSpec, at: Placement) {
   return { point, box }
 }
 
-/** Local footprint: [u0, u1, v0, v1]. */
-type Area = readonly [number, number, number, number]
-
-interface Interior {
-  walls: Area[]
-  furniture: { rect: Area; height: number }[]
-}
-
-const overlaps = (a: Area, b: Area) =>
-  a[0] < b[1] && a[1] > b[0] && a[2] < b[3] && a[3] > b[2]
-
-/** Whether the player can walk from the front door to within 1 m of each. */
-function reaches(
-  spec: BuildingSpec,
-  solids: readonly Area[],
-  targets: readonly [number, number][],
-): boolean {
-  const columns = Math.floor(spec.width / CELL)
-  const rows = Math.floor(spec.depth / CELL)
-  const blocked = (i: number, j: number) =>
-    solids.some(
-      ([u0, u1, v0, v1]) =>
-        i * CELL > u0 - BODY_RADIUS &&
-        i * CELL < u1 + BODY_RADIUS &&
-        j * CELL > v0 - BODY_RADIUS &&
-        j * CELL < v1 + BODY_RADIUS,
-    )
-  const seen = new Set<number>()
-  const left = new Set(targets)
-  const open: [number, number][] = [[Math.round(columns / 2), 0]]
-  while (open.length && left.size) {
-    const [i, j] = open.pop()!
-    const id = j * (columns + 1) + i
-    if (i < 0 || i > columns || j < 0 || j > rows) continue
-    if (seen.has(id) || blocked(i, j)) continue
-    seen.add(id)
-    for (const target of left) {
-      if (Math.hypot(i * CELL - target[0], j * CELL - target[1]) < 1) {
-        left.delete(target)
-      }
-    }
-    open.push([i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1])
-  }
-  return left.size === 0
-}
-
-const interiors = new Map<BuildingSpec, Interior>()
-
-/**
- * Partitions and furniture of a spec. A piece that would stand in a doorway or
- * cut a chest or a room off is left out.
- */
-function interiorOf(spec: BuildingSpec): Interior {
-  const known = interiors.get(spec)
-  if (known) return known
-  const { width: w, depth: d } = spec
-  const { partitions, furniture, loot } = spec.interior!
+/** Walls of the rooms, as local `[u0, u1, v0, v1]` rectangles. */
+export function partitionWalls(spec: BuildingSpec) {
   const t = WALL_THICKNESS
-  const front = (w - DOOR_WIDTH) / 2
-  const walls: Area[] = []
-  const clear: Area[] = [[front, front + DOOR_WIDTH, 0, t + DOOR_CLEARANCE]]
-  const targets = loot.map(({ u, v }): [number, number] => [u * w, v * d])
-
-  for (const { axis, at, doors } of partitions) {
+  const walls: [number, number, number, number][] = []
+  for (const partition of spec.interior!.partitions) {
+    const { axis, at, doors } = partition
     const along = axis === 'u'
-    const length = along ? w : d
-    const across = (along ? d : w) * at
-    const reach = [across - DOOR_CLEARANCE, across + DOOR_CLEARANCE] as const
-    const thick = [across - t / 2, across + t / 2] as const
+    const end = partition.to ?? (along ? spec.width : spec.depth) - t
+    const thick = [at - t / 2, at + t / 2] as const
     const wall = (from: number, to: number) => {
       if (to - from < 0.1) return
       walls.push(along ? [from, to, ...thick] : [...thick, from, to])
     }
-    let from = t
+    let from = partition.from ?? t
     for (const door of doors) {
-      const centre = length * door
-      const gap = [centre - DOOR_WIDTH / 2, centre + DOOR_WIDTH / 2] as const
-      clear.push(along ? [...gap, ...reach] : [...reach, ...gap])
-      for (const side of reach) {
-        targets.push(along ? [centre, side] : [side, centre])
-      }
-      wall(from, gap[0])
-      from = gap[1]
+      wall(from, door - DOOR_WIDTH / 2)
+      from = door + DOOR_WIDTH / 2
     }
-    wall(from, length - t)
+    wall(from, end)
   }
+  return walls
+}
 
-  const solids: Area[] = [
-    [0, front, 0, t],
-    [front + DOOR_WIDTH, w, 0, t],
-    [0, w, d - t, d],
-    [0, t, 0, d],
-    [w - t, w, 0, d],
-    ...walls,
-  ]
-  const placed: Interior['furniture'] = []
-  for (const piece of furniture) {
-    const u = w * piece.u
-    const v = d * piece.v
-    const rect: Area = [
-      u - piece.width / 2,
-      u + piece.width / 2,
-      v - piece.depth / 2,
-      v + piece.depth / 2,
-    ]
-    if (clear.some((area) => overlaps(rect, area))) continue
-    if (!reaches(spec, [...solids, rect], targets)) continue
-    solids.push(rect)
-    placed.push({ rect, height: piece.height })
+/** Ceiling of a tall building: the rooms are not as high as the front. */
+const CEILING_HEIGHT = 3.8
+
+/** Height of the rooms: under the ceiling, above the tallest piece. */
+export function roomHeight(spec: BuildingSpec): number {
+  const tallest = Math.max(
+    ...spec.interior!.pieces.map((piece) => {
+      const [, y0, , , y1] = PIECE_BOUNDS[piece.model].box
+      return piece.y + y1 - y0
+    }),
+  )
+  const ceiling = Math.max(CEILING_HEIGHT, tallest + 0.1)
+  // No room for a false ceiling: the roof is the ceiling.
+  return spec.height > ceiling + 1 ? ceiling : spec.height
+}
+
+/** Yaw of a front that faces that side, in quarter turns. */
+const QUARTER: Record<Side, number> = { n: 0, w: 1, s: 2, e: 3 }
+
+/** Turns a model offset by quarter turns around the vertical axis. */
+function turned(x: number, z: number, turn: number): [number, number] {
+  if (turn === 1) return [z, -x]
+  if (turn === 2) return [-x, -z]
+  if (turn === 3) return [-z, x]
+  return [x, z]
+}
+
+export interface Furnishing {
+  model: string
+  /** Where the origin of the model goes, and its turn. */
+  x: number
+  y: number
+  z: number
+  yaw: number
+  /** How many `furniture` colliders are its own, in order. */
+  solids: number
+}
+
+/**
+ * The scene of a building: what is drawn and what of it blocks. A ruined one
+ * keeps what stood on the floor under its broken walls.
+ */
+export function furnishBuilding(
+  spec: BuildingSpec,
+  at: Placement,
+  ruined = false,
+): { furnishings: Furnishing[]; colliders: Collider[] } {
+  const { point } = localFrame(spec, at)
+  const furnishings: Furnishing[] = []
+  const colliders: Collider[] = []
+  for (const piece of spec.interior!.pieces) {
+    if (ruined && piece.y > 0) continue
+    const bounds = PIECE_BOUNDS[piece.model]
+    const [x0, y0, z0, x1, , z1] = bounds.box
+    const quarter = (QUARTER[at.side] + piece.turn) % 4
+    const [cx, cz] = turned((x0 + x1) / 2, (z0 + z1) / 2, quarter)
+    const centre = point(piece.u, piece.v)
+    const origin = {
+      x: centre.x - cx,
+      y: at.y + piece.y - y0,
+      z: centre.z - cz,
+    }
+    const solids = piece.solid ? (bounds.solids ?? [bounds.box]) : []
+    for (const [ax, ay, az, bx, by, bz] of solids) {
+      const [px, pz] = turned(ax, az, quarter)
+      const [qx, qz] = turned(bx, bz, quarter)
+      colliders.push(
+        new Collider({
+          minx: origin.x + Math.min(px, qx),
+          maxx: origin.x + Math.max(px, qx),
+          miny: origin.y + ay,
+          maxy: origin.y + by,
+          minz: origin.z + Math.min(pz, qz),
+          maxz: origin.z + Math.max(pz, qz),
+          kind: 'furniture',
+          map: false,
+        }),
+      )
+    }
+    furnishings.push({
+      model: piece.model,
+      ...origin,
+      yaw: (quarter * Math.PI) / 2,
+      solids: solids.length,
+    })
   }
-  const interior = { walls, furniture: placed }
-  interiors.set(spec, interior)
-  return interior
+  return { furnishings, colliders }
 }
 
 /** Shut leaf in the front doorway, broken open by a sprinting player. */
@@ -192,7 +185,8 @@ export function createDoorCollider(
 
 /**
  * Colliders of a building. A sealed or decorative one is a solid block with a
- * boarded door; an open one is a shell with a doorway, rooms and furniture.
+ * boarded door; an open one is a shell with a doorway and rooms. What stands
+ * in them comes from `furnishBuilding`.
  */
 export function createBuildingColliders(
   spec: BuildingSpec,
@@ -221,13 +215,14 @@ export function createBuildingColliders(
     box([w - t, w], [t, d - t], [0, h], 'wall'),
     box([0, w], [0, d], [h, h + ROOF_THICKNESS], 'roof'),
   ]
-  const { walls, furniture } = interiorOf(spec)
-  for (const [u0, u1, v0, v1] of walls) {
-    colliders.push(box([u0, u1], [v0, v1], [0, h], 'wall'))
+  const ceiling = roomHeight(spec)
+  if (ceiling < h) {
+    colliders.push(
+      box([t, w - t], [t, d - t], [ceiling, ceiling + ROOF_THICKNESS], 'roof'),
+    )
   }
-  for (const { rect, height } of furniture) {
-    const [u0, u1, v0, v1] = rect
-    colliders.push(box([u0, u1], [v0, v1], [0, height], 'furniture'))
+  for (const [u0, u1, v0, v1] of partitionWalls(spec)) {
+    colliders.push(box([u0, u1], [v0, v1], [0, h], 'wall'))
   }
   return colliders
 }

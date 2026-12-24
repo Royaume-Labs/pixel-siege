@@ -53,6 +53,8 @@ const DRAW_DISTANCE = 700
 const MODEL_DISTANCE = 450
 const DETAIL_DISTANCE = 120
 const DETAIL = /furniture\/|street-furniture|environment-props/
+/** Marks the models of the interiors, grouped apart from those outside. */
+const INDOORS = 'indoors:'
 /** Above this height the whole map is looked at, as in the overview. */
 const OVERVIEW_HEIGHT = 200
 /** Vertex spacing of the scenery past the playable map. */
@@ -405,9 +407,10 @@ export class WorldView {
     const covered = new Set<Collider>()
     if (assets) {
       for (const item of planModels(world.structures, layout.biome.id)) {
-        const group = dressed.get(item.model)
+        const key = item.indoors ? `${INDOORS}${item.model}` : item.model
+        const group = dressed.get(key)
         if (group) group.push(item)
-        else dressed.set(item.model, [item])
+        else dressed.set(key, [item])
         for (const c of item.colliders) covered.add(c)
       }
     }
@@ -564,7 +567,10 @@ export class WorldView {
     this.decorEmitters(layout)
     for (const [look, entries] of groups) this.instanced(box, look, entries)
 
-    for (const [id, items] of dressed) {
+    for (const [key, items] of dressed) {
+      const id = key.replace(INDOORS, '')
+      const range =
+        key !== id || DETAIL.test(id) ? DETAIL_DISTANCE : MODEL_DISTANCE
       const boxed = items.flatMap((item) => item.colliders)
       const placeholders = this.instanced(
         box,
@@ -616,7 +622,7 @@ export class WorldView {
                 })
               }
               return {
-                id: item.colliders[0].structureId,
+                id: item.id,
                 x: item.x,
                 z: item.z,
                 matrix,
@@ -625,7 +631,7 @@ export class WorldView {
                 phase: item.phase,
               }
             }),
-            DETAIL.test(id) ? DETAIL_DISTANCE : MODEL_DISTANCE,
+            range,
           )
         },
         // The placeholders stay: the map remains playable without the model.

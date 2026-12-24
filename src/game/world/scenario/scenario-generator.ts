@@ -21,6 +21,7 @@ import { GROUND_BASE, HALF_EXTENT } from './bounds.ts'
 import {
   createBuildingColliders,
   createDoorCollider,
+  furnishBuilding,
   localFrame,
   type Placement,
 } from './buildings.ts'
@@ -505,6 +506,11 @@ export class ScenarioGenerator {
         at.y,
         conditionStream.stream,
       )
+      // Added after the weather, which would cut the pieces down to size.
+      const scene = open
+        ? furnishBuilding(lot.spec, at, condition === 'ruined')
+        : null
+      if (scene) own.push(...scene.colliders)
       // Hashed from the lot, so no random stream moves.
       if (
         open &&
@@ -518,6 +524,7 @@ export class ScenarioGenerator {
         landmark,
         side: lot.side,
         condition,
+        ...(scene && { furnishings: scene.furnishings }),
       })
       if (open && condition !== 'ruined') {
         const occupied =
@@ -537,7 +544,7 @@ export class ScenarioGenerator {
       })
       for (const loot of lot.spec.interior!.loot) {
         chestSpots.push({
-          ...point(lot.spec.width * loot.u, lot.spec.depth * loot.v),
+          ...point(loot.u, loot.v),
           inside: true,
         })
       }
@@ -550,11 +557,17 @@ export class ScenarioGenerator {
         platformColliders(at.station, row),
         {},
       )
+      const scene = furnishBuilding(station, at)
       const id = add(
         station.id,
         { x: at.x, y: at.y, z: at.z },
-        createBuildingColliders(station, at, true),
-        { open: true, landmark: false, side: at.side },
+        [...createBuildingColliders(station, at, true), ...scene.colliders],
+        {
+          open: true,
+          landmark: false,
+          side: at.side,
+          furnishings: scene.furnishings,
+        },
       )
       const { point } = localFrame(station, at)
       doors.push({
@@ -565,7 +578,7 @@ export class ScenarioGenerator {
       })
       for (const loot of station.interior!.loot) {
         chestSpots.push({
-          ...point(station.width * loot.u, station.depth * loot.v),
+          ...point(loot.u, loot.v),
           inside: true,
         })
       }

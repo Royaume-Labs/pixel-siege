@@ -11,6 +11,7 @@ import {
   litSeed,
   switchPhase,
 } from '../world/scenario/occupancy.ts'
+import type { Furnishing } from '../world/scenario/buildings.ts'
 import type { Side } from '../world/scenario/types.ts'
 import { ModelLoader } from './model-loader.ts'
 
@@ -25,7 +26,6 @@ const HOUSES = '02-buildings-residential-civic/'
 const WORKS = '03-buildings-industrial-military/'
 const PROPS = '17-environment-props/'
 const WRECKS = '36-vehicle-wrecks-abandoned/'
-const FURNITURE = '13-furniture/'
 const STREET = '12-street-furniture-signage/'
 
 const list = (folder: string, ...slugs: string[]) =>
@@ -118,31 +118,6 @@ export const BUILDING_MODELS: Record<string, string[]> = {
   'repair-garage': [`${HOUSES}repair-garage`],
 }
 
-/** Furniture model of an enterable building, by the height of its box. */
-const FURNITURE_MODELS: readonly {
-  height: number
-  models: string[]
-  medical?: string[]
-}[] = [
-  {
-    height: 0.6,
-    models: list(FURNITURE, 'single-bed', 'bunk-bed'),
-    medical: [`${FURNITURE}medical-bed`],
-  },
-  { height: 0.8, models: list(FURNITURE, 'wooden-table', 'office-desk') },
-  { height: 0.9, models: [`${FURNITURE}kitchen-counter`] },
-  { height: 0.95, models: list(FURNITURE, 'sofa', 'leather-sofa') },
-  { height: 1.05, models: list(FURNITURE, 'wooden-chair', 'office-chair') },
-  { height: 1.75, models: [`${FURNITURE}fridge`] },
-  { height: 2.05, models: list(FURNITURE, 'wardrobe', 'metal-locker') },
-  { height: 1.9, models: list(FURNITURE, 'shelf-unit', 'bookshelf') },
-  { height: 1.2, models: [`${PROPS}wooden-crate`] },
-  { height: 1.6, models: [`${FURNITURE}floor-lamp`] },
-  { height: 1.4, models: [`${FURNITURE}television-set`] },
-  { height: 1.85, models: [`${FURNITURE}vending-machine`] },
-]
-
-const MEDICAL = new Set(['hospital', 'clinic'])
 /** Rotation that turns a model front (`-z`) towards a side of the map. */
 const YAW: Record<Side, number> = {
   n: 0,
@@ -174,6 +149,10 @@ const ALIGNED: Record<string, number> = {
 }
 
 export interface Placed {
+  /** Structure it goes down with. */
+  id: string
+  /** Only seen from inside: drawn from nearer. */
+  indoors?: boolean
   /** `<category>/<slug>` of the environment manifest. */
   model: string
   /** Ground position of the model. */
@@ -214,6 +193,7 @@ function fitted(
   const [y0, y1] = [min((c) => c.miny), max((c) => c.maxy)]
   const [z0, z1] = [min((c) => c.minz), max((c) => c.maxz)]
   return {
+    id: colliders[0].structureId!,
     model,
     x: (x0 + x1) / 2,
     y: y0,
@@ -249,6 +229,7 @@ export function planModels(
       if (trees || NATURAL.has(definitionId) || aligned !== undefined) {
         const [c] = colliders
         placed.push({
+          id,
           model,
           x: (c.minx + c.maxx) / 2,
           y: c.miny,
@@ -275,21 +256,23 @@ export function planModels(
 
     const building = BUILDING_MODELS[definitionId]
     if (metadata.open) {
-      colliders.forEach((c, index) => {
-        if (c.kind !== 'furniture') return
-        const piece = FURNITURE_MODELS.find(
-          (entry) => Math.abs(c.maxy - c.miny - entry.height) < 0.02,
-        )
-        if (!piece) return
-        const models =
-          (MEDICAL.has(definitionId) && piece.medical) || piece.models
-        // Furniture is modelled wider than deep, beds the other way round.
-        const wide = c.maxx - c.minx >= c.maxz - c.minz
-        const yaw = wide === piece.height > 0.6 ? 0 : Math.PI / 2
-        const key = `${id}:${index}`
+      const solids = colliders.filter((c) => c.kind === 'furniture')
+      let from = 0
+      const scene = (metadata.furnishings ?? []) as readonly Furnishing[]
+      scene.forEach(({ model, x, y, z, yaw, solids: count }, index) => {
         placed.push({
-          ...fitted(pick(models, key), [c], yaw, burnt),
-          phase: switchPhase(key),
+          id,
+          model,
+          x,
+          y,
+          z,
+          yaw,
+          size: null,
+          indoors: true,
+          burnt,
+          lit: 0,
+          phase: switchPhase(`${id}:${index}`),
+          colliders: solids.slice(from, (from += count)),
         })
       })
     } else if (building && metadata.condition !== 'ruined') {
