@@ -87,6 +87,7 @@ function initialAppearance(): Appearance {
     body: DEFAULT_CHARACTER_BODY,
     hairDye: DEFAULT_HAIR_DYE,
     equipment: list ? list.split(',') : [],
+    camo: '',
   }
 }
 
@@ -344,7 +345,7 @@ export function App() {
     game!.input.requestPointerLock()
     try {
       await maps.load(seed)
-      game!.setEquipment(appearance.equipment)
+      game!.setEquipment(appearance.equipment, appearance.camo)
       const { start } = DIFFICULTIES[chosen as keyof typeof DIFFICULTIES]
       game!.startRun(seed, {
         ...appearance,

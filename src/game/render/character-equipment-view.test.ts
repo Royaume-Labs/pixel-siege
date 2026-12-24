@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
 import {
@@ -79,5 +80,30 @@ describe('character equipment view', () => {
   it('refuses items that cannot be worn together', () => {
     expect(validateEquipmentList(['beanie', 'field-hat'])).not.toEqual([])
     expect(validateEquipmentList(['combat-shirt', 'combat-boots'])).toEqual([])
+  })
+
+  it('puts the arm pieces on the arms of a weapon', async () => {
+    const view = await dressed(['tactical-watch', 'beanie'])
+    const { modelFactory } = await createCharacterModelFactory()
+    const other = new PlayerCharacterView({ modelFactory })
+    await other.load()
+    const arms = other.firstPerson!.root
+
+    const worn = await view.dressArms(arms)
+    expect(worn.segments.map(({ bone }) => bone)).toEqual(['hand_left'])
+    worn.dispose()
+    view.dispose()
+    other.dispose()
+  })
+
+  it('has a bitmap for every texture variant', () => {
+    for (const { id, variants } of CHARACTER_EQUIPMENT) {
+      for (const { textures } of variants) {
+        for (const file of Object.values(textures)) {
+          const path = `public/assets/textures/character/${id}/${file}`
+          expect(existsSync(path), path).toBe(true)
+        }
+      }
+    }
   })
 })

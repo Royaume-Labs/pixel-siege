@@ -399,6 +399,7 @@ export class Game {
   declare characterReady: Promise<unknown> | null
   declare characterLoadError: unknown
   declare equipment: readonly string[]
+  declare camo: string
   declare weaponView: PlayerWeaponView | null
   declare weaponReady: Promise<unknown> | null
   declare weaponLoadError: unknown
@@ -616,6 +617,7 @@ export class Game {
     this.characterLoadError = null
     /** Equipment ids the character wears; kept between runs. */
     this.equipment = []
+    this.camo = ''
     this.weaponView = null
     this.weaponReady = null
     this.weaponLoadError = null
@@ -876,6 +878,9 @@ export class Game {
       )
       this.destructionView?.update(dt)
       this.missileView?.update(dt)
+      if (this.characterView) {
+        this.characterView.relaxed = this.progression?.phase === 'break'
+      }
       this.characterView?.update?.(dt, this.player)
       this.worldView?.update(this.cameraManager?.camera.position)
       this.#updateSky(dt)
@@ -964,11 +969,12 @@ export class Game {
    * @param ids
    * @throws {RangeError} On an unknown id or items that cannot be worn together.
    */
-  setEquipment(ids: readonly string[]) {
+  setEquipment(ids: readonly string[], camo = '') {
     this.#assertNotDisposed()
     const errors = validateEquipmentList(ids)
     if (errors.length > 0) throw new RangeError(errors.join('; '))
     this.equipment = [...ids]
+    this.camo = camo
     this.#dressCharacter()
   }
 
@@ -1912,8 +1918,12 @@ export class Game {
 
   #dressCharacter() {
     if (!this.characterView) return
-    this.characterView
-      .setEquipment?.(this.equipment)
+    const view = this.characterView
+    view
+      .setEquipment?.(this.equipment, this.camo)
+      .then(() =>
+        this.weaponView?.dress?.((arms, first) => view.dressArms(arms, first)),
+      )
       .catch((error: unknown) => {
         this.characterLoadError = error
       })

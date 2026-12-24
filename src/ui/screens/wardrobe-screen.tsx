@@ -107,10 +107,20 @@ const ITEM_LABELS: Readonly<Record<string, string>> = {
 
 const PREVIEWS = `${import.meta.env.BASE_URL}assets/models/character/previews/worn/`
 
+const CAMOS = [
+  { value: '', label: 'Origine' },
+  { value: 'woodland', label: 'Forêt' },
+  { value: 'desert', label: 'Désert' },
+  { value: 'urban', label: 'Urbain' },
+  { value: 'snow', label: 'Neige' },
+]
+
 export interface Appearance {
   body: string
   hairDye: string
   equipment: string[]
+  /** Texture variant of the pieces that have one; empty for their own. */
+  camo: string
 }
 
 /** What the game offers, with its compatibility rules in `toggle`. */
@@ -145,7 +155,7 @@ export function WardrobeScreen({
     items.some((item) => item.slot === slot),
   )
   const [slot, setSlot] = useState(slots[0])
-  const { body, hairDye, equipment } = appearance
+  const { body, hairDye, equipment, camo } = appearance
   const set = (changes: Partial<Appearance>) =>
     onChange({ ...appearance, ...changes })
 
@@ -167,6 +177,12 @@ export function WardrobeScreen({
         options={hairDyes.map(({ id, label }) => ({ value: id, label }))}
         value={hairDye}
         onChange={(value) => set({ hairDye: value })}
+      />
+      <OptionGroup
+        legend="Camouflage"
+        options={CAMOS}
+        value={camo}
+        onChange={(value) => set({ camo: value })}
       />
       <div className="wardrobe__row" role="group" aria-label="Emplacement">
         {slots.map((id) => (

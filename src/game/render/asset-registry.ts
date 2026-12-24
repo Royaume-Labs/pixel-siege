@@ -136,6 +136,14 @@ const HAIR_DYE_PATHS = Object.entries(HAIR_DYE_TEXTURES).flatMap(
     ]),
 )
 
+/** Camouflage bitmaps of the equipment that has texture variants. */
+const CAMO_PATHS = CHARACTER_EQUIPMENT.flatMap(({ id, variants }) =>
+  variants.map((variant) => [
+    `CAMO_${id}_${variant.id}`,
+    `textures/character/${id}/${Object.values(variant.textures)[0]}`,
+  ]),
+)
+
 /**
  * Paths of the assets that are present in the repository, relative to the
  * asset base path. They are registered on the `AssetManager` by the
@@ -225,6 +233,7 @@ export const ASSET_PATHS = Object.freeze({
   [ASSET_IDS.WEAPON_FLY_SWATTER]: 'models/weapons/fly-swatter.glb',
   [ASSET_IDS.WEAPON_BUBBLE_GUN]: 'models/weapons/bubble-gun.glb',
   ...Object.fromEntries(HAIR_DYE_PATHS),
+  ...Object.fromEntries(CAMO_PATHS),
 })
 
 /** Model of each body of `data/character-bodies.ts`. */
