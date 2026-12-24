@@ -15,6 +15,7 @@ import { DIFFICULTIES } from './game/data/difficulties.ts'
 import { DEFAULT_HAIR_DYE, HAIR_DYES } from './game/data/hair-dyes.ts'
 import { WEAPONS } from './game/data/weapons.ts'
 import { randomSeed } from './shared/utils/random-seed.ts'
+import { saveBestScore, useBestScores } from './ui/hooks/use-best-scores.ts'
 import { useGameState } from './ui/hooks/use-game-state.ts'
 import { EndScreen } from './ui/screens/end-screen.tsx'
 import { Hud } from './ui/screens/hud.tsx'
@@ -141,6 +142,12 @@ export function App() {
   const [appearance, setAppearance] = useState(initialAppearance)
   const [difficulty, setDifficulty] = useState('normal')
   const state = useGameState(game)
+  const bestScores = useBestScores()
+
+  const score = live?.run?.score
+  useEffect(() => {
+    if (state === GAME_STATES.END && score) saveBestScore(difficulty, score)
+  }, [state, score, difficulty])
 
   useEffect(() => {
     // Developer helpers: `?seed=ABC&overview&hour=22&weather=storm&equipment=balaclava,hoodie`.
@@ -273,6 +280,7 @@ export function App() {
       {state === GAME_STATES.MENU && game && (
         <MenuScreen
           difficulties={MENU_DIFFICULTIES}
+          bestScores={bestScores}
           settings={settings}
           onSettingsChange={setSettings}
           onPlay={({ seed, difficulty }) => void play(seed, difficulty)}
@@ -291,6 +299,15 @@ export function App() {
           onSettingsChange={setSettings}
           onResume={resume}
           onQuit={() => game!.abandonRun()}
+          onChangeView={() => {
+            game!.toggleView()
+            resume()
+          }}
+          onRestart={() => {
+            const seed = live!.run!.seed
+            game!.abandonRun()
+            void play(seed)
+          }}
         />
       )}
       {state === GAME_STATES.MODS && live?.run && (
