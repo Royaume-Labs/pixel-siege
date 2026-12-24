@@ -2,14 +2,17 @@
 
 ## Layout
 
-| File                                        | Role                                                           |
-| ------------------------------------------- | -------------------------------------------------------------- |
-| `data/waves.ts`                             | Wave count, size, composition bands, cadence                   |
-| `data/loot.ts`                              | Drops, chest contents, rarity bounds, pickup and shield values |
-| `systems/progression/progression-system.ts` | Waves, score, mod offer and effects, shield timers             |
-| `systems/progression/loot-system.ts`        | Pickups and chests: spawn, collect, open, expiry               |
-| `systems/progression/loot-rolls.ts`         | Pure reward rolls                                              |
-| `systems/progression/rewards.ts`            | What each pickup and chest reward does                         |
+| File                                        | Role                                                            |
+| ------------------------------------------- | --------------------------------------------------------------- |
+| `data/waves.ts`                             | Wave count, size, composition bands, cadence                    |
+| `data/loot.ts`                              | Drops, chest contents, rarity bounds, pickup and shield values  |
+| `systems/progression/progression-system.ts` | Waves, score, mod offer and effects, shield timers              |
+| `systems/progression/loot-system.ts`        | Pickups and chests: spawn, collect, open, expiry                |
+| `systems/progression/loot-rolls.ts`         | Pure reward rolls                                               |
+| `systems/progression/rewards.ts`            | What each pickup and chest reward does                          |
+| `data/loot-sites.ts`                        | Survival camps and loot sites: props, loot table, biome weights |
+
+Each map also gets up to three camps or loot sites on free, level ground (`lootCamp` in `world/scenario/sites.ts`). Their chest is always placed, on top of the five ordinary ones, and draws from the site's loot table: a selection of the chest table, never a new reward.
 
 `Game` creates both systems per run, each with its own seeded stream (`waves:<seed>`, `loot:<seed>`). `game.startWaves()` places the chests and starts wave 1; a cleared wave opens the mod screen and `game.chooseMod(id)` starts the next one; wave 500 ends the run. Waves 1 to 10 keep the legacy sizes; later ones grow by `lateCountPerWave` up to `lateMaxCount`, health and speed stop rising after `maxHpSteps` and `maxSpeedSteps`, every 25th wave adds brutes, at most `liveCap` enemies are alive at once, and waves chain once every mod is owned.
 

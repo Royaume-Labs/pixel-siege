@@ -1,5 +1,6 @@
 import type { SeededRandom } from '../../core/rng.ts'
 import BOUNDS from '../../data/model-bounds.json' with { type: 'json' }
+import type { LootSiteDefinition } from '../../data/loot-sites.ts'
 import { BUILDING_PARTS, SITES, type SiteSpec } from '../../data/sites.ts'
 import { Collider } from '../collision/collider.ts'
 import type { Rect } from './town.ts'
@@ -38,19 +39,6 @@ type Entry = (typeof CATALOGUE)[number]
 
 const matching = (pattern: RegExp) =>
   CATALOGUE.filter((entry) => pattern.test(entry.key))
-
-/** Every model a site or a crime scene may place. */
-export function placeable(): Set<string> {
-  const found = new Set<string>()
-  const patterns = SITES.flatMap((site) => [
-    ...(site.yard ? [site.yard] : []),
-    ...(site.rooms ?? []).flatMap((r) => [r.shell, r.contents]),
-  ])
-  for (const pattern of [...patterns, /^37:/]) {
-    for (const entry of matching(pattern)) found.add(entry.id)
-  }
-  return found
-}
 
 function turned([x, z]: readonly [number, number], turn: Turn) {
   if (turn === 1) return [z, -x]
@@ -579,6 +567,14 @@ function compound(
     front += DOORSTEP
   }
 
+  if (site.rows) {
+    rows(
+      rng.shuffle(matching(site.rows)),
+      { ...inner, minz: front },
+      (entry, x, z, turn) => put(plan, items, entry.id, x, height, z, turn),
+    )
+  }
+
   if (site.yard) {
     const area = { ...inner, minz: front }
     const room = (area.maxx - area.minx) * (area.maxz - area.minz) * YARD_FILL
@@ -633,6 +629,20 @@ export function planSites(options: {
     })
   })
   return plan
+}
+
+/** A survival camp or loot site: its props around the chest, on the relief. */
+export function lootCamp(
+  plan: SitePlan,
+  definition: LootSiteDefinition,
+  { x, z }: { x: number; z: number },
+  heightAt: (x: number, z: number) => number,
+) {
+  const items: SiteItem[] = []
+  for (const [model, dx, dz] of definition.props) {
+    put(plan, items, model, x + dx, heightAt(x + dx, z + dz), z + dz, SOUTH)
+  }
+  plan.sites.push({ id: definition.id, x, z, items })
 }
 
 /** Patrol cars along the kerb in front of a police station. */

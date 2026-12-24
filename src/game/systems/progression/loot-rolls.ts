@@ -6,6 +6,7 @@ import {
   type ChestRewardType,
   type PickupKind,
 } from '../../data/loot.ts'
+import { LOOT_TABLES } from '../../data/loot-sites.ts'
 import { WEAPONS } from '../../data/weapons.ts'
 
 /** Pure reward resolution; every draw comes from the caller's stream. */
@@ -39,14 +40,34 @@ export function pickWeaponId(draw: Draw, wave: number) {
   return 'smg'
 }
 
+/** A loot table narrows the chest table and keeps its relative weights. */
+function rollType(roll: number, table?: string): ChestRewardType {
+  if (!table) return CHEST_TABLE.find(({ below }) => roll < below)!.type
+  const types = LOOT_TABLES[table]
+  if (!types) throw new RangeError(`Unknown loot table: "${table}"`)
+  const entries = CHEST_TABLE.map(({ type, below }, index) => ({
+    type,
+    weight: below - (CHEST_TABLE[index - 1]?.below ?? 0),
+  })).filter(({ type }) => types.includes(type))
+  let left = roll * entries.reduce((sum, { weight }) => sum + weight, 0)
+  for (const { type, weight } of entries) {
+    left -= weight
+    if (left < 0) return type
+  }
+  return entries[entries.length - 1].type
+}
+
 export function rollChestContent(
   draw: Draw,
-  { loot, wave, weapon }: { loot: number; wave: number; weapon?: boolean },
+  {
+    loot,
+    wave,
+    weapon,
+    table,
+  }: { loot: number; wave: number; weapon?: boolean; table?: string },
 ): ChestContent {
   const roll = draw()
-  const type = weapon
-    ? 'weapon'
-    : CHEST_TABLE.find(({ below }) => roll < below)!.type
+  const type = weapon ? 'weapon' : rollType(roll, table)
   if (type !== 'weapon') return { type }
   return {
     type,

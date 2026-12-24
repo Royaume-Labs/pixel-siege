@@ -1,6 +1,7 @@
 import { SeededRandom, hashSeed } from '../../core/rng.ts'
 import { Collider } from '../collision/collider.ts'
 import { createEnemySpawnCandidates } from '../spawn-manager.ts'
+import { LOOT_SITE_COUNT, LOOT_SITES } from '../../data/loot-sites.ts'
 import { StructureRegistry } from '../structures/structure-registry.ts'
 import {
   DEFAULT_SEED,
@@ -34,7 +35,7 @@ import {
   townCells,
   type Rect,
 } from './town.ts'
-import { patrolCars, planSites } from './sites.ts'
+import { patrolCars, planSites, lootCamp } from './sites.ts'
 import { BUILDING_SPECS, PROP_SIZES, SCENARIOS } from './catalog.ts'
 import {
   CROSSING_COLUMNS,
@@ -136,6 +137,13 @@ function createRegistry() {
       dimensions: { width: 48, height: 4.1, depth: 5 },
     })
   }
+  for (const { id } of LOOT_SITES) {
+    registry.register({
+      id,
+      category: STRUCTURE_CATEGORIES.PROP,
+      dimensions: { width: CAMP_SIZE, height: 3, depth: CAMP_SIZE },
+    })
+  }
   registry.register({
     id: 'missile-launcher',
     category: STRUCTURE_CATEGORIES.PROP,
@@ -159,6 +167,19 @@ function createRegistry() {
     })
   }
   return registry
+}
+
+/** A camp covers a square of free and nearly level cells. */
+const CAMP_CELLS = 2
+const CAMP_SIZE = CAMP_CELLS * CELL_SIZE
+const CAMP_SLOPE = 1
+const CAMP_ATTEMPTS = 600
+
+function pickLootSite(rng: SeededRandom, biome: string) {
+  const weigh = (site: (typeof LOOT_SITES)[number]) =>
+    site.weights[biome] ?? site.weights.default
+  let roll = rng.next() * LOOT_SITES.reduce((sum, s) => sum + weigh(s), 0)
+  return LOOT_SITES.find((site) => (roll -= weigh(site)) < 0) ?? LOOT_SITES[0]
 }
 
 /** Side of the flattened site of the launcher, in cells. */
@@ -458,7 +479,7 @@ export class ScenarioGenerator {
       GROUND_BASE + MAX_RELIEF + 20,
     )
     const doors: Doorway[] = []
-    const chestSpots: (Point & { inside: boolean })[] = []
+    const chestSpots: (Point & { inside: boolean; table?: string })[] = []
 
     const add = (
       definitionId: string,
@@ -630,6 +651,39 @@ export class ScenarioGenerator {
     }
     if (launcher) {
       add('missile-launcher', launcher, launcherColliders(launcher), {})
+    }
+
+    const campStream = detail('camps')
+    const camps: Point[] = []
+    for (
+      let attempt = 0;
+      attempt < CAMP_ATTEMPTS && camps.length < LOOT_SITE_COUNT;
+      attempt++
+    ) {
+      const i = campStream.int(0, GRID_SIZE - CAMP_CELLS)
+      const j = campStream.int(0, GRID_SIZE - CAMP_CELLS)
+      const edge = (cell: number) => -HALF_EXTENT + cell * CELL_SIZE
+      const rect = {
+        minx: edge(i),
+        maxx: edge(i + CAMP_CELLS),
+        minz: edge(j),
+        maxz: edge(j + CAMP_CELLS),
+      }
+      const at = { x: edge(i) + CAMP_SIZE / 2, z: edge(j) + CAMP_SIZE / 2 }
+      if (!free(rect) || Math.hypot(at.x - spawn.x, at.z - spawn.z) < 40) {
+        continue
+      }
+      if (camps.some((c) => Math.hypot(c.x - at.x, c.z - at.z) < 100)) continue
+      const ground = [rect.minx, at.x, rect.maxx].flatMap((x) =>
+        [rect.minz, at.z, rect.maxz].map((z) => terrain.heightAt(x, z)),
+      )
+      if (Math.max(...ground) - Math.min(...ground) > CAMP_SLOPE) continue
+      const definition = pickLootSite(campStream, biome.id)
+      camps.push(at)
+      for (const cell of rectCells(rect)) taken.add(cell)
+      lootCamp(sites, definition, at, (x, z) => terrain.heightAt(x, z))
+      add(definition.id, { ...at, y: terrain.heightAt(at.x, at.z) }, [], {})
+      chestSpots.push({ ...at, inside: false, table: definition.table })
     }
 
     const propStream = detail('props')

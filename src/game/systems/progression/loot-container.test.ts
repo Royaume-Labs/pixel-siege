@@ -13,6 +13,8 @@ describe('LootContainer', () => {
     expect(container.state).toBe('opening')
     container.update(LOOT_CONTAINERS.chest.openSeconds)
     expect(container.state).toBe('open')
+    expect(container.empty()).toBe(false)
+    container.update(LOOT_CONTAINERS.chest.revealSeconds)
     expect(container.empty()).toBe(true)
     expect(container.state).toBe('emptied')
     expect(container.open(true)).toBe(false)
