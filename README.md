@@ -8,7 +8,8 @@ the rendering foundation and external asset pipeline are documented in
 [`docs/asset-pipeline.md`](docs/asset-pipeline.md), and the deterministic world
 generation, structure system and world saves are documented in
 [`docs/world-architecture.md`](docs/world-architecture.md). Development rules live in
-[`AGENTS.md`](AGENTS.md) and in the `AGENTS.md` files of each subdirectory.
+[`AGENTS.md`](AGENTS.md) and in the `AGENTS.md` files of each subdirectory. Start
+with [`docs/architecture.md`](docs/architecture.md).
 
 ## Development
 
