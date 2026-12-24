@@ -32,3 +32,7 @@
 - The shield can be granted by a pickup, but its activation key is not ported.
 - World events (meteors, shower, supply drop, storm, quake) are not migrated here.
 - Weapons replaced by a chest weapon are not dropped on the ground: picking up and dropping weapons is separate work.
+
+## Loot containers
+
+`data/loot-containers.ts` describes a container (clip name, duration, item slots). `LootContainer` goes `closed` → `opening` → `open` → `emptied`; the reward is granted when it is open. No chest model has a clip yet, so chests open at once and `LootSystem` reports it. Items shown in the slots wait for the models (#154, #155).

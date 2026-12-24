@@ -1390,7 +1390,7 @@ export class Game {
         progression.phase === 'break' ? Math.ceil(progression.breakLeft) : null,
       boss: describeBoss(enemies.find((enemy) => enemy instanceof MegaBoss)),
       chests: minimapPoints(
-        loot!.chests.filter((chest) => !chest.opened),
+        loot!.chests.filter((chest) => chest.container.state === 'closed'),
         player!.position,
       ).map(({ point, x, y }) => ({
         x,

@@ -1,3 +1,5 @@
+import { LOOT_CONTAINERS } from '../../data/loot-containers.ts'
+import { LootContainer } from './loot-container.ts'
 import { HEAVY_DROPS, LOOT, type PickupKind } from '../../data/loot.ts'
 import { rollChestContent, rollEnemyDrop } from './loot-rolls.ts'
 import { CHEST_REWARDS, PICKUP_REWARDS, type Reward } from './rewards.ts'
@@ -34,7 +36,7 @@ export interface Chest {
   x: number
   z: number
   content: ChestContent
-  opened: boolean
+  container: LootContainer
 }
 
 export type LootWorld = Pick<World, 'heightAt' | 'chestSpots' | 'spawnManager'>
@@ -48,6 +50,8 @@ export interface LootSystemOptions {
   random: Draw
   /** Current wave, which weighs the weapon rolls. */
   wave: () => number
+  /** Whether the chest model has a clip; none has one by default. */
+  hasAnimation?: (name: string) => boolean
 }
 
 /** Pickups and chests of a run. */
@@ -58,6 +62,7 @@ export class LootSystem {
   #pickupRewards = new Map<string, Reward>(Object.entries(PICKUP_REWARDS))
   #chestRewards = new Map<string, Reward>(Object.entries(CHEST_REWARDS))
   #nextId = 1
+  #reportedAnimation = false
   #unsubscribe: () => void
 
   constructor(options: LootSystemOptions) {
@@ -139,7 +144,7 @@ export class LootSystem {
         wave: wave(),
         weapon,
       }),
-      opened: false,
+      container: new LootContainer(LOOT_CONTAINERS.chest),
     }
     this.chests.push(chest)
     events.emit(LOOT_EVENTS.CHEST_SPAWNED, { chest })
@@ -152,7 +157,7 @@ export class LootSystem {
     let best = LOOT.chest.openRadius
     for (const chest of this.chests) {
       const distance = Math.hypot(chest.x - x, chest.z - z)
-      if (!chest.opened && distance < best) {
+      if (chest.container.state === 'closed' && distance < best) {
         near = chest
         best = distance
       }
@@ -160,22 +165,31 @@ export class LootSystem {
     return near
   }
 
+  /** Start opening; the content is granted once the chest is open. */
   open(chest: Chest) {
-    const context = this.#options.context()
-    if (chest.opened || !context) return false
-    const reward = this.#chestRewards.get(chest.content.type)
-    if (!reward) {
-      throw new RangeError(`Unknown chest reward: "${chest.content.type}"`)
+    const { container, content } = chest
+    if (container.state !== 'closed' || !this.#options.context()) return false
+    if (!this.#chestRewards.has(content.type)) {
+      throw new RangeError(`Unknown chest reward: "${content.type}"`)
     }
-    chest.opened = true
-    reward(context, chest.content)
-    this.#options.events.emit(LOOT_EVENTS.CHEST_OPENED, { chest })
+    const { openAnimation } = container.definition
+    const animated = this.#options.hasAnimation?.(openAnimation) ?? false
+    if (!animated && !this.#reportedAnimation) {
+      this.#reportedAnimation = true
+      console.warn(`No "${openAnimation}" clip: chests open at once`)
+    }
+    container.open(animated)
+    this.#grant(chest)
     return true
   }
 
   update(dt: number) {
     const context = this.#options.context()
     if (!context) return
+    for (const chest of this.chests) {
+      chest.container.update(dt)
+      this.#grant(chest)
+    }
     const { player } = context
     const rules = LOOT.pickup
     for (let i = this.pickups.length - 1; i >= 0; i--) {
@@ -223,6 +237,13 @@ export class LootSystem {
     this.pickups.length = 0
     this.chests.length = 0
     this.#unsubscribe()
+  }
+
+  #grant(chest: Chest) {
+    const context = this.#options.context()
+    if (!context || !chest.container.empty()) return
+    this.#chestRewards.get(chest.content.type)!(context, chest.content)
+    this.#options.events.emit(LOOT_EVENTS.CHEST_OPENED, { chest })
   }
 
   #removePickup(index: number, collected: boolean) {
