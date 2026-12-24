@@ -43,6 +43,10 @@ export interface EnemyOptions {
  * enemy system, which is the only writer of these fields besides the combat
  * layer (`knock`).
  */
+/** Parts torn off so far. */
+const lost = (wounds: Wounds) =>
+  Object.values(wounds).filter((value) => value === true).length
+
 export class Enemy extends Actor {
   declare kind: string
   declare definition: EnemyDefinition
@@ -104,7 +108,12 @@ export class Enemy extends Actor {
   wound(hit: WoundHit, damage: number, shot: unknown) {
     if (!this.wounds || !(damage > 0)) return
     const killed = !this.alive
-    if (inflict(this.wounds, this, hit, damage, killed, shot)) {
+    const before = lost(this.wounds)
+    const legless = inflict(this.wounds, this, hit, damage, killed, shot)
+    if (lost(this.wounds) > before) {
+      this.events.emit('enemy-dismembered', { position: this.position })
+    }
+    if (legless) {
       this.height *= WOUND_TUNING.crawlHeightFactor
       this.speed *= WOUND_TUNING.crawlSpeedFactor
     }

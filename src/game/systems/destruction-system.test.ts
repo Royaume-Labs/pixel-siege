@@ -93,6 +93,7 @@ describe('DestructionSystem', () => {
     expect(world.colliderCount).toBe(0)
     expect(names()).toEqual(['prop-damaged', 'prop-damaged', 'prop-destroyed'])
     expect(facts[2][1]).toEqual({
+      position: { x: 0, y: 2, z: -10 },
       structureId: 'target',
       definitionId: 'lamp',
       cause: 'shot',

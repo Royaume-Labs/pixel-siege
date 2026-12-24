@@ -18,6 +18,7 @@ import { randomSeed } from './shared/utils/random-seed.ts'
 import { saveBestScore, useBestScores } from './ui/hooks/use-best-scores.ts'
 import { useLobby } from './ui/hooks/use-lobby.ts'
 import { useGameState } from './ui/hooks/use-game-state.ts'
+import { useInterfaceSounds } from './ui/hooks/use-interface-sounds.ts'
 import { EndScreen } from './ui/screens/end-screen.tsx'
 import { Hud } from './ui/screens/hud.tsx'
 import { LobbyScreen } from './ui/screens/lobby-screen.tsx'
@@ -225,6 +226,11 @@ export function App() {
       created.dispose()
     }
   }, [maps])
+
+  useEffect(() => {
+    game?.applySettings({ audio: settings })
+  }, [game, settings])
+  useInterfaceSounds(game)
 
   // A menu over the run needs the mouse back.
   useEffect(() => {

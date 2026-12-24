@@ -61,12 +61,28 @@ import { INPUT_EVENTS, InputSystem } from '../systems/input/input-system.ts'
 import { PlayerInteractionSystem } from '../systems/player/player-interaction-system.ts'
 import { PlayerMovementSystem } from '../systems/player/player-movement-system.ts'
 import { PlayerPhysicsSystem } from '../systems/player/player-physics-system.ts'
-import { DestructionSystem } from '../systems/destruction-system.ts'
+import {
+  DestructionSystem,
+  directionOf,
+} from '../systems/destruction-system.ts'
+import { AudioSystem, type Scene } from '../systems/audio/audio-system.ts'
+import {
+  groundAt,
+  materialOfKind,
+  materialUnder,
+} from '../systems/audio/surfaces.ts'
+import {
+  DEFAULT_MIX,
+  Synth,
+  type AudioMix,
+  type SoundOutput,
+} from '../systems/audio/synth.ts'
 import { MissileSystem } from '../systems/missile-system.ts'
 import { GroundWeaponSystem } from '../systems/ground-weapon-system.ts'
 import { GroundWeaponsView } from '../render/ground-weapons-view.ts'
 import { minimapAround, minimapPoints } from '../world/hud-minimap.ts'
 import { TrainSystem } from '../systems/train-system.ts'
+import { trainState } from '../world/scenario/train.ts'
 import { AssetManager } from '../render/asset-manager.ts'
 import {
   ASSET_TYPES,
@@ -253,6 +269,8 @@ export interface GameOptions extends Partial<RenderingDependencies> {
   cameraController?: CameraController
   camera?: ControllableCamera | null
   weaponRegistry?: WeaponRegistry | null
+  /** Sound output; the browser synth with a canvas, silence without. */
+  sound?: SoundOutput | null
 }
 
 /** Body and hair colour of the player of a run. */
@@ -326,6 +344,10 @@ export class Game {
   declare missileSystem: MissileSystem | null
   declare missileView: MissileView | null
   declare hudTimer: number
+  declare audio: AudioSystem | null
+  declare soundScene: Scene | null
+  declare waterTimer: number
+  declare sky: ReturnType<typeof atmosphereAt> | null
   declare groundWeapons: GroundWeaponSystem | null
   declare groundWeaponsView: GroundWeaponsView | null
   declare runWeapons: readonly string[]
@@ -423,12 +445,27 @@ export class Game {
     cameraController,
     camera = null,
     weaponRegistry = null,
+    sound,
   }: GameOptions = {}) {
     this.events = eventBus ?? new EventBus()
     this.loop = loop ?? new GameLoop(this)
     this.state = GAME_STATES.MENU
     this.time = 0
     this.disposed = false
+
+    const output = sound === undefined ? (canvas ? new Synth() : null) : sound
+    // Its own stream: the gameplay RNG is never consumed by sound.
+    const noise = new SeededRandom(hashSeed('audio'))
+    this.audio =
+      output &&
+      new AudioSystem({
+        events: this.events,
+        output,
+        random: () => noise.next(),
+      })
+    this.soundScene = null
+    this.waterTimer = 0
+    this.sky = null
 
     const stack = createRenderingStack({
       canvas,
@@ -702,6 +739,7 @@ export class Game {
     this.cameraController?.dispose?.()
     if (this.owned.weaponRegistry) this.weaponRegistry?.dispose()
     this.input?.dispose?.()
+    this.audio?.dispose()
     if (this.owned.renderer) this.renderer?.dispose()
     if (this.owned.sceneManager) this.sceneManager?.dispose()
     if (this.owned.cameraManager) this.cameraManager?.dispose()
@@ -758,6 +796,7 @@ export class Game {
           this.player.alive &&
           this.groundWeapons?.drop(this.player)
         ) {
+          this.events.emit('weapon-dropped', {})
           this.#announceWeapon()
         }
         this.movementSystem?.update(dt)
@@ -811,6 +850,7 @@ export class Game {
       this.characterView?.update?.(dt, this.player)
       this.worldView?.update(this.cameraManager?.camera.position)
       this.#updateSky(dt)
+      this.#updateAudio(dt)
       if (this.weaponView) this.weaponView.group.visible = !filming
       this.weaponView?.update(
         dt,
@@ -831,6 +871,16 @@ export class Game {
       }
     }
     this.input?.endFrame?.()
+  }
+
+  /** Apply the player's volumes, 0 to 100; missing ones keep their default. */
+  applySettings({ audio }: { audio: Partial<AudioMix> }) {
+    this.audio?.setMix({ ...DEFAULT_MIX, ...audio })
+  }
+
+  /** Sound of a menu: `ui-click`, `ui-hover`, `ui-back` or `ui-change`. */
+  playInterfaceSound(id: string) {
+    this.audio?.play(id)
   }
 
   /**
@@ -1011,6 +1061,9 @@ export class Game {
    */
   endRun() {
     this.#transition('endRun')
+    this.events.emit('run-ended', {
+      victory: this.progression?.phase === 'completed',
+    })
     this.#teardownRun()
   }
 
@@ -1144,11 +1197,105 @@ export class Game {
     })
   }
 
+  #updateAudio(dt: number) {
+    const { audio, player } = this
+    if (!audio || !player) return
+    const scene = (this.soundScene ??= this.#createSoundScene(player))
+    const sky = this.sky
+    if (sky) {
+      scene.weather = sky.weather
+      scene.wind = sky.wind
+      scene.fall = sky.fall
+      scene.flash = sky.flash
+      scene.hour = sky.hour
+    }
+    scene.enemies = this.enemySystem?.enemies ?? []
+    scene.aiming = this.weaponState.aiming
+    scene.countdown =
+      this.progression?.phase === 'break'
+        ? Math.ceil(this.progression.breakLeft)
+        : null
+    scene.launcherReady = this.missileSystem?.phase === 'ready'
+    if ((this.waterTimer -= dt) <= 0) {
+      this.waterTimer = 0.5
+      scene.water = this.#waterDistance(player.position)
+    }
+    const train = this.world.layout?.train
+    if (train) {
+      const { x, stopped } = trainState(this.time, train.from, train.to)
+      scene.train.distance = Math.hypot(
+        x - player.position.x,
+        train.z - player.position.z,
+      )
+      scene.train.moving = !stopped
+    }
+    audio.update(dt, scene)
+  }
+
+  #createSoundScene(player: Player): Scene {
+    const sources: Scene['sources'][number][] = []
+    for (const emitter of this.worldView?.emitters ?? []) {
+      const { x, y, z, kind } = emitter
+      if (kind === 'fire' || kind === 'lava') sources.push({ x, y, z, kind })
+    }
+    return {
+      listener: player,
+      enemies: [],
+      sources,
+      material: (position, feetY) => materialUnder(this.world, position, feetY),
+      biome: this.world.layout?.biome.id ?? '',
+      weather: 'clear',
+      wind: 0.2,
+      fall: 0,
+      flash: 0,
+      hour: 12,
+      water: Infinity,
+      train: { distance: Infinity, moving: false },
+      aiming: false,
+      countdown: null,
+      launcherReady: false,
+    }
+  }
+
+  /** Nearest water on a few rings around a point. */
+  #waterDistance({ x, z }: { x: number; z: number }) {
+    if (!this.world.layout) return Infinity
+    for (let radius = 0; radius <= 40; radius += 8) {
+      for (let i = 0; i < 8; i++) {
+        const angle = (i * Math.PI) / 4
+        const px = x + Math.cos(angle) * radius
+        const pz = z + Math.sin(angle) * radius
+        if (groundAt(this.world, px, pz) === 'water') return radius
+      }
+    }
+    return Infinity
+  }
+
+  /** Sound of the shot on whatever it struck. */
+  #hitSurface(pose: Parameters<typeof directionOf>[0], range: number) {
+    const { x, y, z } = directionOf(pose)
+    const from = pose.position
+    const hit = this.world.rayWorld(from.x, from.y, from.z, x, y, z, range)
+    if (!hit) return
+    const point = {
+      x: from.x + x * hit.t,
+      y: from.y + y * hit.t,
+      z: from.z + z * hit.t,
+    }
+    this.events.emit('surface-hit', {
+      ...point,
+      material: hit.col
+        ? materialOfKind(hit.col.kind)
+        : groundAt(this.world, point.x, point.z),
+    })
+  }
+
   #breakWhatWasHit() {
     const pose = this.cameraController?.pose
     if (this.shotReach === null || !pose) return
     const shot = { type: 'shot', pose: structuredClone(pose) } as const
     if (this.shotReach === Infinity) {
+      this.#hitSurface(pose, 120)
       this.destructionSystem?.fire(pose)
       this.link?.act({ ...shot, reach: null })
       return
@@ -1160,6 +1307,7 @@ export class Game {
       pose.position.y - y - PLAYER_DIMENSIONS.eyeHeight,
       pose.position.z - z,
     )
+    this.#hitSurface(pose, toBody + this.shotReach)
     this.destructionSystem?.fire(pose, toBody + this.shotReach)
     this.link?.act({ ...shot, reach: toBody + this.shotReach })
   }
@@ -1575,6 +1723,7 @@ export class Game {
       this.time,
       this.forcedSky as ForcedSky,
     )
+    this.sky = sky
     this.skyView.update(
       sky,
       this.renderer,
@@ -1629,6 +1778,9 @@ export class Game {
     for (const view of this.otherViews.values()) view.dispose()
     this.otherViews.clear()
     this.pendingMods = false
+    this.audio?.reset()
+    this.soundScene = null
+    this.sky = null
     this.combatSystem?.dispose?.()
     this.combatSystem = null
     this.projectileSystem?.dispose?.()

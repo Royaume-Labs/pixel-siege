@@ -85,6 +85,14 @@ interface Glazing {
   bounds: Collider
 }
 
+/** Middle of the first box of a structure. */
+const centreOf = ([c]: readonly Collider[]) =>
+  c && {
+    x: (c.minx + c.maxx) / 2,
+    y: (c.miny + c.maxy) / 2,
+    z: (c.minz + c.maxz) / 2,
+  }
+
 /** Distance from a point to a box. */
 const gap = (c: Collider, x: number, y: number, z: number) =>
   Math.hypot(
@@ -253,6 +261,7 @@ export class DestructionSystem {
       this.events.emit(DESTRUCTION_EVENTS.PROP_DAMAGED, {
         structureId: prop.id,
         definitionId: prop.definitionId,
+        position: centreOf(prop.colliders),
         state: states.filter((share) => taken >= share * durability).length,
       })
     }
@@ -263,6 +272,7 @@ export class DestructionSystem {
     cause: 'shot' | 'blast' | 'collapse',
     direction: Vector | null,
   ): void {
+    const position = centreOf(colliders)
     // Whatever still holds them, a light source above all, sees them gone.
     for (const collider of colliders) collider.alive = false
     this.world.removeStructure(this.world.getStructure(id)!)
@@ -272,6 +282,7 @@ export class DestructionSystem {
       definitionId,
       cause,
       direction,
+      position,
     })
     this.shatterAll(id, direction)
   }
@@ -294,7 +305,12 @@ export class DestructionSystem {
 }
 
 /** Unit vector the camera looks along. */
-function directionOf({ mode, position, lookAt, rotation }: AimPose): Vector {
+export function directionOf({
+  mode,
+  position,
+  lookAt,
+  rotation,
+}: AimPose): Vector {
   if (mode === 'lookAt') {
     const x = lookAt.x - position.x
     const y = lookAt.y - position.y
