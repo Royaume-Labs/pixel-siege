@@ -14,7 +14,7 @@
 // models share the same presentation.
 //
 // Usage: node tools/weapons/render-weapon-preview.ts <slug> [--glb <path>]
-//          [--out <path>] [--texture <png path>]
+//          [--out <path>] [--texture <png path>] [--upright]
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -571,10 +571,13 @@ function renderPreview({ triangles, points, texture }: Scene) {
 
   // Weapons are long, narrow models: roll the screen plane so their longest
   // axis (the barrel line) sits horizontally, with the top of the model up.
+  // `--upright` keeps the model standing (monsters).
   const extent = min.map((value, axis) => max[axis]! - value)
   const longAxis: Vec3 = [0, 0, 0]
   longAxis[extent.indexOf(Math.max(...extent))] = 1
-  const angle = Math.atan2(dot(longAxis, up), dot(longAxis, right))
+  const angle = process.argv.includes('--upright')
+    ? 0
+    : Math.atan2(dot(longAxis, up), dot(longAxis, right))
   const rollRight = right.map(
     (value, axis) => value * Math.cos(angle) + up[axis]! * Math.sin(angle),
   ) as Vec3
