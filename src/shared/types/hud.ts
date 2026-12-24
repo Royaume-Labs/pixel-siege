@@ -83,6 +83,8 @@ export interface HudProgress {
   /** Short message about what just happened, `null` without one. */
   notice: string | null
   boss: HudBoss | null
+  /** Seconds before the next wave, `null` while one is being fought. */
+  breakSeconds: number | null
   chests: { x: number; y: number; content: 'weapon' | 'supply' }[]
   enemies: { x: number; y: number; type: string }[]
 }

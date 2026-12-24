@@ -20,7 +20,7 @@ export const PROGRESSION_EVENTS = Object.freeze({
   SCORE_CHANGED: 'score-changed',
 })
 
-export type WavePhase = 'idle' | 'fighting' | 'choosing' | 'completed'
+export type WavePhase = 'idle' | 'fighting' | 'choosing' | 'break' | 'completed'
 
 export type ProgressionWorld = Pick<
   World,
@@ -131,6 +131,8 @@ export class ProgressionSystem {
   wave = 0
   score = 0
   phase: WavePhase = 'idle'
+  /** Seconds left before the next wave while `phase` is `break`. */
+  breakLeft = 0
   /** Mods on offer while `phase` is `choosing`. */
   offer: readonly ModDefinition[] = []
   #queue: string[] = []
@@ -167,14 +169,20 @@ export class ProgressionSystem {
     const player = this.#options.getPlayer()
     if (!player) return
     this.#tickShield(player, dt)
-    if (this.phase !== 'fighting' || !player.alive) return
+    if (!player.alive) return
+    if (this.phase === 'break') {
+      this.breakLeft -= dt
+      if (this.breakLeft <= 0) this.#startWave(this.wave + 1)
+      return
+    }
+    if (this.phase !== 'fighting') return
     if (this.#queue.length > 0) this.#spawnNext(player, dt)
     else if (!this.#options.enemies.enemies.some((enemy) => enemy.alive)) {
       this.#clearWave()
     }
   }
 
-  /** Take one of the offered mods and start the next wave. */
+  /** Take one of the offered mods; the break starts. */
   chooseMod(id: string) {
     const player = this.#options.getPlayer()
     if (!player || !this.offer.some((mod) => mod.id === id)) {
@@ -182,7 +190,7 @@ export class ProgressionSystem {
     }
     this.applyMod(id)
     this.offer = []
-    this.#startWave(this.wave + 1)
+    this.#startBreak()
   }
 
   applyMod(id: string) {
@@ -236,6 +244,11 @@ export class ProgressionSystem {
     } else if (player.shieldCd > 0) {
       player.shieldCd = Math.max(0, player.shieldCd - dt)
     }
+  }
+
+  #startBreak() {
+    this.phase = 'break'
+    this.breakLeft = WAVES.breakTime
   }
 
   #startWave(wave: number) {
@@ -322,7 +335,7 @@ export class ProgressionSystem {
     this.offer = pool.slice(0, WAVES.modChoices)
     // Every mod is owned: nothing to choose between waves.
     if (this.offer.length === 0) {
-      this.#startWave(wave + 1)
+      this.#startBreak()
       return
     }
     this.phase = 'choosing'

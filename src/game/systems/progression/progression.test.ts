@@ -74,7 +74,13 @@ function setup() {
       enemies.update(DT)
     }
   }
-  return { events, player, enemies, progression, loot, clearWave }
+  const finishBreak = () => {
+    for (let i = 0; i <= WAVES.breakTime / DT; i++) {
+      if (progression.phase !== 'break') return
+      progression.update(DT)
+    }
+  }
+  return { events, player, enemies, progression, loot, clearWave, finishBreak }
 }
 
 describe('waves', () => {
@@ -126,7 +132,7 @@ describe('waves', () => {
   })
 
   it('offers three mods, then chains waves once all are owned', () => {
-    const { progression, events, clearWave, player } = setup()
+    const { progression, events, clearWave, finishBreak, player } = setup()
     progression.start()
     for (let wave = 1; wave <= MODS.length; wave++) {
       expect(progression.wave).toBe(wave)
@@ -135,12 +141,28 @@ describe('waves', () => {
         Math.min(3, MODS.length - wave + 1),
       )
       progression.chooseMod(progression.offer[0].id)
+      finishBreak()
     }
     clearWave()
+    finishBreak()
     expect(progression.wave).toBe(MODS.length + 2)
     expect(progression.phase).toBe('fighting')
     expect(new Set(player.mods).size).toBe(MODS.length)
     expect(progression.score).toBeGreaterThan(0)
+  })
+
+  it('breaks between two waves, then starts the next by itself', () => {
+    const { progression, enemies, clearWave } = setup()
+    progression.start()
+    clearWave()
+    progression.chooseMod(progression.offer[0].id)
+    for (let i = 0; i < (WAVES.breakTime - 1) / DT; i++) progression.update(DT)
+    expect(progression.phase).toBe('break')
+    expect(progression.wave).toBe(1)
+    expect(enemies.enemies.filter((enemy) => enemy.alive)).toHaveLength(0)
+    for (let i = 0; i < 2 / DT; i++) progression.update(DT)
+    expect(progression.phase).toBe('fighting')
+    expect(progression.wave).toBe(2)
   })
 
   it('keeps at most the live cap of enemies alive', () => {

@@ -88,6 +88,8 @@ export const WAVES = deepFreeze({
   lineupShares: { featured: 0.4, second: 0.25 },
   /** Kinds in a wave, by tier. */
   lineupSizes: [2, 3, 4, 4, 5],
+  /** Seconds between a cleared wave and the next one. */
+  breakTime: 35,
   firstSpawnDelay: 0.5,
   spawnInterval: { min: 0.22, max: 0.5 },
   /** Fixed interval after a heavy enemy. */
