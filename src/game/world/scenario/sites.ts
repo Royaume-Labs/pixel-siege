@@ -40,19 +40,6 @@ type Entry = (typeof CATALOGUE)[number]
 const matching = (pattern: RegExp) =>
   CATALOGUE.filter((entry) => pattern.test(entry.key))
 
-/** Every model a site or a crime scene may place. */
-export function placeable(): Set<string> {
-  const found = new Set<string>()
-  const patterns = SITES.flatMap((site) => [
-    ...(site.yard ? [site.yard] : []),
-    ...(site.rooms ?? []).flatMap((r) => [r.shell, r.contents]),
-  ])
-  for (const pattern of [...patterns, /^37:/]) {
-    for (const entry of matching(pattern)) found.add(entry.id)
-  }
-  return found
-}
-
 function turned([x, z]: readonly [number, number], turn: Turn) {
   if (turn === 1) return [z, -x]
   if (turn === 2) return [-x, -z]
@@ -578,6 +565,14 @@ function compound(
       },
     )
     front += DOORSTEP
+  }
+
+  if (site.rows) {
+    rows(
+      rng.shuffle(matching(site.rows)),
+      { ...inner, minz: front },
+      (entry, x, z, turn) => put(plan, items, entry.id, x, height, z, turn),
+    )
   }
 
   if (site.yard) {

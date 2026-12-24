@@ -18,6 +18,8 @@ export interface SiteSpec {
   rooms?: readonly Room[]
   /** What stands in the open. */
   yard?: RegExp
+  /** Long or awkward pieces, laid in rows over the whole block. */
+  rows?: RegExp
   /** Segment repeated around the back and the sides. */
   fence?: string
 }
@@ -449,6 +451,17 @@ export const SITES: readonly SiteSpec[] = Object.freeze([
   spec('hospital-ward-block', {
     rooms: [room(/\/hospital-room-shell/, /^23:(Wards|Emergency)/)],
     yard: /^10:.*\/.*ambulance/,
+  }),
+  spec('leisure-track', { rows: /^24:Motorsport and leisure/ }),
+  spec('dry-dock', {
+    biomes: COASTAL,
+    rows: /\/(cargo-ship|bulk-carrier|oil-tanker-ship|pontoon-bridge)$/,
+  }),
+  spec('venue-store', {
+    rows: /\/(opera-house-building|bowling-lane|park-curling-lane|hostel-bunk)$/,
+  }),
+  spec('rehabilitation', {
+    rows: /\/(parallel-bars|wheelchair-ramp-indoor|helicopter-landing-marker)$/,
   }),
   spec('disaster', {
     rooms: [room(/\/ruined-/, /^16:Small debris/)],
