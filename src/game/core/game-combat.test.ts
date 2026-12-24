@@ -1,3 +1,4 @@
+import { WAVES } from '../data/waves.ts'
 import { describe, expect, it, vi } from 'vitest'
 import { CORE_EVENTS, GAME_STATES } from './constants.ts'
 import type { HudUpdate } from '../../shared/types/hud.ts'
@@ -329,6 +330,8 @@ describe('Game run flow', () => {
 
     game.chooseMod(offer[0].id)
     expect(game.state).toBe(GAME_STATES.PLAYING)
+    expect(game.progression!.phase).toBe('break')
+    for (let i = 0; i <= WAVES.breakTime / 0.05; i++) game.update(0.05)
     expect(game.progression!.wave).toBe(2)
   })
 

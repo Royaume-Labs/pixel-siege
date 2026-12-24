@@ -105,7 +105,10 @@ function hudSnapshot(live: HudUpdate): HudSnapshot {
     objectives: run
       ? [
           {
-            label: `Éliminer la vague (${run.remaining} restants)`,
+            label:
+              run.breakSeconds === null
+                ? `Éliminer la vague (${run.remaining} restants)`
+                : `Prochaine vague dans ${run.breakSeconds} s`,
             done: false,
           },
         ]

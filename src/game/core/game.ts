@@ -868,7 +868,7 @@ export class Game {
     this.progression.start()
   }
 
-  /** Take an offered mod; the next wave starts. */
+  /** Take an offered mod; the break before the next wave starts. */
   chooseMod(id: string) {
     this.#assertTransition('closeMods')
     this.progression!.chooseMod(id)
@@ -1332,6 +1332,8 @@ export class Game {
       mods: MODS.filter(({ id }) => player!.mods.includes(id)).map(describe),
       offer: progression.offer.map(describe),
       notice: this.notice?.text ?? null,
+      breakSeconds:
+        progression.phase === 'break' ? Math.ceil(progression.breakLeft) : null,
       boss: describeBoss(enemies.find((enemy) => enemy instanceof MegaBoss)),
       chests: minimapPoints(
         loot!.chests.filter((chest) => !chest.opened),
