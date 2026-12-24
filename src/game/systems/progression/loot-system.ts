@@ -124,7 +124,11 @@ export class LootSystem {
   placeChests() {
     const { world, difficulty, random } = this.#options
     const { count, easyBonus, guaranteedWeapons, jitter, attempts } = LOOT.chest
-    const spots = world.chestSpots.slice()
+    // Camps and loot sites always have their chest, filled from their table.
+    for (const { x, z, table } of world.chestSpots) {
+      if (table) this.addChest(x, z, false, table)
+    }
+    const spots = world.chestSpots.filter((spot) => !spot.table)
     for (let i = spots.length - 1; i > 0; i--) {
       const j = Math.floor(random() * (i + 1))
       ;[spots[i], spots[j]] = [spots[j], spots[i]]
@@ -145,7 +149,7 @@ export class LootSystem {
     }
   }
 
-  addChest(x: number, z: number, weapon = false) {
+  addChest(x: number, z: number, weapon = false, table?: string) {
     const { difficulty, random, wave, events } = this.#options
     const chest: Chest = {
       id: this.#nextId++,
@@ -155,6 +159,7 @@ export class LootSystem {
         loot: difficulty.loot,
         wave: wave(),
         weapon,
+        table,
       }),
       container: new LootContainer(LOOT_CONTAINERS.chest),
     }
