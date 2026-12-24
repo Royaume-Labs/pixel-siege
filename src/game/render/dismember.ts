@@ -17,7 +17,7 @@ const CORNERS = 4
 const INDICES = [0, 1, 2, 0, 2, 3]
 /** Shrink of the dark core seen through the holes, in metres. */
 const CORE_INSET = 0.09
-const TORSO = ['hips', 'spine', 'chest']
+const TORSO = ['hips', 'spine', 'chest', 'body', 'abdomen', 'seg_abdomen']
 
 interface Quad {
   mesh: THREE.SkinnedMesh

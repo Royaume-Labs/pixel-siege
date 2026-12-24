@@ -28,6 +28,7 @@ export interface EnemyViewSource {
   kind: string
   alive: boolean
   hp: number
+  maxHp: number
   position: { x: number; y: number; z: number }
   yaw: number
   radius: number
@@ -46,6 +47,9 @@ export interface EnemyViewOptions {
   load?: (kind: string) => Promise<GltfResource>
   heightAt: (x: number, z: number) => number
 }
+
+const forwardOf = (yaw: number) =>
+  new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw))
 
 /** Seconds a dead monster stays, the time of its `death` clip. */
 const CORPSE_TIME = 1.8
@@ -414,7 +418,8 @@ export class EnemyView {
     view.box = null
     view.body.add(object)
     view.rig = { mixer, actions, bones }
-    if (view.wounds) view.injury = new EnemyWounds(object, this.gore)
+    const kind = view.group.userData.kind as string
+    view.injury = new EnemyWounds(object, this.gore, kind)
   }
 
   #animate(view: View, enemy: EnemyViewSource, dt: number) {
@@ -447,6 +452,11 @@ export class EnemyView {
       if ((enemy.summonT ?? 0) > view.summonT) this.#once(rig, 'summon')
       rig.mixer.update(dt)
       this.#injure(view, dt)
+      view.injury?.shed(
+        1 - enemy.hp / enemy.maxHp,
+        forwardOf(view.yaw),
+        view.group.position.y,
+      )
     }
     view.hp = enemy.hp
     view.attackCd = enemy.attackCd
@@ -458,12 +468,7 @@ export class EnemyView {
   #injure(view: View, dt: number) {
     const { rig, wounds, group } = view
     if (!rig || !wounds || !view.injury) return
-    const forward = new THREE.Vector3(
-      -Math.sin(view.yaw),
-      0,
-      -Math.cos(view.yaw),
-    )
-    view.injury.apply(wounds, forward, group.position.y)
+    view.injury.apply(wounds, forwardOf(view.yaw), group.position.y)
     view.injury.pose(
       view.body,
       (side, raise) => {
@@ -492,7 +497,9 @@ export class EnemyView {
       group.position.z -= Math.cos(view.yaw) * view.speed * dt
     }
     const fall = ramp(view.corpse, HEADLESS_RUN, HEADLESS_RUN + HEADLESS_FALL)
-    body.rotation.x = -1.5 * fall * fall
+    // On all fours it rolls over, standing it pitches forward.
+    if (injury.posture === 'low') body.rotation.z = 1.4 * fall * fall
+    else body.rotation.x = -1.5 * fall * fall
     body.position.y = 0.18 * fall
   }
 

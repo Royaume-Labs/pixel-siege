@@ -1,6 +1,6 @@
 import type { EnemyDefinition } from '../../data/enemies.ts'
 import { ENEMY_TUNING } from '../../data/enemy-behaviour-profiles.ts'
-import { DISMEMBERABLE_KINDS, WOUND_TUNING } from '../../data/wounds.ts'
+import { anatomyOf, WOUND_TUNING } from '../../data/wounds.ts'
 import {
   createWounds,
   damageFactor,
@@ -38,15 +38,15 @@ export interface EnemyOptions {
   phase: number
 }
 
+/** Parts torn off so far. */
+const lost = (wounds: Wounds) =>
+  Object.values(wounds).filter((value) => value === true).length
+
 /**
  * Runtime state of one enemy. Definitions stay frozen; behaviour lives in the
  * enemy system, which is the only writer of these fields besides the combat
  * layer (`knock`).
  */
-/** Parts torn off so far. */
-const lost = (wounds: Wounds) =>
-  Object.values(wounds).filter((value) => value === true).length
-
 export class Enemy extends Actor {
   declare kind: string
   declare definition: EnemyDefinition
@@ -94,13 +94,15 @@ export class Enemy extends Actor {
     this.spawnDuration = ENEMY_TUNING.spawnTime
     this.spawnT = this.spawnDuration
     this.state = 'spawning'
-    this.wounds = DISMEMBERABLE_KINDS.has(options.kind) ? createWounds() : null
+    this.wounds = anatomyOf(options.kind) ? createWounds() : null
   }
 
   /** Where a shot crosses the body, with its damage multiplier. */
   locateHit(origin: Vector3Like, direction: Vector3Like) {
-    if (!this.wounds) return null
-    const hit = locateHit(this, this.wounds.legs, origin, direction)
+    const anatomy = anatomyOf(this.kind)
+    if (!this.wounds || !anatomy) return null
+    const { legs } = this.wounds
+    const hit = locateHit(this, legs, origin, direction, anatomy)
     return { ...hit, factor: damageFactor(hit.zone) }
   }
 
@@ -113,7 +115,8 @@ export class Enemy extends Actor {
     if (lost(this.wounds) > before) {
       this.events.emit('enemy-dismembered', { position: this.position })
     }
-    if (legless) {
+    // A flying body does not come down for losing its legs.
+    if (legless && anatomyOf(this.kind)?.posture !== 'flying') {
       this.height *= WOUND_TUNING.crawlHeightFactor
       this.speed *= WOUND_TUNING.crawlSpeedFactor
     }
