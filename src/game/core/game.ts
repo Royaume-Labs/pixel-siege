@@ -61,6 +61,7 @@ import {
   WIND,
 } from '../render/environment-models.ts'
 import { LightsView } from '../render/lights-view.ts'
+import { PlaceholderView } from '../render/placeholder-view.ts'
 import { MissileView } from '../render/missile-view.ts'
 import { SkyView } from '../render/sky-view.ts'
 import { createTextureSource } from '../render/surfaces.ts'
@@ -263,6 +264,7 @@ export class Game {
   declare enemySystem: EnemySystem | null
   declare progression: ProgressionSystem | null
   declare loot: LootSystem | null
+  declare placeholderView: PlaceholderView | null
   declare trainSystem: TrainSystem | null
   declare characterView: PlayerCharacterView | null
   declare characterReady: Promise<unknown> | null
@@ -430,6 +432,7 @@ export class Game {
     this.progression = null
     /** Pickups and chests of the run. */
     this.loot = null
+    this.placeholderView = null
     this.trainSystem = null
     this.characterView = null
     this.characterReady = null
@@ -562,6 +565,14 @@ export class Game {
       this.projectileSystem?.update(dt)
       this.enemySystem?.update(dt)
       this.loot?.update(dt)
+      if (this.placeholderView) {
+        this.placeholderView.update({
+          enemies: this.enemySystem!.enemies,
+          orbs: this.enemySystem!.orbs,
+          pickups: this.loot!.pickups,
+          chests: this.loot!.chests,
+        })
+      }
       this.statusEffectSystem?.update(dt)
       if (!filming) this.#updateAim()
       this.missileSystem?.update(dt)
@@ -902,6 +913,12 @@ export class Game {
       random: () => enemyRng.next(),
     })
     this.#createProgression(seed)
+    if (this.sceneManager) {
+      this.placeholderView = new PlaceholderView((x, z) =>
+        this.world.heightAt(x, z),
+      )
+      this.sceneManager.add(this.placeholderView.group)
+    }
   }
 
   #createProgression(seed: string) {
@@ -1145,6 +1162,8 @@ export class Game {
     this.statusEffectSystem?.dispose?.()
     this.statusEffectSystem = null
     this.interaction.unregister?.('loot-chest')
+    this.placeholderView?.dispose()
+    this.placeholderView = null
     this.loot?.dispose()
     this.loot = null
     this.progression?.dispose()
