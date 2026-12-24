@@ -96,7 +96,7 @@ function bakery(): InteriorPlan {
     partitions: [{ axis: 'u', at: 3.6, doors: [5.4] }],
     pieces: [
       shop.left('retail:bakery-display-case', 1.9),
-      shop.right('retail:bakery-rack', 1.8),
+      shop.right('retail:bakery-bread-shelf', 1.5),
       shop.back('furniture:wooden-table', 2.6),
       oven.back('retail:bakery-oven', 1.9),
       oven.back('retail:bakery-proofing-cabinet', 4.3),
