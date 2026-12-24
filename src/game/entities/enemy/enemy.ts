@@ -1,5 +1,14 @@
 import type { EnemyDefinition } from '../../data/enemies.ts'
 import { ENEMY_TUNING } from '../../data/enemy-behaviour-profiles.ts'
+import { DISMEMBERABLE_KINDS, WOUND_TUNING } from '../../data/wounds.ts'
+import {
+  createWounds,
+  damageFactor,
+  inflict,
+  locateHit,
+  type Wounds,
+  type WoundHit,
+} from './wounds.ts'
 import { Actor, type ActorDamageSource } from '../actor.ts'
 import type { EventEmitter } from '../../core/event-bus.ts'
 import type { Vector3Like } from '../entity.ts'
@@ -55,6 +64,8 @@ export class Enemy extends Actor {
   declare phase: number
   /** Id of the boss that called this enemy, `null` for the others. */
   declare summonedBy: number | null
+  /** `null` when this kind cannot be taken apart. */
+  declare wounds: Wounds | null
 
   constructor(options: EnemyOptions) {
     const { id, position, maxHp, events, definition } = options
@@ -79,6 +90,24 @@ export class Enemy extends Actor {
     this.spawnDuration = ENEMY_TUNING.spawnTime
     this.spawnT = this.spawnDuration
     this.state = 'spawning'
+    this.wounds = DISMEMBERABLE_KINDS.has(options.kind) ? createWounds() : null
+  }
+
+  /** Where a shot crosses the body, with its damage multiplier. */
+  locateHit(origin: Vector3Like, direction: Vector3Like) {
+    if (!this.wounds) return null
+    const hit = locateHit(this, this.wounds.legs, origin, direction)
+    return { ...hit, factor: damageFactor(hit.zone) }
+  }
+
+  /** Records what a shot that dealt `damage` tears off. */
+  wound(hit: WoundHit, damage: number, shot: unknown) {
+    if (!this.wounds || !(damage > 0)) return
+    const killed = !this.alive
+    if (inflict(this.wounds, this, hit, damage, killed, shot)) {
+      this.height *= WOUND_TUNING.crawlHeightFactor
+      this.speed *= WOUND_TUNING.crawlSpeedFactor
+    }
   }
 
   override isImmune() {

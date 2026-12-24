@@ -8,6 +8,13 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { MEGA_BOSSES } from '../data/mega-bosses.ts'
 import { spawnStyleOf, type SpawnStyle } from '../data/spawn-styles.ts'
 import {
+  EnemyWounds,
+  HEADLESS_FALL,
+  HEADLESS_RUN,
+  type WoundSource,
+} from './enemy-wounds.ts'
+import { GoreEffects } from './gore-effects.ts'
+import {
   ramp,
   SKY_DROP,
   SpawnEffects,
@@ -30,6 +37,7 @@ export interface EnemyViewSource {
   attackCd: number
   fireCd: number
   summonT?: number
+  wounds?: WoundSource | null
   definition: { col: number; eye: number; boss?: { aura: number } }
 }
 
@@ -96,6 +104,11 @@ interface View {
   x: number
   z: number
   corpse: number
+  injury: EnemyWounds | null
+  wounds: WoundSource | null
+  yaw: number
+  /** Metres per second, kept by a headless body. */
+  speed: number
 }
 
 const euler = new THREE.Euler()
@@ -259,6 +272,7 @@ function pose(view: View, p: number) {
 export class EnemyView {
   readonly group = new THREE.Group()
   readonly effects = new SpawnEffects()
+  readonly gore = new GoreEffects()
   #options: EnemyViewOptions
   #views = new Map<number, View>()
   #models = new Map<string, GltfResource | null>()
@@ -269,7 +283,7 @@ export class EnemyView {
   constructor(options: EnemyViewOptions) {
     this.#options = options
     this.group.name = 'enemies'
-    this.group.add(this.effects.group)
+    this.group.add(this.effects.group, this.gore.group)
   }
 
   update(dt: number, enemies: readonly EnemyViewSource[]) {
@@ -286,14 +300,17 @@ export class EnemyView {
       if (view.corpse === 0) this.#kill(view)
       view.corpse += dt
       view.rig?.mixer.update(dt)
+      this.#dying(view, dt)
       if (view.corpse >= CORPSE_TIME || !view.rig) this.#remove(id, view)
     }
     this.effects.update(dt)
+    this.gore.update(dt)
   }
 
   dispose() {
     for (const [id, view] of this.#views) this.#remove(id, view)
     this.effects.dispose()
+    this.gore.dispose()
     this.group.removeFromParent()
     this.#box.dispose()
     for (const material of this.#materials.values()) material.dispose()
@@ -330,6 +347,10 @@ export class EnemyView {
       x: position.x,
       z: position.z,
       corpse: 0,
+      injury: null,
+      wounds: enemy.wounds ?? null,
+      yaw: enemy.yaw,
+      speed: 0,
     }
     this.#views.set(id, view)
     if (enemy.spawnT > 0) {
@@ -393,6 +414,7 @@ export class EnemyView {
     view.box = null
     view.body.add(object)
     view.rig = { mixer, actions, bones }
+    if (view.wounds) view.injury = new EnemyWounds(object, this.gore)
   }
 
   #animate(view: View, enemy: EnemyViewSource, dt: number) {
@@ -402,6 +424,8 @@ export class EnemyView {
     const moved = Math.hypot(position.x - view.x, position.z - view.z)
     view.x = position.x
     view.z = position.z
+    view.yaw = enemy.yaw
+    if (dt > 0 && moved > 0) view.speed = moved / dt
 
     if (enemy.spawnT > 0) {
       view.posed = true
@@ -422,11 +446,54 @@ export class EnemyView {
       if (enemy.hp < view.hp) this.#once(rig, 'hit')
       if ((enemy.summonT ?? 0) > view.summonT) this.#once(rig, 'summon')
       rig.mixer.update(dt)
+      this.#injure(view, dt)
     }
     view.hp = enemy.hp
     view.attackCd = enemy.attackCd
     view.fireCd = enemy.fireCd
     view.summonT = enemy.summonT ?? 0
+  }
+
+  /** Tears off the new wounds and holds the pose they force. */
+  #injure(view: View, dt: number) {
+    const { rig, wounds, group } = view
+    if (!rig || !wounds || !view.injury) return
+    const forward = new THREE.Vector3(
+      -Math.sin(view.yaw),
+      0,
+      -Math.cos(view.yaw),
+    )
+    view.injury.apply(wounds, forward, group.position.y)
+    view.injury.pose(
+      view.body,
+      (side, raise) => {
+        bend(rig, `arm_upper_${side}`, raise)
+        bend(rig, `arm_lower_${side}`, 20)
+      },
+      () => {
+        // Eyes on the prey, not in the dirt.
+        bend(rig, 'neck', 45)
+        bend(rig, 'head', 20)
+      },
+      // The height of the model, not the lowered one of a crawling body.
+      view.height,
+      dt,
+    )
+  }
+
+  /** A headless body runs on for a moment, then pitches forward. */
+  #dying(view: View, dt: number) {
+    const { injury, rig, body, group } = view
+    if (!rig || !injury) return
+    this.#injure(view, dt)
+    if (!injury.headless || injury.crawling) return
+    if (view.corpse < HEADLESS_RUN + HEADLESS_FALL) {
+      group.position.x -= Math.sin(view.yaw) * view.speed * dt
+      group.position.z -= Math.cos(view.yaw) * view.speed * dt
+    }
+    const fall = ramp(view.corpse, HEADLESS_RUN, HEADLESS_RUN + HEADLESS_FALL)
+    body.rotation.x = -1.5 * fall * fall
+    body.position.y = 0.18 * fall
   }
 
   #loop(view: View, rig: Rig, name: string) {
@@ -445,6 +512,10 @@ export class EnemyView {
   }
 
   #kill(view: View) {
+    // The shot that killed tears off its part before the body falls.
+    this.#injure(view, 0)
+    // Headless or crawling bodies have their own way down.
+    if (view.injury?.headless || view.injury?.crawling) return
     const death = view.rig?.actions.get('death')
     if (!view.rig || !death) return
     view.rig.mixer.stopAllAction()
@@ -455,6 +526,7 @@ export class EnemyView {
 
   #remove(id: number, view: View) {
     view.rig?.mixer.stopAllAction()
+    view.injury?.dispose()
     this.group.remove(view.group)
     this.#views.delete(id)
   }
