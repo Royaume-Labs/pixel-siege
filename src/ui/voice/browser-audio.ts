@@ -1,0 +1,70 @@
+/* The microphone and the speakers of the browser. */
+import type { Speaker } from './voice-chat.ts'
+
+/** Finds the address others can reach, behind most home routers. */
+const ICE_SERVERS = [{ urls: 'stun:stun.l.google.com:19302' }]
+
+/** Seconds over which a level moves, so that it never clicks. */
+const SMOOTHING = 0.05
+
+export interface BrowserAudio {
+  stream: MediaStream
+  createPeer(): RTCPeerConnection
+  createSpeaker(stream: MediaStream): Speaker
+  /** Own voice: silent unless `talking`, scaled by `gain` (1 is as is). */
+  speak(talking: boolean, gain: number): void
+  close(): void
+}
+
+export async function openBrowserAudio(): Promise<BrowserAudio> {
+  const microphone = await navigator.mediaDevices.getUserMedia({
+    audio: {
+      echoCancellation: true,
+      noiseSuppression: true,
+      autoGainControl: true,
+    },
+  })
+  const context = new AudioContext()
+  void context.resume()
+  const input = context.createGain()
+  const output = context.createMediaStreamDestination()
+  context.createMediaStreamSource(microphone).connect(input).connect(output)
+  const sent = output.stream.getAudioTracks()[0]
+  sent.enabled = false
+
+  return {
+    stream: output.stream,
+    createPeer: () => new RTCPeerConnection({ iceServers: ICE_SERVERS }),
+    createSpeaker(stream) {
+      // Chrome only feeds the audio graph a remote stream that also plays.
+      const element = new Audio()
+      element.muted = true
+      element.srcObject = stream
+      void element.play().catch(() => {})
+      const source = context.createMediaStreamSource(stream)
+      const level = context.createGain()
+      const side = context.createStereoPanner()
+      level.gain.value = 0
+      source.connect(level).connect(side).connect(context.destination)
+      return {
+        hear(gain, pan) {
+          level.gain.setTargetAtTime(gain, context.currentTime, SMOOTHING)
+          side.pan.setTargetAtTime(pan, context.currentTime, SMOOTHING)
+        },
+        close() {
+          element.srcObject = null
+          source.disconnect()
+          side.disconnect()
+        },
+      }
+    },
+    speak(talking, gain) {
+      sent.enabled = talking
+      input.gain.value = gain
+    },
+    close() {
+      for (const track of microphone.getTracks()) track.stop()
+      void context.close()
+    },
+  }
+}

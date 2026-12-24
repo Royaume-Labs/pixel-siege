@@ -6,6 +6,8 @@ import {
 } from './constants.ts'
 import type { GameState } from './constants.ts'
 import type { HudUpdate } from '../../shared/types/hud.ts'
+import type { Settings } from '../../shared/types/settings.ts'
+import { DEFAULT_SETTINGS } from '../../shared/constants/settings.ts'
 import { EventBus } from './event-bus.ts'
 import { GameLoop } from './game-loop.ts'
 import { hashSeed, SeededRandom } from './rng.ts'
@@ -72,7 +74,6 @@ import {
   materialUnder,
 } from '../systems/audio/surfaces.ts'
 import {
-  DEFAULT_MIX,
   Synth,
   type AudioMix,
   type SoundOutput,
@@ -112,6 +113,7 @@ import { createGuestLink } from '../systems/multiplayer/guest-link.ts'
 import { createHostLink } from '../systems/multiplayer/host-link.ts'
 import type { Link, LinkContext } from '../systems/multiplayer/context.ts'
 import type { Session } from '../net/session.ts'
+import type { VoiceScene } from '../../shared/types/voice.ts'
 import { PlaceholderView } from '../render/placeholder-view.ts'
 import { EnemyView } from '../render/enemy-view.ts'
 import { STRIKE_AT } from '../render/spawn-effects.ts'
@@ -187,6 +189,9 @@ const TRANSITIONS = Object.freeze({
   }),
 })
 
+/** Highest pixel ratio of each quality. */
+const QUALITY_PIXEL_RATIO = { high: 1.5, medium: 1, low: 0.6 }
+
 /** Seconds the light of a muzzle flash lasts. */
 const MUZZLE_FLASH_SECONDS = 0.12
 /** Camera shake of a shoulder charge breaking a door. */
@@ -252,7 +257,8 @@ type Owned = Record<
 /** Optional overrides of the game collaborators, used by tests. */
 export interface GameOptions extends Partial<RenderingDependencies> {
   eventBus?: EventBus
-  loop?: Pick<GameLoop, 'start' | 'stop'>
+  loop?: Pick<GameLoop, 'start' | 'stop'> &
+    Partial<Pick<GameLoop, 'maxFps' | 'fps'>>
   canvas?: HTMLCanvasElement | null
   width?: number
   height?: number
@@ -317,10 +323,11 @@ export interface RunAppearance {
  */
 export class Game {
   declare events: EventBus
-  declare loop: Pick<GameLoop, 'start' | 'stop'>
+  declare loop: NonNullable<GameOptions['loop']>
   declare state: GameState
   declare time: number
   declare disposed: boolean
+  declare display: Readonly<Settings['display']>
   declare renderer: Renderer | null
   declare sceneManager: SceneManager | null
   declare cameraManager: CameraManager | null
@@ -452,6 +459,7 @@ export class Game {
     this.state = GAME_STATES.MENU
     this.time = 0
     this.disposed = false
+    this.display = DEFAULT_SETTINGS.display
 
     const output = sound === undefined ? (canvas ? new Synth() : null) : sound
     // Its own stream: the gameplay RNG is never consumed by sound.
@@ -781,6 +789,16 @@ export class Game {
       return
     }
 
+    if (playing && this.input?.wasPressed?.(INPUT_ACTIONS.OPEN_CHAT)) {
+      this.events.emit(CORE_EVENTS.CHAT_REQUESTED, {})
+    }
+    if (playing && this.input?.wasPressed?.(INPUT_ACTIONS.TOGGLE_VOICE)) {
+      this.events.emit(CORE_EVENTS.VOICE_TOGGLE_REQUESTED, {})
+    }
+    if (this.input?.wasPressed?.(INPUT_ACTIONS.TOGGLE_AUDIO)) {
+      this.events.emit(CORE_EVENTS.MUTE_TOGGLED, {})
+    }
+
     this.time += dt
     this.destructionSystem?.update()
 
@@ -873,11 +891,6 @@ export class Game {
     this.input?.endFrame?.()
   }
 
-  /** Apply the player's volumes, 0 to 100; missing ones keep their default. */
-  applySettings({ audio }: { audio: Partial<AudioMix> }) {
-    this.audio?.setMix({ ...DEFAULT_MIX, ...audio })
-  }
-
   /** Sound of a menu: `ui-click`, `ui-hover`, `ui-back` or `ui-change`. */
   playInterfaceSound(id: string) {
     this.audio?.play(id)
@@ -894,6 +907,44 @@ export class Game {
     this.#assertNotDisposed()
     if (!this.weaponView || !this.weaponView.loaded) return
     this.weaponView.playAction(action)
+  }
+
+  /**
+   * Apply the player's settings, now and in the next runs.
+   *
+   * @param devicePixelRatio Ratio of the screen, capped by the quality.
+   */
+  applySettings(
+    { controls, display, audio }: Readonly<Settings>,
+    devicePixelRatio = 1,
+  ) {
+    this.#assertNotDisposed()
+    const viewChanged = display.view !== this.display.view
+    this.display = display
+    this.audio?.setMix(audio)
+    this.input.setControls?.(controls)
+    this.loop.maxFps = display.maxFps
+    this.renderer?.setQuality(
+      Math.min(devicePixelRatio, QUALITY_PIXEL_RATIO[display.quality]),
+      display.quality !== 'low',
+    )
+    this.#applyCameraSettings()
+    if (this.enemyView) this.enemyView.gore.bloody = display.blood
+    if (viewChanged) this.#applyView()
+  }
+
+  #applyCameraSettings() {
+    if (!this.cameraController) return
+    this.cameraController.fov = this.display.fov
+    this.cameraController.shakeScale = this.display.screenShake / 100
+  }
+
+  #applyView() {
+    const { player } = this
+    if (!player) return
+    if (player.isFirstPersonView() !== (this.display.view === 'first')) {
+      player.toggleView()
+    }
   }
 
   /**
@@ -965,6 +1016,9 @@ export class Game {
     this.announcement = null
     this.runWeapons = weapons ?? this.startingWeapons
     this.#prepareRun(seed, { body, hairDye })
+    if (this.enemyView) this.enemyView.gore.bloody = this.display.blood
+    this.#applyCameraSettings()
+    this.#applyView()
     this.#applyState(TRANSITIONS.startRun.to)
   }
 
@@ -980,6 +1034,35 @@ export class Game {
    */
   resume() {
     this.#transition('resume')
+  }
+
+  /**
+   * While a text is typed over the run, the keyboard and mouse leave the
+   * character alone and the pointer is free. The run goes on.
+   */
+  setTyping(typing: boolean) {
+    const playing = this.state === GAME_STATES.PLAYING
+    this.input?.setActive?.(!typing && playing)
+    if (typing) {
+      this.input?.release?.()
+      this.input?.exitPointerLock?.()
+    } else if (playing) {
+      this.input?.requestPointerLock?.()
+    }
+  }
+
+  /** Where the local player hears from, and where the others speak from. */
+  voiceScene(): VoiceScene {
+    const { player, link } = this
+    if (!player || !link) return { listener: null, speakers: [] }
+    return {
+      listener: { ...player.position, yaw: player.yaw },
+      // A remote player is numbered after its place in the session, from 1.
+      speakers: link.others.map((other) => ({
+        id: other.id - 1,
+        ...other.position,
+      })),
+    }
   }
 
   /** Switch between the first and third person views. */
@@ -1624,6 +1707,7 @@ export class Game {
         ? WEAPONS.find(({ id }) => id === pickup.runtime.id)!.name
         : null,
       dashCooldown: player.movement.dashCd,
+      fps: this.loop.fps ?? 0,
       run: this.#runHud(),
       chestInReach: Boolean(this.loot?.chestNear(player.position)),
       minimap: minimapAround(this.world, player.position),

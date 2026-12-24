@@ -26,6 +26,10 @@ export class GameLoop {
   declare frameId: number | null
   declare lastTime: number | null
   declare running: boolean
+  /** Frames per second, 0 for no limit. */
+  declare maxFps: number
+  /** Smoothed frames per second really drawn. */
+  declare fps: number
   declare now: () => number
   declare cancelFrame: (frameId: number) => void
   declare requestFrame: (callback: (timestamp: number) => void) => number
@@ -56,6 +60,8 @@ export class GameLoop {
       cancelFrame ??
       ((frameId: number) => globalThis.cancelAnimationFrame(frameId))
     this.now = now ?? (() => globalThis.performance.now())
+    this.maxFps = 0
+    this.fps = 0
     this.running = false
     this.frameId = null
     this.lastTime = null
@@ -95,6 +101,15 @@ export class GameLoop {
     if (!this.running) return
 
     this.frameId = null
+    // Capped: wait for the next display frame. Half a millisecond of slack
+    // keeps a 60 cap on a 60 Hz screen.
+    if (
+      this.maxFps > 0 &&
+      timestamp - this.lastTime! < MILLISECONDS_PER_SECOND / this.maxFps - 0.5
+    ) {
+      this.frameId = this.requestFrame(this.frame)
+      return
+    }
     const dt = this.#computeDelta(timestamp)
     this.game.update(dt)
     if (!this.running) return
@@ -107,6 +122,9 @@ export class GameLoop {
 
   #computeDelta(timestamp: number) {
     let dt = (timestamp - this.lastTime!) / MILLISECONDS_PER_SECOND
+    if (dt > 0) {
+      this.fps = this.fps ? this.fps * 0.9 + 0.1 / dt : 1 / dt
+    }
     if (Number.isFinite(timestamp)) {
       this.lastTime = timestamp
     }

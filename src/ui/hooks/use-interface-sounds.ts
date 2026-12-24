@@ -25,7 +25,16 @@ export function useInterfaceSounds(
       }
       hovered = control
     }
-    const change = () => player.playInterfaceSound('ui-change')
+    const change = (event: Event) => {
+      // Typing in the chat is not a menu being changed.
+      if (
+        event.target instanceof Element &&
+        event.target.closest('.chat-box')
+      ) {
+        return
+      }
+      player.playInterfaceSound('ui-change')
+    }
     const key = (event: KeyboardEvent) => {
       if (event.key === 'Escape') player.playInterfaceSound('ui-back')
     }

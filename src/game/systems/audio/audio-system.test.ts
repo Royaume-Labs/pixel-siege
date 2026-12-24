@@ -5,7 +5,8 @@ import { MATERIALS, SOUNDS } from '../../data/sounds.ts'
 import { WEAPONS } from '../../data/weapons.ts'
 import { World } from '../../world/world.ts'
 import { AudioSystem, hear, type Scene } from './audio-system.ts'
-import { DEFAULT_MIX, type SoundOutput } from './synth.ts'
+import type { SoundOutput } from './synth.ts'
+import { DEFAULT_SETTINGS } from '../../../shared/constants/settings.ts'
 
 function fakeOutput() {
   return {
@@ -124,8 +125,9 @@ describe('Game sounds', () => {
       world: new World(),
       sound: output,
     })
-    game.applySettings({ audio: { master: 10 } })
-    expect(output.setMix).toHaveBeenCalledWith({ ...DEFAULT_MIX, master: 10 })
+    const audio = { ...DEFAULT_SETTINGS.audio, master: 10 }
+    game.applySettings({ ...DEFAULT_SETTINGS, audio })
+    expect(output.setMix).toHaveBeenCalledWith(audio)
     game.startRun()
     game.update(0.05)
     game.pause()

@@ -1,4 +1,7 @@
 import type { HudLauncher, HudSnapshot } from './hud-types.ts'
+import type { CSSProperties } from 'react'
+import { DEFAULT_SETTINGS } from '../../shared/constants/settings.ts'
+import type { HudSettings } from '../../shared/types/settings.ts'
 import { BossBar } from '../components/boss-bar.tsx'
 import { CompassBar } from '../components/compass-bar.tsx'
 import { Crosshair } from '../components/crosshair.tsx'
@@ -14,7 +17,7 @@ import { WeaponPanel } from '../components/weapon-panel.tsx'
 const LAUNCHER_PROMPTS: Readonly<
   Partial<Record<HudLauncher['phase'], string>>
 > = Object.freeze({
-  ready: 'F : lancer un missile',
+  ready: 'lancer un missile',
   liftoff: 'Décollage',
   flight: 'Missile en vol',
 })
@@ -23,8 +26,21 @@ function launcherPrompt({ phase, rearmSeconds }: HudLauncher) {
   return LAUNCHER_PROMPTS[phase] ?? `Rechargement : ${rearmSeconds} s`
 }
 
+const CROSSHAIR_COLORS = {
+  white: '#eaffff',
+  green: '#5dff6a',
+  yellow: '#ffe14d',
+  cyan: '#4de8ff',
+  red: '#ff5a4d',
+}
+
 export interface HudProps {
   snapshot: Readonly<HudSnapshot>
+  settings?: Readonly<HudSettings>
+  /** Name of the key that picks up, opens and launches. */
+  interactKey?: string
+  /** Frames per second, shown when given. */
+  fps?: number
 }
 
 /**
@@ -33,18 +49,35 @@ export interface HudProps {
  *
  * Shape: see `hud-placeholder-snapshot.ts`.
  */
-export function Hud({ snapshot }: HudProps) {
+export function Hud({
+  snapshot,
+  settings = DEFAULT_SETTINGS.hud,
+  interactKey = 'F',
+  fps,
+}: HudProps) {
   const { heading, run, objectives, vitals, abilities, weapons, minimap } =
     snapshot
   const equipped = weapons.items[weapons.activeSlot]
 
   return (
-    <div className="hud">
+    <div
+      className="hud"
+      style={
+        {
+          '--hud-scale': settings.scale / 100,
+          '--crosshair-color':
+            settings.crosshair === 'none'
+              ? undefined
+              : CROSSHAIR_COLORS[settings.crosshair],
+        } as CSSProperties
+      }
+    >
+      {fps !== undefined && <p className="hud__fps">{Math.round(fps)} IPS</p>}
       <div className="hud__top-left">
         {run && <WaveStatus {...run} />}
         {objectives.length > 0 && <ObjectivesPanel tasks={objectives} />}
       </div>
-      <CompassBar heading={heading} />
+      {settings.compass && <CompassBar heading={heading} />}
       {snapshot.boss && <BossBar {...snapshot.boss} />}
       {snapshot.announcement && (
         <WaveAnnouncement
@@ -52,27 +85,30 @@ export function Hud({ snapshot }: HudProps) {
           {...snapshot.announcement}
         />
       )}
-      <Minimap
-        heading={heading}
-        {...minimap}
-        position={snapshot.position}
-        launcher={snapshot.launcher}
-      />
+      {settings.minimap && (
+        <Minimap
+          heading={heading}
+          {...minimap}
+          position={snapshot.position}
+          launcher={snapshot.launcher}
+        />
+      )}
       {snapshot.launcher?.inRange && (
         <Panel as="p" className="hud__prompt" role="status">
+          {snapshot.launcher.phase === 'ready' && `${interactKey} : `}
           {launcherPrompt(snapshot.launcher)}
         </Panel>
       )}
       {snapshot.pickup && !snapshot.launcher?.inRange && (
         <Panel as="p" className="hud__prompt" role="status">
-          F : ramasser {snapshot.pickup}
+          {interactKey} : ramasser {snapshot.pickup}
         </Panel>
       )}
       {snapshot.chestInReach &&
         !snapshot.pickup &&
         !snapshot.launcher?.inRange && (
           <Panel as="p" className="hud__prompt" role="status">
-            F : ouvrir le coffre
+            {interactKey} : ouvrir le coffre
           </Panel>
         )}
       {snapshot.notice && (
@@ -92,7 +128,9 @@ export function Hud({ snapshot }: HudProps) {
       />
       <Hotbar items={weapons.items} activeSlot={weapons.activeSlot} />
       {equipped && <WeaponPanel {...equipped} />}
-      <Crosshair spread={snapshot.crosshair.spread} />
+      {settings.crosshair !== 'none' && (
+        <Crosshair spread={snapshot.crosshair.spread} />
+      )}
     </div>
   )
 }

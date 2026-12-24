@@ -111,6 +111,7 @@ export interface HudUpdate {
   pickup: string | null
   /** Remaining dash cooldown in seconds. */
   dashCooldown: number
+  fps: number
   minimap: HudSurroundings
   /** `null` while no wave was started. */
   run: HudProgress | null

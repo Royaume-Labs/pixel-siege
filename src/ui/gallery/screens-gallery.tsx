@@ -5,7 +5,7 @@ import { HUD_PLACEHOLDER_SNAPSHOT } from '../screens/hud-placeholder-snapshot.ts
 import { LoadingScreen } from '../screens/loading-screen.tsx'
 import { ModsScreen } from '../screens/mods-screen.tsx'
 import { PauseScreen } from '../screens/pause-screen.tsx'
-import { DEFAULT_SETTINGS } from '../screens/default-settings.ts'
+import { DEFAULT_SETTINGS } from '../../shared/constants/settings.ts'
 import { WebglScreen } from '../screens/webgl-screen.tsx'
 
 const nothing = () => {}

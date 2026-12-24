@@ -19,8 +19,12 @@ export class LocalSession implements Session {
 
   send(message: PlayerMessage) {
     if (this.code === null) throw new Error('Not in a session')
+    // Nobody else to connect a voice to.
+    if (message.type === 'signal') return
     const delivered: SessionMessage =
-      message.type === 'input' ? { ...message, from: 0 } : message
+      message.type === 'input' || message.type === 'chat'
+        ? { ...message, from: 0 }
+        : message
     for (const listener of this.#listeners) listener(delivered)
   }
 
