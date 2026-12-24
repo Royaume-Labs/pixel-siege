@@ -7,6 +7,7 @@ import { Minimap } from '../components/minimap.tsx'
 import { Panel } from '../components/panel.tsx'
 import { ObjectivesPanel } from '../components/objectives-panel.tsx'
 import { Vitals } from '../components/vitals.tsx'
+import { WaveAnnouncement } from '../components/wave-announcement.tsx'
 import { WaveStatus } from '../components/wave-status.tsx'
 import { WeaponPanel } from '../components/weapon-panel.tsx'
 
@@ -45,6 +46,12 @@ export function Hud({ snapshot }: HudProps) {
       </div>
       <CompassBar heading={heading} />
       {snapshot.boss && <BossBar {...snapshot.boss} />}
+      {snapshot.announcement && (
+        <WaveAnnouncement
+          key={snapshot.announcement.wave}
+          {...snapshot.announcement}
+        />
+      )}
       <Minimap
         heading={heading}
         {...minimap}

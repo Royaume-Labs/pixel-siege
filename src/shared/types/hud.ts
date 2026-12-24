@@ -66,6 +66,14 @@ export interface HudBoss {
   guarded: boolean
 }
 
+/** A wave that has just started. */
+export interface HudAnnouncement {
+  wave: number
+  total: number
+  /** Mega boss or new tier of this wave, `null` on the others. */
+  headline: string | null
+}
+
 /** Progress of a run with waves. */
 export interface HudProgress {
   wave: number
@@ -82,6 +90,7 @@ export interface HudProgress {
   offer: readonly HudMod[]
   /** Short message about what just happened, `null` without one. */
   notice: string | null
+  announcement: HudAnnouncement | null
   boss: HudBoss | null
   /** Seconds before the next wave, `null` while one is being fought. */
   breakSeconds: number | null

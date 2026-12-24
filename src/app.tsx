@@ -100,6 +100,7 @@ function hudSnapshot(live: HudUpdate): HudSnapshot {
     pickup,
     run: run ?? undefined,
     boss: run?.boss,
+    announcement: run?.announcement,
     notice: run?.notice ?? null,
     chestInReach,
     objectives: run

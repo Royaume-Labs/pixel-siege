@@ -1,6 +1,7 @@
 // What the UI reads from the game. The part the game publishes lives in
 // `shared/`, since the game side cannot import from `ui/`.
 import type {
+  HudAnnouncement,
   HudBoss,
   HudLauncher,
   HudUpdate,
@@ -51,6 +52,7 @@ export interface HudSnapshot {
   /** Absent while the game has no waves nor score. */
   run?: HudRun
   boss?: HudBoss | null
+  announcement?: HudAnnouncement | null
   objectives: HudObjective[]
   vitals: HudVitals
   abilities: HudAbility[]

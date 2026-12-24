@@ -33,7 +33,11 @@ import {
 } from '../systems/progression/loot-system.ts'
 import { WAVES } from '../data/waves.ts'
 import { MODS, type ModDefinition } from '../data/mods.ts'
-import type { HudBoss, HudProgress } from '../../shared/types/hud.ts'
+import type {
+  HudAnnouncement,
+  HudBoss,
+  HudProgress,
+} from '../../shared/types/hud.ts'
 import { MEGA_BOSSES, MEGA_BOSS_TUNING } from '../data/mega-bosses.ts'
 import {
   BOSS_STAGE_CHANGED,
@@ -164,6 +168,8 @@ const TRANSITIONS = Object.freeze({
 const MUZZLE_FLASH_SECONDS = 0.12
 /** Camera shake of a shoulder charge breaking a door. */
 const DOOR_BREACH_SHAKE = 0.35
+/** Seconds the title of a new wave stays, its animation included. */
+const ANNOUNCEMENT_SECONDS = 3.5
 /** Seconds a HUD message stays. */
 const NOTICE_SECONDS = 2.5
 const CHEST_NOTICES: Readonly<Record<string, string>> = {
@@ -326,6 +332,7 @@ export class Game {
   declare placeholderView: PlaceholderView | null
   declare bossAuraView: BossAuraView | null
   declare difficulty: DifficultyDefinition
+  declare announcement: (HudAnnouncement & { left: number }) | null
   declare notice: { text: string; left: number } | null
   declare trainSystem: TrainSystem | null
   declare characterView: PlayerCharacterView | null
@@ -512,6 +519,7 @@ export class Game {
     this.bossAuraView = null
     this.difficulty = DIFFICULTIES.normal
     this.notice = null
+    this.announcement = null
     this.trainSystem = null
     this.characterView = null
     this.characterReady = null
@@ -562,8 +570,13 @@ export class Game {
         const tier = WAVES.tiers[tierOf(wave)]
         let headline = tier.fromWave === wave ? tier.name : null
         if (boss) headline = MEGA_BOSSES[boss].label
-        const suffix = headline ? ` : ${headline.toUpperCase()}` : ''
-        this.#notify(`VAGUE ${wave}${suffix}`)
+        this.announcement = {
+          wave,
+          total: WAVES.total,
+          headline,
+          left: ANNOUNCEMENT_SECONDS,
+        }
+        this.hudTimer = 0
       },
     )
     this.events.on(BOSS_STAGE_CHANGED, ({ stage }: BossStageEvent) => {
@@ -747,6 +760,9 @@ export class Game {
       }
       this.progression?.update(dt)
       if (this.notice && (this.notice.left -= dt) <= 0) this.notice = null
+      if (this.announcement && (this.announcement.left -= dt) <= 0) {
+        this.announcement = null
+      }
     }
     this.input?.endFrame?.()
   }
@@ -823,6 +839,7 @@ export class Game {
     this.time = 0
     this.difficulty = DIFFICULTIES[difficulty]
     this.notice = null
+    this.announcement = null
     this.runWeapons = weapons ?? this.startingWeapons
     this.#prepareRun(seed, { body, hairDye })
     this.#applyState(TRANSITIONS.startRun.to)
@@ -1332,6 +1349,11 @@ export class Game {
       mods: MODS.filter(({ id }) => player!.mods.includes(id)).map(describe),
       offer: progression.offer.map(describe),
       notice: this.notice?.text ?? null,
+      announcement: this.announcement && {
+        wave: this.announcement.wave,
+        total: this.announcement.total,
+        headline: this.announcement.headline,
+      },
       breakSeconds:
         progression.phase === 'break' ? Math.ceil(progression.breakLeft) : null,
       boss: describeBoss(enemies.find((enemy) => enemy instanceof MegaBoss)),
