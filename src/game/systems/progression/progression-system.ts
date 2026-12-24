@@ -1,4 +1,7 @@
 import { WAVES } from '../../data/waves.ts'
+import { ENEMIES, type EnemyDefinition } from '../../data/enemies.ts'
+import { MONSTERS } from '../../data/monsters.ts'
+import { MEGA_BOSSES, MEGA_BOSS_TUNING } from '../../data/mega-bosses.ts'
 import { MOD_TIMERS } from '../../data/loot.ts'
 import { MODS, type ModDefinition } from '../../data/mods.ts'
 import { MOD_EFFECTS, magazineSize } from '../../weapons/weapon-modifiers.ts'
@@ -53,36 +56,67 @@ function waveSize(wave: number, factor: number) {
   return Math.min(WAVES.lateMaxCount, Math.max(WAVES.minCount, late))
 }
 
-/** Kinds of one wave, in spawn order (legacy `startWave`). */
+/** Step through the roster from one wave to the next. */
+const ROTATION = 4
+
+/**
+ * The three kinds of a wave (fewer when the roster is small), the featured one
+ * first. A kind is featured on the wave it appears, and never twice in a row.
+ */
+export function waveLineup(wave: number) {
+  let lineup: string[] = []
+  for (let at = 1; at <= wave; at++) {
+    const pool = WAVES.roster.filter((entry) => at >= entry.fromWave)
+    const fresh = pool.filter((entry) => entry.fromWave === at)
+    let first = (at * ROTATION) % pool.length
+    if (pool[first].kind === lineup[0]) first = (first + 1) % pool.length
+    const third = Math.floor(pool.length / 3) || 1
+    const rotated = [0, third, 2 * third].map(
+      (offset) => pool[(first + offset) % pool.length],
+    )
+    lineup = [
+      ...new Set([...fresh, ...rotated].map((entry) => entry.kind)),
+    ].slice(0, WAVES.lineupShares.length)
+  }
+  return lineup
+}
+
+/** Kind of the mega boss of a wave, `null` on a normal wave. */
+export function megaBossOf(wave: number) {
+  if (wave % MEGA_BOSS_TUNING.every !== 0) return null
+  const kinds = Object.keys(MEGA_BOSSES)
+  return kinds[(wave / MEGA_BOSS_TUNING.every - 1) % kinds.length]
+}
+
+const isHeavy = (kind: string) =>
+  (({ ...ENEMIES, ...MONSTERS }) as Record<string, EnemyDefinition>)[kind].heavy
+
+/** Kinds of one wave, in spawn order. A mega boss leads its wave. */
 export function waveQueue(
   wave: number,
   countFactor: number,
   random: Draw,
   players = 1,
 ) {
-  const total = waveSize(wave, countFactor * playerFactor(players))
+  const boss = megaBossOf(wave)
+  const size = waveSize(wave, countFactor * playerFactor(players))
+  const total = boss ? Math.round(size * MEGA_BOSS_TUNING.escortShare) : size
+  const lineup = waveLineup(wave)
+  const light = lineup.find((kind) => !isHeavy(kind)) ?? 'grunt'
+  let heavies = Math.max(1, Math.floor(total * WAVES.maxHeavyShare))
   const queue: string[] = []
   for (let i = 0; i < total; i++) {
-    const roll = random()
-    const band = WAVES.bands.find((band) => {
-      if (wave < band.fromWave || roll < band.min) return false
-      const width = band.widthPerWave
-        ? Math.min(
-            band.maxWidth!,
-            band.widthPerWave * (wave - band.fromWave + 1),
-          )
-        : band.width
-      return roll < band.min + width
-    })
-    queue.push(band?.kind ?? WAVES.fallbackKind)
+    // The first ones show the whole lineup; the others are rolled.
+    let kind = lineup[i]
+    if (!kind) {
+      let roll = random()
+      const index = WAVES.lineupShares.findIndex((share) => (roll -= share) < 0)
+      kind = lineup[index] ?? lineup[0]
+    }
+    if (isHeavy(kind) && heavies-- <= 0) kind = light
+    queue.push(kind)
   }
-  for (const extra of WAVES.extras) {
-    if (wave >= extra.fromWave) queue.push(extra.kind)
-  }
-  const { every, kind, count } = WAVES.boss
-  if (wave % every === 0) {
-    for (let i = 0; i < count; i++) queue.push(kind)
-  }
+  if (boss) queue.unshift(boss)
   return queue
 }
 

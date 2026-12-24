@@ -2,6 +2,9 @@ import { DIFFICULTIES } from '../../data/difficulties.ts'
 import { ENEMY_TUNING } from '../../data/enemy-behaviour-profiles.ts'
 import { ACTOR_EVENTS, type ActorKilledEvent } from '../../entities/actor.ts'
 import { Enemy } from '../../entities/enemy/enemy.ts'
+import { MegaBoss } from '../../entities/enemy/mega-boss.ts'
+import { MEGA_BOSS_TUNING } from '../../data/mega-bosses.ts'
+import { WAVES } from '../../data/waves.ts'
 import {
   DAMAGE_TYPES,
   applyDamage,
@@ -53,6 +56,10 @@ export interface EnemySystemOptions {
   behaviours?: EnemyBehaviourRegistry
 }
 
+const MAX_COLLISION_RADIUS = 1
+/** Gap between a boss and the monsters it calls. */
+const SUMMON_DISTANCE = 2
+
 /** Ids below are kept for the players. */
 const FIRST_ENEMY_ID = 1000
 
@@ -76,6 +83,8 @@ export class EnemySystem {
   #difficulty: DifficultyDefinition
   #nextId = FIRST_ENEMY_ID
   #time = 0
+  /** Wave of the last spawn, the one summoned monsters belong to. */
+  #wave = 1
   #unsubscribe: () => void
 
   constructor(options: EnemySystemOptions) {
@@ -95,6 +104,7 @@ export class EnemySystem {
   }
 
   spawn(kind: string, { x, z }: { x: number; z: number }, wave = 1) {
+    this.#wave = wave
     const { world, events, random } = this.#options
     const ground = world.heightAt(x, z)
     const lift = this.registry.get(kind).flying
@@ -146,6 +156,11 @@ export class EnemySystem {
 
   #updateEnemy(enemy: Enemy, player: Player, dt: number) {
     if (!enemy.alive) return
+    if (enemy instanceof MegaBoss) {
+      enemy.guardT = Math.max(0, enemy.guardT - dt)
+      // Too big to be pushed around.
+      enemy.knock = null
+    }
     if (enemy.spawnT > 0) {
       enemy.spawnT -= dt
       if (enemy.spawnT > 0) return
@@ -199,6 +214,7 @@ export class EnemySystem {
           player.position.z += away.z * push
         },
         fireOrb: () => this.#fireOrb(enemy, aim),
+        summon: (kind, count) => this.#summon(enemy, kind, count),
       }
       enemy.state = 'moving'
       for (const id of enemy.behaviours) {
@@ -244,7 +260,8 @@ export class EnemySystem {
     position.z += move.z * dt
     const { support } = world.collideCircle(
       position,
-      enemy.radius * 0.82,
+      // Capped so that the biggest still fit between the buildings.
+      Math.min(enemy.radius * 0.82, MAX_COLLISION_RADIUS),
       definition.flying ? position.y - 0.6 : position.y,
       definition.flying ? 1.2 : enemy.height,
       true,
@@ -268,6 +285,39 @@ export class EnemySystem {
     position.z = clamp(position.z, -limit, limit)
     if (!definition.flying) {
       position.y = support ?? world.heightAt(position.x, position.z)
+    }
+  }
+
+  /** Ring of monsters around a boss, within its own and the live caps. */
+  #summon(boss: Enemy, kind: string, count: number) {
+    const own = this.#enemies.filter(
+      (enemy) => enemy.alive && enemy.summonedBy === boss.id,
+    ).length
+    const room = Math.min(
+      count,
+      MEGA_BOSS_TUNING.maxMinions - own,
+      WAVES.liveCap - this.#enemies.length,
+    )
+    const { world, random } = this.#options
+    const turn = random() * Math.PI * 2
+    const limit = world.halfExtent - ENEMY_TUNING.worldMargin
+    for (let i = 0; i < room; i++) {
+      const angle = turn + (i / room) * Math.PI * 2
+      const reach = boss.radius + SUMMON_DISTANCE
+      const spot = {
+        x: clamp(boss.position.x + Math.cos(angle) * reach, -limit, limit),
+        y: boss.position.y,
+        z: clamp(boss.position.z + Math.sin(angle) * reach, -limit, limit),
+      }
+      // Pushed out of the walls the ring may cross.
+      world.collideCircle(
+        spot,
+        this.registry.get(kind).radius,
+        spot.y,
+        1.8,
+        true,
+      )
+      this.spawn(kind, spot, this.#wave).summonedBy = boss.id
     }
   }
 

@@ -4,6 +4,7 @@ export type GameEventName =
   | 'actor-killed'
   | 'area-levelled'
   | 'enemy-hurt-player'
+  | 'boss-stage-changed'
   | 'enemy-killed'
   | 'enemy-orb-fired'
   | 'enemy-orb-impacted'

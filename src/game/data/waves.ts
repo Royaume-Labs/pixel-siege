@@ -1,17 +1,5 @@
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
-export interface WaveBand {
-  kind: string
-  /** First wave the band applies to. */
-  fromWave: number
-  /** Roll interval `[min, min + width)` of one enemy. */
-  min: number
-  width: number
-  /** Extra width per wave past `fromWave - 1`, capped by `maxWidth`. */
-  widthPerWave?: number
-  maxWidth?: number
-}
-
 /** Legacy `WAVES_TOTAL`, `startWave` and `updateWaves`. */
 export const WAVES = deepFreeze({
   total: 500,
@@ -28,28 +16,28 @@ export const WAVES = deepFreeze({
   countPerExtraPlayer: 0.5,
   /** Enemies alive at once; the rest of the wave waits. Not measured yet. */
   liveCap: 48,
-  /** No boss archetype exists yet: a boss wave adds brutes. */
-  boss: { every: 25, kind: 'brute', count: 6 },
-  /** Kind of a roll outside every band. */
-  fallbackKind: 'grunt',
-  bands: [
-    { kind: 'runner', fromWave: 2, min: 0, width: 0.28 },
-    { kind: 'spitter', fromWave: 3, min: 0.28, width: 0.14 },
-    { kind: 'drone', fromWave: 4, min: 0.42, width: 0.12 },
-    {
-      kind: 'brute',
-      fromWave: 5,
-      min: 0.54,
-      width: 0,
-      widthPerWave: 0.025,
-      maxWidth: 0.12,
-    },
-  ] as WaveBand[],
-  /** Enemies queued on top of the rolled ones. */
-  extras: [
+  /** Monsters a wave can draw from, by the wave they appear at. */
+  roster: [
+    { kind: 'grunt', fromWave: 1 },
+    { kind: 'shambler', fromWave: 1 },
+    { kind: 'runner', fromWave: 2 },
+    { kind: 'office-worker', fromWave: 2 },
+    { kind: 'spitter', fromWave: 3 },
+    { kind: 'sprinter', fromWave: 3 },
+    { kind: 'drone', fromWave: 4 },
+    { kind: 'crawler', fromWave: 4 },
     { kind: 'brute', fromWave: 5 },
-    { kind: 'brute', fromWave: 8 },
+    { kind: 'farmer', fromWave: 7 },
+    { kind: 'bloated-one', fromWave: 8 },
+    { kind: 'cook', fromWave: 10 },
+    { kind: 'soldier-husk', fromWave: 11 },
+    { kind: 'firefighter', fromWave: 13 },
+    { kind: 'child-clown', fromWave: 14 },
   ],
+  /** Share of each of the three kinds of a wave, the featured one first. */
+  lineupShares: [0.5, 0.25, 0.25],
+  /** Most of a wave that may be heavy monsters. */
+  maxHeavyShare: 0.15,
   firstSpawnDelay: 0.5,
   spawnInterval: { min: 0.22, max: 0.5 },
   /** Fixed interval after a heavy enemy. */

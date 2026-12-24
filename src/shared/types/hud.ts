@@ -52,6 +52,20 @@ export interface HudMod {
   col: string
 }
 
+/** The mega boss being fought. */
+export interface HudBoss {
+  /** Slug, picks the look of its bar. */
+  kind: string
+  name: string
+  health: number
+  maxHealth: number
+  /** From 1 to `stages`. */
+  stage: number
+  stages: number
+  /** Immune while it changes stage. */
+  guarded: boolean
+}
+
 /** Progress of a run with waves. */
 export interface HudProgress {
   wave: number
@@ -68,6 +82,7 @@ export interface HudProgress {
   offer: readonly HudMod[]
   /** Short message about what just happened, `null` without one. */
   notice: string | null
+  boss: HudBoss | null
   chests: { x: number; y: number; content: 'weapon' | 'supply' }[]
   enemies: { x: number; y: number; type: string }[]
 }

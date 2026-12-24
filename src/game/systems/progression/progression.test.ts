@@ -18,6 +18,7 @@ import { LootSystem } from './loot-system.ts'
 import {
   PROGRESSION_EVENTS,
   ProgressionSystem,
+  megaBossOf,
   waveQueue,
 } from './progression-system.ts'
 
@@ -78,19 +79,18 @@ function setup() {
 
 describe('waves', () => {
   it.each([
-    [1, 8, 0],
-    [5, 22, 1],
-    [8, 31, 2],
-    [10, 38, 2],
-  ])('sizes wave %i like the legacy', (wave, total, extras) => {
-    expect(waveQueue(wave, 1, stream('a'))).toHaveLength(total + extras)
+    [1, 8],
+    [5, 22],
+    [8, 31],
+  ])('sizes wave %i like the legacy', (wave, total) => {
+    expect(waveQueue(wave, 1, stream('a'))).toHaveLength(total)
   })
 
-  it('caps a wave and only rolls unlocked kinds', () => {
-    expect(waveQueue(10, 1.5, stream('a'))).toHaveLength(48)
-    expect(new Set(waveQueue(1, 1, stream('a')))).toEqual(new Set(['grunt']))
-    expect(waveQueue(2, 1, () => 0.1)).toContain('runner')
-    expect(waveQueue(5, 1, () => 0.55)).not.toContain('grunt')
+  it('caps a wave and only draws unlocked kinds', () => {
+    expect(waveQueue(9, 1.5, stream('a'))).toHaveLength(WAVES.maxCount)
+    expect(new Set(waveQueue(1, 1, stream('a')))).toEqual(
+      new Set(['grunt', 'shambler']),
+    )
   })
 
   it('is deterministic for a seed', () => {
@@ -101,7 +101,7 @@ describe('waves', () => {
     for (const factor of [0.7, 1, 1.5]) {
       let previous = 0
       for (let wave = 1; wave <= WAVES.total; wave++) {
-        if (wave % WAVES.boss.every === 0) continue
+        if (megaBossOf(wave)) continue
         const { length } = waveQueue(wave, factor, stream('m'))
         expect(length).toBeGreaterThanOrEqual(previous)
         previous = length
@@ -109,11 +109,10 @@ describe('waves', () => {
     }
   })
 
-  it('adds brutes on boss waves and more enemies per player', () => {
-    const size = (wave: number, players = 1) =>
-      waveQueue(wave, 1, stream('b'), players).length
-    expect(size(25) - size(24)).toBeGreaterThanOrEqual(WAVES.boss.count)
-    expect(size(20, 2)).toBeGreaterThan(size(20))
+  it('grows with the number of players', () => {
+    const size = (players: number) =>
+      waveQueue(21, 1, stream('b'), players).length
+    expect(size(2)).toBeGreaterThan(size(1))
   })
 
   it('completes on the last wave', () => {

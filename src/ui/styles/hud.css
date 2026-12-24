@@ -96,6 +96,227 @@
   border: 1px solid var(--color-hud-border);
 }
 
+/* Boss bar: one look per mega boss */
+
+.boss-bar {
+  --boss-color: #c22f2f;
+  --boss-accent: #fff;
+
+  position: absolute;
+  top: calc(66 * var(--hud-unit));
+  left: 50%;
+  width: calc(520 * var(--hud-unit));
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.boss-bar__name {
+  margin: 0;
+  font-size: calc(27 * var(--hud-unit));
+  color: var(--boss-accent);
+  text-shadow:
+    0 calc(3 * var(--hud-unit)) 0 #000,
+    0 0 calc(8 * var(--hud-unit)) #000;
+}
+
+.boss-bar__track {
+  position: relative;
+  height: calc(20 * var(--hud-unit));
+  margin: calc(4 * var(--hud-unit)) 0;
+  overflow: hidden;
+  background: var(--color-hud-panel);
+  border: calc(4 * var(--hud-unit)) solid var(--boss-accent);
+  box-shadow:
+    0 0 calc(14 * var(--hud-unit)) var(--boss-color),
+    0 calc(4 * var(--hud-unit)) 0 var(--color-hud-shadow);
+}
+
+.boss-bar__fill {
+  height: 100%;
+  background: var(--boss-fill, var(--boss-color));
+  transition: width 0.15s linear;
+}
+
+.boss-bar__notch {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(3 * var(--hud-unit));
+  background: #fff;
+}
+
+.boss-bar__detail {
+  font-size: calc(14 * var(--hud-unit));
+}
+
+.boss-bar--guarded .boss-bar__fill {
+  animation: hud-blink 0.3s steps(2, jump-none) infinite;
+}
+
+.boss-bar--gravedigger {
+  --boss-color: #4f8f3a;
+  --boss-accent: #c9ffb0;
+  --boss-fill: repeating-linear-gradient(
+    45deg,
+    var(--boss-color) 0 8px,
+    color-mix(in srgb, var(--boss-color), #000 30%) 8px 16px
+  );
+}
+
+.boss-bar--gravedigger .boss-bar__track {
+  border-style: solid;
+  border-width: calc(4 * var(--hud-unit));
+  border-radius: calc(0 * var(--hud-unit));
+}
+
+.boss-bar--voltaic-butcher {
+  --boss-color: #c22f2f;
+  --boss-accent: #6ae8ff;
+  --boss-fill: repeating-linear-gradient(
+    115deg,
+    var(--boss-color) 0 14px,
+    var(--boss-accent) 14px 17px,
+    var(--boss-color) 17px 22px
+  );
+}
+
+.boss-bar--voltaic-butcher .boss-bar__track {
+  border-style: double;
+  border-width: calc(6 * var(--hud-unit));
+  border-radius: calc(0 * var(--hud-unit));
+}
+
+.boss-bar--brood-mother {
+  --boss-color: #8a3a8a;
+  --boss-accent: #d6ff3c;
+  --boss-fill:
+    radial-gradient(circle, var(--boss-accent) 0 2px, transparent 3px) 0 0 /
+      12px 9px,
+    linear-gradient(var(--boss-color), var(--boss-color));
+}
+
+.boss-bar--brood-mother .boss-bar__track {
+  border-style: dotted;
+  border-width: calc(4 * var(--hud-unit));
+  border-radius: calc(14 * var(--hud-unit));
+}
+
+.boss-bar--storm-colossus {
+  --boss-color: #3f5fc0;
+  --boss-accent: #fff06a;
+  --boss-fill: repeating-linear-gradient(
+    115deg,
+    var(--boss-color) 0 14px,
+    var(--boss-accent) 14px 17px,
+    var(--boss-color) 17px 22px
+  );
+}
+
+.boss-bar--storm-colossus .boss-bar__track {
+  border-style: ridge;
+  border-width: calc(6 * var(--hud-unit));
+  border-radius: calc(0 * var(--hud-unit));
+}
+
+.boss-bar--plague-doctor {
+  --boss-color: #1f7a55;
+  --boss-accent: #5bffb0;
+  --boss-fill:
+    radial-gradient(circle, var(--boss-accent) 0 2px, transparent 3px) 0 0 /
+      12px 9px,
+    linear-gradient(var(--boss-color), var(--boss-color));
+}
+
+.boss-bar--plague-doctor .boss-bar__track {
+  border-style: groove;
+  border-width: calc(6 * var(--hud-unit));
+  border-radius: calc(8 * var(--hud-unit));
+}
+
+.boss-bar--iron-warden {
+  --boss-color: #8a94a0;
+  --boss-accent: #e8efff;
+  --boss-fill: repeating-linear-gradient(
+    90deg,
+    var(--boss-color) 0 10px,
+    color-mix(in srgb, var(--boss-color), #000 55%) 10px 13px
+  );
+}
+
+.boss-bar--iron-warden .boss-bar__track {
+  border-style: solid;
+  border-width: calc(4 * var(--hud-unit));
+  border-radius: calc(0 * var(--hud-unit));
+}
+
+.boss-bar--ash-queen {
+  --boss-color: #c2521c;
+  --boss-accent: #ffd36a;
+  --boss-fill: repeating-linear-gradient(
+    45deg,
+    var(--boss-color) 0 8px,
+    color-mix(in srgb, var(--boss-color), #000 30%) 8px 16px
+  );
+}
+
+.boss-bar--ash-queen .boss-bar__track {
+  border-style: double;
+  border-width: calc(6 * var(--hud-unit));
+  border-radius: calc(10 * var(--hud-unit));
+}
+
+.boss-bar--frost-titan {
+  --boss-color: #4aa8d0;
+  --boss-accent: #eaffff;
+  --boss-fill: conic-gradient(
+      from 45deg,
+      var(--boss-color) 25%,
+      color-mix(in srgb, var(--boss-color), #fff 35%) 0 50%,
+      var(--boss-color) 0
+    )
+    0 0 / 18px 18px;
+}
+
+.boss-bar--frost-titan .boss-bar__track {
+  border-style: ridge;
+  border-width: calc(6 * var(--hud-unit));
+  border-radius: calc(4 * var(--hud-unit));
+}
+
+.boss-bar--sky-reaper {
+  --boss-color: #b02a90;
+  --boss-accent: #ffc0f0;
+  --boss-fill: conic-gradient(
+      from 45deg,
+      var(--boss-color) 25%,
+      color-mix(in srgb, var(--boss-color), #fff 35%) 0 50%,
+      var(--boss-color) 0
+    )
+    0 0 / 18px 18px;
+}
+
+.boss-bar--sky-reaper .boss-bar__track {
+  border-style: dashed;
+  border-width: calc(4 * var(--hud-unit));
+  border-radius: calc(12 * var(--hud-unit));
+}
+
+.boss-bar--void-overlord {
+  --boss-color: #5a22a8;
+  --boss-accent: #ff4a6a;
+  --boss-fill: repeating-linear-gradient(
+    90deg,
+    var(--boss-color) 0 10px,
+    color-mix(in srgb, var(--boss-color), #000 55%) 10px 13px
+  );
+}
+
+.boss-bar--void-overlord .boss-bar__track {
+  border-style: double;
+  border-width: calc(6 * var(--hud-unit));
+  border-radius: calc(0 * var(--hud-unit));
+}
+
 /* Objectives */
 
 .hud ul.objectives-panel {

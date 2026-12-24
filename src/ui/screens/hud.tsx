@@ -1,4 +1,5 @@
 import type { HudLauncher, HudSnapshot } from './hud-types.ts'
+import { BossBar } from '../components/boss-bar.tsx'
 import { CompassBar } from '../components/compass-bar.tsx'
 import { Crosshair } from '../components/crosshair.tsx'
 import { Hotbar } from '../components/hotbar.tsx'
@@ -43,6 +44,7 @@ export function Hud({ snapshot }: HudProps) {
         {objectives.length > 0 && <ObjectivesPanel tasks={objectives} />}
       </div>
       <CompassBar heading={heading} />
+      {snapshot.boss && <BossBar {...snapshot.boss} />}
       <Minimap
         heading={heading}
         {...minimap}
