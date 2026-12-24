@@ -22,6 +22,11 @@ export const PROGRESSION_EVENTS = Object.freeze({
 
 export type WavePhase = 'idle' | 'fighting' | 'choosing' | 'break' | 'completed'
 
+export type MirroredRun = Pick<
+  ProgressionSystem,
+  'wave' | 'score' | 'phase' | 'breakLeft' | 'pending'
+>
+
 export type ProgressionWorld = Pick<
   World,
   'rayWorld' | 'heightAt' | 'spawnManager'
@@ -32,6 +37,10 @@ export interface ProgressionSystemOptions {
   world: ProgressionWorld
   enemies: EnemySystem
   getPlayer: () => Player | null
+  /** Where waves spawn while this player is down, in a session. */
+  getTarget?: () => Player | null
+  /** Players the waves are sized for. */
+  playerCount?: () => number
   difficulty: DifficultyDefinition
   /** Gameplay RNG draw in `[0, 1)`. */
   random: Draw
@@ -136,6 +145,7 @@ export class ProgressionSystem {
   /** Mods on offer while `phase` is `choosing`. */
   offer: readonly ModDefinition[] = []
   #queue: string[] = []
+  #mirroredPending: number | null = null
   #timer = 0
   #options: ProgressionSystemOptions
   #unsubscribe: () => void
@@ -150,7 +160,36 @@ export class ProgressionSystem {
 
   /** Enemies of the wave still to spawn. */
   get pending() {
-    return this.#queue.length
+    return this.#mirroredPending ?? this.#queue.length
+  }
+
+  /** Follow the waves of the host, which alone runs them. */
+  mirror({ wave, score, phase, breakLeft, pending }: MirroredRun) {
+    const { events, random } = this.#options
+    const started = wave !== this.wave
+    const cleared = this.phase === 'fighting' && phase !== 'fighting'
+    this.wave = wave
+    this.score = score
+    this.phase = phase
+    this.breakLeft = breakLeft
+    this.#mirroredPending = pending
+    if (started) {
+      this.offer = []
+      events.emit(PROGRESSION_EVENTS.WAVE_STARTED, {
+        wave,
+        total: WAVES.total,
+        enemies: pending,
+      })
+    } else if (cleared && phase !== 'completed') {
+      // Each player is offered their own mods.
+      this.offer = this.#rollOffer(random)
+      if (this.offer.length) {
+        events.emit(PROGRESSION_EVENTS.WAVE_CLEARED, {
+          wave,
+          offer: this.offer,
+        })
+      }
+    }
   }
 
   /** Start the waves, from the first one unless told otherwise. */
@@ -168,15 +207,16 @@ export class ProgressionSystem {
   update(dt: number) {
     const player = this.#options.getPlayer()
     if (!player) return
-    this.#tickShield(player, dt)
-    if (!player.alive) return
+    this.tickShield(player, dt)
+    const target = player.alive ? player : this.#options.getTarget?.()
+    if (!target?.alive) return
     if (this.phase === 'break') {
       this.breakLeft -= dt
       if (this.breakLeft <= 0) this.#startWave(this.wave + 1)
       return
     }
     if (this.phase !== 'fighting') return
-    if (this.#queue.length > 0) this.#spawnNext(player, dt)
+    if (this.#queue.length > 0) this.#spawnNext(target, dt)
     else if (!this.#options.enemies.enemies.some((enemy) => enemy.alive)) {
       this.#clearWave()
     }
@@ -229,7 +269,7 @@ export class ProgressionSystem {
     }
   }
 
-  #tickShield(player: Player, dt: number) {
+  tickShield(player: Player, dt: number) {
     if (player.shieldT > 0) {
       player.shieldT -= dt
       if (player.shieldT > 0) return
@@ -246,6 +286,16 @@ export class ProgressionSystem {
     }
   }
 
+  #rollOffer(random: Draw) {
+    const owned = this.#options.getPlayer()?.mods ?? []
+    const pool = MODS.filter((mod) => !owned.includes(mod.id))
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1))
+      ;[pool[i], pool[j]] = [pool[j], pool[i]]
+    }
+    return pool.slice(0, WAVES.modChoices)
+  }
+
   #startBreak() {
     this.phase = 'break'
     this.breakLeft = WAVES.breakTime
@@ -255,7 +305,12 @@ export class ProgressionSystem {
     const { difficulty, random, events } = this.#options
     this.wave = wave
     this.phase = 'fighting'
-    this.#queue = waveQueue(wave, difficulty.count, random)
+    this.#queue = waveQueue(
+      wave,
+      difficulty.count,
+      random,
+      this.#options.playerCount?.(),
+    )
     this.#timer = WAVES.firstSpawnDelay
     events.emit(PROGRESSION_EVENTS.WAVE_STARTED, {
       wave,
@@ -326,13 +381,7 @@ export class ProgressionSystem {
       })
       return
     }
-    const owned = this.#options.getPlayer()?.mods ?? []
-    const pool = MODS.filter((mod) => !owned.includes(mod.id))
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(random() * (i + 1))
-      ;[pool[i], pool[j]] = [pool[j], pool[i]]
-    }
-    this.offer = pool.slice(0, WAVES.modChoices)
+    this.offer = this.#rollOffer(random)
     // Every mod is owned: nothing to choose between waves.
     if (this.offer.length === 0) {
       this.#startBreak()

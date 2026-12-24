@@ -105,11 +105,16 @@ export function PauseScreen({
           brief: 'Audio, contrôles et affichage.',
           onSelect: () => setOpen('settings'),
         },
-        {
-          label: 'RECOMMENCER',
-          brief: 'Relancer la même carte depuis la première vague.',
-          onSelect: () => setOpen('restart'),
-        },
+        // The run of a session belongs to all its players.
+        ...(multiplayer
+          ? []
+          : [
+              {
+                label: 'RECOMMENCER',
+                brief: 'Relancer la même carte depuis la première vague.',
+                onSelect: () => setOpen('restart'),
+              },
+            ]),
         {
           label: 'ABANDONNER',
           brief: 'Quitter la partie et revenir au menu.',

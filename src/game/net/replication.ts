@@ -19,19 +19,24 @@ interface Snapshot {
   events: unknown[]
 }
 
-export function replicationHost(session: Session) {
+export function replicationHost(
+  session: Session,
+  onInput: (from: number, data: unknown) => void,
+  onLeft: (id: number) => void = () => {},
+) {
   let sent = emptyState()
   let full = true
-  const inputs = new Map<number, unknown>()
   const stop = session.receive((message) => {
     // A newcomer knows nothing yet.
     if (message.type === 'peer-joined') full = true
-    else if (message.type === 'peer-left') inputs.delete(message.id)
-    else if (message.type === 'input') inputs.set(message.from, message.data)
+    else if (message.type === 'peer-left') onLeft(message.id)
+    else if (message.type === 'input') onInput(message.from, message.data)
   })
   return {
-    /** Latest input of each player, by id. */
-    inputs: inputs as ReadonlyMap<number, unknown>,
+    /** The next snapshot is a full one, for a player who is now listening. */
+    resync() {
+      full = true
+    },
     publish(state: WorldState, events: unknown[] = []) {
       const delta = diffState(full ? emptyState() : sent, state)
       if (!full && !events.length && !Object.keys(delta).length) return

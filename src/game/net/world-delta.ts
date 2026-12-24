@@ -6,9 +6,10 @@
 export const TABLES = [
   'players',
   'enemies',
-  'projectiles',
-  'containers',
-  'destroyed',
+  'orbs',
+  'chests',
+  'pickups',
+  'run',
 ] as const
 
 export type TableName = (typeof TABLES)[number]
@@ -28,9 +29,10 @@ export function emptyState(): WorldState {
   return {
     players: {},
     enemies: {},
-    projectiles: {},
-    containers: {},
-    destroyed: {},
+    orbs: {},
+    chests: {},
+    pickups: {},
+    run: {},
   }
 }
 

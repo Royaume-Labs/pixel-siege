@@ -37,6 +37,16 @@ export interface Chest {
   z: number
   content: ChestContent
   container: LootContainer
+  /** Who receives the content, when not the local player. */
+  claim?: Claim
+}
+
+export type Claim = (content: ChestContent) => void
+
+/** In a session, what only the host may decide. */
+export interface LootRequests {
+  open(chest: Chest): void
+  take(pickup: Pickup): void
 }
 
 export type LootWorld = Pick<World, 'heightAt' | 'chestSpots' | 'spawnManager'>
@@ -61,6 +71,8 @@ export class LootSystem {
   #options: LootSystemOptions
   #pickupRewards = new Map<string, Reward>(Object.entries(PICKUP_REWARDS))
   #chestRewards = new Map<string, Reward>(Object.entries(CHEST_REWARDS))
+  /** Set on a player who follows the host. */
+  requests: LootRequests | null = null
   #nextId = 1
   #reportedAnimation = false
   #unsubscribe: () => void
@@ -165,10 +177,18 @@ export class LootSystem {
     return near
   }
 
-  /** Start opening; the content is granted once the chest is open. */
-  open(chest: Chest) {
+  /**
+   * Start opening; the content is granted once the chest is open, to `claim`
+   * when another player of the session opened it.
+   */
+  open(chest: Chest, claim?: Claim) {
     const { container, content } = chest
     if (container.state !== 'closed' || !this.#options.context()) return false
+    if (this.requests) {
+      this.requests.open(chest)
+      return true
+    }
+    chest.claim = claim
     if (!this.#chestRewards.has(content.type)) {
       throw new RangeError(`Unknown chest reward: "${content.type}"`)
     }
@@ -186,6 +206,10 @@ export class LootSystem {
   update(dt: number) {
     const context = this.#options.context()
     if (!context) return
+    if (this.requests) {
+      this.#requestTouched()
+      return
+    }
     for (const chest of this.chests) {
       chest.container.update(dt)
       this.#grant(chest)
@@ -233,6 +257,23 @@ export class LootSystem {
     }
   }
 
+  /** Hand a pickup to another player of the session. */
+  take(id: number) {
+    const index = this.pickups.findIndex((pickup) => pickup.id === id)
+    if (index < 0) return null
+    const { kind } = this.pickups[index]
+    this.#removePickup(index, true)
+    return kind
+  }
+
+  /** Apply to the local player what the host granted. */
+  receive(source: 'pickup' | 'chest', content: ChestContent) {
+    const context = this.#options.context()
+    const rewards =
+      source === 'pickup' ? this.#pickupRewards : this.#chestRewards
+    if (context) rewards.get(content.type)?.(context, content)
+  }
+
   dispose() {
     this.pickups.length = 0
     this.chests.length = 0
@@ -242,8 +283,21 @@ export class LootSystem {
   #grant(chest: Chest) {
     const context = this.#options.context()
     if (!context || !chest.container.empty()) return
+    if (chest.claim) return chest.claim(chest.content)
     this.#chestRewards.get(chest.content.type)!(context, chest.content)
     this.#options.events.emit(LOOT_EVENTS.CHEST_OPENED, { chest })
+  }
+
+  #requestTouched() {
+    const { player } = this.#options.context()!
+    const { collectRadius } = LOOT.pickup
+    for (const pickup of this.pickups) {
+      const x = player.position.x - pickup.x
+      const z = player.position.z - pickup.z
+      if (player.alive && Math.hypot(x, z) < collectRadius) {
+        this.requests!.take(pickup)
+      }
+    }
   }
 
   #removePickup(index: number, collected: boolean) {

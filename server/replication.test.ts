@@ -20,7 +20,12 @@ describe('replication through the relay', () => {
     const sessions = [0, 1, 2].map(() => new SocketSession(url))
     const [hostSession, early, late] = sessions
     const code = await hostSession.host()
-    const host = replicationHost(hostSession)
+    const inputs = new Map<number, unknown>()
+    const host = replicationHost(
+      hostSession,
+      (from, data) => inputs.set(from, data),
+      (id) => inputs.delete(id),
+    )
     const shots = vi.fn()
     await early.join(code)
     const first = replicationClient(early, shots)
@@ -35,7 +40,7 @@ describe('replication through the relay', () => {
     const hurt = { ...state, enemies: { 1: { hp: 4 } } }
     // The host hears of the newcomer before its input.
     second.sendInput('ready')
-    await vi.waitFor(() => expect(host.inputs.get(2)).toBe('ready'))
+    await vi.waitFor(() => expect(inputs.get(2)).toBe('ready'))
     host.publish(hurt)
     await vi.waitFor(() => {
       expect(first.state).toEqual(hurt)
@@ -43,7 +48,7 @@ describe('replication through the relay', () => {
     })
 
     late.leave()
-    await vi.waitFor(() => expect(host.inputs.size).toBe(0))
+    await vi.waitFor(() => expect(inputs.size).toBe(0))
     sessions.forEach((session) => session.leave())
     server.close()
   })
