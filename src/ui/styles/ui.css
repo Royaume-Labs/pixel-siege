@@ -551,3 +551,27 @@
   padding: calc(10 * var(--ui-unit));
   border-top-width: calc(4 * var(--ui-unit));
 }
+
+.ui-bindings h3 {
+  margin: 0 0 calc(4 * var(--ui-unit));
+  font-weight: 400;
+}
+
+.ui-bindings__row {
+  display: grid;
+  grid-template-columns: 1fr repeat(2, calc(150 * var(--ui-unit)));
+  gap: calc(8 * var(--ui-unit));
+  align-items: center;
+  padding: calc(3 * var(--ui-unit)) 0;
+}
+
+.ui-bindings__key {
+  border: 0;
+  cursor: pointer;
+}
+
+.ui-bindings__key:hover,
+.ui-bindings__key:focus-visible,
+.ui-bindings__key[aria-pressed='true'] {
+  outline: calc(2 * var(--ui-unit)) solid var(--color-hud-cyan);
+}

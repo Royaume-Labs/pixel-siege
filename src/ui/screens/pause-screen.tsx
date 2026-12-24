@@ -1,4 +1,4 @@
-import type { Settings } from './default-settings.ts'
+import type { Settings } from '../../shared/types/settings.ts'
 import type { HudRun } from './hud-types.ts'
 import { useState } from 'react'
 import { ConfirmDialog } from '../components/confirm-dialog.tsx'

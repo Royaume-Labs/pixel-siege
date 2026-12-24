@@ -6,6 +6,8 @@ import {
 } from './constants.ts'
 import type { GameState } from './constants.ts'
 import type { HudUpdate } from '../../shared/types/hud.ts'
+import type { Settings } from '../../shared/types/settings.ts'
+import { DEFAULT_SETTINGS } from '../../shared/constants/settings.ts'
 import { EventBus } from './event-bus.ts'
 import { GameLoop } from './game-loop.ts'
 import { hashSeed, SeededRandom } from './rng.ts'
@@ -167,6 +169,9 @@ const TRANSITIONS = Object.freeze({
   }),
 })
 
+/** Highest pixel ratio of each quality. */
+const QUALITY_PIXEL_RATIO = { high: 1.5, medium: 1, low: 0.6 }
+
 /** Seconds the light of a muzzle flash lasts. */
 const MUZZLE_FLASH_SECONDS = 0.12
 /** Camera shake of a shoulder charge breaking a door. */
@@ -225,7 +230,8 @@ type Owned = Record<
 /** Optional overrides of the game collaborators, used by tests. */
 export interface GameOptions extends Partial<RenderingDependencies> {
   eventBus?: EventBus
-  loop?: Pick<GameLoop, 'start' | 'stop'>
+  loop?: Pick<GameLoop, 'start' | 'stop'> &
+    Partial<Pick<GameLoop, 'maxFps' | 'fps'>>
   canvas?: HTMLCanvasElement | null
   width?: number
   height?: number
@@ -286,10 +292,11 @@ export interface RunAppearance {
  */
 export class Game {
   declare events: EventBus
-  declare loop: Pick<GameLoop, 'start' | 'stop'>
+  declare loop: NonNullable<GameOptions['loop']>
   declare state: GameState
   declare time: number
   declare disposed: boolean
+  declare display: Readonly<Settings['display']>
   declare renderer: Renderer | null
   declare sceneManager: SceneManager | null
   declare cameraManager: CameraManager | null
@@ -410,6 +417,7 @@ export class Game {
     this.state = GAME_STATES.MENU
     this.time = 0
     this.disposed = false
+    this.display = DEFAULT_SETTINGS.display
 
     const stack = createRenderingStack({
       canvas,
@@ -691,6 +699,10 @@ export class Game {
       return
     }
 
+    if (this.input?.wasPressed?.(INPUT_ACTIONS.TOGGLE_AUDIO)) {
+      this.events.emit(CORE_EVENTS.MUTE_TOGGLED, {})
+    }
+
     this.time += dt
     this.destructionSystem?.update()
 
@@ -789,6 +801,43 @@ export class Game {
   }
 
   /**
+   * Apply the player's settings, now and in the next runs.
+   *
+   * @param devicePixelRatio Ratio of the screen, capped by the quality.
+   */
+  applySettings(
+    { controls, display }: Readonly<Settings>,
+    devicePixelRatio = 1,
+  ) {
+    this.#assertNotDisposed()
+    const viewChanged = display.view !== this.display.view
+    this.display = display
+    this.input.setControls?.(controls)
+    this.loop.maxFps = display.maxFps
+    this.renderer?.setQuality(
+      Math.min(devicePixelRatio, QUALITY_PIXEL_RATIO[display.quality]),
+      display.quality !== 'low',
+    )
+    this.#applyCameraSettings()
+    if (this.enemyView) this.enemyView.gore.bloody = display.blood
+    if (viewChanged) this.#applyView()
+  }
+
+  #applyCameraSettings() {
+    if (!this.cameraController) return
+    this.cameraController.fov = this.display.fov
+    this.cameraController.shakeScale = this.display.screenShake / 100
+  }
+
+  #applyView() {
+    const { player } = this
+    if (!player) return
+    if (player.isFirstPersonView() !== (this.display.view === 'first')) {
+      player.toggleView()
+    }
+  }
+
+  /**
    * Wear equipment on the player character, now and in the next runs.
    *
    * @param ids
@@ -850,6 +899,9 @@ export class Game {
     this.announcement = null
     this.runWeapons = weapons ?? this.startingWeapons
     this.#prepareRun(seed, { body, hairDye })
+    if (this.enemyView) this.enemyView.gore.bloody = this.display.blood
+    this.#applyCameraSettings()
+    this.#applyView()
     this.#applyState(TRANSITIONS.startRun.to)
   }
 
@@ -1319,6 +1371,7 @@ export class Game {
         ? WEAPONS.find(({ id }) => id === pickup.runtime.id)!.name
         : null,
       dashCooldown: player.movement.dashCd,
+      fps: this.loop.fps ?? 0,
       run: this.#runHud(),
       chestInReach: Boolean(this.loot?.chestNear(player.position)),
       minimap: minimapAround(this.world, player.position),

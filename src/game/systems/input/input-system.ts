@@ -3,13 +3,13 @@ import {
   GLOBAL_EDGE_ACTIONS,
   HELD_ACTIONS,
   INPUT_ACTIONS,
-  KEY_BINDINGS,
-  MOUSE_BINDINGS,
   PREVENT_DEFAULT_CODES,
   WHEEL_ACTION,
   parseWeaponSlot,
 } from './input-bindings.ts'
 import type { InputAction } from './input-bindings.ts'
+import { DEFAULT_SETTINGS } from '../../../shared/constants/settings.ts'
+import type { ControlSettings } from '../../../shared/types/settings.ts'
 import type { EventEmitter } from '../../core/event-bus.ts'
 
 /**
@@ -81,6 +81,11 @@ export class InputSystem {
   declare lookX: number
   declare pressed: Set<InputAction>
   declare mouseButtons: Set<number>
+  declare controls: Readonly<ControlSettings>
+  /** Action of each bound code, rebuilt from the controls. */
+  declare actions: Map<string, InputAction>
+  /** Actions kept on by a press, for the toggle settings. */
+  declare latched: Set<string>
   declare heldCodes: Set<string>
   declare attached: boolean
   declare active: boolean
@@ -122,6 +127,9 @@ export class InputSystem {
     this.selectedWeaponSlot = null
 
     this.listeners = []
+    this.latched = new Set()
+    this.actions = new Map()
+    this.setControls(DEFAULT_SETTINGS.controls)
 
     this.keyDownHandler = (event: Event) =>
       this.#onKeyDown(event as KeyboardEvent)
@@ -135,6 +143,16 @@ export class InputSystem {
     this.contextMenuHandler = (event: Event) => event?.preventDefault?.()
     this.pointerLockHandler = () => this.#onPointerLockChange()
     this.blurHandler = () => this.#onBlur()
+  }
+
+  /** Apply the player's keys and mouse options. */
+  setControls(controls: Readonly<ControlSettings>) {
+    this.controls = controls
+    this.actions.clear()
+    for (const [action, codes] of Object.entries(controls.bindings)) {
+      for (const code of codes) this.actions.set(code, action as InputAction)
+    }
+    this.#release()
   }
 
   /**
@@ -190,6 +208,7 @@ export class InputSystem {
     // pause the run that starts afterwards.
     this.pressed.clear()
     if (!this.active) {
+      this.latched.clear()
       this.lookX = 0
       this.lookY = 0
       this.wheelSteps = 0
@@ -203,11 +222,12 @@ export class InputSystem {
    * @param action One of `INPUT_ACTIONS`.
    */
   isDown(action: string): boolean {
+    if (this.#isToggle(action)) return this.latched.has(action)
     for (const button of this.mouseButtons) {
-      if (MOUSE_BINDINGS[button] === action) return true
+      if (this.actions.get(`Mouse${button}`) === action) return true
     }
     for (const code of this.heldCodes) {
-      if (KEY_BINDINGS[code] === action) return true
+      if (this.actions.get(code) === action) return true
     }
     return false
   }
@@ -230,8 +250,11 @@ export class InputSystem {
     x: number
     y: number
   } {
-    out.x = this.lookX
-    out.y = this.lookY
+    const { sensitivity, aimSensitivity, invertY } = this.controls
+    const speed =
+      sensitivity * (this.isDown(INPUT_ACTIONS.AIM) ? aimSensitivity : 1)
+    out.x = this.lookX * speed
+    out.y = this.lookY * speed * (invertY ? -1 : 1)
     this.lookX = 0
     this.lookY = 0
     return out
@@ -298,8 +321,7 @@ export class InputSystem {
     }
     this.listeners = []
     this.attached = false
-    this.heldCodes.clear()
-    this.mouseButtons.clear()
+    this.#release()
     this.pressed.clear()
     this.lookX = 0
     this.lookY = 0
@@ -325,7 +347,7 @@ export class InputSystem {
       return
 
     const code = event.code
-    const action = KEY_BINDINGS[code] ?? null
+    const action = this.actions.get(code) ?? null
 
     // Legacy: movement keys are tracked in every state.
     if (action && HELD_ACTIONS.has(action)) {
@@ -343,16 +365,44 @@ export class InputSystem {
     if (!this.active) return
     if (event.repeat) return
 
-    if (PREVENT_DEFAULT_CODES.has(code)) event.preventDefault?.()
+    // A bound key must not also scroll or open a browser menu; shortcuts stay.
+    if (
+      PREVENT_DEFAULT_CODES.has(code) ||
+      (action && !event.ctrlKey && !event.metaKey)
+    ) {
+      event.preventDefault?.()
+    }
 
-    const slot = parseWeaponSlot(code)
+    if (action) this.#press(action)
+  }
+
+  #press(action: InputAction) {
+    if (this.#isToggle(action)) {
+      // The press that releases a toggle does nothing else (no dash).
+      if (this.latched.delete(action)) return
+      this.latched.add(action)
+    }
+    const slot = parseWeaponSlot(action)
     if (slot !== null) {
       this.selectedWeaponSlot = slot
       this.pressed.add(INPUT_ACTIONS.SELECT_WEAPON)
       return
     }
+    this.pressed.add(action)
+  }
 
-    if (action) this.pressed.add(action)
+  #isToggle(action: string) {
+    return (
+      (action === INPUT_ACTIONS.AIM && this.controls.toggleAim) ||
+      (action === INPUT_ACTIONS.DASH && this.controls.toggleSprint)
+    )
+  }
+
+  /** Forget every held key, button and toggle. */
+  #release() {
+    this.heldCodes.clear()
+    this.mouseButtons.clear()
+    this.latched.clear()
   }
 
   #onKeyUp(event: KeyboardEvent) {
@@ -365,9 +415,11 @@ export class InputSystem {
     // Legacy: `if (!document.pointerLockElement) requestLock()`.
     if (!this.documentTarget?.pointerLockElement) this.requestPointerLock()
 
-    const action = MOUSE_BINDINGS[event.button] ?? null
+    const action = this.actions.get(`Mouse${event.button}`) ?? null
     if (!action) return
-    this.pressed.add(action)
+    // Middle and side buttons would scroll or leave the page.
+    if (event.button !== 0) event.preventDefault?.()
+    this.#press(action)
     if (HELD_ACTIONS.has(action)) this.mouseButtons.add(event.button)
   }
 
@@ -391,8 +443,7 @@ export class InputSystem {
 
   #onBlur() {
     if (this.disposed) return
-    this.heldCodes.clear()
-    this.mouseButtons.clear()
+    this.#release()
     this.pressed.clear()
     this.lookX = 0
     this.lookY = 0

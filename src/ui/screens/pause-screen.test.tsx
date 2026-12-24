@@ -3,7 +3,7 @@ import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderElement } from '../test-helpers/render-element.ts'
 import { PauseScreen } from './pause-screen.tsx'
-import { DEFAULT_SETTINGS } from './default-settings.ts'
+import { DEFAULT_SETTINGS } from '../../shared/constants/settings.ts'
 
 describe('PauseScreen', () => {
   let rendered: ReturnType<typeof renderElement> | null = null

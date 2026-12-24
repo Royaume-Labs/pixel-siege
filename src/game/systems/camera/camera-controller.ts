@@ -93,6 +93,10 @@ export class CameraController {
   declare zoomT: number
   declare zoom: number
   declare shake: number
+  /** Field of view without zoom, in degrees. */
+  declare fov: number
+  /** Multiplier of every shake, 0 disables them. */
+  declare shakeScale: number
   declare world: CameraWorld | null
   declare appliedFov: number | null
   declare random: () => number
@@ -119,6 +123,8 @@ export class CameraController {
     this.camera = camera
     this.cameraManager = cameraManager
     this.random = random
+    this.fov = CAMERA.fov
+    this.shakeScale = 1
     this.shake = 0
     this.shakeX = 0
     this.shakeY = 0
@@ -209,7 +215,7 @@ export class CameraController {
     if (!Number.isFinite(amount) || amount < 0) {
       throw new RangeError('Camera shake must be a non-negative finite number')
     }
-    this.shake = Math.max(this.shake, amount)
+    this.shake = Math.max(this.shake, amount * this.shakeScale)
   }
 
   /**
@@ -241,12 +247,12 @@ export class CameraController {
     this.#syncManagerView(view)
 
     const camera = this.#resolveCamera()
-    let fov: number = CAMERA.fov
+    let fov: number = this.fov
     const zoomActive =
       this.zoom > 1 && view === PLAYER_VIEWS.FIRST_PERSON && player.alive
     if (zoomActive) {
       this.zoomT = Math.min(1, this.zoomT + dt * CAMERA.zoomInSpeed)
-      fov = lerp(CAMERA.fov, CAMERA.fov / this.zoom, this.zoomT)
+      fov = lerp(this.fov, this.fov / this.zoom, this.zoomT)
     } else {
       this.zoomT = Math.max(0, this.zoomT - dt * CAMERA.zoomOutSpeed)
     }

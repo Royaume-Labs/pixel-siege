@@ -81,6 +81,7 @@ export interface RendererTheme {
 export class Renderer {
   declare ownsSceneManager: boolean
   declare disposed: boolean
+  declare shadows: boolean
   declare sceneManager: SceneManager
   declare sunLight: THREE.DirectionalLight
   declare hemisphereLight: THREE.HemisphereLight
@@ -119,6 +120,7 @@ export class Renderer {
     this.sceneManager.add(this.hemisphereLight)
     this.sceneManager.add(this.sunLight)
 
+    this.shadows = true
     this.disposed = false
   }
 
@@ -134,7 +136,17 @@ export class Renderer {
     if (!target) {
       throw new TypeError('Renderer.render requires a camera')
     }
+    // The sky turns shadows on once; the low quality turns them back off.
+    if (!this.shadows) this.sunLight.castShadow = false
     this.webgl.render(this.scene, target)
+  }
+
+  /** Cap the pixel ratio and switch the sun shadows. */
+  setQuality(pixelRatio: number, shadows: boolean) {
+    this.#assertNotDisposed()
+    this.webgl.setPixelRatio(clampPixelRatio(pixelRatio))
+    if (shadows && !this.shadows) this.sunLight.castShadow = true
+    this.shadows = shadows
   }
 
   /**

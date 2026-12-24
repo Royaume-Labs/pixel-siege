@@ -21,19 +21,19 @@ Related documents:
 
 ## 1. Module map
 
-| Module                                        | Exports                                                                                              | Role                                                                                                                                                             |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entities/player/player-state.ts`             | `PLAYER_DIMENSIONS`, `PLAYER_MOVEMENT`, `PLAYER_LOOK`, `PLAYER_ANIMATION_STATES`, `PLAYER_EVENTS`    | Player constants derived from `core/constants.ts`, look, dash, jump, slam and boundary values, animation state labels, event names.                              |
-| `entities/player/player.ts`                   | `Player`                                                                                             | Logical player state and rules: health through `Actor`, dimensions, view, posture, timers, animation state label, reset and disposal.                            |
-| `components/player/player-movement.ts`        | `PlayerMovement`                                                                                     | Movement capability owned by the player: grounded state, jump chain, dash timers, super-jump forward boost, speed multiplier, walk cycle values.                 |
-| `systems/input/input-bindings.ts`             | `INPUT_ACTIONS`, `KEY_BINDINGS`, `MOUSE_BINDINGS`, `WHEEL_ACTION`, `HELD_ACTIONS`, `parseWeaponSlot` | Frozen legacy bindings recovered from the former single-file game.                                                                                               |
-| `systems/input/input-system.ts`               | `InputSystem`, `INPUT_EVENTS`                                                                        | The only DOM input owner: keyboard, mouse, wheel, pointer lock, focus loss; exposes held state, edges, look delta and wheel steps.                               |
-| `systems/player/player-movement-system.ts`    | `PlayerMovementSystem`                                                                               | One frame of player movement: mouse look, view toggle, dash and jump edges, timers, horizontal displacement, then horizontal collision and vertical physics.     |
-| `systems/player/player-physics-system.ts`     | `PlayerPhysicsSystem`                                                                                | Gravity, ground support, jumps, landings, slam impact facts, collision resolution through `World.collideCircle` and world bound clamping.                        |
-| `systems/player/player-interaction-system.ts` | `PlayerInteractionSystem`                                                                            | Registry of interaction handlers invoked on the `interact` edge. No chest, pickup or inventory logic lives here.                                                 |
-| `systems/camera/camera-collision.ts`          | `CAMERA_COLLISION`, `resolveCameraCollision`                                                         | Third-person backward ray through `World.rayWorld` with the legacy distances, margin and floor clamp.                                                            |
-| `systems/camera/camera-controller.ts`         | `CameraController`, `CAMERA`                                                                         | First- and third-person camera poses, zoom FOV smoothing, recoil pitch, shake offset, view mode synchronization with `CameraManager`.                            |
-| `render/character-view.ts`                    | `PlayerCharacterView`                                                                                | Existing render integration (Task 05/character runtime): mirrors `Player` state on the `character-base.glb` rig in first and third person, including animations. |
+| Module                                        | Exports                                                                                           | Role                                                                                                                                                             |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `entities/player/player-state.ts`             | `PLAYER_DIMENSIONS`, `PLAYER_MOVEMENT`, `PLAYER_LOOK`, `PLAYER_ANIMATION_STATES`, `PLAYER_EVENTS` | Player constants derived from `core/constants.ts`, look, dash, jump, slam and boundary values, animation state labels, event names.                              |
+| `entities/player/player.ts`                   | `Player`                                                                                          | Logical player state and rules: health through `Actor`, dimensions, view, posture, timers, animation state label, reset and disposal.                            |
+| `components/player/player-movement.ts`        | `PlayerMovement`                                                                                  | Movement capability owned by the player: grounded state, jump chain, dash timers, super-jump forward boost, speed multiplier, walk cycle values.                 |
+| `systems/input/input-bindings.ts`             | `INPUT_ACTIONS`, `WHEEL_ACTION`, `HELD_ACTIONS`, `parseWeaponSlot`                                | Actions and how they are read; default keys in `shared/constants/controls.ts`.                                                                                   |
+| `systems/input/input-system.ts`               | `InputSystem`, `INPUT_EVENTS`                                                                     | The only DOM input owner: keyboard, mouse, wheel, pointer lock, focus loss; exposes held state, edges, look delta and wheel steps.                               |
+| `systems/player/player-movement-system.ts`    | `PlayerMovementSystem`                                                                            | One frame of player movement: mouse look, view toggle, dash and jump edges, timers, horizontal displacement, then horizontal collision and vertical physics.     |
+| `systems/player/player-physics-system.ts`     | `PlayerPhysicsSystem`                                                                             | Gravity, ground support, jumps, landings, slam impact facts, collision resolution through `World.collideCircle` and world bound clamping.                        |
+| `systems/player/player-interaction-system.ts` | `PlayerInteractionSystem`                                                                         | Registry of interaction handlers invoked on the `interact` edge. No chest, pickup or inventory logic lives here.                                                 |
+| `systems/camera/camera-collision.ts`          | `CAMERA_COLLISION`, `resolveCameraCollision`                                                      | Third-person backward ray through `World.rayWorld` with the legacy distances, margin and floor clamp.                                                            |
+| `systems/camera/camera-controller.ts`         | `CameraController`, `CAMERA`                                                                      | First- and third-person camera poses, zoom FOV smoothing, recoil pitch, shake offset, view mode synchronization with `CameraManager`.                            |
+| `render/character-view.ts`                    | `PlayerCharacterView`                                                                             | Existing render integration (Task 05/character runtime): mirrors `Player` state on the `character-base.glb` rig in first and third person, including animations. |
 
 Tests sit next to the modules (`player.test.ts`, `player-movement.test.ts`,
 `input-system.test.ts`, `player-movement-system.test.ts`,
@@ -105,14 +105,17 @@ moves the player and never touches React. Every browser target is injectable
 (`documentTarget`, `windowTarget`, `canvas`, `eventBus`) so it runs in Node
 tests; without targets `attach()` is a no-op.
 
-Bindings (`input-bindings.ts`), recovered from the legacy control section:
+Default bindings (`shared/constants/controls.ts`). The player rebinds every one
+but `Escape` in the settings; `InputSystem.setControls()` applies them with the
+mouse sensitivity, inverted axis and toggle options:
 
 | Action                   | Binding                                                               |
 | ------------------------ | --------------------------------------------------------------------- |
 | Move forward / backward  | `KeyW` / `ArrowUp`, `KeyS` / `ArrowDown`                              |
 | Strafe left / right      | `KeyA` / `ArrowLeft`, `KeyD` / `ArrowRight`                           |
 | Jump (and super-jump)    | `Space` (the second press in the air is the super-jump, no extra key) |
-| Dash                     | `ShiftLeft`, `ShiftRight`, right mouse button (`button = 2`)          |
+| Dash                     | `ShiftLeft`, `ShiftRight`                                             |
+| Aim (held)               | right mouse button (`button = 2`)                                     |
 | Fire (held)              | left mouse button (`button = 0`)                                      |
 | Interact                 | `KeyF`                                                                |
 | Toggle view              | `KeyV`                                                                |
@@ -120,6 +123,7 @@ Bindings (`input-bindings.ts`), recovered from the legacy control section:
 | Switch weapon / slots    | `Tab`, `Digit1`..`Digit9`, mouse wheel (`deltaY` sign)                |
 | Pause / toggle pause     | `Escape`, `KeyP` (read before the playing-state filter)               |
 | Toggle audio             | `KeyM`                                                                |
+| Chat / talk / voice      | `KeyT`, `KeyB`, `KeyN`                                                |
 
 Reading model:
 

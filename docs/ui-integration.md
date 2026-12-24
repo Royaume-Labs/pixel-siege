@@ -21,4 +21,10 @@ The game publishes it on a timer and right before opening the mod picker or endi
 
 ## Not wired
 
-The shield bar (no activation key yet), the settings, records and multiplayer screens.
+The shield bar (no activation key yet) and the multiplayer screen. The audio,
+chat and voice settings are stored but wait for their systems.
+
+## Settings
+
+`ui/hooks/use-settings.ts` keeps `shared/types/settings.ts` in `localStorage`;
+`Game.applySettings()` hands them to the input, camera, renderer and loop.

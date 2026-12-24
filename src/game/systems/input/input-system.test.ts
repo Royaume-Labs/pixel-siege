@@ -1,3 +1,5 @@
+import { DEFAULT_SETTINGS } from '../../../shared/constants/settings.ts'
+import type { ControlSettings } from '../../../shared/types/settings.ts'
 import { describe, expect, it, vi } from 'vitest'
 import { EventBus } from '../../core/event-bus.ts'
 import { INPUT_ACTIONS, parseWeaponSlot } from './input-bindings.ts'
@@ -68,10 +70,10 @@ function setup({
 
 describe('input bindings', () => {
   it('parses legacy weapon slots Digit1..Digit9 only', () => {
-    expect(parseWeaponSlot('Digit1')).toBe(1)
-    expect(parseWeaponSlot('Digit9')).toBe(9)
-    expect(parseWeaponSlot('Digit0')).toBe(null)
-    expect(parseWeaponSlot('Digit10')).toBe(null)
+    expect(parseWeaponSlot('weapon-1')).toBe(1)
+    expect(parseWeaponSlot('weapon-9')).toBe(9)
+    expect(parseWeaponSlot('weapon-0')).toBe(null)
+    expect(parseWeaponSlot('weapon-10')).toBe(null)
     expect(parseWeaponSlot('KeyW')).toBe(null)
     // @ts-expect-error invalid input on purpose
     expect(parseWeaponSlot(undefined)).toBe(null)
@@ -386,5 +388,54 @@ describe('InputSystem state changes', () => {
     input.setActive(true)
 
     expect(input.wasPressed(INPUT_ACTIONS.PAUSE)).toBe(false)
+  })
+})
+
+describe('InputSystem player controls', () => {
+  function setup(controls: Partial<ControlSettings>) {
+    const handlers = new Map<string, (event: Event) => void>()
+    const documentTarget = {
+      pointerLockElement: {},
+      addEventListener: (type: string, handler: (event: Event) => void) =>
+        handlers.set(type, handler),
+    }
+    const input = new InputSystem({ documentTarget, windowTarget: null })
+    input.attach()
+    input.setControls({ ...DEFAULT_SETTINGS.controls, ...controls })
+    input.setActive(true)
+    const send = (type: string, event: object) =>
+      handlers.get(type)!(event as Event)
+    return { input, send }
+  }
+
+  it('reads the rebound key and forgets the former one', () => {
+    const { input, send } = setup({
+      bindings: { ...DEFAULT_SETTINGS.controls.bindings, reload: ['KeyX'] },
+    })
+
+    send('keydown', { code: 'KeyR' })
+    expect(input.wasPressed(INPUT_ACTIONS.RELOAD)).toBe(false)
+    send('keydown', { code: 'KeyX' })
+    expect(input.wasPressed(INPUT_ACTIONS.RELOAD)).toBe(true)
+  })
+
+  it('keeps a toggled sprint on until pressed again, without a dash', () => {
+    const { input, send } = setup({ toggleSprint: true })
+
+    send('keydown', { code: 'ShiftLeft' })
+    send('keyup', { code: 'ShiftLeft' })
+    expect(input.isDown(INPUT_ACTIONS.DASH)).toBe(true)
+    input.endFrame()
+    send('keydown', { code: 'ShiftLeft' })
+    expect(input.isDown(INPUT_ACTIONS.DASH)).toBe(false)
+    expect(input.wasPressed(INPUT_ACTIONS.DASH)).toBe(false)
+  })
+
+  it('applies the sensitivity and the inverted axis to the mouse', () => {
+    const { input, send } = setup({ sensitivity: 2, invertY: true })
+
+    send('mousemove', { movementX: 3, movementY: 5 })
+
+    expect(input.consumeLook()).toEqual({ x: 6, y: -10 })
   })
 })

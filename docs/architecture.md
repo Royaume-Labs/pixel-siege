@@ -28,7 +28,7 @@ The legacy single-file game is gone from the tree and lives in git history.
 
 1. Headless Chromium runs out of memory within a minute of play (also on `main`); not diagnosed.
 2. Pickups and chests are temporary boxes; no sound.
-3. No shield key, world events, difficulty records, settings effects or multiplayer.
+3. No shield key, world events, sound, chat or multiplayer.
 4. `format:check` fails on the GitHub issue templates.
 
 ## Sessions
