@@ -2,14 +2,14 @@
  * What shots and explosions break: fragile props wear down then disappear
  * from the world, and glass shatters. Facts only; the render layer shows them.
  */
-import { FRAGILE_PROPS, TOPPLING_PROPS } from '../data/fragile-props.ts'
+import { DestructibleRegistry } from './destructible-registry.ts'
 import { rayAABB } from '../world/collision/collision-queries.ts'
 import { ColliderGrid } from '../world/collision/collider-grid.ts'
 import type { Collider } from '../world/collision/collider.ts'
 import type { Box, Pane } from '../world/glass-panes.ts'
 
 export const DESTRUCTION_EVENTS = Object.freeze({
-  /** `{ structureId, definitionId }`: hit and still standing. */
+  /** `{ structureId, definitionId, state }`: hit and still standing. */
   PROP_DAMAGED: 'prop-damaged',
   /**
    * `{ structureId, definitionId, cause, direction }`, cause `shot`, `blast`
@@ -74,7 +74,8 @@ export interface DestructibleWorld {
   ): { t: number; col: { structureId: string | null } | null } | null
 }
 
-const hitPoints: Readonly<Record<string, number>> = FRAGILE_PROPS
+/** Structures a blast takes down per frame; the rest wait for the next ones. */
+export const DESTRUCTION_BUDGET = 40
 
 const boundsOf = ([minx, miny, minz, maxx, maxy, maxz]: Box) =>
   ({ minx, miny, minz, maxx, maxy, maxz }) as Collider
@@ -101,16 +102,22 @@ export class DestructionSystem {
   private readonly byStructure = new Map<string, Glazing[]>()
   private readonly broken = new Set<Pane>()
   private readonly damage = new Map<string, number>()
+  private readonly definitions: DestructibleRegistry
+  private readonly pending: [Structure, 'blast' | 'collapse'][] = []
+  private budget = DESTRUCTION_BUDGET
 
   constructor({
     world,
     events,
     panes = [],
+    definitions = new DestructibleRegistry(),
   }: {
     world: DestructibleWorld
     events: { emit(name: string, payload: unknown): void }
     panes?: readonly Pane[]
+    definitions?: DestructibleRegistry
   }) {
+    this.definitions = definitions
     this.world = world
     this.events = events
     for (const pane of panes) {
@@ -158,19 +165,17 @@ export class DestructionSystem {
   ): void {
     const reached = this.world.props.filter(
       (prop) =>
-        prop.definitionId in hitPoints &&
+        this.definitions.get(prop.definitionId) !== undefined &&
         prop.colliders.some((c) => gap(c, x, y, z) <= radius),
     )
-    for (const prop of reached) this.destroy(prop, 'blast', null)
+    for (const prop of reached) this.queue(prop, 'blast')
     if (levelRadius > 0) {
       const levelled = [...this.world.props, ...this.world.buildings].filter(
         (structure) =>
           !INDESTRUCTIBLE.includes(structure.definitionId) &&
           structure.colliders.some((c) => gap(c, x, y, z) <= levelRadius),
       )
-      for (const structure of levelled) {
-        this.destroy(structure, 'collapse', null)
-      }
+      for (const structure of levelled) this.queue(structure, 'collapse')
       // Site items are not structures: their colliders go one by one.
       const sites = this.world.collidersOfKind('site') as readonly Collider[]
       const items = sites.filter((c) => gap(c, x, y, z) <= levelRadius)
@@ -185,6 +190,24 @@ export class DestructionSystem {
       const { pane } = this.byBounds.get(bounds)!
       if (gap(bounds, x, y, z) <= radius) this.shatter(pane, null)
     }
+  }
+
+  /** Start of a frame: take down what earlier blasts left waiting. */
+  update(): void {
+    this.budget = DESTRUCTION_BUDGET
+    const waiting = this.pending.splice(0)
+    for (const [structure, cause] of waiting) this.queue(structure, cause)
+  }
+
+  private queue(structure: Structure, cause: 'blast' | 'collapse'): void {
+    // Already gone, or listed twice by one blast.
+    if (!this.world.getStructure(structure.id)) return
+    if (this.budget === 0) {
+      this.pending.push([structure, cause])
+      return
+    }
+    this.budget -= 1
+    this.destroy(structure, cause, null)
   }
 
   private shoot(from: Vector, direction: Vector, range: number): void {
@@ -210,24 +233,27 @@ export class DestructionSystem {
       // A lamp head is two nested boxes of glass: they give way together.
       const post =
         structureId !== null &&
-        TOPPLING_PROPS.includes(
+        this.definitions.get(
           this.world.getStructure(structureId)?.definitionId ?? '',
-        )
+        )?.topples
       if (!post) this.shatter(glass, direction)
       else this.shatterAll(structureId, direction)
       return
     }
 
     const prop = id === null ? null : this.world.getStructure(id)
-    if (!prop || !(prop.definitionId in hitPoints)) return
-    const taken = (this.damage.get(prop.id) ?? 0) + 1
+    const definition = prop && this.definitions.get(prop.definitionId)
+    if (!prop || !definition) return
+    const { durability, resistance = 0, states = [] } = definition
+    const taken = (this.damage.get(prop.id) ?? 0) + 1 - resistance
     this.damage.set(prop.id, taken)
-    if (taken >= hitPoints[prop.definitionId]) {
+    if (taken >= durability) {
       this.destroy(prop, 'shot', direction)
     } else {
       this.events.emit(DESTRUCTION_EVENTS.PROP_DAMAGED, {
         structureId: prop.id,
         definitionId: prop.definitionId,
+        state: states.filter((share) => taken >= share * durability).length,
       })
     }
   }

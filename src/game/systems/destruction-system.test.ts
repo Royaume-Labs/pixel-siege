@@ -4,7 +4,12 @@ import { Collider } from '../world/collision/collider.ts'
 import { THEMES } from '../data/themes.ts'
 import type { Pane } from '../world/glass-panes.ts'
 import { World } from '../world/world.ts'
-import { DESTRUCTION_EVENTS, DestructionSystem } from './destruction-system.ts'
+import { DestructibleRegistry } from './destructible-registry.ts'
+import {
+  DESTRUCTION_BUDGET,
+  DESTRUCTION_EVENTS,
+  DestructionSystem,
+} from './destruction-system.ts'
 
 /** A world holding one prop of `definitionId`, 10 m ahead towards `-z`. */
 function worldWith(definitionId: string) {
@@ -217,5 +222,73 @@ describe('DestructionSystem blast', () => {
 
     system.blast(0, 0, -10, 30, 18)
     expect(world.colliders).toHaveLength(0)
+  })
+})
+
+describe('destructibility definitions', () => {
+  it('breaks nothing without a definition', () => {
+    const { world, shoot, system } = setup('statue')
+    for (let i = 0; i < 20; i++) shoot()
+    system.blast(0, 1, -10, 5)
+    expect(world.getStructure('target')).not.toBeNull()
+  })
+
+  it('applies resistance and reports damage states', () => {
+    const world = worldWith('statue')
+    const events = new EventBus()
+    const states: number[] = []
+    events.on(DESTRUCTION_EVENTS.PROP_DAMAGED, (fact: { state: number }) =>
+      states.push(fact.state),
+    )
+    const definitions = new DestructibleRegistry({
+      statue: { durability: 2, resistance: 0.5, states: [0.5] },
+    })
+    const system = new DestructionSystem({ world, events, definitions })
+    for (let i = 0; i < 4; i++) system.fire(AHEAD)
+    expect(states).toEqual([0, 1, 1])
+    expect(world.getStructure('target')).toBeNull()
+  })
+
+  it.each([
+    { durability: 0 },
+    { durability: 1, resistance: 1 },
+    { durability: 1, states: [0.5, 0.2] },
+  ])('rejects %o', (definition) => {
+    expect(() => new DestructibleRegistry({ x: definition })).toThrow(
+      RangeError,
+    )
+  })
+
+  it('spreads a huge blast over several frames', () => {
+    const count = DESTRUCTION_BUDGET + 5
+    const structures = new Map(
+      Array.from({ length: count }, (_, i) => [
+        `${i}`,
+        { id: `${i}`, definitionId: 'bin', colliders: [] as Collider[] },
+      ]),
+    )
+    for (const { colliders } of structures.values()) {
+      colliders.push(
+        Collider.fromBox({ x: 0, z: 0, width: 1, height: 1, depth: 1 }),
+      )
+    }
+    const system = new DestructionSystem({
+      events: new EventBus(),
+      world: {
+        get props() {
+          return [...structures.values()]
+        },
+        buildings: [],
+        getStructure: (id) => structures.get(id) ?? null,
+        removeStructure: ({ id }) => structures.delete(id),
+        collidersOfKind: () => [],
+        removeCollider: () => false,
+        rayWorld: () => null,
+      },
+    })
+    system.blast(0, 0, 0, 3)
+    expect(structures.size).toBe(5)
+    system.update()
+    expect(structures.size).toBe(0)
   })
 })

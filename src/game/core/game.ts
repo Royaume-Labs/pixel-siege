@@ -563,6 +563,12 @@ export class Game {
     this.events.on(WEAPON_EVENTS.RELOAD_STARTED, () =>
       this.playWeaponAction('reload'),
     )
+    // Rockets and explosive rounds break what is fragile, like the missile.
+    this.events.on(
+      WEAPON_EVENTS.EXPLOSION,
+      ({ x, y, z, radius }: Record<'x' | 'y' | 'z' | 'radius', number>) =>
+        this.destructionSystem?.blast(x, y, z, radius),
+    )
     this.events.on(WEAPON_EVENTS.EXPLOSION, (payload: { radius: number }) => {
       if (!this.cameraController || payload.radius <= 2.5) return
       this.cameraController.addShake(clamp(payload.radius / 7, 0.25, 1.1))
@@ -633,6 +639,7 @@ export class Game {
     }
 
     this.time += dt
+    this.destructionSystem?.update()
 
     if (this.player) {
       // The shooter watches the liftoff: no walking, no shooting.

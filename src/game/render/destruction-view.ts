@@ -4,7 +4,7 @@
  * Purely visual: no gameplay state and no gameplay random draw.
  */
 import * as THREE from 'three'
-import { TOPPLING_PROPS } from '../data/fragile-props.ts'
+import { DESTRUCTIBLES } from '../data/destructibles.ts'
 import { DESTRUCTION_EVENTS } from '../systems/destruction-system.ts'
 import type { Box } from '../world/glass-panes.ts'
 import type { Reshape } from './world-view.ts'
@@ -303,7 +303,7 @@ export class DestructionView {
     }
     const { world } = this.options
     world.darken(structureId)
-    if (cause === 'shot' && TOPPLING_PROPS.includes(definitionId)) {
+    if (cause === 'shot' && DESTRUCTIBLES[definitionId]?.topples) {
       const away = new THREE.Vector3(direction!.x, 0, direction!.z).normalize()
       const axis = new THREE.Vector3().crossVectors(UP, away)
       this.falling.push({ id: structureId, axis, age: 0 })
