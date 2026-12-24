@@ -100,6 +100,12 @@ export interface WeaponDefinition {
 export interface HitTarget {
   alive?: boolean
   isImmune?(): boolean
+  /** Body zone crossed by a shot, `null` or absent when it has none. */
+  locateHit?(
+    origin: Vec3,
+    direction: Vec3,
+  ): (object & { factor: number }) | null
+  wound?(hit: object, damage: number, shot: unknown): void
 }
 
 /** Flat view of an actor used by hit detection. */

@@ -46,12 +46,12 @@ describe('EnemyView', () => {
         source.spawnT -= 0.05
       }
       view.update(0.05, [source])
-      const body = view.group.children[1].children[0]
+      const body = view.group.children[2].children[0]
       expect(body.visible).toBe(true)
       expect(body.position.length()).toBeCloseTo(0)
       expect(body.scale.toArray()).toEqual([1, 1, 1])
       view.update(0.05, [])
-      expect(view.group.children).toHaveLength(1)
+      expect(view.group.children).toHaveLength(2)
       view.dispose()
     },
   )

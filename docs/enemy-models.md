@@ -65,3 +65,11 @@ python3 -I tools/enemies/bosses.py [slug...]
 | 80   | `frost-titan`     | 4.4 / 1.5           |
 | 90   | `sky-reaper`      | 3.0 / 1.2 (flying)  |
 | 100  | `void-overlord`   | 4.8 / 1.5           |
+
+## Wounds
+
+Kinds listed in `DISMEMBERABLE_KINDS` (`src/game/data/wounds.ts`) can be taken apart; for now only the shambler. Hitscan shots are multiplied by body zone (head x3, torso x1, arms x0.6, legs x0.75). `entities/enemy/wounds.ts` records what is lost, `render/dismember.ts` cuts the voxel model at run time: one bone per quad is all it needs, no extra model. A killing head shot leaves the body running for a moment; without legs the monster crawls, slower and lower.
+
+Not covered yet: melee and explosions, bosses, animals and machines, and the setting that turns blood off.
+
+`node tools/enemies/record-gore.ts [output.mp4]` films the demonstration.
