@@ -47,6 +47,8 @@ export interface WeaponDefinition {
   tesla?: { range: number; chain: number }
   /** Blast of a weapon thrown by hand, charged by holding the trigger. */
   thrown?: { radius: number }
+  /** Rounds found at once, for what is picked up rather than reloaded. */
+  pack?: number
   /** Melee reach, arc and knockback. */
   melee?: { range: number; arc: number; knock: number }
 }
@@ -237,7 +239,7 @@ const BASE_WEAPONS: readonly WeaponDefinition[] = [
   },
   {
     id: 'axe',
-    name: 'TRANCHOIR',
+    name: 'COUTEAU',
     type: 'MÊLÉE',
     dmg: 95,
     cd: 0.5,
@@ -312,6 +314,8 @@ const BASE_WEAPONS: readonly WeaponDefinition[] = [
 function fromArsenal({
   base,
   binds: _binds,
+  effects: _effects,
+  projectile: _projectile,
   ...own
 }: ArsenalEntry): WeaponDefinition {
   const row = BASE_WEAPONS.find(({ id }) => id === base)!

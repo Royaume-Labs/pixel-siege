@@ -1,4 +1,5 @@
 /* What a link may touch of the run it is wired into. */
+import type { SavedBlast, SavedKit } from '../../../shared/types/saved-game.ts'
 import type { EventBus } from '../../core/event-bus.ts'
 import type { Player } from '../../entities/player/player.ts'
 import type { Session } from '../../net/session.ts'
@@ -8,6 +9,7 @@ import type { DestructionSystem } from '../destruction-system.ts'
 import type { EnemySystem } from '../enemies/enemy-system.ts'
 import type { GroundWeaponSystem } from '../ground-weapon-system.ts'
 import type { MissileSystem } from '../missile-system.ts'
+import type { StrikeOrder } from '../strike-system.ts'
 import type { LootSystem } from '../progression/loot-system.ts'
 import type { ProgressionSystem } from '../progression/progression-system.ts'
 
@@ -23,6 +25,12 @@ export interface LinkContext {
   ground: () => GroundWeaponSystem | null
   destruction: () => DestructionSystem | null
   missile: () => MissileSystem | null
+  /** Play a strike another player called. */
+  strike(order: StrikeOrder): void
+  /** What a resumed game keeps for the next player to join. */
+  rejoin?(): { kit: SavedKit | null; blasts: SavedBlast[] } | null
+  /** Take back the kit and the ruins of a resumed game. */
+  restore?(kit: SavedKit | null, blasts: SavedBlast[]): void
   /** The run is over for everyone. */
   end(): void
 }

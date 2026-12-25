@@ -11,6 +11,7 @@ import {
   type InventoryScreenProps,
 } from './inventory-screen.tsx'
 import { SettingsScreen } from './settings-screen.tsx'
+import { TrophiesScreen, type TrophiesScreenProps } from './trophies-screen.tsx'
 
 export interface PauseScreenProps {
   /** Absent while the game has no waves. */
@@ -18,6 +19,8 @@ export interface PauseScreenProps {
   multiplayer?: boolean
   weapons: InventoryScreenProps['weapons']
   mods: InventoryScreenProps['mods']
+  /** Kills of each weapon, for the trophies. */
+  trophies?: TrophiesScreenProps['weapons']
   settings: Readonly<Settings>
   onSettingsChange: (settings: Settings) => void
   onResume: () => void
@@ -35,6 +38,7 @@ export function PauseScreen({
   multiplayer = false,
   weapons,
   mods,
+  trophies = [],
   settings,
   onSettingsChange,
   onResume,
@@ -44,7 +48,13 @@ export function PauseScreen({
 }: PauseScreenProps) {
   // `null`, or the page or dialog opened from the menu.
   const [open, setOpen] = useState<
-    'inventory' | 'controls' | 'settings' | 'quit' | 'restart' | null
+    | 'inventory'
+    | 'trophies'
+    | 'controls'
+    | 'settings'
+    | 'quit'
+    | 'restart'
+    | null
   >(null)
   const veil = multiplayer ? 'dim' : 'blur'
   const close = () => setOpen(null)
@@ -60,6 +70,9 @@ export function PauseScreen({
         onBack={close}
       />
     )
+  }
+  if (open === 'trophies') {
+    return <TrophiesScreen weapons={trophies} veil={veil} onBack={close} />
   }
   if (open === 'settings') {
     return (
@@ -94,6 +107,11 @@ export function PauseScreen({
           label: 'INVENTAIRE',
           brief: 'Vos armes et vos mods.',
           onSelect: () => setOpen('inventory'),
+        },
+        {
+          label: 'TROPHÉES',
+          brief: 'Une coupe à gagner par arme.',
+          onSelect: () => setOpen('trophies'),
         },
         {
           label: 'COMMANDES',
@@ -135,7 +153,7 @@ export function PauseScreen({
       {open === 'quit' && (
         <ConfirmDialog
           title="ABANDONNER ?"
-          message="La progression de la partie sera perdue."
+          message="La partie reste enregistrée au début de la vague en cours."
           confirmLabel="ABANDONNER"
           onConfirm={onQuit}
           onCancel={close}

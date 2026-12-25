@@ -117,6 +117,7 @@ export const PLAYER_LANDING_ANIMATION_TIME = 0.12
  * All payloads are documented at their emission site.
  */
 export const PLAYER_EVENTS = Object.freeze({
+  SHIELD_BROKEN: 'player-shield-broken',
   JUMPED: 'player-jumped',
   SUPER_JUMPED: 'player-super-jumped',
   DASHED: 'player-dashed',

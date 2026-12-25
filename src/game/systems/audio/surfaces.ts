@@ -25,16 +25,6 @@ const KIND_MATERIALS: Readonly<Record<string, Material>> = {
   window: 'glass',
 }
 
-const BIOME_GROUND: Readonly<Record<string, Material>> = {
-  city: 'stone',
-  forest: 'grass',
-  plain: 'grass',
-  snow: 'snow',
-  desert: 'sand',
-  coast: 'sand',
-  island: 'sand',
-}
-
 /** Metres under the feet a support is looked for. */
 const REACH = 0.6
 
@@ -47,7 +37,7 @@ export function groundAt(world: World, x: number, z: number): Material {
   const layout = world.layout
   if (!layout) return 'stone'
   const height = world.heightAt(x, z)
-  const { water, sea } = layout
+  const { water } = layout
   const inLake =
     water &&
     x >= water.minx &&
@@ -55,12 +45,12 @@ export function groundAt(world: World, x: number, z: number): Material {
     z >= water.minz &&
     z <= water.maxz &&
     height < water.level
-  if (inLake || (sea !== null && height < sea)) return 'water'
+  if (inLake) return 'water'
   const onRoad = layout.roads.some(
     (road) => Math.abs(road.x - x) < 4 && Math.abs(road.z - z) < 4,
   )
   if (onRoad) return 'stone'
-  return BIOME_GROUND[layout.biome.id] ?? 'dirt'
+  return 'grass'
 }
 
 /** Material under the feet: a floor or object if one is there, else ground. */

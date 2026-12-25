@@ -13,6 +13,8 @@ import type {
 export type * from '../../shared/types/hud.ts'
 
 export interface HudVitals {
+  /** Shield points joined to the health bar. */
+  guard?: number
   health: HudUpdate['health']
   /** Absent while the game has no shield. */
   shield?: { active: boolean; cooldown: number; charge: number }
@@ -55,6 +57,14 @@ export interface HudSnapshot {
   announcement?: HudAnnouncement | null
   objectives: HudObjective[]
   vitals: HudVitals
+  credits?: number | null
+  machine?: HudUpdate['machine']
+  life?: HudUpdate['life']
+  streak?: HudUpdate['streak']
+  /** Picking up leaves a carried weapon behind. */
+  swaps?: boolean
+  /** Hits taken in the run. */
+  hurt?: number
   abilities: HudAbility[]
   weapons: HudWeapons
   minimap: HudMinimap

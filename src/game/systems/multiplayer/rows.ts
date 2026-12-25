@@ -1,3 +1,5 @@
+import { kitOf } from './kit.ts'
+import { validateEquipmentList } from '../../data/character-equipment.ts'
 /* Players as rows of the replicated tables, both ways. */
 import type { EvadeKind } from '../../components/player/player-movement.ts'
 import { Player } from '../../entities/player/player.ts'
@@ -7,6 +9,11 @@ import type { PlayerPosture } from '../../entities/player/player.ts'
 
 /** Centimetres are enough, and unmoved values cost nothing. */
 export const round = (value: number) => Math.round(value * 100) / 100
+
+const GESTURE_CLIPS = new Set([
+  'anim-gesture-fist-bump',
+  'anim-gesture-middle-finger',
+])
 
 export function playerRow(player: Player): Row {
   const { position, movement } = player
@@ -19,8 +26,14 @@ export function playerRow(player: Player): Row {
     hp: Math.ceil(player.hp),
     maxHp: player.maxHp,
     alive: player.alive,
+    winds: player.winds,
     body: player.body,
     hairDye: player.hairDye,
+    outfit: player.outfit.join(','),
+    camo: player.camo,
+    gesture: player.gesture?.clip ?? '',
+    hurtT: round(player.hurtT),
+    kit: player.kit ?? JSON.stringify(kitOf(player)),
     posture: player.posture,
     moving: movement.moving,
     walkPhase: round(movement.walkPhase),
@@ -38,6 +51,7 @@ export function remotePlayer(id: number, row: Row) {
     hairDye: row.hairDye as string,
   })
   applyRow(player, row)
+  player.kit = String(row.kit ?? '')
   return player
 }
 
@@ -51,9 +65,22 @@ export function applyRow(player: Player, row: Row) {
   player.maxHp = number('maxHp') || player.maxHp
   player.hp = number('hp')
   player.alive = Boolean(row.alive)
+  player.winds = number('winds')
   player.setPosture(row.posture as PlayerPosture)
   player.movement.moving = Boolean(row.moving)
   player.movement.walkPhase = number('walkPhase')
+  const outfit = String(row.outfit ?? '')
+  if (outfit !== player.outfit.join(',')) {
+    const ids = outfit.split(',').filter(Boolean)
+    // What another machine says it wears is only taken when it can be worn.
+    if (validateEquipmentList(ids).length === 0) player.outfit = ids
+  }
+  player.camo = String(row.camo ?? '')
+  const gesture = String(row.gesture ?? '')
+  player.gesture = GESTURE_CLIPS.has(gesture)
+    ? { clip: gesture, left: 1 }
+    : null
+  player.hurtT = number('hurtT')
   const evade = String(row.evade ?? '') as EvadeKind | ''
   if (!evade) player.movement.evade = null
   else if (player.movement.evade?.kind !== evade) {

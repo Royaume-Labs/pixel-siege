@@ -21,42 +21,187 @@ def box(x, y, z, w, h, d, colour):
     return ((x, y, z), (x + w, y + h, z + d), colour)
 
 
-def chest(body, trim, lock, mark=()):
-    """A base and a lid hinged on its back edge (+Z)."""
+# Six shapes of container: width, height of the base, depth, height of the lid,
+# steps of a vaulted lid.
+SHAPES = {
+    'chest': (100, 42, 70, 16, 1),
+    'trunk': (110, 34, 66, 24, 3),
+    'footlocker': (130, 28, 56, 10, 1),
+    'crate': (84, 56, 80, 10, 1),
+    'strongbox': (74, 60, 60, 12, 1),
+    'case': (118, 22, 76, 14, 2),
+}
+
+# Three colourways of each place: body, trim, lock.
+PALETTES = {
+    'home': (('#9a6a34', '#4a4a50', '#e8c040'), ('#7c4a3a', '#d8b884', '#c8c8c0'),
+             ('#4a6a8a', '#e8e0cc', '#e8c040')),
+    'farm': (('#a87838', '#6a4420', '#8a9098'), ('#8a3a28', '#e0d0b0', '#3a2a1a'),
+             ('#5a7a3a', '#6a4420', '#d8c878')),
+    'military': (('#55613a', '#2c3020', '#c8c8c0'), ('#a8956a', '#4a4030', '#d8d0b0'),
+                 ('#343a40', '#181c20', '#e86a20')),
+    'medical': (('#e4e4e0', '#8a9098', '#d02828'), ('#c83030', '#e8e8e4', '#ffffff'),
+                ('#8ac8c0', '#e4e4e0', '#d02828')),
+    'shop': (('#2a8a7a', '#e8e0c8', '#e8c040'), ('#c84a6a', '#f0d8c0', '#4a4a50'),
+             ('#e8a030', '#5a3a2a', '#c8c8c0')),
+    'bank': (('#2e3a4a', '#c8a040', '#e8c040'), ('#6a7078', '#2a2e34', '#e8c040'),
+             ('#1e4a32', '#d8b040', '#f0d870')),
+    'industrial': (('#d8a020', '#2a2a2a', '#c8c8c0'), ('#2a5a9a', '#8a9098', '#e8c040'),
+                   ('#b8501c', '#3a3a3a', '#d8d8d0')),
+}
+
+
+def emblem(theme, top, lock):
+    """What marks the lid of a place, lying on top of it."""
+    flat = lambda x, z, w, d, colour=lock: box(x, top, z, w, 2, d, colour)
+    return {
+        'home': [flat(-12, -4, 24, 8), flat(-4, -12, 8, 24, '#c86a4a')],
+        'farm': [flat(-30, -10, 60, 4, '#d8c060'), flat(-30, 4, 60, 4, '#d8c060'),
+                 flat(-4, -14, 8, 28, '#6a4420')],
+        'military': [flat(-20, -4, 40, 8, '#d8c878'), flat(-4, -18, 8, 36, '#d8c878'),
+                     flat(-12, -12, 24, 24, '#d8c878')],
+        'medical': [flat(-6, -20, 12, 40, '#d02828'), flat(-20, -6, 40, 12, '#d02828')],
+        'shop': [flat(x, -18, 10, 36, '#f4f0e4') for x in (-27, -5, 17)],
+        'bank': [flat(-10, -16, 20, 6), flat(-10, -10, 6, 8), flat(-10, -2, 20, 6),
+                 flat(4, 4, 6, 8), flat(-10, 12, 20, 6), flat(-2, -20, 4, 40)],
+        'industrial': [flat(x, -18, 8, 36, '#1a1a1a') for x in (-32, -12, 8, 28)],
+    }[theme]
+
+
+def chest(theme, variant, shape):
+    """A base and a lid hinged on its back edge (+Z), and where the hinge is."""
+    width, height, depth, rise, steps = SHAPES[shape]
+    body, trim, lock = PALETTES[theme][variant % 3]
+    x, z = width // 2, depth // 2
     base = [
-        box(-55, 0, -38, 110, 6, 76, trim),
-        box(-55, 6, -38, 110, 40, 8, body),
-        box(-55, 6, 30, 110, 40, 8, body),
-        box(-55, 6, -30, 8, 40, 60, body),
-        box(47, 6, -30, 8, 40, 60, body),
-        box(-57, 0, -40, 8, 48, 8, trim),
-        box(49, 0, -40, 8, 48, 8, trim),
-        box(-57, 0, 32, 8, 48, 8, trim),
-        box(49, 0, 32, 8, 48, 8, trim),
+        box(-x, 0, -z, width, 6, depth, trim),
+        box(-x, 6, -z, width, height - 6, 8, body),
+        box(-x, 6, z - 8, width, height - 6, 8, body),
+        box(-x, 6, -z + 8, 8, height - 6, depth - 16, body),
+        box(x - 8, 6, -z + 8, 8, height - 6, depth - 16, body),
     ]
-    lid = [
-        box(-55, 46, -38, 110, 16, 76, body),
-        box(-57, 46, -40, 8, 18, 80, trim),
-        box(49, 46, -40, 8, 18, 80, trim),
-        box(-7, 40, -42, 14, 16, 4, lock),
-        *mark,
-    ]
-    return {'base': base, 'lid': lid}
+    corners = [(a, b) for a in (-x - 2, x - 6) for b in (-z - 2, z - 6)]
+    base += [box(a, 0, b, 8, height + 2, 8, trim) for a, b in corners]
+    # Odd variants are strapped, the last two carry side handles.
+    if variant % 2:
+        base += [box(a, 0, -z - 3, 8, height, 3, trim) for a in (-x // 2, x // 2 - 8)]
+    if variant >= 4:
+        base += [box(a, height // 2, -12, 5, 6, 24, lock) for a in (-x - 6, x + 1)]
+    lid = []
+    step = rise // steps
+    for n in range(steps):
+        inset = n * 8
+        lid.append(box(-x, height + n * step, -z + inset, width, step,
+                       depth - 2 * inset, body))
+        for a in (-x - 2, x - 6):
+            lid.append(box(a, height + n * step, -z - 2 + inset, 8, step + 2,
+                           depth + 4 - 2 * inset, trim))
+    lid.append(box(-7, height - 8, -z - 4, 14, 18, 4, lock))
+    top = height + step * steps
+    lid += emblem(theme, top, lock)
+    return {'base': base, 'lid': lid}, (0, height, z)
+
+
+CHESTS = {
+    f'chest-{theme}-{variant + 1}': chest(theme, variant, shape)
+    for theme in PALETTES
+    for variant, shape in enumerate(SHAPES)
+}
+
+
+def machine(body, trim, sign, goods):
+    """A vending machine: cabinet, lit window with what it sells, and sign."""
+    return {'base': [
+        box(-55, 0, -35, 110, 12, 70, '#2a2e34'),
+        box(-52, 12, -32, 104, 158, 66, body),
+        box(-55, 12, -36, 8, 158, 4, trim),
+        box(47, 12, -36, 8, 158, 4, trim),
+        box(-42, 62, -34, 84, 84, 2, '#10202c'),
+        box(-58, 170, -38, 116, 30, 74, trim),
+        box(-46, 176, -40, 92, 18, 2, sign),
+        box(-24, 30, -36, 48, 18, 4, '#10141a'),
+        box(30, 50, -36, 10, 8, 4, '#e8c040'),
+        *goods,
+    ]}
+
+
+MACHINES = {
+    'machine-weapon': machine('#8a2a24', '#d8d8d0', '#ffd23f', [
+        *[box(-32, y, -38, 52, 8, 4, '#3a4048') for y in (76, 102, 128)],
+        *[box(20, y + 2, -38, 14, 4, 4, '#1a1e24') for y in (76, 102, 128)],
+        *[box(-26, y - 10, -38, 10, 10, 4, '#7a5030') for y in (76, 102, 128)],
+    ]),
+    'machine-ammo': machine('#4a5a2a', '#c8b878', '#ffffff', [
+        *[box(x, y, -38, 8, 18, 4, '#d8a830')
+          for x in (-32, -16, 0, 16, 28) for y in (70, 112)],
+        *[box(x + 2, y + 18, -38, 4, 8, 4, '#a05a28')
+          for x in (-32, -16, 0, 16, 28) for y in (70, 112)],
+    ]),
+    'machine-shield': machine('#1e4a7a', '#8ac8f0', '#d8f4ff', [
+        box(-24, 104, -38, 48, 28, 4, '#38b6ff'),
+        box(-16, 90, -38, 32, 14, 4, '#38b6ff'),
+        box(-8, 76, -38, 16, 14, 4, '#38b6ff'),
+        box(-4, 92, -40, 8, 34, 2, '#ffffff'),
+        box(-16, 108, -40, 32, 8, 2, '#ffffff'),
+    ]),
+}
+
+
+def wheels(y, z, span):
+    return [box(x, y, z, 8, 14, 14, '#14161a') for x in (-span, span - 8)]
+
+
+# Strike craft fly towards -Z.
+CRAFT = {
+    'strike-drone': {'base': [
+        box(-28, 60, -260, 56, 56, 470, '#8a929c'),
+        box(-34, 68, -330, 68, 62, 100, '#9aa2ac'),
+        box(-18, 40, -300, 36, 24, 36, '#1a1e24'),
+        box(-8, 36, -296, 16, 8, 10, '#e83a2a'),
+        box(-520, 92, -40, 1040, 10, 80, '#7c848e'),
+        box(-520, 92, -40, 40, 12, 80, '#c8402a'),
+        box(480, 92, -40, 40, 12, 80, '#c8402a'),
+        *[box(x, 64, -60, 22, 22, 120, '#4a5a2a') for x in (-230, -130, 108, 208)],
+        *[box(x + 5, 86, -20, 12, 6, 24, '#2a2e34') for x in (-230, -130, 108, 208)],
+        *[box(x + side * n * 22, 116 + n * 22, 170, 40, 24, 56, '#7c848e')
+          for n in range(5) for x, side in ((-28, -1), (-12, 1))],
+        box(-6, 20, 160, 12, 44, 50, '#7c848e'),
+        box(-16, 72, 210, 32, 32, 22, '#2a2e34'),
+        box(-6, -20, 232, 12, 216, 8, '#2a2e34'),
+        *wheels(0, -240, 8),
+        *wheels(0, 30, 60),
+    ]},
+    'strike-plane': {'base': [
+        box(-110, 120, -800, 220, 220, 1600, '#3a4048'),
+        box(-80, 140, -900, 160, 160, 100, '#4a525c'),
+        box(-70, 270, -760, 140, 60, 150, '#10202c'),
+        *[box(side * (n * 190 + 100) - 100, 190, -220 + n * 110, 200, 40,
+              420 - n * 70, '#343a42')
+          for n in range(6) for side in (-1, 1)],
+        *[box(x - 60, 110, z, 120, 110, 300, '#22262c')
+          for x, z in ((-520, -200), (-300, -300), (300, -300), (520, -200))],
+        *[box(x - 45, 125, z - 8, 90, 80, 8, '#e8782a')
+          for x, z in ((-520, -200), (-300, -300), (300, -300), (520, -200))],
+        box(-20, 330, 520, 40, 330, 280, '#343a42'),
+        box(-20, 560, 600, 40, 40, 200, '#c8402a'),
+        box(-420, 240, 600, 840, 30, 180, '#343a42'),
+    ]},
+    'strike-bomb': {'base': [
+        box(-22, 30, -70, 44, 44, 130, '#4a5232'),
+        box(-16, 36, -100, 32, 32, 30, '#4a5232'),
+        box(-9, 43, -112, 18, 18, 12, '#c8402a'),
+        box(-23, 29, -40, 46, 46, 10, '#e8c040'),
+        box(-12, 40, 60, 24, 24, 30, '#343a28'),
+        box(-44, 50, 66, 88, 4, 34, '#2a2e22'),
+        box(-2, 8, 66, 4, 88, 34, '#2a2e22'),
+    ]},
+}
 
 
 MODELS = {
-    'chest-wooden': chest('#9a6a34', '#4a4a50', '#e8c040'),
-    'chest-military': chest(
-        '#55613a', '#2c3020', '#c8c8c0',
-        mark=[box(-22, 62, -10, 44, 2, 20, '#d8c878')],
-    ),
-    'chest-medical': chest(
-        '#e4e4e0', '#8a9098', '#d02828',
-        mark=[
-            box(-6, 62, -20, 12, 2, 40, '#d02828'),
-            box(-20, 62, -6, 40, 2, 12, '#d02828'),
-        ],
-    ),
+    **{name: parts for name, (parts, _) in CHESTS.items()},
+    **MACHINES,
+    **CRAFT,
     'item-health': {'base': [
         box(-18, 0, -12, 36, 22, 24, '#f0f0ec'),
         box(-4, 22, -10, 8, 2, 20, '#d02828'),
@@ -100,7 +245,7 @@ MODELS = {
     ]},
 }
 
-HINGE = (0, 46, 38)
+HINGES = {name: hinge for name, (_, hinge) in CHESTS.items()}
 # Degrees about X over the seconds of each clip of a container.
 CLIPS = {
     'closed': [(0, 0), (0.1, 0)],
@@ -166,7 +311,7 @@ def glb(name, parts):
         return len(accessors) - 1
 
     for part, boxes in parts.items():
-        pivot = HINGE if part == 'lid' else (0, 0, 0)
+        pivot = HINGES[name] if part == 'lid' else (0, 0, 0)
         positions, normals, uvs, indices = [], [], [], []
         for low, high, colour in boxes:
             u = (colours.index(colour) + 0.5) / len(colours)
@@ -251,7 +396,7 @@ def bbmodel(name, parts):
                           for f in FACES},
             })
             children.append(elements[-1]['uuid'])
-        pivot = HINGE if part == 'lid' else (0, 0, 0)
+        pivot = HINGES[name] if part == 'lid' else (0, 0, 0)
         outliner.append({'name': part, 'uuid': uid(part),
                          'origin': [v * 0.16 for v in pivot],
                          'children': children})
@@ -325,3 +470,9 @@ for name, parts in MODELS.items():
         json.dump(bbmodel(name, parts), file, separators=(',', ':'))
     preview(parts).save(os.path.join(OUT, 'previews', f'{name}.png'))
 print(len(MODELS), 'models')
+sheet = Image.new('RGBA', (256 * len(SHAPES), 256 * len(PALETTES)), '#20242c')
+for i, name in enumerate(CHESTS):
+    tile = preview(MODELS[name])
+    at = (i % len(SHAPES) * 256, i // len(SHAPES) * 256)
+    sheet.paste(tile, at, tile)
+sheet.save(os.path.join(OUT, 'previews', 'chest-sheet.png'))

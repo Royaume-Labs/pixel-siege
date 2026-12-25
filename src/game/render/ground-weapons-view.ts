@@ -6,7 +6,9 @@ import type { ModelSource } from './model-factory.ts'
 
 /** Past this distance a weapon on the ground is not worth a draw call. */
 const VIEW_DISTANCE = 50
-const HOVER = 0.25
+const HOVER = 0.45
+/** Ring of light that shows a weapon from afar. */
+const RING = { inner: 0.45, outer: 0.6, lift: 0.04, color: 0xffd23f }
 const SPIN_SPEED = 1.2
 /** Rigged weapon files carry the arms that hold them. */
 const ARMS = /^character-base-/
@@ -30,6 +32,16 @@ export class GroundWeaponsView {
   /** A weapon lies still: one mesh per material, shared by all its copies. */
   private readonly merged = new Map<string, Promise<THREE.Object3D>>()
   private readonly geometries: THREE.BufferGeometry[] = []
+  private readonly ring = new THREE.RingGeometry(
+    RING.inner,
+    RING.outer,
+    16,
+  ).rotateX(-Math.PI / 2)
+  private readonly glow = new THREE.MeshBasicMaterial({
+    color: RING.color,
+    transparent: true,
+    opacity: 0.7,
+  })
   private disposed = false
   private angle = 0
 
@@ -62,6 +74,8 @@ export class GroundWeaponsView {
     this.disposed = true
     for (const [id, shown] of this.shown) this.remove(id, shown)
     for (const geometry of this.geometries) geometry.dispose()
+    this.ring.dispose()
+    this.glow.dispose()
     this.group.removeFromParent()
   }
 
@@ -71,6 +85,9 @@ export class GroundWeaponsView {
     shown.group.position.set(item.x, item.y + HOVER, item.z)
     this.shown.set(item.id, shown)
     this.group.add(shown.group)
+    const ring = new THREE.Mesh(this.ring, this.glow)
+    ring.position.y = RING.lift - HOVER
+    shown.group.add(ring)
     this.model(assetId)
       .then((object) => {
         if (this.shown.get(item.id) !== shown) return

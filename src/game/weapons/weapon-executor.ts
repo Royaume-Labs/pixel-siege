@@ -1,3 +1,4 @@
+import { WEAPON_MODES } from '../data/weapon-modes.ts'
 import { CAPABILITY_KINDS } from './capability-registry.ts'
 import { DAMAGE_TYPES } from './damage.ts'
 import type { WeaponRegistry } from './weapon-registry.ts'
@@ -59,11 +60,12 @@ export class WeaponExecutor {
     const stats = definition.stats
     const mods = context.mods ?? []
     const deliveryType = definition.delivery.type
+    const mode = WEAPON_MODES[definition.id]?.[runtime.mode]
     const shot: Shot = {
       weaponId: definition.id,
       definition,
       stats,
-      damage: weaponDamage(runtime, mods),
+      damage: weaponDamage(runtime, mods) * (context.damageScale ?? 1),
       spread: (stats.spread ?? 0) * spreadMultiplier(mods),
       pellets: Math.max(1, stats.pellets ?? 1),
       pierce: stats.pierce ?? 0,
@@ -71,7 +73,10 @@ export class WeaponExecutor {
       pitch: context.pitch,
       rayOrigin: context.rayOrigin,
       muzzle: context.muzzle,
-      payload: definition.payload,
+      payload: mode
+        ? [...definition.payload, ...mode.effects]
+        : definition.payload,
+      colour: mode?.colour,
       source: context.source,
       power: context.power,
       beam: definition.presentation.beam ?? null,

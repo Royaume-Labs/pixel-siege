@@ -64,73 +64,14 @@ const SUBURB = [
   'corner-shop',
   'repair-garage',
 ]
-const RURAL = [
-  'cottage',
-  'farmhouse',
-  'barn',
-  'cabin',
-  'house',
-  'two-storey-house',
-  'church',
-]
-const PORT = [
-  'house',
-  'cottage',
-  'bar',
-  'restaurant',
-  'corner-shop',
-  'warehouse',
-]
 
 export const SETTLEMENTS: Readonly<Record<string, Settlement>> = {
   city: {
-    core: [11, 11],
-    district: [3, 3],
+    core: [5, 5],
+    district: [2, 2],
     gap: 0.2,
     centre: DOWNTOWN,
     outer: SUBURB,
-  },
-  coast: {
-    core: [7, 5],
-    district: [2, 2],
-    gap: 0.6,
-    centre: DOWNTOWN,
-    outer: PORT,
-  },
-  island: {
-    core: [3, 3],
-    district: [1, 2],
-    gap: 3,
-    centre: PORT,
-    outer: RURAL,
-  },
-  desert: {
-    core: [4, 3],
-    district: [2, 1],
-    gap: 2,
-    centre: PORT,
-    outer: SUBURB,
-  },
-  plain: {
-    core: [4, 4],
-    district: [2, 1],
-    gap: 4,
-    centre: SUBURB,
-    outer: RURAL,
-  },
-  forest: {
-    core: [3, 3],
-    district: [1, 1],
-    gap: 5,
-    centre: RURAL,
-    outer: RURAL,
-  },
-  snow: {
-    core: [3, 3],
-    district: [2, 1],
-    gap: 4,
-    centre: SUBURB,
-    outer: RURAL,
   },
 }
 
@@ -407,7 +348,7 @@ export interface TownPlan {
 /**
  * Fill every block of every town.
  *
- * @param free False where a street, the line or the sea is.
+ * @param free False where a street or the line is.
  */
 export function buildTowns(options: {
   rng: SeededRandom

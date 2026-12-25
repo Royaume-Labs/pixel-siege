@@ -17,6 +17,12 @@ function lerp(from: number, to: number, t: number) {
   return from + (to - from) * t
 }
 
+/** Action, clip and length of each gesture. */
+const GESTURES = [
+  [INPUT_ACTIONS.FIST_BUMP, 'anim-gesture-fist-bump', 1.25],
+  [INPUT_ACTIONS.TAUNT, 'anim-gesture-middle-finger', 1.75],
+] as const
+
 export interface PlayerMovementSystemOptions {
   player: Player
   input: InputSystem
@@ -86,6 +92,7 @@ export class PlayerMovementSystem {
 
     this.#applyLook(player)
     this.#handleViewToggle(player)
+    this.#gesture(player, dt)
     this.#handleDash(player)
     this.#handleJump(player)
     readEvadeTaps(player, this.input!)
@@ -296,6 +303,15 @@ export class PlayerMovementSystem {
       )
     }
 
+    // Thrown back by a blast.
+    const { knock } = player
+    if (knock) {
+      vx += knock.x
+      vz += knock.z
+      knock.t -= dt
+      if (knock.t <= 0) player.knock = null
+    }
+
     player.position.x += vx * dt
     player.position.z += vz * dt
 
@@ -312,5 +328,18 @@ export class PlayerMovementSystem {
     movement.bobT +=
       dt * (moving ? speed * config.walkPhaseRate : config.idleBobRate)
     return Math.hypot(vx, vz) * dt
+  }
+
+  /** A gesture lasts its time, unless the player walks away from it. */
+  #gesture(player: Player, dt: number) {
+    for (const [action, clip, seconds] of GESTURES) {
+      if (this.input!.wasPressed(action)) {
+        player.gesture = { clip, left: seconds }
+      }
+    }
+    const { gesture } = player
+    if (!gesture) return
+    gesture.left -= dt
+    if (gesture.left <= 0 || player.movement.moving) player.gesture = null
   }
 }

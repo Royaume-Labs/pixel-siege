@@ -37,6 +37,16 @@ describe('WeaponRuntime', () => {
     ).toThrow(RangeError)
   })
 
+  it('finds a pack whole in the clip and adds one per duplicate', () => {
+    const definition = createDefinition({
+      stats: { ...createDefinition().stats, mag: 16, ammoMax: 64, pack: 16 },
+    })
+    const runtime = new WeaponRuntime({ definition, rarityIdx: 3 })
+
+    expect([runtime.mag, runtime.ammo]).toEqual([16, 0])
+    expect(runtime.refillDuplicateAmmo()).toBe(16)
+  })
+
   it('derives its multipliers and capacity from the rarity', () => {
     const definition = createDefinition()
     const common = new WeaponRuntime({ definition, rarityIdx: 0 })

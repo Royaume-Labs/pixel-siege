@@ -2,7 +2,13 @@
  * What shots and explosions break: fragile props wear down then disappear
  * from the world, and glass shatters. Facts only; the render layer shows them.
  */
+import { SAVED_BLASTS, type SavedBlast } from '../../shared/types/saved-game.ts'
 import type { CraterSurface } from '../data/craters.ts'
+import {
+  FractureSystem,
+  type Damage,
+  type FractureWorld,
+} from './fracture-system.ts'
 import { DestructibleRegistry } from './destructible-registry.ts'
 import { rayAABB } from '../world/collision/collision-queries.ts'
 import { ColliderGrid } from '../world/collision/collider-grid.ts'
@@ -38,6 +44,11 @@ const INDESTRUCTIBLE = [
   'gallery',
   'glass-tube',
 ]
+/** Explosions at least this wide punch holes in buildings. */
+const HOLE = { minBlast: 3, share: 0.45, max: 3 }
+/** Blasts levelling this far also shear what stands further out. */
+const SHEAR = { minLevel: 15, low: 1.5, high: 7 }
+
 const RANGE = 120
 /** Glass sits on its wall, or a little inside the collider of its own model. */
 const SURFACE_MARGIN = 0.15
@@ -120,10 +131,13 @@ export class DestructionSystem {
   private readonly byBounds = new Map<Collider, Glazing>()
   private readonly byStructure = new Map<string, Glazing[]>()
   private readonly broken = new Set<Pane>()
+  /** Explosions strong enough to mark the town, oldest first. */
+  readonly history: SavedBlast[] = []
   private readonly damage = new Map<string, number>()
   private readonly definitions: DestructibleRegistry
   private readonly pending: [Structure, 'blast' | 'collapse'][] = []
   private budget = DESTRUCTION_BUDGET
+  private readonly fracture: FractureSystem
 
   constructor({
     world,
@@ -139,6 +153,10 @@ export class DestructionSystem {
     this.definitions = definitions
     this.world = world
     this.events = events
+    this.fracture = new FractureSystem(
+      world as unknown as FractureWorld,
+      events,
+    )
     for (const pane of panes) {
       const glazing = { pane, bounds: boundsOf(pane.box) }
       this.byBounds.set(glazing.bounds, glazing)
@@ -182,6 +200,10 @@ export class DestructionSystem {
     radius: number,
     levelRadius = 0,
   ): void {
+    if (levelRadius > 0 || radius >= HOLE.minBlast) {
+      this.history.push([x, y, z, radius, levelRadius])
+      if (this.history.length > SAVED_BLASTS) this.history.shift()
+    }
     const reached = this.world.props.filter(
       (prop) =>
         this.definitions.get(prop.definitionId) !== undefined &&
@@ -190,7 +212,7 @@ export class DestructionSystem {
     for (const prop of reached) this.queue(prop, 'blast')
     this.events.emit(DESTRUCTION_EVENTS.BLAST, { x, z, radius })
     if (levelRadius > 0) {
-      const levelled = [...this.world.props, ...this.world.buildings].filter(
+      const levelled = this.world.props.filter(
         (structure) =>
           !INDESTRUCTIBLE.includes(structure.definitionId) &&
           structure.colliders.some((c) => gap(c, x, y, z) <= levelRadius),
@@ -206,10 +228,53 @@ export class DestructionSystem {
         radius: levelRadius,
       })
     }
+    this.breakBuildings(x, y, z, radius, levelRadius)
     this.dig(x, y, z, radius)
     for (const bounds of this.grid.near(x, z, radius)) {
       const { pane } = this.byBounds.get(bounds)!
       if (gap(bounds, x, y, z) <= radius) this.shatter(pane, null)
+    }
+  }
+
+  /**
+   * Buildings come apart rather than vanish: gutted near the blast, holed by
+   * a small one, and sheared off around a huge one.
+   */
+  private breakBuildings(
+    x: number,
+    y: number,
+    z: number,
+    radius: number,
+    levelRadius: number,
+  ): void {
+    const hole =
+      radius < HOLE.minBlast ? 0 : Math.min(HOLE.max, radius * HOLE.share)
+    const carve = Math.max(levelRadius, hole)
+    if (carve <= 0) return
+    const shears = levelRadius >= SHEAR.minLevel
+    const reach = shears ? radius : carve
+    // Those already broken first: what falls now is not broken twice.
+    this.fracture.again(x, y, z, { carve })
+    for (const building of [...this.world.buildings]) {
+      if (INDESTRUCTIBLE.includes(building.definitionId)) continue
+      const away = Math.min(...building.colliders.map((c) => gap(c, x, y, z)))
+      if (away > reach) continue
+      const damage: Damage = { carve }
+      if (shears && away > carve) {
+        const share = (away - carve) / Math.max(1, reach - carve)
+        damage.above = SHEAR.low + (SHEAR.high - SHEAR.low) * share
+      }
+      const centre = centreOf(building.colliders)
+      if (!this.fracture.hit(building, x, y, z, damage)) continue
+      // Lights and panes of the building go with its shell.
+      this.events.emit(DESTRUCTION_EVENTS.PROP_DESTROYED, {
+        structureId: building.id,
+        definitionId: building.definitionId,
+        cause: 'fracture',
+        direction: null,
+        position: centre,
+      })
+      this.shatterAll(building.id, null)
     }
   }
 

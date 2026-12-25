@@ -16,7 +16,8 @@ import {
   litSeed,
   switchPhase,
 } from './occupancy.ts'
-import { BIOMES, SEA_BED, SEA_LEVEL, offshore } from './biomes.ts'
+import { BIOMES } from './biomes.ts'
+import { styleOfBuilding, styleOfTable } from '../../data/loot-models.ts'
 import { boundaryColliders } from './boundary.ts'
 import { GROUND_BASE, HALF_EXTENT } from './bounds.ts'
 import {
@@ -75,13 +76,12 @@ import { CARS, carColliders, carOffset } from './train.ts'
 import {
   MAX_RELIEF,
   type Pad,
-  VERTEX_COUNT,
-  VERTEX_SPACING,
   createTerrain,
   noise,
   roadHeights,
 } from './terrain.ts'
 import type {
+  ChestSpot,
   BuildingSpec,
   Decor,
   Doorway,
@@ -101,20 +101,13 @@ const BUILDING_OPEN_CHANCE = 0.3
 /** Chance of a rock on a free cell outside the woods. */
 const MEADOW_CHANCE = 0.03
 /** Rows of the two lines of districts, clear of every rail row. */
-const DISTRICT_ROWS = [128, 192, 256, 320]
+const DISTRICT_ROWS = [48, 80, 112]
 const LAMP_CHANCE = 0.2
 /** Share of burnt and of ruined buildings and wrecks. */
 const BURNT_CHANCE = 0.05
 const RUINED_CHANCE = 0.07
 /** Distance from the road centre to the lamp posts. */
 const LAMP_OFFSET = 3.5
-
-/** Road-grid cell under a world position. */
-const cellAt = (x: number, z: number) =>
-  cellKey(
-    Math.floor((x + HALF_EXTENT) / CELL_SIZE),
-    Math.floor((z + HALF_EXTENT) / CELL_SIZE),
-  )
 
 function createRegistry() {
   const registry = new StructureRegistry()
@@ -321,7 +314,7 @@ export class ScenarioGenerator {
       new SeededRandom(hashSeed(`${detailKey}:${stage}`))
     const biome = stream('biome').pick([...BIOMES])
 
-    // A 6 x 4 layout of places: scenarios are dealt like cards, deck after
+    // A 2 x 3 layout of places: scenarios are dealt like cards, deck after
     // deck, so that each one appears about as often.
     const scenarioStream = stream('scenario')
     const deck: ScenarioSpec[] = []
@@ -400,16 +393,8 @@ export class ScenarioGenerator {
     })
     for (const cell of reserved) taken.add(cell)
 
-    const railSide = Math.sign(railZ) || 1
-    const atSea = (x: number, z: number) =>
-      offshore(biome, worldKey, x, z, railSide)
     const free = (rect: Rect) =>
-      rectCells(rect).every(
-        (cell) => !taken.has(cell) && !roadCells.has(cell),
-      ) &&
-      [rect.minx, rect.maxx].every((x) =>
-        [rect.minz, rect.maxz].every((z) => atSea(x, z) < -8),
-      )
+      rectCells(rect).every((cell) => !taken.has(cell) && !roadCells.has(cell))
     const town = buildTowns({
       rng: detail('lots'),
       biome: biome.id,
@@ -421,7 +406,6 @@ export class ScenarioGenerator {
     })
     const sites = planSites({
       rng: detail('sites'),
-      biome: biome.id,
       blocks: town.sites,
       height: RAIL_HEIGHT,
     })
@@ -479,7 +463,7 @@ export class ScenarioGenerator {
       GROUND_BASE + MAX_RELIEF + 20,
     )
     const doors: Doorway[] = []
-    const chestSpots: (Point & { inside: boolean; table?: string })[] = []
+    const chestSpots: ChestSpot[] = []
 
     const add = (
       definitionId: string,
@@ -567,6 +551,8 @@ export class ScenarioGenerator {
         chestSpots.push({
           ...point(loot.u, loot.v),
           inside: true,
+          style: styleOfBuilding(lot.spec.id),
+          structureId: id,
         })
       }
     })
@@ -601,28 +587,13 @@ export class ScenarioGenerator {
         chestSpots.push({
           ...point(loot.u, loot.v),
           inside: true,
+          style: styleOfBuilding(station.id),
+          structureId: id,
         })
       }
     }
 
     if (lake) carveLake(terrain, railZ)
-    if (biome.sea !== 'none') {
-      // Roads and the line stay on causeways above the water.
-      const dry = new Set<number>()
-      for (const road of roads) dry.add(cellKey(road.i, road.j))
-      for (let iz = 0; iz < VERTEX_COUNT; iz++) {
-        const z = iz * VERTEX_SPACING - HALF_EXTENT
-        if (Math.abs(z - railZ) <= CELL_SIZE) continue
-        for (let ix = 0; ix < VERTEX_COUNT; ix++) {
-          const x = ix * VERTEX_SPACING - HALF_EXTENT
-          const out = atSea(x, z)
-          if (out <= 0 || dry.has(cellAt(x, z))) continue
-          const index = iz * VERTEX_COUNT + ix
-          const shore = Math.min(1, out / 16)
-          terrain.heights[index] += (SEA_BED - terrain.heights[index]) * shore
-        }
-      }
-    }
     for (const [id, colliders] of [
       ['gallery', gallery(railZ)],
       ['glass-tube', lake ? glassTube(railZ) : []],
@@ -683,7 +654,12 @@ export class ScenarioGenerator {
       for (const cell of rectCells(rect)) taken.add(cell)
       lootCamp(sites, definition, at, (x, z) => terrain.heightAt(x, z))
       add(definition.id, { ...at, y: terrain.heightAt(at.x, at.z) }, [], {})
-      chestSpots.push({ ...at, inside: false, table: definition.table })
+      chestSpots.push({
+        ...at,
+        inside: false,
+        table: definition.table,
+        style: styleOfTable(definition.table),
+      })
     }
 
     const propStream = detail('props')
@@ -714,7 +690,6 @@ export class ScenarioGenerator {
       for (let i = 0; i < GRID_SIZE; i++) {
         const key = cellKey(i, j)
         if (heights.has(key) || taken.has(key)) continue
-        if (atSea(cellCentre(i), cellCentre(j)) > -6) continue
         const forest =
           noise(`${worldKey}:forest`, cellCentre(i), cellCentre(j), 96) <
           biome.wooded
@@ -731,7 +706,6 @@ export class ScenarioGenerator {
       .filter((site) => site.id === 'police-patrol')
       .flatMap((site) => site.items)
     for (const { kind, x, z, yaw } of town.fixtures) {
-      if (atSea(x, z) > -6) continue
       if (patrolled.some((car) => Math.hypot(car.x - x, car.z - z) < 4)) {
         continue
       }
@@ -750,7 +724,6 @@ export class ScenarioGenerator {
 
     const layout: WorldLayout = {
       biome,
-      sea: biome.sea === 'none' ? null : SEA_LEVEL,
       scenerySeed: worldKey,
       halfExtent: HALF_EXTENT,
       districts: districtCells.map((at) => ({

@@ -48,10 +48,7 @@ export const PICKUP_REWARDS: Readonly<Record<string, Reward>> = {
   apple: ({ player }) => heal(player, LOOT.pickup.apple),
   ammo: ({ player }) =>
     addAmmo(player, LOOT.pickup.ammoRatio, LOOT.pickup.ammoMin),
-  shield: ({ player }) => {
-    player.shieldCd = 0
-    player.shieldT = Math.max(player.shieldT, shieldDuration(player.mods))
-  },
+  shield: ({ player }) => player.addGuard(LOOT.pickup.shield),
 }
 
 /** Chest contents (legacy `grantChest`). */
@@ -68,6 +65,7 @@ export const CHEST_REWARDS: Readonly<Record<string, Reward>> = {
   health: ({ player }) => heal(player, LOOT.chest.health),
   shield: ({ player }) => {
     player.shieldCd = 0
+    player.addGuard(LOOT.chest.shield)
   },
   points: ({ addScore }) => addScore(LOOT.chest.points),
   maxhp: ({ player }) => {

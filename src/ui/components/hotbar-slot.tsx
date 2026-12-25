@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-const PREVIEW_PATH = '/assets/models/weapons/previews'
+const PREVIEW_PATH = '/assets/models/weapons/previews/icons'
 
 export type HotbarItem = {
   name: string

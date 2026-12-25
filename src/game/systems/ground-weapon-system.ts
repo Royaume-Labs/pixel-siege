@@ -2,6 +2,7 @@
  * Weapons lying on the map: scattered from the seed, picked up and dropped by
  * the player. Loot tables and containers belong to the progression tasks.
  */
+import { isFacing } from '../../shared/utils/is-facing.ts'
 import { hashSeed, SeededRandom } from '../core/rng.ts'
 import type { Player } from '../entities/player/player.ts'
 import type { WeaponRegistry } from '../weapons/weapon-registry.ts'
@@ -75,13 +76,17 @@ export class GroundWeaponSystem {
   }
 
   /** Closest weapon within reach of a position. */
-  nearest(position: { x: number; y: number; z: number }): GroundWeapon | null {
+  nearest(
+    position: { x: number; y: number; z: number },
+    yaw?: number,
+  ): GroundWeapon | null {
     let best: GroundWeapon | null = null
     let distance = REACH
     for (const item of this.items) {
       if (Math.abs(item.y - position.y) > REACH_HEIGHT) continue
       const d = Math.hypot(item.x - position.x, item.z - position.z)
-      if (d <= distance) {
+      const dx = item.x - position.x
+      if (d <= distance && isFacing(yaw, dx, item.z - position.z)) {
         best = item
         distance = d
       }
@@ -91,7 +96,7 @@ export class GroundWeaponSystem {
 
   /** @returns False when nothing within reach could be taken. */
   pickUp(player: Player): boolean {
-    const item = this.nearest(player.position)
+    const item = this.nearest(player.position, player.yaw)
     if (!item) return false
     const { taken, dropped } = player.weaponry.take(item.runtime)
     if (!taken) return false

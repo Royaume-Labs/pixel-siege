@@ -1,0 +1,8 @@
+{
+  "weapon": "toilet-paper-roll",
+  "default": "paper",
+  "rules": [],
+  "materials": {
+    "paper": { "metallic": 0, "roughness": 0.95, "emissive": [0, 0, 0] }
+  }
+}

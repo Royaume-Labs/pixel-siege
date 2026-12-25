@@ -10,6 +10,15 @@ import type { EventEmitter } from '../../core/event-bus.ts'
 import type { CombatWorld } from './combat-system.ts'
 
 const EMPTY_LIST = Object.freeze([])
+/** Where a target stands, when it is something that moves. */
+function positionOf(target: HitTarget | null | undefined): Vec3 | undefined {
+  return (target as { position?: Vec3 } | null | undefined)?.position
+}
+
+/** Share of its speed a bouncing round keeps. */
+const BOUNCE_KEPT = 0.6
+/** Metres of a planted blade left sticking out of what it hit. */
+const LODGE_PROUD = 0.2
 
 /** What `spawn` accepts: a position, the rest has a default. */
 export type ProjectileInput = Vec3 &
@@ -24,6 +33,20 @@ export interface ProjectileRecord extends Omit<
   weaponId: string | null
   maxLife: number
   radius: number
+  /** Seconds it stays on what it touches before bursting. */
+  stick?: number
+  /** Bursts when its thrower says so. */
+  remote?: boolean
+  bounces?: number
+  proximity?: number
+  /** Seconds it stays planted once it has hit, without bursting. */
+  lodge?: number
+  stuck?: {
+    target: HitTarget | null
+    offset: Vec3
+    /** Heading it flew in, for the view. */
+    yaw: number
+  }
 }
 
 export interface ProjectileImpact {
@@ -119,7 +142,12 @@ export class ProjectileSystem {
       payloads: spec.payloads ?? EMPTY_LIST,
       source: spec.source ?? null,
       radius: spec.radius ?? 0,
-    }
+      stick: spec.stick,
+      remote: spec.remote,
+      bounces: spec.bounces,
+      proximity: spec.proximity,
+      lodge: spec.lodge,
+    } as ProjectileRecord
     for (const field of ['x', 'y', 'z', 'vx', 'vy', 'vz'] as const) {
       if (!Number.isFinite(record[field])) {
         throw new RangeError(`Projectile ${field} must be a finite number`)
@@ -139,6 +167,17 @@ export class ProjectileSystem {
     for (let i = remaining.length - 1; i >= 0; i--) {
       const projectile = remaining[i]
       projectile.life -= dt
+      if (projectile.stuck) {
+        this.#holdStuck(projectile)
+        if (projectile.lodge) {
+          // A planted blade leaves with the body it is in.
+          const gone = projectile.stuck.target?.alive === false
+          if (projectile.life <= 0 || gone) remaining.splice(i, 1)
+        } else if (projectile.life <= 0 || this.#trodden(projectile)) {
+          this.#burst(i)
+        }
+        continue
+      }
       const speed = Math.hypot(projectile.vx, projectile.vy, projectile.vz)
       const inv = speed > 0 ? 1 / speed : 0
       const dirX = projectile.vx * inv
@@ -159,6 +198,8 @@ export class ProjectileSystem {
           ? this.worldHalfExtent - projectile.worldMargin
           : this.worldHalfExtent
       let impact: { target: HitTarget | null; point: Vec3 } | null = null
+      /** Distance travelled along the step when something was touched. */
+      let reach = step
       if (
         projectile.life <= 0 ||
         projectile.y < projectile.minY ||
@@ -181,6 +222,7 @@ export class ProjectileSystem {
           null,
         )
         if (worldHit) {
+          reach = Math.min(step, worldHit.t)
           impact = {
             target: null,
             point: { x: projectile.x, y: projectile.y, z: projectile.z },
@@ -202,6 +244,7 @@ export class ProjectileSystem {
         )
         if (enemyHit) {
           const view = enemyHit.e
+          reach = Math.min(step, enemyHit.t)
           impact = {
             target: view.actor ?? (view as HitTarget),
             point: { x: projectile.x, y: projectile.y, z: projectile.z },
@@ -211,20 +254,138 @@ export class ProjectileSystem {
 
       if (!impact) continue
 
-      const record = {
-        projectile,
-        target: impact.target,
-        point: impact.point,
-        direction: { x: dirX, y: dirY, z: dirZ },
+      // A bouncing round leaves the ground again instead of bursting.
+      if (
+        projectile.bounces &&
+        !impact.target &&
+        projectile.y < projectile.minY &&
+        projectile.life > 0
+      ) {
+        projectile.bounces -= 1
+        projectile.y = projectile.minY
+        projectile.vy = Math.abs(projectile.vy) * BOUNCE_KEPT
+        projectile.vx *= BOUNCE_KEPT
+        projectile.vz *= BOUNCE_KEPT
+        continue
       }
-      this.onImpact?.(projectile, record)
-      this.events?.emit(WEAPON_EVENTS.PROJECTILE_IMPACTED, {
-        weaponId: projectile.weaponId,
-        point: impact.point,
-        target: impact.target,
-      })
+
+      // A blade hurts once, then stays where it went in.
+      if (projectile.lodge && projectile.life > 0) {
+        reach -= LODGE_PROUD
+        const point = {
+          x: prevX + dirX * reach,
+          y: Math.max(prevY + dirY * reach, projectile.minY),
+          z: prevZ + dirZ * reach,
+        }
+        const direction = { x: dirX, y: dirY, z: dirZ }
+        this.#impact(projectile, { target: impact.target, point }, direction)
+        this.#plant(projectile, impact.target, point, direction)
+        projectile.life = projectile.lodge
+        continue
+      }
+
+      // A sticking charge stops just short of what it touched.
+      if (projectile.stick && projectile.life > 0) {
+        const { target } = impact
+        this.#plant(
+          projectile,
+          target,
+          { x: prevX, y: Math.max(prevY, projectile.minY), z: prevZ },
+          { x: dirX, y: dirY, z: dirZ },
+        )
+        projectile.life = projectile.stick
+        continue
+      }
+
+      this.#impact(projectile, impact, { x: dirX, y: dirY, z: dirZ })
       remaining.splice(i, 1)
     }
+  }
+
+  /**
+   * Burst every remote charge already in place.
+   *
+   * @returns Whether there was one.
+   */
+  detonate(attacker: unknown): boolean {
+    let any = false
+    for (let i = this.projectiles.length - 1; i >= 0; i--) {
+      const projectile = this.projectiles[i]
+      if (!projectile.remote || !projectile.stuck) continue
+      const source = projectile.source as { attacker?: unknown } | null
+      if (source?.attacker !== attacker) continue
+      this.#burst(i)
+      any = true
+    }
+    return any
+  }
+
+  #plant(
+    projectile: ProjectileRecord,
+    target: HitTarget | null,
+    { x, y, z }: Vec3,
+    direction: Vec3,
+  ) {
+    Object.assign(projectile, { x, y, z, vx: 0, vy: 0, vz: 0 })
+    const at = positionOf(target)
+    projectile.stuck = {
+      target: at ? target : null,
+      offset: at
+        ? { x: x - at.x, y: y - at.y, z: z - at.z }
+        : { x: 0, y: 0, z: 0 },
+      yaw: Math.atan2(direction.x, direction.z),
+    }
+  }
+
+  #holdStuck(projectile: ProjectileRecord) {
+    const { target, offset } = projectile.stuck!
+    const at = target?.alive === false ? null : positionOf(target)
+    if (!at) return
+    projectile.x = at.x + offset.x
+    projectile.y = at.y + offset.y
+    projectile.z = at.z + offset.z
+  }
+
+  /** Whether a monster came close enough to a waiting trap. */
+  #trodden({ proximity, x, z }: ProjectileRecord): boolean {
+    return (
+      !!proximity &&
+      this.getEnemyViews().some(
+        (view) =>
+          !view.dead &&
+          Math.hypot(view.x - x, view.z - z) <= proximity + view.radius,
+      )
+    )
+  }
+
+  /** Burst a stuck charge where it is. */
+  #burst(index: number) {
+    const projectile = this.projectiles[index]
+    const { x, y, z } = projectile
+    this.#impact(
+      projectile,
+      { target: projectile.stuck?.target ?? null, point: { x, y, z } },
+      { x: 0, y: 1, z: 0 },
+    )
+    this.projectiles.splice(index, 1)
+  }
+
+  #impact(
+    projectile: ProjectileRecord,
+    impact: { target: HitTarget | null; point: Vec3 },
+    direction: Vec3,
+  ) {
+    this.onImpact?.(projectile, {
+      projectile,
+      target: impact.target,
+      point: impact.point,
+      direction,
+    })
+    this.events?.emit(WEAPON_EVENTS.PROJECTILE_IMPACTED, {
+      weaponId: projectile.weaponId,
+      point: impact.point,
+      target: impact.target,
+    })
   }
 
   /**

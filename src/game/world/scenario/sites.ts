@@ -601,21 +601,16 @@ const CRIME_MOST = 2
  */
 export function planSites(options: {
   rng: SeededRandom
-  biome: string
   blocks: readonly Rect[]
   height: number
 }): SitePlan {
-  const { rng, biome, blocks, height } = options
+  const { rng, blocks, height } = options
   const plan: SitePlan = { sites: [], colliders: [] }
   const hand: (SiteSpec | null)[] = Array.from(
     { length: rng.int(0, CRIME_MOST) },
     () => null,
   )
-  hand.push(
-    ...rng.shuffle(
-      SITES.filter((site) => !site.biomes || site.biomes.includes(biome)),
-    ),
-  )
+  hand.push(...rng.shuffle([...SITES]))
   blocks.slice(0, hand.length).forEach((rect, index) => {
     const spec = hand[index]
     const items = spec

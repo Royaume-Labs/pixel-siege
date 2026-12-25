@@ -51,6 +51,7 @@ describe('weapon arsenal', () => {
       'automatic',
       'burst',
       'charge',
+      'knife',
     ])
     expect(capabilities.list(CAPABILITY_KINDS.DELIVERY)).toEqual([
       'hitscan',
@@ -69,8 +70,18 @@ describe('weapon arsenal', () => {
       'explode',
       'bind',
       'knockback',
+      'area',
+      'push',
     ])
-    expect(capabilities.list(CAPABILITY_KINDS.STATUS)).toEqual(['bind'])
+    expect(capabilities.list(CAPABILITY_KINDS.STATUS)).toEqual([
+      'bind',
+      'blind',
+      'shrink',
+      'slip',
+      'dance',
+      'float',
+      'burn',
+    ])
   })
 
   it('mirrors every numeric legacy stat in the SDK definitions', () => {
@@ -108,7 +119,13 @@ describe('weapon arsenal', () => {
       const profile = LEGACY_WEAPON_PROFILES[row.id]
 
       expect(definition.trigger.type).toBe(
-        row.thrown ? 'charge' : row.auto ? 'automatic' : 'tap',
+        row.id === 'axe'
+          ? 'knife'
+          : row.thrown
+            ? 'charge'
+            : row.auto
+              ? 'automatic'
+              : 'tap',
       )
       expect(definition.trigger.type).toBe(profile.trigger.type)
       expect(definition.delivery.type).toBe(profile.delivery.type)
@@ -144,16 +161,9 @@ describe('weapon arsenal', () => {
     expect(byId.flamer.delivery.type).toBe('flame-cone')
     expect(byId.tesla.delivery.type).toBe('chain-lightning')
     expect(byId.axe.delivery.type).toBe('melee')
+    expect(byId.axe.trigger.type).toBe('knife')
 
-    for (const id of [
-      'smg',
-      'rifle',
-      'minigun',
-      'flamer',
-      'tesla',
-      'axe',
-      'duals',
-    ]) {
+    for (const id of ['smg', 'rifle', 'minigun', 'flamer', 'tesla', 'duals']) {
       expect(byId[id].trigger.type).toBe('automatic')
     }
     for (const id of ['pistol', 'shotgun', 'sniper', 'railgun', 'rocket']) {

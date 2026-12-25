@@ -1,3 +1,4 @@
+import type { ChestStyle } from '../../data/loot-models.ts'
 import type { Collider } from '../collision/collider.ts'
 import type { InteriorPlan } from './interiors/plan.ts'
 import type { Terrain } from './terrain.ts'
@@ -120,9 +121,8 @@ export interface District {
 }
 
 export interface WorldLayout {
-  /** Kind of world; `sea` is the height of its surface, if it has one. */
+  /** Kind of world. */
   biome: { id: string; name: string }
-  sea: number | null
   /** Named places; `scenario` is the one of the first. */
   districts: readonly District[]
   rail: RailLine
@@ -158,6 +158,10 @@ export interface ChestSpot extends Point {
   inside: boolean
   /** Loot table of the camp or loot site it belongs to. */
   table?: string
+  /** Look of the chest, after the place. */
+  style?: ChestStyle
+  /** Building it stands in. */
+  structureId?: string
 }
 
 export interface KeyLocation extends Point {

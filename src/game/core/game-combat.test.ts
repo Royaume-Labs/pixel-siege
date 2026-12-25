@@ -43,6 +43,7 @@ function createGame(world = new World()) {
     // Partial stub: only the members the game calls.
     cameraController: cameraController as unknown as CameraController,
     world,
+    loadout: ['pistol'],
   })
   return { game, loop, input, cameraController }
 }
@@ -98,7 +99,7 @@ describe('Game combat runtime', () => {
     expect(first.game.rng!.next()).toBe(other.next())
   })
 
-  it('gives the normal starting loadout: one pistol with 12/96 ammunition', () => {
+  it('gives a pistol of the loadout its 12/96 ammunition', () => {
     const { game } = createGame()
 
     game.startRun()
@@ -338,6 +339,7 @@ describe('Game run flow', () => {
 
   it('ends the run when the player dies during the waves', () => {
     const { game, huds } = startWaves()
+    game.player!.winds = 0
     game.player!.isAttacked(1e6)
     for (let i = 0; i < 400 && game.state === GAME_STATES.PLAYING; i++) {
       game.update(0.05)

@@ -45,6 +45,8 @@ export function createHostLink(context: LinkContext): Link {
     }
     remotes.set(id, remote)
     others = [...remotes.values()]
+    const saved = context.rejoin?.()
+    if (saved) outbox.push({ type: 'restore', to: id, ...saved })
   }
 
   function receive(from: number, data: unknown) {
@@ -52,8 +54,10 @@ export function createHostLink(context: LinkContext): Link {
     const remote = remotes.get(from)
     if (message.type === 'ready') return host.resync()
     if (message.type === 'pose') {
-      if (remote) applyRow(remote, message.row)
-      else welcome(from, message.row)
+      if (remote) {
+        applyRow(remote, message.row)
+        remote.kit = String(message.row.kit ?? '')
+      } else welcome(from, message.row)
       return
     }
     if (!remote) return
@@ -160,7 +164,7 @@ export function createHostLink(context: LinkContext): Link {
         z: round(z),
         content: content.type,
         weapon: content.weaponId ?? '',
-        style: style ?? 'wooden',
+        style: style ?? 'home',
         state: container.state,
       }),
     )
@@ -212,12 +216,12 @@ export function createHostLink(context: LinkContext): Link {
     },
     update(dt) {
       scene.watch()
-      // The run is lost once nobody stands.
+      // The run is lost once nobody stands nor can get back up.
       const progression = context.progression()
       if (
         progression.phase !== 'idle' &&
-        !player.alive &&
-        others.every((other) => !other.alive)
+        player.out &&
+        others.every((other) => other.out)
       ) {
         outbox.push({ type: 'end', victory: false })
         publish()

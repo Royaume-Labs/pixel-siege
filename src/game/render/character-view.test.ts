@@ -181,6 +181,19 @@ describe('PlayerCharacterView', () => {
     )
   })
 
+  it('stands the first-person body up again after lying down', async () => {
+    const player = createPlayer()
+    player.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
+    const { view } = await createView(player)
+    const root = () => view.firstPerson!.getBone('root')!.rotation.x
+    player.posture = PLAYER_POSTURES.PRONE
+    view.update(0.05, player)
+    expect(root()).toBeCloseTo(-Math.PI / 2)
+    player.posture = PLAYER_POSTURES.STANDING
+    view.update(0.05, player)
+    expect(root()).toBeCloseTo(0)
+  })
+
   it('plays the sprint and the door charge clips', async () => {
     const player = createPlayer()
     const { view } = await createView(player)
@@ -316,6 +329,9 @@ describe('PlayerCharacterView', () => {
       // Long enough for the cross-fade to finish.
       view.update(0.016, player)
       view.update(0.3, player)
+      // And for the clip leading to the stance to give way to its idle.
+      view.update(2, player)
+      view.update(0.3, player)
       view.group.updateMatrixWorld(true)
       return head!.getWorldPosition(new THREE.Vector3()).y
     }
@@ -406,5 +422,27 @@ describe('hair dye', () => {
     const texture = pipeline.assetManager.get(HAIR_DYE_TEXTURES.male.blond)
     expect(hairMaps(dyed)).toEqual([texture])
     expect(hairMaps(natural)).not.toContain(texture)
+  })
+})
+
+describe('clips of a body at rest', () => {
+  const resting = {
+    posture: 'standing' as const,
+    moving: false,
+    grounded: true,
+    vy: 0,
+    yaw: 0,
+  }
+
+  it('shows what happens to it before its idle', () => {
+    const clip = (state: object) =>
+      selectCharacterClip({ ...resting, ...state }).name
+
+    expect(clip({ alive: false })).toBe('anim-fall-backward')
+    expect(clip({ gesture: { clip: 'anim-gesture-fist-bump', left: 1 } })).toBe(
+      'anim-gesture-fist-bump',
+    )
+    expect(clip({ hurtT: 0.2 })).toBe('anim-impact-reaction')
+    expect(clip({ landingTimer: 0.2 })).toBe('anim-jump-landing')
   })
 })

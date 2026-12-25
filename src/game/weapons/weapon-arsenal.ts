@@ -47,6 +47,13 @@ export function createDefaultCapabilityRegistry(): CapabilityRegistry {
 
 type LegacyProfile = (typeof LEGACY_WEAPON_PROFILES)[string]
 
+const ADDED = new Set(['bind', 'area', 'push'])
+
+/** Effects a weapon adds to the payload of its base. */
+function extraPayloads(profile: LegacyProfile) {
+  return profile.payload?.filter(({ type }) => ADDED.has(type)) ?? []
+}
+
 function buildLegacyPayload(row: LegacyWeaponRow, profile: LegacyProfile) {
   if (row.melee) {
     return [
@@ -56,7 +63,7 @@ function buildLegacyPayload(row: LegacyWeaponRow, profile: LegacyProfile) {
         strength: row.melee.knock,
         duration: LEGACY_COMBAT_TUNING.meleeKnockDuration,
       },
-      ...(profile.payload?.filter(({ type }) => type === 'bind') ?? []),
+      ...extraPayloads(profile),
     ]
   }
   if (row.rocket) {
@@ -69,7 +76,7 @@ function buildLegacyPayload(row: LegacyWeaponRow, profile: LegacyProfile) {
         damageWorld: LEGACY_COMBAT_TUNING.rocketExplosionWorldDamage,
       },
       // A launcher that wraps keeps its blast as well.
-      ...(profile.payload?.filter(({ type }) => type === 'bind') ?? []),
+      ...extraPayloads(profile),
     ]
   }
   if (row.thrown) {
@@ -81,6 +88,7 @@ function buildLegacyPayload(row: LegacyWeaponRow, profile: LegacyProfile) {
         damagePlayer: 0,
         damageWorld: LEGACY_COMBAT_TUNING.rocketExplosionWorldDamage,
       },
+      ...extraPayloads(profile),
     ]
   }
   return (
@@ -163,6 +171,7 @@ export function buildLegacyWeaponDefinition(
       tesla: row.tesla,
       melee: row.melee,
       thrown: row.thrown,
+      pack: row.pack,
     },
     trigger: profile.trigger,
     delivery: buildLegacyDelivery(row, profile),

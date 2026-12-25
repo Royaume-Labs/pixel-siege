@@ -313,8 +313,6 @@ export class AudioSystem {
     this.loop('dust', weather === 'dust' ? fall : 0)
     this.loop('snow', weather === 'snow' ? fall : 0)
     this.loop('city', biome === 'city' ? 0.7 : 0)
-    const sea = biome === 'coast' || biome === 'island'
-    this.loop('surf', sea ? 0.25 + Math.max(0, 1 - water / 45) * 0.75 : 0)
     this.loop('water', Math.max(0, 1 - water / 18))
 
     if (flash > 0.6 && this.timers.thunder <= 0) {
@@ -325,11 +323,9 @@ export class AudioSystem {
     this.timers.bird = 3 + this.random() * 7
     if (wet) return
     const night = hour < 6 || hour > 20
-    if (biome === 'forest' || biome === 'plain') {
-      this.play(night ? 'cricket' : 'bird')
-    } else if (sea && !night) this.play('gull')
-    else if (biome === 'city') this.play('city-horn', null, 0.6)
-    else if (night && biome === 'desert') this.play('cricket')
+    if (night) this.play('cricket')
+    else if (this.random() < 0.3) this.play('city-horn', null, 0.6)
+    else this.play('bird')
   }
 
   private burn({ sources, listener }: Scene) {
@@ -434,6 +430,9 @@ export class AudioSystem {
     on('explosion', (p: At) => this.play('explosion', p, 1.2))
     on('missile-launched', () => this.play('missile-launch'))
     on('missile-exploded', () => this.play('explosion', null, 1.2, 0.6))
+    on('strike-exploded', ({ kind }: { kind: string }) =>
+      this.play('explosion', null, 1.2, kind === 'nuke' ? 0.35 : 0.7),
+    )
     on('area-levelled', () => this.play('area-levelled'))
     on('glass-broken', ({ box }: { box: readonly number[] }) =>
       this.play('glass-break', { x: box[0], y: box[1], z: box[2] }),

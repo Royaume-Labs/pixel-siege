@@ -1,11 +1,12 @@
 import type { HudAbility, HudVitals } from '../screens/hud-types.ts'
-import { formatNumber, getHealthTone } from '../screens/hud-format.ts'
 import { AbilityBar } from './ability-bar.tsx'
 import { VitalRow } from './vital-row.tsx'
+import { HealthBar } from './health-bar.tsx'
 
 export interface VitalsProps {
   health: HudVitals['health']
   shield: HudVitals['shield']
+  guard?: number
   abilities: HudAbility[]
 }
 
@@ -14,17 +15,10 @@ export interface VitalsProps {
  *
  * `shield.charge` goes from 0 to 1.
  */
-export function Vitals({ health, shield, abilities }: VitalsProps) {
+export function Vitals({ health, shield, guard = 0, abilities }: VitalsProps) {
   return (
     <section className="vitals" aria-label="Vitalité">
-      <VitalRow
-        icon="heart"
-        label="Santé"
-        tone={getHealthTone(health.current, health.max)}
-        text={`${formatNumber(health.current)} / ${formatNumber(health.max)}`}
-        current={health.current}
-        max={health.max}
-      />
+      <HealthBar health={health} guard={guard} />
       {shield && (
         <VitalRow
           icon="shield"

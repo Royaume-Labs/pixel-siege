@@ -103,6 +103,10 @@ export interface HudUpdate {
   position: MapPosition
   heading: number
   health: { current: number; max: number }
+  /** Shield points, drawn joined to the health bar. */
+  guard: number
+  /** Counts the hits taken in the run, so that each one can flash. */
+  hurt: number
   dead: boolean
   weapons: HudWeapons
   mapLimit: number
@@ -115,6 +119,29 @@ export interface HudUpdate {
   minimap: HudSurroundings
   /** `null` while no wave was started. */
   run: HudProgress | null
+  /** Second winds left and, for one who fell, what happens next. */
+  life: {
+    winds: number
+    /** Seconds before getting back up, `null` for one standing or out. */
+    reviveIn: number | null
+    out: boolean
+    /** Following another player. */
+    watching: boolean
+  }
+  /** Kill streak and the single-use weapon in hand. */
+  streak: {
+    count: number
+    /** Kills the next weapon asks for. */
+    next: number | null
+    ready: 'vision' | 'drone' | 'nuke' | null
+    visionLeft: number
+  } | null
+  /** Money of the run, `null` where nothing is sold. */
+  credits: number | null
+  /** Vending machine within reach. */
+  machine: { kind: 'weapon' | 'ammo' | 'shield'; price: number } | null
+  /** Both gun slots are taken: picking up leaves a weapon behind. */
+  swaps: boolean
   /** A chest is within reach. */
   chestInReach: boolean
 }

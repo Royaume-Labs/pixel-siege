@@ -2,6 +2,8 @@
  * A guest moves and shoots on its own machine, and mirrors everything the host
  * decides: enemies, waves, loot.
  */
+import { CORE_EVENTS } from '../../core/constants.ts'
+import type { DamageSource } from '../../weapons/damage.ts'
 import { replicationClient } from '../../net/replication.ts'
 import type { Row } from '../../net/world-delta.ts'
 import { createDamageSource, DAMAGE_TYPES } from '../../weapons/damage.ts'
@@ -62,6 +64,8 @@ export function createGuestLink(context: LinkContext): Link {
       if (event.victory) context.progression().phase = 'completed'
     } else if (event.to !== session.id) {
       return
+    } else if (event.type === 'restore') {
+      context.restore?.(event.kit, event.blasts)
     } else if (event.type === 'reward') {
       context.loot().receive(event.source, event.content)
     } else if (
@@ -76,6 +80,19 @@ export function createGuestLink(context: LinkContext): Link {
     }
   }
 
+  /** The host owns the death: a hit that should kill counts for trophies. */
+  const killed = new Set<number>()
+  function reportKill(
+    enemy: { id: number; hp: number },
+    damage: number,
+    source: unknown,
+  ) {
+    const weaponId = (source as DamageSource | null)?.weaponId
+    if (!weaponId || damage < enemy.hp || killed.has(enemy.id)) return
+    killed.add(enemy.id)
+    events.emit(CORE_EVENTS.WEAPON_KILL, { weaponId })
+  }
+
   /** Damage dealt here is reported: the host owns the health of enemies. */
   function adopt(id: number, row: Row) {
     const enemy = context
@@ -86,14 +103,16 @@ export function createGuestLink(context: LinkContext): Link {
         { x: Number(row.x), y: Number(row.y), z: Number(row.z) },
         context.progression().wave || 1,
       )
-    enemy.isAttacked = (damage) => {
+    enemy.isAttacked = (damage, source) => {
       if (damage > 0) send({ type: 'hit', enemy: id, damage })
+      reportKill(enemy, damage, source)
       return damage
     }
     enemy.wound = (hit, damage, source) => {
       if (source !== lastShot) shot++
       lastShot = source
       send({ type: 'wound', enemy: id, hit, damage, shot })
+      reportKill(enemy, damage, source)
     }
     enemies.set(id, enemy)
     return enemy

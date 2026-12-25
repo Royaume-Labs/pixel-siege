@@ -1,3 +1,4 @@
+import type { BurnState } from '../../weapons/capabilities/status.ts'
 import { DIFFICULTIES } from '../../data/difficulties.ts'
 import { ENEMY_TUNING } from '../../data/enemy-behaviour-profiles.ts'
 import { ACTOR_EVENTS, type ActorKilledEvent } from '../../entities/actor.ts'
@@ -9,6 +10,7 @@ import {
   DAMAGE_TYPES,
   applyDamage,
   createDamageSource,
+  type DamageSource,
 } from '../../weapons/damage.ts'
 import {
   createEnemyBehaviourRegistry,
@@ -78,6 +80,20 @@ function nearest(players: readonly Player[], from: Vector3Like) {
   return players.reduce((best, player) =>
     range(player) < range(best) ? player : best,
   )
+}
+
+/** A monster on slippery ground misses half of its blows. */
+function slips(enemy: Enemy, random: () => number) {
+  return enemy.statusEffects.has('slip') && random() < 0.5
+}
+
+/** A shrunk monster hits a lot less hard. */
+const SHRUNK_DAMAGE = 0.4
+
+function damageOf(enemy: Enemy) {
+  return enemy.statusEffects.has('shrink')
+    ? enemy.damage * SHRUNK_DAMAGE
+    : enemy.damage
 }
 
 /**
@@ -216,6 +232,12 @@ export class EnemySystem {
       enemy.spawnT -= dt
       if (enemy.spawnT > 0) return
     }
+    const burn = enemy.statusEffects.get('burn') as BurnState | null
+    if (burn?.due) {
+      enemy.isAttacked(burn.due, burn.source as DamageSource)
+      burn.due = 0
+      if (!enemy.alive) return
+    }
     const { world, random } = this.#options
     const { position } = enemy
     const x = position.x - player.position.x
@@ -242,8 +264,9 @@ export class EnemySystem {
       if (enemy.knock.t <= 0) enemy.knock = null
     }
 
-    // A dead player is not a target.
-    if (player.alive) {
+    // A dead player is not a target, and a blinded monster sees none.
+    const unable = ['blind', 'dance'].some((id) => enemy.statusEffects.has(id))
+    if (player.alive && !unable) {
       const aim = this.#aim(enemy, player)
       const context: BehaviourContext = {
         enemy,
@@ -259,12 +282,15 @@ export class EnemySystem {
         difficultySpeed: this.#difficulty.speed,
         random,
         meleeHit: (push) => {
-          this.#hurt(player, enemy.damage, enemy, DAMAGE_TYPES.MELEE)
+          if (slips(enemy, random)) return
+          this.#hurt(player, damageOf(enemy), enemy, DAMAGE_TYPES.MELEE)
           // Legacy quirk: the push moves the player towards the attacker.
           player.position.x += away.x * push
           player.position.z += away.z * push
         },
-        fireOrb: () => this.#fireOrb(enemy, aim),
+        fireOrb: () => {
+          if (!slips(enemy, random)) this.#fireOrb(enemy, aim)
+        },
         summon: (kind, count) => this.#summon(enemy, kind, count),
       }
       enemy.state = 'moving'
@@ -381,7 +407,7 @@ export class EnemySystem {
       vx: aim.x * speed,
       vy: aim.y * speed + ENEMY_TUNING.orbSpeedLift,
       vz: aim.z * speed,
-      damage: enemy.damage * ENEMY_TUNING.orbDamageFactor,
+      damage: damageOf(enemy) * ENEMY_TUNING.orbDamageFactor,
       life: ENEMY_TUNING.orbLife,
       owner: enemy,
     }

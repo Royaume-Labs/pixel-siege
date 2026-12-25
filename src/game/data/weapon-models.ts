@@ -32,3 +32,15 @@ export const WEAPON_MODELS: Readonly<Record<string, WeaponModel>> = deepFreeze({
 
 /** Aim zoom of the guns that declare none; the sniper keeps its own. */
 export const AIM_ZOOM = 1.3
+
+/** Assets of the thrown items, small enough to vanish inside the glove. */
+export const HAND_ITEM_ASSETS: ReadonlySet<string> = new Set(
+  [
+    'grenade',
+    'molotov',
+    'smoke-grenade',
+    'sticky-bomb',
+    'remote-explosive',
+    'shuriken',
+  ].map((id) => WEAPON_MODELS[id]!.assetId),
+)

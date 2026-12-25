@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 
 import {
-  CHEST_STYLES,
+  chestModel,
   ITEM_MODELS,
   type ChestStyle,
 } from '../data/loot-models.ts'
@@ -17,6 +17,14 @@ const VIEW_DISTANCE = 60
 const SPIN_SPEED = 1.5
 
 export interface LootViewSource {
+  /** Vending machines, standing for the whole run. */
+  machines?: readonly {
+    id: number
+    model: string
+    x: number
+    z: number
+    yaw: number
+  }[]
   pickups: readonly {
     id: number
     kind: string
@@ -81,7 +89,7 @@ export class LootView {
 
   update(
     dt: number,
-    { pickups, chests }: LootViewSource,
+    { pickups, chests, machines = [] }: LootViewSource,
     viewer: { x: number; z: number },
   ) {
     this.#seen.clear()
@@ -89,6 +97,14 @@ export class LootView {
     this.#angle += dt * SPIN_SPEED
     const near = (at: { x: number; z: number }) =>
       Math.hypot(at.x - viewer.x, at.z - viewer.z) < VIEW_DISTANCE
+
+    for (const machine of machines) {
+      if (!near(machine)) continue
+      const { group } = this.#show(`machine-${machine.id}`, machine.model)
+      const { x, z } = machine
+      group.position.set(x, this.#options.heightAt(x, z), z)
+      group.rotation.y = machine.yaw
+    }
 
     for (const pickup of pickups) {
       const model = ITEM_MODELS[pickup.kind]
@@ -101,7 +117,7 @@ export class LootView {
     for (const chest of chests) {
       if (!near(chest)) continue
       const { state, definition } = chest.container
-      const { model } = CHEST_STYLES[chest.style ?? 'wooden']
+      const model = chestModel(chest.style ?? 'home', chest.id)
       const shown = this.#show(`chest-${chest.id}`, model)
       const floor = this.#options.heightAt(chest.x, chest.z)
       shown.group.position.set(chest.x, floor, chest.z)

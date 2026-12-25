@@ -23,6 +23,13 @@ import {
 } from './spawn-effects.ts'
 import type { GltfResource } from './model-loader.ts'
 
+/** How high a bubble carries a monster. */
+const FLOAT_HEIGHT = 0.9
+/** Turns of a dancing monster, in radians per second. */
+const DANCE_SPIN = 9
+/** Size of a monster hit by the shrink ray. */
+const SHRUNK_SIZE = 0.5
+
 export interface EnemyViewSource {
   id: number
   kind: string
@@ -38,6 +45,7 @@ export interface EnemyViewSource {
   attackCd: number
   fireCd: number
   summonT?: number
+  statusEffects?: { has(id: string): boolean }
   wounds?: WoundSource | null
   definition: { col: number; eye: number; boss?: { aura: number } }
 }
@@ -424,8 +432,14 @@ export class EnemyView {
 
   #animate(view: View, enemy: EnemyViewSource, dt: number) {
     const { position } = enemy
-    view.group.position.set(position.x, position.y, position.z)
-    view.group.rotation.y = enemy.yaw
+    const lift = enemy.statusEffects?.has('float') ? FLOAT_HEIGHT : 0
+    view.group.position.set(position.x, position.y + lift, position.z)
+    view.group.rotation.y = enemy.statusEffects?.has('dance')
+      ? (view.group.rotation.y + dt * DANCE_SPIN) % (Math.PI * 2)
+      : enemy.yaw
+    view.group.scale.setScalar(
+      enemy.statusEffects?.has('shrink') ? SHRUNK_SIZE : 1,
+    )
     const moved = Math.hypot(position.x - view.x, position.z - view.z)
     view.x = position.x
     view.z = position.z

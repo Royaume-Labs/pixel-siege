@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { SeededRandom } from '../../core/rng.ts'
-import { BIOMES } from './biomes.ts'
 import { CATALOGUE, planSites } from './sites.ts'
 
 const BLOCKS = Array.from({ length: 30 }, (_, index) => ({
@@ -9,10 +8,9 @@ const BLOCKS = Array.from({ length: 30 }, (_, index) => ({
   minz: 0,
   maxz: 40,
 }))
-const plan = (seed: number, biome = 'city') =>
+const plan = (seed: number) =>
   planSites({
     rng: new SeededRandom(seed),
-    biome,
     blocks: BLOCKS,
     height: 6,
   })
@@ -56,7 +54,6 @@ describe('sites', () => {
   })
 
   it('places every model that is not a building part, across seeds', () => {
-    const biomes = BIOMES.map((biome) => biome.id)
     const blocks = Array.from({ length: 24 }, (_, i) => ({
       minx: i * 80,
       maxx: i * 80 + 70,
@@ -64,10 +61,9 @@ describe('sites', () => {
       maxz: 46,
     }))
     const left = new Set(CATALOGUE.map((entry) => entry.id))
-    for (let seed = 0; seed < 2100 && left.size > 0; seed++) {
-      const biome = biomes[seed % biomes.length]
+    for (let seed = 0; seed < 6000 && left.size > 0; seed++) {
       const rng = new SeededRandom(seed)
-      for (const site of planSites({ rng, biome, blocks, height: 0 }).sites) {
+      for (const site of planSites({ rng, blocks, height: 0 }).sites) {
         for (const item of site.items) left.delete(item.model)
       }
     }

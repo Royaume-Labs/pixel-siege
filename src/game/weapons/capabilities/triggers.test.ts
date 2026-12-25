@@ -5,6 +5,7 @@ import {
   burstTrigger,
   tapTrigger,
   chargeTrigger,
+  knifeTrigger,
 } from './triggers.ts'
 import type { TriggerInput, TriggerState } from '../types.ts'
 
@@ -15,6 +16,7 @@ describe('trigger capabilities', () => {
       charge: chargeTrigger,
       automatic: automaticTrigger,
       burst: burstTrigger,
+      knife: knifeTrigger,
     })
   })
 
@@ -120,5 +122,31 @@ describe('chargeTrigger', () => {
     expect(step(state, { altPressed: true })).toBe(1)
     expect(state.power).toBeLessThan(0.3)
     expect(step(state, {})).toBe(0)
+  })
+})
+
+describe('knifeTrigger', () => {
+  const run = (state: TriggerState, input: TriggerInput, frames: number) =>
+    Array.from({ length: frames }, (_, frame) =>
+      knifeTrigger.fire(state, {
+        dt: 0.05,
+        ...input,
+        pressed: frame === 0 && input.pressed,
+        altPressed: frame === 0 && input.altPressed,
+      }),
+    ).reduce<number>((sum, hits) => sum + hits, 0)
+
+  it('stabs three times on one click', () => {
+    const state: TriggerState = {}
+    expect(run(state, { pressed: true }, 30)).toBe(3)
+    expect(state.attack).toBe('stab')
+  })
+
+  it('slashes four times on the second button, then rests', () => {
+    const state: TriggerState = {}
+    expect(run(state, { altPressed: true }, 12)).toBe(4)
+    expect(run(state, { altPressed: true }, 12)).toBe(0)
+    expect(run(state, {}, 24)).toBe(0)
+    expect(run(state, { altPressed: true }, 12)).toBe(4)
   })
 })

@@ -1,6 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { CHEST_STYLES, ITEM_MODELS, styleOfTable } from '../data/loot-models.ts'
+import {
+  CHEST_STYLES,
+  CHEST_VARIANTS,
+  ITEM_MODELS,
+  chestModel,
+  styleOfBuilding,
+  styleOfTable,
+} from '../data/loot-models.ts'
 import { LootView } from './loot-view.ts'
 
 const FOLDER = 'public/assets/models/loot/'
@@ -17,10 +24,14 @@ const chest = (state: string, type = 'ammo') => ({
 })
 const viewer = { x: 0, z: 0 }
 
+const chestModels = CHEST_STYLES.flatMap((style) =>
+  Array.from({ length: CHEST_VARIANTS }, (_, id) => chestModel(style, id)),
+)
+
 describe('loot models', () => {
   it('have their file, source and preview', () => {
-    const chests = Object.values(CHEST_STYLES).map(({ model }) => model)
-    for (const name of [...chests, ...Object.values(ITEM_MODELS)]) {
+    expect(new Set(chestModels).size).toBe(42)
+    for (const name of [...chestModels, ...Object.values(ITEM_MODELS)]) {
       for (const file of [
         `${name}.glb`,
         `sources/${name}.bbmodel`,
@@ -32,7 +43,7 @@ describe('loot models', () => {
   })
 
   it('give every chest its three clips', () => {
-    for (const { model } of Object.values(CHEST_STYLES)) {
+    for (const model of chestModels) {
       const glb = readFileSync(`${FOLDER}${model}.glb`)
       const json = glb.toString('utf8', 20, 20 + glb.readUInt32LE(12))
       const { animations } = JSON.parse(json) as {
@@ -46,9 +57,11 @@ describe('loot models', () => {
     }
   })
 
-  it('pick the style of a loot table', () => {
+  it('pick the style of a place', () => {
     expect(styleOfTable('arsenal')).toBe('military')
-    expect(styleOfTable()).toBe('wooden')
+    expect(styleOfTable('supplies')).toBe('farm')
+    expect(styleOfBuilding('police-station')).toBe('military')
+    expect(styleOfBuilding('house')).toBe('home')
   })
 })
 

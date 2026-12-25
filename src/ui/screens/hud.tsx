@@ -1,13 +1,17 @@
 import type { HudLauncher, HudSnapshot } from './hud-types.ts'
 import type { CSSProperties } from 'react'
+import { formatNumber } from './hud-format.ts'
 import { DEFAULT_SETTINGS } from '../../shared/constants/settings.ts'
 import type { HudSettings } from '../../shared/types/settings.ts'
 import { BossBar } from '../components/boss-bar.tsx'
 import { CompassBar } from '../components/compass-bar.tsx'
+import { DamageOverlay } from '../components/damage-overlay.tsx'
 import { Crosshair } from '../components/crosshair.tsx'
 import { Hotbar } from '../components/hotbar.tsx'
+import { InteractPrompt } from '../components/interact-prompt.tsx'
+import { LifeStatus } from '../components/life-status.tsx'
+import { StreakGauge } from '../components/streak-gauge.tsx'
 import { Minimap } from '../components/minimap.tsx'
-import { Panel } from '../components/panel.tsx'
 import { ObjectivesPanel } from '../components/objectives-panel.tsx'
 import { Vitals } from '../components/vitals.tsx'
 import { WaveAnnouncement } from '../components/wave-announcement.tsx'
@@ -26,6 +30,12 @@ function launcherPrompt({ phase, rearmSeconds }: HudLauncher) {
   return LAUNCHER_PROMPTS[phase] ?? `Rechargement : ${rearmSeconds} s`
 }
 
+const MACHINE_GOODS = {
+  weapon: 'une arme',
+  ammo: 'des munitions',
+  shield: 'un bouclier',
+}
+
 const CROSSHAIR_COLORS = {
   white: '#eaffff',
   green: '#5dff6a',
@@ -39,6 +49,7 @@ export interface HudProps {
   settings?: Readonly<HudSettings>
   /** Name of the key that picks up, opens and launches. */
   interactKey?: string
+  streakKey?: string
   /** Frames per second, shown when given. */
   fps?: number
 }
@@ -53,6 +64,7 @@ export function Hud({
   snapshot,
   settings = DEFAULT_SETTINGS.hud,
   interactKey = 'F',
+  streakKey = 'C',
   fps,
 }: HudProps) {
   const { heading, run, objectives, vitals, abilities, weapons, minimap } =
@@ -72,9 +84,15 @@ export function Hud({
         } as CSSProperties
       }
     >
+      <DamageOverlay hurt={snapshot.hurt ?? 0} health={vitals.health} />
       {fps !== undefined && <p className="hud__fps">{Math.round(fps)} IPS</p>}
       <div className="hud__top-left">
         {run && <WaveStatus {...run} />}
+        {snapshot.credits != null && (
+          <p className="hud__credits">
+            {formatNumber(snapshot.credits)} <small>CRÉDITS</small>
+          </p>
+        )}
         {objectives.length > 0 && <ObjectivesPanel tasks={objectives} />}
       </div>
       {settings.compass && <CompassBar heading={heading} />}
@@ -93,30 +111,40 @@ export function Hud({
           launcher={snapshot.launcher}
         />
       )}
-      {snapshot.launcher?.inRange && (
-        <Panel as="p" className="hud__prompt" role="status">
-          {snapshot.launcher.phase === 'ready' && `${interactKey} : `}
-          {launcherPrompt(snapshot.launcher)}
-        </Panel>
+      {snapshot.launcher?.inRange ? (
+        <InteractPrompt
+          keyName={
+            snapshot.launcher.phase === 'ready' ? interactKey : undefined
+          }
+          label={launcherPrompt(snapshot.launcher)}
+        />
+      ) : snapshot.machine ? (
+        <InteractPrompt
+          keyName={interactKey}
+          label={`acheter ${MACHINE_GOODS[snapshot.machine.kind]}`}
+          detail={`${snapshot.machine.price} crédits`}
+        />
+      ) : snapshot.pickup ? (
+        <InteractPrompt
+          keyName={interactKey}
+          label={snapshot.swaps ? 'échanger' : 'ramasser'}
+          detail={snapshot.pickup}
+        />
+      ) : (
+        snapshot.chestInReach && (
+          <InteractPrompt
+            keyName={interactKey}
+            label="ouvrir"
+            detail="le coffre"
+          />
+        )
       )}
-      {snapshot.pickup && !snapshot.launcher?.inRange && (
-        <Panel as="p" className="hud__prompt" role="status">
-          {interactKey} : ramasser {snapshot.pickup}
-        </Panel>
-      )}
-      {snapshot.chestInReach &&
-        !snapshot.pickup &&
-        !snapshot.launcher?.inRange && (
-          <Panel as="p" className="hud__prompt" role="status">
-            {interactKey} : ouvrir le coffre
-          </Panel>
-        )}
       {snapshot.notice && (
         <p className="hud__notice" role="status">
           {snapshot.notice}
         </p>
       )}
-      {snapshot.dead && (
+      {snapshot.dead && !snapshot.life && (
         <p className="hud__death" role="status">
           VOUS ÊTES MORT
         </p>
@@ -124,8 +152,13 @@ export function Hud({
       <Vitals
         health={vitals.health}
         shield={vitals.shield}
+        guard={vitals.guard}
         abilities={abilities}
       />
+      {run && snapshot.streak && (
+        <StreakGauge {...snapshot.streak} keyName={streakKey} />
+      )}
+      {run && snapshot.life && <LifeStatus {...snapshot.life} />}
       <Hotbar items={weapons.items} activeSlot={weapons.activeSlot} />
       {equipped && <WeaponPanel {...equipped} />}
       {settings.crosshair !== 'none' && (

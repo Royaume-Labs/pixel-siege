@@ -47,6 +47,7 @@ export interface WeaponStats {
   tesla?: { range?: number; chain?: number }
   melee?: { range?: number; arc?: number; knock?: number }
   thrown?: { radius: number }
+  pack?: number
 }
 
 export interface BeamConfig {
@@ -224,6 +225,11 @@ export interface ProjectileSpec {
   payloads: readonly CapabilityDescriptor[]
   source?: DamageSource | object | null
   weaponId: string
+  stick?: number
+  remote?: boolean
+  bounces?: number
+  proximity?: number
+  lodge?: number
 }
 
 export interface ParticleFx extends Vec3 {
@@ -259,6 +265,8 @@ export interface ShotContext {
   source?: DamageSource | object | null
   /** Strength of a charged throw, 0 to 1. */
   power?: number
+  /** Share of the weapon damage dealt, all of it by default. */
+  damageScale?: number
 }
 
 /** Context handed to capabilities by the combat system. */
@@ -327,6 +335,8 @@ export interface Shot {
   power?: number
   beam: BeamConfig | null
   damageType: string
+  /** Colour of the jet, when the loaded mode has its own. */
+  colour?: number
   explosiveRound: ExplosiveRound | null
   falloff: PelletFalloff | null
 }
@@ -345,6 +355,15 @@ export interface TriggerState {
   charge?: number
   /** Strength of the throw asked, 0 to 1. */
   power?: number
+  /** Knife attack under way, and the rank of the hit within it. */
+  attack?: 'stab' | 'slash'
+  step?: number
+  /** Seconds before the second button answers again. */
+  rest?: number
+  /** Share of the weapon damage this hit deals. */
+  damageScale?: number
+  /** Cooldown after this shot, instead of the weapon's. */
+  cooldown?: number
   [key: string]: unknown
 }
 

@@ -133,6 +133,7 @@ describe('a run shared by two players', () => {
       const player = game.player!
       player.invuln = 0
       player.shieldT = 0
+      player.winds = 0
       player.isAttacked(1e6)
     }
 

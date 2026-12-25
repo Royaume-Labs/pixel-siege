@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { SLIDE_TURN, slideTurn } from './character-view.ts'
 import { PLAYER_CONSTANTS } from '../core/constants.ts'
+import { HAND_ITEM_ASSETS } from '../data/weapon-models.ts'
 import { ASSET_IDS } from './asset-registry.ts'
 import { CHARACTER_FPS_BACKWARD_OFFSET } from './character-view.ts'
 import {
@@ -11,6 +12,12 @@ import {
 } from './weapon-animation.ts'
 import type { ModelInstance, ModelSource } from './model-factory.ts'
 import type { Player } from '../entities/player/player.ts'
+import {
+  SWING_SECONDS,
+  swingPose,
+  type KnifeAttack,
+  type SwingPose,
+} from './knife-swing.ts'
 
 export interface PlayerWeaponViewOptions {
   modelFactory: ModelSource
@@ -46,6 +53,32 @@ export type ArmsDresser = (
   firstPerson: boolean,
 ) => Promise<{ dispose(): void }>
 
+/** First-person framing of a thrown item, so that it shows past the glove. */
+const HAND_ITEM = {
+  scale: 1.35,
+  /** Metres added to the arms, in camera space. */
+  arms: new THREE.Vector3(-0.02, 0.04, 0),
+  /** Metres added to the item, in hand space. */
+  item: new THREE.Vector3(-0.04, -0.06, 0),
+}
+
+/** Enlarges and shifts the item held by `root`, without touching its clips. */
+function presentHandItem(root: THREE.Object3D): void {
+  let item: THREE.Object3D | undefined
+  root.traverse((node) => {
+    if (!item && node.name.endsWith('-weapon')) item = node
+  })
+  if (!item?.parent) return
+  const holder = new THREE.Group()
+  holder.scale.setScalar(HAND_ITEM.scale)
+  holder.position
+    .copy(item.position)
+    .multiplyScalar(1 - HAND_ITEM.scale)
+    .add(HAND_ITEM.item)
+  item.parent.add(holder)
+  holder.add(item)
+}
+
 /** Metres the hands of the sliding body sit under those of a standing one. */
 const SLIDE_DROP = 0.55
 
@@ -58,6 +91,10 @@ export class PlayerWeaponView {
   declare disposed: boolean
   declare state: WeaponAnimationState | null
   declare anchor: THREE.Group
+  /** Turns the first-person arms around the camera during a knife hit. */
+  declare pivot: THREE.Group
+  #swing: { attack: KnifeAttack; step: number; time: number } | null = null
+  #pose: SwingPose = { x: 0, y: 0, z: 0, pitch: 0, yaw: 0, roll: 0 }
   declare rigs: Map<string, WeaponRigPair>
   declare loading: Promise<PlayerWeaponView> | null
   declare modelIds: string[]
@@ -85,6 +122,8 @@ export class PlayerWeaponView {
     this.anchor = new THREE.Group()
     this.anchor.name = 'first-person-anchor'
     this.group.add(this.anchor)
+    this.pivot = new THREE.Group()
+    this.anchor.add(this.pivot)
     this.firstPerson = null
     this.thirdPerson = null
     this.loaded = false
@@ -166,7 +205,11 @@ export class PlayerWeaponView {
       -PLAYER_CONSTANTS.EYE_HEIGHT,
       CHARACTER_FPS_BACKWARD_OFFSET,
     )
-    this.anchor.add(fps.root)
+    if (HAND_ITEM_ASSETS.has(id)) {
+      fps.root.position.add(HAND_ITEM.arms)
+      presentHandItem(fps.root)
+    }
+    this.pivot.add(fps.root)
     this.group.add(tps.root)
     fps.root.visible = tps.root.visible = false
     this.rigs.set(id, { fps, tps })
@@ -219,6 +262,27 @@ export class PlayerWeaponView {
     this.thirdPerson?.playAction(action)
   }
 
+  /** One hit of a knife attack; `step` is its rank within the attack. */
+  swing(attack: KnifeAttack, step: number) {
+    this.#assertNotDisposed()
+    this.#swing = { attack, step, time: 0 }
+  }
+
+  #moveSwing(dt: number) {
+    const swing = this.#swing
+    if (swing) swing.time += dt
+    const done = !swing || swing.time >= SWING_SECONDS[swing.attack]
+    if (done) this.#swing = null
+    const { x, y, z, pitch, yaw, roll } = swingPose(
+      swing?.attack ?? 'stab',
+      swing?.step ?? 0,
+      done ? 1 : swing.time / SWING_SECONDS[swing.attack],
+      this.#pose,
+    )
+    this.pivot.position.set(x, y, z)
+    this.pivot.rotation.set(pitch, yaw, roll)
+  }
+
   /**
    * Synchronise both representations with the player state.
    *
@@ -266,6 +330,8 @@ export class PlayerWeaponView {
 
     fps.update(dt)
     tps.update(dt)
+    this.#moveSwing(dt)
+    tps.root.rotation.x = -this.#pose.pitch * 0.4
   }
 
   /**

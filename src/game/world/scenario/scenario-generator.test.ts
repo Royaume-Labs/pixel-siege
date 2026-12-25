@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { PLAYER_CONSTANTS } from '../../core/constants.ts'
 import { World } from '../world.ts'
 import { SeededRandom, hashSeed } from '../../core/rng.ts'
-import { BIOMES, SEA_BED } from './biomes.ts'
+import { BIOMES } from './biomes.ts'
 import { outline } from './boundary.ts'
 import { GROUND_BASE, HALF_EXTENT } from './bounds.ts'
 import { DIP, WATER_LEVEL, railHeight } from './lake.ts'
@@ -57,7 +57,7 @@ describe('ScenarioGenerator', { timeout: 60_000 }, () => {
   it('differs by seed and reaches every scenario', () => {
     expect(new Set(worlds.map(snapshot)).size).toBe(SEEDS.length)
     for (const { layout } of worlds) {
-      expect(layout.districts).toHaveLength(24)
+      expect(layout.districts).toHaveLength(6)
       expect(new Set(layout.districts.map((d) => d.scenario.id)).size).toBe(
         SCENARIOS.length,
       )
@@ -157,10 +157,10 @@ describe('ScenarioGenerator', { timeout: 60_000 }, () => {
   it('keeps the relief bounded, walkable on roads and flat under buildings', () => {
     for (const world of worlds) {
       const { terrain, roads } = world.layout
-      // One assertion per world: 3 214 849 vertices each.
+      // One assertion per world: 410 881 vertices each.
       expect(
         terrain.heights.reduce((a, b) => Math.min(a, b)),
-      ).toBeGreaterThanOrEqual(Math.min(SEA_BED, GROUND_BASE - DIP))
+      ).toBeGreaterThanOrEqual(GROUND_BASE - DIP)
       expect(
         terrain.heights.reduce((a, b) => Math.max(a, b)),
       ).toBeLessThanOrEqual(GROUND_BASE + MAX_RELIEF)
@@ -188,7 +188,7 @@ describe('ScenarioGenerator', { timeout: 60_000 }, () => {
         }
       }
     }
-    expect(VERTEX_COUNT).toBe(1793)
+    expect(VERTEX_COUNT).toBe(641)
   })
 
   it('never overlaps two buildings or covers a road', () => {
@@ -310,8 +310,8 @@ describe('ScenarioGenerator', { timeout: 60_000 }, () => {
     expect(wet.length).toBeLessThan((worlds.length * 3) / 4)
     for (const world of wet) {
       const { water, rail, roads, terrain } = world.layout
-      expect(railHeight(-1024, true) + 4.1).toBeLessThan(WATER_LEVEL)
-      expect(terrain.heightAt(-1024, rail.z)).toBeCloseTo(rail.height - DIP, 4)
+      expect(railHeight(-480, true) + 4.1).toBeLessThan(WATER_LEVEL)
+      expect(terrain.heightAt(-480, rail.z)).toBeCloseTo(rail.height - DIP, 4)
       // Ground at the edge of the water is above its surface: it cannot spill.
       for (let x = water!.minx; x <= water!.maxx; x += 2) {
         for (const z of [water!.minz, water!.maxz]) {

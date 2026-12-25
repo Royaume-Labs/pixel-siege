@@ -1,3 +1,4 @@
+import type { ChestStyle } from '../data/loot-models.ts'
 import {
   collideCircle,
   collidersOfKind,
@@ -32,7 +33,7 @@ import {
   type CraterSurface,
 } from '../data/craters.ts'
 import { CELL_SIZE, cellKey } from './scenario/roads.ts'
-import { MAX_CRATER_DEPTH, VERTEX_SPACING } from './scenario/terrain.ts'
+import { VERTEX_SPACING } from './scenario/terrain.ts'
 import type { ColliderOwner } from './structures/structure.ts'
 
 /** Shared empty list returned when a lookup finds nothing. */
@@ -72,7 +73,14 @@ export interface WorldGeneration {
   /** Candidate enemy spawn points. */
   enemySpawnCandidates?: readonly Point[] | null
   /** Chest positions. */
-  chestSpots?: readonly (Point & { inside?: boolean; table?: string })[] | null
+  chestSpots?:
+    | readonly (Point & {
+        inside?: boolean
+        table?: string
+        style?: ChestStyle
+        structureId?: string
+      })[]
+    | null
   /** Named important locations. */
   keyLocations?: readonly KeyLocation[] | null
   /** Tracked environment objects grouped by kind. */
@@ -278,6 +286,8 @@ function collectChestSpots(
         z: spot.z,
         inside: spot.inside === true,
         ...(spot.table && { table: spot.table }),
+        ...(spot.style && { style: spot.style }),
+        ...(spot.structureId && { structureId: spot.structureId }),
       })
     }),
   )
@@ -614,11 +624,10 @@ export class World {
     return this.#layout?.terrain.heightAt(x, z) ?? 0
   }
 
-  /** What a blast would hit there; `null` in the sea or without terrain. */
+  /** What a blast would hit there; `null` without terrain. */
   surfaceAt(x: number, z: number): CraterSurface | null {
     const layout = this.#layout
     if (!layout) return null
-    if (layout.sea !== null && this.heightAt(x, z) < layout.sea) return null
     const cell = (at: number) =>
       Math.floor((at + layout.halfExtent) / CELL_SIZE)
     const key = cellKey(cell(x), cell(z))
@@ -629,8 +638,8 @@ export class World {
   }
 
   /**
-   * An explosion digs the ground of a scenario world. Roads, paths, the line,
-   * the shore and the foot of everything built stay as they are.
+   * An explosion digs the ground of a scenario world. Roads, paths, the line
+   * and the foot of everything built stay as they are.
    * @returns False when the ground did not move.
    */
   crater(x: number, z: number, radius: number, depth: number): boolean {
@@ -661,7 +670,6 @@ export class World {
     ]
     const keep = (vx: number, vz: number, height: number) =>
       Math.abs(vz - layout.rail.z) <= CELL_SIZE ||
-      (layout.sea !== null && height < layout.sea + MAX_CRATER_DEPTH) ||
       [-margin, margin].some((dx) =>
         [-margin, margin].some((dz) =>
           paved.has(cellKey(cell(vx + dx), cell(vz + dz))),

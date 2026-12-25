@@ -13,8 +13,6 @@ export interface Room {
 
 export interface SiteSpec {
   id: string
-  /** Kinds of world that have it; all of them when absent. */
-  biomes?: readonly string[]
   rooms?: readonly Room[]
   /** What stands in the open. */
   yard?: RegExp
@@ -36,9 +34,6 @@ const room = (shell: RegExp, contents: RegExp): Room => ({ shell, contents })
 const CHAIN_LINK = '11-infrastructure/chain-link-fence-segment'
 const HOARDING = '29-construction-site/construction-hoarding'
 const FARM_FENCE = '30-farm-agriculture/farm-fence-post'
-const COASTAL = ['coast', 'island']
-const WINTER = ['snow']
-const RURAL = ['plain', 'forest', 'snow', 'island']
 
 const spec = (id: string, rest: Omit<SiteSpec, 'id'>): SiteSpec =>
   Object.freeze({ id, ...rest })
@@ -327,11 +322,9 @@ export const SITES: readonly SiteSpec[] = Object.freeze([
     fence: CHAIN_LINK,
   }),
   spec('port', {
-    biomes: COASTAL,
     yard: /^28:Port|^10:(Watercraft|.*\/.*(ship|boat|ferry|carrier|tanker))|^18:Waterfront/,
   }),
   spec('beach', {
-    biomes: COASTAL,
     yard: /^18:|^34:(Boardwalk|Pier)|^10:Watercraft/,
   }),
   spec('rail-depot', {
@@ -348,7 +341,6 @@ export const SITES: readonly SiteSpec[] = Object.freeze([
     yard: /^28:(Bus|Taxi)|^10:.*\/.*(bus|coach|tram)|^11:.*\/parking/,
   }),
   spec('ski-resort', {
-    biomes: WINTER,
     yard: /^28:(Ski|Cable|Ice)|^31:Ice rink/,
   }),
   spec('construction', {
@@ -356,12 +348,10 @@ export const SITES: readonly SiteSpec[] = Object.freeze([
     fence: HOARDING,
   }),
   spec('farmyard', {
-    biomes: RURAL,
     yard: /^30:(Farmhouse|Livestock|Silos|Feeding|Dairy|Farmyard|Fuel|Farm tools|Fencing)|^08:Farm/,
     fence: FARM_FENCE,
   }),
   spec('fields', {
-    biomes: RURAL,
     yard: /^30:(Field|Irrigation|Beekeeping|Greenhouses|Orchard|Vineyard|Olive|Hay|Composting)|^06:Farm crops/,
   }),
   spec('playground', { yard: /^31:(Playground|Skate|Basketball|Park)/ }),
@@ -373,11 +363,9 @@ export const SITES: readonly SiteSpec[] = Object.freeze([
   }),
   spec('campsite', { yard: /^31:(Campsite|Camp gear|Hiking|Lookout|Forest)/ }),
   spec('wild-land', {
-    biomes: RURAL,
     yard: /^07:|^05:(Conifer|Dead)|^06:(Mushrooms|Ferns)|^08:Wild/,
   }),
   spec('badlands', {
-    biomes: ['desert'],
     yard: /^07:(Sand|Volcanic|Cliffs)|^05:Tropical|^06:Mushrooms and desert|^08:Fossil/,
   }),
   spec('power-station', {
@@ -401,7 +389,7 @@ export const SITES: readonly SiteSpec[] = Object.freeze([
   spec('old-workshops', {
     yard: /^35:(Textile|Breweries|Paper|Mills|Leather|Craft|Print)|^30:Farm wine/,
   }),
-  spec('shipyard', { biomes: COASTAL, yard: /^35:Shipyard|^28:Port shipyard/ }),
+  spec('shipyard', { yard: /^35:Shipyard|^28:Port shipyard/ }),
   spec('space-centre', {
     rooms: [
       room(/\/mission-control-room-shell/, /^35:Mission|^13:Electronics/),
@@ -421,7 +409,6 @@ export const SITES: readonly SiteSpec[] = Object.freeze([
     fence: CHAIN_LINK,
   }),
   spec('naval-station', {
-    biomes: COASTAL,
     yard: /^09:Watercraft|^21:Hardened|^18:Docks/,
   }),
   spec('underground-works', {
@@ -454,7 +441,6 @@ export const SITES: readonly SiteSpec[] = Object.freeze([
   }),
   spec('leisure-track', { rows: /^24:Motorsport and leisure/ }),
   spec('dry-dock', {
-    biomes: COASTAL,
     rows: /\/(cargo-ship|bulk-carrier|oil-tanker-ship|pontoon-bridge)$/,
   }),
   spec('venue-store', {

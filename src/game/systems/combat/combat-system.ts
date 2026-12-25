@@ -1,3 +1,4 @@
+import { WEAPON_MODES, WEAPON_SPARKS } from '../../data/weapon-modes.ts'
 import { PLAYER_VIEWS } from '../../core/constants.ts'
 import {
   PLAYER_DIMENSIONS,
@@ -283,6 +284,16 @@ export class CombatSystem {
       triggerInput.altPressed = Boolean(
         this.input!.wasPressed?.(INPUT_ACTIONS.AIM),
       )
+      // The second button sets off the charges already placed.
+      if (triggerInput.altPressed && this.projectiles!.detonate(player)) {
+        triggerInput.altPressed = false
+      }
+      // It also changes the load of a weapon that has several.
+      const modes = WEAPON_MODES[weapon.id]
+      if (modes && triggerInput.altPressed) {
+        weapon.mode = (weapon.mode + 1) % modes.length
+        triggerInput.altPressed = false
+      }
       triggerInput.dt = dt
       // A throw being wound up is dropped with its weapon.
       if (weapon !== this.#triggered) weapon.triggerState.charge = undefined
@@ -537,11 +548,13 @@ export class CombatSystem {
     }
 
     const definition = weapon.definition
-    weaponry.consumeShot(weapon.shotCooldown(mods))
+    const { triggerState } = weapon
+    weaponry.consumeShot(triggerState.cooldown ?? weapon.shotCooldown(mods))
     this.#applyRecoil(player, definition.stats.recoil ?? 0)
 
     const context = this.#prepareShot(player, weapon, mods)
-    context.power = weapon.triggerState.power
+    context.power = triggerState.power
+    context.damageScale = triggerState.damageScale
     const result = this.executor!.execute(weapon, context)
     if (definition.delivery.type === 'melee') {
       weaponry.swingT = weaponry.swingDur
@@ -553,6 +566,7 @@ export class CombatSystem {
         outOfAmmo: false,
       })
     }
+    this.#sparkle(weapon.id)
     this.events?.emit(WEAPON_EVENTS.FIRED, {
       player,
       weaponId: weapon.id,
@@ -566,8 +580,26 @@ export class CombatSystem {
         particles: this.fx.particles.slice(),
       },
       sfx: definition.presentation.sfx ?? null,
+      attack: triggerState.attack,
+      step: triggerState.step,
     })
     return 'fired'
+  }
+
+  /** Bursts of colour at the far end of each beam of a festive weapon. */
+  #sparkle(weaponId: string) {
+    const colours = WEAPON_SPARKS[weaponId]
+    if (!colours) return
+    this.fx.beams.forEach(({ to }, index) => {
+      this.fx.particles.push({
+        ...to,
+        count: 5,
+        color: colours[index % colours.length],
+        speed: 3,
+        life: 0.6,
+        gravity: 4,
+      })
+    })
   }
 
   #applyRecoil(player: Player, recoil: number) {

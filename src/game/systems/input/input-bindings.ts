@@ -24,6 +24,10 @@ export const INPUT_ACTIONS = Object.freeze({
   RELOAD: 'reload',
   DROP: 'drop-weapon',
   SHIELD: 'shield',
+  /** Spends the weapon a kill streak earned. */
+  STREAK: 'use-streak',
+  FIST_BUMP: 'gesture-fist-bump',
+  TAUNT: 'gesture-taunt',
   SELECT_WEAPON: 'select-weapon',
   SWITCH_WEAPON: 'switch-weapon',
   TOGGLE_VIEW: 'toggle-view',
