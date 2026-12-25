@@ -32,6 +32,9 @@ export const CAMERA = Object.freeze({
   /** Eye drop, in metres, at the middle of a roll or a side slide. */
   rollDip: 0.75,
   slideDip: 0.55,
+  /** Eye drop, in metres, of the low stances. */
+  stanceDrop: { crouched: 0.5, prone: 1.2 } as Record<string, number>,
+  stanceRate: 10,
   /** Third person drops less: the whole body is in frame. */
   thirdPersonDipFactor: 0.4,
   rollNod: 0.12,
@@ -119,6 +122,7 @@ export class CameraController {
   /** Smoothed height of the feet the camera follows, `null` before a frame. */
   declare eyeBase: number | null
   declare sprintBlend: number
+  declare stanceDrop: number
   declare random: () => number
   /**
    * @param [options.player]
@@ -154,6 +158,7 @@ export class CameraController {
     this.appliedFov = null
     this.eyeBase = null
     this.sprintBlend = 0
+    this.stanceDrop = 0
     this.disposed = false
 
     this.pose = {
@@ -251,6 +256,7 @@ export class CameraController {
     this.zoomT = 0
     this.eyeBase = null
     this.sprintBlend = 0
+    this.stanceDrop = 0
     this.view = PLAYER_VIEWS.THIRD_PERSON
   }
 
@@ -301,7 +307,14 @@ export class CameraController {
           (1 - evade.time / evade.duration) * 4,
         )
       : 0
-    const dip = rolling ? arc * CAMERA.rollDip : low * CAMERA.slideDip
+    const stance = player.alive ? (CAMERA.stanceDrop[player.posture] ?? 0) : 0
+    this.stanceDrop = lerp(
+      this.stanceDrop,
+      stance,
+      Math.min(1, dt * CAMERA.stanceRate),
+    )
+    const dip =
+      this.stanceDrop + (rolling ? arc * CAMERA.rollDip : low * CAMERA.slideDip)
     if (!rolling) fov += low * CAMERA.slideFov
     const nod = rolling ? arc * CAMERA.rollNod : 0
     const velocity = player.movement.velocity
