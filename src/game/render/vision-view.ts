@@ -52,7 +52,8 @@ export class VisionView {
       if (!enemy.alive || count >= CAPACITY * PARTS.length) continue
       const { x, y, z } = enemy.position
       for (const [index, [at, width, depth]] of PARTS.entries()) {
-        const size = enemy.height * 0.6
+        // The smallest ones still have to be seen from afar.
+        const size = Math.max(1, enemy.height * 0.6)
         position.set(x, y + enemy.height * at, z)
         rotation.set(0, enemy.yaw, 0)
         scale.set(size * width, enemy.height * SPANS[index], size * depth)

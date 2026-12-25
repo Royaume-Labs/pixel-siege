@@ -67,6 +67,8 @@ export interface StrikePlayer extends Body {
 
 export interface StrikeOptions {
   heightAt(x: number, z: number): number
+  /** Height of whatever stands there: drone bombs burst on roofs. */
+  surfaceAt?(x: number, z: number): number
   events: { emit(name: string, payload: unknown): void }
   /** The player of this machine. */
   player: () => StrikePlayer
@@ -113,8 +115,9 @@ export class StrikeSystem {
         const z = order.z + order.dz * along
         // The craft is over the middle of the line when it is half dropped.
         const landsAt = (approach + along) / speed + fallSeconds
+        const top = order.kind === 'drone' ? this.#options.surfaceAt : undefined
         return {
-          target: { x, y: heightAt(x, z), z },
+          target: { x, y: (top ?? heightAt)(x, z), z },
           releaseAt: landsAt - fallSeconds,
           landsAt,
           done: false,

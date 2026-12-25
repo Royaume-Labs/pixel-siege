@@ -42,7 +42,7 @@ export const STRIKES: Readonly<Record<StrikeKind, StrikeDefinition>> =
       lethalRadius: 3,
       knockRadius: 20,
       knockSpeed: 18,
-      levelRadius: 5,
+      levelRadius: 7,
     },
     nuke: {
       craft: 'strike-plane',

@@ -51,6 +51,7 @@ import {
 } from '../systems/strike-system.ts'
 import { StreakSystem } from '../systems/progression/streak-system.ts'
 import { RubbleView } from '../render/rubble-view.ts'
+import { BOXES } from '../render/surfaces.ts'
 import { StrikeView } from '../render/strike-view.ts'
 import { VisionView } from '../render/vision-view.ts'
 import { VendingSystem } from '../systems/progression/vending-system.ts'
@@ -135,7 +136,7 @@ import { createHostLink } from '../systems/multiplayer/host-link.ts'
 import type { Link, LinkContext } from '../systems/multiplayer/context.ts'
 import type { Session } from '../net/session.ts'
 import type { VoiceScene } from '../../shared/types/voice.ts'
-import { LootView } from '../render/loot-view.ts'
+import { LootView, type LootViewSource } from '../render/loot-view.ts'
 import { PlaceholderView } from '../render/placeholder-view.ts'
 import { EnemyView } from '../render/enemy-view.ts'
 import { DamageNumbersView } from '../render/damage-numbers-view.ts'
@@ -435,7 +436,7 @@ export class Game {
   /** Which of the standing players the camera follows. */
   watching = 0
   declare characterReady: Promise<unknown> | null
-  #machines: { id: number; model: string; x: number; z: number }[] | undefined
+  #machines: LootViewSource['machines']
   declare characterLoadError: unknown
   declare equipment: readonly string[]
   declare camo: string
@@ -1828,6 +1829,12 @@ export class Game {
     this.streak = new StreakSystem()
     this.strikes = new StrikeSystem({
       heightAt,
+      surfaceAt: (x, z) => {
+        // Looking down from above the highest roof.
+        const from = heightAt(x, z) + 90
+        const hit = this.world.rayWorld(x, from, z, 0, -1, 0, 90)
+        return hit ? from - hit.t : heightAt(x, z)
+      },
       events: this.events,
       player: () => this.player!,
       // The host alone hurts the enemies.
@@ -1896,7 +1903,12 @@ export class Game {
   /** The machines as the view draws them, built once a run. */
   get #machineModels() {
     return (this.#machines ??= this.vending?.machines.map(
-      ({ kind, ...machine }) => ({ ...machine, model: MACHINES[kind].model }),
+      ({ kind, ...machine }) => ({
+        ...machine,
+        model: MACHINES[kind].model,
+        // Its front, towards -Z in the model, faces the middle of the map.
+        yaw: Math.atan2(machine.x, machine.z),
+      }),
     ))
   }
 
@@ -1947,11 +1959,15 @@ export class Game {
     this.rubbleView = new RubbleView({
       events: this.events,
       heightAt: (x, z) => this.world.heightAt(x, z),
-      colors: {
-        wall: theme.walls[0],
-        roof: theme.walls[3],
-        furniture: theme.walls[2],
-      },
+      // Over the masonry texture, pale tints; flat theme colours without it.
+      colors: this.assets
+        ? { wall: 0xe8e0d2, roof: 0x9a8f86, furniture: 0xa8825a }
+        : {
+            wall: theme.walls[0],
+            roof: theme.walls[3],
+            furniture: theme.walls[2],
+          },
+      texture: this.assets?.texture(BOXES.wall!),
     })
     this.sceneManager!.add(this.rubbleView.group)
   }

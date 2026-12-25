@@ -9,6 +9,7 @@ import {
   type Cell,
   type Fracture,
 } from '../systems/fracture-system.ts'
+import { worldTextured } from './surfaces.ts'
 
 const GOLDEN = 2.399963
 const GRAVITY = 14
@@ -35,6 +36,8 @@ export interface RubbleViewOptions {
   }
   heightAt: (x: number, z: number) => number
   colors: Readonly<Record<string, THREE.ColorRepresentation>>
+  /** Masonry drawn on the cells; absent without assets. */
+  texture?: THREE.Texture
 }
 
 const fraction = (n: number) => n - Math.floor(n)
@@ -51,7 +54,9 @@ export class RubbleView {
     opacity: 0.5,
     depthWrite: false,
   })
-  #wrecks = new Map<string, THREE.InstancedMesh>()
+  #wrecks = new Map<string, THREE.InstancedMesh[]>()
+  /** Dark openings, so that what stands still reads as a building. */
+  #glass = new THREE.MeshBasicMaterial({ color: 0x1a222c })
   #rubble: THREE.InstancedMesh
   #pieces: Piece[] = []
   #cursor = 0
@@ -67,6 +72,7 @@ export class RubbleView {
 
   constructor(options: RubbleViewOptions) {
     this.#options = options
+    if (options.texture) worldTextured(this.#material, options.texture)
     this.#rubble = this.#mesh(RUBBLE, this.#material)
     this.#rubble.count = 0
     this.#dust = this.#mesh(DUST, this.#dustMaterial)
@@ -88,7 +94,9 @@ export class RubbleView {
     this.#box.dispose()
     this.#material.dispose()
     this.#dustMaterial.dispose()
-    for (const mesh of [this.#rubble, this.#dust, ...this.#wrecks.values()]) {
+    this.#glass.dispose()
+    const wrecks = [...this.#wrecks.values()].flat()
+    for (const mesh of [this.#rubble, this.#dust, ...wrecks]) {
       mesh.dispose()
     }
   }
@@ -125,9 +133,10 @@ export class RubbleView {
   }
 
   #fractured = ({ id, kept, fallen, x, z }: Fracture) => {
-    const old = this.#wrecks.get(id)
-    old?.removeFromParent()
-    old?.dispose()
+    for (const old of this.#wrecks.get(id) ?? []) {
+      old.removeFromParent()
+      old.dispose()
+    }
     const mesh = this.#mesh(Math.max(1, kept.length), this.#material)
     mesh.count = kept.length
     for (const [i, cell] of kept.entries()) {
@@ -135,9 +144,32 @@ export class RubbleView {
       mesh.setColorAt(i, this.#tint(cell.kind, i))
     }
     mesh.computeBoundingSphere()
-    this.#wrecks.set(id, mesh)
+    this.#wrecks.set(id, [mesh, this.#windows(kept)])
     for (const [i, cell] of fallen.entries()) this.#drop(cell, i, x, z)
     this.#rubble.instanceColor!.needsUpdate = fallen.length > 0
+  }
+
+  /** One cell in two of every other floor keeps its window. */
+  #windows(kept: readonly Cell[]) {
+    const lit = kept.filter(
+      (c) =>
+        c.kind === 'wall' &&
+        c.maxy - c.miny > 1 &&
+        Math.floor((c.miny + 0.5) / 2) % 2 === 1 &&
+        Math.floor((c.minx + c.minz + 0.5) / 2) % 2 === 0,
+    )
+    const mesh = this.#mesh(Math.max(1, lit.length), this.#glass)
+    mesh.count = lit.length
+    for (const [i, cell] of lit.entries()) {
+      const size = sizeOf(cell)
+      // Proud of the two faces across the longer side of the cell.
+      if (size.x >= size.z) {
+        size.set(size.x * 0.5, size.y * 0.55, size.z + 0.06)
+      } else size.set(size.x + 0.06, size.y * 0.55, size.z * 0.5)
+      this.#place(mesh, i, centre(cell), size)
+    }
+    mesh.computeBoundingSphere()
+    return mesh
   }
 
   /** Thrown a little away from the blast, the higher ones later. */

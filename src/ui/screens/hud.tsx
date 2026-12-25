@@ -144,7 +144,7 @@ export function Hud({
           {snapshot.notice}
         </p>
       )}
-      {snapshot.dead && (
+      {snapshot.dead && !snapshot.life && (
         <p className="hud__death" role="status">
           VOUS ÊTES MORT
         </p>

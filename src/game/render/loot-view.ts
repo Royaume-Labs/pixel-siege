@@ -18,7 +18,13 @@ const SPIN_SPEED = 1.5
 
 export interface LootViewSource {
   /** Vending machines, standing for the whole run. */
-  machines?: readonly { id: number; model: string; x: number; z: number }[]
+  machines?: readonly {
+    id: number
+    model: string
+    x: number
+    z: number
+    yaw: number
+  }[]
   pickups: readonly {
     id: number
     kind: string
@@ -97,6 +103,7 @@ export class LootView {
       const { group } = this.#show(`machine-${machine.id}`, machine.model)
       const { x, z } = machine
       group.position.set(x, this.#options.heightAt(x, z), z)
+      group.rotation.y = machine.yaw
     }
 
     for (const pickup of pickups) {

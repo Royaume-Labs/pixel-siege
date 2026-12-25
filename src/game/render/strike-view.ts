@@ -224,21 +224,21 @@ export class StrikeView {
       const [cos, sin] = [Math.cos(turn), Math.sin(turn)]
       if (big && i % 3 === 0) {
         // The cap: rises first, then spreads.
-        const out = (4 + a * 9) * 1.4
-        this.#emit(position, cos * out, 17 + b * 7, sin * out, 14, 5 + b * 4, 5)
+        const out = Math.sqrt(a) * 30
+        const up = 62 + b * 14 - a * 8
+        this.#emit(position, cos * out, up, sin * out, 16, 5 + b * 4, 5)
       } else if (big && i % 3 === 1) {
-        const up = b * 20
-        this.#emit(position, cos * a * 3, up, sin * a * 3, 13, 4 + a * 3, 3)
+        this.#emit(position, cos * a * 7, b * 62, sin * a * 7, 15, 4 + a * 3, 3)
       } else {
         const out = reach * (0.35 + a * 0.75)
         this.#emit(
           position,
           cos * out,
-          b * reach * 0.55,
+          b * reach * (big ? 0.12 : 0.55),
           sin * out,
           (big ? 7 : 3) * (0.5 + b),
           (big ? 4 : 1.4) * (0.6 + a),
-          big ? 1.6 : 0.5,
+          big ? 1.6 : 1.3,
         )
       }
     }
@@ -265,6 +265,8 @@ export class StrikeView {
       const burnt = puff.burns ? puff.age / puff.burns : 1
       if (burnt < 1) this.#colour.lerpColors(FIRE, EMBER, burnt)
       else this.#colour.lerpColors(SMOKE, ASH, Math.min(1, puff.age / 12))
+      // Unlit: shades are what tell one puff from the next.
+      this.#colour.multiplyScalar(0.72 + 0.42 * fraction(i * 0.381966))
       this.#smoke.setColorAt(i, this.#colour)
     }
     this.#smoke.visible = alive

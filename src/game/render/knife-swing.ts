@@ -44,9 +44,9 @@ export function swingPose(
     // The end of the strike comes back to rest.
     const back = t > 0.85 ? (1 - t) / 0.15 : 1
     out.x = 0
-    out.y = 0.14 * up * back
-    out.z = t < RAISE ? 0.1 * up : -0.34 * bell
-    out.pitch = 0.75 * up * back
+    out.y = 0.08 * up * back
+    out.z = t < RAISE ? 0 : -0.28 * bell
+    out.pitch = 0.38 * up * back
     out.yaw = 0
     out.roll = 0
     return out
