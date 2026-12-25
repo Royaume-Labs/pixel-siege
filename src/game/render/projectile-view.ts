@@ -14,6 +14,10 @@ const LOOKS: Readonly<Record<string, number>> = {
   'snowball-launcher': 0xf2f6fa,
 }
 const BLINK = 0.35
+/** Span of a throwing star, and its turns per second in flight. */
+const STAR = 0.44
+const STAR_COLOUR = 0xb9c2cc
+const STAR_SPIN = 4
 
 /** Grenades, rockets and charges, which fly or wait in the world. */
 export class ProjectileView {
@@ -29,11 +33,44 @@ export class ProjectileView {
       new THREE.MeshLambertMaterial({ color }),
     ]),
   )
+  /** Two crossed bars, a blade seen from every side once it spins. */
+  readonly #bar = new THREE.BoxGeometry(STAR, 0.05, 0.11)
+  readonly #steel = new THREE.MeshLambertMaterial({ color: STAR_COLOUR })
   readonly #cubes: THREE.Mesh[] = []
+  readonly #stars: THREE.Group[] = []
   #time = 0
 
-  update(dt: number, projectiles: readonly ProjectileRecord[]) {
+  #star(): THREE.Group {
+    const star = new THREE.Group()
+    star.rotation.order = 'YXZ'
+    for (const turn of [0, Math.PI / 2]) {
+      const bar = new THREE.Mesh(this.#bar, this.#steel)
+      bar.rotation.y = turn
+      star.add(bar)
+    }
+    this.group.add(star)
+    return star
+  }
+
+  #updateStars(rounds: readonly ProjectileRecord[]) {
+    while (this.#stars.length < rounds.length) this.#stars.push(this.#star())
+    this.#stars.forEach((star, index) => {
+      const round = rounds[index]
+      star.visible = !!round
+      if (!round) return
+      star.position.set(round.x, round.y, round.z)
+      // Canted along its path, so that it shows from behind the thrower; it
+      // stops turning once planted.
+      const yaw = round.stuck?.yaw ?? Math.atan2(round.vx, round.vz)
+      const spin = round.stuck ? 0 : this.#time * STAR_SPIN * Math.PI * 2
+      star.rotation.set(spin, yaw, Math.PI / 3.5)
+    })
+  }
+
+  update(dt: number, all: readonly ProjectileRecord[]) {
     this.#time += dt
+    this.#updateStars(all.filter((round) => round.weaponId === 'shuriken'))
+    const projectiles = all.filter((round) => round.weaponId !== 'shuriken')
     const lit = this.#time % (BLINK * 2) < BLINK
     while (this.#cubes.length < projectiles.length) {
       const cube = new THREE.Mesh(this.#geometry, this.#materials.plain)
@@ -55,6 +92,8 @@ export class ProjectileView {
   dispose() {
     this.group.removeFromParent()
     this.#geometry.dispose()
+    this.#bar.dispose()
+    this.#steel.dispose()
     for (const material of [
       ...Object.values(this.#materials),
       ...this.#looks.values(),

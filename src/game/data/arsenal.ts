@@ -36,7 +36,17 @@ export interface ArsenalEntry {
     bounces?: number
     /** A charge that waits bursts when a monster comes this close. */
     proximity?: number
+    /** Seconds it stays planted after its hit. */
+    lodge?: number
+    /** Replaces the delivery of its base, for a round that flies. */
+    type?: string
+    speed?: number
+    gravity?: number
+    life?: number
+    minY?: number
   }
+  /** Rounds found at once; the clip holds them all. */
+  pack?: number
 }
 
 const RIFLE = 'FUSIL D’ASSAUT'
@@ -353,14 +363,22 @@ export const ARSENAL: readonly ArsenalEntry[] = [
   },
   {
     id: 'shuriken',
+    projectile: {
+      type: 'projectile',
+      speed: 45,
+      gravity: 8,
+      life: 3,
+      minY: 0.05,
+      lodge: 20,
+    },
     base: 'pistol',
     name: 'ÉTOILE',
     type: THROWN,
     dmg: 34,
     cd: 0.3,
-    mag: 8,
+    mag: 16,
     ammoMax: 64,
-    pierce: 1,
+    pack: 16,
     tier: 1,
   },
   {
