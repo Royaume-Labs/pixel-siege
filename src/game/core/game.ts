@@ -53,6 +53,7 @@ import { StreakSystem } from '../systems/progression/streak-system.ts'
 import { RubbleView } from '../render/rubble-view.ts'
 import { BOXES } from '../render/surfaces.ts'
 import { StrikeView } from '../render/strike-view.ts'
+import { ProjectileView } from '../render/projectile-view.ts'
 import { VisionView } from '../render/vision-view.ts'
 import { VendingSystem } from '../systems/progression/vending-system.ts'
 import { MODS, type ModDefinition } from '../data/mods.ts'
@@ -415,6 +416,7 @@ export class Game {
   strikes: StrikeSystem | null = null
   streak: StreakSystem | null = null
   strikeView: StrikeView | null = null
+  projectileView: ProjectileView | null = null
   visionView: VisionView | null = null
   rubbleView: RubbleView | null = null
   declare placeholderView: PlaceholderView | null
@@ -976,6 +978,7 @@ export class Game {
       this.rubbleView?.update(dt)
       this.missileView?.update(dt)
       this.strikeView?.update(dt)
+      this.projectileView?.update(dt, this.projectileSystem?.projectiles ?? [])
       this.visionView?.update(
         this.streak && this.streak.visionLeft > 0
           ? this.enemySystem!.enemies
@@ -1850,6 +1853,8 @@ export class Game {
     })
     this.visionView = new VisionView()
     this.sceneManager.add(this.strikeView.group)
+    this.projectileView = new ProjectileView()
+    this.sceneManager.add(this.projectileView.group)
     this.sceneManager.add(this.visionView.mesh)
   }
 
@@ -2326,6 +2331,8 @@ export class Game {
     this.rubbleView = null
     this.strikeView?.dispose()
     this.strikeView = null
+    this.projectileView?.dispose()
+    this.projectileView = null
     this.visionView?.dispose()
     this.visionView = null
     this.strikes = null

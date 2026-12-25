@@ -119,7 +119,33 @@ export const bindStatus: Readonly<
   },
 })
 
+export interface TimedState {
+  remaining: number
+}
+
+/**
+ * A plain condition that lasts a while: what it does is up to whoever reads
+ * it (a blinded monster does not act, a shrunk one hits less).
+ */
+export const timedStatus: Readonly<
+  Required<StatusCapability<TimedState, { duration?: number }>>
+> = Object.freeze({
+  create: () => ({ remaining: 0 }),
+  apply(state: TimedState, config: { duration?: number } = {}) {
+    state.remaining = Math.max(state.remaining, config.duration ?? 4)
+    return state
+  },
+  tick(state: TimedState, _config: object, dt: number) {
+    state.remaining = Math.max(0, state.remaining - dt)
+    return state
+  },
+  movementScale: () => 1,
+  active: (state: TimedState) => state.remaining > 0,
+})
+
 /** Built-in status capabilities, keyed by capability id. */
 export const BUILTIN_STATUSES = Object.freeze({
   bind: bindStatus,
+  blind: timedStatus,
+  shrink: timedStatus,
 })

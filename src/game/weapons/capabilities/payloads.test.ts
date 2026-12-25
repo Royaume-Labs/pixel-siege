@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   BUILTIN_PAYLOADS,
+  areaPayload,
   bindPayload,
   damagePayload,
   explodePayload,
@@ -33,6 +34,7 @@ describe('payload capabilities', () => {
       explode: explodePayload,
       bind: bindPayload,
       knockback: knockbackPayload,
+      area: areaPayload,
     })
   })
 

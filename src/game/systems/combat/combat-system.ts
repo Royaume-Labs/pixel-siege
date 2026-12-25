@@ -283,6 +283,10 @@ export class CombatSystem {
       triggerInput.altPressed = Boolean(
         this.input!.wasPressed?.(INPUT_ACTIONS.AIM),
       )
+      // The second button sets off the charges already placed.
+      if (triggerInput.altPressed && this.projectiles!.detonate(player)) {
+        triggerInput.altPressed = false
+      }
       triggerInput.dt = dt
       // A throw being wound up is dropped with its weapon.
       if (weapon !== this.#triggered) weapon.triggerState.charge = undefined

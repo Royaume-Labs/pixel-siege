@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BUILTIN_STATUSES, bindStatus } from './status.ts'
+import { BUILTIN_STATUSES, bindStatus, timedStatus } from './status.ts'
 
 const CONFIG = Object.freeze({
   threshold: 1,
@@ -10,7 +10,11 @@ const CONFIG = Object.freeze({
 
 describe('bind status capability', () => {
   it('is registered by id', () => {
-    expect(BUILTIN_STATUSES).toEqual({ bind: bindStatus })
+    expect(BUILTIN_STATUSES).toEqual({
+      bind: bindStatus,
+      blind: timedStatus,
+      shrink: timedStatus,
+    })
   })
 
   it('starts inactive and does not restrict movement', () => {
@@ -126,5 +130,17 @@ describe('bind status capability', () => {
     expect(bindStatus.movementScale(state, config)).toBe(0)
     state.immobilized = false
     expect(bindStatus.movementScale(state, config)).toBeCloseTo(0.4)
+  })
+})
+
+describe('timed status capability', () => {
+  it('lasts as long as its longest application', () => {
+    const state = timedStatus.create({})
+    timedStatus.apply(state, { duration: 6 }, {})
+    timedStatus.apply(state, { duration: 2 }, {})
+    timedStatus.tick(state, {}, 5)
+    expect(timedStatus.active(state, {})).toBe(true)
+    timedStatus.tick(state, {}, 5)
+    expect(timedStatus.active(state, {})).toBe(false)
   })
 })

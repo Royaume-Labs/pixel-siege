@@ -47,6 +47,10 @@ export interface ProjectileConfig extends CapabilityConfig {
   worldMargin?: number | null
   hitWorld?: boolean
   hitEnemies?: boolean
+  /** Seconds the projectile stays on what it touches before bursting. */
+  stick?: number
+  remote?: boolean
+  bounces?: number
 }
 
 export interface FlameConeConfig extends CapabilityConfig {
@@ -421,6 +425,9 @@ export const projectileDelivery = Object.freeze({
       payloads: shot.payload,
       source: shot.source,
       weaponId: shot.weaponId,
+      stick: config.stick,
+      remote: config.remote,
+      bounces: config.bounces,
     })
 
     return { hit: false, killed: false, spawned: true }

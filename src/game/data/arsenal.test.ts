@@ -6,6 +6,9 @@ import { ARSENAL } from './arsenal.ts'
 import { WEAPON_MODELS } from './weapon-models.ts'
 import { WEAPONS } from './weapons.ts'
 
+// Their effect slows without being a wrapping weapon.
+const SLOWING = new Set(['sauce-launcher', 'shrink-ray-cannon'])
+
 describe('catalogue weapons', () => {
   it('completes the fifty-six weapons of the catalogue', () => {
     const slugs = Object.values(WEAPON_MODELS).map(({ model }) => model)
@@ -42,7 +45,7 @@ describe('catalogue weapons', () => {
 
     for (const { id, binds } of ARSENAL) {
       const types = registry.require(id).payload.map(({ type }) => type)
-      expect(types.includes('bind'), id).toBe(!!binds)
+      expect(types.includes('bind'), id).toBe(!!binds || SLOWING.has(id))
     }
     registry.dispose()
   })

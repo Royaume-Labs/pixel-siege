@@ -23,6 +23,9 @@ import {
 } from './spawn-effects.ts'
 import type { GltfResource } from './model-loader.ts'
 
+/** Size of a monster hit by the shrink ray. */
+const SHRUNK_SIZE = 0.5
+
 export interface EnemyViewSource {
   id: number
   kind: string
@@ -38,6 +41,7 @@ export interface EnemyViewSource {
   attackCd: number
   fireCd: number
   summonT?: number
+  statusEffects?: { has(id: string): boolean }
   wounds?: WoundSource | null
   definition: { col: number; eye: number; boss?: { aura: number } }
 }
@@ -426,6 +430,9 @@ export class EnemyView {
     const { position } = enemy
     view.group.position.set(position.x, position.y, position.z)
     view.group.rotation.y = enemy.yaw
+    view.group.scale.setScalar(
+      enemy.statusEffects?.has('shrink') ? SHRUNK_SIZE : 1,
+    )
     const moved = Math.hypot(position.x - view.x, position.z - view.z)
     view.x = position.x
     view.z = position.z

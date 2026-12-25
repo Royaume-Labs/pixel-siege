@@ -312,6 +312,8 @@ const BASE_WEAPONS: readonly WeaponDefinition[] = [
 function fromArsenal({
   base,
   binds: _binds,
+  effects: _effects,
+  projectile: _projectile,
   ...own
 }: ArsenalEntry): WeaponDefinition {
   const row = BASE_WEAPONS.find(({ id }) => id === base)!

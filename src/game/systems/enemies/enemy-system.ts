@@ -80,6 +80,15 @@ function nearest(players: readonly Player[], from: Vector3Like) {
   )
 }
 
+/** A shrunk monster hits a lot less hard. */
+const SHRUNK_DAMAGE = 0.4
+
+function damageOf(enemy: Enemy) {
+  return enemy.statusEffects.has('shrink')
+    ? enemy.damage * SHRUNK_DAMAGE
+    : enemy.damage
+}
+
 /**
  * Owns the enemies of a run and their projectiles: spawn, behaviours,
  * movement against the world, attacks and cleanup. Score, loot and waves
@@ -242,8 +251,8 @@ export class EnemySystem {
       if (enemy.knock.t <= 0) enemy.knock = null
     }
 
-    // A dead player is not a target.
-    if (player.alive) {
+    // A dead player is not a target, and a blinded monster sees none.
+    if (player.alive && !enemy.statusEffects.has('blind')) {
       const aim = this.#aim(enemy, player)
       const context: BehaviourContext = {
         enemy,
@@ -259,7 +268,7 @@ export class EnemySystem {
         difficultySpeed: this.#difficulty.speed,
         random,
         meleeHit: (push) => {
-          this.#hurt(player, enemy.damage, enemy, DAMAGE_TYPES.MELEE)
+          this.#hurt(player, damageOf(enemy), enemy, DAMAGE_TYPES.MELEE)
           // Legacy quirk: the push moves the player towards the attacker.
           player.position.x += away.x * push
           player.position.z += away.z * push
@@ -381,7 +390,7 @@ export class EnemySystem {
       vx: aim.x * speed,
       vy: aim.y * speed + ENEMY_TUNING.orbSpeedLift,
       vz: aim.z * speed,
-      damage: enemy.damage * ENEMY_TUNING.orbDamageFactor,
+      damage: damageOf(enemy) * ENEMY_TUNING.orbDamageFactor,
       life: ENEMY_TUNING.orbLife,
       owner: enemy,
     }

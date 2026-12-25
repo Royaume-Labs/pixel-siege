@@ -27,6 +27,10 @@ export interface ArsenalEntry {
   thrown?: { radius: number }
   /** Its hits wrap the target and slow it down. */
   binds?: boolean
+  /** What its hits do on top of the damage of its base. */
+  effects?: readonly { type: string; [setting: string]: unknown }[]
+  /** How its projectile behaves on contact, instead of bursting. */
+  projectile?: { stick?: number; remote?: boolean; bounces?: number }
 }
 
 const RIFLE = 'FUSIL D’ASSAUT'
@@ -311,6 +315,7 @@ export const ARSENAL: readonly ArsenalEntry[] = [
   },
   {
     id: 'smoke-grenade',
+    effects: [{ type: 'area', status: 'blind', radius: 6, duration: 6 }],
     base: 'grenade',
     name: 'BROUILLARD',
     type: THROWN,
@@ -320,6 +325,7 @@ export const ARSENAL: readonly ArsenalEntry[] = [
   },
   {
     id: 'sticky-bomb',
+    projectile: { stick: 2 },
     base: 'grenade',
     name: 'VENTOUSE',
     type: THROWN,
@@ -330,6 +336,7 @@ export const ARSENAL: readonly ArsenalEntry[] = [
   },
   {
     id: 'remote-explosive',
+    projectile: { stick: 120, remote: true },
     base: 'grenade',
     name: 'PÉTARD',
     type: THROWN,
@@ -415,6 +422,7 @@ export const ARSENAL: readonly ArsenalEntry[] = [
   },
   {
     id: 'sauce-launcher',
+    effects: [{ type: 'bind', buildup: 0.25, duration: 7 }],
     base: 'flamer',
     name: 'MOUTARDE',
     type: ODD,
@@ -424,6 +432,7 @@ export const ARSENAL: readonly ArsenalEntry[] = [
   },
   {
     id: 'ketchup-launcher',
+    effects: [{ type: 'area', radius: 2, damageFactor: 0.5 }],
     base: 'flamer',
     name: 'KETCHUP',
     type: ODD,
@@ -464,6 +473,7 @@ export const ARSENAL: readonly ArsenalEntry[] = [
   },
   {
     id: 'duck-launcher',
+    projectile: { bounces: 2 },
     base: 'rocket',
     name: 'COIN-COIN',
     type: ODD,
@@ -475,6 +485,10 @@ export const ARSENAL: readonly ArsenalEntry[] = [
   },
   {
     id: 'shrink-ray-cannon',
+    effects: [
+      { type: 'bind', buildup: 0.3, duration: 6, status: 'bind' },
+      { type: 'area', status: 'shrink', radius: 0.5, duration: 8 },
+    ],
     base: 'railgun',
     name: 'RIKIKI',
     type: ODD,

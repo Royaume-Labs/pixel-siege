@@ -224,6 +224,9 @@ export interface ProjectileSpec {
   payloads: readonly CapabilityDescriptor[]
   source?: DamageSource | object | null
   weaponId: string
+  stick?: number
+  remote?: boolean
+  bounces?: number
 }
 
 export interface ParticleFx extends Vec3 {

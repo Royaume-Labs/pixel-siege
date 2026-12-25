@@ -70,8 +70,13 @@ describe('weapon arsenal', () => {
       'explode',
       'bind',
       'knockback',
+      'area',
     ])
-    expect(capabilities.list(CAPABILITY_KINDS.STATUS)).toEqual(['bind'])
+    expect(capabilities.list(CAPABILITY_KINDS.STATUS)).toEqual([
+      'bind',
+      'blind',
+      'shrink',
+    ])
   })
 
   it('mirrors every numeric legacy stat in the SDK definitions', () => {
