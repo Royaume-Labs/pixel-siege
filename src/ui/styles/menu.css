@@ -216,3 +216,50 @@
   border-color: var(--color-hud-yellow);
   color: var(--color-hud-yellow);
 }
+
+/* Turning view of the kingdom, over the canvas and under the menus. */
+.panorama {
+  --panorama-half: 62vmax;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  perspective: var(--panorama-half);
+  background: #12060a;
+  pointer-events: none;
+}
+
+.panorama__cube {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-style: preserve-3d;
+  animation: panorama-turn 160s linear infinite;
+}
+
+.panorama__face {
+  position: absolute;
+  /* A hair larger than the cube, so no seam shows between two sides. */
+  width: calc(var(--panorama-half) * 2 + 2px);
+  height: calc(var(--panorama-half) * 2);
+  margin: calc(var(--panorama-half) * -1) 0 0
+    calc(var(--panorama-half) * -1 - 1px);
+  backface-visibility: hidden;
+}
+
+@keyframes panorama-turn {
+  from {
+    transform: translateZ(var(--panorama-half)) rotateY(0deg);
+  }
+
+  to {
+    transform: translateZ(var(--panorama-half)) rotateY(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panorama__cube {
+    animation: none;
+    transform: translateZ(var(--panorama-half));
+  }
+}

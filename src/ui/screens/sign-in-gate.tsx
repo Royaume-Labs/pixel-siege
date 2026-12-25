@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Button } from '../components/button.tsx'
 import { GameLogo } from '../components/game-logo.tsx'
 import { Heading } from '../components/heading.tsx'
+import { Panorama } from '../components/panorama.tsx'
 import { Screen } from '../components/screen.tsx'
 import {
   useDiscordSession,
@@ -24,28 +25,31 @@ export function SignInGate({
 
   const failed = new URLSearchParams(window.location.search).has('login')
   return (
-    <Screen label="Connexion" className="ui-screen--centered ui-screen--solid">
-      <Heading
-        level={1}
-        title={<GameLogo />}
-        subtitle="Connectez-vous pour jouer"
-      />
-      {session === 'offline' ? (
-        <p className="ui-note">
-          Le serveur ne répond pas. Rechargez la page dans un instant.
-        </p>
-      ) : (
-        <>
-          {failed && (
-            <p className="ui-note" role="alert">
-              La connexion a échoué, réessayez.
-            </p>
-          )}
-          <Button variant="primary" autoFocus onClick={signIn}>
-            SE CONNECTER AVEC DISCORD
-          </Button>
-        </>
-      )}
-    </Screen>
+    <>
+      <Panorama />
+      <Screen label="Connexion" className="ui-screen--centered">
+        <Heading
+          level={1}
+          title={<GameLogo />}
+          subtitle="Connectez-vous pour jouer"
+        />
+        {session === 'offline' ? (
+          <p className="ui-note">
+            Le serveur ne répond pas. Rechargez la page dans un instant.
+          </p>
+        ) : (
+          <>
+            {failed && (
+              <p className="ui-note" role="alert">
+                La connexion a échoué, réessayez.
+              </p>
+            )}
+            <Button variant="primary" autoFocus onClick={signIn}>
+              SE CONNECTER AVEC DISCORD
+            </Button>
+          </>
+        )}
+      </Screen>
+    </>
   )
 }

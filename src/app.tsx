@@ -33,6 +33,7 @@ import { ChatBox } from './ui/components/chat-box.tsx'
 import { ProfileBadge } from './ui/components/profile-badge.tsx'
 import type { DiscordProfile } from './ui/hooks/use-discord-session.ts'
 import { VoiceStatus } from './ui/components/voice-status.tsx'
+import { Panorama } from './ui/components/panorama.tsx'
 import { TouchControls } from './ui/components/touch-controls.tsx'
 import {
   enterLandscape,
@@ -566,6 +567,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           onClose={() => game!.closeShop()}
         />
       )}
+      {state === GAME_STATES.MENU && <Panorama />}
       {state === GAME_STATES.MENU && game && profile && (
         <ProfileBadge {...profile} roy={roy} />
       )}
