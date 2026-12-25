@@ -52,6 +52,7 @@ function pause(multiplayer: boolean) {
       onSettingsChange={nothing}
       onResume={nothing}
       onQuit={nothing}
+      onAbandon={nothing}
     />
   )
 }
