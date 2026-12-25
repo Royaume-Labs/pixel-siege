@@ -25,6 +25,13 @@ npm run format:check # check formatting without writing
 npm test             # run Vitest once
 ```
 
+## Phones
+
+On a touch screen the run is played with on-screen controls
+(`src/ui/components/touch-controls.tsx`) and always in landscape: the browser
+is asked to lock it, and an upright page is rotated where it cannot (iOS). Add
+`?touch` to the address to try the controls on a computer.
+
 ## Structure
 
 | Path                          | Role                                                                                                                 |

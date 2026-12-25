@@ -1,6 +1,9 @@
 /* Chat and voice status, over the run and the lobby. */
 .chat-box {
-  --chat-unit: min(calc(100vw / 1280), calc(100vh / 720));
+  --chat-unit: min(
+    calc(var(--screen-width, 100vw) / 1280),
+    calc(var(--screen-height, 100vh) / 720)
+  );
 
   position: fixed;
   left: calc(16 * var(--chat-unit));
@@ -59,7 +62,10 @@
 }
 
 .voice-status {
-  --chat-unit: min(calc(100vw / 1280), calc(100vh / 720));
+  --chat-unit: min(
+    calc(var(--screen-width, 100vw) / 1280),
+    calc(var(--screen-height, 100vh) / 720)
+  );
 
   position: fixed;
   left: calc(16 * var(--chat-unit));

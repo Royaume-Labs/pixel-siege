@@ -53,6 +53,7 @@ export interface HudProps {
   streakKey?: string
   /** Frames per second, shown when given. */
   fps?: number
+  onSelectWeapon?: (slotNumber: number) => void
 }
 
 /**
@@ -67,6 +68,7 @@ export function Hud({
   interactKey = 'F',
   streakKey = 'X',
   fps,
+  onSelectWeapon,
 }: HudProps) {
   const { heading, run, objectives, vitals, abilities, weapons, minimap } =
     snapshot
@@ -162,7 +164,11 @@ export function Hud({
         <StreakGauge {...snapshot.streak} keyName={streakKey} />
       )}
       {run && snapshot.life && <LifeStatus {...snapshot.life} />}
-      <Hotbar items={weapons.items} activeSlot={weapons.activeSlot} />
+      <Hotbar
+        items={weapons.items}
+        activeSlot={weapons.activeSlot}
+        onSelect={onSelectWeapon}
+      />
       {equipped && <WeaponPanel {...equipped} />}
       {settings.crosshair !== 'none' && (
         <Crosshair spread={snapshot.crosshair.spread} />

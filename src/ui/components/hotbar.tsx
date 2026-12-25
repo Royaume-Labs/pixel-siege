@@ -6,6 +6,8 @@ export const HOTBAR_SLOT_COUNT = 3
 export interface HotbarProps {
   items: readonly (HotbarItem | null)[]
   activeSlot: number
+  /** Taps on a slot, on a touch screen. */
+  onSelect?: (slotNumber: number) => void
 }
 
 /**
@@ -14,7 +16,7 @@ export interface HotbarProps {
  *
  * `items[i]` fills slot `i + 1`; the last slot is the melee one.
  */
-export function Hotbar({ items, activeSlot }: HotbarProps) {
+export function Hotbar({ items, activeSlot, onSelect }: HotbarProps) {
   return (
     <ol className="hotbar" aria-label="Armes">
       {Array.from({ length: HOTBAR_SLOT_COUNT }, (_, index) => (
@@ -24,6 +26,7 @@ export function Hotbar({ items, activeSlot }: HotbarProps) {
           item={items[index] ?? null}
           active={index === activeSlot}
           melee={index === HOTBAR_SLOT_COUNT - 1}
+          onSelect={onSelect}
         />
       ))}
     </ol>

@@ -9,6 +9,7 @@ import {
 } from './input-bindings.ts'
 import type { InputAction } from './input-bindings.ts'
 import { DEFAULT_SETTINGS } from '../../../shared/constants/settings.ts'
+import type { BindableAction } from '../../../shared/constants/controls.ts'
 import type { ControlSettings } from '../../../shared/types/settings.ts'
 import type { EventEmitter } from '../../core/event-bus.ts'
 
@@ -87,6 +88,10 @@ export class InputSystem {
   /** Actions kept on by a press, for the toggle settings. */
   declare latched: Set<string>
   declare heldCodes: Set<string>
+  /** Actions held by the on-screen controls. */
+  declare heldTouches: Set<InputAction>
+  /** Played on a touch screen: no pointer lock and no mouse. */
+  declare touch: boolean
   declare attached: boolean
   declare active: boolean
   /**
@@ -119,6 +124,8 @@ export class InputSystem {
     this.hadLock = false
 
     this.heldCodes = new Set()
+    this.heldTouches = new Set()
+    this.touch = false
     this.mouseButtons = new Set()
     this.pressed = new Set()
     this.lookX = 0
@@ -208,6 +215,7 @@ export class InputSystem {
     // pause the run that starts afterwards.
     this.pressed.clear()
     if (!this.active) {
+      this.heldTouches.clear()
       this.latched.clear()
       this.lookX = 0
       this.lookY = 0
@@ -229,7 +237,39 @@ export class InputSystem {
     for (const code of this.heldCodes) {
       if (this.actions.get(code) === action) return true
     }
-    return false
+    return this.heldTouches.has(action as InputAction)
+  }
+
+  /** An on-screen button or stick takes hold of an action. */
+  pressTouch(action: BindableAction) {
+    if (this.disposed) return
+    if (GLOBAL_EDGE_ACTIONS.has(action)) {
+      this.pressed.add(action as InputAction)
+      return
+    }
+    if (!this.active) return
+    this.#press(action as InputAction)
+    if (HELD_ACTIONS.has(action)) {
+      this.heldTouches.add(action as InputAction)
+    }
+  }
+
+  releaseTouch(action: BindableAction) {
+    this.heldTouches.delete(action as InputAction)
+  }
+
+  /** Aim on a touch screen: one tap to aim, the next one to stop. */
+  toggleTouch(action: BindableAction) {
+    if (!this.isDown(action)) return this.pressTouch(action)
+    this.heldTouches.delete(action as InputAction)
+    this.latched.delete(action)
+  }
+
+  /** A finger dragged over the view, counted like a mouse movement. */
+  addLook(x: number, y: number) {
+    if (this.disposed || !this.active) return
+    this.lookX += x
+    this.lookY += y
   }
 
   /**
@@ -295,6 +335,7 @@ export class InputSystem {
    * Request pointer lock on the canvas. Legacy `requestLock()`.
    */
   requestPointerLock() {
+    if (this.touch) return
     const target = this.canvas ?? this.documentTarget
     // Raw mouse deltas: with OS acceleration Chromium on Windows sometimes
     // reports a huge jump. Browsers without the option reject, then lock plain.
@@ -401,6 +442,7 @@ export class InputSystem {
   /** Forget every held key, button and toggle. */
   #release() {
     this.heldCodes.clear()
+    this.heldTouches.clear()
     this.mouseButtons.clear()
     this.latched.clear()
   }
@@ -411,7 +453,8 @@ export class InputSystem {
   }
 
   #onMouseDown(event: MouseEvent) {
-    if (this.disposed || !event || !this.active) return
+    // A tap also sends emulated mouse events.
+    if (this.disposed || !event || !this.active || this.touch) return
     // Legacy: `if (!document.pointerLockElement) requestLock()`.
     if (!this.documentTarget?.pointerLockElement) this.requestPointerLock()
 
