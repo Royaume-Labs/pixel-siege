@@ -47,6 +47,8 @@ export interface WeaponDefinition {
   tesla?: { range: number; chain: number }
   /** Blast of a weapon thrown by hand, charged by holding the trigger. */
   thrown?: { radius: number }
+  /** Rounds found at once, for what is picked up rather than reloaded. */
+  pack?: number
   /** Melee reach, arc and knockback. */
   melee?: { range: number; arc: number; knock: number }
 }

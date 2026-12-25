@@ -171,6 +171,7 @@ export function buildLegacyWeaponDefinition(
       tesla: row.tesla,
       melee: row.melee,
       thrown: row.thrown,
+      pack: row.pack,
     },
     trigger: profile.trigger,
     delivery: buildLegacyDelivery(row, profile),
