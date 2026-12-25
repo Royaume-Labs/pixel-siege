@@ -48,9 +48,9 @@ export function Minimap({
         {walls.map((wall, index) => (
           <rect key={index} className="minimap__wall" {...wall} />
         ))}
-        {chests.map((chest) => (
+        {chests.map((chest, index) => (
           <rect
-            key={`${chest.x}-${chest.y}`}
+            key={index}
             className={`minimap__chest minimap__chest--${chest.content}`}
             x={chest.x - 2}
             y={chest.y - 2}
@@ -58,9 +58,10 @@ export function Minimap({
             height="4"
           />
         ))}
-        {enemies.map((enemy) => (
+        {/* Two dots can share a pixel: a position is not a unique key. */}
+        {enemies.map((enemy, index) => (
           <rect
-            key={`${enemy.x}-${enemy.y}`}
+            key={index}
             className={`minimap__enemy minimap__enemy--${enemy.type}`}
             x={enemy.x - 2}
             y={enemy.y - 2}
