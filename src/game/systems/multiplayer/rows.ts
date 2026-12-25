@@ -1,3 +1,4 @@
+import { validateEquipmentList } from '../../data/character-equipment.ts'
 /* Players as rows of the replicated tables, both ways. */
 import { Player } from '../../entities/player/player.ts'
 import { EventBus } from '../../core/event-bus.ts'
@@ -21,6 +22,8 @@ export function playerRow(player: Player): Row {
     winds: player.winds,
     body: player.body,
     hairDye: player.hairDye,
+    outfit: player.outfit.join(','),
+    camo: player.camo,
     posture: player.posture,
     moving: movement.moving,
     walkPhase: round(movement.walkPhase),
@@ -54,6 +57,13 @@ export function applyRow(player: Player, row: Row) {
   player.setPosture(row.posture as PlayerPosture)
   player.movement.moving = Boolean(row.moving)
   player.movement.walkPhase = number('walkPhase')
+  const outfit = String(row.outfit ?? '')
+  if (outfit !== player.outfit.join(',')) {
+    const ids = outfit.split(',').filter(Boolean)
+    // What another machine says it wears is only taken when it can be worn.
+    if (validateEquipmentList(ids).length === 0) player.outfit = ids
+  }
+  player.camo = String(row.camo ?? '')
   player.mods = String(row.mods ?? '')
     .split(',')
     .filter(Boolean)

@@ -442,6 +442,7 @@ export class Game {
   declare characterLoadError: unknown
   declare equipment: readonly string[]
   declare camo: string
+  readonly #otherOutfits = new WeakMap<PlayerCharacterView, string>()
   declare weaponView: PlayerWeaponView | null
   declare weaponReady: Promise<unknown> | null
   declare weaponLoadError: unknown
@@ -1081,6 +1082,10 @@ export class Game {
     if (errors.length > 0) throw new RangeError(errors.join('; '))
     this.equipment = [...ids]
     this.camo = camo
+    if (this.player) {
+      this.player.outfit = this.equipment
+      this.player.camo = camo
+    }
     this.#dressCharacter()
   }
 
@@ -1352,6 +1357,8 @@ export class Game {
       body,
       hairDye,
     })
+    player.outfit = this.equipment
+    player.camo = this.camo
     this.player = player
     this.#giveStartingWeapons()
     this.#scatterWeapons(seed)
@@ -1646,9 +1653,20 @@ export class Game {
         })
         this.otherViews.set(other, view)
       }
+      this.#dressOther(view, other)
       view.update(dt, other)
       view.group.visible = other.alive
     }
+  }
+
+  /** Puts on another player what their machine says they wear. */
+  #dressOther(view: PlayerCharacterView, other: Player) {
+    const outfit = `${other.outfit.join(',')}|${other.camo}`
+    if (this.#otherOutfits.get(view) === outfit) return
+    this.#otherOutfits.set(view, outfit)
+    view.setEquipment(other.outfit, other.camo).catch((error: unknown) => {
+      this.characterLoadError = error
+    })
   }
 
   /**

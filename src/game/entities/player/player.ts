@@ -98,6 +98,9 @@ export class Player extends Actor {
   declare posture: PlayerPosture
   declare view: PlayerView
   declare hairDye: string
+  /** Ids of the equipment worn, and the camouflage of the pieces. */
+  outfit: readonly string[] = []
+  camo = ''
   declare body: string
   declare mods: string[]
   declare weaponry: Weaponry
