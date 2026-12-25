@@ -64,6 +64,18 @@ describe('character equipment view', () => {
     view.dispose()
   })
 
+  it('hides packs in first person only', async () => {
+    const view = await dressed(['assault-backpack'])
+    const [fps, tps] = view.equipment
+
+    fps.update(true, true)
+    tps.update(false, true)
+
+    expect(fps.segments.every(({ node }) => !node.visible)).toBe(true)
+    expect(tps.segments.every(({ node }) => node.visible)).toBe(true)
+    view.dispose()
+  })
+
   it('mounts the female fit on a female body', async () => {
     const { modelFactory } = await createCharacterModelFactory()
     const create = vi.spyOn(modelFactory, 'create')
