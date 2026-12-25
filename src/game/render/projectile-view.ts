@@ -4,9 +4,15 @@ import type { ProjectileRecord } from '../systems/combat/projectile-system.ts'
 /** Edge of the cube standing for a round in flight, in metres. */
 const SIZE = 0.22
 const COLOUR = 0x3f4434
-const BOUNCING_COLOUR = 0xf2cf2e
 /** A charge waiting for its signal blinks. */
 const ARMED_COLOUR = 0xff4a2a
+/** Rounds with a look of their own, by weapon id. */
+const LOOKS: Readonly<Record<string, number>> = {
+  'banana-launcher': 0xf5d327,
+  'duck-launcher': 0xf2b21e,
+  'water-balloon-launcher': 0x3aa0ff,
+  'snowball-launcher': 0xf2f6fa,
+}
 const BLINK = 0.35
 
 /** Grenades, rockets and charges, which fly or wait in the world. */
@@ -15,9 +21,14 @@ export class ProjectileView {
   readonly #geometry = new THREE.BoxGeometry(SIZE, SIZE, SIZE)
   readonly #materials = {
     plain: new THREE.MeshLambertMaterial({ color: COLOUR }),
-    bouncing: new THREE.MeshLambertMaterial({ color: BOUNCING_COLOUR }),
     armed: new THREE.MeshBasicMaterial({ color: ARMED_COLOUR }),
   }
+  readonly #looks = new Map(
+    Object.entries(LOOKS).map(([id, color]) => [
+      id,
+      new THREE.MeshLambertMaterial({ color }),
+    ]),
+  )
   readonly #cubes: THREE.Mesh[] = []
   #time = 0
 
@@ -37,15 +48,18 @@ export class ProjectileView {
       cube.material =
         round.remote && round.stuck && lit
           ? this.#materials.armed
-          : round.bounces === undefined
-            ? this.#materials.plain
-            : this.#materials.bouncing
+          : (this.#looks.get(round.weaponId ?? '') ?? this.#materials.plain)
     })
   }
 
   dispose() {
     this.group.removeFromParent()
     this.#geometry.dispose()
-    Object.values(this.#materials).forEach((material) => material.dispose())
+    for (const material of [
+      ...Object.values(this.#materials),
+      ...this.#looks.values(),
+    ]) {
+      material.dispose()
+    }
   }
 }

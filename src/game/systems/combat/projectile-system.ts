@@ -36,6 +36,7 @@ export interface ProjectileRecord extends Omit<
   /** Bursts when its thrower says so. */
   remote?: boolean
   bounces?: number
+  proximity?: number
   stuck?: {
     target: HitTarget | null
     offset: Vec3
@@ -138,6 +139,7 @@ export class ProjectileSystem {
       stick: spec.stick,
       remote: spec.remote,
       bounces: spec.bounces,
+      proximity: spec.proximity,
     } as ProjectileRecord
     for (const field of ['x', 'y', 'z', 'vx', 'vy', 'vz'] as const) {
       if (!Number.isFinite(record[field])) {
@@ -160,7 +162,7 @@ export class ProjectileSystem {
       projectile.life -= dt
       if (projectile.stuck) {
         this.#holdStuck(projectile)
-        if (projectile.life <= 0) this.#burst(i)
+        if (projectile.life <= 0 || this.#trodden(projectile)) this.#burst(i)
         continue
       }
       const speed = Math.hypot(projectile.vx, projectile.vy, projectile.vz)
@@ -298,6 +300,18 @@ export class ProjectileSystem {
     projectile.x = at.x + offset.x
     projectile.y = at.y + offset.y
     projectile.z = at.z + offset.z
+  }
+
+  /** Whether a monster came close enough to a waiting trap. */
+  #trodden({ proximity, x, z }: ProjectileRecord): boolean {
+    return (
+      !!proximity &&
+      this.getEnemyViews().some(
+        (view) =>
+          !view.dead &&
+          Math.hypot(view.x - x, view.z - z) <= proximity + view.radius,
+      )
+    )
   }
 
   /** Burst a stuck charge where it is. */

@@ -7,7 +7,7 @@ import { WEAPON_MODELS } from './weapon-models.ts'
 import { WEAPONS } from './weapons.ts'
 
 // Their effect slows without being a wrapping weapon.
-const SLOWING = new Set(['sauce-launcher', 'shrink-ray-cannon'])
+const SLOWING = new Set(['shrink-ray-cannon'])
 
 describe('catalogue weapons', () => {
   it('completes the fifty-six weapons of the catalogue', () => {

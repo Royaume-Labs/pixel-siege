@@ -921,7 +921,7 @@ exports[`WEAPONS > keeps the definitions unchanged 1`] = `
     "id": "sauce-launcher",
     "mag": 70,
     "moveMul": 0.92,
-    "name": "MOUTARDE",
+    "name": "SAUCIÈRE",
     "pellets": 1,
     "recoil": 0.01,
     "reload": 1.6,

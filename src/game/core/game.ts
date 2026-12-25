@@ -52,6 +52,7 @@ import {
 import { StreakSystem } from '../systems/progression/streak-system.ts'
 import { RubbleView } from '../render/rubble-view.ts'
 import { BOXES } from '../render/surfaces.ts'
+import { WEAPON_MODES } from '../data/weapon-modes.ts'
 import { StrikeView } from '../render/strike-view.ts'
 import { ProjectileView } from '../render/projectile-view.ts'
 import { VisionView } from '../render/vision-view.ts'
@@ -2131,8 +2132,9 @@ export class Game {
           const { name, type } = WEAPONS.find(({ id }) => id === weapon.id)!
           // The melee weapon has no ammunition counter.
           const counted = weapon.mag !== Infinity
+          const mode = WEAPON_MODES[weapon.id]?.[weapon.mode]
           return {
-            name,
+            name: mode ? `${name} · ${mode.name}` : name,
             type,
             model: WEAPON_MODELS[weapon.id].model,
             rarity: { name: weapon.rarity.name, color: weapon.rarity.css },

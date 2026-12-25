@@ -51,6 +51,7 @@ export interface ProjectileConfig extends CapabilityConfig {
   stick?: number
   remote?: boolean
   bounces?: number
+  proximity?: number
 }
 
 export interface FlameConeConfig extends CapabilityConfig {
@@ -428,6 +429,7 @@ export const projectileDelivery = Object.freeze({
       stick: config.stick,
       remote: config.remote,
       bounces: config.bounces,
+      proximity: config.proximity,
     })
 
     return { hit: false, killed: false, spawned: true }
@@ -515,7 +517,7 @@ export const flameConeDelivery = Object.freeze({
         y: origin.y + direction.y * t,
         z: origin.z + direction.z * t,
         count: 3,
-        color: 0xff8a2e,
+        color: shot.colour ?? 0xff8a2e,
         speed: 4,
         life: 0.45,
         gravity: -2.5,

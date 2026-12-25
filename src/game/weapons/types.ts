@@ -227,6 +227,7 @@ export interface ProjectileSpec {
   stick?: number
   remote?: boolean
   bounces?: number
+  proximity?: number
 }
 
 export interface ParticleFx extends Vec3 {
@@ -332,6 +333,8 @@ export interface Shot {
   power?: number
   beam: BeamConfig | null
   damageType: string
+  /** Colour of the jet, when the loaded mode has its own. */
+  colour?: number
   explosiveRound: ExplosiveRound | null
   falloff: PelletFalloff | null
 }

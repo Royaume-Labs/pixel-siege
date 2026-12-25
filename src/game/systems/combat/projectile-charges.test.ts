@@ -45,3 +45,24 @@ describe('charges and bouncing rounds', () => {
     expect(system.projectiles[0].vy).toBeGreaterThan(0)
   })
 })
+
+describe('traps', () => {
+  it('waits for a monster to tread on it', () => {
+    const onImpact = vi.fn()
+    let distance = 10
+    const system = new ProjectileSystem({
+      onImpact,
+      getEnemyViews: () => [
+        { x: distance, y: 0, z: 0, radius: 0.4, height: 1.8, dead: false },
+      ],
+    })
+    system.spawn({ ...round, stick: 20, proximity: 1.4 })
+    system.update(0.2)
+    system.update(0.2)
+    expect(onImpact).not.toHaveBeenCalled()
+
+    distance = 1
+    system.update(0.2)
+    expect(onImpact).toHaveBeenCalledOnce()
+  })
+})

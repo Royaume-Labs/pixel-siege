@@ -28,6 +28,8 @@ export class WeaponRuntime {
   declare id: string
   declare damageMul: number
   declare triggerState: TriggerState
+  /** Index of the load picked, for a weapon that has several. */
+  mode = 0
   declare initialAmmo: number
   declare ammoMax: number
   declare level: number

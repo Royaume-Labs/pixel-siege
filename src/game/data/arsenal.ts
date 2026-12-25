@@ -30,7 +30,13 @@ export interface ArsenalEntry {
   /** What its hits do on top of the damage of its base. */
   effects?: readonly { type: string; [setting: string]: unknown }[]
   /** How its projectile behaves on contact, instead of bursting. */
-  projectile?: { stick?: number; remote?: boolean; bounces?: number }
+  projectile?: {
+    stick?: number
+    remote?: boolean
+    bounces?: number
+    /** A charge that waits bursts when a monster comes this close. */
+    proximity?: number
+  }
 }
 
 const RIFLE = 'FUSIL D’ASSAUT'
@@ -383,6 +389,9 @@ export const ARSENAL: readonly ArsenalEntry[] = [
   },
   {
     id: 'water-balloon-launcher',
+    effects: [
+      { type: 'area', radius: 3.5, status: 'bind', buildup: 0.5, duration: 3 },
+    ],
     base: 'rocket',
     name: 'SPLASH',
     type: ODD,
@@ -402,6 +411,8 @@ export const ARSENAL: readonly ArsenalEntry[] = [
   },
   {
     id: 'banana-launcher',
+    projectile: { stick: 20, proximity: 1.4 },
+    effects: [{ type: 'area', status: 'slip', radius: 2.5, duration: 5 }],
     base: 'rocket',
     name: 'RÉGIME',
     type: ODD,
@@ -422,9 +433,8 @@ export const ARSENAL: readonly ArsenalEntry[] = [
   },
   {
     id: 'sauce-launcher',
-    effects: [{ type: 'bind', buildup: 0.25, duration: 7 }],
     base: 'flamer',
-    name: 'MOUTARDE',
+    name: 'SAUCIÈRE',
     type: ODD,
     dmg: 9,
     color: '#e8b820',
@@ -473,7 +483,7 @@ export const ARSENAL: readonly ArsenalEntry[] = [
   },
   {
     id: 'duck-launcher',
-    projectile: { bounces: 2 },
+    projectile: { bounces: 2, stick: 8, proximity: 1.4 },
     base: 'rocket',
     name: 'COIN-COIN',
     type: ODD,
@@ -497,6 +507,7 @@ export const ARSENAL: readonly ArsenalEntry[] = [
   },
   {
     id: 'propulsion-cannon',
+    effects: [{ type: 'push', radius: 7, strength: 16 }],
     base: 'rocket',
     name: 'BOURRASQUE',
     type: ODD,
@@ -506,6 +517,7 @@ export const ARSENAL: readonly ArsenalEntry[] = [
   },
   {
     id: 'disco-ray',
+    effects: [{ type: 'area', status: 'dance', radius: 0.2, duration: 2.5 }],
     base: 'tesla',
     name: 'BOULE À FACETTES',
     type: ODD,
@@ -515,6 +527,7 @@ export const ARSENAL: readonly ArsenalEntry[] = [
   },
   {
     id: 'bubble-gun',
+    effects: [{ type: 'area', status: 'float', radius: 0.2, duration: 1 }],
     base: 'smg',
     name: 'BULLE',
     type: ODD,

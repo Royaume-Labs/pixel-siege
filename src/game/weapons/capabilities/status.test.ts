@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { BUILTIN_STATUSES, bindStatus, timedStatus } from './status.ts'
+import {
+  BUILTIN_STATUSES,
+  bindStatus,
+  burnStatus,
+  floatStatus,
+  timedStatus,
+} from './status.ts'
 
 const CONFIG = Object.freeze({
   threshold: 1,
@@ -14,6 +20,10 @@ describe('bind status capability', () => {
       bind: bindStatus,
       blind: timedStatus,
       shrink: timedStatus,
+      slip: timedStatus,
+      dance: timedStatus,
+      float: floatStatus,
+      burn: burnStatus,
     })
   })
 
@@ -142,5 +152,20 @@ describe('timed status capability', () => {
     expect(timedStatus.active(state, {})).toBe(true)
     timedStatus.tick(state, {}, 5)
     expect(timedStatus.active(state, {})).toBe(false)
+  })
+})
+
+describe('burn status capability', () => {
+  it('bites twice a second until it goes out', () => {
+    const me = { id: 'me' }
+    const state = burnStatus.create({})
+    burnStatus.apply(state, { duration: 1, damage: 4 }, { source: me })
+    burnStatus.tick(state, {}, 3)
+
+    expect(state.due).toBe(8)
+    expect(state.source).toBe(me)
+    expect(burnStatus.active(state, {})).toBe(true)
+    state.due = 0
+    expect(burnStatus.active(state, {})).toBe(false)
   })
 })

@@ -143,9 +143,65 @@ export const timedStatus: Readonly<
   active: (state: TimedState) => state.remaining > 0,
 })
 
+export interface BurnState extends TimedState {
+  clock: number
+  /** Damage waiting to be dealt by the system that owns the target. */
+  due: number
+  damage: number
+  source: unknown
+}
+
+/** Seconds between two bites of a burn. */
+const BURN_PULSE = 0.5
+
+/** Damage over time, dealt in pulses so that each one reads as a number. */
+export const burnStatus: Readonly<
+  Required<StatusCapability<BurnState, { duration?: number; damage?: number }>>
+> = Object.freeze({
+  create: () => ({
+    remaining: 0,
+    clock: 0,
+    due: 0,
+    damage: 0,
+    source: null as unknown,
+  }),
+  apply(
+    state: BurnState,
+    config: { duration?: number; damage?: number } = {},
+    application: StatusApplication = {},
+  ) {
+    state.remaining = Math.max(state.remaining, config.duration ?? 3)
+    state.damage = config.damage ?? 4
+    state.source = application.source ?? state.source
+    return state
+  },
+  tick(state: BurnState, _config: object, dt: number) {
+    const burning = Math.min(dt, state.remaining)
+    state.remaining -= burning
+    state.clock += burning
+    while (state.clock >= BURN_PULSE) {
+      state.clock -= BURN_PULSE
+      state.due += state.damage
+    }
+    return state
+  },
+  movementScale: () => 1,
+  active: (state: BurnState) => state.remaining > 0 || state.due > 0,
+})
+
+/** A bubble lifts its target and all but stops it. */
+export const floatStatus = Object.freeze({
+  ...timedStatus,
+  movementScale: (state: TimedState) => (state.remaining > 0 ? 0.15 : 1),
+})
+
 /** Built-in status capabilities, keyed by capability id. */
 export const BUILTIN_STATUSES = Object.freeze({
   bind: bindStatus,
   blind: timedStatus,
   shrink: timedStatus,
+  slip: timedStatus,
+  dance: timedStatus,
+  float: floatStatus,
+  burn: burnStatus,
 })

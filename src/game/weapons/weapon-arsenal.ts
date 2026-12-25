@@ -47,12 +47,11 @@ export function createDefaultCapabilityRegistry(): CapabilityRegistry {
 
 type LegacyProfile = (typeof LEGACY_WEAPON_PROFILES)[string]
 
+const ADDED = new Set(['bind', 'area', 'push'])
+
 /** Effects a weapon adds to the payload of its base. */
 function extraPayloads(profile: LegacyProfile) {
-  return (
-    profile.payload?.filter(({ type }) => type === 'bind' || type === 'area') ??
-    []
-  )
+  return profile.payload?.filter(({ type }) => ADDED.has(type)) ?? []
 }
 
 function buildLegacyPayload(row: LegacyWeaponRow, profile: LegacyProfile) {

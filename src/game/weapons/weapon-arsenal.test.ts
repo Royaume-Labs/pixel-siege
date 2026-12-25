@@ -71,11 +71,16 @@ describe('weapon arsenal', () => {
       'bind',
       'knockback',
       'area',
+      'push',
     ])
     expect(capabilities.list(CAPABILITY_KINDS.STATUS)).toEqual([
       'bind',
       'blind',
       'shrink',
+      'slip',
+      'dance',
+      'float',
+      'burn',
     ])
   })
 
