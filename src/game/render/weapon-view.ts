@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { SLIDE_TURN, slideTurn } from './character-view.ts'
 import { PLAYER_CONSTANTS } from '../core/constants.ts'
+import { HAND_ITEM_ASSETS } from '../data/weapon-models.ts'
 import { ASSET_IDS } from './asset-registry.ts'
 import { CHARACTER_FPS_BACKWARD_OFFSET } from './character-view.ts'
 import {
@@ -51,6 +52,32 @@ export type ArmsDresser = (
   root: THREE.Object3D,
   firstPerson: boolean,
 ) => Promise<{ dispose(): void }>
+
+/** First-person framing of a thrown item, so that it shows past the glove. */
+const HAND_ITEM = {
+  scale: 1.35,
+  /** Metres added to the arms, in camera space. */
+  arms: new THREE.Vector3(-0.02, 0.04, 0),
+  /** Metres added to the item, in hand space. */
+  item: new THREE.Vector3(-0.04, -0.06, 0),
+}
+
+/** Enlarges and shifts the item held by `root`, without touching its clips. */
+function presentHandItem(root: THREE.Object3D): void {
+  let item: THREE.Object3D | undefined
+  root.traverse((node) => {
+    if (!item && node.name.endsWith('-weapon')) item = node
+  })
+  if (!item?.parent) return
+  const holder = new THREE.Group()
+  holder.scale.setScalar(HAND_ITEM.scale)
+  holder.position
+    .copy(item.position)
+    .multiplyScalar(1 - HAND_ITEM.scale)
+    .add(HAND_ITEM.item)
+  item.parent.add(holder)
+  holder.add(item)
+}
 
 /** Metres the hands of the sliding body sit under those of a standing one. */
 const SLIDE_DROP = 0.55
@@ -178,6 +205,10 @@ export class PlayerWeaponView {
       -PLAYER_CONSTANTS.EYE_HEIGHT,
       CHARACTER_FPS_BACKWARD_OFFSET,
     )
+    if (HAND_ITEM_ASSETS.has(id)) {
+      fps.root.position.add(HAND_ITEM.arms)
+      presentHandItem(fps.root)
+    }
     this.pivot.add(fps.root)
     this.group.add(tps.root)
     fps.root.visible = tps.root.visible = false
