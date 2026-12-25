@@ -5,6 +5,8 @@ import { ConfirmDialog } from '../components/confirm-dialog.tsx'
 import { ProfileBadge, type Profile } from '../components/profile-badge.tsx'
 import { useEscape } from '../hooks/use-escape.ts'
 import { useIsTouch } from '../hooks/use-touch-screen.ts'
+import { BestiaryScreen } from './bestiary-screen.tsx'
+import type { BestiaryEntry } from './bestiary-types.ts'
 import { EntryMenu } from './entry-menu.tsx'
 import { formatNumber } from './hud-format.ts'
 import {
@@ -23,6 +25,9 @@ export interface PauseScreenProps {
   mods: InventoryScreenProps['mods']
   /** Kills of each weapon, for the trophies. */
   trophies?: TrophiesScreenProps['weapons']
+  bestiary?: readonly BestiaryEntry[]
+  /** Zombie whose sheet the pause opens on. */
+  focusZombie?: string
   settings: Readonly<Settings>
   onSettingsChange: (settings: Settings) => void
   onResume: () => void
@@ -45,6 +50,8 @@ export function PauseScreen({
   weapons,
   mods,
   trophies = [],
+  bestiary = [],
+  focusZombie,
   settings,
   onSettingsChange,
   onResume,
@@ -58,12 +65,13 @@ export function PauseScreen({
   const [open, setOpen] = useState<
     | 'inventory'
     | 'trophies'
+    | 'bestiary'
     | 'settings'
     | 'quit'
     | 'abandon'
     | 'restart'
     | null
-  >(null)
+  >(focusZombie ? 'bestiary' : null)
   const veil = multiplayer ? 'dim' : 'blur'
   const close = () => setOpen(null)
 
@@ -82,6 +90,16 @@ export function PauseScreen({
   }
   if (open === 'trophies') {
     return <TrophiesScreen weapons={trophies} veil={veil} onBack={close} />
+  }
+  if (open === 'bestiary') {
+    return (
+      <BestiaryScreen
+        zombies={bestiary}
+        initialId={focusZombie}
+        veil={veil}
+        onBack={close}
+      />
+    )
   }
   if (open === 'settings') {
     return (
@@ -112,6 +130,11 @@ export function PauseScreen({
             label: 'INVENTAIRE',
             brief: 'Vos armes, vos mods et vos trophées.',
             onSelect: () => setOpen('inventory'),
+          },
+          {
+            label: 'BESTIAIRE',
+            brief: 'Les zombies que vous avez rencontrés.',
+            onSelect: () => setOpen('bestiary'),
           },
           // Elsewhere the camera has its key.
           ...(touch
