@@ -1,14 +1,14 @@
+import { SIDEARMS } from '../../data/sidearms.ts'
 import { LEGACY_COMBAT_TUNING } from '../../data/weapon-profiles.ts'
 import type { WeaponRegistry } from '../../weapons/weapon-registry.ts'
 import type { WeaponRuntime } from '../../weapons/weapon-runtime.ts'
 
-/** Weapons the player carries besides the melee weapon, pistol included. */
-export const GUN_SLOTS = 2
-/** Slot index of the melee weapon; it does not count as a weapon. */
-export const MELEE_SLOT = GUN_SLOTS
+/** Slot of the big weapon. */
+export const MAIN_SLOT = 0
+/** Slot of the small one: see `data/sidearms.ts`. */
+export const SIDE_SLOT = 1
 
-const isMelee = (runtime: WeaponRuntime) =>
-  runtime.definition.delivery.type === 'melee'
+const slotOf = (id: string) => (SIDEARMS.has(id) ? SIDE_SLOT : MAIN_SLOT)
 
 export interface GiveWeaponOptions {
   rarityIdx?: number
@@ -41,9 +41,8 @@ export interface ReloadOutcome {
  * `cycleWeapon`, `beginReload` and `finishReload`.
  *
  * Unlike the legacy unlimited list, the loadout is fixed: `weapons` always has
- * three entries (`null` when empty), two for guns and the last for the melee
- * weapon, and `curW` is a slot index. Grenades and other equipment are not
- * weapons and never take one of these slots.
+ * two entries (`null` when empty), a big weapon and a small one, and `curW` is
+ * a slot index.
  *
  * The component holds state and rules local to the capability. It never
  * reads input, never fires a weapon and never emits events: `CombatSystem`
@@ -59,7 +58,6 @@ export class Weaponry {
   declare switchDelay: number
   declare swingDur: number
   declare weapons: (WeaponRuntime | null)[]
-  declare lastGun: number
   declare switchFireCooldown: number
   constructor({
     switchDelay = LEGACY_COMBAT_TUNING.switchDelay,
@@ -74,10 +72,8 @@ export class Weaponry {
    * Restore every per-run field to its initial value.
    */
   reset() {
-    this.weapons = [null, null, null]
+    this.weapons = [null, null]
     this.curW = 0
-    /** Gun replaced when one is picked up while holding the melee weapon. */
-    this.lastGun = 0
     this.fireCd = 0
     this.reloadT = 0
     this.reloadDur = 0
@@ -93,7 +89,7 @@ export class Weaponry {
     return this.weapons[this.curW] ?? null
   }
 
-  /** Number of weapons owned, the melee one included. */
+  /** Number of weapons owned. */
   get length() {
     return this.weapons.filter(Boolean).length
   }
@@ -102,9 +98,8 @@ export class Weaponry {
    * Create a runtime from the registry and add it to the inventory, applying
    * the legacy `giveWeapon` rules: upgrade when the rarity is higher, refill
    * reserve ammo for a duplicate, otherwise add and auto-equip when it is the
-   * best tier. When its slots are full, the new weapon replaces the one in
-   * hand (the last held gun if the melee weapon is in hand) and the replaced
-   * runtime is returned as `dropped` for the caller to put on the ground.
+   * best tier. A taken slot gives its weapon back as `dropped`, for the caller
+   * to put on the ground.
    */
   giveWeapon(
     registry: WeaponRegistry,
@@ -139,14 +134,7 @@ export class Weaponry {
       ammoFactor,
       mods,
     })
-    const free = this.#freeSlot(runtime)
-    const slot =
-      free ??
-      (isMelee(runtime)
-        ? MELEE_SLOT
-        : this.curW === MELEE_SLOT
-          ? this.lastGun
-          : this.curW)
+    const slot = slotOf(definitionId)
     const dropped = this.weapons[slot]
     const hadCurrent = this.current !== null
     this.weapons[slot] = runtime
@@ -159,7 +147,7 @@ export class Weaponry {
     )
     let equipped = false
     if (!hadCurrent) {
-      this.#hold(slot)
+      this.curW = slot
     } else if (slot === this.curW || bestTier) {
       this.select(slot, { silent: true })
       equipped = true
@@ -177,7 +165,7 @@ export class Weaponry {
   /**
    * Take a runtime lying on the ground, keeping its ammunition and rarity, and
    * hold it. A duplicate gives its rounds and its better rarity to the carried
-   * weapon; otherwise a full loadout hands back the replaced runtime.
+   * weapon; otherwise the weapon of its slot is handed back.
    *
    * @returns `taken` is false when a duplicate has nothing to give.
    */
@@ -195,13 +183,7 @@ export class Weaponry {
       const added = Number.isFinite(rounds) ? same.addAmmo(rounds) : 0
       return { taken: upgraded || added > 0, dropped: null }
     }
-    const slot =
-      this.#freeSlot(runtime) ??
-      (isMelee(runtime)
-        ? MELEE_SLOT
-        : this.curW === MELEE_SLOT
-          ? this.lastGun
-          : this.curW)
+    const slot = slotOf(runtime.id)
     const dropped = this.weapons[slot]
     this.weapons[slot] = runtime
     this.select(slot, { silent: true })
@@ -223,29 +205,14 @@ export class Weaponry {
    * Add an already created runtime to a fresh inventory (run start), without
    * the auto-equip rule of `giveWeapon`.
    *
-   * @returns `false` when no slot is free for it.
+   * @returns `false` when its slot is taken.
    */
   pushStartingWeapon(runtime: WeaponRuntime): boolean {
-    const slot = this.#freeSlot(runtime)
-    if (slot === null) return false
+    const slot = slotOf(runtime.id)
+    if (this.weapons[slot]) return false
     this.weapons[slot] = runtime
-    if (!this.current) this.#hold(slot)
+    if (!this.current) this.curW = slot
     return true
-  }
-
-  #freeSlot(runtime: WeaponRuntime) {
-    if (isMelee(runtime)) {
-      return this.weapons[MELEE_SLOT] ? null : MELEE_SLOT
-    }
-    for (let i = 0; i < GUN_SLOTS; i++) {
-      if (!this.weapons[i]) return i
-    }
-    return null
-  }
-
-  #hold(slot: number) {
-    this.curW = slot
-    if (slot !== MELEE_SLOT) this.lastGun = slot
   }
 
   /**
@@ -259,7 +226,7 @@ export class Weaponry {
   ): boolean {
     if (!this.weapons[index]) return false
     if (index === this.curW && !silent) return false
-    this.#hold(index)
+    this.curW = index
     this.reloadT = 0
     this.swapT = this.switchDelay
     this.fireCd = Math.max(this.fireCd, this.switchFireCooldown)

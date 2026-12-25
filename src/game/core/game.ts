@@ -29,7 +29,8 @@ import { AIM_ZOOM, WEAPON_MODELS } from '../data/weapon-models.ts'
 import { WEAPONS } from '../data/weapons.ts'
 import { resolveDamageAttacker, type DamageSource } from '../weapons/damage.ts'
 import { Player, SECOND_WINDS } from '../entities/player/player.ts'
-import { GUN_SLOTS } from '../components/player/weaponry.ts'
+import { SIDEARMS } from '../data/sidearms.ts'
+import { MAIN_SLOT, SIDE_SLOT } from '../components/player/weaponry.ts'
 import {
   PLAYER_DIMENSIONS,
   PLAYER_EVENTS,
@@ -275,7 +276,7 @@ const STREAK_NAMES = {
   nuke: 'BOMBE NUCLÉAIRE',
 }
 
-/** Picture of an offer: the weapon icon of the hotbar, or the item. */
+/** Picture of an offer: the weapon icon of the HUD, or the item. */
 function supplyImage({ type, weaponId }: SupplyContent) {
   return type === 'weapon'
     ? `/assets/models/weapons/previews/icons/${WEAPON_MODELS[weaponId!].model}.png`
@@ -2430,7 +2431,12 @@ export class Game {
         out: player.out,
         watching: this.#watched() !== player,
       },
-      swaps: player.weaponry.weapons.slice(0, GUN_SLOTS).every(Boolean),
+      swaps: Boolean(
+        pickup &&
+        player.weaponry.weapons[
+          SIDEARMS.has(pickup.runtime.id) ? SIDE_SLOT : MAIN_SLOT
+        ],
+      ),
       minimap: minimapAround(this.world, player.position),
       position: { x: Math.round(x), z: Math.round(z) },
       heading: ((degrees % 360) + 360) % 360,
