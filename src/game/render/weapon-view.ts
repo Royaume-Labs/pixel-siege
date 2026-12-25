@@ -17,7 +17,10 @@ import {
   type SwingPose,
 } from './knife-swing.ts'
 import { WeaponRecoil } from './weapon-recoil.ts'
-import type { KickLook } from '../data/shot-effects.ts'
+import type { KickLook, ShotEffects } from '../data/shot-effects.ts'
+
+/** Time to bring the weapon to the sights, that of the clip cross fade. */
+const AIM_SECONDS = 0.12
 
 export interface PlayerWeaponViewOptions {
   modelFactory: ModelSource
@@ -31,6 +34,14 @@ export interface PlayerWeaponViewOptions {
 export interface WeaponRigPair {
   fps: WeaponAnimationPlayer<ModelInstance>
   tps: WeaponAnimationPlayer<ModelInstance>
+}
+
+// The fire clips throw the casing of the model metres away and bring it back;
+// the shot effects eject real ones instead.
+function hideModelCasing(root: THREE.Object3D) {
+  root.traverse((child) => {
+    if (child.name.endsWith('_ejected_casing')) child.visible = false
+  })
 }
 
 /**
@@ -70,6 +81,9 @@ export class PlayerWeaponView {
   /** Bolt moved last frame, and by how much, to put it back. */
   #bolt: { node: THREE.Object3D; offset: THREE.Vector3 } | null = null
   readonly #parts = new Map<string, THREE.Object3D | null>()
+  /** Where the weapon in hand moves down the sights, on top of its clip. */
+  aimOffset: ShotEffects['aim']
+  #aimShare = 0
   declare rigs: Map<string, WeaponRigPair>
   declare loading: Promise<PlayerWeaponView> | null
   declare modelIds: string[]
@@ -174,6 +188,8 @@ export class PlayerWeaponView {
       instance: tpsInstance,
       firstPerson: false,
     })
+    hideModelCasing(fps.root)
+    hideModelCasing(tps.root)
     // Model space: the camera sits at eye height, on the model face.
     fps.root.position.set(
       0,
@@ -316,6 +332,21 @@ export class PlayerWeaponView {
     this.pivot.rotation.set(pitch, yaw, roll)
   }
 
+  // Follows the cross fade of the clips rather than snapping.
+  #moveAim(dt: number, aiming: boolean) {
+    const step = dt / AIM_SECONDS
+    this.#aimShare = THREE.MathUtils.clamp(
+      this.#aimShare + (aiming ? step : -step),
+      0,
+      1,
+    )
+    if (!this.aimOffset) return
+    const [x, y, z] = this.aimOffset
+    this.pivot.position.x += x * this.#aimShare
+    this.pivot.position.y += y * this.#aimShare
+    this.pivot.position.z += z * this.#aimShare
+  }
+
   /**
    * Synchronise both representations with the player state.
    *
@@ -361,6 +392,7 @@ export class PlayerWeaponView {
     fps.update(dt)
     tps.update(dt)
     this.#moveSwing(dt)
+    this.#moveAim(dt, state === 'ads')
     tps.root.rotation.x = -this.#pose.pitch * 0.4
 
     this.#recoil.update(dt)
@@ -371,7 +403,8 @@ export class PlayerWeaponView {
     // In third person the hands come back with it.
     tps.root.position.x += Math.sin(player.yaw) * back
     tps.root.position.z += Math.cos(player.yaw) * back
-    this.#pullBolt(player.yaw)
+    // From the hip the fire clip cycles the bolt itself.
+    if (state === 'ads') this.#pullBolt(player.yaw)
   }
 
   /**

@@ -2148,10 +2148,15 @@ export class Game {
     const aiming = Boolean(
       stats &&
       !stats.melee &&
+      !stats.thrown &&
       player.alive &&
       this.input?.isDown?.(INPUT_ACTIONS.AIM),
     )
     this.weaponState.aiming = aiming
+    if (this.weaponView) {
+      const id = player.weaponry.current?.id
+      this.weaponView.aimOffset = id ? SHOT_EFFECTS[id]?.aim : undefined
+    }
     this.weaponState.sprinting = player.movement.sprinting
     const aimZoom = aiming ? AIM_ZOOM : 1
     this.cameraController?.setZoom?.(

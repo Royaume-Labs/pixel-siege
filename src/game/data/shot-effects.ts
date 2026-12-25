@@ -48,6 +48,11 @@ export interface ShotEffects {
   casing: number | null
   /** Throws a stream of fire out of the muzzle. */
   flame?: boolean
+  /**
+   * Metres the weapon moves in the view down the sights, where its aim clip
+   * alone would block the screen.
+   */
+  aim?: readonly [x: number, y: number, z: number]
 }
 
 const BRASS = 0xd9a441
@@ -77,6 +82,9 @@ const tracer = (look: Partial<TracerLook> = {}): TracerLook => ({
 type Family = Pick<ShotEffects, 'flash' | 'tracer' | 'casing' | 'flame'>
 
 const BULLET: Family = { flash: flash({}), tracer: tracer(), casing: BRASS }
+
+/** The handguns whose aim clip brings the hands up to the eye. */
+const ARMS_OUT: ShotEffects['aim'] = [0, -0.02, -0.35]
 
 /** A harmless puff of the colour of what comes out. */
 const puff = (colour: number): Family => ({
@@ -195,7 +203,10 @@ const OVERRIDES: Readonly<Record<string, Partial<ShotEffects>>> = {
   'suppressed-machine-gun': {
     flash: flash({ length: 0.07, width: 0.035, light: 0.6, sparks: 0 }),
   },
-  'magic-wand': energy(0xc58bff),
+  pistol: { aim: ARMS_OUT },
+  'compact-pistol': { aim: ARMS_OUT },
+  'magnum-revolver': { aim: ARMS_OUT },
+  'magic-wand': { ...energy(0xc58bff), aim: [-0.1, 0.05, -0.1] },
   'shrink-ray-cannon': energy(0x7cff8a),
   'disco-ray': energy(0xff5ad1),
   'confetti-cannon': puff(0xff4fa0),
@@ -205,7 +216,7 @@ const OVERRIDES: Readonly<Record<string, Partial<ShotEffects>>> = {
   'banana-launcher': puff(0xf5d327),
   'duck-launcher': puff(0xf2b21e),
   'plunger-launcher': puff(0xc96a4a),
-  'toilet-paper-launcher': puff(0xf4f4f4),
+  'toilet-paper-launcher': { ...puff(0xf4f4f4), aim: [0, -0.13, -0.3] },
   'sauce-launcher': puff(0xd02818),
   'ketchup-launcher': puff(0xd02818),
   'fart-cannon': puff(0x8fbf3f),
@@ -219,7 +230,7 @@ function kickOf(recoil: number): KickLook {
   return {
     back: Math.min(0.14, 0.03 + recoil * 0.35),
     rise: Math.min(0.13, 0.018 + recoil * 0.4),
-    bolt: 0.06,
+    bolt: 0.025,
   }
 }
 

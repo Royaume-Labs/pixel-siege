@@ -218,7 +218,7 @@ export class ShotEffectsView {
     this.#materials.push(brass, shell)
     for (let i = 0; i < CASINGS; i++) {
       const mesh = new THREE.Mesh(box, brass)
-      mesh.scale.set(0.018, 0.018, 0.045)
+      mesh.scale.set(0.009, 0.009, 0.024)
       mesh.visible = false
       mesh.userData = { brass, shell }
       this.group.add(mesh)
