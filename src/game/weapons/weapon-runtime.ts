@@ -71,9 +71,11 @@ export class WeaponRuntime {
     this.damageMul = rarity.mul
     this.level = 0
     this.ammoMax = definition.stats.ammoMax ?? Infinity
-    this.magSize = magazineSize(definition.stats.mag ?? Infinity, rarity, mods)
+    const pack = definition.stats.pack
+    this.magSize =
+      pack ?? magazineSize(definition.stats.mag ?? Infinity, rarity, mods)
     this.mag = this.magSize
-    this.ammo = startingAmmo(this.ammoMax, ammoFactor, mods)
+    this.ammo = pack ? 0 : startingAmmo(this.ammoMax, ammoFactor, mods)
     this.initialAmmo = this.ammo
     /** Per-instance trigger state (burst counters, toggles…). */
     this.triggerState = {}
@@ -119,7 +121,8 @@ export class WeaponRuntime {
     const before = this.ammo
     this.ammo = Math.min(
       this.ammoMax,
-      this.ammo + duplicateAmmoRefill(this.ammoMax),
+      this.ammo +
+        (this.definition.stats.pack ?? duplicateAmmoRefill(this.ammoMax)),
     )
     return this.ammo - before
   }

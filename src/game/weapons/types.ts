@@ -47,6 +47,7 @@ export interface WeaponStats {
   tesla?: { range?: number; chain?: number }
   melee?: { range?: number; arc?: number; knock?: number }
   thrown?: { radius: number }
+  pack?: number
 }
 
 export interface BeamConfig {
@@ -228,6 +229,7 @@ export interface ProjectileSpec {
   remote?: boolean
   bounces?: number
   proximity?: number
+  lodge?: number
 }
 
 export interface ParticleFx extends Vec3 {

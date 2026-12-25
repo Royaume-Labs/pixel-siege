@@ -17,6 +17,8 @@ function positionOf(target: HitTarget | null | undefined): Vec3 | undefined {
 
 /** Share of its speed a bouncing round keeps. */
 const BOUNCE_KEPT = 0.6
+/** Metres of a planted blade left sticking out of what it hit. */
+const LODGE_PROUD = 0.2
 
 /** What `spawn` accepts: a position, the rest has a default. */
 export type ProjectileInput = Vec3 &
@@ -37,9 +39,13 @@ export interface ProjectileRecord extends Omit<
   remote?: boolean
   bounces?: number
   proximity?: number
+  /** Seconds it stays planted once it has hit, without bursting. */
+  lodge?: number
   stuck?: {
     target: HitTarget | null
     offset: Vec3
+    /** Heading it flew in, for the view. */
+    yaw: number
   }
 }
 
@@ -140,6 +146,7 @@ export class ProjectileSystem {
       remote: spec.remote,
       bounces: spec.bounces,
       proximity: spec.proximity,
+      lodge: spec.lodge,
     } as ProjectileRecord
     for (const field of ['x', 'y', 'z', 'vx', 'vy', 'vz'] as const) {
       if (!Number.isFinite(record[field])) {
@@ -162,7 +169,13 @@ export class ProjectileSystem {
       projectile.life -= dt
       if (projectile.stuck) {
         this.#holdStuck(projectile)
-        if (projectile.life <= 0 || this.#trodden(projectile)) this.#burst(i)
+        if (projectile.lodge) {
+          // A planted blade leaves with the body it is in.
+          const gone = projectile.stuck.target?.alive === false
+          if (projectile.life <= 0 || gone) remaining.splice(i, 1)
+        } else if (projectile.life <= 0 || this.#trodden(projectile)) {
+          this.#burst(i)
+        }
         continue
       }
       const speed = Math.hypot(projectile.vx, projectile.vy, projectile.vz)
@@ -185,6 +198,8 @@ export class ProjectileSystem {
           ? this.worldHalfExtent - projectile.worldMargin
           : this.worldHalfExtent
       let impact: { target: HitTarget | null; point: Vec3 } | null = null
+      /** Distance travelled along the step when something was touched. */
+      let reach = step
       if (
         projectile.life <= 0 ||
         projectile.y < projectile.minY ||
@@ -207,6 +222,7 @@ export class ProjectileSystem {
           null,
         )
         if (worldHit) {
+          reach = Math.min(step, worldHit.t)
           impact = {
             target: null,
             point: { x: projectile.x, y: projectile.y, z: projectile.z },
@@ -228,6 +244,7 @@ export class ProjectileSystem {
         )
         if (enemyHit) {
           const view = enemyHit.e
+          reach = Math.min(step, enemyHit.t)
           impact = {
             target: view.actor ?? (view as HitTarget),
             point: { x: projectile.x, y: projectile.y, z: projectile.z },
@@ -252,21 +269,31 @@ export class ProjectileSystem {
         continue
       }
 
+      // A blade hurts once, then stays where it went in.
+      if (projectile.lodge && projectile.life > 0) {
+        reach -= LODGE_PROUD
+        const point = {
+          x: prevX + dirX * reach,
+          y: Math.max(prevY + dirY * reach, projectile.minY),
+          z: prevZ + dirZ * reach,
+        }
+        const direction = { x: dirX, y: dirY, z: dirZ }
+        this.#impact(projectile, { target: impact.target, point }, direction)
+        this.#plant(projectile, impact.target, point, direction)
+        projectile.life = projectile.lodge
+        continue
+      }
+
       // A sticking charge stops just short of what it touched.
       if (projectile.stick && projectile.life > 0) {
         const { target } = impact
-        projectile.x = prevX
-        projectile.y = Math.max(prevY, projectile.minY)
-        projectile.z = prevZ
-        projectile.vx = projectile.vy = projectile.vz = 0
+        this.#plant(
+          projectile,
+          target,
+          { x: prevX, y: Math.max(prevY, projectile.minY), z: prevZ },
+          { x: dirX, y: dirY, z: dirZ },
+        )
         projectile.life = projectile.stick
-        const at = positionOf(target)
-        projectile.stuck = {
-          target: at ? target : null,
-          offset: at
-            ? { x: prevX - at.x, y: prevY - at.y, z: prevZ - at.z }
-            : { x: 0, y: 0, z: 0 },
-        }
         continue
       }
 
@@ -291,6 +318,23 @@ export class ProjectileSystem {
       any = true
     }
     return any
+  }
+
+  #plant(
+    projectile: ProjectileRecord,
+    target: HitTarget | null,
+    { x, y, z }: Vec3,
+    direction: Vec3,
+  ) {
+    Object.assign(projectile, { x, y, z, vx: 0, vy: 0, vz: 0 })
+    const at = positionOf(target)
+    projectile.stuck = {
+      target: at ? target : null,
+      offset: at
+        ? { x: x - at.x, y: y - at.y, z: z - at.z }
+        : { x: 0, y: 0, z: 0 },
+      yaw: Math.atan2(direction.x, direction.z),
+    }
   }
 
   #holdStuck(projectile: ProjectileRecord) {
