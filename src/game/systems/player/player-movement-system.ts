@@ -7,7 +7,7 @@ import type { EventEmitter } from '../../core/event-bus.ts'
 import type { Player } from '../../entities/player/player.ts'
 import type { InputSystem } from '../input/input-system.ts'
 import type { PlayerPhysicsSystem } from './player-physics-system.ts'
-import { evadeSpeed, readEvadeTaps } from './player-evade.ts'
+import { evadeSpeed, readEvadeTaps, readSlideKey } from './player-evade.ts'
 
 function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
@@ -96,6 +96,8 @@ export class PlayerMovementSystem {
     this.#handleDash(player)
     this.#handleJump(player)
     readEvadeTaps(player, this.input!)
+    const heading = this.#heading(player)
+    readSlideKey(player, this.input!, heading.x, heading.z)
     this.#tickTimers(player, dt)
     const { x, z } = player.position
     const step = this.#moveHorizontal(player, dt)
@@ -179,7 +181,13 @@ export class PlayerMovementSystem {
 
   #handleJump(player: Player) {
     if (!this.input!.wasPressed(INPUT_ACTIONS.JUMP)) return
-    if (player.movement.evade) return
+    const movement = player.movement
+    // A jump cuts a slide short and leaves with its speed; a roll finishes.
+    if (movement.evade) {
+      if (!movement.evade.kind.startsWith('slide')) return
+      movement.evade = null
+      movement.evadeCd = movement.config.evadeCooldown
+    }
     this.physics!.jump(player)
   }
 
@@ -235,23 +243,25 @@ export class PlayerMovementSystem {
     player.movement.tick(dt)
   }
 
+  /** World direction of the held keys, of length 1, or null length. */
+  #heading(player: Player) {
+    const { mx, mz } = this.readAxes()
+    const length = Math.hypot(mx, mz) || 1
+    const sy = Math.sin(player.yaw)
+    const cy = Math.cos(player.yaw)
+    return {
+      x: (mx * cy - mz * sy) / length,
+      z: (-mx * sy - mz * cy) / length,
+    }
+  }
+
   #moveHorizontal(player: Player, dt: number) {
     const movement = player.movement
     const config = movement.config
     const { mx, mz } = this.readAxes()
     const moving = mx !== 0 || mz !== 0
 
-    const sy = Math.sin(player.yaw)
-    const cy = Math.cos(player.yaw)
-    let wx = 0
-    let wz = 0
-    if (moving) {
-      const length = Math.hypot(mx, mz)
-      const nmx = mx / length
-      const nmz = mz / length
-      wx = nmx * cy - nmz * sy
-      wz = -nmx * sy - nmz * cy
-    }
+    const { x: wx, z: wz } = this.#heading(player)
 
     movement.sprinting =
       mz > 0 &&
@@ -283,8 +293,10 @@ export class PlayerMovementSystem {
       const pace = evadeSpeed(player)
       vx = evade.x * pace
       vz = evade.z * pace
-      movement.velocity.x = 0
-      movement.velocity.z = 0
+      // A slide hands its speed over, to the run or to a jump.
+      const kept = evade.kind.startsWith('slide') ? 1 : 0
+      movement.velocity.x = vx * kept
+      movement.velocity.z = vz * kept
     }
     if (!movement.onGround) {
       vx *= config.airMoveFactor

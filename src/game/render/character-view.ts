@@ -46,7 +46,8 @@ const SLIDE_TURN_SHARE = 1 / 6
 /** Heading offset of the third-person body during a side slide. */
 export function slideTurn(evade: CharacterClipState['movement']) {
   const slide = evade?.evade
-  if (!slide?.kind.startsWith('slide')) return 0
+  // Only the side slides turn the body: the other goes where it looks.
+  if (!slide?.kind.startsWith('slide-')) return 0
   const progress = slide.time / slide.duration
   const ease = Math.min(
     1,
@@ -441,7 +442,9 @@ export class PlayerCharacterView {
     const fps = this.firstPerson!
     const tps = this.thirdPerson!
 
-    fps.root.visible = firstPerson
+    // Seen from the eyes, the folded legs of a slide are only a sliver.
+    fps.root.visible =
+      firstPerson && !player.movement.evade?.kind.startsWith('slide')
     tps.root.visible = !firstPerson
 
     const forwardX = -Math.sin(player.yaw)

@@ -37,8 +37,10 @@ export const PLAYER_DIMENSIONS = Object.freeze({
  */
 export const PLAYER_MOVEMENT = Object.freeze({
   maxHealth: PLAYER_CONSTANTS.MAX_HP,
-  baseSpeed: PLAYER_CONSTANTS.BASE_SPEED,
-  airMoveFactor: PLAYER_CONSTANTS.AIR_MOVE_FACTOR,
+  /** Running is the normal pace: quicker than the legacy walk. */
+  baseSpeed: PLAYER_CONSTANTS.BASE_SPEED * 1.12,
+  /** A jump keeps the pace of the run-up. */
+  airMoveFactor: 1,
   gravity: PLAYER_CONSTANTS.GRAVITY,
   jumpImpulse: PLAYER_CONSTANTS.JUMP_VELOCITY,
   superJumpImpulse: 9.8,
@@ -60,8 +62,13 @@ export const PLAYER_MOVEMENT = Object.freeze({
   /** Future `moveMul()` speed multiplier used by movement modifiers. */
   dashMoveFactor: 1.9,
   /** Ground speed gained and lost per second: short, but never a snap. */
-  acceleration: 55,
-  deceleration: 70,
+  acceleration: 90,
+  deceleration: 90,
+  /** Speed lost per second, on the ground, above the running speed. */
+  overspeedDecay: 9,
+  /** The slide of the slide key: a burst that eases out. */
+  groundSlideDuration: 0.75,
+  groundSlideSpeed: 13,
   /** Seconds between two taps of a direction for a roll or a side slide. */
   doubleTapWindow: 0.28,
   rollDuration: 0.62,

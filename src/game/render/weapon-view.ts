@@ -19,6 +19,7 @@ import {
   type SwingPose,
 } from './knife-swing.ts'
 import { WeaponRecoil } from './weapon-recoil.ts'
+import { WeaponSway } from './weapon-sway.ts'
 import type { KickLook, ShotEffects } from '../data/shot-effects.ts'
 
 /** Time to bring the weapon to the sights, that of the clip cross fade. */
@@ -185,6 +186,7 @@ export class PlayerWeaponView {
   #swing: { attack: KnifeAttack; step: number; time: number } | null = null
   #pose: SwingPose = { x: 0, y: 0, z: 0, pitch: 0, yaw: 0, roll: 0 }
   readonly #recoil = new WeaponRecoil()
+  readonly #sway = new WeaponSway()
   /** Bolt moved last frame, and by how much, to put it back. */
   #bolt: { node: THREE.Object3D; offset: THREE.Vector3 } | null = null
   readonly #parts = new Map<string, THREE.Object3D | null>()
@@ -534,6 +536,13 @@ export class PlayerWeaponView {
     tps.root.rotation.x = -this.#pose.pitch * 0.4
 
     this.#recoil.update(dt)
+    this.#sway.update(dt, player, state === 'ads')
+    const sway = this.#sway
+    this.pivot.position.x += sway.x
+    this.pivot.position.y += sway.y
+    this.pivot.rotation.x += sway.pitch
+    this.pivot.rotation.y += sway.yaw
+    this.pivot.rotation.z += sway.roll
     const { back, rise, turn, roll } = this.#recoil
     const akimbo = this.#akimbo.get(fps.root)
     if (akimbo) this.#kickAkimbo(akimbo, back)
