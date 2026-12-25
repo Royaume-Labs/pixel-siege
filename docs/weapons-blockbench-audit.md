@@ -320,3 +320,14 @@ Objective checks that did pass:
 
 Still not verified: the `fp_*` clips in Blockbench, the exported `.glb` inside Blockbench,
 and anything in game.
+
+## Z-fighting cleanup (25/12/2026)
+
+Every coplanar pair was removed from all 57 sources with
+`node tools/weapons/fix-coplanar-faces.ts <sources>`, which only moves the faces of the
+smaller cube by about 0.025 units. `weapon-coplanar.test.ts` keeps it that way. The
+figures above are the state before that pass; `check_model` was not run again.
+
+The rigged weapons were re-exported with the character rig they were first built on
+(`git show 9e53665c^:public/assets/models/character/character-base.glb`, passed with
+`--character` and `--character-source`): the current rig has other arm materials.
