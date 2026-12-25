@@ -2,6 +2,8 @@
 import type { SavedBlast, SavedKit } from '../../../shared/types/saved-game.ts'
 import type { BodyZone, WoundHit } from '../../entities/enemy/wounds.ts'
 import type { ChestContent } from '../progression/loot-rolls.ts'
+import type { ProjectileInput } from '../combat/projectile-system.ts'
+import type { BeamFx, ParticleFx } from '../../weapons/types.ts'
 import type { AimPose } from '../destruction-system.ts'
 import type { StrikeOrder } from '../strike-system.ts'
 import type { Row } from '../../net/world-delta.ts'
@@ -10,6 +12,14 @@ export type Point = { x: number; y: number; z: number }
 
 /** Changes of the scenery, played by every player. */
 export type SceneAction =
+  | {
+      type: 'gunfire'
+      weapon: string
+      aim: Point
+      beams: readonly BeamFx[]
+      particles: readonly ParticleFx[]
+    }
+  | { type: 'round'; round: ProjectileInput }
   | { type: 'shot'; pose: AimPose; reach: number | null }
   | { type: 'blast'; x: number; y: number; z: number; radius: number }
   | ({ type: 'breach'; dx: number; dz: number } & Point)

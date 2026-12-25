@@ -41,6 +41,8 @@ export interface ProjectileRecord extends Omit<
   proximity?: number
   /** Seconds it stays planted once it has hit, without bursting. */
   lodge?: number
+  /** Another player's round: only shown here, it hurts nothing. */
+  ghost?: boolean
   stuck?: {
     target: HitTarget | null
     offset: Vec3
@@ -63,6 +65,8 @@ export interface ProjectileSystemOptions {
   onImpact?:
     ((projectile: ProjectileRecord, record: ProjectileImpact) => void) | null
   worldHalfExtent?: number
+  /** Told of every round as it leaves. */
+  onSpawn?: ((projectile: ProjectileRecord) => void) | null
 }
 
 /**
@@ -84,6 +88,7 @@ export class ProjectileSystem {
   declare world: CombatWorld | null
   declare events: EventEmitter | null
   declare disposed: boolean
+  declare onSpawn: ProjectileSystemOptions['onSpawn']
   declare worldHalfExtent: number
   declare getEnemyViews: () => readonly EnemyView[]
   /**
@@ -96,6 +101,7 @@ export class ProjectileSystem {
     getEnemyViews = () => EMPTY_LIST,
     onImpact = null,
     worldHalfExtent = WORLD_HALF_EXTENT,
+    onSpawn = null,
   }: ProjectileSystemOptions = {}) {
     if (onImpact !== null && typeof onImpact !== 'function') {
       throw new TypeError('ProjectileSystem onImpact must be a function')
@@ -105,6 +111,7 @@ export class ProjectileSystem {
     this.getEnemyViews = getEnemyViews
     this.onImpact = onImpact
     this.worldHalfExtent = worldHalfExtent
+    this.onSpawn = onSpawn
     this.projectiles = []
     this.disposed = false
   }
@@ -154,6 +161,7 @@ export class ProjectileSystem {
       }
     }
     this.projectiles.push(record)
+    this.onSpawn?.(record)
     return record
   }
 
@@ -300,6 +308,15 @@ export class ProjectileSystem {
       this.#impact(projectile, impact, { x: dirX, y: dirY, z: dirZ })
       remaining.splice(i, 1)
     }
+  }
+
+  /** Take away the planted rounds standing around a point. */
+  clearStuck(x: number, y: number, z: number, reach = 1) {
+    this.projectiles = this.projectiles.filter(
+      (round) =>
+        !round.stuck ||
+        Math.hypot(round.x - x, round.y - y, round.z - z) > reach,
+    )
   }
 
   /**

@@ -398,6 +398,8 @@ export class Game {
   declare hurtCount: number
   damageNumbers: DamageNumbersView | null = null
   shotView: ShotEffectsView | null = null
+  /** The same effects for the shots of the other players. */
+  remoteShotView: ShotEffectsView | null = null
   declare audio: AudioSystem | null
   declare soundScene: Scene | null
   declare waterTimer: number
@@ -415,6 +417,8 @@ export class Game {
   declare movementSystem: PlayerMovementSystem | null
   declare combatSystem: CombatSystem | null
   declare projectileSystem: ProjectileSystem | null
+  /** Rounds of the other players, shown without their damage. */
+  declare ghostRounds: ProjectileSystem | null
   declare explosionSystem: ExplosionSystem | null
   declare statusEffectSystem: StatusEffectSystem | null
   declare enemySystem: EnemySystem | null
@@ -647,6 +651,7 @@ export class Game {
     /** Run-scoped combat systems, `null` outside a run. */
     this.combatSystem = null
     this.projectileSystem = null
+    this.ghostRounds = null
     this.explosionSystem = null
     this.statusEffectSystem = null
     this.enemySystem = null
@@ -821,6 +826,7 @@ export class Game {
           z: -Math.cos(shooter.yaw) * cos,
         }
         this.shotView?.fire({ effects, aim, ...fx })
+        this.link?.act({ type: 'gunfire', weapon: weaponId, aim, ...fx })
       },
     )
     this.events.on(WEAPON_EVENTS.RELOAD_STARTED, () =>
@@ -949,6 +955,7 @@ export class Game {
         this.interaction?.update?.(dt, this.player)
       }
       this.projectileSystem?.update(dt)
+      this.ghostRounds?.update(dt)
       this.#updateStrikes(dt)
       // A guest mirrors the enemies of the host instead of running them.
       if (this.link?.role !== 'guest') this.enemySystem?.update(dt)
@@ -1006,9 +1013,13 @@ export class Game {
       this.rubbleView?.update(dt)
       this.missileView?.update(dt)
       this.strikeView?.update(dt)
+      const rounds = [
+        ...(this.projectileSystem?.projectiles ?? []),
+        ...(this.ghostRounds?.projectiles ?? []),
+      ]
       this.projectileView?.update(
         dt,
-        this.projectileSystem?.projectiles ?? [],
+        rounds,
         this.weaponView?.locate('muzzle', this.projectileView.muzzle) ?? null,
       )
       this.visionView?.update(
@@ -1030,11 +1041,9 @@ export class Game {
         this.weaponState,
         this.cameraManager?.camera,
       )
-      this.shotView?.update(
-        dt,
-        this.weaponView,
-        this.projectileSystem?.projectiles,
-      )
+      this.shotView?.update(dt, this.weaponView, rounds)
+      // No held weapon: each shot leaves from where it was fired.
+      this.remoteShotView?.update(dt, null)
       this.hudTimer -= dt
       if (this.hudTimer <= 0) {
         this.hudTimer = HUD_INTERVAL
@@ -1655,6 +1664,31 @@ export class Game {
     const { session } = this
     if (!session?.code || session.code === 'LOCAL') return
     const context: LinkContext = {
+      gunfire: ({ weapon, aim, beams, particles }) => {
+        // Sent by another machine: only lists are drawn, and short ones.
+        if (!Array.isArray(beams) || !Array.isArray(particles)) return
+        this.remoteShotView?.fire({
+          effects: {
+            ...(SHOT_EFFECTS[weapon] ?? DEFAULT_SHOT_EFFECTS),
+            casing: null,
+          },
+          aim,
+          beams: beams.slice(0, 64),
+          particles: particles.slice(0, 64),
+        })
+      },
+      ghostRound: (round) => {
+        const { x, y, z } = round ?? {}
+        if (![x, y, z].every(Number.isFinite)) return
+        const ghost = this.ghostRounds?.spawn({
+          ...round,
+          damage: 0,
+          payloads: [],
+          source: null,
+        })
+        if (ghost) ghost.ghost = true
+      },
+      clearRounds: (x, y, z) => this.ghostRounds?.clearStuck(x, y, z),
       session,
       events: this.events,
       player: this.player!,
@@ -1768,6 +1802,24 @@ export class Game {
       getEnemyViews: () => this.combatSystem?.collectEnemyViews() ?? [],
       onImpact: (projectile, record) =>
         this.combatSystem?.handleProjectileImpact(projectile, record),
+      onSpawn: (round) => {
+        // What it hits and how much it hurts stay on this machine.
+        const {
+          definitionId: _definition,
+          weaponId,
+          source: _source,
+          payloads: _payloads,
+          ...path
+        } = round
+        this.link?.act({
+          type: 'round',
+          round: { ...path, weaponId: weaponId ?? undefined },
+        })
+      },
+    })
+    this.ghostRounds = new ProjectileSystem({
+      world: this.world,
+      getEnemyViews: () => this.combatSystem?.collectEnemyViews() ?? [],
     })
     this.combatSystem = new CombatSystem({
       player: this.player!,
@@ -1820,6 +1872,11 @@ export class Game {
           heightAt: (x, z) => this.world.heightAt(x, z),
         })
         this.sceneManager.add(this.shotView.group)
+        this.remoteShotView = new ShotEffectsView({
+          surfaceAt: (from, to) => this.#surfaceStruck(from, to),
+          heightAt: (x, z) => this.world.heightAt(x, z),
+        })
+        this.sceneManager.add(this.remoteShotView.group)
         this.sceneManager.add(this.damageNumbers.group)
       }
     }
@@ -2394,6 +2451,8 @@ export class Game {
     this.combatSystem = null
     this.projectileSystem?.dispose?.()
     this.projectileSystem = null
+    this.ghostRounds?.dispose()
+    this.ghostRounds = null
     this.explosionSystem?.dispose?.()
     this.explosionSystem = null
     this.statusEffectSystem?.dispose?.()
@@ -2414,6 +2473,8 @@ export class Game {
     this.damageNumbers = null
     this.shotView?.dispose()
     this.shotView = null
+    this.remoteShotView?.dispose()
+    this.remoteShotView = null
     this.bossAuraView = null
     this.loot?.dispose()
     this.loot = null
