@@ -1,3 +1,5 @@
+import type { KingdomScene } from './royaume/plan.ts'
+import { PLAY } from './royaume/ground.ts'
 import type { ChestStyle } from '../data/loot-models.ts'
 import {
   collideCircle,
@@ -88,6 +90,8 @@ export interface WorldGeneration {
   /** `MAP_SIZE * MAP_SIZE` occupancy grid. */
   occupancy?: Int8Array | null
   layout?: WorldLayout | null
+  /** The fixed map, drawn and collided from its own plan. */
+  kingdom?: KingdomScene | null
 }
 
 export interface GenerateOptions {
@@ -412,6 +416,7 @@ function normalizeGeneration(generation: WorldGeneration) {
     environmentKinds: environmentState.kinds,
     occupancy,
     layout: generation.layout ?? null,
+    kingdom: generation.kingdom ?? null,
   }
 }
 
@@ -450,6 +455,7 @@ export class World {
   #keyLocationsById = new Map<string, Readonly<KeyLocation>>()
   #occupancy: Int8Array | null = null
   #layout: WorldLayout | null = null
+  #kingdom: KingdomScene | null = null
   /** Built on the first query of a scenario world, dropped on any change. */
   #grid: ColliderGrid | null = null
   /** Road-grid cells under a road or a path, filled by the first crater. */
@@ -589,7 +595,7 @@ export class World {
         chestSpots: this.#chestSpots,
         keyLocations: this.#keyLocations,
         roads: this.#layout?.roads,
-        halfExtent: this.#layout?.halfExtent,
+        halfExtent: this.#bounds,
       })
     }
     return this.#minimap
@@ -611,9 +617,14 @@ export class World {
     return this.#layout
   }
 
+  /** Plan of the fixed map, or null for any other world. */
+  get kingdom(): KingdomScene | null {
+    return this.#kingdom
+  }
+
   /** Half side of the playable square, in metres. */
   get halfExtent() {
-    return this.#layout?.halfExtent ?? WORLD_HALF_EXTENT
+    return this.#bounds ?? WORLD_HALF_EXTENT
   }
 
   /**
@@ -998,12 +1009,17 @@ export class World {
     return true
   }
 
+  /** Half side of a large map; `undefined` leaves the legacy size. */
+  get #bounds() {
+    return this.#layout?.halfExtent ?? (this.#kingdom ? PLAY : undefined)
+  }
+
   /** Legacy worlds are small enough to scan; scenario maps are not. */
   #gridOrNull() {
-    if (this.#layout === null) return null
+    if (this.#layout === null && this.#kingdom === null) return null
     if (this.#grid === null) {
       const moving = new Set(
-        this.#layout.train.cars.map((car): string | null => car.structureId),
+        this.#layout?.train.cars.map((car): string | null => car.structureId),
       )
       this.#grid = new ColliderGrid(this.#colliders, (collider) =>
         moving.has(collider.structureId),
@@ -1035,6 +1051,7 @@ export class World {
     this.#occupancy =
       next.occupancy === null ? null : Int8Array.from(next.occupancy)
     this.#layout = next.layout
+    this.#kingdom = next.kingdom
     // A cached map comes back without the craters of the run before.
     this.#layout?.terrain.restore()
     this.#paved = null
@@ -1044,7 +1061,7 @@ export class World {
       enemySpawnCandidates: this.#enemySpawnCandidates,
       chestSpots: this.#chestSpots,
       keyLocations: this.#keyLocations,
-      halfExtent: this.#layout?.halfExtent,
+      halfExtent: this.#bounds,
     })
     this.#minimap = null
     this.#generated = true
@@ -1074,6 +1091,7 @@ export class World {
     this.#keyLocationsById = new Map()
     this.#occupancy = null
     this.#layout = null
+    this.#kingdom = null
     this.#spawnManager = new SpawnManager()
     this.#minimap = null
     this.#seedStr = ''

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { CORE_EVENTS, GAME_STATES } from './game/core/constants.ts'
 import { Game } from './game/core/game.ts'
 import { RoyWallet } from './game/net/roy-wallet.ts'
-import { ServerMap } from './game/world/server-map.ts'
+import { KingdomMap } from './game/world/royaume/kingdom-map.ts'
 import { World } from './game/world/world.ts'
 import { mapPlan } from './game/world/hud-minimap.ts'
 import {
@@ -215,7 +215,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const [game, setGame] = useState<Game | null>(null)
   const [wallet] = useState(() => new RoyWallet())
   const [roy, setRoy] = useState<number | null>(null)
-  const [maps] = useState(() => new ServerMap())
+  const [maps] = useState(() => new KingdomMap())
   const [mapError, setMapError] = useState(false)
   const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(false)
