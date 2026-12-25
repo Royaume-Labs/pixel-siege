@@ -167,3 +167,39 @@ describe('relief', () => {
     expect(player.movement.evade?.kind).toBe('slide')
   })
 })
+
+describe('rivals movement', () => {
+  const speed = (player: ReturnType<typeof setup>['player']) =>
+    Math.hypot(player.movement.velocity.x, player.movement.velocity.z)
+
+  it('leaves a slide faster by jumping, and slides again on landing', () => {
+    const { player, input, run } = setup()
+    input.down.add(FORWARD)
+    run(0.3)
+    input.pressed.add(INPUT_ACTIONS.SLIDE)
+    run(0.1)
+    const sliding = speed(player)
+    input.pressed.add(INPUT_ACTIONS.JUMP)
+    input.down.add(INPUT_ACTIONS.SLIDE)
+    run(0.1)
+    expect(speed(player)).toBeGreaterThan(sliding)
+    const carried = speed(player)
+    run(0.8)
+    expect(player.movement.onGround).toBe(true)
+    expect(player.movement.evade?.kind).toBe('slide')
+    expect(player.movement.evade?.speed).toBeCloseTo(carried)
+  })
+
+  it('crouches on the held slide key and walks slower', () => {
+    const { player, input, run } = setup()
+    input.down.add(INPUT_ACTIONS.SLIDE)
+    run(0.1)
+    expect(player.posture).toBe('crouched')
+    input.down.add(FORWARD)
+    run(0.5)
+    expect(speed(player)).toBeCloseTo(player.movement.config.baseSpeed / 2)
+    input.down.delete(INPUT_ACTIONS.SLIDE)
+    run(0.1)
+    expect(player.posture).toBe('standing')
+  })
+})

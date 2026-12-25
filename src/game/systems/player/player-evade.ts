@@ -53,7 +53,7 @@ export function evadeSpeed(player: Player) {
     : evade.kind === 'slide'
       ? config.groundSlideSpeed
       : config.slideSpeed
-  return top * (1 - 0.4 * progress * progress)
+  return (evade.speed ?? top) * (1 - 0.4 * progress * progress)
 }
 
 /** Slide along the run, on the slide key. */
@@ -68,5 +68,45 @@ export function readSlideKey(
   if (!movement.onGround || movement.breach || !movement.canEvade) return
   const length = Math.hypot(x, z)
   if (length === 0) return
-  movement.startEvade('slide', x / length, z / length)
+  movement.startEvade('slide', x / length, z / length, carried(movement))
+}
+
+/** Speed a slide can carry over from what the player already had. */
+function carried(movement: Player['movement']) {
+  const { config, velocity } = movement
+  const speed = Math.hypot(velocity.x, velocity.z)
+  return Math.min(
+    config.slideSpeedCap,
+    Math.max(config.groundSlideSpeed, speed),
+  )
+}
+
+/**
+ * Landing with the slide key held slides again at once, with the speed of the
+ * jump: slide, jump, slide keeps the pace.
+ */
+export function slideOnLanding(player: Player, input: InputSystem) {
+  const movement = player.movement
+  if (!input.isDown(INPUT_ACTIONS.SLIDE) || movement.evade) return
+  const { x, z } = movement.velocity
+  const speed = Math.hypot(x, z)
+  if (speed < movement.config.baseSpeed * 0.8) return
+  movement.startEvade('slide', x / speed, z / speed, carried(movement))
+}
+
+/** Jump out of a slide: faster, and higher when it was climbing. */
+export function boostSlideJump(player: Player) {
+  const movement = player.movement
+  const { config, velocity } = movement
+  const speed = Math.hypot(velocity.x, velocity.z)
+  if (speed > 0) {
+    const boosted = Math.min(
+      config.slideSpeedCap,
+      speed * config.slideJumpBoost,
+    )
+    const ratio = Math.max(1, boosted / speed)
+    velocity.x *= ratio
+    velocity.z *= ratio
+  }
+  if (movement.uphill) player.vy *= config.rampJumpMultiplier
 }

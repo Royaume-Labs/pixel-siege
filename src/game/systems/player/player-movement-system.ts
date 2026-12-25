@@ -7,7 +7,14 @@ import type { EventEmitter } from '../../core/event-bus.ts'
 import type { Player } from '../../entities/player/player.ts'
 import type { InputSystem } from '../input/input-system.ts'
 import type { PlayerPhysicsSystem } from './player-physics-system.ts'
-import { evadeSpeed, readEvadeTaps, readSlideKey } from './player-evade.ts'
+import {
+  boostSlideJump,
+  evadeSpeed,
+  readEvadeTaps,
+  readSlideKey,
+  slideOnLanding,
+} from './player-evade.ts'
+import { PLAYER_POSTURES } from '../../core/constants.ts'
 
 function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
@@ -98,15 +105,18 @@ export class PlayerMovementSystem {
     readEvadeTaps(player, this.input!)
     const heading = this.#heading(player)
     readSlideKey(player, this.input!, heading.x, heading.z)
+    this.#crouch(player)
     this.#tickTimers(player, dt)
     const { x, z } = player.position
     const step = this.#moveHorizontal(player, dt)
 
     const height = player.feetY
     const support = this.physics!.resolveHorizontal(player)
-    this.physics!.updateVertical(player, dt, support)
+    const landing = this.physics!.updateVertical(player, dt, support)
+    if (landing && !landing.slamming) slideOnLanding(player, this.input!)
     // Going downhill holds a slide up.
     const { evade, onGround } = player.movement
+    player.movement.uphill = onGround && player.feetY - height > 0.01
     if (evade?.kind === 'slide' && onGround && height - player.feetY > 0.01) {
       evade.time = Math.max(0, evade.time - dt * 0.8)
     }
@@ -189,12 +199,27 @@ export class PlayerMovementSystem {
     if (!this.input!.wasPressed(INPUT_ACTIONS.JUMP)) return
     const movement = player.movement
     // A jump cuts a slide short and leaves with its speed; a roll finishes.
+    const sliding = movement.evade?.kind.startsWith('slide') ?? false
     if (movement.evade) {
-      if (!movement.evade.kind.startsWith('slide')) return
+      if (!sliding) return
       movement.evade = null
       movement.evadeCd = movement.config.evadeCooldown
     }
-    this.physics!.jump(player)
+    if (this.physics!.jump(player) === 'jump' && sliding) {
+      boostSlideJump(player)
+    }
+  }
+
+  /** The slide key, held outside a slide, crouches. */
+  #crouch(player: Player) {
+    const { onGround, evade, breach } = player.movement
+    const down =
+      onGround && !evade && !breach && this.input!.isDown(INPUT_ACTIONS.SLIDE)
+    if (down && player.posture === PLAYER_POSTURES.STANDING) {
+      player.setPosture(PLAYER_POSTURES.CROUCHED)
+    } else if (!down && player.posture === PLAYER_POSTURES.CROUCHED) {
+      player.setPosture(PLAYER_POSTURES.STANDING)
+    }
   }
 
   // A blocked player is not running: the run-up starts over.
@@ -273,13 +298,18 @@ export class PlayerMovementSystem {
       mz > 0 &&
       !movement.evade &&
       movement.onGround &&
+      player.posture !== PLAYER_POSTURES.CROUCHED &&
       this.input!.isDown(INPUT_ACTIONS.DASH) &&
       !this.input!.isDown(INPUT_ACTIONS.AIM)
 
     // Legacy quirk: while dashing the speed multiplier is bypassed
     // (`6.4 * (P.dashT > 0 ? 1 : moveMul())`).
     const baseSpeed =
-      config.baseSpeed * (movement.dashT > 0 ? 1 : movement.speedMultiplier)
+      config.baseSpeed *
+      (movement.dashT > 0 ? 1 : movement.speedMultiplier) *
+      (player.posture === PLAYER_POSTURES.CROUCHED
+        ? config.crouchSpeedMultiplier
+        : 1)
     const sprintSpeed = baseSpeed * config.sprintMultiplier
     const speed = movement.sprinting ? sprintSpeed : baseSpeed
     movement.accelerate(wx * speed, wz * speed, dt)

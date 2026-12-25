@@ -69,6 +69,12 @@ export const PLAYER_MOVEMENT = Object.freeze({
   /** The slide of the slide key: a burst that eases out. */
   groundSlideDuration: 0.75,
   groundSlideSpeed: 13,
+  /** A slide jump adds to the speed it leaves with, up to the chain cap. */
+  slideJumpBoost: 1.1,
+  slideSpeedCap: 15.5,
+  /** Jumping out of a slide up a slope launches higher. */
+  rampJumpMultiplier: 1.35,
+  crouchSpeedMultiplier: 0.5,
   /** Seconds between two taps of a direction for a roll or a side slide. */
   doubleTapWindow: 0.28,
   rollDuration: 0.62,
