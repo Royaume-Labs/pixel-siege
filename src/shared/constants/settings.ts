@@ -7,7 +7,7 @@ export const SETTING_RANGES = deepFreeze({
   sensitivity: { min: 0.1, max: 3, step: 0.05 },
   aimSensitivity: { min: 0.1, max: 2, step: 0.05 },
   fov: { min: 60, max: 100, step: 1 },
-  maxFps: { min: 0, max: 240, step: 30 },
+  maxFps: { min: 0, max: 240, step: 6 },
   percent: { min: 0, max: 100, step: 5 },
   scale: { min: 75, max: 130, step: 5 },
   micGain: { min: 0, max: 200, step: 5 },

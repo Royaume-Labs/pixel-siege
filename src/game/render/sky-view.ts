@@ -70,7 +70,12 @@ export interface SkyTarget {
   hemisphereLight: THREE.HemisphereLight
   sunLight: THREE.DirectionalLight
   webgl: {
-    shadowMap?: { enabled: boolean; type: THREE.ShadowMapType }
+    shadowMap?: {
+      enabled: boolean
+      type: THREE.ShadowMapType
+      autoUpdate?: boolean
+      needsUpdate?: boolean
+    }
     toneMapping?: THREE.ToneMapping
     toneMappingExposure?: number
   }
