@@ -58,7 +58,6 @@ export interface HudSnapshot {
   objectives: HudObjective[]
   vitals: HudVitals
   credits?: number | null
-  roy?: boolean
   machine?: HudUpdate['machine']
   order?: HudUpdate['order']
   upgrade?: HudUpdate['upgrade']

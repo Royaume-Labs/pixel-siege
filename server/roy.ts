@@ -27,7 +27,7 @@ export interface RoyConfig {
   url: string
 }
 
-/** @returns `null` when ROY is not set up: machines take run credits. */
+/** @returns `null` when ROY is not set up: machines take fictive ROY. */
 export function royConfig(
   env: Record<string, string | undefined>,
   signInConfigured: boolean,

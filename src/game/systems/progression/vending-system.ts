@@ -1,8 +1,9 @@
 /*
- * The machines that sell ammunition and shield once chests run out, take weapon orders and
- * upgrade weapons,
- * and the credits that pay them. Credits come from the score of the run, so
- * every player of a session earns them alike and spends their own.
+ * The machines that sell ammunition and shield once chests run out, take
+ * weapon orders and upgrade weapons, and the fictive ROY that pays them while
+ * the casino API is not set up. Each kill of the run earns some, so every
+ * player of a session earns alike and spends their own. With the API, players
+ * pay with their real ROY and kills earn nothing.
  */
 import { hashSeed, SeededRandom } from '../../core/rng.ts'
 import { machinePrice } from '../../data/pricing.ts'
@@ -27,7 +28,7 @@ export interface VendingWorld {
 export interface VendingOptions {
   seed: string
   world: VendingWorld
-  score: () => number
+  kills: () => number
   wave: () => number
 }
 
@@ -45,7 +46,7 @@ export class VendingSystem {
     this.#place()
   }
 
-  /** Credits paid out so far. */
+  /** Fictive ROY paid out so far. */
   get spent() {
     return this.#spent
   }
@@ -56,7 +57,7 @@ export class VendingSystem {
   }
 
   get credits() {
-    const earned = Math.floor(this.#options.score() / VENDING.scorePerCredit)
+    const earned = this.#options.kills() * VENDING.royPerKill
     return earned - this.#spent
   }
 
@@ -80,7 +81,7 @@ export class VendingSystem {
     return best
   }
 
-  /** @returns False when the credits do not cover the price. */
+  /** @returns False when the fictive ROY do not cover the price. */
   pay(price: number) {
     if (this.credits < price) return false
     this.#spent += price

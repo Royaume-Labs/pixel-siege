@@ -4,8 +4,8 @@ import { Player } from '../../entities/player/player.ts'
 import { createWeaponRegistry } from '../../weapons/weapon-arsenal.ts'
 import { VendingSystem } from './vending-system.ts'
 
-function setup(score = 0) {
-  const state = { score }
+function setup(kills = 0) {
+  const state = { kills }
   const vending = new VendingSystem({
     seed: 'SHOP',
     world: {
@@ -13,7 +13,7 @@ function setup(score = 0) {
       halfExtent: 640,
       spawnManager: { isFreeSpot: () => true },
     },
-    score: () => state.score,
+    kills: () => state.kills,
     wave: () => 1,
   })
   const player = new Player({ events: new EventBus() })
@@ -41,10 +41,10 @@ describe('VendingSystem', () => {
     expect(setup().vending.machines).toEqual(vending.machines)
   })
 
-  it('sells nothing without the credits, then takes them', () => {
+  it('sells nothing without the fictive ROY, then takes them', () => {
     const { vending, player, context, machine, state } = setup()
     expect(vending.buy(machine('shield'), context)).toBe(false)
-    state.score = 2000
+    state.kills = 20
     expect(vending.credits).toBe(200)
     expect(vending.buy(machine('shield'), context)).toBe(true)
     expect(player.guard).toBe(50)
@@ -52,7 +52,7 @@ describe('VendingSystem', () => {
   })
 
   it('does not hand a weapon over the counter', () => {
-    const { vending, player, context, machine } = setup(5000)
+    const { vending, player, context, machine } = setup(50)
     expect(vending.buy(machine('weapon'), context)).toBe(false)
     expect(player.weaponry.length).toBe(0)
     expect(vending.credits).toBe(500)

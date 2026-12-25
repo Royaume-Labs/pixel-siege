@@ -4,7 +4,7 @@ export type PaymentResult =
   'paid' | 'insufficient' | 'unknown-player' | 'unavailable'
 
 export interface Wallet {
-  /** False while ROY is not set up: machines then take run credits. */
+  /** False while ROY is not set up: machines then take fictive ROY. */
   readonly enabled: boolean
   /** `null` while unknown. */
   readonly balance: number | null
