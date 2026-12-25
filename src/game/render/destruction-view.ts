@@ -306,7 +306,7 @@ export class DestructionView {
   }: {
     structureId: string
     definitionId: string
-    cause: 'shot' | 'blast' | 'collapse'
+    cause: 'shot' | 'blast' | 'collapse' | 'fracture'
     direction: Vector | null
   }) => {
     this.options.lights()?.remove(structureId)
@@ -322,6 +322,11 @@ export class DestructionView {
       const away = new THREE.Vector3(direction!.x, 0, direction!.z).normalize()
       const axis = new THREE.Vector3().crossVectors(UP, away)
       this.falling.push({ id: structureId, axis, age: 0 })
+      return
+    }
+    if (cause === 'fracture') {
+      // The rubble view draws what is left of it.
+      world.reshape(structureId, (foot) => around(hidden)(foot))
       return
     }
     if (cause === 'collapse') {

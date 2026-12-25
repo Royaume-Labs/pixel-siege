@@ -44,6 +44,7 @@ import {
   type StrikeOrder,
 } from '../systems/strike-system.ts'
 import { StreakSystem } from '../systems/progression/streak-system.ts'
+import { RubbleView } from '../render/rubble-view.ts'
 import { StrikeView } from '../render/strike-view.ts'
 import { VisionView } from '../render/vision-view.ts'
 import { VendingSystem } from '../systems/progression/vending-system.ts'
@@ -408,6 +409,7 @@ export class Game {
   streak: StreakSystem | null = null
   strikeView: StrikeView | null = null
   visionView: VisionView | null = null
+  rubbleView: RubbleView | null = null
   declare placeholderView: PlaceholderView | null
   lootView: LootView | null = null
   chestWeaponsView: GroundWeaponsView | null = null
@@ -955,6 +957,7 @@ export class Game {
         this.player.position,
       )
       this.destructionView?.update(dt)
+      this.rubbleView?.update(dt)
       this.missileView?.update(dt)
       this.strikeView?.update(dt)
       this.visionView?.update(
@@ -1867,6 +1870,17 @@ export class Game {
       texture: this.assets?.texture,
     })
     this.sceneManager!.add(this.destructionView.group)
+    const theme = this.world.theme!
+    this.rubbleView = new RubbleView({
+      events: this.events,
+      heightAt: (x, z) => this.world.heightAt(x, z),
+      colors: {
+        wall: theme.walls[0],
+        roof: theme.walls[3],
+        furniture: theme.walls[2],
+      },
+    })
+    this.sceneManager!.add(this.rubbleView.group)
   }
 
   #armMissile() {
@@ -2219,6 +2233,8 @@ export class Game {
     this.rng = null
     this.lightsView?.dispose()
     this.lightsView = null
+    this.rubbleView?.dispose()
+    this.rubbleView = null
     this.strikeView?.dispose()
     this.strikeView = null
     this.visionView?.dispose()
