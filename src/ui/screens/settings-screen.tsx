@@ -13,6 +13,7 @@ import { KeyBindings } from '../components/key-bindings.tsx'
 import { MicrophoneSettings } from '../components/microphone-settings.tsx'
 import { OptionGroup } from '../components/option-group.tsx'
 import { PageScreen } from '../components/page-screen.tsx'
+import { CONTROL_GROUPS } from '../controls-labels.ts'
 
 const VIEWS = [
   { value: 'first', label: '1re PERSONNE' },
@@ -96,7 +97,7 @@ export function SettingsScreen({
   const voice = section('voice')
   const { percent } = SETTING_RANGES
 
-  const controlsTab = (
+  const mouseTab = (
     <div className="ui-form">
       {slider(
         'Sensibilité de la souris',
@@ -125,12 +126,40 @@ export function SettingsScreen({
         checked={controls.values.toggleSprint}
         onCheckedChange={controls.set('toggleSprint')}
       />
-      <KeyBindings
-        bindings={controls.values.bindings}
-        onChange={controls.set('bindings')}
-      />
-      {controls.reset}
+      <Button
+        onClick={() =>
+          onChange({
+            ...settings,
+            controls: {
+              ...DEFAULT_SETTINGS.controls,
+              bindings: controls.values.bindings,
+            },
+          })
+        }
+      >
+        VALEURS PAR DÉFAUT
+      </Button>
     </div>
+  )
+
+  const controlsTab = (
+    <BaseTabs
+      tabs={[
+        { label: 'SOURIS', content: mouseTab },
+        ...CONTROL_GROUPS.map(({ title, actions }) => ({
+          label: title,
+          content: (
+            <div className="ui-form">
+              <KeyBindings
+                actions={actions}
+                bindings={controls.values.bindings}
+                onChange={controls.set('bindings')}
+              />
+            </div>
+          ),
+        })),
+      ]}
+    />
   )
 
   const displayTab = (
@@ -271,6 +300,12 @@ export function SettingsScreen({
         SETTING_RANGES.scale,
         chat.set('fontScale'),
       )}
+      {chat.reset}
+    </div>
+  )
+
+  const voiceTab = (
+    <div className="ui-form">
       <BaseSwitch
         label="Tchat vocal de proximité"
         checked={voice.values.enabled}
@@ -313,17 +348,7 @@ export function SettingsScreen({
         SETTING_RANGES.range,
         voice.set('range'),
       )}
-      <Button
-        onClick={() =>
-          onChange({
-            ...settings,
-            chat: DEFAULT_SETTINGS.chat,
-            voice: DEFAULT_SETTINGS.voice,
-          })
-        }
-      >
-        VALEURS PAR DÉFAUT
-      </Button>
+      {voice.reset}
     </div>
   )
 
@@ -342,6 +367,7 @@ export function SettingsScreen({
           { label: 'INTERFACE', content: hudTab },
           { label: 'AUDIO', content: audioTab },
           { label: 'TCHAT', content: chatTab },
+          { label: 'VOCAL', content: voiceTab },
         ]}
       />
     </PageScreen>
