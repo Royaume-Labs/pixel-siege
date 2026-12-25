@@ -160,7 +160,7 @@ export function createHostLink(context: LinkContext): Link {
         z: round(z),
         content: content.type,
         weapon: content.weaponId ?? '',
-        style: style ?? 'wooden',
+        style: style ?? 'home',
         state: container.state,
       }),
     )

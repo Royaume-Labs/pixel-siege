@@ -1,5 +1,6 @@
 import { LOOT_CONTAINERS } from '../../data/loot-containers.ts'
-import { styleOfTable, type ChestStyle } from '../../data/loot-models.ts'
+import type { ChestStyle } from '../../data/loot-models.ts'
+import type { ChestSpot } from '../../world/scenario/types.ts'
 import { LootContainer } from './loot-container.ts'
 import { HEAVY_DROPS, LOOT, type PickupKind } from '../../data/loot.ts'
 import { rollChestContent, rollEnemyDrop } from './loot-rolls.ts'
@@ -52,7 +53,15 @@ export interface LootRequests {
   take(pickup: Pickup): void
 }
 
-export type LootWorld = Pick<World, 'heightAt' | 'chestSpots' | 'spawnManager'>
+export type LootWorld = Pick<
+  World,
+  'heightAt' | 'chestSpots' | 'spawnManager'
+> & {
+  /** A generated map, the only one with squares to fill. */
+  layout?: unknown
+  halfExtent?: number
+  spawn?: { x: number; z: number }
+}
 
 export interface LootSystemOptions {
   events: EventBus
@@ -65,6 +74,37 @@ export interface LootSystemOptions {
   wave: () => number
   /** Whether the chest model has a clip; none has one by default. */
   hasAnimation?: (name: string) => boolean
+}
+
+/**
+ * The loot spots that hold a chest this run: about half those of a building,
+ * so that a large one holds more, and none of the camps'.
+ */
+function pickSpots(spots: readonly ChestSpot[], random: Draw) {
+  const buildings = new Map<string, ChestSpot[]>()
+  for (const spot of spots) {
+    if (spot.table) continue
+    const key = spot.structureId ?? `${spot.x},${spot.z}`
+    const group = buildings.get(key)
+    if (group) group.push(spot)
+    else buildings.set(key, [spot])
+  }
+  const picked: ChestSpot[] = []
+  for (const group of buildings.values()) {
+    let wanted =
+      group.length === 1
+        ? 1
+        : Math.floor(group.length * LOOT.chest.buildingShare + random())
+    while (wanted-- > 0 && group.length > 0) {
+      picked.push(...group.splice(Math.floor(random() * group.length), 1))
+    }
+  }
+  // Drawn in a random order: a map short of room keeps any of them.
+  for (let i = picked.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[picked[i], picked[j]] = [picked[j], picked[i]]
+  }
+  return picked
 }
 
 /** Pickups and chests of a run. */
@@ -123,36 +163,86 @@ export class LootSystem {
     return pickup
   }
 
-  /** Place the chests of a new run on the world's chest spots. */
-  placeChests() {
+  /**
+   * Place the chests of a new run. Camps and loot sites always have theirs;
+   * every other one is drawn: some of the spots of each building, then spots
+   * in the open until each square of the map has its share.
+   */
+  placeChests(players = 1) {
     const { world, difficulty, random } = this.#options
-    const { count, easyBonus, guaranteedWeapons, jitter, attempts } = LOOT.chest
-    // Camps and loot sites always have their chest, filled from their table.
-    for (const { x, z, table } of world.chestSpots) {
-      if (table) this.addChest(x, z, false, table)
+    for (const spot of world.chestSpots) {
+      if (spot.table) this.addChest(spot.x, spot.z, false, spot)
     }
-    const spots = world.chestSpots.filter((spot) => !spot.table)
-    for (let i = spots.length - 1; i > 0; i--) {
-      const j = Math.floor(random() * (i + 1))
-      ;[spots[i], spots[j]] = [spots[j], spots[i]]
+    const picked = pickSpots(world.chestSpots, random)
+    const { count, easyBonus, guaranteedWeapons } = LOOT.chest
+    const bonus = difficulty.id === 'easy' ? easyBonus : 0
+    if (world.layout) {
+      this.#fillChunks(picked, players, bonus)
+    } else {
+      // A map without squares holds a handful.
+      picked.length = Math.min(picked.length, count + bonus)
     }
-    const wanted = count + (difficulty.id === 'easy' ? easyBonus : 0)
-    for (const [index, spot] of spots.slice(0, wanted).entries()) {
-      let { x, z } = spot
-      for (
-        let tries = 0;
-        tries < attempts &&
-        !world.spawnManager.isFreeSpot(x, z, LOOT.chest.spotRadius);
-        tries++
-      ) {
-        x = spot.x + (random() * 2 - 1) * jitter
-        z = spot.z + (random() * 2 - 1) * jitter
-      }
-      this.addChest(x, z, index < guaranteedWeapons)
+    const { x, z } = world.spawn ?? { x: 0, z: 0 }
+    const away = (spot: ChestSpot) => Math.hypot(spot.x - x, spot.z - z)
+    // Weapons to start with, near where the run begins.
+    picked.sort((a, b) => away(a) - away(b))
+    for (const [index, spot] of picked.entries()) {
+      const at = this.#freeAround(spot)
+      this.addChest(at.x, at.z, index < guaranteedWeapons, spot)
     }
   }
 
-  addChest(x: number, z: number, weapon = false, table?: string) {
+  /** Spots in the open for the squares that lack chests. */
+  #fillChunks(picked: ChestSpot[], players: number, bonus: number) {
+    const { world, random } = this.#options
+    const { chunk, perChunk, playersPerExtra, attempts, spotRadius } =
+      LOOT.chest
+    const half = world.halfExtent!
+    const wanted = perChunk + Math.floor(players / playersPerExtra) + bonus
+    const side = Math.ceil((half * 2) / chunk)
+    const held = new Array<number>(side * side).fill(0)
+    const index = (at: number) =>
+      Math.min(side - 1, Math.floor((at + half) / chunk))
+    for (const { x, z } of picked) held[index(z) * side + index(x)] += 1
+    for (let square = 0; square < held.length; square++) {
+      const west = -half + (square % side) * chunk
+      const north = -half + Math.floor(square / side) * chunk
+      for (
+        let tries = 0;
+        tries < attempts * wanted && held[square] < wanted;
+        tries++
+      ) {
+        const x = west + random() * chunk
+        const z = north + random() * chunk
+        if (!world.spawnManager.isFreeSpot(x, z, spotRadius)) continue
+        picked.push({ x, z, inside: false, style: 'farm' })
+        held[square] += 1
+      }
+    }
+  }
+
+  /** The spot itself, or a free place right by it. */
+  #freeAround(spot: ChestSpot) {
+    const { world, random } = this.#options
+    const { jitter, attempts, spotRadius } = LOOT.chest
+    let { x, z } = spot
+    for (
+      let tries = 0;
+      tries < attempts && !world.spawnManager.isFreeSpot(x, z, spotRadius);
+      tries++
+    ) {
+      x = spot.x + (random() * 2 - 1) * jitter
+      z = spot.z + (random() * 2 - 1) * jitter
+    }
+    return { x, z }
+  }
+
+  addChest(
+    x: number,
+    z: number,
+    weapon = false,
+    { table, style }: { table?: string; style?: ChestStyle } = {},
+  ) {
     const { difficulty, random, wave, events } = this.#options
     const chest: Chest = {
       id: this.#nextId++,
@@ -163,9 +253,10 @@ export class LootSystem {
         wave: wave(),
         weapon,
         table,
+        style,
       }),
       container: new LootContainer(LOOT_CONTAINERS.chest),
-      style: styleOfTable(table),
+      style,
     }
     this.chests.push(chest)
     events.emit(LOOT_EVENTS.CHEST_SPAWNED, { chest })

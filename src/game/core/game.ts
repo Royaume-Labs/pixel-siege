@@ -1141,7 +1141,7 @@ export class Game {
     // The waves of a guest are those of its host.
     if (this.link?.role === 'guest') return
     if (!this.progression || this.progression.phase !== 'idle') return
-    this.loot!.placeChests()
+    this.loot!.placeChests(1 + (this.link?.others.length ?? 0))
     this.progression.start()
   }
 
@@ -1308,7 +1308,10 @@ export class Game {
     this.groundWeapons.scatter(
       seed,
       this.weaponRegistry,
-      WEAPONS.map(({ id }) => id).filter((id) => !this.runWeapons.includes(id)),
+      // Lying around: only the modest ones, the rest comes out of chests.
+      WEAPONS.filter(
+        ({ id, tier = 0 }) => tier <= 1 && !this.runWeapons.includes(id),
+      ).map(({ id }) => id),
     )
     if (!this.modelFactory || !this.sceneManager) return
     this.groundWeaponsView = new GroundWeaponsView(this.modelFactory)

@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 
 import {
-  CHEST_STYLES,
+  chestModel,
   ITEM_MODELS,
   type ChestStyle,
 } from '../data/loot-models.ts'
@@ -101,7 +101,7 @@ export class LootView {
     for (const chest of chests) {
       if (!near(chest)) continue
       const { state, definition } = chest.container
-      const { model } = CHEST_STYLES[chest.style ?? 'wooden']
+      const model = chestModel(chest.style ?? 'home', chest.id)
       const shown = this.#show(`chest-${chest.id}`, model)
       const floor = this.#options.heightAt(chest.x, chest.z)
       shown.group.position.set(chest.x, floor, chest.z)

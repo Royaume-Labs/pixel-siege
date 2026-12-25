@@ -17,6 +17,7 @@ import {
   switchPhase,
 } from './occupancy.ts'
 import { BIOMES } from './biomes.ts'
+import { styleOfBuilding, styleOfTable } from '../../data/loot-models.ts'
 import { boundaryColliders } from './boundary.ts'
 import { GROUND_BASE, HALF_EXTENT } from './bounds.ts'
 import {
@@ -80,6 +81,7 @@ import {
   roadHeights,
 } from './terrain.ts'
 import type {
+  ChestSpot,
   BuildingSpec,
   Decor,
   Doorway,
@@ -461,7 +463,7 @@ export class ScenarioGenerator {
       GROUND_BASE + MAX_RELIEF + 20,
     )
     const doors: Doorway[] = []
-    const chestSpots: (Point & { inside: boolean; table?: string })[] = []
+    const chestSpots: ChestSpot[] = []
 
     const add = (
       definitionId: string,
@@ -549,6 +551,8 @@ export class ScenarioGenerator {
         chestSpots.push({
           ...point(loot.u, loot.v),
           inside: true,
+          style: styleOfBuilding(lot.spec.id),
+          structureId: id,
         })
       }
     })
@@ -583,6 +587,8 @@ export class ScenarioGenerator {
         chestSpots.push({
           ...point(loot.u, loot.v),
           inside: true,
+          style: styleOfBuilding(station.id),
+          structureId: id,
         })
       }
     }
@@ -648,7 +654,12 @@ export class ScenarioGenerator {
       for (const cell of rectCells(rect)) taken.add(cell)
       lootCamp(sites, definition, at, (x, z) => terrain.heightAt(x, z))
       add(definition.id, { ...at, y: terrain.heightAt(at.x, at.z) }, [], {})
-      chestSpots.push({ ...at, inside: false, table: definition.table })
+      chestSpots.push({
+        ...at,
+        inside: false,
+        table: definition.table,
+        style: styleOfTable(definition.table),
+      })
     }
 
     const propStream = detail('props')

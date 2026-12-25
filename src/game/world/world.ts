@@ -1,3 +1,4 @@
+import type { ChestStyle } from '../data/loot-models.ts'
 import {
   collideCircle,
   collidersOfKind,
@@ -72,7 +73,14 @@ export interface WorldGeneration {
   /** Candidate enemy spawn points. */
   enemySpawnCandidates?: readonly Point[] | null
   /** Chest positions. */
-  chestSpots?: readonly (Point & { inside?: boolean; table?: string })[] | null
+  chestSpots?:
+    | readonly (Point & {
+        inside?: boolean
+        table?: string
+        style?: ChestStyle
+        structureId?: string
+      })[]
+    | null
   /** Named important locations. */
   keyLocations?: readonly KeyLocation[] | null
   /** Tracked environment objects grouped by kind. */
@@ -278,6 +286,8 @@ function collectChestSpots(
         z: spot.z,
         inside: spot.inside === true,
         ...(spot.table && { table: spot.table }),
+        ...(spot.style && { style: spot.style }),
+        ...(spot.structureId && { structureId: spot.structureId }),
       })
     }),
   )
