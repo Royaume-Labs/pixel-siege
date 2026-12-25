@@ -115,16 +115,6 @@ html.phone .ui-shop__preview {
   height: 56px;
 }
 
-/* The HUD keeps what is read in a fight. */
-html.phone .wave-status__tags,
-html.phone .minimap__coordinates {
-  display: none;
-}
-
-html.phone .hud .minimap {
-  width: calc(140 * var(--hud-unit));
-}
-
 html.phone .menu-screen__column .ui-heading__subtitle {
   display: none;
 }

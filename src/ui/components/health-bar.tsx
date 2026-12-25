@@ -1,6 +1,9 @@
-import { PixelIcon } from './pixel-icon.tsx'
-import { Panel } from './panel.tsx'
-import { formatNumber, getHealthTone } from '../screens/hud-format.ts'
+import { formatNumber } from '../screens/hud-format.ts'
+
+const CELLS = 10
+/** A heart made of blocks: rows of the 9 x 8 pixel drawing. */
+const HEART =
+  'M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z'
 
 export interface HealthBarProps {
   health: { current: number; max: number }
@@ -9,43 +12,43 @@ export interface HealthBarProps {
 }
 
 /**
- * Health and shield in one bar: the shield turns the start of the bar blue and
- * gives it back to the health colour as it wears off.
+ * Health and shield in one bar of cells: the shield turns the first cells blue
+ * and gives them back to the health colour as it wears off.
  */
 export function HealthBar({ health, guard }: HealthBarProps) {
   const scale = Math.max(health.max, health.current, guard)
-  const share = (value: number) => `${(value / scale) * 100}%`
+  const filled = (value: number) => Math.ceil((value / scale) * CELLS)
   return (
-    <div
-      className={`vital-row vital-row--${getHealthTone(health.current, health.max)}`}
-    >
-      <PixelIcon name="heart" className="vital-row__icon" />
-      <Panel
-        className="ui-gauge vital-row__bar health-bar"
+    <div className="health-bar">
+      <svg
+        className="health-bar__heart"
+        viewBox="-0.5 -0.5 10 9"
+        aria-hidden="true"
+      >
+        <path d={HEART} />
+      </svg>
+      <span className="health-bar__text">{formatNumber(health.current)}</span>
+      <div
+        className="health-bar__cells"
         role="meter"
         aria-label={guard > 0 ? 'Santé et bouclier' : 'Santé'}
         aria-valuemin={0}
         aria-valuemax={scale}
         aria-valuenow={Math.max(health.current, guard)}
       >
-        <span
-          className="ui-gauge__fill"
-          style={{ width: share(health.current) }}
-        />
-        {guard > 0 && (
+        {Array.from({ length: CELLS }, (_, index) => (
           <span
-            className="ui-gauge__fill health-bar__guard"
-            style={{ width: share(guard) }}
+            key={index}
+            className={
+              index < filled(guard)
+                ? 'health-bar__cell health-bar__cell--guard'
+                : index < filled(health.current)
+                  ? 'health-bar__cell health-bar__cell--full'
+                  : 'health-bar__cell'
+            }
           />
-        )}
-      </Panel>
-      <span className="vital-row__text">
-        {guard > 0 && (
-          <span className="health-bar__points">{formatNumber(guard)}+</span>
-        )}
-        {formatNumber(health.current)}
-        {guard > 0 ? '' : ` / ${formatNumber(health.max)}`}
-      </span>
+        ))}
+      </div>
     </div>
   )
 }

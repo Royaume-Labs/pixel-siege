@@ -45,47 +45,8 @@ html.touch .hud {
   z-index: 3;
 }
 
-/* The thumbs take the bottom corners: what sat there moves out of the way. */
-html.touch .vitals {
-  left: 50%;
-  bottom: calc(100 * var(--hud-unit));
-  translate: -50% 0;
-}
-
-html.touch .vitals .ability-bar {
-  display: none;
-}
-
-html.touch .weapon-panel {
-  top: calc(14 * var(--hud-unit));
-  right: calc(200 * var(--hud-unit));
-  bottom: auto;
-}
-
 /* The compass says enough: the map name would sit under the top buttons. */
 html.touch .app-seed:not([role='alert']) {
-  display: none;
-}
-
-html.touch .hotbar {
-  pointer-events: auto;
-}
-
-html.touch .hud .life-winds {
-  left: 50%;
-  bottom: calc(146 * var(--hud-unit));
-  translate: -50% 0;
-}
-
-html.touch .hud .streak {
-  left: 50%;
-  right: auto;
-  top: auto;
-  bottom: calc(182 * var(--hud-unit));
-  translate: -50% 0;
-}
-
-html.touch .hud .streak kbd {
   display: none;
 }
 

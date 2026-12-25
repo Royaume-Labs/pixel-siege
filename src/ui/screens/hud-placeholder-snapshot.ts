@@ -17,6 +17,7 @@ export const HUD_PLACEHOLDER_SNAPSHOT: Readonly<HudSnapshot> =
       waveCount: 10,
       score: 12460,
       kills: 37,
+      remaining: 7,
       difficulty: 'NORMAL',
       seed: 'ROYAUME',
     },
@@ -26,13 +27,8 @@ export const HUD_PLACEHOLDER_SNAPSHOT: Readonly<HudSnapshot> =
     ],
     vitals: {
       health: { current: 72, max: 100 },
-      shield: { active: false, cooldown: 0, charge: 1 },
     },
-    abilities: [
-      { key: 'MAJ', label: 'BOOST', cooldown: 1.4 },
-      { key: 'E', label: 'BOUCLIER', cooldown: 0 },
-      { key: 'ESPACE', label: '×2 SUPER SAUT', cooldown: 0 },
-    ],
+    zone: { kind: 'town', name: 'Centre-ville' },
     weapons: {
       activeSlot: 0,
       items: [

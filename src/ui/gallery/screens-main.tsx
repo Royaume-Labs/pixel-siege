@@ -13,6 +13,7 @@ import '../styles/base-ui.css'
 import '../styles/hud.css'
 import '../styles/menu.css'
 import '../styles/royaume.css'
+import '../styles/hud-frames.css'
 import { ScreensGallery } from './screens-gallery.tsx'
 
 createRoot(document.getElementById('root')!).render(

@@ -16,6 +16,7 @@ import './ui/styles/menu.css'
 import './ui/styles/bestiary.css'
 import './ui/styles/chat.css'
 import './ui/styles/royaume.css'
+import './ui/styles/hud-frames.css'
 import './ui/styles/touch.css'
 import './ui/styles/phone.css'
 

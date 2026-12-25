@@ -3,6 +3,7 @@ import { CORE_EVENTS, GAME_STATES } from './game/core/constants.ts'
 import { Game } from './game/core/game.ts'
 import { RoyWallet } from './game/net/roy-wallet.ts'
 import { KingdomMap } from './game/world/royaume/kingdom-map.ts'
+import { zoneAt } from './game/world/royaume/zones.ts'
 import { World } from './game/world/world.ts'
 import { mapPlan } from './game/world/hud-minimap.ts'
 import {
@@ -137,10 +138,7 @@ function saveFullscreen(fullscreen: boolean) {
 }
 
 /** The HUD of a run: only what the game publishes, nothing made up. */
-function hudSnapshot(
-  live: HudUpdate,
-  keys: { dash: string; jump: string },
-): HudSnapshot {
+function hudSnapshot(live: HudUpdate): HudSnapshot {
   const {
     heading,
     position,
@@ -151,7 +149,6 @@ function hudSnapshot(
     launcher,
     weapons,
     pickup,
-    dashCooldown,
     minimap,
     run,
     chestInReach,
@@ -167,6 +164,7 @@ function hudSnapshot(
   return {
     heading,
     position,
+    zone: zoneAt(position.x, position.z),
     dead,
     launcher,
     weapons,
@@ -189,18 +187,14 @@ function hudSnapshot(
           {
             label:
               run.breakSeconds === null
-                ? `Éliminer la vague (${run.remaining} restants)`
-                : `Prochaine vague dans ${run.breakSeconds} s`,
+                ? 'Éliminez tous les zombies'
+                : `Prochaine manche dans ${run.breakSeconds} s`,
             done: false,
           },
         ]
       : [],
     vitals: { health, guard },
     hurt,
-    abilities: [
-      { key: keys.dash, label: 'BOOST', cooldown: dashCooldown },
-      { key: keys.jump, label: '×2 SUPER SAUT', cooldown: 0 },
-    ],
     minimap: {
       ...minimap,
       chests: run?.chests ?? [],
@@ -532,12 +526,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const badge = profile ? { ...profile, roy } : undefined
   const firstKey = (codes: readonly string[]) =>
     codes[0] ? keyLabel(codes[0]).toUpperCase() : '—'
-  const snapshot =
-    live &&
-    hudSnapshot(live, {
-      dash: firstKey(bindings.dash),
-      jump: firstKey(bindings.jump),
-    })
+  const snapshot = live && hudSnapshot(live)
 
   return (
     <>
@@ -546,6 +535,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
         <>
           <Hud
             snapshot={snapshot}
+            playerName={profile?.name}
             settings={settings.hud}
             interactKey={firstKey(bindings.interact)}
             streakKey={firstKey(bindings['use-streak'])}

@@ -1,33 +1,51 @@
 import type { HudWeapon } from '../screens/hud-types.ts'
-import { formatAmmo } from '../screens/hud-format.ts'
-import { Panel } from './panel.tsx'
+import { formatNumber } from '../screens/hud-format.ts'
+import { HudFrame } from './hud-frame.tsx'
 
-export type WeaponPanelProps = Omit<HudWeapon, 'model'>
+const SHAPE =
+  '57,6 985,6 995,30 1010,30 1020,53 1020,248 997,263 975,300 300,300 260,258 85,258 65,281 35,281 25,253 0,248 0,53 25,40 35,23'
+
+export type WeaponPanelProps = Omit<HudWeapon, 'model'> & {
+  /** Slug of its silhouette. */
+  model?: string
+}
 
 /**
- * Equipped weapon: name, rarity and type, ammunition counter, at the bottom
- * right.
+ * Equipped weapon: white silhouette, ammunition and name, at the bottom right.
  *
  * Melee weapons have no `magazine`: the counter is hidden.
  */
 export function WeaponPanel({
   name,
-  type,
-  rarity,
+  model,
   magazine,
   reserve,
 }: WeaponPanelProps) {
   return (
-    <Panel as="section" className="weapon-panel" aria-label={name}>
-      <span className="weapon-panel__name">{name}</span>
-      <span className="weapon-panel__rarity" style={{ color: rarity.color }}>
-        {rarity.name} · {type}
-      </span>
-      {magazine !== undefined && (
-        <span className="weapon-panel__ammo">
-          {formatAmmo(magazine, reserve!)}
-        </span>
+    <HudFrame
+      as="section"
+      className="weapon-panel"
+      shape={SHAPE}
+      size={[1020, 300]}
+      aria-label={name}
+    >
+      {model && (
+        <img
+          className="weapon-panel__silhouette"
+          src={`/assets/models/weapons/previews/icons/${model}.png`}
+          alt=""
+        />
       )}
-    </Panel>
+      {magazine !== undefined && (
+        <p className="weapon-panel__ammo">
+          <span className="weapon-panel__magazine">
+            {formatNumber(magazine)}
+          </span>
+          <span className="weapon-panel__bar"> / </span>
+          <span>{formatNumber(reserve!)}</span>
+        </p>
+      )}
+      <p className="weapon-panel__name">{name}</p>
+    </HudFrame>
   )
 }

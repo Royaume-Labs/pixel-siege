@@ -1,7 +1,5 @@
 import type { HudLauncher, HudSnapshot } from './hud-types.ts'
-import { RoyIcon } from '../components/roy-icon.tsx'
 import type { CSSProperties } from 'react'
-import { formatNumber } from './hud-format.ts'
 import { DEFAULT_SETTINGS } from '../../shared/constants/settings.ts'
 import type { HudSettings } from '../../shared/types/settings.ts'
 import { BossBar } from '../components/boss-bar.tsx'
@@ -46,6 +44,8 @@ const CROSSHAIR_COLORS = {
 
 export interface HudProps {
   snapshot: Readonly<HudSnapshot>
+  /** Name on the player card. */
+  playerName?: string
   settings?: Readonly<HudSettings>
   /** Name of the key that picks up, opens and launches. */
   interactKey?: string
@@ -63,14 +63,14 @@ export interface HudProps {
  */
 export function Hud({
   snapshot,
+  playerName = 'Soldat',
   settings = DEFAULT_SETTINGS.hud,
   interactKey = 'F',
   streakKey = 'X',
   fps,
   onSelectWeapon,
 }: HudProps) {
-  const { heading, run, objectives, vitals, abilities, weapons, minimap } =
-    snapshot
+  const { heading, run, objectives, vitals, weapons, minimap } = snapshot
   const equipped = weapons.items[weapons.activeSlot]
 
   return (
@@ -89,29 +89,23 @@ export function Hud({
       <DamageOverlay hurt={snapshot.hurt ?? 0} health={vitals.health} />
       {fps !== undefined && <p className="hud__fps">{Math.round(fps)} IPS</p>}
       <div className="hud__top-left">
-        {run && <WaveStatus {...run} />}
-        {snapshot.credits != null && (
-          <p className="hud__credits">
-            <RoyIcon />
-            {formatNumber(snapshot.credits)} <small>ROY</small>
-          </p>
+        {settings.minimap && (
+          <Minimap
+            heading={heading}
+            {...minimap}
+            zone={snapshot.zone}
+            launcher={snapshot.launcher}
+          />
         )}
         {objectives.length > 0 && <ObjectivesPanel tasks={objectives} />}
       </div>
+      {run && <WaveStatus {...run} />}
       {settings.compass && <CompassBar heading={heading} />}
       {snapshot.boss && <BossBar {...snapshot.boss} />}
       {snapshot.announcement && (
         <WaveAnnouncement
           key={snapshot.announcement.wave}
           {...snapshot.announcement}
-        />
-      )}
-      {settings.minimap && (
-        <Minimap
-          heading={heading}
-          {...minimap}
-          position={snapshot.position}
-          launcher={snapshot.launcher}
         />
       )}
       {snapshot.launcher?.inRange ? (
@@ -175,10 +169,10 @@ export function Hud({
         </p>
       )}
       <Vitals
+        name={playerName}
         health={vitals.health}
-        shield={vitals.shield}
         guard={vitals.guard}
-        abilities={abilities}
+        credits={snapshot.credits}
       />
       {run && snapshot.streak && (
         <StreakGauge {...snapshot.streak} keyName={streakKey} />
