@@ -169,8 +169,12 @@ export class PlayerMovementSystem {
   }
 
   #handleDash(player: Player) {
-    if (!this.input!.wasPressed(INPUT_ACTIONS.DASH)) return
     const movement = player.movement
+    if (movement.canDash || !this.input!.isDown(INPUT_ACTIONS.DASH)) {
+      movement.sprintLocked = false
+    }
+    if (!this.input!.wasPressed(INPUT_ACTIONS.DASH)) return
+    if (!movement.canDash) movement.sprintLocked = true
     if (!player.alive || !movement.canDash || movement.evade) return
 
     const { mx, mz } = this.readAxes()
@@ -300,6 +304,7 @@ export class PlayerMovementSystem {
       movement.onGround &&
       player.posture !== PLAYER_POSTURES.CROUCHED &&
       this.input!.isDown(INPUT_ACTIONS.DASH) &&
+      !movement.sprintLocked &&
       !this.input!.isDown(INPUT_ACTIONS.AIM)
 
     // Legacy quirk: while dashing the speed multiplier is bypassed
