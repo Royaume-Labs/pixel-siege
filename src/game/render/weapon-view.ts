@@ -18,6 +18,11 @@ import {
   type KnifeAttack,
   type SwingPose,
 } from './knife-swing.ts'
+import { WeaponRecoil } from './weapon-recoil.ts'
+import type { KickLook, ShotEffects } from '../data/shot-effects.ts'
+
+/** Time to bring the weapon to the sights, that of the clip cross fade. */
+const AIM_SECONDS = 0.12
 
 export interface PlayerWeaponViewOptions {
   modelFactory: ModelSource
@@ -31,6 +36,90 @@ export interface PlayerWeaponViewOptions {
 export interface WeaponRigPair {
   fps: WeaponAnimationPlayer<ModelInstance>
   tps: WeaponAnimationPlayer<ModelInstance>
+}
+
+// The fire clips throw the casing of the model metres away and bring it back;
+// the shot effects eject real ones instead.
+function hideModelCasing(root: THREE.Object3D) {
+  root.traverse((child) => {
+    if (child.name.endsWith('_ejected_casing')) child.visible = false
+  })
+}
+
+/** Metres the dual pistols' left side is missing to mirror the right one. */
+const OFF_HAND_SPREAD = 0.15
+/** Metres from the right pistol to the left one, once spread. */
+const OFF_HAND_GAP = 0.25 + OFF_HAND_SPREAD
+/** Dual pistols kick straight back from the hand that fired. */
+const AKIMBO_KICK = 1.6
+/** In the space of the weapon, what is left of this belongs to the left gun. */
+const OFF_HAND_EDGE = -0.125
+
+/** The second gun of the dual pistols and the arms that carry both. */
+interface Akimbo {
+  offGun: THREE.Mesh[]
+  offArm: THREE.Object3D
+  mainArm: THREE.Object3D
+  armZ: number
+  geometries: THREE.BufferGeometry[]
+}
+
+// The model hangs both pistols from the right hand, in shared meshes, with the
+// left one near the middle of the view. Each mesh is cut in two so that the
+// left gun can sit on the left and kick on its own.
+function splitAkimbo(root: THREE.Object3D): Akimbo | null {
+  const weapon = root.getObjectByName('double-pistol-weapon')
+  const offArm = root.getObjectByName('shoulder_left')
+  const mainArm = root.getObjectByName('shoulder_right')
+  if (!weapon || !offArm || !mainArm) return null
+  offArm.position.x -= OFF_HAND_SPREAD
+  const meshes: THREE.Mesh[] = []
+  weapon.traverse((child) => {
+    if ((child as THREE.Mesh).geometry) meshes.push(child as THREE.Mesh)
+  })
+  const akimbo: Akimbo = {
+    offGun: [],
+    offArm,
+    mainArm,
+    armZ: offArm.position.z,
+    geometries: [],
+  }
+  for (const mesh of meshes) {
+    // A part of several materials is a group holding its meshes.
+    const part = mesh.parent === weapon ? mesh : mesh.parent!
+    const at = mesh.geometry.getAttribute('position')
+    const corners = mesh.geometry.index
+    const sides: [number[], number[]] = [[], []]
+    for (let i = 0; i < (corners ?? at).count; i += 3) {
+      const triangle = [0, 1, 2].map((k) => corners?.getX(i + k) ?? i + k)
+      const off = at.getX(triangle[0]!) + part.position.x < OFF_HAND_EDGE
+      sides[off ? 1 : 0].push(...triangle)
+    }
+    const [main, off] = sides.map((index) => {
+      // The model cache shares geometries: cut up copies.
+      const geometry = mesh.geometry.clone()
+      geometry.setIndex(index)
+      akimbo.geometries.push(geometry)
+      return geometry
+    }) as [THREE.BufferGeometry, THREE.BufferGeometry]
+    mesh.geometry = main
+    const offAt = off.getAttribute('position')
+    for (let i = 0; i < offAt.count; i++) {
+      offAt.setX(i, offAt.getX(i) - OFF_HAND_SPREAD)
+    }
+    const second = new THREE.Mesh(off, mesh.material)
+    second.castShadow = mesh.castShadow
+    mesh.add(second)
+    akimbo.offGun.push(second)
+  }
+  return akimbo
+}
+
+// The knife is held in the right hand alone: a swing would bring the idle left
+// arm into the view as a floating stump.
+function hideOffArm(root: THREE.Object3D) {
+  if (!root.getObjectByName('knife-weapon')) return
+  root.getObjectByName('shoulder_left')?.scale.setScalar(0)
 }
 
 /**
@@ -95,6 +184,17 @@ export class PlayerWeaponView {
   declare pivot: THREE.Group
   #swing: { attack: KnifeAttack; step: number; time: number } | null = null
   #pose: SwingPose = { x: 0, y: 0, z: 0, pitch: 0, yaw: 0, roll: 0 }
+  readonly #recoil = new WeaponRecoil()
+  /** Bolt moved last frame, and by how much, to put it back. */
+  #bolt: { node: THREE.Object3D; offset: THREE.Vector3 } | null = null
+  readonly #parts = new Map<string, THREE.Object3D | null>()
+  /** Where the weapon in hand moves down the sights, on top of its clip. */
+  aimOffset: ShotEffects['aim']
+  #aimShare = 0
+  /** By first-person weapon that holds a gun in each hand. */
+  readonly #akimbo = new Map<THREE.Object3D, Akimbo>()
+  /** The dual pistols take turns: whether the left one fired last. */
+  #offHand = true
   declare rigs: Map<string, WeaponRigPair>
   declare loading: Promise<PlayerWeaponView> | null
   declare modelIds: string[]
@@ -199,6 +299,11 @@ export class PlayerWeaponView {
       instance: tpsInstance,
       firstPerson: false,
     })
+    hideModelCasing(fps.root)
+    hideModelCasing(tps.root)
+    const akimbo = splitAkimbo(fps.root)
+    if (akimbo) this.#akimbo.set(fps.root, akimbo)
+    hideOffArm(fps.root)
     // Model space: the camera sits at eye height, on the model face.
     fps.root.position.set(
       0,
@@ -262,6 +367,84 @@ export class PlayerWeaponView {
     this.thirdPerson?.playAction(action)
   }
 
+  /** A shot: the weapon comes back, its muzzle climbs and its bolt cycles. */
+  kick(look: KickLook, aimed = false, side?: number, up?: number) {
+    this.#offHand = !this.#offHand
+    this.#recoil.kick(look, aimed, side, up)
+  }
+
+  /**
+   * World position of a named part of the weapon in view (`muzzle`, `bolt`),
+   * written into `out`; `null` when the model has none.
+   */
+  locate(part: string, out: THREE.Vector3): THREE.Vector3 | null {
+    const rig = this.firstPerson?.root.visible
+      ? this.firstPerson
+      : this.thirdPerson
+    if (!rig?.root.visible) return null
+    const node = this.#part(rig.root, part)
+    if (!node) return null
+    node.updateWorldMatrix(true, false)
+    const mesh = node as THREE.Mesh
+    if (mesh.geometry) {
+      mesh.geometry.boundingBox ?? mesh.geometry.computeBoundingBox()
+      mesh.geometry.boundingBox!.getCenter(out)
+    } else out.set(0, 0, 0)
+    out.applyMatrix4(node.matrixWorld)
+    if (this.#offHand && this.#akimbo.has(rig.root) && node.parent) {
+      node.parent.worldToLocal(out).x -= OFF_HAND_GAP
+      node.parent.localToWorld(out)
+    }
+    return out
+  }
+
+  // Only the gun that fired comes back; the other stays where it is held.
+  #kickAkimbo(akimbo: Akimbo, back: number) {
+    const push = back * AKIMBO_KICK
+    const off = this.#offHand ? push : 0
+    akimbo.offArm.position.z = akimbo.armZ + off
+    akimbo.mainArm.position.z = akimbo.armZ + push - off
+    // The left gun hangs from the right hand: take that move back off it.
+    for (const mesh of akimbo.offGun) mesh.position.z = off - (push - off)
+  }
+
+  #part(root: THREE.Object3D, part: string) {
+    const key = `${root.uuid}:${part}`
+    let node = this.#parts.get(key)
+    if (node === undefined) {
+      node = null
+      root.traverse((child) => {
+        if (!node && child.name.endsWith(`_${part}`)) node = child
+      })
+      this.#parts.set(key, node)
+    }
+    return node
+  }
+
+  // The clips own the bolt: the offset of last frame comes off before them.
+  #restoreBolt() {
+    this.#bolt?.node.position.sub(this.#bolt.offset)
+    this.#bolt = null
+  }
+
+  #pullBolt(yaw: number) {
+    const travel = this.#recoil.bolt
+    const rig = this.firstPerson?.root.visible
+      ? this.firstPerson
+      : this.thirdPerson
+    const node = rig && this.#part(rig.root, 'bolt')
+    if (!travel || !node?.parent) return
+    node.parent.updateWorldMatrix(true, false)
+    // Backwards along the barrel, in the space of the parent.
+    const offset = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw))
+      .applyQuaternion(
+        node.parent.getWorldQuaternion(new THREE.Quaternion()).invert(),
+      )
+      .multiplyScalar(travel)
+    node.position.add(offset)
+    this.#bolt = { node, offset }
+  }
+
   /** One hit of a knife attack; `step` is its rank within the attack. */
   swing(attack: KnifeAttack, step: number) {
     this.#assertNotDisposed()
@@ -281,6 +464,21 @@ export class PlayerWeaponView {
     )
     this.pivot.position.set(x, y, z)
     this.pivot.rotation.set(pitch, yaw, roll)
+  }
+
+  // Follows the cross fade of the clips rather than snapping.
+  #moveAim(dt: number, aiming: boolean) {
+    const step = dt / AIM_SECONDS
+    this.#aimShare = THREE.MathUtils.clamp(
+      this.#aimShare + (aiming ? step : -step),
+      0,
+      1,
+    )
+    if (!this.aimOffset) return
+    const [x, y, z] = this.aimOffset
+    this.pivot.position.x += x * this.#aimShare
+    this.pivot.position.y += y * this.#aimShare
+    this.pivot.position.z += z * this.#aimShare
   }
 
   /**
@@ -328,10 +526,28 @@ export class PlayerWeaponView {
     fps.play(state)
     tps.play(state)
 
+    this.#restoreBolt()
     fps.update(dt)
     tps.update(dt)
     this.#moveSwing(dt)
+    this.#moveAim(dt, state === 'ads')
     tps.root.rotation.x = -this.#pose.pitch * 0.4
+
+    this.#recoil.update(dt)
+    const { back, rise, turn, roll } = this.#recoil
+    const akimbo = this.#akimbo.get(fps.root)
+    if (akimbo) this.#kickAkimbo(akimbo, back)
+    else {
+      this.pivot.position.z += back
+      this.pivot.rotation.x += rise
+      this.pivot.rotation.y -= turn
+      this.pivot.rotation.z += roll
+    }
+    // In third person the hands come back with it.
+    tps.root.position.x += Math.sin(player.yaw) * back
+    tps.root.position.z += Math.cos(player.yaw) * back
+    // From the hip the fire clip cycles the bolt itself.
+    if (state === 'ads') this.#pullBolt(player.yaw)
   }
 
   /**
@@ -347,6 +563,10 @@ export class PlayerWeaponView {
       }
     }
     this.rigs.clear()
+    for (const { geometries } of this.#akimbo.values()) {
+      for (const geometry of geometries) geometry.dispose()
+    }
+    this.#akimbo.clear()
     this.group.removeFromParent()
     this.firstPerson = null
     this.thirdPerson = null

@@ -520,6 +520,18 @@ describe('CombatSystem', () => {
       )
     })
 
+    it('answers each kick with one the other way', () => {
+      const ctx = setup({ weapons: ['pistol'] })
+
+      pressFire(ctx)
+      expect(ctx.player.recoilUp).toBe(1)
+      ctx.player.weaponry.fireCd = 0
+      pressFire(ctx)
+
+      expect(ctx.player.recoilUp).toBe(-1)
+      expect(ctx.player.pitch).toBeCloseTo(0)
+    })
+
     it('caps the visual recoil and clamps the pitch', () => {
       const ctx = setup({ weapons: ['sniper'] })
       const player = ctx.player
