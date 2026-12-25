@@ -844,6 +844,24 @@
   gap: calc(12 * var(--ui-unit));
 }
 
+/* The whole map, as large as the screen allows. */
+.missile-targeting__map {
+  width: min(72vw, 52vh);
+  aspect-ratio: 1;
+  background: #12060a;
+  cursor: crosshair;
+}
+
+.missile-targeting__player {
+  fill: #38b6ff;
+}
+
+.missile-targeting__target {
+  fill: none;
+  stroke: #ff1426;
+  stroke-width: 3;
+}
+
 .hud__notice {
   position: absolute;
   top: 22%;

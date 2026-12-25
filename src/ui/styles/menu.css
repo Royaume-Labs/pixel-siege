@@ -476,7 +476,7 @@
 .arsenal__preview {
   display: block;
   width: 100%;
-  height: calc(220 * var(--ui-unit));
+  height: calc(130 * var(--ui-unit));
   object-fit: contain;
   image-rendering: pixelated;
 }
@@ -494,7 +494,7 @@
 .wardrobe__row {
   flex-direction: column;
   flex-wrap: nowrap;
-  max-height: calc(470 * var(--ui-unit));
+  max-height: calc(410 * var(--ui-unit));
   margin-top: 0;
   overflow-y: auto;
 }
@@ -504,12 +504,21 @@
     auto-fill,
     minmax(calc(170 * var(--ui-unit)), 1fr)
   );
-  max-height: calc(470 * var(--ui-unit));
+  max-height: calc(410 * var(--ui-unit));
   margin-top: 0;
+}
+
+.wardrobe > .ui-form {
+  max-height: calc(410 * var(--ui-unit));
+  overflow-y: auto;
 }
 
 .wardrobe .ui-options {
   margin: 0;
+}
+
+.wardrobe .ui-option {
+  min-height: 0;
 }
 
 .wardrobe__preview {
@@ -541,4 +550,9 @@
 
 .ui-page--full {
   width: 100%;
+}
+
+.ui-dialog:has(.missile-targeting__map) > * {
+  width: auto;
+  max-width: 96vw;
 }

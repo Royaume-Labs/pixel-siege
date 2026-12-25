@@ -4,6 +4,7 @@ import { Game } from './game/core/game.ts'
 import { RoyWallet } from './game/net/roy-wallet.ts'
 import { ServerMap } from './game/world/server-map.ts'
 import { World } from './game/world/world.ts'
+import { mapPlan } from './game/world/hud-minimap.ts'
 import {
   CHARACTER_BODIES,
   DEFAULT_CHARACTER_BODY,
@@ -551,6 +552,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       {state === GAME_STATES.TARGETING && live && (
         <MissileTargeting
           limit={live.mapLimit}
+          {...mapPlan(game!.world)}
           position={live.position}
           onFire={(target) => game!.closeTargeting(target)}
           onCancel={() => game!.closeTargeting()}
