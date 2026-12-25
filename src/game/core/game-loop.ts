@@ -30,6 +30,10 @@ export class GameLoop {
   declare maxFps: number
   /** Smoothed frames per second really drawn. */
   declare fps: number
+  /** Smoothed duration of a frame, in seconds. */
+  declare frameTime: number
+  /** Timestamp from which a capped loop draws its next frame. */
+  declare dueTime: number
   declare now: () => number
   declare cancelFrame: (frameId: number) => void
   declare requestFrame: (callback: (timestamp: number) => void) => number
@@ -62,6 +66,8 @@ export class GameLoop {
     this.now = now ?? (() => globalThis.performance.now())
     this.maxFps = 0
     this.fps = 0
+    this.frameTime = 0
+    this.dueTime = 0
     this.running = false
     this.frameId = null
     this.lastTime = null
@@ -101,12 +107,7 @@ export class GameLoop {
     if (!this.running) return
 
     this.frameId = null
-    // Capped: wait for the next display frame. Half a millisecond of slack
-    // keeps a 60 cap on a 60 Hz screen.
-    if (
-      this.maxFps > 0 &&
-      timestamp - this.lastTime! < MILLISECONDS_PER_SECOND / this.maxFps - 0.5
-    ) {
+    if (this.maxFps > 0 && !this.#isDue(timestamp)) {
       this.frameId = this.requestFrame(this.frame)
       return
     }
@@ -120,10 +121,26 @@ export class GameLoop {
     this.frameId = this.requestFrame(this.frame)
   }
 
+  /**
+   * Whether a capped loop draws on this display frame. The schedule advances by
+   * the capped interval rather than from the last frame drawn, so the average
+   * rate matches the cap on any screen: 120 on a 144 Hz one, not 72.
+   */
+  #isDue(timestamp: number) {
+    const interval = MILLISECONDS_PER_SECOND / this.maxFps
+    // Half a millisecond of slack keeps a 60 cap on a 60 Hz screen.
+    if (timestamp < this.dueTime - 0.5) return false
+    // A late frame does not earn a burst of catch-up frames.
+    this.dueTime = Math.max(this.dueTime, timestamp - interval) + interval
+    return true
+  }
+
   #computeDelta(timestamp: number) {
     let dt = (timestamp - this.lastTime!) / MILLISECONDS_PER_SECOND
     if (dt > 0) {
-      this.fps = this.fps ? this.fps * 0.9 + 0.1 / dt : 1 / dt
+      // Averaging durations, not rates, keeps uneven frames from inflating it.
+      this.frameTime = this.frameTime ? this.frameTime * 0.9 + dt * 0.1 : dt
+      this.fps = 1 / this.frameTime
     }
     if (Number.isFinite(timestamp)) {
       this.lastTime = timestamp
