@@ -1,6 +1,7 @@
 import type { Settings } from '../../shared/types/settings.ts'
 import { useState } from 'react'
 import { useIsTouch } from '../hooks/use-touch-screen.ts'
+import { GameLogo } from '../components/game-logo.tsx'
 import { randomSeed } from '../../shared/utils/random-seed.ts'
 import { ControlsSheet } from './controls-sheet.tsx'
 import { CreditsScreen } from './credits-screen.tsx'
@@ -167,12 +168,7 @@ export function MenuScreen({
       key="home"
       label="Menu principal"
       level={1}
-      title={
-        <>
-          PIXEL SIEGE <span className="ui-title__accent">3D</span>
-        </>
-      }
-      subtitle="Opération Royaume"
+      title={<GameLogo />}
       entries={[
         {
           label: 'JOUER',

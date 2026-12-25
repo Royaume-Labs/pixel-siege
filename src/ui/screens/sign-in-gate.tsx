@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Button } from '../components/button.tsx'
+import { GameLogo } from '../components/game-logo.tsx'
 import { Heading } from '../components/heading.tsx'
 import { Screen } from '../components/screen.tsx'
 import {
@@ -26,7 +27,7 @@ export function SignInGate({
     <Screen label="Connexion" className="ui-screen--centered ui-screen--solid">
       <Heading
         level={1}
-        title="PIXEL SIEGE"
+        title={<GameLogo />}
         subtitle="Connectez-vous pour jouer"
       />
       {session === 'offline' ? (

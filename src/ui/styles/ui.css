@@ -485,6 +485,12 @@
   align-self: flex-start;
 }
 
+.game-logo {
+  display: block;
+  width: min(calc(440 * var(--ui-unit)), 80vw);
+  height: auto;
+}
+
 /* The way back sits at the bottom left of every page. Phones keep their own
    layout (phone.css). */
 html:not(.phone) .ui-back {

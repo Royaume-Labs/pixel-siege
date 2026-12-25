@@ -15,7 +15,7 @@ export interface MenuEntry {
 export interface EntryMenuProps {
   label: string
   title: ReactNode
-  subtitle: string
+  subtitle?: string
   level?: 1 | 2
   entries: MenuEntry[]
   onBack?: () => void
