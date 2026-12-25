@@ -270,7 +270,8 @@ export class ShotEffectsView {
     const muzzle = held?.locate('muzzle', this.#muzzle) ?? null
     const ejector = held?.locate('bolt', this.#ejector) ?? null
     this.#flashLeft -= dt
-    this.#flash.visible = this.#flashLeft > 0 && !!muzzle
+    // Without a held weapon the flash stays where the shot left from.
+    this.#flash.visible = this.#flashLeft > 0 && (!!muzzle || !held)
     if (this.#flashLeft <= 0) this.#light.intensity = 0
     else if (muzzle) {
       this.#flash.position.copy(muzzle).addScaledVector(this.#aim, FLASH_AHEAD)

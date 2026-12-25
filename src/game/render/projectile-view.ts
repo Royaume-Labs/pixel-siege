@@ -111,7 +111,13 @@ export class ProjectileView {
     let offset = this.#offsets.get(round)
     if (offset === undefined) {
       offset = null
-      if (muzzle && !round.stuck && age >= 0 && age < JOIN_SECONDS) {
+      if (
+        muzzle &&
+        !round.ghost &&
+        !round.stuck &&
+        age >= 0 &&
+        age < JOIN_SECONDS
+      ) {
         const born = new THREE.Vector3(round.vx, round.vy, round.vz)
           .multiplyScalar(-age)
           .add(position)
