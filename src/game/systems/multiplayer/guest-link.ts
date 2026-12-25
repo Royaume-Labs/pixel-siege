@@ -64,6 +64,8 @@ export function createGuestLink(context: LinkContext): Link {
       if (event.victory) context.progression().phase = 'completed'
     } else if (event.to !== session.id) {
       return
+    } else if (event.type === 'restore') {
+      context.restore?.(event.kit, event.blasts)
     } else if (event.type === 'reward') {
       context.loot().receive(event.source, event.content)
     } else if (

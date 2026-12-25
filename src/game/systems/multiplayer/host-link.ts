@@ -45,6 +45,8 @@ export function createHostLink(context: LinkContext): Link {
     }
     remotes.set(id, remote)
     others = [...remotes.values()]
+    const saved = context.rejoin?.()
+    if (saved) outbox.push({ type: 'restore', to: id, ...saved })
   }
 
   function receive(from: number, data: unknown) {
@@ -52,8 +54,10 @@ export function createHostLink(context: LinkContext): Link {
     const remote = remotes.get(from)
     if (message.type === 'ready') return host.resync()
     if (message.type === 'pose') {
-      if (remote) applyRow(remote, message.row)
-      else welcome(from, message.row)
+      if (remote) {
+        applyRow(remote, message.row)
+        remote.kit = String(message.row.kit ?? '')
+      } else welcome(from, message.row)
       return
     }
     if (!remote) return

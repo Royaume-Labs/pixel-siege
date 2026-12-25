@@ -2,6 +2,7 @@
  * What shots and explosions break: fragile props wear down then disappear
  * from the world, and glass shatters. Facts only; the render layer shows them.
  */
+import { SAVED_BLASTS, type SavedBlast } from '../../shared/types/saved-game.ts'
 import type { CraterSurface } from '../data/craters.ts'
 import {
   FractureSystem,
@@ -130,6 +131,8 @@ export class DestructionSystem {
   private readonly byBounds = new Map<Collider, Glazing>()
   private readonly byStructure = new Map<string, Glazing[]>()
   private readonly broken = new Set<Pane>()
+  /** Explosions strong enough to mark the town, oldest first. */
+  readonly history: SavedBlast[] = []
   private readonly damage = new Map<string, number>()
   private readonly definitions: DestructibleRegistry
   private readonly pending: [Structure, 'blast' | 'collapse'][] = []
@@ -197,6 +200,10 @@ export class DestructionSystem {
     radius: number,
     levelRadius = 0,
   ): void {
+    if (levelRadius > 0 || radius >= HOLE.minBlast) {
+      this.history.push([x, y, z, radius, levelRadius])
+      if (this.history.length > SAVED_BLASTS) this.history.shift()
+    }
     const reached = this.world.props.filter(
       (prop) =>
         this.definitions.get(prop.definitionId) !== undefined &&

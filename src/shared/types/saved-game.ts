@@ -10,6 +10,16 @@ export interface SavedWeapon {
   ammo: number
 }
 
+/** What one player carries. */
+export interface SavedKit {
+  weapons: SavedWeapon[]
+  mods: string[]
+  guard: number
+}
+
+/** `[x, y, z, radius, levelRadius]` of an explosion that marked the town. */
+export type SavedBlast = [number, number, number, number, number]
+
 export interface SavedGame {
   seed: string
   difficulty: string
@@ -21,7 +31,14 @@ export interface SavedGame {
   mods: string[]
   guard: number
   streak: { count: number; charges: string[] }
+  /** The other players of the session, in the order they joined. */
+  guests?: SavedKit[]
+  /** Replayed to find the buildings and the ground as they were. */
+  blasts?: SavedBlast[]
 }
+
+/** Explosions a save remembers; the oldest are forgotten first. */
+export const SAVED_BLASTS = 200
 
 const isText = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= 64
@@ -32,6 +49,31 @@ const isCount = (value: unknown) =>
 
 const isList = (value: unknown, item: (entry: unknown) => boolean) =>
   Array.isArray(value) && value.length <= 32 && value.every(item)
+
+const isWeapon = (entry: unknown) => {
+  const weapon = entry as SavedWeapon
+  return (
+    isText(weapon?.id) &&
+    [weapon.rarity, weapon.mag, weapon.ammo].every(isCount)
+  )
+}
+
+/** @returns The kit, or `null` when `value` is not one. */
+export function parseSavedKit(value: unknown): SavedKit | null {
+  const kit = value as SavedKit
+  if (!kit || typeof kit !== 'object') return null
+  const valid =
+    isList(kit.weapons, isWeapon) &&
+    isList(kit.mods, isText) &&
+    Number.isFinite(kit.guard) &&
+    kit.guard >= 0
+  return valid ? kit : null
+}
+
+const isBlast = (entry: unknown) =>
+  Array.isArray(entry) &&
+  entry.length === 5 &&
+  entry.every((value) => Number.isFinite(value))
 
 /** @returns The game, or `null` when `value` is not one. */
 export function parseSavedGame(value: unknown): SavedGame | null {
@@ -45,14 +87,14 @@ export function parseSavedGame(value: unknown): SavedGame | null {
     [game.score, game.spent, game.guard, game.streak?.count].every(
       (count) => count !== null && isCount(count),
     ) &&
-    isList(game.weapons, (entry) => {
-      const weapon = entry as SavedWeapon
-      return (
-        isText(weapon?.id) &&
-        [weapon.rarity, weapon.mag, weapon.ammo].every(isCount)
-      )
-    }) &&
+    isList(game.weapons, isWeapon) &&
     isList(game.mods, isText) &&
-    isList(game.streak?.charges, isText)
+    isList(game.streak?.charges, isText) &&
+    (game.guests === undefined ||
+      isList(game.guests, (kit) => !!parseSavedKit(kit))) &&
+    (game.blasts === undefined ||
+      (Array.isArray(game.blasts) &&
+        game.blasts.length <= SAVED_BLASTS &&
+        game.blasts.every(isBlast)))
   return valid ? game : null
 }

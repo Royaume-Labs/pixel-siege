@@ -101,6 +101,8 @@ export class Player extends Actor {
   /** Ids of the equipment worn, and the camouflage of the pieces. */
   outfit: readonly string[] = []
   camo = ''
+  /** For a stand-in: what its machine says it carries, as sent. */
+  kit: string | null = null
   declare body: string
   declare mods: string[]
   declare weaponry: Weaponry

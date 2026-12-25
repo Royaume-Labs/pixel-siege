@@ -1,3 +1,4 @@
+import { kitOf } from './kit.ts'
 import { validateEquipmentList } from '../../data/character-equipment.ts'
 /* Players as rows of the replicated tables, both ways. */
 import { Player } from '../../entities/player/player.ts'
@@ -24,6 +25,7 @@ export function playerRow(player: Player): Row {
     hairDye: player.hairDye,
     outfit: player.outfit.join(','),
     camo: player.camo,
+    kit: player.kit ?? JSON.stringify(kitOf(player)),
     posture: player.posture,
     moving: movement.moving,
     walkPhase: round(movement.walkPhase),
@@ -40,6 +42,7 @@ export function remotePlayer(id: number, row: Row) {
     hairDye: row.hairDye as string,
   })
   applyRow(player, row)
+  player.kit = String(row.kit ?? '')
   return player
 }
 

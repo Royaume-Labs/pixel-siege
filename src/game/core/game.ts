@@ -1,3 +1,4 @@
+import { kitOf, sentKit } from '../systems/multiplayer/kit.ts'
 import {
   CORE_EVENTS,
   GAME_STATES,
@@ -43,7 +44,11 @@ import {
 import { WAVES } from '../data/waves.ts'
 import { MACHINES } from '../data/vending.ts'
 import { STRIKE_RANGE, type StreakCharge } from '../data/strikes.ts'
-import type { SavedGame } from '../../shared/types/saved-game.ts'
+import type {
+  SavedBlast,
+  SavedGame,
+  SavedKit,
+} from '../../shared/types/saved-game.ts'
 import {
   STRIKE_EVENTS,
   StrikeSystem,
@@ -443,6 +448,9 @@ export class Game {
   declare characterLoadError: unknown
   declare equipment: readonly string[]
   declare camo: string
+  /** Kits of a resumed game that nobody has taken back yet. */
+  #waitingKits: SavedKit[] = []
+  #savedBlasts: SavedBlast[] = []
   readonly #otherOutfits = new WeakMap<PlayerCharacterView, string>()
   declare weaponView: PlayerWeaponView | null
   declare weaponReady: Promise<unknown> | null
@@ -1234,27 +1242,19 @@ export class Game {
     const { player, progression } = this
     if (!player || !progression || progression.phase === 'idle') return null
     if (this.link?.role === 'guest') return null
-    const count = (value: number) => (Number.isFinite(value) ? value : null)
     return {
       seed: this.seed,
       difficulty: this.difficulty.id,
       wave: progression.wave,
       score: progression.score,
       spent: this.vending?.spent ?? 0,
-      weapons: player.weaponry.weapons.flatMap((weapon) =>
-        weapon
-          ? [
-              {
-                id: weapon.id,
-                rarity: weapon.rarityIdx,
-                mag: count(weapon.mag) as number,
-                ammo: count(weapon.ammo) as number,
-              },
-            ]
-          : [],
-      ),
-      mods: [...player.mods],
-      guard: player.guard,
+      ...kitOf(player),
+      // Those who have not come back yet keep their place.
+      guests: [
+        ...(this.link?.others.flatMap((other) => sentKit(other) ?? []) ?? []),
+        ...this.#waitingKits,
+      ],
+      blasts: [...(this.destructionSystem?.history ?? [])],
       streak: {
         count: this.streak?.count ?? 0,
         charges: [...(this.streak?.charges ?? [])],
@@ -1262,11 +1262,12 @@ export class Game {
     }
   }
 
-  #restore(save: SavedGame) {
+  /** Give back to the local player what a save says they carried. */
+  #restoreKit({ weapons, mods, guard }: SavedKit) {
     const player = this.player!
-    for (const id of save.mods) this.progression!.applyMod(id)
+    for (const id of mods) this.progression!.applyMod(id)
     player.weaponry.reset()
-    for (const { id, rarity, mag, ammo } of save.weapons) {
+    for (const { id, rarity, mag, ammo } of weapons) {
       const weapon = this.weaponRegistry.createInstance(id, {
         rarityIdx: rarity,
         mods: player.mods,
@@ -1275,14 +1276,25 @@ export class Game {
       weapon.ammo = ammo ?? Infinity
       player.weaponry.pushStartingWeapon(weapon)
     }
-    player.addGuard(save.guard)
+    player.addGuard(guard)
+    this.#announceWeapon()
+  }
+
+  #replayBlasts(blasts: readonly SavedBlast[]) {
+    for (const blast of blasts) this.destructionSystem?.blast(...blast)
+  }
+
+  #restore(save: SavedGame) {
+    this.#restoreKit(save)
+    this.#waitingKits = [...(save.guests ?? [])]
+    this.#savedBlasts = save.blasts ?? []
+    this.#replayBlasts(this.#savedBlasts)
     this.progression!.score = save.score
     if (this.vending) this.vending.spent = save.spent
     if (this.streak) {
       this.streak.count = save.streak.count
       this.streak.charges = save.streak.charges as StreakCharge[]
     }
-    this.#announceWeapon()
   }
 
   /** Take an offered mod; the break before the next wave starts. */
@@ -1345,6 +1357,8 @@ export class Game {
   }
 
   #prepareRun(seed: string, { body, hairDye }: RunAppearance) {
+    this.#waitingKits = []
+    this.#savedBlasts = []
     if (this.world?.generator && typeof this.world.regenerate === 'function') {
       this.world.regenerate(seed)
     }
@@ -1604,6 +1618,15 @@ export class Game {
       destruction: () => this.destructionSystem,
       missile: () => this.missileSystem,
       strike: (order) => this.strikes?.call(order),
+      rejoin: () => {
+        const kit = this.#waitingKits.shift() ?? null
+        const blasts = [...(this.destructionSystem?.history ?? [])]
+        return kit || this.#savedBlasts.length > 0 ? { kit, blasts } : null
+      },
+      restore: (kit, blasts) => {
+        if (kit) this.#restoreKit(kit)
+        this.#replayBlasts(blasts)
+      },
       end: () => {
         this.#publishHud()
         // A menu may be open over the run.
