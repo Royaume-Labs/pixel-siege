@@ -18,23 +18,51 @@ export interface BrowserAudio {
   close(): void
 }
 
-export async function openBrowserAudio(): Promise<BrowserAudio> {
-  const microphone = await navigator.mediaDevices.getUserMedia({
-    audio: {
-      echoCancellation: true,
-      noiseSuppression: true,
-      autoGainControl: true,
-    },
+const PROCESSING = {
+  echoCancellation: true,
+  noiseSuppression: true,
+  autoGainControl: true,
+}
+
+/**
+ * Asks the browser for the microphone called `name`, the system default when
+ * empty or unplugged. Kept by name: device ids can change between visits.
+ */
+export async function openMicrophone(name: string) {
+  const { mediaDevices } = navigator
+  const stream = await mediaDevices.getUserMedia({ audio: PROCESSING })
+  if (!name || stream.getAudioTracks()[0].label === name) return stream
+  // Names are only listed once a microphone is allowed.
+  const device = (await mediaDevices.enumerateDevices()).find(
+    ({ kind, label }) => kind === 'audioinput' && label === name,
+  )
+  if (!device) return stream
+  for (const track of stream.getTracks()) track.stop()
+  return mediaDevices.getUserMedia({
+    audio: { ...PROCESSING, deviceId: { exact: device.deviceId } },
   })
+}
+
+/** Reads the loudness of what goes through `source`, 0 to 100. */
+export function createMeter(source: AudioNode) {
+  const meter = source.context.createAnalyser()
+  source.connect(meter)
+  const samples = new Float32Array(meter.fftSize)
+  return () => {
+    meter.getFloatTimeDomainData(samples)
+    return loudness(samples)
+  }
+}
+
+export async function openBrowserAudio(name: string): Promise<BrowserAudio> {
+  const microphone = await openMicrophone(name)
   const context = new AudioContext()
   void context.resume()
   const input = context.createGain()
   const output = context.createMediaStreamDestination()
   context.createMediaStreamSource(microphone).connect(input).connect(output)
   // Measured before the track is muted, to hear when to open it.
-  const meter = context.createAnalyser()
-  input.connect(meter)
-  const samples = new Float32Array(meter.fftSize)
+  const level = createMeter(input)
   const sent = output.stream.getAudioTracks()[0]
   sent.enabled = false
 
@@ -68,10 +96,7 @@ export async function openBrowserAudio(): Promise<BrowserAudio> {
       sent.enabled = talking
       input.gain.value = gain
     },
-    level() {
-      meter.getFloatTimeDomainData(samples)
-      return loudness(samples)
-    },
+    level,
     close() {
       for (const track of microphone.getTracks()) track.stop()
       void context.close()

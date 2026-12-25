@@ -48,6 +48,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = deepFreeze({
     enabled: false,
     mode: 'push-to-talk',
     threshold: 30,
+    microphone: '',
     volume: 80,
     micGain: 100,
     range: 30,
