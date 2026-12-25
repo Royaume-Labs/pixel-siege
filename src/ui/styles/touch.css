@@ -37,7 +37,7 @@ html.rotated body {
   transform: translateX(100dvw) rotate(90deg);
 }
 
-/* Over the controls, which let its hotbar take the taps. */
+/* Over the controls, which let its weapons take the taps. */
 html.touch .hud {
   --hud-unit: calc(
     max(0.65px, calc(var(--screen-height, 100dvh) / 720)) * var(--hud-scale, 1)

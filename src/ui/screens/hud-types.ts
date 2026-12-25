@@ -33,11 +33,6 @@ export interface HudZone {
   name: string
 }
 
-export interface HudObjective {
-  label: string
-  done: boolean
-}
-
 export interface HudRun {
   wave: number
   waveCount: number
@@ -45,6 +40,8 @@ export interface HudRun {
   kills: number
   /** Enemies of the wave not yet dead. */
   remaining: number
+  /** Seconds before the next wave, `null` while one is being fought. */
+  breakSeconds: number | null
   difficulty: string
   seed: string
 }
@@ -63,7 +60,6 @@ export interface HudSnapshot {
   run?: HudRun
   boss?: HudBoss | null
   announcement?: HudAnnouncement | null
-  objectives: HudObjective[]
   vitals: HudVitals
   credits?: number | null
   machine?: HudUpdate['machine']

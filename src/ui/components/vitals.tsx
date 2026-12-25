@@ -13,12 +13,21 @@ export interface VitalsProps {
   guard?: number
   /** ROY, `null` while unknown. */
   credits?: number | null
+  /** Second winds left, without any outside a run. */
+  winds?: number
 }
 
 /**
- * The player card at the bottom left: head, name, ROY, health and shield.
+ * The player card at the bottom left: head, name, ROY, second winds,
+ * health and shield.
  */
-export function Vitals({ name, health, guard = 0, credits }: VitalsProps) {
+export function Vitals({
+  name,
+  health,
+  guard = 0,
+  credits,
+  winds,
+}: VitalsProps) {
   return (
     <HudFrame
       as="section"
@@ -29,10 +38,20 @@ export function Vitals({ name, health, guard = 0, credits }: VitalsProps) {
     >
       <img className="vitals__head" src="/assets/ui/hud/soldier.webp" alt="" />
       <p className="vitals__name">{name}</p>
-      {credits != null && (
-        <p className="vitals__credits">
-          <RoyIcon />
-          {formatNumber(credits)} <small>ROY</small>
+      <p className="vitals__credits">
+        <RoyIcon />
+        {credits == null ? '–' : formatNumber(credits)} <small>ROY</small>
+      </p>
+      {winds !== undefined && (
+        <p className="vitals__winds" aria-label={`Seconds souffles : ${winds}`}>
+          {Array.from({ length: Math.max(3, winds) }, (_, index) => (
+            <span
+              key={index}
+              className={
+                index < winds ? 'vitals__wind' : 'vitals__wind is-spent'
+              }
+            />
+          ))}
         </p>
       )}
       <HealthBar health={health} guard={guard} />

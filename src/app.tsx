@@ -182,17 +182,6 @@ function hudSnapshot(live: HudUpdate): HudSnapshot {
     upgrade,
     life,
     streak,
-    objectives: run
-      ? [
-          {
-            label:
-              run.breakSeconds === null
-                ? 'Éliminez tous les zombies'
-                : `Prochaine manche dans ${run.breakSeconds} s`,
-            done: false,
-          },
-        ]
-      : [],
     vitals: { health, guard },
     hurt,
     minimap: {

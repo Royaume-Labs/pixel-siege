@@ -1,51 +1,62 @@
-import type { HudWeapon } from '../screens/hud-types.ts'
+import type { HudWeapon, HudWeapons } from '../screens/hud-types.ts'
 import { formatNumber } from '../screens/hud-format.ts'
 import { HudFrame } from './hud-frame.tsx'
 
-const SHAPE =
+const MAIN_SHAPE =
   '57,6 985,6 995,30 1010,30 1020,53 1020,248 997,263 975,300 300,300 260,258 85,258 65,281 35,281 25,253 0,248 0,53 25,40 35,23'
+const SIDE_SHAPE = '27,0 230,0 260,29 260,212 237,239 25,239 0,214 0,29'
 
-export type WeaponPanelProps = Omit<HudWeapon, 'model'> & {
-  /** Slug of its silhouette. */
-  model?: string
+export interface WeaponPanelProps extends HudWeapons {
+  /** Taps on a weapon, on a touch screen. */
+  onSelect?: (slotNumber: number) => void
 }
 
 /**
- * Equipped weapon: white silhouette, ammunition and name, at the bottom right.
- *
- * Melee weapons have no `magazine`: the counter is hidden.
+ * The two weapons at the bottom right: the big one in the wide frame, the small
+ * one on its right. The one in hand is lit.
  */
-export function WeaponPanel({
-  name,
-  model,
-  magazine,
-  reserve,
-}: WeaponPanelProps) {
+export function WeaponPanel({ items, activeSlot, onSelect }: WeaponPanelProps) {
   return (
-    <HudFrame
-      as="section"
-      className="weapon-panel"
-      shape={SHAPE}
-      size={[1020, 300]}
-      aria-label={name}
-    >
-      {model && (
-        <img
-          className="weapon-panel__silhouette"
-          src={`/assets/models/weapons/previews/icons/${model}.png`}
-          alt=""
-        />
-      )}
+    <section className="weapons" aria-label="Armes">
+      {[items[0], items[1]].map((weapon, index) => (
+        <HudFrame
+          key={index}
+          className={[
+            'weapon',
+            index === 0 ? 'weapon--main' : 'weapon--side',
+            index === activeSlot ? 'weapon--active' : '',
+          ].join(' ')}
+          shape={index === 0 ? MAIN_SHAPE : SIDE_SHAPE}
+          size={index === 0 ? [1020, 300] : [260, 239]}
+          aria-current={index === activeSlot ? 'true' : undefined}
+          aria-label={weapon?.name ?? 'vide'}
+          onPointerDown={onSelect && (() => onSelect(index + 1))}
+        >
+          {weapon && <WeaponContent {...weapon} />}
+          <kbd className="weapon__key">{index + 1}</kbd>
+        </HudFrame>
+      ))}
+    </section>
+  )
+}
+
+/** Melee weapons have no `magazine`: the counter is hidden. */
+function WeaponContent({ name, model, magazine, reserve }: HudWeapon) {
+  return (
+    <>
+      <img
+        className="weapon__silhouette"
+        src={`/assets/models/weapons/previews/icons/${model}.png`}
+        alt=""
+      />
       {magazine !== undefined && (
-        <p className="weapon-panel__ammo">
-          <span className="weapon-panel__magazine">
-            {formatNumber(magazine)}
-          </span>
-          <span className="weapon-panel__bar"> / </span>
+        <p className="weapon__ammo">
+          <span className="weapon__magazine">{formatNumber(magazine)}</span>
+          <span className="weapon__bar"> / </span>
           <span>{formatNumber(reserve!)}</span>
         </p>
       )}
-      <p className="weapon-panel__name">{name}</p>
-    </HudFrame>
+      <p className="weapon__name">{name}</p>
+    </>
   )
 }

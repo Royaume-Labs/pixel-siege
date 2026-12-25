@@ -6,12 +6,10 @@ import { BossBar } from '../components/boss-bar.tsx'
 import { CompassBar } from '../components/compass-bar.tsx'
 import { DamageOverlay } from '../components/damage-overlay.tsx'
 import { Crosshair } from '../components/crosshair.tsx'
-import { Hotbar } from '../components/hotbar.tsx'
 import { InteractPrompt } from '../components/interact-prompt.tsx'
 import { LifeStatus } from '../components/life-status.tsx'
 import { StreakGauge } from '../components/streak-gauge.tsx'
 import { Minimap } from '../components/minimap.tsx'
-import { ObjectivesPanel } from '../components/objectives-panel.tsx'
 import { Vitals } from '../components/vitals.tsx'
 import { WaveAnnouncement } from '../components/wave-announcement.tsx'
 import { WaveStatus } from '../components/wave-status.tsx'
@@ -70,8 +68,7 @@ export function Hud({
   fps,
   onSelectWeapon,
 }: HudProps) {
-  const { heading, run, objectives, vitals, weapons, minimap } = snapshot
-  const equipped = weapons.items[weapons.activeSlot]
+  const { heading, run, vitals, weapons, minimap } = snapshot
 
   return (
     <div
@@ -97,7 +94,6 @@ export function Hud({
             launcher={snapshot.launcher}
           />
         )}
-        {objectives.length > 0 && <ObjectivesPanel tasks={objectives} />}
       </div>
       {run && <WaveStatus {...run} />}
       {settings.compass && <CompassBar heading={heading} />}
@@ -173,17 +169,13 @@ export function Hud({
         health={vitals.health}
         guard={vitals.guard}
         credits={snapshot.credits}
+        winds={run ? snapshot.life?.winds : undefined}
       />
       {run && snapshot.streak && (
         <StreakGauge {...snapshot.streak} keyName={streakKey} />
       )}
       {run && snapshot.life && <LifeStatus {...snapshot.life} />}
-      <Hotbar
-        items={weapons.items}
-        activeSlot={weapons.activeSlot}
-        onSelect={onSelectWeapon}
-      />
-      {equipped && <WeaponPanel {...equipped} />}
+      <WeaponPanel {...weapons} onSelect={onSelectWeapon} />
       {settings.crosshair !== 'none' && <Crosshair />}
     </div>
   )

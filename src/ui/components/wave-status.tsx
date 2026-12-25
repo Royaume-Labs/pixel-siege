@@ -7,10 +7,18 @@ const WAVE_SHAPE =
 const ZOMBIES_SHAPE =
   '6,0 1200,0 1208,28 1228,28 1228,303 1210,323 1193,338 483,338 448,303 418,173 0,173 -12,150 -12,28'
 
-export type WaveStatusProps = Pick<HudRun, 'wave' | 'remaining' | 'kills'>
+export type WaveStatusProps = Pick<
+  HudRun,
+  'wave' | 'remaining' | 'kills' | 'breakSeconds'
+>
 
 /** The wave number, the zombies left and those killed, at the top right. */
-export function WaveStatus({ wave, remaining, kills }: WaveStatusProps) {
+export function WaveStatus({
+  wave,
+  remaining,
+  kills,
+  breakSeconds,
+}: WaveStatusProps) {
   return (
     <section className="wave-status" aria-label="Partie en cours">
       <HudFrame
@@ -35,7 +43,15 @@ export function WaveStatus({ wave, remaining, kills }: WaveStatusProps) {
           >
             <path d="M1 0h6v1h1v4H6v1h1v2H5V7H3v1H1V6h1V5H0V1h1zM1 2v2h2V2zM5 2v2h2V2z" />
           </svg>
-          ZOMBIES RESTANTS : <strong>{formatNumber(remaining)}</strong>
+          {breakSeconds === null ? (
+            <>
+              ZOMBIES RESTANTS : <strong>{formatNumber(remaining)}</strong>
+            </>
+          ) : (
+            <>
+              PROCHAINE MANCHE : <strong>{breakSeconds} s</strong>
+            </>
+          )}
         </p>
         <p className="wave-status__killed">
           ZOMBIES TUÉS : <strong>{formatNumber(kills)}</strong>

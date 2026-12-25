@@ -1,25 +1,35 @@
 import type { HudZone } from '../screens/hud-types.ts'
 
-const CASTLE =
-  'M6 8h8v6h5V8h8v6h2V8h8v6h5V8h8v16h-5v28H33V40q-5-8-10 0v12H11V24H6z'
-
+/** Pixel drawings on an 11 x 8 grid, all centred. */
 const PATHS: Readonly<Record<HudZone['kind'], string>> = Object.freeze({
-  town: CASTLE,
-  castle: CASTLE,
-  square: 'M6 14l12 10 10-18 10 18 12-10-5 30H11zM11 48h34v6H11z',
+  town: 'M0 0h1v1h-1zM2 0h1v1h-1zM8 0h1v1h-1zM10 0h1v1h-1zM0 1h3v1h-3zM4 1h1v1h-1zM6 1h1v1h-1zM8 1h3v1h-3zM0 2h3v1h-3zM4 2h3v1h-3zM8 2h3v1h-3zM0 3h11v1h-11zM0 4h1v1h-1zM2 4h7v1h-7zM10 4h1v1h-1zM0 5h4v1h-4zM7 5h4v1h-4zM0 6h4v1h-4zM7 6h4v1h-4zM0 7h4v1h-4zM7 7h4v1h-4z',
+  castle:
+    'M0 0h1v1h-1zM2 0h1v1h-1zM8 0h1v1h-1zM10 0h1v1h-1zM0 1h3v1h-3zM4 1h1v1h-1zM6 1h1v1h-1zM8 1h3v1h-3zM0 2h3v1h-3zM4 2h3v1h-3zM8 2h3v1h-3zM0 3h11v1h-11zM0 4h1v1h-1zM2 4h7v1h-7zM10 4h1v1h-1zM0 5h4v1h-4zM7 5h4v1h-4zM0 6h4v1h-4zM7 6h4v1h-4zM0 7h4v1h-4zM7 7h4v1h-4z',
+  square:
+    'M0 0h1v1h-1zM5 0h1v1h-1zM10 0h1v1h-1zM0 1h2v1h-2zM4 1h3v1h-3zM9 1h2v1h-2zM0 2h3v1h-3zM4 2h3v1h-3zM8 2h3v1h-3zM0 3h11v1h-11zM0 4h11v1h-11zM0 5h11v1h-11zM0 7h11v1h-11z',
   market:
-    'M4 22L10 6h36l6 16q-4 8-10 0q-4 8-10 0q-4 8-10 0q-4 8-10 0q-6 8-8 0zM9 28h6v22H9zM41 28h6v22h-6zM15 38h26v7H15z',
-  cathedral: 'M25 2h6v6h5v5h-5v6l13 10v23H32V39h-8v13H12V29l13-10v-6h-5V8h5z',
-  military: 'M28 3l7 16 18 2-13 12 4 18-16-9-16 9 4-18L3 21l18-2z',
-  industry: 'M4 52V26l14 10V26l14 10V26l14 10V6h8v46z',
-  station: 'M14 4h28v36H14zM20 12v10h16V12zM16 42l-8 12h8l5-8h14l5 8h8l-8-12z',
-  forest: 'M28 2l16 18h-8l14 16H33v14h-10V36H6l14-16h-8z',
+    'M1 0h9v1h-9zM0 1h11v1h-11zM0 2h11v1h-11zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM9 4h1v1h-1zM1 5h1v1h-1zM9 5h1v1h-1zM1 6h1v1h-1zM3 6h5v1h-5zM9 6h1v1h-1zM1 7h1v1h-1zM3 7h5v1h-5zM9 7h1v1h-1z',
+  cathedral:
+    'M5 0h1v1h-1zM4 1h3v1h-3zM5 2h1v1h-1zM3 3h5v1h-5zM1 4h9v1h-9zM1 5h2v1h-2zM4 5h3v1h-3zM8 5h2v1h-2zM1 6h9v1h-9zM1 7h3v1h-3zM7 7h3v1h-3z',
+  military:
+    'M5 0h1v1h-1zM4 1h3v1h-3zM0 2h11v1h-11zM1 3h9v1h-9zM2 4h7v1h-7zM2 5h7v1h-7zM1 6h3v1h-3zM7 6h3v1h-3zM1 7h1v1h-1zM9 7h1v1h-1z',
+  industry:
+    'M8 0h2v1h-2zM8 1h2v1h-2zM0 2h1v1h-1zM4 2h1v1h-1zM8 2h2v1h-2zM0 3h2v1h-2zM4 3h2v1h-2zM8 3h2v1h-2zM0 4h3v1h-3zM4 4h3v1h-3zM8 4h2v1h-2zM0 5h11v1h-11zM0 6h1v1h-1zM2 6h2v1h-2zM5 6h2v1h-2zM8 6h3v1h-3zM0 7h11v1h-11z',
+  station:
+    'M2 0h7v1h-7zM2 1h1v1h-1zM8 1h1v1h-1zM2 2h1v1h-1zM8 2h1v1h-1zM2 3h7v1h-7zM2 4h7v1h-7zM2 5h2v1h-2zM5 5h1v1h-1zM7 5h2v1h-2zM3 6h5v1h-5zM1 7h2v1h-2zM8 7h2v1h-2z',
+  forest:
+    'M5 0h1v1h-1zM4 1h3v1h-3zM3 2h5v1h-5zM2 3h7v1h-7zM1 4h9v1h-9zM0 5h11v1h-11zM5 6h1v1h-1zM5 7h1v1h-1z',
 })
 
 /** The emblem of a quarter, in gold. */
 export function ZoneIcon({ kind }: { kind: HudZone['kind'] }) {
   return (
-    <svg className="zone-icon" viewBox="0 0 56 56" aria-hidden="true">
+    <svg
+      className="zone-icon"
+      viewBox="-0.5 -0.5 12 9"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
       <path d={PATHS[kind]} />
     </svg>
   )

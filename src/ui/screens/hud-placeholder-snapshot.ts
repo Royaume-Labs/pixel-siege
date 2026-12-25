@@ -18,13 +18,10 @@ export const HUD_PLACEHOLDER_SNAPSHOT: Readonly<HudSnapshot> =
       score: 12460,
       kills: 37,
       remaining: 7,
+      breakSeconds: null,
       difficulty: 'NORMAL',
       seed: 'ROYAUME',
     },
-    objectives: [
-      { label: 'Éliminer la vague (7 restants)', done: false },
-      { label: 'Ouvrir un coffre', done: true },
-    ],
     vitals: {
       health: { current: 72, max: 100 },
     },
