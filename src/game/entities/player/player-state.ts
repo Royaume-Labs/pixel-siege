@@ -79,6 +79,8 @@ export const PLAYER_MOVEMENT = Object.freeze({
   evadeCooldown: 0.35,
   worldBoundMargin: 2,
   landingTolerance: 0.001,
+  /** Drop per frame that still counts as running down the relief. */
+  slopeSnap: 0.3,
   groundLossTolerance: PLAYER_CONSTANTS.SUPPORT_TOLERANCE,
   hardLandingSpeed: -9,
   /** Legacy `P.recoil = lerp(P.recoil, 0, Math.min(1, dt * 10))`. */
