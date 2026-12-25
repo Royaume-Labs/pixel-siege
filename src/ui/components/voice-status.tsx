@@ -23,7 +23,7 @@ export function VoiceStatus({
       ? 'VOUS PARLEZ'
       : pushToTalk
         ? `${talkKey} : PARLER`
-        : 'MICRO',
+        : 'MICRO : PARLEZ',
   }
   return (
     <p

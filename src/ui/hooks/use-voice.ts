@@ -5,6 +5,7 @@ import type { VoiceSettings } from '../../shared/types/settings.ts'
 import type { VoiceScene } from '../../shared/types/voice.ts'
 import { openBrowserAudio, type BrowserAudio } from '../voice/browser-audio.ts'
 import { spatialize } from '../voice/spatialize.ts'
+import { createVoiceDetector } from '../voice/voice-detection.ts'
 import { VoiceChat } from '../voice/voice-chat.ts'
 
 /** Milliseconds between two updates of the voices. */
@@ -45,10 +46,14 @@ export function useVoice(
     let chat: VoiceChat | null = null
     let timer = 0
 
+    const detect = createVoiceDetector()
+
     function update() {
-      const { mode, micGain, volume, range } = latest.current
+      const { mode, threshold, micGain, volume, range } = latest.current
       const speaking =
-        mode === 'open' || game!.input.isDown(INPUT_ACTIONS.PUSH_TO_TALK)
+        mode === 'voice-activity'
+          ? detect(audio!.level(), threshold, performance.now())
+          : game!.input.isDown(INPUT_ACTIONS.PUSH_TO_TALK)
       audio!.speak(speaking, micGain / 100)
       setTalking(speaking)
       const { listener, speakers } = game!.voiceScene()
