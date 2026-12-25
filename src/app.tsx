@@ -271,6 +271,10 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     settings.controls.bindings['open-chat'],
     canChat && state === GAME_STATES.MENU ? openChat : undefined,
   )
+  useKey(
+    settings.controls.bindings['toggle-voice'],
+    online && state === GAME_STATES.MENU ? toggleVoice : undefined,
+  )
   // Subscribed on every render: the handlers read the current choices.
   useEffect(() => {
     const stops = [
@@ -539,6 +543,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
             })
           }
           voiceEnabled={settings.voice.enabled}
+          settings={settings}
+          onSettingsChange={setSettings}
           onToggleVoice={toggleVoice}
           chatKey={firstKey(settings.controls.bindings['open-chat'])}
           onLeave={leave}

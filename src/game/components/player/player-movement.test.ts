@@ -41,7 +41,7 @@ describe('PlayerMovement', () => {
     expect(movement.dashCooldown).toBe(1.4)
     expect(movement.config.baseSpeed).toBe(9)
     expect(PLAYER_MOVEMENT.dashCooldown).toBe(2.8)
-    expect(PLAYER_MOVEMENT.baseSpeed).toBe(6.4)
+    expect(PLAYER_MOVEMENT.baseSpeed).toBeCloseTo(7.168)
   })
 
   it('ticks the dash timers down to zero', () => {

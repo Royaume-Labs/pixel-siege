@@ -246,4 +246,32 @@ describe('GameLoop', () => {
       [0.03],
     ])
   })
+
+  it.each([
+    [144, 120],
+    [144, 60],
+    [60, 60],
+    [240, 144],
+  ])('on a %i Hz screen capped at %i, draws at the cap', (screen, cap) => {
+    const harness = createLoopHarness()
+    harness.loop.maxFps = cap
+    harness.loop.start()
+
+    for (let i = 1; i <= screen; i++) harness.runFrame((i * 1000) / screen)
+
+    const drawn = harness.game.render.mock.calls.length
+    expect(Math.abs(drawn - cap)).toBeLessThanOrEqual(1)
+  })
+
+  it('does not inflate fps when frames are uneven', () => {
+    const harness = createLoopHarness()
+    harness.loop.start()
+
+    for (let i = 0, time = 0; i < 200; i++) {
+      time += i % 2 ? 5 : 15
+      harness.runFrame(time)
+    }
+
+    expect(harness.loop.fps).toBeCloseTo(100, -1)
+  })
 })

@@ -159,7 +159,11 @@ import type { VoiceScene } from '../../shared/types/voice.ts'
 import { LootView, type LootViewSource } from '../render/loot-view.ts'
 import { PlaceholderView } from '../render/placeholder-view.ts'
 import { EnemyView } from '../render/enemy-view.ts'
+import type { Vec3 } from '../weapons/types.ts'
+import type { Material } from '../data/sounds.ts'
 import { DamageNumbersView } from '../render/damage-numbers-view.ts'
+import { ShotEffectsView, type Shot } from '../render/shot-effects-view.ts'
+import { DEFAULT_SHOT_EFFECTS, SHOT_EFFECTS } from '../data/shot-effects.ts'
 import { STRIKE_AT } from '../render/spawn-effects.ts'
 import { MissileView } from '../render/missile-view.ts'
 import { SkyView } from '../render/sky-view.ts'
@@ -246,8 +250,6 @@ const TRANSITIONS = Object.freeze({
 /** Highest pixel ratio of each quality. */
 const QUALITY_PIXEL_RATIO = { high: 1.5, medium: 1, low: 0.6 }
 
-/** Seconds the light of a muzzle flash lasts. */
-const MUZZLE_FLASH_SECONDS = 0.12
 /** Camera shake of a shoulder charge breaking a door. */
 const DOOR_BREACH_SHAKE = 0.35
 /** Seconds the title of a new wave stays, its animation included. */
@@ -432,6 +434,9 @@ export class Game {
   /** Hits taken by the player in the run. */
   declare hurtCount: number
   damageNumbers: DamageNumbersView | null = null
+  shotView: ShotEffectsView | null = null
+  /** The same effects for the shots of the other players. */
+  remoteShotView: ShotEffectsView | null = null
   declare audio: AudioSystem | null
   declare soundScene: Scene | null
   declare waterTimer: number
@@ -441,7 +446,6 @@ export class Game {
   declare runWeapons: readonly string[]
   /** Reach of the shot fired this frame, `null` without one. */
   declare shotReach: number | null
-  declare muzzleFlash: number
   declare deadTimer: number
   declare cameraController: CameraController | null
   declare weaponRegistry: WeaponRegistry
@@ -450,6 +454,8 @@ export class Game {
   declare movementSystem: PlayerMovementSystem | null
   declare combatSystem: CombatSystem | null
   declare projectileSystem: ProjectileSystem | null
+  /** Rounds of the other players, shown without their damage. */
+  declare ghostRounds: ProjectileSystem | null
   declare explosionSystem: ExplosionSystem | null
   declare statusEffectSystem: StatusEffectSystem | null
   declare enemySystem: EnemySystem | null
@@ -643,7 +649,6 @@ export class Game {
     this.groundWeaponsView = null
     this.runWeapons = loadout
     this.shotReach = null
-    this.muzzleFlash = 0
     this.interaction.register?.('missile-launcher', {
       // Only the host may launch in a session.
       enabled: ({ player }) =>
@@ -689,6 +694,7 @@ export class Game {
     /** Run-scoped combat systems, `null` outside a run. */
     this.combatSystem = null
     this.projectileSystem = null
+    this.ghostRounds = null
     this.explosionSystem = null
     this.statusEffectSystem = null
     this.enemySystem = null
@@ -833,10 +839,12 @@ export class Game {
         weaponId,
         attack,
         step,
+        fx,
       }: {
         weaponId: string
         attack?: 'stab' | 'slash'
         step?: number
+        fx?: Pick<Shot, 'beams' | 'particles'>
       }) => {
         if (attack) this.weaponView?.swing(attack, step ?? 0)
         else this.playWeaponAction('fire')
@@ -844,7 +852,24 @@ export class Game {
         // A thrown weapon neither flashes nor breaks what is aimed at.
         if (row?.thrown) return
         this.shotReach = row?.melee?.range ?? Infinity
-        if (!row?.melee) this.muzzleFlash = MUZZLE_FLASH_SECONDS
+        if (row?.melee) return
+        const effects = SHOT_EFFECTS[weaponId] ?? DEFAULT_SHOT_EFFECTS
+        const shooter = this.player
+        this.weaponView?.kick(
+          effects.kick,
+          this.weaponState.aiming,
+          shooter?.recoilSide,
+          shooter?.recoilUp,
+        )
+        if (!fx || !shooter) return
+        const cos = Math.cos(shooter.pitch)
+        const aim = {
+          x: -Math.sin(shooter.yaw) * cos,
+          y: Math.sin(shooter.pitch),
+          z: -Math.cos(shooter.yaw) * cos,
+        }
+        this.shotView?.fire({ effects, aim, ...fx })
+        this.link?.act({ type: 'gunfire', weapon: weaponId, aim, ...fx })
       },
     )
     this.events.on(WEAPON_EVENTS.RELOAD_STARTED, () =>
@@ -958,7 +983,6 @@ export class Game {
       const filming = this.missileSystem?.phase === 'liftoff'
       this.trainSystem?.update(this.time)
       this.shotReach = null
-      this.muzzleFlash -= dt
       if (!filming) {
         if (
           this.input?.wasPressed?.(INPUT_ACTIONS.DROP) &&
@@ -975,6 +999,7 @@ export class Game {
         this.interaction?.update?.(dt, this.player)
       }
       this.projectileSystem?.update(dt)
+      this.ghostRounds?.update(dt)
       this.#updateStrikes(dt)
       // A guest mirrors the enemies of the host instead of running them.
       if (this.link?.role !== 'guest') this.enemySystem?.update(dt)
@@ -1033,7 +1058,15 @@ export class Game {
       this.missileView?.update(dt)
       this.strikeView?.update(dt)
       this.deliveryView?.update(this.orders?.deliveries ?? [])
-      this.projectileView?.update(dt, this.projectileSystem?.projectiles ?? [])
+      const rounds = [
+        ...(this.projectileSystem?.projectiles ?? []),
+        ...(this.ghostRounds?.projectiles ?? []),
+      ]
+      this.projectileView?.update(
+        dt,
+        rounds,
+        this.weaponView?.locate('muzzle', this.projectileView.muzzle) ?? null,
+      )
       this.visionView?.update(
         this.streak && this.streak.visionLeft > 0
           ? this.enemySystem!.enemies
@@ -1053,6 +1086,9 @@ export class Game {
         this.weaponState,
         this.cameraManager?.camera,
       )
+      this.shotView?.update(dt, this.weaponView, rounds)
+      // No held weapon: each shot leaves from where it was fired.
+      this.remoteShotView?.update(dt, null)
       this.hudTimer -= dt
       if (this.hudTimer <= 0) {
         this.hudTimer = HUD_INTERVAL
@@ -1611,6 +1647,28 @@ export class Game {
     return Infinity
   }
 
+  /** Scenery a drawn round ends against, `null` when it ends elsewhere. */
+  #surfaceStruck(from: Vec3, to: Vec3): Material | null {
+    const x = to.x - from.x
+    const y = to.y - from.y
+    const z = to.z - from.z
+    const reach = Math.hypot(x, y, z)
+    if (!reach) return null
+    const hit = this.world.rayWorld(
+      from.x,
+      from.y,
+      from.z,
+      x / reach,
+      y / reach,
+      z / reach,
+      reach + 0.4,
+    )
+    if (!hit || hit.t < reach - 0.5) return null
+    return hit.col
+      ? materialOfKind(hit.col.kind)
+      : groundAt(this.world, to.x, to.z)
+  }
+
   /** Sound of the shot on whatever it struck. */
   #hitSurface(pose: Parameters<typeof directionOf>[0], range: number) {
     const { x, y, z } = directionOf(pose)
@@ -1656,6 +1714,31 @@ export class Game {
     const { session } = this
     if (!session?.code || session.code === 'LOCAL') return
     const context: LinkContext = {
+      gunfire: ({ weapon, aim, beams, particles }) => {
+        // Sent by another machine: only lists are drawn, and short ones.
+        if (!Array.isArray(beams) || !Array.isArray(particles)) return
+        this.remoteShotView?.fire({
+          effects: {
+            ...(SHOT_EFFECTS[weapon] ?? DEFAULT_SHOT_EFFECTS),
+            casing: null,
+          },
+          aim,
+          beams: beams.slice(0, 64),
+          particles: particles.slice(0, 64),
+        })
+      },
+      ghostRound: (round) => {
+        const { x, y, z } = round ?? {}
+        if (![x, y, z].every(Number.isFinite)) return
+        const ghost = this.ghostRounds?.spawn({
+          ...round,
+          damage: 0,
+          payloads: [],
+          source: null,
+        })
+        if (ghost) ghost.ghost = true
+      },
+      clearRounds: (x, y, z) => this.ghostRounds?.clearStuck(x, y, z),
       session,
       events: this.events,
       player: this.player!,
@@ -1769,6 +1852,24 @@ export class Game {
       getEnemyViews: () => this.combatSystem?.collectEnemyViews() ?? [],
       onImpact: (projectile, record) =>
         this.combatSystem?.handleProjectileImpact(projectile, record),
+      onSpawn: (round) => {
+        // What it hits and how much it hurts stay on this machine.
+        const {
+          definitionId: _definition,
+          weaponId,
+          source: _source,
+          payloads: _payloads,
+          ...path
+        } = round
+        this.link?.act({
+          type: 'round',
+          round: { ...path, weaponId: weaponId ?? undefined },
+        })
+      },
+    })
+    this.ghostRounds = new ProjectileSystem({
+      world: this.world,
+      getEnemyViews: () => this.combatSystem?.collectEnemyViews() ?? [],
     })
     this.combatSystem = new CombatSystem({
       player: this.player!,
@@ -1816,6 +1917,16 @@ export class Game {
       this.sceneManager.add(this.enemyView.group)
       if (typeof document !== 'undefined') {
         this.damageNumbers = new DamageNumbersView()
+        this.shotView = new ShotEffectsView({
+          surfaceAt: (from, to) => this.#surfaceStruck(from, to),
+          heightAt: (x, z) => this.world.heightAt(x, z),
+        })
+        this.sceneManager.add(this.shotView.group)
+        this.remoteShotView = new ShotEffectsView({
+          surfaceAt: (from, to) => this.#surfaceStruck(from, to),
+          heightAt: (x, z) => this.world.heightAt(x, z),
+        })
+        this.sceneManager.add(this.remoteShotView.group)
         this.sceneManager.add(this.damageNumbers.group)
       }
     }
@@ -2274,10 +2385,16 @@ export class Game {
     const aiming = Boolean(
       stats &&
       !stats.melee &&
+      !stats.thrown &&
+      SHOT_EFFECTS[player.weaponry.current!.id]?.aim !== null &&
       player.alive &&
       this.input?.isDown?.(INPUT_ACTIONS.AIM),
     )
     this.weaponState.aiming = aiming
+    if (this.weaponView) {
+      const id = player.weaponry.current?.id
+      this.weaponView.aimOffset = id ? SHOT_EFFECTS[id]?.aim : undefined
+    }
     this.weaponState.sprinting = player.movement.sprinting
     const aimZoom = aiming ? AIM_ZOOM : 1
     this.cameraController?.setZoom?.(
@@ -2535,16 +2652,7 @@ export class Game {
         }),
       )
     }
-    const { position, yaw } = this.player!
-    const muzzle =
-      this.muzzleFlash > 0
-        ? {
-            x: position.x - Math.sin(yaw) * 0.9,
-            y: position.y + 1.4,
-            z: position.z - Math.cos(yaw) * 0.9,
-          }
-        : null
-    this.lightsView.update(sky.hour, position, muzzle, dt)
+    this.lightsView.update(sky.hour, this.player!.position, dt)
     GLOW.hour.value = sky.hour
     this.worldView?.switchPanes(sky.hour)
     // Fades sooner than the lamps light up: thin lines glare on a dim sky.
@@ -2577,6 +2685,8 @@ export class Game {
     this.combatSystem = null
     this.projectileSystem?.dispose?.()
     this.projectileSystem = null
+    this.ghostRounds?.dispose()
+    this.ghostRounds = null
     this.explosionSystem?.dispose?.()
     this.explosionSystem = null
     this.statusEffectSystem?.dispose?.()
@@ -2599,6 +2709,10 @@ export class Game {
     this.enemyView?.dispose()
     this.damageNumbers?.dispose()
     this.damageNumbers = null
+    this.shotView?.dispose()
+    this.shotView = null
+    this.remoteShotView?.dispose()
+    this.remoteShotView = null
     this.bossAuraView = null
     this.loot?.dispose()
     this.loot = null

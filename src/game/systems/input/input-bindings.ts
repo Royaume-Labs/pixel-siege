@@ -15,6 +15,7 @@ export const INPUT_ACTIONS = Object.freeze({
   RIGHT: 'move-right',
   JUMP: 'jump',
   DASH: 'dash',
+  SLIDE: 'slide',
   /** Legacy slam is the second-jump path, not a separate key. */
   SLAM: 'slam',
   FIRE: 'fire',

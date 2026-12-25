@@ -32,10 +32,17 @@ export const CAMERA = Object.freeze({
   /** Eye drop, in metres, at the middle of a roll or a side slide. */
   rollDip: 0.75,
   slideDip: 0.55,
+  /** Eye drop, in metres, of the low stances. */
+  stanceDrop: { crouched: 0.5, prone: 1.2 } as Record<string, number>,
+  stanceRate: 10,
   /** Third person drops less: the whole body is in frame. */
   thirdPersonDipFactor: 0.4,
-  rollNod: 0.3,
-  slideTilt: 0.09,
+  rollNod: 0.12,
+  slideTilt: 0.1,
+  /** Degrees added to the field of view during a slide. */
+  slideFov: 9,
+  /** Radians of lean per metre per second of sideways speed. */
+  strafeTilt: 0.004,
   /** Kerbs and stairs are smoothed out of the eye height, up to this step. */
   stepSmoothingLimit: 0.6,
   stepSmoothingRate: 18,
@@ -115,6 +122,7 @@ export class CameraController {
   /** Smoothed height of the feet the camera follows, `null` before a frame. */
   declare eyeBase: number | null
   declare sprintBlend: number
+  declare stanceDrop: number
   declare random: () => number
   /**
    * @param [options.player]
@@ -150,6 +158,7 @@ export class CameraController {
     this.appliedFov = null
     this.eyeBase = null
     this.sprintBlend = 0
+    this.stanceDrop = 0
     this.disposed = false
 
     this.pose = {
@@ -247,6 +256,7 @@ export class CameraController {
     this.zoomT = 0
     this.eyeBase = null
     this.sprintBlend = 0
+    this.stanceDrop = 0
     this.view = PLAYER_VIEWS.THIRD_PERSON
   }
 
@@ -289,12 +299,32 @@ export class CameraController {
     const evade = player.alive ? player.movement.evade : null
     const arc = evade ? Math.sin((evade.time / evade.duration) * Math.PI) : 0
     const rolling = evade?.kind.startsWith('roll') ?? false
-    const dip = arc * (rolling ? CAMERA.rollDip : CAMERA.slideDip)
+    // A slide goes down fast, stays low and rises at the end.
+    const low = evade
+      ? Math.min(
+          1,
+          (evade.time / evade.duration) * 7,
+          (1 - evade.time / evade.duration) * 4,
+        )
+      : 0
+    const stance = player.alive ? (CAMERA.stanceDrop[player.posture] ?? 0) : 0
+    this.stanceDrop = lerp(
+      this.stanceDrop,
+      stance,
+      Math.min(1, dt * CAMERA.stanceRate),
+    )
+    const dip =
+      this.stanceDrop + (rolling ? arc * CAMERA.rollDip : low * CAMERA.slideDip)
+    if (!rolling) fov += low * CAMERA.slideFov
     const nod = rolling ? arc * CAMERA.rollNod : 0
+    const velocity = player.movement.velocity
+    const side = velocity
+      ? velocity.x * Math.cos(player.yaw) - velocity.z * Math.sin(player.yaw)
+      : 0
+    const lean = evade?.kind === 'slide-left' ? 1 : -1
     const tilt =
-      evade && !rolling
-        ? arc * CAMERA.slideTilt * (evade.kind === 'slide-left' ? 1 : -1)
-        : 0
+      (evade && !rolling ? low * CAMERA.slideTilt * lean : 0) -
+      side * CAMERA.strafeTilt
 
     if (this.shake > CAMERA.shakeThreshold) {
       this.shakeX = (this.random() - 0.5) * this.shake * CAMERA.shakeAmplitude
@@ -315,12 +345,11 @@ export class CameraController {
       const px = player.position.x + this.shakeX
       const py = eyeY + this.shakeY
       const pz = player.position.z
+      const jolt = player.recoil * CAMERA.recoilPitchFactor
       const rx =
-        player.pitch +
-        player.recoil * CAMERA.recoilPitchFactor +
-        this.shakeY * 0.3 -
-        nod
-      const ry = player.yaw + this.shakeX * 0.3
+        player.pitch + jolt * (player.recoilUp ?? 1) + this.shakeY * 0.3 - nod
+      const ry =
+        player.yaw + jolt * (player.recoilSide ?? 0) + this.shakeX * 0.3
       const rz = this.shakeX * 0.4 + tilt
 
       pose.mode = 'rotation'

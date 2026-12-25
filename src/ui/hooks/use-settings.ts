@@ -37,6 +37,7 @@ const RANGES: Readonly<Record<string, Range>> = {
   music: SETTING_RANGES.percent,
   interface: SETTING_RANGES.percent,
   volume: SETTING_RANGES.percent,
+  threshold: SETTING_RANGES.percent,
   opacity: SETTING_RANGES.percent,
   fontScale: SETTING_RANGES.scale,
 }
@@ -45,7 +46,7 @@ const CHOICES: Readonly<Record<string, readonly string[]>> = {
   view: ['first', 'third'],
   quality: ['high', 'medium', 'low'],
   crosshair: ['white', 'green', 'yellow', 'cyan', 'red', 'none'],
-  mode: ['push-to-talk', 'open'],
+  mode: ['push-to-talk', 'voice-activity'],
 }
 
 /** The stored value when it is usable, the default otherwise. */

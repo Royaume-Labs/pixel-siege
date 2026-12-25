@@ -46,7 +46,8 @@ const SLIDE_TURN_SHARE = 1 / 6
 /** Heading offset of the third-person body during a side slide. */
 export function slideTurn(evade: CharacterClipState['movement']) {
   const slide = evade?.evade
-  if (!slide?.kind.startsWith('slide')) return 0
+  // Only the side slides turn the body: the other goes where it looks.
+  if (!slide?.kind.startsWith('slide-')) return 0
   const progress = slide.time / slide.duration
   const ease = Math.min(
     1,
@@ -69,10 +70,6 @@ type HairMaterial = THREE.Material & { map?: THREE.Texture | null }
  * player position.
  */
 export const CHARACTER_FPS_BACKWARD_OFFSET = 0.16
-
-const ROLL_DURATION = 0.6
-const ROLL_PIVOT_HEIGHT = 0.55
-const ROLL_HIP_DROP = 1.0
 
 const CLIP_FADE = 0.15
 /** Radians per second past which a standing body steps round. */
@@ -224,37 +221,35 @@ function applyUpperPose(rig: CharacterRig, crouched: boolean) {
   rig.setBoneRotation('head', 0.15)
 }
 
-/** A low duck, for the dive of a roll or a slide. */
-function applyCrouchPose(rig: CharacterRig) {
-  rig.setBoneOffset('hips', 0, -0.32, 0)
-  setLegs(rig, 1.1, -1.9)
-  applyUpperPose(rig, true)
+/** How far into a slide the body is: down fast, up at the end. */
+function slideDepth({ time, duration }: { time: number; duration: number }) {
+  const progress = time / duration
+  return Math.min(1, progress * 7, (1 - progress) * 4)
 }
 
-function applyPronePose(rig: CharacterRig) {
-  rig.setBoneOffset('root', 0, 0.176, 0)
-  rig.setBoneRotation('root', -Math.PI / 2)
-  rig.setBoneRotation('neck', 0.5)
-  rig.setBoneRotation('head', 0.35)
-  rig.setBoneRotation('leg_upper_left', -0.05)
-  rig.setBoneRotation('leg_upper_right', -0.05)
+/** Share of the third-person body turn the first-person legs take. */
+const FPS_SLIDE_TURN_SHARE = 0.35
+
+/** Legs shot out ahead, high enough to be seen over the bottom of the view. */
+function applySlideLegs(rig: CharacterRig, depth: number, time: number) {
+  const shake = Math.sin(time * 38) * 0.015 * depth
+  rig.setBoneOffset('hips', 0, -0.32 - 0.1 * depth + shake, -0.25 * depth)
+  rig.setBoneRotation('leg_upper_left', 1.1 + 0.55 * depth + shake)
+  rig.setBoneRotation('leg_lower_left', -1.5 + 1.4 * depth)
+  // The trailing leg stays folded under the other one.
+  rig.setBoneRotation('leg_upper_right', 1.1 + 0.3 * depth, 0, 0.12 * depth)
+  rig.setBoneRotation('leg_lower_right', -1.5 + 0.7 * depth)
 }
 
-function applySlidePose(rig: CharacterRig) {
-  rig.setBoneOffset('hips', 0, -0.55, 0)
-  setLegs(rig, 1.35, -0.35)
-  rig.setBoneRotation('spine', 0.35)
-  rig.setBoneRotation('chest', 0.15)
-  rig.setBoneRotation('neck', -0.3)
-}
-
-function applyRollPose(rig: CharacterRig, rollAngle: number) {
-  rig.setBoneOffset('root', 0, ROLL_PIVOT_HEIGHT, 0)
-  rig.setBoneRotation('root', rollAngle)
-  rig.setBoneOffset('hips', 0, -ROLL_HIP_DROP, 0)
-  setLegs(rig, 1.7, -2.1)
-  rig.setBoneRotation('spine', -0.6)
-  rig.setBoneRotation('neck', -0.4)
+/** Legs thrown over the view in the middle of a roll, then tucked back. */
+function applyRollLegs(rig: CharacterRig, progress: number) {
+  const arc = Math.sin(progress * Math.PI)
+  const scissor = Math.sin(progress * Math.PI * 2) * 0.2
+  rig.setBoneOffset('hips', 0, -0.62 + 0.12 * arc, -0.45 * arc)
+  rig.setBoneRotation('leg_upper_left', 1.1 + 0.7 * arc + scissor)
+  rig.setBoneRotation('leg_upper_right', 1.1 + 0.7 * arc - scissor)
+  rig.setBoneRotation('leg_lower_left', -1.6 + 1.3 * arc)
+  rig.setBoneRotation('leg_lower_right', -1.6 + 1.3 * arc)
 }
 
 function applyFirstPersonArms(rig: CharacterRig) {
@@ -272,13 +267,17 @@ function applyFirstPersonArms(rig: CharacterRig) {
 function applyFirstPersonPose(
   rig: CharacterRig,
   player: Player,
-  rollAngle: number,
   armsVisible: boolean,
   clip: { name: string; loop: boolean },
 ) {
   rig.setRegionVisible(CHARACTER_REGIONS.HEAD, false)
   rig.setRegionVisible(CHARACTER_REGIONS.ARMS, armsVisible)
   rig.setRegionVisible(CHARACTER_REGIONS.HANDS, armsVisible)
+
+  const evade = player.alive ? player.movement.evade : null
+  // Only the legs are framed by a roll or a slide: the chest, and all it
+  // wears, would fill the lowered camera.
+  rig.getBone('spine')!.scale.setScalar(evade ? 0 : 1)
 
   if (walksOnClips(player)) {
     rig.playClip(rig.legsOf(clip.name), { loop: clip.loop, fade: CLIP_FADE })
@@ -287,20 +286,10 @@ function applyFirstPersonPose(
     // The mixer lets go of the bones before they are posed by hand.
     rig.stopClip()
     rig.resetPose()
-    // In first person the camera dives; the body only has to duck out of it.
-    switch (player.movement.evade ? PLAYER_POSTURES.CROUCHED : player.posture) {
-      case PLAYER_POSTURES.CROUCHED:
-        applyCrouchPose(rig)
-        break
-      case PLAYER_POSTURES.PRONE:
-        applyPronePose(rig)
-        break
-      case PLAYER_POSTURES.SLIDING:
-        applySlidePose(rig)
-        break
-      case PLAYER_POSTURES.ROLLING:
-        applyRollPose(rig, rollAngle)
-        break
+    if (evade?.kind.startsWith('roll')) {
+      applyRollLegs(rig, evade.time / evade.duration)
+    } else if (evade) {
+      applySlideLegs(rig, slideDepth(evade), evade.time)
     }
   }
 
@@ -346,7 +335,6 @@ export class PlayerCharacterView {
   /** Nothing threatens: between two waves. */
   declare relaxed: boolean
   declare armsVisible: boolean
-  declare rollAngle: number
   declare hairMaterial: THREE.Material | null
   declare hairTextureId: string | null
   declare assetManager: Pick<AssetManager, 'load'> | null
@@ -377,7 +365,6 @@ export class PlayerCharacterView {
     this.loaded = false
     this.loading = null
     this.disposed = false
-    this.rollAngle = 0
     this.armsVisible = true
     this.equipment = []
     this.equipmentRequest = 0
@@ -441,7 +428,8 @@ export class PlayerCharacterView {
     const fps = this.firstPerson!
     const tps = this.thirdPerson!
 
-    fps.root.visible = firstPerson
+    // Lying down, the whole body is behind the eyes.
+    fps.root.visible = firstPerson && player.posture !== PLAYER_POSTURES.PRONE
     tps.root.visible = !firstPerson
 
     const forwardX = -Math.sin(player.yaw)
@@ -451,7 +439,11 @@ export class PlayerCharacterView {
       player.position.y,
       player.position.z - forwardZ * CHARACTER_FPS_BACKWARD_OFFSET,
     )
-    fps.root.rotation.set(0, player.yaw, 0)
+    fps.root.rotation.set(
+      0,
+      player.yaw + slideTurn(player.movement) * FPS_SLIDE_TURN_SHARE,
+      0,
+    )
 
     tps.root.position.set(
       player.position.x,
@@ -460,13 +452,6 @@ export class PlayerCharacterView {
     )
     tps.root.rotation.set(0, player.yaw + slideTurn(player.movement), 0)
 
-    if (player.posture === PLAYER_POSTURES.ROLLING) {
-      this.rollAngle =
-        (this.rollAngle + (Math.PI * 2 * dt) / ROLL_DURATION) % (Math.PI * 2)
-    } else {
-      this.rollAngle = 0
-    }
-
     tps.setRegionVisible(CHARACTER_REGIONS.ARMS, this.armsVisible)
     tps.setRegionVisible(CHARACTER_REGIONS.HANDS, this.armsVisible)
     // No `resetPose` here: the mixer owns every bone of this rig.
@@ -474,7 +459,7 @@ export class PlayerCharacterView {
     const { name, loop } =
       this.#transition(dt, player) ?? selectCharacterClip(player, velocity)
     const action = tps.playClip(name, { loop, fade: CLIP_FADE })
-    applyFirstPersonPose(fps, player, this.rollAngle, this.armsVisible, {
+    applyFirstPersonPose(fps, player, this.armsVisible, {
       name,
       loop,
     })

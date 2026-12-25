@@ -156,4 +156,29 @@ describe('Renderer', () => {
     expect(sceneManager.disposed).toBe(false)
     expect(sceneManager.children).toHaveLength(0)
   })
+
+  it('redraws the sun shadows at most every other frame on a 144 Hz screen', () => {
+    let time = 0
+    const webgl = {
+      ...createFakeWebGL(),
+      shadowMap: { enabled: true, autoUpdate: true, needsUpdate: false },
+    }
+    let redraws = 0
+    webgl.render = vi.fn(() => {
+      if (webgl.shadowMap.needsUpdate) redraws++
+      webgl.shadowMap.needsUpdate = false
+    })
+    const { renderer } = createRenderer({
+      createWebGLRenderer: () => webgl,
+      now: () => time,
+    })
+
+    for (let i = 0; i < 144; i++) {
+      time = (i * 1000) / 144
+      renderer.render({ isCamera: true } as never)
+    }
+
+    expect(webgl.shadowMap.autoUpdate).toBe(false)
+    expect(redraws).toBe(72)
+  })
 })

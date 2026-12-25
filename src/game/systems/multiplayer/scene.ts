@@ -40,11 +40,17 @@ export function createScene(
     apply(action: SceneAction) {
       const destruction = context.destruction()
       const ground = context.ground()
-      if (action.type === 'shot') {
+      if (action.type === 'gunfire') {
+        context.gunfire(action)
+      } else if (action.type === 'round') {
+        context.ghostRound(action.round)
+      } else if (action.type === 'shot') {
         destruction?.fire(action.pose, action.reach ?? undefined)
       } else if (action.type === 'blast') {
         const { x, y, z, radius } = action
         destruction?.blast(x, y, z, radius)
+        // A charge its thrower set off is no longer there.
+        context.clearRounds(x, y, z)
       } else if (action.type === 'breach') {
         const { x, y, z, dx, dz } = action
         const hit = context.world.rayWorld(x, y + 1, z, dx, 0, dz, BREACH_REACH)

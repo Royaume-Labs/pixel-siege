@@ -65,7 +65,7 @@ export function Hud({
   snapshot,
   settings = DEFAULT_SETTINGS.hud,
   interactKey = 'F',
-  streakKey = 'C',
+  streakKey = 'X',
   fps,
 }: HudProps) {
   const { heading, run, objectives, vitals, abilities, weapons, minimap } =

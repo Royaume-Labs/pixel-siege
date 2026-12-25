@@ -113,4 +113,17 @@ describe('blades', () => {
     system.update(2)
     expect(system.projectiles).toHaveLength(0)
   })
+
+  it('tells of each round, and clears the planted ones around a blast', () => {
+    const onSpawn = vi.fn()
+    const system = new ProjectileSystem({ onSpawn })
+    system.spawn({ ...round, stick: 60, remote: true })
+    expect(onSpawn).toHaveBeenCalledOnce()
+
+    system.update(0.2)
+    system.clearStuck(10, 0, 0)
+    expect(system.projectiles).toHaveLength(1)
+    system.clearStuck(0, 0, 0, 2)
+    expect(system.projectiles).toHaveLength(0)
+  })
 })

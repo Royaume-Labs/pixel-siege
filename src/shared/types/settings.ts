@@ -53,7 +53,9 @@ export interface ChatSettings {
 
 export interface VoiceSettings {
   enabled: boolean
-  mode: 'push-to-talk' | 'open'
+  mode: 'push-to-talk' | 'voice-activity'
+  /** Microphone level from which voice detection transmits, 0 to 100. */
+  threshold: number
   volume: number
   /** Microphone gain, 0 to 200 percent. */
   micGain: number

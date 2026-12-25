@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import type { Settings } from '../../shared/types/settings.ts'
 import { Button } from '../components/button.tsx'
 import { Heading } from '../components/heading.tsx'
 import { OptionGroup } from '../components/option-group.tsx'
@@ -5,6 +7,7 @@ import { Panel } from '../components/panel.tsx'
 import { Screen } from '../components/screen.tsx'
 import { useEscape } from '../hooks/use-escape.ts'
 import type { Lobby } from '../hooks/use-lobby.ts'
+import { SettingsScreen } from './settings-screen.tsx'
 
 export interface LobbyScreenProps {
   lobby: Lobby
@@ -14,6 +17,8 @@ export interface LobbyScreenProps {
   onStart: () => void
   voiceEnabled: boolean
   onToggleVoice: () => void
+  settings: Readonly<Settings>
+  onSettingsChange: (settings: Settings) => void
   chatKey: string
   onLeave: () => void
   /** Present when the host has a saved game to take up again. */
@@ -29,11 +34,24 @@ export function LobbyScreen({
   onStart,
   voiceEnabled,
   onToggleVoice,
+  settings,
+  onSettingsChange,
   chatKey,
   onLeave,
   onResumeLast,
 }: LobbyScreenProps) {
-  useEscape(onLeave)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  useEscape(settingsOpen ? undefined : onLeave)
+
+  if (settingsOpen) {
+    return (
+      <SettingsScreen
+        settings={settings}
+        onChange={onSettingsChange}
+        onBack={() => setSettingsOpen(false)}
+      />
+    )
+  }
 
   return (
     <Screen
@@ -75,6 +93,7 @@ export function LobbyScreen({
         <Button aria-pressed={voiceEnabled} onClick={onToggleVoice}>
           {voiceEnabled ? 'COUPER LE VOCAL' : 'ACTIVER LE VOCAL'}
         </Button>
+        <Button onClick={() => setSettingsOpen(true)}>PARAMÈTRES</Button>
         <Button autoFocus={!lobby.host} onClick={onLeave}>
           QUITTER
         </Button>
