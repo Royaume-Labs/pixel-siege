@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { useEscape } from '../hooks/use-escape.ts'
 import { Button } from './button.tsx'
 import { classNames } from './class-names.ts'
@@ -25,6 +26,9 @@ export function PageScreen({
   children,
 }: PageScreenProps) {
   useEscape(onBack)
+  // Focused without scrolling: a long page opens at its top.
+  const back = useRef<HTMLButtonElement>(null)
+  useEffect(() => back.current?.focus({ preventScroll: true }), [])
 
   return (
     <Screen
@@ -35,7 +39,7 @@ export function PageScreen({
       <div className={classNames('ui-page', wide && 'ui-page--wide')}>
         <Heading level={1} title={title} subtitle={subtitle} />
         {children}
-        <Button autoFocus className="ui-page__back" onClick={onBack}>
+        <Button ref={back} className="ui-page__back" onClick={onBack}>
           RETOUR
         </Button>
       </div>
