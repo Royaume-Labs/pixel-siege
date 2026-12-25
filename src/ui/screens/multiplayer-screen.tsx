@@ -52,7 +52,7 @@ export function MultiplayerScreen({
             REJOINDRE
           </Button>
         </form>
-        <Button autoFocus onClick={onBack}>
+        <Button className="ui-back" autoFocus onClick={onBack}>
           RETOUR
         </Button>
       </div>

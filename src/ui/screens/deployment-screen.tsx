@@ -137,7 +137,9 @@ export function DeploymentScreen({
         <Button type="submit" variant="primary">
           DÉPLOYER
         </Button>
-        <Button onClick={onBack}>RETOUR</Button>
+        <Button className="ui-back" onClick={onBack}>
+          RETOUR
+        </Button>
       </form>
       <Panel className="menu-screen__brief">
         <h2 className="menu-screen__brief-title">{picked.label}</h2>

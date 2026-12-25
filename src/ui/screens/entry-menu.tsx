@@ -87,7 +87,7 @@ export function EntryMenu({
             </Button>
           ))}
           {onBack && (
-            <Button variant="nav" onClick={onBack}>
+            <Button variant="nav" className="ui-back" onClick={onBack}>
               RETOUR
             </Button>
           )}

@@ -485,6 +485,19 @@
   align-self: flex-start;
 }
 
+/* The way back sits at the bottom left of every page. Phones keep their own
+   layout (phone.css). */
+html:not(.phone) .ui-back {
+  position: fixed;
+  left: calc(48 * var(--ui-unit));
+  bottom: calc(56 * var(--ui-unit));
+  z-index: 2;
+}
+
+html:not(.phone) .ui-screen:has(.ui-back) .ui-screen__body {
+  padding-bottom: calc(120 * var(--ui-unit));
+}
+
 /* The victory banner zooms in from wider than the window. */
 .ui-screen--centered {
   overflow-x: hidden;

@@ -39,7 +39,7 @@ export function PageScreen({
       <div className={classNames('ui-page', wide && 'ui-page--wide')}>
         <Heading level={1} title={title} subtitle={subtitle} />
         {children}
-        <Button ref={back} className="ui-page__back" onClick={onBack}>
+        <Button ref={back} className="ui-page__back ui-back" onClick={onBack}>
           RETOUR
         </Button>
       </div>
