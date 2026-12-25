@@ -1,5 +1,6 @@
 import type { ScreenVeil } from '../components/screen.tsx'
 import type { HudWeapon } from './hud-types.ts'
+import { Button } from '../components/button.tsx'
 import { PageScreen } from '../components/page-screen.tsx'
 import { Panel } from '../components/panel.tsx'
 
@@ -13,6 +14,7 @@ export interface InventoryScreenProps {
   weapons: Omit<HudWeapon, 'model'>[]
   mods: readonly PickedMod[]
   veil?: ScreenVeil
+  onTrophies?: () => void
   onBack: () => void
 }
 
@@ -23,6 +25,7 @@ export function InventoryScreen({
   weapons,
   mods,
   veil,
+  onTrophies,
   onBack,
 }: InventoryScreenProps) {
   return (
@@ -72,6 +75,7 @@ export function InventoryScreen({
           ))}
         </div>
       )}
+      {onTrophies && <Button onClick={onTrophies}>TROPHÉES</Button>}
     </PageScreen>
   )
 }

@@ -385,8 +385,11 @@ body,
 }
 
 /* profil, fin de partie, trophées */
-.profile-badge {
+.profile-badge__card,
+.profile-badge__settings {
   border-width: calc(14 * var(--ui-unit));
+}
+.profile-badge__card {
   padding: 0 calc(8 * var(--ui-unit));
 }
 .profile-badge__avatar {

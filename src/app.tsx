@@ -30,7 +30,6 @@ import { useChat } from './ui/hooks/use-chat.ts'
 import { useKey } from './ui/hooks/use-key.ts'
 import { useVoice } from './ui/hooks/use-voice.ts'
 import { ChatBox } from './ui/components/chat-box.tsx'
-import { ProfileBadge } from './ui/components/profile-badge.tsx'
 import type { DiscordProfile } from './ui/hooks/use-discord-session.ts'
 import { VoiceStatus } from './ui/components/voice-status.tsx'
 import { Panorama } from './ui/components/panorama.tsx'
@@ -499,6 +498,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     state === GAME_STATES.TARGETING ||
     state === GAME_STATES.SHOP
   const { bindings } = settings.controls
+  const badge = profile ? { ...profile, roy } : undefined
   const firstKey = (codes: readonly string[]) =>
     codes[0] ? keyLabel(codes[0]).toUpperCase() : '—'
   const snapshot =
@@ -568,9 +568,6 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
         />
       )}
       {state === GAME_STATES.MENU && <Panorama />}
-      {state === GAME_STATES.MENU && game && profile && (
-        <ProfileBadge {...profile} roy={roy} />
-      )}
       {state === GAME_STATES.MENU && game && lobby && (
         <LobbyScreen
           lobby={lobby}
@@ -600,6 +597,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       {state === GAME_STATES.MENU && game && !lobby && (
         <MenuScreen
           multiplayer={{ onHost: host, onJoin: join }}
+          profile={badge}
           difficulties={MENU_DIFFICULTIES}
           bestScores={bestScores}
           settings={settings}
@@ -626,6 +624,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           }))}
           settings={settings}
           onSettingsChange={setSettings}
+          profile={badge}
           onResume={resume}
           multiplayer={!!lobby}
           onQuit={() => {

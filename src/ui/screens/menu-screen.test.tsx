@@ -54,7 +54,7 @@ describe('MenuScreen', () => {
 
     expect(document.activeElement!.textContent).toBe('JOUER')
     press('ArrowDown')
-    expect(document.activeElement!.textContent).toBe('COMMANDES')
+    expect(document.activeElement!.textContent).toBe('VESTIAIRE')
     press('ArrowUp')
     press('ArrowUp')
     expect(document.activeElement!.textContent).toBe('CRÉDITS')
@@ -120,13 +120,11 @@ describe('MenuScreen', () => {
     expect(multiplayer.onJoin).toHaveBeenCalledWith('ABC123')
   })
 
-  it('opens the controls sheet', () => {
+  it('opens the settings from the corner of a menu', () => {
     const container = render()
 
-    click(button(container, 'COMMANDES')!)
+    click(container.querySelector('[aria-label="Paramètres"]')!)
 
-    expect(document.querySelector('[role="dialog"]')!.textContent).toContain(
-      'Recharger',
-    )
+    expect(container.textContent).toContain('CONTRÔLES')
   })
 })

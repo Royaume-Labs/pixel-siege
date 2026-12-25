@@ -1,9 +1,8 @@
 import type { Settings } from '../../shared/types/settings.ts'
-import { useState } from 'react'
-import { useIsTouch } from '../hooks/use-touch-screen.ts'
+import { useState, type ReactNode } from 'react'
 import { GameLogo } from '../components/game-logo.tsx'
+import { ProfileBadge, type Profile } from '../components/profile-badge.tsx'
 import { randomSeed } from '../../shared/utils/random-seed.ts'
-import { ControlsSheet } from './controls-sheet.tsx'
 import { CreditsScreen } from './credits-screen.tsx'
 import { DeploymentScreen, type MenuDifficulty } from './deployment-screen.tsx'
 import { EntryMenu } from './entry-menu.tsx'
@@ -34,6 +33,7 @@ export interface MenuScreenProps extends Pick<
   onResumeGame?: (id: string) => void
   onDeleteGame?: (id: string) => void
   multiplayer?: Pick<MultiplayerScreenProps, 'onHost' | 'onJoin'>
+  profile?: Profile
   bestScores?: BestScore[]
   settings: Readonly<Settings>
   onSettingsChange: (settings: Settings) => void
@@ -54,6 +54,7 @@ export function MenuScreen({
   onResumeGame,
   onDeleteGame,
   multiplayer,
+  profile,
   bestScores = [],
   settings,
   onSettingsChange,
@@ -64,11 +65,15 @@ export function MenuScreen({
   const [view, setView] = useState('home')
   const [difficulty, setDifficulty] = useState('normal')
   const [seed, setSeed] = useState('')
-  const [controlsOpen, setControlsOpen] = useState(false)
-
-  const touch = useIsTouch()
-
   const home = () => setView('home')
+
+  // Every menu keeps the player and the settings in its top right corner.
+  const framed = (page: ReactNode) => (
+    <>
+      {page}
+      <ProfileBadge profile={profile} onSettings={() => setView('settings')} />
+    </>
+  )
 
   if (view === 'settings') {
     return (
@@ -81,42 +86,42 @@ export function MenuScreen({
   }
 
   if (view === 'wardrobe') {
-    return (
+    return framed(
       <WardrobeScreen
         {...wardrobe}
         appearance={appearance}
         onChange={onAppearanceChange}
         onBack={home}
-      />
+      />,
     )
   }
 
   if (view === 'records') {
-    return (
+    return framed(
       <RecordsScreen
         difficulties={difficulties}
         bestScores={bestScores}
         onBack={home}
-      />
+      />,
     )
   }
 
   if (view === 'saved' && onResumeGame && onDeleteGame) {
-    return (
+    return framed(
       <SavedGamesScreen
         games={savedGames}
         difficulties={difficulties}
         onResume={onResumeGame}
         onDelete={onDeleteGame}
         onBack={home}
-      />
+      />,
     )
   }
 
-  if (view === 'credits') return <CreditsScreen onBack={home} />
+  if (view === 'credits') return framed(<CreditsScreen onBack={home} />)
 
   if (view === 'mode') {
-    return (
+    return framed(
       <EntryMenu
         key="mode"
         label="Choix du mode"
@@ -135,12 +140,12 @@ export function MenuScreen({
             onSelect: () => setView('multiplayer'),
           },
         ]}
-      />
+      />,
     )
   }
 
   if (view === 'solo') {
-    return (
+    return framed(
       <DeploymentScreen
         difficulties={difficulties}
         difficulty={difficulty}
@@ -155,15 +160,17 @@ export function MenuScreen({
             difficulty,
           })
         }
-      />
+      />,
     )
   }
 
   if (view === 'multiplayer') {
-    return <MultiplayerScreen {...multiplayer} onBack={() => setView('mode')} />
+    return framed(
+      <MultiplayerScreen {...multiplayer} onBack={() => setView('mode')} />,
+    )
   }
 
-  return (
+  return framed(
     <EntryMenu
       key="home"
       label="Menu principal"
@@ -185,24 +192,10 @@ export function MenuScreen({
               },
             ]
           : []),
-        ...(touch
-          ? []
-          : [
-              {
-                label: 'COMMANDES',
-                brief: 'Clavier et souris : tout savoir avant le combat.',
-                onSelect: () => setControlsOpen(true),
-              },
-            ]),
         {
           label: 'VESTIAIRE',
           brief: 'Silhouette, cheveux et équipement de votre soldat.',
           onSelect: () => setView('wardrobe'),
-        },
-        {
-          label: 'PARAMÈTRES',
-          brief: 'Audio, contrôles et affichage.',
-          onSelect: () => setView('settings'),
         },
         {
           label: 'RECORDS',
@@ -215,8 +208,6 @@ export function MenuScreen({
           onSelect: () => setView('credits'),
         },
       ]}
-    >
-      {controlsOpen && <ControlsSheet onClose={() => setControlsOpen(false)} />}
-    </EntryMenu>
+    />,
   )
 }
