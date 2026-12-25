@@ -73,6 +73,7 @@ import {
   type Delivery,
 } from '../systems/progression/supply-orders.ts'
 import { RARITIES } from '../data/rarities.ts'
+import { upgradePrice } from '../data/pricing.ts'
 import { DeliveryView } from '../render/delivery-view.ts'
 import { MODS, type ModDefinition } from '../data/mods.ts'
 import type {
@@ -273,6 +274,13 @@ const STREAK_NAMES = {
   vision: 'VISION',
   drone: 'FRAPPE DE DRONE',
   nuke: 'BOMBE NUCLÉAIRE',
+}
+
+/** Picture of an offer: the weapon icon of the hotbar, or the item. */
+function supplyImage({ type, weaponId }: SupplyContent) {
+  return type === 'weapon'
+    ? `/assets/models/weapons/previews/icons/${WEAPON_MODELS[weaponId!].model}.png`
+    : `/assets/models/loot/previews/item-${type}.png`
 }
 
 /** States in which a session keeps the run going behind a menu. */
@@ -1897,7 +1905,7 @@ export class Game {
             this.groundWeapons?.add(weapon, x, y, z)
           },
         }
-        if (machine.kind === 'weapon') {
+        if (machine.kind === 'weapon' || machine.kind === 'upgrade') {
           this.openShop()
           return true
         }
@@ -1922,21 +1930,11 @@ export class Game {
   }
 
   #armOrders(seed: string) {
-    const vending = this.vending!
     this.orders = new SupplyOrders({
       seed,
       wave: () => this.progression!.wave,
       loot: this.difficulty.loot,
-      prices: () => ({
-        weapon: vending.price('weapon'),
-        supply: vending.price('shield'),
-      }),
-      pay: async (item, price) => {
-        if (this.#wallet?.enabled) {
-          return this.#wallet.pay(item, this.progression!.wave)
-        }
-        return vending.pay(price) ? 'paid' : 'insufficient'
-      },
+      pay: (item, price, weapon) => this.#charge(item, price, weapon),
       isFreeSpot: (x, z) =>
         this.world.spawnManager.isFreeSpot(x, z, VENDING.radius),
     })
@@ -1954,6 +1952,43 @@ export class Game {
       heightAt: (x, z) => this.world.heightAt(x, z),
     })
     this.sceneManager.add(this.deliveryView.group)
+  }
+
+  /** Takes `price` in run credits, or the same in ROY when it is set up. */
+  async #charge(
+    item: string,
+    price: number,
+    weapon?: { id: string; rarity: number },
+  ): Promise<PaymentResult> {
+    if (this.#wallet?.enabled) {
+      return this.#wallet.pay(item, this.progression!.wave, weapon)
+    }
+    return this.vending!.pay(price) ? 'paid' : 'insufficient'
+  }
+
+  /** Raise the weapon of a slot by one rarity, at an upgrade machine. */
+  async upgradeWeapon(slot: number) {
+    const { vending, player, progression } = this
+    if (this.state !== GAME_STATES.SHOP || !vending || !player) return
+    const weapon = player.weaponry.weapons[slot]
+    if (!weapon || weapon.rarityIdx >= RARITIES.length - 1 || this.#paying) {
+      return
+    }
+    const priced = { id: weapon.id, rarity: weapon.rarityIdx }
+    this.#paying = true
+    const result = await this.#charge(
+      'upgrade',
+      upgradePrice(priced, progression!.wave),
+      priced,
+    )
+    this.#paying = false
+    if (this.vending !== vending) return
+    if (result === 'paid') {
+      weapon.upgradeRarity(priced.rarity + 1)
+      this.#announceWeapon()
+    }
+    this.#notify(result === 'paid' ? 'ARME AMÉLIORÉE' : PAYMENT_NOTICES[result])
+    this.#publishHud()
   }
 
   #openCrate(crate: Delivery, player: Player) {
@@ -2270,6 +2305,7 @@ export class Game {
       roy: this.#wallet?.enabled ?? false,
       machine: this.#machineInReach(player),
       order: this.#orderInReach(player),
+      upgrade: this.#upgradeInReach(player),
       crateInReach: Boolean(this.orders?.crateNear(player.position)),
       streak: this.streak && {
         count: this.streak.count,
@@ -2325,7 +2361,7 @@ export class Game {
 
   #machineInReach(player: Player) {
     const machine = this.vending?.near(player.position, player.yaw)
-    if (!machine || machine.kind === 'weapon') return null
+    if (machine?.kind !== 'ammo' && machine?.kind !== 'shield') return null
     return { kind: machine.kind, price: this.vending!.price(machine.kind) }
   }
 
@@ -2336,6 +2372,7 @@ export class Game {
     return {
       offers: orders.offers().map(({ content, price, taken }) => ({
         label: this.#supplyLabel(content),
+        image: supplyImage(content),
         detail: this.#supplyDetail(content),
         price,
         taken,
@@ -2343,6 +2380,27 @@ export class Game {
       left: orders.left,
       opensAt: orders.opensAt,
     }
+  }
+
+  #upgradeInReach(player: Player): HudUpdate['upgrade'] {
+    const machine = this.vending?.near(player.position, player.yaw)
+    if (machine?.kind !== 'upgrade') return null
+    return player.weaponry.weapons.flatMap((weapon, slot) => {
+      if (!weapon) return []
+      const { id, rarityIdx: rarity, rarity: current } = weapon
+      const next = RARITIES[rarity + 1]
+      return {
+        slot,
+        label: WEAPONS.find((entry) => entry.id === id)!.name,
+        image: supplyImage({ type: 'weapon', weaponId: id }),
+        detail: next
+          ? `${current.name} → ${next.name}`
+          : `${current.name} · rareté maximale`,
+        price: next
+          ? upgradePrice({ id, rarity }, this.progression!.wave)
+          : null,
+      }
+    })
   }
 
   #supplyDetail({ type }: SupplyContent) {

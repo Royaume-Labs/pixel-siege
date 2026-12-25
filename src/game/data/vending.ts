@@ -1,6 +1,6 @@
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
-export type MachineKind = 'weapon' | 'ammo' | 'shield'
+export type MachineKind = 'weapon' | 'ammo' | 'shield' | 'upgrade'
 
 export interface MachineDefinition {
   /** Model in `public/assets/models/loot/`. */
@@ -15,6 +15,8 @@ export const MACHINES: Readonly<Record<MachineKind, MachineDefinition>> =
     weapon: { model: 'machine-weapon', price: 300, perWave: 25 },
     ammo: { model: 'machine-ammo', price: 80, perWave: 4 },
     shield: { model: 'machine-shield', price: 150, perWave: 8 },
+    // Its price depends on the weapon: see `pricing.ts`.
+    upgrade: { model: 'machine-upgrade', price: 0, perWave: 0 },
   })
 
 export const VENDING = deepFreeze({
@@ -51,9 +53,3 @@ export const ORDERS = deepFreeze({
   dropDistance: 7,
   reach: 2.6,
 })
-
-/** Price of a purchase from `kind` during `wave`. */
-export function machinePrice(kind: MachineKind, wave: number) {
-  const { price, perWave } = MACHINES[kind]
-  return price + perWave * Math.max(0, wave - 1)
-}

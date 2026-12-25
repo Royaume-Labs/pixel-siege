@@ -144,6 +144,16 @@ MACHINES = {
         box(-4, 92, -40, 8, 34, 2, '#ffffff'),
         box(-16, 108, -40, 32, 8, 2, '#ffffff'),
     ]),
+    # Rarities climbing one above the other, under an arrow.
+    'machine-upgrade': machine('#4a2a7a', '#e8c040', '#ffe08a', [
+        box(-30, 70, -38, 60, 8, 4, '#5bf08a'),
+        box(-30, 84, -38, 60, 8, 4, '#5aa9ff'),
+        box(-30, 98, -38, 60, 8, 4, '#c07dff'),
+        box(-6, 108, -40, 12, 20, 4, '#ffb347'),
+        box(-22, 126, -40, 44, 7, 4, '#ffb347'),
+        box(-13, 133, -40, 26, 6, 4, '#ffb347'),
+        box(-5, 139, -40, 10, 5, 4, '#ffb347'),
+    ]),
 }
 
 

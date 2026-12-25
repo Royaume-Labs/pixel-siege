@@ -28,12 +28,16 @@ export class RoyWallet implements Wallet {
     }
   }
 
-  async pay(item: string, wave: number): Promise<PaymentResult> {
+  async pay(
+    item: string,
+    wave: number,
+    weapon?: { id: string; rarity: number },
+  ): Promise<PaymentResult> {
     try {
       const response = await this.#fetch('/api/roy/purchases', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ item, wave }),
+        body: JSON.stringify({ item, wave, weapon }),
       })
       if (!response.ok) throw new Error(`Status ${response.status}`)
       const { result, balance } = (await response.json()) as {

@@ -10,7 +10,6 @@ function setup(wave = 9, money = 10_000) {
     seed: 'DROP',
     wave: () => state.wave,
     loot: 1,
-    prices: () => ({ weapon: 300, supply: 150 }),
     pay: async (_item, price) => {
       if (state.money < price) return 'insufficient'
       state.money -= price

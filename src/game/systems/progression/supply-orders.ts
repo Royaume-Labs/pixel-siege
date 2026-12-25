@@ -5,6 +5,7 @@
  */
 import { hashSeed, SeededRandom } from '../../core/rng.ts'
 import { LOOT } from '../../data/loot.ts'
+import { purchasePrice, type PricedWeapon } from '../../data/pricing.ts'
 import { ORDERS } from '../../data/vending.ts'
 import type { PaymentResult } from '../../../shared/types/wallet.ts'
 import type {
@@ -33,17 +34,23 @@ export interface SupplyOrdersOptions {
   seed: string
   wave: () => number
   loot: number
-  prices: () => { weapon: number; supply: number }
   /**
    * Takes the money: run credits at `price`, or ROY at the price the server
-   * gives that machine.
+   * works out from the same description.
    */
-  pay(item: 'weapon' | 'shield', price: number): Promise<PaymentResult>
+  pay(
+    item: SupplyContent['type'],
+    price: number,
+    weapon?: PricedWeapon,
+  ): Promise<PaymentResult>
   isFreeSpot(x: number, z: number): boolean
 }
 
 export const landed = ({ age }: Delivery) =>
   age >= ORDERS.flightSeconds + ORDERS.fallSeconds
+
+const pricedWeapon = ({ weaponId, rarity }: SupplyContent) =>
+  weaponId ? { id: weaponId, rarity: rarity! } : undefined
 
 export class SupplyOrders {
   readonly deliveries: Delivery[] = []
@@ -78,7 +85,7 @@ export class SupplyOrders {
   offers(): Offer[] {
     if (!this.open) return []
     this.#turnOver()
-    const { seed, wave, loot, prices } = this.#options
+    const { seed, wave, loot } = this.#options
     const random = new SeededRandom(hashSeed(`orders:${seed}:${this.#block}`))
     const draw = () => random.next()
     const contents: SupplyContent[] = []
@@ -94,10 +101,9 @@ export class SupplyOrders {
       })
     }
     contents.push({ type: draw() < 0.5 ? 'ammo' : 'shield' })
-    const price = prices()
     return contents.map((content, index) => ({
       content,
-      price: content.type === 'weapon' ? price.weapon : price.supply,
+      price: purchasePrice(content.type, wave(), pricedWeapon(content))!,
       taken: this.#taken.includes(index),
     }))
   }
@@ -118,8 +124,11 @@ export class SupplyOrders {
     // Held while the payment is under way, so that it cannot be paid twice.
     const taken = this.#taken
     taken.push(index)
-    const item = offer.content.type === 'weapon' ? 'weapon' : 'shield'
-    const result = await this.#options.pay(item, offer.price)
+    const result = await this.#options.pay(
+      offer.content.type,
+      offer.price,
+      pricedWeapon(offer.content),
+    )
     if (result === 'paid') this.#send(offer.content, buyer, yaw)
     else taken.splice(taken.indexOf(index), 1)
     return result

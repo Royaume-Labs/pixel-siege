@@ -61,6 +61,7 @@ export interface HudSnapshot {
   roy?: boolean
   machine?: HudUpdate['machine']
   order?: HudUpdate['order']
+  upgrade?: HudUpdate['upgrade']
   crateInReach?: boolean
   life?: HudUpdate['life']
   streak?: HudUpdate['streak']

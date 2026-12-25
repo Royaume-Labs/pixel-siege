@@ -144,6 +144,7 @@ function hudSnapshot(
     roy,
     machine,
     order,
+    upgrade,
     life,
     streak,
   } = live
@@ -165,6 +166,7 @@ function hudSnapshot(
     roy,
     machine,
     order,
+    upgrade,
     life,
     streak,
     objectives: run
@@ -508,13 +510,15 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           onCancel={() => game!.closeTargeting()}
         />
       )}
-      {state === GAME_STATES.SHOP && live?.order && (
+      {state === GAME_STATES.SHOP && (live?.order || live?.upgrade) && (
         <ShopScreen
-          {...live.order}
+          order={live.order}
+          upgrade={live.upgrade}
           credits={live.credits}
           roy={live.roy}
           multiplayer={!!lobby}
           onBuy={(index) => game!.orderSupply(index)}
+          onUpgrade={(slot) => game!.upgradeWeapon(slot)}
           onClose={() => game!.closeShop()}
         />
       )}

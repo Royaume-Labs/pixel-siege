@@ -1,15 +1,12 @@
 /*
- * The machines that sell ammunition and shield once chests run out, and take weapon orders,
+ * The machines that sell ammunition and shield once chests run out, take weapon orders and
+ * upgrade weapons,
  * and the credits that pay them. Credits come from the score of the run, so
  * every player of a session earns them alike and spends their own.
  */
 import { hashSeed, SeededRandom } from '../../core/rng.ts'
-import {
-  machinePrice,
-  MACHINES,
-  VENDING,
-  type MachineKind,
-} from '../../data/vending.ts'
+import { machinePrice } from '../../data/pricing.ts'
+import { MACHINES, VENDING, type MachineKind } from '../../data/vending.ts'
 import type { PaymentResult, Wallet } from '../../../shared/types/wallet.ts'
 import { isFacing } from '../../../shared/utils/is-facing.ts'
 import type { RewardContext } from './rewards.ts'
@@ -92,7 +89,7 @@ export class VendingSystem {
 
   /** Ammunition and shield are handed over at once; weapons are ordered. */
   buy(machine: Machine, context: RewardContext) {
-    if (machine.kind === 'weapon') return false
+    if (machine.kind !== 'ammo' && machine.kind !== 'shield') return false
     if (!this.pay(this.price(machine.kind))) return false
     this.#deliver(machine, context)
     return true
@@ -104,7 +101,9 @@ export class VendingSystem {
     machine: Machine,
     context: RewardContext,
   ): Promise<PaymentResult> {
-    if (machine.kind === 'weapon') return 'unavailable'
+    if (machine.kind !== 'ammo' && machine.kind !== 'shield') {
+      return 'unavailable'
+    }
     const result = await wallet.pay(machine.kind, this.#options.wave())
     if (result === 'paid') this.#deliver(machine, context)
     return result

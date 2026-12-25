@@ -8,6 +8,13 @@ export interface Wallet {
   readonly enabled: boolean
   /** `null` while unknown. */
   readonly balance: number | null
-  /** Buys `item` at its price of `wave`, both checked by the server. */
-  pay(item: string, wave: number): Promise<PaymentResult>
+  /**
+   * Buys `item` during `wave`; the server decides the price. A weapon or an
+   * upgrade says which weapon, and at which rarity.
+   */
+  pay(
+    item: string,
+    wave: number,
+    weapon?: { id: string; rarity: number },
+  ): Promise<PaymentResult>
 }

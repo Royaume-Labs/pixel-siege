@@ -133,6 +133,12 @@ export function Hud({
           label="récupérer"
           detail="la livraison"
         />
+      ) : snapshot.upgrade ? (
+        <InteractPrompt
+          keyName={interactKey}
+          label="ouvrir"
+          detail="amélioration d'armes"
+        />
       ) : snapshot.order ? (
         <InteractPrompt
           keyName={interactKey}

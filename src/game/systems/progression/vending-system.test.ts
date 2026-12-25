@@ -31,12 +31,13 @@ function setup(score = 0) {
 describe('VendingSystem', () => {
   it('stands one of each by the spawn and more across the map', () => {
     const { vending } = setup()
-    expect(vending.machines.slice(0, 3).map(({ kind }) => kind)).toEqual([
+    expect(vending.machines.slice(0, 4).map(({ kind }) => kind)).toEqual([
       'weapon',
       'ammo',
       'shield',
+      'upgrade',
     ])
-    expect(vending.machines).toHaveLength(3 + 16)
+    expect(vending.machines).toHaveLength(4 + 16)
     expect(setup().vending.machines).toEqual(vending.machines)
   })
 

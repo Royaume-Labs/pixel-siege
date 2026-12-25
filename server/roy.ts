@@ -6,7 +6,7 @@
  */
 import { randomUUID } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { machinePrice, MACHINES } from '../src/game/data/vending.ts'
+import { purchasePrice } from '../src/game/data/pricing.ts'
 import { WAVES } from '../src/game/data/waves.ts'
 import type { PaymentResult } from '../src/shared/types/wallet.ts'
 import type { createDiscordAuth } from './discord-auth.ts'
@@ -18,6 +18,7 @@ const ITEM_NAMES: Readonly<Record<string, string>> = {
   weapon: 'arme',
   ammo: 'munitions',
   shield: 'bouclier',
+  upgrade: 'amélioration',
 }
 
 export interface RoyConfig {
@@ -96,19 +97,25 @@ export function createRoyApi(
     discordId: string,
     text: string | null,
   ) {
-    let order: { item?: unknown; wave?: unknown }
+    let order: {
+      item?: unknown
+      wave?: unknown
+      weapon?: { id: string; rarity: number }
+    }
     try {
       order = JSON.parse(text ?? '') ?? {}
     } catch {
       return null
     }
-    const { item, wave } = order
-    if (typeof item !== 'string' || !Object.hasOwn(MACHINES, item)) return null
+    const { item, wave, weapon } = order
+    if (typeof item !== 'string') return null
     if (!Number.isInteger(wave) || Number(wave) < 0) return null
-    const price = machinePrice(
-      item as keyof typeof MACHINES,
+    const price = purchasePrice(
+      item,
       Math.min(Number(wave), WAVES.total),
+      weapon,
     )
+    if (price === null) return null
     return pay(
       settings,
       discordId,

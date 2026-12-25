@@ -70,7 +70,12 @@ describe('ROY', () => {
     royApi.mockResolvedValueOnce(
       Response.json({ status: 'applied', balance: 550 }),
     )
-    const response = await buy({ item: 'weapon', wave: 3, amount: 1 })
+    const response = await buy({
+      item: 'weapon',
+      wave: 3,
+      weapon: { id: 'rifle', rarity: 0 },
+      amount: 1,
+    })
     expect(await response.json()).toEqual({ result: 'paid', balance: 550 })
     expect(sent(0)).toMatchObject({ discordID: '42', amount: 350 })
   })
