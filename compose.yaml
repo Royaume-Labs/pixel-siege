@@ -16,6 +16,7 @@ services:
       PUBLIC_URL: ${PUBLIC_URL:-}
       # Machines take ROY once set.
       ROY_API_KEY: ${ROY_API_KEY:-}
+      ROY_DAILY_LIMIT: ${ROY_DAILY_LIMIT:-}
     volumes:
       - data:/data
 

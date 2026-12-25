@@ -1,11 +1,11 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { EventBus } from '../../core/event-bus.ts'
 import { Player } from '../../entities/player/player.ts'
 import { createWeaponRegistry } from '../../weapons/weapon-arsenal.ts'
 import { VendingSystem } from './vending-system.ts'
 
 function setup(kills = 0) {
-  const state = { kills }
+  const state = { kills, wave: 1 }
   const vending = new VendingSystem({
     seed: 'SHOP',
     world: {
@@ -14,7 +14,7 @@ function setup(kills = 0) {
       spawnManager: { isFreeSpot: () => true },
     },
     kills: () => state.kills,
-    wave: () => 1,
+    wave: () => state.wave,
   })
   const player = new Player({ events: new EventBus() })
   const context = {
@@ -41,14 +41,24 @@ describe('VendingSystem', () => {
     expect(setup().vending.machines).toEqual(vending.machines)
   })
 
-  it('sells nothing without the fictive ROY, then takes them', () => {
-    const { vending, player, context, machine, state } = setup()
-    expect(vending.buy(machine('shield'), context)).toBe(false)
+  it('takes the fictive ROY that the kills earned', () => {
+    const { vending, state } = setup()
+    expect(vending.pay(150)).toBe(false)
     state.kills = 20
-    expect(vending.credits).toBe(200)
+    expect(vending.pay(150)).toBe(true)
+    expect(vending.credits).toBe(50)
+  })
+
+  it('gives a free refill once a wave', () => {
+    const { vending, player, context, machine, state } = setup()
     expect(vending.buy(machine('shield'), context)).toBe(true)
     expect(player.guard).toBe(50)
-    expect(vending.credits).toBe(50)
+    expect(vending.used('shield')).toBe(true)
+    expect(vending.buy(machine('shield'), context)).toBe(false)
+    expect(vending.buy(machine('ammo'), context)).toBe(true)
+    state.wave = 2
+    expect(vending.buy(machine('shield'), context)).toBe(true)
+    expect(vending.spent).toBe(0)
   })
 
   it('does not hand a weapon over the counter', () => {
@@ -56,19 +66,5 @@ describe('VendingSystem', () => {
     expect(vending.buy(machine('weapon'), context)).toBe(false)
     expect(player.weaponry.length).toBe(0)
     expect(vending.credits).toBe(500)
-  })
-
-  it('delivers a ROY purchase only once it is paid', async () => {
-    const { vending, player, context, machine } = setup()
-    const wallet = { enabled: true, balance: 0, pay: vi.fn() }
-    wallet.pay.mockResolvedValueOnce('insufficient')
-    wallet.pay.mockResolvedValueOnce('paid')
-    const buy = () => vending.buyWithWallet(wallet, machine('shield'), context)
-    expect(await buy()).toBe('insufficient')
-    expect(player.guard).toBe(0)
-    expect(await buy()).toBe('paid')
-    expect(player.guard).toBe(50)
-    expect(wallet.pay).toHaveBeenLastCalledWith('shield', 1)
-    expect(vending.spent).toBe(0)
   })
 })

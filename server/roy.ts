@@ -14,10 +14,10 @@ import { readBody } from './games-api.ts'
 
 const DEFAULT_URL = 'https://royaume-games.camilledugas.me'
 const TIMEOUT_MS = 8000
+/** ROY one player can spend in the game per UTC day. */
+const DAILY_LIMIT = 5000
 const ITEM_NAMES: Readonly<Record<string, string>> = {
   weapon: 'arme',
-  ammo: 'munitions',
-  shield: 'bouclier',
   upgrade: 'amélioration',
 }
 
@@ -25,6 +25,7 @@ export interface RoyConfig {
   apiKey: string
   /** Without a trailing slash. */
   url: string
+  dailyLimit: number
 }
 
 /** @returns `null` when ROY is not set up: machines take fictive ROY. */
@@ -36,14 +37,30 @@ export function royConfig(
   // Nobody to debit without knowing who plays.
   if (!signInConfigured) throw new Error('ROY_API_KEY needs Discord sign-in')
   const url = (env.ROY_API_URL || DEFAULT_URL).replace(/\/+$/, '')
-  return { apiKey: env.ROY_API_KEY, url }
+  const dailyLimit = Number(env.ROY_DAILY_LIMIT) || DAILY_LIMIT
+  return { apiKey: env.ROY_API_KEY, url, dailyLimit }
 }
 
 export function createRoyApi(
   config: RoyConfig | null,
   userOf: ReturnType<typeof createDiscordAuth>['userOf'],
-  { fetch: send = fetch } = {},
+  { fetch: send = fetch, now = Date.now } = {},
 ) {
+  // ponytail: counted in memory, a restart forgets the day.
+  const spent = new Map<string, number>()
+  let day = ''
+
+  /** Count `amount` against the limit of today, unless it goes past it. */
+  const reserve = (discordId: string, amount: number, limit: number) => {
+    const today = new Date(now()).toISOString().slice(0, 10)
+    if (today !== day) spent.clear()
+    day = today
+    const total = (spent.get(discordId) ?? 0) + amount
+    if (total > limit) return false
+    spent.set(discordId, total)
+    return true
+  }
+
   const call = ({ apiKey, url }: RoyConfig, path: string, body?: object) =>
     send(url + path, {
       method: body ? 'POST' : 'GET',
@@ -116,12 +133,20 @@ export function createRoyApi(
       weapon,
     )
     if (price === null) return null
-    return pay(
+    if (!reserve(discordId, price, settings.dailyLimit)) {
+      return { result: 'limit', balance: null }
+    }
+    // A payment that fails without an answer stays counted: it may have passed.
+    const outcome = await pay(
       settings,
       discordId,
       price,
       `Pixel Siege : ${ITEM_NAMES[item]} (vague ${wave})`,
     )
+    if (outcome.result !== 'paid') {
+      spent.set(discordId, spent.get(discordId)! - price)
+    }
+    return outcome
   }
 
   const reply = (response: ServerResponse, status: number, body?: object) => {

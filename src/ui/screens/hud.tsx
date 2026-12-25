@@ -32,7 +32,6 @@ function launcherPrompt({ phase, rearmSeconds }: HudLauncher) {
 }
 
 const MACHINE_GOODS = {
-  weapon: 'une arme',
   ammo: 'des munitions',
   shield: 'un bouclier',
 }
@@ -125,8 +124,12 @@ export function Hud({
       ) : snapshot.machine ? (
         <InteractPrompt
           keyName={interactKey}
-          label={`acheter ${MACHINE_GOODS[snapshot.machine.kind]}`}
-          detail={`${snapshot.machine.price} ROY`}
+          label={`prendre ${MACHINE_GOODS[snapshot.machine.kind]}`}
+          detail={
+            snapshot.machine.used
+              ? 'à la prochaine vague'
+              : 'gratuit, une fois par vague'
+          }
         />
       ) : snapshot.crateInReach ? (
         <InteractPrompt

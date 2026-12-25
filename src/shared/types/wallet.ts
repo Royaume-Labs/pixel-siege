@@ -1,7 +1,7 @@
 /* The player's ROY, the community currency, as the server keeps it. */
 
 export type PaymentResult =
-  'paid' | 'insufficient' | 'unknown-player' | 'unavailable'
+  'paid' | 'insufficient' | 'limit' | 'unknown-player' | 'unavailable'
 
 export interface Wallet {
   /** False while ROY is not set up: machines then take fictive ROY. */

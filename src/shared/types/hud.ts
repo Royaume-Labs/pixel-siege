@@ -139,7 +139,7 @@ export interface HudUpdate {
   /** ROY: the balance of the casino, or the fictive one. `null` while unknown. */
   credits: number | null
   /** Vending machine within reach. */
-  machine: { kind: 'ammo' | 'shield'; price: number } | null
+  machine: { kind: 'ammo' | 'shield'; used: boolean } | null
   /** Orders of the weapon machine within reach. */
   order: {
     /** Empty outside the wave before a mega boss. */
@@ -155,17 +155,20 @@ export interface HudUpdate {
     /** Wave during which orders open next. */
     opensAt: number
   } | null
-  /** Carried weapons an upgrade machine within reach can raise. */
-  upgrade:
-    | {
-        slot: number
-        label: string
-        image: string
-        detail: string
-        /** `null` at the last rarity. */
-        price: number | null
-      }[]
-    | null
+  /** Upgrade machine within reach. */
+  upgrade: {
+    /** Carried weapons, empty outside the wave before a mega boss. */
+    weapons: {
+      slot: number
+      label: string
+      image: string
+      detail: string
+      /** `null` at the last rarity. */
+      price: number | null
+    }[]
+    left: number
+    opensAt: number
+  } | null
   /** A delivered crate is within reach. */
   crateInReach: boolean
   /** Both gun slots are taken: picking up leaves a weapon behind. */

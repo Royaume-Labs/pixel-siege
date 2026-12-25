@@ -28,6 +28,7 @@ export interface SupplyContent {
 export interface SavedOrders {
   block: number
   taken: number[]
+  upgrades?: number
   /** Paid and not yet taken out of its crate. */
   pending: SupplyContent[]
 }
@@ -103,6 +104,7 @@ const isOrders = (value: unknown) => {
   return (
     Number.isInteger(orders?.block) &&
     isList(orders.taken, isCount) &&
+    (orders.upgrades === undefined || isCount(orders.upgrades)) &&
     isList(orders.pending, isContent)
   )
 }
