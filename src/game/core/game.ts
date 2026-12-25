@@ -127,12 +127,7 @@ import { minimapAround, minimapPoints } from '../world/hud-minimap.ts'
 import { TrainSystem } from '../systems/train-system.ts'
 import { trainState } from '../world/scenario/train.ts'
 import { AssetManager } from '../render/asset-manager.ts'
-import {
-  ASSET_TYPES,
-  CHARACTER_BODY_MODELS,
-  HAIR_DYE_TEXTURES,
-  registerKnownAssets,
-} from '../render/asset-registry.ts'
+import { ASSET_TYPES, registerKnownAssets } from '../render/asset-registry.ts'
 import { CameraManager } from '../render/camera-manager.ts'
 import { createTextureLoader } from '../render/character-view.ts'
 import { SoldierView } from '../render/soldier-view.ts'
@@ -332,8 +327,6 @@ function describeBoss(boss: MegaBoss | undefined): HudBoss | null {
   }
 }
 
-type CharacterBody = keyof typeof CHARACTER_BODY_MODELS
-
 /** Frozen time of day or weather, for development. */
 type ForcedSky = NonNullable<Parameters<typeof atmosphereAt>[3]>
 
@@ -520,7 +513,6 @@ export class Game {
   /** Kits of a resumed game that nobody has taken back yet. */
   #waitingKits: SavedKit[] = []
   #savedBlasts: SavedBlast[] = []
-  readonly #otherOutfits = new WeakMap<SoldierView, string>()
   declare weaponView: PlayerWeaponView | null
   declare weaponReady: Promise<unknown> | null
   declare weaponLoadError: unknown
