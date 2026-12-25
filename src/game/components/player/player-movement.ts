@@ -27,6 +27,8 @@ export interface Evade {
   kind: EvadeKind
   time: number
   duration: number
+  /** Top speed, when carried above the usual one of its kind. */
+  speed?: number
   x: number
   z: number
 }
@@ -62,6 +64,8 @@ export class PlayerMovement {
   declare velocity: { x: number; z: number }
   declare evade: Evade | null
   declare evadeCd: number
+  /** The last grounded frame went up the relief. */
+  declare uphill: boolean
   /** Seconds since the run started, to date the taps. */
   declare clock: number
   declare lastTaps: Map<EvadeKind, number>
@@ -101,6 +105,7 @@ export class PlayerMovement {
     this.velocity = { x: 0, z: 0 }
     this.evade = null
     this.evadeCd = 0
+    this.uphill = false
     this.clock = 0
     this.lastTaps = new Map()
 
@@ -152,13 +157,14 @@ export class PlayerMovement {
   /**
    * Start a roll or a side slide in the normalized direction `(x, z)`.
    */
-  startEvade(kind: EvadeKind, x: number, z: number) {
+  startEvade(kind: EvadeKind, x: number, z: number, speed?: number) {
     const duration = kind.startsWith('roll')
       ? this.config.rollDuration
       : kind === 'slide'
         ? this.config.groundSlideDuration
         : this.config.slideDuration
     this.evade = { kind, time: 0, duration, x, z }
+    if (speed !== undefined) this.evade.speed = speed
   }
 
   /**

@@ -14,7 +14,7 @@ export const CONTROL_GROUPS: {
       ['move-right', 'Aller à droite, deux fois pour glisser'],
       ['jump', 'Sauter, deux fois pour le super saut'],
       ['dash', 'Boost, maintenir pour sprinter'],
-      ['slide', 'Glisser en courant'],
+      ['slide', 'Glisser ou s’accroupir'],
     ],
   },
   {
