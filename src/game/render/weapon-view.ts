@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { SLIDE_TURN, slideTurn } from './character-view.ts'
 import { PLAYER_CONSTANTS } from '../core/constants.ts'
 import { ASSET_IDS } from './asset-registry.ts'
 import { CHARACTER_FPS_BACKWARD_OFFSET } from './character-view.ts'
@@ -50,6 +51,9 @@ export type ArmsDresser = (
   root: THREE.Object3D,
   firstPerson: boolean,
 ) => Promise<{ dispose(): void }>
+
+/** Metres the hands of the sliding body sit under those of a standing one. */
+const SLIDE_DROP = 0.55
 
 export class PlayerWeaponView {
   declare loaded: boolean
@@ -271,7 +275,9 @@ export class PlayerWeaponView {
     const tps = this.thirdPerson!
 
     fps.root.visible = firstPerson
-    tps.root.visible = !firstPerson
+    // No hand holds it out while the body is curled into a roll.
+    const evade = player.movement.evade
+    tps.root.visible = !firstPerson && !evade?.kind.startsWith('roll')
 
     if (camera) {
       this.anchor.position.copy(camera.position)
@@ -279,10 +285,12 @@ export class PlayerWeaponView {
     }
     tps.root.position.set(
       player.position.x,
-      player.position.y,
+      // It follows the hands down and round during a side slide.
+      player.position.y -
+        Math.abs(slideTurn(player.movement) / SLIDE_TURN) * SLIDE_DROP,
       player.position.z,
     )
-    tps.root.rotation.set(0, player.yaw, 0)
+    tps.root.rotation.set(0, player.yaw + slideTurn(player.movement), 0)
 
     const state = resolveWeaponAnimationState(player, weaponState)
     this.state = state

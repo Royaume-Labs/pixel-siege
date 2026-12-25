@@ -8,10 +8,10 @@ export const CONTROL_GROUPS: {
   {
     title: 'DÉPLACEMENT',
     actions: [
-      ['move-forward', 'Avancer'],
-      ['move-backward', 'Reculer'],
-      ['move-left', 'Aller à gauche'],
-      ['move-right', 'Aller à droite'],
+      ['move-forward', 'Avancer, deux fois pour la roulade'],
+      ['move-backward', 'Reculer, deux fois pour la roulade'],
+      ['move-left', 'Aller à gauche, deux fois pour glisser'],
+      ['move-right', 'Aller à droite, deux fois pour glisser'],
       ['jump', 'Sauter, deux fois pour le super saut'],
       ['dash', 'Boost, maintenir pour sprinter'],
     ],

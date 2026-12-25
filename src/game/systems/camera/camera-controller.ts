@@ -26,6 +26,19 @@ export const CAMERA = Object.freeze({
   shakeDecay: 2.4,
   shakeThreshold: 0.001,
   /** Distance of the look-at target in front of the head (`fx * 12`). */
+  /** Degrees added to the field of view while sprinting. */
+  sprintFov: 7,
+  sprintFovRate: 8,
+  /** Eye drop, in metres, at the middle of a roll or a side slide. */
+  rollDip: 0.75,
+  slideDip: 0.55,
+  /** Third person drops less: the whole body is in frame. */
+  thirdPersonDipFactor: 0.4,
+  rollNod: 0.3,
+  slideTilt: 0.09,
+  /** Kerbs and stairs are smoothed out of the eye height, up to this step. */
+  stepSmoothingLimit: 0.6,
+  stepSmoothingRate: 18,
   lookAheadDistance: THIRD_PERSON_CAMERA.LOOK_AHEAD,
   /** Shoulder focus factor of the look-at target (`rx * 0.4`). */
   shoulderFocusFactor: THIRD_PERSON_CAMERA.LOOK_SHOULDER_FACTOR,
@@ -99,6 +112,9 @@ export class CameraController {
   declare shakeScale: number
   declare world: CameraWorld | null
   declare appliedFov: number | null
+  /** Smoothed height of the feet the camera follows, `null` before a frame. */
+  declare eyeBase: number | null
+  declare sprintBlend: number
   declare random: () => number
   /**
    * @param [options.player]
@@ -132,6 +148,8 @@ export class CameraController {
     this.zoomT = 0
     this.view = PLAYER_VIEWS.THIRD_PERSON
     this.appliedFov = null
+    this.eyeBase = null
+    this.sprintBlend = 0
     this.disposed = false
 
     this.pose = {
@@ -227,6 +245,8 @@ export class CameraController {
     this.shakeY = 0
     this.zoom = 1
     this.zoomT = 0
+    this.eyeBase = null
+    this.sprintBlend = 0
     this.view = PLAYER_VIEWS.THIRD_PERSON
   }
 
@@ -257,6 +277,25 @@ export class CameraController {
       this.zoomT = Math.max(0, this.zoomT - dt * CAMERA.zoomOutSpeed)
     }
 
+    const sprinting = player.movement.sprinting && player.alive ? 1 : 0
+    this.sprintBlend = lerp(
+      this.sprintBlend,
+      sprinting,
+      Math.min(1, dt * CAMERA.sprintFovRate),
+    )
+    fov += this.sprintBlend * CAMERA.sprintFov
+
+    const feetY = this.#followFeet(dt, player)
+    const evade = player.alive ? player.movement.evade : null
+    const arc = evade ? Math.sin((evade.time / evade.duration) * Math.PI) : 0
+    const rolling = evade?.kind.startsWith('roll') ?? false
+    const dip = arc * (rolling ? CAMERA.rollDip : CAMERA.slideDip)
+    const nod = rolling ? arc * CAMERA.rollNod : 0
+    const tilt =
+      evade && !rolling
+        ? arc * CAMERA.slideTilt * (evade.kind === 'slide-left' ? 1 : -1)
+        : 0
+
     if (this.shake > CAMERA.shakeThreshold) {
       this.shakeX = (this.random() - 0.5) * this.shake * CAMERA.shakeAmplitude
       this.shakeY = (this.random() - 0.5) * this.shake * CAMERA.shakeAmplitude
@@ -272,16 +311,17 @@ export class CameraController {
     pose.roll = 0
 
     if (view === PLAYER_VIEWS.FIRST_PERSON) {
-      const eyeY = player.feetY + PLAYER_DIMENSIONS.eyeHeight
+      const eyeY = feetY + PLAYER_DIMENSIONS.eyeHeight - dip
       const px = player.position.x + this.shakeX
       const py = eyeY + this.shakeY
       const pz = player.position.z
       const rx =
         player.pitch +
         player.recoil * CAMERA.recoilPitchFactor +
-        this.shakeY * 0.3
+        this.shakeY * 0.3 -
+        nod
       const ry = player.yaw + this.shakeX * 0.3
-      const rz = this.shakeX * 0.4
+      const rz = this.shakeX * 0.4 + tilt
 
       pose.mode = 'rotation'
       pose.position.x = px
@@ -305,7 +345,8 @@ export class CameraController {
     const sp = Math.sin(player.pitch)
     const sy = Math.sin(player.yaw)
     const cy = Math.cos(player.yaw)
-    const headY = player.feetY + PLAYER_DIMENSIONS.headHeight
+    const headY =
+      feetY + PLAYER_DIMENSIONS.headHeight - dip * CAMERA.thirdPersonDipFactor
     const rx = cy * CAMERA_COLLISION.shoulderOffset
     const rz = -sy * CAMERA_COLLISION.shoulderOffset
     const ox = player.position.x + rx
@@ -376,6 +417,19 @@ export class CameraController {
     this.world = null
     this.player = null
     this.disposed = true
+  }
+
+  // Only steps are smoothed: jumps and falls are followed at once.
+  #followFeet(dt: number, player: Player) {
+    const last = this.eyeBase
+    const gap = last === null ? 0 : player.feetY - last
+    this.eyeBase =
+      last === null ||
+      !player.grounded ||
+      Math.abs(gap) > CAMERA.stepSmoothingLimit
+        ? player.feetY
+        : last + gap * Math.min(1, dt * CAMERA.stepSmoothingRate)
+    return this.eyeBase
   }
 
   #resolveCamera() {

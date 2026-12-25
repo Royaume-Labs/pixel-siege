@@ -1,6 +1,7 @@
 import { kitOf } from './kit.ts'
 import { validateEquipmentList } from '../../data/character-equipment.ts'
 /* Players as rows of the replicated tables, both ways. */
+import type { EvadeKind } from '../../components/player/player-movement.ts'
 import { Player } from '../../entities/player/player.ts'
 import { EventBus } from '../../core/event-bus.ts'
 import type { Row } from '../../net/world-delta.ts'
@@ -36,6 +37,7 @@ export function playerRow(player: Player): Row {
     posture: player.posture,
     moving: movement.moving,
     walkPhase: round(movement.walkPhase),
+    evade: movement.evade?.kind ?? '',
     mods: player.mods.join(','),
   }
 }
@@ -79,6 +81,11 @@ export function applyRow(player: Player, row: Row) {
     ? { clip: gesture, left: 1 }
     : null
   player.hurtT = number('hurtT')
+  const evade = String(row.evade ?? '') as EvadeKind | ''
+  if (!evade) player.movement.evade = null
+  else if (player.movement.evade?.kind !== evade) {
+    player.movement.startEvade(evade, 0, 0)
+  }
   player.mods = String(row.mods ?? '')
     .split(',')
     .filter(Boolean)
