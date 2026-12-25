@@ -4,7 +4,10 @@
  * component rules can override the base look with equal specificity.
  */
 :root {
-  --ui-unit: min(calc(100vw / 1280), calc(100vh / 720));
+  --ui-unit: min(
+    calc(var(--screen-width, 100vw) / 1280),
+    calc(var(--screen-height, 100vh) / 720)
+  );
 }
 
 /* Buttons and fields share one height, so they line up side by side. */
@@ -85,7 +88,14 @@
 /* Readable on small and huge windows, unlike the HUD's pure scaling. */
 .ui-dialog,
 .ui-screen {
-  --ui-unit: clamp(0.75px, min(calc(100vw / 1280), calc(100vh / 720)), 2px);
+  --ui-unit: clamp(
+    0.75px,
+    min(
+      calc(var(--screen-width, 100vw) / 1280),
+      calc(var(--screen-height, 100vh) / 720)
+    ),
+    2px
+  );
 }
 
 .ui-dialog {
@@ -94,8 +104,11 @@
   z-index: 31;
   height: fit-content;
   margin: auto;
-  width: min(calc(560 * var(--ui-unit)), 92vw);
-  max-height: 92vh;
+  width: min(
+    calc(560 * var(--ui-unit)),
+    calc(var(--screen-width, 100vw) * 0.92)
+  );
+  max-height: calc(var(--screen-height, 100vh) * 0.92);
   padding: calc(22 * var(--ui-unit)) calc(26 * var(--ui-unit));
   overflow: auto;
   font-family: var(--font-hud);
@@ -114,12 +127,18 @@
 }
 
 .ui-dialog--wide {
-  width: min(calc(760 * var(--ui-unit)), 92vw);
+  width: min(
+    calc(760 * var(--ui-unit)),
+    calc(var(--screen-width, 100vw) * 0.92)
+  );
 }
 
 .ui-dialog--right,
 .ui-dialog--left {
-  width: min(calc(400 * var(--ui-unit)), 92vw);
+  width: min(
+    calc(400 * var(--ui-unit)),
+    calc(var(--screen-width, 100vw) * 0.92)
+  );
   height: 100%;
   max-height: 100%;
   margin-block: 0;

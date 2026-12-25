@@ -30,6 +30,13 @@ import { useKey } from './ui/hooks/use-key.ts'
 import { useVoice } from './ui/hooks/use-voice.ts'
 import { ChatBox } from './ui/components/chat-box.tsx'
 import { VoiceStatus } from './ui/components/voice-status.tsx'
+import { TouchControls } from './ui/components/touch-controls.tsx'
+import {
+  enterLandscape,
+  screenSize,
+  useTouchScreen,
+} from './ui/hooks/use-touch-screen.ts'
+import type { BindableAction } from './shared/constants/controls.ts'
 import { useLobby } from './ui/hooks/use-lobby.ts'
 import { useGameState } from './ui/hooks/use-game-state.ts'
 import { useInterfaceSounds } from './ui/hooks/use-interface-sounds.ts'
@@ -201,6 +208,7 @@ export function App() {
   const [appearance, setAppearance] = useState(initialAppearance)
   const [difficulty, setDifficulty] = useState('normal')
   const state = useGameState(game)
+  const screen = useTouchScreen()
   const bestScores = useBestScores()
   const weaponKills = useWeaponKills()
   const savedGames = useSavedGames()
@@ -286,8 +294,7 @@ export function App() {
     try {
       created = new Game({
         canvas: canvasRef.current!,
-        width: window.innerWidth,
-        height: window.innerHeight,
+        ...screenSize(),
         seed: params.get('seed') || randomSeed(),
         world: new World({ generator: maps }),
         overview: params.has('overview'),
@@ -319,8 +326,10 @@ export function App() {
       CORE_EVENTS.WEAPON_KILL,
       ({ weaponId }: { weaponId: string }) => saveWeaponKill(weaponId),
     )
-    const handleResize = () =>
-      created.resize(window.innerWidth, window.innerHeight)
+    const handleResize = () => {
+      const { width, height } = screenSize()
+      created.resize(width, height)
+    }
     window.addEventListener('resize', handleResize)
     const unsubscribeMute = created.events.on(
       CORE_EVENTS.MUTE_TOGGLED,
@@ -359,6 +368,13 @@ export function App() {
       created.dispose()
     }
   }, [maps])
+
+  useEffect(() => {
+    if (!game) return
+    game.input.touch = screen.touch
+    // Turning the screen swaps the sides of the view.
+    window.dispatchEvent(new Event('resize'))
+  }, [game, screen])
 
   useEffect(() => {
     game?.applySettings(settings, window.devicePixelRatio)
@@ -401,6 +417,7 @@ export function App() {
     setMapError(false)
     setLoading(true)
     // Asked now: the browser only grants it right after the click.
+    if (screen.touch) enterLandscape()
     game!.input.requestPointerLock()
     try {
       await maps.load(seed)
@@ -442,6 +459,7 @@ export function App() {
   }
 
   function resume() {
+    if (screen.touch) enterLandscape()
     game!.resume()
     game!.input.requestPointerLock()
   }
@@ -475,8 +493,30 @@ export function App() {
             interactKey={firstKey(bindings.interact)}
             streakKey={firstKey(bindings['use-streak'])}
             fps={settings.display.showFps ? live.fps : undefined}
+            onSelectWeapon={
+              screen.touch
+                ? (slot) =>
+                    game!.input.pressTouch(`weapon-${slot}` as BindableAction)
+                : undefined
+            }
           />
         </>
+      )}
+      {screen.touch && state === GAME_STATES.PLAYING && live && (
+        <TouchControls
+          input={game!.input}
+          rotated={screen.rotated}
+          interact={
+            !!(
+              live.launcher?.inRange ||
+              live.machine ||
+              live.pickup ||
+              live.chestInReach
+            )
+          }
+          streak={!!live.streak?.ready}
+          online={!!online}
+        />
       )}
       {state === GAME_STATES.TARGETING && live && (
         <MissileTargeting

@@ -12,6 +12,7 @@ export interface HotbarSlotProps {
   item: HotbarItem | null
   active: boolean
   melee: boolean
+  onSelect?: (slotNumber: number) => void
 }
 
 /**
@@ -22,6 +23,7 @@ export function HotbarSlot({
   item,
   active,
   melee,
+  onSelect,
 }: HotbarSlotProps) {
   const classNames = ['ui-panel', 'hotbar-slot']
   if (active) classNames.push('hotbar-slot--active')
@@ -36,6 +38,7 @@ export function HotbarSlot({
           ? ({ '--rarity-color': item.rarity.color } as CSSProperties)
           : undefined
       }
+      onPointerDown={onSelect && (() => onSelect(slotNumber))}
       aria-current={active ? 'true' : undefined}
       aria-label={
         item ? `${slotNumber} : ${item.name}` : `${slotNumber} : vide`

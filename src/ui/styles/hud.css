@@ -5,7 +5,11 @@
  */
 .hud {
   --hud-unit: calc(
-    min(calc(100vw / 1280), calc(100vh / 720)) * var(--hud-scale, 1)
+    min(
+        calc(var(--screen-width, 100vw) / 1280),
+        calc(var(--screen-height, 100vh) / 720)
+      ) *
+      var(--hud-scale, 1)
   );
   --ui-unit: var(--hud-unit);
 

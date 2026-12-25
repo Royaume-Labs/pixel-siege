@@ -439,3 +439,54 @@ describe('InputSystem player controls', () => {
     expect(input.consumeLook()).toEqual({ x: 6, y: -10 })
   })
 })
+
+describe('InputSystem on a touch screen', () => {
+  it('holds and releases what the on-screen controls press', () => {
+    const { input } = setup()
+
+    input.pressTouch('move-forward')
+    input.pressTouch('jump')
+    expect(input.isDown('move-forward')).toBe(true)
+    expect(input.wasPressed('jump')).toBe(true)
+
+    input.releaseTouch('move-forward')
+    expect(input.isDown('move-forward')).toBe(false)
+  })
+
+  it('selects a weapon slot and toggles the aim', () => {
+    const { input } = setup()
+
+    input.pressTouch('weapon-2')
+    expect(input.consumeWeaponSlot()).toBe(2)
+
+    input.toggleTouch('aim')
+    expect(input.isDown('aim')).toBe(true)
+    input.toggleTouch('aim')
+    expect(input.isDown('aim')).toBe(false)
+  })
+
+  it('ignores the controls outside a run and lets go of them', () => {
+    const { input } = setup()
+
+    input.pressTouch('fire')
+    input.setActive(false)
+    expect(input.isDown('fire')).toBe(false)
+
+    input.pressTouch('fire')
+    input.addLook(10, 10)
+    expect(input.isDown('fire')).toBe(false)
+    expect(input.consumeLook()).toEqual({ x: 0, y: 0 })
+  })
+
+  it('takes no mouse event or pointer lock', () => {
+    const canvas = createTarget()
+    const { input } = setup({ canvas })
+    input.touch = true
+
+    canvas.dispatch('mousedown', { button: 0 })
+    input.requestPointerLock()
+
+    expect(input.isDown('fire')).toBe(false)
+    expect(canvas.requestPointerLock).not.toHaveBeenCalled()
+  })
+})
