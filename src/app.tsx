@@ -16,7 +16,6 @@ import {
 import { DIFFICULTIES, squadDifficulty } from './game/data/difficulties.ts'
 import { DEFAULT_HAIR_DYE, HAIR_DYES } from './game/data/hair-dyes.ts'
 import { WEAPONS } from './game/data/weapons.ts'
-import { randomSeed } from './shared/utils/random-seed.ts'
 import type { SavedGame } from './shared/types/saved-game.ts'
 import { PROGRESSION_EVENTS } from './game/systems/progression/progression-system.ts'
 import { saveBestScore, useBestScores } from './ui/hooks/use-best-scores.ts'
@@ -66,6 +65,9 @@ import { WebglScreen } from './ui/screens/webgl-screen.tsx'
 function reportSaveError(error: unknown) {
   console.error('Cannot reach the saved games', error)
 }
+
+// The map of the kingdom is always the same one.
+const MAP_SEED = 'ROYAUME-001'
 
 // Plain values for the menu: the UI never imports game data itself.
 const MENU_DIFFICULTIES = Object.values(DIFFICULTIES).map((difficulty) => ({
@@ -210,7 +212,6 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const [mapError, setMapError] = useState(false)
   const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [map, setMap] = useState('')
   const saveId = useRef<string | null>(null)
   const saving = useRef<Promise<void>>(Promise.resolve())
   /** Save the next run starts from. */
@@ -313,7 +314,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       created = new Game({
         canvas: canvasRef.current!,
         ...screenSize(),
-        seed: params.get('seed') || randomSeed(),
+        seed: params.get('seed') || MAP_SEED,
         world: new World({ generator: maps }),
         wallet,
         overview: params.has('overview'),
@@ -457,8 +458,6 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       resumed.current = null
       saveId.current = save?.id ?? null
       game!.startWaves(save?.game)
-      const biome = game!.world.layout?.biome.name ?? ''
-      setMap(`${biome} · seed ${seed}`)
       await Promise.all([game!.characterReady, game!.weaponReady])
     } catch (error) {
       console.error('Cannot start the run', error)
@@ -514,7 +513,6 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       <canvas className="app-canvas" ref={canvasRef} />
       {inRun && snapshot && (
         <>
-          <div className="app-seed">{map}</div>
           <Hud
             snapshot={snapshot}
             settings={settings.hud}
@@ -569,16 +567,16 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           onClose={() => game!.closeShop()}
         />
       )}
-      {state === GAME_STATES.MENU && <Panorama />}
+      {state === GAME_STATES.MENU && !lobby && <Panorama />}
       {state === GAME_STATES.MENU && game && lobby && (
         <LobbyScreen
           lobby={lobby}
           profile={badge}
-          difficultyLabel={DIFFICULTIES[squadDifficulty(lobby.players)].label}
+          difficulty={DIFFICULTIES[squadDifficulty(lobby.players)]}
           onStart={() =>
             session.send({
               type: 'start-run',
-              seed: randomSeed(),
+              seed: MAP_SEED,
               difficulty: squadDifficulty(lobby.players),
             })
           }
@@ -596,7 +594,9 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           bestScores={bestScores}
           settings={settings}
           onSettingsChange={setSettings}
-          onPlay={(choice) => session.send({ type: 'start-run', ...choice })}
+          onPlay={({ difficulty }) =>
+            session.send({ type: 'start-run', seed: MAP_SEED, difficulty })
+          }
           savedGames={savedGames}
           onResumeGame={resumeGame}
           onDeleteGame={(id) => deleteGame(id).catch(reportSaveError)}
@@ -668,7 +668,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
             if (!lobby) {
               session.send({
                 type: 'start-run',
-                seed: randomSeed(),
+                seed: MAP_SEED,
                 difficulty,
               })
             }

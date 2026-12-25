@@ -3,8 +3,10 @@ import type { Settings } from '../../shared/types/settings.ts'
 import { Button } from '../components/button.tsx'
 import { Heading } from '../components/heading.tsx'
 import { Panel } from '../components/panel.tsx'
+import { Squad } from '../components/squad.tsx'
 import { ProfileBadge, type Profile } from '../components/profile-badge.tsx'
 import { Screen } from '../components/screen.tsx'
+import { difficultyImage } from '../difficulty-image.ts'
 import { useEscape } from '../hooks/use-escape.ts'
 import type { Lobby } from '../hooks/use-lobby.ts'
 import { SettingsScreen } from './settings-screen.tsx'
@@ -13,7 +15,7 @@ export interface LobbyScreenProps {
   lobby: Lobby
   profile?: Profile
   /** Follows the number of players. */
-  difficultyLabel: string
+  difficulty: { id: string; label: string }
   onStart: () => void
   settings: Readonly<Settings>
   onSettingsChange: (settings: Settings) => void
@@ -25,7 +27,7 @@ export interface LobbyScreenProps {
 export function LobbyScreen({
   lobby,
   profile,
-  difficultyLabel,
+  difficulty,
   onStart,
   settings,
   onSettingsChange,
@@ -47,6 +49,13 @@ export function LobbyScreen({
 
   return (
     <>
+      <Squad
+        names={Array.from({ length: lobby.players }, (_, slot) =>
+          slot === 0 && lobby.host && profile
+            ? profile.name
+            : `Joueur ${slot + 1}`,
+        )}
+      />
       <Screen
         label="Salon"
         className="lobby"
@@ -55,22 +64,18 @@ export function LobbyScreen({
           { keys: 'Échap', label: 'Quitter' },
         ]}
       >
-        <Heading
-          level={1}
-          title="SALON"
-          subtitle={`${lobby.players} joueur${lobby.players > 1 ? 's' : ''} · ${difficultyLabel}`}
-        />
-        <ol className="lobby__squad" aria-label="Escouade">
-          {Array.from({ length: lobby.players }, (_, slot) => (
-            <li key={slot} className="lobby__slot ui-panel">
-              Joueur {slot + 1}
-            </li>
-          ))}
-        </ol>
-        <div className="lobby__bar">
-          <Button className="ui-back" onClick={onLeave} autoFocus={!lobby.host}>
-            QUITTER
-          </Button>
+        <div className="lobby__column">
+          <Heading
+            level={1}
+            title="SALON"
+            subtitle={`${lobby.players} joueur${lobby.players > 1 ? 's' : ''}`}
+          />
+          <Panel className="lobby__difficulty">
+            <img src={difficultyImage(difficulty.id)} alt="" />
+            <p>
+              Difficulté <strong>{difficulty.label}</strong>
+            </p>
+          </Panel>
           <Panel className="lobby__code">
             {lobby.host ? "Code d'invitation" : "En attente de l'hôte"}
             <strong>{lobby.code}</strong>
@@ -80,6 +85,9 @@ export function LobbyScreen({
               LANCER LA PARTIE
             </Button>
           )}
+          <Button className="ui-back" onClick={onLeave} autoFocus={!lobby.host}>
+            QUITTER
+          </Button>
         </div>
       </Screen>
       <ProfileBadge

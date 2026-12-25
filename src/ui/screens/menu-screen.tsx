@@ -2,7 +2,6 @@ import type { Settings } from '../../shared/types/settings.ts'
 import { useState, type ReactNode } from 'react'
 import { GameLogo } from '../components/game-logo.tsx'
 import { ProfileBadge, type Profile } from '../components/profile-badge.tsx'
-import { randomSeed } from '../../shared/utils/random-seed.ts'
 import { CreditsScreen } from './credits-screen.tsx'
 import { DeploymentScreen, type MenuDifficulty } from './deployment-screen.tsx'
 import { EntryMenu } from './entry-menu.tsx'
@@ -28,7 +27,7 @@ export interface MenuScreenProps extends Pick<
   'appearance'
 > {
   difficulties: MenuDifficulty[]
-  onPlay: (choice: { seed: string; difficulty: string }) => void
+  onPlay: (choice: { difficulty: string }) => void
   savedGames?: SavedGamesScreenProps['games']
   onResumeGame?: (id: string) => void
   onDeleteGame?: (id: string) => void
@@ -64,7 +63,6 @@ export function MenuScreen({
 }: MenuScreenProps) {
   const [view, setView] = useState('home')
   const [difficulty, setDifficulty] = useState('normal')
-  const [seed, setSeed] = useState('')
   const home = () => setView('home')
 
   // Every menu keeps the player and the settings in its top right corner.
@@ -131,7 +129,7 @@ export function MenuScreen({
         entries={[
           {
             label: 'SOLO',
-            brief: 'Seul contre les vagues. Votre carte, votre difficulté.',
+            brief: 'Seul contre les vagues, à la difficulté de votre choix.',
             onSelect: () => setView('solo'),
           },
           {
@@ -150,16 +148,9 @@ export function MenuScreen({
         difficulties={difficulties}
         difficulty={difficulty}
         onDifficultyChange={setDifficulty}
-        seed={seed}
-        onSeedChange={setSeed}
         bestScores={bestScores}
         onBack={() => setView('mode')}
-        onDeploy={() =>
-          onPlay({
-            seed: seed.trim().toUpperCase() || randomSeed(),
-            difficulty,
-          })
-        }
+        onDeploy={() => onPlay({ difficulty })}
       />,
     )
   }

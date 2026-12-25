@@ -4,7 +4,12 @@ import { useId } from 'react'
 
 export interface OptionGroupProps {
   legend: string
-  options: { value: string; label: string; description?: string }[]
+  options: {
+    value: string
+    label: string
+    description?: string
+    image?: string
+  }[]
   value: string
   onChange: (value: string) => void
 }
@@ -37,6 +42,9 @@ export function OptionGroup({
           value={option.value}
           className="ui-panel ui-option"
         >
+          {option.image && (
+            <img className="ui-option__image" src={option.image} alt="" />
+          )}
           <span className="ui-option__label">{option.label}</span>
           {option.description && (
             <span className="ui-option__description">{option.description}</span>

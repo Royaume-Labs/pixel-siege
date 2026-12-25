@@ -60,7 +60,7 @@ describe('MenuScreen', () => {
     expect(document.activeElement!.textContent).toBe('CRÉDITS')
   })
 
-  it('deploys with the picked difficulty and a generated seed', () => {
+  it('deploys with the picked difficulty and nothing else', () => {
     const onPlay = vi.fn()
     const container = render({ onPlay })
 
@@ -70,7 +70,6 @@ describe('MenuScreen', () => {
     click(button(container, 'DÉPLOYER')!)
 
     expect(onPlay).toHaveBeenCalledWith({
-      seed: expect.stringMatching(/^[A-Z]+-\d{3}$/),
       difficulty: 'hard',
     })
   })
