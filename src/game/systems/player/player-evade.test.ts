@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest'
+import { EventBus } from '../../core/event-bus.ts'
+import { Player } from '../../entities/player/player.ts'
+import { PLAYER_MOVEMENT } from '../../entities/player/player-state.ts'
+import { INPUT_ACTIONS } from '../input/input-bindings.ts'
+import type { InputAction } from '../input/input-bindings.ts'
+import { PlayerMovementSystem } from './player-movement-system.ts'
+import { PlayerPhysicsSystem } from './player-physics-system.ts'
+import { createBoxWorld, createStubInput } from './player-test-world.ts'
+
+const DT = 1 / 60
+const { FORWARD, BACKWARD, LEFT, RIGHT, JUMP } = INPUT_ACTIONS
+
+function setup() {
+  const events = new EventBus()
+  const world = createBoxWorld()
+  const player = new Player({ id: 1, events, yaw: 0 })
+  const input = createStubInput()
+  const physics = new PlayerPhysicsSystem({ world, events })
+  const system = new PlayerMovementSystem({ player, input, physics, events })
+  const run = (seconds: number) => {
+    for (let t = 0; t < seconds - DT / 2; t += DT) {
+      system.update(DT)
+      input.endFrame()
+    }
+  }
+  const tap = (action: InputAction) => {
+    input.pressed.add(action)
+    input.down.add(action)
+    run(DT)
+    input.down.delete(action)
+    run(DT)
+  }
+  return { player, input, run, tap }
+}
+
+describe('double tap evades', () => {
+  it.each([
+    [FORWARD, 'roll-forward', 0, -1],
+    [BACKWARD, 'roll-backward', 0, 1],
+    [LEFT, 'slide-left', -1, 0],
+    [RIGHT, 'slide-right', 1, 0],
+  ])('%s twice starts %s', (action, kind, x, z) => {
+    const { player, tap, run } = setup()
+    tap(action)
+    expect(player.movement.evade).toBeNull()
+    tap(action)
+    expect(player.movement.evade?.kind).toBe(kind)
+    const start = { ...player.position }
+    run(1)
+    expect(player.movement.evade).toBeNull()
+    expect(Math.sign(Math.round(player.position.x - start.x))).toBe(x)
+    expect(Math.sign(Math.round(player.position.z - start.z))).toBe(z)
+  })
+
+  it('ignores slow taps and taps of two directions', () => {
+    const { player, tap, run } = setup()
+    tap(FORWARD)
+    run(PLAYER_MOVEMENT.doubleTapWindow)
+    tap(FORWARD)
+    tap(LEFT)
+    expect(player.movement.evade).toBeNull()
+  })
+
+  it('needs the ground, blocks the jump and cools down', () => {
+    const { player, tap, run, input } = setup()
+    input.pressed.add(JUMP)
+    run(DT)
+    tap(FORWARD)
+    tap(FORWARD)
+    expect(player.movement.evade).toBeNull()
+
+    run(1.5)
+    tap(FORWARD)
+    tap(FORWARD)
+    input.pressed.add(JUMP)
+    run(DT)
+    expect(player.grounded).toBe(true)
+
+    run(PLAYER_MOVEMENT.rollDuration)
+    tap(FORWARD)
+    tap(FORWARD)
+    expect(player.movement.evade).toBeNull()
+  })
+})
+
+describe('walk inertia', () => {
+  it('reaches full speed and stops within a few frames', () => {
+    const { player, input, run } = setup()
+    input.down.add(FORWARD)
+    run(DT)
+    const first = -player.movement.velocity.z
+    expect(first).toBeGreaterThan(0)
+    expect(first).toBeLessThan(PLAYER_MOVEMENT.baseSpeed)
+    run(0.2)
+    expect(-player.movement.velocity.z).toBeCloseTo(PLAYER_MOVEMENT.baseSpeed)
+    input.down.delete(FORWARD)
+    run(0.2)
+    expect(player.movement.velocity.z).toBeCloseTo(0)
+  })
+})

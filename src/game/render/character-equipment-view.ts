@@ -60,9 +60,13 @@ function mount(
     if (!target) {
       throw new Error(`Character rig has no "${segment.name}" node for "${id}"`)
     }
+    // Measured on the character rig, even when the piece goes on other arms:
+    // those stand wherever their weapon puts them.
+    const rest = rig.root.getObjectByName(segment.name)
+    if (!rest) throw new Error(`Character rig has no "${segment.name}" node`)
     segment.position
       .add(new THREE.Vector3(...offset))
-      .sub(restPosition(rig, target))
+      .sub(restPosition(rig, rest))
     target.add(segment)
     return { node: segment, bone: target.name }
   })

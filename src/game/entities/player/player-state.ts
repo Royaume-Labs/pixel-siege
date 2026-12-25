@@ -59,6 +59,17 @@ export const PLAYER_MOVEMENT = Object.freeze({
   dashCooldownReduced: 1.4,
   /** Future `moveMul()` speed multiplier used by movement modifiers. */
   dashMoveFactor: 1.9,
+  /** Ground speed gained and lost per second: short, but never a snap. */
+  acceleration: 55,
+  deceleration: 70,
+  /** Seconds between two taps of a direction for a roll or a side slide. */
+  doubleTapWindow: 0.28,
+  rollDuration: 0.62,
+  rollSpeed: 10,
+  slideDuration: 0.55,
+  slideSpeed: 11,
+  /** Seconds after an evade before the next one. */
+  evadeCooldown: 0.35,
   worldBoundMargin: 2,
   landingTolerance: 0.001,
   groundLossTolerance: PLAYER_CONSTANTS.SUPPORT_TOLERANCE,

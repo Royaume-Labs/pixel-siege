@@ -88,9 +88,12 @@ describe('character equipment view', () => {
     const other = new PlayerCharacterView({ modelFactory })
     await other.load()
     const arms = other.firstPerson!.root
+    // A weapon holds its arms wherever it likes: the piece must not mind.
+    arms.getObjectByName('hand_left')!.position.z -= 0.4
 
     const worn = await view.dressArms(arms)
     expect(worn.segments.map(({ bone }) => bone)).toEqual(['hand_left'])
+    expect(worn.segments[0].node.position.length()).toBeLessThan(0.05)
     worn.dispose()
     view.dispose()
     other.dispose()

@@ -1,0 +1,55 @@
+import { INPUT_ACTIONS } from '../input/input-bindings.ts'
+import type { Player } from '../../entities/player/player.ts'
+import type { InputSystem } from '../input/input-system.ts'
+import type { EvadeKind } from '../../components/player/player-movement.ts'
+
+/** Each direction key, the evade its double tap starts and its local heading. */
+const TAPS: readonly [string, EvadeKind, number, number][] = [
+  // action, kind, right, forward
+  [INPUT_ACTIONS.FORWARD, 'roll-forward', 0, 1],
+  [INPUT_ACTIONS.BACKWARD, 'roll-backward', 0, -1],
+  [INPUT_ACTIONS.LEFT, 'slide-left', -1, 0],
+  [INPUT_ACTIONS.RIGHT, 'slide-right', 1, 0],
+]
+
+/**
+ * Start a roll (forward, backward) or a side slide on the second tap of a
+ * direction key, when the player stands free on the ground.
+ */
+export function readEvadeTaps(player: Player, input: InputSystem) {
+  const movement = player.movement
+  const config = movement.config
+  for (const [action, kind, right, forward] of TAPS) {
+    if (!input.wasPressed(action as Parameters<InputSystem['wasPressed']>[0]))
+      continue
+    const since = movement.clock - (movement.lastTaps.get(kind) ?? -Infinity)
+    movement.lastTaps.set(kind, movement.clock)
+    if (since > config.doubleTapWindow) continue
+    if (
+      !movement.onGround ||
+      movement.breach ||
+      movement.isDashing ||
+      !movement.canEvade
+    )
+      continue
+    const sin = Math.sin(player.yaw)
+    const cos = Math.cos(player.yaw)
+    movement.startEvade(
+      kind,
+      right * cos - forward * sin,
+      -right * sin - forward * cos,
+    )
+    movement.lastTaps.clear()
+  }
+}
+
+/** Ground speed of the running evade, easing out towards its end. */
+export function evadeSpeed(player: Player) {
+  const { evade, config } = player.movement
+  if (!evade) return 0
+  const progress = evade.time / evade.duration
+  const top = evade.kind.startsWith('roll')
+    ? config.rollSpeed
+    : config.slideSpeed
+  return top * (1 - 0.5 * progress * progress)
+}

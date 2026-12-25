@@ -7,6 +7,7 @@ import type { EventEmitter } from '../../core/event-bus.ts'
 import type { Player } from '../../entities/player/player.ts'
 import type { InputSystem } from '../input/input-system.ts'
 import type { PlayerPhysicsSystem } from './player-physics-system.ts'
+import { evadeSpeed, readEvadeTaps } from './player-evade.ts'
 
 function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
@@ -94,6 +95,7 @@ export class PlayerMovementSystem {
     this.#gesture(player, dt)
     this.#handleDash(player)
     this.#handleJump(player)
+    readEvadeTaps(player, this.input!)
     this.#tickTimers(player, dt)
     const { x, z } = player.position
     const step = this.#moveHorizontal(player, dt)
@@ -151,7 +153,7 @@ export class PlayerMovementSystem {
   #handleDash(player: Player) {
     if (!this.input!.wasPressed(INPUT_ACTIONS.DASH)) return
     const movement = player.movement
-    if (!player.alive || !movement.canDash) return
+    if (!player.alive || !movement.canDash || movement.evade) return
 
     const { mx, mz } = this.readAxes()
     const sy = Math.sin(player.yaw)
@@ -177,6 +179,7 @@ export class PlayerMovementSystem {
 
   #handleJump(player: Player) {
     if (!this.input!.wasPressed(INPUT_ACTIONS.JUMP)) return
+    if (player.movement.evade) return
     this.physics!.jump(player)
   }
 
@@ -252,6 +255,7 @@ export class PlayerMovementSystem {
 
     movement.sprinting =
       mz > 0 &&
+      !movement.evade &&
       movement.onGround &&
       this.input!.isDown(INPUT_ACTIONS.DASH) &&
       !this.input!.isDown(INPUT_ACTIONS.AIM)
@@ -262,8 +266,9 @@ export class PlayerMovementSystem {
       config.baseSpeed * (movement.dashT > 0 ? 1 : movement.speedMultiplier)
     const sprintSpeed = baseSpeed * config.sprintMultiplier
     const speed = movement.sprinting ? sprintSpeed : baseSpeed
-    let vx = wx * speed
-    let vz = wz * speed
+    movement.accelerate(wx * speed, wz * speed, dt)
+    let vx = movement.velocity.x
+    let vz = movement.velocity.z
     if (movement.sprinting) this.#lookForDoor(player, wx, wz, speed)
     // The charge is committed until the shoulder lands.
     const charge = movement.breach?.door.alive ? movement.breach : null
@@ -271,6 +276,15 @@ export class PlayerMovementSystem {
       movement.sprinting = true
       vx = charge.x * sprintSpeed
       vz = charge.z * sprintSpeed
+    }
+    // An evade replaces the walk, and the walk resumes from a standstill.
+    const evade = movement.evade
+    if (evade) {
+      const pace = evadeSpeed(player)
+      vx = evade.x * pace
+      vz = evade.z * pace
+      movement.velocity.x = 0
+      movement.velocity.z = 0
     }
     if (!movement.onGround) {
       vx *= config.airMoveFactor
