@@ -14,14 +14,14 @@ const LOOKS: Readonly<Record<string, number>> = {
   'snowball-launcher': 0xf2f6fa,
 }
 const BLINK = 0.35
-/** Span of a throwing star, and its turns per second in flight. */
-const STAR = 0.44
-const STAR_COLOUR = 0xb9c2cc
-const STAR_SPIN = 4
 /** Seconds a round takes to slide from the barrel onto its true path. */
 const JOIN_SECONDS = 0.15
 /** A round born farther than this did not come out of the held weapon. */
 const JOIN_REACH = 2
+/** Span of a throwing star, and its turns per second in flight. */
+const STAR = 0.44
+const STAR_COLOUR = 0xb9c2cc
+const STAR_SPIN = 4
 
 /** Grenades, rockets and charges, which fly or wait in the world. */
 export class ProjectileView {

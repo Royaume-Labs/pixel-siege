@@ -68,4 +68,26 @@ describe('shot effects', () => {
     expect(recoil.back).toBeCloseTo(0, 3)
     expect(recoil.bolt).toBe(0)
   })
+
+  it('draws the Tesla shot as a ragged bolt, even with nobody in reach', () => {
+    const surfaceAt = vi.fn(() => 'stone' as const)
+    const view = new ShotEffectsView({ surfaceAt })
+    const fire = (beams: ReturnType<typeof beam>[]) => {
+      view.fire({
+        effects: SHOT_EFFECTS.tesla!,
+        beams,
+        particles: [],
+        aim: AIM,
+      })
+      view.update(1 / 60, held)
+    }
+    const flashOnly = 1 + SHOT_EFFECTS.tesla!.flash!.petals
+    fire([])
+    expect(drawn(view).length).toBeGreaterThan(flashOnly)
+    expect(surfaceAt).not.toHaveBeenCalled()
+    fire([beam(-8)])
+    // One impact per struck body, not one per piece of the bolt.
+    expect(surfaceAt).toHaveBeenCalledOnce()
+    view.dispose()
+  })
 })

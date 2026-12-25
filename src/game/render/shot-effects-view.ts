@@ -12,12 +12,16 @@ import type { FlashLook, ShotEffects } from '../data/shot-effects.ts'
 import type { Material } from '../data/sounds.ts'
 import type { BeamFx, ParticleFx, Vec3 } from '../weapons/types.ts'
 
-const TRACERS = 96
+const TRACERS = 256
 const CASINGS = 32
 const PETALS = 8
 const FLASH_RANGE = 9
 /** The light sits ahead of the muzzle, so it never washes out the weapon. */
 const LIGHT_AHEAD = 1.1
+/** Pieces of a lightning bolt, how ragged it is and its reach on nothing. */
+const ARC_STEPS = 10
+const ARC_SPREAD = 0.3
+const ARC_IDLE = 5
 /** The flame starts just past the end of the barrel. */
 const FLASH_AHEAD = 0.06
 /** Faster than this, a projectile leaves a trail of smoke. */
@@ -160,6 +164,9 @@ export class ShotEffectsView {
   readonly #back = new THREE.Vector3()
   readonly #muzzle = new THREE.Vector3()
   readonly #ejector = new THREE.Vector3()
+  readonly #start = new THREE.Vector3()
+  readonly #next = new THREE.Vector3()
+  readonly #end = new THREE.Vector3()
   #flashLeft = 0
   #nextTracer = 0
   #nextCasing = 0
@@ -301,7 +308,8 @@ export class ShotEffectsView {
     this.#aim.copy(aim)
     if (effects.flash) this.#muzzleFlash(effects.flash, from)
     if (effects.tracer) {
-      for (const beam of beams) this.#launch(effects, from, beam.to)
+      if (effects.tracer.arc) this.#discharge(effects, from, beams)
+      else for (const beam of beams) this.#launch(effects, from, beam.to)
     } else {
       for (const beam of beams) {
         const surface = this.#surface(from, beam.to)
@@ -408,7 +416,7 @@ export class ShotEffectsView {
     )
   }
 
-  #launch(effects: ShotEffects, from: Vec3, to: Vec3) {
+  #launch(effects: ShotEffects, from: Vec3, to: Vec3, strikes = true) {
     const look = effects.tracer!
     const tracer = this.#tracers[this.#nextTracer]!
     this.#nextTracer = (this.#nextTracer + 1) % TRACERS
@@ -425,7 +433,7 @@ export class ShotEffectsView {
       ? tracer.distance
       : Math.min(tracer.distance, look.length * 0.6)
     tracer.left = 0.12
-    tracer.surface = this.#surface(from, to)
+    tracer.surface = strikes ? this.#surface(from, to) : null
     tracer.alive = true
     tracer.mesh.material.color.setHex(look.colour)
     tracer.mesh.material.opacity = 1
@@ -434,6 +442,41 @@ export class ShotEffectsView {
     tracer.mesh.position.copy(from)
     tracer.mesh.lookAt(this.#point)
     this.#placeTracer(tracer)
+  }
+
+  /**
+   * Lightning: the first bolt leaves the barrel, the next ones jump from the
+   * struck body to the following one. With nobody in reach it dies in the air.
+   */
+  #discharge(effects: ShotEffects, muzzle: Vec3, beams: readonly BeamFx[]) {
+    if (!beams.length) {
+      const end = this.#end.copy(this.#aim).multiplyScalar(ARC_IDLE)
+      this.#bolt(effects, muzzle, end.add(muzzle), false)
+      return
+    }
+    beams.forEach((beam, index) =>
+      this.#bolt(effects, index ? beam.from : muzzle, beam.to),
+    )
+  }
+
+  // Two ragged strands between two points that stay put.
+  #bolt(effects: ShotEffects, from: Vec3, to: Vec3, strikes = true) {
+    const length = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z)
+    const steps = Math.max(2, Math.min(ARC_STEPS, Math.round(length / 0.7)))
+    for (let strand = 0; strand < 2; strand++) {
+      const start = this.#start.copy(from)
+      for (let i = 1; i <= steps; i++) {
+        const next = this.#next.copy(from).lerp(to, i / steps)
+        if (i < steps) {
+          const spread = ARC_SPREAD * (strand ? 1.6 : 1)
+          next.x += (this.#random() - 0.5) * spread
+          next.y += (this.#random() - 0.5) * spread
+          next.z += (this.#random() - 0.5) * spread
+        }
+        this.#launch(effects, start, next, strikes && !strand && i === steps)
+        start.copy(next)
+      }
+    }
   }
 
   #placeTracer(tracer: Tracer) {
