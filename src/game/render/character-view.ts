@@ -441,7 +441,7 @@ export class PlayerCharacterView {
 
     for (const worn of this.equipment) worn.relax(this.relaxed)
     this.equipment[0]?.update(true, this.armsVisible)
-    this.equipment[1]?.update(false, true)
+    this.equipment[1]?.update(false, this.armsVisible)
 
     fps.update(dt)
     tps.update(dt)
