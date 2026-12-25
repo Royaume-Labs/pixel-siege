@@ -29,7 +29,10 @@ export interface PlayerCharacterViewOptions {
 export type CharacterClipState = Pick<
   Player,
   'posture' | 'moving' | 'grounded' | 'vy' | 'yaw'
-> & { movement?: { breach?: unknown; sprinting?: boolean } | null }
+> &
+  Partial<Pick<Player, 'alive' | 'hurtT' | 'landingTimer' | 'gesture'>> & {
+    movement?: { breach?: unknown; sprinting?: boolean } | null
+  }
 
 /** A material with the hair bitmap slot. */
 type HairMaterial = THREE.Material & { map?: THREE.Texture | null }
@@ -54,6 +57,18 @@ const ROLL_PIVOT_HEIGHT = 0.55
 const ROLL_HIP_DROP = 1.0
 
 const CLIP_FADE = 0.15
+/** Radians per second past which a standing body steps round. */
+const TURN_SPEED = 2
+/** Clip leading from a stance to another, by `from>to`. */
+const STANCE_CHANGES: Readonly<Record<string, string>> = {
+  'standing>crouched': 'anim-stand-to-crouch',
+  'crouched>standing': 'anim-crouch-to-stand',
+  'crouched>prone': 'anim-crouch-to-prone',
+  'prone>crouched': 'anim-prone-to-crouch',
+  'standing>prone': 'anim-stand-to-prone',
+  'prone>standing': 'anim-prone-to-stand',
+  'dead>standing': 'anim-get-up',
+}
 /** Intention below this share of a direction does not pick a sideways gait. */
 const STRAFE_THRESHOLD = 0.1
 
@@ -107,7 +122,14 @@ export function selectCharacterClip(
   const { posture, moving, grounded } = player
   const loop = (name: string) => ({ name, loop: true })
   const once = (name: string) => ({ name, loop: false })
+  if (player.alive === false) return once('anim-fall-backward')
   if (player.movement?.breach) return once('anim-door-breach')
+  // Standing still, what happens to the body shows before its idle.
+  if (!moving && grounded && posture === PLAYER_POSTURES.STANDING) {
+    if (player.gesture) return once(player.gesture.clip)
+    if ((player.hurtT ?? 0) > 0) return once('anim-impact-reaction')
+    if ((player.landingTimer ?? 0) > 0) return once('anim-jump-landing')
+  }
   switch (posture) {
     case PLAYER_POSTURES.CROUCHED:
       return loop(
@@ -269,6 +291,9 @@ export const createTextureLoader = () => new THREE.TextureLoader()
  * state and never writes it.
  */
 export class PlayerCharacterView {
+  #stance: { posture: string; yaw: number } | null = null
+  #leading: string | null = null
+  #leadingLeft = 0
   declare group: THREE.Group
   declare equipment: RigEquipment[]
   declare thirdPerson: CharacterRig | null
@@ -409,10 +434,9 @@ export class PlayerCharacterView {
     tps.setRegionVisible(CHARACTER_REGIONS.ARMS, this.armsVisible)
     tps.setRegionVisible(CHARACTER_REGIONS.HANDS, this.armsVisible)
     // No `resetPose` here: the mixer owns every bone of this rig.
-    const { name, loop } = selectCharacterClip(
-      player,
-      this.#velocity(dt, player),
-    )
+    const velocity = this.#velocity(dt, player)
+    const { name, loop } =
+      this.#transition(dt, player) ?? selectCharacterClip(player, velocity)
     tps.playClip(name, { loop, fade: CLIP_FADE })
 
     for (const worn of this.equipment) worn.relax(this.relaxed)
@@ -421,6 +445,39 @@ export class PlayerCharacterView {
 
     fps.update(dt)
     tps.update(dt)
+  }
+
+  /**
+   * Clip that leads from one stance to the next, or gets up, or turns on the
+   * spot; `null` when the steady clip of the state applies.
+   */
+  #transition(dt: number, player: Player) {
+    const previous = this.#stance
+    const posture = player.alive ? player.posture : 'dead'
+    const turned = previous
+      ? Math.atan2(
+          Math.sin(player.yaw - previous.yaw),
+          Math.cos(player.yaw - previous.yaw),
+        )
+      : 0
+    this.#stance = { posture, yaw: player.yaw }
+    if (previous && previous.posture !== posture) {
+      this.#leading = STANCE_CHANGES[`${previous.posture}>${posture}`] ?? null
+      this.#leadingLeft = this.#leading
+        ? this.thirdPerson!.getClipDuration(this.#leading)
+        : 0
+    }
+    this.#leadingLeft -= dt
+    if (!player.alive || player.moving || !player.grounded) return null
+    if (this.#leading && this.#leadingLeft > 0) {
+      return { name: this.#leading, loop: false }
+    }
+    const turning =
+      posture === PLAYER_POSTURES.STANDING &&
+      !player.gesture &&
+      dt > 0 &&
+      Math.abs(turned) / dt > TURN_SPEED
+    return turning ? { name: 'anim-turn-in-place', loop: true } : null
   }
 
   // The player keeps no horizontal velocity: read it from its displacement.

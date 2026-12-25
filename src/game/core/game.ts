@@ -1679,7 +1679,8 @@ export class Game {
       }
       this.#dressOther(view, other)
       view.update(dt, other)
-      view.group.visible = other.alive
+      // A fallen player stays on the ground until they spectate.
+      view.group.visible = other.alive || !other.out
     }
   }
 

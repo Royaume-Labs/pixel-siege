@@ -25,6 +25,8 @@ export const CONTROL_GROUPS: {
       ['interact', 'Ramasser une arme, utiliser'],
       ['drop-weapon', 'Déposer l’arme en main'],
       ['use-streak', 'Arme de série'],
+      ['gesture-fist-bump', 'Geste : check'],
+      ['gesture-taunt', 'Geste : provocation'],
       ['switch-weapon', 'Arme suivante'],
     ],
   },

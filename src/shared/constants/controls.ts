@@ -16,6 +16,8 @@ export const DEFAULT_BINDINGS = Object.freeze({
   'drop-weapon': Object.freeze(['KeyG']),
   shield: Object.freeze(['KeyE']),
   'use-streak': Object.freeze(['KeyC']),
+  'gesture-fist-bump': Object.freeze(['KeyH']),
+  'gesture-taunt': Object.freeze(['KeyJ']),
   'switch-weapon': Object.freeze(['Tab']),
   'weapon-1': Object.freeze(['Digit1']),
   'weapon-2': Object.freeze(['Digit2']),

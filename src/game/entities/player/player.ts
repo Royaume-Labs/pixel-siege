@@ -101,6 +101,8 @@ export class Player extends Actor {
   /** Ids of the equipment worn, and the camouflage of the pieces. */
   outfit: readonly string[] = []
   camo = ''
+  /** Gesture being made: its clip and the seconds it has left. */
+  gesture: { clip: string; left: number } | null = null
   /** For a stand-in: what its machine says it carries, as sent. */
   kit: string | null = null
   declare body: string

@@ -9,6 +9,11 @@ import type { PlayerPosture } from '../../entities/player/player.ts'
 /** Centimetres are enough, and unmoved values cost nothing. */
 export const round = (value: number) => Math.round(value * 100) / 100
 
+const GESTURE_CLIPS = new Set([
+  'anim-gesture-fist-bump',
+  'anim-gesture-middle-finger',
+])
+
 export function playerRow(player: Player): Row {
   const { position, movement } = player
   return {
@@ -25,6 +30,8 @@ export function playerRow(player: Player): Row {
     hairDye: player.hairDye,
     outfit: player.outfit.join(','),
     camo: player.camo,
+    gesture: player.gesture?.clip ?? '',
+    hurtT: round(player.hurtT),
     kit: player.kit ?? JSON.stringify(kitOf(player)),
     posture: player.posture,
     moving: movement.moving,
@@ -67,6 +74,11 @@ export function applyRow(player: Player, row: Row) {
     if (validateEquipmentList(ids).length === 0) player.outfit = ids
   }
   player.camo = String(row.camo ?? '')
+  const gesture = String(row.gesture ?? '')
+  player.gesture = GESTURE_CLIPS.has(gesture)
+    ? { clip: gesture, left: 1 }
+    : null
+  player.hurtT = number('hurtT')
   player.mods = String(row.mods ?? '')
     .split(',')
     .filter(Boolean)
