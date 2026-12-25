@@ -1,0 +1,135 @@
+/*
+ * Phones, held sideways: about 300 to 430px of height and no keyboard. The
+ * screens keep their parts but are laid out to fit, and RETOUR stays in reach.
+ */
+
+html.phone .ui-screen,
+html.phone .ui-dialog,
+html.phone .profile-badge {
+  --ui-unit: 0.7px;
+}
+
+html.phone .ui-screen__body {
+  padding: 10px max(24px, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+/* Keys to press: there are none. */
+html.phone .ui-screen__hints {
+  display: none;
+}
+
+html.phone .ui-heading__title,
+html.phone .menu-screen__column .ui-heading__title {
+  font-size: 32px;
+}
+
+html.phone .ui-heading__subtitle {
+  margin-top: 2px;
+}
+
+/* Menus in two columns, without the panel that explains the pointed entry. */
+html.phone .menu-screen__column:has(.ui-menu) {
+  width: 100%;
+}
+
+html.phone .menu-screen__column .ui-menu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 260px));
+  gap: 6px 14px;
+  margin-top: 14px;
+}
+
+html.phone .ui-button--nav {
+  min-height: 40px;
+  font-size: 22px;
+}
+
+html.phone .menu-screen__column:has(.ui-menu) ~ .menu-screen__brief {
+  display: none;
+}
+
+/* Deployment and lobby: both columns, side by side. */
+html.phone .menu-screen .ui-screen__body {
+  align-items: flex-start;
+  gap: 20px;
+}
+
+html.phone .menu-screen__column {
+  width: 56%;
+}
+
+html.phone .menu-screen__brief {
+  align-self: flex-start;
+  width: 40%;
+}
+
+html.phone .menu-screen__column .ui-options {
+  margin: 6px 0;
+}
+
+html.phone .menu-screen__column > .ui-button,
+html.phone .menu-screen__join {
+  margin-top: 8px;
+}
+
+/* Pages: the way back floats over their end, whatever their length. */
+html.phone .ui-page {
+  width: 100%;
+  gap: 8px;
+}
+
+html.phone .ui-page__back {
+  align-self: flex-end;
+  position: sticky;
+  bottom: 6px;
+  z-index: 2;
+}
+
+html.phone .ui-bindings {
+  display: none;
+}
+
+/* The machines, the mods and the end of a run. */
+html.phone .ui-screen--centered .ui-screen__body {
+  justify-content: safe center;
+  gap: 10px;
+}
+
+html.phone .ui-shop {
+  width: 100%;
+  gap: 8px;
+}
+
+html.phone .ui-card-grid--picks {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  margin-top: 0;
+  gap: 8px;
+}
+
+html.phone .ui-card-grid--picks .ui-card {
+  min-height: 0;
+}
+
+html.phone .ui-shop__preview {
+  height: 56px;
+}
+
+/* The HUD keeps what is read in a fight. */
+html.phone .wave-status__tags,
+html.phone .minimap__coordinates {
+  display: none;
+}
+
+html.phone .hud .minimap {
+  width: calc(140 * var(--hud-unit));
+}
+
+html.phone .menu-screen__column .ui-heading__subtitle {
+  display: none;
+}
+
+/* Above the crosshair: under it sit the streak and the second winds. */
+html.phone .hud .interact-prompt {
+  top: 36%;
+}

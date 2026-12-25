@@ -536,6 +536,9 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
             !!(
               live.launcher?.inRange ||
               live.machine ||
+              live.crateInReach ||
+              live.upgrade ||
+              live.order ||
               live.pickup ||
               live.chestInReach
             )

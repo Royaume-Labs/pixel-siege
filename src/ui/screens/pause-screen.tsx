@@ -3,6 +3,7 @@ import type { HudRun } from './hud-types.ts'
 import { useState } from 'react'
 import { ConfirmDialog } from '../components/confirm-dialog.tsx'
 import { useEscape } from '../hooks/use-escape.ts'
+import { useIsTouch } from '../hooks/use-touch-screen.ts'
 import { ControlsSheet } from './controls-sheet.tsx'
 import { EntryMenu } from './entry-menu.tsx'
 import { formatNumber } from './hud-format.ts'
@@ -51,6 +52,7 @@ export function PauseScreen({
   onRestart,
 }: PauseScreenProps) {
   // `null`, or the page or dialog opened from the menu.
+  const touch = useIsTouch()
   const [open, setOpen] = useState<
     | 'inventory'
     | 'trophies'
@@ -118,11 +120,15 @@ export function PauseScreen({
           brief: 'Une coupe à gagner par arme.',
           onSelect: () => setOpen('trophies'),
         },
-        {
-          label: 'COMMANDES',
-          brief: 'Clavier et souris.',
-          onSelect: () => setOpen('controls'),
-        },
+        ...(touch
+          ? []
+          : [
+              {
+                label: 'COMMANDES',
+                brief: 'Clavier et souris.',
+                onSelect: () => setOpen('controls'),
+              },
+            ]),
         {
           label: 'PARAMÈTRES',
           brief: 'Audio, contrôles et affichage.',

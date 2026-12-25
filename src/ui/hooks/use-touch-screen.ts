@@ -2,12 +2,17 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react'
 
 const TOUCH = '(pointer: coarse)'
 const PORTRAIT = '(orientation: portrait)'
+/** Under this height the screens take their compact layout. */
+const PHONE_HEIGHT = 500
 
 function subscribe(onChange: () => void) {
   const queries = [TOUCH, PORTRAIT].map((query) => window.matchMedia?.(query))
   queries.forEach((query) => query?.addEventListener('change', onChange))
-  return () =>
+  window.addEventListener('resize', onChange)
+  return () => {
     queries.forEach((query) => query?.removeEventListener('change', onChange))
+    window.removeEventListener('resize', onChange)
+  }
 }
 
 /** `?touch` shows the touch controls on a computer, to try them. */
@@ -19,6 +24,14 @@ function isTouch() {
 }
 
 const isPortrait = () => Boolean(window.matchMedia?.(PORTRAIT).matches)
+
+const isPhone = () => isTouch() && screenSize().height < PHONE_HEIGHT
+
+/** Whether there is neither keyboard nor mouse to tell the player about. */
+export function useIsTouch() {
+  // Rendered without a window, as in tests: a computer.
+  return useSyncExternalStore(subscribe, isTouch, () => false)
+}
 
 /** Parts of a run whose taps all go through pointer events. */
 const PLAY_AREA = '.touch-controls, .hud'
@@ -62,12 +75,14 @@ export function useTouchScreen() {
   const touch = useSyncExternalStore(subscribe, isTouch)
   const portrait = useSyncExternalStore(subscribe, isPortrait)
   const rotated = touch && portrait
+  const phone = useSyncExternalStore(subscribe, isPhone)
 
   useEffect(() => {
     const { classList } = document.documentElement
     classList.toggle('touch', touch)
     classList.toggle('rotated', rotated)
-  }, [touch, rotated])
+    classList.toggle('phone', phone)
+  }, [touch, rotated, phone])
 
   useEffect(() => (touch ? blockZoom(document) : undefined), [touch])
 
