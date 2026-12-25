@@ -7,8 +7,8 @@ import { CompassBar } from '../components/compass-bar.tsx'
 import { DamageOverlay } from '../components/damage-overlay.tsx'
 import { Crosshair } from '../components/crosshair.tsx'
 import { Hotbar } from '../components/hotbar.tsx'
+import { InteractPrompt } from '../components/interact-prompt.tsx'
 import { Minimap } from '../components/minimap.tsx'
-import { Panel } from '../components/panel.tsx'
 import { ObjectivesPanel } from '../components/objectives-panel.tsx'
 import { Vitals } from '../components/vitals.tsx'
 import { WaveAnnouncement } from '../components/wave-announcement.tsx'
@@ -95,24 +95,28 @@ export function Hud({
           launcher={snapshot.launcher}
         />
       )}
-      {snapshot.launcher?.inRange && (
-        <Panel as="p" className="hud__prompt" role="status">
-          {snapshot.launcher.phase === 'ready' && `${interactKey} : `}
-          {launcherPrompt(snapshot.launcher)}
-        </Panel>
+      {snapshot.launcher?.inRange ? (
+        <InteractPrompt
+          keyName={
+            snapshot.launcher.phase === 'ready' ? interactKey : undefined
+          }
+          label={launcherPrompt(snapshot.launcher)}
+        />
+      ) : snapshot.pickup ? (
+        <InteractPrompt
+          keyName={interactKey}
+          label={snapshot.swaps ? 'échanger' : 'ramasser'}
+          detail={snapshot.pickup}
+        />
+      ) : (
+        snapshot.chestInReach && (
+          <InteractPrompt
+            keyName={interactKey}
+            label="ouvrir"
+            detail="le coffre"
+          />
+        )
       )}
-      {snapshot.pickup && !snapshot.launcher?.inRange && (
-        <Panel as="p" className="hud__prompt" role="status">
-          {interactKey} : ramasser {snapshot.pickup}
-        </Panel>
-      )}
-      {snapshot.chestInReach &&
-        !snapshot.pickup &&
-        !snapshot.launcher?.inRange && (
-          <Panel as="p" className="hud__prompt" role="status">
-            {interactKey} : ouvrir le coffre
-          </Panel>
-        )}
       {snapshot.notice && (
         <p className="hud__notice" role="status">
           {snapshot.notice}

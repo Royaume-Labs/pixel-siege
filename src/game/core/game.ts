@@ -20,6 +20,7 @@ import {
 import { AIM_ZOOM, WEAPON_MODELS } from '../data/weapon-models.ts'
 import { WEAPONS } from '../data/weapons.ts'
 import { Player } from '../entities/player/player.ts'
+import { GUN_SLOTS } from '../components/player/weaponry.ts'
 import {
   PLAYER_DIMENSIONS,
   PLAYER_EVENTS,
@@ -567,7 +568,8 @@ export class Game {
     })
 
     this.interaction.register?.('ground-weapon', {
-      enabled: ({ player }) => this.groundWeapons?.nearest(player.position),
+      enabled: ({ player }) =>
+        this.groundWeapons?.nearest(player.position, player.yaw),
       interact: ({ player }) => {
         if (!this.groundWeapons?.pickUp(player)) return false
         this.#announceWeapon()
@@ -1650,9 +1652,10 @@ export class Game {
         },
     })
     this.interaction.register?.('loot-chest', {
-      enabled: ({ player }) => Boolean(this.loot?.chestNear(player.position)),
+      enabled: ({ player }) =>
+        Boolean(this.loot?.chestNear(player.position, player.yaw)),
       interact: ({ player }) => {
-        const chest = this.loot?.chestNear(player.position)
+        const chest = this.loot?.chestNear(player.position, player.yaw)
         return chest ? this.loot!.open(chest) : false
       },
     })
@@ -1777,7 +1780,7 @@ export class Game {
     const player = this.player!
     const { x, z } = player.position
     const degrees = (-player.yaw * 180) / Math.PI
-    const pickup = this.groundWeapons?.nearest(player.position)
+    const pickup = this.groundWeapons?.nearest(player.position, player.yaw)
     this.events.emit(CORE_EVENTS.HUD_UPDATED, {
       pickup: pickup
         ? WEAPONS.find(({ id }) => id === pickup.runtime.id)!.name
@@ -1785,7 +1788,8 @@ export class Game {
       dashCooldown: player.movement.dashCd,
       fps: this.loop.fps ?? 0,
       run: this.#runHud(),
-      chestInReach: Boolean(this.loot?.chestNear(player.position)),
+      chestInReach: Boolean(this.loot?.chestNear(player.position, player.yaw)),
+      swaps: player.weaponry.weapons.slice(0, GUN_SLOTS).every(Boolean),
       minimap: minimapAround(this.world, player.position),
       position: { x: Math.round(x), z: Math.round(z) },
       heading: ((degrees % 360) + 360) % 360,

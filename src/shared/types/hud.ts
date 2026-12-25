@@ -119,6 +119,8 @@ export interface HudUpdate {
   minimap: HudSurroundings
   /** `null` while no wave was started. */
   run: HudProgress | null
+  /** Both gun slots are taken: picking up leaves a weapon behind. */
+  swaps: boolean
   /** A chest is within reach. */
   chestInReach: boolean
 }

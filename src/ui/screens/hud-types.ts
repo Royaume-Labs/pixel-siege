@@ -57,6 +57,8 @@ export interface HudSnapshot {
   announcement?: HudAnnouncement | null
   objectives: HudObjective[]
   vitals: HudVitals
+  /** Picking up leaves a carried weapon behind. */
+  swaps?: boolean
   /** Hits taken in the run. */
   hurt?: number
   abilities: HudAbility[]

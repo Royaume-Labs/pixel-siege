@@ -121,6 +121,7 @@ function hudSnapshot(
     minimap,
     run,
     chestInReach,
+    swaps,
   } = live
   return {
     heading,
@@ -134,6 +135,7 @@ function hudSnapshot(
     announcement: run?.announcement,
     notice: run?.notice ?? null,
     chestInReach,
+    swaps,
     objectives: run
       ? [
           {

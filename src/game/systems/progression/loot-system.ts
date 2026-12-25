@@ -1,5 +1,6 @@
 import { LOOT_CONTAINERS } from '../../data/loot-containers.ts'
 import type { ChestStyle } from '../../data/loot-models.ts'
+import { isFacing } from '../../../shared/utils/is-facing.ts'
 import type { ChestSpot } from '../../world/scenario/types.ts'
 import { LootContainer } from './loot-container.ts'
 import { HEAVY_DROPS, LOOT, type PickupKind } from '../../data/loot.ts'
@@ -264,12 +265,16 @@ export class LootSystem {
   }
 
   /** Closest closed chest within reach, or `null`. */
-  chestNear({ x, z }: { x: number; z: number }): Chest | null {
+  chestNear({ x, z }: { x: number; z: number }, yaw?: number): Chest | null {
     let near: Chest | null = null
     let best = LOOT.chest.openRadius
     for (const chest of this.chests) {
       const distance = Math.hypot(chest.x - x, chest.z - z)
-      if (chest.container.state === 'closed' && distance < best) {
+      if (
+        chest.container.state === 'closed' &&
+        distance < best &&
+        isFacing(yaw, chest.x - x, chest.z - z)
+      ) {
         near = chest
         best = distance
       }
