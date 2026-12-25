@@ -27,13 +27,17 @@ export function ModsScreen({
     <Screen
       label="Choix du mod"
       veil={multiplayer ? 'dim' : 'blur'}
-      className="ui-screen--centered"
+      className="ui-screen--centered bonus"
       hints={[
         { keys: 'Tab', label: 'Naviguer' },
         { keys: 'Entrée', label: 'Choisir' },
       ]}
     >
-      <Heading level={1} title="VAGUE TERMINÉE" subtitle="Choisissez un mod" />
+      <Heading
+        level={1}
+        title="VAGUE TERMINÉE"
+        subtitle="Choisissez votre prochain bonus"
+      />
       <div className="ui-card-grid ui-card-grid--picks" ref={gridRef}>
         {mods.map((mod) => (
           <CardButton

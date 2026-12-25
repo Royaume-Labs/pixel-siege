@@ -211,12 +211,6 @@
   image-rendering: pixelated;
 }
 
-.wardrobe__item[aria-pressed='true'],
-.wardrobe__row [aria-pressed='true'] {
-  border-color: var(--color-hud-yellow);
-  color: var(--color-hud-yellow);
-}
-
 /* Turning view of the kingdom, over the canvas and under the menus. */
 .panorama {
   --panorama-half: 62vmax;
@@ -379,4 +373,172 @@
   .deployment .ui-option {
     height: auto;
   }
+}
+
+/* One navigation on the left, its page on the right. */
+.side-nav {
+  display: grid;
+  grid-template-columns: calc(220 * var(--ui-unit)) minmax(0, 1fr);
+  align-items: start;
+  gap: calc(24 * var(--ui-unit));
+}
+
+.side-nav > .bui-bar {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.side-nav > .bui-bar .bui-tab {
+  text-align: left;
+}
+
+/* A grid of two or three offers must not stretch their pictures. */
+.ui-card-grid--picks {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(0, calc(260 * var(--ui-unit)))
+  );
+  justify-content: center;
+}
+
+/* Bonus between two waves: the title first, then the offers one by one. */
+.bonus .ui-heading__title {
+  animation: bonus-title 500ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.bonus .ui-heading__subtitle {
+  animation: bonus-rise 300ms 700ms ease-out both;
+}
+
+.bonus .ui-card {
+  animation: bonus-rise 350ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.bonus .ui-card:nth-child(1) {
+  animation-delay: 1000ms;
+}
+
+.bonus .ui-card:nth-child(2) {
+  animation-delay: 1160ms;
+}
+
+.bonus .ui-card:nth-child(3) {
+  animation-delay: 1320ms;
+}
+
+.bonus .ui-card:nth-child(n + 4) {
+  animation-delay: 1480ms;
+}
+
+@keyframes bonus-title {
+  from {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+@keyframes bonus-rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(40 * var(--ui-unit)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bonus * {
+    animation: none !important;
+  }
+}
+
+/* Inventory: the weapons on the left, the picked one in large on the right. */
+.arsenal {
+  display: grid;
+  grid-template-columns: calc(260 * var(--ui-unit)) minmax(0, 1fr);
+  gap: calc(16 * var(--ui-unit));
+}
+
+.arsenal__list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--ui-unit));
+}
+
+.arsenal__list [aria-pressed='true'],
+.wardrobe [aria-pressed='true'] {
+  border-color: var(--color-hud-yellow);
+  color: var(--color-hud-yellow);
+}
+
+.arsenal__detail {
+  padding: calc(12 * var(--ui-unit)) calc(16 * var(--ui-unit));
+}
+
+.arsenal__preview {
+  display: block;
+  width: 100%;
+  height: calc(220 * var(--ui-unit));
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* Wardrobe: categories, their pieces, then the piece in large. */
+.wardrobe {
+  display: grid;
+  grid-template-columns:
+    calc(200 * var(--ui-unit)) minmax(0, 1fr)
+    calc(340 * var(--ui-unit));
+  align-items: start;
+  gap: calc(20 * var(--ui-unit));
+}
+
+.wardrobe__row {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  max-height: calc(470 * var(--ui-unit));
+  margin-top: 0;
+  overflow-y: auto;
+}
+
+.wardrobe__items {
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(calc(170 * var(--ui-unit)), 1fr)
+  );
+  max-height: calc(470 * var(--ui-unit));
+  margin-top: 0;
+}
+
+.wardrobe .ui-options {
+  margin: 0;
+}
+
+.wardrobe__preview {
+  padding: calc(12 * var(--ui-unit));
+  text-align: center;
+}
+
+.wardrobe__preview img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+@media (max-width: 1000px) {
+  .wardrobe {
+    grid-template-columns: 130px minmax(0, 1fr);
+  }
+
+  .wardrobe__preview {
+    display: none;
+  }
+
+  .side-nav,
+  .arsenal {
+    grid-template-columns: 140px minmax(0, 1fr);
+  }
+}
+
+.ui-page--full {
+  width: 100%;
 }

@@ -143,23 +143,19 @@ export function SettingsScreen({
   )
 
   const controlsTab = (
-    <BaseTabs
-      tabs={[
-        { label: 'SOURIS', content: mouseTab },
-        ...CONTROL_GROUPS.map(({ title, actions }) => ({
-          label: title,
-          content: (
-            <div className="ui-form">
-              <KeyBindings
-                actions={actions}
-                bindings={controls.values.bindings}
-                onChange={controls.set('bindings')}
-              />
-            </div>
-          ),
-        })),
-      ]}
-    />
+    <div className="ui-form">
+      {mouseTab}
+      {CONTROL_GROUPS.map(({ title, actions }) => (
+        <section key={title} className="ui-form">
+          <h2 className="ui-section">{title}</h2>
+          <KeyBindings
+            actions={actions}
+            bindings={controls.values.bindings}
+            onChange={controls.set('bindings')}
+          />
+        </section>
+      ))}
+    </div>
   )
 
   const displayTab = (

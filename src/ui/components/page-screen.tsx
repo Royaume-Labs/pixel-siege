@@ -10,6 +10,8 @@ export interface PageScreenProps {
   subtitle: string
   veil?: ScreenVeil
   wide?: boolean
+  /** Takes the whole width of the screen. */
+  full?: boolean
   onBack: () => void
   children: React.ReactNode
 }
@@ -22,6 +24,7 @@ export function PageScreen({
   subtitle,
   veil,
   wide,
+  full,
   onBack,
   children,
 }: PageScreenProps) {
@@ -36,7 +39,13 @@ export function PageScreen({
       veil={veil}
       hints={[{ keys: 'Échap', label: 'Retour' }]}
     >
-      <div className={classNames('ui-page', wide && 'ui-page--wide')}>
+      <div
+        className={classNames(
+          'ui-page',
+          wide && 'ui-page--wide',
+          full && 'ui-page--full',
+        )}
+      >
         <Heading level={1} title={title} subtitle={subtitle} />
         {children}
         <Button ref={back} className="ui-page__back ui-back" onClick={onBack}>

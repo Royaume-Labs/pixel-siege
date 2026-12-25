@@ -286,6 +286,29 @@ function supplyImage({ type, weaponId }: SupplyContent) {
     : `/assets/models/loot/previews/item-${type}.png`
 }
 
+const bestOf = (measure: (weapon: (typeof WEAPONS)[number]) => number) =>
+  Math.max(...WEAPONS.map(measure).filter(Number.isFinite))
+
+const WEAPON_MEASURES = (
+  [
+    ['Dégâts', (w) => w.dmg * Math.max(1, w.pellets)],
+    ['Cadence', (w) => 1 / w.cd],
+    ['Chargeur', (w) => w.mag],
+    ['Recul', (w) => w.recoil],
+    ['Dispersion', (w) => w.spread],
+    ['Rechargement', (w) => w.reload],
+  ] satisfies [string, (weapon: (typeof WEAPONS)[number]) => number][]
+).map(([label, measure]) => ({ label, measure, best: bestOf(measure) }))
+
+/** Bars of the inventory: each characteristic against the whole arsenal. */
+function weaponStats(id: string) {
+  const weapon = WEAPONS.find((entry) => entry.id === id)!
+  return WEAPON_MEASURES.map(({ label, measure, best }) => ({
+    label,
+    value: Math.min(1, measure(weapon) / best || 0),
+  }))
+}
+
 /** States in which a session keeps the run going behind a menu. */
 const SESSION_STATES: ReadonlySet<string> = new Set([
   GAME_STATES.PAUSED,
@@ -2449,6 +2472,7 @@ export class Game {
             name: mode ? `${name} · ${mode.name}` : name,
             type,
             model: WEAPON_MODELS[weapon.id].model,
+            stats: weaponStats(weapon.id),
             rarity: { name: weapon.rarity.name, color: weapon.rarity.css },
             magazine: counted ? weapon.mag : undefined,
             reserve: counted ? weapon.ammo : undefined,
