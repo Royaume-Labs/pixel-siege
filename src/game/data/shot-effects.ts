@@ -50,9 +50,9 @@ export interface ShotEffects {
   flame?: boolean
   /**
    * Metres the weapon moves in the view down the sights, where its aim clip
-   * alone would block the screen.
+   * alone would block the screen; `null` for a weapon with no sights.
    */
-  aim?: readonly [x: number, y: number, z: number]
+  aim?: readonly [x: number, y: number, z: number] | null
 }
 
 const BRASS = 0xd9a441
@@ -222,7 +222,7 @@ const OVERRIDES: Readonly<Record<string, Partial<ShotEffects>>> = {
   'fart-cannon': puff(0x8fbf3f),
   'drain-unclogger-cannon': puff(0x8a6a48),
   'propulsion-cannon': puff(0xbfe8ff),
-  shuriken: { flash: null, tracer: null, casing: null },
+  shuriken: { flash: null, tracer: null, casing: null, aim: null },
 }
 
 /** The harder the recoil of the weapon, the further it kicks. */

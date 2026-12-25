@@ -2149,6 +2149,7 @@ export class Game {
       stats &&
       !stats.melee &&
       !stats.thrown &&
+      SHOT_EFFECTS[player.weaponry.current!.id]?.aim !== null &&
       player.alive &&
       this.input?.isDown?.(INPUT_ACTIONS.AIM),
     )
