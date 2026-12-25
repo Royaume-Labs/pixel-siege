@@ -1,5 +1,6 @@
 import type { Settings } from '../../shared/types/settings.ts'
 import { useState } from 'react'
+import { useIsTouch } from '../hooks/use-touch-screen.ts'
 import { randomSeed } from '../../shared/utils/random-seed.ts'
 import { ControlsSheet } from './controls-sheet.tsx'
 import { CreditsScreen } from './credits-screen.tsx'
@@ -63,6 +64,8 @@ export function MenuScreen({
   const [difficulty, setDifficulty] = useState('normal')
   const [seed, setSeed] = useState('')
   const [controlsOpen, setControlsOpen] = useState(false)
+
+  const touch = useIsTouch()
 
   const home = () => setView('home')
 
@@ -186,11 +189,15 @@ export function MenuScreen({
               },
             ]
           : []),
-        {
-          label: 'COMMANDES',
-          brief: 'Clavier et souris : tout savoir avant le combat.',
-          onSelect: () => setControlsOpen(true),
-        },
+        ...(touch
+          ? []
+          : [
+              {
+                label: 'COMMANDES',
+                brief: 'Clavier et souris : tout savoir avant le combat.',
+                onSelect: () => setControlsOpen(true),
+              },
+            ]),
         {
           label: 'VESTIAIRE',
           brief: 'Silhouette, cheveux et équipement de votre soldat.',

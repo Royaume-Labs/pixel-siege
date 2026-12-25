@@ -10,6 +10,7 @@ import './ui/styles/hud.css'
 import './ui/styles/menu.css'
 import './ui/styles/chat.css'
 import './ui/styles/touch.css'
+import './ui/styles/phone.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
