@@ -24,6 +24,8 @@ import {
   STRIKE_AT,
   webHeight,
 } from './spawn-effects.ts'
+import { ZombieAnimator } from './zombie-animator.ts'
+import type { ZombieSpec } from '../data/zombies/index.ts'
 import type { GltfResource } from './model-loader.ts'
 
 /** How high a bubble carries a monster. */
@@ -48,9 +50,16 @@ export interface EnemyViewSource {
   attackCd: number
   fireCd: number
   summonT?: number
+  attackSeq?: number
+  attackName?: string
   statusEffects?: { has(id: string): boolean }
   wounds?: WoundSource | null
-  definition: { col: number; eye: number; boss?: { aura: number } }
+  definition: {
+    col: number
+    eye: number
+    boss?: { aura: number }
+    clips?: ZombieSpec['clips']
+  }
 }
 
 export interface EnemyViewOptions {
@@ -135,6 +144,9 @@ interface View {
   /** Absent for the bosses, whose bar is on the HUD. */
   bar: HealthBarView | null
   reaction: HitReaction
+  /** Given to the models with their own clips, the zombies. */
+  zombie: ZombieAnimator | null
+  source: EnemyViewSource
 }
 
 const euler = new THREE.Euler()
@@ -328,9 +340,13 @@ export class EnemyView {
       if (view.corpse === 0) this.#kill(view)
       view.corpse += dt
       view.reaction.update(dt, view.body, 0)
+      view.zombie?.mixer.update(dt)
       view.rig?.mixer.update(dt)
       this.#dying(view, dt)
-      if (view.corpse >= CORPSE_TIME || !view.rig) this.#remove(id, view)
+      const stays = view.zombie?.corpseTime || CORPSE_TIME
+      if (view.corpse >= stays || !(view.rig || view.zombie)) {
+        this.#remove(id, view)
+      }
     }
     this.effects.update(dt)
     this.gore.update(dt)
@@ -384,6 +400,8 @@ export class EnemyView {
       speed: 0,
       bar: definition.boss ? null : new HealthBarView(this.#bars),
       reaction: new HitReaction(this.#flashes),
+      zombie: null,
+      source: enemy,
     }
     if (view.bar) group.add(view.bar.group)
     this.#views.set(id, view)
@@ -437,6 +455,21 @@ export class EnemyView {
         mesh.frustumCulled = false
       }
     })
+    const { definition } = view.source
+    if (definition.clips) {
+      if (view.box) view.body.remove(view.box)
+      view.box = null
+      view.body.add(object)
+      // The entrance is one of its clips: the body itself does not move.
+      pose(view, 1)
+      view.zombie = new ZombieAnimator(
+        object,
+        gltf.animations ?? [],
+        definition as ZombieSpec,
+        view.source,
+      )
+      return
+    }
     const mixer = new THREE.AnimationMixer(object)
     const actions = new Map(
       (gltf.animations ?? []).map((clip) => [
@@ -467,6 +500,13 @@ export class EnemyView {
     view.z = position.z
     view.yaw = enemy.yaw
     if (dt > 0 && moved > 0) view.speed = moved / dt
+
+    if (view.zombie) {
+      this.#struck(view, enemy, dt)
+      view.zombie.update(dt, enemy, dt > 0 ? moved / dt : 0)
+      view.hp = enemy.hp
+      return
+    }
 
     if (enemy.spawnT > 0) {
       view.posed = true
@@ -588,6 +628,7 @@ export class EnemyView {
   #kill(view: View) {
     if (view.bar) view.bar.group.visible = false
     this.#bleed(view, KILL_DROPS)
+    if (view.zombie) return view.zombie.die(view.wounds)
     // The shot that killed tears off its part before the body falls.
     this.#injure(view, 0)
     // Headless or crawling bodies have their own way down.
@@ -603,6 +644,7 @@ export class EnemyView {
   #remove(id: number, view: View) {
     view.reaction.restore()
     view.rig?.mixer.stopAllAction()
+    view.zombie?.mixer.stopAllAction()
     view.injury?.dispose()
     this.group.remove(view.group)
     this.#views.delete(id)
