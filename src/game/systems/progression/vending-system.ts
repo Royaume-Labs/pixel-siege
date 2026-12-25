@@ -1,19 +1,15 @@
 /*
- * The machines that sell weapons, ammunition and shield once chests run out,
+ * The machines that sell ammunition and shield once chests run out, take weapon orders and
+ * upgrade weapons,
  * and the credits that pay them. Credits come from the score of the run, so
  * every player of a session earns them alike and spends their own.
  */
 import { hashSeed, SeededRandom } from '../../core/rng.ts'
-import {
-  machinePrice,
-  MACHINES,
-  VENDING,
-  type MachineKind,
-} from '../../data/vending.ts'
+import { machinePrice } from '../../data/pricing.ts'
+import { MACHINES, VENDING, type MachineKind } from '../../data/vending.ts'
 import type { PaymentResult, Wallet } from '../../../shared/types/wallet.ts'
 import { isFacing } from '../../../shared/utils/is-facing.ts'
-import { pickWeaponId, rollRarity } from './loot-rolls.ts'
-import { CHEST_REWARDS, type RewardContext } from './rewards.ts'
+import type { RewardContext } from './rewards.ts'
 
 export interface Machine {
   id: number
@@ -33,7 +29,6 @@ export interface VendingOptions {
   world: VendingWorld
   score: () => number
   wave: () => number
-  loot: number
 }
 
 const KINDS = Object.keys(MACHINES) as MachineKind[]
@@ -86,10 +81,16 @@ export class VendingSystem {
   }
 
   /** @returns False when the credits do not cover the price. */
-  buy(machine: Machine, context: RewardContext) {
-    const price = this.price(machine.kind)
+  pay(price: number) {
     if (this.credits < price) return false
     this.#spent += price
+    return true
+  }
+
+  /** Ammunition and shield are handed over at once; weapons are ordered. */
+  buy(machine: Machine, context: RewardContext) {
+    if (machine.kind !== 'ammo' && machine.kind !== 'shield') return false
+    if (!this.pay(this.price(machine.kind))) return false
     this.#deliver(machine, context)
     return true
   }
@@ -100,27 +101,22 @@ export class VendingSystem {
     machine: Machine,
     context: RewardContext,
   ): Promise<PaymentResult> {
+    if (machine.kind !== 'ammo' && machine.kind !== 'shield') {
+      return 'unavailable'
+    }
     const result = await wallet.pay(machine.kind, this.#options.wave())
     if (result === 'paid') this.#deliver(machine, context)
     return result
   }
 
-  #deliver(machine: Machine, context: RewardContext) {
-    const { player } = context
+  #deliver(machine: Machine, { player }: RewardContext) {
     if (machine.kind === 'shield') {
       player.addGuard(VENDING.shield)
-    } else if (machine.kind === 'ammo') {
+    } else {
       for (const weapon of player.weaponry.weapons) {
         if (!weapon || weapon.ammoMax === Infinity) continue
         weapon.addAmmo(Math.round(weapon.ammoMax * VENDING.ammoRatio))
       }
-    } else {
-      const draw = () => this.#random.next()
-      CHEST_REWARDS.weapon(context, {
-        type: 'weapon',
-        weaponId: pickWeaponId(draw, this.#options.wave(), 'military'),
-        rarity: rollRarity(draw, this.#options.loot),
-      })
     }
   }
 

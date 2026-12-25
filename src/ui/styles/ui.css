@@ -661,6 +661,21 @@
   gap: calc(10 * var(--ui-unit));
 }
 
+.ui-card:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ui-shop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(16 * var(--ui-unit));
+  width: min(calc(840 * var(--ui-unit)), 100%);
+}
+
+/* Placeholder ROY coin, sized by the text around it. */
+
 /* The ROY coin, sized by the text around it. */
 
 .roy-icon {
@@ -719,4 +734,22 @@
   display: block;
   width: 100%;
   height: calc(14 * var(--ui-unit));
+}
+
+.ui-shop__preview {
+  display: block;
+  width: 100%;
+  height: calc(110 * var(--ui-unit));
+  margin-bottom: calc(8 * var(--ui-unit));
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.ui-shop__price {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: calc(10 * var(--ui-unit));
+  font-size: calc(22 * var(--ui-unit));
+  color: #ffd23f;
 }

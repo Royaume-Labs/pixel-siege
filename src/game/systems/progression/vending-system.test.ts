@@ -15,7 +15,6 @@ function setup(score = 0) {
     },
     score: () => state.score,
     wave: () => 1,
-    loot: 1,
   })
   const player = new Player({ events: new EventBus() })
   const context = {
@@ -32,12 +31,13 @@ function setup(score = 0) {
 describe('VendingSystem', () => {
   it('stands one of each by the spawn and more across the map', () => {
     const { vending } = setup()
-    expect(vending.machines.slice(0, 3).map(({ kind }) => kind)).toEqual([
+    expect(vending.machines.slice(0, 4).map(({ kind }) => kind)).toEqual([
       'weapon',
       'ammo',
       'shield',
+      'upgrade',
     ])
-    expect(vending.machines).toHaveLength(3 + 16)
+    expect(vending.machines).toHaveLength(4 + 16)
     expect(setup().vending.machines).toEqual(vending.machines)
   })
 
@@ -51,10 +51,11 @@ describe('VendingSystem', () => {
     expect(vending.credits).toBe(50)
   })
 
-  it('sells a weapon', () => {
+  it('does not hand a weapon over the counter', () => {
     const { vending, player, context, machine } = setup(5000)
-    expect(vending.buy(machine('weapon'), context)).toBe(true)
-    expect(player.weaponry.length).toBe(1)
+    expect(vending.buy(machine('weapon'), context)).toBe(false)
+    expect(player.weaponry.length).toBe(0)
+    expect(vending.credits).toBe(500)
   })
 
   it('delivers a ROY purchase only once it is paid', async () => {

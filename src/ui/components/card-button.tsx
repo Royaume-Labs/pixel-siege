@@ -3,7 +3,7 @@ import { Panel, type PanelProps } from './panel.tsx'
 
 export type CardButtonProps = Omit<PanelProps, 'as' | 'title'> & {
   title: ReactNode
-  description: string
+  description: ReactNode
 }
 
 /**

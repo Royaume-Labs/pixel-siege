@@ -20,6 +20,7 @@ export const GAME_STATES = Object.freeze({
   END: 'end',
   /** The launcher asks for coordinates; the run is frozen meanwhile. */
   TARGETING: 'targeting',
+  SHOP: 'shop',
 })
 
 export type GameState = (typeof GAME_STATES)[keyof typeof GAME_STATES]

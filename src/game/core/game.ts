@@ -42,7 +42,7 @@ import {
   type Chest,
 } from '../systems/progression/loot-system.ts'
 import { WAVES } from '../data/waves.ts'
-import { MACHINES } from '../data/vending.ts'
+import { MACHINES, VENDING } from '../data/vending.ts'
 import { STRIKE_RANGE, type StreakCharge } from '../data/strikes.ts'
 import type {
   SavedBlast,
@@ -67,6 +67,14 @@ import {
 } from '../systems/progression/vending-system.ts'
 import type { PaymentResult, Wallet } from '../../shared/types/wallet.ts'
 import type { RewardContext } from '../systems/progression/rewards.ts'
+import type { SupplyContent } from '../../shared/types/saved-game.ts'
+import {
+  SupplyOrders,
+  type Delivery,
+} from '../systems/progression/supply-orders.ts'
+import { RARITIES } from '../data/rarities.ts'
+import { upgradePrice } from '../data/pricing.ts'
+import { DeliveryView } from '../render/delivery-view.ts'
 import { MODS, type ModDefinition } from '../data/mods.ts'
 import type {
   HudAnnouncement,
@@ -225,6 +233,14 @@ const TRANSITIONS = Object.freeze({
     from: GAME_STATES.TARGETING,
     to: GAME_STATES.PLAYING,
   }),
+  openShop: Object.freeze({
+    from: GAME_STATES.PLAYING,
+    to: GAME_STATES.SHOP,
+  }),
+  closeShop: Object.freeze({
+    from: GAME_STATES.SHOP,
+    to: GAME_STATES.PLAYING,
+  }),
   returnToMenu: Object.freeze({
     from: GAME_STATES.END,
     to: GAME_STATES.MENU,
@@ -242,7 +258,7 @@ const ANNOUNCEMENT_SECONDS = 3.5
 const NOTICE_SECONDS = 2.5
 const PAYMENT_NOTICES: Readonly<Record<PaymentResult, string>> = {
   paid: 'ACHAT EFFECTUÉ',
-  insufficient: 'ROY INSUFFISANTS',
+  insufficient: 'FONDS INSUFFISANTS',
   'unknown-player': 'COMPTE ROY INTROUVABLE : PASSEZ PAR LE CASINO',
   unavailable: 'PAIEMENT INDISPONIBLE',
 }
@@ -262,11 +278,19 @@ const STREAK_NAMES = {
   nuke: 'BOMBE NUCLÉAIRE',
 }
 
+/** Picture of an offer: the weapon icon of the hotbar, or the item. */
+function supplyImage({ type, weaponId }: SupplyContent) {
+  return type === 'weapon'
+    ? `/assets/models/weapons/previews/icons/${WEAPON_MODELS[weaponId!].model}.png`
+    : `/assets/models/loot/previews/item-${type}.png`
+}
+
 /** States in which a session keeps the run going behind a menu. */
 const SESSION_STATES: ReadonlySet<string> = new Set([
   GAME_STATES.PAUSED,
   GAME_STATES.MODS,
   GAME_STATES.TARGETING,
+  GAME_STATES.SHOP,
 ])
 
 function clamp(value: number, min: number, max: number) {
@@ -438,6 +462,8 @@ export class Game {
   declare progression: ProgressionSystem | null
   declare loot: LootSystem | null
   vending: VendingSystem | null = null
+  orders: SupplyOrders | null = null
+  deliveryView: DeliveryView | null = null
   #wallet: Wallet | undefined
   #paying = false
   strikes: StrikeSystem | null = null
@@ -968,6 +994,7 @@ export class Game {
         }
         if (this.input?.wasPressed?.(INPUT_ACTIONS.STREAK)) this.#useStreak()
         this.movementSystem?.update(dt)
+        this.orders?.update(dt)
         this.combatSystem?.update(dt)
         this.interaction?.update?.(dt, this.player)
       }
@@ -1030,6 +1057,7 @@ export class Game {
       this.rubbleView?.update(dt)
       this.missileView?.update(dt)
       this.strikeView?.update(dt)
+      this.deliveryView?.update(this.orders?.deliveries ?? [])
       const rounds = [
         ...(this.projectileSystem?.projectiles ?? []),
         ...(this.ghostRounds?.projectiles ?? []),
@@ -1301,6 +1329,7 @@ export class Game {
       wave: progression.wave,
       score: progression.score,
       spent: this.vending?.spent ?? 0,
+      orders: this.orders?.save(),
       ...kitOf(player),
       // Those who have not come back yet keep their place.
       guests: [
@@ -1344,6 +1373,10 @@ export class Game {
     this.#replayBlasts(this.#savedBlasts)
     this.progression!.score = save.score
     if (this.vending) this.vending.spent = save.spent
+    if (save.orders) {
+      const { position, yaw } = this.player!
+      this.orders?.restore(save.orders, position, yaw)
+    }
     if (this.streak) {
       this.streak.count = save.streak.count
       this.streak.charges = save.streak.charges as StreakCharge[]
@@ -1965,8 +1998,8 @@ export class Game {
         world: this.world,
         score: () => progression.score,
         wave: () => progression.wave,
-        loot: difficulty.loot,
       })
+      this.#armOrders(seed)
     }
     this.interaction.register?.('vending-machine', {
       enabled: ({ player }) => this.vending?.near(player.position, player.yaw),
@@ -1982,6 +2015,10 @@ export class Game {
             const { x, y, z } = player.position
             this.groundWeapons?.add(weapon, x, y, z)
           },
+        }
+        if (machine.kind === 'weapon' || machine.kind === 'upgrade') {
+          this.openShop()
+          return true
         }
         if (this.#wallet?.enabled) {
           void this.#buyWithRoy(this.#wallet, machine, context)
@@ -2001,6 +2038,108 @@ export class Game {
         return chest ? this.loot!.open(chest) : false
       },
     })
+  }
+
+  #armOrders(seed: string) {
+    this.orders = new SupplyOrders({
+      seed,
+      wave: () => this.progression!.wave,
+      loot: this.difficulty.loot,
+      pay: (item, price, weapon) => this.#charge(item, price, weapon),
+      isFreeSpot: (x, z) =>
+        this.world.spawnManager.isFreeSpot(x, z, VENDING.radius),
+    })
+    this.interaction.register?.('supply-crate', {
+      enabled: ({ player }) => Boolean(this.orders?.crateNear(player.position)),
+      interact: ({ player }) => {
+        const crate = this.orders?.crateNear(player.position)
+        if (!crate) return false
+        this.#openCrate(crate, player)
+        return true
+      },
+    })
+    if (!this.sceneManager || !this.assets) return
+    this.deliveryView = new DeliveryView({
+      heightAt: (x, z) => this.world.heightAt(x, z),
+    })
+    this.sceneManager.add(this.deliveryView.group)
+  }
+
+  /** Takes `price` in run credits, or the same in ROY when it is set up. */
+  async #charge(
+    item: string,
+    price: number,
+    weapon?: { id: string; rarity: number },
+  ): Promise<PaymentResult> {
+    if (this.#wallet?.enabled) {
+      return this.#wallet.pay(item, this.progression!.wave, weapon)
+    }
+    return this.vending!.pay(price) ? 'paid' : 'insufficient'
+  }
+
+  /** Raise the weapon of a slot by one rarity, at an upgrade machine. */
+  async upgradeWeapon(slot: number) {
+    const { vending, player, progression } = this
+    if (this.state !== GAME_STATES.SHOP || !vending || !player) return
+    const weapon = player.weaponry.weapons[slot]
+    if (!weapon || weapon.rarityIdx >= RARITIES.length - 1 || this.#paying) {
+      return
+    }
+    const priced = { id: weapon.id, rarity: weapon.rarityIdx }
+    this.#paying = true
+    const result = await this.#charge(
+      'upgrade',
+      upgradePrice(priced, progression!.wave),
+      priced,
+    )
+    this.#paying = false
+    if (this.vending !== vending) return
+    if (result === 'paid') {
+      weapon.upgradeRarity(priced.rarity + 1)
+      this.#announceWeapon()
+    }
+    this.#notify(result === 'paid' ? 'ARME AMÉLIORÉE' : PAYMENT_NOTICES[result])
+    this.#publishHud()
+  }
+
+  #openCrate(crate: Delivery, player: Player) {
+    this.orders!.claim(crate, {
+      player,
+      weapons: this.weaponRegistry,
+      ammoFactor: this.difficulty.startAmmo,
+      addScore: () => {},
+      drop: (weapon) => {
+        const { x, y, z } = player.position
+        this.groundWeapons?.add(weapon, x, y, z)
+      },
+    })
+    this.#notify('LIVRAISON RÉCUPÉRÉE')
+    this.#announceWeapon()
+  }
+
+  /** The player opens a weapon machine: free the pointer for its offers. */
+  openShop() {
+    this.#transition('openShop')
+    this.input?.exitPointerLock?.()
+    if (this.player) this.#publishHud()
+  }
+
+  /** Buy one of the offers on screen; the screen stays open. */
+  async orderSupply(index: number) {
+    const { orders, player } = this
+    if (this.state !== GAME_STATES.SHOP || !orders || !player) return
+    const result = await orders.order(index, player.position, player.yaw)
+    // The run may have ended while the server answered.
+    if (!result || this.orders !== orders) return
+    this.#notify(result === 'paid' ? 'DRONE EN ROUTE' : PAYMENT_NOTICES[result])
+    this.#publishHud()
+  }
+
+  closeShop() {
+    this.#assertTransition('closeShop')
+    this.input?.endFrame?.()
+    this.#applyState(TRANSITIONS.closeShop.to)
+    this.input?.requestPointerLock?.()
   }
 
   /** One payment at a time: a second press would pay twice. */
@@ -2282,6 +2421,9 @@ export class Game {
         : (this.vending?.credits ?? null),
       roy: this.#wallet?.enabled ?? false,
       machine: this.#machineInReach(player),
+      order: this.#orderInReach(player),
+      upgrade: this.#upgradeInReach(player),
+      crateInReach: Boolean(this.orders?.crateNear(player.position)),
       streak: this.streak && {
         count: this.streak.count,
         next: this.streak.next,
@@ -2336,8 +2478,61 @@ export class Game {
 
   #machineInReach(player: Player) {
     const machine = this.vending?.near(player.position, player.yaw)
-    if (!machine) return null
+    if (machine?.kind !== 'ammo' && machine?.kind !== 'shield') return null
     return { kind: machine.kind, price: this.vending!.price(machine.kind) }
+  }
+
+  #orderInReach(player: Player): HudUpdate['order'] {
+    const { orders } = this
+    const machine = this.vending?.near(player.position, player.yaw)
+    if (!orders || machine?.kind !== 'weapon') return null
+    return {
+      offers: orders.offers().map(({ content, price, taken }) => ({
+        label: this.#supplyLabel(content),
+        image: supplyImage(content),
+        detail: this.#supplyDetail(content),
+        price,
+        taken,
+      })),
+      left: orders.left,
+      opensAt: orders.opensAt,
+    }
+  }
+
+  #upgradeInReach(player: Player): HudUpdate['upgrade'] {
+    const machine = this.vending?.near(player.position, player.yaw)
+    if (machine?.kind !== 'upgrade') return null
+    return player.weaponry.weapons.flatMap((weapon, slot) => {
+      if (!weapon) return []
+      const { id, rarityIdx: rarity, rarity: current } = weapon
+      const next = RARITIES[rarity + 1]
+      return {
+        slot,
+        label: WEAPONS.find((entry) => entry.id === id)!.name,
+        image: supplyImage({ type: 'weapon', weaponId: id }),
+        detail: next
+          ? `${current.name} → ${next.name}`
+          : `${current.name} · rareté maximale`,
+        price: next
+          ? upgradePrice({ id, rarity }, this.progression!.wave)
+          : null,
+      }
+    })
+  }
+
+  #supplyDetail({ type }: SupplyContent) {
+    if (type === 'weapon') return 'Arme livrée chargée'
+    return type === 'ammo'
+      ? 'Recharge les réserves de vos armes'
+      : 'Bouclier complet'
+  }
+
+  #supplyLabel({ type, weaponId, rarity }: SupplyContent) {
+    if (type !== 'weapon') {
+      return type === 'ammo' ? 'Caisse de munitions' : 'Kit de bouclier'
+    }
+    const { name } = WEAPONS.find(({ id }) => id === weaponId)!
+    return `${name} (${RARITIES[rarity!].name})`
   }
 
   #notify(text: string) {
@@ -2498,7 +2693,11 @@ export class Game {
     this.statusEffectSystem = null
     this.interaction.unregister?.('loot-chest')
     this.interaction.unregister?.('vending-machine')
+    this.interaction.unregister?.('supply-crate')
     this.vending = null
+    this.orders = null
+    this.deliveryView?.dispose()
+    this.deliveryView = null
     this.#machines = undefined
     this.placeholderView?.dispose()
     this.placeholderView = null

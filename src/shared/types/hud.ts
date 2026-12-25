@@ -141,7 +141,35 @@ export interface HudUpdate {
   /** The machines take ROY: `credits` is then the balance. */
   roy: boolean
   /** Vending machine within reach. */
-  machine: { kind: 'weapon' | 'ammo' | 'shield'; price: number } | null
+  machine: { kind: 'ammo' | 'shield'; price: number } | null
+  /** Orders of the weapon machine within reach. */
+  order: {
+    /** Empty outside the wave before a mega boss. */
+    offers: {
+      label: string
+      /** Picture of what is delivered. */
+      image: string
+      detail: string
+      price: number
+      taken: boolean
+    }[]
+    left: number
+    /** Wave during which orders open next. */
+    opensAt: number
+  } | null
+  /** Carried weapons an upgrade machine within reach can raise. */
+  upgrade:
+    | {
+        slot: number
+        label: string
+        image: string
+        detail: string
+        /** `null` at the last rarity. */
+        price: number | null
+      }[]
+    | null
+  /** A delivered crate is within reach. */
+  crateInReach: boolean
   /** Both gun slots are taken: picking up leaves a weapon behind. */
   swaps: boolean
   /** A chest is within reach. */

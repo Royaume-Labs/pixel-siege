@@ -43,6 +43,7 @@ The legacy single-file game is gone from the tree and lives in git history.
 
 - The host simulates enemies, waves, score, chests and pickups for everyone.
 - Each player moves, takes damage and picks mods on their own machine. A guest reports its hits, which the host applies.
+- Orders at the weapon machines are per player: each one is offered the same three items and only sees their own deliveries.
 - Shots, blasts, breached doors and ground weapons are replayed on every machine. The map itself comes from the server by seed.
 - Fallen players are back with the next wave; the run ends when all have fallen.
 
