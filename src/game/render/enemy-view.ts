@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 
 import { MEGA_BOSSES } from '../data/mega-bosses.ts'
+import { MACHINE_KINDS } from '../data/wounds.ts'
 import { spawnStyleOf, type SpawnStyle } from '../data/spawn-styles.ts'
 import {
   EnemyWounds,
@@ -14,6 +15,8 @@ import {
   type WoundSource,
 } from './enemy-wounds.ts'
 import { GoreEffects } from './gore-effects.ts'
+import { HealthBarPaints, HealthBarView } from './health-bar-view.ts'
+import { FlashPaints, HitReaction } from './hit-reaction.ts'
 import {
   ramp,
   SKY_DROP,
@@ -62,6 +65,14 @@ const forwardOf = (yaw: number) =>
 /** Seconds a dead monster stays, the time of its `death` clip. */
 const CORPSE_TIME = 1.8
 const FADE = 0.15
+/** Room between the top of a monster and its health bar, in metres. */
+const BAR_GAP = 0.3
+/** Blood of one hit: a few drops, more for the share of health it takes. */
+const HIT_DROPS = 10
+const HIT_DROPS_PER_SHARE = 60
+const MAX_HIT_DROPS = 45
+const KILL_DROPS = 60
+const SPARK_COLOURS = [new THREE.Color(0xffd84a), new THREE.Color(0xfff6c0)]
 
 const PORTAL_COLOURS: Record<string, number> = {
   'burning-one': 0xff7a2a,
@@ -121,6 +132,9 @@ interface View {
   yaw: number
   /** Metres per second, kept by a headless body. */
   speed: number
+  /** Absent for the bosses, whose bar is on the HUD. */
+  bar: HealthBarView | null
+  reaction: HitReaction
 }
 
 const euler = new THREE.Euler()
@@ -290,6 +304,8 @@ export class EnemyView {
   #models = new Map<string, GltfResource | null>()
   #seen = new Set<number>()
   #box = new THREE.BoxGeometry(1, 1, 1)
+  #bars = new HealthBarPaints()
+  #flashes = new FlashPaints()
   #materials = new Map<number, THREE.MeshBasicMaterial>()
 
   constructor(options: EnemyViewOptions) {
@@ -311,6 +327,7 @@ export class EnemyView {
       if (this.#seen.has(id)) continue
       if (view.corpse === 0) this.#kill(view)
       view.corpse += dt
+      view.reaction.update(dt, view.body, 0)
       view.rig?.mixer.update(dt)
       this.#dying(view, dt)
       if (view.corpse >= CORPSE_TIME || !view.rig) this.#remove(id, view)
@@ -325,6 +342,8 @@ export class EnemyView {
     this.gore.dispose()
     this.group.removeFromParent()
     this.#box.dispose()
+    this.#bars.dispose()
+    this.#flashes.dispose()
     for (const material of this.#materials.values()) material.dispose()
     this.#materials.clear()
   }
@@ -363,7 +382,10 @@ export class EnemyView {
       wounds: enemy.wounds ?? null,
       yaw: enemy.yaw,
       speed: 0,
+      bar: definition.boss ? null : new HealthBarView(this.#bars),
+      reaction: new HitReaction(this.#flashes),
     }
+    if (view.bar) group.add(view.bar.group)
     this.#views.set(id, view)
     if (enemy.spawnT > 0) {
       this.effects.start(view.style, {
@@ -455,6 +477,7 @@ export class EnemyView {
       pose(view, 1)
       view.posed = false
     }
+    this.#struck(view, enemy, dt)
     const { rig } = view
     if (rig) {
       this.#loop(view, rig, moved > dt * 0.3 ? 'move' : 'idle')
@@ -476,6 +499,36 @@ export class EnemyView {
     view.attackCd = enemy.attackCd
     view.fireCd = enemy.fireCd
     view.summonT = enemy.summonT ?? 0
+  }
+
+  /** Health bar, flash and blood of the damage taken since the last frame. */
+  #struck(view: View, enemy: EnemyViewSource, dt: number) {
+    if (view.bar) {
+      view.bar.group.position.y = enemy.height + BAR_GAP
+      view.bar.update(dt, enemy.hp, enemy.maxHp)
+    }
+    const damage = view.reaction.update(dt, view.body, view.hp - enemy.hp)
+    if (damage === 0) return
+    const drops = HIT_DROPS + (damage / enemy.maxHp) * HIT_DROPS_PER_SHARE
+    this.#bleed(view, Math.round(Math.min(MAX_HIT_DROPS, drops)))
+  }
+
+  /** Blood out of the chest, or sparks for a machine. */
+  #bleed(view: View, count: number) {
+    const { group, height, yaw } = view
+    const machine = MACHINE_KINDS.has(group.userData.kind as string)
+    const forward = forwardOf(yaw)
+    const from = group.position.clone().addScaledVector(forward, 0.25)
+    from.y += height * 0.6
+    // Shots come from the front, what they take flies out behind.
+    this.gore.spray(
+      from,
+      forward.multiplyScalar(-2),
+      group.position.y,
+      count,
+      machine ? SPARK_COLOURS : [],
+      !machine,
+    )
   }
 
   /** Tears off the new wounds and holds the pose they force. */
@@ -533,6 +586,8 @@ export class EnemyView {
   }
 
   #kill(view: View) {
+    if (view.bar) view.bar.group.visible = false
+    this.#bleed(view, KILL_DROPS)
     // The shot that killed tears off its part before the body falls.
     this.#injure(view, 0)
     // Headless or crawling bodies have their own way down.
@@ -546,6 +601,7 @@ export class EnemyView {
   }
 
   #remove(id: number, view: View) {
+    view.reaction.restore()
     view.rig?.mixer.stopAllAction()
     view.injury?.dispose()
     this.group.remove(view.group)
