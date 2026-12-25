@@ -45,6 +45,45 @@ function hideModelCasing(root: THREE.Object3D) {
   })
 }
 
+/** Metres the dual pistols' left side is missing to mirror the right one. */
+const OFF_HAND_SPREAD = 0.15
+/** In the space of the weapon, what is left of this belongs to the left gun. */
+const OFF_HAND_EDGE = -0.125
+
+// The dual pistols bring the left gun near the middle of the view. Both guns
+// share their meshes and hang from the right hand: push out the vertices of
+// the left one, and the left arm with them. Returns the geometries it made.
+function spreadOffHand(root: THREE.Object3D): THREE.BufferGeometry[] {
+  const weapon = root.getObjectByName('double-pistol-weapon')
+  const shoulder = root.getObjectByName('shoulder_left')
+  if (!weapon || !shoulder) return []
+  shoulder.position.x -= OFF_HAND_SPREAD
+  const made: THREE.BufferGeometry[] = []
+  weapon.traverse((child) => {
+    const mesh = child as THREE.Mesh
+    if (!mesh.geometry) return
+    // The model cache shares geometries: move the vertices of a copy.
+    mesh.geometry = mesh.geometry.clone()
+    const at = mesh.geometry.getAttribute('position')
+    // A part of several materials is a group holding its meshes.
+    const part = mesh.parent === weapon ? mesh : mesh.parent!
+    const from = part.position.x
+    for (let i = 0; i < at.count; i++) {
+      const x = at.getX(i)
+      if (x + from < OFF_HAND_EDGE) at.setX(i, x - OFF_HAND_SPREAD)
+    }
+    made.push(mesh.geometry)
+  })
+  return made
+}
+
+// The knife is held in the right hand alone: a swing would bring the idle left
+// arm into the view as a floating stump.
+function hideOffArm(root: THREE.Object3D) {
+  if (!root.getObjectByName('knife-weapon')) return
+  root.getObjectByName('shoulder_left')?.scale.setScalar(0)
+}
+
 /**
  * Renders the equipped weapon of one player through two independent instances
  * of the same rigged weapon asset: the first-person representation playing
@@ -88,6 +127,8 @@ export class PlayerWeaponView {
   /** Where the weapon in hand moves down the sights, on top of its clip. */
   aimOffset: ShotEffects['aim']
   #aimShare = 0
+  /** Geometries of our own, to release with the view. */
+  readonly #copies: THREE.BufferGeometry[] = []
   declare rigs: Map<string, WeaponRigPair>
   declare loading: Promise<PlayerWeaponView> | null
   declare modelIds: string[]
@@ -194,6 +235,8 @@ export class PlayerWeaponView {
     })
     hideModelCasing(fps.root)
     hideModelCasing(tps.root)
+    this.#copies.push(...spreadOffHand(fps.root))
+    hideOffArm(fps.root)
     // Model space: the camera sits at eye height, on the model face.
     fps.root.position.set(
       0,
@@ -428,6 +471,7 @@ export class PlayerWeaponView {
       }
     }
     this.rigs.clear()
+    for (const geometry of this.#copies.splice(0)) geometry.dispose()
     this.group.removeFromParent()
     this.firstPerson = null
     this.thirdPerson = null

@@ -203,6 +203,8 @@ const OVERRIDES: Readonly<Record<string, Partial<ShotEffects>>> = {
   'suppressed-machine-gun': {
     flash: flash({ length: 0.07, width: 0.035, light: 0.6, sparks: 0 }),
   },
+  // Akimbo: one gun in each hand, no sights to look down.
+  duals: { aim: null },
   pistol: { aim: ARMS_OUT },
   'compact-pistol': { aim: ARMS_OUT },
   'magnum-revolver': { aim: ARMS_OUT },
