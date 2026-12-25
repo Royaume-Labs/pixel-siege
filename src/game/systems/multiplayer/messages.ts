@@ -46,6 +46,7 @@ export type GuestMessage =
 /** Host to players, sent with the snapshots. */
 export type HostEvent =
   | { type: 'hurt'; to: number; damage: number }
+  | { type: 'shove'; to: number; x: number; z: number; launch: number }
   | {
       type: 'reward'
       to: number

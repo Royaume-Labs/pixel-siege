@@ -244,6 +244,15 @@ export class Player extends Actor {
    * Animation state label for the future animation layer. Returns `null` for
    * a dead player. Derived from movement state, never stored.
    */
+  /** Thrown by a blow: back by `(x, z)` metres, up at `launch` m/s. */
+  shove(x: number, z: number, launch: number) {
+    this.position.x += x
+    this.position.z += z
+    if (launch <= 0) return
+    this.vy = launch
+    this.movement.onGround = false
+  }
+
   get animationState(): PlayerAnimationState | null {
     if (!this.alive) return null
     const movement = this.movement

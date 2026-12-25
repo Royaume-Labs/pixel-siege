@@ -2,6 +2,7 @@
  * A guest moves and shoots on its own machine, and mirrors everything the host
  * decides: enemies, waves, loot.
  */
+import { Zombie } from '../../entities/enemy/zombies/index.ts'
 import { CORE_EVENTS } from '../../core/constants.ts'
 import type { DamageSource } from '../../weapons/damage.ts'
 import { replicationClient } from '../../net/replication.ts'
@@ -68,6 +69,8 @@ export function createGuestLink(context: LinkContext): Link {
       context.restore?.(event.kit, event.blasts)
     } else if (event.type === 'reward') {
       context.loot().receive(event.source, event.content)
+    } else if (event.type === 'shove') {
+      player.shove(event.x, event.z, event.launch)
     } else if (
       player.isAttacked(
         event.damage,
@@ -145,6 +148,10 @@ export function createGuestLink(context: LinkContext): Link {
       enemy.attackCd = number('attackCd')
       enemy.fireCd = number('fireCd')
       enemy.state = enemy.spawnT > 0 ? 'spawning' : 'moving'
+      if (enemy instanceof Zombie) {
+        enemy.attackSeq = number('attackSeq')
+        enemy.attackName = String(row.attackName)
+      }
       if (enemy instanceof MegaBoss) {
         enemy.stage = number('stage')
         enemy.summonT = number('summonT')

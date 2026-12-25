@@ -1,0 +1,54 @@
+import type { EnemyDefinition } from '../enemies.ts'
+
+/** One blow of a zombie, played by the clip of the same name. */
+export interface ZombieAttack {
+  clip: string
+  /** Length of the blow, in seconds. */
+  duration: number
+  /** Moment of the blow that lands, in seconds. */
+  hitAt: number
+  /** Share of the base damage. */
+  damage: number
+  /** Metres the victim is thrown back. */
+  push: number
+  /** Upward speed given to the victim, in metres per second. */
+  launch: number
+  /** Added to the melee reach, for blows that cover ground. */
+  reach: number
+  /** How often it is picked, against the other blows. */
+  weight: number
+}
+
+export interface ZombieSpec extends EnemyDefinition {
+  attacks: readonly ZombieAttack[]
+  /** Height of the model as exported, in metres. */
+  modelHeight: number
+  /** Clips of the model, one being picked per body. */
+  clips: {
+    idle: readonly string[]
+    move: readonly { clip: string; speed: number }[]
+    death: readonly string[]
+    headshot: string
+    /** Legless movement, absent when the legs cannot be lost. */
+    crawl?: string
+  }
+}
+
+export function blow(
+  clip: string,
+  duration: number,
+  hitAt: number,
+  extra: Partial<ZombieAttack> = {},
+): ZombieAttack {
+  return {
+    clip,
+    duration,
+    hitAt,
+    damage: 1,
+    push: 0.5,
+    launch: 0,
+    reach: 0,
+    weight: 1,
+    ...extra,
+  }
+}
