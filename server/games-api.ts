@@ -2,7 +2,10 @@
  * `POST /api/games` saves a new game, `GET`, `PUT` and `DELETE /api/games/:id`
  * resume, update and forget it.
  */
+import { randomBytes } from 'node:crypto'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { dirname, join } from 'node:path'
 import { parseSavedGame } from '../src/shared/types/saved-game.ts'
 import { openGameStore, type GameStore } from './game-store.ts'
 
@@ -10,11 +13,29 @@ const ROUTE = /^\/api\/games(?:\/([0-9a-f]{32}))?$/
 const MAX_BYTES = 16 * 1024
 const PURGE_EVERY = 60 * 60 * 1000
 
+/** The key of this installation, drawn at its first start. */
+export function storedSecret(folder: string) {
+  const file = join(folder, 'secret')
+  mkdirSync(folder, { recursive: true })
+  try {
+    // Fails when the key is there already: it is never replaced.
+    writeFileSync(file, randomBytes(32).toString('hex'), {
+      flag: 'wx',
+      mode: 0o600,
+    })
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error
+  }
+  return readFileSync(file, 'utf8').trim()
+}
+
 /** The store the environment asks for, emptied of old games every hour. */
 export function openConfiguredStore(
   env: Record<string, string | undefined> = process.env,
 ): GameStore {
-  const store = openGameStore(env.GAMES_DB ?? '.data/games.sqlite')
+  const path = env.GAMES_DB ?? '.data/games.sqlite'
+  const secret = env.GAMES_SECRET || storedSecret(dirname(path))
+  const store = openGameStore(path, { secret })
   const days = Number(env.GAME_TTL_DAYS) || 30
   store.purge(days)
   setInterval(() => store.purge(days), PURGE_EVERY).unref()

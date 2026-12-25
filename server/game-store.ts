@@ -2,7 +2,7 @@
  * Saved games in SQLite, so that they outlive the server. Those left alone too
  * long are deleted.
  */
-import { randomBytes } from 'node:crypto'
+import { createHmac, randomBytes } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -24,8 +24,20 @@ export interface GameStore {
   close(): void
 }
 
+export interface GameStoreOptions {
+  now?: () => number
+  /** Keys the hash that stands for each id on disk. */
+  secret?: string
+}
+
 /** @param path A file, or `:memory:`. */
-export function openGameStore(path: string, now = Date.now): GameStore {
+export function openGameStore(
+  path: string,
+  { now = Date.now, secret = '' }: GameStoreOptions = {},
+): GameStore {
+  // The file alone does not give the ids that open the games.
+  const key = (id: string) =>
+    createHmac('sha256', secret).update(id).digest('hex')
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true })
   const database = new DatabaseSync(path)
   database.exec(
@@ -46,17 +58,17 @@ export function openGameStore(path: string, now = Date.now): GameStore {
       if (Number(count.get()!.total) >= MAX_GAMES) return null
       // Unguessable: knowing it is what gives access to the game.
       const id = randomBytes(16).toString('hex')
-      insert.run(id, data, now())
+      insert.run(key(id), data, now())
       return id
     },
     read(id) {
-      const row = select.get(id)
+      const row = select.get(key(id))
       if (!row) return null
-      touch.run(now(), id)
+      touch.run(now(), key(id))
       return String(row.data)
     },
-    update: (id, data) => Number(write.run(data, now(), id).changes) > 0,
-    remove: (id) => void drop.run(id),
+    update: (id, data) => Number(write.run(data, now(), key(id)).changes) > 0,
+    remove: (id) => void drop.run(key(id)),
     purge: (days) => Number(expire.run(now() - days * DAY).changes),
     close: () => database.close(),
   }

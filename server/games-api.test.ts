@@ -1,9 +1,12 @@
+import { mkdtempSync, rmSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { SavedGame } from '../src/shared/types/saved-game.ts'
 import { openGameStore } from './game-store.ts'
-import { handleGameRequest } from './games-api.ts'
+import { handleGameRequest, storedSecret } from './games-api.ts'
 
 const game: SavedGame = {
   seed: 'ALPHA',
@@ -18,7 +21,7 @@ const game: SavedGame = {
 }
 
 let now = 0
-const store = openGameStore(':memory:', () => now)
+const store = openGameStore(':memory:', { now: () => now, secret: 'test' })
 let server: Server
 let url: string
 
@@ -61,6 +64,14 @@ describe('saved games', () => {
 
   it('leaves other requests alone', async () => {
     expect(await (await send('GET', '/api/maps')).text()).toBe('other')
+  })
+
+  it('draws the key of an installation once', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'pixel-siege-'))
+    const secret = storedSecret(folder)
+    expect(secret).toMatch(/^[0-9a-f]{64}$/)
+    expect(storedSecret(folder)).toBe(secret)
+    rmSync(folder, { recursive: true })
   })
 
   it('deletes the games unused for too long', () => {

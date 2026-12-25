@@ -1,0 +1,27 @@
+# docker compose up -d --build, then http://localhost:8080
+services:
+  server:
+    build:
+      context: .
+      target: server
+    restart: unless-stopped
+    environment:
+      GAME_TTL_DAYS: ${GAME_TTL_DAYS:-30}
+      # Left empty, a key is drawn at the first start and kept in the volume.
+      GAMES_SECRET: ${GAMES_SECRET:-}
+    volumes:
+      - data:/data
+
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    ports:
+      - '${WEB_PORT:-8080}:80'
+    depends_on:
+      server:
+        condition: service_healthy
+
+volumes:
+  data:
