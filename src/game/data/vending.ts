@@ -20,8 +20,8 @@ export const MACHINES: Readonly<Record<MachineKind, MachineDefinition>> =
   })
 
 export const VENDING = deepFreeze({
-  /** Points of score worth one credit. */
-  scorePerCredit: 10,
+  /** Fictive ROY a kill is worth while the casino API is not set up. */
+  royPerKill: 10,
   /** Side of the squares of the map that each get one machine. */
   square: 320,
   /** Distance from the spawn of the three first machines. */

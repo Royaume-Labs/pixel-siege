@@ -148,7 +148,6 @@ function hudSnapshot(
     crateInReach,
     swaps,
     credits,
-    roy,
     machine,
     order,
     upgrade,
@@ -170,7 +169,6 @@ function hudSnapshot(
     crateInReach,
     swaps,
     credits,
-    roy,
     machine,
     order,
     upgrade,
@@ -559,7 +557,6 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           order={live.order}
           upgrade={live.upgrade}
           credits={live.credits}
-          roy={live.roy}
           multiplayer={!!lobby}
           onBuy={(index) => game!.orderSupply(index)}
           onUpgrade={(slot) => game!.upgradeWeapon(slot)}

@@ -136,10 +136,8 @@ export interface HudUpdate {
     ready: 'vision' | 'drone' | 'nuke' | null
     visionLeft: number
   } | null
-  /** Money of the run, `null` where nothing is sold. */
+  /** ROY: the balance of the casino, or the fictive one. `null` while unknown. */
   credits: number | null
-  /** The machines take ROY: `credits` is then the balance. */
-  roy: boolean
   /** Vending machine within reach. */
   machine: { kind: 'ammo' | 'shield'; price: number } | null
   /** Orders of the weapon machine within reach. */

@@ -1329,6 +1329,7 @@ export class Game {
       wave: progression.wave,
       score: progression.score,
       spent: this.vending?.spent ?? 0,
+      kills: this.enemySystem?.kills ?? 0,
       orders: this.orders?.save(),
       ...kitOf(player),
       // Those who have not come back yet keep their place.
@@ -1372,7 +1373,10 @@ export class Game {
     this.#savedBlasts = save.blasts ?? []
     this.#replayBlasts(this.#savedBlasts)
     this.progression!.score = save.score
-    if (this.vending) this.vending.spent = save.spent
+    // A save without its kills cannot tell what is left: it starts anew.
+    if (this.vending) this.vending.spent = save.kills ? save.spent : 0
+    if (this.enemySystem) this.enemySystem.kills = save.kills ?? 0
+    this.streak?.skip(save.kills ?? 0)
     if (save.orders) {
       const { position, yaw } = this.player!
       this.orders?.restore(save.orders, position, yaw)
@@ -1996,7 +2000,7 @@ export class Game {
       this.vending = new VendingSystem({
         seed,
         world: this.world,
-        score: () => progression.score,
+        kills: () => this.enemySystem?.kills ?? 0,
         wave: () => progression.wave,
       })
       this.#armOrders(seed)
@@ -2024,7 +2028,7 @@ export class Game {
           void this.#buyWithRoy(this.#wallet, machine, context)
         } else {
           const bought = this.vending!.buy(machine, context)
-          this.#notify(bought ? 'ACHAT EFFECTUÉ' : 'CRÉDITS INSUFFISANTS')
+          this.#notify(bought ? 'ACHAT EFFECTUÉ' : 'ROY INSUFFISANTS')
           if (bought) this.#announceWeapon()
         }
         return true
@@ -2419,7 +2423,6 @@ export class Game {
       credits: this.#wallet?.enabled
         ? this.#wallet.balance
         : (this.vending?.credits ?? null),
-      roy: this.#wallet?.enabled ?? false,
       machine: this.#machineInReach(player),
       order: this.#orderInReach(player),
       upgrade: this.#upgradeInReach(player),

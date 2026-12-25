@@ -93,9 +93,8 @@ export function Hud({
         {run && <WaveStatus {...run} />}
         {snapshot.credits != null && (
           <p className="hud__credits">
-            {snapshot.roy && <RoyIcon />}
-            {formatNumber(snapshot.credits)}{' '}
-            <small>{snapshot.roy ? 'ROY' : 'CRÉDITS'}</small>
+            <RoyIcon />
+            {formatNumber(snapshot.credits)} <small>ROY</small>
           </p>
         )}
         {objectives.length > 0 && <ObjectivesPanel tasks={objectives} />}
@@ -127,7 +126,7 @@ export function Hud({
         <InteractPrompt
           keyName={interactKey}
           label={`acheter ${MACHINE_GOODS[snapshot.machine.kind]}`}
-          detail={`${snapshot.machine.price} ${snapshot.roy ? 'ROY' : 'crédits'}`}
+          detail={`${snapshot.machine.price} ROY`}
         />
       ) : snapshot.crateInReach ? (
         <InteractPrompt

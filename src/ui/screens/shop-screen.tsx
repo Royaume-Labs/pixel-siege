@@ -15,7 +15,6 @@ export interface ShopScreenProps {
   upgrade: HudUpdate['upgrade']
   /** `null` while the ROY balance is unknown. */
   credits: number | null
-  roy?: boolean
   multiplayer?: boolean
   onBuy: (index: number) => void
   onUpgrade: (slot: number) => void
@@ -29,7 +28,6 @@ export function ShopScreen({
   order,
   upgrade,
   credits,
-  roy = false,
   multiplayer = false,
   onBuy,
   onUpgrade,
@@ -39,8 +37,7 @@ export function ShopScreen({
   useEscape(onClose)
   useEffect(() => rootRef.current!.querySelector('button')!.focus(), [])
 
-  const unit = roy ? 'ROY' : 'crédits'
-  const balance = `${credits === null ? '—' : formatNumber(credits)} ${unit}`
+  const balance = `${credits === null ? '—' : formatNumber(credits)} ROY`
   const short = (price: number) => credits !== null && credits < price
   const title = order ? 'COMMANDE PAR DRONE' : 'AMÉLIORATION D’ARMES'
   const cards = order
@@ -99,8 +96,8 @@ export function ShopScreen({
                     <span className="ui-shop__price">
                       {sold ?? (
                         <>
-                          {roy && <RoyIcon />}
-                          {formatNumber(price)} {unit}
+                          <RoyIcon />
+                          {formatNumber(price)} ROY
                         </>
                       )}
                     </span>

@@ -37,7 +37,7 @@ On the same page, add the redirect `<PUBLIC_URL>/api/auth/callback`. Keep the va
 
 ## ROY
 
-With `ROY_API_KEY` set (a key made by the casino admins, sign-in required), the vending machines take the player's ROY instead of run credits: the server pays the bank with `POST /api/bank/payments` of the [ROY API](https://royaume-games.camilledugas.me/api/docs). Prices are those of the machines, decided by the server; the wave that raises them is reported by the game. `ROY_API_URL` points elsewhere for tests. A player the casino does not know yet cannot pay.
+Without `ROY_API_KEY`, machines take a fictive ROY, for development: each kill of the run earns 10. With `ROY_API_KEY` set (a key made by the casino admins, sign-in required), kills earn nothing and the machines take the player's real ROY: the server pays the bank with `POST /api/bank/payments` of the [ROY API](https://royaume-games.camilledugas.me/api/docs). Prices are those of the machines, decided by the server; the wave that raises them is reported by the game. `ROY_API_URL` points elsewhere for tests. A player the casino does not know yet cannot pay.
 
 ## Without Docker
 

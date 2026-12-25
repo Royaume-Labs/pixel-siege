@@ -40,8 +40,10 @@ export interface SavedGame {
   difficulty: string
   wave: number
   score: number
-  /** Credits already spent in vending machines. */
+  /** Fictive ROY already spent in vending machines. */
   spent: number
+  /** Kills of the run, which earned that ROY. */
+  kills?: number
   orders?: SavedOrders
   weapons: SavedWeapon[]
   mods: string[]
@@ -122,6 +124,8 @@ export function parseSavedGame(value: unknown): SavedGame | null {
     [game.score, game.spent, game.guard, game.streak?.count].every(
       (count) => count !== null && isCount(count),
     ) &&
+    (game.kills === undefined ||
+      (Number.isInteger(game.kills) && game.kills >= 0)) &&
     isList(game.weapons, isWeapon) &&
     isList(game.mods, isText) &&
     isList(game.streak?.charges, isText) &&
