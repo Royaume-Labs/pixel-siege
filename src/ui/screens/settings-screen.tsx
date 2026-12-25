@@ -10,6 +10,7 @@ import { BaseSwitch } from '../base/switch.tsx'
 import { BaseTabs } from '../base/tabs.tsx'
 import { Button } from '../components/button.tsx'
 import { KeyBindings } from '../components/key-bindings.tsx'
+import { MicrophoneSettings } from '../components/microphone-settings.tsx'
 import { OptionGroup } from '../components/option-group.tsx'
 import { PageScreen } from '../components/page-screen.tsx'
 
@@ -275,8 +276,12 @@ export function SettingsScreen({
         checked={voice.values.enabled}
         onCheckedChange={voice.set('enabled')}
       />
+      <MicrophoneSettings
+        settings={voice.values}
+        onDeviceChange={voice.set('microphone')}
+      />
       <OptionGroup
-        legend="Micro"
+        legend="Déclenchement"
         options={VOICE_MODES}
         value={voice.values.mode}
         onChange={(value) =>

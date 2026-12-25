@@ -688,3 +688,9 @@
 .profile-badge__roy {
   color: #ffd23f;
 }
+
+.ui-meter {
+  display: block;
+  width: 100%;
+  height: calc(14 * var(--ui-unit));
+}

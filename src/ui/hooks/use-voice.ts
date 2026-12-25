@@ -38,7 +38,7 @@ export function useVoice(
     latest.current = settings
   }, [settings])
 
-  const active = settings.enabled
+  const { enabled: active, microphone } = settings
   useEffect(() => {
     if (!active || !game || !session) return undefined
     let closed = false
@@ -65,7 +65,7 @@ export function useVoice(
     }
 
     setStatus('starting')
-    openBrowserAudio()
+    openBrowserAudio(microphone)
       .then((opened) => {
         if (closed) return opened.close()
         audio = opened
@@ -91,7 +91,7 @@ export function useVoice(
       setStatus('off')
       setTalking(false)
     }
-  }, [active, game, session])
+  }, [active, microphone, game, session])
 
   return { status, talking }
 }

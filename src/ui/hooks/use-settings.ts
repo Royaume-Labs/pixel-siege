@@ -49,6 +49,9 @@ const CHOICES: Readonly<Record<string, readonly string[]>> = {
   mode: ['push-to-talk', 'voice-activity'],
 }
 
+/** Settings holding any text. */
+const FREE_TEXT: ReadonlySet<string> = new Set(['microphone'])
+
 /** The stored value when it is usable, the default otherwise. */
 function pick(name: string, stored: unknown, fallback: unknown) {
   if (typeof stored !== typeof fallback) return fallback
@@ -57,7 +60,11 @@ function pick(name: string, stored: unknown, fallback: unknown) {
     if (!Number.isFinite(stored)) return fallback
     return range ? Math.min(range.max, Math.max(range.min, stored)) : stored
   }
-  if (typeof stored === 'string' && !CHOICES[name]?.includes(stored)) {
+  if (
+    typeof stored === 'string' &&
+    !FREE_TEXT.has(name) &&
+    !CHOICES[name]?.includes(stored)
+  ) {
     return fallback
   }
   return stored

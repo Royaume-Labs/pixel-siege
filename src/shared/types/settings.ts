@@ -57,6 +57,8 @@ export interface VoiceSettings {
   /** Microphone level from which voice detection transmits, 0 to 100. */
   threshold: number
   volume: number
+  /** Name of the chosen microphone, empty for the system default. */
+  microphone: string
   /** Microphone gain, 0 to 200 percent. */
   micGain: number
   /** Metres beyond which another player is not heard. */
