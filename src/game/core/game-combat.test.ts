@@ -339,6 +339,7 @@ describe('Game run flow', () => {
 
   it('ends the run when the player dies during the waves', () => {
     const { game, huds } = startWaves()
+    game.player!.winds = 0
     game.player!.isAttacked(1e6)
     for (let i = 0; i < 400 && game.state === GAME_STATES.PLAYING; i++) {
       game.update(0.05)

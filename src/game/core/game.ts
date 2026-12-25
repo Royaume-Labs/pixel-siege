@@ -19,7 +19,7 @@ import {
 } from '../data/difficulties.ts'
 import { AIM_ZOOM, WEAPON_MODELS } from '../data/weapon-models.ts'
 import { WEAPONS } from '../data/weapons.ts'
-import { Player } from '../entities/player/player.ts'
+import { Player, SECOND_WINDS } from '../entities/player/player.ts'
 import { GUN_SLOTS } from '../components/player/weaponry.ts'
 import {
   PLAYER_DIMENSIONS,
@@ -405,6 +405,8 @@ export class Game {
   declare pendingMods: boolean
   declare trainSystem: TrainSystem | null
   declare characterView: PlayerCharacterView | null
+  /** Which of the standing players the camera follows. */
+  watching = 0
   declare characterReady: Promise<unknown> | null
   #machines: { id: number; model: string; x: number; z: number }[] | undefined
   declare characterLoadError: unknown
@@ -912,7 +914,10 @@ export class Game {
       if (filming && this.cameraManager) {
         this.missileView?.film(this.cameraManager.camera)
       } else if (!this.overview && this.cameraController) {
-        this.cameraController.update?.(dt, this.player)
+        if (this.player.out && this.input?.wasPressed?.(INPUT_ACTIONS.FIRE)) {
+          this.watching++
+        }
+        this.cameraController.update?.(dt, this.#watched())
         this.#breakWhatWasHit()
       }
       this.groundWeaponsView?.update(
@@ -1488,7 +1493,10 @@ export class Game {
   /** A player who fell is back when the next wave starts. */
   #reviveForWave() {
     const player = this.player
-    if (!this.link || !player || player.alive) return
+    if (!player) return
+    // Every wave gives the second winds back.
+    if (player.alive) player.winds = SECOND_WINDS
+    if (!this.link || player.alive) return
     const { x = 0, z = 0 } = this.world.spawn ?? {}
     player.reset({ position: { x, y: this.world.heightAt(x, z), z } })
     this.#giveStartingWeapons()
@@ -1787,13 +1795,23 @@ export class Game {
   // ponytail: comes back at the spawn, until the end screen exists.
   #updateRespawn(dt: number) {
     const player = this.player!
-    // In a session the fallen wait for the next wave; the host ends the run.
-    if (player.alive || this.link) return
+    if (player.alive) {
+      this.deadTimer = 0
+      return
+    }
+    // In a session those who are out wait for the next wave; the host ends
+    // the run.
+    const waves = this.progression && this.progression.phase !== 'idle'
+    if (this.link && player.out) return
     this.deadTimer += dt
     if (this.deadTimer < RESPAWN_SECONDS) return
     this.deadTimer = 0
+    if ((waves || this.link) && player.revive()) {
+      this.#notify('SECOND SOUFFLE')
+      return
+    }
     // A death ends a run with waves (legacy `endGame(false)`).
-    if (this.progression && this.progression.phase !== 'idle') {
+    if (waves) {
       this.#publishHud()
       this.endRun()
       return
@@ -1803,6 +1821,17 @@ export class Game {
     // The reset empties the inventory.
     this.#giveStartingWeapons()
     this.#announceWeapon()
+  }
+
+  /**
+   * Who the camera follows: the player, or one still standing once they are
+   * out. A shot moves on to the next.
+   */
+  #watched() {
+    const player = this.player!
+    const standing = this.link?.others.filter((other) => other.alive) ?? []
+    if (!player.out || standing.length === 0) return player
+    return standing[this.watching % standing.length]
   }
 
   /** Right button: aim down sights; the sniper keeps its legacy zoom. */
@@ -1839,6 +1868,15 @@ export class Game {
       chestInReach: Boolean(this.loot?.chestNear(player.position, player.yaw)),
       credits: this.vending?.credits ?? null,
       machine: this.#machineInReach(player),
+      life: {
+        winds: player.winds,
+        reviveIn:
+          player.alive || player.out
+            ? null
+            : Math.max(0, RESPAWN_SECONDS - this.deadTimer),
+        out: player.out,
+        watching: this.#watched() !== player,
+      },
       swaps: player.weaponry.weapons.slice(0, GUN_SLOTS).every(Boolean),
       minimap: minimapAround(this.world, player.position),
       position: { x: Math.round(x), z: Math.round(z) },

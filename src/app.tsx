@@ -124,6 +124,7 @@ function hudSnapshot(
     swaps,
     credits,
     machine,
+    life,
   } = live
   return {
     heading,
@@ -140,6 +141,7 @@ function hudSnapshot(
     swaps,
     credits,
     machine,
+    life,
     objectives: run
       ? [
           {

@@ -49,6 +49,10 @@ export interface PlayerOptions extends PlayerSpawn {
 
 /** Most shield points a player carries. */
 export const MAX_GUARD = 100
+/** Times a player gets back up in one wave before being out. */
+export const SECOND_WINDS = 3
+/** Seconds of immunity after getting back up. */
+export const REVIVE_GRACE = 2.5
 
 const VALID_VIEWS: ReadonlySet<string> = new Set(Object.values(PLAYER_VIEWS))
 const VALID_POSTURES: ReadonlySet<string> = new Set(
@@ -82,6 +86,8 @@ export class Player extends Actor {
   declare shieldT: number
   /** Points of the shield, lost before health. */
   declare guard: number
+  /** Second winds left in this wave. */
+  declare winds: number
   declare recoil: number
   declare hurtT: number
   declare invuln: number
@@ -147,6 +153,7 @@ export class Player extends Actor {
     this.shieldT = 0
     this.shieldCd = 0
     this.guard = 0
+    this.winds = SECOND_WINDS
     this.landingTimer = 0
 
     this.movement = movement ?? new PlayerMovement()
@@ -271,12 +278,36 @@ export class Player extends Actor {
     this.shieldT = 0
     this.shieldCd = 0
     this.guard = 0
+    this.winds = SECOND_WINDS
     this.landingTimer = 0
     this.mods = []
     this.statusEffects.clear()
     this.knock = null
     this.movement.reset()
     this.weaponry.reset()
+  }
+
+  /** Dead with nothing left to get back up with. */
+  get out() {
+    return !this.alive && this.winds <= 0
+  }
+
+  /**
+   * Get back up where the player fell, at the cost of one second wind. What
+   * they carry stays theirs.
+   *
+   * @returns False for a player who is standing or out.
+   */
+  revive() {
+    if (this.alive || this.winds <= 0) return false
+    this.winds--
+    this.alive = true
+    this.hp = this.maxHp
+    this.invuln = REVIVE_GRACE
+    this.hurtT = 0
+    this.statusEffects.clear()
+    this.knock = null
+    return true
   }
 
   /**

@@ -212,12 +212,12 @@ export function createHostLink(context: LinkContext): Link {
     },
     update(dt) {
       scene.watch()
-      // The run is lost once nobody stands.
+      // The run is lost once nobody stands nor can get back up.
       const progression = context.progression()
       if (
         progression.phase !== 'idle' &&
-        !player.alive &&
-        others.every((other) => !other.alive)
+        player.out &&
+        others.every((other) => other.out)
       ) {
         outbox.push({ type: 'end', victory: false })
         publish()

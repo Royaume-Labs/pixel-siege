@@ -59,6 +59,7 @@ export interface HudSnapshot {
   vitals: HudVitals
   credits?: number | null
   machine?: HudUpdate['machine']
+  life?: HudUpdate['life']
   /** Picking up leaves a carried weapon behind. */
   swaps?: boolean
   /** Hits taken in the run. */

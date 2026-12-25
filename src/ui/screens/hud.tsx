@@ -9,6 +9,7 @@ import { DamageOverlay } from '../components/damage-overlay.tsx'
 import { Crosshair } from '../components/crosshair.tsx'
 import { Hotbar } from '../components/hotbar.tsx'
 import { InteractPrompt } from '../components/interact-prompt.tsx'
+import { LifeStatus } from '../components/life-status.tsx'
 import { Minimap } from '../components/minimap.tsx'
 import { ObjectivesPanel } from '../components/objectives-panel.tsx'
 import { Vitals } from '../components/vitals.tsx'
@@ -151,6 +152,7 @@ export function Hud({
         guard={vitals.guard}
         abilities={abilities}
       />
+      {run && snapshot.life && <LifeStatus {...snapshot.life} />}
       <Hotbar items={weapons.items} activeSlot={weapons.activeSlot} />
       {equipped && <WeaponPanel {...equipped} />}
       {settings.crosshair !== 'none' && (

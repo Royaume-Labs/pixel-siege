@@ -18,6 +18,7 @@ export function playerRow(player: Player): Row {
     hp: Math.ceil(player.hp),
     maxHp: player.maxHp,
     alive: player.alive,
+    winds: player.winds,
     body: player.body,
     hairDye: player.hairDye,
     posture: player.posture,
@@ -49,6 +50,7 @@ export function applyRow(player: Player, row: Row) {
   player.maxHp = number('maxHp') || player.maxHp
   player.hp = number('hp')
   player.alive = Boolean(row.alive)
+  player.winds = number('winds')
   player.setPosture(row.posture as PlayerPosture)
   player.movement.moving = Boolean(row.moving)
   player.movement.walkPhase = number('walkPhase')

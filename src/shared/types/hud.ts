@@ -119,6 +119,15 @@ export interface HudUpdate {
   minimap: HudSurroundings
   /** `null` while no wave was started. */
   run: HudProgress | null
+  /** Second winds left and, for one who fell, what happens next. */
+  life: {
+    winds: number
+    /** Seconds before getting back up, `null` for one standing or out. */
+    reviveIn: number | null
+    out: boolean
+    /** Following another player. */
+    watching: boolean
+  }
   /** Money of the run, `null` where nothing is sold. */
   credits: number | null
   /** Vending machine within reach. */

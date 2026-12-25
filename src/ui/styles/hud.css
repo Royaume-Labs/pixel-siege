@@ -986,3 +986,49 @@
   font-size: calc(24 * var(--hud-unit));
   text-shadow: 0 calc(3 * var(--hud-unit)) 0 var(--color-hud-shadow);
 }
+
+.hud .life-winds {
+  position: absolute;
+  bottom: calc(190 * var(--hud-unit));
+  left: calc(24 * var(--hud-unit));
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--hud-unit));
+  margin: 0;
+  font-size: calc(14 * var(--hud-unit));
+  text-shadow: 0 calc(2 * var(--hud-unit)) 0 var(--color-hud-shadow);
+}
+
+.hud .life-winds__pip {
+  width: calc(14 * var(--hud-unit));
+  height: calc(14 * var(--hud-unit));
+  background: #5fe08a;
+  box-shadow: 0 calc(3 * var(--hud-unit)) 0 var(--color-hud-shadow);
+}
+
+.hud .life-winds__pip.is-spent {
+  background: #3a3f4a;
+}
+
+.hud .life-banner {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  translate: -50% 0;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+  font-size: calc(44 * var(--hud-unit));
+  color: #5fe08a;
+  text-shadow: 0 calc(4 * var(--hud-unit)) 0 var(--color-hud-shadow);
+}
+
+.hud .life-banner--out {
+  color: #ff5d5d;
+}
+
+.hud .life-banner small {
+  display: block;
+  color: #fff;
+  font-size: calc(18 * var(--hud-unit));
+}
