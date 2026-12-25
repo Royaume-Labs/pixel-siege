@@ -864,16 +864,7 @@
   color: var(--color-hud-muted);
 }
 
-.health-bar {
-  display: flex;
-}
-
-/* Shield and health sit side by side instead of both starting at the left. */
-.health-bar .ui-gauge__fill {
-  position: static;
-  flex: none;
-}
-
+/* The shield lies over the start of the health. */
 .health-bar .health-bar__guard {
   background: #38b6ff;
 }
