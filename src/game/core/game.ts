@@ -259,6 +259,7 @@ const NOTICE_SECONDS = 2.5
 const PAYMENT_NOTICES: Readonly<Record<PaymentResult, string>> = {
   paid: 'ACHAT EFFECTUÉ',
   insufficient: 'FONDS INSUFFISANTS',
+  limit: 'PLAFOND ROY DU JOUR ATTEINT',
   'unknown-player': 'COMPTE ROY INTROUVABLE : PASSEZ PAR LE CASINO',
   unavailable: 'PAIEMENT INDISPONIBLE',
 }
@@ -2024,13 +2025,9 @@ export class Game {
           this.openShop()
           return true
         }
-        if (this.#wallet?.enabled) {
-          void this.#buyWithRoy(this.#wallet, machine, context)
-        } else {
-          const bought = this.vending!.buy(machine, context)
-          this.#notify(bought ? 'ACHAT EFFECTUÉ' : 'ROY INSUFFISANTS')
-          if (bought) this.#announceWeapon()
-        }
+        const served = this.vending!.buy(machine, context)
+        this.#notify(served ? 'RAVITAILLÉ' : 'DISPONIBLE À LA PROCHAINE VAGUE')
+        if (served) this.#announceWeapon()
         return true
       },
     })
@@ -2069,7 +2066,7 @@ export class Game {
     this.sceneManager.add(this.deliveryView.group)
   }
 
-  /** Takes `price` in run credits, or the same in ROY when it is set up. */
+  /** Takes `price` in fictive ROY, or in real ones when they are set up. */
   async #charge(
     item: string,
     price: number,
@@ -2089,6 +2086,8 @@ export class Game {
     if (!weapon || weapon.rarityIdx >= RARITIES.length - 1 || this.#paying) {
       return
     }
+    const giveBack = this.orders?.holdUpgrade()
+    if (!giveBack) return
     const priced = { id: weapon.id, rarity: weapon.rarityIdx }
     this.#paying = true
     const result = await this.#charge(
@@ -2098,6 +2097,7 @@ export class Game {
     )
     this.#paying = false
     if (this.vending !== vending) return
+    if (result !== 'paid') giveBack()
     if (result === 'paid') {
       weapon.upgradeRarity(priced.rarity + 1)
       this.#announceWeapon()
@@ -2144,20 +2144,6 @@ export class Game {
     this.input?.endFrame?.()
     this.#applyState(TRANSITIONS.closeShop.to)
     this.input?.requestPointerLock?.()
-  }
-
-  /** One payment at a time: a second press would pay twice. */
-  async #buyWithRoy(wallet: Wallet, machine: Machine, context: RewardContext) {
-    const vending = this.vending
-    if (!vending || this.#paying) return
-    this.#paying = true
-    this.#notify('PAIEMENT EN COURS')
-    const result = await vending.buyWithWallet(wallet, machine, context)
-    this.#paying = false
-    // The run may have ended while the server answered.
-    if (this.vending !== vending) return
-    this.#notify(PAYMENT_NOTICES[result])
-    if (result === 'paid') this.#announceWeapon()
   }
 
   #armStrikes() {
@@ -2482,7 +2468,7 @@ export class Game {
   #machineInReach(player: Player) {
     const machine = this.vending?.near(player.position, player.yaw)
     if (machine?.kind !== 'ammo' && machine?.kind !== 'shield') return null
-    return { kind: machine.kind, price: this.vending!.price(machine.kind) }
+    return { kind: machine.kind, used: this.vending!.used(machine.kind) }
   }
 
   #orderInReach(player: Player): HudUpdate['order'] {
@@ -2504,8 +2490,10 @@ export class Game {
 
   #upgradeInReach(player: Player): HudUpdate['upgrade'] {
     const machine = this.vending?.near(player.position, player.yaw)
-    if (machine?.kind !== 'upgrade') return null
-    return player.weaponry.weapons.flatMap((weapon, slot) => {
+    const { orders } = this
+    if (!orders || machine?.kind !== 'upgrade') return null
+    const carried = orders.open ? player.weaponry.weapons : []
+    const weapons = carried.flatMap((weapon, slot) => {
       if (!weapon) return []
       const { id, rarityIdx: rarity, rarity: current } = weapon
       const next = RARITIES[rarity + 1]
@@ -2521,6 +2509,7 @@ export class Game {
           : null,
       }
     })
+    return { weapons, left: orders.upgradesLeft, opensAt: orders.opensAt }
   }
 
   #supplyDetail({ type }: SupplyContent) {

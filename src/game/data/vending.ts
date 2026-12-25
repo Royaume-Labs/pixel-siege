@@ -5,18 +5,15 @@ export type MachineKind = 'weapon' | 'ammo' | 'shield' | 'upgrade'
 export interface MachineDefinition {
   /** Model in `public/assets/models/loot/`. */
   model: string
-  /** Price at the first wave, and what each later wave adds. */
-  price: number
-  perWave: number
 }
 
 export const MACHINES: Readonly<Record<MachineKind, MachineDefinition>> =
   deepFreeze({
-    weapon: { model: 'machine-weapon', price: 300, perWave: 25 },
-    ammo: { model: 'machine-ammo', price: 80, perWave: 4 },
-    shield: { model: 'machine-shield', price: 150, perWave: 8 },
-    // Its price depends on the weapon: see `pricing.ts`.
-    upgrade: { model: 'machine-upgrade', price: 0, perWave: 0 },
+    // Weapons and upgrades are paid (`pricing.ts`); the two others are free.
+    weapon: { model: 'machine-weapon' },
+    ammo: { model: 'machine-ammo' },
+    shield: { model: 'machine-shield' },
+    upgrade: { model: 'machine-upgrade' },
   })
 
 export const VENDING = deepFreeze({
@@ -44,6 +41,8 @@ export const ORDERS = deepFreeze({
   weapons: 2,
   /** Offers one player may buy among the three. */
   limit: 2,
+  /** Upgrades one player may buy before each boss. */
+  upgrades: 2,
   /** Seconds from the order to the drop, then of the fall. */
   flightSeconds: 4,
   fallSeconds: 3,

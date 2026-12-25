@@ -5,7 +5,11 @@
  */
 import { hashSeed, SeededRandom } from '../../core/rng.ts'
 import { LOOT } from '../../data/loot.ts'
-import { purchasePrice, type PricedWeapon } from '../../data/pricing.ts'
+import {
+  isOrderWave,
+  purchasePrice,
+  type PricedWeapon,
+} from '../../data/pricing.ts'
 import { ORDERS } from '../../data/vending.ts'
 import type { PaymentResult } from '../../../shared/types/wallet.ts'
 import type {
@@ -35,11 +39,11 @@ export interface SupplyOrdersOptions {
   wave: () => number
   loot: number
   /**
-   * Takes the money: run credits at `price`, or ROY at the price the server
-   * works out from the same description.
+   * Takes the money of a weapon: fictive ROY at `price`, or real ones at the
+   * price the server works out from the same description.
    */
   pay(
-    item: SupplyContent['type'],
+    item: 'weapon',
     price: number,
     weapon?: PricedWeapon,
   ): Promise<PaymentResult>
@@ -58,6 +62,7 @@ export class SupplyOrders {
   /** Block of waves the purchases below belong to. */
   #block = -1
   #taken: number[] = []
+  #upgrades = 0
   #nextId = 0
 
   constructor(options: SupplyOrdersOptions) {
@@ -66,7 +71,7 @@ export class SupplyOrders {
 
   /** Whether the next wave brings a mega boss. */
   get open() {
-    return this.#options.wave() % ORDERS.every === ORDERS.every - 1
+    return isOrderWave(this.#options.wave())
   }
 
   /** The wave during which orders open next. */
@@ -79,6 +84,26 @@ export class SupplyOrders {
   get left() {
     this.#turnOver()
     return ORDERS.limit - this.#taken.length
+  }
+
+  /** Upgrades still allowed. */
+  get upgradesLeft() {
+    this.#turnOver()
+    return ORDERS.upgrades - this.#upgrades
+  }
+
+  /**
+   * Hold one upgrade while it is paid for.
+   *
+   * @returns How to give it back, or `null` when none can be bought.
+   */
+  holdUpgrade() {
+    if (!this.open || this.upgradesLeft <= 0) return null
+    const block = this.#block
+    this.#upgrades++
+    return () => {
+      if (block === this.#block) this.#upgrades--
+    }
   }
 
   /** Two weapons and a supply pack, the same for a seed and a block. */
@@ -103,7 +128,11 @@ export class SupplyOrders {
     contents.push({ type: draw() < 0.5 ? 'ammo' : 'shield' })
     return contents.map((content, index) => ({
       content,
-      price: purchasePrice(content.type, wave(), pricedWeapon(content))!,
+      // The supply pack is free: only weapons are paid.
+      price:
+        content.type === 'weapon'
+          ? purchasePrice('weapon', wave(), pricedWeapon(content))!
+          : 0,
       taken: this.#taken.includes(index),
     }))
   }
@@ -124,11 +153,14 @@ export class SupplyOrders {
     // Held while the payment is under way, so that it cannot be paid twice.
     const taken = this.#taken
     taken.push(index)
-    const result = await this.#options.pay(
-      offer.content.type,
-      offer.price,
-      pricedWeapon(offer.content),
-    )
+    const result =
+      offer.content.type === 'weapon'
+        ? await this.#options.pay(
+            'weapon',
+            offer.price,
+            pricedWeapon(offer.content),
+          )
+        : 'paid'
     if (result === 'paid') this.#send(offer.content, buyer, yaw)
     else taken.splice(taken.indexOf(index), 1)
     return result
@@ -162,18 +194,20 @@ export class SupplyOrders {
     return {
       block: this.#block,
       taken: [...this.#taken],
+      upgrades: this.#upgrades,
       pending: this.deliveries.map(({ content }) => content),
     }
   }
 
   /** What was paid and not yet taken is delivered again. */
   restore(
-    { block, taken, pending }: SavedOrders,
+    { block, taken, upgrades = 0, pending }: SavedOrders,
     buyer: { x: number; z: number },
     yaw: number,
   ) {
     this.#block = block
     this.#taken = [...taken]
+    this.#upgrades = upgrades
     this.deliveries.length = 0
     for (const content of pending) this.#send(content, buyer, yaw)
   }
@@ -183,6 +217,7 @@ export class SupplyOrders {
     if (block === this.#block) return
     this.#block = block
     this.#taken = []
+    this.#upgrades = 0
   }
 
   /** In front of the buyer, or around them where that spot is taken. */

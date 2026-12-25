@@ -14,11 +14,13 @@ import { createRoyApi, royConfig } from './roy.ts'
 /** A fake ROY API: the real one is never called by tests. */
 const royApi = vi.fn<(url: string, init: RequestInit) => Promise<Response>>()
 const config = royConfig({ ROY_API_KEY: 'roy_test' }, true)
+let day = 0
 const handle = createRoyApi(
   config,
   () => ({ id: '42', name: 'Gaël', avatarUrl: '' }),
   {
     fetch: royApi as unknown as typeof fetch,
+    now: () => day * 24 * 60 * 60 * 1000,
   },
 )
 
@@ -39,6 +41,7 @@ afterAll(() => {
 
 beforeEach(() => {
   royApi.mockReset()
+  day++
 })
 
 const buy = (order: object, type = 'application/json') =>
@@ -66,18 +69,16 @@ describe('ROY', () => {
     )
   })
 
-  it('debits the member at the price of the wave, not the one asked', async () => {
-    royApi.mockResolvedValueOnce(
-      Response.json({ status: 'applied', balance: 550 }),
-    )
-    const response = await buy({
-      item: 'weapon',
-      wave: 3,
-      weapon: { id: 'rifle', rarity: 0 },
-      amount: 1,
-    })
+  const rifle = { id: 'rifle', rarity: 0 }
+  const order = (wave = 9, weapon = rifle) => ({ item: 'weapon', wave, weapon })
+  const applied = () =>
+    Response.json({ status: 'applied', balance: 550 }, { status: 200 })
+
+  it('debits the member at its own price, not the one asked', async () => {
+    royApi.mockResolvedValueOnce(applied())
+    const response = await buy({ ...order(), amount: 1 })
     expect(await response.json()).toEqual({ result: 'paid', balance: 550 })
-    expect(sent(0)).toMatchObject({ discordID: '42', amount: 350 })
+    expect(sent(0)).toMatchObject({ discordID: '42', amount: 200 })
   })
 
   it('retries with the same transaction, applied once', async () => {
@@ -85,7 +86,7 @@ describe('ROY', () => {
       .mockRejectedValueOnce(new Error('cut'))
       .mockResolvedValueOnce(Response.json({ status: 'duplicate' }))
       .mockResolvedValueOnce(Response.json({ balance: 10 }))
-    const response = await buy({ item: 'ammo', wave: 1 })
+    const response = await buy(order())
     expect(await response.json()).toEqual({ result: 'paid', balance: 10 })
     expect(sent(1).transactionID).toBe(sent(0).transactionID)
   })
@@ -95,16 +96,24 @@ describe('ROY', () => {
     [404, 'unknown-player'],
   ])('reports a %i as %s', async (status, result) => {
     royApi.mockResolvedValueOnce(Response.json({ balance: 5 }, { status }))
-    const response = await buy({ item: 'shield', wave: 1 })
+    const response = await buy(order())
     expect(await response.json()).toMatchObject({ result })
   })
 
+  it('stops a player at the limit of the day', async () => {
+    royApi.mockImplementation(async () => applied())
+    // Legendary rocket launcher, late in the run: 2720 ROY.
+    const dear = order(499, { id: 'rocket', rarity: 4 })
+    expect(await (await buy(dear)).json()).toMatchObject({ result: 'paid' })
+    expect(await (await buy(dear)).json()).toMatchObject({ result: 'limit' })
+    expect(royApi).toHaveBeenCalledTimes(1)
+  })
+
   it('refuses what is not an order', async () => {
-    expect((await buy({ item: 'toString', wave: 1 })).status).toBe(400)
-    expect((await buy({ item: 'weapon', wave: 1.5 })).status).toBe(400)
-    expect((await buy({ item: 'weapon', wave: 1 }, 'text/plain')).status).toBe(
-      415,
-    )
+    expect((await buy({ item: 'shield', wave: 9 })).status).toBe(400)
+    expect((await buy(order(8))).status).toBe(400)
+    expect((await buy(order(9.5))).status).toBe(400)
+    expect((await buy(order(), 'text/plain')).status).toBe(415)
     expect(royApi).not.toHaveBeenCalled()
   })
 })

@@ -85,4 +85,25 @@ describe('SupplyOrders', () => {
     expect(resumed.orders.offers()[1].taken).toBe(true)
     expect(resumed.orders.deliveries).toHaveLength(1)
   })
+
+  it('gives the supply pack for free', async () => {
+    const { orders, buyer } = setup(9, 0)
+    expect(orders.offers()[2].price).toBe(0)
+    expect(await orders.order(2, buyer, 0)).toBe('paid')
+    expect(orders.left).toBe(1)
+  })
+
+  it('allows two upgrades before each boss, and none in between', () => {
+    const { orders, state } = setup()
+    const giveBack = orders.holdUpgrade()!
+    expect(orders.upgradesLeft).toBe(1)
+    giveBack()
+    orders.holdUpgrade()
+    orders.holdUpgrade()
+    expect(orders.holdUpgrade()).toBeNull()
+    state.wave = 12
+    expect(orders.holdUpgrade()).toBeNull()
+    state.wave = 19
+    expect(orders.upgradesLeft).toBe(2)
+  })
 })

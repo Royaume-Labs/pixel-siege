@@ -48,11 +48,11 @@ export function ShopScreen({
         sold: offer.taken ? 'COMMANDÉ' : null,
         pick: () => onBuy(index),
       }))
-    : upgrade!.map((weapon) => ({
+    : upgrade!.weapons.map((weapon) => ({
         ...weapon,
         key: weapon.slot,
         price: weapon.price ?? 0,
-        off: weapon.price === null || short(weapon.price),
+        off: weapon.price === null || upgrade!.left <= 0 || short(weapon.price),
         sold: weapon.price === null ? 'MAX' : null,
         pick: () => onUpgrade(weapon.slot),
       }))
@@ -63,7 +63,9 @@ export function ShopScreen({
         ? `Prochaine commande à la vague ${order.opensAt}`
         : `${balance} · ${order.left} achat${plural(order.left)} possible${plural(order.left)}`
   } else if (cards.length === 0) {
-    subtitle = 'Aucune arme à améliorer'
+    subtitle = `Prochaine amélioration à la vague ${upgrade!.opensAt}`
+  } else {
+    subtitle = `${balance} · ${upgrade!.left} amélioration${plural(upgrade!.left)} possible${plural(upgrade!.left)}`
   }
 
   return (
@@ -96,8 +98,14 @@ export function ShopScreen({
                     <span className="ui-shop__price">
                       {sold ?? (
                         <>
-                          <RoyIcon />
-                          {formatNumber(price)} ROY
+                          {price === 0 ? (
+                            'GRATUIT'
+                          ) : (
+                            <>
+                              <RoyIcon />
+                              {formatNumber(price)} ROY
+                            </>
+                          )}
                         </>
                       )}
                     </span>

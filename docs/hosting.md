@@ -37,7 +37,7 @@ On the same page, add the redirect `<PUBLIC_URL>/api/auth/callback`. Keep the va
 
 ## ROY
 
-Without `ROY_API_KEY`, machines take a fictive ROY, for development: each kill of the run earns 10. With `ROY_API_KEY` set (a key made by the casino admins, sign-in required), kills earn nothing and the machines take the player's real ROY: the server pays the bank with `POST /api/bank/payments` of the [ROY API](https://royaume-games.camilledugas.me/api/docs). Prices are those of the machines, decided by the server; the wave that raises them is reported by the game. `ROY_API_URL` points elsewhere for tests. A player the casino does not know yet cannot pay.
+Without `ROY_API_KEY`, machines take a fictive ROY, for development: each kill of the run earns 10. With `ROY_API_KEY` set (a key made by the casino admins, sign-in required), kills earn nothing and weapons and upgrades take the player's real ROY: the server pays the bank with `POST /api/bank/payments` of the [ROY API](https://royaume-games.camilledugas.me/api/docs). Prices are decided by the server (`src/game/data/pricing.ts`); the wave is reported by the game. Weapons and upgrades are only sold during the wave before a mega boss, two of each per player; ammunition and shields are free, once a wave. The server never credits a player, so the bank cannot lose, and stops each player at `ROY_DAILY_LIMIT` ROY per UTC day (5000; counted in memory). `ROY_API_URL` points elsewhere for tests. A player the casino does not know yet cannot pay.
 
 ## Without Docker
 

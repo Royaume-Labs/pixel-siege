@@ -6,9 +6,7 @@
  * pay with their real ROY and kills earn nothing.
  */
 import { hashSeed, SeededRandom } from '../../core/rng.ts'
-import { machinePrice } from '../../data/pricing.ts'
 import { MACHINES, VENDING, type MachineKind } from '../../data/vending.ts'
-import type { PaymentResult, Wallet } from '../../../shared/types/wallet.ts'
 import { isFacing } from '../../../shared/utils/is-facing.ts'
 import type { RewardContext } from './rewards.ts'
 
@@ -37,6 +35,8 @@ const KINDS = Object.keys(MACHINES) as MachineKind[]
 export class VendingSystem {
   readonly machines: Machine[] = []
   #spent = 0
+  /** Wave during which each free machine last served. */
+  #served: Partial<Record<MachineKind, number>> = {}
   #options: VendingOptions
   #random: SeededRandom
 
@@ -59,10 +59,6 @@ export class VendingSystem {
   get credits() {
     const earned = this.#options.kills() * VENDING.royPerKill
     return earned - this.#spent
-  }
-
-  price(kind: MachineKind) {
-    return machinePrice(kind, this.#options.wave())
   }
 
   /** The machine within reach that the player designates. */
@@ -88,26 +84,19 @@ export class VendingSystem {
     return true
   }
 
-  /** Ammunition and shield are handed over at once; weapons are ordered. */
-  buy(machine: Machine, context: RewardContext) {
-    if (machine.kind !== 'ammo' && machine.kind !== 'shield') return false
-    if (!this.pay(this.price(machine.kind))) return false
-    this.#deliver(machine, context)
-    return true
+  /** Whether this kind of machine already served during this wave. */
+  used(kind: MachineKind) {
+    return this.#served[kind] === this.#options.wave()
   }
 
-  /** The same purchase, paid in ROY: delivered once the payment is in. */
-  async buyWithWallet(
-    wallet: Wallet,
-    machine: Machine,
-    context: RewardContext,
-  ): Promise<PaymentResult> {
-    if (machine.kind !== 'ammo' && machine.kind !== 'shield') {
-      return 'unavailable'
-    }
-    const result = await wallet.pay(machine.kind, this.#options.wave())
-    if (result === 'paid') this.#deliver(machine, context)
-    return result
+  /** Ammunition and shield are free, once a wave each. */
+  buy(machine: Machine, context: RewardContext) {
+    const { kind } = machine
+    if (kind !== 'ammo' && kind !== 'shield') return false
+    if (this.used(kind)) return false
+    this.#served[kind] = this.#options.wave()
+    this.#deliver(machine, context)
+    return true
   }
 
   #deliver(machine: Machine, { player }: RewardContext) {
