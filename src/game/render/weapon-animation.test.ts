@@ -196,6 +196,20 @@ describe('WeaponAnimationPlayer', () => {
     expect(thirdPerson.isPlayingClip('tp_idle')).toBe(true)
   })
 
+  it('stays down the sights while firing', () => {
+    const animator = createPlayerAnimator()
+    animator.play('ads')
+    animator.playAction('fire')
+    expect(animator.currentClipName).toBe('fp_ads')
+
+    // Aiming in the middle of a hip shot takes over at once.
+    animator.play('idle')
+    animator.playAction('fire')
+    expect(animator.currentClipName).toBe('fp_fire')
+    animator.play('ads')
+    expect(animator.currentClipName).toBe('fp_ads')
+  })
+
   it('does not restart a clip that is already playing', () => {
     const animator = createPlayerAnimator()
     animator.play('idle')
