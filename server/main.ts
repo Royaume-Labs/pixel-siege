@@ -3,7 +3,12 @@ import { createReadStream, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { handleGameRequest, openConfiguredStore } from './games-api.ts'
+import { createDiscordAuth, discordConfig } from './discord-auth.ts'
+import {
+  handleGameRequest,
+  openConfiguredStore,
+  serverSecret,
+} from './games-api.ts'
 import { handleMapRequest } from './map-api.ts'
 import { attachSessionRelay } from './session-relay.ts'
 
@@ -25,7 +30,12 @@ const BUNDLE = /^\/assets\/[^/]+-[\w-]{8}\.\w+$/
 
 const games = openConfiguredStore()
 
+const signIn = discordConfig(process.env)
+if (!signIn) console.warn('Discord sign-in is not configured: open to anyone')
+const auth = createDiscordAuth(signIn, serverSecret())
+
 const server = createServer((request, response) => {
+  if (auth.handle(request, response)) return
   if (handleMapRequest(request, response)) return
   if (handleGameRequest(games, request, response)) return
   const { pathname } = new URL(request.url ?? '/', 'http://localhost')
@@ -63,7 +73,7 @@ const server = createServer((request, response) => {
     response.writeHead(404).end()
   }
 })
-attachSessionRelay(server)
+attachSessionRelay(server, auth.allows)
 server.listen(PORT, () => {
   console.log(`Pixel Siege server listening on http://localhost:${PORT}`)
 })

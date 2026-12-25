@@ -9,6 +9,11 @@ services:
       GAME_TTL_DAYS: ${GAME_TTL_DAYS:-30}
       # Left empty, a key is drawn at the first start and kept in the volume.
       GAMES_SECRET: ${GAMES_SECRET:-}
+      # Discord sign-in, required to play once set (docs/hosting.md). Put the
+      # values in a `.env` file, never in the repository.
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
+      PUBLIC_URL: ${PUBLIC_URL:-}
     volumes:
       - data:/data
 

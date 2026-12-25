@@ -29,13 +29,21 @@ export function storedSecret(folder: string) {
   return readFileSync(file, 'utf8').trim()
 }
 
+const databasePath = (env: Record<string, string | undefined>) =>
+  env.GAMES_DB ?? '.data/games.sqlite'
+
+/** `GAMES_SECRET`, or the key kept beside the database. */
+export function serverSecret(
+  env: Record<string, string | undefined> = process.env,
+) {
+  return env.GAMES_SECRET || storedSecret(dirname(databasePath(env)))
+}
+
 /** The store the environment asks for, emptied of old games every hour. */
 export function openConfiguredStore(
   env: Record<string, string | undefined> = process.env,
 ): GameStore {
-  const path = env.GAMES_DB ?? '.data/games.sqlite'
-  const secret = env.GAMES_SECRET || storedSecret(dirname(path))
-  const store = openGameStore(path, { secret })
+  const store = openGameStore(databasePath(env), { secret: serverSecret(env) })
   const days = Number(env.GAME_TTL_DAYS) || 30
   store.purge(days)
   setInterval(() => store.purge(days), PURGE_EVERY).unref()
