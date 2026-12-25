@@ -181,17 +181,31 @@ describe('PlayerCharacterView', () => {
     )
   })
 
-  it('stands the first-person body up again after lying down', async () => {
+  it('hides the first-person body while lying down', async () => {
     const player = createPlayer()
     player.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
     const { view } = await createView(player)
-    const root = () => view.firstPerson!.getBone('root')!.rotation.x
     player.posture = PLAYER_POSTURES.PRONE
     view.update(0.05, player)
-    expect(root()).toBeCloseTo(-Math.PI / 2)
+    expect(view.firstPerson!.root.visible).toBe(false)
     player.posture = PLAYER_POSTURES.STANDING
     view.update(0.05, player)
-    expect(root()).toBeCloseTo(0)
+    expect(view.firstPerson!.root.visible).toBe(true)
+  })
+
+  it('shows only the legs of the first-person body in an evade', async () => {
+    const player = createPlayer()
+    player.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
+    const { view } = await createView(player)
+    const chest = () => view.firstPerson!.getBone('spine')!.scale.x
+    player.movement.startEvade('slide', 0, -1)
+    player.movement.evade!.time = 0.3
+    view.update(0.05, player)
+    expect(view.firstPerson!.root.visible).toBe(true)
+    expect(chest()).toBe(0)
+    player.movement.evade = null
+    view.update(0.05, player)
+    expect(chest()).toBe(1)
   })
 
   it('plays the sprint and the door charge clips', async () => {

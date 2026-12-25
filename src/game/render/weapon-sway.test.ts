@@ -40,4 +40,18 @@ describe('WeaponSway', () => {
     expect(hip.roll).toBeGreaterThan(0.2)
     expect(sights.roll).toBeLessThan(0.05)
   })
+
+  it('tucks the weapon away through a roll', () => {
+    const body = player({
+      movement: {
+        velocity: { x: 0, z: -8 },
+        evade: { kind: 'roll-forward', time: 0.3, duration: 0.6 },
+        onGround: true,
+      },
+    })
+    const sway = new WeaponSway()
+    for (let i = 0; i < 30; i++) sway.update(1 / 60, body, false)
+    expect(sway.y).toBeLessThan(-0.1)
+    expect(sway.pitch).toBeLessThan(-0.3)
+  })
 })
