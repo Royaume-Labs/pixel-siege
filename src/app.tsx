@@ -15,7 +15,15 @@ import { DIFFICULTIES } from './game/data/difficulties.ts'
 import { DEFAULT_HAIR_DYE, HAIR_DYES } from './game/data/hair-dyes.ts'
 import { WEAPONS } from './game/data/weapons.ts'
 import { randomSeed } from './shared/utils/random-seed.ts'
+import type { SavedGame } from './shared/types/saved-game.ts'
+import { PROGRESSION_EVENTS } from './game/systems/progression/progression-system.ts'
 import { saveBestScore, useBestScores } from './ui/hooks/use-best-scores.ts'
+import {
+  deleteGame,
+  loadGame,
+  saveGame,
+  useSavedGames,
+} from './ui/hooks/use-saved-games.ts'
 import { saveWeaponKill, useWeaponKills } from './ui/hooks/use-weapon-kills.ts'
 import { useChat } from './ui/hooks/use-chat.ts'
 import { useKey } from './ui/hooks/use-key.ts'
@@ -42,6 +50,10 @@ import { ModsScreen } from './ui/screens/mods-screen.tsx'
 import { PauseScreen } from './ui/screens/pause-screen.tsx'
 import type { Appearance } from './ui/screens/wardrobe-screen.tsx'
 import { WebglScreen } from './ui/screens/webgl-screen.tsx'
+
+function reportSaveError(error: unknown) {
+  console.error('Cannot reach the saved games', error)
+}
 
 // Plain values for the menu: the UI never imports game data itself.
 const MENU_DIFFICULTIES = Object.values(DIFFICULTIES).map((difficulty) => ({
@@ -179,6 +191,10 @@ export function App() {
   const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(false)
   const [map, setMap] = useState('')
+  const saveId = useRef<string | null>(null)
+  const saving = useRef<Promise<void>>(Promise.resolve())
+  /** Save the next run starts from. */
+  const resumed = useRef<{ id: string; game: SavedGame } | null>(null)
   const [live, setLive] = useState<HudUpdate | null>(null)
   const [settings, setSettings] = useSettings()
   const keyLabel = useKeyLabels()
@@ -187,6 +203,15 @@ export function App() {
   const state = useGameState(game)
   const bestScores = useBestScores()
   const weaponKills = useWeaponKills()
+  const savedGames = useSavedGames()
+
+  useEffect(() => {
+    // A finished run is not to be resumed.
+    if (state === GAME_STATES.END && saveId.current) {
+      deleteGame(saveId.current).catch(reportSaveError)
+      saveId.current = null
+    }
+  }, [state])
 
   const score = live?.run?.score
   useEffect(() => {
@@ -277,6 +302,19 @@ export function App() {
       return undefined
     }
     const unsubscribe = created.events.on(CORE_EVENTS.HUD_UPDATED, setLive)
+    const unsubscribeSave = created.events.on(
+      PROGRESSION_EVENTS.WAVE_STARTED,
+      () => {
+        const save = created.snapshotSave()
+        if (!save) return
+        // One after the other: two first saves would make two games.
+        saving.current = saving.current
+          .then(async () => {
+            saveId.current = await saveGame(saveId.current, save)
+          })
+          .catch(reportSaveError)
+      },
+    )
     const unsubscribeKills = created.events.on(
       CORE_EVENTS.WEAPON_KILL,
       ({ weaponId }: { weaponId: string }) => saveWeaponKill(weaponId),
@@ -313,6 +351,7 @@ export function App() {
       window.removeEventListener('resize', handleResize)
       unsubscribe()
       unsubscribeKills()
+      unsubscribeSave()
       unsubscribeMute()
       if (import.meta.env.DEV && window.__pixelSiegeGame === created) {
         delete window.__pixelSiegeGame
@@ -371,7 +410,10 @@ export function App() {
         difficulty: chosen as keyof typeof DIFFICULTIES,
         session,
       })
-      game!.startWaves()
+      const save = resumed.current
+      resumed.current = null
+      saveId.current = save?.id ?? null
+      game!.startWaves(save?.game)
       const biome = game!.world.layout?.biome.name ?? ''
       setMap(`${biome} · seed ${seed}`)
       await Promise.all([game!.characterReady, game!.weaponReady])
@@ -381,6 +423,21 @@ export function App() {
       setMapError(true)
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function resumeGame(id: string) {
+    try {
+      const saved = await loadGame(id)
+      if (!saved) return
+      resumed.current = { id, game: saved }
+      session.send({
+        type: 'start-run',
+        seed: saved.seed,
+        difficulty: saved.difficulty,
+      })
+    } catch (error) {
+      reportSaveError(error)
     }
   }
 
@@ -446,6 +503,11 @@ export function App() {
           onToggleVoice={toggleVoice}
           chatKey={firstKey(settings.controls.bindings['open-chat'])}
           onLeave={leave}
+          onResumeLast={
+            lobby.host && savedGames.length > 0
+              ? () => resumeGame(savedGames[0].id)
+              : undefined
+          }
         />
       )}
       {state === GAME_STATES.MENU && game && !lobby && (
@@ -456,6 +518,9 @@ export function App() {
           settings={settings}
           onSettingsChange={setSettings}
           onPlay={(choice) => session.send({ type: 'start-run', ...choice })}
+          savedGames={savedGames}
+          onResumeGame={resumeGame}
+          onDeleteGame={(id) => deleteGame(id).catch(reportSaveError)}
           wardrobe={MENU_WARDROBE}
           appearance={appearance}
           onAppearanceChange={setAppearance}

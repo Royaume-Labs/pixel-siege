@@ -153,7 +153,7 @@ export function PauseScreen({
       {open === 'quit' && (
         <ConfirmDialog
           title="ABANDONNER ?"
-          message="La progression de la partie sera perdue."
+          message="La partie reste enregistrée au début de la vague en cours."
           confirmLabel="ABANDONNER"
           onConfirm={onQuit}
           onCancel={close}

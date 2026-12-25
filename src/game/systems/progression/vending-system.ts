@@ -44,6 +44,16 @@ export class VendingSystem {
     this.#place()
   }
 
+  /** Credits paid out so far. */
+  get spent() {
+    return this.#spent
+  }
+
+  /** A resumed game has already spent these. */
+  set spent(credits: number) {
+    this.#spent = credits
+  }
+
   get credits() {
     const earned = Math.floor(this.#options.score() / VENDING.scorePerCredit)
     return earned - this.#spent

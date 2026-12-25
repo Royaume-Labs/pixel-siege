@@ -629,3 +629,15 @@
   max-width: 100%;
   background: #ff9a2e;
 }
+
+.saved-game {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--ui-unit));
+  margin-bottom: calc(10 * var(--ui-unit));
+}
+
+.saved-game__actions {
+  display: flex;
+  gap: calc(10 * var(--ui-unit));
+}

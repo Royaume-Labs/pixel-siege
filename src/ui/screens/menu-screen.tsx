@@ -10,6 +10,10 @@ import {
   type MultiplayerScreenProps,
 } from './multiplayer-screen.tsx'
 import { RecordsScreen, type BestScore } from './records-screen.tsx'
+import {
+  SavedGamesScreen,
+  type SavedGamesScreenProps,
+} from './saved-games-screen.tsx'
 import { SettingsScreen } from './settings-screen.tsx'
 import {
   WardrobeScreen,
@@ -24,6 +28,9 @@ export interface MenuScreenProps extends Pick<
 > {
   difficulties: MenuDifficulty[]
   onPlay: (choice: { seed: string; difficulty: string }) => void
+  savedGames?: SavedGamesScreenProps['games']
+  onResumeGame?: (id: string) => void
+  onDeleteGame?: (id: string) => void
   multiplayer?: Pick<MultiplayerScreenProps, 'onHost' | 'onJoin'>
   bestScores?: BestScore[]
   settings: Readonly<Settings>
@@ -41,6 +48,9 @@ export interface MenuScreenProps extends Pick<
 export function MenuScreen({
   difficulties,
   onPlay,
+  savedGames = [],
+  onResumeGame,
+  onDeleteGame,
   multiplayer,
   bestScores = [],
   settings,
@@ -82,6 +92,18 @@ export function MenuScreen({
       <RecordsScreen
         difficulties={difficulties}
         bestScores={bestScores}
+        onBack={home}
+      />
+    )
+  }
+
+  if (view === 'saved' && onResumeGame && onDeleteGame) {
+    return (
+      <SavedGamesScreen
+        games={savedGames}
+        difficulties={difficulties}
+        onResume={onResumeGame}
+        onDelete={onDeleteGame}
         onBack={home}
       />
     )
@@ -151,9 +173,19 @@ export function MenuScreen({
       entries={[
         {
           label: 'JOUER',
-          brief: 'Dix vagues. Une seule vie. Tenez la position.',
+          brief:
+            'Survivez aux vagues avec trois seconds souffles. Tenez la position.',
           onSelect: () => setView('mode'),
         },
+        ...(savedGames.length > 0
+          ? [
+              {
+                label: 'REPRENDRE',
+                brief: 'Vos parties en cours, là où vous les avez laissées.',
+                onSelect: () => setView('saved'),
+              },
+            ]
+          : []),
         {
           label: 'COMMANDES',
           brief: 'Clavier et souris : tout savoir avant le combat.',

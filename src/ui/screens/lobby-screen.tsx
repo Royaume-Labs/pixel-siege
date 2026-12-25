@@ -16,6 +16,8 @@ export interface LobbyScreenProps {
   onToggleVoice: () => void
   chatKey: string
   onLeave: () => void
+  /** Present when the host has a saved game to take up again. */
+  onResumeLast?: () => void
 }
 
 /** Where players wait for the host to start, and come back between runs. */
@@ -29,6 +31,7 @@ export function LobbyScreen({
   onToggleVoice,
   chatKey,
   onLeave,
+  onResumeLast,
 }: LobbyScreenProps) {
   useEscape(onLeave)
 
@@ -62,6 +65,11 @@ export function LobbyScreen({
             <Button autoFocus variant="primary" onClick={onStart}>
               LANCER LA PARTIE
             </Button>
+            {onResumeLast && (
+              <Button onClick={onResumeLast}>
+                REPRENDRE MA DERNIÈRE PARTIE
+              </Button>
+            )}
           </>
         )}
         <Button aria-pressed={voiceEnabled} onClick={onToggleVoice}>

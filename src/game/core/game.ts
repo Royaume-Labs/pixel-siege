@@ -42,7 +42,8 @@ import {
 } from '../systems/progression/loot-system.ts'
 import { WAVES } from '../data/waves.ts'
 import { MACHINES } from '../data/vending.ts'
-import { STRIKE_RANGE } from '../data/strikes.ts'
+import { STRIKE_RANGE, type StreakCharge } from '../data/strikes.ts'
+import type { SavedGame } from '../../shared/types/saved-game.ts'
 import {
   STRIKE_EVENTS,
   StrikeSystem,
@@ -1207,13 +1208,71 @@ export class Game {
    * Start the waves of the current run. Not automatic yet: enemies, pickups
    * and chests have no visuals, and the HUD does not show waves.
    */
-  startWaves() {
+  /** @param [save] Saved game to take up again, at its wave. */
+  startWaves(save?: SavedGame) {
     this.#assertNotDisposed()
     // The waves of a guest are those of its host.
     if (this.link?.role === 'guest') return
     if (!this.progression || this.progression.phase !== 'idle') return
     this.loot!.placeChests(1 + (this.link?.others.length ?? 0))
-    this.progression.start()
+    if (save) this.#restore(save)
+    this.progression.start(save?.wave)
+  }
+
+  /** The run as it stands, to resume it later; `null` when not the host's. */
+  snapshotSave(): SavedGame | null {
+    const { player, progression } = this
+    if (!player || !progression || progression.phase === 'idle') return null
+    if (this.link?.role === 'guest') return null
+    const count = (value: number) => (Number.isFinite(value) ? value : null)
+    return {
+      seed: this.seed,
+      difficulty: this.difficulty.id,
+      wave: progression.wave,
+      score: progression.score,
+      spent: this.vending?.spent ?? 0,
+      weapons: player.weaponry.weapons.flatMap((weapon) =>
+        weapon
+          ? [
+              {
+                id: weapon.id,
+                rarity: weapon.rarityIdx,
+                mag: count(weapon.mag) as number,
+                ammo: count(weapon.ammo) as number,
+              },
+            ]
+          : [],
+      ),
+      mods: [...player.mods],
+      guard: player.guard,
+      streak: {
+        count: this.streak?.count ?? 0,
+        charges: [...(this.streak?.charges ?? [])],
+      },
+    }
+  }
+
+  #restore(save: SavedGame) {
+    const player = this.player!
+    for (const id of save.mods) this.progression!.applyMod(id)
+    player.weaponry.reset()
+    for (const { id, rarity, mag, ammo } of save.weapons) {
+      const weapon = this.weaponRegistry.createInstance(id, {
+        rarityIdx: rarity,
+        mods: player.mods,
+      })
+      weapon.mag = mag ?? Infinity
+      weapon.ammo = ammo ?? Infinity
+      player.weaponry.pushStartingWeapon(weapon)
+    }
+    player.addGuard(save.guard)
+    this.progression!.score = save.score
+    if (this.vending) this.vending.spent = save.spent
+    if (this.streak) {
+      this.streak.count = save.streak.count
+      this.streak.charges = save.streak.charges as StreakCharge[]
+    }
+    this.#announceWeapon()
   }
 
   /** Take an offered mod; the break before the next wave starts. */

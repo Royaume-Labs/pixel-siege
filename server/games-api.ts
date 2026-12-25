@@ -1,0 +1,90 @@
+/*
+ * `POST /api/games` saves a new game, `GET`, `PUT` and `DELETE /api/games/:id`
+ * resume, update and forget it.
+ */
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import { parseSavedGame } from '../src/shared/types/saved-game.ts'
+import { openGameStore, type GameStore } from './game-store.ts'
+
+const ROUTE = /^\/api\/games(?:\/([0-9a-f]{32}))?$/
+const MAX_BYTES = 16 * 1024
+const PURGE_EVERY = 60 * 60 * 1000
+
+/** The store the environment asks for, emptied of old games every hour. */
+export function openConfiguredStore(
+  env: Record<string, string | undefined> = process.env,
+): GameStore {
+  const store = openGameStore(env.GAMES_DB ?? '.data/games.sqlite')
+  const days = Number(env.GAME_TTL_DAYS) || 30
+  store.purge(days)
+  setInterval(() => store.purge(days), PURGE_EVERY).unref()
+  return store
+}
+
+async function readBody(request: IncomingMessage) {
+  let text = ''
+  for await (const chunk of request) {
+    text += chunk
+    if (text.length > MAX_BYTES) return null
+  }
+  return text
+}
+
+/** @returns The saved game in `text`, as it is stored. */
+function gameIn(text: string | null) {
+  try {
+    const game = parseSavedGame(JSON.parse(text ?? ''))
+    return game && JSON.stringify(game)
+  } catch {
+    return null
+  }
+}
+
+async function answer(
+  store: GameStore,
+  request: IncomingMessage,
+  response: ServerResponse,
+  id: string | undefined,
+) {
+  const reply = (status: number, body?: string) => {
+    response
+      .writeHead(status, {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
+      })
+      .end(body)
+  }
+  const { method } = request
+  if (method === 'GET' && id) {
+    const data = store.read(id)
+    return data ? reply(200, data) : reply(404)
+  }
+  if (method === 'DELETE' && id) {
+    store.remove(id)
+    return reply(204)
+  }
+  if ((method === 'POST' && !id) || (method === 'PUT' && id)) {
+    const data = gameIn(await readBody(request))
+    if (!data) return reply(400)
+    if (id) return reply(store.update(id, data) ? 204 : 404)
+    const created = store.create(data)
+    return created ? reply(201, JSON.stringify({ id: created })) : reply(503)
+  }
+  reply(405)
+}
+
+/** @returns False when the request is not about saved games. */
+export function handleGameRequest(
+  store: GameStore,
+  request: IncomingMessage,
+  response: ServerResponse,
+): boolean {
+  const { pathname } = new URL(request.url ?? '/', 'http://localhost')
+  const route = ROUTE.exec(pathname)
+  if (!route) return false
+  answer(store, request, response, route[1]).catch((error: unknown) => {
+    console.error('Saved games request failed', error)
+    response.writeHead(500).end()
+  })
+  return true
+}

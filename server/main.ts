@@ -3,6 +3,7 @@ import { createReadStream, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { handleGameRequest, openConfiguredStore } from './games-api.ts'
 import { handleMapRequest } from './map-api.ts'
 import { attachSessionRelay } from './session-relay.ts'
 
@@ -22,8 +23,11 @@ const TYPES: Readonly<Record<string, string>> = {
 /** `assets/name-hash.ext`, written by Vite. */
 const BUNDLE = /^\/assets\/[^/]+-[\w-]{8}\.\w+$/
 
+const games = openConfiguredStore()
+
 const server = createServer((request, response) => {
   if (handleMapRequest(request, response)) return
+  if (handleGameRequest(games, request, response)) return
   const { pathname } = new URL(request.url ?? '/', 'http://localhost')
   if (pathname === '/health') {
     response.writeHead(200, { 'Content-Type': 'text/plain' }).end('ok')
