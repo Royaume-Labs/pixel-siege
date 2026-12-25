@@ -20,7 +20,7 @@ export interface DoorBreach {
 }
 
 export type EvadeKind =
-  'roll-forward' | 'roll-backward' | 'slide-left' | 'slide-right'
+  'roll-forward' | 'roll-backward' | 'slide' | 'slide-left' | 'slide-right'
 
 /** Roll or side slide in progress, `(x, z)` being its direction. */
 export interface Evade {
@@ -155,18 +155,34 @@ export class PlayerMovement {
   startEvade(kind: EvadeKind, x: number, z: number) {
     const duration = kind.startsWith('roll')
       ? this.config.rollDuration
-      : this.config.slideDuration
+      : kind === 'slide'
+        ? this.config.groundSlideDuration
+        : this.config.slideDuration
     this.evade = { kind, time: 0, duration, x, z }
   }
 
   /**
    * Head for the ground velocity `(x, z)` within the acceleration limits.
+   * Speed earned above it (a slide) bleeds off slowly while a direction is
+   * held, and not at all in the air: that is what a slide jump carries.
    */
   accelerate(x: number, z: number, dt: number) {
     const { velocity, config } = this
+    const wanted = Math.hypot(x, z)
+    const speed = Math.hypot(velocity.x, velocity.z)
+    let tx = x
+    let tz = z
+    if (speed > wanted && (!this.onGround || wanted > 0)) {
+      const kept = this.onGround
+        ? Math.max(wanted, speed - config.overspeedDecay * dt)
+        : speed
+      const from = wanted > 0 ? wanted : speed
+      tx = ((wanted > 0 ? x : velocity.x) / from) * kept
+      tz = ((wanted > 0 ? z : velocity.z) / from) * kept
+    }
     const rate = x || z ? config.acceleration : config.deceleration
-    const dx = x - velocity.x
-    const dz = z - velocity.z
+    const dx = tx - velocity.x
+    const dz = tz - velocity.z
     const gap = Math.hypot(dx, dz)
     const step = gap > rate * dt ? (rate * dt) / gap : 1
     velocity.x += dx * step

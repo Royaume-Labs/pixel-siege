@@ -4,7 +4,13 @@
  * every player of a session earns them alike and spends their own.
  */
 import { hashSeed, SeededRandom } from '../../core/rng.ts'
-import { MACHINES, VENDING, type MachineKind } from '../../data/vending.ts'
+import {
+  machinePrice,
+  MACHINES,
+  VENDING,
+  type MachineKind,
+} from '../../data/vending.ts'
+import type { PaymentResult, Wallet } from '../../../shared/types/wallet.ts'
 import { isFacing } from '../../../shared/utils/is-facing.ts'
 import { pickWeaponId, rollRarity } from './loot-rolls.ts'
 import { CHEST_REWARDS, type RewardContext } from './rewards.ts'
@@ -60,8 +66,7 @@ export class VendingSystem {
   }
 
   price(kind: MachineKind) {
-    const { price, perWave } = MACHINES[kind]
-    return price + perWave * Math.max(0, this.#options.wave() - 1)
+    return machinePrice(kind, this.#options.wave())
   }
 
   /** The machine within reach that the player designates. */
@@ -85,6 +90,22 @@ export class VendingSystem {
     const price = this.price(machine.kind)
     if (this.credits < price) return false
     this.#spent += price
+    this.#deliver(machine, context)
+    return true
+  }
+
+  /** The same purchase, paid in ROY: delivered once the payment is in. */
+  async buyWithWallet(
+    wallet: Wallet,
+    machine: Machine,
+    context: RewardContext,
+  ): Promise<PaymentResult> {
+    const result = await wallet.pay(machine.kind, this.#options.wave())
+    if (result === 'paid') this.#deliver(machine, context)
+    return result
+  }
+
+  #deliver(machine: Machine, context: RewardContext) {
     const { player } = context
     if (machine.kind === 'shield') {
       player.addGuard(VENDING.shield)
@@ -101,7 +122,6 @@ export class VendingSystem {
         rarity: rollRarity(draw, this.#options.loot),
       })
     }
-    return true
   }
 
   /** One of each by the start, then one in each square of the map. */

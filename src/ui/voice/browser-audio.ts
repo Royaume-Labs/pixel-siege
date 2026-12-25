@@ -13,6 +13,8 @@ export interface BrowserAudio {
   createSpeaker(stream: MediaStream): Speaker
   /** Own voice: silent unless `talking`, scaled by `gain` (1 is as is). */
   speak(talking: boolean, gain: number): void
+  /** Loudness of the microphone after its gain, 0 to 100. */
+  level(): number
   close(): void
 }
 
@@ -29,6 +31,10 @@ export async function openBrowserAudio(): Promise<BrowserAudio> {
   const input = context.createGain()
   const output = context.createMediaStreamDestination()
   context.createMediaStreamSource(microphone).connect(input).connect(output)
+  // Measured before the track is muted, to hear when to open it.
+  const meter = context.createAnalyser()
+  input.connect(meter)
+  const samples = new Float32Array(meter.fftSize)
   const sent = output.stream.getAudioTracks()[0]
   sent.enabled = false
 
@@ -62,9 +68,21 @@ export async function openBrowserAudio(): Promise<BrowserAudio> {
       sent.enabled = talking
       input.gain.value = gain
     },
+    level() {
+      meter.getFloatTimeDomainData(samples)
+      return loudness(samples)
+    },
     close() {
       for (const track of microphone.getTracks()) track.stop()
       void context.close()
     },
   }
+}
+
+/** Root mean square of `samples` as 0 to 100: -60 dB to full scale. */
+export function loudness(samples: Float32Array): number {
+  let sum = 0
+  for (const sample of samples) sum += sample * sample
+  const decibels = 10 * Math.log10(sum / samples.length)
+  return Math.min(100, Math.max(0, ((decibels + 60) / 60) * 100))
 }

@@ -50,6 +50,23 @@ export function evadeSpeed(player: Player) {
   const progress = evade.time / evade.duration
   const top = evade.kind.startsWith('roll')
     ? config.rollSpeed
-    : config.slideSpeed
-  return top * (1 - 0.5 * progress * progress)
+    : evade.kind === 'slide'
+      ? config.groundSlideSpeed
+      : config.slideSpeed
+  return top * (1 - 0.4 * progress * progress)
+}
+
+/** Slide along the run, on the slide key. */
+export function readSlideKey(
+  player: Player,
+  input: InputSystem,
+  x: number,
+  z: number,
+) {
+  const movement = player.movement
+  if (!input.wasPressed(INPUT_ACTIONS.SLIDE)) return
+  if (!movement.onGround || movement.breach || !movement.canEvade) return
+  const length = Math.hypot(x, z)
+  if (length === 0) return
+  movement.startEvade('slide', x / length, z / length)
 }

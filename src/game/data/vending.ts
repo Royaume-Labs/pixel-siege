@@ -31,3 +31,9 @@ export const VENDING = deepFreeze({
   shield: 50,
   ammoRatio: 0.5,
 })
+
+/** Price of a purchase from `kind` during `wave`. */
+export function machinePrice(kind: MachineKind, wave: number) {
+  const { price, perWave } = MACHINES[kind]
+  return price + perWave * Math.max(0, wave - 1)
+}

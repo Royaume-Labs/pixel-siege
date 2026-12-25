@@ -35,7 +35,7 @@ const CROSSHAIRS = [
 
 const VOICE_MODES = [
   { value: 'push-to-talk', label: 'APPUYER POUR PARLER' },
-  { value: 'open', label: 'MICRO OUVERT' },
+  { value: 'voice-activity', label: 'DÉTECTION DE LA VOIX' },
 ]
 
 export interface SettingsScreenProps {
@@ -128,6 +128,7 @@ export function SettingsScreen({
         bindings={controls.values.bindings}
         onChange={controls.set('bindings')}
       />
+      {controls.reset}
     </div>
   )
 
@@ -282,6 +283,13 @@ export function SettingsScreen({
           voice.set('mode')(value as Settings['voice']['mode'])
         }
       />
+      {voice.values.mode === 'voice-activity' &&
+        slider(
+          'Seuil de détection (plus haut : moins sensible)',
+          voice.values.threshold,
+          percent,
+          voice.set('threshold'),
+        )}
       {slider(
         'Volume des voix',
         voice.values.volume,

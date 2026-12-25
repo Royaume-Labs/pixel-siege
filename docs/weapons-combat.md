@@ -407,3 +407,17 @@ The grenade and the cocktail come on top of the legacy twelve. They use the `cha
 `data/arsenal.ts` adds the other 43 weapons, which completes the 56 of the catalogue (the railgun and the tesla gun share the energy weapon model). Each entry names a `base` weapon: it borrows its delivery, trigger, recoil pose and sounds, and overrides its numbers. `binds` adds the wrapping status. They come out of chests like the others.
 
 Behaviours of their own (smoke, blinding, sticking, remote detonation, bouncing, shrinking, propelling, sauces on the ground) are not implemented: those weapons currently act as their base.
+
+## Shot effects
+
+What a shot looks like is visual only and lives in
+`src/game/data/shot-effects.ts`: muzzle flash, tracer, kick and ejected casing.
+A weapon takes the look of its class (`type`), with per id overrides, so a new
+weapon needs no entry.
+
+- `render/shot-effects-view.ts` draws it from pools, starting at the `_muzzle`
+  node of the held model, and plays the impact of the surface hit.
+- `render/weapon-recoil.ts` is the kick of the held weapon; the `_bolt` and
+  `_charging_handle` nodes of the model cycle with it.
+- `render/projectile-view.ts` draws projectiles leaving the barrel before they
+  join their gameplay path.

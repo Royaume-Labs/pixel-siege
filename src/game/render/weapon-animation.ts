@@ -198,6 +198,8 @@ export class WeaponAnimationPlayer<
     this.#assertNotDisposed()
     assertState(state)
     this.baseState = state
+    // Aiming takes over a hip shot still playing.
+    if (state === 'ads' && this.actionState === 'fire') this.actionState = null
     if (!this.actionState) this.#applyState()
   }
 
@@ -211,6 +213,9 @@ export class WeaponAnimationPlayer<
     if (!WEAPON_ANIMATION_ACTIONS.has(action)) {
       throw new RangeError(`Unknown weapon animation action: "${action}"`)
     }
+    // The fire clip is posed from the hip: down the sights the weapon stays
+    // up and only the recoil moves it.
+    if (action === 'fire' && this.baseState === 'ads') return
     this.actionState = action
     this.#applyState()
   }

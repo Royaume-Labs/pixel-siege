@@ -138,6 +138,8 @@ export interface HudUpdate {
   } | null
   /** Money of the run, `null` where nothing is sold. */
   credits: number | null
+  /** The machines take ROY: `credits` is then the balance. */
+  roy: boolean
   /** Vending machine within reach. */
   machine: { kind: 'weapon' | 'ammo' | 'shield'; price: number } | null
   /** Both gun slots are taken: picking up leaves a weapon behind. */

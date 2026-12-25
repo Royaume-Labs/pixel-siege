@@ -89,6 +89,9 @@ export class Player extends Actor {
   /** Second winds left in this wave. */
   declare winds: number
   declare recoil: number
+  /** Way the last shot kicked: up or down, and how far to the side. */
+  declare recoilUp: number
+  declare recoilSide: number
   declare hurtT: number
   declare invuln: number
   declare vy: number
@@ -157,6 +160,8 @@ export class Player extends Actor {
     this.invuln = 0
     this.hurtT = 0
     this.recoil = 0
+    this.recoilUp = 1
+    this.recoilSide = 0
     this.shieldT = 0
     this.shieldCd = 0
     this.guard = 0
@@ -282,6 +287,8 @@ export class Player extends Actor {
     this.invuln = 0
     this.hurtT = 0
     this.recoil = 0
+    this.recoilUp = 1
+    this.recoilSide = 0
     this.shieldT = 0
     this.shieldCd = 0
     this.guard = 0

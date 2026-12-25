@@ -410,12 +410,12 @@ describe('InputSystem player controls', () => {
 
   it('reads the rebound key and forgets the former one', () => {
     const { input, send } = setup({
-      bindings: { ...DEFAULT_SETTINGS.controls.bindings, reload: ['KeyX'] },
+      bindings: { ...DEFAULT_SETTINGS.controls.bindings, reload: ['KeyK'] },
     })
 
     send('keydown', { code: 'KeyR' })
     expect(input.wasPressed(INPUT_ACTIONS.RELOAD)).toBe(false)
-    send('keydown', { code: 'KeyX' })
+    send('keydown', { code: 'KeyK' })
     expect(input.wasPressed(INPUT_ACTIONS.RELOAD)).toBe(true)
   })
 

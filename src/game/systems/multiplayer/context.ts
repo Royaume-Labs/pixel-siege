@@ -10,6 +10,8 @@ import type { EnemySystem } from '../enemies/enemy-system.ts'
 import type { GroundWeaponSystem } from '../ground-weapon-system.ts'
 import type { MissileSystem } from '../missile-system.ts'
 import type { StrikeOrder } from '../strike-system.ts'
+import type { SceneAction } from './messages.ts'
+import type { ProjectileInput } from '../combat/projectile-system.ts'
 import type { LootSystem } from '../progression/loot-system.ts'
 import type { ProgressionSystem } from '../progression/progression-system.ts'
 
@@ -27,6 +29,12 @@ export interface LinkContext {
   missile: () => MissileSystem | null
   /** Play a strike another player called. */
   strike(order: StrikeOrder): void
+  /** Draw the shot another player fired. */
+  gunfire(shot: Extract<SceneAction, { type: 'gunfire' }>): void
+  /** Show a round another player sent flying, without its damage. */
+  ghostRound(round: ProjectileInput): void
+  /** Another player's blast went off here. */
+  clearRounds(x: number, y: number, z: number): void
   /** What a resumed game keeps for the next player to join. */
   rejoin?(): { kit: SavedKit | null; blasts: SavedBlast[] } | null
   /** Take back the kit and the ruins of a resumed game. */
@@ -42,6 +50,6 @@ export interface Link {
   readonly others: readonly Player[]
   update(dt: number): void
   /** A scenery change made by the local player. */
-  act(action: import('./messages.ts').SceneAction): void
+  act(action: SceneAction): void
   dispose(): void
 }

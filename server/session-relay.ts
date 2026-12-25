@@ -33,7 +33,10 @@ interface UpgradeServer {
   ): unknown
 }
 
-export function attachSessionRelay(server: UpgradeServer) {
+export function attachSessionRelay(
+  server: UpgradeServer,
+  allows: (request: IncomingMessage) => boolean = () => true,
+) {
   const rooms = new Map<string, Room>()
   const sockets = new WebSocketServer({
     noServer: true,
@@ -151,6 +154,10 @@ export function attachSessionRelay(server: UpgradeServer) {
     // Other upgrades, such as Vite's reload socket, are left alone.
     const { pathname } = new URL(request.url ?? '/', 'http://localhost')
     if (pathname !== SESSION_ENDPOINT) return
+    if (!allows(request)) {
+      socket.end('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n')
+      return
+    }
     sockets.handleUpgrade(request, socket, head, (client) =>
       sockets.emit('connection', client, request),
     )

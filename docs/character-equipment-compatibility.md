@@ -26,7 +26,8 @@ Worn previews: `tools/character/render-worn-previews.ts <body.bbmodel> <variant>
 `Game.setEquipment(ids)` refuses invalid combinations, then each model segment
 moves onto the rig node it is named after. Pack and vest offsets come from
 `getMountOffset`. Head items are hidden in first person, arm and hand items
-follow the character arms (hidden while a weapon view draws its own), and closed
+follow the character arms (hidden while a weapon view draws its own), packs and
+`neck-protector` are hidden in first person, and closed
 footwear hides the base feet. `?equipment=id,id` tries a loadout in development.
 `propeller_spin` loops; `gaiter_pull_down` plays between two waves. The wardrobe's
 camouflage choice swaps the texture variants. Gloves, watch and bracelet also
@@ -88,6 +89,7 @@ Beyond one item per slot and the `conflictsWith` lists already in
 
 - On a pack: `bedroll` moves 0, 560, 8; `folding-shovel` moves 0, 0, 186.
 - On a vest: chest patches and the name tape move 0, 0, -31.
+- Without a vest: `radio-unit` moves 0, 0, 31.
 
 ## Patch slots (world position in mm)
 

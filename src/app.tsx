@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { CORE_EVENTS, GAME_STATES } from './game/core/constants.ts'
 import { Game } from './game/core/game.ts'
+import { RoyWallet } from './game/net/roy-wallet.ts'
 import { ServerMap } from './game/world/server-map.ts'
 import { World } from './game/world/world.ts'
 import {
@@ -29,6 +30,8 @@ import { useChat } from './ui/hooks/use-chat.ts'
 import { useKey } from './ui/hooks/use-key.ts'
 import { useVoice } from './ui/hooks/use-voice.ts'
 import { ChatBox } from './ui/components/chat-box.tsx'
+import { ProfileBadge } from './ui/components/profile-badge.tsx'
+import type { DiscordProfile } from './ui/hooks/use-discord-session.ts'
 import { VoiceStatus } from './ui/components/voice-status.tsx'
 import { TouchControls } from './ui/components/touch-controls.tsx'
 import {
@@ -143,6 +146,7 @@ function hudSnapshot(
     chestInReach,
     swaps,
     credits,
+    roy,
     machine,
     life,
     streak,
@@ -161,6 +165,7 @@ function hudSnapshot(
     chestInReach,
     swaps,
     credits,
+    roy,
     machine,
     life,
     streak,
@@ -190,9 +195,11 @@ function hudSnapshot(
   }
 }
 
-export function App() {
+export function App({ profile }: { profile: DiscordProfile | null }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [game, setGame] = useState<Game | null>(null)
+  const [wallet] = useState(() => new RoyWallet())
+  const [roy, setRoy] = useState<number | null>(null)
   const [maps] = useState(() => new ServerMap())
   const [mapError, setMapError] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -265,6 +272,10 @@ export function App() {
     settings.controls.bindings['open-chat'],
     canChat && state === GAME_STATES.MENU ? openChat : undefined,
   )
+  useKey(
+    settings.controls.bindings['toggle-voice'],
+    online && state === GAME_STATES.MENU ? toggleVoice : undefined,
+  )
   // Subscribed on every render: the handlers read the current choices.
   useEffect(() => {
     const stops = [
@@ -297,6 +308,7 @@ export function App() {
         ...screenSize(),
         seed: params.get('seed') || randomSeed(),
         world: new World({ generator: maps }),
+        wallet,
         overview: params.has('overview'),
         sky: {
           hour: params.has('hour') ? Number(params.get('hour')) : undefined,
@@ -312,6 +324,7 @@ export function App() {
     const unsubscribeSave = created.events.on(
       PROGRESSION_EVENTS.WAVE_STARTED,
       () => {
+        void wallet.refresh()
         const save = created.snapshotSave()
         if (!save) return
         // One after the other: two first saves would make two games.
@@ -367,7 +380,13 @@ export function App() {
       }
       created.dispose()
     }
-  }, [maps])
+  }, [maps, wallet])
+
+  // The casino moves the balance too: read again on every return to the menu.
+  useEffect(() => {
+    if (state !== GAME_STATES.MENU) return
+    void wallet.refresh().then(() => setRoy(wallet.balance))
+  }, [wallet, state])
 
   useEffect(() => {
     if (!game) return
@@ -526,6 +545,9 @@ export function App() {
           onCancel={() => game!.closeTargeting()}
         />
       )}
+      {state === GAME_STATES.MENU && game && profile && (
+        <ProfileBadge {...profile} roy={roy} />
+      )}
       {state === GAME_STATES.MENU && game && lobby && (
         <LobbyScreen
           lobby={lobby}
@@ -540,6 +562,8 @@ export function App() {
             })
           }
           voiceEnabled={settings.voice.enabled}
+          settings={settings}
+          onSettingsChange={setSettings}
           onToggleVoice={toggleVoice}
           chatKey={firstKey(settings.controls.bindings['open-chat'])}
           onLeave={leave}

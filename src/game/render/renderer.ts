@@ -12,6 +12,13 @@ const WEBGL_OPTIONS = Object.freeze({
   powerPreference: 'high-performance' as const,
 })
 
+/**
+ * Shortest time between two redraws of the sun shadows, in milliseconds. Every
+ * frame up to 75 Hz, then every other frame at 144 Hz: the shadow pass costs a
+ * large share of a frame and the eye does not follow it that fast.
+ */
+const SHADOW_INTERVAL = 1000 / 75
+
 const FOG_COLOR = 0x000000
 const FOG_DENSITY = 0.009
 
@@ -53,6 +60,8 @@ export interface RendererOptions {
   width?: number
   height?: number
   pixelRatio?: number
+  /** Clock in milliseconds, overridden by tests. */
+  now?: () => number
   /** External scene manager; when omitted the renderer creates and owns its own. */
   sceneManager?: SceneManager
   /** Factory override used by tests, since WebGL is unavailable in Node. */
@@ -82,6 +91,8 @@ export class Renderer {
   declare ownsSceneManager: boolean
   declare disposed: boolean
   declare shadows: boolean
+  declare now: () => number
+  declare shadowTime: number
   declare sceneManager: SceneManager
   declare sunLight: THREE.DirectionalLight
   declare hemisphereLight: THREE.HemisphereLight
@@ -95,6 +106,7 @@ export class Renderer {
     pixelRatio = defaultPixelRatio(),
     sceneManager,
     createWebGLRenderer = defaultCreateWebGLRenderer,
+    now = () => performance.now(),
   }: RendererOptions = {}) {
     this.ownsSceneManager = !sceneManager
     this.sceneManager = sceneManager ?? new SceneManager()
@@ -121,6 +133,8 @@ export class Renderer {
     this.sceneManager.add(this.sunLight)
 
     this.shadows = true
+    this.now = now
+    this.shadowTime = -Infinity
     this.disposed = false
   }
 
@@ -138,6 +152,7 @@ export class Renderer {
     }
     // The sky turns shadows on once; the low quality turns them back off.
     if (!this.shadows) this.sunLight.castShadow = false
+    this.#scheduleShadows()
     this.webgl.render(this.scene, target)
   }
 
@@ -202,6 +217,17 @@ export class Renderer {
       this.sceneManager.dispose()
     }
     this.disposed = true
+  }
+
+  /** Ask for a new shadow map only when the last one is old enough. */
+  #scheduleShadows() {
+    const { shadowMap } = this.webgl
+    if (!shadowMap?.enabled) return
+    shadowMap.autoUpdate = false
+    const time = this.now()
+    if (time - this.shadowTime < SHADOW_INTERVAL) return
+    this.shadowTime = time
+    shadowMap.needsUpdate = true
   }
 
   #assertNotDisposed() {

@@ -162,6 +162,8 @@ export class CombatSystem {
   declare rayOrigin: Vec3
   declare muzzle: Vec3
   #triggered: WeaponRuntime | null = null
+  /** Vertical way of the next kick: each shot answers the one before. */
+  #kickUp = 1
   declare triggerInput: Required<TriggerInput>
   declare random: () => number
   declare getEnemies: NonNullable<CombatSystemOptions['getEnemies']>
@@ -608,14 +610,24 @@ export class CombatSystem {
       player.recoil + recoil * LEGACY_COMBAT_TUNING.recoilVisualFactor,
     )
     // Legacy always draws the random factor, even for a zero-recoil shot.
+    const draw = this.random()
     const factor =
       LEGACY_COMBAT_TUNING.recoilPitchMin +
-      this.random() * LEGACY_COMBAT_TUNING.recoilPitchRange
+      draw * LEGACY_COMBAT_TUNING.recoilPitchRange
+    if (!recoil) return
+    // Up then down, on a random diagonal: the aim shakes without drifting.
+    const up = this.#kickUp
+    const side = ((draw * 97) % 1) * 2 - 1
+    this.#kickUp = -up
+    player.recoilUp = up
+    player.recoilSide = side
+    const push = recoil * LEGACY_COMBAT_TUNING.recoilPitchFactor * factor
     player.pitch = clamp(
-      player.pitch + recoil * LEGACY_COMBAT_TUNING.recoilPitchFactor * factor,
+      player.pitch + push * up,
       -PLAYER_LOOK.pitchLimit,
       PLAYER_LOOK.pitchLimit,
     )
+    player.yaw += push * side
   }
 
   #prepareShot(player: Player, weapon: WeaponRuntime, mods: readonly string[]) {

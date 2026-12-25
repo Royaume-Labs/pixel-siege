@@ -3,6 +3,7 @@ import {
   CHARACTER_EQUIPMENT,
   getCharacterEquipment,
   getEquippedEquipment,
+  getMountOffset,
   validateEquipmentLoadout,
   toggleEquipment,
   validateEquipmentList,
@@ -553,5 +554,12 @@ describe('toggleEquipment', () => {
       expect(validateEquipmentList(worn)).toEqual([])
       expect(worn).toContain(id)
     }
+  })
+})
+
+describe('radio unit offset', () => {
+  it('sits back on the chest when no vest is worn', () => {
+    expect(getMountOffset('radio-unit', ['radio-unit'])[2]).toBeGreaterThan(0)
+    expect(getMountOffset('radio-unit', ['plate-carrier'])).toEqual([0, 0, 0])
   })
 })
