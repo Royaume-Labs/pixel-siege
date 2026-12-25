@@ -8,7 +8,9 @@ import { useEscape } from '../hooks/use-escape.ts'
 import { formatNumber } from './hud-format.ts'
 
 export type ShopScreenProps = NonNullable<HudUpdate['order']> & {
-  credits: number
+  /** `null` while the ROY balance is unknown. */
+  credits: number | null
+  roy?: boolean
   multiplayer?: boolean
   onBuy: (index: number) => void
   onClose: () => void
@@ -20,6 +22,7 @@ export function ShopScreen({
   left,
   opensAt,
   credits,
+  roy = false,
   multiplayer = false,
   onBuy,
   onClose,
@@ -28,10 +31,12 @@ export function ShopScreen({
   useEscape(onClose)
   useEffect(() => rootRef.current!.querySelector('button')!.focus(), [])
 
+  const unit = roy ? 'ROY' : 'crédits'
+  const balance = credits === null ? '—' : formatNumber(credits)
   const subtitle =
     offers.length === 0
       ? `Prochaine commande à la vague ${opensAt}`
-      : `${formatNumber(credits)} crédits · ${left} achat${left > 1 ? 's' : ''} possible${left > 1 ? 's' : ''}`
+      : `${balance} ${unit} · ${left} achat${left > 1 ? 's' : ''} possible${left > 1 ? 's' : ''}`
 
   return (
     <Screen
@@ -51,8 +56,10 @@ export function ShopScreen({
             <CardButton
               key={index}
               title={label}
-              description={`${detail} · ${taken ? 'COMMANDÉ' : `${formatNumber(price)} crédits`}`}
-              disabled={taken || left <= 0 || credits < price}
+              description={`${detail} · ${taken ? 'COMMANDÉ' : `${formatNumber(price)} ${unit}`}`}
+              disabled={
+                taken || left <= 0 || (credits !== null && credits < price)
+              }
               onClick={() => onBuy(index)}
             />
           ))}

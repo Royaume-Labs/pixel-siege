@@ -61,7 +61,12 @@ import { WEAPON_MODES } from '../data/weapon-modes.ts'
 import { StrikeView } from '../render/strike-view.ts'
 import { ProjectileView } from '../render/projectile-view.ts'
 import { VisionView } from '../render/vision-view.ts'
-import { VendingSystem } from '../systems/progression/vending-system.ts'
+import {
+  VendingSystem,
+  type Machine,
+} from '../systems/progression/vending-system.ts'
+import type { PaymentResult, Wallet } from '../../shared/types/wallet.ts'
+import type { RewardContext } from '../systems/progression/rewards.ts'
 import type { SupplyContent } from '../../shared/types/saved-game.ts'
 import {
   SupplyOrders,
@@ -248,6 +253,12 @@ const DOOR_BREACH_SHAKE = 0.35
 const ANNOUNCEMENT_SECONDS = 3.5
 /** Seconds a HUD message stays. */
 const NOTICE_SECONDS = 2.5
+const PAYMENT_NOTICES: Readonly<Record<PaymentResult, string>> = {
+  paid: 'ACHAT EFFECTUÉ',
+  insufficient: 'FONDS INSUFFISANTS',
+  'unknown-player': 'COMPTE ROY INTROUVABLE : PASSEZ PAR LE CASINO',
+  unavailable: 'PAIEMENT INDISPONIBLE',
+}
 const CHEST_NOTICES: Readonly<Record<string, string>> = {
   weapon: 'ARME TROUVÉE',
   ammo: 'CAISSE DE MUNITIONS',
@@ -330,6 +341,8 @@ export interface GameOptions extends Partial<RenderingDependencies> {
   cameraController?: CameraController
   camera?: ControllableCamera | null
   weaponRegistry?: WeaponRegistry | null
+  /** ROY of the player; machines take run credits without it. */
+  wallet?: Wallet
   /** Sound output; the browser synth with a canvas, silence without. */
   sound?: SoundOutput | null
 }
@@ -437,6 +450,8 @@ export class Game {
   vending: VendingSystem | null = null
   orders: SupplyOrders | null = null
   deliveryView: DeliveryView | null = null
+  #wallet: Wallet | undefined
+  #paying = false
   strikes: StrikeSystem | null = null
   streak: StreakSystem | null = null
   strikeView: StrikeView | null = null
@@ -532,7 +547,9 @@ export class Game {
     camera = null,
     weaponRegistry = null,
     sound,
+    wallet,
   }: GameOptions = {}) {
+    this.#wallet = wallet
     this.events = eventBus ?? new EventBus()
     this.loop = loop ?? new GameLoop(this)
     this.state = GAME_STATES.MENU
@@ -1870,11 +1887,7 @@ export class Game {
       interact: ({ player }) => {
         const machine = this.vending?.near(player.position, player.yaw)
         if (!machine) return false
-        if (machine.kind === 'weapon') {
-          this.openShop()
-          return true
-        }
-        const bought = this.vending!.buy(machine, {
+        const context: RewardContext = {
           player,
           weapons: this.weaponRegistry,
           ammoFactor: difficulty.startAmmo,
@@ -1883,9 +1896,18 @@ export class Game {
             const { x, y, z } = player.position
             this.groundWeapons?.add(weapon, x, y, z)
           },
-        })
-        this.#notify(bought ? 'ACHAT EFFECTUÉ' : 'CRÉDITS INSUFFISANTS')
-        if (bought) this.#announceWeapon()
+        }
+        if (machine.kind === 'weapon') {
+          this.openShop()
+          return true
+        }
+        if (this.#wallet?.enabled) {
+          void this.#buyWithRoy(this.#wallet, machine, context)
+        } else {
+          const bought = this.vending!.buy(machine, context)
+          this.#notify(bought ? 'ACHAT EFFECTUÉ' : 'CRÉDITS INSUFFISANTS')
+          if (bought) this.#announceWeapon()
+        }
         return true
       },
     })
@@ -1909,7 +1931,12 @@ export class Game {
         weapon: vending.price('weapon'),
         supply: vending.price('shield'),
       }),
-      pay: (price) => vending.pay(price),
+      pay: async (item, price) => {
+        if (this.#wallet?.enabled) {
+          return this.#wallet.pay(item, this.progression!.wave)
+        }
+        return vending.pay(price) ? 'paid' : 'insufficient'
+      },
       isFreeSpot: (x, z) =>
         this.world.spawnManager.isFreeSpot(x, z, VENDING.radius),
     })
@@ -1952,13 +1979,14 @@ export class Game {
   }
 
   /** Buy one of the offers on screen; the screen stays open. */
-  orderSupply(index: number) {
-    const player = this.player
-    if (this.state !== GAME_STATES.SHOP || !player) return false
-    const sent = Boolean(this.orders?.order(index, player.position, player.yaw))
-    this.#notify(sent ? 'DRONE EN ROUTE' : 'COMMANDE REFUSÉE')
+  async orderSupply(index: number) {
+    const { orders, player } = this
+    if (this.state !== GAME_STATES.SHOP || !orders || !player) return
+    const result = await orders.order(index, player.position, player.yaw)
+    // The run may have ended while the server answered.
+    if (!result || this.orders !== orders) return
+    this.#notify(result === 'paid' ? 'DRONE EN ROUTE' : PAYMENT_NOTICES[result])
     this.#publishHud()
-    return sent
   }
 
   closeShop() {
@@ -1966,6 +1994,20 @@ export class Game {
     this.input?.endFrame?.()
     this.#applyState(TRANSITIONS.closeShop.to)
     this.input?.requestPointerLock?.()
+  }
+
+  /** One payment at a time: a second press would pay twice. */
+  async #buyWithRoy(wallet: Wallet, machine: Machine, context: RewardContext) {
+    const vending = this.vending
+    if (!vending || this.#paying) return
+    this.#paying = true
+    this.#notify('PAIEMENT EN COURS')
+    const result = await vending.buyWithWallet(wallet, machine, context)
+    this.#paying = false
+    // The run may have ended while the server answered.
+    if (this.vending !== vending) return
+    this.#notify(PAYMENT_NOTICES[result])
+    if (result === 'paid') this.#announceWeapon()
   }
 
   #armStrikes() {
@@ -2222,7 +2264,10 @@ export class Game {
       fps: this.loop.fps ?? 0,
       run: this.#runHud(),
       chestInReach: Boolean(this.loot?.chestNear(player.position, player.yaw)),
-      credits: this.vending?.credits ?? null,
+      credits: this.#wallet?.enabled
+        ? this.#wallet.balance
+        : (this.vending?.credits ?? null),
+      roy: this.#wallet?.enabled ?? false,
       machine: this.#machineInReach(player),
       order: this.#orderInReach(player),
       crateInReach: Boolean(this.orders?.crateNear(player.position)),

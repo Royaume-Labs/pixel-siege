@@ -6,6 +6,7 @@
 import { hashSeed, SeededRandom } from '../../core/rng.ts'
 import { LOOT } from '../../data/loot.ts'
 import { ORDERS } from '../../data/vending.ts'
+import type { PaymentResult } from '../../../shared/types/wallet.ts'
 import type {
   SavedOrders,
   SupplyContent,
@@ -33,8 +34,11 @@ export interface SupplyOrdersOptions {
   wave: () => number
   loot: number
   prices: () => { weapon: number; supply: number }
-  /** Takes the money, `false` when there is not enough of it. */
-  pay(price: number): boolean
+  /**
+   * Takes the money: run credits at `price`, or ROY at the price the server
+   * gives that machine.
+   */
+  pay(item: 'weapon' | 'shield', price: number): Promise<PaymentResult>
   isFreeSpot(x: number, z: number): boolean
 }
 
@@ -101,14 +105,24 @@ export class SupplyOrders {
   /**
    * Pay for an offer and send the drone towards `buyer`, who looks along
    * `yaw`.
+   *
+   * @returns `null` when the offer is not on sale.
    */
-  order(index: number, buyer: { x: number; z: number }, yaw: number) {
+  async order(
+    index: number,
+    buyer: { x: number; z: number },
+    yaw: number,
+  ): Promise<PaymentResult | null> {
     const offer = this.offers()[index]
-    if (!offer || offer.taken || this.left <= 0) return false
-    if (!this.#options.pay(offer.price)) return false
-    this.#taken.push(index)
-    this.#send(offer.content, buyer, yaw)
-    return true
+    if (!offer || offer.taken || this.left <= 0) return null
+    // Held while the payment is under way, so that it cannot be paid twice.
+    const taken = this.#taken
+    taken.push(index)
+    const item = offer.content.type === 'weapon' ? 'weapon' : 'shield'
+    const result = await this.#options.pay(item, offer.price)
+    if (result === 'paid') this.#send(offer.content, buyer, yaw)
+    else taken.splice(taken.indexOf(index), 1)
+    return result
   }
 
   update(dt: number) {

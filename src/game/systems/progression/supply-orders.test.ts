@@ -11,10 +11,10 @@ function setup(wave = 9, money = 10_000) {
     wave: () => state.wave,
     loot: 1,
     prices: () => ({ weapon: 300, supply: 150 }),
-    pay: (price) => {
-      if (state.money < price) return false
+    pay: async (_item, price) => {
+      if (state.money < price) return 'insufficient'
       state.money -= price
-      return true
+      return 'paid'
     },
     isFreeSpot: () => true,
   })
@@ -45,27 +45,27 @@ describe('SupplyOrders', () => {
     expect(orders.opensAt).toBe(19)
   })
 
-  it('sells two of the three, and two again before the next boss', () => {
+  it('sells two of the three, and two again before the next boss', async () => {
     const { orders, state, buyer } = setup()
-    expect(orders.order(0, buyer, 0)).toBe(true)
-    expect(orders.order(0, buyer, 0)).toBe(false)
-    expect(orders.order(1, buyer, 0)).toBe(true)
-    expect(orders.order(2, buyer, 0)).toBe(false)
+    expect(await orders.order(0, buyer, 0)).toBe('paid')
+    expect(await orders.order(0, buyer, 0)).toBeNull()
+    expect(await orders.order(1, buyer, 0)).toBe('paid')
+    expect(await orders.order(2, buyer, 0)).toBeNull()
     expect(orders.left).toBe(0)
     state.wave = 19
     expect(orders.left).toBe(2)
   })
 
-  it('sends nothing that is not paid', () => {
+  it('sends nothing that is not paid', async () => {
     const { orders, buyer } = setup(9, 0)
-    expect(orders.order(0, buyer, 0)).toBe(false)
+    expect(await orders.order(0, buyer, 0)).toBe('insufficient')
     expect(orders.deliveries).toEqual([])
     expect(orders.left).toBe(2)
   })
 
-  it('gives the content once the crate has landed and is taken', () => {
+  it('gives the content once the crate has landed and is taken', async () => {
     const { orders, player, context, buyer } = setup()
-    orders.order(0, buyer, 0)
+    await orders.order(0, buyer, 0)
     const [delivery] = orders.deliveries
     expect(player.weaponry.length).toBe(0)
     expect(orders.claim(delivery, context)).toBe(false)
@@ -77,9 +77,9 @@ describe('SupplyOrders', () => {
     expect(orders.deliveries).toEqual([])
   })
 
-  it('delivers again what a saved game had paid for', () => {
+  it('delivers again what a saved game had paid for', async () => {
     const first = setup()
-    first.orders.order(1, first.buyer, 0)
+    await first.orders.order(1, first.buyer, 0)
     const resumed = setup()
     resumed.orders.restore(first.orders.save(), resumed.buyer, 0)
     expect(resumed.orders.left).toBe(1)
