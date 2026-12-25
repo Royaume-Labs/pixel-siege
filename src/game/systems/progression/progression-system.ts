@@ -1,7 +1,5 @@
-import { ZOMBIES } from '../../data/zombies/index.ts'
+import { composeWave } from './zombie-spawner.ts'
 import { WAVES } from '../../data/waves.ts'
-import { ENEMIES, type EnemyDefinition } from '../../data/enemies.ts'
-import { MONSTERS } from '../../data/monsters.ts'
 import { MEGA_BOSS_TUNING } from '../../data/mega-bosses.ts'
 import { MOD_TIMERS } from '../../data/loot.ts'
 import { MODS, type ModDefinition } from '../../data/mods.ts'
@@ -52,47 +50,11 @@ const playerFactor = (players: number) =>
 
 /** Rolled enemies of a wave; never shrinks as waves go by. */
 function waveSize(wave: number, factor: number) {
-  const legacy = (at: number) =>
-    Math.round((WAVES.countBase + at * WAVES.countPerWave) * factor)
-  if (wave <= WAVES.legacyTotal) {
-    return Math.min(WAVES.maxCount, Math.max(WAVES.minCount, legacy(wave)))
-  }
-  const late = Math.round(
-    (WAVES.countBase +
-      WAVES.legacyTotal * WAVES.countPerWave +
-      (wave - WAVES.legacyTotal) * WAVES.lateCountPerWave) *
-      factor,
-  )
-  return Math.min(WAVES.lateMaxCount, Math.max(WAVES.minCount, late))
-}
-
-/** Index in `WAVES.tiers` of the tier of a wave. */
-export function tierOf(wave: number) {
-  return WAVES.tiers.findLastIndex((tier) => wave >= tier.fromWave)
-}
-
-/**
- * The kinds of a wave, the featured one first: two from its tier, in turn, and
- * the rest from the tiers before.
- */
-export function waveLineup(wave: number) {
-  const index = tierOf(wave)
-  const { kinds, fromWave } = WAVES.tiers[index]
-  const step = wave - fromWave
-  const older = WAVES.tiers.slice(0, index).flatMap((tier) => tier.kinds)
-  // A tier of one kind takes turns with the ones before it.
-  const leads = kinds.length > 1 ? kinds : [...kinds, ...older.toReversed()]
-  // A tier of one kind already leads with the older ones: fill from them all.
-  const pool = kinds.length > 1 && older.length > 0 ? older : leads
-  const lineup = new Set(
-    [0, Math.ceil(leads.length / 2)].map(
-      (offset) => leads[(step + offset) % leads.length],
-    ),
-  )
-  for (let i = 0; lineup.size < WAVES.lineupSizes[index]; i++) {
-    lineup.add(pool[(wave * 3 + i) % pool.length])
-  }
-  return [...lineup]
+  const size =
+    WAVES.countBase +
+    (Math.min(wave, WAVES.earlyWaves) - 1) * WAVES.countPerWave +
+    Math.max(0, wave - WAVES.earlyWaves) * WAVES.lateCountPerWave
+  return Math.min(WAVES.maxCount, Math.round(size * factor))
 }
 
 /** Kind of the mega boss of a wave, `null` on a normal wave. */
@@ -102,41 +64,18 @@ export function megaBossOf(wave: number) {
   return kinds[(wave / MEGA_BOSS_TUNING.every - 1) % kinds.length]
 }
 
-const isHeavy = (kind: string) =>
-  (
-    ({ ...ENEMIES, ...MONSTERS, ...ZOMBIES }) as Record<string, EnemyDefinition>
-  )[kind].heavy
-
 /** Kinds of one wave, in spawn order. A mega boss leads its wave. */
 export function waveQueue(
   wave: number,
   countFactor: number,
   random: Draw,
   players = 1,
+  previous?: ReadonlySet<string>,
 ) {
   const boss = megaBossOf(wave)
   const size = waveSize(wave, countFactor * playerFactor(players))
   const total = boss ? Math.round(size * MEGA_BOSS_TUNING.escortShare) : size
-  const lineup = waveLineup(wave)
-  const light = lineup.find((kind) => !isHeavy(kind)) ?? 'zombie-standard'
-  const { heavyShare } = WAVES.tiers[tierOf(wave)]
-  let heavies = Math.max(1, Math.floor(total * heavyShare))
-  const { featured, second } = WAVES.lineupShares
-  const queue: string[] = []
-  for (let i = 0; i < total; i++) {
-    // The first ones show the whole lineup; the others are rolled.
-    let kind = lineup[i]
-    if (!kind) {
-      const roll = random()
-      const rest = (roll - featured - second) / (1 - featured - second)
-      if (roll < featured) kind = lineup[0]
-      else if (roll < featured + second) kind = lineup[1]
-      else
-        kind = lineup[2 + Math.floor(rest * (lineup.length - 2))] ?? lineup[0]
-    }
-    if (isHeavy(kind) && heavies-- <= 0) kind = light
-    queue.push(kind)
-  }
+  const queue = composeWave(wave, total, random, previous)
   if (boss) queue.unshift(boss)
   return queue
 }
@@ -144,6 +83,8 @@ export function waveQueue(
 /** Waves, score, mods and shield timers of a run. */
 export class ProgressionSystem {
   wave = 0
+  /** Kinds of the last wave, drawn less often in the next one. */
+  #previous: ReadonlySet<string> = new Set()
   score = 0
   phase: WavePhase = 'idle'
   /** Seconds left before the next wave while `phase` is `break`. */
@@ -153,6 +94,8 @@ export class ProgressionSystem {
   #queue: string[] = []
   #mirroredPending: number | null = null
   #timer = 0
+  /** Mean seconds between two spawns of the wave. */
+  #pace = 0
   #options: ProgressionSystemOptions
   #unsubscribe: () => void
 
@@ -316,8 +259,11 @@ export class ProgressionSystem {
       difficulty.count,
       random,
       this.#options.playerCount?.(),
+      this.#previous,
     )
+    this.#previous = new Set(this.#queue)
     this.#timer = WAVES.firstSpawnDelay
+    this.#pace = WAVES.spawnSeconds / this.#queue.length
     events.emit(PROGRESSION_EVENTS.WAVE_STARTED, {
       wave,
       total: WAVES.total,
@@ -332,15 +278,11 @@ export class ProgressionSystem {
     if (alive.length >= WAVES.liveCap) return
     const spot = this.#spawnSpot(player)
     if (!spot) return
-    const { enemies, difficulty, random } = this.#options
+    const { enemies, random } = this.#options
     const kind = this.#queue.shift()!
     enemies.spawn(kind, spot, this.wave)
-    const { min, max } = WAVES.spawnInterval
-    this.#timer =
-      (enemies.registry.get(kind).heavy
-        ? WAVES.heavySpawnInterval
-        : min + random() * (max - min)) /
-      Math.max(WAVES.minSpeedDivisor, difficulty.speed)
+    const spread = 1 + (random() * 2 - 1) * WAVES.spawnJitter
+    this.#timer = this.#pace * spread
   }
 
   /** A free spot around the player, preferably one in sight. */

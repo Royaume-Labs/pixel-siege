@@ -321,7 +321,7 @@ describe('Game run flow', () => {
     game.update(0.05)
     expect(huds.at(-1)!.run).toMatchObject({ wave: 1, difficulty: 'FACILE' })
 
-    for (let i = 0; i < 2000 && game.state === GAME_STATES.PLAYING; i++) {
+    for (let i = 0; i < 8000 && game.state === GAME_STATES.PLAYING; i++) {
       for (const enemy of game.enemySystem!.enemies) enemy.isAttacked(1e6)
       game.player!.invuln = 1
       game.update(0.05)

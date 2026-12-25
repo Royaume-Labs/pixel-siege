@@ -8,7 +8,7 @@ export type ChestRewardType =
 /** Enemy drops (legacy `killEnemy`): cumulative chances, scaled by loot. */
 export const ENEMY_DROPS: readonly { kind: PickupKind; chance: number }[] =
   deepFreeze([
-    { kind: 'ammo', chance: 0.16 },
+    { kind: 'ammo', chance: 0.3 },
     { kind: 'apple', chance: 0.12 },
     { kind: 'health', chance: 0.05 },
   ])

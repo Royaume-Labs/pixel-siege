@@ -2,6 +2,7 @@
  * A guest moves and shoots on its own machine, and mirrors everything the host
  * decides: enemies, waves, loot.
  */
+import { MAX_HIT_SHARE } from '../../data/zombies/spawn-rules.ts'
 import { Zombie } from '../../entities/enemy/zombies/index.ts'
 import { CORE_EVENTS } from '../../core/constants.ts'
 import type { DamageSource } from '../../weapons/damage.ts'
@@ -86,14 +87,20 @@ export function createGuestLink(context: LinkContext): Link {
   /** The host owns the death: a hit that should kill counts for trophies. */
   const killed = new Set<number>()
   function reportKill(
-    enemy: { id: number; hp: number },
-    damage: number,
+    enemy: { id: number; hp: number; maxHp: number; kind: string },
+    hit: number,
     source: unknown,
   ) {
+    // The host caps what one hit takes from a zombie.
+    const damage = Math.min(hit, enemy.maxHp * MAX_HIT_SHARE)
     const weaponId = (source as DamageSource | null)?.weaponId
     if (!weaponId || damage < enemy.hp || killed.has(enemy.id)) return
     killed.add(enemy.id)
     events.emit(CORE_EVENTS.WEAPON_KILL, { weaponId })
+    events.emit(CORE_EVENTS.ZOMBIE_KILLED, {
+      kind: enemy.kind,
+      wave: context.progression().wave || 1,
+    })
   }
 
   /** Damage dealt here is reported: the host owns the health of enemies. */
@@ -106,6 +113,10 @@ export function createGuestLink(context: LinkContext): Link {
         { x: Number(row.x), y: Number(row.y), z: Number(row.z) },
         context.progression().wave || 1,
       )
+    events.emit(CORE_EVENTS.ZOMBIE_SEEN, {
+      kind: enemy.kind,
+      wave: context.progression().wave || 1,
+    })
     enemy.isAttacked = (damage, source) => {
       if (damage > 0) send({ type: 'hit', enemy: id, damage })
       reportKill(enemy, damage, source)

@@ -3,56 +3,29 @@ import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 /** Legacy `WAVES_TOTAL`, `startWave` and `updateWaves`. */
 export const WAVES = deepFreeze({
   total: 500,
-  /** Waves 1 to here keep the legacy sizes. */
-  legacyTotal: 10,
-  countBase: 5,
-  countPerWave: 3.3,
-  minCount: 3,
-  maxCount: 46,
-  /** Past `legacyTotal`. */
-  lateCountPerWave: 0.5,
-  lateMaxCount: 200,
+  /** Zombies of a solo wave: the first one, then what each wave adds. */
+  countBase: 60,
+  countPerWave: 4,
+  /** Past `earlyWaves` the waves grow slower. */
+  earlyWaves: 10,
+  lateCountPerWave: 1,
+  maxCount: 400,
   /** Extra size per player past the first. */
   countPerExtraPlayer: 0.5,
   /** Enemies alive at once; the rest of the wave waits. Not measured yet. */
   liveCap: 48,
-  /**
-   * Escalation of a run: each tier brings its monsters, mixed with those of
-   * the tiers before. `heavyShare` caps the heavy ones of a wave.
-   */
-  tiers: [
-    {
-      name: 'Les infectés',
-      fromWave: 1,
-      heavyShare: 0.15,
-      kinds: ['zombie-standard', 'zombie-runner'],
-    },
-    {
-      name: 'Les blindés',
-      fromWave: 3,
-      heavyShare: 0.15,
-      kinds: ['zombie-armored'],
-    },
-    {
-      name: 'Les mutants',
-      fromWave: 5,
-      heavyShare: 0.15,
-      kinds: ['zombie-mutant'],
-    },
-  ],
   /** Mega bosses leading every tenth wave. None until one is modelled. */
   bosses: [] as string[],
-  /** Share of the featured kind and of the second; the others split the rest. */
-  lineupShares: { featured: 0.4, second: 0.25 },
-  /** Kinds in a wave, by tier. */
-  lineupSizes: [2, 3, 4, 4, 5],
   /** Seconds between a cleared wave and the next one. */
   breakTime: 35,
   firstSpawnDelay: 0.5,
-  spawnInterval: { min: 0.22, max: 0.5 },
-  /** Fixed interval after a heavy enemy. */
-  heavySpawnInterval: 0.9,
-  minSpeedDivisor: 0.8,
+  /**
+   * Seconds over which a wave comes in, so that it lasts three to four minutes
+   * however fast it is killed.
+   */
+  spawnSeconds: 190,
+  /** Share of the pace a spawn may come early or late. */
+  spawnJitter: 0.4,
   /** Ring around the player enemies appear in. */
   spawnDistance: { min: 15, max: 34 },
   /** Spots tried while looking for one in sight of the player. */
