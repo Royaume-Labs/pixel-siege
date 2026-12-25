@@ -19,6 +19,18 @@ export interface DoorBreach {
   z: number
 }
 
+export type EvadeKind =
+  'roll-forward' | 'roll-backward' | 'slide-left' | 'slide-right'
+
+/** Roll or side slide in progress, `(x, z)` being its direction. */
+export interface Evade {
+  kind: EvadeKind
+  time: number
+  duration: number
+  x: number
+  z: number
+}
+
 /**
  * Movement capability owned by the player.
  *
@@ -47,6 +59,12 @@ export class PlayerMovement {
   declare breach: DoorBreach | null
   declare sprintTime: number
   declare sprinting: boolean
+  declare velocity: { x: number; z: number }
+  declare evade: Evade | null
+  declare evadeCd: number
+  /** Seconds since the run started, to date the taps. */
+  declare clock: number
+  declare lastTaps: Map<EvadeKind, number>
   /**
    * @param config Constant overrides
    *   (tests, future movement modifiers such as the reduced dash cooldown).
@@ -80,6 +98,12 @@ export class PlayerMovement {
     /** Shoulder charge in progress: `{ door, time, x, z }`, else null. */
     this.breach = null
 
+    this.velocity = { x: 0, z: 0 }
+    this.evade = null
+    this.evadeCd = 0
+    this.clock = 0
+    this.lastTaps = new Map()
+
     this.speedMultiplier = 1
     this.moving = false
     this.walkPhase = 0
@@ -90,6 +114,12 @@ export class PlayerMovement {
    * Advance the dash timers by `dt` seconds.
    */
   tick(dt: number) {
+    this.clock += dt
+    if (this.evadeCd > 0) this.evadeCd = Math.max(0, this.evadeCd - dt)
+    if (this.evade && (this.evade.time += dt) >= this.evade.duration) {
+      this.evade = null
+      this.evadeCd = this.config.evadeCooldown
+    }
     if (this.dashT > 0) this.dashT = Math.max(0, this.dashT - dt)
     if (this.dashCd > 0) this.dashCd = Math.max(0, this.dashCd - dt)
   }
@@ -112,6 +142,35 @@ export class PlayerMovement {
     this.dashDir.z = dz
     this.dashT = this.config.dashDuration
     this.dashCd = this.dashCooldown
+  }
+
+  /** Whether a new roll or side slide may start. */
+  get canEvade() {
+    return !this.evade && this.evadeCd <= 0
+  }
+
+  /**
+   * Start a roll or a side slide in the normalized direction `(x, z)`.
+   */
+  startEvade(kind: EvadeKind, x: number, z: number) {
+    const duration = kind.startsWith('roll')
+      ? this.config.rollDuration
+      : this.config.slideDuration
+    this.evade = { kind, time: 0, duration, x, z }
+  }
+
+  /**
+   * Head for the ground velocity `(x, z)` within the acceleration limits.
+   */
+  accelerate(x: number, z: number, dt: number) {
+    const { velocity, config } = this
+    const rate = x || z ? config.acceleration : config.deceleration
+    const dx = x - velocity.x
+    const dz = z - velocity.z
+    const gap = Math.hypot(dx, dz)
+    const step = gap > rate * dt ? (rate * dt) / gap : 1
+    velocity.x += dx * step
+    velocity.z += dz * step
   }
 
   /**

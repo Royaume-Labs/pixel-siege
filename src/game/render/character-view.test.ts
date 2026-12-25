@@ -196,6 +196,23 @@ describe('PlayerCharacterView', () => {
     expect(view.thirdPerson!.hasClip(breach.name)).toBe(true)
   })
 
+  it('plays the roll and slide clips of an evade', async () => {
+    const player = createPlayer()
+    const { view } = await createView(player)
+    for (const [kind, clip] of [
+      ['roll-forward', 'anim-roll-forward'],
+      ['roll-backward', 'anim-roll-backward'],
+      ['slide-left', 'anim-slide-glide'],
+      ['slide-right', 'anim-slide-glide'],
+    ] as const) {
+      player.movement.evade = null
+      player.movement.startEvade(kind, 0, 1)
+      player.movement.evade!.time = 0.2
+      view.update(0.1, player)
+      expect(view.thirdPerson!.activeAction!.getClip().name).toBe(clip)
+    }
+  })
+
   it('picks a third-person clip that exists for every player state', async () => {
     const player = createPlayer()
     const { view } = await createView(player)
