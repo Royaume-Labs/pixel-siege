@@ -642,20 +642,14 @@
   gap: calc(10 * var(--ui-unit));
 }
 
-/* Placeholder ROY coin, sized by the text around it. */
+/* The ROY coin, sized by the text around it. */
 
 .roy-icon {
-  display: inline-block;
-  width: 1em;
-  height: 1em;
+  width: 1.2em;
+  height: 1.2em;
   margin-right: 0.3em;
-  border: 0.1em solid #b9770e;
-  background: #ffd23f;
-  color: #6b4200;
-  font-size: 0.9em;
-  line-height: 0.8em;
-  text-align: center;
-  text-shadow: none;
+  vertical-align: -0.2em;
+  image-rendering: pixelated;
 }
 
 /* Signed-in player, top right of the menu. */

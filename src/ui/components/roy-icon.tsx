@@ -1,8 +1,4 @@
-/* Placeholder until the owner provides the ROY icon of the casino. */
+/** The coin of the casino, before a ROY amount. */
 export function RoyIcon() {
-  return (
-    <span className="roy-icon" aria-hidden="true">
-      R
-    </span>
-  )
+  return <img className="roy-icon" src="/assets/ui/roy.png" alt="" />
 }
