@@ -101,19 +101,14 @@ export function DeploymentScreen({
   return (
     <Screen
       label="Déploiement"
-      className="menu-screen"
+      className="menu-screen deployment"
       hints={[
         { keys: '↑ ↓', label: 'Difficulté' },
         { keys: 'Entrée', label: 'Déployer' },
         { keys: 'Échap', label: 'Retour' },
       ]}
     >
-      <form
-        ref={formRef}
-        className="menu-screen__column"
-        onSubmit={handleSubmit}
-        onKeyDown={handleKeyDown}
-      >
+      <form ref={formRef} onSubmit={handleSubmit} onKeyDown={handleKeyDown}>
         <Heading title="DÉPLOIEMENT" subtitle="Préparez la mission" />
         <OptionGroup
           legend="Difficulté"
@@ -124,22 +119,26 @@ export function DeploymentScreen({
           value={difficulty}
           onChange={onDifficultyChange}
         />
-        <div className="menu-screen__seed">
-          <TextField
-            label="Seed de la carte"
-            placeholder="vide = aléatoire"
-            maxLength={16}
-            value={seed}
-            onChange={(event) => onSeedChange(event.target.value)}
-          />
-          <Button onClick={() => onSeedChange(randomSeed())}>ALÉATOIRE</Button>
+        <div className="deployment__bar">
+          <Button className="ui-back" onClick={onBack}>
+            RETOUR
+          </Button>
+          <div className="menu-screen__seed">
+            <TextField
+              label="Seed de la carte"
+              placeholder="vide = aléatoire"
+              maxLength={16}
+              value={seed}
+              onChange={(event) => onSeedChange(event.target.value)}
+            />
+            <Button onClick={() => onSeedChange(randomSeed())}>
+              ALÉATOIRE
+            </Button>
+          </div>
+          <Button type="submit" variant="primary">
+            DÉPLOYER
+          </Button>
         </div>
-        <Button type="submit" variant="primary">
-          DÉPLOYER
-        </Button>
-        <Button className="ui-back" onClick={onBack}>
-          RETOUR
-        </Button>
       </form>
       <Panel className="menu-screen__brief">
         <h2 className="menu-screen__brief-title">{picked.label}</h2>

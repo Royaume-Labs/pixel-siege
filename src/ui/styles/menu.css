@@ -263,3 +263,120 @@
     transform: translateZ(var(--panorama-half));
   }
 }
+
+/* Lobby: the squad in a row, the start of the run at the bottom right. */
+.lobby .ui-screen__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.lobby__squad {
+  display: flex;
+  justify-content: center;
+  gap: calc(16 * var(--ui-unit));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lobby__slot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: calc(190 * var(--ui-unit));
+  height: calc(300 * var(--ui-unit));
+  padding-bottom: calc(14 * var(--ui-unit));
+  font-size: calc(24 * var(--ui-unit));
+  text-transform: uppercase;
+}
+
+.lobby__bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(20 * var(--ui-unit));
+}
+
+.lobby__code strong {
+  display: block;
+  font-size: calc(40 * var(--ui-unit));
+  color: var(--color-hud-yellow);
+  letter-spacing: 0.12em;
+}
+
+.lobby__bar .ui-button--primary {
+  min-width: calc(360 * var(--ui-unit));
+  min-height: calc(76 * var(--ui-unit));
+}
+
+/* Deployment: the difficulties across the screen, like a mission select. */
+.deployment .ui-screen__body {
+  display: grid;
+  grid-template-columns: 1fr calc(400 * var(--ui-unit));
+  grid-template-rows: auto 1fr auto;
+  gap: calc(16 * var(--ui-unit)) calc(32 * var(--ui-unit));
+}
+
+.deployment form {
+  display: contents;
+}
+
+.deployment .ui-heading {
+  grid-column: 1 / -1;
+}
+
+.deployment .ui-options {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: end;
+  grid-template-columns: repeat(4, 1fr);
+  width: calc(720 * var(--ui-unit));
+}
+
+.deployment .ui-option {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: calc(230 * var(--ui-unit));
+}
+
+.deployment .menu-screen__brief {
+  grid-column: 2;
+  grid-row: 2 / 4;
+  width: auto;
+  justify-self: stretch;
+}
+
+.deployment__bar {
+  grid-column: 1;
+  grid-row: 3;
+  display: flex;
+  align-items: flex-end;
+  gap: calc(16 * var(--ui-unit));
+}
+
+.deployment__bar .menu-screen__seed {
+  flex: 1;
+}
+
+.deployment__bar .ui-button--primary {
+  min-width: calc(260 * var(--ui-unit));
+  min-height: calc(70 * var(--ui-unit));
+}
+
+@media (max-width: 1000px) {
+  .lobby__slot {
+    width: 110px;
+    height: 150px;
+  }
+
+  .deployment .ui-options {
+    width: auto;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .deployment .ui-option {
+    height: auto;
+  }
+}

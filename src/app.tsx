@@ -12,7 +12,7 @@ import {
   CHARACTER_EQUIPMENT,
   toggleEquipment,
 } from './game/data/character-equipment.ts'
-import { DIFFICULTIES } from './game/data/difficulties.ts'
+import { DIFFICULTIES, squadDifficulty } from './game/data/difficulties.ts'
 import { DEFAULT_HAIR_DYE, HAIR_DYES } from './game/data/hair-dyes.ts'
 import { WEAPONS } from './game/data/weapons.ts'
 import { randomSeed } from './shared/utils/random-seed.ts'
@@ -571,27 +571,19 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       {state === GAME_STATES.MENU && game && lobby && (
         <LobbyScreen
           lobby={lobby}
-          difficulties={MENU_DIFFICULTIES}
-          difficulty={difficulty}
-          onDifficultyChange={setDifficulty}
+          profile={badge}
+          difficultyLabel={DIFFICULTIES[squadDifficulty(lobby.players)].label}
           onStart={() =>
             session.send({
               type: 'start-run',
               seed: randomSeed(),
-              difficulty,
+              difficulty: squadDifficulty(lobby.players),
             })
           }
-          voiceEnabled={settings.voice.enabled}
           settings={settings}
           onSettingsChange={setSettings}
-          onToggleVoice={toggleVoice}
           chatKey={firstKey(settings.controls.bindings['open-chat'])}
           onLeave={leave}
-          onResumeLast={
-            lobby.host && savedGames.length > 0
-              ? () => resumeGame(savedGames[0].id)
-              : undefined
-          }
         />
       )}
       {state === GAME_STATES.MENU && game && !lobby && (
