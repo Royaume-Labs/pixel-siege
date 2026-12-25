@@ -1085,6 +1085,7 @@ export class Game {
         this.player,
         this.weaponState,
         this.cameraManager?.camera,
+        this.characterView?.thirdPerson?.root,
       )
       this.shotView?.update(dt, this.weaponView, rounds)
       // No held weapon: each shot leaves from where it was fired.

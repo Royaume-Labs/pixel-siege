@@ -45,6 +45,34 @@ describe('PlayerWeaponView', () => {
     expect(() => new PlayerWeaponView({ modelFactory: {} })).toThrow(TypeError)
   })
 
+  it('hangs the third person arms from the shoulders of the body', async () => {
+    const view = createView()
+    await view.load()
+    const player = createPlayer()
+    player.setViewMode(PLAYER_VIEWS.THIRD_PERSON)
+    const body = new THREE.Group()
+    const joints = ['arm_upper_left', 'arm_upper_right'].map((name, side) => {
+      const joint = new THREE.Object3D()
+      joint.name = name
+      joint.position.set(side ? 0.2 : -0.2, 0.8, 0.5)
+      body.add(joint)
+      return joint
+    })
+    body.updateMatrixWorld(true)
+
+    view.update(1 / 60, player, {}, null, body)
+
+    const arms = view.thirdPerson!.root
+    arms.updateMatrixWorld(true)
+    const middle = (nodes: THREE.Object3D[]) =>
+      nodes[0]!
+        .getWorldPosition(new THREE.Vector3())
+        .add(nodes[1]!.getWorldPosition(new THREE.Vector3()))
+        .multiplyScalar(0.5)
+    const own = joints.map(({ name }) => arms.getObjectByName(name)!)
+    expect(middle(own).distanceTo(middle(joints))).toBeLessThan(1e-6)
+  })
+
   it('loads both representations from the rigged weapon glb', async () => {
     const view = createView()
     expect(view.loaded).toBe(false)
