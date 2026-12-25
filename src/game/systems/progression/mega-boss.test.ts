@@ -47,10 +47,10 @@ describe('wave variety', () => {
   })
 
   it('escalates from simple infected to demons', () => {
-    expect(waveLineup(1)).toContain('grunt')
-    expect(waveLineup(5)).not.toContain('brute')
-    expect(waveLineup(30)).toContain('burning-one')
-    expect(waveLineup(30)).toHaveLength(5)
+    expect(waveLineup(1)).toContain('zombie-standard')
+    expect(waveLineup(4)).not.toContain('zombie-mutant')
+    expect(waveLineup(5)).toContain('zombie-mutant')
+    expect(waveLineup(30)).toHaveLength(4)
   })
 
   it('only draws registered kinds', () => {
@@ -75,13 +75,10 @@ describe('wave variety', () => {
 })
 
 describe('mega bosses', () => {
-  it('lead every tenth wave, a different one until the list starts over', () => {
-    expect(megaBossOf(9)).toBeNull()
-    const kinds = Object.keys(MEGA_BOSSES)
-    kinds.forEach((kind, i) => {
-      expect(waveQueue((i + 1) * 10, 1, () => 0.5)[0]).toBe(kind)
-    })
-    expect(megaBossOf((kinds.length + 1) * 10)).toBe(kinds[0])
+  it('lead no wave while none of them is modelled', () => {
+    for (let wave = 1; wave <= WAVES.total; wave++) {
+      expect(megaBossOf(wave)).toBeNull()
+    }
   })
 
   it('come back with more health on the second round', () => {

@@ -95,7 +95,7 @@ describe('waves', () => {
   it('caps a wave and only draws unlocked kinds', () => {
     expect(waveQueue(9, 1.5, stream('a'))).toHaveLength(WAVES.maxCount)
     expect(new Set(waveQueue(1, 1, stream('a')))).toEqual(
-      new Set(['grunt', 'shambler']),
+      new Set(['zombie-standard', 'zombie-runner']),
     )
   })
 
