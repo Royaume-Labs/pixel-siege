@@ -218,6 +218,7 @@ export function TouchControls({
       </button>
       {button('jump', 'SAUT')}
       {button('dash', 'BOOST')}
+      {button('slide', 'GLISSE')}
       {button('reload', 'RECH.')}
       {button('shield', 'BOUCL.')}
       {interact && button('interact', 'ACTION')}

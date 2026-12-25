@@ -674,7 +674,14 @@
 /* Signed-in player, top right of the menu. */
 
 .profile-badge {
-  --ui-unit: clamp(0.75px, min(calc(100vw / 1280), calc(100vh / 720)), 2px);
+  --ui-unit: clamp(
+    0.75px,
+    min(
+      calc(var(--screen-width, 100vw) / 1280),
+      calc(var(--screen-height, 100vh) / 720)
+    ),
+    2px
+  );
   position: fixed;
   z-index: 21;
   font-family: var(--font-hud);

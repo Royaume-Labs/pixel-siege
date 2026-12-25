@@ -168,6 +168,11 @@ html.touch .interact-prompt kbd {
   bottom: calc(14 * var(--touch-unit));
 }
 
+.touch-controls__button--slide {
+  right: calc(var(--touch-edge) + 136 * var(--touch-unit));
+  bottom: calc(8 * var(--touch-unit));
+}
+
 .touch-controls__button--aim {
   right: var(--touch-edge);
   bottom: calc(172 * var(--touch-unit));
