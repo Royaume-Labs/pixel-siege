@@ -150,33 +150,56 @@ button.bestiary__card:focus-visible {
 .discovery {
   position: fixed;
   z-index: 30;
-  top: 50%;
-  right: calc(16 * var(--ui-unit));
+  top: calc(64 * var(--ui-unit));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--ui-unit));
+  color: var(--color-text);
+  translate: -50% 0;
+  animation: discovery-in 0.35s ease-out;
+}
+
+.discovery button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.discovery__open {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--ui-unit));
+  padding: 0;
+  text-align: left;
+}
+
+.discovery__open > span:last-child {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: calc(4 * var(--ui-unit));
-  width: calc(270 * var(--ui-unit));
-  color: var(--color-text);
-  text-align: center;
-  translate: 0 -50%;
-  animation: discovery-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+  line-height: 1.15;
+}
+
+.discovery .zombie-portrait {
+  width: calc(40 * var(--ui-unit));
 }
 
 .discovery__title {
   color: var(--color-hud-yellow);
-  font-style: italic;
-  font-size: calc(20 * var(--ui-unit));
+  font-size: calc(13 * var(--ui-unit));
+  text-transform: uppercase;
 }
 
-.discovery p {
-  margin: 0;
+.discovery__open .bestiary__rarity {
+  font-size: calc(13 * var(--ui-unit));
 }
 
 @keyframes discovery-in {
   from {
     opacity: 0;
-    translate: 110% -50%;
+    translate: -50% -40%;
   }
 }
 

@@ -1,7 +1,6 @@
 import { useEffect, useEffectEvent, type CSSProperties } from 'react'
 import type { DiscoveredZombie } from '../screens/bestiary-types.ts'
 import { useKey } from '../hooks/use-key.ts'
-import { Button } from './button.tsx'
 import { Panel } from './panel.tsx'
 import { ZombiePortrait } from './zombie-portrait.tsx'
 
@@ -14,13 +13,13 @@ export interface DiscoveryPopupProps {
 }
 
 /** Time the card stays up when nothing is done about it. */
-const SHOWN_MS = 9000
+const SHOWN_MS = 5000
 
 const DISCOVERY_KEYS = ['KeyI']
 
 /**
- * A variant met for the first time. It does not stop the game: it sits on the
- * side and leaves by itself.
+ * A variant met for the first time. A small banner under the compass: it does not stop
+ * the game and leaves by itself.
  */
 export function DiscoveryPopup({
   zombie,
@@ -42,17 +41,25 @@ export function DiscoveryPopup({
       role="status"
       style={{ '--rarity': zombie.color } as CSSProperties}
     >
-      <strong className="discovery__title">
-        NOUVELLE VARIANTE DÉBLOQUÉE !
-      </strong>
-      <ZombiePortrait image={zombie.image} name={zombie.name} turning />
-      <span className="bestiary__name">{zombie.name}</span>
-      <span className="bestiary__rarity">{zombie.rarity}</span>
-      <p>{zombie.description}</p>
-      <Button onClick={onOpen}>
-        Découvrir dans le bestiaire{keyName ? ` (${keyName})` : ''}
-      </Button>
-      <Button onClick={onClose}>Fermer</Button>
+      <button type="button" className="discovery__open" onClick={onOpen}>
+        <ZombiePortrait image={zombie.image} name={zombie.name} turning />
+        <span>
+          <strong className="discovery__title">Nouvelle variante</strong>
+          <span className="bestiary__name">{zombie.name}</span>
+          <span className="bestiary__rarity">
+            {zombie.rarity}
+            {keyName ? ` · ${keyName} : bestiaire` : ''}
+          </span>
+        </span>
+      </button>
+      <button
+        type="button"
+        className="discovery__close"
+        aria-label="Fermer"
+        onClick={onClose}
+      >
+        ×
+      </button>
     </Panel>
   )
 }
