@@ -39,6 +39,7 @@ export const LOOT = deepFreeze({
   pickup: {
     health: 28,
     apple: 12,
+    shield: 25,
     ammoRatio: 0.22,
     ammoMin: 8,
     life: 35,
@@ -67,6 +68,7 @@ export const LOOT = deepFreeze({
     attempts: 12,
     ammoRatio: 0.3,
     health: 35,
+    shield: 50,
     points: 250,
     maxHp: 20,
   },

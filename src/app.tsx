@@ -111,6 +111,8 @@ function hudSnapshot(
     heading,
     position,
     health,
+    guard,
+    hurt,
     dead,
     launcher,
     weapons,
@@ -143,7 +145,8 @@ function hudSnapshot(
           },
         ]
       : [],
-    vitals: { health },
+    vitals: { health, guard },
+    hurt,
     abilities: [
       { key: keys.dash, label: 'BOOST', cooldown: dashCooldown },
       { key: keys.jump, label: '×2 SUPER SAUT', cooldown: 0 },
@@ -346,10 +349,8 @@ export function App() {
     try {
       await maps.load(seed)
       game!.setEquipment(appearance.equipment, appearance.camo)
-      const { start } = DIFFICULTIES[chosen as keyof typeof DIFFICULTIES]
       game!.startRun(seed, {
         ...appearance,
-        weapons: [...start, 'axe'],
         difficulty: chosen as keyof typeof DIFFICULTIES,
         session,
       })

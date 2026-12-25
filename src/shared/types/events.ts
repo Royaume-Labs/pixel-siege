@@ -27,6 +27,7 @@ export type GameEventName =
   | 'player-landed'
   | 'player-slam-impact'
   | 'player-super-jumped'
+  | 'player-shield-broken'
   | 'player-view-changed'
   | 'player-view-error'
   | 'pointer-lock-changed'

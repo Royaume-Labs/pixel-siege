@@ -259,6 +259,8 @@ export interface ShotContext {
   source?: DamageSource | object | null
   /** Strength of a charged throw, 0 to 1. */
   power?: number
+  /** Share of the weapon damage dealt, all of it by default. */
+  damageScale?: number
 }
 
 /** Context handed to capabilities by the combat system. */
@@ -345,6 +347,15 @@ export interface TriggerState {
   charge?: number
   /** Strength of the throw asked, 0 to 1. */
   power?: number
+  /** Knife attack under way, and the rank of the hit within it. */
+  attack?: 'stab' | 'slash'
+  step?: number
+  /** Seconds before the second button answers again. */
+  rest?: number
+  /** Share of the weapon damage this hit deals. */
+  damageScale?: number
+  /** Cooldown after this shot, instead of the weapon's. */
+  cooldown?: number
   [key: string]: unknown
 }
 

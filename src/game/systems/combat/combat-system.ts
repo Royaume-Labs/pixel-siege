@@ -537,11 +537,13 @@ export class CombatSystem {
     }
 
     const definition = weapon.definition
-    weaponry.consumeShot(weapon.shotCooldown(mods))
+    const { triggerState } = weapon
+    weaponry.consumeShot(triggerState.cooldown ?? weapon.shotCooldown(mods))
     this.#applyRecoil(player, definition.stats.recoil ?? 0)
 
     const context = this.#prepareShot(player, weapon, mods)
-    context.power = weapon.triggerState.power
+    context.power = triggerState.power
+    context.damageScale = triggerState.damageScale
     const result = this.executor!.execute(weapon, context)
     if (definition.delivery.type === 'melee') {
       weaponry.swingT = weaponry.swingDur
@@ -566,6 +568,8 @@ export class CombatSystem {
         particles: this.fx.particles.slice(),
       },
       sfx: definition.presentation.sfx ?? null,
+      attack: triggerState.attack,
+      step: triggerState.step,
     })
     return 'fired'
   }

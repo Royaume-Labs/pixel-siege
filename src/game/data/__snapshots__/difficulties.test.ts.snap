@@ -13,8 +13,7 @@ exports[`DIFFICULTIES > keeps the definitions unchanged 1`] = `
     "scoreMul": 0.7,
     "speed": 0.9,
     "start": [
-      "pistol",
-      "smg",
+      "axe",
     ],
     "startAmmo": 1.2,
   },
@@ -29,7 +28,7 @@ exports[`DIFFICULTIES > keeps the definitions unchanged 1`] = `
     "scoreMul": 1.5,
     "speed": 1.08,
     "start": [
-      "pistol",
+      "axe",
     ],
     "startAmmo": 0.85,
   },
@@ -44,7 +43,7 @@ exports[`DIFFICULTIES > keeps the definitions unchanged 1`] = `
     "scoreMul": 2.2,
     "speed": 1.18,
     "start": [
-      "pistol",
+      "axe",
     ],
     "startAmmo": 0.7,
   },
@@ -59,7 +58,7 @@ exports[`DIFFICULTIES > keeps the definitions unchanged 1`] = `
     "scoreMul": 1,
     "speed": 1,
     "start": [
-      "pistol",
+      "axe",
     ],
     "startAmmo": 1,
   },

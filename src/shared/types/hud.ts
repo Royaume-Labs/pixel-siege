@@ -103,6 +103,10 @@ export interface HudUpdate {
   position: MapPosition
   heading: number
   health: { current: number; max: number }
+  /** Shield points, drawn joined to the health bar. */
+  guard: number
+  /** Counts the hits taken in the run, so that each one can flash. */
+  hurt: number
   dead: boolean
   weapons: HudWeapons
   mapLimit: number

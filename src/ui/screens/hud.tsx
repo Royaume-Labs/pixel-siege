@@ -4,6 +4,7 @@ import { DEFAULT_SETTINGS } from '../../shared/constants/settings.ts'
 import type { HudSettings } from '../../shared/types/settings.ts'
 import { BossBar } from '../components/boss-bar.tsx'
 import { CompassBar } from '../components/compass-bar.tsx'
+import { DamageOverlay } from '../components/damage-overlay.tsx'
 import { Crosshair } from '../components/crosshair.tsx'
 import { Hotbar } from '../components/hotbar.tsx'
 import { Minimap } from '../components/minimap.tsx'
@@ -72,6 +73,7 @@ export function Hud({
         } as CSSProperties
       }
     >
+      <DamageOverlay hurt={snapshot.hurt ?? 0} health={vitals.health} />
       {fps !== undefined && <p className="hud__fps">{Math.round(fps)} IPS</p>}
       <div className="hud__top-left">
         {run && <WaveStatus {...run} />}
@@ -124,6 +126,7 @@ export function Hud({
       <Vitals
         health={vitals.health}
         shield={vitals.shield}
+        guard={vitals.guard}
         abilities={abilities}
       />
       <Hotbar items={weapons.items} activeSlot={weapons.activeSlot} />

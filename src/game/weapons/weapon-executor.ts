@@ -63,7 +63,7 @@ export class WeaponExecutor {
       weaponId: definition.id,
       definition,
       stats,
-      damage: weaponDamage(runtime, mods),
+      damage: weaponDamage(runtime, mods) * (context.damageScale ?? 1),
       spread: (stats.spread ?? 0) * spreadMultiplier(mods),
       pellets: Math.max(1, stats.pellets ?? 1),
       pierce: stats.pierce ?? 0,

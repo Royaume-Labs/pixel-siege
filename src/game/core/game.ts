@@ -9,6 +9,7 @@ import type { HudUpdate } from '../../shared/types/hud.ts'
 import type { Settings } from '../../shared/types/settings.ts'
 import { DEFAULT_SETTINGS } from '../../shared/constants/settings.ts'
 import { EventBus } from './event-bus.ts'
+import { ACTOR_EVENTS, type ActorHitEvent } from '../entities/actor.ts'
 import { GameLoop } from './game-loop.ts'
 import { hashSeed, SeededRandom } from './rng.ts'
 import {
@@ -118,6 +119,7 @@ import type { VoiceScene } from '../../shared/types/voice.ts'
 import { LootView } from '../render/loot-view.ts'
 import { PlaceholderView } from '../render/placeholder-view.ts'
 import { EnemyView } from '../render/enemy-view.ts'
+import { DamageNumbersView } from '../render/damage-numbers-view.ts'
 import { STRIKE_AT } from '../render/spawn-effects.ts'
 import { MissileView } from '../render/missile-view.ts'
 import { SkyView } from '../render/sky-view.ts'
@@ -357,6 +359,9 @@ export class Game {
   declare missileSystem: MissileSystem | null
   declare missileView: MissileView | null
   declare hudTimer: number
+  /** Hits taken by the player in the run. */
+  declare hurtCount: number
+  damageNumbers: DamageNumbersView | null = null
   declare audio: AudioSystem | null
   declare soundScene: Scene | null
   declare waterTimer: number
@@ -542,6 +547,7 @@ export class Game {
     this.missileSystem = null
     this.missileView = null
     this.hudTimer = 0
+    this.hurtCount = 0
     this.deadTimer = 0
     this.groundWeapons = null
     this.groundWeaponsView = null
@@ -648,6 +654,20 @@ export class Game {
       },
     )
 
+    this.events.on(PLAYER_EVENTS.SHIELD_BROKEN, () => {
+      this.audio?.play('shield-broken')
+      this.hudTimer = 0
+    })
+    this.events.on(ACTOR_EVENTS.HIT, ({ actor }: ActorHitEvent) => {
+      if (actor !== this.player) return
+      this.hurtCount += 1
+      this.hudTimer = 0
+    })
+    this.events.on(ACTOR_EVENTS.HIT, ({ actor, damage }: ActorHitEvent) => {
+      if (actor === this.player || actor.type === 'player') return
+      const { x, y, z } = actor.position
+      this.damageNumbers?.show(x, y + actor.height, z, damage)
+    })
     this.events.on(ENEMY_EVENTS.PLAYER_HURT, () => {
       this.cameraController?.addShake(HURT_SHAKE)
       this.hudTimer = 0
@@ -701,8 +721,17 @@ export class Game {
     )
     this.events.on(
       WEAPON_EVENTS.FIRED,
-      ({ weaponId }: { weaponId: string }) => {
-        this.playWeaponAction('fire')
+      ({
+        weaponId,
+        attack,
+        step,
+      }: {
+        weaponId: string
+        attack?: 'stab' | 'slash'
+        step?: number
+      }) => {
+        if (attack) this.weaponView?.swing(attack, step ?? 0)
+        else this.playWeaponAction('fire')
         const row = WEAPONS.find(({ id }) => id === weaponId)
         // A thrown weapon neither flashes nor breaks what is aimed at.
         if (row?.thrown) return
@@ -860,6 +889,7 @@ export class Game {
         this.chestWeaponsView?.update(dt, this.lootView!.weapons, at)
       }
       this.statusEffectSystem?.update(dt)
+      this.damageNumbers?.update(dt)
       if (!filming) this.#updateAim()
       this.missileSystem?.update(dt)
       this.#updateRespawn(dt)
@@ -1549,6 +1579,10 @@ export class Game {
         heightAt: (x, z) => this.world.heightAt(x, z),
       })
       this.sceneManager.add(this.enemyView.group)
+      if (typeof document !== 'undefined') {
+        this.damageNumbers = new DamageNumbersView()
+        this.sceneManager.add(this.damageNumbers.group)
+      }
     }
   }
 
@@ -1753,6 +1787,8 @@ export class Game {
       position: { x: Math.round(x), z: Math.round(z) },
       heading: ((degrees % 360) + 360) % 360,
       health: { current: Math.ceil(player.hp), max: player.maxHp },
+      guard: Math.ceil(player.guard),
+      hurt: this.hurtCount,
       dead: !player.alive,
       weapons: {
         activeSlot: player.weaponry.curW,
@@ -1954,6 +1990,8 @@ export class Game {
     this.chestWeaponsView = null
     this.bossAuraView?.dispose()
     this.enemyView?.dispose()
+    this.damageNumbers?.dispose()
+    this.damageNumbers = null
     this.bossAuraView = null
     this.loot?.dispose()
     this.loot = null

@@ -862,7 +862,8 @@ describe('CombatSystem', () => {
 
       pressFire(ctx)
 
-      expect(front.hp).toBeCloseTo(5)
+      // A stab deals its share of the 95 damage of the knife.
+      expect(front.hp).toBeCloseTo(62)
       expect(front.knock).toEqual({ x: 0, z: 9, t: 0.18 })
       expect(behind.hp).toBe(100)
       expect(side.hp).toBe(100)
@@ -899,7 +900,7 @@ describe('CombatSystem', () => {
 
       expect(damageCollider).toHaveBeenCalledTimes(1)
       expect(damageCollider.mock.calls[0][0]).toBe(box)
-      expect(damageCollider.mock.calls[0][1]).toBe(95)
+      expect(damageCollider.mock.calls[0][1]).toBe(38)
       expect(damageCollider.mock.calls[0][2]).toEqual({ x: 0, y: 1, z: 1.5 })
     })
   })

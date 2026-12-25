@@ -237,7 +237,7 @@ const BASE_WEAPONS: readonly WeaponDefinition[] = [
   },
   {
     id: 'axe',
-    name: 'TRANCHOIR',
+    name: 'COUTEAU',
     type: 'MÊLÉE',
     dmg: 95,
     cd: 0.5,

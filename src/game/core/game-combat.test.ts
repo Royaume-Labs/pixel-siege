@@ -43,6 +43,7 @@ function createGame(world = new World()) {
     // Partial stub: only the members the game calls.
     cameraController: cameraController as unknown as CameraController,
     world,
+    loadout: ['pistol'],
   })
   return { game, loop, input, cameraController }
 }
@@ -98,7 +99,7 @@ describe('Game combat runtime', () => {
     expect(first.game.rng!.next()).toBe(other.next())
   })
 
-  it('gives the normal starting loadout: one pistol with 12/96 ammunition', () => {
+  it('gives a pistol of the loadout its 12/96 ammunition', () => {
     const { game } = createGame()
 
     game.startRun()

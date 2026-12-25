@@ -5,7 +5,7 @@ import {
   DEFAULT_CHARACTER_BODY,
 } from '../../data/character-bodies.ts'
 import { DEFAULT_HAIR_DYE, HAIR_DYES } from '../../data/hair-dyes.ts'
-import { Actor } from '../actor.ts'
+import { ACTOR_EVENTS, Actor, type ActorDamageSource } from '../actor.ts'
 import { PlayerMovement } from '../../components/player/player-movement.ts'
 import { Weaponry } from '../../components/player/weaponry.ts'
 import {
@@ -47,6 +47,9 @@ export interface PlayerOptions extends PlayerSpawn {
   hairDye?: string
 }
 
+/** Most shield points a player carries. */
+export const MAX_GUARD = 100
+
 const VALID_VIEWS: ReadonlySet<string> = new Set(Object.values(PLAYER_VIEWS))
 const VALID_POSTURES: ReadonlySet<string> = new Set(
   Object.values(PLAYER_POSTURES),
@@ -77,6 +80,8 @@ export class Player extends Actor {
   declare landingTimer: number
   declare shieldCd: number
   declare shieldT: number
+  /** Points of the shield, lost before health. */
+  declare guard: number
   declare recoil: number
   declare hurtT: number
   declare invuln: number
@@ -141,6 +146,7 @@ export class Player extends Actor {
     this.recoil = 0
     this.shieldT = 0
     this.shieldCd = 0
+    this.guard = 0
     this.landingTimer = 0
 
     this.movement = movement ?? new PlayerMovement()
@@ -264,6 +270,7 @@ export class Player extends Actor {
     this.recoil = 0
     this.shieldT = 0
     this.shieldCd = 0
+    this.guard = 0
     this.landingTimer = 0
     this.mods = []
     this.statusEffects.clear()
@@ -318,6 +325,35 @@ export class Player extends Actor {
       throw new RangeError(`Unknown player posture: "${String(posture)}"`)
     }
     this.posture = posture
+  }
+
+  /** Add shield points, up to `MAX_GUARD`. */
+  addGuard(amount: number) {
+    if (this.alive) this.guard = Math.min(MAX_GUARD, this.guard + amount)
+  }
+
+  /**
+   * The shield takes the damage first; what it cannot take reaches health.
+   * Emits `player-shield-broken` when the last point goes.
+   */
+  isAttacked(damage: number, source: ActorDamageSource = null): number {
+    if (this.guard <= 0 || damage <= 0 || this.isImmune()) {
+      return super.isAttacked(damage, source)
+    }
+    const absorbed = Math.min(this.guard, damage)
+    this.guard -= absorbed
+    if (this.guard <= 0) {
+      this.events.emit(PLAYER_EVENTS.SHIELD_BROKEN, { player: this })
+    }
+    if (damage > absorbed) {
+      return absorbed + super.isAttacked(damage - absorbed, source)
+    }
+    this.events.emit(ACTOR_EVENTS.HIT, {
+      actor: this,
+      damage: absorbed,
+      source,
+    })
+    return absorbed
   }
 
   /**

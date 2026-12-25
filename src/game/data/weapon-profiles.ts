@@ -4,7 +4,11 @@ import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 /** A catalogue weapon fires as its base does; some wrap what they hit. */
 function withArsenal(profiles: Record<string, WeaponProfile>) {
   for (const { id, base, binds } of ARSENAL) {
-    const profile = profiles[base]
+    // The knife has attacks of its own: a bat or a swatter just swings.
+    const profile =
+      base === 'axe'
+        ? { ...profiles[base], trigger: { type: 'automatic' } }
+        : profiles[base]
     profiles[id] = binds
       ? {
           ...profile,
@@ -96,7 +100,7 @@ export const LEGACY_WEAPON_PROFILES: Readonly<Record<string, WeaponProfile>> =
         delivery: { type: 'chain-lightning' },
       },
       axe: {
-        trigger: { type: 'automatic' },
+        trigger: { type: 'knife' },
         delivery: { type: 'melee' },
       },
       duals: {

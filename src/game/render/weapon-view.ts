@@ -10,6 +10,12 @@ import {
 } from './weapon-animation.ts'
 import type { ModelInstance, ModelSource } from './model-factory.ts'
 import type { Player } from '../entities/player/player.ts'
+import {
+  SWING_SECONDS,
+  swingPose,
+  type KnifeAttack,
+  type SwingPose,
+} from './knife-swing.ts'
 
 export interface PlayerWeaponViewOptions {
   modelFactory: ModelSource
@@ -54,6 +60,10 @@ export class PlayerWeaponView {
   declare disposed: boolean
   declare state: WeaponAnimationState | null
   declare anchor: THREE.Group
+  /** Turns the first-person arms around the camera during a knife hit. */
+  declare pivot: THREE.Group
+  #swing: { attack: KnifeAttack; step: number; time: number } | null = null
+  #pose: SwingPose = { x: 0, y: 0, z: 0, pitch: 0, yaw: 0, roll: 0 }
   declare rigs: Map<string, WeaponRigPair>
   declare loading: Promise<PlayerWeaponView> | null
   declare modelIds: string[]
@@ -81,6 +91,8 @@ export class PlayerWeaponView {
     this.anchor = new THREE.Group()
     this.anchor.name = 'first-person-anchor'
     this.group.add(this.anchor)
+    this.pivot = new THREE.Group()
+    this.anchor.add(this.pivot)
     this.firstPerson = null
     this.thirdPerson = null
     this.loaded = false
@@ -162,7 +174,7 @@ export class PlayerWeaponView {
       -PLAYER_CONSTANTS.EYE_HEIGHT,
       CHARACTER_FPS_BACKWARD_OFFSET,
     )
-    this.anchor.add(fps.root)
+    this.pivot.add(fps.root)
     this.group.add(tps.root)
     fps.root.visible = tps.root.visible = false
     this.rigs.set(id, { fps, tps })
@@ -215,6 +227,27 @@ export class PlayerWeaponView {
     this.thirdPerson?.playAction(action)
   }
 
+  /** One hit of a knife attack; `step` is its rank within the attack. */
+  swing(attack: KnifeAttack, step: number) {
+    this.#assertNotDisposed()
+    this.#swing = { attack, step, time: 0 }
+  }
+
+  #moveSwing(dt: number) {
+    const swing = this.#swing
+    if (swing) swing.time += dt
+    const done = !swing || swing.time >= SWING_SECONDS[swing.attack]
+    if (done) this.#swing = null
+    const { x, y, z, pitch, yaw, roll } = swingPose(
+      swing?.attack ?? 'stab',
+      swing?.step ?? 0,
+      done ? 1 : swing.time / SWING_SECONDS[swing.attack],
+      this.#pose,
+    )
+    this.pivot.position.set(x, y, z)
+    this.pivot.rotation.set(pitch, yaw, roll)
+  }
+
   /**
    * Synchronise both representations with the player state.
    *
@@ -258,6 +291,8 @@ export class PlayerWeaponView {
 
     fps.update(dt)
     tps.update(dt)
+    this.#moveSwing(dt)
+    tps.root.rotation.x = -this.#pose.pitch * 0.4
   }
 
   /**

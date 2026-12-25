@@ -246,6 +246,11 @@ const SHOTS = {
     noise(500, 2200, 0.18, { gain: 0.35, attack: 0.05, filter: 'bandpass' }),
   ]),
   // Thrown by hand: a whoosh, the blast has its own sound.
+  'shield-broken': sound([
+    click(5200, 0, 0.5),
+    noise(6000, 900, 0.28, { gain: 0.4, filter: 'highpass' }),
+    tri(900, 120, 0.35, { gain: 0.35 }),
+  ]),
   grenade: sound([
     noise(700, 2000, 0.22, { gain: 0.3, attack: 0.06, filter: 'bandpass' }),
   ]),
