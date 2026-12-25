@@ -1,5 +1,6 @@
 import type { HudLauncher, HudSnapshot } from './hud-types.ts'
 import type { CSSProperties } from 'react'
+import { formatNumber } from './hud-format.ts'
 import { DEFAULT_SETTINGS } from '../../shared/constants/settings.ts'
 import type { HudSettings } from '../../shared/types/settings.ts'
 import { BossBar } from '../components/boss-bar.tsx'
@@ -25,6 +26,12 @@ const LAUNCHER_PROMPTS: Readonly<
 
 function launcherPrompt({ phase, rearmSeconds }: HudLauncher) {
   return LAUNCHER_PROMPTS[phase] ?? `Rechargement : ${rearmSeconds} s`
+}
+
+const MACHINE_GOODS = {
+  weapon: 'une arme',
+  ammo: 'des munitions',
+  shield: 'un bouclier',
 }
 
 const CROSSHAIR_COLORS = {
@@ -77,6 +84,11 @@ export function Hud({
       {fps !== undefined && <p className="hud__fps">{Math.round(fps)} IPS</p>}
       <div className="hud__top-left">
         {run && <WaveStatus {...run} />}
+        {snapshot.credits != null && (
+          <p className="hud__credits">
+            {formatNumber(snapshot.credits)} <small>CRÉDITS</small>
+          </p>
+        )}
         {objectives.length > 0 && <ObjectivesPanel tasks={objectives} />}
       </div>
       {settings.compass && <CompassBar heading={heading} />}
@@ -101,6 +113,12 @@ export function Hud({
             snapshot.launcher.phase === 'ready' ? interactKey : undefined
           }
           label={launcherPrompt(snapshot.launcher)}
+        />
+      ) : snapshot.machine ? (
+        <InteractPrompt
+          keyName={interactKey}
+          label={`acheter ${MACHINE_GOODS[snapshot.machine.kind]}`}
+          detail={`${snapshot.machine.price} crédits`}
         />
       ) : snapshot.pickup ? (
         <InteractPrompt

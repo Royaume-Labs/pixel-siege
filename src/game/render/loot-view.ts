@@ -17,6 +17,8 @@ const VIEW_DISTANCE = 60
 const SPIN_SPEED = 1.5
 
 export interface LootViewSource {
+  /** Vending machines, standing for the whole run. */
+  machines?: readonly { id: number; model: string; x: number; z: number }[]
   pickups: readonly {
     id: number
     kind: string
@@ -81,7 +83,7 @@ export class LootView {
 
   update(
     dt: number,
-    { pickups, chests }: LootViewSource,
+    { pickups, chests, machines = [] }: LootViewSource,
     viewer: { x: number; z: number },
   ) {
     this.#seen.clear()
@@ -89,6 +91,13 @@ export class LootView {
     this.#angle += dt * SPIN_SPEED
     const near = (at: { x: number; z: number }) =>
       Math.hypot(at.x - viewer.x, at.z - viewer.z) < VIEW_DISTANCE
+
+    for (const machine of machines) {
+      if (!near(machine)) continue
+      const { group } = this.#show(`machine-${machine.id}`, machine.model)
+      const { x, z } = machine
+      group.position.set(x, this.#options.heightAt(x, z), z)
+    }
 
     for (const pickup of pickups) {
       const model = ITEM_MODELS[pickup.kind]

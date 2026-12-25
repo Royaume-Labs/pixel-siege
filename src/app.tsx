@@ -122,6 +122,8 @@ function hudSnapshot(
     run,
     chestInReach,
     swaps,
+    credits,
+    machine,
   } = live
   return {
     heading,
@@ -136,6 +138,8 @@ function hudSnapshot(
     notice: run?.notice ?? null,
     chestInReach,
     swaps,
+    credits,
+    machine,
     objectives: run
       ? [
           {

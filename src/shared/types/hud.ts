@@ -119,6 +119,10 @@ export interface HudUpdate {
   minimap: HudSurroundings
   /** `null` while no wave was started. */
   run: HudProgress | null
+  /** Money of the run, `null` where nothing is sold. */
+  credits: number | null
+  /** Vending machine within reach. */
+  machine: { kind: 'weapon' | 'ammo' | 'shield'; price: number } | null
   /** Both gun slots are taken: picking up leaves a weapon behind. */
   swaps: boolean
   /** A chest is within reach. */

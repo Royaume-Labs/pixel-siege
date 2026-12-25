@@ -109,8 +109,47 @@ CHESTS = {
 }
 
 
+def machine(body, trim, sign, goods):
+    """A vending machine: cabinet, lit window with what it sells, and sign."""
+    return {'base': [
+        box(-55, 0, -35, 110, 12, 70, '#2a2e34'),
+        box(-52, 12, -32, 104, 158, 66, body),
+        box(-55, 12, -36, 8, 158, 4, trim),
+        box(47, 12, -36, 8, 158, 4, trim),
+        box(-42, 62, -34, 84, 84, 2, '#10202c'),
+        box(-58, 170, -38, 116, 30, 74, trim),
+        box(-46, 176, -40, 92, 18, 2, sign),
+        box(-24, 30, -36, 48, 18, 4, '#10141a'),
+        box(30, 50, -36, 10, 8, 4, '#e8c040'),
+        *goods,
+    ]}
+
+
+MACHINES = {
+    'machine-weapon': machine('#8a2a24', '#d8d8d0', '#ffd23f', [
+        *[box(-32, y, -38, 52, 8, 4, '#3a4048') for y in (76, 102, 128)],
+        *[box(20, y + 2, -38, 14, 4, 4, '#1a1e24') for y in (76, 102, 128)],
+        *[box(-26, y - 10, -38, 10, 10, 4, '#7a5030') for y in (76, 102, 128)],
+    ]),
+    'machine-ammo': machine('#4a5a2a', '#c8b878', '#ffffff', [
+        *[box(x, y, -38, 8, 18, 4, '#d8a830')
+          for x in (-32, -16, 0, 16, 28) for y in (70, 112)],
+        *[box(x + 2, y + 18, -38, 4, 8, 4, '#a05a28')
+          for x in (-32, -16, 0, 16, 28) for y in (70, 112)],
+    ]),
+    'machine-shield': machine('#1e4a7a', '#8ac8f0', '#d8f4ff', [
+        box(-24, 104, -38, 48, 28, 4, '#38b6ff'),
+        box(-16, 90, -38, 32, 14, 4, '#38b6ff'),
+        box(-8, 76, -38, 16, 14, 4, '#38b6ff'),
+        box(-4, 92, -40, 8, 34, 2, '#ffffff'),
+        box(-16, 108, -40, 32, 8, 2, '#ffffff'),
+    ]),
+}
+
+
 MODELS = {
     **{name: parts for name, (parts, _) in CHESTS.items()},
+    **MACHINES,
     'item-health': {'base': [
         box(-18, 0, -12, 36, 22, 24, '#f0f0ec'),
         box(-4, 22, -10, 8, 2, 20, '#d02828'),

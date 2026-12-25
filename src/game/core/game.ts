@@ -36,6 +36,8 @@ import {
   type Chest,
 } from '../systems/progression/loot-system.ts'
 import { WAVES } from '../data/waves.ts'
+import { MACHINES } from '../data/vending.ts'
+import { VendingSystem } from '../systems/progression/vending-system.ts'
 import { MODS, type ModDefinition } from '../data/mods.ts'
 import type {
   HudAnnouncement,
@@ -386,6 +388,7 @@ export class Game {
   declare enemySystem: EnemySystem | null
   declare progression: ProgressionSystem | null
   declare loot: LootSystem | null
+  vending: VendingSystem | null = null
   declare placeholderView: PlaceholderView | null
   lootView: LootView | null = null
   chestWeaponsView: GroundWeaponsView | null = null
@@ -403,6 +406,7 @@ export class Game {
   declare trainSystem: TrainSystem | null
   declare characterView: PlayerCharacterView | null
   declare characterReady: Promise<unknown> | null
+  #machines: { id: number; model: string; x: number; z: number }[] | undefined
   declare characterLoadError: unknown
   declare equipment: readonly string[]
   declare camo: string
@@ -887,7 +891,15 @@ export class Game {
       if (this.placeholderView) {
         this.placeholderView.update({ orbs: this.enemySystem!.orbs })
         const at = this.player!.position
-        this.lootView!.update(dt, this.loot!, at)
+        this.lootView!.update(
+          dt,
+          {
+            chests: this.loot!.chests,
+            pickups: this.loot!.pickups,
+            machines: this.#machineModels,
+          },
+          at,
+        )
         this.chestWeaponsView?.update(dt, this.lootView!.weapons, at)
       }
       this.statusEffectSystem?.update(dt)
@@ -1651,6 +1663,35 @@ export class Game {
           },
         },
     })
+    if (this.world.layout) {
+      this.vending = new VendingSystem({
+        seed,
+        world: this.world,
+        score: () => progression.score,
+        wave: () => progression.wave,
+        loot: difficulty.loot,
+      })
+    }
+    this.interaction.register?.('vending-machine', {
+      enabled: ({ player }) => this.vending?.near(player.position, player.yaw),
+      interact: ({ player }) => {
+        const machine = this.vending?.near(player.position, player.yaw)
+        if (!machine) return false
+        const bought = this.vending!.buy(machine, {
+          player,
+          weapons: this.weaponRegistry,
+          ammoFactor: difficulty.startAmmo,
+          addScore: () => {},
+          drop: (weapon) => {
+            const { x, y, z } = player.position
+            this.groundWeapons?.add(weapon, x, y, z)
+          },
+        })
+        this.#notify(bought ? 'ACHAT EFFECTUÉ' : 'CRÉDITS INSUFFISANTS')
+        if (bought) this.#announceWeapon()
+        return true
+      },
+    })
     this.interaction.register?.('loot-chest', {
       enabled: ({ player }) =>
         Boolean(this.loot?.chestNear(player.position, player.yaw)),
@@ -1659,6 +1700,13 @@ export class Game {
         return chest ? this.loot!.open(chest) : false
       },
     })
+  }
+
+  /** The machines as the view draws them, built once a run. */
+  get #machineModels() {
+    return (this.#machines ??= this.vending?.machines.map(
+      ({ kind, ...machine }) => ({ ...machine, model: MACHINES[kind].model }),
+    ))
   }
 
   #showWorld() {
@@ -1789,6 +1837,8 @@ export class Game {
       fps: this.loop.fps ?? 0,
       run: this.#runHud(),
       chestInReach: Boolean(this.loot?.chestNear(player.position, player.yaw)),
+      credits: this.vending?.credits ?? null,
+      machine: this.#machineInReach(player),
       swaps: player.weaponry.weapons.slice(0, GUN_SLOTS).every(Boolean),
       minimap: minimapAround(this.world, player.position),
       position: { x: Math.round(x), z: Math.round(z) },
@@ -1823,6 +1873,12 @@ export class Game {
         inRange: missile.isNear(player.position),
       },
     } satisfies HudUpdate)
+  }
+
+  #machineInReach(player: Player) {
+    const machine = this.vending?.near(player.position, player.yaw)
+    if (!machine) return null
+    return { kind: machine.kind, price: this.vending!.price(machine.kind) }
   }
 
   #notify(text: string) {
@@ -1989,6 +2045,9 @@ export class Game {
     this.statusEffectSystem?.dispose?.()
     this.statusEffectSystem = null
     this.interaction.unregister?.('loot-chest')
+    this.interaction.unregister?.('vending-machine')
+    this.vending = null
+    this.#machines = undefined
     this.placeholderView?.dispose()
     this.placeholderView = null
     this.lootView?.dispose()
