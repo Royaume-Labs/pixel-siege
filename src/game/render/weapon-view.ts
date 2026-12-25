@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { SLIDE_TURN, slideTurn } from './character-view.ts'
+import { slideTurn } from './character-view.ts'
 import { PLAYER_CONSTANTS } from '../core/constants.ts'
 import { HAND_ITEM_ASSETS } from '../data/weapon-models.ts'
 import { ASSET_IDS } from './asset-registry.ts'
@@ -47,6 +47,10 @@ function hideModelCasing(root: THREE.Object3D) {
   })
 }
 
+/** Joints where the arms meet the torso, left then right. */
+const SHOULDERS = ['arm_upper_left', 'arm_upper_right']
+const GAP = new THREE.Vector3()
+const JOINT = new THREE.Vector3()
 /** Metres the dual pistols' left side is missing to mirror the right one. */
 const OFF_HAND_SPREAD = 0.15
 /** Metres from the right pistol to the left one, once spread. */
@@ -168,9 +172,6 @@ function presentHandItem(root: THREE.Object3D): void {
   item.parent.add(holder)
   holder.add(item)
 }
-
-/** Metres the hands of the sliding body sit under those of a standing one. */
-const SLIDE_DROP = 0.55
 
 export class PlayerWeaponView {
   declare loaded: boolean
@@ -497,6 +498,7 @@ export class PlayerWeaponView {
     player: Player,
     weaponState: WeaponRuntimeState = {},
     camera: THREE.Object3D | null = null,
+    body: THREE.Object3D | null = null,
   ) {
     this.#assertNotDisposed()
     if (!this.loaded || !this.firstPerson || !player) return
@@ -514,13 +516,7 @@ export class PlayerWeaponView {
       this.anchor.position.copy(camera.position)
       this.anchor.quaternion.copy(camera.quaternion)
     }
-    tps.root.position.set(
-      player.position.x,
-      // It follows the hands down and round during a side slide.
-      player.position.y -
-        Math.abs(slideTurn(player.movement) / SLIDE_TURN) * SLIDE_DROP,
-      player.position.z,
-    )
+    tps.root.position.copy(player.position as THREE.Vector3)
     tps.root.rotation.set(0, player.yaw + slideTurn(player.movement), 0)
 
     const state = resolveWeaponAnimationState(player, weaponState)
@@ -534,6 +530,7 @@ export class PlayerWeaponView {
     this.#moveSwing(dt)
     this.#moveAim(dt, state === 'ads')
     tps.root.rotation.x = -this.#pose.pitch * 0.4
+    if (body && !firstPerson) this.#joinShoulders(tps.root, body)
 
     this.#recoil.update(dt)
     this.#sway.update(dt, player, state === 'ads')
@@ -557,6 +554,22 @@ export class PlayerWeaponView {
     tps.root.position.z += Math.cos(player.yaw) * back
     // From the hip the fire clip cycles the bolt itself.
     if (state === 'ads') this.#pullBolt(player.yaw)
+  }
+
+  // The arms of the weapon are a rig of their own: the body leans, ducks and
+  // bobs without them, and the look pitch turns them about the feet.
+  #joinShoulders(arms: THREE.Object3D, body: THREE.Object3D) {
+    // The off arm of the dual pistols is spread out: only the other one tells.
+    const names = this.#akimbo.has(arms) ? SHOULDERS.slice(1) : SHOULDERS
+    GAP.set(0, 0, 0)
+    for (const name of names) {
+      const own = arms.getObjectByName(name)
+      const worn = body.getObjectByName(name)
+      if (!own || !worn) return
+      GAP.add(worn.getWorldPosition(JOINT))
+      GAP.sub(own.getWorldPosition(JOINT))
+    }
+    arms.position.add(GAP.divideScalar(names.length))
   }
 
   /**
