@@ -3,19 +3,12 @@ import type { Collider } from '../world/collision/collider.ts'
 import { isSwitchedOn } from '../world/scenario/occupancy.ts'
 
 /*
- * Point lights of a map: the switched on sources nearest to the viewer, and
- * the flash of a shot. A fixed pool keeps the shaders from recompiling.
+ * Point lights of a map: the switched on sources nearest to the viewer. A
+ * fixed pool keeps the shaders from recompiling.
  */
 
 const POOL = 12
 const REFRESH_SECONDS = 0.5
-const FLASH_COLOR = 0xffa645
-const FLASH_INTENSITY = 60
-const FLASH_RANGE = 22
-/** Shots per second of the flash, and how long each one glows. */
-const SHOT_INTERVAL = 0.12
-const FLASH_SECONDS = 0.06
-
 export interface Position {
   x: number
   y: number
@@ -60,10 +53,7 @@ export class LightsView {
     () => new THREE.PointLight(0xffffff, 0),
   )
   private readonly chosen: Emitter[] = []
-  private readonly flash = new THREE.PointLight(FLASH_COLOR, 0, FLASH_RANGE)
   private refresh = 0
-  private cooldown = 0
-  private glow = 0
 
   private readonly emitters: readonly Emitter[]
   private readonly broken = new Set<string>()
@@ -74,7 +64,7 @@ export class LightsView {
   /** @param emitters Every source of the map; it may still grow. */
   constructor(emitters: readonly Emitter[]) {
     this.emitters = emitters
-    this.group.add(...this.pool, this.flash)
+    this.group.add(...this.pool)
   }
 
   /** The structure is destroyed: its light goes out for good. */
@@ -114,14 +104,8 @@ export class LightsView {
 
   /**
    * @param hour Time of day, 0 to 24.
-   * @param muzzle Where the held trigger fires from, or null.
    */
-  update(
-    hour: number,
-    viewer: Position,
-    muzzle: Position | null,
-    dt: number,
-  ): void {
+  update(hour: number, viewer: Position, dt: number): void {
     this.refresh -= dt
     if (this.refresh <= 0) {
       this.refresh = REFRESH_SECONDS
@@ -155,19 +139,10 @@ export class LightsView {
         (source.flame ? burning(this.time, source.phase) : 1) *
         (this.failing.has(ownerOf(source)) ? flickering(this.time) : 1)
     }
-
-    this.cooldown -= dt
-    this.glow -= dt
-    if (muzzle && this.cooldown <= 0) {
-      this.cooldown = SHOT_INTERVAL
-      this.glow = FLASH_SECONDS
-      this.flash.position.set(muzzle.x, muzzle.y, muzzle.z)
-    }
-    this.flash.intensity = this.glow > 0 ? FLASH_INTENSITY : 0
   }
 
   dispose(): void {
     this.group.removeFromParent()
-    for (const light of [...this.pool, this.flash]) light.dispose()
+    for (const light of this.pool) light.dispose()
   }
 }

@@ -16,6 +16,8 @@ import {
   type KnifeAttack,
   type SwingPose,
 } from './knife-swing.ts'
+import { WeaponRecoil } from './weapon-recoil.ts'
+import type { KickLook } from '../data/shot-effects.ts'
 
 export interface PlayerWeaponViewOptions {
   modelFactory: ModelSource
@@ -64,6 +66,10 @@ export class PlayerWeaponView {
   declare pivot: THREE.Group
   #swing: { attack: KnifeAttack; step: number; time: number } | null = null
   #pose: SwingPose = { x: 0, y: 0, z: 0, pitch: 0, yaw: 0, roll: 0 }
+  readonly #recoil = new WeaponRecoil()
+  /** Bolt moved last frame, and by how much, to put it back. */
+  #bolt: { node: THREE.Object3D; offset: THREE.Vector3 } | null = null
+  readonly #parts = new Map<string, THREE.Object3D | null>()
   declare rigs: Map<string, WeaponRigPair>
   declare loading: Promise<PlayerWeaponView> | null
   declare modelIds: string[]
@@ -227,6 +233,68 @@ export class PlayerWeaponView {
     this.thirdPerson?.playAction(action)
   }
 
+  /** A shot: the weapon comes back, its muzzle climbs and its bolt cycles. */
+  kick(look: KickLook, aimed = false) {
+    this.#recoil.kick(look, aimed)
+  }
+
+  /**
+   * World position of a named part of the weapon in view (`muzzle`, `bolt`),
+   * written into `out`; `null` when the model has none.
+   */
+  locate(part: string, out: THREE.Vector3): THREE.Vector3 | null {
+    const rig = this.firstPerson?.root.visible
+      ? this.firstPerson
+      : this.thirdPerson
+    if (!rig?.root.visible) return null
+    const node = this.#part(rig.root, part)
+    if (!node) return null
+    node.updateWorldMatrix(true, false)
+    const mesh = node as THREE.Mesh
+    if (mesh.geometry) {
+      mesh.geometry.boundingBox ?? mesh.geometry.computeBoundingBox()
+      mesh.geometry.boundingBox!.getCenter(out)
+    } else out.set(0, 0, 0)
+    return out.applyMatrix4(node.matrixWorld)
+  }
+
+  #part(root: THREE.Object3D, part: string) {
+    const key = `${root.uuid}:${part}`
+    let node = this.#parts.get(key)
+    if (node === undefined) {
+      node = null
+      root.traverse((child) => {
+        if (!node && child.name.endsWith(`_${part}`)) node = child
+      })
+      this.#parts.set(key, node)
+    }
+    return node
+  }
+
+  // The clips own the bolt: the offset of last frame comes off before them.
+  #restoreBolt() {
+    this.#bolt?.node.position.sub(this.#bolt.offset)
+    this.#bolt = null
+  }
+
+  #pullBolt(yaw: number) {
+    const travel = this.#recoil.bolt
+    const rig = this.firstPerson?.root.visible
+      ? this.firstPerson
+      : this.thirdPerson
+    const node = rig && this.#part(rig.root, 'bolt')
+    if (!travel || !node?.parent) return
+    node.parent.updateWorldMatrix(true, false)
+    // Backwards along the barrel, in the space of the parent.
+    const offset = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw))
+      .applyQuaternion(
+        node.parent.getWorldQuaternion(new THREE.Quaternion()).invert(),
+      )
+      .multiplyScalar(travel)
+    node.position.add(offset)
+    this.#bolt = { node, offset }
+  }
+
   /** One hit of a knife attack; `step` is its rank within the attack. */
   swing(attack: KnifeAttack, step: number) {
     this.#assertNotDisposed()
@@ -289,10 +357,21 @@ export class PlayerWeaponView {
     fps.play(state)
     tps.play(state)
 
+    this.#restoreBolt()
     fps.update(dt)
     tps.update(dt)
     this.#moveSwing(dt)
     tps.root.rotation.x = -this.#pose.pitch * 0.4
+
+    this.#recoil.update(dt)
+    const { back, rise, roll } = this.#recoil
+    this.pivot.position.z += back
+    this.pivot.rotation.x += rise
+    this.pivot.rotation.z += roll
+    // In third person the hands come back with it.
+    tps.root.position.x += Math.sin(player.yaw) * back
+    tps.root.position.z += Math.cos(player.yaw) * back
+    this.#pullBolt(player.yaw)
   }
 
   /**

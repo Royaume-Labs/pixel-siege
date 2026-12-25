@@ -14,6 +14,10 @@ const LOOKS: Readonly<Record<string, number>> = {
   'snowball-launcher': 0xf2f6fa,
 }
 const BLINK = 0.35
+/** Seconds a round takes to slide from the barrel onto its true path. */
+const JOIN_SECONDS = 0.15
+/** A round born farther than this did not come out of the held weapon. */
+const JOIN_REACH = 2
 
 /** Grenades, rockets and charges, which fly or wait in the world. */
 export class ProjectileView {
@@ -31,8 +35,15 @@ export class ProjectileView {
   )
   readonly #cubes: THREE.Mesh[] = []
   #time = 0
+  /** Filled by the game with the end of the held barrel. */
+  readonly muzzle = new THREE.Vector3()
+  readonly #offsets = new WeakMap<ProjectileRecord, THREE.Vector3 | null>()
 
-  update(dt: number, projectiles: readonly ProjectileRecord[]) {
+  update(
+    dt: number,
+    projectiles: readonly ProjectileRecord[],
+    muzzle: THREE.Vector3 | null = null,
+  ) {
     this.#time += dt
     const lit = this.#time % (BLINK * 2) < BLINK
     while (this.#cubes.length < projectiles.length) {
@@ -45,11 +56,36 @@ export class ProjectileView {
       cube.visible = !!round
       if (!round) return
       cube.position.set(round.x, round.y, round.z)
+      this.#fromBarrel(round, muzzle, cube.position)
       cube.material =
         round.remote && round.stuck && lit
           ? this.#materials.armed
           : (this.#looks.get(round.weaponId ?? '') ?? this.#materials.plain)
     })
+  }
+
+  // Only the drawing is moved: the gameplay path of the round stays.
+  #fromBarrel(
+    round: ProjectileRecord,
+    muzzle: THREE.Vector3 | null,
+    position: THREE.Vector3,
+  ) {
+    const age = round.maxLife - round.life
+    let offset = this.#offsets.get(round)
+    if (offset === undefined) {
+      offset = null
+      if (muzzle && !round.stuck && age >= 0 && age < JOIN_SECONDS) {
+        const born = new THREE.Vector3(round.vx, round.vy, round.vz)
+          .multiplyScalar(-age)
+          .add(position)
+        const gap = muzzle.clone().sub(born)
+        if (gap.length() < JOIN_REACH) offset = gap
+      }
+      this.#offsets.set(round, offset)
+    }
+    if (offset && age < JOIN_SECONDS && !round.stuck) {
+      position.addScaledVector(offset, 1 - age / JOIN_SECONDS)
+    }
   }
 
   dispose() {
