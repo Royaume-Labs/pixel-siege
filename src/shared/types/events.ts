@@ -5,6 +5,7 @@ export type GameEventName =
   | 'area-levelled'
   | 'ground-cratered'
   | 'blast'
+  | 'weapon-kill'
   | 'building-fractured'
   | 'enemy-hurt-player'
   | 'boss-stage-changed'

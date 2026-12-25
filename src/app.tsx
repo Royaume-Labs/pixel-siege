@@ -16,6 +16,7 @@ import { DEFAULT_HAIR_DYE, HAIR_DYES } from './game/data/hair-dyes.ts'
 import { WEAPONS } from './game/data/weapons.ts'
 import { randomSeed } from './shared/utils/random-seed.ts'
 import { saveBestScore, useBestScores } from './ui/hooks/use-best-scores.ts'
+import { saveWeaponKill, useWeaponKills } from './ui/hooks/use-weapon-kills.ts'
 import { useChat } from './ui/hooks/use-chat.ts'
 import { useKey } from './ui/hooks/use-key.ts'
 import { useVoice } from './ui/hooks/use-voice.ts'
@@ -185,6 +186,7 @@ export function App() {
   const [difficulty, setDifficulty] = useState('normal')
   const state = useGameState(game)
   const bestScores = useBestScores()
+  const weaponKills = useWeaponKills()
 
   const score = live?.run?.score
   useEffect(() => {
@@ -275,6 +277,10 @@ export function App() {
       return undefined
     }
     const unsubscribe = created.events.on(CORE_EVENTS.HUD_UPDATED, setLive)
+    const unsubscribeKills = created.events.on(
+      CORE_EVENTS.WEAPON_KILL,
+      ({ weaponId }: { weaponId: string }) => saveWeaponKill(weaponId),
+    )
     const handleResize = () =>
       created.resize(window.innerWidth, window.innerHeight)
     window.addEventListener('resize', handleResize)
@@ -306,6 +312,7 @@ export function App() {
       disposed = true
       window.removeEventListener('resize', handleResize)
       unsubscribe()
+      unsubscribeKills()
       unsubscribeMute()
       if (import.meta.env.DEV && window.__pixelSiegeGame === created) {
         delete window.__pixelSiegeGame
@@ -460,6 +467,11 @@ export function App() {
           weapons={snapshot?.weapons.items.filter((item) => !!item) ?? []}
           run={snapshot?.run}
           mods={live?.run?.mods ?? []}
+          trophies={WEAPONS.map(({ id, name }) => ({
+            id,
+            name,
+            kills: weaponKills[id] ?? 0,
+          }))}
           settings={settings}
           onSettingsChange={setSettings}
           onResume={resume}

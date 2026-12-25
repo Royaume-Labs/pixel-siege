@@ -9,7 +9,11 @@ import type { HudUpdate } from '../../shared/types/hud.ts'
 import type { Settings } from '../../shared/types/settings.ts'
 import { DEFAULT_SETTINGS } from '../../shared/constants/settings.ts'
 import { EventBus } from './event-bus.ts'
-import { ACTOR_EVENTS, type ActorHitEvent } from '../entities/actor.ts'
+import {
+  ACTOR_EVENTS,
+  type ActorHitEvent,
+  type ActorKilledEvent,
+} from '../entities/actor.ts'
 import { GameLoop } from './game-loop.ts'
 import { hashSeed, SeededRandom } from './rng.ts'
 import {
@@ -19,6 +23,7 @@ import {
 } from '../data/difficulties.ts'
 import { AIM_ZOOM, WEAPON_MODELS } from '../data/weapon-models.ts'
 import { WEAPONS } from '../data/weapons.ts'
+import { resolveDamageAttacker, type DamageSource } from '../weapons/damage.ts'
 import { Player, SECOND_WINDS } from '../entities/player/player.ts'
 import { GUN_SLOTS } from '../components/player/weaponry.ts'
 import {
@@ -699,6 +704,15 @@ export class Game {
       this.hurtCount++
       this.cameraController?.addShake(HURT_SHAKE)
     })
+    this.events.on(
+      ACTOR_EVENTS.KILLED,
+      ({ actor, source }: ActorKilledEvent) => {
+        if (actor.type === 'player') return
+        if (resolveDamageAttacker(source) !== this.player) return
+        const weaponId = (source as DamageSource | null)?.weaponId
+        if (weaponId) this.events.emit(CORE_EVENTS.WEAPON_KILL, { weaponId })
+      },
+    )
     this.events.on(ACTOR_EVENTS.HIT, ({ actor, damage }: ActorHitEvent) => {
       if (actor === this.player) this.streak?.hit()
       if (actor === this.player || actor.type === 'player') return

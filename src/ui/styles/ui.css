@@ -575,3 +575,57 @@
 .ui-bindings__key[aria-pressed='true'] {
   outline: calc(2 * var(--ui-unit)) solid var(--color-hud-cyan);
 }
+
+.trophy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(4 * var(--ui-unit));
+  text-align: center;
+}
+
+.trophy__cup {
+  width: calc(64 * var(--ui-unit));
+  height: calc(64 * var(--ui-unit));
+}
+
+.trophy--none .trophy__cup {
+  opacity: 0.6;
+}
+
+.trophy--platinum .trophy__cup {
+  filter: drop-shadow(0 0 calc(8 * var(--ui-unit)) #8ff4ff);
+}
+
+.trophy__tier {
+  text-transform: uppercase;
+}
+
+.trophy--bronze {
+  border-top-color: #d08a4e;
+}
+
+.trophy--silver {
+  border-top-color: #e6ecf2;
+}
+
+.trophy--gold {
+  border-top-color: #ffd23f;
+}
+
+.trophy--platinum {
+  border-top-color: #8ff4ff;
+}
+
+.trophy__bar {
+  width: 100%;
+  height: calc(8 * var(--ui-unit));
+  background: rgb(0 0 0 / 45%);
+}
+
+.trophy__bar span {
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  background: #ff9a2e;
+}
