@@ -10,6 +10,7 @@ import { Crosshair } from '../components/crosshair.tsx'
 import { Hotbar } from '../components/hotbar.tsx'
 import { InteractPrompt } from '../components/interact-prompt.tsx'
 import { LifeStatus } from '../components/life-status.tsx'
+import { StreakGauge } from '../components/streak-gauge.tsx'
 import { Minimap } from '../components/minimap.tsx'
 import { ObjectivesPanel } from '../components/objectives-panel.tsx'
 import { Vitals } from '../components/vitals.tsx'
@@ -48,6 +49,7 @@ export interface HudProps {
   settings?: Readonly<HudSettings>
   /** Name of the key that picks up, opens and launches. */
   interactKey?: string
+  streakKey?: string
   /** Frames per second, shown when given. */
   fps?: number
 }
@@ -62,6 +64,7 @@ export function Hud({
   snapshot,
   settings = DEFAULT_SETTINGS.hud,
   interactKey = 'F',
+  streakKey = 'C',
   fps,
 }: HudProps) {
   const { heading, run, objectives, vitals, abilities, weapons, minimap } =
@@ -152,6 +155,9 @@ export function Hud({
         guard={vitals.guard}
         abilities={abilities}
       />
+      {run && snapshot.streak && (
+        <StreakGauge {...snapshot.streak} keyName={streakKey} />
+      )}
       {run && snapshot.life && <LifeStatus {...snapshot.life} />}
       <Hotbar items={weapons.items} activeSlot={weapons.activeSlot} />
       {equipped && <WeaponPanel {...equipped} />}

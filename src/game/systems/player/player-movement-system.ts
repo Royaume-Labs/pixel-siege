@@ -282,6 +282,15 @@ export class PlayerMovementSystem {
       )
     }
 
+    // Thrown back by a blast.
+    const { knock } = player
+    if (knock) {
+      vx += knock.x
+      vz += knock.z
+      knock.t -= dt
+      if (knock.t <= 0) player.knock = null
+    }
+
     player.position.x += vx * dt
     player.position.z += vz * dt
 

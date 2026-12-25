@@ -1032,3 +1032,44 @@
   color: #fff;
   font-size: calc(18 * var(--hud-unit));
 }
+
+.hud .streak {
+  position: absolute;
+  right: calc(24 * var(--hud-unit));
+  top: 46%;
+  width: calc(210 * var(--hud-unit));
+  text-align: right;
+  text-shadow: 0 calc(2 * var(--hud-unit)) 0 var(--color-hud-shadow);
+}
+
+.hud .streak p {
+  margin: 0 0 calc(6 * var(--hud-unit));
+  font-size: calc(18 * var(--hud-unit));
+}
+
+.hud .streak__bar {
+  height: calc(10 * var(--hud-unit));
+  margin-bottom: calc(8 * var(--hud-unit));
+  background: rgb(0 0 0 / 55%);
+}
+
+.hud .streak__bar span {
+  display: block;
+  height: 100%;
+  background: #ff9a2e;
+}
+
+.hud .streak__ready {
+  color: #ffd23f;
+}
+
+.hud .streak__ready kbd {
+  padding: 0 calc(6 * var(--hud-unit));
+  background: #fff;
+  color: #14161a;
+  text-shadow: none;
+}
+
+.hud .streak__vision {
+  color: #ff7a4a;
+}

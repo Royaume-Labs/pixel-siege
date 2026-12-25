@@ -128,6 +128,14 @@ export interface HudUpdate {
     /** Following another player. */
     watching: boolean
   }
+  /** Kill streak and the single-use weapon in hand. */
+  streak: {
+    count: number
+    /** Kills the next weapon asks for. */
+    next: number | null
+    ready: 'vision' | 'drone' | 'nuke' | null
+    visionLeft: number
+  } | null
   /** Money of the run, `null` where nothing is sold. */
   credits: number | null
   /** Vending machine within reach. */

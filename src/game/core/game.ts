@@ -37,6 +37,15 @@ import {
 } from '../systems/progression/loot-system.ts'
 import { WAVES } from '../data/waves.ts'
 import { MACHINES } from '../data/vending.ts'
+import { STRIKE_RANGE } from '../data/strikes.ts'
+import {
+  STRIKE_EVENTS,
+  StrikeSystem,
+  type StrikeOrder,
+} from '../systems/strike-system.ts'
+import { StreakSystem } from '../systems/progression/streak-system.ts'
+import { StrikeView } from '../render/strike-view.ts'
+import { VisionView } from '../render/vision-view.ts'
 import { VendingSystem } from '../systems/progression/vending-system.ts'
 import { MODS, type ModDefinition } from '../data/mods.ts'
 import type {
@@ -219,6 +228,12 @@ const CHEST_NOTICES: Readonly<Record<string, string>> = {
 }
 const HURT_SHAKE = 0.35
 
+const STREAK_NAMES = {
+  vision: 'VISION',
+  drone: 'FRAPPE DE DRONE',
+  nuke: 'BOMBE NUCLÉAIRE',
+}
+
 /** States in which a session keeps the run going behind a menu. */
 const SESSION_STATES: ReadonlySet<string> = new Set([
   GAME_STATES.PAUSED,
@@ -389,6 +404,10 @@ export class Game {
   declare progression: ProgressionSystem | null
   declare loot: LootSystem | null
   vending: VendingSystem | null = null
+  strikes: StrikeSystem | null = null
+  streak: StreakSystem | null = null
+  strikeView: StrikeView | null = null
+  visionView: VisionView | null = null
   declare placeholderView: PlaceholderView | null
   lootView: LootView | null = null
   chestWeaponsView: GroundWeaponsView | null = null
@@ -671,7 +690,15 @@ export class Game {
       this.hurtCount += 1
       this.hudTimer = 0
     })
+    this.events.on(STRIKE_EVENTS.EXPLODED, () => {
+      this.cameraController?.addShake(HURT_SHAKE)
+    })
+    this.events.on(STRIKE_EVENTS.CAUGHT, () => {
+      this.hurtCount++
+      this.cameraController?.addShake(HURT_SHAKE)
+    })
     this.events.on(ACTOR_EVENTS.HIT, ({ actor, damage }: ActorHitEvent) => {
+      if (actor === this.player) this.streak?.hit()
       if (actor === this.player || actor.type === 'player') return
       const { x, y, z } = actor.position
       this.damageNumbers?.show(x, y + actor.height, z, damage)
@@ -868,11 +895,13 @@ export class Game {
           this.events.emit('weapon-dropped', {})
           this.#announceWeapon()
         }
+        if (this.input?.wasPressed?.(INPUT_ACTIONS.STREAK)) this.#useStreak()
         this.movementSystem?.update(dt)
         this.combatSystem?.update(dt)
         this.interaction?.update?.(dt, this.player)
       }
       this.projectileSystem?.update(dt)
+      this.#updateStrikes(dt)
       // A guest mirrors the enemies of the host instead of running them.
       if (this.link?.role !== 'guest') this.enemySystem?.update(dt)
       this.loot?.update(dt)
@@ -927,6 +956,12 @@ export class Game {
       )
       this.destructionView?.update(dt)
       this.missileView?.update(dt)
+      this.strikeView?.update(dt)
+      this.visionView?.update(
+        this.streak && this.streak.visionLeft > 0
+          ? this.enemySystem!.enemies
+          : null,
+      )
       if (this.characterView) {
         this.characterView.relaxed = this.progression?.phase === 'break'
       }
@@ -1258,6 +1293,7 @@ export class Game {
     this.#armDestruction()
     this.weaponState = createWeaponState()
     this.#armMissile()
+    this.#armStrikes()
     this.#joinSession()
     this.hudTimer = 0
     this.deadTimer = 0
@@ -1479,6 +1515,7 @@ export class Game {
       ground: () => this.groundWeapons,
       destruction: () => this.destructionSystem,
       missile: () => this.missileSystem,
+      strike: (order) => this.strikes?.call(order),
       end: () => {
         this.#publishHud()
         // A menu may be open over the run.
@@ -1710,6 +1747,76 @@ export class Game {
     })
   }
 
+  #armStrikes() {
+    const heightAt = (x: number, z: number) => this.world.heightAt(x, z)
+    this.streak = new StreakSystem()
+    this.strikes = new StrikeSystem({
+      heightAt,
+      events: this.events,
+      player: () => this.player!,
+      // The host alone hurts the enemies.
+      enemies: () =>
+        this.link?.role === 'guest' ? [] : (this.enemySystem?.enemies ?? []),
+      destruction: this.destructionSystem,
+    })
+    if (!this.sceneManager || !this.assets) return
+    this.strikeView = new StrikeView({
+      system: this.strikes,
+      events: this.events,
+      heightAt,
+    })
+    this.visionView = new VisionView()
+    this.sceneManager.add(this.strikeView.group)
+    this.sceneManager.add(this.visionView.mesh)
+  }
+
+  /** Count the streak, then fly the strikes: their kills do not count. */
+  #updateStrikes(dt: number) {
+    const enemies = this.enemySystem
+    if (!this.streak || !enemies) return
+    for (const charge of this.streak.update(dt, enemies.kills)) {
+      this.#notify(`SÉRIE : ${STREAK_NAMES[charge]} PRÊTE`)
+    }
+    this.strikes!.update(dt)
+    this.streak.skip(enemies.kills)
+  }
+
+  /** Spend the best weapon of the streak, aimed where the player looks. */
+  #useStreak() {
+    const player = this.player!
+    if (!player.alive) return
+    const charge = this.streak?.use()
+    if (!charge) return
+    this.hudTimer = 0
+    if (charge === 'vision') return this.#notify('VISION ACTIVÉE')
+    const dx = -Math.sin(player.yaw)
+    const dz = -Math.cos(player.yaw)
+    const order: StrikeOrder = {
+      kind: charge,
+      ...this.#aimedGround(dx, dz),
+      dx,
+      dz,
+    }
+    this.strikes!.call(order)
+    this.link?.act({ type: 'strike', ...order })
+    this.#notify(`${STREAK_NAMES[charge]} EN ROUTE`)
+  }
+
+  /** The ground or wall the player looks at, as far as a strike reaches. */
+  #aimedGround(dx: number, dz: number) {
+    const { x, y, z } = this.player!.position
+    const eye = y + this.player!.height
+    const level = Math.cos(this.player!.pitch)
+    const [rx, ry, rz] = [dx * level, Math.sin(this.player!.pitch), dz * level]
+    const hit = this.world.rayWorld(x, eye, z, rx, ry, rz, STRIKE_RANGE)
+    let reach = hit?.t ?? STRIKE_RANGE
+    for (let along = 2; along < reach; along += 2) {
+      const height = this.world.heightAt(x + rx * along, z + rz * along)
+      if (eye + ry * along <= height) reach = along
+    }
+    return { x: x + rx * reach, z: z + rz * reach }
+  }
+
   /** The machines as the view draws them, built once a run. */
   get #machineModels() {
     return (this.#machines ??= this.vending?.machines.map(
@@ -1868,6 +1975,12 @@ export class Game {
       chestInReach: Boolean(this.loot?.chestNear(player.position, player.yaw)),
       credits: this.vending?.credits ?? null,
       machine: this.#machineInReach(player),
+      streak: this.streak && {
+        count: this.streak.count,
+        next: this.streak.next,
+        ready: this.streak.ready,
+        visionLeft: this.streak.visionLeft,
+      },
       life: {
         winds: player.winds,
         reviveIn:
@@ -2106,6 +2219,12 @@ export class Game {
     this.rng = null
     this.lightsView?.dispose()
     this.lightsView = null
+    this.strikeView?.dispose()
+    this.strikeView = null
+    this.visionView?.dispose()
+    this.visionView = null
+    this.strikes = null
+    this.streak = null
     this.destructionView?.dispose()
     this.destructionView = null
     this.destructionSystem = null

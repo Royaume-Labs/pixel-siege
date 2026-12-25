@@ -2,6 +2,7 @@
 import type { BodyZone, WoundHit } from '../../entities/enemy/wounds.ts'
 import type { ChestContent } from '../progression/loot-rolls.ts'
 import type { AimPose } from '../destruction-system.ts'
+import type { StrikeOrder } from '../strike-system.ts'
 import type { Row } from '../../net/world-delta.ts'
 
 export type Point = { x: number; y: number; z: number }
@@ -11,6 +12,7 @@ export type SceneAction =
   | { type: 'shot'; pose: AimPose; reach: number | null }
   | { type: 'blast'; x: number; y: number; z: number; radius: number }
   | ({ type: 'breach'; dx: number; dz: number } & Point)
+  | ({ type: 'strike' } & StrikeOrder)
   | ({ type: 'weapon-added'; weapon: string } & Point)
   | ({ type: 'weapon-removed'; weapon: string } & Point)
 

@@ -60,6 +60,7 @@ export interface HudSnapshot {
   credits?: number | null
   machine?: HudUpdate['machine']
   life?: HudUpdate['life']
+  streak?: HudUpdate['streak']
   /** Picking up leaves a carried weapon behind. */
   swaps?: boolean
   /** Hits taken in the run. */

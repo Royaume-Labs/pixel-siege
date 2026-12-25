@@ -24,6 +24,7 @@ export const CONTROL_GROUPS: {
       ['reload', 'Recharger'],
       ['interact', 'Ramasser une arme, utiliser'],
       ['drop-weapon', 'Déposer l’arme en main'],
+      ['use-streak', 'Arme de série'],
       ['switch-weapon', 'Arme suivante'],
     ],
   },

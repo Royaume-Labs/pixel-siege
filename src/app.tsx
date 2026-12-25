@@ -125,6 +125,7 @@ function hudSnapshot(
     credits,
     machine,
     life,
+    streak,
   } = live
   return {
     heading,
@@ -142,6 +143,7 @@ function hudSnapshot(
     credits,
     machine,
     life,
+    streak,
     objectives: run
       ? [
           {
@@ -407,6 +409,7 @@ export function App() {
             snapshot={snapshot}
             settings={settings.hud}
             interactKey={firstKey(bindings.interact)}
+            streakKey={firstKey(bindings['use-streak'])}
             fps={settings.display.showFps ? live.fps : undefined}
           />
         </>

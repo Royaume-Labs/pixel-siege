@@ -8,6 +8,7 @@ import type { DestructionSystem } from '../destruction-system.ts'
 import type { EnemySystem } from '../enemies/enemy-system.ts'
 import type { GroundWeaponSystem } from '../ground-weapon-system.ts'
 import type { MissileSystem } from '../missile-system.ts'
+import type { StrikeOrder } from '../strike-system.ts'
 import type { LootSystem } from '../progression/loot-system.ts'
 import type { ProgressionSystem } from '../progression/progression-system.ts'
 
@@ -23,6 +24,8 @@ export interface LinkContext {
   ground: () => GroundWeaponSystem | null
   destruction: () => DestructionSystem | null
   missile: () => MissileSystem | null
+  /** Play a strike another player called. */
+  strike(order: StrikeOrder): void
   /** The run is over for everyone. */
   end(): void
 }
