@@ -218,7 +218,9 @@ export class PlayerPhysicsSystem {
       movement.markGrounded()
     } else if (
       movement.onGround &&
-      player.feetY > support + config.groundLossTolerance
+      player.feetY >
+        support +
+          (this.world!.layout ? config.slopeSnap : config.groundLossTolerance)
     ) {
       movement.onGround = false
     }

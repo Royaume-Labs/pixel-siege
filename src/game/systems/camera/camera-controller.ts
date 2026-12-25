@@ -34,8 +34,12 @@ export const CAMERA = Object.freeze({
   slideDip: 0.55,
   /** Third person drops less: the whole body is in frame. */
   thirdPersonDipFactor: 0.4,
-  rollNod: 0.3,
-  slideTilt: 0.09,
+  rollNod: 0.12,
+  slideTilt: 0.1,
+  /** Degrees added to the field of view during a slide. */
+  slideFov: 9,
+  /** Radians of lean per metre per second of sideways speed. */
+  strafeTilt: 0.004,
   /** Kerbs and stairs are smoothed out of the eye height, up to this step. */
   stepSmoothingLimit: 0.6,
   stepSmoothingRate: 18,
@@ -289,12 +293,25 @@ export class CameraController {
     const evade = player.alive ? player.movement.evade : null
     const arc = evade ? Math.sin((evade.time / evade.duration) * Math.PI) : 0
     const rolling = evade?.kind.startsWith('roll') ?? false
-    const dip = arc * (rolling ? CAMERA.rollDip : CAMERA.slideDip)
+    // A slide goes down fast, stays low and rises at the end.
+    const low = evade
+      ? Math.min(
+          1,
+          (evade.time / evade.duration) * 7,
+          (1 - evade.time / evade.duration) * 4,
+        )
+      : 0
+    const dip = rolling ? arc * CAMERA.rollDip : low * CAMERA.slideDip
+    if (!rolling) fov += low * CAMERA.slideFov
     const nod = rolling ? arc * CAMERA.rollNod : 0
+    const velocity = player.movement.velocity
+    const side = velocity
+      ? velocity.x * Math.cos(player.yaw) - velocity.z * Math.sin(player.yaw)
+      : 0
+    const lean = evade?.kind === 'slide-left' ? 1 : -1
     const tilt =
-      evade && !rolling
-        ? arc * CAMERA.slideTilt * (evade.kind === 'slide-left' ? 1 : -1)
-        : 0
+      (evade && !rolling ? low * CAMERA.slideTilt * lean : 0) -
+      side * CAMERA.strafeTilt
 
     if (this.shake > CAMERA.shakeThreshold) {
       this.shakeX = (this.random() - 0.5) * this.shake * CAMERA.shakeAmplitude

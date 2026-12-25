@@ -31,7 +31,7 @@ function setup() {
     input.down.delete(action)
     run(DT)
   }
-  return { player, input, run, tap }
+  return { world, player, input, run, tap }
 }
 
 describe('double tap evades', () => {
@@ -97,5 +97,73 @@ describe('walk inertia', () => {
     input.down.delete(FORWARD)
     run(0.2)
     expect(player.movement.velocity.z).toBeCloseTo(0)
+  })
+})
+
+describe('slide key', () => {
+  const { SLIDE } = INPUT_ACTIONS
+
+  it('slides along the run, faster than it, then runs on', () => {
+    const { player, input, run } = setup()
+    input.down.add(FORWARD)
+    run(0.3)
+    input.pressed.add(SLIDE)
+    run(0.1)
+    expect(player.movement.evade?.kind).toBe('slide')
+    expect(-player.movement.velocity.z).toBeGreaterThan(
+      PLAYER_MOVEMENT.baseSpeed,
+    )
+    run(1.5)
+    expect(player.movement.evade).toBeNull()
+    expect(-player.movement.velocity.z).toBeCloseTo(PLAYER_MOVEMENT.baseSpeed)
+  })
+
+  it('carries its speed into a jump', () => {
+    const { player, input, run } = setup()
+    input.down.add(FORWARD)
+    run(0.3)
+    input.pressed.add(SLIDE)
+    run(0.1)
+    input.pressed.add(JUMP)
+    run(0.3)
+    expect(player.movement.evade).toBeNull()
+    expect(player.movement.onGround).toBe(false)
+    expect(-player.movement.velocity.z).toBeGreaterThan(
+      PLAYER_MOVEMENT.baseSpeed * 1.5,
+    )
+  })
+
+  it('needs a direction', () => {
+    const { player, input, run } = setup()
+    input.pressed.add(SLIDE)
+    run(DT)
+    expect(player.movement.evade).toBeNull()
+  })
+})
+
+describe('relief', () => {
+  // Ground falling towards -z, the way the player runs.
+  function slope() {
+    const context = setup()
+    const { world } = context
+    const collide = world.collideCircle.bind(world)
+    world.collideCircle = (pos, ...rest) => {
+      const result = collide(pos, ...rest)
+      result.support = Math.min(0, pos.z * 0.3)
+      return result
+    }
+    Object.defineProperty(world, 'layout', { value: { halfExtent: 200 } })
+    return context
+  }
+
+  it('runs down a slope without leaving the ground, and holds a slide', () => {
+    const { player, input, run } = slope()
+    input.down.add(FORWARD)
+    run(0.5)
+    expect(player.movement.onGround).toBe(true)
+    input.pressed.add(INPUT_ACTIONS.SLIDE)
+    run(PLAYER_MOVEMENT.groundSlideDuration + 0.2)
+    expect(player.movement.onGround).toBe(true)
+    expect(player.movement.evade?.kind).toBe('slide')
   })
 })
