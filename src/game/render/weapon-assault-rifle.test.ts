@@ -29,7 +29,7 @@ describe('assault rifle weapon asset', () => {
       ASSET_IDS.WEAPON_ASSAULT_RIFLE,
     )
     expect(ASSET_PATHS[ASSET_IDS.WEAPON_ASSAULT_RIFLE]).toBe(
-      'models/weapons/assault-rifle.glb',
+      'models/weapons/kingdom/assault-rifle.glb',
     )
   })
 
