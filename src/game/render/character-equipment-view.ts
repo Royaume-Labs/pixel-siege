@@ -68,7 +68,7 @@ function mount(
       .add(new THREE.Vector3(...offset))
       .sub(restPosition(rig, rest))
     target.add(segment)
-    return { node: segment, bone: target.name }
+    return { node: segment, bone: target.name, id }
   })
 }
 
@@ -147,7 +147,7 @@ export function dressArms(
  * materials stay shared with the cached assets.
  */
 export class RigEquipment {
-  declare segments: { node: THREE.Object3D; bone: string }[]
+  declare segments: { node: THREE.Object3D; bone: string; id: string }[]
   declare coversFeet: boolean
   declare instances: EquipmentInstance[]
   declare rig: CharacterRig
@@ -192,10 +192,15 @@ export class RigEquipment {
 
   /** Apply the view rules after the pose of the frame. */
   update(firstPerson: boolean, armsVisible: boolean) {
-    for (const { node, bone } of this.segments) {
+    for (const { node, bone, id } of this.segments) {
+      // The player never sees their own back (a pack's straps would float),
+      // and a throat collar fills the view when looking down.
+      const unseen =
+        HEAD_BONE.test(bone) ||
+        id === 'neck-protector' ||
+        getCharacterEquipment(id).slot === 'back'
       node.visible =
-        !(firstPerson && HEAD_BONE.test(bone)) &&
-        (armsVisible || !ARM_BONE.test(bone))
+        !(firstPerson && unseen) && (armsVisible || !ARM_BONE.test(bone))
     }
     if (this.coversFeet) {
       this.rig.setRegionVisible(CHARACTER_REGIONS.FEET, false)

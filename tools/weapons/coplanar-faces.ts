@@ -10,11 +10,27 @@ export interface BoxCube {
   to: [number, number, number]
 }
 
-/** Largest gap `check_model` still reports, in Blockbench units. */
-const TOLERANCE = 0.0201
-const MIN_AREA = 0.004
-/** Gap left between two faces that are moved apart. */
-const CLEARANCE = 0.025
+export interface Precision {
+  /** Largest gap still counted as one plane. */
+  tolerance: number
+  minArea: number
+  /** Gap left between two faces that are moved apart. */
+  clearance: number
+}
+
+/** Blockbench units, matching what `check_model` reports. */
+const WEAPON: Precision = {
+  tolerance: 0.0201,
+  minArea: 0.004,
+  clearance: 0.025,
+}
+
+/** Equipment sources are modelled in metres. */
+export const EQUIPMENT: Precision = {
+  tolerance: 0.0004,
+  minArea: 0.00002,
+  clearance: 0.001,
+}
 
 const SIDES = ['from', 'to'] as const
 
@@ -36,10 +52,15 @@ function overlapArea(a: BoxCube, b: BoxCube, axis: number): number {
   return area
 }
 
-function conflicts(a: Face, b: Face, position: number): boolean {
+function conflicts(
+  a: Face,
+  b: Face,
+  position: number,
+  { minArea, tolerance }: Precision,
+): boolean {
   return (
-    overlapArea(a.cube, b.cube, a.axis) >= MIN_AREA &&
-    Math.abs(position - b.cube[b.side][b.axis]!) <= TOLERANCE
+    overlapArea(a.cube, b.cube, a.axis) >= minArea &&
+    Math.abs(position - b.cube[b.side][b.axis]!) <= tolerance
   )
 }
 
@@ -58,12 +79,17 @@ function facesByDirection(cubes: readonly BoxCube[]): Face[][] {
   )
 }
 
-export function coplanarPairs(cubes: readonly BoxCube[]): string[] {
+export function coplanarPairs(
+  cubes: readonly BoxCube[],
+  precision: Precision = WEAPON,
+): string[] {
   const pairs: string[] = []
   for (const faces of facesByDirection(cubes)) {
     faces.forEach((face, index) => {
       for (const other of faces.slice(0, index)) {
-        if (conflicts(face, other, face.cube[face.side][face.axis]!)) {
+        if (
+          conflicts(face, other, face.cube[face.side][face.axis]!, precision)
+        ) {
           pairs.push(
             `${face.cube.name}|${other.cube.name}|${'xyz'[face.axis]}${face.side}`,
           )
@@ -79,16 +105,26 @@ export function coplanarPairs(cubes: readonly BoxCube[]): string[] {
  * sitting level with or in front of the bigger one comes forward, a face
  * behind it sinks deeper, so what was visible stays visible.
  */
-export function separateCoplanarFaces(cubes: readonly BoxCube[]): number {
+export function separateCoplanarFaces(
+  cubes: readonly BoxCube[],
+  precision: Precision = WEAPON,
+): number {
+  const { clearance } = precision
   let moved = 0
   // Moving a face changes the extent of the others, hence the passes.
-  for (let pass = 0; pass < 30 && coplanarPairs(cubes).length > 0; pass++) {
+  for (
+    let pass = 0;
+    pass < 30 && coplanarPairs(cubes, precision).length > 0;
+    pass++
+  ) {
     for (const faces of facesByDirection(cubes)) {
       faces.forEach((face, index) => {
         const placed = faces.slice(0, index)
         const { cube, side, axis } = face
         const start = cube[side][axis]!
-        const first = placed.find((other) => conflicts(face, other, start))
+        const first = placed.find((other) =>
+          conflicts(face, other, start, precision),
+        )
         if (!first) return
         const outward = side === 'to' ? 1 : -1
         const behind = (start - first.cube[side][axis]!) * outward < -1e-6
@@ -97,17 +133,17 @@ export function separateCoplanarFaces(cubes: readonly BoxCube[]): number {
           let position = start
           for (let tries = 0; tries < 40; tries++) {
             const blocker = placed.find((other) =>
-              conflicts(face, other, position),
+              conflicts(face, other, position, precision),
             )
             if (!blocker) break
             position = blocker.cube[side][axis]! + step
           }
           // A thin cube cannot sink past its own other face.
-          return (position - opposite) * outward > CLEARANCE / 2
+          return (position - opposite) * outward > clearance / 2
             ? position
             : null
         }
-        const forward = outward * CLEARANCE
+        const forward = outward * clearance
         const position = settle(behind ? -forward : forward) ?? settle(forward)
         if (position === null) return
         cube[side][axis] = Math.round(position * 1e4) / 1e4

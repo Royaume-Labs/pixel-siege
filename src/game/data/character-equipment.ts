@@ -344,6 +344,13 @@ export function getMountOffset(
   ) {
     return [0, 0, -0.031]
   }
+  // The radio is modelled on a vest; without one it would float off the chest.
+  if (
+    equipmentId === 'radio-unit' &&
+    !equippedIds.some((id) => VESTS.has(id))
+  ) {
+    return [0, 0, 0.031]
+  }
   return [0, 0, 0]
 }
 
