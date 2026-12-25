@@ -134,10 +134,8 @@ import {
   registerKnownAssets,
 } from '../render/asset-registry.ts'
 import { CameraManager } from '../render/camera-manager.ts'
-import {
-  createTextureLoader,
-  PlayerCharacterView,
-} from '../render/character-view.ts'
+import { createTextureLoader } from '../render/character-view.ts'
+import { SoldierView } from '../render/soldier-view.ts'
 import { validateEquipmentList } from '../data/character-equipment.ts'
 import { ModelFactory } from '../render/model-factory.ts'
 import { ModelLoader, type GltfResource } from '../render/model-loader.ts'
@@ -417,7 +415,7 @@ export interface RunAppearance {
  * - `PlayerInteractionSystem` dispatches the interact action to registered
  *   handlers;
  * - `CameraController` follows the resulting player transform last;
- * - `PlayerCharacterView` mirrors the player on the character rig (when the
+ * - `SoldierView` mirrors the player on the character rig (when the
  *   rendering stack exists).
  *
  * Without a canvas or renderer the game stays headless, which keeps it
@@ -507,11 +505,11 @@ export class Game {
   /** Session of the current run, `null` in solo. */
   declare session: Session | null
   declare link: Link | null
-  declare otherViews: Map<Player, PlayerCharacterView>
+  declare otherViews: Map<Player, SoldierView>
   /** Mods were offered while a menu was open. */
   declare pendingMods: boolean
   declare trainSystem: TrainSystem | null
-  declare characterView: PlayerCharacterView | null
+  declare characterView: SoldierView | null
   /** Which of the standing players the camera follows. */
   watching = 0
   declare characterReady: Promise<unknown> | null
@@ -522,7 +520,7 @@ export class Game {
   /** Kits of a resumed game that nobody has taken back yet. */
   #waitingKits: SavedKit[] = []
   #savedBlasts: SavedBlast[] = []
-  readonly #otherOutfits = new WeakMap<PlayerCharacterView, string>()
+  readonly #otherOutfits = new WeakMap<SoldierView, string>()
   declare weaponView: PlayerWeaponView | null
   declare weaponReady: Promise<unknown> | null
   declare weaponLoadError: unknown
@@ -1201,7 +1199,6 @@ export class Game {
       this.player.outfit = this.equipment
       this.player.camo = camo
     }
-    this.#dressCharacter()
   }
 
   /**
@@ -1516,20 +1513,12 @@ export class Game {
     this.deadTimer = 0
 
     if (this.modelFactory && this.sceneManager) {
-      const view = new PlayerCharacterView({
-        modelFactory: this.modelFactory,
-        body: player.body,
-        modelId: CHARACTER_BODY_MODELS[player.body as CharacterBody],
-        assetManager: this.assetManager,
-        hairTextureId:
-          HAIR_DYE_TEXTURES[player.body as CharacterBody][player.hairDye],
-      })
+      const view = new SoldierView({ modelFactory: this.modelFactory })
       this.characterView = view
       this.sceneManager.add(view.group)
       this.characterReady = view.load().catch((error) => {
         this.characterLoadError = error
       })
-      this.#dressCharacter()
       const { weaponry } = player
       const weaponView = new PlayerWeaponView({
         modelFactory: this.modelFactory,
@@ -1825,35 +1814,17 @@ export class Game {
     for (const other of others) {
       let view = this.otherViews.get(other)
       if (!view) {
-        view = new PlayerCharacterView({
-          modelFactory: this.modelFactory,
-          body: other.body,
-          modelId: CHARACTER_BODY_MODELS[other.body as CharacterBody],
-          assetManager: this.assetManager,
-          hairTextureId:
-            HAIR_DYE_TEXTURES[other.body as CharacterBody][other.hairDye],
-        })
+        view = new SoldierView({ modelFactory: this.modelFactory })
         this.sceneManager.add(view.group)
         void view.load().catch((error: unknown) => {
           this.characterLoadError = error
         })
         this.otherViews.set(other, view)
       }
-      this.#dressOther(view, other)
       view.update(dt, other)
       // A fallen player stays on the ground until they spectate.
       view.group.visible = other.alive || !other.out
     }
-  }
-
-  /** Puts on another player what their machine says they wear. */
-  #dressOther(view: PlayerCharacterView, other: Player) {
-    const outfit = `${other.outfit.join(',')}|${other.camo}`
-    if (this.#otherOutfits.get(view) === outfit) return
-    this.#otherOutfits.set(view, outfit)
-    view.setEquipment(other.outfit, other.camo).catch((error: unknown) => {
-      this.characterLoadError = error
-    })
   }
 
   /**
@@ -2674,19 +2645,6 @@ export class Game {
     this.worldView?.switchPanes(sky.hour)
     // Fades sooner than the lamps light up: thin lines glare on a dim sky.
     this.worldView?.dim(Math.min(1, Math.max(0, 1 - sky.sun * 2)))
-  }
-
-  #dressCharacter() {
-    if (!this.characterView) return
-    const view = this.characterView
-    view
-      .setEquipment?.(this.equipment, this.camo)
-      .then(() =>
-        this.weaponView?.dress?.((arms, first) => view.dressArms(arms, first)),
-      )
-      .catch((error: unknown) => {
-        this.characterLoadError = error
-      })
   }
 
   #teardownRun() {
