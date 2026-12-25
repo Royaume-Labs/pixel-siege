@@ -16,23 +16,27 @@ const AIMED_RISE = 0.1
 const BOLT_SECONDS = 0.075
 
 export class WeaponRecoil {
-  /** Metres back, radians up and radians sideways, this frame. */
+  /** Metres back, radians up, turned and rolled, this frame. */
   back = 0
   rise = 0
+  turn = 0
   roll = 0
   /** Metres the bolt is pulled, this frame. */
   bolt = 0
-  #goal = { back: 0, rise: 0, roll: 0 }
+  #goal = { back: 0, rise: 0, turn: 0, roll: 0 }
   #boltTravel = 0
   #boltTime = BOLT_SECONDS
 
-  kick(look: KickLook, aimed: boolean, side = Math.random() - 0.5) {
+  /** `up` and `side`, -1 to 1, are the way the aim was thrown. */
+  kick(look: KickLook, aimed: boolean, side = 0, up = 1) {
     const back = look.back * (aimed ? AIMED_BACK : 1)
     const rise = look.rise * (aimed ? AIMED_RISE : 1)
     const goal = this.#goal
     goal.back = Math.min(goal.back + back, back * STACK_LIMIT)
-    goal.rise = Math.min(goal.rise + rise, rise * STACK_LIMIT)
-    goal.roll = aimed ? 0 : side * look.rise
+    const reach = rise * STACK_LIMIT
+    goal.rise = Math.max(-reach, Math.min(goal.rise + up * rise, reach))
+    goal.turn = side * rise
+    goal.roll = aimed ? 0 : (side * look.rise) / 2
     this.#boltTravel = look.bolt
     this.#boltTime = 0
   }
@@ -43,9 +47,11 @@ export class WeaponRecoil {
     const home = Math.exp(-dt * RETURN_RATE)
     this.back += (goal.back - this.back) * snap
     this.rise += (goal.rise - this.rise) * snap
+    this.turn += (goal.turn - this.turn) * snap
     this.roll += (goal.roll - this.roll) * snap
     goal.back *= home
     goal.rise *= home
+    goal.turn *= home
     goal.roll *= home
     const phase = Math.min(1, this.#boltTime / BOLT_SECONDS)
     this.bolt = this.#boltTravel * Math.sin(Math.PI * Math.min(1, phase + 0.35))

@@ -806,8 +806,13 @@ export class Game {
         this.shotReach = row?.melee?.range ?? Infinity
         if (row?.melee) return
         const effects = SHOT_EFFECTS[weaponId] ?? DEFAULT_SHOT_EFFECTS
-        this.weaponView?.kick(effects.kick, this.weaponState.aiming)
         const shooter = this.player
+        this.weaponView?.kick(
+          effects.kick,
+          this.weaponState.aiming,
+          shooter?.recoilSide,
+          shooter?.recoilUp,
+        )
         if (!fx || !shooter) return
         const cos = Math.cos(shooter.pitch)
         const aim = {

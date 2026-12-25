@@ -315,12 +315,11 @@ export class CameraController {
       const px = player.position.x + this.shakeX
       const py = eyeY + this.shakeY
       const pz = player.position.z
+      const jolt = player.recoil * CAMERA.recoilPitchFactor
       const rx =
-        player.pitch +
-        player.recoil * CAMERA.recoilPitchFactor +
-        this.shakeY * 0.3 -
-        nod
-      const ry = player.yaw + this.shakeX * 0.3
+        player.pitch + jolt * (player.recoilUp ?? 1) + this.shakeY * 0.3 - nod
+      const ry =
+        player.yaw + jolt * (player.recoilSide ?? 0) + this.shakeX * 0.3
       const rz = this.shakeX * 0.4 + tilt
 
       pose.mode = 'rotation'
