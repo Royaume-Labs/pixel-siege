@@ -641,3 +641,16 @@
   display: flex;
   gap: calc(10 * var(--ui-unit));
 }
+
+.ui-card:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ui-shop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(16 * var(--ui-unit));
+  width: min(calc(840 * var(--ui-unit)), 100%);
+}

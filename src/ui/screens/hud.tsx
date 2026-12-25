@@ -124,6 +124,18 @@ export function Hud({
           label={`acheter ${MACHINE_GOODS[snapshot.machine.kind]}`}
           detail={`${snapshot.machine.price} crédits`}
         />
+      ) : snapshot.crateInReach ? (
+        <InteractPrompt
+          keyName={interactKey}
+          label="récupérer"
+          detail="la livraison"
+        />
+      ) : snapshot.order ? (
+        <InteractPrompt
+          keyName={interactKey}
+          label="ouvrir"
+          detail="commande par drone"
+        />
       ) : snapshot.pickup ? (
         <InteractPrompt
           keyName={interactKey}

@@ -47,6 +47,7 @@ import { LoadingScreen } from './ui/screens/loading-screen.tsx'
 import { MenuScreen } from './ui/screens/menu-screen.tsx'
 import { MissileTargeting } from './ui/screens/missile-targeting.tsx'
 import { ModsScreen } from './ui/screens/mods-screen.tsx'
+import { ShopScreen } from './ui/screens/shop-screen.tsx'
 import { PauseScreen } from './ui/screens/pause-screen.tsx'
 import type { Appearance } from './ui/screens/wardrobe-screen.tsx'
 import { WebglScreen } from './ui/screens/webgl-screen.tsx'
@@ -134,9 +135,11 @@ function hudSnapshot(
     minimap,
     run,
     chestInReach,
+    crateInReach,
     swaps,
     credits,
     machine,
+    order,
     life,
     streak,
   } = live
@@ -152,9 +155,11 @@ function hudSnapshot(
     announcement: run?.announcement,
     notice: run?.notice ?? null,
     chestInReach,
+    crateInReach,
     swaps,
     credits,
     machine,
+    order,
     life,
     streak,
     objectives: run
@@ -274,6 +279,7 @@ export function App() {
   function quitRun() {
     if (game!.state === GAME_STATES.TARGETING) game!.closeTargeting()
     if (game!.state === GAME_STATES.MODS) game!.closeMods()
+    if (game!.state === GAME_STATES.SHOP) game!.closeShop()
     if (game!.state === GAME_STATES.PLAYING) game!.pause()
     if (game!.state === GAME_STATES.PAUSED) game!.abandonRun()
     if (game!.state === GAME_STATES.END) game!.returnToMenu()
@@ -452,7 +458,8 @@ export function App() {
     state === GAME_STATES.PLAYING ||
     state === GAME_STATES.PAUSED ||
     state === GAME_STATES.MODS ||
-    state === GAME_STATES.TARGETING
+    state === GAME_STATES.TARGETING ||
+    state === GAME_STATES.SHOP
   const { bindings } = settings.controls
   const firstKey = (codes: readonly string[]) =>
     codes[0] ? keyLabel(codes[0]).toUpperCase() : '—'
@@ -484,6 +491,15 @@ export function App() {
           position={live.position}
           onFire={(target) => game!.closeTargeting(target)}
           onCancel={() => game!.closeTargeting()}
+        />
+      )}
+      {state === GAME_STATES.SHOP && live?.order && (
+        <ShopScreen
+          {...live.order}
+          credits={live.credits ?? 0}
+          multiplayer={!!lobby}
+          onBuy={(index) => game!.orderSupply(index)}
+          onClose={() => game!.closeShop()}
         />
       )}
       {state === GAME_STATES.MENU && game && lobby && (

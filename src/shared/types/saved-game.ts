@@ -17,6 +17,21 @@ export interface SavedKit {
   guard: number
 }
 
+/** What a drone delivers. */
+export interface SupplyContent {
+  type: 'weapon' | 'ammo' | 'shield'
+  weaponId?: string
+  rarity?: number
+}
+
+/** Orders of the host before the coming mega boss. */
+export interface SavedOrders {
+  block: number
+  taken: number[]
+  /** Paid and not yet taken out of its crate. */
+  pending: SupplyContent[]
+}
+
 /** `[x, y, z, radius, levelRadius]` of an explosion that marked the town. */
 export type SavedBlast = [number, number, number, number, number]
 
@@ -27,6 +42,7 @@ export interface SavedGame {
   score: number
   /** Credits already spent in vending machines. */
   spent: number
+  orders?: SavedOrders
   weapons: SavedWeapon[]
   mods: string[]
   guard: number
@@ -70,6 +86,25 @@ export function parseSavedKit(value: unknown): SavedKit | null {
   return valid ? kit : null
 }
 
+const isContent = (entry: unknown) => {
+  const content = entry as SupplyContent
+  if (content?.type === 'ammo' || content?.type === 'shield') return true
+  return (
+    content?.type === 'weapon' &&
+    isText(content.weaponId) &&
+    isCount(content.rarity)
+  )
+}
+
+const isOrders = (value: unknown) => {
+  const orders = value as SavedOrders
+  return (
+    Number.isInteger(orders?.block) &&
+    isList(orders.taken, isCount) &&
+    isList(orders.pending, isContent)
+  )
+}
+
 const isBlast = (entry: unknown) =>
   Array.isArray(entry) &&
   entry.length === 5 &&
@@ -92,6 +127,7 @@ export function parseSavedGame(value: unknown): SavedGame | null {
     isList(game.streak?.charges, isText) &&
     (game.guests === undefined ||
       isList(game.guests, (kit) => !!parseSavedKit(kit))) &&
+    (game.orders === undefined || isOrders(game.orders)) &&
     (game.blasts === undefined ||
       (Array.isArray(game.blasts) &&
         game.blasts.length <= SAVED_BLASTS &&

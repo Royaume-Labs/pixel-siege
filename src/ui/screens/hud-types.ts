@@ -59,6 +59,8 @@ export interface HudSnapshot {
   vitals: HudVitals
   credits?: number | null
   machine?: HudUpdate['machine']
+  order?: HudUpdate['order']
+  crateInReach?: boolean
   life?: HudUpdate['life']
   streak?: HudUpdate['streak']
   /** Picking up leaves a carried weapon behind. */

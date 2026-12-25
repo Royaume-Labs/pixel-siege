@@ -15,7 +15,6 @@ function setup(score = 0) {
     },
     score: () => state.score,
     wave: () => 1,
-    loot: 1,
   })
   const player = new Player({ events: new EventBus() })
   const context = {
@@ -51,9 +50,10 @@ describe('VendingSystem', () => {
     expect(vending.credits).toBe(50)
   })
 
-  it('sells a weapon', () => {
+  it('does not hand a weapon over the counter', () => {
     const { vending, player, context, machine } = setup(5000)
-    expect(vending.buy(machine('weapon'), context)).toBe(true)
-    expect(player.weaponry.length).toBe(1)
+    expect(vending.buy(machine('weapon'), context)).toBe(false)
+    expect(player.weaponry.length).toBe(0)
+    expect(vending.credits).toBe(500)
   })
 })

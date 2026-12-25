@@ -31,3 +31,23 @@ export const VENDING = deepFreeze({
   shield: 50,
   ammoRatio: 0.5,
 })
+
+/**
+ * Orders at the weapon machine, delivered by drone before each mega boss: open
+ * during the wave that precedes it and the break after that wave.
+ */
+export const ORDERS = deepFreeze({
+  /** Waves from one mega boss to the next. */
+  every: 10,
+  weapons: 2,
+  /** Offers one player may buy among the three. */
+  limit: 2,
+  /** Seconds from the order to the drop, then of the fall. */
+  flightSeconds: 4,
+  fallSeconds: 3,
+  height: 18,
+  speed: 30,
+  /** Metres from the buyer to the crate. */
+  dropDistance: 7,
+  reach: 2.6,
+})

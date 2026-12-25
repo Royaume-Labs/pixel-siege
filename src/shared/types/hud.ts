@@ -140,6 +140,21 @@ export interface HudUpdate {
   credits: number | null
   /** Vending machine within reach. */
   machine: { kind: 'weapon' | 'ammo' | 'shield'; price: number } | null
+  /** Orders of the weapon machine within reach. */
+  order: {
+    /** Empty outside the wave before a mega boss. */
+    offers: {
+      label: string
+      detail: string
+      price: number
+      taken: boolean
+    }[]
+    left: number
+    /** Wave during which orders open next. */
+    opensAt: number
+  } | null
+  /** A delivered crate is within reach. */
+  crateInReach: boolean
   /** Both gun slots are taken: picking up leaves a weapon behind. */
   swaps: boolean
   /** A chest is within reach. */
