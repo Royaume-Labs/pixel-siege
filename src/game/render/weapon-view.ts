@@ -564,7 +564,10 @@ export class PlayerWeaponView {
     GAP.set(0, 0, 0)
     for (const name of names) {
       const own = arms.getObjectByName(name)
-      const worn = body.getObjectByName(name)
+      // The soldier has one bone per upper arm: `arm_left`, `arm_right`.
+      const worn =
+        body.getObjectByName(name) ??
+        body.getObjectByName(name.replace('_upper', ''))
       if (!own || !worn) return
       GAP.add(worn.getWorldPosition(JOINT))
       GAP.sub(own.getWorldPosition(JOINT))
