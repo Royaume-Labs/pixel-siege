@@ -181,6 +181,19 @@ describe('PlayerCharacterView', () => {
     )
   })
 
+  it('stands the first-person body up again after lying down', async () => {
+    const player = createPlayer()
+    player.setViewMode(PLAYER_VIEWS.FIRST_PERSON)
+    const { view } = await createView(player)
+    const root = () => view.firstPerson!.getBone('root')!.rotation.x
+    player.posture = PLAYER_POSTURES.PRONE
+    view.update(0.05, player)
+    expect(root()).toBeCloseTo(-Math.PI / 2)
+    player.posture = PLAYER_POSTURES.STANDING
+    view.update(0.05, player)
+    expect(root()).toBeCloseTo(0)
+  })
+
   it('plays the sprint and the door charge clips', async () => {
     const player = createPlayer()
     const { view } = await createView(player)

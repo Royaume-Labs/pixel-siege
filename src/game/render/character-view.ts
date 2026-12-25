@@ -70,10 +70,6 @@ type HairMaterial = THREE.Material & { map?: THREE.Texture | null }
  */
 export const CHARACTER_FPS_BACKWARD_OFFSET = 0.16
 
-const WALK_SWING_AMPLITUDE = 0.8
-const KNEE_BEND = 0.6
-const LEAP_LEG_LEFT = -0.5
-const LEAP_LEG_RIGHT = 0.4
 const ROLL_DURATION = 0.6
 const ROLL_PIVOT_HEIGHT = 0.55
 const ROLL_HIP_DROP = 1.0
@@ -204,29 +200,35 @@ function setLegs(rig: CharacterRig, upperPitch: number, lowerPitch = 0) {
   rig.setBoneRotation('leg_lower_right', lowerPitch)
 }
 
-function applyLocomotionPose(rig: CharacterRig, player: Player) {
-  if (!player.grounded) {
-    rig.setBoneRotation('leg_upper_left', LEAP_LEG_LEFT)
-    rig.setBoneRotation('leg_upper_right', LEAP_LEG_RIGHT)
-    rig.setBoneRotation('leg_lower_left', -0.35)
-    rig.setBoneRotation('leg_lower_right', -0.2)
-    return
-  }
-  if (!player.moving) return
-  const swing = Math.sin(player.walkPhase) * WALK_SWING_AMPLITUDE
-  rig.setBoneRotation('leg_upper_left', swing)
-  rig.setBoneRotation('leg_upper_right', -swing)
-  rig.setBoneRotation('leg_lower_left', -Math.max(0, -swing) * KNEE_BEND)
-  rig.setBoneRotation('leg_lower_right', -Math.max(0, swing) * KNEE_BEND)
+/** Stances whose first-person legs play the exported clips. */
+function walksOnClips(player: Player): boolean {
+  return (
+    player.alive &&
+    !player.movement.evade &&
+    (player.posture === PLAYER_POSTURES.STANDING ||
+      player.posture === PLAYER_POSTURES.CROUCHED)
+  )
 }
 
-function applyCrouchPose(rig: CharacterRig) {
-  rig.setBoneOffset('hips', 0, -0.32, 0)
-  setLegs(rig, 1.1, -1.9)
+/** Bones the first-person view still poses by hand while the legs play. */
+const UPPER_BONES = ['root', 'spine', 'chest', 'neck', 'head']
+
+function applyUpperPose(rig: CharacterRig, crouched: boolean) {
+  for (const name of UPPER_BONES) rig.setBoneRotation(name, 0)
+  // Lying down and rolling turn the whole body.
+  rig.setBoneOffset('root', 0, 0, 0)
+  if (!crouched) return
   rig.setBoneRotation('spine', -0.25)
   rig.setBoneRotation('chest', -0.15)
   rig.setBoneRotation('neck', 0.2)
   rig.setBoneRotation('head', 0.15)
+}
+
+/** A low duck, for the dive of a roll or a slide. */
+function applyCrouchPose(rig: CharacterRig) {
+  rig.setBoneOffset('hips', 0, -0.32, 0)
+  setLegs(rig, 1.1, -1.9)
+  applyUpperPose(rig, true)
 }
 
 function applyPronePose(rig: CharacterRig) {
@@ -272,28 +274,34 @@ function applyFirstPersonPose(
   player: Player,
   rollAngle: number,
   armsVisible: boolean,
+  clip: { name: string; loop: boolean },
 ) {
-  rig.resetPose()
   rig.setRegionVisible(CHARACTER_REGIONS.HEAD, false)
   rig.setRegionVisible(CHARACTER_REGIONS.ARMS, armsVisible)
   rig.setRegionVisible(CHARACTER_REGIONS.HANDS, armsVisible)
 
-  // In first person the camera dives; the body only has to duck out of it.
-  switch (player.movement.evade ? PLAYER_POSTURES.CROUCHED : player.posture) {
-    case PLAYER_POSTURES.CROUCHED:
-      applyCrouchPose(rig)
-      break
-    case PLAYER_POSTURES.PRONE:
-      applyPronePose(rig)
-      break
-    case PLAYER_POSTURES.SLIDING:
-      applySlidePose(rig)
-      break
-    case PLAYER_POSTURES.ROLLING:
-      applyRollPose(rig, rollAngle)
-      break
-    default:
-      applyLocomotionPose(rig, player)
+  if (walksOnClips(player)) {
+    rig.playClip(rig.legsOf(clip.name), { loop: clip.loop, fade: CLIP_FADE })
+    applyUpperPose(rig, player.posture === PLAYER_POSTURES.CROUCHED)
+  } else {
+    // The mixer lets go of the bones before they are posed by hand.
+    rig.stopClip()
+    rig.resetPose()
+    // In first person the camera dives; the body only has to duck out of it.
+    switch (player.movement.evade ? PLAYER_POSTURES.CROUCHED : player.posture) {
+      case PLAYER_POSTURES.CROUCHED:
+        applyCrouchPose(rig)
+        break
+      case PLAYER_POSTURES.PRONE:
+        applyPronePose(rig)
+        break
+      case PLAYER_POSTURES.SLIDING:
+        applySlidePose(rig)
+        break
+      case PLAYER_POSTURES.ROLLING:
+        applyRollPose(rig, rollAngle)
+        break
+    }
   }
 
   applyFirstPersonArms(rig)
@@ -315,8 +323,8 @@ export const createTextureLoader = () => new THREE.TextureLoader()
  *   including the head, used behind the shoulder camera and for other players).
  *
  * The third-person representation plays the exported clips chosen by
- * `selectCharacterClip`. The first-person one keeps procedural bone rotations,
- * which frame the arms and the body for the camera. The view only reads player
+ * `selectCharacterClip`. The first-person one takes its standing and crouched
+ * legs from the same clips; the rest is posed by hand, framed for the camera. The view only reads player
  * state and never writes it.
  */
 export class PlayerCharacterView {
@@ -459,7 +467,6 @@ export class PlayerCharacterView {
       this.rollAngle = 0
     }
 
-    applyFirstPersonPose(fps, player, this.rollAngle, this.armsVisible)
     tps.setRegionVisible(CHARACTER_REGIONS.ARMS, this.armsVisible)
     tps.setRegionVisible(CHARACTER_REGIONS.HANDS, this.armsVisible)
     // No `resetPose` here: the mixer owns every bone of this rig.
@@ -467,6 +474,10 @@ export class PlayerCharacterView {
     const { name, loop } =
       this.#transition(dt, player) ?? selectCharacterClip(player, velocity)
     const action = tps.playClip(name, { loop, fade: CLIP_FADE })
+    applyFirstPersonPose(fps, player, this.rollAngle, this.armsVisible, {
+      name,
+      loop,
+    })
     // A roll clip is stretched or squeezed to the length of the roll.
     const evade = player.movement.evade
     if (evade?.kind.startsWith('roll')) {

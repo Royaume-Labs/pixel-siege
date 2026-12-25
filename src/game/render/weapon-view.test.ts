@@ -1,3 +1,4 @@
+import { ASSET_IDS } from './asset-registry.ts'
 import * as THREE from 'three'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { PLAYER_POSTURES, PLAYER_VIEWS } from '../core/constants.ts'
@@ -59,6 +60,15 @@ describe('PlayerWeaponView', () => {
     expect(view.thirdPerson!.clips.size).toBe(24)
     expect(view.firstPerson!.clips.has('fp_idle')).toBe(true)
     expect(view.thirdPerson!.clips.has('tp_idle')).toBe(true)
+  })
+
+  it('enlarges a thrown item in first person only', async () => {
+    const view = createView({ modelId: ASSET_IDS.WEAPON_SHURIKEN })
+    await view.load()
+    const holderScale = (root: THREE.Object3D) =>
+      root.getObjectByName('shuriken-weapon')!.parent!.scale.x
+    expect(holderScale(view.firstPerson!.root)).toBe(1.35)
+    expect(holderScale(view.thirdPerson!.root)).toBe(1)
   })
 
   it('only shows the representation of the active view and anchors it', async () => {
