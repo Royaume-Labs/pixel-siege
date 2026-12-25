@@ -50,7 +50,7 @@ export function openConfiguredStore(
   return store
 }
 
-async function readBody(request: IncomingMessage) {
+export async function readBody(request: IncomingMessage) {
   let text = ''
   for await (const chunk of request) {
     text += chunk

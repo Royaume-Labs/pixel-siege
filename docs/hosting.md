@@ -35,6 +35,10 @@ With these three variables set, players sign in with Discord before they can pla
 
 On the same page, add the redirect `<PUBLIC_URL>/api/auth/callback`. Keep the values in a `.env` file beside `compose.yaml` (ignored by git). A session lasts seven days.
 
+## ROY
+
+With `ROY_API_KEY` set (a key made by the casino admins, sign-in required), the vending machines take the player's ROY instead of run credits: the server pays the bank with `POST /api/bank/payments` of the [ROY API](https://royaume-games.camilledugas.me/api/docs). Prices are those of the machines, decided by the server; the wave that raises them is reported by the game. `ROY_API_URL` points elsewhere for tests. A player the casino does not know yet cannot pay.
+
 ## Without Docker
 
 ```bash

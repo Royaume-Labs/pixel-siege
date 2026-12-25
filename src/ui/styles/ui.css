@@ -641,3 +641,56 @@
   display: flex;
   gap: calc(10 * var(--ui-unit));
 }
+
+/* Placeholder ROY coin, sized by the text around it. */
+
+.roy-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.3em;
+  border: 0.1em solid #b9770e;
+  background: #ffd23f;
+  color: #6b4200;
+  font-size: 0.9em;
+  line-height: 0.8em;
+  text-align: center;
+  text-shadow: none;
+}
+
+/* Signed-in player, top right of the menu. */
+
+.profile-badge {
+  --ui-unit: clamp(0.75px, min(calc(100vw / 1280), calc(100vh / 720)), 2px);
+  position: fixed;
+  z-index: 21;
+  font-family: var(--font-hud);
+  font-size: calc(18 * var(--ui-unit));
+  top: calc(24 * var(--ui-unit));
+  right: calc(32 * var(--ui-unit));
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--ui-unit));
+  padding: calc(8 * var(--ui-unit)) calc(18 * var(--ui-unit))
+    calc(8 * var(--ui-unit)) calc(8 * var(--ui-unit));
+}
+
+.profile-badge p {
+  margin: 0;
+}
+
+.profile-badge__avatar {
+  width: calc(56 * var(--ui-unit));
+  height: calc(56 * var(--ui-unit));
+  border: calc(2 * var(--ui-unit)) solid #7ee8ff;
+  image-rendering: pixelated;
+}
+
+.profile-badge__name {
+  font-size: calc(24 * var(--ui-unit));
+  color: #fff;
+}
+
+.profile-badge__roy {
+  color: #ffd23f;
+}

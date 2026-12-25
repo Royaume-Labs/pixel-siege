@@ -6,6 +6,7 @@ import {
   openConfiguredStore,
   serverSecret,
 } from './games-api.ts'
+import { createRoyApi, royConfig } from './roy.ts'
 import { handleMapRequest } from './map-api.ts'
 import { attachSessionRelay } from './session-relay.ts'
 
@@ -13,8 +14,14 @@ type Auth = ReturnType<typeof createDiscordAuth>
 
 function middleware(auth: Auth): Connect.NextHandleFunction {
   const games = openConfiguredStore()
+  const signIn = discordConfig(process.env) !== null
+  const handleRoyRequest = createRoyApi(
+    royConfig(process.env, signIn),
+    auth.userOf,
+  )
   return (request, response, next) => {
     if (auth.handle(request, response)) return
+    if (handleRoyRequest(request, response)) return
     if (handleMapRequest(request, response)) return
     if (!handleGameRequest(games, request, response)) next()
   }

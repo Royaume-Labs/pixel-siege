@@ -16,7 +16,7 @@ const discord = vi.fn(async (url: string | URL | Request) =>
   Response.json(
     String(url).endsWith('/token')
       ? { access_token: 'token' }
-      : { id: '42', username: 'gael', global_name: 'Gaël' },
+      : { id: '42', username: 'gael', global_name: 'Gaël', avatar: 'abc' },
   ),
 )
 const auth = createDiscordAuth(discordConfig(env), 'key', {
@@ -85,7 +85,11 @@ describe('discord sign-in', () => {
     const session = cookieOf(back, 'pixel_siege_session')
     expect(await (await get('/api/auth/me', session)).json()).toEqual({
       required: true,
-      user: { id: '42', name: 'Gaël' },
+      user: {
+        id: '42',
+        name: 'Gaël',
+        avatarUrl: 'https://cdn.discordapp.com/avatars/42/abc.png?size=32',
+      },
     })
     expect((await get('/api/games', session)).status).toBe(200)
     expect((await get('/api/games', `${session}x`)).status).toBe(401)

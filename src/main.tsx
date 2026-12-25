@@ -12,8 +12,6 @@ import './ui/styles/chat.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <SignInGate>
-      <App />
-    </SignInGate>
+    <SignInGate>{(profile) => <App profile={profile} />}</SignInGate>
   </StrictMode>,
 )

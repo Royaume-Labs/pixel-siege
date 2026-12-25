@@ -2,17 +2,24 @@ import type { ReactNode } from 'react'
 import { Button } from '../components/button.tsx'
 import { Heading } from '../components/heading.tsx'
 import { Screen } from '../components/screen.tsx'
-import { useDiscordSession } from '../hooks/use-discord-session.ts'
+import {
+  useDiscordSession,
+  type DiscordProfile,
+} from '../hooks/use-discord-session.ts'
 
 function signIn() {
   window.location.assign('/api/auth/login')
 }
 
 /** The game is only mounted once the server lets this browser play. */
-export function SignInGate({ children }: { children: ReactNode }) {
-  const session = useDiscordSession()
+export function SignInGate({
+  children,
+}: {
+  children: (profile: DiscordProfile | null) => ReactNode
+}) {
+  const { session, profile } = useDiscordSession()
   if (session === 'checking') return null
-  if (session === 'allowed') return children
+  if (session === 'allowed') return children(profile)
 
   const failed = new URLSearchParams(window.location.search).has('login')
   return (

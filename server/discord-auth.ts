@@ -9,6 +9,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 
 const AUTHORIZE_URL = 'https://discord.com/oauth2/authorize'
 const API_URL = 'https://discord.com/api/v10'
+const CDN_URL = 'https://cdn.discordapp.com'
 const CALLBACK_PATH = '/api/auth/callback'
 const SESSION_COOKIE = 'pixel_siege_session'
 const STATE_COOKIE = 'pixel_siege_state'
@@ -26,6 +27,19 @@ export interface DiscordUser {
   /** Discord snowflake. */
   id: string
   name: string
+  /** Small on purpose: the interface shows it as pixel art. */
+  avatarUrl: string
+}
+
+const AVATAR_PIXELS = 32
+
+function avatarUrl(id: string, hash: string | null | undefined) {
+  if (hash) {
+    return `${CDN_URL}/avatars/${id}/${hash}.png?size=${AVATAR_PIXELS}`
+  }
+  // Discord's own choice of default picture.
+  const index = Number((BigInt(id) >> 22n) % 6n)
+  return `${CDN_URL}/embed/avatars/${index}.png?size=${AVATAR_PIXELS}`
 }
 
 /** @returns `null` when sign-in is not configured: the game is then open. */
@@ -78,10 +92,10 @@ export function createDiscordAuth(
     if (given.length !== expected.length) return null
     if (!timingSafeEqual(given, expected)) return null
     // Signed by this server: the content can be trusted.
-    const { id, name, expires } = JSON.parse(
+    const { expires, ...user } = JSON.parse(
       Buffer.from(payload, 'base64url').toString(),
     ) as DiscordUser & { expires: number }
-    return expires > now() ? { id, name } : null
+    return expires > now() ? user : null
   }
 
   const allows = (request: IncomingMessage) =>
@@ -111,8 +125,13 @@ export function createDiscordAuth(
       id: string
       username: string
       global_name?: string | null
+      avatar?: string | null
     }
-    return { id: user.id, name: user.global_name || user.username }
+    return {
+      id: user.id,
+      name: user.global_name || user.username,
+      avatarUrl: avatarUrl(user.id, user.avatar),
+    }
   }
 
   const redirect = (

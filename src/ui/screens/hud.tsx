@@ -1,4 +1,5 @@
 import type { HudLauncher, HudSnapshot } from './hud-types.ts'
+import { RoyIcon } from '../components/roy-icon.tsx'
 import type { CSSProperties } from 'react'
 import { formatNumber } from './hud-format.ts'
 import { DEFAULT_SETTINGS } from '../../shared/constants/settings.ts'
@@ -90,7 +91,9 @@ export function Hud({
         {run && <WaveStatus {...run} />}
         {snapshot.credits != null && (
           <p className="hud__credits">
-            {formatNumber(snapshot.credits)} <small>CRÉDITS</small>
+            {snapshot.roy && <RoyIcon />}
+            {formatNumber(snapshot.credits)}{' '}
+            <small>{snapshot.roy ? 'ROY' : 'CRÉDITS'}</small>
           </p>
         )}
         {objectives.length > 0 && <ObjectivesPanel tasks={objectives} />}
@@ -122,7 +125,7 @@ export function Hud({
         <InteractPrompt
           keyName={interactKey}
           label={`acheter ${MACHINE_GOODS[snapshot.machine.kind]}`}
-          detail={`${snapshot.machine.price} crédits`}
+          detail={`${snapshot.machine.price} ${snapshot.roy ? 'ROY' : 'crédits'}`}
         />
       ) : snapshot.pickup ? (
         <InteractPrompt

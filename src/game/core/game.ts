@@ -61,7 +61,12 @@ import { WEAPON_MODES } from '../data/weapon-modes.ts'
 import { StrikeView } from '../render/strike-view.ts'
 import { ProjectileView } from '../render/projectile-view.ts'
 import { VisionView } from '../render/vision-view.ts'
-import { VendingSystem } from '../systems/progression/vending-system.ts'
+import {
+  VendingSystem,
+  type Machine,
+} from '../systems/progression/vending-system.ts'
+import type { PaymentResult, Wallet } from '../../shared/types/wallet.ts'
+import type { RewardContext } from '../systems/progression/rewards.ts'
 import { MODS, type ModDefinition } from '../data/mods.ts'
 import type {
   HudAnnouncement,
@@ -233,6 +238,12 @@ const DOOR_BREACH_SHAKE = 0.35
 const ANNOUNCEMENT_SECONDS = 3.5
 /** Seconds a HUD message stays. */
 const NOTICE_SECONDS = 2.5
+const PAYMENT_NOTICES: Readonly<Record<PaymentResult, string>> = {
+  paid: 'ACHAT EFFECTUÉ',
+  insufficient: 'ROY INSUFFISANTS',
+  'unknown-player': 'COMPTE ROY INTROUVABLE : PASSEZ PAR LE CASINO',
+  unavailable: 'PAIEMENT INDISPONIBLE',
+}
 const CHEST_NOTICES: Readonly<Record<string, string>> = {
   weapon: 'ARME TROUVÉE',
   ammo: 'CAISSE DE MUNITIONS',
@@ -314,6 +325,8 @@ export interface GameOptions extends Partial<RenderingDependencies> {
   cameraController?: CameraController
   camera?: ControllableCamera | null
   weaponRegistry?: WeaponRegistry | null
+  /** ROY of the player; machines take run credits without it. */
+  wallet?: Wallet
   /** Sound output; the browser synth with a canvas, silence without. */
   sound?: SoundOutput | null
 }
@@ -419,6 +432,8 @@ export class Game {
   declare progression: ProgressionSystem | null
   declare loot: LootSystem | null
   vending: VendingSystem | null = null
+  #wallet: Wallet | undefined
+  #paying = false
   strikes: StrikeSystem | null = null
   streak: StreakSystem | null = null
   strikeView: StrikeView | null = null
@@ -514,7 +529,9 @@ export class Game {
     camera = null,
     weaponRegistry = null,
     sound,
+    wallet,
   }: GameOptions = {}) {
+    this.#wallet = wallet
     this.events = eventBus ?? new EventBus()
     this.loop = loop ?? new GameLoop(this)
     this.state = GAME_STATES.MENU
@@ -1845,7 +1862,7 @@ export class Game {
       interact: ({ player }) => {
         const machine = this.vending?.near(player.position, player.yaw)
         if (!machine) return false
-        const bought = this.vending!.buy(machine, {
+        const context: RewardContext = {
           player,
           weapons: this.weaponRegistry,
           ammoFactor: difficulty.startAmmo,
@@ -1854,9 +1871,14 @@ export class Game {
             const { x, y, z } = player.position
             this.groundWeapons?.add(weapon, x, y, z)
           },
-        })
-        this.#notify(bought ? 'ACHAT EFFECTUÉ' : 'CRÉDITS INSUFFISANTS')
-        if (bought) this.#announceWeapon()
+        }
+        if (this.#wallet?.enabled) {
+          void this.#buyWithRoy(this.#wallet, machine, context)
+        } else {
+          const bought = this.vending!.buy(machine, context)
+          this.#notify(bought ? 'ACHAT EFFECTUÉ' : 'CRÉDITS INSUFFISANTS')
+          if (bought) this.#announceWeapon()
+        }
         return true
       },
     })
@@ -1868,6 +1890,20 @@ export class Game {
         return chest ? this.loot!.open(chest) : false
       },
     })
+  }
+
+  /** One payment at a time: a second press would pay twice. */
+  async #buyWithRoy(wallet: Wallet, machine: Machine, context: RewardContext) {
+    const vending = this.vending
+    if (!vending || this.#paying) return
+    this.#paying = true
+    this.#notify('PAIEMENT EN COURS')
+    const result = await vending.buyWithWallet(wallet, machine, context)
+    this.#paying = false
+    // The run may have ended while the server answered.
+    if (this.vending !== vending) return
+    this.#notify(PAYMENT_NOTICES[result])
+    if (result === 'paid') this.#announceWeapon()
   }
 
   #armStrikes() {
@@ -2124,7 +2160,10 @@ export class Game {
       fps: this.loop.fps ?? 0,
       run: this.#runHud(),
       chestInReach: Boolean(this.loot?.chestNear(player.position, player.yaw)),
-      credits: this.vending?.credits ?? null,
+      credits: this.#wallet?.enabled
+        ? this.#wallet.balance
+        : (this.vending?.credits ?? null),
+      roy: this.#wallet?.enabled ?? false,
       machine: this.#machineInReach(player),
       streak: this.streak && {
         count: this.streak.count,

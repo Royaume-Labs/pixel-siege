@@ -9,6 +9,7 @@ import {
   openConfiguredStore,
   serverSecret,
 } from './games-api.ts'
+import { createRoyApi, royConfig } from './roy.ts'
 import { handleMapRequest } from './map-api.ts'
 import { attachSessionRelay } from './session-relay.ts'
 
@@ -33,9 +34,14 @@ const games = openConfiguredStore()
 const signIn = discordConfig(process.env)
 if (!signIn) console.warn('Discord sign-in is not configured: open to anyone')
 const auth = createDiscordAuth(signIn, serverSecret())
+const handleRoyRequest = createRoyApi(
+  royConfig(process.env, signIn !== null),
+  auth.userOf,
+)
 
 const server = createServer((request, response) => {
   if (auth.handle(request, response)) return
+  if (handleRoyRequest(request, response)) return
   if (handleMapRequest(request, response)) return
   if (handleGameRequest(games, request, response)) return
   const { pathname } = new URL(request.url ?? '/', 'http://localhost')

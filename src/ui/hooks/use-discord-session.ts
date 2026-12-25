@@ -1,10 +1,16 @@
 import { useEffect, useState } from 'react'
 
+export interface DiscordProfile {
+  name: string
+  avatarUrl: string
+}
+
 export type DiscordSession = 'checking' | 'allowed' | 'signed-out' | 'offline'
 
 /** Whether this browser may play, as the server says. */
 export function useDiscordSession() {
   const [session, setSession] = useState<DiscordSession>('checking')
+  const [profile, setProfile] = useState<DiscordProfile | null>(null)
 
   useEffect(() => {
     let disposed = false
@@ -13,9 +19,11 @@ export function useDiscordSession() {
         if (!response.ok) throw new Error(`Status ${response.status}`)
         const { required, user } = (await response.json()) as {
           required: boolean
-          user: object | null
+          user: DiscordProfile | null
         }
-        if (!disposed) setSession(!required || user ? 'allowed' : 'signed-out')
+        if (disposed) return
+        setProfile(user)
+        setSession(!required || user ? 'allowed' : 'signed-out')
       })
       .catch((error: unknown) => {
         console.error('Cannot check the Discord session', error)
@@ -26,5 +34,5 @@ export function useDiscordSession() {
     }
   }, [])
 
-  return session
+  return { session, profile }
 }

@@ -14,6 +14,8 @@ services:
       DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
       DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
       PUBLIC_URL: ${PUBLIC_URL:-}
+      # Machines take ROY once set.
+      ROY_API_KEY: ${ROY_API_KEY:-}
     volumes:
       - data:/data
 
