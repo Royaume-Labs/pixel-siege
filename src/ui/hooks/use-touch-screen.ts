@@ -20,6 +20,40 @@ function isTouch() {
 
 const isPortrait = () => Boolean(window.matchMedia?.(PORTRAIT).matches)
 
+/** Parts of a run whose taps all go through pointer events. */
+const PLAY_AREA = '.touch-controls, .hud'
+
+/**
+ * Keeps the page at its size. iOS Safari ignores `user-scalable=no` and can
+ * zoom on two quick taps whatever `touch-action` says, and a zoomed run cannot
+ * be zoomed back out: the controls take every finger.
+ */
+export function blockZoom(page: Document) {
+  function onTouchStart(event: Event) {
+    if ((event.target as Element).closest?.(PLAY_AREA)) event.preventDefault()
+  }
+  function onTouchMove(event: Event) {
+    if ((event as TouchEvent).touches.length > 1) event.preventDefault()
+  }
+  /** Safari's own pinch event. */
+  function onGesture(event: Event) {
+    event.preventDefault()
+  }
+  const listeners = [
+    ['touchstart', onTouchStart],
+    ['touchmove', onTouchMove],
+    ['gesturestart', onGesture],
+  ] as const
+  for (const [type, listener] of listeners) {
+    page.addEventListener(type, listener, { passive: false })
+  }
+  return () => {
+    for (const [type, listener] of listeners) {
+      page.removeEventListener(type, listener)
+    }
+  }
+}
+
 /**
  * Whether the game is played with fingers, and whether it has to be drawn
  * sideways because the phone is held upright. Marks `<html>` for the styles.
@@ -34,6 +68,8 @@ export function useTouchScreen() {
     classList.toggle('touch', touch)
     classList.toggle('rotated', rotated)
   }, [touch, rotated])
+
+  useEffect(() => (touch ? blockZoom(document) : undefined), [touch])
 
   return useMemo(() => ({ touch, rotated }), [touch, rotated])
 }
