@@ -31,7 +31,7 @@ function setup() {
     input.down.delete(action)
     run(DT)
   }
-  return { player, input, run, tap }
+  return { world, player, input, run, tap }
 }
 
 describe('double tap evades', () => {
@@ -138,5 +138,32 @@ describe('slide key', () => {
     input.pressed.add(SLIDE)
     run(DT)
     expect(player.movement.evade).toBeNull()
+  })
+})
+
+describe('relief', () => {
+  // Ground falling towards -z, the way the player runs.
+  function slope() {
+    const context = setup()
+    const { world } = context
+    const collide = world.collideCircle.bind(world)
+    world.collideCircle = (pos, ...rest) => {
+      const result = collide(pos, ...rest)
+      result.support = Math.min(0, pos.z * 0.3)
+      return result
+    }
+    Object.defineProperty(world, 'layout', { value: { halfExtent: 200 } })
+    return context
+  }
+
+  it('runs down a slope without leaving the ground, and holds a slide', () => {
+    const { player, input, run } = slope()
+    input.down.add(FORWARD)
+    run(0.5)
+    expect(player.movement.onGround).toBe(true)
+    input.pressed.add(INPUT_ACTIONS.SLIDE)
+    run(PLAYER_MOVEMENT.groundSlideDuration + 0.2)
+    expect(player.movement.onGround).toBe(true)
+    expect(player.movement.evade?.kind).toBe('slide')
   })
 })

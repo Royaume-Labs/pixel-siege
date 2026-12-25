@@ -52,6 +52,7 @@ export interface ProjectileConfig extends CapabilityConfig {
   remote?: boolean
   bounces?: number
   proximity?: number
+  lodge?: number
 }
 
 export interface FlameConeConfig extends CapabilityConfig {
@@ -430,6 +431,7 @@ export const projectileDelivery = Object.freeze({
       remote: config.remote,
       bounces: config.bounces,
       proximity: config.proximity,
+      lodge: config.lodge,
     })
 
     return { hit: false, killed: false, spawned: true }

@@ -102,8 +102,14 @@ export class PlayerMovementSystem {
     const { x, z } = player.position
     const step = this.#moveHorizontal(player, dt)
 
+    const height = player.feetY
     const support = this.physics!.resolveHorizontal(player)
     this.physics!.updateVertical(player, dt, support)
+    // Going downhill holds a slide up.
+    const { evade, onGround } = player.movement
+    if (evade?.kind === 'slide' && onGround && height - player.feetY > 0.01) {
+      evade.time = Math.max(0, evade.time - dt * 0.8)
+    }
     this.#updateSprint(
       player,
       dt,

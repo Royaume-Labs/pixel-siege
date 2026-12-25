@@ -30,6 +30,8 @@ export interface TracerLook {
   length: number
   /** Metres per second; `Infinity` draws the whole line at once. */
   speed: number
+  /** A jagged lightning bolt instead of a straight line. */
+  arc?: boolean
 }
 
 export interface KickLook {
@@ -188,7 +190,15 @@ const BY_TYPE: Readonly<Record<string, Family>> = {
     tracer: tracer({ colour: 0xff9a3c, width: 0.035 }),
   },
   'CANON À RAIL': energy(0x6fd8ff),
-  'CANON TESLA': energy(0x8fb4ff),
+  'CANON TESLA': {
+    ...energy(0x8fb4ff),
+    tracer: tracer({
+      colour: 0x8fb4ff,
+      width: 0.045,
+      speed: Infinity,
+      arc: true,
+    }),
+  },
   'LANCE-ROQUETTES': LAUNCHED,
   LANCEUR: LAUNCHED,
   // The flames and the thrown objects are their own effect.
