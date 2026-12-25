@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { ASSET_PATHS } from '../render/asset-registry.ts'
 import { createWeaponRegistry } from '../weapons/weapon-arsenal.ts'
 import { ARSENAL } from './arsenal.ts'
 import { WEAPON_MODELS } from './weapon-models.ts'
@@ -25,6 +26,15 @@ describe('catalogue weapons', () => {
       expect(registry.createInstance(id).id).toBe(id)
     }
     registry.dispose()
+  })
+
+  it('registers the model of every weapon', () => {
+    for (const { assetId, model } of Object.values(WEAPON_MODELS)) {
+      expect(ASSET_PATHS, model).toHaveProperty(
+        assetId,
+        `models/weapons/${model}.glb`,
+      )
+    }
   })
 
   it('wraps the target with the weapons that bind', () => {
