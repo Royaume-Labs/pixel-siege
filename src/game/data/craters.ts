@@ -49,13 +49,7 @@ export const CRATER_TUNING = deepFreeze({
 })
 
 /** Surface of the open ground of each biome; soil elsewhere. */
-export const BIOME_GROUND: Readonly<Record<string, CraterSurface>> = {
-  city: 'concrete',
-  desert: 'sand',
-  coast: 'sand',
-  island: 'sand',
-  snow: 'snow',
-}
+export const BIOME_GROUND: Readonly<Record<string, CraterSurface>> = {}
 
 /** Surface of the roads of each biome; packed soil elsewhere. */
 export const BIOME_ROAD: Readonly<Record<string, CraterSurface>> = {

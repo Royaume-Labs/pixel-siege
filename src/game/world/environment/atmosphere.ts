@@ -8,10 +8,11 @@ import { WEATHER_LEVELS, type WeatherLevel } from '../../data/materials.ts'
 
 export type Weather = 'clear' | 'cloudy' | 'rain' | 'storm' | 'snow' | 'dust'
 
-export const DAY_SECONDS = 600
+export const DAY_SECONDS = 24 * 60
 export const WEATHER_SECONDS = 90
 const BLEND_SECONDS = 15
-const START_HOUR = 9
+/** A run starts in the morning or at dusk, drawn from the seed. */
+const START_HOURS = [9, 21]
 /** Chance of a lightning strike in each `FLASH_SECONDS` of a storm. */
 const FLASH_CHANCE = 0.08
 const FLASH_SECONDS = 0.6
@@ -43,24 +44,6 @@ const CLIMATES: Readonly<
     weathers: ['clear', 'clear', 'cloudy', 'rain', 'storm'],
     temperature: 17,
   },
-  forest: {
-    weathers: ['clear', 'cloudy', 'cloudy', 'rain', 'storm'],
-    temperature: 15,
-  },
-  plain: {
-    weathers: ['clear', 'clear', 'clear', 'cloudy', 'rain'],
-    temperature: 20,
-  },
-  desert: { weathers: ['clear', 'clear', 'clear', 'dust'], temperature: 34 },
-  coast: {
-    weathers: ['clear', 'clear', 'cloudy', 'rain', 'storm'],
-    temperature: 24,
-  },
-  island: {
-    weathers: ['clear', 'clear', 'cloudy', 'rain', 'storm'],
-    temperature: 28,
-  },
-  snow: { weathers: ['clear', 'cloudy', 'snow', 'snow'], temperature: -8 },
 }
 
 export interface Atmosphere {
@@ -119,7 +102,8 @@ export function atmosphereAt(
   const mix = (key: keyof Sky) =>
     before[key] + (after[key] - before[key]) * blend
 
-  const hour = forced.hour ?? (START_HOUR + (time / DAY_SECONDS) * 24) % 24
+  const start = START_HOURS[hashSeed(`${seed}:start`) % START_HOURS.length]
+  const hour = forced.hour ?? (start + (time / DAY_SECONDS) * 24) % 24
   const sun = Math.sin(((hour - 6) / 24) * Math.PI * 2)
   const strike = Math.floor(time / FLASH_SECONDS)
   const struck =

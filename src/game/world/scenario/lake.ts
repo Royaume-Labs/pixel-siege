@@ -12,13 +12,13 @@ import type { Decor } from './types.ts'
 
 /** How far the line dips under the lake. */
 export const DIP = 5
-const DIP_FROM = -1052
-const DIP_TO = -996
+const DIP_FROM = -508
+const DIP_TO = -452
 /** Where the banks, the water and the tube start and end. */
 export const WATER_FROM = DIP_FROM + 6
 export const WATER_TO = DIP_TO - 6
-const GALLERY_FROM = 900
-const GALLERY_TO = 960
+const GALLERY_FROM = 430
+const GALLERY_TO = 490
 const RAMP = 24
 export const WATER_LEVEL = RAIL_HEIGHT - 0.5
 /** Half width of the water, across the line. */
@@ -33,7 +33,7 @@ export function railHeight(x: number, lake: boolean): number {
 
 /** Cells the lake covers: nothing is built there. */
 export const lakeCells = (row: number): number[] =>
-  [93, 94, 95, 96, 97, 98].flatMap((i) =>
+  [17, 18, 19, 20, 21, 22].flatMap((i) =>
     [-2, -1, 0, 1, 2].map((offset) => cellKey(i, row + offset)),
   )
 

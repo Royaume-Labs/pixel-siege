@@ -13,7 +13,7 @@ A seed picks, each from its own `SeededRandom` stream derived with `hashSeed`:
 1. a theme (the legacy `seed % 5`);
 2. a scenario (abandoned hospital, freight yard, military outpost, lost village,
    market district) with a landmark, a building pool and a prop pool;
-3. a road network on a 448 x 448 grid of 8 m cells (a 3584 m playable map):
+3. a road network on a 160 x 160 grid of 8 m cells (a 1280 m playable map):
    a main road, avenues, and the street grid of every town;
 4. the blocks of the towns, lined with buildings (see Towns);
 5. which enterable buildings are open and which are boarded up;
@@ -34,14 +34,13 @@ cars along it, and trees and clutter in the yard behind. Some blocks are parks
 or car parks. Towns are flat, at the height of the rail line.
 
 One large town stands in the middle of the map and a smaller one around each of
-the 24 districts (6 x 4, scenarios dealt from a shuffled deck), each with the
+the 6 districts (2 x 3, scenarios dealt from a shuffled deck), each with the
 landmark of its scenario. Size, spacing and architecture follow the biome: a
 dense city with towers and shops downtown, a port on the coast, small hamlets on
 an island, in the forest or in the snow. Outside the towns, noise decides forest
 or meadow.
 
-Past the playable square, 256 m of scenery (mountains, or sea) are drawn and
-cannot be reached: 4096 m are rendered in all.
+Past the playable square, 256 m of mountains are drawn and cannot be reached.
 
 At this size the world buckets its static colliders in 16 m cells for circle and
 ray queries, and the view splits terrain and boxes into 128 m chunks, of which only those within 700 m of the camera are drawn (450 m for models,
@@ -49,15 +48,14 @@ ray queries, and the view splits terrain and boxes into 128 m chunks, of which o
 
 ## Seed, kinds of world and damage
 
-A seed is `WORLD-DETAIL`. The first word decides the kind of world (city,
-forest, plain, snow, desert, beach or desert island), the relief, the roads, the districts'
-places and the rail line. The second decides the buildings, which doors are
-open, the props and the damage: each building is intact, burnt or ruined. A
-seed without a dash uses the same word for both. The development page draws a
+A seed is `WORLD-DETAIL`. The first word decides the relief, the roads, the
+districts' places and the rail line. The second decides the buildings, which
+doors are open, the props and the damage: each building is intact, burnt or
+ruined. A seed without a dash uses the same word for both. There is one kind of
+world: a town in open country. The development page draws a
 random seed when the URL has none and shows it on screen.
 
-A force dome over a square with rounded corners closes the map. On a beach or
-an island the ground drops under the sea; roads and the line stay on causeways.
+A force dome over a square with rounded corners closes the map.
 
 ## Models
 

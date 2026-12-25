@@ -1,5 +1,5 @@
-/** Half side of the playable map in metres: it spans 3584 x 3584. */
-export const HALF_EXTENT = 1792
+/** Half side of the playable map in metres: it spans 1280 x 1280. */
+export const HALF_EXTENT = 640
 
 /** Scenery only, drawn past the playable map so no void shows beyond it. */
 export const APRON = 256

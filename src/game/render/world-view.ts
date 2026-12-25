@@ -138,7 +138,7 @@ export interface ViewWorld {
 }
 
 /**
- * Mountains past the playable map, or sea bed where the map ends in water. It
+ * Mountains past the playable map. It
  * overlaps the edge from below, so no gap shows between the two grids.
  */
 function apronGeometry(layout: WorldLayout): THREE.BufferGeometry {
@@ -146,8 +146,6 @@ function apronGeometry(layout: WorldLayout): THREE.BufferGeometry {
   const inner = HALF_EXTENT - APRON_STEP
   const cells = (outer * 2) / APRON_STEP
   const coordinate = (index: number) => index * APRON_STEP - outer
-  const clamp = (value: number) =>
-    Math.min(HALF_EXTENT, Math.max(-HALF_EXTENT, value))
   const positions: number[] = []
   const indices: number[] = []
   for (let iz = 0; iz <= cells; iz++) {
@@ -155,12 +153,8 @@ function apronGeometry(layout: WorldLayout): THREE.BufferGeometry {
       const x = coordinate(ix)
       const z = coordinate(iz)
       const out = Math.max(Math.abs(x), Math.abs(z)) - HALF_EXTENT
-      const wet =
-        layout.sea !== null &&
-        layout.terrain.heightAt(clamp(x), clamp(z)) < layout.sea
       const peak = 30 + 130 * noise(layout.scenerySeed, x, z, 180)
-      const y =
-        out <= 0 || wet ? 0 : GROUND_BASE + Math.min(1, out / APRON) * peak
+      const y = out <= 0 ? 0 : GROUND_BASE + Math.min(1, out / APRON) * peak
       positions.push(x, y, z)
       if (ix === cells || iz === cells) continue
       const covered = [x, x + APRON_STEP, z, z + APRON_STEP].every(
@@ -710,23 +704,6 @@ export class WorldView {
       )
       this.group.add(new THREE.Mesh(field, material))
       this.field.push({ material, opacity: options.opacity })
-    }
-
-    if (layout.sea !== null) {
-      const side = (HALF_EXTENT + APRON) * 2
-      const sea = new THREE.PlaneGeometry(side, side)
-      sea.rotateX(-Math.PI / 2)
-      sea.translate(0, layout.sea, 0)
-      textured(
-        this.add(sea, {
-          color: assets ? 0xffffff : 0x1f8fb8,
-          transparent: true,
-          opacity: 0.8,
-        }),
-        SEA_TEXTURE,
-        undefined,
-        this.waterDrift,
-      )
     }
 
     const { water } = layout

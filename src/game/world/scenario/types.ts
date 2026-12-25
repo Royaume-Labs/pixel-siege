@@ -120,9 +120,8 @@ export interface District {
 }
 
 export interface WorldLayout {
-  /** Kind of world; `sea` is the height of its surface, if it has one. */
+  /** Kind of world. */
   biome: { id: string; name: string }
-  sea: number | null
   /** Named places; `scenario` is the one of the first. */
   districts: readonly District[]
   rail: RailLine

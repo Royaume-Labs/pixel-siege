@@ -1874,7 +1874,6 @@ export class Game {
       texture: this.assets?.texture,
       isOpen: (x, z, radius) => {
         const height = world.heightAt(x, z)
-        if (layout.sea !== null && height < layout.sea + 0.3) return false
         if (paved.has(`${cell(x)},${cell(z)}`)) return false
         const at = { x, y: height, z }
         return !world.collideCircle(at, radius, height, 2).hit
