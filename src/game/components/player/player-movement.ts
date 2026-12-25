@@ -61,6 +61,8 @@ export class PlayerMovement {
   declare breach: DoorBreach | null
   declare sprintTime: number
   declare sprinting: boolean
+  /** The boost key was pressed while recharging: no sprint from that hold. */
+  declare sprintLocked: boolean
   declare velocity: { x: number; z: number }
   declare evade: Evade | null
   declare evadeCd: number
@@ -97,6 +99,7 @@ export class PlayerMovement {
     this.forwardBoostDir = { x: 0, z: -1 }
 
     this.sprinting = false
+    this.sprintLocked = false
     /** Seconds sprinted without being stopped. */
     this.sprintTime = 0
     /** Shoulder charge in progress: `{ door, time, x, z }`, else null. */

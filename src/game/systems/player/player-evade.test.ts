@@ -203,3 +203,25 @@ describe('rivals movement', () => {
     expect(player.posture).toBe('standing')
   })
 })
+
+describe('boost recharge', () => {
+  it('gives no speed to a boost key pressed before the recharge', () => {
+    const { player, input, run } = setup()
+    const speed = () =>
+      Math.hypot(player.movement.velocity.x, player.movement.velocity.z)
+    const press = () => {
+      input.down.add(INPUT_ACTIONS.DASH)
+      input.pressed.add(INPUT_ACTIONS.DASH)
+    }
+    input.down.add(FORWARD)
+    press()
+    run(0.5)
+    expect(player.movement.sprinting).toBe(true)
+    input.down.delete(INPUT_ACTIONS.DASH)
+    run(0.5)
+    press()
+    run(0.5)
+    expect(player.movement.sprinting).toBe(false)
+    expect(speed()).toBeCloseTo(player.movement.config.baseSpeed)
+  })
+})
