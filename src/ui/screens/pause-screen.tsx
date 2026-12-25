@@ -24,7 +24,10 @@ export interface PauseScreenProps {
   settings: Readonly<Settings>
   onSettingsChange: (settings: Settings) => void
   onResume: () => void
+  /** Leave the run; its saved game stays to be resumed. */
   onQuit: () => void
+  /** Give the run up for good, saved game included. Solo only. */
+  onAbandon: () => void
   onChangeView: () => void
   onRestart: () => void
 }
@@ -43,6 +46,7 @@ export function PauseScreen({
   onSettingsChange,
   onResume,
   onQuit,
+  onAbandon,
   onChangeView,
   onRestart,
 }: PauseScreenProps) {
@@ -53,6 +57,7 @@ export function PauseScreen({
     | 'controls'
     | 'settings'
     | 'quit'
+    | 'abandon'
     | 'restart'
     | null
   >(null)
@@ -123,7 +128,7 @@ export function PauseScreen({
           brief: 'Audio, contrôles et affichage.',
           onSelect: () => setOpen('settings'),
         },
-        // The run of a session belongs to all its players.
+        // The run of a session belongs to all its players: it can only be left.
         ...(multiplayer
           ? []
           : [
@@ -132,10 +137,17 @@ export function PauseScreen({
                 brief: 'Relancer la même carte depuis la première vague.',
                 onSelect: () => setOpen('restart'),
               },
+              {
+                label: 'ABANDONNER',
+                brief: 'Effacer la partie et revenir au menu.',
+                onSelect: () => setOpen('abandon'),
+              },
             ]),
         {
-          label: 'ABANDONNER',
-          brief: 'Quitter la partie et revenir au menu.',
+          label: 'QUITTER',
+          brief: multiplayer
+            ? 'Sortir de la session et revenir au menu.'
+            : 'Revenir au menu, pour reprendre plus tard.',
           onSelect: () => setOpen('quit'),
         },
       ]}
@@ -150,11 +162,24 @@ export function PauseScreen({
           onCancel={close}
         />
       )}
-      {open === 'quit' && (
+      {open === 'abandon' && (
         <ConfirmDialog
           title="ABANDONNER ?"
-          message="La partie reste enregistrée au début de la vague en cours."
+          message="La partie sera effacée, impossible de la reprendre."
           confirmLabel="ABANDONNER"
+          onConfirm={onAbandon}
+          onCancel={close}
+        />
+      )}
+      {open === 'quit' && (
+        <ConfirmDialog
+          title="QUITTER ?"
+          message={
+            multiplayer
+              ? 'Vous allez sortir de la session.'
+              : 'La partie reste enregistrée au début de la vague en cours.'
+          }
+          confirmLabel="QUITTER"
           onConfirm={onQuit}
           onCancel={close}
         />

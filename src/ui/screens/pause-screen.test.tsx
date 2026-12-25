@@ -17,6 +17,7 @@ describe('PauseScreen', () => {
     const handlers = {
       onResume: vi.fn(),
       onQuit: vi.fn(),
+      onAbandon: vi.fn(),
       onChangeView: vi.fn(),
       onRestart: vi.fn(),
     }
@@ -95,10 +96,24 @@ describe('PauseScreen', () => {
     expect(onRestart).toHaveBeenCalledOnce()
   })
 
+  it('abandons once confirmed, without quitting', () => {
+    const { onAbandon, onQuit } = render()
+
+    click('ABANDONNER')
+    act(() =>
+      document
+        .querySelector('[role="dialog"] .ui-button--primary')!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true })),
+    )
+
+    expect(onAbandon).toHaveBeenCalledOnce()
+    expect(onQuit).not.toHaveBeenCalled()
+  })
+
   it('quits once confirmed', () => {
     const { onQuit } = render()
 
-    click('ABANDONNER')
+    click('QUITTER')
     act(() =>
       document
         .querySelector('[role="dialog"] .ui-button--primary')!

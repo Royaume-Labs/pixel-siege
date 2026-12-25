@@ -627,6 +627,17 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
             game!.abandonRun()
             if (lobby) leave()
           }}
+          onAbandon={() => {
+            game!.abandonRun()
+            // After the save in flight, which would bring the game back.
+            saving.current = saving.current
+              .then(async () => {
+                const id = saveId.current
+                saveId.current = null
+                if (id) await deleteGame(id)
+              })
+              .catch(reportSaveError)
+          }}
           onChangeView={() => {
             game!.toggleView()
             resume()
