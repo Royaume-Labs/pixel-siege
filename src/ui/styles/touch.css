@@ -7,7 +7,18 @@ html.touch body {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
-  touch-action: manipulation;
+}
+
+/* Scrolling only, neither pinch nor double tap. Controls ask for `none`. */
+:where(html.touch, html.touch *) {
+  touch-action: pan-x pan-y;
+}
+
+/* iOS zooms into a field written under 16px. */
+html.touch input,
+html.touch textarea,
+html.touch select {
+  font-size: max(16px, 1em);
 }
 
 /* The phone is upright: the whole page is drawn a quarter turn clockwise. */
