@@ -309,6 +309,22 @@ export class CharacterRig {
   }
 
   /**
+   * The part of a clip that moves the legs and lowers the hips, registered
+   * under its own name, which is returned. The other bones stay free.
+   */
+  legsOf(name: string): string {
+    const legs = `legs:${name}`
+    const clip = this.clips.get(name)
+    if (clip && !this.clips.has(legs)) {
+      const tracks = clip.tracks.filter((track) =>
+        /^(hips\.position|(leg|foot|toe)_)/.test(track.name),
+      )
+      this.clips.set(legs, new THREE.AnimationClip(legs, clip.duration, tracks))
+    }
+    return legs
+  }
+
+  /**
    * Stop the active clip. Idempotent.
    */
   stopClip() {
