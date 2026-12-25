@@ -181,6 +181,18 @@ normalizes diagonals, rotates by yaw (`wx = mx * cos - mz * sin`,
 
 A dead player is frozen: no look, view, dash, jump, timers or displacement.
 
+Owner-requested additions on top of the legacy movement:
+
+- walk inertia: the ground velocity heads for its target within
+  `PLAYER_MOVEMENT.acceleration` / `deceleration`, about a tenth of a second
+  to full speed or to a stop;
+- evades (`player-evade.ts`): two taps of a direction within
+  `doubleTapWindow` roll forward or backward, or slide sideways. They need the
+  ground, block the dash, jump and sprint while they last, give no
+  invulnerability and are followed by `evadeCooldown`;
+- the camera dips during an evade, smooths kerbs and stairs out of the eye
+  height and widens the field of view while sprinting.
+
 ## 5. PlayerPhysicsSystem
 
 `PlayerPhysicsSystem` owns gravity, support, jumping, landing and collision

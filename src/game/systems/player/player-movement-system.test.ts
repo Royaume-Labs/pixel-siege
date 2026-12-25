@@ -43,7 +43,12 @@ function setup({
     id: 1,
     events,
     ...player,
-    movement: movement ? new PlayerMovement(movement) : undefined,
+    // Instant speed, so that each step can be checked against its formula.
+    movement: new PlayerMovement({
+      acceleration: Infinity,
+      deceleration: Infinity,
+      ...movement,
+    }),
   })
   const input = createStubInput()
   const physics = new PlayerPhysicsSystem({ world, events })

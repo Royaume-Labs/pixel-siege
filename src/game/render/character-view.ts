@@ -29,7 +29,31 @@ export interface PlayerCharacterViewOptions {
 export type CharacterClipState = Pick<
   Player,
   'posture' | 'moving' | 'grounded' | 'vy' | 'yaw'
-> & { movement?: { breach?: unknown; sprinting?: boolean } | null }
+> & {
+  movement?: {
+    breach?: unknown
+    sprinting?: boolean
+    evade?: { kind: string; time: number; duration: number } | null
+  } | null
+}
+
+/** Body turn towards the side of a slide, in radians. */
+export const SLIDE_TURN = 1.25
+/** Share of a slide spent turning into it, and out of it. */
+const SLIDE_TURN_SHARE = 1 / 6
+
+/** Heading offset of the third-person body during a side slide. */
+export function slideTurn(evade: CharacterClipState['movement']) {
+  const slide = evade?.evade
+  if (!slide?.kind.startsWith('slide')) return 0
+  const progress = slide.time / slide.duration
+  const ease = Math.min(
+    1,
+    progress / SLIDE_TURN_SHARE,
+    (1 - progress) / SLIDE_TURN_SHARE,
+  )
+  return (slide.kind === 'slide-left' ? 1 : -1) * SLIDE_TURN * ease
+}
 
 /** A material with the hair bitmap slot. */
 type HairMaterial = THREE.Material & { map?: THREE.Texture | null }
@@ -108,6 +132,12 @@ export function selectCharacterClip(
   const loop = (name: string) => ({ name, loop: true })
   const once = (name: string) => ({ name, loop: false })
   if (player.movement?.breach) return once('anim-door-breach')
+  const evade = player.movement?.evade?.kind
+  if (evade) {
+    return evade.startsWith('roll')
+      ? once(`anim-${evade}`)
+      : loop('anim-slide-glide')
+  }
   switch (posture) {
     case PLAYER_POSTURES.CROUCHED:
       return loop(
@@ -228,7 +258,8 @@ function applyFirstPersonPose(
   rig.setRegionVisible(CHARACTER_REGIONS.ARMS, armsVisible)
   rig.setRegionVisible(CHARACTER_REGIONS.HANDS, armsVisible)
 
-  switch (player.posture) {
+  // In first person the camera dives; the body only has to duck out of it.
+  switch (player.movement.evade ? PLAYER_POSTURES.CROUCHED : player.posture) {
     case PLAYER_POSTURES.CROUCHED:
       applyCrouchPose(rig)
       break
@@ -396,7 +427,7 @@ export class PlayerCharacterView {
       player.position.y,
       player.position.z,
     )
-    tps.root.rotation.set(0, player.yaw, 0)
+    tps.root.rotation.set(0, player.yaw + slideTurn(player.movement), 0)
 
     if (player.posture === PLAYER_POSTURES.ROLLING) {
       this.rollAngle =
@@ -413,7 +444,12 @@ export class PlayerCharacterView {
       player,
       this.#velocity(dt, player),
     )
-    tps.playClip(name, { loop, fade: CLIP_FADE })
+    const action = tps.playClip(name, { loop, fade: CLIP_FADE })
+    // A roll clip is stretched or squeezed to the length of the roll.
+    const evade = player.movement.evade
+    if (evade?.kind.startsWith('roll')) {
+      action.timeScale = action.getClip().duration / evade.duration
+    }
 
     for (const worn of this.equipment) worn.relax(this.relaxed)
     this.equipment[0]?.update(true, this.armsVisible)
