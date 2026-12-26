@@ -80,6 +80,13 @@ export function Hud({
         } as CSSProperties
       }
     >
+      {snapshot.scope && (
+        <img
+          className="hud__scope"
+          src={`/assets/ui/scope-${snapshot.scope}.png`}
+          alt=""
+        />
+      )}
       <DamageOverlay hurt={snapshot.hurt ?? 0} health={vitals.health} />
       {fps !== undefined && <p className="hud__fps">{Math.round(fps)} IPS</p>}
       <div className="hud__top-left">
@@ -170,7 +177,7 @@ export function Hud({
       />
       {run && snapshot.life && <LifeStatus {...snapshot.life} />}
       <WeaponPanel {...weapons} onSelect={onSelectWeapon} />
-      {settings.crosshair !== 'none' && <Crosshair />}
+      {settings.crosshair !== 'none' && !snapshot.scope && <Crosshair />}
     </div>
   )
 }

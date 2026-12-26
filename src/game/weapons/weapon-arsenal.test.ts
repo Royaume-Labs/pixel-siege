@@ -274,6 +274,6 @@ describe('weapon arsenal', () => {
 
     expect(registry.capabilities).toBe(capabilities)
     expect(capabilities.has(CAPABILITY_KINDS.DELIVERY, 'stream')).toBe(true)
-    expect(registry.list()).toHaveLength(57)
+    expect(registry.list()).toHaveLength(63)
   })
 })

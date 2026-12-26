@@ -11,6 +11,7 @@ import {
 } from '../../data/loot.ts'
 import { LOOT_TABLES } from '../../data/loot-sites.ts'
 import { WEAPONS } from '../../data/weapons.ts'
+import { isInPlay } from '../../data/kingdom-arms.ts'
 import type { ChestStyle } from '../../data/loot-models.ts'
 
 /** Pure reward resolution; every draw comes from the caller's stream. */
@@ -40,6 +41,7 @@ export function pickWeaponId(draw: Draw, wave: number, style?: ChestStyle) {
   const favoured = style && PLACE_WEAPONS[style]
   const cap = style ? tierCap(wave) : Infinity
   const pool = Object.values(WEAPONS)
+    .filter(({ id }) => isInPlay(id))
     .filter((row) => (row.tier ?? 0) <= cap && !(style && row.id === 'axe'))
     .map(({ id, type, tier = 0 }) => {
       if (id === LOOT.starterWeapon.id) return LOOT.starterWeapon

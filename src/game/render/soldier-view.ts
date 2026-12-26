@@ -1,13 +1,21 @@
 /*
  * The player character: the soldier model and its own clips, seen whole in
- * third person and from the hips down in first person. Read-only over the
- * player.
+ * third person and from the hips down in first person. A weapon in hand takes
+ * the upper body: its clip plays over the legs of the walk or the run.
+ * Read-only over the player.
  */
 import * as THREE from 'three'
 
 import { PLAYER_POSTURES } from '../core/constants.ts'
 import { PLAYER_DIMENSIONS } from '../entities/player/player-state.ts'
 import { ASSET_IDS } from './asset-registry.ts'
+import {
+  ArmAnimator,
+  ArmLayer,
+  clipsByName,
+  type ArmPose,
+} from './arm-clips.ts'
+import { heldWeapon, type HeldModel } from './arm-weapon.ts'
 import { selectCharacterClip, slideTurn } from './character-view.ts'
 import { dressSoldier } from './soldier-look.ts'
 import type { SoldierLook } from '../data/wardrobe.ts'
@@ -20,6 +28,10 @@ const SCALE = PLAYER_DIMENSIONS.height / MODEL_HEIGHT
 /** The first-person body stands back, so the hips do not fill the view. */
 const FPS_BACKWARD_OFFSET = 0.16
 const FADE = 0.15
+/** Bones the weapon clips take over. */
+const UPPER = /^(torso|head|arm_|forearm_|hand_|fingers|fingertips|thumb)/
+/** Ending of the clips that leave the upper body to the weapon. */
+const LEGS = '#legs'
 
 /** Soldier clip standing for each state clip of the game. */
 export const SOLDIER_CLIPS: Readonly<Record<string, string>> = Object.freeze({
@@ -56,6 +68,9 @@ interface Body {
   mixer: THREE.AnimationMixer
   actions: Map<string, THREE.AnimationAction>
   current: THREE.AnimationAction | null
+  upper: ArmLayer
+  /** Bend of the torso toward where the player looks, taken off each frame. */
+  bend: number
   dispose(): void
 }
 
@@ -80,8 +95,12 @@ export class SoldierView {
   relaxed = false
   /** The look its models were last dressed with. */
   #worn: SoldierLook
-  armsVisible = true
   disposed = false
+  /** What the upper body does with the weapon in hand. */
+  readonly arms = new ArmAnimator()
+  held: HeldModel | null = null
+  #weaponId: string | null = null
+  #carried = new Map<string, Promise<HeldModel | null>>()
   #modelFactory: ModelSource
   #loading: Promise<this> | null = null
   #last: { x: number; z: number } | null = null
@@ -127,17 +146,28 @@ export class SoldierView {
     await dressSoldier(root, this.#worn, this.#modelFactory, {
       castShadow: true,
     })
+    const weapons = await this.#modelFactory.create(
+      ASSET_IDS.ARMS_SOLDIER_CLIPS,
+    )
     const mixer = new THREE.AnimationMixer(root)
+    const clips = instance.animations ?? []
+    const legs = clips.map((clip) => {
+      const lower = clip.clone()
+      lower.name += LEGS
+      lower.tracks = lower.tracks.filter(({ name }) => !UPPER.test(name))
+      return lower
+    })
+    const upper = clipsByName(weapons.animations)
+    weapons.dispose()
     return {
       root,
       mixer,
       actions: new Map(
-        (instance.animations ?? []).map((clip) => [
-          clip.name,
-          mixer.clipAction(clip),
-        ]),
+        [...clips, ...legs].map((clip) => [clip.name, mixer.clipAction(clip)]),
       ),
       current: null,
+      upper: new ArmLayer(mixer, upper),
+      bend: 0,
       dispose: () => {
         mixer.stopAllAction()
         instance.dispose()
@@ -182,20 +212,64 @@ export class SoldierView {
     const state = selectCharacterClip(player, velocity)
     const name = SOLDIER_CLIPS[state.name] ?? 'idle'
     const evade = player.movement.evade
-    // The weapon brings its own arms; a roll puts it away.
+    // A roll puts the weapon away.
     const rolling = evade?.kind.startsWith('roll') ?? false
+    this.#hold(player.weaponry.current?.id ?? null)
+    const armed =
+      !!this.held &&
+      !rolling &&
+      player.alive &&
+      player.posture !== PLAYER_POSTURES.PRONE
+    this.arms.stance = player.movement.sprinting ? 'sprint' : 'hold'
+    const pose = this.arms.update(dt)
+    this.#showWeapon(tps, armed ? pose : null)
     for (const body of [fps, tps]) {
-      const action = play(body, name, state.loop)
+      const action = play(body, armed ? name + LEGS : name, state.loop)
       // A roll lasts as long as the game says.
       if (action && rolling) {
         action.timeScale = action.getClip().duration / evade!.duration
       }
+      const torso = body.root.getObjectByName('torso')
+      torso?.rotateX(-body.bend)
       body.mixer.update(dt)
+      if (body === tps && armed) this.held!.mixer.update(dt)
+      body.bend = armed && body === tps ? player.pitch : 0
+      torso?.rotateX(body.bend)
     }
-    for (const arm of ['arm_left', 'arm_right']) {
-      const node = tps.root.getObjectByName(arm)
-      if (node) node.visible = this.armsVisible || rolling || !player.alive
+  }
+
+  /** Put the weapon of this id in the right hand, loading it the first time. */
+  #hold(id: string | null) {
+    if (id === this.#weaponId) return
+    this.#weaponId = id
+    this.held?.object.removeFromParent()
+    this.held = null
+    this.arms.stop()
+    if (id === null) return
+    let carried = this.#carried.get(id)
+    if (!carried) {
+      carried = heldWeapon(id, this.#modelFactory)
+      this.#carried.set(id, carried)
     }
+    carried
+      .then((held) => {
+        if (!held || this.disposed || this.#weaponId !== id) return
+        this.held = held
+        const root = this.thirdPerson!.root
+        ;(root.getObjectByName('weapon_right') ?? root).add(held.object)
+        this.arms.draw()
+      })
+      .catch((error: unknown) => console.error('Cannot show a weapon', error))
+  }
+
+  #showWeapon(body: Body, pose: ArmPose | null) {
+    const held = this.held
+    if (held) held.object.visible = pose !== null
+    body.upper.show(
+      pose && `${held!.arm.model}__${pose.action}`,
+      pose ?? undefined,
+    )
+    if (pose) held!.layer.show(pose.action, pose)
   }
 
   /** The soldier wears what it was modelled with. */
@@ -203,14 +277,27 @@ export class SoldierView {
     return this.load().then(() => undefined)
   }
 
-  setArmsVisible(visible: boolean) {
-    this.armsVisible = visible
+  /** World position of the muzzle or bolt of the weapon seen in third person. */
+  locate(part: string, out: THREE.Vector3): THREE.Vector3 | null {
+    const held = this.held
+    if (!held?.object.visible || !this.thirdPerson?.root.visible) return null
+    const node = held.object.getObjectByName(
+      part === 'muzzle' ? 'muzzle_point' : part,
+    )
+    if (!node) return null
+    node.updateWorldMatrix(true, false)
+    return node.getWorldPosition(out)
   }
 
   dispose() {
     if (this.disposed) return
     this.disposed = true
     this.loaded = false
+    for (const carried of this.#carried.values()) {
+      void carried.then((held) => held?.dispose()).catch(() => {})
+    }
+    this.#carried.clear()
+    this.held = null
     this.firstPerson?.dispose()
     this.thirdPerson?.dispose()
     this.firstPerson = this.thirdPerson = null
