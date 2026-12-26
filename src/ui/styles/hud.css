@@ -327,6 +327,13 @@
   animation: wave-blink-in 0.6s 0.9s steps(1) both;
 }
 
+.hud .wave-announcement__standing {
+  margin-top: calc(6 * var(--hud-unit));
+  font-size: calc(26 * var(--hud-unit));
+  color: #fff;
+  text-shadow: 0 calc(3 * var(--hud-unit)) 0 #000;
+}
+
 @keyframes wave-card {
   0%,
   86% {

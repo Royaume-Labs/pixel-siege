@@ -15,6 +15,8 @@ export interface RunResult {
 
 export interface EndScreenProps {
   result: RunResult
+  /** Where the player stands among all of them, once known. */
+  standing?: string
   onReplay: () => void
   onMenu: () => void
 }
@@ -24,7 +26,12 @@ export interface EndScreenProps {
  *
  * `time` is in seconds.
  */
-export function EndScreen({ result, onReplay, onMenu }: EndScreenProps) {
+export function EndScreen({
+  result,
+  standing,
+  onReplay,
+  onMenu,
+}: EndScreenProps) {
   const { victory } = result
   const stats = [
     ['Vague', `${result.wave} / ${result.waveCount}`],
@@ -56,6 +63,7 @@ export function EndScreen({ result, onReplay, onMenu }: EndScreenProps) {
           </div>
         ))}
       </dl>
+      {standing && <p className="ui-note">{standing}</p>}
       <div className="ui-actions">
         <Button autoFocus variant="primary" onClick={onReplay}>
           REJOUER
