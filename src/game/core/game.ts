@@ -69,6 +69,8 @@ import type {
 import { RubbleView } from '../render/rubble-view.ts'
 import { BOXES } from '../render/surfaces.ts'
 import { WEAPON_MODES } from '../data/weapon-modes.ts'
+import { PlayerTag, TAG_HEIGHT } from '../render/player-tag.ts'
+import { ZombieShotsView } from '../render/zombie-shots-view.ts'
 import { ProjectileView } from '../render/projectile-view.ts'
 import {
   VendingSystem,
@@ -530,6 +532,7 @@ export class Game {
   chestWeaponsView: GroundWeaponsView | null = null
   declare bossAuraView: BossAuraView | null
   declare enemyView: EnemyView | null
+  zombieShots: ZombieShotsView | null = null
   declare difficulty: DifficultyDefinition
   declare announcement: (HudAnnouncement & { left: number }) | null
   declare notice: { text: string; left: number } | null
@@ -539,6 +542,7 @@ export class Game {
   declare otherViews: Map<Player, SoldierView>
   /** Shots and reloads already shown of each of the others. */
   #handled = new WeakMap<Player, { shots: number; reloads: number }>()
+  #playerTags = new Map<Player, PlayerTag>()
   /** Mods were offered while a menu was open. */
   declare pendingMods: boolean
   declare trainSystem: TrainSystem | null
@@ -1101,6 +1105,7 @@ export class Game {
         ) as unknown as AuraSource[],
       )
       this.enemyView?.update(dt, this.enemySystem!.enemies)
+      this.zombieShots?.update(dt, this.enemySystem!.enemies)
       if (this.placeholderView) {
         this.placeholderView.update({ orbs: this.enemySystem!.orbs })
         const at = this.player!.position
@@ -2345,6 +2350,8 @@ export class Game {
       if (others.includes(other)) continue
       view.dispose()
       this.otherViews.delete(other)
+      this.#playerTags.get(other)?.dispose()
+      this.#playerTags.delete(other)
     }
     if (!this.modelFactory || !this.sceneManager) return
     for (const other of others) {
@@ -2361,7 +2368,22 @@ export class Game {
       view.update(dt, other)
       // A fallen player stays on the ground until they spectate.
       view.group.visible = other.alive || !other.out
+      this.#tag(view, other)
     }
+  }
+
+  /** Who a teammate is and how they are doing, over their head. */
+  #tag(view: SoldierView, other: Player) {
+    if (typeof document === 'undefined') return
+    let tag = this.#playerTags.get(other)
+    if (!tag) {
+      tag = new PlayerTag(`JOUEUR ${other.id}`)
+      this.#playerTags.set(other, tag)
+      view.group.add(tag.sprite)
+    }
+    tag.update(other.alive ? other.hp / other.maxHp : 0)
+    const { x, y, z } = other.position
+    tag.sprite.position.set(x, y + TAG_HEIGHT, z)
   }
 
   /** A teammate shoots, strikes and reloads where the others can see it. */
@@ -2472,6 +2494,8 @@ export class Game {
         heightAt: (x, z) => this.world.heightAt(x, z),
       })
       this.sceneManager.add(this.enemyView.group)
+      this.zombieShots = new ZombieShotsView()
+      this.sceneManager.add(this.zombieShots.group)
       if (typeof document !== 'undefined') {
         this.damageNumbers = new DamageNumbersView()
         this.shotView = new ShotEffectsView({
@@ -3160,6 +3184,8 @@ export class Game {
     this.link = null
     for (const view of this.otherViews.values()) view.dispose()
     this.otherViews.clear()
+    for (const tag of this.#playerTags.values()) tag.dispose()
+    this.#playerTags.clear()
     this.pendingMods = false
     this.audio?.reset()
     this.soundScene = null
@@ -3190,6 +3216,8 @@ export class Game {
     this.chestWeaponsView = null
     this.bossAuraView?.dispose()
     this.enemyView?.dispose()
+    this.zombieShots?.dispose()
+    this.zombieShots = null
     this.damageNumbers?.dispose()
     this.damageNumbers = null
     this.shotView?.dispose()
