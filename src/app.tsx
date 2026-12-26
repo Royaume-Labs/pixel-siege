@@ -17,7 +17,9 @@ import {
   useBestiary,
 } from './ui/hooks/use-bestiary.ts'
 import { DiscoveryPopup } from './ui/components/discovery-popup.tsx'
+import { WAVES } from './game/data/waves.ts'
 import { saveBestScore, useBestScores } from './ui/hooks/use-best-scores.ts'
+import { saveChapterProgress } from './ui/hooks/use-chapter-progress.ts'
 import {
   deleteGame,
   loadGame,
@@ -224,6 +226,11 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   useEffect(() => {
     if (state === GAME_STATES.END && score) saveBestScore(difficulty, score)
   }, [state, score, difficulty])
+  const wave = live?.run?.wave
+  const victory = state === GAME_STATES.END && live?.run?.victory
+  useEffect(() => {
+    if (wave) saveChapterProgress(wave, victory)
+  }, [wave, victory])
   const { session, lobby, error, host, join, leave } = useLobby((message) => {
     if (message.type === 'start-run') {
       // Still on the end screen of the previous run.
@@ -646,6 +653,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           profile={badge}
           difficulties={MENU_DIFFICULTIES}
           bestScores={bestScores}
+          waves={WAVES.total}
           settings={settings}
           onSettingsChange={setSettings}
           onPlay={({ difficulty }) =>
