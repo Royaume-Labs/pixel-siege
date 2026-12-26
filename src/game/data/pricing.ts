@@ -42,9 +42,9 @@ const WAVES_PER_RISE = 10
 const RISE = 0.1
 const MAX_WAVE_FACTOR = 2
 /** Share of the price of the better weapon that an upgrade costs. */
-const UPGRADE_SHARE = 0.6
+const UPGRADE_SHARE = 0.4
 /** Share of the price of the weapon that one level of a tune costs. */
-const TUNE_SHARES: Readonly<Record<TuneStat, number>> = { damage: 1.5, accuracy: 1, magazine: 1.5, rate: 1.5, reload: 1 }
+const TUNE_SHARES: Readonly<Record<TuneStat, number>> = { damage: 0.75, accuracy: 0.5, magazine: 0.75, rate: 0.75, reload: 0.5 }
 
 const waveFactor = (wave: number) => Math.min(MAX_WAVE_FACTOR, 1 + RISE * Math.floor(Math.max(0, wave - 1) / WAVES_PER_RISE))
 
