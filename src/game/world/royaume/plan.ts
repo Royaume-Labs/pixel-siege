@@ -5,6 +5,7 @@ import {
   ROADS,
   type ModelName,
 } from '../../data/kingdom-map.ts'
+import { dressKingdom } from './dressing.ts'
 import { plantForest, type Tree } from './trees.ts'
 
 /** A model standing in the kingdom. */
@@ -48,25 +49,24 @@ export function planKingdom(): KingdomScene {
   const names = Object.keys(MODELS) as ModelName[]
   const glows: Light[] = []
   const pools: Light[] = []
-  const props = rows(PLACEMENTS).map(
-    ([model, x, z, turn, scale, y, back]): Prop => {
-      const prop = {
-        name: names[model!]!,
-        x: x! / 10,
-        y: y! / 10,
-        z: z! / 10,
-        turn: turn!,
-        scale: scale! / 100,
-        back: back === 1,
-      }
-      if (LAMPS.has(prop.name)) {
-        const top = MODELS[prop.name][2] * prop.scale
-        glows.push([prop.x, prop.y + top * 0.8, prop.z, 4])
-        pools.push([prop.x, prop.y + 0.12, prop.z, 11])
-      }
-      return prop
-    },
+  const placed = rows(PLACEMENTS).map(
+    ([model, x, z, turn, scale, y, back]): Prop => ({
+      name: names[model!]!,
+      x: x! / 10,
+      y: y! / 10,
+      z: z! / 10,
+      turn: turn!,
+      scale: scale! / 100,
+      back: back === 1,
+    }),
   )
+  const props = [...placed, ...dressKingdom(placed)]
+  for (const prop of props) {
+    if (!LAMPS.has(prop.name)) continue
+    const top = MODELS[prop.name][2] * prop.scale
+    glows.push([prop.x, prop.y + top * 0.8, prop.z, 4])
+    pools.push([prop.x, prop.y + 0.12, prop.z, 11])
+  }
   const roads = rows(ROADS).map(([minx, minz, maxx, maxz, dirt]) => ({
     minx: minx!,
     minz: minz!,

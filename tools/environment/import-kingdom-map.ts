@@ -157,7 +157,14 @@ for (const root of [decorFolder, join(mapFolder, 'kit')]) {
   }
 }
 
-const names = [...new Set(map.placements.map((p) => p.model))].sort()
+/* Every decor model is packed too: the game dresses the streets with them. */
+const decor = readdirSync(decorFolder, { withFileTypes: true })
+  .filter((group) => group.isDirectory())
+  .flatMap((group) => readdirSync(join(decorFolder, group.name)))
+  .filter((name) => folders.has(name))
+const names = [
+  ...new Set([...map.placements.map((p) => p.model), ...decor]),
+].sort()
 const models = names.map((name) => {
   const base = folders.get(name)
   if (!base) throw new Error(`No model for ${name}`)
