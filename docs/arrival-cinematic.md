@@ -16,12 +16,14 @@ camera flies over the aircraft, circles it, closes in, passes through the hull
 and ends in the player's eyes. The countdown starts once it arrives. Online,
 everyone sees the same flight, then ends in their own character.
 
-## Online mode: cargo plane (1 to 4 players)
+## Online mode: cargo plane (1 to 12 players)
 
 The menu mode picks the aircraft, not the player count: a player alone in an
 online game gets the cargo plane, with the other seats empty.
 
-Large open hold, facing benches, rear ramp, three-light panel. Seats are random.
+Online games go from 4 to 12 players first (#311).
+
+Large open hold, two facing benches of 6, rear ramp, three-light panel. Seats are random.
 Seated players only turn their head (about 100 degrees each way), see teammates
 with their name, pistol on the knees, knife sheathed. Voice chat stays on.
 
