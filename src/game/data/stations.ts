@@ -32,25 +32,19 @@ export const STATION = deepFreeze({
 })
 
 export const SUPPLIES: Readonly<
-  Record<
-    SupplyKind,
-    { name: string; detail: string; price: number; carried?: number }
-  >
+  Record<SupplyKind, { name: string; price: number; carried?: number }>
 > = deepFreeze({
   ammo: {
     name: 'MUNITIONS',
-    detail: 'Recharge les réserves de l’arme en main.',
     price: 250,
   },
   medkit: {
     name: 'SOINS',
-    detail: 'Un kit qui rend 50 % de vos PV.',
     price: 500,
     carried: 2,
   },
   grenade: {
     name: 'GRENADES',
-    detail: 'Ajoute une grenade à votre inventaire.',
     price: 350,
     carried: 4,
   },

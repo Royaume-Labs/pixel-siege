@@ -3391,12 +3391,12 @@ export class Game {
     return {
       kind: station.kind,
       offers: (Object.keys(SUPPLIES) as SupplyKind[]).map((kind) => {
-        const { name, detail, carried: max } = SUPPLIES[kind]
+        const { name, carried: max } = SUPPLIES[kind]
         const count = kind === 'ammo' ? 0 : player.supplies[kind]
         return {
           id: kind,
           name,
-          detail: max ? `${detail} (${count} / ${max})` : detail,
+          detail: max ? `${count} / ${max}` : '',
           price: supplyPrice(kind, this.progression!.wave),
           image: `/assets/ui/stations/${kind}.png`,
           sold: this.#deal(player, { type: kind }) ? null : 'PLEIN',
