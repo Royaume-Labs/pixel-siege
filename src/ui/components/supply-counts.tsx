@@ -15,7 +15,7 @@ export function SupplyCounts({
   const slots = [
     [
       'Grenades',
-      '/assets/models/weapons/previews/icons/flashbang.png',
+      '/assets/ui/stations/grenade.png',
       grenade,
       grenadeKey,
     ],
