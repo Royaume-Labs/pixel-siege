@@ -27,9 +27,15 @@ describe('MenuScreen', () => {
         onSettingsChange={() => {}}
         onPlay={() => {}}
         // The wardrobe is never opened by these tests.
-        wardrobe={{ bodies: [], hairDyes: [], items: [], toggle: (w) => w }}
-        appearance={{ body: 'male', hairDye: 'brown', equipment: [], camo: '' }}
-        onAppearanceChange={() => {}}
+        wardrobe={{
+          slots: [],
+          collections: [],
+          locked: new Set(),
+          defaults: {},
+          createPreview: () => new Promise(() => {}),
+        }}
+        savedWardrobe={{ look: {} }}
+        onWardrobeChange={() => {}}
         {...props}
       />,
     )

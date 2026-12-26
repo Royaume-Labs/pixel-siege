@@ -7,6 +7,8 @@ import * as THREE from 'three'
 
 import { DROP } from '../data/drop.ts'
 import { PLAYER_DIMENSIONS } from '../entities/player/player-state.ts'
+import { dressSoldier } from './soldier-look.ts'
+import type { SoldierLook } from '../data/wardrobe.ts'
 import { ASSET_IDS } from './asset-registry.ts'
 import { DropHorde } from './drop-horde.ts'
 import { mergeStatic } from './merge-static.ts'
@@ -38,6 +40,8 @@ export interface DropLook {
 }
 
 export interface DropActor {
+  /** What the player's soldier wears. */
+  look?: SoldierLook
   id: number
   /** Where this player is said to be, once out of the aircraft. */
   position: Point
@@ -59,6 +63,8 @@ interface Rig extends Model {
   pistol: THREE.Object3D | null
   /** Last lateral place under the canopy, and when the turn started. */
   glide: { x: number; turning: number } | null
+  /** The look its meshes currently show. */
+  worn?: SoldierLook
 }
 
 interface Anchor {
@@ -257,6 +263,7 @@ export class DropView {
       this.#model(ASSET_IDS.DROP_PARACHUTE!),
     ])
     const { root } = soldier
+    await dressSoldier(root, {}, this.#factory)
     root.updateMatrixWorld(true)
     // Authored over the soldier at rest: the bone takes them as they stand.
     const wear = (part: THREE.Object3D, bone: string) => {
@@ -383,7 +390,16 @@ export class DropView {
     this.#craft.position.set(at.x, at.y, at.z)
     this.#flyAircraft(dt, opening)
     this.#dressCrew()
-    for (const actor of actors) this.#place(actor, dt)
+    for (const actor of actors) {
+      const rig = this.#rigs.get(actor.id)
+      if (rig && actor.look && rig.worn !== actor.look) {
+        rig.worn = actor.look
+        dressSoldier(rig.root, actor.look, this.#factory).catch(
+          (error: unknown) => console.warn('Cannot dress', error),
+        )
+      }
+      this.#place(actor, dt)
+    }
     for (const member of this.#crew) member.mixer.update(0)
     this.#burnFlare()
     this.#showHorde()

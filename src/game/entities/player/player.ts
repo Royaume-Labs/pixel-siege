@@ -1,3 +1,4 @@
+import type { SoldierLook } from '../../data/wardrobe.ts'
 import { PLAYER_POSTURES } from '../../core/constants.ts'
 import type { EventEmitter } from '../../core/event-bus.ts'
 import {
@@ -104,6 +105,8 @@ export class Player extends Actor {
   /** Ids of the equipment worn, and the camouflage of the pieces. */
   outfit: readonly string[] = []
   camo = ''
+  /** What its soldier wears; replaced, never changed in place. */
+  look: SoldierLook = {}
   /** Gesture being made: its clip and the seconds it has left. */
   gesture: { clip: string; left: number } | null = null
   /** For a stand-in: what its machine says it carries, as sent. */

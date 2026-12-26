@@ -19,15 +19,11 @@ import {
 import { SettingsScreen } from './settings-screen.tsx'
 import {
   WardrobeScreen,
-  type Appearance,
   type Wardrobe,
   type WardrobeScreenProps,
 } from './wardrobe-screen.tsx'
 
-export interface MenuScreenProps extends Pick<
-  WardrobeScreenProps,
-  'appearance'
-> {
+export interface MenuScreenProps {
   difficulties: MenuDifficulty[]
   onPlay: (choice: { difficulty: string }) => void
   savedGames?: SavedGamesScreenProps['games']
@@ -43,7 +39,8 @@ export interface MenuScreenProps extends Pick<
   settings: Readonly<Settings>
   onSettingsChange: (settings: Settings) => void
   wardrobe: Wardrobe
-  onAppearanceChange: (appearance: Appearance) => void
+  savedWardrobe: WardrobeScreenProps['saved']
+  onWardrobeChange: WardrobeScreenProps['onChange']
 }
 
 /**
@@ -65,8 +62,8 @@ export function MenuScreen({
   settings,
   onSettingsChange,
   wardrobe,
-  appearance,
-  onAppearanceChange,
+  savedWardrobe,
+  onWardrobeChange,
 }: MenuScreenProps) {
   const [view, setView] = useState('home')
   const [difficulty, setDifficulty] = useState('normal')
@@ -94,8 +91,8 @@ export function MenuScreen({
     return framed(
       <WardrobeScreen
         {...wardrobe}
-        appearance={appearance}
-        onChange={onAppearanceChange}
+        saved={savedWardrobe}
+        onChange={onWardrobeChange}
         onBack={home}
       />,
     )
@@ -196,7 +193,7 @@ export function MenuScreen({
           : []),
         {
           label: 'VESTIAIRE',
-          brief: 'Silhouette, cheveux et équipement de votre soldat.',
+          brief: 'Composez votre soldat ou choisissez un skin.',
           onSelect: () => setView('wardrobe'),
         },
         {
