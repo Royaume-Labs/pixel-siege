@@ -141,7 +141,7 @@ export class PlayerWeaponView {
     this.layer = new ArmLayer(this.#mixer, clips)
     this.#hand = arms.object.getObjectByName('weapon_right') ?? arms.object
     this.#leftHand = arms.object.getObjectByName('weapon_left') ?? null
-    this.#grenade = new GrenadeProp(grenade.upright)
+    this.#grenade = new GrenadeProp(grenade.upright, drawOnTop)
     this.#hand.add(this.#grenade.object)
     this.pivot.add(arms.object)
     if (this.weaponId) await this.#take(this.weaponId)

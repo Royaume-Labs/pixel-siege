@@ -217,7 +217,11 @@ export class GrenadeProp {
   readonly #pin = new THREE.Group()
   #time = 0
 
-  constructor(upright: THREE.Quaternion) {
+  /** @param dress Readies the model for the view, once it has arrived. */
+  constructor(
+    upright: THREE.Quaternion,
+    dress: (model: THREE.Object3D) => void,
+  ) {
     this.object.quaternion.copy(upright)
     this.object.position.set(...ABOVE_FIST).applyQuaternion(upright)
     this.object.visible = false
@@ -225,6 +229,7 @@ export class GrenadeProp {
     if (typeof document === 'undefined') return
     new GLTFLoader().loadAsync(MODEL).then(
       ({ scene }) => {
+        dress(scene)
         scene.scale.setScalar(SCALE)
         this.#pin.scale.setScalar(SCALE)
         for (const name of PIN_PARTS) {
