@@ -47,6 +47,23 @@ export function reachOffScreen(
     child.geometry.computeBoundingSphere()
   })
 }
+/** Share of the depth buffer kept for what the player holds. */
+const HELD_DEPTH = 0.05
+
+/**
+ * Draw `object` over the world: its depth is squeezed in front of everything
+ * else, so neither a wall nor a body covers it. It still hides its own back and
+ * what is drawn behind it.
+ */
+export function drawOnTop(object: THREE.Object3D) {
+  object.traverse((child) => {
+    if (!(child instanceof THREE.Mesh)) return
+    child.onBeforeRender = (renderer) =>
+      renderer.getContext().depthRange(0, HELD_DEPTH)
+    child.onAfterRender = (renderer) => renderer.getContext().depthRange(0, 1)
+  })
+}
+
 /** Flags of the game on the weapon in hand. */
 export interface ArmsState {
   aiming?: boolean
@@ -109,6 +126,7 @@ export class PlayerWeaponView {
     }
     this.arms = arms
     brighten(arms.object)
+    drawOnTop(arms.object)
     this.#mixer = new THREE.AnimationMixer(arms.object)
     this.layer = new ArmLayer(this.#mixer, clipsByName(arms.animations))
     this.#hand = arms.object.getObjectByName('weapon_right') ?? arms.object
@@ -134,6 +152,7 @@ export class PlayerWeaponView {
     const held = await carried
     if (!held || this.disposed || this.weaponId !== id) return
     this.held = held
+    drawOnTop(held.object)
     this.#hand!.add(held.object)
     this.animator.draw()
   }

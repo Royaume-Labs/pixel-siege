@@ -105,6 +105,18 @@ describe('EnemySystem', () => {
     },
   )
 
+  it('keeps a body out of the player it is shoved into', () => {
+    const { system, player, run } = setup()
+    const enemy = system.spawn('grunt', { x: 0.3, z: 0 })
+    run(1.6)
+    const distance = Math.hypot(
+      enemy.position.x - player.position.x,
+      enemy.position.z - player.position.z,
+    )
+    expect(distance).toBeGreaterThanOrEqual(enemy.radius + 0.79)
+    expect(player.hp).toBeLessThan(player.maxHp)
+  })
+
   it('does not shoot through a wall', () => {
     const wall = createBox({
       minx: 3,
