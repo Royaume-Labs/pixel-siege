@@ -21,6 +21,12 @@ const METRES = 16 / 18
 const FIXED = 500
 const PAGE = 4096
 const PAD = 2
+/** The soldier's look: mottled blocks of this many texels, about 8 cm. */
+const BLOCK = 3
+/** How far a block can be lighter or darker than its surface. */
+const MOTTLE = 0.11
+/** Texels this close to their block are its grain, not a joint or a detail. */
+const GRAIN = 24
 
 interface Gltf {
   nodes: {
@@ -168,6 +174,42 @@ const models = names.map((name) => {
   }
   return { name, parts, image, w, h, x: 0, y: 0, page: 0 }
 })
+
+/** A number in [-1, 1] that only depends on where the block is. */
+function jitter(x: number, y: number) {
+  const h = Math.imul(x * 374761393 + y * 668265263, 1274126177)
+  return ((h >>> 16) / 0xffff) * 2 - 1
+}
+
+/** Repaints the fine grain of a sheet as the soldier's big pixels. */
+function mottle({ width, height, data }: Image, seed: number) {
+  for (let by = 0; by < height; by += BLOCK) {
+    for (let bx = 0; bx < width; bx += BLOCK) {
+      const texels: number[] = []
+      for (let y = by; y < Math.min(by + BLOCK, height); y++) {
+        for (let x = bx; x < Math.min(bx + BLOCK, width); x++) {
+          texels.push((y * width + x) * 4)
+        }
+      }
+      const mid = [0, 1, 2].map(
+        (c) =>
+          texels.map((at) => data[at + c]!).sort((a, b) => a - b)[
+            texels.length >> 1
+          ]!,
+      )
+      const factor = 1 + jitter(bx + seed, by) * MOTTLE
+      for (const at of texels) {
+        const grain = mid.every((v, c) => Math.abs(data[at + c]! - v) < GRAIN)
+        for (let c = 0; c < 3; c++) {
+          const from = grain ? mid[c]! : data[at + c]!
+          data[at + c] = Math.min(255, Math.round(from * factor))
+        }
+      }
+    }
+  }
+}
+
+models.forEach(({ image }, n) => mottle(image, n * 977))
 
 /* Shelves, the tallest first, over as many pages as needed. */
 let x = 0
