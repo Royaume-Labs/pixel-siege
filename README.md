@@ -1,48 +1,105 @@
-# Pixel Siege 3D — Opération Royaume
+<div align="center">
 
-<img src="public/assets/ui/royaume-logo.png" alt="Pixel Siege 3D — Opération Royaume" width="600">
+<img src="public/assets/ui/royaume-logo.png" alt="Pixel Siege 3D: Opération Royaume" width="720">
 
-3D pixel-art co-op survival shooter in a kingdom overrun by zombies, built with
-React, Vite and Three.js.
+**Voxel co-op zombie survival shooter, playable in the browser**
 
-The static data layer
-(`src/game/data/`) is described in [`docs/data-layer.md`](docs/data-layer.md),
-the rendering foundation and external asset pipeline are documented in
-[`docs/asset-pipeline.md`](docs/asset-pipeline.md), and the deterministic world
-generation, structure system and world saves are documented in
-[`docs/world-architecture.md`](docs/world-architecture.md). Development rules live in
-[`AGENTS.md`](AGENTS.md) and in the `AGENTS.md` files of each subdirectory. Start
-with [`docs/architecture.md`](docs/architecture.md).
+1 to 12 players · 500 waves · one kingdom to take back
 
-## Development
+</div>
+
+---
+
+## The story
+
+> _The kingdom has fallen. The zombies hold the town and the castle. Our troops
+> on the ground have not answered for three nights._
+>
+> **Mission: survive, and free the kingdom.**
+
+You fly in at night, by combat helicopter when you play alone or by cargo plane
+with your squad. Stand up, switch on your night vision, jump, open your
+parachute and steer to the flare. The first wave starts the moment you land.
+
+Somewhere past the town, the zombified king sleeps on his throne with his tiger
+at his side.
+
+## What you do
+
+- **Hold out** against waves that grow with every player in the squad.
+- **Loot** the chests of the town. You land with a knife and a small pistol, and
+  carry one big weapon and one small one.
+- **Learn your enemy.** New zombie variants show up as the waves go by, and each
+  one you meet fills your bestiary.
+- **Wake the king** at wave 500. Beat him and the run is won.
+
+## Features
+
+- A hand-built kingdom: castle, cathedral, market, military camp, walls and
+  forest under a red sky.
+- Playable arrival by air with a parachute jump.
+- Online co-op with text and proximity voice chat. Leave and join again with the
+  same code; the run goes on if the host leaves.
+- A modular soldier: mix pieces from 20 collections, visible to your whole squad.
+- Keyboard and mouse, or touch controls on phones.
+- Optional Discord sign-in. The game is played in French.
+
+## By the numbers
+
+|                 |                                  |
+| --------------- | -------------------------------- |
+| Zombies         | 84, plus the king and his tiger  |
+| Weapons         | 32, with first-person arms       |
+| Waves           | 500                              |
+| Players         | 1 to 12                          |
+| Map             | 1.5 km square                    |
+| Town            | 353 models, 17,304 placements    |
+| Wardrobe        | 648 pieces in 20 collections     |
+| Code            | about 77,000 lines of TypeScript |
+| Automated tests | more than 2,700                  |
+
+## How it is made
+
+| Part        | Technology                                                 |
+| ----------- | ---------------------------------------------------------- |
+| 3D engine   | [Three.js](https://threejs.org)                            |
+| Interface   | [React](https://react.dev) and Base UI                     |
+| Language    | TypeScript                                                 |
+| Build       | [Vite](https://vite.dev)                                   |
+| Server      | Node.js, WebSocket (`ws`), SQLite                          |
+| 3D models   | [Blockbench](https://www.blockbench.net), exported to glTF |
+| Tests, lint | Vitest, oxlint, Prettier                                   |
+| Hosting     | Docker                                                     |
+
+## Run it
 
 ```bash
 npm install
 npm run dev          # development server
 npm run build        # production build in dist/
-npm run preview      # serve the production build
 npm start            # production server, see docs/hosting.md
+npm test             # run the tests
 npm run lint         # oxlint
 npm run format       # format with Prettier
-npm run format:check # check formatting without writing
-npm test             # run Vitest once
 ```
 
-## Phones
+Or with Docker: `docker compose up -d --build`, then http://localhost:8080.
 
-On a touch screen the run is played with on-screen controls
-(`src/ui/components/touch-controls.tsx`) and always in landscape: the browser
-is asked to lock it, and an upright page is rotated where it cannot (iOS). Add
-`?touch` to the address to try the controls on a computer.
+On a touch screen the game is played in landscape with on-screen controls. Add
+`?touch` to the address to try them on a computer.
 
-## Structure
+## Documentation
 
-| Path                          | Role                                                                                                                 |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `src/main.tsx`, `src/app.tsx` | entry point and root React component                                                                                 |
-| `src/game/`                   | game engine, ES modules without React: `core/`, `data/`, `entities/`, `components/`, `systems/`, `world/`, `render/` |
-| `src/ui/`                     | React interface: `components/`, `screens/`, `hooks/`, `styles/`                                                      |
-| `src/shared/`                 | shared constants and utilities                                                                                       |
-| `docs/`                       | data layer, asset pipeline and world architecture documentation                                                      |
+| Path                                                     | Content                   |
+| -------------------------------------------------------- | ------------------------- |
+| [`docs/architecture.md`](docs/architecture.md)           | how the code is organised |
+| [`docs/royaume-map.md`](docs/royaume-map.md)             | the map of the kingdom    |
+| [`docs/arrival-cinematic.md`](docs/arrival-cinematic.md) | the arrival by air        |
+| [`docs/wardrobe.md`](docs/wardrobe.md)                   | the modular soldier       |
+| [`docs/hosting.md`](docs/hosting.md)                     | hosting, Discord sign-in  |
+| [`AGENTS.md`](AGENTS.md)                                 | development rules         |
 
-Detailed responsibilities of each folder are in the matching `AGENTS.md` files.
+---
+
+> **PS:** looking for the old game? It is kept as it was on the
+> [`legacy` branch](https://github.com/Royaume-Labs/pixel-siege/tree/legacy).
