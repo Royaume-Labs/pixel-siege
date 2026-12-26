@@ -65,7 +65,7 @@ export class ZombieAnimator {
     if ((source.attackSeq ?? 0) > this.#attackSeq) {
       this.#play(source.attackName!)
     } else if (source.hp < this.#hp && !this.#once?.isRunning()) {
-      if (source.spawnT <= 0) this.#play('hit_front')
+      if (source.spawnT <= 0) this.#play(this.#spec.clips.hit ?? 'hit_front')
     }
     this.#attackSeq = source.attackSeq ?? 0
     this.#hp = source.hp
@@ -88,7 +88,7 @@ export class ZombieAnimator {
   }
 
   #emerge({ spawnT, spawnDuration }: ZombieSource) {
-    const action = this.#play('emerge_from_ground')
+    const action = this.#play(this.#spec.clips.emerge ?? 'emerge_from_ground')
     if (!action) return
     const { duration } = action.getClip()
     action.timeScale = duration / spawnDuration
@@ -108,15 +108,17 @@ export class ZombieAnimator {
   }
 
   #move(speed: number) {
-    const { move, idle, crawl } = this.#spec.clips
+    const { move, idle, crawl, dormant } = this.#spec.clips
     const walking = speed > 0.3
     const pace = move[this.#id % move.length]!
     const name =
-      this.#legless && crawl
-        ? crawl
-        : walking
-          ? pace.clip
-          : idle[this.#id % idle.length]!
+      dormant && !this.#attackSeq
+        ? dormant
+        : this.#legless && crawl
+          ? crawl
+          : walking
+            ? pace.clip
+            : idle[this.#id % idle.length]!
     const next = this.#actions.get(name)
     if (!next) return
     next.timeScale =

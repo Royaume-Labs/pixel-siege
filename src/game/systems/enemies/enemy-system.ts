@@ -4,6 +4,11 @@ import { ENEMY_TUNING } from '../../data/enemy-behaviour-profiles.ts'
 import { ACTOR_EVENTS, type ActorKilledEvent } from '../../entities/actor.ts'
 import { Enemy } from '../../entities/enemy/enemy.ts'
 import { MegaBoss } from '../../entities/enemy/mega-boss.ts'
+import {
+  KingZombie,
+  TigerZombie,
+  Zombie,
+} from '../../entities/enemy/zombies/index.ts'
 import { MEGA_BOSS_TUNING } from '../../data/mega-bosses.ts'
 import { WAVES } from '../../data/waves.ts'
 import {
@@ -228,6 +233,9 @@ export class EnemySystem {
       // Too big to be pushed around.
       enemy.knock = null
     }
+    if (enemy instanceof KingZombie || enemy instanceof TigerZombie) {
+      enemy.knock = null
+    }
     if (enemy.spawnT > 0) {
       enemy.spawnT -= dt
       if (enemy.spawnT > 0) return
@@ -248,6 +256,8 @@ export class EnemySystem {
     // Face the target (models look towards -Z).
     let turn = Math.atan2(x, z) - enemy.yaw
     turn = Math.atan2(Math.sin(turn), Math.cos(turn))
+    // A boss at rest keeps the pose it was placed in.
+    if (enemy instanceof Zombie && enemy.dormant) turn = 0
     enemy.yaw += clamp(
       turn,
       -ENEMY_TUNING.turnRate * dt,

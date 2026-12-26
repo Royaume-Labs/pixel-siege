@@ -28,21 +28,46 @@ export abstract class Zombie extends Enemy {
     )
   }
 
+  /** Asleep until a player comes near: only bosses are. */
+  get dormant() {
+    return false
+  }
+
+  /** Planted: neither walks nor turns. */
+  get rooted() {
+    return this.attack !== null
+  }
+
+  /** Seconds into the blow under way. */
+  get elapsed() {
+    return this.#elapsed
+  }
+
   /** Blows it may throw now. */
   protected attacks(): readonly ZombieAttack[] {
     return this.definition.attacks
   }
 
-  startAttack(random: () => number) {
-    const attacks = this.attacks()
+  /** Blows that cover `gap` metres beyond the melee reach. */
+  attacksAt(gap: number): readonly ZombieAttack[] {
+    return this.attacks().filter(({ reach }) => reach >= gap)
+  }
+
+  startAttack(random: () => number, attacks = this.attacks()) {
     let draw =
       random() * attacks.reduce((sum, attack) => sum + attack.weight, 0)
-    this.attack =
-      attacks.find((attack) => (draw -= attack.weight) < 0) ?? attacks[0]!
-    this.attackName = this.attack.clip
+    return this.play(
+      attacks.find((attack) => (draw -= attack.weight) < 0) ?? attacks[0]!,
+    )
+  }
+
+  /** Start this very blow, over whatever it was doing. */
+  protected play(attack: ZombieAttack) {
+    this.attack = attack
+    this.attackName = attack.clip
     this.attackSeq += 1
     this.#elapsed = 0
-    return this.attack
+    return attack
   }
 
   /** The blow that lands during this step, if any. */
@@ -52,8 +77,7 @@ export abstract class Zombie extends Enemy {
     const before = this.#elapsed
     this.#elapsed += dt
     if (this.#elapsed >= attack.duration) this.attack = null
-    return before < attack.hitAt && this.#elapsed >= attack.hitAt
-      ? attack
-      : null
+    const hits = attack.hits ?? [attack.hitAt]
+    return hits.some((at) => before < at && this.#elapsed >= at) ? attack : null
   }
 }

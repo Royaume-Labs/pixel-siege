@@ -2,7 +2,7 @@
  * The host runs the run: it simulates enemies, waves and loot for everyone,
  * publishes them, and takes what the others report about themselves.
  */
-import { Zombie } from '../../entities/enemy/zombies/index.ts'
+import { KingZombie, Zombie } from '../../entities/enemy/zombies/index.ts'
 import { replicationHost } from '../../net/replication.ts'
 import { emptyState, type Row, type WorldState } from '../../net/world-delta.ts'
 import { createDamageSource, DAMAGE_TYPES } from '../../weapons/damage.ts'
@@ -151,7 +151,10 @@ export function createHostLink(context: LinkContext): Link {
         fireCd: round(Math.max(0, enemy.fireCd)),
         attackSeq: enemy instanceof Zombie ? enemy.attackSeq : 0,
         attackName: enemy instanceof Zombie ? enemy.attackName : '',
-        stage: enemy instanceof MegaBoss ? enemy.stage : 0,
+        stage:
+          enemy instanceof MegaBoss || enemy instanceof KingZombie
+            ? enemy.stage
+            : 0,
         summonT:
           enemy instanceof MegaBoss ? round(Math.max(0, enemy.summonT)) : 0,
         wounds: enemy.wounds

@@ -1,3 +1,4 @@
+import { BOSS } from '../../data/boss.ts'
 import { MODS } from '../../data/mods.ts'
 import { WAVES } from '../../data/waves.ts'
 import { describe, expect, it } from 'vitest'
@@ -93,7 +94,7 @@ describe('waves', () => {
   })
 
   it('caps a wave and only draws unlocked kinds', () => {
-    expect(waveQueue(500, 1, stream('a'))).toHaveLength(WAVES.maxCount)
+    expect(waveQueue(499, 1, stream('a'))).toHaveLength(WAVES.maxCount)
     expect(waveQueue(1, 1, stream('a'), 4)).toHaveLength(150)
     expect(new Set(waveQueue(1, 1, stream('a')))).toEqual(
       new Set(['zombie-standard', 'zombie-runner']),
@@ -107,7 +108,7 @@ describe('waves', () => {
   it('never shrinks between normal waves, up to wave 500', () => {
     for (const factor of [0.7, 1, 1.5]) {
       let previous = 0
-      for (let wave = 1; wave <= WAVES.total; wave++) {
+      for (let wave = 1; wave < WAVES.total; wave++) {
         if (megaBossOf(wave)) continue
         const { length } = waveQueue(wave, factor, stream('m'))
         expect(length).toBeGreaterThanOrEqual(previous)
@@ -122,12 +123,16 @@ describe('waves', () => {
     expect(size(2)).toBeGreaterThan(size(1))
   })
 
-  it('completes on the last wave', () => {
-    const { progression, events, clearWave } = setup()
+  it('completes a moment after the king of the last wave falls', () => {
+    const { progression, events, enemies } = setup()
     let completed = 0
     events.on(PROGRESSION_EVENTS.RUN_COMPLETED, () => completed++)
     progression.start(WAVES.total)
-    clearWave()
+    enemies.enemies.find((enemy) => enemy.kind === BOSS.king)!.die()
+    progression.update(BOSS.victoryDelay - 1)
+    expect(completed).toBe(0)
+    expect(enemies.enemies.some((enemy) => enemy.alive)).toBe(false)
+    progression.update(2)
     expect(completed).toBe(1)
     expect(progression.phase).toBe('completed')
   })

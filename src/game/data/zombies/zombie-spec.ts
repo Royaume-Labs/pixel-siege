@@ -17,6 +17,12 @@ export interface ZombieAttack {
   reach: number
   /** How often it is picked, against the other blows. */
   weight: number
+  /** Moments it lands, when it lands more than once. */
+  hits?: readonly number[]
+  /** Window of the blow during which the body rushes forward. */
+  dash?: readonly [from: number, to: number]
+  /** Zombies it calls instead of hurting. */
+  summons?: { kind: string; count: number }
 }
 
 /** What the bestiary tells of a zombie, all in French. */
@@ -43,6 +49,12 @@ export interface ZombieSpec extends EnemyDefinition {
     headshot: string
     /** Legless movement, absent when the legs cannot be lost. */
     crawl?: string
+    /** Entrance, when the body does not dig its way out of the ground. */
+    emerge?: string
+    /** Loop held until the first blow, by a boss at rest. */
+    dormant?: string
+    /** Flinch, `hit_front` unless told otherwise. */
+    hit?: string
   }
 }
 

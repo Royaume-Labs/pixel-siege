@@ -3,6 +3,7 @@
  * in the browser from its plan.
  */
 import { THEMES, type ThemeDefinition } from '../../data/themes.ts'
+import { BOSS } from '../../data/boss.ts'
 import { hashSeed } from '../../core/rng.ts'
 import { Collider } from '../collision/collider.ts'
 import type { Point } from '../scenario/types.ts'
@@ -15,8 +16,8 @@ const THEME: ThemeDefinition = Object.freeze({
   ...THEMES[0]!,
   id: 'kingdom',
   name: 'ROYAUME',
-  sky: 0x7a1c28,
-  fog: 0x5a1a26,
+  sky: 0x4c1e2e,
+  fog: 0x381a28,
   fogD: 0.0065,
 })
 
@@ -68,6 +69,15 @@ export class KingdomMap implements WorldGeneratorLike {
           }),
       ),
       ...gates(),
+      // The back of the throne of the king.
+      new Collider({
+        minx: BOSS.throne.x - 2.2,
+        maxx: BOSS.throne.x + 2.2,
+        miny: 0,
+        maxy: 6,
+        minz: BOSS.throne.z - 2.4,
+        maxz: BOSS.throne.z - 1.6,
+      }),
     ]
     const seedStr = String(seed || 'ROYAUME')
     return {

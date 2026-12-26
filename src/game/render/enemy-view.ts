@@ -398,7 +398,11 @@ export class EnemyView {
       wounds: enemy.wounds ?? null,
       yaw: enemy.yaw,
       speed: 0,
-      bar: definition.boss ? null : new HealthBarView(this.#bars),
+      // A boss has its bar on the screen.
+      bar:
+        definition.boss || definition.clips?.dormant
+          ? null
+          : new HealthBarView(this.#bars),
       reaction: new HitReaction(this.#flashes),
       zombie: null,
       source: enemy,

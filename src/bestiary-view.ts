@@ -6,7 +6,10 @@ import { ZOMBIES, type ZombieKind } from './game/data/zombies/index.ts'
 import { ZOMBIE_FAMILIES, ZOMBIE_ROSTER } from './game/data/zombies/roster.ts'
 import { zombieSheet } from './game/data/zombies/sheet.ts'
 import { MAX_HIT_SHARE } from './game/data/zombies/spawn-rules.ts'
-import type { BestiaryEntry } from './ui/screens/bestiary-types.ts'
+import type {
+  BestiaryEntry,
+  LockedZombie,
+} from './ui/screens/bestiary-types.ts'
 import type { BestiaryRecord } from './ui/hooks/use-bestiary.ts'
 
 const number = (value: number) =>
@@ -71,13 +74,11 @@ export function bestiaryEntries({
       spawn: sheet.lore.spawn,
     }
   })
-  // Locked cards carry no name, rank or order of arrival.
-  const locked = ZOMBIE_ROSTER.length - discovered.length
-  return [
-    ...discovered,
-    ...Array.from({ length: locked }, (_, index): BestiaryEntry => ({
-      id: `locked-${index}`,
-      discovered: false,
-    })),
-  ]
+  // By name, so that nothing tells the order of arrival.
+  const locked = ZOMBIE_ROSTER.filter(({ id }) => !(id in kills))
+    .map(({ id, name }): LockedZombie => ({ id, discovered: false, name }))
+    .sort((one: LockedZombie, other: LockedZombie) =>
+      one.name.localeCompare(other.name, 'fr'),
+    )
+  return [...discovered, ...locked]
 }
