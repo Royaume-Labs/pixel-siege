@@ -15,13 +15,13 @@ Large open hold, facing benches, rear ramp, three-light panel. Seats are random.
 Seated players only turn their head (about 100 degrees each way), see teammates
 with their name, pistol on the knees, knife sheathed. Voice chat stays on.
 
-| Time before jump | Light | Event | Prompt |
-|---|---|---|---|
-| 30 s | Red | Seated, countdown | none |
-| 20 s | Red | "Fumigène lancé", flare visible below | none |
-| 15 s | Orange | Stand up, night vision on, automatic walk into line | Se lever |
-| 5 s | Green | Ramp opens, first player runs and jumps | Sauter |
-| 15 s after | Green | End of the 20 s window: the rest jump 1.5 s apart | automatic |
+| Time before jump | Light  | Event                                               | Prompt    |
+| ---------------- | ------ | --------------------------------------------------- | --------- |
+| 30 s             | Red    | Seated, countdown                                   | none      |
+| 20 s             | Red    | "Fumigène lancé", flare visible below               | none      |
+| 15 s             | Orange | Stand up, night vision on, automatic walk into line | Se lever  |
+| 5 s              | Green  | Ramp opens, first player runs and jumps             | Sauter    |
+| 15 s after       | Green  | End of the 20 s window: the rest jump 1.5 s apart   | automatic |
 
 - Line order is the order players press "Se lever". Late players stand up
   automatically at 5 s, at the back.
