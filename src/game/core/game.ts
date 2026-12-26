@@ -78,6 +78,8 @@ import {
   type Station,
 } from '../systems/progression/station-system.ts'
 import { StationView } from '../render/station-view.ts'
+import { GrenadeArcView } from '../render/grenade-arc-view.ts'
+import { ExplosionView } from '../render/explosion-view.ts'
 import type {
   SavedBlast,
   SavedGame,
@@ -135,6 +137,7 @@ import {
   megaBossOf,
 } from '../systems/progression/progression-system.ts'
 import { CombatSystem } from '../systems/combat/combat-system.ts'
+import { GrenadeHand } from '../systems/combat/grenade-hand.ts'
 import { ExplosionSystem } from '../systems/combat/explosion-system.ts'
 import { ProjectileSystem } from '../systems/combat/projectile-system.ts'
 import { StatusEffectSystem } from '../systems/combat/status-effect-system.ts'
@@ -292,6 +295,8 @@ const TRANSITIONS = Object.freeze({
 
 /** Highest pixel ratio of each quality. */
 const QUALITY_PIXEL_RATIO = { high: 1.5, medium: 1, low: 0.6 }
+/** Point lights of the town at once: each costs on every pixel. */
+const QUALITY_LIGHTS = { high: 12, medium: 8, low: 3 }
 
 /** Camera shake of a shoulder charge breaking a door. */
 const DOOR_BREACH_SHAKE = 0.35
@@ -638,6 +643,11 @@ export class Game {
   zombieShots: ZombieShotsView | null = null
   readonly stations = new StationSystem()
   stationView: StationView | null = null
+  grenadeArcView: GrenadeArcView | null = null
+  explosionView: ExplosionView | null = null
+  readonly #grenade = new GrenadeHand()
+  /** Weapon the grenade was taken out over; switching puts it away. */
+  #grenadeOver: unknown = null
   #lastPhase: string | null = null
   /** Choices of weapons paid for again during the current break. */
   #rerolls = { wave: 0, count: 0 }
@@ -1022,7 +1032,9 @@ export class Game {
       }) => {
         const pump = !!KINGDOM_ARMS[weaponId]?.shells
         if (this.player) this.player.handling.shots++
-        for (const arms of this.#arms()) {
+        // The arms in first person play their own throw of the grenade.
+        const throwing = weaponId === 'grenade' && this.#grenade.phase
+        for (const arms of throwing ? [] : this.#arms()) {
           if (attack) arms.swing(attack)
           else arms.shoot(pump)
         }
@@ -1075,6 +1087,11 @@ export class Game {
       WEAPON_EVENTS.EXPLOSION,
       ({ x, y, z, radius }: Record<'x' | 'y' | 'z' | 'radius', number>) =>
         this.destructionSystem?.blast(x, y, z, radius),
+    )
+    this.events.on(
+      WEAPON_EVENTS.EXPLOSION,
+      ({ x, y, z, radius }: Record<'x' | 'y' | 'z' | 'radius', number>) =>
+        this.explosionView?.boom(x, y, z, radius),
     )
     this.events.on(WEAPON_EVENTS.EXPLOSION, (payload: { radius: number }) => {
       if (!this.cameraController || payload.radius <= 2.5) return
@@ -1195,7 +1212,7 @@ export class Game {
         this.movementSystem?.update(dt)
         this.orders?.update(dt)
         this.combatSystem?.update(dt)
-        this.#useSupplies(this.player)
+        this.#useSupplies(this.player, dt)
         this.#updateStations(this.player)
         this.#rewardWave()
         this.interaction?.update?.(dt, this.player)
@@ -1221,6 +1238,7 @@ export class Game {
       this.enemyView?.update(dt, this.enemySystem!.enemies)
       this.zombieShots?.update(dt, this.enemySystem!.enemies)
       this.stationView?.update(dt, this.stations.stations)
+      this.explosionView?.update(dt)
       if (this.placeholderView) {
         this.placeholderView.update({ orbs: this.enemySystem!.orbs })
         const at = this.player!.position
@@ -1716,6 +1734,7 @@ export class Game {
       Math.min(devicePixelRatio, QUALITY_PIXEL_RATIO[display.quality]),
       display.quality !== 'low',
     )
+    this.lightsView?.setLimit(QUALITY_LIGHTS[display.quality])
     this.#applyCameraSettings()
     if (this.enemyView) this.enemyView.gore.bloody = display.blood
     if (viewChanged) this.#applyView()
@@ -2422,6 +2441,7 @@ export class Game {
         if (ghost) ghost.ghost = true
       },
       clearRounds: (x, y, z) => this.ghostRounds?.clearStuck(x, y, z),
+      boom: (x, y, z, radius) => this.explosionView?.boom(x, y, z, radius),
       session,
       events: this.events,
       player: this.player!,
@@ -2658,6 +2678,10 @@ export class Game {
       this.#liberation = new Liberation()
       this.stationView = new StationView()
       this.sceneManager.add(this.stationView.group)
+      this.grenadeArcView = new GrenadeArcView()
+      this.sceneManager.add(this.grenadeArcView.group)
+      this.explosionView = new ExplosionView()
+      this.sceneManager.add(this.explosionView.group)
       this.zombieShots = new ZombieShotsView()
       this.sceneManager.add(this.zombieShots.group)
       if (typeof document !== 'undefined') {
@@ -3018,17 +3042,11 @@ export class Game {
   }
 
   /** The grenade and medkit keys. */
-  #useSupplies(player: Player) {
+  #useSupplies(player: Player, dt: number) {
     const pressed = (action: string) => this.input?.wasPressed?.(action)
-    if (!player.alive) return
+    this.#useGrenade(player, dt)
     if (
-      pressed(INPUT_ACTIONS.GRENADE) &&
-      player.supplies.grenade > 0 &&
-      this.combatSystem?.throwOnce('grenade')
-    ) {
-      player.supplies.grenade -= 1
-    }
-    if (
+      player.alive &&
       pressed(INPUT_ACTIONS.MEDKIT) &&
       player.supplies.medkit > 0 &&
       player.hp < player.maxHp
@@ -3036,6 +3054,43 @@ export class Game {
       player.supplies.medkit -= 1
       player.heal(Math.round(player.maxHp * MEDKIT_HEAL))
     }
+  }
+
+  /**
+   * The key takes the grenade in hand; the trigger held shows where it goes,
+   * let go throws it.
+   */
+  #useGrenade(player: Player, dt: number) {
+    const hand = this.#grenade
+    const weapon = player.weaponry.current
+    if (!player.alive || (hand.phase && weapon !== this.#grenadeOver)) {
+      hand.stow()
+    } else if (this.input?.wasPressed?.(INPUT_ACTIONS.GRENADE)) {
+      hand.toggle(player.supplies.grenade)
+      if (hand.phase) {
+        this.#grenadeOver = weapon
+        // The reload under way is dropped with the weapon.
+        player.weaponry.reloadT = 0
+      }
+    }
+    const thrown = hand.update(dt, {
+      pressed: Boolean(this.input?.wasPressed?.(INPUT_ACTIONS.FIRE)),
+      held: Boolean(this.input?.isDown?.(INPUT_ACTIONS.FIRE)),
+    })
+    if (thrown && this.combatSystem?.throwOnce('grenade')) {
+      player.supplies.grenade -= 1
+    }
+    this.#showGrenade()
+  }
+
+  #showGrenade() {
+    const { phase } = this.#grenade
+    if (this.combatSystem) this.combatSystem.handsBusy = phase !== null
+    this.weaponView?.grenade(phase)
+    const arc =
+      phase === 'aiming' ? this.combatSystem?.throwArc('grenade') : null
+    if (arc) this.grenadeArcView?.show(arc.points, arc.radius)
+    else this.grenadeArcView?.hide()
   }
 
   /** Raise the weapon of a slot by one rarity, at an upgrade machine. */
@@ -3267,6 +3322,7 @@ export class Game {
       stats &&
       !stats.melee &&
       !stats.thrown &&
+      !this.#grenade.phase &&
       SHOT_EFFECTS[player.weaponry.current!.id]?.aim !== null &&
       player.alive &&
       this.input?.isDown?.(INPUT_ACTIONS.AIM),
@@ -3616,6 +3672,7 @@ export class Game {
   #updateLights(sky: { hour: number; sun: number }, dt: number) {
     if (!this.lightsView) {
       this.lightsView = new LightsView(this.worldView?.emitters ?? [])
+      this.lightsView.setLimit(QUALITY_LIGHTS[this.display.quality])
       this.sceneManager!.add(this.lightsView.group)
       // The character loads later than the world and casts a shadow too.
       this.characterReady?.then(() =>
@@ -3682,6 +3739,11 @@ export class Game {
     this.stations.clear()
     this.stationView?.dispose()
     this.stationView = null
+    this.grenadeArcView?.dispose()
+    this.grenadeArcView = null
+    this.explosionView?.dispose()
+    this.explosionView = null
+    this.#grenade.stow()
     this.zombieShots = null
     this.damageNumbers?.dispose()
     this.damageNumbers = null

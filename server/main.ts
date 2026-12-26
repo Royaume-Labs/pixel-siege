@@ -3,6 +3,7 @@ import { createReadStream, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createGzip } from 'node:zlib'
 import { createDiscordAuth, discordConfig } from './discord-auth.ts'
 import {
   handleGameRequest,
@@ -25,6 +26,7 @@ const TYPES: Readonly<Record<string, string>> = {
   '.webmanifest': 'application/manifest+json',
   '.png': 'image/png',
   '.glb': 'model/gltf-binary',
+  '.gltf': 'model/gltf+json',
   '.woff': 'font/woff',
   '.mp3': 'audio/mpeg',
   '.woff2': 'font/woff2',
@@ -32,6 +34,8 @@ const TYPES: Readonly<Record<string, string>> = {
 
 /** `assets/name-hash.ext`, written by Vite. */
 const BUNDLE = /^\/assets\/[^/]+-[\w-]{8}\.\w+$/
+/** Text and voxel models, which shrink three times or more on the way. */
+const COMPRESSED = new Set(['.html', '.js', '.css', '.json', '.glb', '.gltf'])
 
 const games = openConfiguredStore()
 
@@ -80,8 +84,19 @@ const server = createServer((request, response) => {
       response.writeHead(304, headers).end()
       return
     }
-    response.writeHead(200, { ...headers, 'Content-Length': stats.size })
-    createReadStream(path).pipe(response)
+    const gzip =
+      COMPRESSED.has(extname(path)) &&
+      /\bgzip\b/.test(request.headers['accept-encoding'] ?? '')
+    response.writeHead(200, {
+      ...headers,
+      Vary: 'Accept-Encoding',
+      ...(gzip
+        ? { 'Content-Encoding': 'gzip' }
+        : { 'Content-Length': stats.size }),
+    })
+    const file = createReadStream(path)
+    if (gzip) file.pipe(createGzip()).pipe(response)
+    else file.pipe(response)
   } catch {
     response.writeHead(404).end()
   }

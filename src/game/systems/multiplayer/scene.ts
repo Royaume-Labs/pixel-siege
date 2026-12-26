@@ -56,6 +56,7 @@ export function createScene(
       } else if (action.type === 'blast') {
         const { x, y, z, radius } = action
         destruction?.blast(x, y, z, radius)
+        context.boom(x, y, z, radius)
         // A charge its thrower set off is no longer there.
         context.clearRounds(x, y, z)
       } else if (action.type === 'breach') {

@@ -14,6 +14,7 @@ import {
   HEADLESS_RUN,
   type WoundSource,
 } from './enemy-wounds.ts'
+import { mergeStatic } from './merge-static.ts'
 import { GoreEffects } from './gore-effects.ts'
 import { HealthBarPaints, HealthBarView } from './health-bar-view.ts'
 import { FlashPaints, HitReaction } from './hit-reaction.ts'
@@ -435,6 +436,9 @@ export class EnemyView {
     this.#models.set(kind, null)
     load(kind)
       .then((gltf) => {
+        // A zombie comes as a hundred cubes: one draw call each, for each of
+        // them in the horde. Its cubes are joined group by group, once.
+        mergeStatic(gltf.scene, gltf.animations ?? [])
         this.#models.set(kind, gltf)
         for (const other of this.#views.values()) {
           if (other.box && other.group.userData.kind === kind) {

@@ -1,4 +1,6 @@
 import { WEAPON_MODES, WEAPON_SPARKS } from '../../data/weapon-modes.ts'
+import { grenadeArc } from './grenade-arc.ts'
+import { aimDirection } from '../../weapons/capabilities/deliveries.ts'
 import { PLAYER_VIEWS } from '../../core/constants.ts'
 import {
   PLAYER_DIMENSIONS,
@@ -245,6 +247,9 @@ export class CombatSystem {
     this.#syncSpeedScale()
   }
 
+  /** Something else is in the hands: the weapon neither fires nor reloads. */
+  handsBusy = false
+
   /**
    * Advance the weapon state by one frame.
    *
@@ -267,6 +272,11 @@ export class CombatSystem {
     }
 
     this.#handleSelection(weaponry)
+
+    if (this.handsBusy) {
+      this.#syncSpeedScale()
+      return
+    }
 
     if (this.input!.wasPressed?.(INPUT_ACTIONS.RELOAD)) {
       this.#beginReload(mods)
@@ -379,14 +389,14 @@ export class CombatSystem {
    * Throw something carried outside the two weapon slots, whatever is in
    * hand. Returns whether it left.
    */
-  throwOnce(weaponId: string) {
+  throwOnce(weaponId: string, power = 1) {
     const player = this.player!
     if (!player.alive) return false
     const weapon = this.registry!.createInstance(weaponId, {
       mods: player.mods,
     })
     const context = this.#prepareShot(player, weapon, player.mods)
-    context.power = weapon.triggerState.power
+    context.power = power
     context.damageScale = weapon.triggerState.damageScale
     this.executor!.execute(weapon, context)
     this.events?.emit(WEAPON_EVENTS.FIRED, {
@@ -403,6 +413,32 @@ export class CombatSystem {
       step: weapon.triggerState.step,
     })
     return true
+  }
+
+  /** The flight and blast radius of a throw at full strength, to aim it. */
+  throwArc(weaponId: string) {
+    const player = this.player!
+    const { delivery, payload } = this.registry!.require(weaponId)
+    const config = delivery as unknown as Record<string, number>
+    this.#computeOrigins(player)
+    const { x, y, z } = aimDirection(player.yaw, player.pitch, 0, Math.random)
+    const speed = config.speed!
+    const points = grenadeArc(
+      {
+        from: { ...this.muzzle },
+        velocity: {
+          x: x * speed,
+          y: y * speed + (config.lift ?? 0),
+          z: z * speed,
+        },
+        gravity: config.gravity!,
+        life: config.life!,
+        minY: config.minY!,
+      },
+      this.world!,
+    )
+    const blast = payload.find(({ type }) => type === 'explode')
+    return { points, radius: blast?.radius as number }
   }
 
   /**
