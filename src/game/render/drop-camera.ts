@@ -5,8 +5,8 @@ import { PLAYER_DIMENSIONS } from '../entities/player/player-state.ts'
 import type { DropSystem } from '../systems/drop/drop-system.ts'
 import { LEAVE, smooth, SOLDIER_SCALE, type Anchor, type Rig } from './drop-rigs.ts'
 
-/** How far a head turns, seated or hanging under the canopy. */
-export const DROP_HEAD_TURN = 1.75
+/** How far a head turns, on board. */
+const DROP_HEAD_TURN = 1.75
 /** The camera at the door, in model units out of it, aside and up. */
 const DOOR_SHOT = { out: 5.5, side: 2.2, up: 2.2 }
 /** The camera behind a falling player, in metres. */
@@ -97,7 +97,6 @@ export function see(shot: DropShot, look: DropLook, camera: THREE.PerspectiveCam
     turn = Math.min(DROP_HEAD_TURN, Math.max(-DROP_HEAD_TURN, turn))
     pitch = -0.08
   } else if (stage === 'canopy' || stage === 'landing') {
-    turn = Math.min(DROP_HEAD_TURN, Math.max(-DROP_HEAD_TURN, turn))
     pitch = -0.35
   }
 

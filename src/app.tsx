@@ -56,6 +56,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const [roy, setRoy] = useState<number | null>(null)
   const [maps] = useState(() => new KingdomMap())
   const [mapError, setMapError] = useState(false)
+  const [lostGame, setLostGame] = useState(false)
   const [loading, setLoading] = useState(false)
   const [saves] = useState(() => new RunSaves())
   const { game, failed, live, clearLive, wardrobe, discovery, nextDiscovery } = useGame(canvasRef, { maps, wallet, saves })
@@ -155,6 +156,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     clearLive()
     setDifficulty(chosen)
     setMapError(false)
+    setLostGame(false)
     setLoading(true)
     // Asked now: the browser only grants it right after the click.
     if (screen.touch) enterLandscape()
@@ -190,6 +192,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   async function resumeGame(id: string) {
     try {
       const saved = await loadGame(id)
+      // Gone from the server: said, or the list would just empty itself.
+      setLostGame(!saved)
 
       if (!saved) return
 
@@ -400,6 +404,11 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       {error && state === GAME_STATES.MENU && (
         <p className="app-seed" role="alert">
           {error}
+        </p>
+      )}
+      {lostGame && state === GAME_STATES.MENU && (
+        <p className="app-seed" role="alert">
+          Cette partie n'existe plus sur le serveur, impossible de la reprendre.
         </p>
       )}
       {mapError && state === GAME_STATES.MENU && (

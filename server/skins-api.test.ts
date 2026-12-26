@@ -33,7 +33,7 @@ function bank(balance: number) {
   return { state, send }
 }
 
-async function start({ roy = false, send = fetch, signIn = false } = {}) {
+async function start({ roy = true, send = bank(100_000).send, signIn = true } = {}) {
   const store = openGameStore(':memory:')
   const api = createSkinsApi(
     store,
@@ -78,7 +78,7 @@ describe('skin shop', () => {
     expect((await shop.wear('sakura')).status).toBe(204)
     expect(shop.worn()).toEqual({ rifle: 'sakura' })
     expect(await shop.account()).toEqual({
-      currency: 'test',
+      currency: 'roy',
       balance: 100_000 - skinPrice('rifle', 'sakura')!,
       owned: ['*:sakura'],
       equipped: { rifle: 'sakura' },
@@ -114,14 +114,21 @@ describe('skin shop', () => {
   })
 
   it('refuses a stranger and a form sent by another site', async () => {
-    const closed = await start({ signIn: true })
-    expect((await closed.call('/api/skins')).status).toBe(200)
-    const stranger = await start()
+    const member = await start()
+    expect((await member.call('/api/skins')).status).toBe(200)
+    const stranger = await start({ roy: false, signIn: false })
     // No account yet: the shop was never opened.
     expect((await stranger.buy('sakura')).status).toBe(401)
     await stranger.account()
-    const form = await stranger.call('/api/skins/purchases', 'POST')
+    const form = await member.call('/api/skins/purchases', 'POST')
     expect(form.status).toBe(415)
+  })
+
+  it('sells nothing for fictive ROY', async () => {
+    const shop = await start({ roy: false, signIn: false })
+    expect(await shop.account()).toMatchObject({ currency: 'test', balance: null })
+    expect((await shop.buy('sakura')).status).toBe(403)
+    expect((await shop.account()).owned).toEqual([])
   })
 
   it('charges ROY once when the answer of the bank is lost', async () => {

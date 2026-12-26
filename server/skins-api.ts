@@ -15,9 +15,6 @@ import { readBody } from './games-api.ts'
 import { createRoyBank, type RoyConfig } from './roy.ts'
 import { anonymousId, PLAYER_COOKIE, PLAYER_SECONDS } from './stats-api.ts'
 
-/** Fictive ROY of each player while no ROY key is set. */
-const TEST_BALANCE = 100_000
-
 interface Player {
   key: string
   /** `null` where sign-in is not configured. */
@@ -32,7 +29,8 @@ export function createSkinsApi(
   { fetch: send = fetch } = {},
 ) {
   const bank = createRoyBank(send)
-  // Test purchases never count once real ROY are asked for.
+  // Nothing is sold without real ROY, and fictive purchases of the past never
+  // count once they are asked for.
   const currency = roy ? 'roy' : 'test'
   /** Players with a purchase under way: one at a time. */
   const buying = new Set<string>()
@@ -63,10 +61,8 @@ export function createSkinsApi(
     return Object.fromEntries(Object.entries(store.wornSkins(player.key)).filter(([weapon, skin]) => owned.has(skinKey(weapon, skin))))
   }
 
-  const testBalance = (key: string) => TEST_BALANCE - store.skins(key, currency).reduce((sum, row) => sum + row.price, 0)
-
   async function account(request: IncomingMessage, player: Player): Promise<SkinAccount> {
-    const balance = roy ? await bank.balanceOf(roy, player.discordId!).catch(() => null) : testBalance(player.key)
+    const balance = roy && (await bank.balanceOf(roy, player.discordId!).catch(() => null))
     const equipped = wornBy(request)
     return {
       currency,
@@ -76,7 +72,7 @@ export function createSkinsApi(
     }
   }
 
-  async function buy({ key, discordId }: Player, weapon: string, skin: string): Promise<SkinPurchase | null> {
+  async function buy(roy: RoyConfig, { key, discordId }: Player, weapon: string, skin: string): Promise<SkinPurchase | null> {
     const price = skinPrice(weapon, skin)
 
     if (price === null) return null
@@ -85,15 +81,6 @@ export function createSkinsApi(
     const known = store.skins(key, currency).find((row) => row.weapon === item && row.skin === skin)
 
     if (known?.owned) return 'owned'
-    if (!roy) {
-      if (testBalance(key) < price) return 'insufficient'
-
-      const row = { weapon: item, skin, price, transaction: '', owned: true }
-
-      if (!store.saveSkin(key, currency, row)) throw new Error('Store full')
-
-      return 'paid'
-    }
     // Written down before the payment: if its answer is lost, the next try
     // sends the same one, and the bank applies it once.
     const row = { weapon: item, skin, price: known?.price ?? price, transaction: known?.transaction ?? randomUUID(), owned: false }
@@ -174,12 +161,13 @@ export function createSkinsApi(
       return reply(400)
     }
     if (worn) return reply(wear(player, weapon, skin) ? 204 : 403)
+    if (!roy) return reply(403)
     if (buying.has(player.key)) return reply(409)
 
     buying.add(player.key)
 
     try {
-      const result = await buy(player, weapon, skin)
+      const result = await buy(roy, player, weapon, skin)
       return result ? reply(200, { result }) : reply(400)
     } finally {
       buying.delete(player.key)

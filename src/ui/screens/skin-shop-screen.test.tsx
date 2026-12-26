@@ -18,7 +18,7 @@ describe('SkinShopScreen', () => {
     rendered = renderElement(
       <SkinShopScreen
         account={{
-          currency: 'test',
+          currency: 'roy',
           balance: 9000,
           owned: [],
           equipped: {},

@@ -22,4 +22,4 @@ Each skin uses the unwrapping of the base texture. An animated one stacks its fr
 - The client names a weapon and a skin, nothing else. The server picks the price, checks the balance or has the ROY API debit the signed-in Discord member, and records the ownership in SQLite (`GAMES_DB`, to be kept on a volume).
 - A ROY payment is written down before it is sent, and sent again with the same transaction id if its answer is lost: the member pays once.
 - In a session, the relay reads each player's worn skins from the database and tells the others. A player cannot claim a skin. A modified client can only repaint its own screen.
-- Without `ROY_API_KEY`, each player has 100,000 fictive ROY. What was bought with them does not count once the key is set.
+- Without `ROY_API_KEY`, ROY are fictive and nothing is sold: the menu has no BOUTIQUE and the server refuses purchases.

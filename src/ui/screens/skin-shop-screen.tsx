@@ -99,7 +99,6 @@ export function SkinShopScreen({ account, createPreview, onBuy, onWear, onRefres
     <p className="skin-shop__balance">
       <RoyIcon />
       {account?.balance == null ? '—' : formatNumber(account.balance)}
-      {account?.currency === 'test' && ' (ROY fictifs)'}
     </p>
   )
 

@@ -443,9 +443,9 @@ export class DropView {
     for (const part of rig.root.children) {
       if (part !== rig.chute!.root) part.visible = !hanging
     }
-    // So close to the eyes, a riser is a black slab.
+    // So close to the eyes, the lines and risers are beams across the view.
     rig.chute!.root.traverse((part) => {
-      if (part.name.startsWith('riser_')) part.visible = !hanging
+      if (/^(lines$|riser_)/.test(part.name)) part.visible = !hanging
     })
     rig.mixer.update(0)
   }

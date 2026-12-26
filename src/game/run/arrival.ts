@@ -10,7 +10,6 @@ import type { Game } from '../core/game.ts'
 import { BRIEFING, DROP } from '../data/drop.ts'
 import { BASE_ZOMBIE } from '../data/zombies/spawn-rules.ts'
 import { PLAYER_LOOK, PLAYER_VIEWS } from '../entities/player/player-state.ts'
-import { DROP_HEAD_TURN } from '../render/drop-camera.ts'
 import { DropView } from '../render/drop-view.ts'
 import { DropSystem } from '../systems/drop/drop-system.ts'
 import { INPUT_ACTIONS } from '../systems/input/input-bindings.ts'
@@ -161,18 +160,12 @@ export class Arrival {
 
     const { stage } = drop.stage(drop.localId)
 
-    if (stage === 'canopy' || stage === 'landing') {
-      // Kept there, or looking back would have to be undone.
-      const look = this.#look
-      look.yaw = clamp(look.yaw, -DROP_HEAD_TURN, DROP_HEAD_TURN)
-    }
-
     if (stage === 'canopy' && input) {
       const held = (action: string) => (input.isDown?.(action) ? 1 : 0)
       const side = held(INPUT_ACTIONS.RIGHT) - held(INPUT_ACTIONS.LEFT)
       const ahead = held(INPUT_ACTIONS.FORWARD) - held(INPUT_ACTIONS.BACKWARD)
-      const yaw = this.#look.yaw
-      drop.steerBy(side * Math.cos(yaw) - ahead * Math.sin(yaw), -side * Math.sin(yaw) - ahead * Math.cos(yaw), dt)
+      // The canopy flies one way, north: looking around does not turn it.
+      drop.steerBy(side, -ahead, dt)
     }
 
     this.#moveAboard()
