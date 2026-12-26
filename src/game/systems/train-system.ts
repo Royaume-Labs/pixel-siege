@@ -8,37 +8,9 @@ interface Rider {
   position: { x: number; y: number; z: number }
 }
 
-export interface TrainLine {
-  from: number
-  to: number
-  /** Track centre and bed height. */
-  z: number
-  height: number
-  /** True when the line dips under a lake. */
-  lake: boolean
-}
-
-export interface TrainRun {
-  line: TrainLine
-  cars: readonly { offset: number; colliders: readonly Collider[] }[]
-}
-
-/** The line and the car colliders of whichever map has a train. */
-export function trainOf(world: {
+interface TrainWorld {
   layout: WorldLayout | null
-  kingdom?: { train: TrainLine & Pick<TrainRun, 'cars'> } | null
   getStructure(id: string): { colliders: readonly Collider[] } | null
-}): TrainRun | null {
-  const { layout, kingdom } = world
-  if (kingdom) return { line: kingdom.train, cars: kingdom.train.cars }
-  if (!layout) return null
-  return {
-    line: layout.train,
-    cars: layout.train.cars.map((car) => ({
-      offset: car.offset,
-      colliders: world.getStructure(car.structureId)!.colliders,
-    })),
-  }
 }
 
 interface Car {
@@ -57,30 +29,31 @@ interface Car {
  */
 export class TrainSystem {
   private readonly cars: Car[]
-  private readonly line: TrainLine
+  private readonly train: WorldLayout['train']
   private readonly player: Rider
 
-  constructor({ line, cars, player }: TrainRun & { player: Rider }) {
-    this.line = line
+  constructor({ world, player }: { world: TrainWorld; player: Rider }) {
+    const train = world.layout!.train
+    this.train = train
     this.player = player
-    this.cars = cars.map(({ offset, colliders }) => ({
-      offset,
-      x: line.from + offset,
-      y: line.height,
-      colliders,
+    this.cars = train.cars.map((car) => ({
+      offset: car.offset,
+      x: train.from + car.offset,
+      y: train.height,
+      colliders: world.getStructure(car.structureId)!.colliders,
     }))
   }
 
   /** @param time Run time in seconds. */
   update(time: number): void {
-    const { from, to, z, lake, height } = this.line
+    const { from, to, z, lake } = this.train
     const state = trainState(time, from, to)
     const { position } = this.player
     const onTrack = Math.abs(position.z - z) <= CAR_HALF_WIDTH
     let carried = false
     for (const car of this.cars) {
       const x = state.x + car.offset
-      const y = lake ? railHeight(x, true) : height
+      const y = railHeight(x, lake)
       const dx = x - car.x
       const dy = y - car.y
       if (

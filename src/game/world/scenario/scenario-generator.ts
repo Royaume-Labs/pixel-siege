@@ -208,15 +208,7 @@ function launcherSite(
 }
 
 /** The concrete plinth and the rocket with its tower; the rest is walkable. */
-export function launcherColliders({
-  x,
-  y,
-  z,
-}: {
-  x: number
-  y: number
-  z: number
-}) {
+function launcherColliders({ x, y, z }: { x: number; y: number; z: number }) {
   return [
     { x, width: 12, height: 2.25, depth: 9 },
     { x: x + 1.6, width: 7.8, height: 24, depth: 2.6 },

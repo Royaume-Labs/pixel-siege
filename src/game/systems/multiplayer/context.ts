@@ -5,7 +5,7 @@ import type { Player } from '../../entities/player/player.ts'
 import type { Session } from '../../net/session.ts'
 import type { WeaponRegistry } from '../../weapons/weapon-registry.ts'
 import type { World } from '../../world/world.ts'
-import type { Destruction } from '../destruction-system.ts'
+import type { DestructionSystem } from '../destruction-system.ts'
 import type { EnemySystem } from '../enemies/enemy-system.ts'
 import type { GroundWeaponSystem } from '../ground-weapon-system.ts'
 import type { MissileSystem } from '../missile-system.ts'
@@ -25,7 +25,7 @@ export interface LinkContext {
   progression: () => ProgressionSystem
   loot: () => LootSystem
   ground: () => GroundWeaponSystem | null
-  destruction: () => Destruction | null
+  destruction: () => DestructionSystem | null
   missile: () => MissileSystem | null
   /** Play a strike another player called. */
   strike(order: StrikeOrder): void

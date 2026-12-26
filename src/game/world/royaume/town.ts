@@ -3,7 +3,6 @@ import * as S from './buildings.ts'
 import { draws, type Builder } from './builder.ts'
 import { CASTLE, inCity, PLAY } from './ground.ts'
 import * as D from './street-life.ts'
-import { KINGDOM_TRAIN, LINE_CORRIDOR } from './fittings.ts'
 
 /** Species and size index of a tree standing in the town. */
 export type PlantedTree = [x: number, z: number, species: number, size: number]
@@ -24,7 +23,6 @@ export function city(B: Builder) {
     [200, 220, 330, 340] /* zone militaire A-3 */,
     [380, 380, 560, 540] /* base d'extraction */,
     [-290, -60, -240, 20],
-    [...LINE_CORRIDOR],
   ]
   const free = (x: number, z: number, w: number, d: number) =>
     !keep.some(
@@ -211,13 +209,6 @@ export function city(B: Builder) {
     S.lamp(B, x, z)
   S.factory(B, -325, 300)
   S.station(B, -45, 450)
-  /* quai de la base et traverses jusqu'à lui */
-  const { to, z: line } = KINGDOM_TRAIN
-  B.box('stone', to, 0, line - 6.6, 30, 1, 10)
-  for (const c of [-1.3, 1.3])
-    B.box('metal', (to + 105) / 2, 0.1, line + c, to - 105 + 24, 0.2, 0.25)
-  for (let x = 105; x < to + 12; x += 2.5)
-    B.box('timber', x, 0, line, 0.8, 0.12, 5)
   /* hôtels particuliers près de la cathédrale */
   S.tower(B, -265, 0, -20, 11, 30, { key: 'stoneLight' })
 

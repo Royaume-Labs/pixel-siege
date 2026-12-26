@@ -143,8 +143,6 @@ enterable buildings. The legacy generator keeps its parity rules, and
 The survival mode is played on one fixed map, the kingdom
 (`src/game/world/royaume/`): boxes planned in code, 1.5 km across, closed
 buildings, drawn by `render/kingdom-view.ts`.
-Its train, launcher and hill are in `world/royaume/fittings.ts`; explosions cut
-its boxes (`world/royaume/carve.ts`), for the collisions and the view alike.
 
 The guns of the kingdom live in `public/assets/models/weapons/kingdom/`: run
 `node tools/weapons/build-kingdom-weapons.ts` after changing a source there or

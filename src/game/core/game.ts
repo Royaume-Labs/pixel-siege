@@ -112,7 +112,6 @@ import { PlayerPhysicsSystem } from '../systems/player/player-physics-system.ts'
 import {
   DESTRUCTION_EVENTS,
   DestructionSystem,
-  type Destruction,
   directionOf,
 } from '../systems/destruction-system.ts'
 import { AudioSystem, type Scene } from '../systems/audio/audio-system.ts'
@@ -126,13 +125,11 @@ import {
   type AudioMix,
   type SoundOutput,
 } from '../systems/audio/synth.ts'
-import { KingdomDestruction } from '../systems/kingdom-destruction.ts'
-import type { Aabb } from '../world/royaume/carve.ts'
 import { MissileSystem } from '../systems/missile-system.ts'
 import { GroundWeaponSystem } from '../systems/ground-weapon-system.ts'
 import { GroundWeaponsView } from '../render/ground-weapons-view.ts'
 import { minimapAround, minimapPoints } from '../world/hud-minimap.ts'
-import { TrainSystem, trainOf } from '../systems/train-system.ts'
+import { TrainSystem } from '../systems/train-system.ts'
 import { trainState } from '../world/scenario/train.ts'
 import { AssetManager } from '../render/asset-manager.ts'
 import { ASSET_TYPES, registerKnownAssets } from '../render/asset-registry.ts'
@@ -453,11 +450,10 @@ export class Game {
   declare forcedSky: NonNullable<GameOptions['sky']>
   declare skyView: SkyView | null
   declare lightsView: LightsView | null
-  declare destructionSystem: Destruction | null
+  declare destructionSystem: DestructionSystem | null
   declare destructionView: DestructionView | null
   effectsView: EffectsView | null = null
   #effectsOff: (() => void) | null = null
-  #carveOff: (() => void) | null = null
   declare input: InputSystem
   declare physics: PlayerPhysicsSystem
   declare interaction: PlayerInteractionSystem
@@ -1513,8 +1509,9 @@ export class Game {
     this.player = player
     this.#giveStartingWeapons()
     this.#scatterWeapons(seed)
-    const train = this.world && trainOf(this.world)
-    this.trainSystem = train ? new TrainSystem({ ...train, player }) : null
+    this.trainSystem = this.world?.layout
+      ? new TrainSystem({ world: this.world, player })
+      : null
     this.movementSystem = new PlayerMovementSystem({
       player,
       input: this.input,
@@ -1587,7 +1584,7 @@ export class Game {
 
   /** Weapons on the ground of a generated map, all but the starting ones. */
   #scatterWeapons(seed: string) {
-    if (!this.world.layout && !this.world.kingdom) return
+    if (!this.world.layout) return
     this.groundWeapons = new GroundWeaponSystem(this.world)
     this.groundWeapons.scatter(
       seed,
@@ -1637,7 +1634,7 @@ export class Game {
       this.waterTimer = 0.5
       scene.water = this.#waterDistance(player.position)
     }
-    const train = this.world.layout?.train ?? this.world.kingdom?.train
+    const train = this.world.layout?.train
     if (train) {
       const { x, stopped } = trainState(this.time, train.from, train.to)
       scene.train.distance = Math.hypot(
@@ -2035,7 +2032,7 @@ export class Game {
           },
         },
     })
-    if (this.world.layout || this.world.kingdom) {
+    if (this.world.layout) {
       this.vending = new VendingSystem({
         seed,
         world: this.world,
@@ -2304,8 +2301,7 @@ export class Game {
   }
 
   #armDestruction() {
-    const { layout, kingdom } = this.world ?? {}
-    if (kingdom) return this.#armKingdomDestruction()
+    const { layout } = this.world ?? {}
     if (!layout) return
     const placed = planModels(this.world.structures, layout.biome.id)
     this.destructionSystem = new DestructionSystem({
@@ -2339,36 +2335,8 @@ export class Game {
     this.sceneManager!.add(this.rubbleView.group)
   }
 
-  #armKingdomDestruction() {
-    this.destructionSystem = new KingdomDestruction({
-      world: this.world,
-      events: this.events,
-    })
-    const view = this.worldView
-    if (!(view instanceof KingdomView)) return
-    this.#carveOff = this.events.on(
-      DESTRUCTION_EVENTS.KINGDOM_CARVED,
-      ({ hole }: { hole: Aabb }) => view.carve(hole),
-    )
-    this.destructionView = new DestructionView({
-      events: this.events,
-      // Nothing of the kingdom is a structure to reshape.
-      world: {
-        reshape() {},
-        darken() {},
-        levelSites() {},
-        deform() {},
-      },
-      lights: () => null,
-      heightAt: (x, z) => this.world.heightAt(x, z),
-      texture: this.assets?.texture,
-    })
-    this.sceneManager!.add(this.destructionView.group)
-  }
-
   #armMissile() {
-    const launcher =
-      this.world?.layout?.launcher ?? this.world?.kingdom?.launcher
+    const launcher = this.world?.layout?.launcher
     if (!launcher) return
     const heightAt = (x: number, z: number) => this.world.heightAt(x, z)
     this.missileSystem = new MissileSystem({
@@ -2665,9 +2633,12 @@ export class Game {
     }
     const sky = atmosphereAt(
       this.seed,
-      layout?.biome.id ?? 'kingdom',
+      layout?.biome.id ?? 'city',
       this.time,
-      this.forcedSky as ForcedSky,
+      // The kingdom is held at dusk under its red sky.
+      (kingdom
+        ? { hour: 18.4, weather: 'clear', ...this.forcedSky }
+        : this.forcedSky) as ForcedSky,
     )
     this.sky = sky
     this.skyView.update(
@@ -2679,19 +2650,22 @@ export class Game {
     )
     WIND.time.value = this.time
     WIND.strength.value = sky.wind
-    this.effectsView ??= this.#createEffects()
-    this.effectsView.update(this.player!.position, sky, this.time, dt)
+    if (layout) {
+      this.effectsView ??= this.#createEffects()
+      this.effectsView.update(this.player!.position, sky, this.time, dt)
+    }
     this.#updateLights(sky, dt)
   }
 
   #createEffects() {
     const { world } = this
-    const { layout } = world
-    const paved = new Set(layout?.roads.map((road) => `${road.i},${road.j}`))
-    const cell = (at: number) => Math.floor((at + world.halfExtent) / CELL_SIZE)
+    const layout = world.layout!
+    const paved = new Set(layout.roads.map((road) => `${road.i},${road.j}`))
+    const cell = (at: number) =>
+      Math.floor((at + layout.halfExtent) / CELL_SIZE)
     const view = new EffectsView({
       seed: this.seed,
-      biome: layout?.biome.id ?? 'city',
+      biome: layout.biome.id,
       heightAt: (x, z) => world.heightAt(x, z),
       texture: this.assets?.texture,
       isOpen: (x, z, radius) => {
@@ -2797,8 +2771,6 @@ export class Game {
     this.missileSystem = null
     this.skyView?.dispose()
     this.skyView = null
-    this.#carveOff?.()
-    this.#carveOff = null
     this.#effectsOff?.()
     this.#effectsOff = null
     this.effectsView?.dispose()

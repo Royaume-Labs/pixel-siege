@@ -8,10 +8,7 @@ import { hashSeed } from '../../core/rng.ts'
 import { Collider } from '../collision/collider.ts'
 import type { Point } from '../scenario/types.ts'
 import type { WorldGeneration, WorldGeneratorLike } from '../world.ts'
-import { launcherColliders } from '../scenario/scenario-generator.ts'
-import { carColliders, CARS, carOffset } from '../scenario/train.ts'
 import { solidBoxes } from './colliders.ts'
-import { castleHill, KINGDOM_LAUNCHER, KINGDOM_TRAIN } from './fittings.ts'
 import { PLAY } from './ground.ts'
 import { planKingdom } from './plan.ts'
 
@@ -49,14 +46,6 @@ const gates = () => [
   border(PLAY - 2, PLAY + 4, -5, 17),
 ]
 
-/** The plan, and what moves or fires on it. */
-export type KingdomWorld = ReturnType<typeof planKingdom> & {
-  launcher: typeof KINGDOM_LAUNCHER
-  train: typeof KINGDOM_TRAIN & {
-    cars: readonly { offset: number; colliders: Collider[] }[]
-  }
-}
-
 export class KingdomMap implements WorldGeneratorLike {
   #plan: ReturnType<typeof planKingdom> | null = null
 
@@ -67,16 +56,7 @@ export class KingdomMap implements WorldGeneratorLike {
 
   generate(seed: unknown): WorldGeneration {
     this.#plan ??= planKingdom()
-    const { from, z, height, side } = KINGDOM_TRAIN
-    const cars = CARS.map((kind, index) => {
-      const offset = carOffset(index)
-      const colliders = carColliders(kind, from + offset, height, z, side)
-      return { offset, colliders }
-    })
     const colliders = [
-      ...cars.flatMap((car) => car.colliders),
-      ...launcherColliders(KINGDOM_LAUNCHER),
-      ...castleHill(),
       ...solidBoxes(this.#plan.boxes).map(
         ({ x, y, z, w, h, d }) =>
           new Collider({
@@ -107,11 +87,7 @@ export class KingdomMap implements WorldGeneratorLike {
       structures: [],
       colliders,
       spawn: SPAWN,
-      kingdom: {
-        ...this.#plan,
-        launcher: KINGDOM_LAUNCHER,
-        train: { ...KINGDOM_TRAIN, cars },
-      },
+      kingdom: this.#plan,
     }
   }
 }
