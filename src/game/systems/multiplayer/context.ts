@@ -11,6 +11,7 @@ import type { GroundWeaponSystem } from '../ground-weapon-system.ts'
 import type { MissileSystem } from '../missile-system.ts'
 import type { StrikeOrder } from '../strike-system.ts'
 import type { SceneAction } from './messages.ts'
+import type { DropSystem } from '../drop/drop-system.ts'
 import type { ProjectileInput } from '../combat/projectile-system.ts'
 import type { LootSystem } from '../progression/loot-system.ts'
 import type { ProgressionSystem } from '../progression/progression-system.ts'
@@ -39,6 +40,10 @@ export interface LinkContext {
   rejoin?(): { kit: SavedKit | null; blasts: SavedBlast[] } | null
   /** Take back the kit and the ruins of a resumed game. */
   restore?(kit: SavedKit | null, blasts: SavedBlast[]): void
+  /** The arrival under way or done; `null` in a run without one. */
+  drop?(): DropSystem | null
+  /** A player asks to stand, jump or skip. */
+  dropAction?(from: number, action: 'stand' | 'jump' | 'skip'): void
   /** The run is over for everyone. */
   end(): void
 }
@@ -49,6 +54,8 @@ export interface Link {
   /** The players on the other machines. */
   readonly others: readonly Player[]
   update(dt: number): void
+  /** A guest asks the host for a part of the arrival. */
+  ask?(action: 'stand' | 'jump' | 'skip'): void
   /** A scenery change made by the local player. */
   act(action: SceneAction): void
   dispose(): void

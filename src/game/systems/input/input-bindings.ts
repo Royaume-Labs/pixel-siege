@@ -33,6 +33,7 @@ export const INPUT_ACTIONS = Object.freeze({
   SWITCH_WEAPON: 'switch-weapon',
   TOGGLE_VIEW: 'toggle-view',
   TOGGLE_AUDIO: 'toggle-audio',
+  NIGHT_VISION: 'toggle-night-vision',
   PAUSE: 'pause',
   TOGGLE_PAUSE: 'toggle-pause',
   OPEN_CHAT: 'open-chat',

@@ -31,6 +31,7 @@ export const DEFAULT_BINDINGS = Object.freeze({
   'weapon-9': Object.freeze(['Digit9']),
   'toggle-view': Object.freeze(['KeyV']),
   'toggle-audio': Object.freeze(['KeyM']),
+  'toggle-night-vision': Object.freeze(['KeyL']),
   'open-chat': Object.freeze(['KeyT']),
   'push-to-talk': Object.freeze(['KeyB']),
   'toggle-voice': Object.freeze(['KeyN']),

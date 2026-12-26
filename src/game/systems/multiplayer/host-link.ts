@@ -65,6 +65,10 @@ export function createHostLink(context: LinkContext): Link {
       return
     }
     if (!remote) return
+    if (message.type === 'drop') {
+      context.dropAction?.(from, message.action)
+      return
+    }
     const near = (x: number, z: number, reach: number) =>
       Math.hypot(remote.position.x - x, remote.position.z - z) <
       reach + REACH_SLACK
@@ -199,6 +203,14 @@ export function createHostLink(context: LinkContext): Link {
   }
 
   function publish() {
+    const drop = context.drop?.()
+    if (drop) {
+      outbox.push({
+        type: 'drop',
+        state: drop.mirror(),
+        skipped: drop.skipped,
+      })
+    }
     host.publish(state(), outbox)
     outbox = []
   }
