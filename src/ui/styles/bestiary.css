@@ -64,8 +64,9 @@ button.bestiary__card:focus-visible {
 }
 
 .bestiary__silhouette {
-  font-size: calc(72 * var(--ui-unit));
-  font-weight: 900;
+  width: calc(120 * var(--ui-unit));
+  aspect-ratio: 3 / 4;
+  fill: currentcolor;
 }
 
 .bestiary__name {

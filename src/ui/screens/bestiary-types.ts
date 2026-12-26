@@ -26,10 +26,11 @@ export interface DiscoveredZombie {
   spawn: string
 }
 
-/** A locked card says nothing about what is behind it. */
+/** A locked card gives the name, never the look nor the figures. */
 export interface LockedZombie {
   id: string
   discovered: false
+  name: string
 }
 
 export type BestiaryEntry = DiscoveredZombie | LockedZombie
