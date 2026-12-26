@@ -9,7 +9,10 @@ Briefing (war, zombies took the kingdom, mission) -> flight (helicopter solo,
 cargo plane in multiplayer) -> jump -> free fall -> parachute -> lit drop zone
 -> wave 1.
 
-## Multiplayer: cargo plane (2 to 4 players)
+## Online mode: cargo plane (1 to 4 players)
+
+The menu mode picks the aircraft, not the player count: a player alone in an
+online game gets the cargo plane, with the other seats empty.
 
 Large open hold, facing benches, rear ramp, three-light panel. Seats are random.
 Seated players only turn their head (about 100 degrees each way), see teammates
@@ -28,7 +31,7 @@ with their name, pistol on the knees, knife sheathed. Voice chat stays on.
 - Only the front player gets "Sauter"; the next one once the door is clear.
 - The further back in line, the longer the run.
 
-## Solo: combat helicopter
+## Solo mode: combat helicopter
 
 Player, pilot and jumpmaster, doors closed. About 20 s of flight, flare call,
 jumpmaster says "C'est bon, tu peux sauter" and opens the door, night vision on,
