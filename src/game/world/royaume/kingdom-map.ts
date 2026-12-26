@@ -15,8 +15,8 @@ const THEME: ThemeDefinition = Object.freeze({
   ...THEMES[0]!,
   id: 'kingdom',
   name: 'ROYAUME',
-  sky: 0x7a1c28,
-  fog: 0x5a1a26,
+  sky: 0x4c1e2e,
+  fog: 0x381a28,
   fogD: 0.0065,
 })
 

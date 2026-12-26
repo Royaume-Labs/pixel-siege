@@ -12,9 +12,9 @@ const DAY = { top: 0x3f86d8, horizon: 0xbcd9ee }
 const DUSK = { top: 0x3b3f78, horizon: 0xf09455 }
 const NIGHT = { top: 0x03050f, horizon: 0x101a30 }
 /** The red sky and mist of the taken kingdom. */
-export const KINGDOM_SKY = { top: 0x22060e, horizon: 0x8a1d2a }
+export const KINGDOM_SKY = { top: 0x120812, horizon: 0x522030 }
 /** Most of a tinted sky is its own colour, the rest the hour's. */
-const TINT = 0.85
+const TINT = 0.6
 const FILL = 0xd8a8b0
 const FILL_BOOST = 1.1
 const OVERCAST = new THREE.Color(0x6d737c)
