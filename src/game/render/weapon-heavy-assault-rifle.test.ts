@@ -1,8 +1,6 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { readFileSync, existsSync } from 'node:fs'
 import { ASSET_IDS } from './asset-registry.ts'
-import { createCharacterModelFactory } from './character-test-helper.ts'
-import { PlayerWeaponView } from './weapon-view.ts'
 import type {
   BbModel,
   ClipChannels,
@@ -410,63 +408,5 @@ describe('heavy assault rifle weapon asset', () => {
       expect(at, clip).toBeGreaterThanOrEqual(window[0] - 0.001)
       expect(at, clip).toBeLessThanOrEqual(window[1] + 0.001)
     }
-  })
-
-  describe('in-game weapon view', () => {
-    let pipeline: Awaited<ReturnType<typeof createCharacterModelFactory>>
-    const views: PlayerWeaponView[] = []
-
-    beforeAll(async () => {
-      pipeline = await createCharacterModelFactory()
-    })
-
-    afterEach(() => {
-      while (views.length > 0) views.pop()!.dispose()
-    })
-
-    afterAll(() => {
-      pipeline.assetManager.dispose()
-    })
-
-    it('loads the heavy assault rifle through the shared weapon view', async () => {
-      const view = new PlayerWeaponView({
-        modelFactory: pipeline.modelFactory,
-        modelId: ASSET_IDS.WEAPON_HEAVY_ASSAULT_RIFLE,
-      })
-      views.push(view)
-      await view.load()
-      expect(view.loaded).toBe(true)
-      expect(view.modelId).toBe(ASSET_IDS.WEAPON_HEAVY_ASSAULT_RIFLE)
-      expect(view.firstPerson!.clips.size).toBe(24)
-      expect(view.thirdPerson!.clips.size).toBe(24)
-      for (const state of STATES) {
-        expect(view.firstPerson!.clips.has(`fp_${state}`)).toBe(true)
-        expect(view.thirdPerson!.clips.has(`tp_${state}`)).toBe(true)
-      }
-      const nodes: string[] = []
-      view.firstPerson!.instance.object.traverse((object) =>
-        nodes.push(object.name),
-      )
-      expect(nodes).toContain(`${SLUG}_magazine`)
-      expect(nodes).toContain(`${SLUG}_ejected_casing`)
-    })
-
-    it('plays the ids and reload actions of the heavy assault rifle', async () => {
-      const view = new PlayerWeaponView({
-        modelFactory: pipeline.modelFactory,
-        modelId: ASSET_IDS.WEAPON_HEAVY_ASSAULT_RIFLE,
-      })
-      views.push(view)
-      await view.load()
-      view.playAction('reload')
-      expect(view.firstPerson!.isPlayingClip('fp_reload')).toBe(true)
-      expect(view.thirdPerson!.isPlayingClip('tp_reload')).toBe(true)
-      view.playAction('inspect')
-      expect(view.firstPerson!.isPlayingClip('fp_inspect')).toBe(true)
-      expect(view.thirdPerson!.isPlayingClip('tp_inspect')).toBe(true)
-      view.playAction('fire')
-      expect(view.firstPerson!.isPlayingClip('fp_fire')).toBe(true)
-      expect(view.thirdPerson!.isPlayingClip('tp_fire')).toBe(true)
-    })
   })
 })

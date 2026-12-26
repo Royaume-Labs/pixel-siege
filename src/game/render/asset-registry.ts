@@ -1,3 +1,4 @@
+import { KINGDOM_ARMS } from '../data/kingdom-arms.ts'
 import { CHARACTER_BODIES } from '../data/character-bodies.ts'
 import { CHARACTER_EQUIPMENT } from '../data/character-equipment.ts'
 import { WARDROBE_COLLECTIONS } from '../data/wardrobe.ts'
@@ -5,6 +6,16 @@ import { DEFAULT_HAIR_DYE, HAIR_DYES } from '../data/hair-dyes.ts'
 
 /** Asset of the pieces of one collection of the wardrobe. */
 export const wardrobeAssetId = (file: string) => `WARDROBE_${file}`
+
+/** Models of the arms of the kingdom: the arms, the clips and each weapon. */
+const ARMS_PATHS = [
+  ['ARMS_FPS', 'fps-arms'],
+  ['ARMS_SOLDIER_CLIPS', 'soldier-clips'],
+  ...Object.values(KINGDOM_ARMS).map(({ model }) => [
+    `ARMS_${model.toUpperCase()}`,
+    model,
+  ]),
+].map(([id, file]) => [id!, `models/arms/${file}.glb`] as const)
 
 /**
  * Asset identifiers used by the rendering layer.
@@ -22,6 +33,9 @@ export const ASSET_IDS = Object.freeze({
       `${e.assetId}_FEMALE`,
     ]),
   ),
+  ARMS_FPS: 'ARMS_FPS',
+  ARMS_SOLDIER_CLIPS: 'ARMS_SOLDIER_CLIPS',
+  ...Object.fromEntries(ARMS_PATHS.map(([id]) => [id, id])),
   DROP_HELICOPTER_INTERIOR: 'DROP_HELICOPTER_INTERIOR',
   DROP_HELICOPTER_EXTERIOR: 'DROP_HELICOPTER_EXTERIOR',
   DROP_CARGO_INTERIOR: 'DROP_CARGO_INTERIOR',
@@ -172,6 +186,7 @@ export const ASSET_PATHS = Object.freeze({
     ]),
   ),
   [ASSET_IDS.PLAYER_SOLDIER]: 'models/character/player-soldier.glb',
+  ...Object.fromEntries(ARMS_PATHS),
   ...Object.fromEntries(
     WARDROBE_COLLECTIONS.map(({ file }) => [
       wardrobeAssetId(file),
@@ -193,27 +208,25 @@ export const ASSET_PATHS = Object.freeze({
   [ASSET_IDS.CHARACTER_BASE_FEMALE]:
     'models/character/character-base-female.glb',
   [ASSET_IDS.WEAPON_MAGNUM_REVOLVER]: 'models/weapons/magnum-revolver.glb',
-  [ASSET_IDS.WEAPON_PISTOL]: 'models/weapons/kingdom/pistol.glb',
-  [ASSET_IDS.WEAPON_ASSAULT_RIFLE]: 'models/weapons/kingdom/assault-rifle.glb',
+  [ASSET_IDS.WEAPON_PISTOL]: 'models/weapons/pistol.glb',
+  [ASSET_IDS.WEAPON_ASSAULT_RIFLE]: 'models/weapons/assault-rifle.glb',
   [ASSET_IDS.WEAPON_HEAVY_ASSAULT_RIFLE]:
-    'models/weapons/kingdom/heavy-assault-rifle.glb',
+    'models/weapons/heavy-assault-rifle.glb',
   [ASSET_IDS.WEAPON_BURST_RIFLE]: 'models/weapons/burst-rifle.glb',
-  [ASSET_IDS.WEAPON_BATTLE_RIFLE]: 'models/weapons/kingdom/battle-rifle.glb',
-  [ASSET_IDS.WEAPON_TACTICAL_CARBINE]:
-    'models/weapons/kingdom/tactical-carbine.glb',
+  [ASSET_IDS.WEAPON_BATTLE_RIFLE]: 'models/weapons/battle-rifle.glb',
+  [ASSET_IDS.WEAPON_TACTICAL_CARBINE]: 'models/weapons/tactical-carbine.glb',
   [ASSET_IDS.WEAPON_COMPACT_MACHINE_GUN]:
-    'models/weapons/kingdom/compact-machine-gun.glb',
+    'models/weapons/compact-machine-gun.glb',
   [ASSET_IDS.WEAPON_HIGH_CAPACITY_MACHINE_GUN]:
     'models/weapons/high-capacity-machine-gun.glb',
   [ASSET_IDS.WEAPON_HIGH_RATE_MACHINE_GUN]:
-    'models/weapons/kingdom/high-rate-machine-gun.glb',
+    'models/weapons/high-rate-machine-gun.glb',
   [ASSET_IDS.WEAPON_BELT_FED_MACHINE_GUN]:
     'models/weapons/belt-fed-machine-gun.glb',
-  [ASSET_IDS.WEAPON_HEAVY_MACHINE_GUN]:
-    'models/weapons/kingdom/heavy-machine-gun.glb',
+  [ASSET_IDS.WEAPON_HEAVY_MACHINE_GUN]: 'models/weapons/heavy-machine-gun.glb',
   [ASSET_IDS.WEAPON_SUPPRESSED_MACHINE_GUN]:
     'models/weapons/suppressed-machine-gun.glb',
-  [ASSET_IDS.WEAPON_SHOTGUN]: 'models/weapons/kingdom/shotgun.glb',
+  [ASSET_IDS.WEAPON_SHOTGUN]: 'models/weapons/shotgun.glb',
   [ASSET_IDS.WEAPON_DOUBLE_BARREL_SHOTGUN]:
     'models/weapons/double-barrel-shotgun.glb',
   [ASSET_IDS.WEAPON_SEMI_AUTOMATIC_SHOTGUN]:
@@ -221,8 +234,7 @@ export const ASSET_PATHS = Object.freeze({
   [ASSET_IDS.WEAPON_AUTOMATIC_SHOTGUN]: 'models/weapons/automatic-shotgun.glb',
   [ASSET_IDS.WEAPON_SEMI_AUTOMATIC_SNIPER_RIFLE]:
     'models/weapons/semi-automatic-sniper-rifle.glb',
-  [ASSET_IDS.WEAPON_BOLT_ACTION_RIFLE]:
-    'models/weapons/kingdom/bolt-action-rifle.glb',
+  [ASSET_IDS.WEAPON_BOLT_ACTION_RIFLE]: 'models/weapons/bolt-action-rifle.glb',
   [ASSET_IDS.WEAPON_ANTI_MATERIEL_RIFLE]:
     'models/weapons/anti-materiel-rifle.glb',
   [ASSET_IDS.WEAPON_HEAVY_SNIPER_RIFLE]:
@@ -231,10 +243,9 @@ export const ASSET_PATHS = Object.freeze({
     'models/weapons/semi-automatic-pistol.glb',
   [ASSET_IDS.WEAPON_COMPACT_PISTOL]: 'models/weapons/compact-pistol.glb',
   [ASSET_IDS.WEAPON_DOUBLE_PISTOL]: 'models/weapons/double-pistol.glb',
-  [ASSET_IDS.WEAPON_ROCKET_LAUNCHER]:
-    'models/weapons/kingdom/rocket-launcher.glb',
+  [ASSET_IDS.WEAPON_ROCKET_LAUNCHER]: 'models/weapons/rocket-launcher.glb',
   [ASSET_IDS.WEAPON_FLAMETHROWER]: 'models/weapons/flamethrower.glb',
-  [ASSET_IDS.WEAPON_ENERGY_WEAPON]: 'models/weapons/kingdom/energy-weapon.glb',
+  [ASSET_IDS.WEAPON_ENERGY_WEAPON]: 'models/weapons/energy-weapon.glb',
   [ASSET_IDS.WEAPON_MINIGUN]: 'models/weapons/minigun.glb',
   [ASSET_IDS.WEAPON_KNIFE]: 'models/weapons/knife.glb',
   [ASSET_IDS.WEAPON_BASEBALL_BAT]: 'models/weapons/baseball-bat.glb',

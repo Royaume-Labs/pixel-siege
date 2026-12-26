@@ -93,7 +93,6 @@ describe('Game player runtime', { timeout: 60_000 }, () => {
     expect(game.characterView).toBeNull()
     expect(game.weaponView).toBeNull()
     expect(() => game.update(0.016)).not.toThrow()
-    expect(() => game.playWeaponAction('fire')).not.toThrow()
     expect(() => game.render()).not.toThrow()
   })
 
@@ -147,59 +146,56 @@ describe('Game player runtime', { timeout: 60_000 }, () => {
     expect(game.characterView!.loaded).toBe(true)
   })
 
-  it('loads the assault rifle weapon view and hides the character arms', async () => {
+  it('puts the weapon in the hands of the arms and of the soldier', async () => {
     const { game, sceneManager } = createRenderingGame()
     game.startRun()
     await Promise.all([game.characterReady, game.weaponReady])
+    const view = game.characterView!
+    game.update(0.016)
+    await vi.waitFor(() => expect(view.held).not.toBeNull())
 
     expect(game.weaponLoadError).toBeNull()
     expect(game.weaponView!.loaded).toBe(true)
-    expect(game.weaponView!.modelId).toBe('WEAPON_ASSAULT_RIFLE')
+    expect(game.weaponView!.weaponId).toBe('rifle')
+    expect(game.weaponView!.held!.arm.model).toBe('m4a1')
     expect(sceneManager.has(game.weaponView!.group)).toBe(true)
-    expect(game.characterView!.armsVisible).toBe(false)
-
-    game.update(0.016)
-    const part = (body: 'firstPerson' | 'thirdPerson', name: string) =>
-      game.characterView![body]!.root.getObjectByName(name)!.visible
-    // The weapon brings its own arms; the own body shows its legs.
-    expect(part('thirdPerson', 'arm_left')).toBe(false)
-    expect(part('thirdPerson', 'arm_right')).toBe(false)
-    expect(part('firstPerson', 'torso')).toBe(false)
-    expect(part('firstPerson', 'leg_left')).toBe(true)
-    const names: string[] = []
-    sceneManager.scene.traverse((node: { name: string }) => {
-      names.push(node.name)
-    })
-    expect(names).toContain('arm_left')
-    expect(names).toContain('assault-rifle_receiver')
+    expect(view.held!.object.parent!.name).toBe('weapon_right')
+    expect(view.firstPerson!.root.getObjectByName('torso')!.visible).toBe(false)
   })
 
-  it('drives the weapon view from the player state and weapon actions', async () => {
+  it('plays the same clips on the arms, the soldier and the weapon', async () => {
     const { game, input } = createRenderingGame()
     game.startRun()
     await Promise.all([game.characterReady, game.weaponReady])
-
+    const arms = game.weaponView!
+    const view = game.characterView!
     game.update(0.016)
-    expect(game.weaponView!.state).toBe('idle')
-    expect(game.weaponView!.thirdPerson!.isPlayingClip('tp_idle')).toBe(true)
+    await vi.waitFor(() => expect(view.held).not.toBeNull())
+    // Past the draw.
+    for (let i = 0; i < 20; i++) game.update(0.05)
+
+    expect(arms.layer!.clip).toBe('m4a1__hold')
+    expect(view.thirdPerson!.upper.clip).toBe('m4a1__hold')
+    expect(view.thirdPerson!.current!.getClip().name).toBe('idle#legs')
 
     input.state.forward = true
     game.update(0.05)
-    expect(game.weaponView!.state).toBe('run')
-    expect(game.weaponView!.thirdPerson!.isPlayingClip('tp_run')).toBe(true)
+    expect(view.thirdPerson!.current!.getClip().name).toBe('run#legs')
+    expect(view.thirdPerson!.upper.clip).toBe('m4a1__hold')
 
     input.state.aim = true
     game.update(0.016)
-    expect(game.weaponView!.state).toBe('ads')
+    expect(arms.layer!.clip).toBe('m4a1__aim')
     input.state.aim = false
 
-    game.playWeaponAction('reload')
-    expect(game.weaponView!.thirdPerson!.isPlayingClip('tp_reload')).toBe(true)
-    expect(game.weaponView!.firstPerson!.isPlayingClip('fp_reload')).toBe(true)
-
-    game.pause()
+    for (const animator of [arms.animator, view.arms]) {
+      animator.act([{ action: 'reload', seconds: 1.2 }])
+    }
     game.update(0.016)
-    expect(game.weaponView!.thirdPerson!.isPlayingClip('tp_reload')).toBe(true)
+    expect(arms.layer!.clip).toBe('m4a1__reload')
+    expect(view.thirdPerson!.upper.clip).toBe('m4a1__reload')
+    expect(arms.held!.layer.clip).toBe('fps_reload')
+    expect(view.held!.layer.clip).toBe('reload')
   })
 
   it('switches the weapon in hand with the digit keys', async () => {
@@ -212,8 +208,10 @@ describe('Game player runtime', { timeout: 60_000 }, () => {
     input.state.slot = 2
     game.update(0.016)
     expect(game.player!.weaponry.current!.id).toBe('axe')
-    expect(game.weaponView!.modelId).toBe('WEAPON_KNIFE')
-    expect(game.weaponView!.firstPerson!.isPlayingClip('fp_equip')).toBe(true)
+    await vi.waitFor(() => expect(game.weaponView!.held).not.toBeNull())
+    game.update(0.016)
+    expect(game.weaponView!.held!.arm.model).toBe('couteau')
+    expect(game.weaponView!.layer!.clip).toBe('couteau__equip')
     // The first-person arms follow the camera, pitch included.
     expect(
       game.weaponView!.anchor.quaternion.angleTo(

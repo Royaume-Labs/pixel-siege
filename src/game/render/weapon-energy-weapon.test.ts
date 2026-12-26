@@ -20,7 +20,7 @@ describe('energy weapon asset', () => {
   it('exposes a dedicated asset identifier', () => {
     expect(ASSET_IDS.WEAPON_ENERGY_WEAPON).toBe('WEAPON_ENERGY_WEAPON')
     expect(ASSET_PATHS[ASSET_IDS.WEAPON_ENERGY_WEAPON]).toBe(
-      'models/weapons/kingdom/energy-weapon.glb',
+      'models/weapons/energy-weapon.glb',
     )
     expect(ASSET_IDS.WEAPON_FLAMETHROWER).not.toBe(
       ASSET_IDS.WEAPON_ENERGY_WEAPON,

@@ -1,4 +1,5 @@
 import { ARSENAL } from './arsenal.ts'
+import { KINGDOM_ARMS } from './kingdom-arms.ts'
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
 export interface WeaponModel {
@@ -11,7 +12,15 @@ function weaponModel(model: string): WeaponModel {
   return { model, assetId }
 }
 
-/** Rigged model and preview slug of each weapon of `WEAPONS`. */
+const kingdomModel = (model: string): WeaponModel => ({
+  model,
+  assetId: `ARMS_${model.toUpperCase()}`,
+})
+
+/**
+ * Model and preview slug of each weapon of `WEAPONS`: the one of the kingdom
+ * when it has one (`kingdom-arms.ts`), its older rigged model otherwise.
+ */
 export const WEAPON_MODELS: Readonly<Record<string, WeaponModel>> = deepFreeze({
   pistol: weaponModel('pistol'),
   smg: weaponModel('compact-machine-gun'),
@@ -28,6 +37,12 @@ export const WEAPON_MODELS: Readonly<Record<string, WeaponModel>> = deepFreeze({
   grenade: weaponModel('flashbang'),
   molotov: weaponModel('molotov-cocktail'),
   ...Object.fromEntries(ARSENAL.map(({ id }) => [id, weaponModel(id)])),
+  ...Object.fromEntries(
+    Object.entries(KINGDOM_ARMS).map(([id, { model }]) => [
+      id,
+      kingdomModel(model),
+    ]),
+  ),
 })
 
 /** Aim zoom of the guns that declare none; the sniper keeps its own. */

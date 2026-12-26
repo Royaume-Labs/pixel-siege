@@ -244,7 +244,7 @@ describe('Weapon SDK custom capabilities', () => {
     expect(capabilities.has(CAPABILITY_KINDS.PAYLOAD, 'wrap')).toBe(true)
     expect(capabilities.has(CAPABILITY_KINDS.DELIVERY, 'hitscan')).toBe(true)
     expect(registry.list()).toContain('pistol')
-    expect(registry.list()).toHaveLength(57)
+    expect(registry.list()).toHaveLength(63)
 
     const definition = toiletPaperDefinition()
     registry.register(definition)
