@@ -247,6 +247,9 @@ export class CombatSystem {
     this.#syncSpeedScale()
   }
 
+  /** Something else is in the hands: the weapon neither fires nor reloads. */
+  handsBusy = false
+
   /**
    * Advance the weapon state by one frame.
    *
@@ -269,6 +272,11 @@ export class CombatSystem {
     }
 
     this.#handleSelection(weaponry)
+
+    if (this.handsBusy) {
+      this.#syncSpeedScale()
+      return
+    }
 
     if (this.input!.wasPressed?.(INPUT_ACTIONS.RELOAD)) {
       this.#beginReload(mods)

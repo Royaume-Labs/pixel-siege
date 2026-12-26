@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { ProjectileRecord } from '../systems/combat/projectile-system.ts'
 
 /** Edge of the cube standing for a round in flight, in metres. */
@@ -22,6 +23,10 @@ const JOIN_REACH = 2
 const STAR = 0.44
 const STAR_COLOUR = 0xb9c2cc
 const STAR_SPIN = 4
+/** The owner's grenade, a little larger than in the hand to be followed. */
+const GRENADE_MODEL = '/assets/models/items/grenade.gltf'
+const GRENADE_SCALE = 0.22
+const GRENADE_SPIN = 9
 
 /** Grenades, rockets and charges, which fly or wait in the world. */
 export class ProjectileView {
@@ -43,9 +48,43 @@ export class ProjectileView {
   readonly #cubes: THREE.Mesh[] = []
   readonly #stars: THREE.Group[] = []
   #time = 0
+  readonly #grenades: THREE.Object3D[] = []
+  #grenade: THREE.Object3D | null = null
   /** Filled by the game with the end of the held barrel. */
   readonly muzzle = new THREE.Vector3()
   readonly #offsets = new WeakMap<ProjectileRecord, THREE.Vector3 | null>()
+
+  constructor() {
+    if (typeof document === 'undefined') return
+    new GLTFLoader().loadAsync(GRENADE_MODEL).then(
+      ({ scene }) => {
+        this.#grenade = scene
+      },
+      (error: unknown) => console.error('Cannot load the grenade', error),
+    )
+  }
+
+  #updateGrenades(
+    rounds: readonly ProjectileRecord[],
+    muzzle: THREE.Vector3 | null,
+  ) {
+    const model = this.#grenade
+    if (!model) return
+    while (this.#grenades.length < rounds.length) {
+      const copy = model.clone(true)
+      copy.scale.setScalar(GRENADE_SCALE)
+      this.#grenades.push(copy)
+      this.group.add(copy)
+    }
+    this.#grenades.forEach((grenade, index) => {
+      const round = rounds[index]
+      grenade.visible = !!round
+      if (!round) return
+      grenade.position.set(round.x, round.y, round.z)
+      this.#fromBarrel(round, muzzle, grenade.position)
+      grenade.rotation.set(this.#time * GRENADE_SPIN, this.#time * 3, 0)
+    })
+  }
 
   #star(): THREE.Group {
     const star = new THREE.Group()
@@ -81,7 +120,13 @@ export class ProjectileView {
   ) {
     this.#time += dt
     this.#updateStars(all.filter((round) => round.weaponId === 'shuriken'))
-    const projectiles = all.filter((round) => round.weaponId !== 'shuriken')
+    // The grenade keeps its cube until its model has arrived.
+    const modelled = (round: ProjectileRecord) =>
+      round.weaponId === 'grenade' && this.#grenade !== null
+    this.#updateGrenades(all.filter(modelled), muzzle)
+    const projectiles = all.filter(
+      (round) => round.weaponId !== 'shuriken' && !modelled(round),
+    )
     const lit = this.#time % (BLINK * 2) < BLINK
     while (this.#cubes.length < projectiles.length) {
       const cube = new THREE.Mesh(this.#geometry, this.#materials.plain)
@@ -142,5 +187,12 @@ export class ProjectileView {
     ]) {
       material.dispose()
     }
+    this.#grenade?.traverse((node) => {
+      if (!(node instanceof THREE.Mesh)) return
+      node.geometry.dispose()
+      const material = node.material as THREE.MeshStandardMaterial
+      material.map?.dispose()
+      material.dispose()
+    })
   }
 }

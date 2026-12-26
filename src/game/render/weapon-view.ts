@@ -8,11 +8,13 @@ import * as THREE from 'three'
 import { ASSET_IDS } from './asset-registry.ts'
 import { ArmAnimator, ArmLayer, clipsByName } from './arm-clips.ts'
 import { brighten, heldWeapon, type HeldModel } from './arm-weapon.ts'
+import { GRENADE_STEPS, GrenadeProp, grenadeClips } from './grenade-hands.ts'
 import { WeaponRecoil } from './weapon-recoil.ts'
 import { WeaponSway } from './weapon-sway.ts'
 import type { ScopeKind } from '../data/kingdom-arms.ts'
 import type { KickLook } from '../data/shot-effects.ts'
 import type { Player } from '../entities/player/player.ts'
+import type { GrenadePhase } from '../systems/combat/grenade-hand.ts'
 import type { ModelInstance, ModelSource } from './model-factory.ts'
 
 /** Time to bring the weapon to the sights, that of the clip cross fade. */
@@ -70,6 +72,10 @@ export class PlayerWeaponView {
   layer: ArmLayer | null = null
   #mixer: THREE.AnimationMixer | null = null
   #hand: THREE.Object3D | null = null
+  #leftHand: THREE.Object3D | null = null
+  #grenade: GrenadeProp | null = null
+  #grenadePhase: GrenadePhase | null = null
+  #grenadeClips: ReadonlyMap<string, THREE.AnimationClip> = new Map()
   #modelFactory: ModelSource
   #carried = new Map<string, Promise<HeldModel | null>>()
   #loading: Promise<this> | null = null
@@ -110,8 +116,15 @@ export class PlayerWeaponView {
     this.arms = arms
     brighten(arms.object)
     this.#mixer = new THREE.AnimationMixer(arms.object)
-    this.layer = new ArmLayer(this.#mixer, clipsByName(arms.animations))
+    const clips = clipsByName(arms.animations)
+    const grenade = grenadeClips(arms.object, clips)
+    this.#grenadeClips = grenade.clips
+    for (const clip of grenade.clips.values()) clips.set(clip.name, clip)
+    this.layer = new ArmLayer(this.#mixer, clips)
     this.#hand = arms.object.getObjectByName('weapon_right') ?? arms.object
+    this.#leftHand = arms.object.getObjectByName('weapon_left') ?? null
+    this.#grenade = new GrenadeProp(grenade.upright)
+    this.#hand.add(this.#grenade.object)
     this.pivot.add(arms.object)
     if (this.weaponId) await this.#take(this.weaponId)
     this.loaded = !this.disposed
@@ -152,6 +165,18 @@ export class PlayerWeaponView {
     )
   }
 
+  /** Show the grenade instead of the weapon; `null` takes the weapon back. */
+  grenade(phase: GrenadePhase | null) {
+    this.#assertNotDisposed()
+    const from = this.#grenadePhase
+    if (phase === from) return
+    this.#grenadePhase = phase
+    this.#grenade?.show(phase)
+    if (!phase) this.animator.draw()
+    else if (!from) this.animator.act(GRENADE_STEPS.equip)
+    else this.animator.act(GRENADE_STEPS[phase])
+  }
+
   /** The recoil on top of the fire clip. */
   kick(look: KickLook, aimed = false, side?: number, up?: number) {
     this.#recoil.kick(look, aimed, side, up)
@@ -167,7 +192,7 @@ export class PlayerWeaponView {
    * the casings leave from its bolt. `null` when the weapon has no such part.
    */
   locate(part: string, out: THREE.Vector3): THREE.Vector3 | null {
-    if (!this.held || !this.pivot.visible) return null
+    if (!this.held || !this.pivot.visible || this.#grenadePhase) return null
     const node = this.held.object.getObjectByName(
       part === 'muzzle' ? 'muzzle_point' : part,
     )
@@ -191,23 +216,33 @@ export class PlayerWeaponView {
       this.anchor.position.copy(camera.position)
       this.anchor.quaternion.copy(camera.quaternion)
     }
-    this.animator.stance = aiming
+    const grenade = this.#grenadePhase
+    this.animator.stance = (grenade ? grenade === 'aiming' : aiming)
       ? 'aim'
       : sprinting && player.moving && player.grounded
         ? 'sprint'
         : 'hold'
     this.#aimShare = THREE.MathUtils.clamp(
-      this.#aimShare + (aiming ? dt : -dt) / AIM_SECONDS,
+      this.#aimShare + (aiming && !grenade ? dt : -dt) / AIM_SECONDS,
       0,
       1,
     )
     const pose = this.animator.update(dt)
     this.#sleeves(pose.action === 'equip' ? SLEEVE_END : SLEEVE_REACH)
     const held = this.held
-    this.layer!.show(held && `${held.arm.model}__${pose.action}`, pose)
-    held?.layer.show(`fps_${pose.action}`, pose)
+    const action = `${grenade ? 'grenade' : held?.arm.model}__${pose.action}`
+    this.layer!.show(
+      grenade || held ? action : null,
+      // The grenade's clips last as long as their steps.
+      grenade && !this.#grenadeClips.has(pose.action)
+        ? { ...pose, action: 'hold' }
+        : pose,
+    )
+    if (held) held.object.visible = !grenade
+    if (!grenade) held?.layer.show(`fps_${pose.action}`, pose)
     this.#mixer!.update(dt)
     held?.mixer.update(dt)
+    if (grenade) this.#grenade?.update(dt, grenade, this.#leftHand)
 
     this.#recoil.update(dt)
     this.#sway.update(dt, player, aiming)
@@ -220,7 +255,7 @@ export class PlayerWeaponView {
       sway.roll + roll,
     )
     this.pivot.visible =
-      !!held && player.isFirstPersonView() && this.scope === null
+      !!(held || grenade) && player.isFirstPersonView() && this.scope === null
   }
 
   dispose() {
@@ -231,6 +266,8 @@ export class PlayerWeaponView {
       void carried.then((held) => held?.dispose()).catch(() => {})
     }
     this.#carried.clear()
+    this.#grenade?.dispose()
+    this.#grenade = null
     this.#mixer?.stopAllAction()
     this.arms?.dispose()
     this.held = this.arms = this.layer = null
