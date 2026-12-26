@@ -7,7 +7,7 @@ describe('pricing', () => {
     expect(weaponPrice(rifle, 9)).toBe(200)
     expect(weaponPrice({ ...rifle, rarity: 2 }, 9)).toBe(400)
     expect(weaponPrice({ id: 'rocket', rarity: 0 }, 9)).toBe(340)
-    expect(upgradePrice(rifle, 9)).toBe(170)
+    expect(upgradePrice(rifle, 9)).toBe(110)
   })
 
   it('rises with each boss and stops at twice the first price', () => {
@@ -30,10 +30,10 @@ describe('the stations of the kingdom', () => {
 
   it('price weapons, tunes and rarity by the weapon and the wave', () => {
     expect(purchasePrice('armory', 3, common)).toBe(200)
-    expect(purchasePrice('tune-magazine', 3, common)).toBe(300)
-    expect(purchasePrice('tune-magazine', 3, legendary)).toBe(1200)
-    expect(purchasePrice('tune-magazine', 400, legendary)).toBe(2400)
-    expect(purchasePrice('forge', 3, common)).toBe(170)
+    expect(purchasePrice('tune-magazine', 3, common)).toBe(150)
+    expect(purchasePrice('tune-magazine', 3, legendary)).toBe(600)
+    expect(purchasePrice('tune-magazine', 400, legendary)).toBe(1200)
+    expect(purchasePrice('forge', 3, common)).toBe(110)
     expect(purchasePrice('forge', 3, legendary)).toBeNull()
     expect(purchasePrice('tune-magazine', 3)).toBeNull()
     expect(purchasePrice('tune-luck', 3, common)).toBeNull()
