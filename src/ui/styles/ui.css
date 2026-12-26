@@ -802,123 +802,64 @@ html:not(.phone) .ui-screen:has(.ui-back) .ui-screen__body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(14 * var(--ui-unit));
-  width: min(calc(1040 * var(--ui-unit)), 100%);
+  gap: calc(20 * var(--ui-unit));
+  width: min(calc(900 * var(--ui-unit)), 100%);
   max-height: 100%;
   overflow-y: auto;
 }
 
-.ui-station__bench {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+.ui-station__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: calc(12 * var(--ui-unit));
-  width: 100%;
 }
 
-.ui-station__weapons {
-  display: flex;
-  flex-direction: column;
-  gap: calc(8 * var(--ui-unit));
+.ui-station__row [aria-pressed='true'],
+.ui-station__cards [aria-pressed='true'] {
+  border-color: var(--color-hud-yellow);
+  box-shadow: 0 0 0 calc(3 * var(--ui-unit)) var(--color-hud-yellow);
 }
 
 .ui-station__weapon {
-  display: flex;
-  align-items: center;
-  gap: calc(8 * var(--ui-unit));
-  padding: calc(8 * var(--ui-unit));
-  font-family: var(--font-hud);
-  font-size: calc(16 * var(--ui-unit));
-  color: var(--color-text);
-  text-align: left;
-  cursor: pointer;
+  width: calc(56 * var(--ui-unit));
+  margin-right: calc(8 * var(--ui-unit));
+  vertical-align: middle;
 }
 
-.ui-station__weapon[aria-pressed='true'] {
-  border-color: var(--color-hud-yellow);
-}
-
-.ui-station__weapon img {
-  width: calc(64 * var(--ui-unit));
-}
-
-.ui-station__stats {
-  display: grid;
-  justify-items: center;
-  gap: calc(6 * var(--ui-unit));
-  padding: calc(8 * var(--ui-unit));
-}
-
-.ui-station__picture {
-  height: calc(72 * var(--ui-unit));
-  object-fit: contain;
-}
-
-.ui-station__stats table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: calc(16 * var(--ui-unit));
-}
-
-.ui-station__stats th,
-.ui-station__stats td {
-  padding: calc(2 * var(--ui-unit)) calc(6 * var(--ui-unit));
-  text-align: left;
-}
-
-.ui-station__next,
-.ui-station__levels {
-  color: var(--color-hud-yellow);
-}
-
-.ui-station__levels {
-  display: block;
-  letter-spacing: calc(2 * var(--ui-unit));
-}
-
-.ui-station__tunes {
+.ui-station__cards--workbench {
   grid-template-columns: repeat(
     auto-fit,
-    minmax(calc(150 * var(--ui-unit)), 1fr)
+    minmax(calc(130 * var(--ui-unit)), 1fr)
   );
   width: 100%;
 }
 
-.ui-station__tunes .ui-card {
+.ui-station__cards--workbench.ui-card-grid--picks .ui-card {
+  min-height: 0;
+}
+
+.ui-station__change {
+  margin: 0;
+  color: var(--color-hud-yellow);
+  font-size: calc(22 * var(--ui-unit));
+}
+
+/* Six cards and the buttons under them fit a laptop screen. */
+.ui-station:has(.ui-station__cards--workbench) {
+  gap: calc(10 * var(--ui-unit));
+}
+
+.ui-station__cards--workbench.ui-card-grid--picks .ui-card {
   padding: calc(6 * var(--ui-unit));
 }
 
-.ui-station__tunes .ui-card__title {
-  font-size: calc(17 * var(--ui-unit));
+.ui-station__cards--workbench .ui-card__title {
+  font-size: calc(18 * var(--ui-unit));
 }
 
-.ui-station--workbench {
-  gap: calc(8 * var(--ui-unit));
-}
-
-/* One line, so the whole bench fits a laptop screen. */
-.ui-station--workbench .ui-shop__price {
-  display: inline-flex;
-  margin: 0 0 0 calc(8 * var(--ui-unit));
-}
-
-.ui-screen:has(.ui-station--workbench) .ui-title {
-  font-size: calc(34 * var(--ui-unit));
-}
-
-.ui-station__tunes .ui-station__levels {
-  display: inline;
-}
-
-.ui-station__throw {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: calc(8 * var(--ui-unit));
-}
-
-/* A laptop screen keeps the close button in view. */
 @media (max-height: 800px) {
-  .ui-station__picture {
-    display: none;
+  .ui-screen:has(.ui-station__cards--workbench) .ui-title {
+    font-size: calc(34 * var(--ui-unit));
   }
 }

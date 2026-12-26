@@ -373,7 +373,8 @@
 .weapon--main .weapon__silhouette {
   left: calc(26 * var(--m));
   top: calc(16 * var(--m));
-  width: calc(175 * var(--m));
+  /* Narrow enough for a three-figure magazine beside it. */
+  width: calc(130 * var(--m));
   height: calc(64 * var(--m));
 }
 .weapon--side .weapon__silhouette {

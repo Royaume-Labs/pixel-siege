@@ -102,6 +102,7 @@ import {
 } from '../systems/progression/supply-orders.ts'
 import { RARITIES } from '../data/rarities.ts'
 import {
+  rerollPrice,
   supplyPrice,
   tunePrice,
   upgradePrice,
@@ -636,6 +637,8 @@ export class Game {
   readonly stations = new StationSystem()
   stationView: StationView | null = null
   #lastPhase: string | null = null
+  /** Choices of weapons paid for again during the current break. */
+  #rerolls = { wave: 0, count: 0 }
   #stationWalls: Collider[] = []
   #liberation = new Liberation()
   declare difficulty: DifficultyDefinition
@@ -2829,7 +2832,7 @@ export class Game {
     if (result === 'paid') {
       deal.give()
       this.audio?.play('purchase')
-      this.#announceWeapon()
+      if (order.type !== 'reroll') this.#announceWeapon()
     }
     this.#notify(result === 'paid' ? 'ACHETÉ' : PAYMENT_NOTICES[result])
     this.#publishHud()
@@ -2888,6 +2891,17 @@ export class Game {
         },
       }
     }
+    if (order.type === 'reroll') {
+      const { wave } = this.progression!
+      return {
+        item: 'reroll',
+        price: rerollPrice(wave),
+        weapon: undefined,
+        give: () => {
+          this.#rerolls = { wave, count: this.#rerollCount(wave) + 1 }
+        },
+      }
+    }
     const kind = order.type
     const { carried } = SUPPLIES[kind]
     const price = supplyPrice(kind, this.progression!.wave)
@@ -2911,10 +2925,16 @@ export class Game {
     }
   }
 
+  #rerollCount(wave: number) {
+    return this.#rerolls.wave === wave ? this.#rerolls.count : 0
+  }
+
   /** The weapons on sale during this break, the same for the whole of it. */
   #armoryOffers(player: Player) {
     const wave = this.progression!.wave
-    const random = new SeededRandom(hashSeed(`armory:${this.seed}:${wave}`))
+    const random = new SeededRandom(
+      hashSeed(`armory:${this.seed}:${wave}:${this.#rerollCount(wave)}`),
+    )
     const ids = Object.keys(KINGDOM_ARMS).filter((id) => id !== KNIFE_ID)
     const best = Math.min(RARITIES.length - 1, Math.floor(wave / 10))
     return Array.from({ length: STATION.offers }, () => {
@@ -3365,17 +3385,18 @@ export class Game {
           sold: offer.owned ? 'DÉJÀ SUR VOUS' : null,
         })),
         canThrow: Boolean(this.link),
+        reroll: rerollPrice(wave),
       }
     }
     return {
       kind: station.kind,
       offers: (Object.keys(SUPPLIES) as SupplyKind[]).map((kind) => {
-        const { name, detail, carried: max } = SUPPLIES[kind]
+        const { name, carried: max } = SUPPLIES[kind]
         const count = kind === 'ammo' ? 0 : player.supplies[kind]
         return {
           id: kind,
           name,
-          detail: max ? `${detail} (${count} / ${max})` : detail,
+          detail: max ? `${count} / ${max}` : '',
           price: supplyPrice(kind, this.progression!.wave),
           image: `/assets/ui/stations/${kind}.png`,
           sold: this.#deal(player, { type: kind }) ? null : 'PLEIN',
