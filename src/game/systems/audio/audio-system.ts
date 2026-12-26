@@ -13,6 +13,7 @@ import {
   type SoundDefinition,
   type Voice,
 } from '../../data/sounds.ts'
+import { MUSIC, type MusicId } from '../../data/music.ts'
 import type { AudioMix, SoundOutput } from './synth.ts'
 
 export interface Position {
@@ -119,8 +120,11 @@ export class AudioSystem {
     wheel: 0,
     thunder: 0,
     enemyStep: 0,
+    war: 2,
   }
   private trainMoved = false
+  private track: MusicId | null = null
+  private bar = 0
   /** Last values seen: a change is what makes a sound. */
   private was: {
     alive: boolean
@@ -181,6 +185,7 @@ export class AudioSystem {
     this.weather(scene)
     this.burn(scene)
     this.ride(scene)
+    this.war()
   }
 
   /** Forget the run: its beds fall silent. */
@@ -207,6 +212,19 @@ export class AudioSystem {
       'lava',
     ] as const) {
       this.output.setLoop(id, 0)
+    }
+  }
+
+  /** Keep `track` playing, bar after bar; `null` lets the music end. */
+  music(track: MusicId | null) {
+    if (track !== this.track) {
+      this.track = track
+      this.bar = 0
+    }
+    if (!track) return
+    const { bars, seconds } = MUSIC[track]
+    if (this.output.queueMusic(bars[this.bar % bars.length], seconds)) {
+      this.bar++
     }
   }
 
@@ -309,7 +327,21 @@ export class AudioSystem {
     const enemy = enemies[Math.floor(this.random() * enemies.length)]
     if (!enemy.alive) return
     const { gain } = hear(listener, enemy.position, 40)
-    if (gain > 0) this.play(`voice-${voiceOf(enemy)}`, enemy.position)
+    if (gain > 0) this.utter('voice', enemy)
+  }
+
+  /** The own voice of a zombie, or the one of its build for the others. */
+  private utter(moment: 'voice' | 'attack' | 'death', enemy: Speaker) {
+    const own = `${moment}-${enemy.kind}`
+    const shared =
+      moment === 'attack' ? 'enemy-attack' : `${moment}-${voiceOf(enemy)}`
+    this.play(own in SOUNDS ? own : shared, enemy.position)
+  }
+
+  private war() {
+    if (this.timers.war > 0) return
+    this.timers.war = 2 + this.random() * 5
+    this.play(this.random() < 0.55 ? 'artillery' : 'distant-fire')
   }
 
   private weather(scene: Scene) {
@@ -331,9 +363,11 @@ export class AudioSystem {
     this.timers.bird = 3 + this.random() * 7
     if (wet) return
     const night = hour < 6 || hour > 20
-    if (night) this.play('cricket')
-    else if (this.random() < 0.3) this.play('city-horn', null, 0.6)
-    else this.play('bird')
+    const pick = this.random()
+    if (pick < 0.12) this.play('bell')
+    else if (pick < 0.4) this.play('distant-moan')
+    else if (night) this.play(pick < 0.55 ? 'owl' : 'cricket')
+    else this.play(pick < 0.7 ? 'crow' : 'bird')
   }
 
   private burn({ sources, listener }: Scene) {
@@ -408,8 +442,8 @@ export class AudioSystem {
     on('player-view-changed', () => this.play('view'))
     on('player-view-error', () => this.play('denied'))
     on('enemy-hurt-player', () => this.play('hurt'))
-    on('enemy-hurt-player', ({ enemy }: { enemy?: Body }) => {
-      if (enemy) this.play('enemy-attack', enemy.position)
+    on('enemy-hurt-player', ({ enemy }: { enemy?: Speaker }) => {
+      if (enemy) this.utter('attack', enemy)
     })
 
     on('actor-hit', ({ actor }: { actor: Body & { type: string } }) => {
@@ -425,7 +459,11 @@ export class AudioSystem {
       ),
     )
     on('enemy-killed', ({ enemy }: { enemy: Speaker }) =>
-      this.play(`death-${voiceOf(enemy)}`, enemy.position),
+      this.utter('death', enemy),
+    )
+    // Seen by a guest, who does not decide of the deaths.
+    on('enemy-fell', ({ enemy }: { enemy: Speaker }) =>
+      this.utter('death', enemy),
     )
     on('enemy-orb-fired', ({ orb }: { orb: At }) => this.play('orb-fire', orb))
     on('enemy-orb-impacted', ({ orb }: { orb: At }) =>

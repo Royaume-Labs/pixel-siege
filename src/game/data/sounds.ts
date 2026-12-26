@@ -5,30 +5,29 @@
 import { ARSENAL } from './arsenal.ts'
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
-export type SoundBus = 'effects' | 'ambience' | 'interface'
+import {
+  click,
+  noise,
+  notes,
+  saw,
+  sine,
+  sound,
+  square,
+  tri,
+  ui,
+  type SoundBus,
+  type SoundDefinition,
+  type SoundLayer,
+  type Wave,
+} from './sound-recipes.ts'
+import { ZOMBIE_SOUNDS } from './zombie-sounds.ts'
 
-export type Wave = 'noise' | 'sine' | 'square' | 'sawtooth' | 'triangle'
-
-export interface SoundLayer {
-  wave: Wave
-  /** Hz at the start, then at the end; for noise, the filter cutoff. */
-  from: number
-  to: number
-  /** Seconds. */
-  duration: number
-  delay: number
-  attack: number
-  gain: number
-  filter: 'lowpass' | 'highpass' | 'bandpass'
-  q: number
-}
-
-export interface SoundDefinition {
-  bus: SoundBus
-  layers: readonly SoundLayer[]
-  /** Random pitch spread, so a repeated sound does not tire. */
-  jitter: number
-}
+export type {
+  SoundBus,
+  SoundDefinition,
+  SoundLayer,
+  Wave,
+} from './sound-recipes.ts'
 
 export interface LoopDefinition {
   bus: SoundBus
@@ -41,72 +40,6 @@ export interface LoopDefinition {
   rate: number
   depth: number
 }
-
-type Extra = Partial<
-  Pick<SoundLayer, 'delay' | 'attack' | 'gain' | 'filter' | 'q'>
->
-
-function layer(
-  wave: Wave,
-  from: number,
-  to: number,
-  duration: number,
-  extra: Extra = {},
-): SoundLayer {
-  return {
-    wave,
-    from,
-    to,
-    duration,
-    delay: 0,
-    attack: 0.003,
-    gain: 0.5,
-    filter: 'lowpass',
-    q: 0.8,
-    ...extra,
-  }
-}
-
-const noise = (from: number, to: number, duration: number, extra?: Extra) =>
-  layer('noise', from, to, duration, extra)
-const sine = (from: number, to: number, duration: number, extra?: Extra) =>
-  layer('sine', from, to, duration, extra)
-const square = (from: number, to: number, duration: number, extra?: Extra) =>
-  layer('square', from, to, duration, { gain: 0.2, ...extra })
-const saw = (from: number, to: number, duration: number, extra?: Extra) =>
-  layer('sawtooth', from, to, duration, { gain: 0.25, ...extra })
-const tri = (from: number, to: number, duration: number, extra?: Extra) =>
-  layer('triangle', from, to, duration, extra)
-
-/** A metallic or wooden click, `delay` seconds in. */
-const click = (pitch: number, delay: number, gain = 0.35) =>
-  noise(pitch, pitch * 0.8, 0.05, {
-    delay,
-    // A narrow band keeps little of the noise: made up for here.
-    gain: gain * 2.2,
-    filter: 'bandpass',
-    q: 2.5,
-  })
-
-/** A melody of short notes. */
-const notes = (
-  pitches: readonly number[],
-  step: number,
-  wave: Wave = 'square',
-) =>
-  pitches.map((pitch, index) =>
-    layer(wave, pitch, pitch, step * 1.4, { delay: index * step, gain: 0.18 }),
-  )
-
-function sound(
-  layers: readonly SoundLayer[],
-  { bus = 'effects', jitter = 0.06 }: { bus?: SoundBus; jitter?: number } = {},
-): SoundDefinition {
-  return { bus, layers, jitter }
-}
-
-const ui = (layers: readonly SoundLayer[]) =>
-  sound(layers, { bus: 'interface', jitter: 0 })
 
 /** Ground and wall materials: each has a step and an impact. */
 export const MATERIALS = deepFreeze([
@@ -328,6 +261,7 @@ const PREFIXED = <K extends string>(
 export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
   ...PREFIXED('step', STEPS),
   ...PREFIXED('impact', IMPACTS),
+  ...ZOMBIE_SOUNDS,
   ...PREFIXED('shot', asBase(SHOTS)),
   ...PREFIXED('reload', asBase(RELOADS)),
   'reload-done': sound([click(2000, 0, 0.45), click(2800, 0.07, 0.4)]),
@@ -537,12 +471,52 @@ export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
     ],
     { bus: 'ambience', jitter: 0.2 },
   ),
-  'city-horn': sound(
+  crow: sound(
     [
-      square(330, 325, 0.5, { gain: 0.025, attack: 0.04 }),
-      square(415, 410, 0.5, { gain: 0.02, attack: 0.04 }),
+      saw(720, 520, 0.16, { gain: 0.05, attack: 0.02 }),
+      saw(690, 480, 0.2, { delay: 0.22, gain: 0.05, attack: 0.02 }),
     ],
     { bus: 'ambience', jitter: 0.12 },
+  ),
+  owl: sound(
+    [
+      sine(390, 360, 0.3, { gain: 0.1, attack: 0.08 }),
+      sine(370, 330, 0.6, { delay: 0.42, gain: 0.1, attack: 0.1 }),
+    ],
+    { bus: 'ambience', jitter: 0.08 },
+  ),
+  /** The war heard beyond the walls: guns, then their echo. */
+  artillery: sound(
+    [
+      noise(900, 60, 1.4, { gain: 0.22, attack: 0.02 }),
+      sine(52, 24, 1.2, { gain: 0.28 }),
+      noise(300, 80, 1.8, { delay: 0.35, gain: 0.1, attack: 0.3 }),
+    ],
+    { bus: 'ambience', jitter: 0.3 },
+  ),
+  'distant-fire': sound(
+    [0, 0.09, 0.18, 0.27, 0.62, 0.71].map((delay) =>
+      noise(1100, 300, 0.09, { delay, gain: 0.09 }),
+    ),
+    { bus: 'ambience', jitter: 0.3 },
+  ),
+  /** The bell of a kingdom nobody rings on purpose. */
+  bell: sound(
+    [0, 1.7].flatMap((delay) => [
+      sine(196, 194, 2.4, { delay, gain: 0.12 }),
+      sine(470, 466, 1.6, { delay, gain: 0.05 }),
+      sine(587, 583, 1.1, { delay, gain: 0.03 }),
+    ]),
+    { bus: 'ambience', jitter: 0.03 },
+  ),
+  /** The horde heard from across the town. */
+  'distant-moan': sound(
+    [
+      saw(92, 70, 2.2, { gain: 0.07, attack: 0.9 }),
+      saw(118, 84, 1.8, { delay: 0.5, gain: 0.05, attack: 0.7 }),
+      noise(500, 300, 2.2, { gain: 0.05, attack: 1, filter: 'bandpass' }),
+    ],
+    { bus: 'ambience', jitter: 0.25 },
   ),
   'train-horn': sound(
     [
@@ -571,49 +545,6 @@ export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
     sine(100, 35, 0.3, { gain: 0.7 }),
     noise(800, 100, 0.25, { gain: 0.4 }),
   ]),
-  /** One bar of the original theme of the jump. */
-  'drop-riff': sound(
-    [
-      saw(110, 110, 0.19, { delay: 0.0, gain: 0.12, filter: 'lowpass', q: 4 }),
-      square(220, 220, 0.08, { delay: 0.0, gain: 0.05 }),
-      saw(110, 110, 0.19, { delay: 0.21, gain: 0.12, filter: 'lowpass', q: 4 }),
-      square(220, 220, 0.08, { delay: 0.21, gain: 0.05 }),
-      saw(165, 165, 0.19, { delay: 0.42, gain: 0.12, filter: 'lowpass', q: 4 }),
-      square(330, 330, 0.08, { delay: 0.42, gain: 0.05 }),
-      saw(110, 110, 0.19, { delay: 0.63, gain: 0.12, filter: 'lowpass', q: 4 }),
-      square(220, 220, 0.08, { delay: 0.63, gain: 0.05 }),
-      saw(146.8, 146.8, 0.19, {
-        delay: 0.84,
-        gain: 0.12,
-        filter: 'lowpass',
-        q: 4,
-      }),
-      square(293.6, 293.6, 0.08, { delay: 0.84, gain: 0.05 }),
-      saw(110, 110, 0.19, { delay: 1.05, gain: 0.12, filter: 'lowpass', q: 4 }),
-      square(220, 220, 0.08, { delay: 1.05, gain: 0.05 }),
-      saw(130.8, 130.8, 0.19, {
-        delay: 1.26,
-        gain: 0.12,
-        filter: 'lowpass',
-        q: 4,
-      }),
-      square(261.6, 261.6, 0.08, { delay: 1.26, gain: 0.05 }),
-      saw(123.5, 123.5, 0.19, {
-        delay: 1.47,
-        gain: 0.12,
-        filter: 'lowpass',
-        q: 4,
-      }),
-      square(247.0, 247.0, 0.08, { delay: 1.47, gain: 0.05 }),
-      sine(120, 40, 0.16, { delay: 0.0, gain: 0.55 }),
-      sine(120, 40, 0.16, { delay: 0.42, gain: 0.55 }),
-      sine(120, 40, 0.16, { delay: 0.84, gain: 0.55 }),
-      sine(120, 40, 0.16, { delay: 1.26, gain: 0.55 }),
-      noise(3000, 1200, 0.12, { delay: 0.42, gain: 0.25, filter: 'bandpass' }),
-      noise(3000, 1200, 0.12, { delay: 1.26, gain: 0.25, filter: 'bandpass' }),
-    ],
-    { jitter: 0 },
-  ),
 })
 
 const loop = (

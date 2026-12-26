@@ -3,6 +3,8 @@ import { EventBus } from '../../core/event-bus.ts'
 import { Game } from '../../core/game.ts'
 import { MATERIALS, SOUNDS } from '../../data/sounds.ts'
 import { WEAPONS } from '../../data/weapons.ts'
+import { MUSIC } from '../../data/music.ts'
+import { ZOMBIES } from '../../data/zombies/index.ts'
 import { World } from '../../world/world.ts'
 import { AudioSystem, hear, type Scene } from './audio-system.ts'
 import type { SoundOutput } from './synth.ts'
@@ -11,6 +13,7 @@ import { DEFAULT_SETTINGS } from '../../../shared/constants/settings.ts'
 function fakeOutput() {
   return {
     play: vi.fn(),
+    queueMusic: vi.fn<SoundOutput['queueMusic']>(() => true),
     setLoop: vi.fn(),
     setMix: vi.fn(),
     setWorldPaused: vi.fn(),
@@ -55,6 +58,17 @@ function setup() {
 }
 
 describe('sound catalogue', () => {
+  it('gives every zombie a voice, a bite and a last breath of its own', () => {
+    const voices = Object.keys(ZOMBIES).map((kind) =>
+      JSON.stringify(SOUNDS[`voice-${kind}`]),
+    )
+    for (const kind of Object.keys(ZOMBIES)) {
+      expect(SOUNDS).toHaveProperty(`attack-${kind}`)
+      expect(SOUNDS).toHaveProperty(`death-${kind}`)
+    }
+    expect(new Set(voices).size).toBe(voices.length)
+  })
+
   it('gives every material a step and an impact', () => {
     for (const material of MATERIALS) {
       expect(SOUNDS).toHaveProperty(`step-${material}`)
@@ -71,6 +85,31 @@ describe('sound catalogue', () => {
 })
 
 describe('AudioSystem', () => {
+  it('chains the bars of a track and starts the next one from its top', () => {
+    const { audio, output } = setup()
+    const queued = () => output.queueMusic.mock.calls.map(([bar]) => bar)
+    audio.music('combat')
+    audio.music('combat')
+    audio.music('menu')
+    audio.music(null)
+    expect(queued()).toEqual([
+      MUSIC.combat.bars[0],
+      MUSIC.combat.bars[1],
+      MUSIC.menu.bars[0],
+    ])
+  })
+
+  it('offers a refused bar again', () => {
+    const { audio, output } = setup()
+    output.queueMusic.mockReturnValueOnce(false)
+    audio.music('calm')
+    audio.music('calm')
+    expect(output.queueMusic.mock.calls.map(([bar]) => bar)).toEqual([
+      MUSIC.calm.bars[0],
+      MUSIC.calm.bars[0],
+    ])
+  })
+
   it('turns facts into sounds', () => {
     const { events, played } = setup()
     events.emit('weapon-fired', { weaponId: 'rifle' })

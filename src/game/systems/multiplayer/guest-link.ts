@@ -141,6 +141,7 @@ export function createGuestLink(context: LinkContext): Link {
       if (enemy.alive) {
         enemy.alive = false
         enemy.hp = 0
+        events.emit('enemy-fell', { enemy })
       } else {
         context.enemies().release(enemy)
         enemies.delete(id)

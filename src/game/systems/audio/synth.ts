@@ -31,10 +31,15 @@ export const DEFAULT_MIX: Readonly<AudioMix> = Object.freeze({
 /** What the audio system needs from a sound output. */
 export interface SoundOutput {
   play(sound: SoundDefinition, gain: number, pan: number, rate: number): void
+  /**
+   * Queue a bar of music after the one playing. Refused while enough of it is
+   * already waiting: the caller offers the same bar again later.
+   */
+  queueMusic(bar: SoundDefinition, seconds: number): boolean
   /** Set the level of a continuous bed, 0 to 1. */
   setLoop(id: LoopId, level: number): void
   setMix(mix: AudioMix): void
-  /** Silence the world (effects and ambience), not the interface. */
+  /** Silence the world (effects and ambience), not the menus and music. */
   setWorldPaused(paused: boolean): void
   dispose(): void
 }
@@ -44,6 +49,8 @@ const MAX_VOICES = 96
 const NOISE_SECONDS = 2
 /** Seconds a level takes to settle. */
 const GLIDE = 0.15
+/** Seconds of music scheduled ahead: a slow frame leaves no hole. */
+const MUSIC_AHEAD = 0.25
 
 export class Synth implements SoundOutput {
   private context: BaseAudioContext | null = null
@@ -54,6 +61,8 @@ export class Synth implements SoundOutput {
   private mix: AudioMix = DEFAULT_MIX
   private paused = false
   private voices = 0
+  /** Time of the audio clock at which the next bar of music starts. */
+  private nextBar = 0
   private readonly create: () => BaseAudioContext | null
 
   constructor(
@@ -74,9 +83,32 @@ export class Synth implements SoundOutput {
       panner.connect(out)
       out = panner
     }
+    this.schedule(context, sound, context.currentTime, gain, rate, out)
+  }
+
+  queueMusic(bar: SoundDefinition, seconds: number) {
+    const context = this.ready()
+    if (!context) return false
     const now = context.currentTime
+    if (this.nextBar > now + MUSIC_AHEAD) return false
+    const start = Math.max(this.nextBar, now + 0.05)
+    this.schedule(context, bar, start, 1, 1, this.buses.get('music')!)
+    this.nextBar = start + seconds
+    return true
+  }
+
+  private schedule(
+    context: BaseAudioContext,
+    sound: SoundDefinition,
+    now: number,
+    gain: number,
+    rate: number,
+    out: AudioNode,
+  ) {
+    // A bar is written ahead of time: it does not take from the effects.
+    const counted = sound.bus !== 'music'
     for (const layer of sound.layers) {
-      if (this.voices >= MAX_VOICES) return
+      if (counted && this.voices >= MAX_VOICES) return
       const start = now + layer.delay
       const end = start + layer.duration
       const envelope = context.createGain()
@@ -114,9 +146,9 @@ export class Synth implements SoundOutput {
         source = oscillator
       }
       source.connect(filter)
-      this.voices++
+      if (counted) this.voices++
       source.onended = () => {
-        this.voices--
+        if (counted) this.voices--
         source.disconnect()
         filter.disconnect()
         envelope.disconnect()
@@ -152,6 +184,7 @@ export class Synth implements SoundOutput {
   dispose() {
     if (this.context instanceof AudioContext) void this.context.close()
     this.context = null
+    this.nextBar = 0
     this.loops.clear()
     this.buses.clear()
   }
@@ -171,7 +204,7 @@ export class Synth implements SoundOutput {
     limiter.connect(context.destination)
     this.master = context.createGain()
     this.master.connect(limiter)
-    for (const bus of ['effects', 'ambience', 'interface'] as const) {
+    for (const bus of ['effects', 'ambience', 'interface', 'music'] as const) {
       const node = context.createGain()
       node.connect(this.master)
       this.buses.set(bus, node)
@@ -197,7 +230,7 @@ export class Synth implements SoundOutput {
     const { muted, master } = this.mix
     this.master.gain.value = muted ? 0 : master / 100
     for (const [bus, node] of this.buses) {
-      const silent = this.paused && bus !== 'interface'
+      const silent = this.paused && (bus === 'effects' || bus === 'ambience')
       node.gain.value = silent ? 0 : this.mix[bus] / 100
     }
   }
