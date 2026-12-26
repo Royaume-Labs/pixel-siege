@@ -76,5 +76,8 @@ export const armAssetId = (id: string): string | undefined => {
   return arm && `ARMS_${arm.model.toUpperCase()}`
 }
 
+/** Picture of a weapon, by the name of its model. */
+export const armIcon = (model: string) => `/assets/ui/weapons/${model}.png`
+
 /** Whether a run can give this weapon. */
 export const isInPlay = (id: string): boolean => Object.hasOwn(KINGDOM_ARMS, id)

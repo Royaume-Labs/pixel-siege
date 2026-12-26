@@ -224,7 +224,7 @@ for (const [kind, spec] of Object.entries(ZOMBIES)) {
 const throne = exportOf('boss_throne')
 if (throne) {
   const glb = toGlb(JSON.parse(readFileSync(throne, 'utf8')) as Gltf, new Set())
-  writeFileSync('public/assets/models/environment/boss-throne.glb', glb)
+  writeFileSync('public/assets/models/enemies/boss-throne.glb', glb)
   total += glb.length
 }
 console.log(`${(total / 1e6).toFixed(1)} MB written`)

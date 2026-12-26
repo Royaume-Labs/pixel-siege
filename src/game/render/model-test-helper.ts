@@ -8,7 +8,7 @@ import { ModelFactory } from './model-factory.ts'
 import { ModelLoader } from './model-loader.ts'
 
 /**
- * Test helper that loads the real `character-base.glb` file from `public/`
+ * Test helper that loads the real models of `public/`
  * through the production asset pipeline (`AssetManager` → `ModelLoader` →
  * `ModelFactory`). Never imported by application code.
  */
@@ -50,7 +50,7 @@ function readAssetBytes(assetPath: string) {
 /**
  * Parse the real GLB registered at `assetPath` with Three.js `GLTFLoader`.
  *
- * @param assetPath Resolved asset path, for example `/assets/models/character/character-base.glb`.
+ * @param assetPath Resolved asset path, for example `/assets/models/character/player-soldier.glb`.
  */
 export async function parseAssetGlb(assetPath: string) {
   ensureGlbNodeEnvironment()

@@ -1,20 +1,17 @@
-"""Cuts each weapon preview down to the weapon itself, for the hotbar. The
-catalogue previews are square with wide margins: cropped by the slot, short
-weapons lost their ends. Run it after rendering a preview.
+"""Cuts weapon renders down to the weapon itself, for the interface. A render is
+square with wide margins: cropped by a slot, short weapons lose their ends.
 
-Usage: python3 tools/weapons/trim-icons.py
+Usage: python3 tools/weapons/trim-icons.py <folder of PNG renders>
 """
 
 import glob
 import os
+import sys
 
 from PIL import Image
 
-PREVIEWS = os.path.join(os.path.dirname(__file__),
-                        '../../public/assets/models/weapons/previews')
+ICONS = os.path.join(os.path.dirname(__file__), '../../public/assets/ui/weapons')
 
-os.makedirs(os.path.join(PREVIEWS, 'icons'), exist_ok=True)
-for path in glob.glob(os.path.join(PREVIEWS, '*.png')):
+for path in glob.glob(os.path.join(sys.argv[1], '*.png')):
     image = Image.open(path).convert('RGBA')
-    image.crop(image.getbbox()).save(
-        os.path.join(PREVIEWS, 'icons', os.path.basename(path)))
+    image.crop(image.getbbox()).save(os.path.join(ICONS, os.path.basename(path)))

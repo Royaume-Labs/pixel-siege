@@ -20,9 +20,9 @@ import {
   read,
   type Gltf,
   type Node,
-} from './glb-merge.ts'
+} from '../shared/glb-merge.ts'
 
-import { playerBlue } from './player-blue.ts'
+import { playerBlue } from '../shared/player-blue.ts'
 
 /** File of each collection of the delivery: file names are in English. */
 const FILES: Readonly<Record<string, string>> = {

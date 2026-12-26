@@ -37,7 +37,7 @@ import {
   type DifficultyId,
 } from '../data/difficulties.ts'
 import { AIM_ZOOM } from '../data/weapon-models.ts'
-import { KINGDOM_ARMS, type ScopeKind } from '../data/kingdom-arms.ts'
+import { armIcon, KINGDOM_ARMS, type ScopeKind } from '../data/kingdom-arms.ts'
 import { reloadSteps, type ArmAnimator } from '../render/arm-clips.ts'
 import { WEAPONS } from '../data/weapons.ts'
 import { resolveDamageAttacker, type DamageSource } from '../weapons/damage.ts'
@@ -315,7 +315,7 @@ function stationBox({ kind, x, y, z, yaw }: Station) {
 
 function weaponIcon(id: string) {
   const model = KINGDOM_ARMS[id]?.model ?? id
-  return `/assets/models/weapons/previews/icons/${model}.png`
+  return armIcon(model)
 }
 
 const weaponName = (id: string) =>

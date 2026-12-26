@@ -11,7 +11,7 @@ import { gzipSync } from 'node:zlib'
 import { join } from 'node:path'
 import * as THREE from 'three'
 
-import { decodePng, encodePng, type Image } from '../character/png.ts'
+import { decodePng, encodePng, type Image } from '../shared/png.ts'
 
 const OUT = 'public/assets/models/kingdom-town'
 const PLAN = 'src/game/data/kingdom-map.ts'

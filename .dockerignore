@@ -3,11 +3,6 @@ dist
 .git
 .data
 .github
+art
 docs
 tools
-# The game never serves these (server/vite-prune-build.ts).
-public/assets/**/*.bbmodel
-public/assets/**/sources
-public/assets/models/*/previews
-!public/assets/models/weapons/previews
-!public/assets/models/character/previews/worn

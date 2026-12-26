@@ -166,7 +166,7 @@ export const MUSIC = deepFreeze({
 export type MusicId = keyof typeof MUSIC
 
 /**
- * The rock recordings, written by `scripts/compose-score.py`. A moment
+ * The rock recordings, written by `tools/audio/compose-score.py`. A moment
  * without one, or whose file has not arrived, plays its synthesized bars.
  */
 export const SCORE: Readonly<Partial<Record<MusicId, string>>> = deepFreeze({

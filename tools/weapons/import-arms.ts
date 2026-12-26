@@ -20,8 +20,8 @@ import {
   read,
   type Gltf,
   type Node,
-} from '../character/glb-merge.ts'
-import { playerBlue } from '../character/player-blue.ts'
+} from '../shared/glb-merge.ts'
+import { playerBlue } from '../shared/player-blue.ts'
 
 const MODELS = 'public/assets/models/arms'
 const SCOPES = 'public/assets/ui'

@@ -1,3 +1,4 @@
+import { armIcon } from '../../game/data/kingdom-arms.ts'
 import type { HudWeapon, HudWeapons } from '../screens/hud-types.ts'
 import { formatNumber } from '../screens/hud-format.ts'
 import { HudFrame } from './hud-frame.tsx'
@@ -46,7 +47,7 @@ function WeaponContent({ name, model, magazine, reserve }: HudWeapon) {
     <>
       <img
         className="weapon__silhouette"
-        src={`/assets/models/weapons/previews/icons/${model}.png`}
+        src={armIcon(model)}
         alt=""
       />
       {magazine !== undefined && (

@@ -27,16 +27,11 @@ const chestModels = CHEST_STYLES.flatMap((style) =>
 )
 
 describe('loot models', () => {
-  it('have their file, source and preview', () => {
+  it('have their file and source', () => {
     expect(new Set(chestModels).size).toBe(42)
     for (const name of [...chestModels, ...Object.values(ITEM_MODELS)]) {
-      for (const file of [
-        `${name}.glb`,
-        `sources/${name}.bbmodel`,
-        `previews/${name}.png`,
-      ]) {
-        expect([file, existsSync(FOLDER + file)]).toEqual([file, true])
-      }
+      expect(existsSync(`${FOLDER}${name}.glb`), name).toBe(true)
+      expect(existsSync(`art/loot/${name}.bbmodel`), name).toBe(true)
     }
   })
 

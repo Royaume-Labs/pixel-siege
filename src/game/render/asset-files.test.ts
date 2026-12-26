@@ -34,7 +34,7 @@ describe('supplied asset files', () => {
     )
     const invalid = files.filter((path) => !readable(path))
 
-    expect(files.length).toBeGreaterThan(3000)
+    expect(files.length).toBeGreaterThan(2000)
     expect(invalid).toEqual([])
   }, 60_000)
 })

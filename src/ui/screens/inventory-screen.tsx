@@ -1,3 +1,4 @@
+import { armIcon } from '../../game/data/kingdom-arms.ts'
 import type { ScreenVeil } from '../components/screen.tsx'
 import type { HudWeapon } from './hud-types.ts'
 import { useState } from 'react'
@@ -69,7 +70,7 @@ export function InventoryScreen({
             {weapon.model && (
               <img
                 className="arsenal__preview"
-                src={`${import.meta.env.BASE_URL}assets/models/weapons/previews/${weapon.model}.png`}
+                src={armIcon(weapon.model)}
                 alt=""
               />
             )}
