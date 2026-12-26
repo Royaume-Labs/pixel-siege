@@ -109,6 +109,11 @@ export class Player extends Actor {
   look: SoldierLook = {}
   /** Gesture being made: its clip and the seconds it has left. */
   gesture: { clip: string; left: number } | null = null
+  /**
+   * What its weapon is doing, for those who watch it: counters only grow, so
+   * a shot or a reload is seen even between two messages.
+   */
+  handling = { shots: 0, reloads: 0, reloadSeconds: 0, aiming: false }
   /** For a stand-in: what its machine says it carries, as sent. */
   kit: string | null = null
   declare body: string

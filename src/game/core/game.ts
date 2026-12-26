@@ -535,6 +535,8 @@ export class Game {
   declare session: Session | null
   declare link: Link | null
   declare otherViews: Map<Player, SoldierView>
+  /** Shots and reloads already shown of each of the others. */
+  #handled = new WeakMap<Player, { shots: number; reloads: number }>()
   /** Mods were offered while a menu was open. */
   declare pendingMods: boolean
   declare trainSystem: TrainSystem | null
@@ -902,6 +904,7 @@ export class Game {
         fx?: Pick<Shot, 'beams' | 'particles'>
       }) => {
         const pump = !!KINGDOM_ARMS[weaponId]?.shells
+        if (this.player) this.player.handling.shots++
         for (const arms of this.#arms()) {
           if (attack) arms.swing(attack)
           else arms.shoot(pump)
@@ -938,6 +941,8 @@ export class Game {
         const rounds = KINGDOM_ARMS[weaponId]?.shells
           ? weapon.magSize - weapon.mag
           : null
+        this.player!.handling.reloads++
+        this.player!.handling.reloadSeconds = duration
         for (const arms of this.#arms()) {
           arms.act(reloadSteps(duration, rounds))
         }
@@ -2308,9 +2313,30 @@ export class Game {
         })
         this.otherViews.set(other, view)
       }
+      this.#showHandling(view, other)
       view.update(dt, other)
       // A fallen player stays on the ground until they spectate.
       view.group.visible = other.alive || !other.out
+    }
+  }
+
+  /** A teammate shoots, strikes and reloads where the others can see it. */
+  #showHandling(view: SoldierView, other: Player) {
+    const { shots, reloads, reloadSeconds } = other.handling
+    const seen = this.#handled.get(other)
+    this.#handled.set(other, { shots, reloads })
+    const id = other.weaponry.current?.id
+    // Nothing of what happened before they were first seen.
+    if (!seen || !id) return
+    if (reloads > seen.reloads) {
+      view.arms.act(reloadSteps(reloadSeconds, null))
+    } else if (shots > seen.shots) {
+      const arm = KINGDOM_ARMS[id]
+      if (WEAPONS.find((weapon) => weapon.id === id)?.melee) {
+        view.arms.swing('stab')
+      } else {
+        view.arms.shoot(!!arm?.shells)
+      }
     }
   }
 
@@ -2794,6 +2820,7 @@ export class Game {
       this.input?.isDown?.(INPUT_ACTIONS.AIM),
     )
     this.weaponState.aiming = aiming
+    if (this.player) this.player.handling.aiming = aiming
     this.weaponState.sprinting = player.movement.sprinting
     const aimZoom = aiming ? AIM_ZOOM : 1
     this.cameraController?.setZoom?.(
