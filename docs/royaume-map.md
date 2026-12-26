@@ -19,7 +19,8 @@ The sources stay with the owner. The tool writes:
 - `world/royaume/plan.ts` reads the placements; `colliders.ts` turns their
   footprints into boxes.
 - `world/royaume/dressing.ts` adds decor along the house fronts, over the streets
-  and in the empty quarters. The importer repaints the textures in the pixel
+  and in the empty quarters, where the camps, groves and yards of
+  `set-pieces.ts` stand on worn or grown ground. The importer repaints the textures in the pixel
   style of the soldier.
 - `world/royaume/ground.ts` gives the relief: the castle hill, its ramp and the
   steps of the throne.

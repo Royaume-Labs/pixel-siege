@@ -8,6 +8,8 @@ export interface SavedWeapon {
   rarity: number
   mag: number
   ammo: number
+  /** Levels bought at the workbench. */
+  tunes?: Record<string, number>
 }
 
 /** What one player carries. */
@@ -15,6 +17,8 @@ export interface SavedKit {
   weapons: SavedWeapon[]
   mods: string[]
   guard: number
+  /** Grenades and medkits, absent from games saved before there were any. */
+  supplies?: { grenade: number; medkit: number }
 }
 
 /** What a drone delivers. */
@@ -72,7 +76,10 @@ const isWeapon = (entry: unknown) => {
   const weapon = entry as SavedWeapon
   return (
     isText(weapon?.id) &&
-    [weapon.rarity, weapon.mag, weapon.ammo].every(isCount)
+    [weapon.rarity, weapon.mag, weapon.ammo].every(isCount) &&
+    (weapon.tunes === undefined ||
+      (typeof weapon.tunes === 'object' &&
+        Object.values(weapon.tunes ?? {}).every(isCount)))
   )
 }
 
@@ -84,7 +91,9 @@ export function parseSavedKit(value: unknown): SavedKit | null {
     isList(kit.weapons, isWeapon) &&
     isList(kit.mods, isText) &&
     Number.isFinite(kit.guard) &&
-    kit.guard >= 0
+    kit.guard >= 0 &&
+    (kit.supplies === undefined ||
+      (isCount(kit.supplies?.grenade) && isCount(kit.supplies?.medkit)))
   return valid ? kit : null
 }
 

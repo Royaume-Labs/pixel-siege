@@ -20,7 +20,14 @@ export function createScene(
     return new Map(
       items.map(({ runtime, x, y, z }) => [
         `${runtime.id}:${x.toFixed(1)}:${z.toFixed(1)}`,
-        { weapon: runtime.id, x, y, z },
+        {
+          weapon: runtime.id,
+          rarity: runtime.rarityIdx,
+          tunes: runtime.tunes,
+          x,
+          y,
+          z,
+        },
       ]),
     )
   }
@@ -56,8 +63,12 @@ export function createScene(
         const hit = context.world.rayWorld(x, y + 1, z, dx, 0, dz, BREACH_REACH)
         if (hit?.col?.kind === 'door') hit.col.deactivate()
       } else if (action.type === 'weapon-added') {
-        const { weapon, x, y, z } = action
-        ground?.add(context.weapons.createInstance(weapon), x, y, z)
+        const { weapon, rarity, tunes, x, y, z } = action
+        const runtime = context.weapons.createInstance(weapon, {
+          rarityIdx: rarity,
+        })
+        runtime.tunes = { ...tunes }
+        ground?.add(runtime, x, y, z)
         known = snapshot()
       } else {
         const index = ground?.items.findIndex(

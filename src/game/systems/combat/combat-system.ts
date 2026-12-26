@@ -376,6 +376,36 @@ export class CombatSystem {
   }
 
   /**
+   * Throw something carried outside the two weapon slots, whatever is in
+   * hand. Returns whether it left.
+   */
+  throwOnce(weaponId: string) {
+    const player = this.player!
+    if (!player.alive) return false
+    const weapon = this.registry!.createInstance(weaponId, {
+      mods: player.mods,
+    })
+    const context = this.#prepareShot(player, weapon, player.mods)
+    context.power = weapon.triggerState.power
+    context.damageScale = weapon.triggerState.damageScale
+    this.executor!.execute(weapon, context)
+    this.events?.emit(WEAPON_EVENTS.FIRED, {
+      player,
+      weaponId: weapon.id,
+      rarity: weapon.rarity.id,
+      hit: false,
+      killed: false,
+      spawned: true,
+      empty: false,
+      fx: { beams: [], particles: this.fx.particles.slice() },
+      sfx: weapon.definition.presentation.sfx ?? null,
+      attack: weapon.triggerState.attack,
+      step: weapon.triggerState.step,
+    })
+    return true
+  }
+
+  /**
    * Recompute the movement multiplier from the equipped weapon and the active
    * status effects (legacy `moveMul()`, extended with status restrictions).
    */

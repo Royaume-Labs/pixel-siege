@@ -12,6 +12,7 @@ import type {
   Shot,
   ShotContext,
 } from './types.ts'
+import { tuneFactor } from '../data/stations.ts'
 import { spreadMultiplier, weaponDamage } from './weapon-modifiers.ts'
 
 /**
@@ -66,7 +67,10 @@ export class WeaponExecutor {
       definition,
       stats,
       damage: weaponDamage(runtime, mods) * (context.damageScale ?? 1),
-      spread: (stats.spread ?? 0) * spreadMultiplier(mods),
+      spread:
+        (stats.spread ?? 0) *
+        spreadMultiplier(mods) *
+        tuneFactor(runtime.tunes, 'accuracy'),
       pellets: Math.max(1, stats.pellets ?? 1),
       pierce: stats.pierce ?? 0,
       yaw: context.yaw,

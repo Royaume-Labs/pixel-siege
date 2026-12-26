@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest'
+
+import { blowKind } from '../data/zombies/blow-kind.ts'
+import { ABYSSAL_ZOMBIE } from '../data/zombies/abyssal.ts'
+import { ZombieShotsView, type Thrower } from './zombie-shots-view.ts'
+
+const thrower = (): Thrower => ({
+  position: { x: 0, y: 0, z: 0 },
+  yaw: 0,
+  attackSeq: 0,
+  attackName: '',
+  definition: ABYSSAL_ZOMBIE,
+})
+
+describe('the shots of the zombies', () => {
+  it('reads what a blow throws off the bestiary', () => {
+    expect(blowKind(ABYSSAL_ZOMBIE, 'attack_pressure_orb')).toBe('bolt')
+    expect(blowKind(ABYSSAL_ZOMBIE, 'attack_abyss_jet')).toBe('jet')
+    expect(blowKind(ABYSSAL_ZOMBIE, 'attack_deep_lash')).toBeNull()
+  })
+
+  it('throws once per blow and is done with it', () => {
+    const view = new ZombieShotsView()
+    const enemy = thrower()
+    view.update(0.1, [enemy])
+    enemy.attackSeq = 1
+    enemy.attackName = 'attack_pressure_orb'
+    view.update(0.1, [enemy])
+    expect(view.count).toBe(1)
+    for (let step = 0; step < 20; step++) view.update(0.1, [enemy])
+    expect(view.count).toBe(0)
+    view.dispose()
+  })
+
+  it('shows nothing of a blow started before the enemy was seen', () => {
+    const view = new ZombieShotsView()
+    view.update(0.1, [
+      { ...thrower(), attackSeq: 3, attackName: 'attack_pressure_orb' },
+    ])
+    expect(view.count).toBe(0)
+    view.dispose()
+  })
+})

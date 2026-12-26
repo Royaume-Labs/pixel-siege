@@ -19,12 +19,14 @@ export function kitOf(player: Player): SavedKit {
               rarity: weapon.rarityIdx,
               mag: count(weapon.mag),
               ammo: count(weapon.ammo),
+              tunes: { ...weapon.tunes },
             },
           ]
         : [],
     ),
     mods: [...player.mods],
     guard: player.guard,
+    supplies: { ...player.supplies },
   }
 }
 

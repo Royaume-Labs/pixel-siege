@@ -9,6 +9,8 @@
  * `data/mods.ts`.
  */
 
+import { tuneFactor, type Tunes } from '../data/stations.ts'
+
 /** Legacy effect constants, traced one by one to the legacy source. */
 export const MOD_EFFECTS = Object.freeze({
   /** `reloadMul()`: fast reload divides the reload duration by this factor. */
@@ -134,11 +136,18 @@ export function startingAmmo(
  * @returns {number}
  */
 export function weaponDamage(
-  runtime: { definition: { stats: { damage: number } }; damageMul: number },
+  runtime: {
+    definition: { stats: { damage: number } }
+    damageMul: number
+    tunes?: Tunes
+  },
   mods: readonly string[],
 ): number {
   return (
-    runtime.definition.stats.damage * runtime.damageMul * damageMultiplier(mods)
+    runtime.definition.stats.damage *
+    runtime.damageMul *
+    damageMultiplier(mods) *
+    tuneFactor(runtime.tunes, 'damage')
   )
 }
 

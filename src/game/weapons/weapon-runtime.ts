@@ -1,5 +1,11 @@
 import { RARITIES } from '../data/rarities.ts'
 import {
+  TUNE_LEVELS,
+  tuneFactor,
+  type Tunes,
+  type TuneStat,
+} from '../data/stations.ts'
+import {
   duplicateAmmoRefill,
   fireRateMultiplier,
   magazineSize,
@@ -34,6 +40,8 @@ export class WeaponRuntime {
   declare ammoMax: number
   declare level: number
   declare rarityIdx: number
+  /** Levels bought at the workbench. */
+  tunes: Tunes = {}
   /**
    * @param {object} options
    * @param {object} options.definition Frozen weapon definition.
@@ -150,7 +158,11 @@ export class WeaponRuntime {
    * @returns {number}
    */
   shotCooldown(mods: readonly string[]): number {
-    return this.definition.stats.cooldown * fireRateMultiplier(mods)
+    return (
+      this.definition.stats.cooldown *
+      fireRateMultiplier(mods) *
+      tuneFactor(this.tunes, 'rate')
+    )
   }
 
   /**
@@ -160,7 +172,36 @@ export class WeaponRuntime {
    * @returns {number}
    */
   reloadDuration(mods: readonly string[]): number {
-    return (this.definition.stats.reload || 1) * reloadMultiplier(mods)
+    return (
+      (this.definition.stats.reload || 1) *
+      reloadMultiplier(mods) *
+      tuneFactor(this.tunes, 'reload')
+    )
+  }
+
+  /** Magazine of this weapon with its rarity, the mods and its tunes. */
+  magazine(mods: readonly string[], tunes: Tunes = this.tunes) {
+    const base = this.definition.stats.mag
+    if (base === undefined || this.definition.stats.pack) return this.magSize
+    return Math.round(
+      magazineSize(base, this.rarity, mods) * tuneFactor(tunes, 'magazine'),
+    )
+  }
+
+  /**
+   * One more level on a characteristic.
+   *
+   * @returns False when it is already at its last.
+   */
+  tune(stat: TuneStat, mods: readonly string[]) {
+    const level = this.tunes[stat] ?? 0
+    if (level >= TUNE_LEVELS) return false
+    this.tunes = { ...this.tunes, [stat]: level + 1 }
+    if (stat === 'magazine' && this.magSize !== Infinity) {
+      this.magSize = this.magazine(mods)
+      this.mag = this.magSize
+    }
+    return true
   }
 
   /**

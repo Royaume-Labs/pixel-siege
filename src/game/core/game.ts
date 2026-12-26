@@ -61,6 +61,23 @@ import {
 } from '../systems/progression/loot-system.ts'
 import { WAVES } from '../data/waves.ts'
 import { MACHINES, VENDING } from '../data/vending.ts'
+import {
+  MEDKIT_HEAL,
+  STATION,
+  STATIONS,
+  SUPPLIES,
+  TUNE_LEVELS,
+  TUNES,
+  tuneFactor,
+  type SupplyKind,
+  type Tunes,
+  type TuneStat,
+} from '../data/stations.ts'
+import {
+  StationSystem,
+  type Station,
+} from '../systems/progression/station-system.ts'
+import { StationView } from '../render/station-view.ts'
 import type {
   SavedBlast,
   SavedGame,
@@ -69,6 +86,8 @@ import type {
 import { RubbleView } from '../render/rubble-view.ts'
 import { BOXES } from '../render/surfaces.ts'
 import { WEAPON_MODES } from '../data/weapon-modes.ts'
+import { PlayerTag, TAG_HEIGHT } from '../render/player-tag.ts'
+import { ZombieShotsView } from '../render/zombie-shots-view.ts'
 import { ProjectileView } from '../render/projectile-view.ts'
 import {
   VendingSystem,
@@ -82,13 +101,23 @@ import {
   type Delivery,
 } from '../systems/progression/supply-orders.ts'
 import { RARITIES } from '../data/rarities.ts'
-import { upgradePrice } from '../data/pricing.ts'
+import {
+  rerollPrice,
+  supplyPrice,
+  tunePrice,
+  upgradePrice,
+  waveReward,
+  weaponPrice,
+} from '../data/pricing.ts'
 import { DeliveryView } from '../render/delivery-view.ts'
 import { MODS, type ModDefinition } from '../data/mods.ts'
 import type {
   HudAnnouncement,
   HudBoss,
   HudProgress,
+  HudStation,
+  HudTune,
+  StationOrder,
 } from '../../shared/types/hud.ts'
 import { BOSS } from '../data/boss.ts'
 import { KingZombie } from '../entities/enemy/zombies/index.ts'
@@ -179,6 +208,7 @@ import { MissileView } from '../render/missile-view.ts'
 import { KINGDOM_SKY, SkyView } from '../render/sky-view.ts'
 import { createTextureSource } from '../render/surfaces.ts'
 import { KingdomView } from '../render/kingdom-view.ts'
+import { Liberation } from '../render/liberation.ts'
 import { WorldView } from '../render/world-view.ts'
 import type { ViewAssets, ViewWorld } from '../render/world-view.ts'
 import { CELL_SIZE } from '../world/scenario/roads.ts'
@@ -186,7 +216,8 @@ import { EffectsView } from '../render/effects-view.ts'
 import { atmosphereAt } from '../world/environment/atmosphere.ts'
 import { PlayerWeaponView } from '../render/weapon-view.ts'
 import { World } from '../world/world.ts'
-import type { Collider } from '../world/collision/collider.ts'
+import type { WeaponRuntime } from '../weapons/weapon-runtime.ts'
+import { Collider } from '../world/collision/collider.ts'
 import type { WeaponRegistry } from '../weapons/weapon-registry.ts'
 import { glassPanes } from '../world/glass-panes.ts'
 import { DEFAULT_SEED } from '../world/world-constants.ts'
@@ -269,7 +300,6 @@ const NOTICE_SECONDS = 2.5
 const PAYMENT_NOTICES: Readonly<Record<PaymentResult, string>> = {
   paid: 'ACHAT EFFECTUÉ',
   insufficient: 'FONDS INSUFFISANTS',
-  limit: 'PLAFOND ROY DU JOUR ATTEINT',
   'unknown-player': 'COMPTE ROY INTROUVABLE : PASSEZ PAR LE CASINO',
   unavailable: 'PAIEMENT INDISPONIBLE',
 }
@@ -336,6 +366,79 @@ const isBoss = (enemy: Enemy): enemy is MegaBoss | KingZombie =>
   enemy instanceof MegaBoss ||
   // Nothing is shown of the king before he stands up.
   (enemy instanceof KingZombie && !enemy.dormant)
+
+/** The box a station stops bodies with. */
+function stationBox({ kind, x, y, z, yaw }: Station) {
+  const { width, depth, height } = STATIONS[kind]
+  const cos = Math.abs(Math.cos(yaw))
+  const sin = Math.abs(Math.sin(yaw))
+  const halfX = (width * cos + depth * sin) / 2
+  const halfZ = (width * sin + depth * cos) / 2
+  return {
+    minx: x - halfX,
+    maxx: x + halfX,
+    miny: y,
+    maxy: y + height,
+    minz: z - halfZ,
+    maxz: z + halfZ,
+  }
+}
+
+function weaponIcon(id: string) {
+  const model = KINGDOM_ARMS[id]?.model ?? id
+  return `/assets/models/weapons/previews/icons/${model}.png`
+}
+
+const weaponName = (id: string) =>
+  Object.values(WEAPONS).find((weapon) => weapon.id === id)?.name ?? id
+
+const decimal = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
+
+/** Each characteristic of a weapon, now and one level up. */
+function hudRarity(index: number) {
+  const { name, css } = RARITIES[index]!
+  return { name, color: css }
+}
+
+function hudTunes(
+  weapon: WeaponRuntime,
+  mods: readonly string[],
+  wave: number,
+): HudTune[] {
+  const value: Record<TuneStat, (tunes: Tunes) => string> = {
+    damage: (tunes) =>
+      decimal.format(
+        weapon.definition.stats.damage *
+          weapon.damageMul *
+          tuneFactor(tunes, 'damage'),
+      ),
+    accuracy: (tunes) =>
+      `${Math.round(tuneFactor(tunes, 'accuracy') * 100)} % de dispersion`,
+    magazine: (tunes) =>
+      weapon.magSize === Infinity
+        ? '—'
+        : `${weapon.magazine(mods, tunes)} balles`,
+    rate: (tunes) =>
+      `${Math.round(60 / (weapon.definition.stats.cooldown * tuneFactor(tunes, 'rate')))} T/m`,
+    reload: (tunes) =>
+      `${decimal.format((weapon.definition.stats.reload || 1) * tuneFactor(tunes, 'reload'))} s`,
+  }
+  return (Object.keys(TUNES) as TuneStat[]).map((stat) => {
+    const level = weapon.tunes[stat] ?? 0
+    return {
+      stat,
+      name: TUNES[stat].name,
+      level,
+      levels: TUNE_LEVELS,
+      price: tunePrice(stat, { id: weapon.id, rarity: weapon.rarityIdx }, wave),
+      now: value[stat](weapon.tunes),
+      next: value[stat]({
+        ...weapon.tunes,
+        [stat]: Math.min(TUNE_LEVELS, level + 1),
+      }),
+    }
+  })
+}
 
 function describeBoss(boss: MegaBoss | KingZombie | undefined): HudBoss | null {
   if (!boss) return null
@@ -530,6 +633,14 @@ export class Game {
   chestWeaponsView: GroundWeaponsView | null = null
   declare bossAuraView: BossAuraView | null
   declare enemyView: EnemyView | null
+  zombieShots: ZombieShotsView | null = null
+  readonly stations = new StationSystem()
+  stationView: StationView | null = null
+  #lastPhase: string | null = null
+  /** Choices of weapons paid for again during the current break. */
+  #rerolls = { wave: 0, count: 0 }
+  #stationWalls: Collider[] = []
+  #liberation = new Liberation()
   declare difficulty: DifficultyDefinition
   declare announcement: (HudAnnouncement & { left: number }) | null
   declare notice: { text: string; left: number } | null
@@ -539,6 +650,7 @@ export class Game {
   declare otherViews: Map<Player, SoldierView>
   /** Shots and reloads already shown of each of the others. */
   #handled = new WeakMap<Player, { shots: number; reloads: number }>()
+  #playerTags = new Map<Player, PlayerTag>()
   /** Mods were offered while a menu was open. */
   declare pendingMods: boolean
   declare trainSystem: TrainSystem | null
@@ -1080,6 +1192,9 @@ export class Game {
         this.movementSystem?.update(dt)
         this.orders?.update(dt)
         this.combatSystem?.update(dt)
+        this.#useSupplies(this.player)
+        this.#updateStations(this.player)
+        this.#rewardWave()
         this.interaction?.update?.(dt, this.player)
       }
       this.projectileSystem?.update(dt)
@@ -1101,6 +1216,8 @@ export class Game {
         ) as unknown as AuraSource[],
       )
       this.enemyView?.update(dt, this.enemySystem!.enemies)
+      this.zombieShots?.update(dt, this.enemySystem!.enemies)
+      this.stationView?.update(dt, this.stations.stations)
       if (this.placeholderView) {
         this.placeholderView.update({ orbs: this.enemySystem!.orbs })
         const at = this.player!.position
@@ -1140,6 +1257,7 @@ export class Game {
       this.rubbleView?.update(dt)
       this.missileView?.update(dt)
       this.deliveryView?.update(this.orders?.deliveries ?? [])
+      const liberating = this.#liberate(dt)
       const rounds = [
         ...(this.projectileSystem?.projectiles ?? []),
         ...(this.ghostRounds?.projectiles ?? []),
@@ -1156,7 +1274,9 @@ export class Game {
       this.worldView?.update(this.cameraManager?.camera.position)
       this.#updateSky(dt)
       this.#updateAudio(dt)
-      if (this.weaponView) this.weaponView.group.visible = !filming
+      if (this.weaponView) {
+        this.weaponView.group.visible = !filming && !liberating
+      }
       this.weaponView?.update(
         dt,
         this.player,
@@ -1872,15 +1992,18 @@ export class Game {
   }
 
   /** Give back to the local player what a save says they carried. */
-  #restoreKit({ weapons, mods, guard }: SavedKit) {
+  #restoreKit({ weapons, mods, guard, supplies }: SavedKit) {
     const player = this.player!
+    player.supplies = { grenade: 0, medkit: 0, ...supplies }
     for (const id of mods) this.progression!.applyMod(id)
     player.weaponry.reset()
-    for (const { id, rarity, mag, ammo } of weapons) {
+    for (const { id, rarity, mag, ammo, tunes = {} } of weapons) {
       const weapon = this.weaponRegistry.createInstance(id, {
         rarityIdx: rarity,
         mods: player.mods,
       })
+      weapon.tunes = tunes
+      weapon.magSize = weapon.magazine(player.mods)
       weapon.mag = mag ?? Infinity
       weapon.ammo = ammo ?? Infinity
       player.weaponry.pushStartingWeapon(weapon)
@@ -2075,19 +2198,24 @@ export class Game {
     }
   }
 
-  /** Weapons on the ground of a generated map, all but the starting ones. */
+  /**
+   * Weapons on the ground: scattered on a generated map, only those the
+   * squad leaves there in the kingdom.
+   */
   #scatterWeapons(seed: string) {
-    if (!this.world.layout) return
+    if (!this.world.layout && !this.world.kingdom) return
     this.groundWeapons = new GroundWeaponSystem(this.world)
-    this.groundWeapons.scatter(
-      seed,
-      this.weaponRegistry,
-      // Lying around: only the modest ones, the rest comes out of chests.
-      WEAPONS.filter(
-        ({ id, tier = 0 }) =>
-          isInPlay(id) && tier <= 1 && !this.runWeapons.includes(id),
-      ).map(({ id }) => id),
-    )
+    if (this.world.layout) {
+      this.groundWeapons.scatter(
+        seed,
+        this.weaponRegistry,
+        // Lying around: only the modest ones, the rest comes out of chests.
+        WEAPONS.filter(
+          ({ id, tier = 0 }) =>
+            isInPlay(id) && tier <= 1 && !this.runWeapons.includes(id),
+        ).map(({ id }) => id),
+      )
+    }
     if (!this.modelFactory || !this.sceneManager) return
     this.groundWeaponsView = new GroundWeaponsView(this.modelFactory)
     this.sceneManager.add(this.groundWeaponsView.group)
@@ -2338,6 +2466,23 @@ export class Game {
     this.#announceWeapon()
   }
 
+  /** Films the freed kingdom once the king is down; `true` while it does. */
+  #liberate(dt: number) {
+    const camera = this.cameraManager?.camera
+    if (!camera || !this.world.kingdom) return false
+    const enemies = this.enemySystem?.enemies ?? []
+    this.#liberation.update(
+      dt,
+      enemies.some((enemy) => enemy instanceof KingZombie && enemy.alive),
+      camera,
+      [
+        this.worldView instanceof KingdomView ? this.worldView : null,
+        this.skyView,
+      ],
+    )
+    return this.#liberation.filming
+  }
+
   /** Characters of the players on the other machines. */
   #updateOthers(dt: number) {
     const others = this.link?.others ?? []
@@ -2345,6 +2490,8 @@ export class Game {
       if (others.includes(other)) continue
       view.dispose()
       this.otherViews.delete(other)
+      this.#playerTags.get(other)?.dispose()
+      this.#playerTags.delete(other)
     }
     if (!this.modelFactory || !this.sceneManager) return
     for (const other of others) {
@@ -2361,7 +2508,22 @@ export class Game {
       view.update(dt, other)
       // A fallen player stays on the ground until they spectate.
       view.group.visible = other.alive || !other.out
+      this.#tag(view, other)
     }
+  }
+
+  /** Who a teammate is and how they are doing, over their head. */
+  #tag(view: SoldierView, other: Player) {
+    if (typeof document === 'undefined') return
+    let tag = this.#playerTags.get(other)
+    if (!tag) {
+      tag = new PlayerTag(`JOUEUR ${other.id}`)
+      this.#playerTags.set(other, tag)
+      view.group.add(tag.sprite)
+    }
+    tag.update(other.alive ? other.hp / other.maxHp : 0)
+    const { x, y, z } = other.position
+    tag.sprite.position.set(x, y + TAG_HEIGHT, z)
   }
 
   /** A teammate shoots, strikes and reloads where the others can see it. */
@@ -2472,6 +2634,11 @@ export class Game {
         heightAt: (x, z) => this.world.heightAt(x, z),
       })
       this.sceneManager.add(this.enemyView.group)
+      this.#liberation = new Liberation()
+      this.stationView = new StationView()
+      this.sceneManager.add(this.stationView.group)
+      this.zombieShots = new ZombieShotsView()
+      this.sceneManager.add(this.zombieShots.group)
       if (typeof document !== 'undefined') {
         this.damageNumbers = new DamageNumbersView()
         this.shotView = new ShotEffectsView({
@@ -2551,7 +2718,15 @@ export class Game {
           },
         },
     })
-    if (this.world.layout) {
+    if (this.world.kingdom) {
+      this.vending = new VendingSystem({
+        seed,
+        world: this.world,
+        kills: () => this.enemySystem?.kills ?? 0,
+        wave: () => progression.wave,
+        bare: true,
+      })
+    } else if (this.world.layout) {
       this.vending = new VendingSystem({
         seed,
         world: this.world,
@@ -2582,6 +2757,17 @@ export class Game {
         const served = this.vending!.buy(machine, context)
         this.#notify(served ? 'RAVITAILLÉ' : 'DISPONIBLE À LA PROCHAINE VAGUE')
         if (served) this.#announceWeapon()
+        return true
+      },
+    })
+    this.interaction.register?.('station', {
+      enabled: ({ player }) =>
+        Boolean(this.stations.near(player.position, player.yaw)),
+      interact: ({ player }) => {
+        const station = this.stations.near(player.position, player.yaw)
+        if (!station) return false
+        this.stationView?.use(station.kind)
+        this.openShop()
         return true
       },
     })
@@ -2626,10 +2812,209 @@ export class Game {
     price: number,
     weapon?: { id: string; rarity: number },
   ): Promise<PaymentResult> {
-    if (this.#wallet?.enabled) {
-      return this.#wallet.pay(item, this.progression!.wave, weapon)
-    }
+    const wallet = this.#royWallet
+    if (wallet) return wallet.pay(item, this.progression!.wave, weapon)
     return this.vending!.pay(price) ? 'paid' : 'insufficient'
+  }
+
+  /** Buy at the station the player stands at; the screen stays open. */
+  async buyAtStation(order: StationOrder) {
+    const { player, progression } = this
+    if (this.state !== GAME_STATES.SHOP || !player || !progression) return
+    if (this.#paying) return
+    const deal = this.#deal(player, order)
+    if (!deal) return
+    this.#paying = true
+    const result = await this.#charge(deal.item, deal.price, deal.weapon)
+    this.#paying = false
+    // The run may have ended while the server answered.
+    if (this.player !== player) return
+    if (result === 'paid') {
+      deal.give()
+      this.audio?.play('purchase')
+      if (order.type !== 'reroll') this.#announceWeapon()
+    }
+    this.#notify(result === 'paid' ? 'ACHETÉ' : PAYMENT_NOTICES[result])
+    this.#publishHud()
+  }
+
+  /** What an order costs and hands over, `null` when it cannot be had. */
+  #deal(player: Player, order: StationOrder) {
+    if (order.type === 'tune') {
+      const weapon = player.weaponry.weapons[order.slot]
+      const level = weapon?.tunes[order.stat] ?? 0
+      if (!weapon || level >= TUNE_LEVELS) return null
+      const priced = { id: weapon.id, rarity: weapon.rarityIdx }
+      return {
+        item: `tune-${order.stat}`,
+        price: tunePrice(order.stat, priced, this.progression!.wave),
+        weapon: priced,
+        give: () => weapon.tune(order.stat, player.mods),
+      }
+    }
+    if (order.type === 'rarity') {
+      const weapon = player.weaponry.weapons[order.slot]
+      if (!weapon || weapon.rarityIdx >= RARITIES.length - 1) return null
+      const priced = { id: weapon.id, rarity: weapon.rarityIdx }
+      return {
+        item: 'forge',
+        price: upgradePrice(priced, this.progression!.wave),
+        weapon: priced,
+        give: () => weapon.upgradeRarity(priced.rarity + 1),
+      }
+    }
+    if (order.type === 'weapon') {
+      const offer = this.#armoryOffers(player)[order.index]
+      // Thrown on the ground, it is for whoever picks it up.
+      if (!offer || (offer.owned && !order.drop)) return null
+      return {
+        item: 'armory',
+        price: weaponPrice(offer, this.progression!.wave),
+        weapon: { id: offer.id, rarity: offer.rarity },
+        give: () => {
+          const options = {
+            rarityIdx: offer.rarity,
+            ammoFactor: this.difficulty.startAmmo,
+            mods: player.mods,
+          }
+          if (order.drop) {
+            const { x, y, z } = player.position
+            this.groundWeapons?.add(
+              this.weaponRegistry.createInstance(offer.id, options),
+              x,
+              y,
+              z,
+            )
+          } else {
+            player.weaponry.giveWeapon(this.weaponRegistry, offer.id, options)
+          }
+        },
+      }
+    }
+    if (order.type === 'reroll') {
+      const { wave } = this.progression!
+      return {
+        item: 'reroll',
+        price: rerollPrice(wave),
+        weapon: undefined,
+        give: () => {
+          this.#rerolls = { wave, count: this.#rerollCount(wave) + 1 }
+        },
+      }
+    }
+    const kind = order.type
+    const { carried } = SUPPLIES[kind]
+    const price = supplyPrice(kind, this.progression!.wave)
+    if (kind === 'ammo') {
+      const weapon = player.weaponry.current
+      if (!weapon || weapon.ammoMax === Infinity) return null
+      if (weapon.ammo >= weapon.ammoMax) return null
+      return {
+        item: kind,
+        price,
+        weapon: undefined,
+        give: () => void weapon.addAmmo(weapon.ammoMax),
+      }
+    }
+    if (player.supplies[kind] >= carried!) return null
+    return {
+      item: kind,
+      price,
+      weapon: undefined,
+      give: () => void (player.supplies[kind] += 1),
+    }
+  }
+
+  #rerollCount(wave: number) {
+    return this.#rerolls.wave === wave ? this.#rerolls.count : 0
+  }
+
+  /** The weapons on sale during this break, the same for the whole of it. */
+  #armoryOffers(player: Player) {
+    const wave = this.progression!.wave
+    const random = new SeededRandom(
+      hashSeed(`armory:${this.seed}:${wave}:${this.#rerollCount(wave)}`),
+    )
+    const ids = Object.keys(KINGDOM_ARMS).filter((id) => id !== KNIFE_ID)
+    const best = Math.min(RARITIES.length - 1, Math.floor(wave / 10))
+    return Array.from({ length: STATION.offers }, () => {
+      const [id] = ids.splice(Math.floor(random.next() * ids.length), 1)
+      return {
+        id: id!,
+        rarity: Math.floor(random.next() * (best + 1)),
+        owned: player.weaponry.weapons.some((weapon) => weapon?.id === id),
+      }
+    })
+  }
+
+  /** `null` while ROY is not set up: the run then plays with fictive ones. */
+  get #royWallet() {
+    return this.#wallet?.enabled ? this.#wallet : null
+  }
+
+  /** Pay the local player when the wave they fought is over. */
+  #rewardWave() {
+    const phase = this.progression?.phase ?? null
+    const cleared =
+      this.#lastPhase === 'fighting' &&
+      (phase === 'break' || phase === 'choosing')
+    this.#lastPhase = phase
+    if (!cleared || !this.world.kingdom) return
+    const { wave } = this.progression!
+    const wallet = this.#royWallet
+    if (wallet) {
+      void wallet.reward(wave).then((amount) => {
+        if (amount > 0) this.#notify(`+${amount} ROY`)
+      })
+    } else if (this.vending) {
+      this.vending.earn(waveReward(wave))
+      this.#notify(`+${waveReward(wave)} ROY`)
+    }
+  }
+
+  /** Stand the stations up for the break, take them away for the wave. */
+  #updateStations(player: Player) {
+    const open =
+      Boolean(this.world.kingdom) && this.progression?.phase === 'break'
+    const standing = this.stations.stations.length > 0
+    if (open && !standing && player.alive) {
+      this.stations.deploy(this.world, player.position, player.yaw)
+      this.#stationWalls = this.stations.stations.map((station) => {
+        const wall = new Collider(stationBox(station))
+        this.world.addCollider(wall)
+        return wall
+      })
+    } else if (!open && standing) {
+      this.#clearStations()
+    }
+  }
+
+  #clearStations() {
+    if (this.state === GAME_STATES.SHOP && this.world.kingdom) this.closeShop()
+    for (const wall of this.#stationWalls) this.world.removeCollider(wall)
+    this.#stationWalls = []
+    this.stations.clear()
+  }
+
+  /** The grenade and medkit keys. */
+  #useSupplies(player: Player) {
+    const pressed = (action: string) => this.input?.wasPressed?.(action)
+    if (!player.alive) return
+    if (
+      pressed(INPUT_ACTIONS.GRENADE) &&
+      player.supplies.grenade > 0 &&
+      this.combatSystem?.throwOnce('grenade')
+    ) {
+      player.supplies.grenade -= 1
+    }
+    if (
+      pressed(INPUT_ACTIONS.MEDKIT) &&
+      player.supplies.medkit > 0 &&
+      player.hp < player.maxHp
+    ) {
+      player.supplies.medkit -= 1
+      player.heal(Math.round(player.maxHp * MEDKIT_HEAL))
+    }
   }
 
   /** Raise the weapon of a slot by one rarity, at an upgrade machine. */
@@ -2889,10 +3274,12 @@ export class Game {
       fps: this.loop.fps ?? 0,
       run: this.#runHud(),
       chestInReach: Boolean(this.loot?.chestNear(player.position, player.yaw)),
-      credits: this.#wallet?.enabled
-        ? this.#wallet.balance
+      credits: this.#royWallet
+        ? this.#royWallet.balance
         : (this.vending?.credits ?? null),
       machine: this.#machineInReach(player),
+      supplies: this.world.kingdom ? { ...player.supplies } : null,
+      station: this.#stationInReach(player),
       order: this.#orderInReach(player),
       upgrade: this.#upgradeInReach(player),
       crateInReach: Boolean(this.orders?.crateNear(player.position)),
@@ -2946,6 +3333,76 @@ export class Game {
         inRange: missile.isNear(player.position),
       },
     } satisfies HudUpdate)
+  }
+
+  #stationInReach(player: Player): HudStation | null {
+    const station = this.stations.near(player.position, player.yaw)
+    if (!station) return null
+    const carried = player.weaponry.weapons
+    if (station.kind === 'workbench') {
+      return {
+        kind: station.kind,
+        weapons: carried.flatMap((weapon, slot) =>
+          weapon
+            ? {
+                slot,
+                name: weaponName(weapon.id),
+                image: weaponIcon(weapon.id),
+                level: Math.max(0, ...Object.values(weapon.tunes)),
+                rarity: hudRarity(weapon.rarityIdx),
+                upgrade:
+                  weapon.rarityIdx < RARITIES.length - 1
+                    ? {
+                        to: hudRarity(weapon.rarityIdx + 1),
+                        price: upgradePrice(
+                          { id: weapon.id, rarity: weapon.rarityIdx },
+                          this.progression!.wave,
+                        ),
+                      }
+                    : null,
+              }
+            : [],
+        ),
+        tunes: Object.fromEntries(
+          carried.flatMap((weapon, slot) =>
+            weapon
+              ? [[slot, hudTunes(weapon, player.mods, this.progression!.wave)]]
+              : [],
+          ),
+        ),
+      }
+    }
+    if (station.kind === 'armory') {
+      const wave = this.progression!.wave
+      return {
+        kind: station.kind,
+        offers: this.#armoryOffers(player).map((offer, index) => ({
+          id: String(index),
+          name: weaponName(offer.id),
+          detail: RARITIES[offer.rarity]!.name,
+          price: weaponPrice(offer, wave),
+          image: weaponIcon(offer.id),
+          sold: offer.owned ? 'DÉJÀ SUR VOUS' : null,
+        })),
+        canThrow: Boolean(this.link),
+        reroll: rerollPrice(wave),
+      }
+    }
+    return {
+      kind: station.kind,
+      offers: (Object.keys(SUPPLIES) as SupplyKind[]).map((kind) => {
+        const { name, carried: max } = SUPPLIES[kind]
+        const count = kind === 'ammo' ? 0 : player.supplies[kind]
+        return {
+          id: kind,
+          name,
+          detail: max ? `${count} / ${max}` : '',
+          price: supplyPrice(kind, this.progression!.wave),
+          image: `/assets/ui/stations/${kind}.png`,
+          sold: this.#deal(player, { type: kind }) ? null : 'PLEIN',
+        }
+      }),
+    }
   }
 
   #machineInReach(player: Player) {
@@ -3045,14 +3502,22 @@ export class Game {
       breakSeconds:
         progression.phase === 'break' ? Math.ceil(progression.breakLeft) : null,
       boss: describeBoss(enemies.find(isBoss)),
-      chests: minimapPoints(
-        loot!.chests.filter((chest) => chest.container.state === 'closed'),
-        player!.position,
-      ).map(({ point, x, y }) => ({
-        x,
-        y,
-        content: point.content.type === 'weapon' ? 'weapon' : 'supply',
-      })),
+      chests: [
+        ...minimapPoints(
+          loot!.chests.filter((chest) => chest.container.state === 'closed'),
+          player!.position,
+        ).map(({ point, x, y }) => ({
+          x,
+          y,
+          content:
+            point.content.type === 'weapon'
+              ? ('weapon' as const)
+              : ('supply' as const),
+        })),
+        ...minimapPoints(this.stations.stations, player!.position).map(
+          ({ x, y }) => ({ x, y, content: 'supply' as const }),
+        ),
+      ],
       enemies: minimapPoints(
         enemies.map(({ kind, position }) => ({ kind, ...position })),
         player!.position,
@@ -3158,6 +3623,8 @@ export class Game {
     this.link = null
     for (const view of this.otherViews.values()) view.dispose()
     this.otherViews.clear()
+    for (const tag of this.#playerTags.values()) tag.dispose()
+    this.#playerTags.clear()
     this.pendingMods = false
     this.audio?.reset()
     this.soundScene = null
@@ -3172,6 +3639,7 @@ export class Game {
     this.explosionSystem = null
     this.statusEffectSystem?.dispose?.()
     this.statusEffectSystem = null
+    this.interaction.unregister?.('station')
     this.interaction.unregister?.('loot-chest')
     this.interaction.unregister?.('vending-machine')
     this.interaction.unregister?.('supply-crate')
@@ -3188,6 +3656,12 @@ export class Game {
     this.chestWeaponsView = null
     this.bossAuraView?.dispose()
     this.enemyView?.dispose()
+    this.zombieShots?.dispose()
+    this.#stationWalls = []
+    this.stations.clear()
+    this.stationView?.dispose()
+    this.stationView = null
+    this.zombieShots = null
     this.damageNumbers?.dispose()
     this.damageNumbers = null
     this.shotView?.dispose()

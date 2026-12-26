@@ -49,7 +49,11 @@ export function WaveStatus({
             </>
           ) : (
             <>
-              PROCHAINE MANCHE : <strong>{breakSeconds} s</strong>
+              PROCHAINE VAGUE DANS{'\u00a0'}
+              <strong>
+                {Math.floor(breakSeconds / 60)}:
+                {String(breakSeconds % 60).padStart(2, '0')}
+              </strong>
             </>
           )}
         </p>

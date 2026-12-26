@@ -373,7 +373,8 @@
 .weapon--main .weapon__silhouette {
   left: calc(26 * var(--m));
   top: calc(16 * var(--m));
-  width: calc(175 * var(--m));
+  /* Narrow enough for a three-figure magazine beside it. */
+  width: calc(130 * var(--m));
   height: calc(64 * var(--m));
 }
 .weapon--side .weapon__silhouette {
@@ -501,4 +502,38 @@ html.phone .hud .vitals__winds {
   position: static;
   justify-content: center;
   margin: 0 0 3px;
+}
+
+/* Grenades and medkits, above the weapons. */
+.supplies {
+  position: absolute;
+  right: calc(17 * var(--m));
+  bottom: calc(150 * var(--m));
+  display: flex;
+  gap: calc(10 * var(--m));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.supplies__slot {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--m));
+  padding: calc(5 * var(--m)) calc(9 * var(--m));
+  background: rgb(12 8 10 / 78%);
+  border: calc(2 * var(--m)) solid #a8262a;
+  color: #fff;
+  font-size: calc(22 * var(--m));
+}
+.supplies__slot.is-empty {
+  opacity: 0.45;
+}
+.supplies__slot img {
+  width: calc(34 * var(--m));
+  height: calc(24 * var(--m));
+  object-fit: contain;
+}
+.supplies__slot kbd {
+  font-size: calc(14 * var(--m));
+  opacity: 0.7;
 }

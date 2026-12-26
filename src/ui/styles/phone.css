@@ -161,3 +161,42 @@ html.phone .wardrobe {
 html.phone .wardrobe__collections {
   min-height: 34px;
 }
+
+/* The counts sit above the health, clear of the thumb buttons. */
+html.phone .supplies {
+  right: auto;
+  left: 50%;
+  bottom: 68px;
+  translate: -50% 0;
+}
+
+html.phone .supplies__slot kbd {
+  display: none;
+}
+
+/* The stations: everything, and the buy button, without scrolling. */
+html.phone .ui-station {
+  gap: 8px;
+}
+
+html.phone .ui-station__cards.ui-card-grid--picks .ui-card {
+  min-height: 0;
+  padding: 6px;
+}
+
+html.phone .ui-station__cards--workbench {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+html.phone .ui-station__weapon {
+  width: 34px;
+}
+
+html.phone .ui-station__change {
+  font-size: 16px;
+}
+
+html.phone .ui-station .ui-shop__price {
+  font-size: 14px;
+  white-space: nowrap;
+}

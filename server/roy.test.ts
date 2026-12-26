@@ -64,9 +64,7 @@ describe('ROY', () => {
     royApi.mockResolvedValueOnce(Response.json({ balance: 900 }))
     const wallet = await fetch(`${url}/api/roy/wallet`)
     expect(await wallet.json()).toEqual({ enabled: true, balance: 900 })
-    expect(royApi.mock.calls[0][0]).toBe(
-      'https://royaume-games.camilledugas.me/api/players/42',
-    )
+    expect(royApi.mock.calls[0][0]).toBe('https://roy.leroyaume.fun/players/42')
   })
 
   const rifle = { id: 'rifle', rarity: 0 }
@@ -100,13 +98,25 @@ describe('ROY', () => {
     expect(await response.json()).toMatchObject({ result })
   })
 
-  it('stops a player at the limit of the day', async () => {
-    royApi.mockImplementation(async () => applied())
-    // Legendary rocket launcher, late in the run: 2720 ROY.
-    const dear = order(499, { id: 'rocket', rarity: 4 })
-    expect(await (await buy(dear)).json()).toMatchObject({ result: 'paid' })
-    expect(await (await buy(dear)).json()).toMatchObject({ result: 'limit' })
-    expect(royApi).toHaveBeenCalledTimes(1)
+  const win = (wave: number) =>
+    fetch(`${url}/api/roy/rewards`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ wave, amount: 9999 }),
+    }).then((response) => response.json())
+
+  it('pays a cleared wave out of the bank, at its own amount', async () => {
+    royApi
+      .mockResolvedValueOnce(Response.json({ balance: 100_000 }))
+      .mockResolvedValueOnce(Response.json({ balance: 700 }))
+    expect(await win(1)).toEqual({ amount: 100, balance: 700 })
+    expect(royApi.mock.calls[1][0]).toBe(
+      'https://roy.leroyaume.fun/bank/payouts',
+    )
+    expect(sent(1)).toMatchObject({ discordID: '42', amount: 100 })
+    // Too soon for another wave.
+    expect(await win(2)).toEqual({ amount: 0, balance: null })
+    expect(royApi).toHaveBeenCalledTimes(2)
   })
 
   it('refuses what is not an order', async () => {

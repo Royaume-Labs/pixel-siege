@@ -28,6 +28,8 @@ export interface VendingOptions {
   world: VendingWorld
   kills: () => number
   wave: () => number
+  /** No scattered machines: the kingdom only takes the fictive ROY. */
+  bare?: boolean
 }
 
 const KINDS = Object.keys(MACHINES) as MachineKind[]
@@ -43,7 +45,7 @@ export class VendingSystem {
   constructor(options: VendingOptions) {
     this.#options = options
     this.#random = new SeededRandom(hashSeed(`vending:${options.seed}`))
-    this.#place()
+    if (!options.bare) this.#place()
   }
 
   /** Fictive ROY paid out so far. */
@@ -82,6 +84,11 @@ export class VendingSystem {
     if (this.credits < price) return false
     this.#spent += price
     return true
+  }
+
+  /** Fictive ROY won besides the kills. */
+  earn(amount: number) {
+    this.#spent -= amount
   }
 
   /** Whether this kind of machine already served during this wave. */

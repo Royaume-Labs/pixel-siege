@@ -51,4 +51,24 @@ export class RoyWallet implements Wallet {
       return 'unavailable'
     }
   }
+
+  async reward(wave: number) {
+    try {
+      const response = await this.#fetch('/api/roy/rewards', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ wave }),
+      })
+      if (!response.ok) throw new Error(`Status ${response.status}`)
+      const { amount, balance } = (await response.json()) as {
+        amount: number
+        balance: number | null
+      }
+      this.balance = balance ?? this.balance
+      return amount
+    } catch (error) {
+      console.error('Cannot collect ROY', error)
+      return 0
+    }
+  }
 }

@@ -72,6 +72,7 @@ describe('MenuScreen', () => {
 
     click(button(container, 'JOUER')!)
     click(button(container, 'SOLO')!)
+    click(container.querySelector('.ui-card')!)
     click(container.querySelectorAll('[role="radio"]')[1])
     click(button(container, 'DÉPLOYER')!)
 
@@ -85,6 +86,9 @@ describe('MenuScreen', () => {
 
     click(button(container, 'JOUER')!)
     click(button(container, 'SOLO')!)
+    click(container.querySelector('.ui-card')!)
+    press('Escape')
+    expect(container.textContent).toContain('CHAPITRE 1')
     press('Escape')
     expect(button(container, 'SOLO')).toBeDefined()
     press('Escape')
@@ -97,6 +101,7 @@ describe('MenuScreen', () => {
 
     click(button(container, 'JOUER')!)
     click(button(container, 'MULTIJOUEUR')!)
+    click(container.querySelector('.ui-card')!)
 
     expect(button(container, 'HÉBERGER UNE PARTIE')!.disabled).toBe(true)
     expect(button(container, 'REJOINDRE')!.disabled).toBe(true)
@@ -108,6 +113,7 @@ describe('MenuScreen', () => {
 
     click(button(container, 'JOUER')!)
     click(button(container, 'MULTIJOUEUR')!)
+    click(container.querySelector('.ui-card')!)
     click(button(container, 'HÉBERGER UNE PARTIE')!)
 
     const input = container.querySelector('input')!

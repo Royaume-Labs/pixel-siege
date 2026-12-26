@@ -122,6 +122,64 @@ export interface DropHud {
   skip: { votes: number; players: number } | null
 }
 
+export interface HudOffer {
+  id: string
+  name: string
+  detail: string
+  price: number
+  image: string
+  /** Why it cannot be bought, whatever the balance. */
+  sold: string | null
+}
+
+export interface HudRarity {
+  name: string
+  color: string
+}
+
+export interface HudTune {
+  stat: 'damage' | 'accuracy' | 'magazine' | 'rate' | 'reload'
+  name: string
+  level: number
+  levels: number
+  price: number
+  /** The characteristic now and one level up. */
+  now: string
+  next: string
+}
+
+/** What is asked of the station the player stands at. */
+export type StationOrder =
+  | { type: 'ammo' | 'medkit' | 'grenade' }
+  | { type: 'tune'; slot: number; stat: HudTune['stat'] }
+  | { type: 'rarity'; slot: number }
+  | { type: 'weapon'; index: number; drop?: boolean }
+  | { type: 'reroll' }
+
+export type HudStation =
+  | {
+      kind: 'supply' | 'armory'
+      offers: HudOffer[]
+      /** Teammates can be bought weapons, thrown on the ground. */
+      canThrow?: boolean
+      /** What another choice of weapons costs, at the armoury only. */
+      reroll?: number
+    }
+  | {
+      kind: 'workbench'
+      weapons: {
+        slot: number
+        name: string
+        image: string
+        level: number
+        rarity: HudRarity
+        /** The next rarity and its price, `null` on the last one. */
+        upgrade: { to: HudRarity; price: number } | null
+      }[]
+      /** Tunes of each carried weapon, by slot. */
+      tunes: Record<number, HudTune[]>
+    }
+
 export interface HudUpdate {
   /** Scope to lay over the screen down the sights, `null` otherwise. */
   scope?: 'sniper' | 'svd' | 'crossbow' | null
@@ -159,6 +217,10 @@ export interface HudUpdate {
   credits: number | null
   /** Vending machine within reach. */
   machine: { kind: 'ammo' | 'shield'; used: boolean } | null
+  /** Grenades and medkits carried, `null` outside the kingdom. */
+  supplies: { grenade: number; medkit: number } | null
+  /** The station within reach, and what it sells. */
+  station: HudStation | null
   /** Orders of the weapon machine within reach. */
   order: {
     /** Empty outside the wave before a mega boss. */

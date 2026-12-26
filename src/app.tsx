@@ -17,7 +17,9 @@ import {
   useBestiary,
 } from './ui/hooks/use-bestiary.ts'
 import { DiscoveryPopup } from './ui/components/discovery-popup.tsx'
+import { WAVES } from './game/data/waves.ts'
 import { saveBestScore, useBestScores } from './ui/hooks/use-best-scores.ts'
+import { saveChapterProgress } from './ui/hooks/use-chapter-progress.ts'
 import {
   deleteGame,
   loadGame,
@@ -56,6 +58,7 @@ import { MenuScreen } from './ui/screens/menu-screen.tsx'
 import { MissileTargeting } from './ui/screens/missile-targeting.tsx'
 import { ModsScreen } from './ui/screens/mods-screen.tsx'
 import { ShopScreen } from './ui/screens/shop-screen.tsx'
+import { StationScreen } from './ui/screens/station-screen.tsx'
 import { PauseScreen } from './ui/screens/pause-screen.tsx'
 import type { Wardrobe } from './ui/screens/wardrobe-screen.tsx'
 import { saveWardrobe, useWardrobe } from './ui/hooks/use-wardrobe.ts'
@@ -140,6 +143,8 @@ function hudSnapshot(live: HudUpdate): HudSnapshot {
     machine,
     order,
     upgrade,
+    supplies,
+    station,
     life,
     scope,
   } = live
@@ -163,6 +168,8 @@ function hudSnapshot(live: HudUpdate): HudSnapshot {
     machine,
     order,
     upgrade,
+    supplies,
+    station,
     life,
     vitals: { health, guard },
     hurt,
@@ -222,6 +229,11 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   useEffect(() => {
     if (state === GAME_STATES.END && score) saveBestScore(difficulty, score)
   }, [state, score, difficulty])
+  const wave = live?.run?.wave
+  const victory = state === GAME_STATES.END && live?.run?.victory
+  useEffect(() => {
+    if (wave) saveChapterProgress(wave, victory)
+  }, [wave, victory])
   const { session, lobby, error, host, join, leave } = useLobby((message) => {
     if (message.type === 'start-run') {
       // Still on the end screen of the previous run.
@@ -552,6 +564,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
             playerName={profile?.name}
             settings={settings.hud}
             interactKey={firstKey(bindings.interact)}
+            grenadeKey={firstKey(bindings['throw-grenade'])}
+            medkitKey={firstKey(bindings['use-medkit'])}
             fps={settings.display.showFps ? live.fps : undefined}
             onSelectWeapon={
               screen.touch
@@ -586,6 +600,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
               live.crateInReach ||
               live.upgrade ||
               live.order ||
+              live.station ||
               live.pickup ||
               live.chestInReach
             )
@@ -610,6 +625,16 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           multiplayer={!!lobby}
           onBuy={(index) => game!.orderSupply(index)}
           onUpgrade={(slot) => game!.upgradeWeapon(slot)}
+          onClose={() => game!.closeShop()}
+        />
+      )}
+      {state === GAME_STATES.SHOP && live?.station && (
+        <StationScreen
+          station={live.station}
+          credits={live.credits}
+          seconds={live.run?.breakSeconds}
+          multiplayer={!!lobby}
+          onBuy={(order) => game!.buyAtStation(order)}
           onClose={() => game!.closeShop()}
         />
       )}
@@ -639,6 +664,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           profile={badge}
           difficulties={MENU_DIFFICULTIES}
           bestScores={bestScores}
+          waves={WAVES.total}
           settings={settings}
           onSettingsChange={setSettings}
           onPlay={({ difficulty }) =>

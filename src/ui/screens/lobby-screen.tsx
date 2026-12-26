@@ -81,8 +81,13 @@ export function LobbyScreen({
             <strong>{lobby.code}</strong>
           </Panel>
           {lobby.host && (
-            <Button autoFocus variant="primary" onClick={onStart}>
-              LANCER LA PARTIE
+            <Button
+              autoFocus
+              variant="primary"
+              disabled={lobby.players < 2}
+              onClick={onStart}
+            >
+              {lobby.players < 2 ? 'IL FAUT 2 JOUEURS' : 'LANCER LA PARTIE'}
             </Button>
           )}
           <Button className="ui-back" onClick={onLeave} autoFocus={!lobby.host}>
