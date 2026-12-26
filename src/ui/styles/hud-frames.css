@@ -457,8 +457,9 @@ html.touch .vitals {
   translate: -50% 0;
 }
 html.touch .hud .weapons {
-  top: calc(122 * var(--m));
-  right: calc(120 * var(--m));
+  /* Beside the wave panel, under the compass. */
+  top: calc(80 * var(--m));
+  right: calc(330 * var(--m));
   bottom: auto;
   pointer-events: auto;
 }
@@ -466,4 +467,38 @@ html.touch .hud .weapons {
 /* A phone keeps the card and the compass small. */
 html.phone .hud .minimap {
   width: calc(170 * var(--m));
+}
+
+html.phone .hud .weapons {
+  scale: 0.7;
+  transform-origin: top right;
+}
+
+/*
+ * A phone shows what a fight needs: the health and shield bar at the very
+ * bottom, without the card around it, the compass nor the quarter's name.
+ */
+html.phone .hud .vitals {
+  bottom: max(6px, env(safe-area-inset-bottom));
+  width: max-content;
+  height: auto;
+}
+
+html.phone .vitals > .hud-frame__shape,
+html.phone .vitals__head,
+html.phone .hud .vitals__name,
+html.phone .hud .vitals__credits,
+html.phone .hud .compass-bar,
+html.phone .hud .minimap__zone {
+  display: none;
+}
+
+html.phone .vitals .health-bar {
+  position: static;
+}
+
+html.phone .hud .vitals__winds {
+  position: static;
+  justify-content: center;
+  margin: 0 0 3px;
 }

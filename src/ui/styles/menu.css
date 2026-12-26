@@ -715,3 +715,27 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* The offer to install the game, in the free corner of the home menu. */
+.install-prompt {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  max-width: min(420px, 60vw);
+  padding: 10px 14px;
+  border: 2px solid var(--color-hud-border);
+  background: rgb(20 7 10 / 92%);
+  font-family: var(--font-hud);
+}
+
+.install-prompt p {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: right;
+}

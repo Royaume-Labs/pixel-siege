@@ -19,16 +19,11 @@ export interface TouchInput {
 
 export interface TouchControlsProps {
   input: TouchInput
-  /** The page is drawn a quarter turn clockwise. */
-  rotated: boolean
+  /** Stage of the arrival while it is flown in: only what it takes shows. */
+  arrival?: string
   /** Something in reach can be picked up, opened or bought. */
   interact: boolean
   online: boolean
-}
-
-/** A movement on the screen, seen from the game. */
-function turn(x: number, y: number, rotated: boolean) {
-  return rotated ? { x: y, y: -x } : { x, y }
 }
 
 function capture(event: PointerEvent) {
@@ -37,7 +32,7 @@ function capture(event: PointerEvent) {
 }
 
 /** Drags of one finger, as moves since the previous event. */
-function useDrag(rotated: boolean, input: TouchInput) {
+function useDrag(input: TouchInput) {
   const last = useRef(new Map<number, { x: number; y: number }>())
   return {
     start(event: PointerEvent) {
@@ -49,8 +44,10 @@ function useDrag(rotated: boolean, input: TouchInput) {
     move(event: PointerEvent) {
       const from = last.current.get(event.pointerId)
       if (!from) return
-      const by = turn(event.clientX - from.x, event.clientY - from.y, rotated)
-      input.addLook(by.x * LOOK_SPEED, by.y * LOOK_SPEED)
+      input.addLook(
+        (event.clientX - from.x) * LOOK_SPEED,
+        (event.clientY - from.y) * LOOK_SPEED,
+      )
       this.start(event)
     },
     stop(event: PointerEvent) {
@@ -59,13 +56,8 @@ function useDrag(rotated: boolean, input: TouchInput) {
   }
 }
 
-interface StickProps {
-  input: TouchInput
-  rotated: boolean
-}
-
 /** The movement stick, centred where the thumb lands. */
-function Stick({ input, rotated }: StickProps) {
+function Stick({ input }: { input: TouchInput }) {
   const origin = useRef<{ id: number; x: number; y: number } | null>(null)
   const held = useRef(new Set<BindableAction>())
   const [knob, setKnob] = useState({ x: 0, y: 0 })
@@ -89,7 +81,7 @@ function Stick({ input, rotated }: StickProps) {
   function move(event: PointerEvent) {
     const from = origin.current
     if (from?.id !== event.pointerId) return
-    const by = turn(event.clientX - from.x, event.clientY - from.y, rotated)
+    const by = { x: event.clientX - from.x, y: event.clientY - from.y }
     const reach = Math.max(1, Math.hypot(by.x, by.y) / STICK_RADIUS)
     const x = by.x / reach / STICK_RADIUS
     const y = by.y / reach / STICK_RADIUS
@@ -147,11 +139,11 @@ function Stick({ input, rotated }: StickProps) {
  */
 export function TouchControls({
   input,
-  rotated,
+  arrival,
   interact,
   online,
 }: TouchControlsProps) {
-  const drag = useDrag(rotated, input)
+  const drag = useDrag(input)
   const [more, setMore] = useState(false)
   const [aiming, setAiming] = useState(() => input.isDown('aim'))
 
@@ -199,40 +191,51 @@ export function TouchControls({
         onPointerUp={drag.stop}
         onPointerCancel={drag.stop}
       />
-      <Stick input={input} rotated={rotated} />
-      {button('fire', 'TIR', 'fire', true)}
-      <button
-        type="button"
-        className="touch-controls__button touch-controls__button--aim"
-        aria-pressed={aiming}
-        onPointerDown={(event) => {
-          event.preventDefault()
-          input.toggleTouch('aim')
-          setAiming(input.isDown('aim'))
-        }}
-      >
-        VISER
-      </button>
-      {button('jump', 'SAUT')}
-      {button('dash', 'BOOST')}
-      {button('slide', 'GLISSE')}
-      {button('reload', 'RECH.')}
-      {button('shield', 'BOUCL.')}
-      {interact && button('interact', 'ACTION')}
+      {/* In the air, the stick steers the parachute. */}
+      {(!arrival || arrival === 'freefall' || arrival === 'canopy') && (
+        <Stick input={input} />
+      )}
+      {!arrival && (
+        <>
+          {button('fire', 'TIR', 'fire', true)}
+          <button
+            type="button"
+            className="touch-controls__button touch-controls__button--aim"
+            aria-pressed={aiming}
+            onPointerDown={(event) => {
+              event.preventDefault()
+              input.toggleTouch('aim')
+              setAiming(input.isDown('aim'))
+            }}
+          >
+            VISER
+          </button>
+          {button('jump', 'SAUT')}
+          {button('dash', 'BOOST')}
+          {button('slide', 'GLISSE')}
+          {button('reload', 'RECH.')}
+          {button('shield', 'BOUCL.')}
+          {interact && button('interact', 'ACTION')}
+        </>
+      )}
       <div className="touch-controls__top">
         {online && button('open-chat', 'TCHAT', 'small')}
         {online && button('push-to-talk', 'PARLER', 'small')}
-        <button
-          type="button"
-          className="touch-controls__button touch-controls__button--small"
-          aria-expanded={more}
-          onPointerDown={() => setMore(!more)}
-        >
-          PLUS
-        </button>
+        {arrival === 'canopy' &&
+          button('toggle-night-vision', 'VISION', 'small')}
+        {!arrival && (
+          <button
+            type="button"
+            className="touch-controls__button touch-controls__button--small"
+            aria-expanded={more}
+            onPointerDown={() => setMore(!more)}
+          >
+            PLUS
+          </button>
+        )}
         {button('toggle-pause', 'PAUSE', 'small')}
       </div>
-      {more && (
+      {more && !arrival && (
         <div className="touch-controls__more">
           {button('toggle-view', 'VUE', 'small')}
           {button('drop-weapon', 'LÂCHER', 'small')}

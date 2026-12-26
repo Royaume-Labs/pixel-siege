@@ -48,7 +48,8 @@ export function DropOverlay({
       )}
       {drop.stage === 'canopy' && (
         <p className="drop__hint">
-          Dirigez le parachute vers la fumée · {visionKey} : vision nocturne
+          Dirigez le parachute vers la fumée
+          {!touch && ` · ${visionKey} : vision nocturne`}
         </p>
       )}
       {drop.prompt && (

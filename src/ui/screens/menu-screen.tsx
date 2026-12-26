@@ -1,6 +1,7 @@
 import type { Settings } from '../../shared/types/settings.ts'
 import { useState, type ReactNode } from 'react'
 import { GameLogo } from '../components/game-logo.tsx'
+import { InstallPrompt } from '../components/install-prompt.tsx'
 import { ProfileBadge, type Profile } from '../components/profile-badge.tsx'
 import { BestiaryScreen } from './bestiary-screen.tsx'
 import type { BestiaryEntry } from './bestiary-types.ts'
@@ -170,48 +171,51 @@ export function MenuScreen({
   }
 
   return framed(
-    <EntryMenu
-      key="home"
-      label="Menu principal"
-      level={1}
-      title={<GameLogo />}
-      entries={[
-        {
-          label: 'JOUER',
-          brief:
-            'Survivez aux vagues avec trois seconds souffles. Tenez la position.',
-          onSelect: () => setView('mode'),
-        },
-        ...(savedGames.length > 0
-          ? [
-              {
-                label: 'REPRENDRE',
-                brief: 'Vos parties en cours, là où vous les avez laissées.',
-                onSelect: () => setView('saved'),
-              },
-            ]
-          : []),
-        {
-          label: 'VESTIAIRE',
-          brief: 'Composez votre soldat ou choisissez un skin.',
-          onSelect: () => setView('wardrobe'),
-        },
-        {
-          label: 'BESTIAIRE',
-          brief: 'Les zombies que vous avez rencontrés.',
-          onSelect: () => setView('bestiary'),
-        },
-        {
-          label: 'RECORDS',
-          brief: 'Vos meilleurs scores par difficulté.',
-          onSelect: () => setView('records'),
-        },
-        {
-          label: 'CRÉDITS',
-          brief: 'Qui a construit le siège.',
-          onSelect: () => setView('credits'),
-        },
-      ]}
-    />,
+    <>
+      <EntryMenu
+        key="home"
+        label="Menu principal"
+        level={1}
+        title={<GameLogo />}
+        entries={[
+          {
+            label: 'JOUER',
+            brief:
+              'Survivez aux vagues avec trois seconds souffles. Tenez la position.',
+            onSelect: () => setView('mode'),
+          },
+          ...(savedGames.length > 0
+            ? [
+                {
+                  label: 'REPRENDRE',
+                  brief: 'Vos parties en cours, là où vous les avez laissées.',
+                  onSelect: () => setView('saved'),
+                },
+              ]
+            : []),
+          {
+            label: 'VESTIAIRE',
+            brief: 'Composez votre soldat ou choisissez un skin.',
+            onSelect: () => setView('wardrobe'),
+          },
+          {
+            label: 'BESTIAIRE',
+            brief: 'Les zombies que vous avez rencontrés.',
+            onSelect: () => setView('bestiary'),
+          },
+          {
+            label: 'RECORDS',
+            brief: 'Vos meilleurs scores par difficulté.',
+            onSelect: () => setView('records'),
+          },
+          {
+            label: 'CRÉDITS',
+            brief: 'Qui a construit le siège.',
+            onSelect: () => setView('credits'),
+          },
+        ]}
+      />
+      <InstallPrompt />
+    </>,
   )
 }
