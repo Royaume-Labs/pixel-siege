@@ -1,65 +1,38 @@
 /*
- * Draws the kingdom: every box of the plan as an instance of one cube, the
- * ground around, and the forest. Far chunks are left out.
+ * Draws the kingdom: the ground, the roads, the castle hill, the town and the
+ * forest. Far chunks are left out.
  */
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import type { Box } from '../world/royaume/builder.ts'
 import {
-  CASTLE,
   HALF,
+  HILL,
   inCity,
+  RAMP,
   sceneryHeight,
   valueNoise,
 } from '../world/royaume/ground.ts'
 import type { KingdomScene } from '../world/royaume/plan.ts'
-import { KingdomDecorView } from './kingdom-decor-view.ts'
+import { KingdomTownView } from './kingdom-town-view.ts'
 import type { Emitter } from './lights-view.ts'
 import { kingdomMaterial } from './kingdom-textures.ts'
 import { farTreeGeometry, indexed, treeGeometry } from './kingdom-trees.ts'
 
-/** Side of a chunk of boxes and of trees, in metres. */
+/** Side of a chunk of lights and of trees, in metres. */
 const CHUNK = 160
 const TREE_CHUNK = 250
 const FAR_CHUNK = 1000
 /** Beyond these, the red mist hides everything small. */
 const DRAW_DISTANCE = 420
 const SMALL_DISTANCE = 150
-/** A box this small is trim, seen from near only. */
-const SMALL = 0.6
 /** Side of a cell of the ground, in metres. */
 const CELL = 8
-/** Surfaces that cast no shadow. */
-const FLAT = new Set([
-  'emblem',
-  'blood',
-  'ember',
-  'smoke',
-  'road',
-  'cobble',
-  'rose',
-  'winLit',
-  'winDark',
-])
 
 interface Chunk {
   mesh: THREE.Object3D
   x: number
   z: number
   range: number
-}
-
-/** A unit cube standing on the ground, darker at its foot. */
-function unitBox() {
-  const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)
-  const position = box.getAttribute('position')
-  const color: number[] = []
-  for (let i = 0; i < position.count; i++) {
-    const k = position.getY(i) > 0.5 ? 1 : 0.74
-    color.push(k, k, k)
-  }
-  box.setAttribute('color', new THREE.Float32BufferAttribute(color, 3))
-  return box
 }
 
 function group<T>(items: readonly T[], key: (item: T) => string) {
@@ -78,23 +51,24 @@ export class KingdomView {
   readonly emitters: readonly Emitter[] = []
   readonly #chunks: Chunk[] = []
   readonly #materials = new Map<string, THREE.Material>()
-  readonly #decor: KingdomDecorView
-  /** Resolves once the decor models stand in the town. */
+  readonly #town: KingdomTownView
+  /** Resolves once the models stand in the town. */
   readonly ready: Promise<void>
 
   constructor(scene: KingdomScene) {
-    this.#boxes(scene.boxes)
     this.#ground()
+    this.#roads(scene)
+    this.#hill()
     this.#forest(scene)
     this.#lights(scene)
-    this.#decor = new KingdomDecorView(scene.props)
-    this.group.add(this.#decor.group)
-    this.ready = this.#decor.ready
+    this.#town = new KingdomTownView(scene.props)
+    this.group.add(this.#town.group)
+    this.ready = this.#town.ready
   }
 
   update(position?: THREE.Vector3) {
     if (!position) return
-    this.#decor.update(position)
+    this.#town.update(position)
     for (const { mesh, x, z, range } of this.#chunks) {
       mesh.visible = Math.hypot(position.x - x, position.z - z) < range
     }
@@ -106,7 +80,7 @@ export class KingdomView {
   dim() {}
 
   dispose() {
-    this.#decor.dispose()
+    this.#town.dispose()
     this.group.removeFromParent()
     this.group.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return
@@ -127,37 +101,6 @@ export class KingdomView {
     mesh.receiveShadow = true
     this.group.add(mesh)
     this.#chunks.push({ mesh, x, z, range })
-  }
-
-  #boxes(boxes: readonly Box[]) {
-    const geometry = unitBox()
-    const matrix = new THREE.Matrix4()
-    const groups = group(boxes, ({ key, x, z, w, h, d }) => {
-      const small = Math.max(w, h, d) < SMALL ? 1 : 0
-      return `${key}|${small}|${Math.floor(x / CHUNK)}|${Math.floor(z / CHUNK)}`
-    })
-    for (const [id, list] of groups) {
-      const [key, small, i, j] = id.split('|') as [
-        string,
-        string,
-        string,
-        string,
-      ]
-      const mesh = new THREE.InstancedMesh(
-        geometry,
-        this.#material(key, () => kingdomMaterial(key)),
-        list.length,
-      )
-      list.forEach(({ x, y, z, w, h, d }, n) => {
-        mesh.setMatrixAt(n, matrix.makeScale(w, h, d).setPosition(x, y, z))
-      })
-      mesh.castShadow = !FLAT.has(key) && small === '0'
-      const x = (Number(i) + 0.5) * CHUNK
-      const z = (Number(j) + 0.5) * CHUNK
-      // The castle and the walls stand out of the mist.
-      const range = small === '1' ? SMALL_DISTANCE : DRAW_DISTANCE
-      this.#add(mesh, x, z, z < CASTLE.z + CASTLE.rz ? range * 2 : range)
-    }
   }
 
   #ground() {
@@ -207,9 +150,9 @@ export class KingdomView {
         const cx = x0 + CELL / 2
         const cz = z0 + CELL / 2
         const h = at(i, j)
-        const paved = (inCity(cx, cz) && h === 0) || h === CASTLE.h
+        const paved = inCity(cx, cz) && h === 0
         const top = paved ? 'cobble' : 'grass'
-        const tint = paved ? 0.8 : 0.6 + valueNoise(cx / 70, cz / 70) * 0.5
+        const tint = paved ? 0.55 : 0.6 + valueNoise(cx / 70, cz / 70) * 0.5
         quad(
           top,
           [
@@ -222,7 +165,7 @@ export class KingdomView {
           paved ? 4 : 8,
           tint,
         )
-        const side = h > 40 ? 'stone' : 'dirt'
+        const side = 'dirt'
         for (const [di, dj] of [
           [0, 1],
           [0, -1],
@@ -291,6 +234,107 @@ export class KingdomView {
     )
     water.position.y = -1.4
     this.group.add(water)
+  }
+
+  /** A flat surface drawn over the ground, its texture by world metres. */
+  #surface(key: string, corners: number[][], tint: number) {
+    const p: number[] = []
+    const u: number[] = []
+    const c: number[] = []
+    const n: number[] = []
+    const index: number[] = []
+    for (let k = 0; k < corners.length; k += 4) {
+      const [a, b, d] = [corners[k]!, corners[k + 1]!, corners[k + 3]!].map(
+        (v) => new THREE.Vector3(v[0], v[1], v[2]),
+      )
+      const normal = b!.sub(a!).cross(d!.sub(a!)).normalize()
+      for (const [x, y, z] of corners.slice(k, k + 4) as [
+        number,
+        number,
+        number,
+      ][]) {
+        p.push(x, y, z)
+        n.push(normal.x, normal.y, normal.z)
+        const upright = Math.abs(normal.y) < 0.5
+        u.push(
+          (upright && Math.abs(normal.x) > 0.5 ? z : x) / 4,
+          (upright ? y : -z) / 4,
+        )
+        c.push(tint, tint, tint)
+      }
+      index.push(k, k + 1, k + 2, k, k + 2, k + 3)
+    }
+    const material = this.#material(`ground:${key}`, () => {
+      const flat = kingdomMaterial(key) as THREE.MeshLambertMaterial
+      flat.onBeforeCompile = () => {}
+      flat.customProgramCacheKey = () => 'kingdom-ground'
+      return flat
+    })
+    const mesh = new THREE.Mesh(indexed(p, n, u, c, index), material)
+    mesh.receiveShadow = true
+    this.group.add(mesh)
+  }
+
+  /** A rectangle facing up, south edge first. */
+  #flat(x0: number, z0: number, x1: number, z1: number, y: number) {
+    return [
+      [x0, y, z1],
+      [x1, y, z1],
+      [x1, y, z0],
+      [x0, y, z0],
+    ]
+  }
+
+  #roads({ roads }: KingdomScene) {
+    for (const dirt of [false, true]) {
+      const corners = roads
+        .filter((road) => road.dirt === dirt)
+        .flatMap(({ minx, minz, maxx, maxz }) =>
+          this.#flat(minx, minz, maxx, maxz, dirt ? 0.02 : 0.03),
+        )
+      this.#surface(dirt ? 'dirt' : 'cobble', corners, dirt ? 0.8 : 1)
+    }
+  }
+
+  /** The castle hill and the ramp that climbs it. */
+  #hill() {
+    const { minx, maxx, minz, maxz, h } = HILL
+    const { half, top, foot } = RAMP
+    this.#surface('cobble', this.#flat(minx, minz, maxx, maxz, h), 0.8)
+    this.#surface(
+      'cobble',
+      [
+        [-half, 0.04, foot],
+        [half, 0.04, foot],
+        [half, h, top],
+        [-half, h, top],
+      ],
+      1,
+    )
+    const wall = (ax: number, az: number, bx: number, bz: number) => [
+      [ax, 0, az],
+      [bx, 0, bz],
+      [bx, h, bz],
+      [ax, h, az],
+    ]
+    const side = (x: number, from: number, to: number) => [
+      [x, 0, from],
+      [x, 0, to],
+      [x, to === top ? h : 0, to],
+      [x, from === top ? h : 0, from],
+    ]
+    this.#surface(
+      'stone',
+      [
+        ...wall(minx, maxz, maxx, maxz),
+        ...wall(maxx, maxz, maxx, minz),
+        ...wall(maxx, minz, minx, minz),
+        ...wall(minx, minz, minx, maxz),
+        ...side(half, foot, top),
+        ...side(-half, top, foot),
+      ],
+      0.9,
+    )
   }
 
   #forest({ trees }: KingdomScene) {

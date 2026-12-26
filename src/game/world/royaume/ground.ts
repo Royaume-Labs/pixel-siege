@@ -3,12 +3,42 @@
 /** Half side of what is seen, and of what is played. */
 export const HALF = 2000
 export const PLAY = 750
-export const CASTLE = { x: 0, z: -290, rx: 130, rz: 90, h: 52, slope: 64 }
+
+/** The castle hill, flat on top, and the ramp that climbs it from the south. */
+export const HILL = { minx: -180, maxx: 180, minz: -600, maxz: -350, h: 40 }
+export const RAMP = { half: 10, top: HILL.maxz, foot: -270 }
+
+/** The throne stands on the dais of the map; its chair faces south. */
+export const DAIS = { x: 0, z: -522 }
+/** Steps of the dais, as [half width, south edge from its middle, height]. */
+const STEPS = [
+  [8, 3, 0.39],
+  [7, 1.81, 0.81],
+  [6, 0.61, 1.19],
+  [5, -0.61, 1.61],
+] as const
 
 export const inCity = (x: number, z: number, margin = 0) =>
-  Math.abs(x) < PLAY + margin &&
-  Math.abs(z) < PLAY + margin &&
-  Math.abs(x) + Math.abs(z) < 1260 + margin * 1.4
+  Math.abs(x) < PLAY + margin && Math.abs(z) < PLAY + margin
+
+/** Height of the ground that is walked on. */
+export function groundHeight(x: number, z: number) {
+  if (x >= HILL.minx && x <= HILL.maxx && z >= HILL.minz && z <= HILL.maxz) {
+    const dx = Math.abs(x - DAIS.x)
+    const dz = z - DAIS.z
+    let step = 0
+    if (dz >= -7) {
+      for (const [half, south, h] of STEPS) {
+        if (dx <= half && dz <= south) step = h
+      }
+    }
+    return HILL.h + step
+  }
+  if (Math.abs(x) <= RAMP.half && z > RAMP.top && z < RAMP.foot) {
+    return (HILL.h * (RAMP.foot - z)) / (RAMP.foot - RAMP.top)
+  }
+  return 0
+}
 
 const riverX = (z: number) =>
   -950 + Math.sin(z / 260) * 120 + Math.sin(z / 97) * 35
@@ -35,16 +65,8 @@ export function valueNoise(x: number, z: number) {
   )
 }
 
-/** Height of the scenery. The town that is played is flat, at zero. */
+/** Height of the scenery around the town; the town itself lies at zero. */
 export function sceneryHeight(x: number, z: number) {
-  const dx = Math.max(0, Math.abs(x - CASTLE.x) - CASTLE.rx)
-  const dz = Math.max(0, Math.abs(z - CASTLE.z) - CASTLE.rz)
-  const d = Math.hypot(dx, dz)
-  if (d < CASTLE.slope) {
-    if (d === 0) return CASTLE.h
-    const rough = valueNoise(x / 14, z / 14) * 5
-    return Math.floor((CASTLE.h * (1 - d / CASTLE.slope) + rough) / 4) * 4
-  }
   if (inCity(x, z, 40)) return 0
   if (isWater(x, z)) return -4
   const out = Math.min(

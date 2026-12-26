@@ -1,19 +1,78 @@
-/* The whole kingdom, built once. */
-import { Builder, type Box, type Light, type Prop } from './builder.ts'
-import { city } from './town.ts'
+/* The whole kingdom, read once from the owner's map. */
+import {
+  MODELS,
+  PLACEMENTS,
+  ROADS,
+  type ModelName,
+} from '../../data/kingdom-map.ts'
+import { dressKingdom } from './dressing.ts'
 import { plantForest, type Tree } from './trees.ts'
 
+/** A model standing in the kingdom. */
+export interface Prop {
+  name: ModelName
+  x: number
+  y: number
+  z: number
+  /** Quarter turns; at 0 the model faces -z. */
+  turn: number
+  scale: number
+  /** A house of a back yard, seldom seen. */
+  back: boolean
+}
+
+export interface Road {
+  minx: number
+  minz: number
+  maxx: number
+  maxz: number
+  dirt: boolean
+}
+
+/** Position and size of a halo, or of the pool of light under a lamp. */
+export type Light = readonly [x: number, y: number, z: number, size: number]
+
 export interface KingdomScene {
-  boxes: readonly Box[]
+  props: readonly Prop[]
+  roads: readonly Road[]
   glows: readonly Light[]
   pools: readonly Light[]
   trees: readonly Tree[]
-  props: readonly Prop[]
 }
 
+const LAMPS = new Set<ModelName>(['iron_street_lamp', 'lantern_post'])
+
+const rows = (list: string) =>
+  list.split(',').map((row) => row.split(' ').map(Number))
+
 export function planKingdom(): KingdomScene {
-  const builder = new Builder()
-  const { trees } = city(builder)
-  const { boxes, glows, pools, props } = builder
-  return { boxes, glows, pools, props, trees: plantForest(trees) }
+  const names = Object.keys(MODELS) as ModelName[]
+  const glows: Light[] = []
+  const pools: Light[] = []
+  const placed = rows(PLACEMENTS).map(
+    ([model, x, z, turn, scale, y, back]): Prop => ({
+      name: names[model!]!,
+      x: x! / 10,
+      y: y! / 10,
+      z: z! / 10,
+      turn: turn!,
+      scale: scale! / 100,
+      back: back === 1,
+    }),
+  )
+  const props = [...placed, ...dressKingdom(placed)]
+  for (const prop of props) {
+    if (!LAMPS.has(prop.name)) continue
+    const top = MODELS[prop.name][2] * prop.scale
+    glows.push([prop.x, prop.y + top * 0.8, prop.z, 4])
+    pools.push([prop.x, prop.y + 0.12, prop.z, 11])
+  }
+  const roads = rows(ROADS).map(([minx, minz, maxx, maxz, dirt]) => ({
+    minx: minx!,
+    minz: minz!,
+    maxx: maxx!,
+    maxz: maxz!,
+    dirt: dirt === 1,
+  }))
+  return { props, roads, glows, pools, trees: plantForest() }
 }

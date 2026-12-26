@@ -1,5 +1,5 @@
 import type { KingdomScene } from './royaume/plan.ts'
-import { PLAY } from './royaume/ground.ts'
+import { groundHeight, PLAY } from './royaume/ground.ts'
 import type { ChestStyle } from '../data/loot-models.ts'
 import {
   collideCircle,
@@ -632,7 +632,13 @@ export class World {
    * flat ground.
    */
   heightAt(x: number, z: number): number {
+    if (this.#kingdom) return groundHeight(x, z)
     return this.#layout?.terrain.heightAt(x, z) ?? 0
+  }
+
+  /** Whether the ground itself rises and falls. */
+  get hasRelief() {
+    return this.#layout !== null || this.#kingdom !== null
   }
 
   /** What a blast would hit there; `null` without terrain. */
@@ -817,9 +823,9 @@ export class World {
       doResolve,
       out,
     )
-    if (this.#layout !== null) {
+    if (this.hasRelief) {
       // The relief carries the body wherever no box stands higher.
-      const ground = this.#layout.terrain.heightAt(pos.x, pos.z)
+      const ground = this.heightAt(pos.x, pos.z)
       if (result.support === null || ground > result.support) {
         result.support = ground
       }
@@ -864,11 +870,11 @@ export class World {
       skipCollider,
       out,
     )
-    if (this.#layout === null) return hit
+    if (!this.hasRelief) return hit
     // March the relief up to the nearest box.
     const end = hit?.t ?? maxT
     for (let t = TERRAIN_RAY_STEP; t < end; t += TERRAIN_RAY_STEP) {
-      const ground = this.#layout.terrain.heightAt(ox + dx * t, oz + dz * t)
+      const ground = this.heightAt(ox + dx * t, oz + dz * t)
       if (oy + dy * t >= ground) continue
       const result = out ?? ({} as RayHit<Collider>)
       result.t = t

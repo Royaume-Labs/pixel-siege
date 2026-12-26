@@ -3,8 +3,7 @@
  * like belongs to the renderer.
  */
 import { draws } from './builder.ts'
-import { CASTLE, HALF, inCity, isWater, PLAY, sceneryHeight } from './ground.ts'
-import type { PlantedTree } from './town.ts'
+import { HALF, inCity, isWater, PLAY, sceneryHeight } from './ground.ts'
 
 export interface Tree {
   species: number
@@ -37,13 +36,9 @@ const RINGS = [
 ] as const
 
 const beyondWalls = (x: number, z: number) =>
-  Math.max(
-    Math.abs(x) - PLAY,
-    Math.abs(z) - PLAY,
-    (Math.abs(x) + Math.abs(z) - 1260) / 1.4,
-  )
+  Math.max(Math.abs(x), Math.abs(z)) - PLAY
 
-export function plantForest(planted: readonly PlantedTree[]): Tree[] {
+export function plantForest(): Tree[] {
   const trees: Tree[] = []
   const r = draws(77)
   const add = (
@@ -61,23 +56,12 @@ export function plantForest(planted: readonly PlantedTree[]): Tree[] {
       for (let gz = -HALF + 5; gz < HALF - 5; gz += step) {
         const x = gx + r.range(-step / 2.4, step / 2.4)
         const z = gz + r.range(-step / 2.4, step / 2.4)
-        // The slopes under the castle are wooded too.
-        const slope = ring === 0 ? sceneryHeight(x, z) : 0
-        const onCastle =
-          ring === 0 &&
-          Math.abs(x) < CASTLE.rx + 55 &&
-          Math.abs(z - CASTLE.z) < CASTLE.rz + 55 &&
-          slope > 2 &&
-          slope < CASTLE.h &&
-          !(Math.abs(x) < 24 && z > CASTLE.z)
         const d = beyondWalls(x, z)
-        const outside =
-          d >= from && d < to && !inCity(x, z, 16) && !isWater(x, z)
-        if (!onCastle && !outside) continue
+        if (d < from || d >= to || inCity(x, z, 16) || isWater(x, z)) continue
         const y = sceneryHeight(x, z)
         if (y > 100) continue
         // The road to the south stays open.
-        if (!onCastle && Math.abs(x) < 9 && z > 700 && z < 1500) continue
+        if (Math.abs(x) < 9 && z > 700 && z < 1500) continue
         const mix =
           MIXES[
             Math.abs(
@@ -86,17 +70,9 @@ export function plantForest(planted: readonly PlantedTree[]): Tree[] {
           ]!
         const species = y > 55 ? r.pick([5, 6, 4, 22, 23]) : r.pick(mix)
         const q = r()
-        const size = onCastle
-          ? r.int(0, 1)
-          : q < 0.18
-            ? 0
-            : q < 0.48
-              ? 1
-              : q < 0.84
-                ? 2
-                : 3
+        const size = q < 0.18 ? 0 : q < 0.48 ? 1 : q < 0.84 ? 2 : 3
         add(species, size, x, y, z, r.range(0.85, 1.2), ring === 2)
-        if (ring === 0 && !onCastle) {
+        if (ring === 0) {
           add(
             r.pick(UNDERGROWTH),
             r.int(0, 2),
@@ -108,9 +84,6 @@ export function plantForest(planted: readonly PlantedTree[]): Tree[] {
         }
       }
     }
-  }
-  for (const [x, z, species, size] of planted) {
-    add(species, size, x, sceneryHeight(x, z), z, 1)
   }
   return trees
 }
