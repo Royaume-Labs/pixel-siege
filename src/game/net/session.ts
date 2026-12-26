@@ -19,11 +19,19 @@ export type InputMessage = { type: 'input'; data: unknown }
 /** Sent by a player to everyone, itself included. */
 export type ChatMessage = { type: 'chat'; text: string }
 
+/** Sent by the host to the server alone; `null` once the run is over. */
+export type CheckpointMessage = { type: 'checkpoint'; data: unknown }
+
 /** Voice connection setup, to one other player or to all of them. */
 export type SignalMessage = { type: 'signal'; to?: number; data: unknown }
 
 export type PlayerMessage =
-  StartRunMessage | SnapshotMessage | InputMessage | ChatMessage | SignalMessage
+  | StartRunMessage
+  | SnapshotMessage
+  | InputMessage
+  | ChatMessage
+  | SignalMessage
+  | CheckpointMessage
 
 export type SessionMessage =
   | StartRunMessage
@@ -33,14 +41,20 @@ export type SessionMessage =
   | { type: 'signal'; from: number; data: unknown }
   | { type: 'peer-joined'; id: number }
   | { type: 'peer-left'; id: number }
+  /** The host left and this player takes over; `present` are still there. */
+  | { type: 'promoted'; present: number[] }
   /** The connection is gone; the session is over. */
   | { type: 'closed' }
 
 export interface Session {
   /** Code others join with; `null` outside a session. */
   readonly code: string | null
-  /** This player within the session; the host is `0`. */
+  /** The seat of this player within the session. */
   readonly id: number
+  /** The host runs the simulation for everyone. */
+  readonly isHost: boolean
+  /** The run to go on with as host, handed once. */
+  takeCheckpoint(): unknown
   host(): Promise<string>
   join(code: string): Promise<void>
   send(message: PlayerMessage): void

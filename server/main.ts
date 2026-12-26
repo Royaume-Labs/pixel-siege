@@ -79,7 +79,7 @@ const server = createServer((request, response) => {
     response.writeHead(404).end()
   }
 })
-attachSessionRelay(server, auth.allows)
+attachSessionRelay(server, auth.allows, games)
 server.listen(PORT, () => {
   console.log(`Pixel Siege server listening on http://localhost:${PORT}`)
 })

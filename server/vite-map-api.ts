@@ -6,14 +6,14 @@ import {
   openConfiguredStore,
   serverSecret,
 } from './games-api.ts'
+import type { GameStore } from './game-store.ts'
 import { createRoyApi, royConfig } from './roy.ts'
 import { handleMapRequest } from './map-api.ts'
 import { attachSessionRelay } from './session-relay.ts'
 
 type Auth = ReturnType<typeof createDiscordAuth>
 
-function middleware(auth: Auth): Connect.NextHandleFunction {
-  const games = openConfiguredStore()
+function middleware(auth: Auth, games: GameStore): Connect.NextHandleFunction {
   const signIn = discordConfig(process.env) !== null
   const handleRoyRequest = createRoyApi(
     royConfig(process.env, signIn),
@@ -35,13 +35,17 @@ export function mapApi(): Plugin {
     name: 'pixel-siege-map-api',
     configureServer: (server) => {
       const auth = discordAuth()
-      server.middlewares.use(middleware(auth))
-      if (server.httpServer) attachSessionRelay(server.httpServer, auth.allows)
+      const games = openConfiguredStore()
+      server.middlewares.use(middleware(auth, games))
+      if (server.httpServer) {
+        attachSessionRelay(server.httpServer, auth.allows, games)
+      }
     },
     configurePreviewServer: (server) => {
       const auth = discordAuth()
-      server.middlewares.use(middleware(auth))
-      attachSessionRelay(server.httpServer, auth.allows)
+      const games = openConfiguredStore()
+      server.middlewares.use(middleware(auth, games))
+      attachSessionRelay(server.httpServer, auth.allows, games)
     },
   }
 }

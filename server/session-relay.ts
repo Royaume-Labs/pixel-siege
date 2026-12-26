@@ -1,12 +1,14 @@
 /*
- * Sessions over WebSocket. The host runs the simulation; the relay only
- * validates messages and forwards them between the players of a session.
+ * Sessions over WebSocket. The host runs the simulation; the relay validates
+ * messages, forwards them between the players of a session, and keeps the last
+ * state of the run so that it survives its players.
  */
 import { randomInt } from 'node:crypto'
 import type { IncomingMessage } from 'node:http'
 import type { Duplex } from 'node:stream'
 import { WebSocketServer, type WebSocket } from 'ws'
 import {
+  MAX_CHECKPOINT_BYTES,
   MAX_MESSAGE_BYTES,
   MAX_PLAYERS,
   SESSION_ENDPOINT,
@@ -15,14 +17,39 @@ import {
 } from '../src/game/net/protocol.ts'
 
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-const HOST_ID = 0
 /** Chat lines a player may send within the window; the rest is dropped. */
 const CHAT_BURST = 5
 const CHAT_WINDOW_MS = 5000
 
-interface Room {
-  players: Map<number, WebSocket>
+/** What outlives the players: enough to open the session again. */
+interface SavedRoom {
   nextId: number
+  /** Seat of each player, by the key their browser keeps. */
+  seats: Record<string, number>
+  run: { seed: string; difficulty: string } | null
+  /** The run as the host last reported it. */
+  checkpoint: unknown
+}
+
+interface Room extends SavedRoom {
+  players: Map<number, WebSocket>
+  host: number
+}
+
+/** Where the rooms nobody is in wait. */
+export interface RoomStore {
+  saveRoom(code: string, data: string): void
+  loadRoom(code: string): string | null
+  removeRoom(code: string): void
+}
+
+function memoryRooms(): RoomStore {
+  const saved = new Map<string, string>()
+  return {
+    saveRoom: (code, data) => void saved.set(code, data),
+    loadRoom: (code) => saved.get(code) ?? null,
+    removeRoom: (code) => void saved.delete(code),
+  }
 }
 
 /** The part of an HTTP(S) server that offers upgrades. */
@@ -36,11 +63,12 @@ interface UpgradeServer {
 export function attachSessionRelay(
   server: UpgradeServer,
   allows: (request: IncomingMessage) => boolean = () => true,
+  store: RoomStore = memoryRooms(),
 ) {
   const rooms = new Map<string, Room>()
   const sockets = new WebSocketServer({
     noServer: true,
-    maxPayload: MAX_MESSAGE_BYTES,
+    maxPayload: MAX_CHECKPOINT_BYTES,
   })
 
   const send = (socket: WebSocket, message: object) =>
@@ -59,8 +87,30 @@ export function attachSessionRelay(
         { length: 5 },
         () => CODE_LETTERS[randomInt(CODE_LETTERS.length)],
       ).join('')
-    } while (rooms.has(code))
+    } while (rooms.has(code) || store.loadRoom(code) !== null)
     return code
+  }
+
+  const save = (code: string, { nextId, seats, run, checkpoint }: Room) =>
+    store.saveRoom(code, JSON.stringify({ nextId, seats, run, checkpoint }))
+
+  const revive = (code: string) => {
+    const data = store.loadRoom(code)
+    if (data === null) return undefined
+    const saved = JSON.parse(data) as SavedRoom
+    const room: Room = { ...saved, players: new Map(), host: 0 }
+    rooms.set(code, room)
+    return room
+  }
+
+  /** The seat a player had, or the next free one. */
+  const seatOf = (room: Room, player: string | undefined) => {
+    const known = player === undefined ? undefined : room.seats[player]
+    if (known !== undefined && !room.players.has(known)) return known
+    const id = room.nextId++
+    // A second window of the same browser gets a seat of its own.
+    if (player !== undefined && known === undefined) room.seats[player] = id
+    return id
   }
 
   const enter = (socket: WebSocket, text: string) => {
@@ -68,24 +118,65 @@ export function attachSessionRelay(
     if (!hello) return void refuse(socket, 'Malformed message')
     const code = hello.type === 'host' ? newCode() : hello.code.toUpperCase()
     if (hello.type === 'host') {
-      rooms.set(code, { players: new Map(), nextId: HOST_ID })
+      rooms.set(code, {
+        players: new Map(),
+        host: 0,
+        nextId: 0,
+        seats: {},
+        run: null,
+        checkpoint: null,
+      })
     }
-    const room = rooms.get(code)
+    const room = rooms.get(code) ?? revive(code)
     if (!room) return void refuse(socket, 'Unknown code')
     if (room.players.size >= MAX_PLAYERS) {
       return void refuse(socket, 'Session is full')
     }
-    const id = room.nextId++
-    send(socket, { type: 'welcome', code, id })
+    const id = seatOf(room, hello.player)
+    const host = room.players.size === 0
+    if (host) room.host = id
+    send(socket, {
+      type: 'welcome',
+      code,
+      id,
+      host,
+      checkpoint: host ? room.checkpoint : undefined,
+    })
     for (const [other, peer] of room.players) {
       send(socket, { type: 'peer-joined', id: other })
       send(peer, { type: 'peer-joined', id })
     }
     room.players.set(id, socket)
+    // A run already under way: the newcomer goes straight into it.
+    if (room.run) send(socket, { type: 'start-run', ...room.run })
     return { code, room, id }
   }
 
+  /** The last one out freezes the run; a host who leaves is replaced. */
+  const leave = (code: string, room: Room, id: number) => {
+    if (!room.players.delete(id)) return
+    for (const peer of room.players.values()) {
+      send(peer, { type: 'peer-left', id })
+    }
+    if (room.players.size === 0) {
+      rooms.delete(code)
+      if (room.checkpoint === null) store.removeRoom(code)
+      // The week it is kept starts now.
+      else save(code, room)
+      return
+    }
+    if (id !== room.host) return
+    const present = [...room.players.keys()]
+    room.host = Math.min(...present)
+    send(room.players.get(room.host)!, {
+      type: 'promoted',
+      present,
+      checkpoint: room.checkpoint,
+    })
+  }
+
   const forward = (
+    code: string,
     room: Room,
     id: number,
     text: string,
@@ -94,6 +185,9 @@ export function attachSessionRelay(
     const message = parsePlayerMessage(text)
     const reject = () => console.error(`Message from player ${id} rejected`)
     if (!message) return reject()
+    if (message.type !== 'checkpoint' && text.length > MAX_MESSAGE_BYTES) {
+      return reject()
+    }
     if (message.type === 'chat') {
       const now = Date.now()
       while (chatTimes.length && now - chatTimes[0] >= CHAT_WINDOW_MS) {
@@ -115,13 +209,29 @@ export function attachSessionRelay(
       return
     }
     // Only a player sends inputs, and the host sends everything else.
-    if ((message.type === 'input') === (id === HOST_ID)) return reject()
+    if ((message.type === 'input') === (id === room.host)) return reject()
     if (message.type === 'input') {
-      send(room.players.get(HOST_ID)!, { ...message, from: id })
+      send(room.players.get(room.host)!, { ...message, from: id })
       return
     }
+    if (message.type === 'checkpoint') {
+      room.checkpoint = message.data
+      if (message.data === null) {
+        room.run = null
+        store.removeRoom(code)
+      } else save(code, room)
+      return
+    }
+    if (message.type === 'start-run') {
+      const { seed, difficulty } = message
+      room.run = { seed, difficulty }
+      room.checkpoint = null
+      store.removeRoom(code)
+    }
     for (const [other, peer] of room.players) {
-      if (message.type === 'start-run' || other !== HOST_ID) send(peer, message)
+      if (message.type === 'start-run' || other !== room.host) {
+        send(peer, message)
+      }
     }
   }
 
@@ -131,22 +241,11 @@ export function attachSessionRelay(
     // An oversized or broken frame closes the socket; `close` cleans up.
     socket.on('error', (error) => console.error('Session socket', error))
     socket.on('message', (data) => {
-      if (seat) forward(seat.room, seat.id, String(data), chatTimes)
+      if (seat) forward(seat.code, seat.room, seat.id, String(data), chatTimes)
       else seat = enter(socket, String(data))
     })
     socket.on('close', () => {
-      if (!seat) return
-      const { code, room, id } = seat
-      if (!room.players.delete(id)) return
-      for (const peer of room.players.values()) {
-        send(peer, { type: 'peer-left', id })
-      }
-      // Without its host a session is over.
-      if (id === HOST_ID) {
-        rooms.delete(code)
-        for (const peer of room.players.values()) peer.close()
-        room.players.clear()
-      }
+      if (seat) leave(seat.code, seat.room, seat.id)
     })
   })
 

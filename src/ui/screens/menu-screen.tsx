@@ -33,7 +33,10 @@ export interface MenuScreenProps extends Pick<
   savedGames?: SavedGamesScreenProps['games']
   onResumeGame?: (id: string) => void
   onDeleteGame?: (id: string) => void
-  multiplayer?: Pick<MultiplayerScreenProps, 'onHost' | 'onJoin'>
+  multiplayer?: Pick<
+    MultiplayerScreenProps,
+    'onHost' | 'onJoin' | 'previousCode'
+  >
   profile?: Profile
   bestiary?: readonly BestiaryEntry[]
   bestScores?: BestScore[]
