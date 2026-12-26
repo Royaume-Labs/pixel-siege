@@ -9,7 +9,6 @@ import type { DestructionSystem } from '../destruction-system.ts'
 import type { EnemySystem } from '../enemies/enemy-system.ts'
 import type { GroundWeaponSystem } from '../ground-weapon-system.ts'
 import type { MissileSystem } from '../missile-system.ts'
-import type { StrikeOrder } from '../strike-system.ts'
 import type { SceneAction } from './messages.ts'
 import type { DropSystem } from '../drop/drop-system.ts'
 import type { ProjectileInput } from '../combat/projectile-system.ts'
@@ -28,8 +27,6 @@ export interface LinkContext {
   ground: () => GroundWeaponSystem | null
   destruction: () => DestructionSystem | null
   missile: () => MissileSystem | null
-  /** Play a strike another player called. */
-  strike(order: StrikeOrder): void
   /** Draw the shot another player fired. */
   gunfire(shot: Extract<SceneAction, { type: 'gunfire' }>): void
   /** Show a round another player sent flying, without its damage. */

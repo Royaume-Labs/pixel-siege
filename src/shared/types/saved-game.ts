@@ -49,7 +49,6 @@ export interface SavedGame {
   weapons: SavedWeapon[]
   mods: string[]
   guard: number
-  streak: { count: number; charges: string[] }
   /** The other players of the session, in the order they joined. */
   guests?: SavedKit[]
   /** Replayed to find the buildings and the ground as they were. */
@@ -123,14 +122,13 @@ export function parseSavedGame(value: unknown): SavedGame | null {
     isText(game.difficulty) &&
     Number.isInteger(game.wave) &&
     game.wave >= 1 &&
-    [game.score, game.spent, game.guard, game.streak?.count].every(
+    [game.score, game.spent, game.guard].every(
       (count) => count !== null && isCount(count),
     ) &&
     (game.kills === undefined ||
       (Number.isInteger(game.kills) && game.kills >= 0)) &&
     isList(game.weapons, isWeapon) &&
     isList(game.mods, isText) &&
-    isList(game.streak?.charges, isText) &&
     (game.guests === undefined ||
       isList(game.guests, (kit) => !!parseSavedKit(kit))) &&
     (game.orders === undefined || isOrders(game.orders)) &&

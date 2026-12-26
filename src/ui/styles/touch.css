@@ -167,13 +167,6 @@ html.touch .interact-prompt kbd {
   color: var(--color-hud-yellow);
 }
 
-.touch-controls__button--streak {
-  right: calc(var(--touch-edge) + 196 * var(--touch-unit));
-  bottom: calc(100 * var(--touch-unit));
-  border-color: var(--color-hud-cyan);
-  color: var(--color-hud-cyan);
-}
-
 .touch-controls__top,
 .touch-controls__more {
   position: absolute;
