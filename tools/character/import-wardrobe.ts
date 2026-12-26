@@ -10,6 +10,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { decodePng, encodePng } from './png.ts'
+
 /** File of each collection of the delivery: file names are in English. */
 const FILES: Readonly<Record<string, string>> = {
   royaume: 'kingdom',
@@ -37,6 +39,8 @@ const FILES: Readonly<Record<string, string>> = {
 const MODELS = 'public/assets/models/character'
 const PIECES = 'public/assets/models/wardrobe'
 const CATALOGUE = 'src/game/data/wardrobe-catalogue.json'
+/** The default patch, and the name it takes once blue. */
+const CROWN_PATCH = 'ecusson_01'
 
 interface Node {
   name: string
@@ -149,6 +153,42 @@ function append(shape: Shape, gltf: Gltf, data: Buffer, node: Node) {
     shape.uv.push(...read(gltf, data, attributes.TEXCOORD_0!))
     shape.index.push(...read(gltf, data, indices).map((i) => i + first))
   }
+}
+
+/**
+ * The delivery draws the crown patch of the player on red, the colour of the
+ * taken kingdom: turn the red of that piece to the player's blue.
+ */
+function bluePatch({ gltf, data }: ReturnType<typeof load>) {
+  const { width, height, data: rgba } = decodePng(decode(gltf.images[0]!.uri))
+  const done = new Set<number>()
+  const faces = gltf.nodes
+    .filter(({ name }) => name.startsWith(`${CROWN_PATCH}__`))
+    .flatMap(({ children = [] }) => children)
+    .flatMap((child) => gltf.meshes[gltf.nodes[child]!.mesh!]!.primitives)
+    .flatMap(({ attributes }) => {
+      const uv = read(gltf, data, attributes.TEXCOORD_0!)
+      // Four corners a face, two numbers a corner.
+      return Array.from({ length: uv.length / 8 }, (_, at) =>
+        uv.slice(at * 8, at * 8 + 8),
+      )
+    })
+  if (!faces.length) throw new Error(`No ${CROWN_PATCH} in the delivery`)
+  for (const face of faces) {
+    const xs = [0, 2, 4, 6].map((i) => face[i]! * width)
+    const ys = [1, 3, 5, 7].map((i) => face[i]! * height)
+    for (let y = Math.floor(Math.min(...ys)); y < Math.max(...ys); y++) {
+      for (let x = Math.floor(Math.min(...xs)); x < Math.max(...xs); x++) {
+        const at = (y * width + x) * 4
+        const [r, g, b] = [rgba[at]!, rgba[at + 1]!, rgba[at + 2]!]
+        if (done.has(at) || r <= 110 || g >= 60 || b >= 70) continue
+        done.add(at)
+        rgba.set([b, Math.min(255, g * 2), r], at)
+      }
+    }
+  }
+  const png = encodePng(width, height, rgba).toString('base64')
+  gltf.images[0]!.uri = `data:image/png;base64,${png}`
 }
 
 /** Collects the binary chunk and the accessors of one glb. */
@@ -408,6 +448,7 @@ const collections = delivery.collections.map((collection, at) => {
   const file = FILES[collection.id]
   if (!file) throw new Error(`Unknown collection: ${collection.id}`)
   const source = load(join(root, collection.vestiaire))
+  if (at === 0) bluePatch(source)
   writePieces(join(PIECES, `${file}.glb`), source)
   if (at === 0) writeSoldier(join(MODELS, 'player-soldier.glb'), source)
   const { pieces } = JSON.parse(
@@ -419,7 +460,7 @@ const collections = delivery.collections.map((collection, at) => {
     name: collection.nom,
     category: collection.categorie,
     pieces: pieces.map(({ id, emplacement }) => {
-      const name = names.get(id)
+      const name = id === CROWN_PATCH ? 'Couronne bleue' : names.get(id)
       if (!name) throw new Error(`${id} has no name in COLLECTIONS.txt`)
       return { id, slot: emplacement, name }
     }),
