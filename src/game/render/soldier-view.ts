@@ -220,7 +220,11 @@ export class SoldierView {
       !rolling &&
       player.alive &&
       player.posture !== PLAYER_POSTURES.PRONE
-    this.arms.stance = player.movement.sprinting ? 'sprint' : 'hold'
+    this.arms.stance = player.handling.aiming
+      ? 'aim'
+      : player.movement.sprinting
+        ? 'sprint'
+        : 'hold'
     const pose = this.arms.update(dt)
     this.#showWeapon(tps, armed ? pose : null)
     for (const body of [fps, tps]) {

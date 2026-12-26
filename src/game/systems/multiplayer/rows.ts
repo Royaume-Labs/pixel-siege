@@ -98,6 +98,10 @@ export function playerRow(player: Player): Row {
     moving: movement.moving,
     walkPhase: round(movement.walkPhase),
     evade: movement.evade?.kind ?? '',
+    shots: player.handling.shots,
+    reloads: player.handling.reloads,
+    reloadSeconds: round(player.handling.reloadSeconds),
+    aiming: player.handling.aiming,
     mods: player.mods.join(','),
   }
 }
@@ -129,6 +133,10 @@ export function applyRow(player: Player, row: Row) {
   player.setPosture(row.posture as PlayerPosture)
   player.movement.moving = Boolean(row.moving)
   player.movement.walkPhase = number('walkPhase')
+  player.handling.shots = number('shots')
+  player.handling.reloads = number('reloads')
+  player.handling.reloadSeconds = number('reloadSeconds')
+  player.handling.aiming = Boolean(row.aiming)
   const outfit = String(row.outfit ?? '')
   if (outfit !== player.outfit.join(',')) {
     const ids = outfit.split(',').filter(Boolean)
