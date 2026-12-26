@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { EventBus } from '../../core/event-bus.ts'
 import { hashSeed, SeededRandom } from '../../core/rng.ts'
-import { MEGA_BOSSES, MEGA_BOSS_TUNING } from '../../data/mega-bosses.ts'
+import { MEGA_BOSS_TUNING } from '../../data/mega-bosses.ts'
 import { WAVES } from '../../data/waves.ts'
 import { MegaBoss } from '../../entities/enemy/mega-boss.ts'
 import { Player } from '../../entities/player/player.ts'
 import { EnemySystem } from '../enemies/enemy-system.ts'
-import { createEnemyRegistry } from '../enemies/enemy-registry.ts'
 import { createBoxWorld } from '../player/player-test-world.ts'
-import { megaBossOf, waveLineup, waveQueue } from './progression-system.ts'
+import { megaBossOf } from './progression-system.ts'
 
 function setup() {
   const events = new EventBus()
@@ -27,52 +26,6 @@ function setup() {
   run(1)
   return { enemies, boss, run }
 }
-
-describe('wave variety', () => {
-  it('never features the same kind twice in a row, up to wave 500', () => {
-    for (let wave = 2; wave <= WAVES.total; wave++) {
-      expect(waveLineup(wave)[0]).not.toBe(waveLineup(wave - 1)[0])
-    }
-  })
-
-  it('features every monster of a tier before the next one', () => {
-    WAVES.tiers.forEach(({ fromWave, kinds }, i) => {
-      const end = WAVES.tiers[i + 1]?.fromWave ?? fromWave + kinds.length
-      const seen = new Set<string>()
-      for (let wave = fromWave; wave < end; wave++) {
-        for (const kind of waveLineup(wave)) seen.add(kind)
-      }
-      expect([...seen]).toEqual(expect.arrayContaining([...kinds]))
-    })
-  })
-
-  it('escalates from simple infected to demons', () => {
-    expect(waveLineup(1)).toContain('zombie-standard')
-    expect(waveLineup(4)).not.toContain('zombie-mutant')
-    expect(waveLineup(5)).toContain('zombie-mutant')
-    expect(waveLineup(30)).toHaveLength(4)
-  })
-
-  it('only draws registered kinds', () => {
-    const registry = createEnemyRegistry()
-    for (const { kinds } of WAVES.tiers) {
-      expect(registry.ids()).toEqual(expect.arrayContaining([...kinds]))
-    }
-    for (const [id, { boss }] of Object.entries(MEGA_BOSSES)) {
-      expect(registry.ids()).toEqual(expect.arrayContaining([id, boss.minion]))
-    }
-  })
-
-  it('caps the heavy monsters of a wave', () => {
-    const registry = createEnemyRegistry()
-    for (let wave = 1; wave <= 60; wave++) {
-      if (megaBossOf(wave)) continue
-      const queue = waveQueue(wave, 1, () => 0.1)
-      const heavy = queue.filter((kind) => registry.get(kind).heavy).length
-      expect(heavy).toBeLessThanOrEqual(queue.length * 0.35)
-    }
-  })
-})
 
 describe('mega bosses', () => {
   it('lead no wave while none of them is modelled', () => {

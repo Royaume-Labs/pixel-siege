@@ -19,7 +19,19 @@ export interface ZombieAttack {
   weight: number
 }
 
+/** What the bestiary tells of a zombie, all in French. */
+export interface ZombieLore {
+  description: string
+  behaviour: string
+  abilities: readonly string[]
+  resistances: readonly string[]
+  spawn: string
+  /** Name and description of each blow, by clip. */
+  blows: Readonly<Record<string, readonly [name: string, text: string]>>
+}
+
 export interface ZombieSpec extends EnemyDefinition {
+  lore: ZombieLore
   attacks: readonly ZombieAttack[]
   /** Height of the model as exported, in metres. */
   modelHeight: number

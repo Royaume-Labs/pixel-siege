@@ -2,7 +2,7 @@ import { blow, type ZombieSpec } from './zombie-spec.ts'
 
 export const RUNNER_ZOMBIE: ZombieSpec = {
   label: 'Coureur',
-  hp: 38,
+  hp: 160,
   speed: 5.6,
   dmg: 7,
   radius: 0.4,
@@ -11,6 +11,27 @@ export const RUNNER_ZOMBIE: ZombieSpec = {
   col: 0x9a6a58,
   col2: 0x3a3c46,
   eye: 0xff3c2c,
+  lore: {
+    description:
+      'Un infecté encore souple. Il couvre la distance avant que vous ayez rechargé.',
+    behaviour: 'Sprinte sur le joueur et enchaîne des coups courts.',
+    abilities: ['Court à quatre pattes quand ses jambes sautent.'],
+    resistances: [],
+    spawn: 'Sort de terre.',
+    blows: {
+      attack_claw_right: [
+        'Griffe droite',
+        'Un coup très rapide du bras droit.',
+      ],
+      attack_claw_left: [
+        'Griffe gauche',
+        'Un coup très rapide du bras gauche.',
+      ],
+      attack_bite: ['Morsure', 'Une morsure au passage.'],
+      attack_knee: ['Coup de genou', 'Vous repousse d’un pas.'],
+      attack_flurry: ['Rafale', 'Une série de coups frénétiques.'],
+    },
+  },
   modelHeight: 1.93,
   attacks: [
     blow('attack_claw_right', 0.5, 0.22),

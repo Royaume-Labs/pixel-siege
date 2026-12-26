@@ -2,7 +2,7 @@ import { blow, type ZombieSpec } from './zombie-spec.ts'
 
 export const ARMORED_ZOMBIE: ZombieSpec = {
   label: 'Blindé',
-  hp: 220,
+  hp: 800,
   speed: 2.4,
   dmg: 18,
   radius: 0.55,
@@ -12,6 +12,23 @@ export const ARMORED_ZOMBIE: ZombieSpec = {
   col2: 0x2e2e36,
   eye: 0xff3c2c,
   heavy: true,
+  lore: {
+    description:
+      'Un ancien garde du royaume, resté dans son armure. Il encaisse et il frappe lourd.',
+    behaviour: 'Avance au pas lourd et cherche le contact.',
+    abilities: [
+      'Ses plaques tiennent tant qu’il lui reste la moitié de sa vie.',
+    ],
+    resistances: ['35 % de dégâts en moins au-dessus de la moitié de sa vie.'],
+    spawn: 'Sort de terre.',
+    blows: {
+      hook_right: ['Crochet droit', 'Un poing ganté de fer.'],
+      hook_left: ['Crochet gauche', 'Un poing ganté de fer.'],
+      attack_helmet_bash: ['Coup de casque', 'Il charge tête la première.'],
+      kick: ['Coup de pied', 'Vous envoie plusieurs mètres en arrière.'],
+      hammer_smash: ['Marteau', 'Les deux poings au sol : vous décollez.'],
+    },
+  },
   modelHeight: 2.2,
   attacks: [
     blow('hook_right', 0.95, 0.43, { push: 1.2 }),

@@ -80,6 +80,8 @@ describe('a run shared by two players', () => {
   it('counts on the host what the guest kills', async () => {
     await play(() => guest.enemySystem!.enemies.some((e) => e.spawnT <= 0))
     const enemy = guest.enemySystem!.enemies.find((e) => e.spawnT <= 0)!
+    // No single hit drops a zombie: two do.
+    enemy.isAttacked(1e6)
     enemy.isAttacked(1e6)
 
     await play(() => guest.enemySystem!.kills === 1)

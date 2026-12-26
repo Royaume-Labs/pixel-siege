@@ -1,0 +1,80 @@
+import {
+  ZOMBIE_FAMILIES,
+  ZOMBIE_ROSTER,
+  type RosterEntry,
+} from '../../data/zombies/roster.ts'
+import { BASE_ZOMBIE, SPAWN_RULES } from '../../data/zombies/spawn-rules.ts'
+import { ZOMBIES } from '../../data/zombies/index.ts'
+import type { Draw } from './loot-rolls.ts'
+
+const isModelled = (id: string) => Object.hasOwn(ZOMBIES, id)
+
+/** Variants a wave may draw: unlocked by then, and modelled. */
+export function unlockedVariants(wave: number): RosterEntry[] {
+  return ZOMBIE_ROSTER.filter(
+    ({ id, unlockWave }) =>
+      id !== BASE_ZOMBIE && unlockWave <= wave && isModelled(id),
+  )
+}
+
+function weightOf(
+  { id, family, unlockWave }: RosterEntry,
+  wave: number,
+  previous: ReadonlySet<string>,
+) {
+  const heavy = (ZOMBIES as Record<string, { heavy?: boolean }>)[id]?.heavy
+  const ramp = heavy
+    ? Math.min(1, 0.5 + (wave - unlockWave) / SPAWN_RULES.heavyRampWaves / 2)
+    : 1
+  const repeat = previous.has(id) ? SPAWN_RULES.repeatWeight : 1
+  return ZOMBIE_FAMILIES[family].weight * ramp * repeat
+}
+
+function drawIndex(weights: readonly number[], random: Draw) {
+  let draw = random() * weights.reduce((sum, weight) => sum + weight, 0)
+  const index = weights.findIndex((weight) => (draw -= weight) < 0)
+  return index < 0 ? weights.length - 1 : index
+}
+
+/** The different variants of one wave. */
+export function pickVariants(
+  wave: number,
+  random: Draw,
+  previous: ReadonlySet<string> = new Set(),
+) {
+  const { min, max } = SPAWN_RULES.variety.findLast(
+    ({ fromWave }) => wave >= fromWave,
+  )!
+  const count = min + Math.floor(random() * (max - min + 1))
+  const pool = unlockedVariants(wave)
+  const picked: string[] = []
+  while (picked.length < count && pool.length > 0) {
+    const weights = pool.map((entry) => weightOf(entry, wave, previous))
+    picked.push(pool.splice(drawIndex(weights, random), 1)[0]!.id)
+  }
+  return picked
+}
+
+/** Kinds of one wave of `total` zombies, in spawn order. */
+export function composeWave(
+  wave: number,
+  total: number,
+  random: Draw,
+  previous: ReadonlySet<string> = new Set(),
+) {
+  const variants = pickVariants(wave, random, previous)
+  const share = variants.length
+    ? Math.round(total * SPAWN_RULES.variantShare)
+    : 0
+  const queue: string[] = []
+  for (let i = 0; i < share; i++) {
+    // One of each first, as long as there is room, then rolled.
+    queue.push(variants[i] ?? variants[Math.floor(random() * variants.length)]!)
+  }
+  while (queue.length < total) queue.push(BASE_ZOMBIE)
+  for (let i = queue.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[queue[i], queue[j]] = [queue[j]!, queue[i]!]
+  }
+  return queue
+}

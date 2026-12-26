@@ -2,7 +2,7 @@ import { blow, type ZombieSpec } from './zombie-spec.ts'
 
 export const STANDARD_ZOMBIE: ZombieSpec = {
   label: 'Zombie',
-  hp: 62,
+  hp: 240,
   speed: 3.1,
   dmg: 10,
   radius: 0.46,
@@ -11,6 +11,24 @@ export const STANDARD_ZOMBIE: ZombieSpec = {
   col: 0x8a6a5a,
   col2: 0x4a4650,
   eye: 0xff3c2c,
+  lore: {
+    description:
+      'L’infecté du royaume. Lent à réagir, jamais seul : il forme le gros de chaque vague.',
+    behaviour: 'Marche droit sur le joueur et frappe au corps à corps.',
+    abilities: ['Continue en rampant quand ses jambes sautent.'],
+    resistances: [],
+    spawn: 'Sort de terre. Quatre zombies sur cinq de chaque vague.',
+    blows: {
+      attack_claw_right: ['Griffe droite', 'Un coup de griffe du bras droit.'],
+      attack_claw_left: ['Griffe gauche', 'Un coup de griffe du bras gauche.'],
+      attack_double_claw: [
+        'Double griffe',
+        'Les deux bras s’abattent ensemble.',
+      ],
+      attack_bite: ['Morsure', 'Il se jette sur vous mâchoire ouverte.'],
+      attack_headbutt: ['Coup de tête', 'Un coup de crâne sec.'],
+    },
+  },
   modelHeight: 2.07,
   attacks: [
     blow('attack_claw_right', 1.15, 0.5),

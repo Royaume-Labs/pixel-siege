@@ -1,4 +1,6 @@
 import type { ZombieAttack, ZombieSpec } from '../../../data/zombies/index.ts'
+import { MAX_HIT_SHARE } from '../../../data/zombies/spawn-rules.ts'
+import type { ActorDamageSource } from '../../actor.ts'
 import { Enemy, type EnemyOptions } from '../enemy.ts'
 
 /**
@@ -16,6 +18,14 @@ export abstract class Zombie extends Enemy {
 
   constructor(options: EnemyOptions) {
     super(options)
+  }
+
+  /** Nothing a player does drops a zombie in one hit. */
+  override isAttacked(damage: number, source: ActorDamageSource = null) {
+    return super.isAttacked(
+      source ? Math.min(damage, this.maxHp * MAX_HIT_SHARE) : damage,
+      source,
+    )
   }
 
   /** Blows it may throw now. */

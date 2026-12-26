@@ -504,6 +504,7 @@ export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
   'ui-change': ui([click(3200, 0, 0.18)]),
   'targeting-open': ui(notes([880, 880], 0.12)),
   countdown: ui([square(660, 660, 0.09, { gain: 0.14 })]),
+  discovery: ui(notes([392, 523, 659, 784], 0.11, 'triangle')),
   'launcher-ready': ui(notes([440, 880], 0.12, 'triangle')),
   aim: sound([click(1600, 0, 0.3)]),
 

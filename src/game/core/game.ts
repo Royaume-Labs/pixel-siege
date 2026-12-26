@@ -1,3 +1,6 @@
+import type { GameEventName } from '../../shared/types/events.ts'
+import type { Enemy } from '../entities/enemy/enemy.ts'
+import { ZOMBIES } from '../data/zombies/index.ts'
 import { kitOf, sentKit } from '../systems/multiplayer/kit.ts'
 import {
   CORE_EVENTS,
@@ -93,7 +96,6 @@ import {
   PROGRESSION_EVENTS,
   ProgressionSystem,
   megaBossOf,
-  tierOf,
 } from '../systems/progression/progression-system.ts'
 import { CombatSystem } from '../systems/combat/combat-system.ts'
 import { ExplosionSystem } from '../systems/combat/explosion-system.ts'
@@ -796,6 +798,17 @@ export class Game {
       const { x, y, z } = actor.position
       this.damageNumbers?.show(x, y + actor.height, z, damage)
     })
+    const report = (event: GameEventName, enemy: { kind: string }) => {
+      if (!Object.hasOwn(ZOMBIES, enemy.kind)) return
+      const wave = this.progression?.wave || 1
+      this.events.emit(event, { kind: enemy.kind, wave })
+    }
+    this.events.on(ENEMY_EVENTS.SPAWNED, ({ enemy }: { enemy: Enemy }) =>
+      report(CORE_EVENTS.ZOMBIE_SEEN, enemy),
+    )
+    this.events.on(ENEMY_EVENTS.KILLED, ({ enemy }: { enemy: Enemy }) =>
+      report(CORE_EVENTS.ZOMBIE_KILLED, enemy),
+    )
     this.events.on(ENEMY_EVENTS.PLAYER_HURT, () => {
       this.cameraController?.addShake(HURT_SHAKE)
       this.hudTimer = 0
@@ -815,9 +828,7 @@ export class Game {
       ({ wave }: { wave: number }) => {
         this.#reviveForWave()
         const boss = megaBossOf(wave)
-        const tier = WAVES.tiers[tierOf(wave)]
-        let headline = tier.fromWave === wave ? tier.name : null
-        if (boss) headline = MEGA_BOSSES[boss].label
+        const headline = boss ? MEGA_BOSSES[boss].label : null
         this.announcement = {
           wave,
           total: WAVES.total,

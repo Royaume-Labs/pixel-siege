@@ -85,15 +85,16 @@ function setup() {
 
 describe('waves', () => {
   it.each([
-    [1, 8],
-    [5, 22],
-    [8, 31],
-  ])('sizes wave %i like the legacy', (wave, total) => {
+    [1, 60],
+    [5, 76],
+    [8, 88],
+  ])('sizes wave %i for one player', (wave, total) => {
     expect(waveQueue(wave, 1, stream('a'))).toHaveLength(total)
   })
 
   it('caps a wave and only draws unlocked kinds', () => {
-    expect(waveQueue(9, 1.5, stream('a'))).toHaveLength(WAVES.maxCount)
+    expect(waveQueue(500, 1, stream('a'))).toHaveLength(WAVES.maxCount)
+    expect(waveQueue(1, 1, stream('a'), 4)).toHaveLength(150)
     expect(new Set(waveQueue(1, 1, stream('a')))).toEqual(
       new Set(['zombie-standard', 'zombie-runner']),
     )
@@ -210,12 +211,9 @@ describe('loot rolls', () => {
     expect(
       [0.01, 0.1, 0.3, 0.5, 0.9].map((r) => rollRarity(() => r, 1)),
     ).toEqual([4, 3, 2, 1, 0])
-    expect([0.1, 0.2, 0.3, 0.4].map((r) => rollEnemyDrop(() => r, 1))).toEqual([
-      'ammo',
-      'apple',
-      'health',
-      null,
-    ])
+    expect(
+      [0.1, 0.35, 0.44, 0.5].map((r) => rollEnemyDrop(() => r, 1)),
+    ).toEqual(['ammo', 'apple', 'health', null])
     expect(
       [0.6, 0.8, 0.9, 0.95, 0.99].map(
         (r) => rollChestContent(() => r, { loot: 1, wave: 1 }).type,

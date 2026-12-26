@@ -143,9 +143,11 @@ enterable buildings. The legacy generator keeps its parity rules, and
 Owner-approved exception to rules 5 and 7: a run lasts 500 waves (#165).
 Waves 1 to 10 keep the legacy values.
 
-Owner-approved exception to rules 5 and 7: every wave draws a different lineup
-of monsters, escalating by tiers (`WAVES.tiers`), and a mega boss leads every tenth wave (waves 1 to 10 keep the
-legacy sizes, except wave 10 which is the first boss wave).
+Owner-approved exception to rules 4, 5 and 7: the survival mode spawns zombies
+only. Four in five are the base one, the rest are variants unlocked by wave
+(`data/zombies/`). A wave comes in over more than three minutes
+(`WAVES.spawnSeconds`), grows with the players, and no single hit kills a
+zombie. The legacy wave sizes no longer apply.
 
 Formulas, thresholds and quirks pinned by tests stay as they are until a task explicitly asks for a change.
 

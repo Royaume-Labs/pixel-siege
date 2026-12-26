@@ -2,6 +2,8 @@ import type { Settings } from '../../shared/types/settings.ts'
 import { useState, type ReactNode } from 'react'
 import { GameLogo } from '../components/game-logo.tsx'
 import { ProfileBadge, type Profile } from '../components/profile-badge.tsx'
+import { BestiaryScreen } from './bestiary-screen.tsx'
+import type { BestiaryEntry } from './bestiary-types.ts'
 import { CreditsScreen } from './credits-screen.tsx'
 import { DeploymentScreen, type MenuDifficulty } from './deployment-screen.tsx'
 import { EntryMenu } from './entry-menu.tsx'
@@ -33,6 +35,7 @@ export interface MenuScreenProps extends Pick<
   onDeleteGame?: (id: string) => void
   multiplayer?: Pick<MultiplayerScreenProps, 'onHost' | 'onJoin'>
   profile?: Profile
+  bestiary?: readonly BestiaryEntry[]
   bestScores?: BestScore[]
   settings: Readonly<Settings>
   onSettingsChange: (settings: Settings) => void
@@ -55,6 +58,7 @@ export function MenuScreen({
   multiplayer,
   profile,
   bestScores = [],
+  bestiary = [],
   settings,
   onSettingsChange,
   wardrobe,
@@ -92,6 +96,10 @@ export function MenuScreen({
         onBack={home}
       />,
     )
+  }
+
+  if (view === 'bestiary') {
+    return framed(<BestiaryScreen zombies={bestiary} onBack={home} />)
   }
 
   if (view === 'records') {
@@ -187,6 +195,11 @@ export function MenuScreen({
           label: 'VESTIAIRE',
           brief: 'Silhouette, cheveux et équipement de votre soldat.',
           onSelect: () => setView('wardrobe'),
+        },
+        {
+          label: 'BESTIAIRE',
+          brief: 'Les zombies que vous avez rencontrés.',
+          onSelect: () => setView('bestiary'),
         },
         {
           label: 'RECORDS',

@@ -2,7 +2,7 @@ import { blow, type ZombieSpec } from './zombie-spec.ts'
 
 export const MUTANT_ZOMBIE: ZombieSpec = {
   label: 'Mutant',
-  hp: 520,
+  hp: 2000,
   speed: 2.6,
   dmg: 24,
   radius: 0.95,
@@ -12,6 +12,27 @@ export const MUTANT_ZOMBIE: ZombieSpec = {
   col2: 0x3a343a,
   eye: 0xff3c2c,
   heavy: true,
+  lore: {
+    description:
+      'La mutation a triplé sa masse. Chacun de ses pas fait trembler le pavé.',
+    behaviour: 'Charge en galop et frappe de tout son poids.',
+    abilities: [
+      'Sous la moitié de sa vie, il ne porte plus que les coups qui projettent.',
+    ],
+    resistances: ['Très grande réserve de vie.'],
+    spawn: 'Sort de terre, rarement.',
+    blows: {
+      punch_right: ['Poing droit', 'Un direct qui repousse.'],
+      punch_left: ['Poing gauche', 'Un direct qui repousse.'],
+      backhand: ['Revers', 'Vous balaie loin de lui.'],
+      uppercut: ['Uppercut', 'Vous projette à plus de deux mètres de haut.'],
+      ground_slam: [
+        'Choc au sol',
+        'Une onde de choc à large portée qui soulève.',
+      ],
+      stomp: ['Piétinement', 'Le sol se dérobe sous vous.'],
+    },
+  },
   modelHeight: 2.16,
   attacks: [
     blow('punch_right', 1.3, 0.63, { push: 1.6 }),

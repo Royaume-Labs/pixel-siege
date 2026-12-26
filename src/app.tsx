@@ -18,6 +18,13 @@ import { DEFAULT_HAIR_DYE, HAIR_DYES } from './game/data/hair-dyes.ts'
 import { WEAPONS } from './game/data/weapons.ts'
 import type { SavedGame } from './shared/types/saved-game.ts'
 import { PROGRESSION_EVENTS } from './game/systems/progression/progression-system.ts'
+import { bestiaryEntries } from './bestiary-view.ts'
+import {
+  saveZombieKill,
+  saveZombieSeen,
+  useBestiary,
+} from './ui/hooks/use-bestiary.ts'
+import { DiscoveryPopup } from './ui/components/discovery-popup.tsx'
 import { saveBestScore, useBestScores } from './ui/hooks/use-best-scores.ts'
 import {
   deleteGame,
@@ -222,6 +229,14 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const [appearance, setAppearance] = useState(initialAppearance)
   const [difficulty, setDifficulty] = useState('normal')
   const state = useGameState(game)
+  const bestiary = bestiaryEntries(useBestiary())
+  /** Variants met for the first time, still to be announced, in order. */
+  const [discoveries, setDiscoveries] = useState<string[]>([])
+  const [focusZombie, setFocusZombie] = useState<string>()
+  // The sheet asked for is opened once: the next pause starts on its menu.
+  if (focusZombie && state === GAME_STATES.PLAYING) setFocusZombie(undefined)
+  const announced = bestiary.find(({ id }) => id === discoveries[0])
+  const nextDiscovery = () => setDiscoveries((queue) => queue.slice(1))
   const screen = useTouchScreen()
   const bestScores = useBestScores()
   const weaponKills = useWeaponKills()
@@ -347,6 +362,20 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       CORE_EVENTS.WEAPON_KILL,
       ({ weaponId }: { weaponId: string }) => saveWeaponKill(weaponId),
     )
+    const unsubscribeSeen = created.events.on(
+      CORE_EVENTS.ZOMBIE_SEEN,
+      ({ kind, wave }: { kind: string; wave: number }) => {
+        if (!saveZombieSeen(kind, wave)) return
+        // The base zombie is no variant: it is only recorded.
+        if (kind === 'zombie-standard') return
+        created.playInterfaceSound('discovery')
+        setDiscoveries((queue) => [...queue, kind])
+      },
+    )
+    const unsubscribeZombieKills = created.events.on(
+      CORE_EVENTS.ZOMBIE_KILLED,
+      ({ kind }: { kind: string }) => saveZombieKill(kind),
+    )
     const handleResize = () => {
       const { width, height } = screenSize()
       created.resize(width, height)
@@ -381,6 +410,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       window.removeEventListener('resize', handleResize)
       unsubscribe()
       unsubscribeKills()
+      unsubscribeSeen()
+      unsubscribeZombieKills()
       unsubscribeSave()
       unsubscribeMute()
       if (import.meta.env.DEV && window.__pixelSiegeGame === created) {
@@ -528,6 +559,19 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           />
         </>
       )}
+      {state === GAME_STATES.PLAYING && announced?.discovered && (
+        <DiscoveryPopup
+          key={announced.id}
+          zombie={announced}
+          keyName={screen.touch ? undefined : keyLabel('KeyI')}
+          onClose={nextDiscovery}
+          onOpen={() => {
+            setFocusZombie(announced.id)
+            nextDiscovery()
+            game!.pause()
+          }}
+        />
+      )}
       {screen.touch && state === GAME_STATES.PLAYING && live && (
         <TouchControls
           input={game!.input}
@@ -588,6 +632,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       )}
       {state === GAME_STATES.MENU && game && !lobby && (
         <MenuScreen
+          bestiary={bestiary}
           multiplayer={{ onHost: host, onJoin: join }}
           profile={badge}
           difficulties={MENU_DIFFICULTIES}
@@ -607,6 +652,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       )}
       {state === GAME_STATES.PAUSED && (
         <PauseScreen
+          bestiary={bestiary}
+          focusZombie={focusZombie}
           // Empty weapon slots are not listed.
           weapons={snapshot?.weapons.items.filter((item) => !!item) ?? []}
           run={snapshot?.run}
