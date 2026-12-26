@@ -36,6 +36,10 @@ export class LocalSession implements Session {
     }
   }
 
+  takeUnderway() {
+    return false
+  }
+
   takeCheckpoint() {
     return undefined
   }

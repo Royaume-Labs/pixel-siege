@@ -59,6 +59,8 @@ import {
 } from './ui/hooks/use-settings.ts'
 import { EndScreen } from './ui/screens/end-screen.tsx'
 import { Hud } from './ui/screens/hud.tsx'
+import { DropOverlay, NightVision } from './ui/components/drop-overlay.tsx'
+import { useDropMusic } from './ui/hooks/use-drop-music.ts'
 import { LobbyScreen } from './ui/screens/lobby-screen.tsx'
 import type { HudSnapshot, HudUpdate } from './ui/screens/hud-types.ts'
 import { LoadingScreen } from './ui/screens/loading-screen.tsx'
@@ -126,6 +128,9 @@ function initialAppearance(): Appearance {
   }
 }
 
+/** Set once an arrival has been watched: it can then be skipped. */
+const DROP_SEEN = 'pixel-siege:arrival-seen'
+
 function toggleMute() {
   const settings = currentSettings()
   const { audio } = settings
@@ -159,7 +164,6 @@ function hudSnapshot(live: HudUpdate): HudSnapshot {
     order,
     upgrade,
     life,
-    streak,
   } = live
   return {
     heading,
@@ -181,7 +185,6 @@ function hudSnapshot(live: HudUpdate): HudSnapshot {
     order,
     upgrade,
     life,
-    streak,
     vitals: { health, guard },
     hurt,
     minimap: {
@@ -204,6 +207,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const [loading, setLoading] = useState(false)
   const saveId = useRef<string | null>(null)
   const saving = useRef<Promise<void>>(Promise.resolve())
+  /** A run started over is not flown in again. */
+  const onFoot = useRef(false)
   /** Save the next run starts from. */
   const resumed = useRef<{ id: string; game: SavedGame } | null>(null)
   const [live, setLive] = useState<HudUpdate | null>(null)
@@ -467,8 +472,13 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     try {
       await maps.load(seed)
       game!.setEquipment(appearance.equipment, appearance.camo)
+      const flown = !onFoot.current && !resumed.current
+      onFoot.current = false
       game!.startRun(seed, {
         ...appearance,
+        drop: flown
+          ? { skippable: localStorage.getItem(DROP_SEEN) !== null }
+          : null,
         difficulty: chosen as keyof typeof DIFFICULTIES,
         session,
       })
@@ -507,31 +517,54 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     game!.input.requestPointerLock()
   }
 
-  if (failed) return <WebglScreen />
-
   const inRun =
     state === GAME_STATES.PLAYING ||
     state === GAME_STATES.PAUSED ||
     state === GAME_STATES.MODS ||
     state === GAME_STATES.TARGETING ||
     state === GAME_STATES.SHOP
+  const arriving = inRun && !!live?.drop
+  const walking = live?.drop?.stage === 'landed'
+  // Seen once: from the next run on it may be skipped.
+  const wasArriving = useRef(false)
+  useEffect(() => {
+    if (wasArriving.current && !live?.drop) {
+      localStorage.setItem(DROP_SEEN, '1')
+    }
+    wasArriving.current = !!live?.drop
+  }, [live])
+  useDropMusic(game, live?.drop ?? null, settings.audio)
+
   const { bindings } = settings.controls
   const badge = profile ? { ...profile, roy } : undefined
   const firstKey = (codes: readonly string[]) =>
     codes[0] ? keyLabel(codes[0]).toUpperCase() : '—'
   const snapshot = live && hudSnapshot(live)
 
+  if (failed) return <WebglScreen />
+
   return (
     <>
       <canvas className="app-canvas" ref={canvasRef} />
-      {inRun && snapshot && (
+      {inRun && live?.nightVision && <NightVision />}
+      {arriving && live.drop && (
+        <DropOverlay
+          drop={live.drop}
+          touch={screen.touch}
+          jumpKey={firstKey(bindings.jump)}
+          skipKey={firstKey(bindings.interact)}
+          visionKey={firstKey(bindings['toggle-night-vision'])}
+          onAct={() => game!.dropAction()}
+          onSkip={() => game!.skipDrop()}
+        />
+      )}
+      {inRun && snapshot && (!arriving || walking) && (
         <>
           <Hud
             snapshot={snapshot}
             playerName={profile?.name}
             settings={settings.hud}
             interactKey={firstKey(bindings.interact)}
-            streakKey={firstKey(bindings['use-streak'])}
             fps={settings.display.showFps ? live.fps : undefined}
             onSelectWeapon={
               screen.touch
@@ -570,7 +603,6 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
               live.chestInReach
             )
           }
-          streak={!!live.streak?.ready}
           online={!!online}
         />
       )}
@@ -673,6 +705,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           }}
           onRestart={() => {
             const seed = live!.run!.seed
+            onFoot.current = true
             game!.abandonRun()
             session.send({ type: 'start-run', seed, difficulty })
           }}
@@ -697,6 +730,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
             game!.returnToMenu()
             // A session goes back to its lobby, where the host restarts.
             if (!lobby) {
+              onFoot.current = true
               session.send({
                 type: 'start-run',
                 seed: MAP_SEED,

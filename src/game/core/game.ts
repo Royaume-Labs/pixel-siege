@@ -56,24 +56,15 @@ import {
 } from '../systems/progression/loot-system.ts'
 import { WAVES } from '../data/waves.ts'
 import { MACHINES, VENDING } from '../data/vending.ts'
-import { STRIKE_RANGE, type StreakCharge } from '../data/strikes.ts'
 import type {
   SavedBlast,
   SavedGame,
   SavedKit,
 } from '../../shared/types/saved-game.ts'
-import {
-  STRIKE_EVENTS,
-  StrikeSystem,
-  type StrikeOrder,
-} from '../systems/strike-system.ts'
-import { StreakSystem } from '../systems/progression/streak-system.ts'
 import { RubbleView } from '../render/rubble-view.ts'
 import { BOXES } from '../render/surfaces.ts'
 import { WEAPON_MODES } from '../data/weapon-modes.ts'
-import { StrikeView } from '../render/strike-view.ts'
 import { ProjectileView } from '../render/projectile-view.ts'
-import { VisionView } from '../render/vision-view.ts'
 import {
   VendingSystem,
   type Machine,
@@ -145,6 +136,10 @@ import { ASSET_TYPES, registerKnownAssets } from '../render/asset-registry.ts'
 import { CameraManager } from '../render/camera-manager.ts'
 import { createTextureLoader } from '../render/character-view.ts'
 import { SoldierView } from '../render/soldier-view.ts'
+import { DropView } from '../render/drop-view.ts'
+import { PLAYER_LOOK } from '../entities/player/player-state.ts'
+import { DropSystem } from '../systems/drop/drop-system.ts'
+import { BRIEFING, DROP } from '../data/drop.ts'
 import { validateEquipmentList } from '../data/character-equipment.ts'
 import { ModelFactory } from '../render/model-factory.ts'
 import { ModelLoader, type GltfResource } from '../render/model-loader.ts'
@@ -281,12 +276,6 @@ const CHEST_NOTICES: Readonly<Record<string, string>> = {
 }
 const HURT_SHAKE = 0.35
 
-const STREAK_NAMES = {
-  vision: 'VISION',
-  drone: 'FRAPPE DE DRONE',
-  nuke: 'BOMBE NUCLÉAIRE',
-}
-
 /** Picture of an offer: the weapon icon of the HUD, or the item. */
 function supplyImage({ type, weaponId }: SupplyContent) {
   return type === 'weapon'
@@ -318,6 +307,14 @@ function weaponStats(id: string) {
 }
 
 /** States in which a session keeps the run going behind a menu. */
+/** Seconds of a whole day and night in the kingdom, and where a run starts. */
+const DAY_SECONDS = 600
+const NIGHT_START = 23
+/** The knife of the arrival, carried where the big weapon will go. */
+const KNIFE_ID = 'axe'
+/** Seconds between two bars of the theme of the jump. */
+const RIFF_SECONDS = 1.68
+
 const SESSION_STATES: ReadonlySet<string> = new Set([
   GAME_STATES.PAUSED,
   GAME_STATES.MODS,
@@ -406,6 +403,8 @@ export interface RunAppearance {
   session?: Session | null
   /** Applied through `setEquipment()`, ignored by `startRun()`. */
   equipment?: readonly string[]
+  /** Arrive by air; `skippable` once the player has seen it. */
+  drop?: { skippable: boolean } | null
 }
 
 /**
@@ -438,6 +437,18 @@ export interface RunAppearance {
  * runnable in a plain Node test environment.
  */
 export class Game {
+  /** The arrival of the run: under way, then kept until the run ends. */
+  drop: DropSystem | null = null
+  dropView: DropView | null = null
+  nightVision = false
+  /** The interface plays a track of the owner: no theme of our own. */
+  ownMusic = false
+  #dropLook = { yaw: 0, pitch: 0 }
+  #dropLookDelta = { x: 0, y: 0 }
+  #dropSkips = new Set<number>()
+  #dropSeen = { light: '', stage: '', flare: false, riff: 0 }
+  #dropDone = false
+  #wavesDue: { save?: SavedGame } | null = null
   declare events: EventBus
   declare loop: NonNullable<GameOptions['loop']>
   declare state: GameState
@@ -454,6 +465,8 @@ export class Game {
   declare startingWeapons: readonly string[]
   declare overview: boolean
   declare world: World
+  declare dropReady: Promise<unknown> | undefined
+  declare touch: boolean | undefined
   declare worldView: WorldView | KingdomView | null
   declare assets: ViewAssets | null
   declare forcedSky: NonNullable<GameOptions['sky']>
@@ -504,11 +517,7 @@ export class Game {
   deliveryView: DeliveryView | null = null
   #wallet: Wallet | undefined
   #paying = false
-  strikes: StrikeSystem | null = null
-  streak: StreakSystem | null = null
-  strikeView: StrikeView | null = null
   projectileView: ProjectileView | null = null
-  visionView: VisionView | null = null
   rubbleView: RubbleView | null = null
   declare placeholderView: PlaceholderView | null
   lootView: LootView | null = null
@@ -800,13 +809,6 @@ export class Game {
       this.hurtCount += 1
       this.hudTimer = 0
     })
-    this.events.on(STRIKE_EVENTS.EXPLODED, () => {
-      this.cameraController?.addShake(HURT_SHAKE)
-    })
-    this.events.on(STRIKE_EVENTS.CAUGHT, () => {
-      this.hurtCount++
-      this.cameraController?.addShake(HURT_SHAKE)
-    })
     this.events.on(
       ACTOR_EVENTS.KILLED,
       ({ actor, source }: ActorKilledEvent) => {
@@ -817,7 +819,6 @@ export class Game {
       },
     )
     this.events.on(ACTOR_EVENTS.HIT, ({ actor, damage }: ActorHitEvent) => {
-      if (actor === this.player) this.streak?.hit()
       if (actor === this.player || actor.type === 'player') return
       const { x, y, z } = actor.position
       this.damageNumbers?.show(x, y + actor.height, z, damage)
@@ -1032,6 +1033,15 @@ export class Game {
     this.time += dt
     this.destructionSystem?.update()
 
+    if (playing && this.input?.wasPressed?.(INPUT_ACTIONS.NIGHT_VISION)) {
+      this.toggleNightVision()
+    }
+    if (this.player && this.drop && !this.#dropDone) {
+      this.#updateDrop(dt)
+      this.input?.endFrame?.()
+      return
+    }
+
     if (this.player) {
       // The shooter watches the liftoff: no walking, no shooting.
       const filming = this.missileSystem?.phase === 'liftoff'
@@ -1046,7 +1056,6 @@ export class Game {
           this.events.emit('weapon-dropped', {})
           this.#announceWeapon()
         }
-        if (this.input?.wasPressed?.(INPUT_ACTIONS.STREAK)) this.#useStreak()
         this.movementSystem?.update(dt)
         this.orders?.update(dt)
         this.combatSystem?.update(dt)
@@ -1054,7 +1063,6 @@ export class Game {
       }
       this.projectileSystem?.update(dt)
       this.ghostRounds?.update(dt)
-      this.#updateStrikes(dt)
       // A guest mirrors the enemies of the host instead of running them.
       if (this.link?.role !== 'guest') this.enemySystem?.update(dt)
       this.loot?.update(dt)
@@ -1110,7 +1118,6 @@ export class Game {
       this.destructionView?.update(dt)
       this.rubbleView?.update(dt)
       this.missileView?.update(dt)
-      this.strikeView?.update(dt)
       this.deliveryView?.update(this.orders?.deliveries ?? [])
       const rounds = [
         ...(this.projectileSystem?.projectiles ?? []),
@@ -1120,11 +1127,6 @@ export class Game {
         dt,
         rounds,
         this.weaponView?.locate('muzzle', this.projectileView.muzzle) ?? null,
-      )
-      this.visionView?.update(
-        this.streak && this.streak.visionLeft > 0
-          ? this.enemySystem!.enemies
-          : null,
       )
       if (this.characterView) {
         this.characterView.relaxed = this.progression?.phase === 'break'
@@ -1157,6 +1159,305 @@ export class Game {
       }
     }
     this.input?.endFrame?.()
+  }
+
+  /** Stand up or jump, whichever is offered. */
+  dropAction() {
+    const drop = this.drop
+    if (!drop) return
+    const asked = drop.prompt(drop.localId)
+    if (!asked) return
+    if (this.link?.role === 'guest') {
+      this.link.ask?.(asked)
+    } else {
+      this.#askDrop(drop.localId, asked)
+    }
+  }
+
+  /** Skip the arrival, or vote to in a session. */
+  skipDrop() {
+    const drop = this.drop
+    if (!drop?.skippable || this.#dropDone) return
+    if (this.link?.role === 'guest') this.link.ask?.('skip')
+    else this.#askDrop(drop.localId, 'skip')
+  }
+
+  toggleNightVision() {
+    if (!this.world?.kingdom || !this.player) return
+    this.nightVision = !this.nightVision
+    this.#publishHud()
+  }
+
+  #armDrop(seed: string, drop: RunAppearance['drop']) {
+    if (!drop || !this.world?.kingdom || !this.player) return
+    const session = this.session
+    // Who joins a run already under way starts on the ground.
+    if (session?.takeUnderway()) return
+    const online = Boolean(session?.code && session.code !== 'LOCAL')
+    const { x, z } = this.player.position
+    this.drop = new DropSystem({
+      mode: online ? 'online' : 'solo',
+      seed,
+      localId: online ? session!.id : 0,
+      skippable: drop.skippable,
+      zone: { x, y: this.world.heightAt(x, z), z },
+      authoritative: this.link?.role !== 'guest',
+    })
+    this.#dropSkips.clear()
+    this.#dropLook = { yaw: 0, pitch: 0 }
+    this.#dropSeen = { light: 'red', stage: '', flare: false, riff: 0 }
+    if (!this.modelFactory || !this.sceneManager) return
+    const world = this.world
+    const view = new DropView({
+      modelFactory: this.modelFactory,
+      system: this.drop,
+      heightAt: (ax, az) => world.heightAt(ax, az),
+    })
+    this.dropView = view
+    this.sceneManager.add(view.group)
+    this.dropReady = view.load().catch((error) => {
+      this.characterLoadError = error
+    })
+  }
+
+  #askDrop(from: number, action: 'stand' | 'jump' | 'skip') {
+    const drop = this.drop
+    if (!drop) return
+    drop.add(from)
+    if (action === 'stand') drop.stand(from)
+    else if (action === 'jump') drop.jump(from)
+    else {
+      this.#dropSkips.add(from)
+      const everyone = [...drop.jumpers.keys()]
+      if (everyone.every((id) => this.#dropSkips.has(id))) drop.skip()
+    }
+  }
+
+  /** Aboard and in the air: nobody walks, shoots or is attacked yet. */
+  #updateDrop(dt: number) {
+    const drop = this.drop!
+    const player = this.player!
+    // The clock waits for the models, or the first scene would be missed.
+    if (this.dropView && !this.dropView.loaded) return
+    const others = this.link?.others ?? []
+    for (const other of others) drop.add(other.id - 1)
+    if (drop.authoritative && this.link) {
+      for (const id of drop.jumpers.keys()) {
+        if (id !== drop.localId && !others.some((o) => o.id - 1 === id)) {
+          drop.remove(id)
+        }
+      }
+    }
+    drop.update(dt)
+
+    const input = this.input
+    const was = drop.grounded
+    if (!was) {
+      const delta = input?.consumeLook?.(this.#dropLookDelta)
+      if (delta) {
+        const look = this.#dropLook
+        look.yaw -= delta.x * PLAYER_LOOK.sensitivity
+        look.pitch = clamp(
+          look.pitch - delta.y * PLAYER_LOOK.sensitivity,
+          -1.2,
+          1.2,
+        )
+      }
+      if (
+        input?.wasPressed?.(INPUT_ACTIONS.JUMP) ||
+        (this.touch && input?.wasPressed?.(INPUT_ACTIONS.INTERACT))
+      ) {
+        this.dropAction()
+      } else if (input?.wasPressed?.(INPUT_ACTIONS.INTERACT)) {
+        this.skipDrop()
+      }
+    }
+
+    const { stage } = drop.stage(drop.localId)
+    if (stage === 'canopy' && input) {
+      const held = (action: string) => (input.isDown?.(action) ? 1 : 0)
+      const side = held(INPUT_ACTIONS.RIGHT) - held(INPUT_ACTIONS.LEFT)
+      const ahead = held(INPUT_ACTIONS.FORWARD) - held(INPUT_ACTIONS.BACKWARD)
+      const yaw = this.#dropLook.yaw
+      drop.steerBy(
+        side * Math.cos(yaw) - ahead * Math.sin(yaw),
+        -side * Math.sin(yaw) - ahead * Math.cos(yaw),
+        dt,
+      )
+    }
+    this.#moveAboard()
+    this.link?.update(dt)
+    if (!this.player || !this.drop) return
+    for (const view of this.otherViews.values()) view.group.visible = false
+
+    if (drop.grounded) this.#walkDrop(dt)
+    this.dropView?.update(
+      dt,
+      [
+        { id: drop.localId, position: player.position },
+        ...others.map((o) => ({ id: o.id - 1, position: o.position })),
+      ],
+      this.#dropLook,
+      this.cameraManager!.camera,
+    )
+    const flying = !drop.grounded
+    if (this.characterView) this.characterView.group.visible = !flying
+    if (this.weaponView) this.weaponView.group.visible = !flying
+    this.worldView?.update(this.cameraManager?.camera.position)
+    this.#updateSky(dt)
+    // The mist would hide the land from that high.
+    if (flying && this.renderer?.fog) this.renderer.fog.density *= 0.3
+    this.#updateAudio(dt)
+    this.#soundDrop(dt)
+
+    const since = drop.sinceLanded
+    if (drop.skipped) this.#endDrop()
+    else if (since !== null && drop.grounded && since >= DROP.wavesAfter) {
+      this.#endDrop()
+    }
+    this.hudTimer -= dt
+    if (this.hudTimer <= 0 && this.player) {
+      this.hudTimer = HUD_INTERVAL
+      this.#publishHud()
+    }
+  }
+
+  /** Where the others see the local player, and where they land. */
+  #moveAboard() {
+    const drop = this.drop!
+    const player = this.player!
+    if (drop.grounded) return
+    const { x, z } = drop.target()
+    const air = drop.airPosition(this.world.heightAt(x, z))
+    const at = air ?? drop.aircraft()
+    player.position.x = at.x
+    player.position.y = at.y
+    player.position.z = at.z
+  }
+
+  /** Down before the others: the player walks while they still fall. */
+  #walkDrop(dt: number) {
+    const player = this.player!
+    if (!this.#dropSeen.stage.startsWith('walk')) {
+      this.#dropSeen.stage = 'walk'
+      this.#putDown()
+    }
+    this.movementSystem?.update(dt)
+    this.cameraController?.update?.(dt, player)
+    this.characterView?.update?.(dt, player)
+    this.weaponView?.update(
+      dt,
+      player,
+      this.weaponState,
+      this.cameraManager?.camera,
+      this.characterView?.thirdPerson?.root,
+    )
+  }
+
+  /** Free ground by the flare, facing it. */
+  #putDown() {
+    const drop = this.drop!
+    const player = this.player!
+    const target = drop.target()
+    let { x, z } = target
+    for (let step = 0; step < 60; step++) {
+      const angle = step * 2.4
+      const radius = step * 0.8
+      x = target.x + Math.cos(angle) * radius
+      z = target.z + Math.sin(angle) * radius
+      const y = this.world.heightAt(x, z)
+      if (!this.world.collideCircle({ x, z }, 0.6, y, 2).hit) break
+    }
+    player.position.x = x
+    player.position.z = z
+    player.position.y = this.world.heightAt(x, z)
+    player.yaw = Math.atan2(x - drop.zone.x, z - drop.zone.z)
+    player.pitch = 0
+  }
+
+  #endDrop() {
+    const drop = this.drop!
+    // Skipped: nobody walked down, everyone is put there.
+    if (!this.#dropSeen.stage.startsWith('walk')) this.#putDown()
+    this.#dropDone = true
+    // Whoever joins from now on starts on the ground.
+    drop.skip()
+    this.dropView?.clear()
+    this.cameraController?.reset?.()
+    const due = this.#wavesDue
+    this.#wavesDue = null
+    if (due) this.startWaves(due.save)
+  }
+
+  /** The sounds of the arrival, and its theme. */
+  #soundDrop(dt: number) {
+    const drop = this.drop!
+    const { audio } = this
+    if (!audio) return
+    const seen = this.#dropSeen
+    const { stage } = drop.stage(drop.localId)
+    const aboard = ['seated', 'standing', 'queued', 'running'].includes(stage)
+    const solo = drop.mode === 'solo'
+    audio.bed('rotor', solo && aboard ? 0.8 : 0)
+    audio.bed('airplane', !solo && aboard ? 0.8 : 0)
+    audio.bed(
+      'freefall',
+      stage === 'freefall' ? 1 : stage === 'canopy' ? 0.3 : 0,
+    )
+    if (drop.cabinTime < 0) return
+    if (drop.light !== seen.light) {
+      seen.light = drop.light
+      audio.play('drop-light')
+      if (drop.light === 'orange') audio.play('drop-door')
+      // Eyes are needed from here on.
+      if (drop.light !== 'red') this.nightVision = true
+    }
+    if (!seen.flare && drop.cabinTime >= DROP[drop.mode].flare) {
+      seen.flare = true
+      audio.play('drop-radio')
+    }
+    if (!seen.stage.startsWith('walk') && stage !== seen.stage) {
+      seen.stage = stage
+      if (stage === 'exiting') audio.play('drop-jump')
+      if (stage === 'canopy') audio.play('drop-chute')
+      if (stage === 'landing') audio.play('drop-land')
+    }
+    const loud = drop.light !== 'red' && stage !== 'landed' && !this.ownMusic
+    if (loud && (seen.riff -= dt) <= 0) {
+      seen.riff = RIFF_SECONDS
+      audio.play('drop-riff', null, stage === 'canopy' ? 0.5 : 0.9)
+    }
+  }
+
+  #dropHud(): HudUpdate['drop'] {
+    const drop = this.drop
+    if (!drop || this.#dropDone) return null
+    const { stage } = drop.stage(drop.localId)
+    const opening = drop.cabinTime < 0
+    return {
+      mode: drop.mode,
+      stage,
+      opening,
+      light: drop.light,
+      countdown: Math.ceil(drop.countdown),
+      prompt: drop.prompt(drop.localId),
+      line: opening
+        ? (BRIEFING[Math.floor((drop.time / drop.opening) * BRIEFING.length)] ??
+          null)
+        : null,
+      flare:
+        drop.cabinTime >= DROP[drop.mode].flare &&
+        drop.cabinTime < DROP[drop.mode].flare + 4,
+      jumpOrder:
+        drop.mode === 'solo' && drop.light === 'green' && stage === 'seated',
+      fade: this.dropView?.fade ?? 0,
+      skip: drop.skippable
+        ? {
+            votes: this.#dropSkips.size,
+            players: drop.jumpers.size,
+          }
+        : null,
+    }
   }
 
   /** Sound of a menu: `ui-click`, `ui-hover`, `ui-back` or `ui-change`. */
@@ -1276,6 +1577,7 @@ export class Game {
       weapons,
       difficulty = 'normal',
       session = null,
+      drop = null,
     }: RunAppearance = {},
   ) {
     this.#assertTransition('startRun')
@@ -1288,6 +1590,7 @@ export class Game {
     this.announcement = null
     this.runWeapons = weapons ?? this.startingWeapons
     this.#prepareRun(seed, { body, hairDye })
+    this.#armDrop(seed, drop)
     if (this.enemyView) this.enemyView.gore.bloody = this.display.blood
     this.#applyCameraSettings()
     this.#applyView()
@@ -1370,6 +1673,11 @@ export class Game {
     // A run everybody had left is taken up where it stood.
     const checkpoint = this.link && this.session?.takeCheckpoint()
     if (checkpoint) return this.#resumeRun(checkpoint as Checkpoint)
+    // The first wave waits for the squad to be on the ground.
+    if (this.drop && !this.#dropDone) {
+      this.#wavesDue = { save }
+      return
+    }
     this.loot!.placeChests(1 + (this.link?.others.length ?? 0))
     if (save) this.#restore(save)
     this.progression.start(save?.wave)
@@ -1395,10 +1703,6 @@ export class Game {
         ...this.#waitingKits,
       ],
       blasts: [...(this.destructionSystem?.history ?? [])],
-      streak: {
-        count: this.streak?.count ?? 0,
-        charges: [...(this.streak?.charges ?? [])],
-      },
     }
   }
 
@@ -1430,7 +1734,6 @@ export class Game {
     if (own) {
       if (own.kit) this.#restoreKit(own.kit)
       placePlayer(this.player!, own)
-      this.streak?.skip(saved.kills)
     }
     this.progression!.reoffer()
   }
@@ -1450,6 +1753,11 @@ export class Game {
     }
     this.link = createHostLink(context)
     progression.skipChoice()
+    // Left before the first wave: the arrival goes on, and then the waves.
+    if (this.drop && !this.#dropDone) {
+      this.drop.authoritative = true
+      this.#wavesDue = {}
+    } else if (!saved) this.startWaves()
   }
 
   /** Give back to the local player what a save says they carried. */
@@ -1483,14 +1791,9 @@ export class Game {
     // A save without its kills cannot tell what is left: it starts anew.
     if (this.vending) this.vending.spent = save.kills ? save.spent : 0
     if (this.enemySystem) this.enemySystem.kills = save.kills ?? 0
-    this.streak?.skip(save.kills ?? 0)
     if (save.orders) {
       const { position, yaw } = this.player!
       this.orders?.restore(save.orders, position, yaw)
-    }
-    if (this.streak) {
-      this.streak.count = save.streak.count
-      this.streak.charges = save.streak.charges as StreakCharge[]
     }
   }
 
@@ -1593,7 +1896,7 @@ export class Game {
     this.#armDestruction()
     this.weaponState = createWeaponState()
     this.#armMissile()
-    this.#armStrikes()
+    this.#armProjectiles()
     this.#joinSession()
     this.hudTimer = 0
     this.deadTimer = 0
@@ -1645,6 +1948,25 @@ export class Game {
           mods: player.mods,
         }),
       )
+    }
+    // The kingdom is reached with a knife and a small pistol. The knife takes
+    // the big place, so that the first big weapon found replaces it.
+    if (this.world?.kingdom && this.runWeapons.join() === KNIFE_ID) {
+      weaponry.reset()
+      for (const [id, slot] of [
+        [KNIFE_ID, MAIN_SLOT],
+        ['pistol', SIDE_SLOT],
+      ] as const) {
+        weaponry.pushStartingWeapon(
+          this.weaponRegistry.createInstance(id, {
+            rarityIdx: 0,
+            ammoFactor: difficulty.startAmmo,
+            mods: player.mods,
+          }),
+          slot,
+        )
+      }
+      weaponry.select(SIDE_SLOT, { silent: true })
     }
   }
 
@@ -1854,7 +2176,8 @@ export class Game {
       ground: () => this.groundWeapons,
       destruction: () => this.destructionSystem,
       missile: () => this.missileSystem,
-      strike: (order) => this.strikes?.call(order),
+      drop: () => this.drop,
+      dropAction: (from, action) => this.#askDrop(from, action),
       rejoin: (id) => {
         const place = this.#parked.get(id) ?? null
         this.#parked.delete(id)
@@ -2264,82 +2587,10 @@ export class Game {
     this.input?.requestPointerLock?.()
   }
 
-  #armStrikes() {
-    const heightAt = (x: number, z: number) => this.world.heightAt(x, z)
-    this.streak = new StreakSystem()
-    this.strikes = new StrikeSystem({
-      heightAt,
-      surfaceAt: (x, z) => {
-        // Looking down from above the highest roof.
-        const from = heightAt(x, z) + 90
-        const hit = this.world.rayWorld(x, from, z, 0, -1, 0, 90)
-        return hit ? from - hit.t : heightAt(x, z)
-      },
-      events: this.events,
-      player: () => this.player!,
-      // The host alone hurts the enemies.
-      enemies: () =>
-        this.link?.role === 'guest' ? [] : (this.enemySystem?.enemies ?? []),
-      destruction: this.destructionSystem,
-    })
+  #armProjectiles() {
     if (!this.sceneManager || !this.assets) return
-    this.strikeView = new StrikeView({
-      system: this.strikes,
-      events: this.events,
-      heightAt,
-    })
-    this.visionView = new VisionView()
-    this.sceneManager.add(this.strikeView.group)
     this.projectileView = new ProjectileView()
     this.sceneManager.add(this.projectileView.group)
-    this.sceneManager.add(this.visionView.mesh)
-  }
-
-  /** Count the streak, then fly the strikes: their kills do not count. */
-  #updateStrikes(dt: number) {
-    const enemies = this.enemySystem
-    if (!this.streak || !enemies) return
-    for (const charge of this.streak.update(dt, enemies.kills)) {
-      this.#notify(`SÉRIE : ${STREAK_NAMES[charge]} PRÊTE`)
-    }
-    this.strikes!.update(dt)
-    this.streak.skip(enemies.kills)
-  }
-
-  /** Spend the best weapon of the streak, aimed where the player looks. */
-  #useStreak() {
-    const player = this.player!
-    if (!player.alive) return
-    const charge = this.streak?.use()
-    if (!charge) return
-    this.hudTimer = 0
-    if (charge === 'vision') return this.#notify('VISION ACTIVÉE')
-    const dx = -Math.sin(player.yaw)
-    const dz = -Math.cos(player.yaw)
-    const order: StrikeOrder = {
-      kind: charge,
-      ...this.#aimedGround(dx, dz),
-      dx,
-      dz,
-    }
-    this.strikes!.call(order)
-    this.link?.act({ type: 'strike', ...order })
-    this.#notify(`${STREAK_NAMES[charge]} EN ROUTE`)
-  }
-
-  /** The ground or wall the player looks at, as far as a strike reaches. */
-  #aimedGround(dx: number, dz: number) {
-    const { x, y, z } = this.player!.position
-    const eye = y + this.player!.height
-    const level = Math.cos(this.player!.pitch)
-    const [rx, ry, rz] = [dx * level, Math.sin(this.player!.pitch), dz * level]
-    const hit = this.world.rayWorld(x, eye, z, rx, ry, rz, STRIKE_RANGE)
-    let reach = hit?.t ?? STRIKE_RANGE
-    for (let along = 2; along < reach; along += 2) {
-      const height = this.world.heightAt(x + rx * along, z + rz * along)
-      if (eye + ry * along <= height) reach = along
-    }
-    return { x: x + rx * reach, z: z + rz * reach }
   }
 
   /** The machines as the view draws them, built once a run. */
@@ -2521,6 +2772,8 @@ export class Game {
     const degrees = (-player.yaw * 180) / Math.PI
     const pickup = this.groundWeapons?.nearest(player.position, player.yaw)
     this.events.emit(CORE_EVENTS.HUD_UPDATED, {
+      drop: this.#dropHud(),
+      nightVision: this.nightVision,
       pickup: pickup
         ? WEAPONS.find(({ id }) => id === pickup.runtime.id)!.name
         : null,
@@ -2535,12 +2788,6 @@ export class Game {
       order: this.#orderInReach(player),
       upgrade: this.#upgradeInReach(player),
       crateInReach: Boolean(this.orders?.crateNear(player.position)),
-      streak: this.streak && {
-        count: this.streak.count,
-        next: this.streak.next,
-        ready: this.streak.ready,
-        visionLeft: this.streak.visionLeft,
-      },
       life: {
         winds: player.winds,
         reviveIn:
@@ -2719,8 +2966,13 @@ export class Game {
       layout?.biome.id ?? 'city',
       this.time,
       // The kingdom is held at dusk under its red sky.
+      // The kingdom is reached by night, then the days go by.
       (kingdom
-        ? { hour: 18.4, weather: 'clear', ...this.forcedSky }
+        ? {
+            hour: (NIGHT_START + (this.time * 24) / DAY_SECONDS) % 24,
+            weather: 'clear',
+            ...this.forcedSky,
+          }
         : this.forcedSky) as ForcedSky,
     )
     this.sky = sky
@@ -2788,6 +3040,12 @@ export class Game {
   #teardownRun() {
     this.#stopTakeOver?.()
     this.#stopTakeOver = null
+    this.dropView?.dispose()
+    this.dropView = null
+    this.drop = null
+    this.nightVision = false
+    this.#wavesDue = null
+    this.#dropDone = false
     this.link?.dispose()
     this.link = null
     for (const view of this.otherViews.values()) view.dispose()
@@ -2840,14 +3098,8 @@ export class Game {
     this.lightsView = null
     this.rubbleView?.dispose()
     this.rubbleView = null
-    this.strikeView?.dispose()
-    this.strikeView = null
     this.projectileView?.dispose()
     this.projectileView = null
-    this.visionView?.dispose()
-    this.visionView = null
-    this.strikes = null
-    this.streak = null
     this.destructionView?.dispose()
     this.destructionView = null
     this.destructionSystem = null

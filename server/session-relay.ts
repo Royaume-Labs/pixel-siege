@@ -140,6 +140,7 @@ export function attachSessionRelay(
       code,
       id,
       host,
+      underway: room.checkpoint !== null,
       checkpoint: host ? room.checkpoint : undefined,
     })
     for (const [other, peer] of room.players) {

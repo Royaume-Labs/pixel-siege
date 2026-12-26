@@ -102,6 +102,8 @@ describe('an online run people leave', { timeout: 120_000 }, () => {
 
     const last = await enter('a', code)
     expect(last.session.isHost).toBe(true)
+    // No arrival by air for a run already under way.
+    expect(last.game.drop).toBeNull()
     expect(last.game.progression!.wave).toBe(1)
     expect(last.game.progression!.pending).toBe(left2)
     expect(positions(last.game)).toEqual(frozen)

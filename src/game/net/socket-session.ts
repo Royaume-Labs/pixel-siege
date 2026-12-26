@@ -7,6 +7,7 @@ export class SocketSession implements Session {
   id = 0
   isHost = false
   #checkpoint: unknown
+  #underway = false
   #player: string | undefined
   #socket: WebSocket | null = null
   #listeners = new Set<(message: SessionMessage) => void>()
@@ -16,6 +17,12 @@ export class SocketSession implements Session {
   constructor(url: string, player?: string) {
     this.url = url
     this.#player = player
+  }
+
+  takeUnderway() {
+    const underway = this.#underway
+    this.#underway = false
+    return underway
   }
 
   takeCheckpoint() {
@@ -66,6 +73,7 @@ export class SocketSession implements Session {
           this.code = message.code
           this.id = message.id
           this.isHost = message.host
+          this.#underway = message.underway
           this.#checkpoint = message.checkpoint ?? undefined
           resolve(message.code)
         } else if (message.type === 'error') {

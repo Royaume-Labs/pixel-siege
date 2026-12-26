@@ -200,11 +200,19 @@ export class AudioSystem {
       'city',
       'surf',
       'water',
+      'rotor',
+      'airplane',
+      'freefall',
       'fire',
       'lava',
     ] as const) {
       this.output.setLoop(id, 0)
     }
+  }
+
+  /** Level of a bed the caller drives itself, 0 to 1. */
+  bed(id: LoopId, level: number) {
+    this.loop(id, level)
   }
 
   dispose() {
@@ -430,9 +438,6 @@ export class AudioSystem {
     on('explosion', (p: At) => this.play('explosion', p, 1.2))
     on('missile-launched', () => this.play('missile-launch'))
     on('missile-exploded', () => this.play('explosion', null, 1.2, 0.6))
-    on('strike-exploded', ({ kind }: { kind: string }) =>
-      this.play('explosion', null, 1.2, kind === 'nuke' ? 0.35 : 0.7),
-    )
     on('area-levelled', () => this.play('area-levelled'))
     on('glass-broken', ({ box }: { box: readonly number[] }) =>
       this.play('glass-break', { x: box[0], y: box[1], z: box[2] }),

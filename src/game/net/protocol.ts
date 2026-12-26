@@ -3,7 +3,7 @@ import type { PlayerMessage } from './session.ts'
 
 export const SESSION_ENDPOINT = '/api/session'
 /** Players of one session, host included. */
-export const MAX_PLAYERS = 4
+export const MAX_PLAYERS = 12
 export const MAX_MESSAGE_BYTES = 64 * 1024
 /** A whole run, sent to the server alone. */
 export const MAX_CHECKPOINT_BYTES = 512 * 1024
@@ -20,6 +20,7 @@ export type Welcome =
       code: string
       id: number
       host: boolean
+      underway: boolean
       checkpoint?: unknown
     }
   | { type: 'error'; reason: string }

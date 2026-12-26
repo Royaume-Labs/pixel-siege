@@ -53,6 +53,8 @@ export interface Session {
   readonly id: number
   /** The host runs the simulation for everyone. */
   readonly isHost: boolean
+  /** Whether the run joined was already under way, answered once. */
+  takeUnderway(): boolean
   /** The run to go on with as host, handed once. */
   takeCheckpoint(): unknown
   host(): Promise<string>

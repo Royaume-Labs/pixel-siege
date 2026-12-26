@@ -57,7 +57,11 @@ export function createGuestLink(context: LinkContext): Link {
       if (event.from !== session.id) scene.apply(event)
       return
     }
-    if (event.type === 'launch') {
+    if (event.type === 'drop') {
+      const drop = context.drop?.()
+      drop?.apply(event.state)
+      if (event.skipped) drop?.skip()
+    } else if (event.type === 'launch') {
       context.missile()?.launch(event.x, event.z)
     } else if (event.type === 'end') {
       over = true
@@ -212,6 +216,9 @@ export function createGuestLink(context: LinkContext): Link {
     role: 'guest',
     get others() {
       return others
+    },
+    ask(action: 'stand' | 'jump' | 'skip') {
+      send({ type: 'drop', action })
     },
     act(action: SceneAction) {
       send(action)
