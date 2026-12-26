@@ -59,7 +59,8 @@ export interface HudSnapshot {
   /** Absent while the game has no waves nor score. */
   run?: HudRun
   boss?: HudBoss | null
-  announcement?: HudAnnouncement | null
+  /** `standing` compares the player with the others, once known. */
+  announcement?: (HudAnnouncement & { standing?: string }) | null
   vitals: HudVitals
   credits?: number | null
   machine?: HudUpdate['machine']

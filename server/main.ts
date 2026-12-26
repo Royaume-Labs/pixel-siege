@@ -10,6 +10,7 @@ import {
   serverSecret,
 } from './games-api.ts'
 import { createRoyApi, royConfig } from './roy.ts'
+import { createStatsApi } from './stats-api.ts'
 import { handleMapRequest } from './map-api.ts'
 import { attachSessionRelay } from './session-relay.ts'
 
@@ -41,9 +42,12 @@ const handleRoyRequest = createRoyApi(
   auth.userOf,
 )
 
+const handleStatsRequest = createStatsApi(games, auth.userOf, signIn !== null)
+
 const server = createServer((request, response) => {
   if (auth.handle(request, response)) return
   if (handleRoyRequest(request, response)) return
+  if (handleStatsRequest(request, response)) return
   if (handleMapRequest(request, response)) return
   if (handleGameRequest(games, request, response)) return
   const { pathname } = new URL(request.url ?? '/', 'http://localhost')
