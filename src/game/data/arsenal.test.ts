@@ -10,22 +10,21 @@ import { WEAPONS } from './weapons.ts'
 const SLOWING = new Set(['shrink-ray-cannon'])
 
 describe('catalogue weapons', () => {
-  it('completes the fifty-six weapons of the catalogue', () => {
+  it('gives every weapon its own model and name', () => {
     const slugs = Object.values(WEAPON_MODELS).map(({ model }) => model)
 
-    expect(WEAPONS).toHaveLength(57)
-    // The railgun and the tesla share the energy weapon.
-    expect(new Set(slugs).size).toBe(56)
-    expect(new Set(WEAPONS.map(({ name }) => name)).size).toBe(57)
+    expect(WEAPONS).toHaveLength(63)
+    expect(new Set(slugs).size).toBe(63)
+    expect(new Set(WEAPONS.map(({ name }) => name)).size).toBe(63)
   })
 
   it('gives each one a model file and a usable runtime', () => {
     const registry = createWeaponRegistry()
+    const paths = ASSET_PATHS as Record<string, string>
 
     for (const { id } of ARSENAL) {
-      expect(existsSync(`public/assets/models/weapons/${id}.glb`), id).toBe(
-        true,
-      )
+      const path = paths[WEAPON_MODELS[id]!.assetId]!
+      expect(existsSync(`public/assets/${path}`), id).toBe(true)
       expect(registry.createInstance(id).id).toBe(id)
     }
     registry.dispose()
@@ -33,9 +32,9 @@ describe('catalogue weapons', () => {
 
   it('registers the model of every weapon', () => {
     for (const { assetId, model } of Object.values(WEAPON_MODELS)) {
-      expect(ASSET_PATHS, model).toHaveProperty(
-        assetId,
-        `models/weapons/${model}.glb`,
+      // Those of the kingdom have their own folder.
+      expect((ASSET_PATHS as Record<string, string>)[assetId], model).toMatch(
+        new RegExp(`^models/(weapons|arms)/${model}\\.glb$`),
       )
     }
   })

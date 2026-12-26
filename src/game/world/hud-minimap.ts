@@ -66,3 +66,26 @@ export function minimapAround(
   }
   return { walls, roads }
 }
+
+/** Roads and walls of the whole map, in metres, `y` being the world's `z`. */
+export function mapPlan(
+  world: Pick<World, 'colliders' | 'layout'>,
+): HudSurroundings {
+  const half = CELL_SIZE / 2
+  return {
+    roads: (world.layout?.roads ?? []).map((road) => ({
+      x: road.x - half,
+      y: road.z - half,
+      width: CELL_SIZE,
+      height: CELL_SIZE,
+    })),
+    walls: world.colliders
+      .filter((c) => c.map && c.maxy - c.miny >= WALL_HEIGHT)
+      .map((c) => ({
+        x: c.minx,
+        y: c.minz,
+        width: c.maxx - c.minx,
+        height: c.maxz - c.minz,
+      })),
+  }
+}

@@ -2,9 +2,16 @@ import { MEGA_BOSS_TUNING } from '../../data/mega-bosses.ts'
 import type { ActorDamageSource } from '../actor.ts'
 import { Enemy, type EnemyOptions } from './enemy.ts'
 
+/** A boss whose health bar is cut in stages. */
+export interface StagedBoss extends Enemy {
+  stage: number
+  /** Remaining invulnerability, in seconds. */
+  guardT: number
+}
+
 /** Payload of `boss-stage-changed`. */
 export interface BossStageEvent {
-  boss: MegaBoss
+  boss: StagedBoss
   stage: number
 }
 

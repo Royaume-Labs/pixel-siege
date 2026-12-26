@@ -2,6 +2,7 @@
  * The host runs the run: it simulates enemies, waves and loot for everyone,
  * publishes them, and takes what the others report about themselves.
  */
+import { KingZombie, Zombie } from '../../entities/enemy/zombies/index.ts'
 import { replicationHost } from '../../net/replication.ts'
 import { emptyState, type Row, type WorldState } from '../../net/world-delta.ts'
 import { createDamageSource, DAMAGE_TYPES } from '../../weapons/damage.ts'
@@ -12,11 +13,14 @@ import { PROGRESSION_EVENTS } from '../progression/progression-system.ts'
 import type { Player } from '../../entities/player/player.ts'
 import type { Link, LinkContext } from './context.ts'
 import type { GuestMessage, HostEvent, SceneAction } from './messages.ts'
-import { applyRow, playerRow, remotePlayer, round } from './rows.ts'
+import { applyRow, enemyRow, playerRow, remotePlayer, round } from './rows.ts'
 import { createScene } from './scene.ts'
+import { parkedPlayer } from './checkpoint.ts'
 
 /** Seconds between two snapshots. */
 export const SNAPSHOT_INTERVAL = 1 / 15
+/** Seconds between two states kept by the server. */
+export const CHECKPOINT_INTERVAL = 2
 /** Slack on reach checks: the other player moved since. */
 const REACH_SLACK = 2
 
@@ -26,11 +30,15 @@ export function createHostLink(context: LinkContext): Link {
   let others: Player[] = []
   let outbox: HostEvent[] = []
   let timer = 0
+  let checkpointTimer = 0
 
   const scene = createScene(context, (action) =>
     outbox.push({ ...action, from: session.id }),
   )
   const host = replicationHost(session, receive, (id) => {
+    // Kept for when this player comes back.
+    const gone = remotes.get(id)
+    if (gone) context.park(id, parkedPlayer(gone))
     remotes.delete(id)
     others = [...remotes.values()]
   })
@@ -43,9 +51,12 @@ export function createHostLink(context: LinkContext): Link {
       outbox.push({ type: 'hurt', to: id, damage })
       return damage
     }
+    remote.shove = (x, z, launch) => {
+      outbox.push({ type: 'shove', to: id, x, z, launch })
+    }
     remotes.set(id, remote)
     others = [...remotes.values()]
-    const saved = context.rejoin?.()
+    const saved = context.rejoin?.(id)
     if (saved) outbox.push({ type: 'restore', to: id, ...saved })
   }
 
@@ -61,6 +72,10 @@ export function createHostLink(context: LinkContext): Link {
       return
     }
     if (!remote) return
+    if (message.type === 'drop') {
+      context.dropAction?.(from, message.action)
+      return
+    }
     const near = (x: number, z: number, reach: number) =>
       Math.hypot(remote.position.x - x, remote.position.z - z) <
       reach + REACH_SLACK
@@ -128,26 +143,7 @@ export function createHostLink(context: LinkContext): Link {
       'enemies',
       enemies.enemies.filter((enemy) => enemy.alive),
       (enemy) => enemy.id,
-      (enemy) => ({
-        kind: enemy.kind,
-        x: round(enemy.position.x),
-        y: round(enemy.position.y),
-        z: round(enemy.position.z),
-        yaw: round(enemy.yaw),
-        hp: Math.ceil(enemy.hp),
-        maxHp: Math.ceil(enemy.maxHp),
-        height: enemy.height,
-        spawnT: round(Math.max(0, enemy.spawnT)),
-        spawnDuration: enemy.spawnDuration,
-        attackCd: round(Math.max(0, enemy.attackCd)),
-        fireCd: round(Math.max(0, enemy.fireCd)),
-        stage: enemy instanceof MegaBoss ? enemy.stage : 0,
-        summonT:
-          enemy instanceof MegaBoss ? round(Math.max(0, enemy.summonT)) : 0,
-        wounds: enemy.wounds
-          ? JSON.stringify({ ...enemy.wounds, burst: undefined })
-          : '',
-      }),
+      enemyRow,
     )
     table(
       'orbs',
@@ -189,7 +185,29 @@ export function createHostLink(context: LinkContext): Link {
     return world
   }
 
+  function checkpoint() {
+    const data = context.checkpoint(
+      others.map((other) => [other.id - 1, parkedPlayer(other)]),
+    )
+    if (data) session.send({ type: 'checkpoint', data })
+  }
+
+  /** A finished run is not to be found again. */
+  function finish(victory: boolean) {
+    outbox.push({ type: 'end', victory })
+    publish()
+    session.send({ type: 'checkpoint', data: null })
+  }
+
   function publish() {
+    const drop = context.drop?.()
+    if (drop) {
+      outbox.push({
+        type: 'drop',
+        state: drop.mirror(),
+        skipped: drop.skipped,
+      })
+    }
     host.publish(state(), outbox)
     outbox = []
   }
@@ -200,10 +218,7 @@ export function createHostLink(context: LinkContext): Link {
       ({ target }: { target: Player['position'] }) =>
         outbox.push({ type: 'launch', x: target.x, z: target.z }),
     ),
-    events.on(PROGRESSION_EVENTS.RUN_COMPLETED, () => {
-      outbox.push({ type: 'end', victory: true })
-      publish()
-    }),
+    events.on(PROGRESSION_EVENTS.RUN_COMPLETED, () => finish(true)),
   ]
 
   return {
@@ -223,16 +238,21 @@ export function createHostLink(context: LinkContext): Link {
         player.out &&
         others.every((other) => other.out)
       ) {
-        outbox.push({ type: 'end', victory: false })
-        publish()
+        finish(false)
         context.end()
         return
+      }
+      checkpointTimer -= dt
+      if (checkpointTimer <= 0 && progression.phase !== 'completed') {
+        checkpointTimer = CHECKPOINT_INTERVAL
+        checkpoint()
       }
       timer -= dt
       if (timer > 0) return
       timer = SNAPSHOT_INTERVAL
       publish()
     },
+    checkpoint,
     dispose() {
       stops.forEach((stop) => stop())
       host.dispose()

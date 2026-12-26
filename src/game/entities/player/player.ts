@@ -1,3 +1,4 @@
+import type { SoldierLook } from '../../data/wardrobe.ts'
 import { PLAYER_POSTURES } from '../../core/constants.ts'
 import type { EventEmitter } from '../../core/event-bus.ts'
 import {
@@ -104,6 +105,8 @@ export class Player extends Actor {
   /** Ids of the equipment worn, and the camouflage of the pieces. */
   outfit: readonly string[] = []
   camo = ''
+  /** What its soldier wears; replaced, never changed in place. */
+  look: SoldierLook = {}
   /** Gesture being made: its clip and the seconds it has left. */
   gesture: { clip: string; left: number } | null = null
   /** For a stand-in: what its machine says it carries, as sent. */
@@ -244,6 +247,15 @@ export class Player extends Actor {
    * Animation state label for the future animation layer. Returns `null` for
    * a dead player. Derived from movement state, never stored.
    */
+  /** Thrown by a blow: back by `(x, z)` metres, up at `launch` m/s. */
+  shove(x: number, z: number, launch: number) {
+    this.position.x += x
+    this.position.z += z
+    if (launch <= 0) return
+    this.vy = launch
+    this.movement.onGround = false
+  }
+
   get animationState(): PlayerAnimationState | null {
     if (!this.alive) return null
     const movement = this.movement

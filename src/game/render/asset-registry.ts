@@ -1,6 +1,21 @@
+import { KINGDOM_ARMS } from '../data/kingdom-arms.ts'
 import { CHARACTER_BODIES } from '../data/character-bodies.ts'
 import { CHARACTER_EQUIPMENT } from '../data/character-equipment.ts'
+import { WARDROBE_COLLECTIONS } from '../data/wardrobe.ts'
 import { DEFAULT_HAIR_DYE, HAIR_DYES } from '../data/hair-dyes.ts'
+
+/** Asset of the pieces of one collection of the wardrobe. */
+export const wardrobeAssetId = (file: string) => `WARDROBE_${file}`
+
+/** Models of the arms of the kingdom: the arms, the clips and each weapon. */
+const ARMS_PATHS = [
+  ['ARMS_FPS', 'fps-arms'],
+  ['ARMS_SOLDIER_CLIPS', 'soldier-clips'],
+  ...Object.values(KINGDOM_ARMS).map(({ model }) => [
+    `ARMS_${model.toUpperCase()}`,
+    model,
+  ]),
+].map(([id, file]) => [id!, `models/arms/${file}.glb`] as const)
 
 /**
  * Asset identifiers used by the rendering layer.
@@ -18,7 +33,19 @@ export const ASSET_IDS = Object.freeze({
       `${e.assetId}_FEMALE`,
     ]),
   ),
+  ARMS_FPS: 'ARMS_FPS',
+  ARMS_SOLDIER_CLIPS: 'ARMS_SOLDIER_CLIPS',
+  ...Object.fromEntries(ARMS_PATHS.map(([id]) => [id, id])),
+  DROP_HELICOPTER_INTERIOR: 'DROP_HELICOPTER_INTERIOR',
+  DROP_HELICOPTER_EXTERIOR: 'DROP_HELICOPTER_EXTERIOR',
+  DROP_CARGO_INTERIOR: 'DROP_CARGO_INTERIOR',
+  DROP_CARGO_EXTERIOR: 'DROP_CARGO_EXTERIOR',
+  DROP_PARACHUTE: 'DROP_PARACHUTE',
+  DROP_PARACHUTE_PACK: 'DROP_PARACHUTE_PACK',
+  DROP_NIGHT_VISION_GOGGLES: 'DROP_NIGHT_VISION_GOGGLES',
+  DROP_FLARE: 'DROP_FLARE',
   PLAYER_MODEL: 'PLAYER_MODEL',
+  PLAYER_SOLDIER: 'PLAYER_SOLDIER',
   CHARACTER_BASE: 'CHARACTER_BASE',
   CHARACTER_BASE_FEMALE: 'CHARACTER_BASE_FEMALE',
   ENEMY_GRUNT: 'ENEMY_GRUNT',
@@ -158,6 +185,25 @@ export const ASSET_PATHS = Object.freeze({
       e.femaleModel,
     ]),
   ),
+  [ASSET_IDS.PLAYER_SOLDIER]: 'models/character/player-soldier.glb',
+  ...Object.fromEntries(ARMS_PATHS),
+  ...Object.fromEntries(
+    WARDROBE_COLLECTIONS.map(({ file }) => [
+      wardrobeAssetId(file),
+      `models/wardrobe/${file}.glb`,
+    ]),
+  ),
+  [ASSET_IDS.DROP_HELICOPTER_INTERIOR]:
+    'models/cinematic/helicopter-interior.glb',
+  [ASSET_IDS.DROP_HELICOPTER_EXTERIOR]:
+    'models/cinematic/helicopter-exterior.glb',
+  [ASSET_IDS.DROP_CARGO_INTERIOR]: 'models/cinematic/cargo-interior.glb',
+  [ASSET_IDS.DROP_CARGO_EXTERIOR]: 'models/cinematic/cargo-exterior.glb',
+  [ASSET_IDS.DROP_PARACHUTE]: 'models/cinematic/parachute.glb',
+  [ASSET_IDS.DROP_PARACHUTE_PACK]: 'models/cinematic/parachute-pack.glb',
+  [ASSET_IDS.DROP_NIGHT_VISION_GOGGLES]:
+    'models/cinematic/night-vision-goggles.glb',
+  [ASSET_IDS.DROP_FLARE]: 'models/cinematic/flare.glb',
   [ASSET_IDS.CHARACTER_BASE]: 'models/character/character-base.glb',
   [ASSET_IDS.CHARACTER_BASE_FEMALE]:
     'models/character/character-base-female.glb',

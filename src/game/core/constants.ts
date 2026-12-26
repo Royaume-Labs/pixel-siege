@@ -36,6 +36,9 @@ export const CORE_EVENTS = Object.freeze({
   HUD_UPDATED: 'hud-updated',
   /** `{ weaponId }`: the local player killed with that weapon. */
   WEAPON_KILL: 'weapon-kill',
+  /** A zombie has come into the run: `{ kind, wave }`. */
+  ZOMBIE_SEEN: 'zombie-seen',
+  ZOMBIE_KILLED: 'zombie-killed',
   /** The player asked to type a chat line. */
   CHAT_REQUESTED: 'chat-requested',
   VOICE_TOGGLE_REQUESTED: 'voice-toggle-requested',

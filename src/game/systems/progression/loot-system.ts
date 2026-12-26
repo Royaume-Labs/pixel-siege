@@ -60,6 +60,8 @@ export type LootWorld = Pick<
 > & {
   /** A generated map, the only one with squares to fill. */
   layout?: unknown
+  /** The fixed map has squares to fill too. */
+  kingdom?: unknown
   halfExtent?: number
   spawn?: { x: number; z: number }
 }
@@ -177,7 +179,7 @@ export class LootSystem {
     const picked = pickSpots(world.chestSpots, random)
     const { count, easyBonus, guaranteedWeapons } = LOOT.chest
     const bonus = difficulty.id === 'easy' ? easyBonus : 0
-    if (world.layout) {
+    if (world.layout || world.kingdom) {
       this.#fillChunks(picked, players, bonus)
     } else {
       // A map without squares holds a handful.
@@ -377,6 +379,14 @@ export class LootSystem {
     const rewards =
       source === 'pickup' ? this.#pickupRewards : this.#chestRewards
     if (context) rewards.get(content.type)?.(context, content)
+  }
+
+  /** The chests and pickups of a run taken up again. */
+  restore(chests: readonly Chest[], pickups: readonly Pickup[]) {
+    this.chests.splice(0, this.chests.length, ...chests)
+    this.pickups.splice(0, this.pickups.length, ...pickups)
+    this.#nextId =
+      1 + Math.max(0, ...[...chests, ...pickups].map(({ id }) => id))
   }
 
   dispose() {

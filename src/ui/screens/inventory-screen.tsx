@@ -1,7 +1,10 @@
 import type { ScreenVeil } from '../components/screen.tsx'
 import type { HudWeapon } from './hud-types.ts'
+import { useState } from 'react'
+import { Button } from '../components/button.tsx'
 import { PageScreen } from '../components/page-screen.tsx'
 import { Panel } from '../components/panel.tsx'
+import { StatBar } from '../components/stat-bar.tsx'
 
 export interface PickedMod {
   id: string
@@ -10,9 +13,10 @@ export interface PickedMod {
 }
 
 export interface InventoryScreenProps {
-  weapons: Omit<HudWeapon, 'model'>[]
+  weapons: (Omit<HudWeapon, 'model'> & { model?: string })[]
   mods: readonly PickedMod[]
   veil?: ScreenVeil
+  onTrophies?: () => void
   onBack: () => void
 }
 
@@ -23,8 +27,11 @@ export function InventoryScreen({
   weapons,
   mods,
   veil,
+  onTrophies,
   onBack,
 }: InventoryScreenProps) {
+  const [picked, setPicked] = useState(0)
+  const weapon = weapons[picked]
   return (
     <PageScreen
       title="INVENTAIRE"
@@ -34,28 +41,55 @@ export function InventoryScreen({
       onBack={onBack}
     >
       <h2 className="ui-section">Armes</h2>
-      <div className="ui-card-grid">
-        {weapons.map((weapon) => (
-          <Panel
-            key={weapon.name}
-            className="ui-tile"
-            style={{ borderTopColor: weapon.rarity.color }}
-          >
-            <span className="ui-card__title">{weapon.name}</span>
-            <span className="ui-card__description">{weapon.type}</span>
-            <span
-              className="ui-card__description"
-              style={{ color: weapon.rarity.color }}
+      <div className="arsenal">
+        <div className="arsenal__list">
+          {weapons.map((entry, index) => (
+            <Panel
+              as="button"
+              type="button"
+              key={entry.name}
+              className="ui-card ui-tile"
+              style={{ borderTopColor: entry.rarity.color }}
+              aria-pressed={index === picked}
+              onClick={() => setPicked(index)}
+              onFocus={() => setPicked(index)}
             >
-              {weapon.rarity.name}
-            </span>
+              <span className="ui-card__title">{entry.name}</span>
+              <span
+                className="ui-card__description"
+                style={{ color: entry.rarity.color }}
+              >
+                {entry.rarity.name}
+              </span>
+            </Panel>
+          ))}
+        </div>
+        {weapon && (
+          <Panel className="arsenal__detail">
+            {weapon.model && (
+              <img
+                className="arsenal__preview"
+                src={`${import.meta.env.BASE_URL}assets/models/weapons/previews/${weapon.model}.png`}
+                alt=""
+              />
+            )}
+            <span className="ui-card__description">{weapon.type}</span>
             {weapon.magazine !== undefined && (
               <span className="ui-card__description">
                 Munitions {weapon.magazine} / {weapon.reserve}
               </span>
             )}
+            {weapon.stats?.map((stat) => (
+              <StatBar
+                key={stat.label}
+                label={stat.label}
+                current={stat.value}
+                max={1}
+                text={`${Math.round(stat.value * 100)}`}
+              />
+            ))}
           </Panel>
-        ))}
+        )}
       </div>
       <h2 className="ui-section">Mods</h2>
       {mods.length === 0 ? (
@@ -72,6 +106,7 @@ export function InventoryScreen({
           ))}
         </div>
       )}
+      {onTrophies && <Button onClick={onTrophies}>TROPHÉES</Button>}
     </PageScreen>
   )
 }

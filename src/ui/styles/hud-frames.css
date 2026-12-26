@@ -1,0 +1,469 @@
+/*
+ * The kingdom HUD. Its lengths are measured on the reference picture, 1672
+ * wide: one `--m` is one of its pixels.
+ */
+.hud {
+  --m: calc(var(--hud-unit) * 1280 / 1672);
+  --hud-red: #f01c30;
+  --hud-fill: rgb(30 8 12 / 0.93);
+  font-weight: 700;
+}
+
+.hud-frame {
+  position: relative;
+  isolation: isolate;
+}
+.hud-frame__shape {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.hud-frame__shape polygon {
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: miter;
+}
+.hud-frame__outline {
+  fill: none;
+  stroke: #0c0406;
+  stroke-width: calc(9 * var(--m));
+}
+.hud-frame__border {
+  fill: var(--hud-fill);
+  stroke: var(--hud-red);
+  stroke-width: calc(4.5 * var(--m));
+}
+
+/* minimap and quarter: top left */
+.hud__top-left {
+  position: absolute;
+  left: calc(21 * var(--m));
+  top: calc(31 * var(--m));
+  display: flex;
+}
+.minimap {
+  width: calc(233 * var(--m));
+}
+.minimap__screen {
+  position: relative;
+}
+.minimap__map {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #35323c;
+}
+.minimap__point {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: calc(27 * var(--m));
+  height: calc(29 * var(--m));
+  background: #120a0e;
+  border: calc(3 * var(--m)) solid var(--hud-red);
+  font-size: calc(21 * var(--m));
+  font-weight: 800;
+  translate: -50% -50%;
+}
+.minimap__point--N {
+  left: 50%;
+  top: 0;
+}
+.minimap__point--S {
+  left: 50%;
+  top: calc(100% - 16 * var(--m));
+}
+.minimap__point--O {
+  left: 0;
+  top: 50%;
+}
+.minimap__point--E {
+  left: 100%;
+  top: 50%;
+}
+.minimap__zone {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--m));
+  padding: calc(5 * var(--m)) calc(12 * var(--m)) calc(7 * var(--m));
+  border-top: calc(4 * var(--m)) solid var(--hud-red);
+}
+.hud .minimap__zone strong {
+  display: block;
+  font-size: calc(26 * var(--m));
+  font-weight: 800;
+  line-height: 1;
+}
+.minimap__zone small {
+  display: block;
+  color: #ff9c7c;
+  font-size: calc(17 * var(--m));
+}
+.zone-icon {
+  flex: none;
+  width: calc(42 * var(--m));
+  height: calc(32 * var(--m));
+  fill: #f6b51e;
+}
+.minimap__coordinates {
+  text-align: center;
+  font-size: calc(16 * var(--m));
+}
+
+/* compass: top centre */
+.compass-bar {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(716 * var(--m));
+  height: calc(66 * var(--m));
+  translate: -50% 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(16 10 20 / 0.72) 15% 85%,
+    transparent
+  );
+}
+.compass-bar__strip {
+  position: absolute;
+  inset: 0;
+}
+.compass-bar__tick {
+  position: absolute;
+  top: calc(15 * var(--m));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  translate: -50% 0;
+  font-size: calc(23 * var(--m));
+  font-weight: 800;
+}
+.compass-bar__tick--cardinal {
+  font-size: calc(32 * var(--m));
+}
+.compass-bar__mark {
+  width: calc(3 * var(--m));
+  height: calc(10 * var(--m));
+  background: #fff;
+}
+.hud .compass-bar__heading {
+  position: absolute;
+  left: 50%;
+  top: calc(12 * var(--m));
+  min-width: calc(92 * var(--m));
+  translate: -50% 0;
+  background: #100a14;
+  color: #ffd21e;
+  font-size: calc(40 * var(--m));
+  font-weight: 800;
+  text-align: center;
+}
+.compass-bar__pointer {
+  position: absolute;
+  left: 50%;
+  bottom: calc(-10 * var(--m));
+  translate: -50% 0;
+  border: calc(11 * var(--m)) solid transparent;
+  border-top-color: #fff;
+  border-bottom: 0;
+}
+
+/* wave and zombies: top right */
+.wave-status {
+  position: absolute;
+  top: calc(46 * var(--m));
+  right: calc(17 * var(--m));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: calc(14 * var(--m));
+}
+.wave-status__wave {
+  width: calc(304 * var(--m));
+  height: calc(66 * var(--m));
+}
+.hud .wave-status__title {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-left: calc(24 * var(--m));
+  font-size: calc(48 * var(--m));
+  font-style: italic;
+  font-weight: 800;
+}
+.wave-status__number {
+  flex: 1;
+  text-align: center;
+  color: #ff1426;
+  font-size: calc(105 * var(--m));
+  font-weight: 900;
+  line-height: 0.6;
+  rotate: -7deg;
+  translate: 0 calc(-8 * var(--m));
+  -webkit-text-stroke: calc(10 * var(--m)) #14070a;
+  paint-order: stroke fill;
+}
+.wave-status__zombies {
+  width: calc(307 * var(--m));
+  height: calc(85 * var(--m));
+  font-style: italic;
+}
+.hud .wave-status__left {
+  display: flex;
+  align-items: center;
+  height: calc(43 * var(--m));
+  padding: 0 calc(10 * var(--m));
+  font-size: calc(26 * var(--m));
+  white-space: nowrap;
+}
+.wave-status__skull {
+  width: calc(30 * var(--m));
+  margin-right: calc(9 * var(--m));
+  fill: #fff;
+  fill-rule: evenodd;
+}
+.wave-status__left strong {
+  margin-left: auto;
+  color: #ffd81a;
+  font-size: calc(28 * var(--m));
+}
+.hud .wave-status__killed {
+  padding: calc(8 * var(--m)) calc(16 * var(--m)) 0 0;
+  color: #d9c9cf;
+  font-size: calc(18 * var(--m));
+  text-align: right;
+}
+.wave-status__killed strong {
+  color: #ffd81a;
+}
+
+/* player card: bottom left */
+.vitals {
+  position: absolute;
+  left: calc(24 * var(--m));
+  bottom: calc(26 * var(--m));
+  width: calc(506 * var(--m));
+  height: calc(145 * var(--m));
+}
+.vitals__head {
+  position: absolute;
+  left: calc(3 * var(--m));
+  bottom: calc(2 * var(--m));
+  width: calc(138 * var(--m));
+  height: calc(138 * var(--m));
+  object-fit: contain;
+  object-position: bottom;
+}
+.hud .vitals__name {
+  position: absolute;
+  left: calc(146 * var(--m));
+  top: calc(20 * var(--m));
+  max-width: calc(130 * var(--m));
+  overflow: hidden;
+  font-size: calc(28 * var(--m));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.hud .vitals__credits {
+  position: absolute;
+  left: calc(145 * var(--m));
+  top: calc(58 * var(--m));
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--m));
+  color: #ffd81a;
+  font-size: calc(29 * var(--m));
+  font-weight: 800;
+  white-space: nowrap;
+}
+.vitals__credits small {
+  color: #ffe58a;
+  font-size: calc(20 * var(--m));
+}
+.vitals__credits .roy-icon {
+  width: calc(27 * var(--m));
+  height: calc(27 * var(--m));
+}
+.health-bar {
+  position: absolute;
+  left: calc(132 * var(--m));
+  bottom: calc(14 * var(--m));
+  display: flex;
+  align-items: center;
+}
+.health-bar__heart {
+  width: calc(42 * var(--m));
+  fill: #ff1f30;
+  stroke: #10070a;
+  stroke-width: 1;
+  paint-order: stroke;
+}
+.health-bar__text {
+  width: calc(62 * var(--m));
+  margin-left: calc(2 * var(--m));
+  font-size: calc(27 * var(--m));
+  font-weight: 800;
+}
+.health-bar__cells {
+  display: flex;
+  gap: calc(4 * var(--m));
+}
+.health-bar__cell {
+  width: calc(17 * var(--m));
+  height: calc(19 * var(--m));
+  background: #4a141d;
+  border: calc(2 * var(--m)) solid #10070a;
+  transform: skewX(-9deg);
+}
+.health-bar__cell--full {
+  background: #ff1426;
+}
+.health-bar__cell--guard {
+  background: #3da8ff;
+}
+
+/* second winds, in the player card */
+.hud .vitals__winds {
+  position: absolute;
+  left: calc(300 * var(--m));
+  top: calc(66 * var(--m));
+  display: flex;
+  gap: calc(5 * var(--m));
+}
+.vitals__wind {
+  width: calc(14 * var(--m));
+  height: calc(14 * var(--m));
+  background: #5fe08a;
+  border: calc(2 * var(--m)) solid #10070a;
+}
+.vitals__wind.is-spent {
+  background: #4a141d;
+}
+
+/* weapons: bottom right, the big one then the small one */
+.weapons {
+  position: absolute;
+  right: calc(17 * var(--m));
+  bottom: calc(44 * var(--m));
+  display: flex;
+  align-items: flex-start;
+  gap: calc(16 * var(--m));
+}
+.weapon--main {
+  width: calc(340 * var(--m));
+  height: calc(98 * var(--m));
+}
+.weapon--side {
+  width: calc(87 * var(--m));
+  height: calc(80 * var(--m));
+  margin-top: calc(10 * var(--m));
+}
+.weapon__silhouette {
+  position: absolute;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: 0.5;
+}
+.weapon--active .weapon__silhouette {
+  opacity: 1;
+}
+.weapon--main .weapon__silhouette {
+  left: calc(26 * var(--m));
+  top: calc(16 * var(--m));
+  width: calc(175 * var(--m));
+  height: calc(64 * var(--m));
+}
+.weapon--side .weapon__silhouette {
+  left: calc(14 * var(--m));
+  top: calc(12 * var(--m));
+  width: calc(59 * var(--m));
+  height: calc(46 * var(--m));
+}
+.hud .weapon__ammo {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  color: #d8ccd0;
+  white-space: nowrap;
+}
+.hud .weapon--main .weapon__ammo {
+  right: calc(24 * var(--m));
+  top: calc(10 * var(--m));
+  font-size: calc(33 * var(--m));
+}
+.weapon__magazine {
+  color: #fff;
+  font-size: 1.45em;
+  font-weight: 800;
+}
+.weapon__bar {
+  width: calc(4 * var(--m));
+  height: 1.2em;
+  margin: 0 calc(9 * var(--m));
+  overflow: hidden;
+  background: #cfc4c8;
+  color: transparent;
+  text-shadow: none;
+}
+/* The small frame has room for its count above it only. */
+.hud .weapon--side .weapon__ammo {
+  left: 50%;
+  bottom: calc(100% + 6 * var(--m));
+  translate: -50% 0;
+  font-size: calc(17 * var(--m));
+}
+.weapon--side:not(.weapon--active) .weapon__ammo {
+  display: none;
+}
+.weapon--side .weapon__bar {
+  margin: 0 calc(5 * var(--m));
+}
+.hud .weapon__name {
+  position: absolute;
+  right: calc(30 * var(--m));
+  bottom: calc(8 * var(--m));
+  max-width: calc(140 * var(--m));
+  overflow: hidden;
+  color: #efe6e8;
+  font-size: calc(22 * var(--m));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.hud .weapon--side .weapon__name,
+.weapon--main .weapon__key {
+  display: none;
+}
+.weapon__key {
+  position: absolute;
+  left: 50%;
+  bottom: calc(-18 * var(--m));
+  min-width: calc(24 * var(--m));
+  translate: -50% 0;
+  background: #f4f0ea;
+  border: calc(3 * var(--m)) solid #10070a;
+  color: #14070a;
+  font: 800 calc(19 * var(--m)) var(--font-hud);
+  text-align: center;
+  text-shadow: none;
+}
+
+/* Touch: the thumbs take the bottom corners. */
+html.touch .vitals {
+  left: 50%;
+  bottom: calc(100 * var(--hud-unit));
+  translate: -50% 0;
+}
+html.touch .hud .weapons {
+  top: calc(122 * var(--m));
+  right: calc(120 * var(--m));
+  bottom: auto;
+  pointer-events: auto;
+}
+
+/* A phone keeps the card and the compass small. */
+html.phone .hud .minimap {
+  width: calc(170 * var(--m));
+}

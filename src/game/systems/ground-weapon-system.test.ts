@@ -28,7 +28,7 @@ describe('GroundWeaponSystem', () => {
 
     expect(system.pickUp(player)).toBe(true)
 
-    expect(held()).toEqual(['pistol', 'rifle', null])
+    expect(held()).toEqual(['rifle', 'pistol'])
     expect(player.weaponry.current!.id).toBe('rifle')
     expect(system.items).toEqual([])
   })
@@ -41,14 +41,14 @@ describe('GroundWeaponSystem', () => {
     expect(system.items).toHaveLength(1)
   })
 
-  it('swaps the weapon in hand when both gun slots are full', () => {
+  it('leaves behind the carried weapon of the same size', () => {
     const { system, player, lay, held } = setup('pistol', 'smg')
     lay('rifle')
 
     system.pickUp(player)
 
-    expect(held()).toEqual(['rifle', 'smg', null])
-    expect(system.items.map((item) => item.runtime.id)).toEqual(['pistol'])
+    expect(held()).toEqual(['rifle', 'pistol'])
+    expect(system.items.map((item) => item.runtime.id)).toEqual(['smg'])
   })
 
   it('leaves a duplicate that has nothing to give', () => {
@@ -61,13 +61,13 @@ describe('GroundWeaponSystem', () => {
   })
 
   it('drops the weapon in hand with its ammunition', () => {
-    const { system, player, held } = setup('pistol', 'axe')
+    const { system, player, held } = setup('axe', 'smg')
     player.weaponry.current!.mag = 3
 
     expect(system.drop(player)).toBe(true)
 
-    expect(held()).toEqual([null, null, 'axe'])
-    expect(player.weaponry.current!.id).toBe('axe')
+    expect(held()).toEqual(['smg', null])
+    expect(player.weaponry.current!.id).toBe('smg')
     expect(system.items[0].runtime.mag).toBe(3)
     expect(system.drop(player)).toBe(true)
     expect(player.weaponry.current).toBeNull()

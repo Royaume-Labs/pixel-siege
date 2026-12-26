@@ -27,9 +27,15 @@ describe('MenuScreen', () => {
         onSettingsChange={() => {}}
         onPlay={() => {}}
         // The wardrobe is never opened by these tests.
-        wardrobe={{ bodies: [], hairDyes: [], items: [], toggle: (w) => w }}
-        appearance={{ body: 'male', hairDye: 'brown', equipment: [], camo: '' }}
-        onAppearanceChange={() => {}}
+        wardrobe={{
+          slots: [],
+          collections: [],
+          locked: new Set(),
+          defaults: {},
+          createPreview: () => new Promise(() => {}),
+        }}
+        savedWardrobe={{ look: {} }}
+        onWardrobeChange={() => {}}
         {...props}
       />,
     )
@@ -54,13 +60,13 @@ describe('MenuScreen', () => {
 
     expect(document.activeElement!.textContent).toBe('JOUER')
     press('ArrowDown')
-    expect(document.activeElement!.textContent).toBe('COMMANDES')
+    expect(document.activeElement!.textContent).toBe('VESTIAIRE')
     press('ArrowUp')
     press('ArrowUp')
     expect(document.activeElement!.textContent).toBe('CRÉDITS')
   })
 
-  it('deploys with the picked difficulty and a generated seed', () => {
+  it('deploys with the picked difficulty and nothing else', () => {
     const onPlay = vi.fn()
     const container = render({ onPlay })
 
@@ -70,7 +76,6 @@ describe('MenuScreen', () => {
     click(button(container, 'DÉPLOYER')!)
 
     expect(onPlay).toHaveBeenCalledWith({
-      seed: expect.stringMatching(/^[A-Z]+-\d{3}$/),
       difficulty: 'hard',
     })
   })
@@ -120,13 +125,11 @@ describe('MenuScreen', () => {
     expect(multiplayer.onJoin).toHaveBeenCalledWith('ABC123')
   })
 
-  it('opens the controls sheet', () => {
+  it('opens the settings from the corner of a menu', () => {
     const container = render()
 
-    click(button(container, 'COMMANDES')!)
+    click(container.querySelector('[aria-label="Paramètres"]')!)
 
-    expect(document.querySelector('[role="dialog"]')!.textContent).toContain(
-      'Recharger',
-    )
+    expect(container.textContent).toContain('CONTRÔLES')
   })
 })

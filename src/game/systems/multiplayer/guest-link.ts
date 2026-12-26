@@ -2,12 +2,12 @@
  * A guest moves and shoots on its own machine, and mirrors everything the host
  * decides: enemies, waves, loot.
  */
+import { MAX_HIT_SHARE } from '../../data/zombies/spawn-rules.ts'
 import { CORE_EVENTS } from '../../core/constants.ts'
 import type { DamageSource } from '../../weapons/damage.ts'
 import { replicationClient } from '../../net/replication.ts'
 import type { Row } from '../../net/world-delta.ts'
 import { createDamageSource, DAMAGE_TYPES } from '../../weapons/damage.ts'
-import { MegaBoss } from '../../entities/enemy/mega-boss.ts'
 import { ENEMY_TUNING } from '../../data/enemy-behaviour-profiles.ts'
 import { LOOT_CONTAINERS } from '../../data/loot-containers.ts'
 import { ENEMY_EVENTS, type EnemyOrb } from '../enemies/enemy-system.ts'
@@ -18,7 +18,7 @@ import type { Enemy } from '../../entities/enemy/enemy.ts'
 import type { Player } from '../../entities/player/player.ts'
 import type { Link, LinkContext } from './context.ts'
 import type { GuestMessage, HostEvent, SceneAction } from './messages.ts'
-import { applyRow, playerRow, remotePlayer } from './rows.ts'
+import { applyEnemyRow, applyRow, playerRow, remotePlayer } from './rows.ts'
 import { createScene } from './scene.ts'
 
 /** Seconds between two reports of the local player. */
@@ -57,7 +57,11 @@ export function createGuestLink(context: LinkContext): Link {
       if (event.from !== session.id) scene.apply(event)
       return
     }
-    if (event.type === 'launch') {
+    if (event.type === 'drop') {
+      const drop = context.drop?.()
+      drop?.apply(event.state)
+      if (event.skipped) drop?.skip()
+    } else if (event.type === 'launch') {
       context.missile()?.launch(event.x, event.z)
     } else if (event.type === 'end') {
       over = true
@@ -65,9 +69,11 @@ export function createGuestLink(context: LinkContext): Link {
     } else if (event.to !== session.id) {
       return
     } else if (event.type === 'restore') {
-      context.restore?.(event.kit, event.blasts)
+      context.restore(event)
     } else if (event.type === 'reward') {
       context.loot().receive(event.source, event.content)
+    } else if (event.type === 'shove') {
+      player.shove(event.x, event.z, event.launch)
     } else if (
       player.isAttacked(
         event.damage,
@@ -83,14 +89,20 @@ export function createGuestLink(context: LinkContext): Link {
   /** The host owns the death: a hit that should kill counts for trophies. */
   const killed = new Set<number>()
   function reportKill(
-    enemy: { id: number; hp: number },
-    damage: number,
+    enemy: { id: number; hp: number; maxHp: number; kind: string },
+    hit: number,
     source: unknown,
   ) {
+    // The host caps what one hit takes from a zombie.
+    const damage = Math.min(hit, enemy.maxHp * MAX_HIT_SHARE)
     const weaponId = (source as DamageSource | null)?.weaponId
     if (!weaponId || damage < enemy.hp || killed.has(enemy.id)) return
     killed.add(enemy.id)
     events.emit(CORE_EVENTS.WEAPON_KILL, { weaponId })
+    events.emit(CORE_EVENTS.ZOMBIE_KILLED, {
+      kind: enemy.kind,
+      wave: context.progression().wave || 1,
+    })
   }
 
   /** Damage dealt here is reported: the host owns the health of enemies. */
@@ -103,6 +115,10 @@ export function createGuestLink(context: LinkContext): Link {
         { x: Number(row.x), y: Number(row.y), z: Number(row.z) },
         context.progression().wave || 1,
       )
+    events.emit(CORE_EVENTS.ZOMBIE_SEEN, {
+      kind: enemy.kind,
+      wave: context.progression().wave || 1,
+    })
     enemy.isAttacked = (damage, source) => {
       if (damage > 0) send({ type: 'hit', enemy: id, damage })
       reportKill(enemy, damage, source)
@@ -132,26 +148,7 @@ export function createGuestLink(context: LinkContext): Link {
     }
     for (const [key, row] of Object.entries(rows)) {
       const enemy = enemies.get(Number(key)) ?? adopt(Number(key), row)
-      const number = (name: string) => Number(row[name])
-      enemy.position.x = number('x')
-      enemy.position.y = number('y')
-      enemy.position.z = number('z')
-      enemy.yaw = number('yaw')
-      enemy.maxHp = number('maxHp')
-      enemy.hp = number('hp')
-      enemy.height = number('height')
-      enemy.spawnT = number('spawnT')
-      enemy.spawnDuration = number('spawnDuration')
-      enemy.attackCd = number('attackCd')
-      enemy.fireCd = number('fireCd')
-      enemy.state = enemy.spawnT > 0 ? 'spawning' : 'moving'
-      if (enemy instanceof MegaBoss) {
-        enemy.stage = number('stage')
-        enemy.summonT = number('summonT')
-      }
-      if (row.wounds) {
-        Object.assign(enemy.wounds!, JSON.parse(row.wounds as string))
-      }
+      applyEnemyRow(enemy, row)
     }
   }
 
@@ -219,6 +216,9 @@ export function createGuestLink(context: LinkContext): Link {
     role: 'guest',
     get others() {
       return others
+    },
+    ask(action: 'stand' | 'jump' | 'skip') {
+      send({ type: 'drop', action })
     },
     act(action: SceneAction) {
       send(action)

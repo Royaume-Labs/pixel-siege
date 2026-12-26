@@ -22,8 +22,8 @@ afterAll(() => {
   server.close()
 })
 
-function player() {
-  const session = new SocketSession(url)
+function player(key?: string) {
+  const session = new SocketSession(url, key)
   const inbox: SessionMessage[] = []
   session.receive((message) => inbox.push(message))
   return { session, inbox }
@@ -72,15 +72,56 @@ describe('session relay', () => {
     await eventually(() => expect(relay.size).toBe(0))
   })
 
-  it('ends the session with its host', async () => {
+  it('hands the session over when the host leaves', async () => {
     const host = player()
     const guest = player()
-    await guest.session.join(await host.session.host())
+    const code = await host.session.host()
+    await guest.session.join(code)
+    host.session.send({ type: 'start-run', seed: 'A', difficulty: 'normal' })
+    host.session.send({ type: 'checkpoint', data: { wave: 3 } })
+    await eventually(() => expect(guest.inbox).toHaveLength(2))
     host.session.leave()
     await eventually(() =>
-      expect(guest.inbox.at(-1)).toEqual({ type: 'closed' }),
+      expect(guest.inbox.at(-1)).toEqual({ type: 'promoted', present: [1] }),
     )
-    expect(guest.session.code).toBeNull()
+    expect(guest.session.isHost).toBe(true)
+    expect(guest.session.takeCheckpoint()).toEqual({ wave: 3 })
+    guest.session.leave()
+    await eventually(() => expect(relay.size).toBe(0))
+  })
+
+  it('keeps a run everybody left, and gives each their seat back', async () => {
+    const first = player('a'.repeat(32))
+    const second = player('b'.repeat(32))
+    const code = await first.session.host()
+    await second.session.join(code)
+    first.session.send({ type: 'start-run', seed: 'A', difficulty: 'hard' })
+    first.session.send({ type: 'checkpoint', data: { wave: 7 } })
+    first.session.leave()
+    await eventually(() => expect(second.session.isHost).toBe(true))
+    second.session.leave()
+    await eventually(() => expect(relay.size).toBe(0))
+
+    const back = player('b'.repeat(32))
+    await back.session.join(code)
+    expect([back.session.id, back.session.isHost]).toEqual([1, true])
+    expect(back.session.takeCheckpoint()).toEqual({ wave: 7 })
+    await eventually(() =>
+      expect(back.inbox).toEqual([
+        { type: 'start-run', seed: 'A', difficulty: 'hard' },
+      ]),
+    )
+    const other = player('a'.repeat(32))
+    await other.session.join(code)
+    expect([other.session.id, other.session.isHost]).toEqual([0, false])
+    expect(other.session.takeCheckpoint()).toBeUndefined()
+
+    // A finished run is forgotten with its session.
+    back.session.send({ type: 'checkpoint', data: null })
+    other.session.leave()
+    back.session.leave()
+    await eventually(() => expect(relay.size).toBe(0))
+    await expect(player().session.join(code)).rejects.toThrow('Unknown code')
   })
 
   it('refuses an unknown code and a full session', async () => {

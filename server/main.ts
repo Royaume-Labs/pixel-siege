@@ -23,6 +23,7 @@ const TYPES: Readonly<Record<string, string>> = {
   '.png': 'image/png',
   '.glb': 'model/gltf-binary',
   '.woff': 'font/woff',
+  '.mp3': 'audio/mpeg',
   '.woff2': 'font/woff2',
 }
 
@@ -79,7 +80,7 @@ const server = createServer((request, response) => {
     response.writeHead(404).end()
   }
 })
-attachSessionRelay(server, auth.allows)
+attachSessionRelay(server, auth.allows, games)
 server.listen(PORT, () => {
   console.log(`Pixel Siege server listening on http://localhost:${PORT}`)
 })

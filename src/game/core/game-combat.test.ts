@@ -106,7 +106,7 @@ describe('Game combat runtime', () => {
 
     const weaponry = game.player!.weaponry
     expect(weaponry.length).toBe(1)
-    expect(weaponry.curW).toBe(0)
+    expect(weaponry.curW).toBe(1)
     const pistol = weaponry.current
     expect(pistol!.id).toBe('pistol')
     expect(pistol!.rarity.id).toBe('common')
@@ -156,7 +156,7 @@ describe('Game combat runtime', () => {
     game.update(0.016)
     expect(cameraController.setZoom).toHaveBeenLastCalledWith(2.6)
 
-    game.player!.weaponry.select(0)
+    game.player!.weaponry.select(1)
     game.update(0.016)
     expect(cameraController.setZoom).toHaveBeenLastCalledWith(1)
   })
@@ -321,7 +321,7 @@ describe('Game run flow', () => {
     game.update(0.05)
     expect(huds.at(-1)!.run).toMatchObject({ wave: 1, difficulty: 'FACILE' })
 
-    for (let i = 0; i < 2000 && game.state === GAME_STATES.PLAYING; i++) {
+    for (let i = 0; i < 8000 && game.state === GAME_STATES.PLAYING; i++) {
       for (const enemy of game.enemySystem!.enemies) enemy.isAttacked(1e6)
       game.player!.invuln = 1
       game.update(0.05)

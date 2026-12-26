@@ -4,7 +4,7 @@ const CREDITS = [
   ['Jeu', 'Royaume Labs'],
   ['Rendu 3D', 'Three.js'],
   ['Interface', 'React et Base UI'],
-  ['Police', 'VT323'],
+  ['Police', 'Barlow Condensed'],
 ]
 
 export interface CreditsScreenProps {

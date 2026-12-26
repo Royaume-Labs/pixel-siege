@@ -37,7 +37,7 @@ html.rotated body {
   transform: translateX(100dvw) rotate(90deg);
 }
 
-/* Over the controls, which let its hotbar take the taps. */
+/* Over the controls, which let its weapons take the taps. */
 html.touch .hud {
   --hud-unit: calc(
     max(0.65px, calc(var(--screen-height, 100dvh) / 720)) * var(--hud-scale, 1)
@@ -45,47 +45,8 @@ html.touch .hud {
   z-index: 3;
 }
 
-/* The thumbs take the bottom corners: what sat there moves out of the way. */
-html.touch .vitals {
-  left: 50%;
-  bottom: calc(100 * var(--hud-unit));
-  translate: -50% 0;
-}
-
-html.touch .vitals .ability-bar {
-  display: none;
-}
-
-html.touch .weapon-panel {
-  top: calc(14 * var(--hud-unit));
-  right: calc(200 * var(--hud-unit));
-  bottom: auto;
-}
-
 /* The compass says enough: the map name would sit under the top buttons. */
 html.touch .app-seed:not([role='alert']) {
-  display: none;
-}
-
-html.touch .hotbar {
-  pointer-events: auto;
-}
-
-html.touch .hud .life-winds {
-  left: 50%;
-  bottom: calc(146 * var(--hud-unit));
-  translate: -50% 0;
-}
-
-html.touch .hud .streak {
-  left: 50%;
-  right: auto;
-  top: auto;
-  bottom: calc(182 * var(--hud-unit));
-  translate: -50% 0;
-}
-
-html.touch .hud .streak kbd {
   display: none;
 }
 
@@ -204,13 +165,6 @@ html.touch .interact-prompt kbd {
   bottom: calc(176 * var(--touch-unit));
   border-color: var(--color-hud-yellow);
   color: var(--color-hud-yellow);
-}
-
-.touch-controls__button--streak {
-  right: calc(var(--touch-edge) + 196 * var(--touch-unit));
-  bottom: calc(100 * var(--touch-unit));
-  border-color: var(--color-hud-cyan);
-  color: var(--color-hud-cyan);
 }
 
 .touch-controls__top,

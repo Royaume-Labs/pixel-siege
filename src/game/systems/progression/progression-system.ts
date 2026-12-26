@@ -1,7 +1,7 @@
+import { composeWave } from './zombie-spawner.ts'
 import { WAVES } from '../../data/waves.ts'
-import { ENEMIES, type EnemyDefinition } from '../../data/enemies.ts'
-import { MONSTERS } from '../../data/monsters.ts'
-import { MEGA_BOSSES, MEGA_BOSS_TUNING } from '../../data/mega-bosses.ts'
+import { BOSS } from '../../data/boss.ts'
+import { MEGA_BOSS_TUNING } from '../../data/mega-bosses.ts'
 import { MOD_TIMERS } from '../../data/loot.ts'
 import { MODS, type ModDefinition } from '../../data/mods.ts'
 import { MOD_EFFECTS, magazineSize } from '../../weapons/weapon-modifiers.ts'
@@ -27,6 +27,19 @@ export type MirroredRun = Pick<
   'wave' | 'score' | 'phase' | 'breakLeft' | 'pending'
 >
 
+/** Everything needed to go on with a run in the middle of a wave. */
+export interface SavedProgression {
+  wave: number
+  score: number
+  phase: WavePhase
+  breakLeft: number
+  queue: string[]
+  previous: string[]
+  timer: number
+  pace: number
+  victoryLeft: number
+}
+
 export type ProgressionWorld = Pick<
   World,
   'rayWorld' | 'heightAt' | 'spawnManager'
@@ -51,55 +64,19 @@ const playerFactor = (players: number) =>
 
 /** Rolled enemies of a wave; never shrinks as waves go by. */
 function waveSize(wave: number, factor: number) {
-  const legacy = (at: number) =>
-    Math.round((WAVES.countBase + at * WAVES.countPerWave) * factor)
-  if (wave <= WAVES.legacyTotal) {
-    return Math.min(WAVES.maxCount, Math.max(WAVES.minCount, legacy(wave)))
-  }
-  const late = Math.round(
-    (WAVES.countBase +
-      WAVES.legacyTotal * WAVES.countPerWave +
-      (wave - WAVES.legacyTotal) * WAVES.lateCountPerWave) *
-      factor,
-  )
-  return Math.min(WAVES.lateMaxCount, Math.max(WAVES.minCount, late))
-}
-
-/** Index in `WAVES.tiers` of the tier of a wave. */
-export function tierOf(wave: number) {
-  return WAVES.tiers.findLastIndex((tier) => wave >= tier.fromWave)
-}
-
-/**
- * The kinds of a wave, the featured one first: two from its tier, in turn, and
- * the rest from the tiers before.
- */
-export function waveLineup(wave: number) {
-  const index = tierOf(wave)
-  const { kinds, fromWave } = WAVES.tiers[index]
-  const step = wave - fromWave
-  const older = WAVES.tiers.slice(0, index).flatMap((tier) => tier.kinds)
-  const pool = older.length > 0 ? older : kinds
-  const lineup = new Set(
-    [0, Math.ceil(kinds.length / 2)].map(
-      (offset) => kinds[(step + offset) % kinds.length],
-    ),
-  )
-  for (let i = 0; lineup.size < WAVES.lineupSizes[index]; i++) {
-    lineup.add(pool[(wave * 3 + i) % pool.length])
-  }
-  return [...lineup]
+  const size =
+    WAVES.countBase +
+    (Math.min(wave, WAVES.earlyWaves) - 1) * WAVES.countPerWave +
+    Math.max(0, wave - WAVES.earlyWaves) * WAVES.lateCountPerWave
+  return Math.min(WAVES.maxCount, Math.round(size * factor))
 }
 
 /** Kind of the mega boss of a wave, `null` on a normal wave. */
 export function megaBossOf(wave: number) {
-  if (wave % MEGA_BOSS_TUNING.every !== 0) return null
-  const kinds = Object.keys(MEGA_BOSSES)
+  const kinds = WAVES.bosses
+  if (!kinds.length || wave % MEGA_BOSS_TUNING.every !== 0) return null
   return kinds[(wave / MEGA_BOSS_TUNING.every - 1) % kinds.length]
 }
-
-const isHeavy = (kind: string) =>
-  (({ ...ENEMIES, ...MONSTERS }) as Record<string, EnemyDefinition>)[kind].heavy
 
 /** Kinds of one wave, in spawn order. A mega boss leads its wave. */
 export function waveQueue(
@@ -107,30 +84,14 @@ export function waveQueue(
   countFactor: number,
   random: Draw,
   players = 1,
+  previous?: ReadonlySet<string>,
 ) {
+  // The last wave is the king and his tiger alone.
+  if (wave >= WAVES.total) return [BOSS.king, BOSS.tiger]
   const boss = megaBossOf(wave)
   const size = waveSize(wave, countFactor * playerFactor(players))
   const total = boss ? Math.round(size * MEGA_BOSS_TUNING.escortShare) : size
-  const lineup = waveLineup(wave)
-  const light = lineup.find((kind) => !isHeavy(kind)) ?? 'grunt'
-  const { heavyShare } = WAVES.tiers[tierOf(wave)]
-  let heavies = Math.max(1, Math.floor(total * heavyShare))
-  const { featured, second } = WAVES.lineupShares
-  const queue: string[] = []
-  for (let i = 0; i < total; i++) {
-    // The first ones show the whole lineup; the others are rolled.
-    let kind = lineup[i]
-    if (!kind) {
-      const roll = random()
-      const rest = (roll - featured - second) / (1 - featured - second)
-      if (roll < featured) kind = lineup[0]
-      else if (roll < featured + second) kind = lineup[1]
-      else
-        kind = lineup[2 + Math.floor(rest * (lineup.length - 2))] ?? lineup[0]
-    }
-    if (isHeavy(kind) && heavies-- <= 0) kind = light
-    queue.push(kind)
-  }
+  const queue = composeWave(wave, total, random, previous)
   if (boss) queue.unshift(boss)
   return queue
 }
@@ -138,6 +99,8 @@ export function waveQueue(
 /** Waves, score, mods and shield timers of a run. */
 export class ProgressionSystem {
   wave = 0
+  /** Kinds of the last wave, drawn less often in the next one. */
+  #previous: ReadonlySet<string> = new Set()
   score = 0
   phase: WavePhase = 'idle'
   /** Seconds left before the next wave while `phase` is `break`. */
@@ -147,6 +110,10 @@ export class ProgressionSystem {
   #queue: string[] = []
   #mirroredPending: number | null = null
   #timer = 0
+  /** Seconds left to watch the king die. */
+  #victoryLeft = 0
+  /** Mean seconds between two spawns of the wave. */
+  #pace = 0
   #options: ProgressionSystemOptions
   #unsubscribe: () => void
 
@@ -192,6 +159,50 @@ export class ProgressionSystem {
     }
   }
 
+  save(): SavedProgression {
+    return {
+      wave: this.wave,
+      score: this.score,
+      phase: this.phase,
+      breakLeft: this.breakLeft,
+      queue: [...this.#queue],
+      previous: [...this.#previous],
+      timer: this.#timer,
+      pace: this.#pace,
+      victoryLeft: this.#victoryLeft,
+    }
+  }
+
+  /** Go on where `save()` left off, without starting the wave again. */
+  restore(saved: SavedProgression) {
+    this.wave = saved.wave
+    this.score = saved.score
+    this.phase = saved.phase
+    this.breakLeft = saved.breakLeft
+    this.#queue = [...saved.queue]
+    this.#previous = new Set(saved.previous)
+    this.#timer = saved.timer
+    this.#pace = saved.pace
+    this.#victoryLeft = saved.victoryLeft
+    this.#mirroredPending = null
+  }
+
+  /** Between two waves, offer mods again to who has not chosen. */
+  reoffer() {
+    if (this.phase !== 'choosing' || this.offer.length) return
+    this.offer = this.#rollOffer(this.#options.random)
+    if (!this.offer.length) return this.#startBreak()
+    this.#options.events.emit(PROGRESSION_EVENTS.WAVE_CLEARED, {
+      wave: this.wave,
+      offer: this.offer,
+    })
+  }
+
+  /** The waves go on without waiting for a mod to be chosen. */
+  skipChoice() {
+    if (this.phase === 'choosing' && !this.offer.length) this.#startBreak()
+  }
+
   /** Start the waves, from the first one unless told otherwise. */
   start(wave = 1) {
     if (this.phase === 'idle') this.#startWave(wave)
@@ -216,7 +227,8 @@ export class ProgressionSystem {
       return
     }
     if (this.phase !== 'fighting') return
-    if (this.#queue.length > 0) this.#spawnNext(target, dt)
+    if (this.wave >= WAVES.total) this.#fightTheKing(dt)
+    else if (this.#queue.length > 0) this.#spawnNext(target, dt)
     else if (!this.#options.enemies.enemies.some((enemy) => enemy.alive)) {
       this.#clearWave()
     }
@@ -310,8 +322,13 @@ export class ProgressionSystem {
       difficulty.count,
       random,
       this.#options.playerCount?.(),
+      this.#previous,
     )
+    this.#previous = new Set(this.#queue)
+    if (wave >= WAVES.total) this.#enthrone()
+    this.#victoryLeft = BOSS.victoryDelay
     this.#timer = WAVES.firstSpawnDelay
+    this.#pace = WAVES.spawnSeconds / this.#queue.length
     events.emit(PROGRESSION_EVENTS.WAVE_STARTED, {
       wave,
       total: WAVES.total,
@@ -326,15 +343,42 @@ export class ProgressionSystem {
     if (alive.length >= WAVES.liveCap) return
     const spot = this.#spawnSpot(player)
     if (!spot) return
-    const { enemies, difficulty, random } = this.#options
+    const { enemies, random } = this.#options
     const kind = this.#queue.shift()!
     enemies.spawn(kind, spot, this.wave)
-    const { min, max } = WAVES.spawnInterval
-    this.#timer =
-      (enemies.registry.get(kind).heavy
-        ? WAVES.heavySpawnInterval
-        : min + random() * (max - min)) /
-      Math.max(WAVES.minSpeedDivisor, difficulty.speed)
+    const spread = 1 + (random() * 2 - 1) * WAVES.spawnJitter
+    this.#timer = this.#pace * spread
+  }
+
+  /** The king takes his throne, his tiger lies beside it, facing south. */
+  #enthrone() {
+    this.#queue.length = 0
+    const { enemies, playerCount } = this.#options
+    const extra = Math.max(0, (playerCount?.() ?? 1) - 1)
+    const health = 1 + extra * BOSS.healthPerExtraPlayer
+    const { throne, tigerOffset } = BOSS
+    for (const [kind, x, z] of [
+      [BOSS.king, throne.x, throne.z],
+      [BOSS.tiger, throne.x + tigerOffset.x, throne.z + tigerOffset.z],
+    ] as const) {
+      const enemy = enemies.spawn(kind, { x, z })
+      enemy.maxHp *= health
+      enemy.hp = enemy.maxHp
+      enemy.spawnT = 0
+      enemy.yaw = Math.PI
+    }
+  }
+
+  /** The run is won a moment after the king falls, and all fall with him. */
+  #fightTheKing(dt: number) {
+    const { enemies } = this.#options
+    if (
+      enemies.enemies.some((enemy) => enemy.alive && enemy.kind === BOSS.king)
+    )
+      return
+    for (const enemy of enemies.enemies) if (enemy.alive) enemy.die()
+    this.#victoryLeft -= dt
+    if (this.#victoryLeft <= 0) this.#clearWave()
   }
 
   /** A free spot around the player, preferably one in sight. */

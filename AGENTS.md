@@ -140,12 +140,31 @@ scenario generator (`docs/world-scenarios.md`), with relief, road networks and
 enterable buildings. The legacy generator keeps its parity rules, and
 `hashSeed` / `mulberry32` stay the only source of randomness.
 
+The survival mode is played on one fixed map, the kingdom
+(`src/game/world/royaume/`): boxes planned in code, 1.5 km across, closed
+buildings, drawn by `render/kingdom-view.ts`.
+
+The arms and the 32 weapons of the kingdom are the owner's exports, in
+`public/assets/models/arms/`: run `node tools/weapons/import-arms.ts <folder>`
+on a new delivery. `data/kingdom-arms.ts` says which weapon takes which model;
+a weapon without one never shows up in a run.
+
 Owner-approved exception to rules 5 and 7: a run lasts 500 waves (#165).
 Waves 1 to 10 keep the legacy values.
 
-Owner-approved exception to rules 5 and 7: every wave draws a different lineup
-of monsters, escalating by tiers (`WAVES.tiers`), and a mega boss leads every tenth wave (waves 1 to 10 keep the
-legacy sizes, except wave 10 which is the first boss wave).
+Owner-approved exception to rules 4, 5 and 7: the survival mode spawns zombies
+only. Four in five are the base one, the rest are variants unlocked by wave
+(`data/zombies/`). A wave comes in over more than three minutes
+(`WAVES.spawnSeconds`), grows with the players, and no single hit kills a
+zombie. The legacy wave sizes no longer apply.
+
+The zombie models are the owner's Blockbench exports, never redrawn by hand.
+`tools/zombies/import-zombies.ts` turns them into glb files and keeps the clips
+their `ZombieSpec` plays; a zombie has its own spec and class.
+
+Wave 500 is the zombified king and his tiger alone (`data/boss.ts`): asleep at
+the throne before the castle until a player comes near, one health bar in three
+stages, and the run is won when the king falls.
 
 Formulas, thresholds and quirks pinned by tests stay as they are until a task explicitly asks for a change.
 

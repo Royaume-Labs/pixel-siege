@@ -504,6 +504,7 @@ export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
   'ui-change': ui([click(3200, 0, 0.18)]),
   'targeting-open': ui(notes([880, 880], 0.12)),
   countdown: ui([square(660, 660, 0.09, { gain: 0.14 })]),
+  discovery: ui(notes([392, 523, 659, 784], 0.11, 'triangle')),
   'launcher-ready': ui(notes([440, 880], 0.12, 'triangle')),
   aim: sound([click(1600, 0, 0.3)]),
 
@@ -551,6 +552,68 @@ export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
     { jitter: 0.02 },
   ),
   'train-wheel': sound([click(600, 0, 0.45), click(520, 0.14, 0.4)]),
+
+  'drop-light': sound([square(880, 880, 0.18, { gain: 0.16 })]),
+  'drop-radio': sound([
+    noise(2400, 2400, 0.12, { gain: 0.3, filter: 'bandpass', q: 3 }),
+    square(1200, 1200, 0.07, { delay: 0.14, gain: 0.08 }),
+  ]),
+  'drop-door': sound([
+    noise(900, 200, 1.1, { gain: 0.45, attack: 0.1 }),
+    sine(70, 45, 0.4, { delay: 1, gain: 0.6 }),
+  ]),
+  'drop-jump': sound([noise(400, 3000, 0.9, { gain: 0.6, attack: 0.2 })]),
+  'drop-chute': sound([
+    noise(1800, 150, 0.6, { gain: 0.8 }),
+    sine(90, 40, 0.3, { gain: 0.5 }),
+  ]),
+  'drop-land': sound([
+    sine(100, 35, 0.3, { gain: 0.7 }),
+    noise(800, 100, 0.25, { gain: 0.4 }),
+  ]),
+  /** One bar of the original theme of the jump. */
+  'drop-riff': sound(
+    [
+      saw(110, 110, 0.19, { delay: 0.0, gain: 0.12, filter: 'lowpass', q: 4 }),
+      square(220, 220, 0.08, { delay: 0.0, gain: 0.05 }),
+      saw(110, 110, 0.19, { delay: 0.21, gain: 0.12, filter: 'lowpass', q: 4 }),
+      square(220, 220, 0.08, { delay: 0.21, gain: 0.05 }),
+      saw(165, 165, 0.19, { delay: 0.42, gain: 0.12, filter: 'lowpass', q: 4 }),
+      square(330, 330, 0.08, { delay: 0.42, gain: 0.05 }),
+      saw(110, 110, 0.19, { delay: 0.63, gain: 0.12, filter: 'lowpass', q: 4 }),
+      square(220, 220, 0.08, { delay: 0.63, gain: 0.05 }),
+      saw(146.8, 146.8, 0.19, {
+        delay: 0.84,
+        gain: 0.12,
+        filter: 'lowpass',
+        q: 4,
+      }),
+      square(293.6, 293.6, 0.08, { delay: 0.84, gain: 0.05 }),
+      saw(110, 110, 0.19, { delay: 1.05, gain: 0.12, filter: 'lowpass', q: 4 }),
+      square(220, 220, 0.08, { delay: 1.05, gain: 0.05 }),
+      saw(130.8, 130.8, 0.19, {
+        delay: 1.26,
+        gain: 0.12,
+        filter: 'lowpass',
+        q: 4,
+      }),
+      square(261.6, 261.6, 0.08, { delay: 1.26, gain: 0.05 }),
+      saw(123.5, 123.5, 0.19, {
+        delay: 1.47,
+        gain: 0.12,
+        filter: 'lowpass',
+        q: 4,
+      }),
+      square(247.0, 247.0, 0.08, { delay: 1.47, gain: 0.05 }),
+      sine(120, 40, 0.16, { delay: 0.0, gain: 0.55 }),
+      sine(120, 40, 0.16, { delay: 0.42, gain: 0.55 }),
+      sine(120, 40, 0.16, { delay: 0.84, gain: 0.55 }),
+      sine(120, 40, 0.16, { delay: 1.26, gain: 0.55 }),
+      noise(3000, 1200, 0.12, { delay: 0.42, gain: 0.25, filter: 'bandpass' }),
+      noise(3000, 1200, 0.12, { delay: 1.26, gain: 0.25, filter: 'bandpass' }),
+    ],
+    { jitter: 0 },
+  ),
 })
 
 const loop = (
@@ -572,6 +635,13 @@ const loop = (
 
 /** Continuous beds: their volume follows the world around the player. */
 export const LOOPS = deepFreeze({
+  rotor: loop('noise', 260, 'lowpass', 0.55, { rate: 11, depth: 0.95 }),
+  airplane: loop('noise', 190, 'lowpass', 0.6, { rate: 0.6, depth: 0.2 }),
+  freefall: loop('noise', 900, 'bandpass', 0.45, {
+    q: 0.5,
+    rate: 2.3,
+    depth: 0.3,
+  }),
   wind: loop('noise', 420, 'bandpass', 0.3, { q: 0.7, rate: 0.13, depth: 0.7 }),
   rain: loop('noise', 2600, 'highpass', 0.16, { rate: 0.4, depth: 0.15 }),
   storm: loop('noise', 300, 'lowpass', 0.35, { rate: 0.21, depth: 0.6 }),

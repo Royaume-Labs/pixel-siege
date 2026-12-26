@@ -25,7 +25,6 @@ export const CONTROL_GROUPS: {
       ['reload', 'Recharger'],
       ['interact', 'Ramasser une arme, utiliser'],
       ['drop-weapon', 'Déposer l’arme en main'],
-      ['use-streak', 'Arme de série'],
       ['gesture-fist-bump', 'Geste : check'],
       ['gesture-taunt', 'Geste : provocation'],
       ['switch-weapon', 'Arme suivante'],
@@ -51,6 +50,7 @@ export const CONTROL_GROUPS: {
     actions: [
       ['toggle-view', 'Vue 1re / 3e personne'],
       ['toggle-audio', 'Couper le son'],
+      ['toggle-night-vision', 'Vision nocturne'],
       ['toggle-pause', 'Pause (Échap aussi)'],
     ],
   },

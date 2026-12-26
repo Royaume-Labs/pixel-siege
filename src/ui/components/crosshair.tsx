@@ -1,26 +1,10 @@
-import type { CSSProperties } from 'react'
-
-export interface CrosshairProps {
-  spread: number
-}
-
 /**
- * Neutral crosshair at the screen centre. `spread` (0 to 1) widens the gap
- * between the four arms to show the weapon's current inaccuracy.
+ * Crosshair at the screen centre: a single dot, in the colour picked in the
+ * settings.
  */
-export function Crosshair({ spread }: CrosshairProps) {
-  const clampedSpread = Math.min(Math.max(spread, 0), 1)
-
+export function Crosshair() {
   return (
-    <div
-      className="crosshair"
-      aria-hidden="true"
-      style={{ '--crosshair-spread': clampedSpread } as CSSProperties}
-    >
-      <span className="crosshair__arm crosshair__arm--top" />
-      <span className="crosshair__arm crosshair__arm--right" />
-      <span className="crosshair__arm crosshair__arm--bottom" />
-      <span className="crosshair__arm crosshair__arm--left" />
+    <div className="crosshair" aria-hidden="true">
       <span className="crosshair__dot" />
     </div>
   )

@@ -64,7 +64,11 @@ describe('PauseScreen', () => {
   it('leaves a page on Escape without resuming', () => {
     const { onResume } = render()
 
-    click('PARAMÈTRES')
+    act(() =>
+      (
+        document.querySelector('[aria-label="Paramètres"]') as HTMLElement
+      ).click(),
+    )
     escape()
 
     expect(document.body.textContent).toContain('ABANDONNER')

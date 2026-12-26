@@ -13,6 +13,8 @@ import {
   type MegaBossDefinition,
 } from '../../data/mega-bosses.ts'
 import { MONSTERS } from '../../data/monsters.ts'
+import { ZOMBIES, type ZombieKind } from '../../data/zombies/index.ts'
+import { ZOMBIE_CLASSES } from '../../entities/enemy/zombies/index.ts'
 import type { EventEmitter } from '../../core/event-bus.ts'
 import type { Vector3Like } from '../../entities/entity.ts'
 
@@ -85,7 +87,9 @@ export class EnemyRegistry {
             Object.keys(MEGA_BOSSES).length,
         )
       : 0
-    const Kind = definition.boss ? MegaBoss : Enemy
+    const Kind = definition.boss
+      ? MegaBoss
+      : (ZOMBIE_CLASSES[id as ZombieKind] ?? Enemy)
     return new Kind({
       id: spawn.id,
       kind: id,
@@ -133,6 +137,13 @@ export function createEnemyRegistry() {
     ...MEGA_BOSS_MINIONS,
   })) {
     registry.register({ ...definition, id })
+  }
+  for (const [id, definition] of Object.entries(ZOMBIES)) {
+    registry.register({
+      ...definition,
+      id,
+      behaviours: ['chase', 'zombie-attack', 'separation', 'avoid-obstacles'],
+    })
   }
   return registry
 }

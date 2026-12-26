@@ -6,10 +6,18 @@ export interface WeaponRarity {
 }
 
 /** A carried weapon. Melee weapons have no `magazine` nor `reserve`. */
+export interface HudWeaponStat {
+  label: string
+  /** From 0 to 1. */
+  value: number
+}
+
 export interface HudWeapon {
   name: string
   type: string
   model: string
+  /** Characteristics, each against the best of the arsenal. */
+  stats?: readonly HudWeaponStat[]
   rarity: WeaponRarity
   magazine?: number
   reserve?: number
@@ -99,7 +107,26 @@ export interface HudProgress {
 }
 
 /** Payload of the `CORE_EVENTS.HUD_UPDATED` event. */
+export interface DropHud {
+  mode: 'solo' | 'online'
+  stage: string
+  opening: boolean
+  light: 'red' | 'orange' | 'green'
+  countdown: number
+  prompt: 'stand' | 'jump' | null
+  /** Briefing line of the aerial shot. */
+  line: string | null
+  flare: boolean
+  jumpOrder: boolean
+  fade: number
+  skip: { votes: number; players: number } | null
+}
+
 export interface HudUpdate {
+  /** Scope to lay over the screen down the sights, `null` otherwise. */
+  scope?: 'sniper' | 'svd' | 'crossbow' | null
+  drop?: DropHud | null
+  nightVision?: boolean
   position: MapPosition
   heading: number
   health: { current: number; max: number }
@@ -128,14 +155,6 @@ export interface HudUpdate {
     /** Following another player. */
     watching: boolean
   }
-  /** Kill streak and the single-use weapon in hand. */
-  streak: {
-    count: number
-    /** Kills the next weapon asks for. */
-    next: number | null
-    ready: 'vision' | 'drone' | 'nuke' | null
-    visionLeft: number
-  } | null
   /** ROY: the balance of the casino, or the fictive one. `null` while unknown. */
   credits: number | null
   /** Vending machine within reach. */

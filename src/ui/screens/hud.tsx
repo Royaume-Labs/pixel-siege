@@ -1,19 +1,14 @@
 import type { HudLauncher, HudSnapshot } from './hud-types.ts'
-import { RoyIcon } from '../components/roy-icon.tsx'
 import type { CSSProperties } from 'react'
-import { formatNumber } from './hud-format.ts'
 import { DEFAULT_SETTINGS } from '../../shared/constants/settings.ts'
 import type { HudSettings } from '../../shared/types/settings.ts'
 import { BossBar } from '../components/boss-bar.tsx'
 import { CompassBar } from '../components/compass-bar.tsx'
 import { DamageOverlay } from '../components/damage-overlay.tsx'
 import { Crosshair } from '../components/crosshair.tsx'
-import { Hotbar } from '../components/hotbar.tsx'
 import { InteractPrompt } from '../components/interact-prompt.tsx'
 import { LifeStatus } from '../components/life-status.tsx'
-import { StreakGauge } from '../components/streak-gauge.tsx'
 import { Minimap } from '../components/minimap.tsx'
-import { ObjectivesPanel } from '../components/objectives-panel.tsx'
 import { Vitals } from '../components/vitals.tsx'
 import { WaveAnnouncement } from '../components/wave-announcement.tsx'
 import { WaveStatus } from '../components/wave-status.tsx'
@@ -46,10 +41,11 @@ const CROSSHAIR_COLORS = {
 
 export interface HudProps {
   snapshot: Readonly<HudSnapshot>
+  /** Name on the player card. */
+  playerName?: string
   settings?: Readonly<HudSettings>
   /** Name of the key that picks up, opens and launches. */
   interactKey?: string
-  streakKey?: string
   /** Frames per second, shown when given. */
   fps?: number
   onSelectWeapon?: (slotNumber: number) => void
@@ -63,15 +59,13 @@ export interface HudProps {
  */
 export function Hud({
   snapshot,
+  playerName = 'Soldat',
   settings = DEFAULT_SETTINGS.hud,
   interactKey = 'F',
-  streakKey = 'X',
   fps,
   onSelectWeapon,
 }: HudProps) {
-  const { heading, run, objectives, vitals, abilities, weapons, minimap } =
-    snapshot
-  const equipped = weapons.items[weapons.activeSlot]
+  const { heading, run, vitals, weapons, minimap } = snapshot
 
   return (
     <div
@@ -86,32 +80,32 @@ export function Hud({
         } as CSSProperties
       }
     >
+      {snapshot.scope && (
+        <img
+          className="hud__scope"
+          src={`/assets/ui/scope-${snapshot.scope}.png`}
+          alt=""
+        />
+      )}
       <DamageOverlay hurt={snapshot.hurt ?? 0} health={vitals.health} />
       {fps !== undefined && <p className="hud__fps">{Math.round(fps)} IPS</p>}
       <div className="hud__top-left">
-        {run && <WaveStatus {...run} />}
-        {snapshot.credits != null && (
-          <p className="hud__credits">
-            <RoyIcon />
-            {formatNumber(snapshot.credits)} <small>ROY</small>
-          </p>
+        {settings.minimap && (
+          <Minimap
+            heading={heading}
+            {...minimap}
+            zone={snapshot.zone}
+            launcher={snapshot.launcher}
+          />
         )}
-        {objectives.length > 0 && <ObjectivesPanel tasks={objectives} />}
       </div>
+      {run && <WaveStatus {...run} />}
       {settings.compass && <CompassBar heading={heading} />}
       {snapshot.boss && <BossBar {...snapshot.boss} />}
       {snapshot.announcement && (
         <WaveAnnouncement
           key={snapshot.announcement.wave}
           {...snapshot.announcement}
-        />
-      )}
-      {settings.minimap && (
-        <Minimap
-          heading={heading}
-          {...minimap}
-          position={snapshot.position}
-          launcher={snapshot.launcher}
         />
       )}
       {snapshot.launcher?.inRange ? (
@@ -175,24 +169,15 @@ export function Hud({
         </p>
       )}
       <Vitals
+        name={playerName}
         health={vitals.health}
-        shield={vitals.shield}
         guard={vitals.guard}
-        abilities={abilities}
+        credits={snapshot.credits}
+        winds={run ? snapshot.life?.winds : undefined}
       />
-      {run && snapshot.streak && (
-        <StreakGauge {...snapshot.streak} keyName={streakKey} />
-      )}
       {run && snapshot.life && <LifeStatus {...snapshot.life} />}
-      <Hotbar
-        items={weapons.items}
-        activeSlot={weapons.activeSlot}
-        onSelect={onSelectWeapon}
-      />
-      {equipped && <WeaponPanel {...equipped} />}
-      {settings.crosshair !== 'none' && (
-        <Crosshair spread={snapshot.crosshair.spread} />
-      )}
+      <WeaponPanel {...weapons} onSelect={onSelectWeapon} />
+      {settings.crosshair !== 'none' && !snapshot.scope && <Crosshair />}
     </div>
   )
 }

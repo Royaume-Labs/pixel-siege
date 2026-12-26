@@ -15,7 +15,7 @@ export interface MenuEntry {
 export interface EntryMenuProps {
   label: string
   title: ReactNode
-  subtitle: string
+  subtitle?: string
   level?: 1 | 2
   entries: MenuEntry[]
   onBack?: () => void
@@ -87,7 +87,7 @@ export function EntryMenu({
             </Button>
           ))}
           {onBack && (
-            <Button variant="nav" onClick={onBack}>
+            <Button variant="nav" className="ui-back" onClick={onBack}>
               RETOUR
             </Button>
           )}

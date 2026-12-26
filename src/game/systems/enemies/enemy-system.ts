@@ -4,6 +4,11 @@ import { ENEMY_TUNING } from '../../data/enemy-behaviour-profiles.ts'
 import { ACTOR_EVENTS, type ActorKilledEvent } from '../../entities/actor.ts'
 import { Enemy } from '../../entities/enemy/enemy.ts'
 import { MegaBoss } from '../../entities/enemy/mega-boss.ts'
+import {
+  KingZombie,
+  TigerZombie,
+  Zombie,
+} from '../../entities/enemy/zombies/index.ts'
 import { MEGA_BOSS_TUNING } from '../../data/mega-bosses.ts'
 import { WAVES } from '../../data/waves.ts'
 import {
@@ -187,6 +192,9 @@ export class EnemySystem {
       random: this.#options.random,
     })
     this.#enemies.push(enemy)
+    // A host who takes over numbers its spawns after these.
+    this.#nextId = Math.max(this.#nextId, id + 1)
+    this.#wave = wave
     return enemy
   }
 
@@ -228,6 +236,9 @@ export class EnemySystem {
       // Too big to be pushed around.
       enemy.knock = null
     }
+    if (enemy instanceof KingZombie || enemy instanceof TigerZombie) {
+      enemy.knock = null
+    }
     if (enemy.spawnT > 0) {
       enemy.spawnT -= dt
       if (enemy.spawnT > 0) return
@@ -248,6 +259,8 @@ export class EnemySystem {
     // Face the target (models look towards -Z).
     let turn = Math.atan2(x, z) - enemy.yaw
     turn = Math.atan2(Math.sin(turn), Math.cos(turn))
+    // A boss at rest keeps the pose it was placed in.
+    if (enemy instanceof Zombie && enemy.dormant) turn = 0
     enemy.yaw += clamp(
       turn,
       -ENEMY_TUNING.turnRate * dt,
@@ -287,6 +300,13 @@ export class EnemySystem {
           // Legacy quirk: the push moves the player towards the attacker.
           player.position.x += away.x * push
           player.position.z += away.z * push
+        },
+        strike: (share, push, launch) => {
+          if (slips(enemy, random)) return
+          const damage = damageOf(enemy) * share
+          if (this.#hurt(player, damage, enemy, DAMAGE_TYPES.MELEE)) {
+            player.shove(-away.x * push, -away.z * push, launch)
+          }
         },
         fireOrb: () => {
           if (!slips(enemy, random)) this.#fireOrb(enemy, aim)
@@ -482,10 +502,11 @@ export class EnemySystem {
       damage,
       createDamageSource({ attacker: enemy, damageType }),
     )
-    if (applied === 0) return
+    if (applied === 0) return false
     player.invuln = ENEMY_TUNING.playerInvulnerability
     player.hurtT = ENEMY_TUNING.playerHurtTime
     this.#options.events.emit(ENEMY_EVENTS.PLAYER_HURT, { enemy, damage })
+    return true
   }
 
   #onKilled(actor: unknown) {

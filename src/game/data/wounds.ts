@@ -36,6 +36,9 @@ const HEAD_ONLY = body('low', 'head')
  * against the models.
  */
 const ANATOMIES: Readonly<Record<string, Anatomy | null>> = {
+  // The bosses keep all their parts.
+  'zombie-king': body('upright', ''),
+  'zombie-tiger': body('low', ''),
   'alpha-hound': BEAST,
   'bat-swarm': null,
   bear: BEAST,
@@ -73,6 +76,9 @@ const ANATOMIES: Readonly<Record<string, Anatomy | null>> = {
   spiderling: BEAST,
   vulture: WINGED,
   'war-mech': HUMANOID,
+  // No clip drags it without legs, and its plates stay on.
+  'zombie-armored': body('upright', 'head'),
+  'zombie-mutant': body('upright', 'head'),
 }
 
 export function anatomyOf(kind: string) {

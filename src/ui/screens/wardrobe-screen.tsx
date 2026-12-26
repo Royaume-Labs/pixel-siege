@@ -1,221 +1,338 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Button } from '../components/button.tsx'
 import { CardButton } from '../components/card-button.tsx'
-import { OptionGroup } from '../components/option-group.tsx'
 import { PageScreen } from '../components/page-screen.tsx'
+import type { Look, SavedWardrobe } from '../hooks/use-wardrobe.ts'
 
 const SLOT_LABELS: Readonly<Record<string, string>> = {
-  head: 'Tête',
-  'head-cover': 'Couvre-casque',
-  face: 'Visage',
-  neck: 'Cou',
-  torso: 'Haut',
-  vest: 'Gilet',
-  back: 'Dos',
-  belt: 'Ceinture',
-  arms: 'Bras',
-  hands: 'Mains',
-  legs: 'Jambes',
-  knees: 'Genoux',
-  feet: 'Pieds',
-  patches: 'Écussons',
+  casque: 'Casque',
+  visage: 'Visage',
+  haut: 'Haut',
+  pantalon: 'Pantalon',
+  gants: 'Gants',
+  bottes: 'Bottes',
+  dos: 'Dos',
+  ecusson: 'Écusson',
 }
 
-const ITEM_LABELS: Readonly<Record<string, string>> = {
-  armband: 'Brassard',
-  'assault-backpack': "Sac d'assaut",
-  'baby-bonnet-propeller': 'Bonnet à hélice',
-  'back-plate': 'Plaque dorsale',
-  balaclava: 'Cagoule',
-  'ballistic-vest': 'Gilet pare-balles',
-  bandana: 'Bandana',
-  beanie: 'Bonnet',
-  bedroll: 'Sac de couchage',
-  beret: 'Béret',
-  binoculars: 'Jumelles',
-  canteen: 'Gourde',
-  carabiners: 'Mousquetons',
-  'cargo-pants': 'Pantalon cargo',
-  'chest-rig': 'Porte-chargeurs de poitrine',
-  'combat-boots': 'Rangers',
-  'combat-pants': 'Pantalon de combat',
-  'combat-shirt': 'Chemise de combat',
-  'combat-shorts': 'Short de combat',
-  'custom-logo-patch': 'Écusson logo',
-  'decorative-grenade': 'Grenade décorative',
-  'dog-tags': "Plaques d'identité",
-  'dump-pouch': 'Poche de récupération',
-  'elbow-pads': 'Coudières',
-  'face-mask': 'Masque facial',
-  'field-hat': 'Chapeau de brousse',
-  'field-jacket': 'Veste de campagne',
-  'fingerless-gloves': 'Mitaines',
-  'flag-patch': 'Écusson drapeau',
-  'flip-flops': 'Tongs',
-  'folding-shovel': 'Pelle pliante',
-  'forearm-guards': 'Protège-avant-bras',
-  gaiters: 'Guêtres',
-  'gas-mask': 'Masque à gaz',
-  'groin-protector': 'Protège-aine',
-  'hard-knuckle-gloves': 'Gants coqués',
-  'helmet-cover': 'Couvre-casque',
-  holster: 'Holster',
-  hoodie: 'Sweat à capuche',
-  'hydration-pack': 'Poche à eau',
-  'id-holder': 'Porte-badge',
-  'knee-pads': 'Genouillères',
-  'knife-sheath': 'Étui à couteau',
-  'light-shoes': 'Chaussures légères',
-  'magazine-pouches': 'Poches à chargeurs',
-  'military-cap': 'Casquette militaire',
-  'military-helmet': 'Casque militaire',
-  'name-tape': 'Bande patronymique',
-  'neck-gaiter': 'Tour de cou',
-  'neck-protector': 'Protège-nuque',
-  'night-vision-goggles': 'Lunettes de vision nocturne',
-  'paracord-bracelet': 'Bracelet en paracorde',
-  'patrol-pack': 'Sac de patrouille',
-  'plate-carrier': 'Porte-plaques',
-  'radio-backpack': 'Sac radio',
-  'radio-unit': 'Radio',
-  'rain-poncho': 'Poncho de pluie',
-  'rank-chevron': 'Chevron de grade',
-  'reflective-band': 'Bande réfléchissante',
-  shemagh: 'Chèche',
-  'shin-guards': 'Protège-tibias',
-  'shoulder-pads': 'Épaulières',
-  'side-plates': 'Plaques latérales',
-  't-shirt': 'T-shirt',
-  'tactical-belt': 'Ceinturon tactique',
-  'tactical-gloves': 'Gants tactiques',
-  'tactical-goggles': 'Lunettes tactiques',
-  'tactical-headset': 'Casque radio',
-  'tactical-helmet': 'Casque tactique',
-  'tactical-jacket': 'Veste tactique',
-  'tactical-sneakers': 'Baskets tactiques',
-  'tactical-watch': 'Montre tactique',
-  'thermal-sweater': 'Pull thermique',
-  'thigh-pads': 'Cuissards',
-  'tourniquet-pouch': 'Poche à garrot',
-  'traffic-cone-hat': 'Cône de chantier',
-  'unit-patch': "Écusson d'unité",
-  ushanka: 'Chapka',
-  'utility-pouch': 'Poche utilitaire',
-  'winter-boots': "Bottes d'hiver",
-  'winter-gloves': "Gants d'hiver",
+/** Radians turned by each pixel dragged across the soldier. */
+const DRAG_TURN = 0.012
+
+/** The soldier drawn by the game on the canvas it is given. */
+export interface SoldierPreview {
+  show: (look: Look) => Promise<void>
+  turn: (angle: number) => void
+  /** Picture of the soldier wearing `look`, close on the piece of `slot`. */
+  thumbnail: (
+    look: Look,
+    slot: string | null,
+    wanted: () => boolean,
+  ) => Promise<string>
+  dispose: () => void
 }
 
-const PREVIEWS = `${import.meta.env.BASE_URL}assets/models/character/previews/worn/`
-
-const CAMOS = [
-  { value: '', label: 'Origine' },
-  { value: 'woodland', label: 'Forêt' },
-  { value: 'desert', label: 'Désert' },
-  { value: 'urban', label: 'Urbain' },
-  { value: 'snow', label: 'Neige' },
-]
-
-export interface Appearance {
-  body: string
-  hairDye: string
-  equipment: string[]
-  /** Texture variant of the pieces that have one; empty for their own. */
-  camo: string
+export interface WardrobeCollection {
+  id: string
+  name: string
+  pieces: readonly { id: string; slot: string; name: string }[]
+  outfits: readonly { number: number; name: string; pieces: Look }[]
 }
 
-/** What the game offers, with its compatibility rules in `toggle`. */
+/** What the game offers to wear. */
 export interface Wardrobe {
-  bodies: { id: string; label: string }[]
-  hairDyes: { id: string; label: string }[]
-  items: { id: string; slot: string }[]
-  toggle: (worn: string[], id: string) => string[]
+  slots: readonly string[]
+  collections: readonly WardrobeCollection[]
+  /** Pieces that can be tried on but not equipped. */
+  locked: ReadonlySet<string>
+  defaults: Look
+  createPreview: (canvas: HTMLCanvasElement) => Promise<SoldierPreview>
 }
 
 export interface WardrobeScreenProps extends Wardrobe {
-  appearance: Appearance
-  onChange: (appearance: Appearance) => void
+  saved: SavedWardrobe
+  onChange: (saved: SavedWardrobe) => void
   onBack: () => void
 }
 
+interface CardProps {
+  label: string
+  picture?: string
+  selected?: boolean
+  locked?: boolean
+  onClick: () => void
+}
+
+/** A square of the wardrobe: a picture and its name. */
+function Card({ label, picture, selected, locked, onClick }: CardProps) {
+  return (
+    <CardButton
+      className={`ui-card wardrobe__card${locked ? ' wardrobe__card--locked' : ''}`}
+      title={
+        picture ? (
+          <img src={picture} alt="" />
+        ) : (
+          <span className="wardrobe__blank" />
+        )
+      }
+      description={locked ? `🔒 ${label}` : label}
+      aria-pressed={selected}
+      onClick={onClick}
+    />
+  )
+}
+
+interface Shot {
+  key: string
+  look: Look
+  slot: string | null
+}
+
+/** Pictures of the cards on screen, taken one after the other. */
+function usePictures(preview: SoldierPreview | null, shots: readonly Shot[]) {
+  const [pictures, setPictures] = useState<Record<string, string>>({})
+  const list = JSON.stringify(shots)
+
+  useEffect(() => {
+    if (!preview) return
+    let left = false
+    for (const { key, look, slot } of JSON.parse(list) as Shot[]) {
+      preview
+        .thumbnail(look, slot, () => !left)
+        .then((picture) => {
+          if (picture) setPictures((all) => ({ ...all, [key]: picture }))
+        })
+        .catch((error: unknown) => console.warn('Cannot picture', error))
+    }
+    return () => {
+      left = true
+    }
+  }, [preview, list])
+
+  return pictures
+}
+
+/** The name of a collection without its note in brackets. */
+const shortName = (name: string) => name.replace(/ \(.*\)$/, '')
+
+/** Where the player is: around the soldier, or in one of the grids. */
+type View =
+  | { name: 'home' }
+  | { name: 'slot'; slot: string }
+  | { name: 'collections' }
+  | { name: 'outfits'; collection: string }
+
+const HOME: View = { name: 'home' }
+
 /**
- * Choice of the soldier's body, hair colour and equipment.
- *
- * `toggle` applies the game's compatibility rules.
+ * Wardrobe of the soldier: a square for each part around them opens its grid
+ * of pieces, and the collections offer whole outfits.
  */
 export function WardrobeScreen({
-  bodies,
-  hairDyes,
-  items,
-  toggle,
-  appearance,
+  slots,
+  collections,
+  locked,
+  defaults,
+  createPreview,
+  saved,
   onChange,
   onBack,
 }: WardrobeScreenProps) {
-  const slots = Object.keys(SLOT_LABELS).filter((slot) =>
-    items.some((item) => item.slot === slot),
+  const [view, setView] = useState<View>(HOME)
+  /** A look with locked pieces: seen, never saved. */
+  const [trial, setTrial] = useState<Look | null>(null)
+  const [preview, setPreview] = useState<SoldierPreview | null>(null)
+  const [failed, setFailed] = useState(false)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const dragged = useRef<number | null>(null)
+
+  const look: Look = trial ?? { ...defaults, ...saved.look }
+  const pieces = collections.flatMap((c) => c.pieces)
+  const opened =
+    view.name === 'outfits'
+      ? collections.find((c) => c.id === view.collection)
+      : undefined
+  const isLocked = (worn: Look) =>
+    Object.values(worn).some((piece) => locked.has(piece))
+  const same = (other: Look) =>
+    slots.every((slot) => other[slot] === look[slot])
+
+  function wear(next: Look) {
+    if (isLocked(next)) return setTrial(next)
+    setTrial(null)
+    onChange({ ...saved, look: next })
+  }
+
+  /** A piece alone on the bare soldier. */
+  const alone = (slot: string, piece: string): Look => ({
+    ...Object.fromEntries(slots.map((id) => [id, ''])),
+    [slot]: piece,
+  })
+  const pieceShot = (slot: string, piece: string): Shot => ({
+    key: piece,
+    look: alone(slot, piece),
+    slot,
+  })
+  const outfitShot = (
+    collection: WardrobeCollection,
+    outfit: WardrobeCollection['outfits'][number],
+  ): Shot => ({
+    key: `${collection.id}:${outfit.number}`,
+    look: outfit.pieces,
+    slot: null,
+  })
+
+  const choices =
+    view.name === 'slot' ? pieces.filter((p) => p.slot === view.slot) : []
+  const shots: Shot[] =
+    view.name === 'home'
+      ? slots
+          .filter((slot) => look[slot])
+          .map((slot) => pieceShot(slot, look[slot]!))
+      : view.name === 'slot'
+        ? choices.map(({ id }) => pieceShot(view.slot, id))
+        : view.name === 'collections'
+          ? collections.map((c) => outfitShot(c, c.outfits[0]!))
+          : (opened?.outfits ?? []).map((o) => outfitShot(opened!, o))
+  const pictures = usePictures(preview, shots)
+
+  useEffect(() => {
+    let created: SoldierPreview | null = null
+    let left = false
+    createPreview(canvas.current!)
+      .then((value) => {
+        if (left) return value.dispose()
+        created = value
+        setPreview(value)
+      })
+      .catch((error: unknown) => {
+        console.warn('Cannot show the soldier', error)
+        setFailed(true)
+      })
+    return () => {
+      left = true
+      created?.dispose()
+      setPreview(null)
+    }
+  }, [createPreview])
+
+  const shownLook = JSON.stringify(look)
+  useEffect(() => {
+    preview
+      ?.show(JSON.parse(shownLook) as Look)
+      .catch((error: unknown) => console.warn('Cannot dress', error))
+  }, [preview, shownLook])
+
+  function drag(event: PointerEvent) {
+    if (dragged.current === null) return
+    preview?.turn((event.clientX - dragged.current) * DRAG_TURN)
+    dragged.current = event.clientX
+  }
+
+  function back() {
+    if (view.name === 'home') return onBack()
+    setView(view.name === 'outfits' ? { name: 'collections' } : HOME)
+  }
+
+  const squares = (side: readonly string[]) => (
+    <div className="wardrobe__squares">
+      {side.map((slot) => (
+        <Card
+          key={slot}
+          label={SLOT_LABELS[slot] ?? slot}
+          picture={look[slot] ? pictures[look[slot]] : undefined}
+          onClick={() => setView({ name: 'slot', slot })}
+        />
+      ))}
+    </div>
   )
-  const [slot, setSlot] = useState(slots[0])
-  const { body, hairDye, equipment, camo } = appearance
-  const set = (changes: Partial<Appearance>) =>
-    onChange({ ...appearance, ...changes })
+  const half = Math.ceil(slots.length / 2)
+  const heading =
+    view.name === 'slot'
+      ? (SLOT_LABELS[view.slot] ?? view.slot)
+      : view.name === 'collections'
+        ? 'Collections'
+        : opened
+          ? shortName(opened.name)
+          : ''
 
   return (
-    <PageScreen
-      title="VESTIAIRE"
-      subtitle={`${equipment.length} pièce(s) portée(s)`}
-      wide
-      onBack={onBack}
-    >
-      <OptionGroup
-        legend="Silhouette"
-        options={bodies.map(({ id, label }) => ({ value: id, label }))}
-        value={body}
-        onChange={(value) => set({ body: value })}
-      />
-      <OptionGroup
-        legend="Cheveux"
-        options={hairDyes.map(({ id, label }) => ({ value: id, label }))}
-        value={hairDye}
-        onChange={(value) => set({ hairDye: value })}
-      />
-      <OptionGroup
-        legend="Camouflage"
-        options={CAMOS}
-        value={camo}
-        onChange={(value) => set({ camo: value })}
-      />
-      <div className="wardrobe__row" role="group" aria-label="Emplacement">
-        {slots.map((id) => (
-          <Button
-            key={id}
-            size="small"
-            aria-pressed={id === slot}
-            onClick={() => setSlot(id)}
-          >
-            {SLOT_LABELS[id]}
-          </Button>
-        ))}
-        <Button
-          size="small"
-          disabled={equipment.length === 0}
-          onClick={() => set({ equipment: [] })}
-        >
-          TOUT RETIRER
-        </Button>
-      </div>
-      <div className="wardrobe__items">
-        {items
-          .filter((item) => item.slot === slot)
-          .map(({ id }) => (
-            <CardButton
-              key={id}
-              className="ui-card wardrobe__item"
-              title={<img src={`${PREVIEWS}${id}-${body}.png`} alt="" />}
-              description={ITEM_LABELS[id] ?? id}
-              aria-pressed={equipment.includes(id)}
-              onClick={() => set({ equipment: toggle(equipment, id) })}
-            />
-          ))}
+    <PageScreen title="VESTIAIRE" subtitle={heading} full onBack={back}>
+      <div
+        className={`wardrobe wardrobe--${view.name === 'home' ? 'home' : 'grid'}`}
+      >
+        {view.name === 'home' && squares(slots.slice(0, half))}
+        <div className="wardrobe__stage">
+          <canvas
+            ref={canvas}
+            className="wardrobe__canvas"
+            aria-label="Aperçu du soldat, à faire tourner en glissant"
+            onPointerDown={(event) => {
+              dragged.current = event.clientX
+              event.currentTarget.setPointerCapture?.(event.pointerId)
+            }}
+            onPointerMove={drag}
+            onPointerUp={() => (dragged.current = null)}
+            onPointerCancel={() => (dragged.current = null)}
+          />
+          {failed && <p className="wardrobe__note">Aperçu indisponible.</p>}
+          {trial && (
+            <p className="wardrobe__note" role="status">
+              🔒 Essai seulement : non équipé.
+            </p>
+          )}
+          {view.name === 'home' && (
+            <Button
+              className="wardrobe__collections"
+              onClick={() => setView({ name: 'collections' })}
+            >
+              COLLECTIONS
+            </Button>
+          )}
+        </div>
+        {view.name === 'home' ? (
+          squares(slots.slice(half))
+        ) : (
+          <div key={`${view.name}:${heading}`} className="wardrobe__grid">
+            {view.name === 'slot' && (
+              <>
+                <Card
+                  label="Aucun"
+                  selected={!look[view.slot]}
+                  onClick={() => wear({ ...look, [view.slot]: '' })}
+                />
+                {choices.map(({ id, name }) => (
+                  <Card
+                    key={id}
+                    label={name}
+                    picture={pictures[id]}
+                    selected={look[view.slot] === id}
+                    locked={locked.has(id)}
+                    onClick={() => wear({ ...look, [view.slot]: id })}
+                  />
+                ))}
+              </>
+            )}
+            {view.name === 'collections' &&
+              collections.map((c) => (
+                <Card
+                  key={c.id}
+                  label={shortName(c.name)}
+                  picture={pictures[`${c.id}:${c.outfits[0]!.number}`]}
+                  onClick={() => setView({ name: 'outfits', collection: c.id })}
+                />
+              ))}
+            {opened?.outfits.map((outfit) => (
+              <Card
+                key={outfit.number}
+                label={outfit.name}
+                picture={pictures[`${opened.id}:${outfit.number}`]}
+                selected={same(outfit.pieces)}
+                locked={isLocked(outfit.pieces)}
+                onClick={() => wear(outfit.pieces)}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </PageScreen>
   )

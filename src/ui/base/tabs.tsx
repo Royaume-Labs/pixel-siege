@@ -7,7 +7,11 @@ export interface BaseTabsProps {
 
 export function BaseTabs({ tabs }: BaseTabsProps) {
   return (
-    <Tabs.Root defaultValue={tabs[0].label}>
+    <Tabs.Root
+      className="side-nav"
+      orientation="vertical"
+      defaultValue={tabs[0].label}
+    >
       <Tabs.List className="bui-bar ui-panel">
         {tabs.map((tab) => (
           <Tabs.Tab key={tab.label} value={tab.label} className="bui-tab">

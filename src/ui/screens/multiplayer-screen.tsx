@@ -9,6 +9,8 @@ import { useEscape } from '../hooks/use-escape.ts'
 export interface MultiplayerScreenProps {
   onHost?: () => void
   onJoin?: (code: string) => void
+  /** Code of the game played last, offered to come back to it. */
+  previousCode?: string
   onBack: () => void
 }
 
@@ -19,9 +21,10 @@ export interface MultiplayerScreenProps {
 export function MultiplayerScreen({
   onHost,
   onJoin,
+  previousCode = '',
   onBack,
 }: MultiplayerScreenProps) {
-  const [code, setCode] = useState('')
+  const [code, setCode] = useState(previousCode)
   const trimmed = code.trim().toUpperCase()
 
   useEscape(onBack)
@@ -52,7 +55,7 @@ export function MultiplayerScreen({
             REJOINDRE
           </Button>
         </form>
-        <Button autoFocus onClick={onBack}>
+        <Button className="ui-back" autoFocus onClick={onBack}>
           RETOUR
         </Button>
       </div>

@@ -1,0 +1,131 @@
+.drop {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  color: #f4ead5;
+  text-shadow: 0 2px 4px #000;
+}
+
+.drop__fade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  transition: opacity 0.12s linear;
+}
+
+.drop p {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  width: min(90vw, 46rem);
+  margin: 0;
+}
+
+.drop__line {
+  bottom: 12%;
+  font-size: clamp(1.1rem, 2.6vw, 1.9rem);
+}
+
+.drop__radio {
+  /* Clear of the prompt, which is as tall on a short screen as on a tall one. */
+  bottom: calc(16% + 4.5rem);
+  font-size: 1.2rem;
+  color: #ffd27a;
+}
+
+.drop__hint {
+  bottom: 8%;
+  font-size: 1rem;
+}
+
+.drop__light {
+  position: absolute;
+  top: 1.2rem;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 1rem;
+  background: rgb(12 14 10 / 75%);
+  border: 2px solid #8a7440;
+  font-size: 1.4rem;
+}
+
+.drop__light span {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.drop__light--red span {
+  background: #ff3020;
+  box-shadow: 0 0 12px #ff3020;
+}
+
+.drop__light--orange span {
+  background: #ffa020;
+  box-shadow: 0 0 12px #ffa020;
+}
+
+.drop__light--green span {
+  background: #38ff5a;
+  box-shadow: 0 0 12px #38ff5a;
+}
+
+.drop__prompt,
+.drop__skip {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 2px solid #c8a458;
+  background: rgb(12 14 10 / 80%);
+  color: inherit;
+  font: inherit;
+  text-transform: uppercase;
+}
+
+.drop__prompt {
+  bottom: 16%;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.7rem 1.6rem;
+  font-size: 1.6rem;
+}
+
+.drop__skip {
+  right: 1rem;
+  bottom: 1rem;
+  padding: 0.4rem 0.8rem;
+  font-size: 1rem;
+}
+
+.drop kbd {
+  padding: 0 0.5rem;
+  background: #f4ead5;
+  color: #141610;
+  text-shadow: none;
+  font: inherit;
+}
+
+/* The goggles: the scene brightened and washed green, dark at the rim. */
+.night-vision {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  backdrop-filter: brightness(1.8) grayscale(1) sepia(1) hue-rotate(55deg)
+    saturate(2.6);
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgb(0 0 0 / 14%) 0 1px,
+      transparent 1px 3px
+    ),
+    radial-gradient(ellipse at center, transparent 45%, rgb(0 12 0 / 88%) 100%);
+}

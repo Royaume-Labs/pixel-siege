@@ -17,7 +17,6 @@ const game: SavedGame = {
   weapons: [{ id: 'pistol', rarity: 1, mag: 7, ammo: 30 }],
   mods: ['vampire'],
   guard: 25,
-  streak: { count: 3, charges: ['vision'] },
 }
 
 let now = 0

@@ -7,6 +7,8 @@ import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
+/** Refuse new rooms past this. */
+export const MAX_ROOMS = 2_000
 /** Refuse new games past this, against someone filling the disk. */
 export const MAX_GAMES = 20_000
 const DAY = 24 * 60 * 60 * 1000
@@ -21,6 +23,12 @@ export interface GameStore {
   remove(id: string): void
   /** Delete the games unused for more than `days`. */
   purge(days: number): number
+  /** Online runs, kept under the code that joins them. */
+  saveRoom(code: string, data: string): void
+  loadRoom(code: string): string | null
+  removeRoom(code: string): void
+  /** Delete the rooms nobody played in for more than `days`. */
+  purgeRooms(days: number): number
   close(): void
 }
 
@@ -43,6 +51,16 @@ export function openGameStore(
   database.exec(
     'CREATE TABLE IF NOT EXISTS games (id TEXT PRIMARY KEY, data TEXT NOT NULL, used_at INTEGER NOT NULL)',
   )
+  database.exec(
+    'CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, data TEXT NOT NULL, used_at INTEGER NOT NULL)',
+  )
+  const roomCount = database.prepare('SELECT COUNT(*) AS total FROM rooms')
+  const roomSelect = database.prepare('SELECT data FROM rooms WHERE code = ?')
+  const roomWrite = database.prepare(
+    'INSERT INTO rooms VALUES (?, ?, ?) ON CONFLICT(code) DO UPDATE SET data = excluded.data, used_at = excluded.used_at',
+  )
+  const roomDrop = database.prepare('DELETE FROM rooms WHERE code = ?')
+  const roomExpire = database.prepare('DELETE FROM rooms WHERE used_at < ?')
   const count = database.prepare('SELECT COUNT(*) AS total FROM games')
   const insert = database.prepare('INSERT INTO games VALUES (?, ?, ?)')
   const select = database.prepare('SELECT data FROM games WHERE id = ?')
@@ -70,6 +88,17 @@ export function openGameStore(
     update: (id, data) => Number(write.run(data, now(), key(id)).changes) > 0,
     remove: (id) => void drop.run(key(id)),
     purge: (days) => Number(expire.run(now() - days * DAY).changes),
+    saveRoom(code, data) {
+      const full = Number(roomCount.get()!.total) >= MAX_ROOMS
+      if (full && !roomSelect.get(key(code))) return
+      roomWrite.run(key(code), data, now())
+    },
+    loadRoom(code) {
+      const row = roomSelect.get(key(code))
+      return row ? String(row.data) : null
+    },
+    removeRoom: (code) => void roomDrop.run(key(code)),
+    purgeRooms: (days) => Number(roomExpire.run(now() - days * DAY).changes),
     close: () => database.close(),
   }
 }

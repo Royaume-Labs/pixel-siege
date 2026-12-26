@@ -81,6 +81,7 @@ export function CompassBar({ heading }: CompassBarProps) {
           </span>
         ))}
       </div>
+      <p className="compass-bar__heading">{normalizedHeading}</p>
       <span className="compass-bar__pointer" />
     </div>
   )

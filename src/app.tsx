@@ -2,22 +2,21 @@ import { useEffect, useRef, useState } from 'react'
 import { CORE_EVENTS, GAME_STATES } from './game/core/constants.ts'
 import { Game } from './game/core/game.ts'
 import { RoyWallet } from './game/net/roy-wallet.ts'
-import { ServerMap } from './game/world/server-map.ts'
+import { KingdomMap } from './game/world/royaume/kingdom-map.ts'
+import { zoneAt } from './game/world/royaume/zones.ts'
 import { World } from './game/world/world.ts'
-import {
-  CHARACTER_BODIES,
-  DEFAULT_CHARACTER_BODY,
-} from './game/data/character-bodies.ts'
-import {
-  CHARACTER_EQUIPMENT,
-  toggleEquipment,
-} from './game/data/character-equipment.ts'
-import { DIFFICULTIES } from './game/data/difficulties.ts'
-import { DEFAULT_HAIR_DYE, HAIR_DYES } from './game/data/hair-dyes.ts'
+import { mapPlan } from './game/world/hud-minimap.ts'
+import { DIFFICULTIES, squadDifficulty } from './game/data/difficulties.ts'
 import { WEAPONS } from './game/data/weapons.ts'
-import { randomSeed } from './shared/utils/random-seed.ts'
 import type { SavedGame } from './shared/types/saved-game.ts'
 import { PROGRESSION_EVENTS } from './game/systems/progression/progression-system.ts'
+import { bestiaryEntries } from './bestiary-view.ts'
+import {
+  saveZombieKill,
+  saveZombieSeen,
+  useBestiary,
+} from './ui/hooks/use-bestiary.ts'
+import { DiscoveryPopup } from './ui/components/discovery-popup.tsx'
 import { saveBestScore, useBestScores } from './ui/hooks/use-best-scores.ts'
 import {
   deleteGame,
@@ -30,9 +29,9 @@ import { useChat } from './ui/hooks/use-chat.ts'
 import { useKey } from './ui/hooks/use-key.ts'
 import { useVoice } from './ui/hooks/use-voice.ts'
 import { ChatBox } from './ui/components/chat-box.tsx'
-import { ProfileBadge } from './ui/components/profile-badge.tsx'
 import type { DiscordProfile } from './ui/hooks/use-discord-session.ts'
 import { VoiceStatus } from './ui/components/voice-status.tsx'
+import { Panorama } from './ui/components/panorama.tsx'
 import { TouchControls } from './ui/components/touch-controls.tsx'
 import {
   enterLandscape,
@@ -40,7 +39,7 @@ import {
   useTouchScreen,
 } from './ui/hooks/use-touch-screen.ts'
 import type { BindableAction } from './shared/constants/controls.ts'
-import { useLobby } from './ui/hooks/use-lobby.ts'
+import { lastCode, useLobby } from './ui/hooks/use-lobby.ts'
 import { useGameState } from './ui/hooks/use-game-state.ts'
 import { useInterfaceSounds } from './ui/hooks/use-interface-sounds.ts'
 import { useKeyLabels } from './ui/hooks/use-key-labels.ts'
@@ -51,6 +50,8 @@ import {
 } from './ui/hooks/use-settings.ts'
 import { EndScreen } from './ui/screens/end-screen.tsx'
 import { Hud } from './ui/screens/hud.tsx'
+import { DropOverlay, NightVision } from './ui/components/drop-overlay.tsx'
+import { useDropMusic } from './ui/hooks/use-drop-music.ts'
 import { LobbyScreen } from './ui/screens/lobby-screen.tsx'
 import type { HudSnapshot, HudUpdate } from './ui/screens/hud-types.ts'
 import { LoadingScreen } from './ui/screens/loading-screen.tsx'
@@ -59,12 +60,22 @@ import { MissileTargeting } from './ui/screens/missile-targeting.tsx'
 import { ModsScreen } from './ui/screens/mods-screen.tsx'
 import { ShopScreen } from './ui/screens/shop-screen.tsx'
 import { PauseScreen } from './ui/screens/pause-screen.tsx'
-import type { Appearance } from './ui/screens/wardrobe-screen.tsx'
+import type { Wardrobe } from './ui/screens/wardrobe-screen.tsx'
+import { saveWardrobe, useWardrobe } from './ui/hooks/use-wardrobe.ts'
+import {
+  DEFAULT_LOOK,
+  LOCKED_PIECES,
+  WARDROBE_COLLECTIONS,
+  WARDROBE_SLOTS,
+} from './game/data/wardrobe.ts'
 import { WebglScreen } from './ui/screens/webgl-screen.tsx'
 
 function reportSaveError(error: unknown) {
   console.error('Cannot reach the saved games', error)
 }
+
+// The map of the kingdom is always the same one.
+const MAP_SEED = 'ROYAUME-001'
 
 // Plain values for the menu: the UI never imports game data itself.
 const MENU_DIFFICULTIES = Object.values(DIFFICULTIES).map((difficulty) => ({
@@ -79,13 +90,6 @@ const MENU_DIFFICULTIES = Object.values(DIFFICULTIES).map((difficulty) => ({
   loot: difficulty.loot,
   score: difficulty.scoreMul,
 }))
-
-const MENU_WARDROBE = {
-  bodies: Object.values(CHARACTER_BODIES),
-  hairDyes: Object.values(HAIR_DYES),
-  items: CHARACTER_EQUIPMENT.map(({ id, slot }) => ({ id, slot })),
-  toggle: toggleEquipment,
-}
 
 declare global {
   interface Window {
@@ -104,16 +108,8 @@ const NO_RUN = {
   seed: '',
 }
 
-/** `?equipment=balaclava,hoodie`, developer helper. */
-function initialAppearance(): Appearance {
-  const list = new URLSearchParams(window.location.search).get('equipment')
-  return {
-    body: DEFAULT_CHARACTER_BODY,
-    hairDye: DEFAULT_HAIR_DYE,
-    equipment: list ? list.split(',') : [],
-    camo: '',
-  }
-}
+/** Set once an arrival has been watched: it can then be skipped. */
+const DROP_SEEN = 'pixel-siege:arrival-seen'
 
 function toggleMute() {
   const settings = currentSettings()
@@ -127,10 +123,7 @@ function saveFullscreen(fullscreen: boolean) {
 }
 
 /** The HUD of a run: only what the game publishes, nothing made up. */
-function hudSnapshot(
-  live: HudUpdate,
-  keys: { dash: string; jump: string },
-): HudSnapshot {
+function hudSnapshot(live: HudUpdate): HudSnapshot {
   const {
     heading,
     position,
@@ -141,7 +134,6 @@ function hudSnapshot(
     launcher,
     weapons,
     pickup,
-    dashCooldown,
     minimap,
     run,
     chestInReach,
@@ -152,11 +144,13 @@ function hudSnapshot(
     order,
     upgrade,
     life,
-    streak,
+    scope,
   } = live
   return {
+    scope,
     heading,
     position,
+    zone: zoneAt(position.x, position.z),
     dead,
     launcher,
     weapons,
@@ -173,24 +167,8 @@ function hudSnapshot(
     order,
     upgrade,
     life,
-    streak,
-    objectives: run
-      ? [
-          {
-            label:
-              run.breakSeconds === null
-                ? `Éliminer la vague (${run.remaining} restants)`
-                : `Prochaine vague dans ${run.breakSeconds} s`,
-            done: false,
-          },
-        ]
-      : [],
     vitals: { health, guard },
     hurt,
-    abilities: [
-      { key: keys.dash, label: 'BOOST', cooldown: dashCooldown },
-      { key: keys.jump, label: '×2 SUPER SAUT', cooldown: 0 },
-    ],
     minimap: {
       ...minimap,
       chests: run?.chests ?? [],
@@ -205,21 +183,31 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const [game, setGame] = useState<Game | null>(null)
   const [wallet] = useState(() => new RoyWallet())
   const [roy, setRoy] = useState<number | null>(null)
-  const [maps] = useState(() => new ServerMap())
+  const [maps] = useState(() => new KingdomMap())
   const [mapError, setMapError] = useState(false)
   const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [map, setMap] = useState('')
   const saveId = useRef<string | null>(null)
   const saving = useRef<Promise<void>>(Promise.resolve())
+  /** A run started over is not flown in again. */
+  const onFoot = useRef(false)
   /** Save the next run starts from. */
   const resumed = useRef<{ id: string; game: SavedGame } | null>(null)
   const [live, setLive] = useState<HudUpdate | null>(null)
   const [settings, setSettings] = useSettings()
   const keyLabel = useKeyLabels()
-  const [appearance, setAppearance] = useState(initialAppearance)
+  const savedWardrobe = useWardrobe()
+  const [wardrobe, setWardrobe] = useState<Wardrobe | null>(null)
   const [difficulty, setDifficulty] = useState('normal')
   const state = useGameState(game)
+  const bestiary = bestiaryEntries(useBestiary())
+  /** Variants met for the first time, still to be announced, in order. */
+  const [discoveries, setDiscoveries] = useState<string[]>([])
+  const [focusZombie, setFocusZombie] = useState<string>()
+  // The sheet asked for is opened once: the next pause starts on its menu.
+  if (focusZombie && state === GAME_STATES.PLAYING) setFocusZombie(undefined)
+  const announced = bestiary.find(({ id }) => id === discoveries[0])
+  const nextDiscovery = () => setDiscoveries((queue) => queue.slice(1))
   const screen = useTouchScreen()
   const bestScores = useBestScores()
   const weaponKills = useWeaponKills()
@@ -312,7 +300,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       created = new Game({
         canvas: canvasRef.current!,
         ...screenSize(),
-        seed: params.get('seed') || randomSeed(),
+        seed: params.get('seed') || MAP_SEED,
         world: new World({ generator: maps }),
         wallet,
         overview: params.has('overview'),
@@ -345,6 +333,20 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       CORE_EVENTS.WEAPON_KILL,
       ({ weaponId }: { weaponId: string }) => saveWeaponKill(weaponId),
     )
+    const unsubscribeSeen = created.events.on(
+      CORE_EVENTS.ZOMBIE_SEEN,
+      ({ kind, wave }: { kind: string; wave: number }) => {
+        if (!saveZombieSeen(kind, wave)) return
+        // The base zombie is no variant: it is only recorded.
+        if (kind === 'zombie-standard') return
+        created.playInterfaceSound('discovery')
+        setDiscoveries((queue) => [...queue, kind])
+      },
+    )
+    const unsubscribeZombieKills = created.events.on(
+      CORE_EVENTS.ZOMBIE_KILLED,
+      ({ kind }: { kind: string }) => saveZombieKill(kind),
+    )
     const handleResize = () => {
       const { width, height } = screenSize()
       created.resize(width, height)
@@ -354,6 +356,9 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       CORE_EVENTS.MUTE_TOGGLED,
       toggleMute,
     )
+    // Closing the tab: the last state of an online run goes first.
+    const flush = () => created.flushCheckpoint()
+    window.addEventListener('pagehide', flush)
     created.start()
     let disposed = false
     if (params.has('overview')) {
@@ -361,12 +366,18 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
         .load(created.seed)
         .then(() => {
           if (disposed) return
-          created.setEquipment(initialAppearance().equipment)
           created.startRun()
         })
         .catch((error: unknown) => console.error('Cannot load the map', error))
     }
     setGame(created)
+    setWardrobe({
+      slots: WARDROBE_SLOTS,
+      collections: WARDROBE_COLLECTIONS,
+      locked: LOCKED_PIECES,
+      defaults: DEFAULT_LOOK,
+      createPreview: (canvas) => created.createWardrobePreview(canvas),
+    })
     if (import.meta.env.DEV) {
       // Dev-only handle read by the in-engine character verification tool
       // (tools/character/verify-character-in-engine.ts). The production
@@ -377,8 +388,11 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     return () => {
       disposed = true
       window.removeEventListener('resize', handleResize)
+      window.removeEventListener('pagehide', flush)
       unsubscribe()
       unsubscribeKills()
+      unsubscribeSeen()
+      unsubscribeZombieKills()
       unsubscribeSave()
       unsubscribeMute()
       if (import.meta.env.DEV && window.__pixelSiegeGame === created) {
@@ -446,9 +460,13 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     game!.input.requestPointerLock()
     try {
       await maps.load(seed)
-      game!.setEquipment(appearance.equipment, appearance.camo)
+      game!.setLook(savedWardrobe.look)
+      const flown = !onFoot.current && !resumed.current
+      onFoot.current = false
       game!.startRun(seed, {
-        ...appearance,
+        drop: flown
+          ? { skippable: localStorage.getItem(DROP_SEEN) !== null }
+          : null,
         difficulty: chosen as keyof typeof DIFFICULTIES,
         session,
       })
@@ -456,8 +474,6 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       resumed.current = null
       saveId.current = save?.id ?? null
       game!.startWaves(save?.game)
-      const biome = game!.world.layout?.biome.name ?? ''
-      setMap(`${biome} · seed ${seed}`)
       await Promise.all([game!.characterReady, game!.weaponReady])
     } catch (error) {
       console.error('Cannot start the run', error)
@@ -489,35 +505,54 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     game!.input.requestPointerLock()
   }
 
-  if (failed) return <WebglScreen />
-
   const inRun =
     state === GAME_STATES.PLAYING ||
     state === GAME_STATES.PAUSED ||
     state === GAME_STATES.MODS ||
     state === GAME_STATES.TARGETING ||
     state === GAME_STATES.SHOP
+  const arriving = inRun && !!live?.drop
+  const walking = live?.drop?.stage === 'landed'
+  // Seen once: from the next run on it may be skipped.
+  const wasArriving = useRef(false)
+  useEffect(() => {
+    if (wasArriving.current && !live?.drop) {
+      localStorage.setItem(DROP_SEEN, '1')
+    }
+    wasArriving.current = !!live?.drop
+  }, [live])
+  useDropMusic(game, live?.drop ?? null, settings.audio)
+
   const { bindings } = settings.controls
+  const badge = profile ? { ...profile, roy } : undefined
   const firstKey = (codes: readonly string[]) =>
     codes[0] ? keyLabel(codes[0]).toUpperCase() : '—'
-  const snapshot =
-    live &&
-    hudSnapshot(live, {
-      dash: firstKey(bindings.dash),
-      jump: firstKey(bindings.jump),
-    })
+  const snapshot = live && hudSnapshot(live)
+
+  if (failed) return <WebglScreen />
 
   return (
     <>
       <canvas className="app-canvas" ref={canvasRef} />
-      {inRun && snapshot && (
+      {inRun && live?.nightVision && <NightVision />}
+      {arriving && live.drop && (
+        <DropOverlay
+          drop={live.drop}
+          touch={screen.touch}
+          jumpKey={firstKey(bindings.jump)}
+          skipKey={firstKey(bindings.interact)}
+          visionKey={firstKey(bindings['toggle-night-vision'])}
+          onAct={() => game!.dropAction()}
+          onSkip={() => game!.skipDrop()}
+        />
+      )}
+      {inRun && snapshot && (!arriving || walking) && (
         <>
-          <div className="app-seed">{map}</div>
           <Hud
             snapshot={snapshot}
+            playerName={profile?.name}
             settings={settings.hud}
             interactKey={firstKey(bindings.interact)}
-            streakKey={firstKey(bindings['use-streak'])}
             fps={settings.display.showFps ? live.fps : undefined}
             onSelectWeapon={
               screen.touch
@@ -527,6 +562,19 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
             }
           />
         </>
+      )}
+      {state === GAME_STATES.PLAYING && announced?.discovered && (
+        <DiscoveryPopup
+          key={announced.id}
+          zombie={announced}
+          keyName={screen.touch ? undefined : keyLabel('KeyI')}
+          onClose={nextDiscovery}
+          onOpen={() => {
+            setFocusZombie(announced.id)
+            nextDiscovery()
+            game!.pause()
+          }}
+        />
       )}
       {screen.touch && state === GAME_STATES.PLAYING && live && (
         <TouchControls
@@ -543,13 +591,13 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
               live.chestInReach
             )
           }
-          streak={!!live.streak?.ready}
           online={!!online}
         />
       )}
       {state === GAME_STATES.TARGETING && live && (
         <MissileTargeting
           limit={live.mapLimit}
+          {...mapPlan(game!.world)}
           position={live.position}
           onFire={(target) => game!.closeTargeting(target)}
           onCancel={() => game!.closeTargeting()}
@@ -566,53 +614,49 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           onClose={() => game!.closeShop()}
         />
       )}
-      {state === GAME_STATES.MENU && game && profile && (
-        <ProfileBadge {...profile} roy={roy} />
-      )}
+      {state === GAME_STATES.MENU && !lobby && <Panorama />}
       {state === GAME_STATES.MENU && game && lobby && (
         <LobbyScreen
           lobby={lobby}
-          difficulties={MENU_DIFFICULTIES}
-          difficulty={difficulty}
-          onDifficultyChange={setDifficulty}
+          profile={badge}
+          difficulty={DIFFICULTIES[squadDifficulty(lobby.players)]}
           onStart={() =>
             session.send({
               type: 'start-run',
-              seed: randomSeed(),
-              difficulty,
+              seed: MAP_SEED,
+              difficulty: squadDifficulty(lobby.players),
             })
           }
-          voiceEnabled={settings.voice.enabled}
           settings={settings}
           onSettingsChange={setSettings}
-          onToggleVoice={toggleVoice}
           chatKey={firstKey(settings.controls.bindings['open-chat'])}
           onLeave={leave}
-          onResumeLast={
-            lobby.host && savedGames.length > 0
-              ? () => resumeGame(savedGames[0].id)
-              : undefined
-          }
         />
       )}
       {state === GAME_STATES.MENU && game && !lobby && (
         <MenuScreen
-          multiplayer={{ onHost: host, onJoin: join }}
+          bestiary={bestiary}
+          multiplayer={{ onHost: host, onJoin: join, previousCode: lastCode() }}
+          profile={badge}
           difficulties={MENU_DIFFICULTIES}
           bestScores={bestScores}
           settings={settings}
           onSettingsChange={setSettings}
-          onPlay={(choice) => session.send({ type: 'start-run', ...choice })}
+          onPlay={({ difficulty }) =>
+            session.send({ type: 'start-run', seed: MAP_SEED, difficulty })
+          }
           savedGames={savedGames}
           onResumeGame={resumeGame}
           onDeleteGame={(id) => deleteGame(id).catch(reportSaveError)}
-          wardrobe={MENU_WARDROBE}
-          appearance={appearance}
-          onAppearanceChange={setAppearance}
+          wardrobe={wardrobe!}
+          savedWardrobe={savedWardrobe}
+          onWardrobeChange={saveWardrobe}
         />
       )}
       {state === GAME_STATES.PAUSED && (
         <PauseScreen
+          bestiary={bestiary}
+          focusZombie={focusZombie}
           // Empty weapon slots are not listed.
           weapons={snapshot?.weapons.items.filter((item) => !!item) ?? []}
           run={snapshot?.run}
@@ -624,9 +668,11 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           }))}
           settings={settings}
           onSettingsChange={setSettings}
+          profile={badge}
           onResume={resume}
           multiplayer={!!lobby}
           onQuit={() => {
+            game!.flushCheckpoint()
             game!.abandonRun()
             if (lobby) leave()
           }}
@@ -647,6 +693,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           }}
           onRestart={() => {
             const seed = live!.run!.seed
+            onFoot.current = true
             game!.abandonRun()
             session.send({ type: 'start-run', seed, difficulty })
           }}
@@ -671,9 +718,10 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
             game!.returnToMenu()
             // A session goes back to its lobby, where the host restarts.
             if (!lobby) {
+              onFoot.current = true
               session.send({
                 type: 'start-run',
-                seed: randomSeed(),
+                seed: MAP_SEED,
                 difficulty,
               })
             }
