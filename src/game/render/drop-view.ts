@@ -9,6 +9,7 @@ import { DROP } from '../data/drop.ts'
 import { PLAYER_DIMENSIONS } from '../entities/player/player-state.ts'
 import { dressSoldier } from './soldier-look.ts'
 import type { SoldierLook } from '../data/wardrobe.ts'
+import { heldWeapon } from './arm-weapon.ts'
 import { ASSET_IDS } from './asset-registry.ts'
 import { DropHorde } from './drop-horde.ts'
 import { mergeStatic } from './merge-static.ts'
@@ -256,10 +257,10 @@ export class DropView {
 
   async #rig(): Promise<Rig> {
     const soldier = await this.#model(ASSET_IDS.PLAYER_SOLDIER!)
-    const [pack, goggles, pistol, chute] = await Promise.all([
+    const [pack, goggles, gun, chute] = await Promise.all([
       this.#model(ASSET_IDS.DROP_PARACHUTE_PACK!),
       this.#model(ASSET_IDS.DROP_NIGHT_VISION_GOGGLES!),
-      this.#model(ASSET_IDS.WEAPON_PISTOL!),
+      heldWeapon('pistol', this.#factory),
       this.#model(ASSET_IDS.DROP_PARACHUTE!),
     ])
     const { root } = soldier
@@ -275,12 +276,9 @@ export class DropView {
     }
     wear(pack.root, 'torso')
     wear(goggles.root, 'head')
-    // The weapon model carries its own first person arms: take the gun alone.
-    const gun = pistol.root.getObjectByName('pistol-weapon')
-    const grip = gun?.getObjectByName('pistol_grip')
-    if (gun && grip) {
-      gun.position.copy(grip.position).negate()
-      root.getObjectByName('weapon_right')?.add(gun)
+    if (gun) {
+      root.getObjectByName('weapon_right')?.add(gun.object)
+      this.#owned.push(gun)
     }
     goggles.root.visible = false
     chute.root.visible = false
@@ -293,7 +291,7 @@ export class DropView {
       goggles: goggles.root,
       head: root.getObjectByName('head') ?? null,
       tag: null,
-      pistol: gun ?? new THREE.Group(),
+      pistol: gun?.object ?? new THREE.Group(),
       glide: null,
     }
   }

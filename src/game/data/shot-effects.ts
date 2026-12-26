@@ -190,6 +190,12 @@ const BY_TYPE: Readonly<Record<string, Family>> = {
     tracer: tracer({ colour: 0xff9a3c, width: 0.035 }),
   },
   'CANON À RAIL': energy(0x6fd8ff),
+  // A bolt: no flash, no casing, a short streak.
+  ARBALÈTE: {
+    flash: null,
+    tracer: tracer({ colour: 0xd8c8a0, width: 0.04, length: 1.2, speed: 90 }),
+    casing: null,
+  },
   'CANON TESLA': {
     ...energy(0x8fb4ff),
     tracer: tracer({

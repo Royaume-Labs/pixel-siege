@@ -144,9 +144,10 @@ The survival mode is played on one fixed map, the kingdom
 (`src/game/world/royaume/`): boxes planned in code, 1.5 km across, closed
 buildings, drawn by `render/kingdom-view.ts`.
 
-The guns of the kingdom live in `public/assets/models/weapons/kingdom/`: run
-`node tools/weapons/build-kingdom-weapons.ts` after changing a source there or
-one of the rigs it is built on.
+The arms and the 32 weapons of the kingdom are the owner's exports, in
+`public/assets/models/arms/`: run `node tools/weapons/import-arms.ts <folder>`
+on a new delivery. `data/kingdom-arms.ts` says which weapon takes which model;
+a weapon without one never shows up in a run.
 
 Owner-approved exception to rules 5 and 7: a run lasts 500 waves (#165).
 Waves 1 to 10 keep the legacy values.

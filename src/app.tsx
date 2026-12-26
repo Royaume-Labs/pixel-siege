@@ -144,8 +144,10 @@ function hudSnapshot(live: HudUpdate): HudSnapshot {
     order,
     upgrade,
     life,
+    scope,
   } = live
   return {
+    scope,
     heading,
     position,
     zone: zoneAt(position.x, position.z),

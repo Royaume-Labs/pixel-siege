@@ -31,7 +31,7 @@ describe('high rate machine gun weapon asset', () => {
       ASSET_IDS.WEAPON_HIGH_RATE_MACHINE_GUN,
     )
     expect(ASSET_PATHS[ASSET_IDS.WEAPON_HIGH_RATE_MACHINE_GUN]).toBe(
-      'models/weapons/kingdom/high-rate-machine-gun.glb',
+      'models/weapons/high-rate-machine-gun.glb',
     )
   })
 

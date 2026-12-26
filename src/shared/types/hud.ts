@@ -123,6 +123,8 @@ export interface DropHud {
 }
 
 export interface HudUpdate {
+  /** Scope to lay over the screen down the sights, `null` otherwise. */
+  scope?: 'sniper' | 'svd' | 'crossbow' | null
   drop?: DropHud | null
   nightVision?: boolean
   position: MapPosition
