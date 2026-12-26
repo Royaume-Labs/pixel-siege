@@ -55,8 +55,6 @@ export function createScene(
         const { x, y, z, dx, dz } = action
         const hit = context.world.rayWorld(x, y + 1, z, dx, 0, dz, BREACH_REACH)
         if (hit?.col?.kind === 'door') hit.col.deactivate()
-      } else if (action.type === 'strike') {
-        context.strike(action)
       } else if (action.type === 'weapon-added') {
         const { weapon, x, y, z } = action
         ground?.add(context.weapons.createInstance(weapon), x, y, z)

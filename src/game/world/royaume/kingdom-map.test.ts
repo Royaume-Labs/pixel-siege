@@ -25,4 +25,11 @@ describe('kingdom map', () => {
     again.regenerate('ROYAUME-001')
     expect(again.colliderCount).toBe(world.colliderCount)
   })
+
+  it('closes the hill of the castle but leaves its staircase', () => {
+    const hit = (x: number, z: number) =>
+      world.collideCircle({ x, z }, 0.4, 0, 1.78).hit
+    expect(hit(60, -185)).toBe(true)
+    expect(hit(0, -138)).toBe(false)
+  })
 })

@@ -144,7 +144,6 @@ function hudSnapshot(live: HudUpdate): HudSnapshot {
     order,
     upgrade,
     life,
-    streak,
   } = live
   return {
     heading,
@@ -166,7 +165,6 @@ function hudSnapshot(live: HudUpdate): HudSnapshot {
     order,
     upgrade,
     life,
-    streak,
     vitals: { health, guard },
     hurt,
     minimap: {
@@ -549,7 +547,6 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
             playerName={profile?.name}
             settings={settings.hud}
             interactKey={firstKey(bindings.interact)}
-            streakKey={firstKey(bindings['use-streak'])}
             fps={settings.display.showFps ? live.fps : undefined}
             onSelectWeapon={
               screen.touch
@@ -588,7 +585,6 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
               live.chestInReach
             )
           }
-          streak={!!live.streak?.ready}
           online={!!online}
         />
       )}

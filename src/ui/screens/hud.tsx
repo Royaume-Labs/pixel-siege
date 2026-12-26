@@ -8,7 +8,6 @@ import { DamageOverlay } from '../components/damage-overlay.tsx'
 import { Crosshair } from '../components/crosshair.tsx'
 import { InteractPrompt } from '../components/interact-prompt.tsx'
 import { LifeStatus } from '../components/life-status.tsx'
-import { StreakGauge } from '../components/streak-gauge.tsx'
 import { Minimap } from '../components/minimap.tsx'
 import { Vitals } from '../components/vitals.tsx'
 import { WaveAnnouncement } from '../components/wave-announcement.tsx'
@@ -47,7 +46,6 @@ export interface HudProps {
   settings?: Readonly<HudSettings>
   /** Name of the key that picks up, opens and launches. */
   interactKey?: string
-  streakKey?: string
   /** Frames per second, shown when given. */
   fps?: number
   onSelectWeapon?: (slotNumber: number) => void
@@ -64,7 +62,6 @@ export function Hud({
   playerName = 'Soldat',
   settings = DEFAULT_SETTINGS.hud,
   interactKey = 'F',
-  streakKey = 'X',
   fps,
   onSelectWeapon,
 }: HudProps) {
@@ -171,9 +168,6 @@ export function Hud({
         credits={snapshot.credits}
         winds={run ? snapshot.life?.winds : undefined}
       />
-      {run && snapshot.streak && (
-        <StreakGauge {...snapshot.streak} keyName={streakKey} />
-      )}
       {run && snapshot.life && <LifeStatus {...snapshot.life} />}
       <WeaponPanel {...weapons} onSelect={onSelectWeapon} />
       {settings.crosshair !== 'none' && <Crosshair />}

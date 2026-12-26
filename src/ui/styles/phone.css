@@ -119,7 +119,7 @@ html.phone .menu-screen__column .ui-heading__subtitle {
   display: none;
 }
 
-/* Above the crosshair: under it sit the streak and the second winds. */
+/* Above the crosshair: under it sit the second winds. */
 html.phone .hud .interact-prompt {
   top: 36%;
 }

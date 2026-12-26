@@ -23,8 +23,6 @@ export interface TouchControlsProps {
   rotated: boolean
   /** Something in reach can be picked up, opened or bought. */
   interact: boolean
-  /** A kill streak weapon is waiting. */
-  streak: boolean
   online: boolean
 }
 
@@ -151,7 +149,6 @@ export function TouchControls({
   input,
   rotated,
   interact,
-  streak,
   online,
 }: TouchControlsProps) {
   const drag = useDrag(rotated, input)
@@ -222,7 +219,6 @@ export function TouchControls({
       {button('reload', 'RECH.')}
       {button('shield', 'BOUCL.')}
       {interact && button('interact', 'ACTION')}
-      {streak && button('use-streak', 'SÉRIE', 'streak')}
       <div className="touch-controls__top">
         {online && button('open-chat', 'TCHAT', 'small')}
         {online && button('push-to-talk', 'PARLER', 'small')}

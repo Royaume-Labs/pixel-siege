@@ -9,7 +9,7 @@ import { Collider } from '../collision/collider.ts'
 import type { Point } from '../scenario/types.ts'
 import type { WorldGeneration, WorldGeneratorLike } from '../world.ts'
 import { solidBoxes } from './colliders.ts'
-import { PLAY } from './ground.ts'
+import { CASTLE, PLAY } from './ground.ts'
 import { planKingdom } from './plan.ts'
 
 const THEME: ThemeDefinition = Object.freeze({
@@ -46,6 +46,33 @@ const gates = () => [
   border(PLAY - 2, PLAY + 4, -5, 17),
 ]
 
+/** Half width of the grand staircase of the castle, walls included. */
+const STAIRS = 11
+
+/** The hill under the castle: only its staircase leads up. */
+function castleHill() {
+  const back = CASTLE.z - CASTLE.rz
+  const front = CASTLE.z + CASTLE.rz
+  const side = CASTLE.rx + CASTLE.slope / 2
+  const foot = front + CASTLE.slope / 2
+  const box = (minx: number, maxx: number, minz: number, maxz: number) =>
+    new Collider({
+      kind: 'hill',
+      minx,
+      maxx,
+      minz,
+      maxz,
+      miny: 0,
+      maxy: CASTLE.h,
+      map: false,
+    })
+  return [
+    box(-side, side, back, front),
+    box(-side, -STAIRS, front, foot),
+    box(STAIRS, side, front, foot),
+  ]
+}
+
 export class KingdomMap implements WorldGeneratorLike {
   #plan: ReturnType<typeof planKingdom> | null = null
 
@@ -69,6 +96,7 @@ export class KingdomMap implements WorldGeneratorLike {
           }),
       ),
       ...gates(),
+      ...castleHill(),
       // The back of the throne of the king.
       new Collider({
         minx: BOSS.throne.x - 2.2,
