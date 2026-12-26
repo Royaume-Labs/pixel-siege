@@ -1,5 +1,5 @@
 /* What the players of a session tell each other, above the replicated tables. */
-import type { SavedBlast, SavedKit } from '../../../shared/types/saved-game.ts'
+import type { Rejoin } from './checkpoint.ts'
 import type { BodyZone, WoundHit } from '../../entities/enemy/wounds.ts'
 import type { ChestContent } from '../progression/loot-rolls.ts'
 import type { ProjectileInput } from '../combat/projectile-system.ts'
@@ -55,12 +55,7 @@ export type HostEvent =
       content: ChestContent
     }
   | { type: 'launch'; x: number; z: number }
-  | {
-      type: 'restore'
-      to: number
-      kit: SavedKit | null
-      blasts: SavedBlast[]
-    }
+  | ({ type: 'restore'; to: number } & Rejoin)
   | { type: 'end'; victory: boolean }
   | { type: 'drop'; state: DropMirror; skipped: boolean }
   | (SceneAction & { from: number })

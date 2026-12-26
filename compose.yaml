@@ -7,6 +7,8 @@ services:
     restart: unless-stopped
     environment:
       GAME_TTL_DAYS: ${GAME_TTL_DAYS:-30}
+      # Online runs everybody left.
+      ROOM_TTL_DAYS: ${ROOM_TTL_DAYS:-7}
       # Left empty, a key is drawn at the first start and kept in the volume.
       GAMES_SECRET: ${GAMES_SECRET:-}
       # Discord sign-in, required to play once set (docs/hosting.md). Put the

@@ -3,6 +3,15 @@ import type { Enemy } from '../entities/enemy/enemy.ts'
 import { ZOMBIES } from '../data/zombies/index.ts'
 import { kitOf, sentKit } from '../systems/multiplayer/kit.ts'
 import {
+  captureRun,
+  parkedPlayer,
+  placePlayer,
+  restoreRun,
+  type Checkpoint,
+  type CheckpointRun,
+  type Parked,
+} from '../systems/multiplayer/checkpoint.ts'
+import {
   CORE_EVENTS,
   GAME_STATES,
   HUD_INTERVAL,
@@ -535,6 +544,9 @@ export class Game {
   declare camo: string
   /** Kits of a resumed game that nobody has taken back yet. */
   #waitingKits: SavedKit[] = []
+  /** Players who left the session, by seat. */
+  #parked = new Map<number, Parked>()
+  #stopTakeOver: (() => void) | null = null
   #savedBlasts: SavedBlast[] = []
   declare weaponView: PlayerWeaponView | null
   declare weaponReady: Promise<unknown> | null
@@ -1179,6 +1191,8 @@ export class Game {
   #armDrop(seed: string, drop: RunAppearance['drop']) {
     if (!drop || !this.world?.kingdom || !this.player) return
     const session = this.session
+    // Who joins a run already under way starts on the ground.
+    if (session?.takeUnderway()) return
     const online = Boolean(session?.code && session.code !== 'LOCAL')
     const { x, z } = this.player.position
     this.drop = new DropSystem({
@@ -1656,6 +1670,9 @@ export class Game {
     // The waves of a guest are those of its host.
     if (this.link?.role === 'guest') return
     if (!this.progression || this.progression.phase !== 'idle') return
+    // A run everybody had left is taken up where it stood.
+    const checkpoint = this.link && this.session?.takeCheckpoint()
+    if (checkpoint) return this.#resumeRun(checkpoint as Checkpoint)
     // The first wave waits for the squad to be on the ground.
     if (this.drop && !this.#dropDone) {
       this.#wavesDue = { save }
@@ -1687,6 +1704,60 @@ export class Game {
       ],
       blasts: [...(this.destructionSystem?.history ?? [])],
     }
+  }
+
+  /** Keep the run on the server now, before leaving an online game. */
+  flushCheckpoint() {
+    if (this.player) this.link?.checkpoint?.()
+  }
+
+  #checkpointRun(): CheckpointRun {
+    return {
+      progression: this.progression!,
+      enemies: this.enemySystem!,
+      loot: this.loot!,
+      ground: this.groundWeapons,
+      destruction: this.destructionSystem,
+      weapons: this.weaponRegistry,
+    }
+  }
+
+  /** The first player back finds the run as it froze. */
+  #resumeRun(saved: Checkpoint) {
+    this.#savedBlasts = saved.blasts
+    this.#replayBlasts(saved.blasts)
+    restoreRun(this.#checkpointRun(), saved)
+    this.#parked = new Map(saved.players)
+    const seat = this.session!.id
+    const own = this.#parked.get(seat)
+    this.#parked.delete(seat)
+    if (own) {
+      if (own.kit) this.#restoreKit(own.kit)
+      placePlayer(this.player!, own)
+    }
+    this.progression!.reoffer()
+  }
+
+  /** The host left: this machine goes on with the run for everyone. */
+  #takeOver(context: LinkContext, present: readonly number[]) {
+    const { link, progression, session } = this
+    const saved = session?.takeCheckpoint() as Checkpoint | undefined
+    if (link?.role !== 'guest' || !progression) return
+    link.dispose()
+    this.loot!.requests = null
+    if (saved) {
+      restoreRun(this.#checkpointRun(), saved)
+      this.#parked = new Map(
+        saved.players.filter(([id]) => !present.includes(id)),
+      )
+    }
+    this.link = createHostLink(context)
+    progression.skipChoice()
+    // Left before the first wave: the arrival goes on, and then the waves.
+    if (this.drop && !this.#dropDone) {
+      this.drop.authoritative = true
+      this.#wavesDue = {}
+    } else if (!saved) this.startWaves()
   }
 
   /** Give back to the local player what a save says they carried. */
@@ -1788,6 +1859,7 @@ export class Game {
   #prepareRun(seed: string, { body, hairDye }: RunAppearance) {
     this.#waitingKits = []
     this.#savedBlasts = []
+    this.#parked.clear()
     if (this.world?.generator && typeof this.world.regenerate === 'function') {
       this.world.regenerate(seed)
     }
@@ -2106,14 +2178,27 @@ export class Game {
       missile: () => this.missileSystem,
       drop: () => this.drop,
       dropAction: (from, action) => this.#askDrop(from, action),
-      rejoin: () => {
-        const kit = this.#waitingKits.shift() ?? null
+      rejoin: (id) => {
+        const place = this.#parked.get(id) ?? null
+        this.#parked.delete(id)
+        const kit = place ? place.kit : (this.#waitingKits.shift() ?? null)
         const blasts = [...(this.destructionSystem?.history ?? [])]
-        return kit || this.#savedBlasts.length > 0 ? { kit, blasts } : null
+        return place || kit || blasts.length > 0 ? { kit, place, blasts } : null
       },
-      restore: (kit, blasts) => {
+      restore: ({ kit, place, blasts }) => {
         if (kit) this.#restoreKit(kit)
+        if (place) placePlayer(this.player!, place)
         this.#replayBlasts(blasts)
+      },
+      park: (id, parked) => this.#parked.set(id, parked),
+      checkpoint: (others) => {
+        const { player, progression } = this
+        if (!player || !progression || progression.phase === 'idle') return null
+        return captureRun(this.#checkpointRun(), this.difficulty.id, [
+          ...this.#parked,
+          ...others,
+          [session.id, parkedPlayer(player)],
+        ])
       },
       end: () => {
         this.#publishHud()
@@ -2122,8 +2207,12 @@ export class Game {
         this.endRun()
       },
     }
-    this.link =
-      session.id === 0 ? createHostLink(context) : createGuestLink(context)
+    this.link = session.isHost
+      ? createHostLink(context)
+      : createGuestLink(context)
+    this.#stopTakeOver = session.receive((message) => {
+      if (message.type === 'promoted') this.#takeOver(context, message.present)
+    })
   }
 
   /** A player who fell is back when the next wave starts. */
@@ -2949,6 +3038,8 @@ export class Game {
   }
 
   #teardownRun() {
+    this.#stopTakeOver?.()
+    this.#stopTakeOver = null
     this.dropView?.dispose()
     this.dropView = null
     this.drop = null

@@ -193,7 +193,7 @@ export function PauseScreen({
             title="QUITTER ?"
             message={
               multiplayer
-                ? 'Vous allez sortir de la session.'
+                ? 'Vous pourrez revenir avec le même code.'
                 : 'La partie reste enregistrée au début de la vague en cours.'
             }
             confirmLabel="QUITTER"

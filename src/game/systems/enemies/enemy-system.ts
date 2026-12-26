@@ -192,6 +192,9 @@ export class EnemySystem {
       random: this.#options.random,
     })
     this.#enemies.push(enemy)
+    // A host who takes over numbers its spawns after these.
+    this.#nextId = Math.max(this.#nextId, id + 1)
+    this.#wave = wave
     return enemy
   }
 

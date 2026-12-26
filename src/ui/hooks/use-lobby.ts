@@ -16,6 +16,41 @@ function solo() {
   return session
 }
 
+const PLAYER_KEY = 'pixel-siege:player-key'
+const CODE_KEY = 'pixel-siege:last-code'
+
+/** Names this browser to the server, to find its seat again. */
+function playerKey() {
+  const fresh = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('')
+  try {
+    const stored = window.localStorage.getItem(PLAYER_KEY)
+    if (stored) return stored
+    window.localStorage.setItem(PLAYER_KEY, fresh)
+  } catch {
+    // Storage refused: a new seat each time.
+  }
+  return fresh
+}
+
+/** The code of the game played last, to come back to it. */
+export function lastCode() {
+  try {
+    return window.localStorage.getItem(CODE_KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+function rememberCode(code: string) {
+  try {
+    window.localStorage.setItem(CODE_KEY, code)
+  } catch {
+    // Storage refused: the code has to be typed.
+  }
+}
+
 function sessionUrl() {
   const { protocol, host } = window.location
   return `${protocol === 'https:' ? 'wss' : 'ws'}://${host}${SESSION_ENDPOINT}`
@@ -52,6 +87,9 @@ export function useLobby(onMessage: (message: SessionMessage) => void) {
             current && { ...current, players: current.players + change },
         )
       }
+      if (message.type === 'promoted') {
+        setLobby((current) => current && { ...current, host: true })
+      }
       if (message.type === 'closed') {
         setSession(solo())
         setLobby(null)
@@ -71,7 +109,7 @@ export function useLobby(onMessage: (message: SessionMessage) => void) {
 
   async function open(code?: string) {
     setError(null)
-    const online = new SocketSession(sessionUrl())
+    const online = new SocketSession(sessionUrl(), playerKey())
     // Listening before connecting: the players already there are announced.
     let players = 1
     let counted = false
@@ -89,7 +127,8 @@ export function useLobby(onMessage: (message: SessionMessage) => void) {
       counted = true
       early.current = { session: online, messages, stop }
       setSession(online)
-      setLobby({ code: online.code!, host: !code, players })
+      rememberCode(online.code!)
+      setLobby({ code: online.code!, host: online.isHost, players })
     } catch (cause) {
       console.error('Cannot open the session', cause)
       setError(

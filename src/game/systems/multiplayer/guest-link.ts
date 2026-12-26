@@ -3,13 +3,11 @@
  * decides: enemies, waves, loot.
  */
 import { MAX_HIT_SHARE } from '../../data/zombies/spawn-rules.ts'
-import { KingZombie, Zombie } from '../../entities/enemy/zombies/index.ts'
 import { CORE_EVENTS } from '../../core/constants.ts'
 import type { DamageSource } from '../../weapons/damage.ts'
 import { replicationClient } from '../../net/replication.ts'
 import type { Row } from '../../net/world-delta.ts'
 import { createDamageSource, DAMAGE_TYPES } from '../../weapons/damage.ts'
-import { MegaBoss } from '../../entities/enemy/mega-boss.ts'
 import { ENEMY_TUNING } from '../../data/enemy-behaviour-profiles.ts'
 import { LOOT_CONTAINERS } from '../../data/loot-containers.ts'
 import { ENEMY_EVENTS, type EnemyOrb } from '../enemies/enemy-system.ts'
@@ -20,7 +18,7 @@ import type { Enemy } from '../../entities/enemy/enemy.ts'
 import type { Player } from '../../entities/player/player.ts'
 import type { Link, LinkContext } from './context.ts'
 import type { GuestMessage, HostEvent, SceneAction } from './messages.ts'
-import { applyRow, playerRow, remotePlayer } from './rows.ts'
+import { applyEnemyRow, applyRow, playerRow, remotePlayer } from './rows.ts'
 import { createScene } from './scene.ts'
 
 /** Seconds between two reports of the local player. */
@@ -71,7 +69,7 @@ export function createGuestLink(context: LinkContext): Link {
     } else if (event.to !== session.id) {
       return
     } else if (event.type === 'restore') {
-      context.restore?.(event.kit, event.blasts)
+      context.restore(event)
     } else if (event.type === 'reward') {
       context.loot().receive(event.source, event.content)
     } else if (event.type === 'shove') {
@@ -150,31 +148,7 @@ export function createGuestLink(context: LinkContext): Link {
     }
     for (const [key, row] of Object.entries(rows)) {
       const enemy = enemies.get(Number(key)) ?? adopt(Number(key), row)
-      const number = (name: string) => Number(row[name])
-      enemy.position.x = number('x')
-      enemy.position.y = number('y')
-      enemy.position.z = number('z')
-      enemy.yaw = number('yaw')
-      enemy.maxHp = number('maxHp')
-      enemy.hp = number('hp')
-      enemy.height = number('height')
-      enemy.spawnT = number('spawnT')
-      enemy.spawnDuration = number('spawnDuration')
-      enemy.attackCd = number('attackCd')
-      enemy.fireCd = number('fireCd')
-      enemy.state = enemy.spawnT > 0 ? 'spawning' : 'moving'
-      if (enemy instanceof Zombie) {
-        enemy.attackSeq = number('attackSeq')
-        enemy.attackName = String(row.attackName)
-      }
-      if (enemy instanceof KingZombie) enemy.stage = number('stage')
-      if (enemy instanceof MegaBoss) {
-        enemy.stage = number('stage')
-        enemy.summonT = number('summonT')
-      }
-      if (row.wounds) {
-        Object.assign(enemy.wounds!, JSON.parse(row.wounds as string))
-      }
+      applyEnemyRow(enemy, row)
     }
   }
 

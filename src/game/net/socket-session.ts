@@ -5,21 +5,38 @@ import type { PlayerMessage, Session, SessionMessage } from './session.ts'
 export class SocketSession implements Session {
   code: string | null = null
   id = 0
+  isHost = false
+  #checkpoint: unknown
+  #underway = false
+  #player: string | undefined
   #socket: WebSocket | null = null
   #listeners = new Set<(message: SessionMessage) => void>()
   readonly url: string
 
   /** @param url `ws://` or `wss://` address of the session endpoint. */
-  constructor(url: string) {
+  constructor(url: string, player?: string) {
     this.url = url
+    this.#player = player
+  }
+
+  takeUnderway() {
+    const underway = this.#underway
+    this.#underway = false
+    return underway
+  }
+
+  takeCheckpoint() {
+    const checkpoint = this.#checkpoint
+    this.#checkpoint = undefined
+    return checkpoint
   }
 
   host() {
-    return this.#connect({ type: 'host' })
+    return this.#connect({ type: 'host', player: this.#player })
   }
 
   async join(code: string) {
-    await this.#connect({ type: 'join', code })
+    await this.#connect({ type: 'join', code, player: this.#player })
   }
 
   send(message: PlayerMessage) {
@@ -55,11 +72,23 @@ export class SocketSession implements Session {
         if (message.type === 'welcome') {
           this.code = message.code
           this.id = message.id
+          this.isHost = message.host
+          this.#underway = message.underway
+          this.#checkpoint = message.checkpoint ?? undefined
           resolve(message.code)
         } else if (message.type === 'error') {
           reject(new Error(message.reason))
           this.leave()
         } else {
+          if (message.type === 'promoted') {
+            this.isHost = true
+            const { checkpoint, ...promoted } = message as typeof message & {
+              checkpoint?: unknown
+            }
+            this.#checkpoint = checkpoint ?? undefined
+            for (const listener of this.#listeners) listener(promoted)
+            return
+          }
           for (const listener of this.#listeners) listener(message)
         }
       })
