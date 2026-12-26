@@ -1,244 +1,302 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { Tabs } from '@base-ui/react/tabs'
 import { Button } from '../components/button.tsx'
 import { CardButton } from '../components/card-button.tsx'
-import { OptionGroup } from '../components/option-group.tsx'
 import { PageScreen } from '../components/page-screen.tsx'
-import { Panel } from '../components/panel.tsx'
+import type { Look, SavedWardrobe } from '../hooks/use-wardrobe.ts'
 
-const SLOT_LABELS: Readonly<Record<string, string>> = {
-  head: 'Tête',
-  'head-cover': 'Couvre-casque',
+const PART_LABELS: Readonly<Record<string, string>> = {
+  helmet: 'Casque',
+  goggles: 'Lunettes',
+  mask: 'Cagoule',
   face: 'Visage',
-  neck: 'Cou',
-  torso: 'Haut',
+  top: 'Haut',
   vest: 'Gilet',
-  back: 'Dos',
-  belt: 'Ceinture',
-  arms: 'Bras',
-  hands: 'Mains',
-  legs: 'Jambes',
-  knees: 'Genoux',
-  feet: 'Pieds',
   patches: 'Écussons',
+  gloves: 'Gants',
+  belt: 'Ceinture',
+  holster: 'Étui',
+  legs: 'Pantalon',
+  knees: 'Genouillères',
+  boots: 'Bottes',
 }
 
-const ITEM_LABELS: Readonly<Record<string, string>> = {
-  armband: 'Brassard',
-  'assault-backpack': "Sac d'assaut",
-  'baby-bonnet-propeller': 'Bonnet à hélice',
-  'back-plate': 'Plaque dorsale',
-  balaclava: 'Cagoule',
-  'ballistic-vest': 'Gilet pare-balles',
-  bandana: 'Bandana',
-  beanie: 'Bonnet',
-  bedroll: 'Sac de couchage',
-  beret: 'Béret',
-  binoculars: 'Jumelles',
-  canteen: 'Gourde',
-  carabiners: 'Mousquetons',
-  'cargo-pants': 'Pantalon cargo',
-  'chest-rig': 'Porte-chargeurs de poitrine',
-  'combat-boots': 'Rangers',
-  'combat-pants': 'Pantalon de combat',
-  'combat-shirt': 'Chemise de combat',
-  'combat-shorts': 'Short de combat',
-  'custom-logo-patch': 'Écusson logo',
-  'decorative-grenade': 'Grenade décorative',
-  'dog-tags': "Plaques d'identité",
-  'dump-pouch': 'Poche de récupération',
-  'elbow-pads': 'Coudières',
-  'face-mask': 'Masque facial',
-  'field-hat': 'Chapeau de brousse',
-  'field-jacket': 'Veste de campagne',
-  'fingerless-gloves': 'Mitaines',
-  'flag-patch': 'Écusson drapeau',
-  'flip-flops': 'Tongs',
-  'folding-shovel': 'Pelle pliante',
-  'forearm-guards': 'Protège-avant-bras',
-  gaiters: 'Guêtres',
-  'gas-mask': 'Masque à gaz',
-  'groin-protector': 'Protège-aine',
-  'hard-knuckle-gloves': 'Gants coqués',
-  'helmet-cover': 'Couvre-casque',
-  holster: 'Holster',
-  hoodie: 'Sweat à capuche',
-  'hydration-pack': 'Poche à eau',
-  'id-holder': 'Porte-badge',
-  'knee-pads': 'Genouillères',
-  'knife-sheath': 'Étui à couteau',
-  'light-shoes': 'Chaussures légères',
-  'magazine-pouches': 'Poches à chargeurs',
-  'military-cap': 'Casquette militaire',
-  'military-helmet': 'Casque militaire',
-  'name-tape': 'Bande patronymique',
-  'neck-gaiter': 'Tour de cou',
-  'neck-protector': 'Protège-nuque',
-  'night-vision-goggles': 'Lunettes de vision nocturne',
-  'paracord-bracelet': 'Bracelet en paracorde',
-  'patrol-pack': 'Sac de patrouille',
-  'plate-carrier': 'Porte-plaques',
-  'radio-backpack': 'Sac radio',
-  'radio-unit': 'Radio',
-  'rain-poncho': 'Poncho de pluie',
-  'rank-chevron': 'Chevron de grade',
-  'reflective-band': 'Bande réfléchissante',
-  shemagh: 'Chèche',
-  'shin-guards': 'Protège-tibias',
-  'shoulder-pads': 'Épaulières',
-  'side-plates': 'Plaques latérales',
-  't-shirt': 'T-shirt',
-  'tactical-belt': 'Ceinturon tactique',
-  'tactical-gloves': 'Gants tactiques',
-  'tactical-goggles': 'Lunettes tactiques',
-  'tactical-headset': 'Casque radio',
-  'tactical-helmet': 'Casque tactique',
-  'tactical-jacket': 'Veste tactique',
-  'tactical-sneakers': 'Baskets tactiques',
-  'tactical-watch': 'Montre tactique',
-  'thermal-sweater': 'Pull thermique',
-  'thigh-pads': 'Cuissards',
-  'tourniquet-pouch': 'Poche à garrot',
-  'traffic-cone-hat': 'Cône de chantier',
-  'unit-patch': "Écusson d'unité",
-  ushanka: 'Chapka',
-  'utility-pouch': 'Poche utilitaire',
-  'winter-boots': "Bottes d'hiver",
-  'winter-gloves': "Gants d'hiver",
+const COLLECTION_LABELS: Readonly<Record<string, string>> = {
+  origin: 'Origine',
+  'french-army': 'Armée française',
+  'us-army': 'Armée américaine',
+  special: 'Spéciaux',
 }
 
-const PREVIEWS = `${import.meta.env.BASE_URL}assets/models/character/previews/worn/`
-
-const CAMOS = [
-  { value: '', label: 'Origine' },
-  { value: 'woodland', label: 'Forêt' },
-  { value: 'desert', label: 'Désert' },
-  { value: 'urban', label: 'Urbain' },
-  { value: 'snow', label: 'Neige' },
-]
-
-export interface Appearance {
-  body: string
-  hairDye: string
-  equipment: string[]
-  /** Texture variant of the pieces that have one; empty for their own. */
-  camo: string
+const SKIN_LABELS: Readonly<Record<string, string>> = {
+  'kingdom-soldier': 'Soldat du royaume',
 }
 
-/** What the game offers, with its compatibility rules in `toggle`. */
+const OPTION_LABELS: Readonly<Record<string, string>> = {
+  base: 'De base',
+  none: 'Sans',
+}
+
+const MAX_PRESETS = 6
+/** Radians turned by each pixel dragged across the soldier. */
+const DRAG_TURN = 0.012
+
+/** The soldier drawn by the game on the canvas it is given. */
+export interface SoldierPreview {
+  show: (look: Look, partId: string | null) => void
+  turn: (angle: number) => void
+  thumbnail: (look: Look, partId: string | null) => string
+  dispose: () => void
+}
+
+/** What the game offers to wear. */
 export interface Wardrobe {
-  bodies: { id: string; label: string }[]
-  hairDyes: { id: string; label: string }[]
-  items: { id: string; slot: string }[]
-  toggle: (worn: string[], id: string) => string[]
+  parts: readonly { id: string; removable: boolean }[]
+  collections: readonly string[]
+  skins: readonly { id: string; collection: string; look: Look }[]
+  createPreview: (canvas: HTMLCanvasElement) => Promise<SoldierPreview>
 }
 
 export interface WardrobeScreenProps extends Wardrobe {
-  appearance: Appearance
-  onChange: (appearance: Appearance) => void
+  saved: SavedWardrobe
+  onChange: (saved: SavedWardrobe) => void
   onBack: () => void
 }
 
+function sameLook(a: Look, b: Look) {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)])
+  return [...keys].every((key) => (a[key] ?? 'base') === (b[key] ?? 'base'))
+}
+
 /**
- * Choice of the soldier's body, hair colour and equipment.
- *
- * `toggle` applies the game's compatibility rules.
+ * Wardrobe of the soldier: change it part by part and keep the result as
+ * presets, or put on a ready-made skin of a collection.
  */
 export function WardrobeScreen({
-  bodies,
-  hairDyes,
-  items,
-  toggle,
-  appearance,
+  parts,
+  collections,
+  skins,
+  createPreview,
+  saved,
   onChange,
   onBack,
 }: WardrobeScreenProps) {
-  const slots = Object.keys(SLOT_LABELS).filter((slot) =>
-    items.some((item) => item.slot === slot),
-  )
-  const [slot, setSlot] = useState('style')
-  const [shown, setShown] = useState('')
-  const { body, hairDye, equipment, camo } = appearance
-  const set = (changes: Partial<Appearance>) =>
-    onChange({ ...appearance, ...changes })
+  const [mode, setMode] = useState('custom')
+  const [partId, setPartId] = useState(parts[0]?.id ?? '')
+  const [collection, setCollection] = useState(collections[0] ?? '')
+  const [preview, setPreview] = useState<SoldierPreview | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [pictures, setPictures] = useState<Record<string, string>>({})
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const dragged = useRef<number | null>(null)
+  const { look, presets } = saved
 
-  const worn = items.filter((item) => item.slot === slot)
-  const preview =
-    worn.find((item) => item.id === shown) ??
-    worn.find((item) => equipment.includes(item.id)) ??
-    worn[0]
+  const part = parts.find(({ id }) => id === partId)
+  const options = part?.removable ? ['base', 'none'] : ['base']
+  const shelf = skins.filter((skin) => skin.collection === collection)
+  const focus = mode === 'custom' ? partId : null
+
+  useEffect(() => {
+    let created: SoldierPreview | null = null
+    let left = false
+    createPreview(canvas.current!)
+      .then((value) => {
+        if (left) return value.dispose()
+        created = value
+        setPreview(value)
+      })
+      .catch((error: unknown) => {
+        console.warn('Cannot show the soldier', error)
+        setFailed(true)
+      })
+    return () => {
+      left = true
+      created?.dispose()
+      setPreview(null)
+    }
+  }, [createPreview])
+
+  // Cards are pictured first: it draws over the large view, shown again after.
+  useEffect(() => {
+    if (!preview) return
+    const taken: Record<string, string> = {}
+    if (mode === 'custom') {
+      for (const option of part?.removable ? ['base', 'none'] : ['base']) {
+        taken[`${partId}:${option}`] = preview.thumbnail(
+          { ...look, [partId]: option },
+          partId,
+        )
+      }
+    } else {
+      for (const skin of skins) {
+        taken[skin.id] = preview.thumbnail(skin.look, null)
+      }
+    }
+    setPictures(taken)
+    preview.show(look, focus)
+  }, [preview, mode, partId, part, look, skins, focus])
+
+  const wear = (next: Look) => onChange({ presets, look: next })
+
+  function drag(event: PointerEvent) {
+    if (dragged.current === null) return
+    preview?.turn((event.clientX - dragged.current) * DRAG_TURN)
+    dragged.current = event.clientX
+  }
 
   return (
     <PageScreen
       title="VESTIAIRE"
-      subtitle={`${equipment.length} pièce(s) portée(s)`}
+      subtitle="Composez votre soldat"
       full
       onBack={onBack}
     >
+      <Tabs.Root value={mode} onValueChange={(value) => setMode(String(value))}>
+        <Tabs.List className="wardrobe__modes">
+          <Tabs.Tab value="custom" className="wardrobe__mode ui-panel">
+            MON SOLDAT
+          </Tabs.Tab>
+          <Tabs.Tab value="skins" className="wardrobe__mode ui-panel">
+            SKINS
+          </Tabs.Tab>
+        </Tabs.List>
+      </Tabs.Root>
       <div className="wardrobe">
-        <div className="wardrobe__row" role="group" aria-label="Catégorie">
-          {['style', ...slots].map((id) => (
-            <Button
-              key={id}
-              size="small"
-              aria-pressed={id === slot}
-              onClick={() => setSlot(id)}
-            >
-              {id === 'style' ? 'Silhouette' : SLOT_LABELS[id]}
-            </Button>
-          ))}
-          <Button
-            size="small"
-            disabled={equipment.length === 0}
-            onClick={() => set({ equipment: [] })}
-          >
-            TOUT RETIRER
-          </Button>
+        <div
+          className={`wardrobe__row wardrobe__row--${mode}`}
+          role="group"
+          aria-label={mode === 'custom' ? 'Partie' : 'Collection'}
+        >
+          {mode === 'custom'
+            ? parts.map(({ id }) => (
+                <Button
+                  key={id}
+                  size="small"
+                  aria-pressed={id === partId}
+                  onClick={() => setPartId(id)}
+                >
+                  {PART_LABELS[id] ?? id}
+                </Button>
+              ))
+            : collections.map((id) => (
+                <Button
+                  key={id}
+                  size="small"
+                  aria-pressed={id === collection}
+                  onClick={() => setCollection(id)}
+                >
+                  {COLLECTION_LABELS[id] ?? id}
+                </Button>
+              ))}
         </div>
-        {slot === 'style' ? (
-          <div className="ui-form">
-            <OptionGroup
-              legend="Silhouette"
-              options={bodies.map(({ id, label }) => ({ value: id, label }))}
-              value={body}
-              onChange={(value) => set({ body: value })}
-            />
-            <OptionGroup
-              legend="Cheveux"
-              options={hairDyes.map(({ id, label }) => ({ value: id, label }))}
-              value={hairDye}
-              onChange={(value) => set({ hairDye: value })}
-            />
-            <OptionGroup
-              legend="Camouflage"
-              options={CAMOS}
-              value={camo}
-              onChange={(value) => set({ camo: value })}
-            />
+
+        <div className="wardrobe__stage">
+          <canvas
+            ref={canvas}
+            className="wardrobe__canvas"
+            aria-label="Aperçu du soldat, à faire tourner en glissant"
+            onPointerDown={(event) => {
+              dragged.current = event.clientX
+              event.currentTarget.setPointerCapture?.(event.pointerId)
+            }}
+            onPointerMove={drag}
+            onPointerUp={() => (dragged.current = null)}
+            onPointerCancel={() => (dragged.current = null)}
+          />
+          {failed && <p className="wardrobe__note">Aperçu indisponible.</p>}
+          <div className="wardrobe__turn">
+            <Button size="small" onClick={() => preview?.turn(-Math.PI / 4)}>
+              ◀ TOURNER
+            </Button>
+            <Button size="small" onClick={() => preview?.turn(Math.PI / 4)}>
+              TOURNER ▶
+            </Button>
           </div>
-        ) : (
-          <div className="wardrobe__items">
-            {worn.map(({ id }) => (
-              <CardButton
-                key={id}
-                className="ui-card wardrobe__item"
-                title={<img src={`${PREVIEWS}${id}-${body}.png`} alt="" />}
-                description={ITEM_LABELS[id] ?? id}
-                aria-pressed={equipment.includes(id)}
-                onFocus={() => setShown(id)}
-                onMouseEnter={() => setShown(id)}
-                onClick={() => set({ equipment: toggle(equipment, id) })}
-              />
-            ))}
-          </div>
-        )}
-        {preview && (
-          <Panel className="wardrobe__preview">
-            <img src={`${PREVIEWS}${preview.id}-${body}.png`} alt="" />
-            <span className="ui-card__title">
-              {ITEM_LABELS[preview.id] ?? preview.id}
-            </span>
-          </Panel>
-        )}
+        </div>
+
+        <div className="wardrobe__side">
+          {mode === 'custom' ? (
+            <>
+              <div className="wardrobe__items">
+                {options.map((option) => (
+                  <CardButton
+                    key={option}
+                    className="ui-card wardrobe__item"
+                    title={<img src={pictures[`${partId}:${option}`]} alt="" />}
+                    description={OPTION_LABELS[option] ?? option}
+                    aria-pressed={(look[partId] ?? 'base') === option}
+                    onClick={() => wear({ ...look, [partId]: option })}
+                  />
+                ))}
+              </div>
+              <p className="wardrobe__note">
+                D’autres modèles arrivent bientôt.
+              </p>
+              <h2 className="wardrobe__heading">Mes presets</h2>
+              <ul className="wardrobe__presets">
+                {presets.map((preset, index) => (
+                  <li key={preset.name}>
+                    <Button
+                      size="small"
+                      aria-pressed={sameLook(preset.look, look)}
+                      onClick={() => wear(preset.look)}
+                    >
+                      {preset.name}
+                    </Button>
+                    <Button
+                      size="small"
+                      aria-label={`Supprimer ${preset.name}`}
+                      onClick={() =>
+                        onChange({
+                          look,
+                          presets: presets.filter((_, at) => at !== index),
+                        })
+                      }
+                    >
+                      ✕
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+              <Button
+                size="small"
+                disabled={presets.length >= MAX_PRESETS}
+                onClick={() => {
+                  let number = 1
+                  while (presets.some((p) => p.name === `Preset ${number}`)) {
+                    number += 1
+                  }
+                  onChange({
+                    look,
+                    presets: [...presets, { name: `Preset ${number}`, look }],
+                  })
+                }}
+              >
+                ENREGISTRER
+              </Button>
+              <Button size="small" onClick={() => wear({})}>
+                SOLDAT DE BASE
+              </Button>
+            </>
+          ) : shelf.length > 0 ? (
+            <div className="wardrobe__items">
+              {shelf.map((skin) => (
+                <CardButton
+                  key={skin.id}
+                  className="ui-card wardrobe__item"
+                  title={<img src={pictures[skin.id]} alt="" />}
+                  description={SKIN_LABELS[skin.id] ?? skin.id}
+                  aria-pressed={sameLook(skin.look, look)}
+                  onClick={() => wear(skin.look)}
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="wardrobe__note">
+              Aucun skin dans cette collection pour le moment.
+            </p>
+          )}
+        </div>
       </div>
     </PageScreen>
   )

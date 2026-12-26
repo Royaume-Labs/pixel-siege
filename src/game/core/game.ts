@@ -140,6 +140,8 @@ import { DropView } from '../render/drop-view.ts'
 import { PLAYER_LOOK } from '../entities/player/player-state.ts'
 import { DropSystem } from '../systems/drop/drop-system.ts'
 import { BRIEFING, DROP } from '../data/drop.ts'
+import { createWardrobePreview } from '../render/wardrobe-preview.ts'
+import type { SoldierLook } from '../data/soldier-cosmetics.ts'
 import { validateEquipmentList } from '../data/character-equipment.ts'
 import { ModelFactory } from '../render/model-factory.ts'
 import { ModelLoader, type GltfResource } from '../render/model-loader.ts'
@@ -551,6 +553,7 @@ export class Game {
   #machines: LootViewSource['machines']
   declare characterLoadError: unknown
   declare equipment: readonly string[]
+  declare look: SoldierLook
   declare camo: string
   /** Kits of a resumed game that nobody has taken back yet. */
   #waitingKits: SavedKit[] = []
@@ -776,6 +779,7 @@ export class Game {
     this.characterLoadError = null
     /** Equipment ids the character wears; kept between runs. */
     this.equipment = []
+    this.look = {}
     this.camo = ''
     this.weaponView = null
     this.weaponReady = null
@@ -1555,6 +1559,21 @@ export class Game {
     }
   }
 
+  /** What the player's soldier wears in the next runs. */
+  setLook(look: SoldierLook) {
+    this.#assertNotDisposed()
+    this.look = { ...look }
+    if (this.player) this.player.look = this.look
+  }
+
+  /** The soldier of the wardrobe, drawn on a canvas of its own. */
+  createWardrobePreview(canvas: HTMLCanvasElement) {
+    if (!this.modelFactory) {
+      return Promise.reject(new Error('No models to show'))
+    }
+    return createWardrobePreview(canvas, this.modelFactory)
+  }
+
   /**
    * Render the current frame through the camera. Rendering runs in every
    * state; it is a no-op when the game has no renderer or camera.
@@ -1846,6 +1865,7 @@ export class Game {
       hairDye,
     })
     player.outfit = this.equipment
+    player.look = this.look
     player.camo = this.camo
     this.player = player
     this.#giveStartingWeapons()

@@ -6,16 +6,7 @@ import { KingdomMap } from './game/world/royaume/kingdom-map.ts'
 import { zoneAt } from './game/world/royaume/zones.ts'
 import { World } from './game/world/world.ts'
 import { mapPlan } from './game/world/hud-minimap.ts'
-import {
-  CHARACTER_BODIES,
-  DEFAULT_CHARACTER_BODY,
-} from './game/data/character-bodies.ts'
-import {
-  CHARACTER_EQUIPMENT,
-  toggleEquipment,
-} from './game/data/character-equipment.ts'
 import { DIFFICULTIES, squadDifficulty } from './game/data/difficulties.ts'
-import { DEFAULT_HAIR_DYE, HAIR_DYES } from './game/data/hair-dyes.ts'
 import { WEAPONS } from './game/data/weapons.ts'
 import type { SavedGame } from './shared/types/saved-game.ts'
 import { PROGRESSION_EVENTS } from './game/systems/progression/progression-system.ts'
@@ -69,7 +60,13 @@ import { MissileTargeting } from './ui/screens/missile-targeting.tsx'
 import { ModsScreen } from './ui/screens/mods-screen.tsx'
 import { ShopScreen } from './ui/screens/shop-screen.tsx'
 import { PauseScreen } from './ui/screens/pause-screen.tsx'
-import type { Appearance } from './ui/screens/wardrobe-screen.tsx'
+import type { Wardrobe } from './ui/screens/wardrobe-screen.tsx'
+import { saveWardrobe, useWardrobe } from './ui/hooks/use-wardrobe.ts'
+import {
+  SKIN_COLLECTIONS,
+  SOLDIER_PARTS,
+  SOLDIER_SKINS,
+} from './game/data/soldier-cosmetics.ts'
 import { WebglScreen } from './ui/screens/webgl-screen.tsx'
 
 function reportSaveError(error: unknown) {
@@ -93,13 +90,6 @@ const MENU_DIFFICULTIES = Object.values(DIFFICULTIES).map((difficulty) => ({
   score: difficulty.scoreMul,
 }))
 
-const MENU_WARDROBE = {
-  bodies: Object.values(CHARACTER_BODIES),
-  hairDyes: Object.values(HAIR_DYES),
-  items: CHARACTER_EQUIPMENT.map(({ id, slot }) => ({ id, slot })),
-  toggle: toggleEquipment,
-}
-
 declare global {
   interface Window {
     /** Dev-only handle of the running game. */
@@ -115,17 +105,6 @@ const NO_RUN = {
   kills: 0,
   difficulty: '',
   seed: '',
-}
-
-/** `?equipment=balaclava,hoodie`, developer helper. */
-function initialAppearance(): Appearance {
-  const list = new URLSearchParams(window.location.search).get('equipment')
-  return {
-    body: DEFAULT_CHARACTER_BODY,
-    hairDye: DEFAULT_HAIR_DYE,
-    equipment: list ? list.split(',') : [],
-    camo: '',
-  }
 }
 
 /** Set once an arrival has been watched: it can then be skipped. */
@@ -216,7 +195,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const [live, setLive] = useState<HudUpdate | null>(null)
   const [settings, setSettings] = useSettings()
   const keyLabel = useKeyLabels()
-  const [appearance, setAppearance] = useState(initialAppearance)
+  const savedWardrobe = useWardrobe()
+  const [wardrobe, setWardrobe] = useState<Wardrobe | null>(null)
   const [difficulty, setDifficulty] = useState('normal')
   const state = useGameState(game)
   const bestiary = bestiaryEntries(useBestiary())
@@ -382,12 +362,17 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
         .load(created.seed)
         .then(() => {
           if (disposed) return
-          created.setEquipment(initialAppearance().equipment)
           created.startRun()
         })
         .catch((error: unknown) => console.error('Cannot load the map', error))
     }
     setGame(created)
+    setWardrobe({
+      parts: SOLDIER_PARTS.map(({ id, removable }) => ({ id, removable })),
+      collections: SKIN_COLLECTIONS,
+      skins: SOLDIER_SKINS,
+      createPreview: (canvas) => created.createWardrobePreview(canvas),
+    })
     if (import.meta.env.DEV) {
       // Dev-only handle read by the in-engine character verification tool
       // (tools/character/verify-character-in-engine.ts). The production
@@ -469,11 +454,10 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     game!.input.requestPointerLock()
     try {
       await maps.load(seed)
-      game!.setEquipment(appearance.equipment, appearance.camo)
+      game!.setLook(savedWardrobe.look)
       const flown = !onFoot.current && !resumed.current
       onFoot.current = false
       game!.startRun(seed, {
-        ...appearance,
         drop: flown
           ? { skippable: localStorage.getItem(DROP_SEEN) !== null }
           : null,
@@ -660,9 +644,9 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           savedGames={savedGames}
           onResumeGame={resumeGame}
           onDeleteGame={(id) => deleteGame(id).catch(reportSaveError)}
-          wardrobe={MENU_WARDROBE}
-          appearance={appearance}
-          onAppearanceChange={setAppearance}
+          wardrobe={wardrobe!}
+          savedWardrobe={savedWardrobe}
+          onWardrobeChange={saveWardrobe}
         />
       )}
       {state === GAME_STATES.PAUSED && (
