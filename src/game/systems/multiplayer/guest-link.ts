@@ -3,7 +3,7 @@
  * decides: enemies, waves, loot.
  */
 import { MAX_HIT_SHARE } from '../../data/zombies/spawn-rules.ts'
-import { Zombie } from '../../entities/enemy/zombies/index.ts'
+import { KingZombie, Zombie } from '../../entities/enemy/zombies/index.ts'
 import { CORE_EVENTS } from '../../core/constants.ts'
 import type { DamageSource } from '../../weapons/damage.ts'
 import { replicationClient } from '../../net/replication.ts'
@@ -163,6 +163,7 @@ export function createGuestLink(context: LinkContext): Link {
         enemy.attackSeq = number('attackSeq')
         enemy.attackName = String(row.attackName)
       }
+      if (enemy instanceof KingZombie) enemy.stage = number('stage')
       if (enemy instanceof MegaBoss) {
         enemy.stage = number('stage')
         enemy.summonT = number('summonT')

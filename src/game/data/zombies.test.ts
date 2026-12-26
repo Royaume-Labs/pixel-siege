@@ -25,7 +25,8 @@ describe('zombies', () => {
         headshot,
         ...('crawl' in spec.clips ? [spec.clips.crawl!] : []),
         spec.clips.emerge ?? 'emerge_from_ground',
-        'hit_front',
+        spec.clips.hit ?? 'hit_front',
+        ...('dormant' in spec.clips ? [spec.clips.dormant!] : []),
       ]
       expect(named.filter((clip) => !clips.has(clip))).toEqual([])
       expect(nodes.map(({ name }) => name)).toEqual(

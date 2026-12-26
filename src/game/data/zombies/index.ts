@@ -83,6 +83,8 @@ import { VEGETAL_ZOMBIE } from './vegetal.ts'
 import { VOLATILE_ZOMBIE } from './volatile.ts'
 import { VOLCANIC_ZOMBIE } from './volcanic.ts'
 import { WINGED_ZOMBIE } from './winged.ts'
+import { KING_ZOMBIE } from './king.ts'
+import { TIGER_ZOMBIE } from './tiger.ts'
 import type { ZombieSpec } from './zombie-spec.ts'
 
 export type { ZombieAttack, ZombieSpec } from './zombie-spec.ts'
@@ -173,6 +175,8 @@ export const ZOMBIES = deepFreeze({
   'zombie-chromatic': CHROMATIC_ZOMBIE,
   'zombie-alpha': ALPHA_ZOMBIE,
   'zombie-abyssal': ABYSSAL_ZOMBIE,
+  'zombie-king': KING_ZOMBIE,
+  'zombie-tiger': TIGER_ZOMBIE,
 }) satisfies Readonly<Record<string, ZombieSpec>>
 
 export type ZombieKind = keyof typeof ZOMBIES

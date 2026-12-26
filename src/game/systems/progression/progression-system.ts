@@ -1,5 +1,6 @@
 import { composeWave } from './zombie-spawner.ts'
 import { WAVES } from '../../data/waves.ts'
+import { BOSS } from '../../data/boss.ts'
 import { MEGA_BOSS_TUNING } from '../../data/mega-bosses.ts'
 import { MOD_TIMERS } from '../../data/loot.ts'
 import { MODS, type ModDefinition } from '../../data/mods.ts'
@@ -72,6 +73,8 @@ export function waveQueue(
   players = 1,
   previous?: ReadonlySet<string>,
 ) {
+  // The last wave is the king and his tiger alone.
+  if (wave >= WAVES.total) return [BOSS.king, BOSS.tiger]
   const boss = megaBossOf(wave)
   const size = waveSize(wave, countFactor * playerFactor(players))
   const total = boss ? Math.round(size * MEGA_BOSS_TUNING.escortShare) : size
@@ -94,6 +97,8 @@ export class ProgressionSystem {
   #queue: string[] = []
   #mirroredPending: number | null = null
   #timer = 0
+  /** Seconds left to watch the king die. */
+  #victoryLeft = 0
   /** Mean seconds between two spawns of the wave. */
   #pace = 0
   #options: ProgressionSystemOptions
@@ -165,7 +170,8 @@ export class ProgressionSystem {
       return
     }
     if (this.phase !== 'fighting') return
-    if (this.#queue.length > 0) this.#spawnNext(target, dt)
+    if (this.wave >= WAVES.total) this.#fightTheKing(dt)
+    else if (this.#queue.length > 0) this.#spawnNext(target, dt)
     else if (!this.#options.enemies.enemies.some((enemy) => enemy.alive)) {
       this.#clearWave()
     }
@@ -262,6 +268,8 @@ export class ProgressionSystem {
       this.#previous,
     )
     this.#previous = new Set(this.#queue)
+    if (wave >= WAVES.total) this.#enthrone()
+    this.#victoryLeft = BOSS.victoryDelay
     this.#timer = WAVES.firstSpawnDelay
     this.#pace = WAVES.spawnSeconds / this.#queue.length
     events.emit(PROGRESSION_EVENTS.WAVE_STARTED, {
@@ -283,6 +291,37 @@ export class ProgressionSystem {
     enemies.spawn(kind, spot, this.wave)
     const spread = 1 + (random() * 2 - 1) * WAVES.spawnJitter
     this.#timer = this.#pace * spread
+  }
+
+  /** The king takes his throne, his tiger lies beside it, facing south. */
+  #enthrone() {
+    this.#queue.length = 0
+    const { enemies, playerCount } = this.#options
+    const extra = Math.max(0, (playerCount?.() ?? 1) - 1)
+    const health = 1 + extra * BOSS.healthPerExtraPlayer
+    const { throne, tigerOffset } = BOSS
+    for (const [kind, x, z] of [
+      [BOSS.king, throne.x, throne.z],
+      [BOSS.tiger, throne.x + tigerOffset.x, throne.z + tigerOffset.z],
+    ] as const) {
+      const enemy = enemies.spawn(kind, { x, z })
+      enemy.maxHp *= health
+      enemy.hp = enemy.maxHp
+      enemy.spawnT = 0
+      enemy.yaw = Math.PI
+    }
+  }
+
+  /** The run is won a moment after the king falls, and all fall with him. */
+  #fightTheKing(dt: number) {
+    const { enemies } = this.#options
+    if (
+      enemies.enemies.some((enemy) => enemy.alive && enemy.kind === BOSS.king)
+    )
+      return
+    for (const enemy of enemies.enemies) if (enemy.alive) enemy.die()
+    this.#victoryLeft -= dt
+    if (this.#victoryLeft <= 0) this.#clearWave()
   }
 
   /** A free spot around the player, preferably one in sight. */

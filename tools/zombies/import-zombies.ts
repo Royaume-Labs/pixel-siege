@@ -58,6 +58,17 @@ interface Gltf {
   materials: Record<string, unknown>[]
 }
 
+/** Moments of the fight that the classes of the bosses play. */
+const SCENES: Readonly<Record<string, readonly string[]>> = {
+  'zombie-king': [
+    'intro_rise',
+    'phase_enrage',
+    'stunned_kneel',
+    'summon_horde',
+  ],
+  'zombie-tiger': ['intro_rise'],
+}
+
 const decode = (uri: string) => Buffer.from(uri.split(',')[1]!, 'base64')
 
 function clipsOf({ attacks, clips }: ZombieSpec) {
@@ -68,8 +79,9 @@ function clipsOf({ attacks, clips }: ZombieSpec) {
     ...clips.death,
     clips.headshot,
     ...(clips.crawl ? [clips.crawl] : []),
+    ...(clips.dormant ? [clips.dormant] : []),
     clips.emerge ?? 'emerge_from_ground',
-    'hit_front',
+    clips.hit ?? 'hit_front',
   ])
 }
 
@@ -127,7 +139,9 @@ function toGlb(gltf: Gltf, keep: ReadonlySet<string>, emissive?: Buffer) {
       }
     }
   }
-  const animations = gltf.animations.filter(({ name }) => keep.has(name))
+  const animations = (gltf.animations ?? []).filter(({ name }) =>
+    keep.has(name),
+  )
   const missing = [...keep].filter(
     (name) => !animations.some((animation) => animation.name === name),
   )
@@ -183,23 +197,34 @@ function toGlb(gltf: Gltf, keep: ReadonlySet<string>, emissive?: Buffer) {
   return Buffer.concat([header, text, binary, ...chunks])
 }
 
-const [root] = process.argv.slice(2)
-if (!root) throw new Error('usage: import-zombies.ts <folder>')
+const roots = process.argv.slice(2)
+if (!roots.length) throw new Error('usage: import-zombies.ts <folder>...')
+
+const exportOf = (name: string) =>
+  roots
+    .map((root) => join(root, name, `${name}.gltf`))
+    .find((file) => existsSync(file))
 
 let total = 0
 for (const [kind, spec] of Object.entries(ZOMBIES)) {
   const slug = kind.replace('zombie-', '')
   const name = `zombie_${FOLDERS[slug] ?? slug.replaceAll('-', '_')}`
-  const file = join(root, name, `${name}.gltf`)
+  const file = exportOf(name)
   // The first four come from an earlier delivery, already in the game.
-  if (!existsSync(file)) continue
-  const glow = join(root, name, `${name}_emissive.png`)
+  if (!file) continue
+  const glow = file.replace('.gltf', '_emissive.png')
   const glb = toGlb(
     JSON.parse(readFileSync(file, 'utf8')) as Gltf,
-    clipsOf(spec),
+    new Set([...clipsOf(spec), ...(SCENES[kind] ?? [])]),
     existsSync(glow) ? readFileSync(glow) : undefined,
   )
   writeFileSync(`public/assets/models/enemies/${kind}.glb`, glb)
+  total += glb.length
+}
+const throne = exportOf('boss_throne')
+if (throne) {
+  const glb = toGlb(JSON.parse(readFileSync(throne, 'utf8')) as Gltf, new Set())
+  writeFileSync('public/assets/models/environment/boss-throne.glb', glb)
   total += glb.length
 }
 console.log(`${(total / 1e6).toFixed(1)} MB written`)
