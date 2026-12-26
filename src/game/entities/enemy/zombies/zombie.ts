@@ -33,8 +33,12 @@ export abstract class Zombie extends Enemy {
     return this.definition.attacks
   }
 
-  startAttack(random: () => number) {
-    const attacks = this.attacks()
+  /** Blows that cover `gap` metres beyond the melee reach. */
+  attacksAt(gap: number): readonly ZombieAttack[] {
+    return this.attacks().filter(({ reach }) => reach >= gap)
+  }
+
+  startAttack(random: () => number, attacks = this.attacks()) {
     let draw =
       random() * attacks.reduce((sum, attack) => sum + attack.weight, 0)
     this.attack =

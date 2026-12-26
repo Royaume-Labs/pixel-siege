@@ -43,6 +43,8 @@ export interface ZombieSpec extends EnemyDefinition {
     headshot: string
     /** Legless movement, absent when the legs cannot be lost. */
     crawl?: string
+    /** Entrance, when the body does not dig its way out of the ground. */
+    emerge?: string
   }
 }
 

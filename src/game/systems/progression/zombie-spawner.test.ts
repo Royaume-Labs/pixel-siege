@@ -25,12 +25,12 @@ describe('zombie spawner', () => {
 
   it('only spawns what is unlocked and modelled', () => {
     expect(unlockedVariants(1).map(({ id }) => id)).toEqual(['zombie-runner'])
-    expect(unlockedVariants(150).map(({ id }) => id)).toEqual(['zombie-runner'])
-    expect(unlockedVariants(500).map(({ id }) => id)).toEqual([
+    expect(unlockedVariants(10).map(({ id }) => id)).toEqual([
       'zombie-runner',
-      'zombie-armored',
-      'zombie-mutant',
+      'zombie-screamer',
+      'zombie-fleshy',
     ])
+    expect(unlockedVariants(WAVES.total)).toHaveLength(ZOMBIE_ROSTER.length - 1)
   })
 
   it('has one entry per variant, each with its own wave', () => {

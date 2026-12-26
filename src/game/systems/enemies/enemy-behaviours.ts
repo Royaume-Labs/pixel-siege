@@ -85,8 +85,12 @@ const zombieAttack: EnemyBehaviour = {
       context.strike(landed.damage, landed.push, landed.launch)
     }
     enemy.attackCd -= dt
-    if (enemy.attack || enemy.attackCd > 0 || distance > reach) return
-    const attack = enemy.startAttack(random)
+    if (enemy.attack || enemy.attackCd > 0) return
+    // Beyond the melee reach, only a long blow with a clear line starts.
+    if (distance > reach && !context.visible) return
+    const attacks = enemy.attacksAt(distance - reach)
+    if (!attacks.length) return
+    const attack = enemy.startAttack(random, attacks)
     enemy.attackCd =
       attack.duration +
       (enemy.definition.heavy

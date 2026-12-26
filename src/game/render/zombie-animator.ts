@@ -88,7 +88,7 @@ export class ZombieAnimator {
   }
 
   #emerge({ spawnT, spawnDuration }: ZombieSource) {
-    const action = this.#play('emerge_from_ground')
+    const action = this.#play(this.#spec.clips.emerge ?? 'emerge_from_ground')
     if (!action) return
     const { duration } = action.getClip()
     action.timeScale = duration / spawnDuration
