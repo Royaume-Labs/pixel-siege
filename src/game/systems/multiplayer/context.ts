@@ -34,6 +34,8 @@ export interface LinkContext {
   ghostRound(round: ProjectileInput): void
   /** Another player's blast went off here. */
   clearRounds(x: number, y: number, z: number): void
+  /** Show an explosion another machine set off. */
+  boom(x: number, y: number, z: number, radius: number): void
   /** What is kept for the player who takes seat `id`. */
   rejoin(id: number): Rejoin | null
   /** Take back what was kept: kit, place and the ruins. */
