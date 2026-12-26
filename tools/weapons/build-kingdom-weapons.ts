@@ -29,6 +29,9 @@ const WEAPONS: Readonly<Record<string, string>> = {
   'high-rate-machine-gun': 'p90',
 }
 
+/** Drawn in the sources, left off the weapons: it stood out too much. */
+const HIDDEN = 'crown-patch'
+
 /** Groups that move with their own part; the others stay on the receiver. */
 const PARTS: Readonly<Record<string, string>> = {
   magazine: 'magazine',
@@ -412,6 +415,7 @@ function build(slug: string, model: string) {
 
   const boxes = new Map<string, Cube[]>()
   for (const [group, cubes] of groups) {
+    if (group === HIDDEN) continue
     const wanted = PARTS[group]
     const part = wanted && parts.has(wanted) ? wanted : 'receiver'
     boxes.set(part, [...(boxes.get(part) ?? []), ...cubes])
