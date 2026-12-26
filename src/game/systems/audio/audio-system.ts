@@ -120,6 +120,7 @@ export class AudioSystem {
     wheel: 0,
     thunder: 0,
     enemyStep: 0,
+    war: 2,
   }
   private trainMoved = false
   private track: MusicId | null = null
@@ -184,6 +185,7 @@ export class AudioSystem {
     this.weather(scene)
     this.burn(scene)
     this.ride(scene)
+    this.war()
   }
 
   /** Forget the run: its beds fall silent. */
@@ -334,6 +336,12 @@ export class AudioSystem {
     const shared =
       moment === 'attack' ? 'enemy-attack' : `${moment}-${voiceOf(enemy)}`
     this.play(own in SOUNDS ? own : shared, enemy.position)
+  }
+
+  private war() {
+    if (this.timers.war > 0) return
+    this.timers.war = 2 + this.random() * 5
+    this.play(this.random() < 0.55 ? 'artillery' : 'distant-fire')
   }
 
   private weather(scene: Scene) {

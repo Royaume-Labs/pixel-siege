@@ -485,6 +485,21 @@ export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
     ],
     { bus: 'ambience', jitter: 0.08 },
   ),
+  /** The war heard beyond the walls: guns, then their echo. */
+  artillery: sound(
+    [
+      noise(900, 60, 1.4, { gain: 0.22, attack: 0.02 }),
+      sine(52, 24, 1.2, { gain: 0.28 }),
+      noise(300, 80, 1.8, { delay: 0.35, gain: 0.1, attack: 0.3 }),
+    ],
+    { bus: 'ambience', jitter: 0.3 },
+  ),
+  'distant-fire': sound(
+    [0, 0.09, 0.18, 0.27, 0.62, 0.71].map((delay) =>
+      noise(1100, 300, 0.09, { delay, gain: 0.09 }),
+    ),
+    { bus: 'ambience', jitter: 0.3 },
+  ),
   /** The bell of a kingdom nobody rings on purpose. */
   bell: sound(
     [0, 1.7].flatMap((delay) => [

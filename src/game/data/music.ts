@@ -67,6 +67,20 @@ function track(
   }
 }
 
+/** A march on the snare: a roll that swells into the next bar. */
+const roll = (step: number) =>
+  [6, 6.5, 7, 7.25, 7.5, 7.75].map((at, i) => snare(at * step, 0.08 + i * 0.03))
+
+/** Low brass: two saws a hair apart. */
+const brass = (root: number, delay: number, length: number) =>
+  [1, 1.006, 1.5].map((ratio) =>
+    saw(root * ratio, root * ratio, length, {
+      delay,
+      gain: 0.055,
+      attack: 0.07,
+    }),
+  )
+
 const bass = (length: number, gain: number) => (pitch: number, delay: number) =>
   saw(pitch, pitch, length, { delay, gain, q: 3 })
 const lead = (length: number, gain: number) => (pitch: number, delay: number) =>
@@ -89,6 +103,7 @@ export const MUSIC = deepFreeze({
   calm: track(72, [0, 0, -2, -5], (root, step, bar) => [
     ...pad(root * 2, [0, 7, 10], step * STEPS),
     kick(0, 0.16),
+    ...[3, 3.5, 4].map((at) => snare(at * step, 0.05)),
     ...(bar % 2
       ? [
           sine(root * 8, root * 8, step * 4, {
@@ -103,7 +118,9 @@ export const MUSIC = deepFreeze({
   combat: track(138, [0, 0, -4, -2], (root, step, bar) => [
     ...[0, 3, 4].map((at) => kick(at * step)),
     snare(2 * step),
-    snare(6 * step),
+    ...(bar === 3 ? roll(step) : [snare(6 * step)]),
+    ...brass(root * 2, 0, step * 3),
+    ...(bar % 2 ? brass(root * 2, step * 5, step * 2.5) : []),
     ...Array.from({ length: STEPS }, (_, i) => hat(i * step)),
     ...line(root, [0, 0, 12, 0, 0, 10, 0, 7], step, bass(step * 0.9, 0.11)),
     ...(bar % 2
