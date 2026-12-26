@@ -1,20 +1,34 @@
 name: Feature
 description: New capability or content in the game
-title: "[Task NN.N] feat(scope): short description"
-labels: ["type:feature", "order:free", "priority:p2"]
+title: '[Task NN.N] feat(scope): short description'
+labels: ['type:feature', 'order:free', 'priority:p2']
 body:
   - type: input
     id: sequence
     attributes:
       label: Task and sub-step
-      description: "Example: Task 08.1. No sub-number means any order."
+      description: 'Example: Task 08.1. No sub-number means any order.'
     validations:
       required: true
   - type: dropdown
     id: area
     attributes:
       label: Area
-      options: [area:player, area:weapons, area:enemies, area:progression, area:ui, area:world, area:environment, area:character, area:assets, area:typescript, area:integration, area:multiplayer]
+      options:
+        [
+          area:player,
+          area:weapons,
+          area:enemies,
+          area:progression,
+          area:ui,
+          area:world,
+          area:environment,
+          area:character,
+          area:assets,
+          area:typescript,
+          area:integration,
+          area:multiplayer,
+        ]
     validations:
       required: true
   - type: dropdown

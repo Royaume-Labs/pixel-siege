@@ -23,18 +23,24 @@ const AIM_SECONDS = 0.15
  */
 const ARMS_SCALE = 3
 /**
- * How far up the left sleeve goes past the shoulder, in metres. The clips hold
- * that shoulder in front of the eye: the sleeve has to leave the screen.
+ * How far up each sleeve goes past the shoulder, in metres. Some clips hold a
+ * shoulder in front of the eye: the sleeve has to leave the screen.
  */
 const SLEEVE_REACH = 0.55
+/** The sleeve as delivered, which the draw of a weapon keeps: it swings by the eye. */
+const SLEEVE_END = 0.044
 
-/** Lengthen the sleeve under `name` from its shoulder end. Safe to repeat. */
-export function reachOffScreen(arms: THREE.Object3D, name = 'arm_left_cubes') {
+/** Move the shoulder end of the sleeve under `name`. Safe to repeat. */
+export function reachOffScreen(
+  arms: THREE.Object3D,
+  name: string,
+  reach = SLEEVE_REACH,
+) {
   arms.getObjectByName(name)?.traverse((child) => {
     if (!(child instanceof THREE.Mesh)) return
     const position = child.geometry.getAttribute('position')
     for (let i = 0; i < position.count; i++) {
-      if (position.getY(i) > 0) position.setY(i, SLEEVE_REACH)
+      if (position.getY(i) > 0) position.setY(i, reach)
     }
     position.needsUpdate = true
     child.geometry.computeBoundingBox()
@@ -60,6 +66,7 @@ export class PlayerWeaponView {
   weaponId: string | null
   held: HeldModel | null = null
   arms: ModelInstance | null = null
+  #reach = SLEEVE_END
   layer: ArmLayer | null = null
   #mixer: THREE.AnimationMixer | null = null
   #hand: THREE.Object3D | null = null
@@ -102,7 +109,6 @@ export class PlayerWeaponView {
     }
     this.arms = arms
     brighten(arms.object)
-    reachOffScreen(arms.object)
     this.#mixer = new THREE.AnimationMixer(arms.object)
     this.layer = new ArmLayer(this.#mixer, clipsByName(arms.animations))
     this.#hand = arms.object.getObjectByName('weapon_right') ?? arms.object
@@ -110,6 +116,13 @@ export class PlayerWeaponView {
     if (this.weaponId) await this.#take(this.weaponId)
     this.loaded = !this.disposed
     return this
+  }
+
+  #sleeves(reach: number) {
+    if (reach === this.#reach) return
+    this.#reach = reach
+    reachOffScreen(this.arms!.object, 'arm_left_cubes', reach)
+    reachOffScreen(this.arms!.object, 'arm_right_cubes', reach)
   }
 
   async #take(id: string) {
@@ -189,6 +202,7 @@ export class PlayerWeaponView {
       1,
     )
     const pose = this.animator.update(dt)
+    this.#sleeves(pose.action === 'equip' ? SLEEVE_END : SLEEVE_REACH)
     const held = this.held
     this.layer!.show(held && `${held.arm.model}__${pose.action}`, pose)
     held?.layer.show(`fps_${pose.action}`, pose)

@@ -145,7 +145,7 @@ describe('Game combat runtime', () => {
   })
 
   it('updates the camera zoom from the equipped weapon', () => {
-    const { game, cameraController } = createGame()
+    const { game, input, cameraController } = createGame()
     game.startRun()
 
     game.update(0.016)
@@ -154,7 +154,12 @@ describe('Game combat runtime', () => {
     game.player!.weaponry.giveWeapon(game.weaponRegistry, 'sniper')
     expect(game.player!.weaponry.current!.id).toBe('sniper')
     game.update(0.016)
+    expect(cameraController.setZoom).toHaveBeenLastCalledWith(1)
+    const down = input.isDown?.bind(input)
+    input.isDown = (action: string) => action === INPUT_ACTIONS.AIM
+    game.update(0.016)
     expect(cameraController.setZoom).toHaveBeenLastCalledWith(2.6)
+    input.isDown = down!
 
     game.player!.weaponry.select(1)
     game.update(0.016)

@@ -11,11 +11,14 @@ describe('reachOffScreen', () => {
     sleeve.name = 'arm_left_cubes'
     const arms = new THREE.Group().add(sleeve)
 
-    reachOffScreen(arms)
-    reachOffScreen(arms)
+    reachOffScreen(arms, 'arm_left_cubes')
+    reachOffScreen(arms, 'arm_left_cubes')
 
     const box = sleeve.geometry.boundingBox!
     expect(box.max.y).toBeCloseTo(0.55)
     expect(box.min.y).toBeCloseTo(-0.25)
+
+    reachOffScreen(arms, 'arm_left_cubes', 0.05)
+    expect(sleeve.geometry.boundingBox!.max.y).toBeCloseTo(0.05)
   })
 })
