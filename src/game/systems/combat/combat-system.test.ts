@@ -416,7 +416,7 @@ describe('CombatSystem', () => {
 
     it('clicks empty and switches to a weapon that still has ammunition', () => {
       const ctx = setup({ weapons: ['pistol', 'smg'] })
-      const [pistol] = ctx.player.weaponry.weapons as WeaponRuntime[]
+      const [, pistol] = ctx.player.weaponry.weapons as WeaponRuntime[]
       pistol.mag = 0
       pistol.ammo = 0
 
@@ -428,12 +428,12 @@ describe('CombatSystem', () => {
       expect(ctx.player.weaponry.fireCd).toBe(
         LEGACY_COMBAT_TUNING.emptyClickCooldown,
       )
-      expect(ctx.player.weaponry.curW).toBe(1)
+      expect(ctx.player.weaponry.curW).toBe(0)
       expect(ctx.player.weaponry.current!.id).toBe('smg')
       expect(ctx.switched).toHaveLength(1)
       expect(ctx.switched[0]).toMatchObject({
         weaponId: 'smg',
-        index: 1,
+        index: 0,
         silent: false,
       })
       expect(ctx.fired).toHaveLength(0)
@@ -441,7 +441,7 @@ describe('CombatSystem', () => {
 
     it('stays on the empty weapon when no other weapon has ammunition', () => {
       const ctx = setup({ weapons: ['pistol', ['smg', { ammoFactor: 0 }]] })
-      const [pistol, smg] = ctx.player.weaponry.weapons as WeaponRuntime[]
+      const [smg, pistol] = ctx.player.weaponry.weapons as WeaponRuntime[]
       pistol.mag = 0
       pistol.ammo = 0
       smg.mag = 0
@@ -449,7 +449,7 @@ describe('CombatSystem', () => {
 
       pressFire(ctx)
 
-      expect(ctx.player.weaponry.curW).toBe(0)
+      expect(ctx.player.weaponry.curW).toBe(1)
       expect(ctx.switched).toHaveLength(0)
       expect(ctx.emptied).toHaveLength(1)
     })
@@ -457,20 +457,20 @@ describe('CombatSystem', () => {
 
   describe('weapon selection', () => {
     it('selects a slot from the input and emits the switch fact', () => {
-      const ctx = setup({ weapons: ['pistol', 'smg', 'rifle'] })
+      const ctx = setup({ weapons: ['pistol', 'smg'] })
 
-      ctx.setSlot(2)
+      ctx.setSlot(1)
       ctx.system.update(0.016)
 
-      expect(ctx.player.weaponry.curW).toBe(1)
+      expect(ctx.player.weaponry.curW).toBe(0)
       expect(ctx.player.weaponry.current!.id).toBe('smg')
       expect(ctx.switched).toEqual([
-        { player: ctx.player, weaponId: 'smg', index: 1, silent: false },
+        { player: ctx.player, weaponId: 'smg', index: 0, silent: false },
       ])
       expect(ctx.player.weaponry.swapT).toBeCloseTo(0.22)
 
       // Selecting the current slot again does not emit.
-      ctx.setSlot(2)
+      ctx.setSlot(1)
       ctx.system.update(0.016)
       expect(ctx.switched).toHaveLength(1)
     })
@@ -496,7 +496,7 @@ describe('CombatSystem', () => {
       const ctx = setup({ weapons: ['pistol', 'minigun'] })
       expect(ctx.player.movement.speedMultiplier).toBe(1)
 
-      ctx.setSlot(2)
+      ctx.setSlot(1)
       ctx.system.update(0.016)
 
       expect(ctx.player.movement.speedMultiplier).toBe(0.72)

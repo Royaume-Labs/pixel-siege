@@ -12,6 +12,7 @@ import '../styles/global.css'
 import '../styles/ui.css'
 import '../styles/hud.css'
 import '../styles/royaume.css'
+import '../styles/hud-frames.css'
 import './gallery.css'
 import { Gallery } from './gallery.tsx'
 

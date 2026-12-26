@@ -33,9 +33,9 @@ describe('catalogue weapons', () => {
 
   it('registers the model of every weapon', () => {
     for (const { assetId, model } of Object.values(WEAPON_MODELS)) {
-      expect(ASSET_PATHS, model).toHaveProperty(
-        assetId,
-        `models/weapons/${model}.glb`,
+      // Those of the kingdom have their own folder.
+      expect((ASSET_PATHS as Record<string, string>)[assetId], model).toMatch(
+        new RegExp(`^models/weapons/(kingdom/)?${model}\\.glb$`),
       )
     }
   })

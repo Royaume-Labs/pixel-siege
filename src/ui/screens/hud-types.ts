@@ -16,20 +16,21 @@ export interface HudVitals {
   /** Shield points joined to the health bar. */
   guard?: number
   health: HudUpdate['health']
-  /** Absent while the game has no shield. */
-  shield?: { active: boolean; cooldown: number; charge: number }
 }
 
-export interface HudAbility {
-  key: string
-  label: string
-  /** Remaining time in seconds, 0 when ready. */
-  cooldown: number
-}
-
-export interface HudObjective {
-  label: string
-  done: boolean
+/** The quarter the player stands in. */
+export interface HudZone {
+  kind:
+    | 'town'
+    | 'square'
+    | 'castle'
+    | 'cathedral'
+    | 'market'
+    | 'military'
+    | 'industry'
+    | 'station'
+    | 'forest'
+  name: string
 }
 
 export interface HudRun {
@@ -37,6 +38,10 @@ export interface HudRun {
   waveCount: number
   score: number
   kills: number
+  /** Enemies of the wave not yet dead. */
+  remaining: number
+  /** Seconds before the next wave, `null` while one is being fought. */
+  breakSeconds: number | null
   difficulty: string
   seed: string
 }
@@ -55,7 +60,6 @@ export interface HudSnapshot {
   run?: HudRun
   boss?: HudBoss | null
   announcement?: HudAnnouncement | null
-  objectives: HudObjective[]
   vitals: HudVitals
   credits?: number | null
   machine?: HudUpdate['machine']
@@ -68,7 +72,7 @@ export interface HudSnapshot {
   swaps?: boolean
   /** Hits taken in the run. */
   hurt?: number
-  abilities: HudAbility[]
+  zone?: HudZone
   weapons: HudWeapons
   minimap: HudMinimap
   crosshair: { spread: number }

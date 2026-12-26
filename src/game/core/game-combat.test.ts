@@ -106,7 +106,7 @@ describe('Game combat runtime', () => {
 
     const weaponry = game.player!.weaponry
     expect(weaponry.length).toBe(1)
-    expect(weaponry.curW).toBe(0)
+    expect(weaponry.curW).toBe(1)
     const pistol = weaponry.current
     expect(pistol!.id).toBe('pistol')
     expect(pistol!.rarity.id).toBe('common')
@@ -156,7 +156,7 @@ describe('Game combat runtime', () => {
     game.update(0.016)
     expect(cameraController.setZoom).toHaveBeenLastCalledWith(2.6)
 
-    game.player!.weaponry.select(0)
+    game.player!.weaponry.select(1)
     game.update(0.016)
     expect(cameraController.setZoom).toHaveBeenLastCalledWith(1)
   })
