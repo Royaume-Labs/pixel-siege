@@ -85,6 +85,8 @@ import type {
   HudBoss,
   HudProgress,
 } from '../../shared/types/hud.ts'
+import { BOSS } from '../data/boss.ts'
+import { KingZombie } from '../entities/enemy/zombies/index.ts'
 import { MEGA_BOSSES, MEGA_BOSS_TUNING } from '../data/mega-bosses.ts'
 import { SPAWN_DURATIONS, spawnStyleOf } from '../data/spawn-styles.ts'
 import {
@@ -318,7 +320,12 @@ function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
 }
 
-function describeBoss(boss: MegaBoss | undefined): HudBoss | null {
+const isBoss = (enemy: Enemy): enemy is MegaBoss | KingZombie =>
+  enemy instanceof MegaBoss ||
+  // Nothing is shown of the king before he stands up.
+  (enemy instanceof KingZombie && !enemy.dormant)
+
+function describeBoss(boss: MegaBoss | KingZombie | undefined): HudBoss | null {
   if (!boss) return null
   return {
     kind: boss.kind,
@@ -326,7 +333,10 @@ function describeBoss(boss: MegaBoss | undefined): HudBoss | null {
     health: Math.ceil(boss.hp),
     maxHealth: Math.ceil(boss.maxHp),
     stage: boss.stage + 1,
-    stages: MEGA_BOSS_TUNING.stages.length,
+    stages:
+      boss instanceof KingZombie
+        ? BOSS.stages.length
+        : MEGA_BOSS_TUNING.stages.length,
     guarded: boss.guardT > 0,
   }
 }
@@ -830,7 +840,12 @@ export class Game {
       ({ wave }: { wave: number }) => {
         this.#reviveForWave()
         const boss = megaBossOf(wave)
-        const headline = boss ? MEGA_BOSSES[boss].label : null
+        const headline =
+          wave >= WAVES.total
+            ? 'LE ROI VOUS ATTEND DEVANT LE CHÂTEAU'
+            : boss
+              ? MEGA_BOSSES[boss].label
+              : null
         this.announcement = {
           wave,
           total: WAVES.total,
@@ -1950,6 +1965,26 @@ export class Game {
     }
   }
 
+  #placeThrone(view: KingdomView) {
+    const { assets, assetManager } = this
+    if (!assets || !assetManager) return
+    const id = 'prop:boss-throne'
+    if (!assetManager.has(id)) {
+      assetManager.register(id, 'models/environment/boss-throne.glb')
+    }
+    void assetManager
+      .load(id)
+      .then((model) => {
+        if (this.worldView !== view) return
+        const throne = (model as GltfResource).scene.clone()
+        throne.position.set(BOSS.throne.x, 0, BOSS.throne.z)
+        // Models face -Z; the throne looks south.
+        throne.rotation.y = Math.PI
+        view.group.add(throne)
+      })
+      .catch((error: unknown) => console.warn(error))
+  }
+
   #enemyModels() {
     const { assets, assetManager } = this
     if (!assets || !assetManager) return undefined
@@ -2246,6 +2281,7 @@ export class Game {
           this.world as ViewWorld,
           this.assets ?? undefined,
         )
+    if (this.worldView instanceof KingdomView) this.#placeThrone(this.worldView)
     this.sceneManager.add(this.worldView.group)
     this.renderer?.applyTheme?.(this.world.theme!)
     if ((this.world.layout || kingdom) && this.cameraManager) {
@@ -2570,7 +2606,7 @@ export class Game {
       },
       breakSeconds:
         progression.phase === 'break' ? Math.ceil(progression.breakLeft) : null,
-      boss: describeBoss(enemies.find((enemy) => enemy instanceof MegaBoss)),
+      boss: describeBoss(enemies.find(isBoss)),
       chests: minimapPoints(
         loot!.chests.filter((chest) => chest.container.state === 'closed'),
         player!.position,

@@ -84,8 +84,12 @@ import { VegetalZombie } from './vegetal-zombie.ts'
 import { VolatileZombie } from './volatile-zombie.ts'
 import { VolcanicZombie } from './volcanic-zombie.ts'
 import { WingedZombie } from './winged-zombie.ts'
+import { KingZombie } from './king-zombie.ts'
+import { TigerZombie } from './tiger-zombie.ts'
 import type { Zombie } from './zombie.ts'
 
+export { KingZombie } from './king-zombie.ts'
+export { TigerZombie } from './tiger-zombie.ts'
 export { Zombie } from './zombie.ts'
 
 export const ZOMBIE_CLASSES: Readonly<
@@ -175,4 +179,6 @@ export const ZOMBIE_CLASSES: Readonly<
   'zombie-chromatic': ChromaticZombie,
   'zombie-alpha': AlphaZombie,
   'zombie-abyssal': AbyssalZombie,
+  'zombie-king': KingZombie,
+  'zombie-tiger': TigerZombie,
 })
