@@ -1,20 +1,35 @@
 name: Content production
 description: Model, texture, animation or loot asset supplied by the owner
-title: "[Content] content: short description"
-labels: ["type:content", "blocked:owner-input", "order:free", "priority:p1"]
+title: '[Content] content: short description'
+labels: ['type:content', 'blocked:owner-input', 'order:free', 'priority:p1']
 body:
   - type: dropdown
     id: area
     attributes:
       label: Area
-      options: [area:weapons, area:character, area:environment, area:assets, area:progression]
+      options:
+        [
+          area:weapons,
+          area:character,
+          area:environment,
+          area:assets,
+          area:progression,
+        ]
     validations:
       required: true
   - type: dropdown
     id: kind
     attributes:
       label: Asset kind
-      options: [model, texture, animation, loot container, loot item, survival camp prop]
+      options:
+        [
+          model,
+          texture,
+          animation,
+          loot container,
+          loot item,
+          survival camp prop,
+        ]
     validations:
       required: true
   - type: textarea

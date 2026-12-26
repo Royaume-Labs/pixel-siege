@@ -1,13 +1,27 @@
 name: Bug
 description: Defect in existing behaviour
-title: "[Bug] fix(scope): short description"
-labels: ["type:fix", "order:free", "priority:p1"]
+title: '[Bug] fix(scope): short description'
+labels: ['type:fix', 'order:free', 'priority:p1']
 body:
   - type: dropdown
     id: area
     attributes:
       label: Area
-      options: [area:player, area:weapons, area:enemies, area:progression, area:ui, area:world, area:environment, area:character, area:assets, area:typescript, area:integration, area:multiplayer]
+      options:
+        [
+          area:player,
+          area:weapons,
+          area:enemies,
+          area:progression,
+          area:ui,
+          area:world,
+          area:environment,
+          area:character,
+          area:assets,
+          area:typescript,
+          area:integration,
+          area:multiplayer,
+        ]
     validations:
       required: true
   - type: textarea

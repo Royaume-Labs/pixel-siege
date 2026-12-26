@@ -425,7 +425,7 @@
   position: absolute;
   right: calc(30 * var(--m));
   bottom: calc(8 * var(--m));
-  max-width: calc(140 * var(--m));
+  max-width: calc(190 * var(--m));
   overflow: hidden;
   color: #efe6e8;
   font-size: calc(22 * var(--m));

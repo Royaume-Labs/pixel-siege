@@ -3218,7 +3218,7 @@ export class Game {
     return standing[this.watching % standing.length]
   }
 
-  /** Right button: aim down sights; the sniper keeps its legacy zoom. */
+  /** Right button: aim down sights, with the zoom of the weapon when it has one. */
   #updateAim() {
     const player = this.player!
     const stats = player.weaponry.current?.definition.stats
@@ -3233,10 +3233,8 @@ export class Game {
     this.weaponState.aiming = aiming
     if (this.player) this.player.handling.aiming = aiming
     this.weaponState.sprinting = player.movement.sprinting
-    const aimZoom = aiming ? AIM_ZOOM : 1
-    this.cameraController?.setZoom?.(
-      stats?.zoom && stats.zoom > 1 ? stats.zoom : aimZoom,
-    )
+    const zoom = stats?.zoom && stats.zoom > 1 ? stats.zoom : AIM_ZOOM
+    this.cameraController?.setZoom?.(aiming ? zoom : 1)
   }
 
   #publishHud() {
