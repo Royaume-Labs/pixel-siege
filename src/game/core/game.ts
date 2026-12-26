@@ -1319,8 +1319,12 @@ export class Game {
     this.dropView?.update(
       dt,
       [
-        { id: drop.localId, position: player.position },
-        ...others.map((o) => ({ id: o.id - 1, position: o.position })),
+        { id: drop.localId, position: player.position, look: player.look },
+        ...others.map((o) => ({
+          id: o.id - 1,
+          position: o.position,
+          look: o.look,
+        })),
       ],
       this.#dropLook,
       this.cameraManager!.camera,

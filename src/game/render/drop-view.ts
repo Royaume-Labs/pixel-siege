@@ -7,6 +7,8 @@ import * as THREE from 'three'
 
 import { DROP } from '../data/drop.ts'
 import { PLAYER_DIMENSIONS } from '../entities/player/player-state.ts'
+import { applySoldierLook } from './soldier-look.ts'
+import type { SoldierLook } from '../data/soldier-cosmetics.ts'
 import { ASSET_IDS } from './asset-registry.ts'
 import { mergeStatic } from './merge-static.ts'
 import type {
@@ -32,6 +34,8 @@ export interface DropLook {
 }
 
 export interface DropActor {
+  /** What the player's soldier wears. */
+  look?: SoldierLook
   id: number
   /** Where this player is said to be, once out of the aircraft. */
   position: Point
@@ -51,6 +55,8 @@ interface Rig extends Model {
   head: THREE.Object3D | null
   tag: THREE.Sprite | null
   pistol: THREE.Object3D | null
+  /** The look its meshes currently show. */
+  worn?: SoldierLook
 }
 
 interface Anchor {
@@ -336,7 +342,14 @@ export class DropView {
     this.#craft.position.set(at.x, at.y, at.z)
     this.#flyAircraft(dt, opening)
     this.#dressCrew()
-    for (const actor of actors) this.#place(actor)
+    for (const actor of actors) {
+      const rig = this.#rigs.get(actor.id)
+      if (rig && actor.look && rig.worn !== actor.look) {
+        rig.worn = actor.look
+        applySoldierLook(rig.root, actor.look)
+      }
+      this.#place(actor)
+    }
     for (const member of this.#crew) member.mixer.update(0)
     this.#burnFlare()
     this.group.updateMatrixWorld(true)
