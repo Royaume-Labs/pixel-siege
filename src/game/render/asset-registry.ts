@@ -1,6 +1,10 @@
 import { CHARACTER_BODIES } from '../data/character-bodies.ts'
 import { CHARACTER_EQUIPMENT } from '../data/character-equipment.ts'
+import { WARDROBE_COLLECTIONS } from '../data/wardrobe.ts'
 import { DEFAULT_HAIR_DYE, HAIR_DYES } from '../data/hair-dyes.ts'
+
+/** Asset of the pieces of one collection of the wardrobe. */
+export const wardrobeAssetId = (file: string) => `WARDROBE_${file}`
 
 /**
  * Asset identifiers used by the rendering layer.
@@ -168,6 +172,12 @@ export const ASSET_PATHS = Object.freeze({
     ]),
   ),
   [ASSET_IDS.PLAYER_SOLDIER]: 'models/character/player-soldier.glb',
+  ...Object.fromEntries(
+    WARDROBE_COLLECTIONS.map(({ file }) => [
+      wardrobeAssetId(file),
+      `models/wardrobe/${file}.glb`,
+    ]),
+  ),
   [ASSET_IDS.DROP_HELICOPTER_INTERIOR]:
     'models/cinematic/helicopter-interior.glb',
   [ASSET_IDS.DROP_HELICOPTER_EXTERIOR]:
