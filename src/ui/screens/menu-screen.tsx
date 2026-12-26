@@ -246,11 +246,16 @@ export function MenuScreen({
             brief: 'Équipez vos skins et voyez-les en main.',
             onSelect: () => setView('locker'),
           },
-          {
-            label: 'BOUTIQUE',
-            brief: 'Des skins pour vos armes.',
-            onSelect: () => setView('shop'),
-          },
+          // Skins are only sold for real ROY.
+          ...(shop.account?.currency === 'roy'
+            ? [
+                {
+                  label: 'BOUTIQUE',
+                  brief: 'Des skins pour vos armes.',
+                  onSelect: () => setView('shop'),
+                },
+              ]
+            : []),
           {
             label: 'BESTIAIRE',
             brief: 'Les zombies que vous avez rencontrés.',

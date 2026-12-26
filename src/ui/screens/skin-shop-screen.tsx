@@ -124,7 +124,6 @@ export function SkinShopScreen({
     <p className="skin-shop__balance">
       <RoyIcon />
       {account?.balance == null ? '—' : formatNumber(account.balance)}
-      {account?.currency === 'test' && ' (ROY fictifs)'}
     </p>
   )
 
