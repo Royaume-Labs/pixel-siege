@@ -1,7 +1,15 @@
 FROM node:22-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+# A reset connection must not fail the deployment: npm retries each request, the
+# whole install is run again if needed, and the cache keeps what was downloaded.
+RUN --mount=type=cache,target=/root/.npm \
+  for attempt in 1 2 3 4 5; do \
+    npm ci --no-audit --no-fund --prefer-offline \
+      --fetch-retries=5 --fetch-retry-mintimeout=10000 --fetch-retry-maxtimeout=60000 \
+      && exit 0; \
+    echo "npm ci failed (attempt $attempt of 5)"; sleep $((attempt * 10)); \
+  done; exit 1
 COPY . .
 RUN npm run build && npm prune --omit=dev
 
