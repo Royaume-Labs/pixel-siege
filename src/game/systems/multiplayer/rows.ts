@@ -1,5 +1,8 @@
 import { kitOf } from './kit.ts'
 import { decodeLook, encodeLook } from '../../data/wardrobe.ts'
+import { KingZombie, Zombie } from '../../entities/enemy/zombies/index.ts'
+import { MegaBoss } from '../../entities/enemy/mega-boss.ts'
+import type { Enemy } from '../../entities/enemy/enemy.ts'
 import { validateEquipmentList } from '../../data/character-equipment.ts'
 /* Players as rows of the replicated tables, both ways. */
 import type { EvadeKind } from '../../components/player/player-movement.ts'
@@ -15,6 +18,61 @@ const GESTURE_CLIPS = new Set([
   'anim-gesture-fist-bump',
   'anim-gesture-middle-finger',
 ])
+
+export function enemyRow(enemy: Enemy): Row {
+  return {
+    kind: enemy.kind,
+    x: round(enemy.position.x),
+    y: round(enemy.position.y),
+    z: round(enemy.position.z),
+    yaw: round(enemy.yaw),
+    hp: Math.ceil(enemy.hp),
+    maxHp: Math.ceil(enemy.maxHp),
+    height: enemy.height,
+    spawnT: round(Math.max(0, enemy.spawnT)),
+    spawnDuration: enemy.spawnDuration,
+    attackCd: round(Math.max(0, enemy.attackCd)),
+    fireCd: round(Math.max(0, enemy.fireCd)),
+    attackSeq: enemy instanceof Zombie ? enemy.attackSeq : 0,
+    attackName: enemy instanceof Zombie ? enemy.attackName : '',
+    stage:
+      enemy instanceof MegaBoss || enemy instanceof KingZombie
+        ? enemy.stage
+        : 0,
+    summonT: enemy instanceof MegaBoss ? round(Math.max(0, enemy.summonT)) : 0,
+    wounds: enemy.wounds
+      ? JSON.stringify({ ...enemy.wounds, burst: undefined })
+      : '',
+  }
+}
+
+export function applyEnemyRow(enemy: Enemy, row: Row) {
+  const number = (name: string) => Number(row[name])
+  enemy.position.x = number('x')
+  enemy.position.y = number('y')
+  enemy.position.z = number('z')
+  enemy.yaw = number('yaw')
+  enemy.maxHp = number('maxHp')
+  enemy.hp = number('hp')
+  enemy.height = number('height')
+  enemy.spawnT = number('spawnT')
+  enemy.spawnDuration = number('spawnDuration')
+  enemy.attackCd = number('attackCd')
+  enemy.fireCd = number('fireCd')
+  enemy.state = enemy.spawnT > 0 ? 'spawning' : 'moving'
+  if (enemy instanceof Zombie) {
+    enemy.attackSeq = number('attackSeq')
+    enemy.attackName = String(row.attackName)
+  }
+  if (enemy instanceof KingZombie) enemy.stage = number('stage')
+  if (enemy instanceof MegaBoss) {
+    enemy.stage = number('stage')
+    enemy.summonT = number('summonT')
+  }
+  if (row.wounds) {
+    Object.assign(enemy.wounds!, JSON.parse(row.wounds as string))
+  }
+}
 
 export function playerRow(player: Player): Row {
   const { position, movement } = player

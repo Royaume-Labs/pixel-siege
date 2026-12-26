@@ -39,7 +39,7 @@ import {
   useTouchScreen,
 } from './ui/hooks/use-touch-screen.ts'
 import type { BindableAction } from './shared/constants/controls.ts'
-import { useLobby } from './ui/hooks/use-lobby.ts'
+import { lastCode, useLobby } from './ui/hooks/use-lobby.ts'
 import { useGameState } from './ui/hooks/use-game-state.ts'
 import { useInterfaceSounds } from './ui/hooks/use-interface-sounds.ts'
 import { useKeyLabels } from './ui/hooks/use-key-labels.ts'
@@ -354,6 +354,9 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       CORE_EVENTS.MUTE_TOGGLED,
       toggleMute,
     )
+    // Closing the tab: the last state of an online run goes first.
+    const flush = () => created.flushCheckpoint()
+    window.addEventListener('pagehide', flush)
     created.start()
     let disposed = false
     if (params.has('overview')) {
@@ -383,6 +386,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     return () => {
       disposed = true
       window.removeEventListener('resize', handleResize)
+      window.removeEventListener('pagehide', flush)
       unsubscribe()
       unsubscribeKills()
       unsubscribeSeen()
@@ -630,7 +634,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       {state === GAME_STATES.MENU && game && !lobby && (
         <MenuScreen
           bestiary={bestiary}
-          multiplayer={{ onHost: host, onJoin: join }}
+          multiplayer={{ onHost: host, onJoin: join, previousCode: lastCode() }}
           profile={badge}
           difficulties={MENU_DIFFICULTIES}
           bestScores={bestScores}
@@ -666,6 +670,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           onResume={resume}
           multiplayer={!!lobby}
           onQuit={() => {
+            game!.flushCheckpoint()
             game!.abandonRun()
             if (lobby) leave()
           }}

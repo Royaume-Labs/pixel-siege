@@ -381,6 +381,14 @@ export class LootSystem {
     if (context) rewards.get(content.type)?.(context, content)
   }
 
+  /** The chests and pickups of a run taken up again. */
+  restore(chests: readonly Chest[], pickups: readonly Pickup[]) {
+    this.chests.splice(0, this.chests.length, ...chests)
+    this.pickups.splice(0, this.pickups.length, ...pickups)
+    this.#nextId =
+      1 + Math.max(0, ...[...chests, ...pickups].map(({ id }) => id))
+  }
+
   dispose() {
     this.pickups.length = 0
     this.chests.length = 0

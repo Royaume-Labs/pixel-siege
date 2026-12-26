@@ -4,6 +4,7 @@ import type { PlayerMessage, Session, SessionMessage } from './session.ts'
 export class LocalSession implements Session {
   code: string | null = null
   readonly id = 0
+  readonly isHost = true
   #listeners = new Set<(message: SessionMessage) => void>()
 
   // Not `async`: the code is set before the promise is even awaited.
@@ -20,7 +21,7 @@ export class LocalSession implements Session {
   send(message: PlayerMessage) {
     if (this.code === null) throw new Error('Not in a session')
     // Nobody else to connect a voice to.
-    if (message.type === 'signal') return
+    if (message.type === 'signal' || message.type === 'checkpoint') return
     const delivered: SessionMessage =
       message.type === 'input' || message.type === 'chat'
         ? { ...message, from: 0 }
@@ -33,6 +34,14 @@ export class LocalSession implements Session {
     return () => {
       this.#listeners.delete(listener)
     }
+  }
+
+  takeUnderway() {
+    return false
+  }
+
+  takeCheckpoint() {
+    return undefined
   }
 
   leave() {

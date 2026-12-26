@@ -27,6 +27,19 @@ export type MirroredRun = Pick<
   'wave' | 'score' | 'phase' | 'breakLeft' | 'pending'
 >
 
+/** Everything needed to go on with a run in the middle of a wave. */
+export interface SavedProgression {
+  wave: number
+  score: number
+  phase: WavePhase
+  breakLeft: number
+  queue: string[]
+  previous: string[]
+  timer: number
+  pace: number
+  victoryLeft: number
+}
+
 export type ProgressionWorld = Pick<
   World,
   'rayWorld' | 'heightAt' | 'spawnManager'
@@ -144,6 +157,50 @@ export class ProgressionSystem {
         })
       }
     }
+  }
+
+  save(): SavedProgression {
+    return {
+      wave: this.wave,
+      score: this.score,
+      phase: this.phase,
+      breakLeft: this.breakLeft,
+      queue: [...this.#queue],
+      previous: [...this.#previous],
+      timer: this.#timer,
+      pace: this.#pace,
+      victoryLeft: this.#victoryLeft,
+    }
+  }
+
+  /** Go on where `save()` left off, without starting the wave again. */
+  restore(saved: SavedProgression) {
+    this.wave = saved.wave
+    this.score = saved.score
+    this.phase = saved.phase
+    this.breakLeft = saved.breakLeft
+    this.#queue = [...saved.queue]
+    this.#previous = new Set(saved.previous)
+    this.#timer = saved.timer
+    this.#pace = saved.pace
+    this.#victoryLeft = saved.victoryLeft
+    this.#mirroredPending = null
+  }
+
+  /** Between two waves, offer mods again to who has not chosen. */
+  reoffer() {
+    if (this.phase !== 'choosing' || this.offer.length) return
+    this.offer = this.#rollOffer(this.#options.random)
+    if (!this.offer.length) return this.#startBreak()
+    this.#options.events.emit(PROGRESSION_EVENTS.WAVE_CLEARED, {
+      wave: this.wave,
+      offer: this.offer,
+    })
+  }
+
+  /** The waves go on without waiting for a mod to be chosen. */
+  skipChoice() {
+    if (this.phase === 'choosing' && !this.offer.length) this.#startBreak()
   }
 
   /** Start the waves, from the first one unless told otherwise. */

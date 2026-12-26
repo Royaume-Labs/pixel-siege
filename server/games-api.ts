@@ -45,8 +45,13 @@ export function openConfiguredStore(
 ): GameStore {
   const store = openGameStore(databasePath(env), { secret: serverSecret(env) })
   const days = Number(env.GAME_TTL_DAYS) || 30
-  store.purge(days)
-  setInterval(() => store.purge(days), PURGE_EVERY).unref()
+  const roomDays = Number(env.ROOM_TTL_DAYS) || 7
+  const purge = () => {
+    store.purge(days)
+    store.purgeRooms(roomDays)
+  }
+  purge()
+  setInterval(purge, PURGE_EVERY).unref()
   return store
 }
 

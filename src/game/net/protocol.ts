@@ -5,13 +5,24 @@ export const SESSION_ENDPOINT = '/api/session'
 /** Players of one session, host included. */
 export const MAX_PLAYERS = 12
 export const MAX_MESSAGE_BYTES = 64 * 1024
+/** A whole run, sent to the server alone. */
+export const MAX_CHECKPOINT_BYTES = 512 * 1024
 export const MAX_CHAT_LENGTH = 200
 
 /** Opens a connection: host a new session or join one. */
-export type Hello = { type: 'host' } | { type: 'join'; code: string }
+export type Hello =
+  | { type: 'host'; player?: string }
+  | { type: 'join'; code: string; player?: string }
 
 export type Welcome =
-  | { type: 'welcome'; code: string; id: number }
+  | {
+      type: 'welcome'
+      code: string
+      id: number
+      host: boolean
+      underway: boolean
+      checkpoint?: unknown
+    }
   | { type: 'error'; reason: string }
 
 function parseObject(text: string): Record<string, unknown> | null {
@@ -27,9 +38,14 @@ function parseObject(text: string): Record<string, unknown> | null {
 
 export function parseHello(text: string): Hello | null {
   const value = parseObject(text)
-  if (value?.type === 'host') return { type: 'host' }
+  // What lets a player find their seat again.
+  const player =
+    typeof value?.player === 'string' && /^[0-9a-f]{32}$/.test(value.player)
+      ? value.player
+      : undefined
+  if (value?.type === 'host') return { type: 'host', player }
   if (value?.type === 'join' && typeof value.code === 'string') {
-    return { type: 'join', code: value.code }
+    return { type: 'join', code: value.code, player }
   }
   return null
 }
@@ -57,6 +73,9 @@ export function parsePlayerMessage(text: string): PlayerMessage | null {
     'data' in value
   ) {
     return { type: value.type, data: value.data }
+  }
+  if (value?.type === 'checkpoint' && 'data' in value) {
+    return { type: 'checkpoint', data: value.data }
   }
   if (value?.type === 'chat' && typeof value.text === 'string') {
     const text = chatText(value.text)

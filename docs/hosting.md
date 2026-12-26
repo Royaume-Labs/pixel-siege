@@ -23,6 +23,10 @@ Each run is saved at the start of every wave in a SQLite file (`GAMES_DB`, `.dat
 
 The id that opens a game is only stored as a keyed hash. The key is drawn at the first start and kept in a `secret` file beside the database; `GAMES_SECRET` overrides it. There is nothing to configure.
 
+## Online games
+
+A player who leaves an online game can join it again with the same code, and finds their kit and their place. If the host leaves, another player takes over. Once nobody is left the run is frozen, saved in the same SQLite file and kept for `ROOM_TTL_DAYS` days (7); the first player back becomes the host.
+
 ## Discord sign-in
 
 With these three variables set, players sign in with Discord before they can play: maps, saved games and sessions are refused otherwise. Without them the game is open to anyone.

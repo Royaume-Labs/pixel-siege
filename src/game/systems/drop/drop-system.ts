@@ -70,7 +70,8 @@ export class DropSystem {
   readonly localId: number
   readonly skippable: boolean
   readonly zone: Point
-  readonly authoritative: boolean
+  /** A guest follows the host, until it takes over. */
+  authoritative: boolean
   /** Seconds of the aerial shot, before anyone is on board. */
   readonly opening: number
   readonly jumpers = new Map<number, Jumper>()
