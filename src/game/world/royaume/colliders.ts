@@ -1,5 +1,6 @@
 /* What stops a body, read off the plan. */
-import type { Box } from './builder.ts'
+import { DECOR, type DecorName } from '../../data/kingdom-decor.ts'
+import type { Box, Prop } from './builder.ts'
 import { PLAY } from './ground.ts'
 
 /** Surfaces one walks through. */
@@ -43,4 +44,52 @@ export function solidBoxes(boxes: readonly Box[]) {
   return solid.filter(
     (box) => !cells.get(cell(box))!.some((other) => contains(other, box)),
   )
+}
+
+/** Props one walks through or under, whatever their size. */
+const OPEN = new Set<DecorName>([
+  'bunting_garland',
+  'catwalk_bridge',
+  'checkpoint_gate_a3',
+  'clothes_line',
+  'festival_arch',
+  'iron_gate',
+  'litter_papers',
+  'platform_canopy',
+  'rail_track',
+  'razor_wire',
+  'stone_steps',
+])
+/** Trees only stop a body at their trunk. */
+const TRUNKS = new Set<DecorName>(['dead_tree', 'red_tree'])
+/** Lower or narrower than this, a prop is stepped over or brushed past. */
+const MIN_HEIGHT = 0.9
+const MIN_SIDE = 0.45
+/** Walls are thin but still stop a body. */
+const WALLS = new Set<DecorName>(['chainlink_fence', 'iron_fence', 'palisade'])
+
+/** The box of each prop that stops a body. */
+export function propBoxes(props: readonly Prop[]) {
+  return props.flatMap(({ name, x, y, z, turn, scale }) => {
+    const [x0, x1, height, z0, z1] = DECOR[name]
+    const low = height * scale < MIN_HEIGHT
+    const thin = Math.min(x1 - x0, z1 - z0) * scale < MIN_SIDE
+    // Hung on a wall, above the heads.
+    const high = y > CLEARANCE && y < 10
+    if (OPEN.has(name) || low || high || (thin && !WALLS.has(name))) return []
+    let [a, b, c, d] = TRUNKS.has(name)
+      ? [-0.4, 0.4, -0.4, 0.4]
+      : [x0, x1, z0, z1]
+    for (let k = 0; k < turn; k++) [a, b, c, d] = [c, d, -b, -a]
+    return [
+      {
+        minx: x + a * scale,
+        maxx: x + b * scale,
+        miny: y,
+        maxy: y + height * scale,
+        minz: z + c * scale,
+        maxz: z + d * scale,
+      },
+    ]
+  })
 }

@@ -2,11 +2,8 @@
 import { draws, type Builder } from './builder.ts'
 
 export function lamp(B: Builder, x: number, z: number, y = 0, h = 4.6) {
-  B.box('black', x, y, z, 0.7, 0.4, 0.7)
-  B.box('black', x, y, z, 0.25, h, 0.25)
-  B.box('lamp', x, y + h, z, 0.7, 0.8, 0.7)
-  B.box('black', x, y + h + 0.8, z, 1, 0.2, 1)
-  B.box('black', x, y + h - 0.15, z, 0.9, 0.15, 0.9)
+  const s = (h + 1) / 3.4
+  B.put('iron_street_lamp', x, z, 0, s, y)
   B.glow(x, y + h + 0.4, z, 4.5)
   B.pool(x, y + 0.12, z, 14)
 }
@@ -512,157 +509,9 @@ export function castle(B: Builder, y: number) {
   for (const x of [-32, 32]) hangBanner(B, x, y + 8, Z + 6.4, 9, 23)
 }
 
-export function lion(batch: Builder, x: number, z: number, k0 = 1) {
-  /* de profil, tête vers l'ouest */
-  const B = {
-    box: (
-      key: string,
-      a: number,
-      b: number,
-      c: number,
-      w: number,
-      h: number,
-      d: number,
-    ) =>
-      batch.box(
-        key,
-        x - (c - z) * k0,
-        b * k0,
-        z + (a - x) * k0,
-        d * k0,
-        h * k0,
-        w * k0,
-      ),
-  }
-  for (const [s, y, h] of [
-    [17, 0, 0.6],
-    [14, 0.6, 0.6],
-    [9, 1.2, 1],
-    [7, 2.2, 4],
-    [8.4, 6.2, 0.7],
-  ])
-    B.box('stoneLight', x, y, z, s, h, s * 0.85)
-  const k = 'sand',
-    y = 6.9
-  B.box(k, x, y + 2, z - 0.6, 3, 2.6, 4.2)
-  B.box(k, x, y + 2.4, z - 2.6, 3.4, 2.6, 1.8) /* corps, croupe */
-  for (const e of [-1.1, 1.1]) {
-    B.box(k, x + e, y, z + 1.3, 0.9, 3, 1)
-    B.box(k, x + e, y, z + 1.7, 1, 0.5, 1.2)
-    B.box(k, x + e * 1.25, y, z - 2.5, 1.1, 3, 1.3)
-    B.box(k, x + e * 1.25, y, z - 1.8, 1.1, 0.6, 1.2)
-  }
-  B.box('gold', x, y + 3, z + 1.4, 3.8, 3.4, 1.8)
-  B.box('gold', x, y + 6.2, z + 1.4, 3, 0.8, 1.6)
-  B.box('gold', x, y + 2.4, z + 1.7, 2.6, 1, 1.4) /* crinière */
-  B.box(k, x, y + 3.9, z + 2.6, 2.4, 2.2, 1.2)
-  B.box(k, x, y + 3.9, z + 3.4, 1.4, 1.1, 0.7)
-  B.box('timber', x, y + 4.7, z + 3.8, 0.6, 0.35, 0.2)
-  for (const e of [-0.6, 0.6])
-    B.box('black', x + e, y + 5.3, z + 3.22, 0.3, 0.3, 0.1)
-  for (const e of [-1.3, 1.3]) B.box(k, x + e, y + 6.4, z + 1.8, 0.7, 0.8, 0.6)
-  B.box(k, x, y + 2.6, z - 4, 0.45, 0.45, 1.6)
-  B.box(k, x, y + 2.6, z - 4.8, 0.45, 2.4, 0.45)
-  B.box('gold', x, y + 5, z - 4.8, 0.8, 0.9, 0.8)
-}
-
-/* roue en disque voxel : pneu plein, jante, moyeu. side = sens du flanc */
-type Put = (
-  key: string,
-  a: number,
-  v: number,
-  c: number,
-  l: number,
-  h: number,
-  w: number,
-) => void
-
-function wheel(b: Put, a: number, c: number, side: number) {
-  for (const [l, h] of [
-    [1.7, 0.9],
-    [0.9, 1.7],
-    [1.42, 1.42],
-  ])
-    b('black', a, 0.85 - h / 2, c, l, h, 0.7)
-  for (const [l, h] of [
-    [0.9, 0.5],
-    [0.5, 0.9],
-  ])
-    b('olive', a, 0.85 - h / 2, c + side * 0.37, l, h, 0.08)
-  b('metal', a, 0.7, c + side * 0.45, 0.3, 0.3, 0.12)
-  for (const [u, v] of [
-    [0.28, 0],
-    [-0.28, 0],
-    [0, 0.28],
-    [0, -0.28],
-  ])
-    b('black', a + u, 0.8 + v, c + side * 0.42, 0.1, 0.1, 0.1)
-}
 export function truck(B: Builder, x: number, z: number, axis = 'x', y = 0) {
-  const b: Put = (k, a, v, c, l, h, w) => {
-    if (axis === 'x') B.box(k, x + a, y + v, z + c, l, h, w)
-    else B.box(k, x + c, y + v, z + a, w, h, l)
-  }
-  b('black', -0.2, 0.75, 0, 8, 0.55, 2.2)
-  for (const a of [-2.9, -1.1, 2.9]) b('metal', a, 0.7, 0, 0.3, 0.3, 2.4)
-  /* cabine */
-  b('olive', 2.5, 1.3, 0, 2.3, 1.2, 2.9)
-  b('olive', 2.35, 2.5, 0, 1.9, 1.3, 2.7)
-  b('olive', 2.3, 3.8, 0, 2, 0.2, 2.9)
-  b('winDark', 3.32, 2.6, 0, 0.08, 0.9, 2.3)
-  b('olive', 3.38, 2.6, 0, 0.06, 0.9, 0.14)
-  for (const s of [-1, 1]) {
-    b('winDark', 2.5, 2.6, s * 1.37, 1.2, 0.85, 0.06)
-    b('metal', 2.2, 2.1, s * 1.47, 0.35, 0.12, 0.06)
-    b('black', 3.4, 2.7, s * 1.65, 0.15, 0.7, 0.3)
-    b('black', 3.4, 2.6, s * 1.45, 0.1, 0.1, 0.4)
-    b('emblem', 2.2, 1.5, s * 1.49, 1.05, 0.9, 0.04)
-    b('metal', 2.5, 0.95, s * 1.45, 1, 0.12, 0.35)
-  }
-  /* capot, calandre, pare-chocs, phares */
-  b('olive', 4.05, 1.3, 0, 0.9, 1, 2.4)
-  b('black', 4.52, 1.45, 0, 0.08, 0.8, 1.3)
-  for (let i = -0.5; i <= 0.5; i += 0.25)
-    b('metal', 4.58, 1.45, i, 0.05, 0.8, 0.08)
-  b('metal', 4.7, 0.9, 0, 0.35, 0.45, 3.1)
-  for (const s of [-0.9, 0.9]) {
-    b('metal', 4.55, 1.6, s, 0.1, 0.55, 0.55)
-    b('lamp', 4.62, 1.7, s, 0.06, 0.35, 0.35)
-  }
-  /* ailes au-dessus des roues */
-  for (const s of [-1.45, 1.45]) {
-    b('olive', 3, 1.75, s, 2.1, 0.22, 0.75)
-    b('olive', 4.1, 1.45, s, 0.22, 0.35, 0.75)
-    b('black', -2, 1.62, s, 3.9, 0.18, 0.75)
-  }
-  /* benne et bâche à arceaux */
-  b('olive', -1.6, 1.8, 0, 4.9, 0.25, 3)
-  for (const s of [-1.45, 1.45]) {
-    b('olive', -1.6, 2.05, s, 4.9, 0.75, 0.14)
-    for (let a = -3.9; a <= 0.7; a += 1.15)
-      b('metal', a, 2.05, s * 1.04, 0.14, 0.8, 0.06)
-  }
-  b('olive', -4, 2.05, 0, 0.14, 0.75, 2.9)
-  b('ragGreen', -1.6, 2.8, 0, 4.7, 1, 2.85)
-  b('ragGreen', -1.6, 3.8, 0, 4.7, 0.3, 2.3)
-  b('ragGreen', -1.6, 4.1, 0, 4.7, 0.2, 1.4)
-  for (let a = -3.7; a <= 0.5; a += 1.4) {
-    for (const s of [-1.45, 1.45]) b('moss', a, 2.8, s, 0.16, 1, 0.06)
-    b('moss', a, 4.3, 0, 0.16, 0.06, 1.45)
-  }
-  b('black', -4.02, 2.8, 0, 0.06, 1, 1.8)
-  b('lamp', -4.1, 1.7, 1.2, 0.06, 0.2, 0.3)
-  b('flag', -4.1, 1.7, -1.2, 0.06, 0.2, 0.3)
-  /* réservoir, jerricans, échappement, roue de secours */
-  b('metal', 0.9, 0.75, 1.3, 1.3, 0.8, 0.55)
-  b('olive', 0.9, 0.85, -1.4, 0.5, 0.8, 0.3)
-  b('flag', 0.35, 0.85, -1.4, 0.45, 0.8, 0.3)
-  b('metal', 1.25, 1.3, -1.2, 0.25, 3, 0.25)
-  b('black', 1.25, 4.3, -1.2, 0.35, 0.3, 0.35)
-  b('black', 1.05, 2.1, 0.5, 0.45, 1.3, 1.3)
-  b('metal', 1.32, 2.5, 0.5, 0.1, 0.45, 0.45)
-  for (const a of [-2.9, -1.1, 2.9])
-    for (const s of [-1, 1]) wheel(b, a, s * 1.35, s)
+  // Its length runs along z in the model.
+  B.put('military_truck', x, z, axis === 'x' ? 3 : 0, 1.5, y)
 }
 export function sandbags(
   B: Builder,
@@ -672,13 +521,12 @@ export function sandbags(
   axis = 'x',
   y = 0,
 ) {
-  for (let row = 0; row < 3; row++)
-    for (let i = 0; i < n - (row % 2); i++) {
-      const u = (i - n / 2) * 1.25 + (row % 2) * 0.62
-      if (axis === 'x')
-        B.box('sand', x + u, y + row * 0.45, z, 1.2, 0.43, 0.8, 4)
-      else B.box('sand', x, y + row * 0.45, z + u, 0.8, 0.43, 1.2, 4)
-    }
+  const count = Math.max(1, Math.round((n * 1.25) / 3.3))
+  for (let i = 0; i < count; i++) {
+    const u = (i - (count - 1) / 2) * 3.3
+    if (axis === 'x') B.put('sandbag_wall', x + u, z, 0, 1, y)
+    else B.put('sandbag_wall', x, z + u, 1, 1, y)
+  }
 }
 export function crate(
   B: Builder,
@@ -693,13 +541,7 @@ export function crate(
     B.box('timber', x, y + v, z, s + 0.08, 0.15, s + 0.08)
 }
 export function barrier(B: Builder, x: number, z: number, axis = 'x') {
-  if (axis === 'x') {
-    B.box('stoneLight', x, 0, z, 3, 0.5, 0.9)
-    B.box('hazard', x, 0.5, z, 2.8, 0.7, 0.4, 0.7)
-  } else {
-    B.box('stoneLight', x, 0, z, 0.9, 0.5, 3)
-    B.box('hazard', x, 0.5, z, 0.4, 0.7, 2.8, 0.7)
-  }
+  B.put('jersey_barrier', x, z, axis === 'x' ? 0 : 1, 1.2)
 }
 export function fence(
   B: Builder,
@@ -716,37 +558,9 @@ export function fence(
     else B.box('metal', x, v, z, 0.15, 0.15, len)
 }
 export function watchtower(B: Builder, x: number, z: number) {
-  for (const [a, c] of [
-    [-2.5, -2.5],
-    [2.5, -2.5],
-    [-2.5, 2.5],
-    [2.5, 2.5],
-  ])
-    B.box('timber', x + a, 0, z + c, 0.6, 9, 0.6)
-  for (const v of [3, 6]) {
-    B.box('timber', x, v, z + 2.5, 5, 0.3, 0.3)
-    B.box('timber', x + 2.5, v, z, 0.3, 0.3, 5)
-    B.box('timber', x - 2.5, v, z, 0.3, 0.3, 5)
-  }
-  B.box('plank', x, 9, z, 7, 0.5, 7)
-  for (const [a, c, w, d] of [
-    [0, 3.3, 7, 0.3],
-    [0, -3.3, 7, 0.3],
-    [3.3, 0, 0.3, 7],
-    [-3.3, 0, 0.3, 7],
-  ])
-    B.box('plank', x + a, 9.5, z + c, w, 1.2, d)
-  for (const a of [-2.8, 2.8]) {
-    B.box('timber', x + a, 9.5, z - 2.8, 0.3, 3, 0.3)
-    B.box('timber', x + a, 9.5, z + 2.8, 0.3, 3, 0.3)
-  }
-  B.box('roofBrown', x, 12.5, z, 8, 0.6, 8)
-  B.box('roofBrown', x, 13.1, z, 5, 0.6, 5)
-  for (const a of [-2.5, 2.5]) {
-    B.box('flood', x + a, 11.3, z + 3.6, 1.3, 0.9, 0.4)
-    B.glow(x + a, 11.7, z + 4.2, 9)
-  }
-  B.pool(x, 0.13, z + 12, 26)
+  B.put('watchtower', x, z, 0, 1.8)
+  B.glow(x, 9, z, 9)
+  B.pool(x, 0.13, z + 8, 26)
 }
 export function cannon(B: Builder, x: number, y: number, z: number) {
   B.box('olive', x, y, z, 3.2, 0.7, 3)
@@ -813,26 +627,6 @@ export function townHall(B: Builder, x: number, z: number) {
   B.box('black', x, 26.8, z + 1.4, 0.25, 1.5, 0.1)
   B.box('black', x + 0.6, 26.7, z + 1.4, 1.2, 0.25, 0.1)
   for (const e of [-13, 13]) hangBanner(B, x + e, 4, z + 13, 3, 7)
-}
-
-export function stall(B: Builder, x: number, z: number, aw: string) {
-  for (const [a, c] of [
-    [-2.4, -1.6],
-    [2.4, -1.6],
-    [-2.4, 1.6],
-    [2.4, 1.6],
-  ])
-    B.box('timber', x + a, 0, z + c, 0.25, 3.2, 0.25)
-  B.box('plank', x, 0, z + 1.3, 4.8, 1.1, 0.9)
-  for (let i = 0; i < 4; i++)
-    B.box(aw, x, 3.7 - i * 0.22, z - 1.5 + i * 1.15, 5.6, 0.25, 1.25, 2.4)
-  for (let i = -2; i <= 2; i++)
-    B.box(i % 2 ? 'red' : 'gold', x + i * 0.85, 1.1, z + 1.3, 0.6, 0.35, 0.5)
-  crate(B, x - 1.4, z - 0.8, 1.2)
-  crate(B, x + 1.6, z - 0.4, 0.9)
-  B.box('lamp', x, 2.6, z + 1.7, 0.35, 0.5, 0.35)
-  B.glow(x, 2.9, z + 1.7, 2.5)
-  B.pool(x, 0.13, z + 2, 9)
 }
 
 export function factory(B: Builder, x: number, z: number) {

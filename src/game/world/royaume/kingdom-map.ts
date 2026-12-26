@@ -8,7 +8,7 @@ import { hashSeed } from '../../core/rng.ts'
 import { Collider } from '../collision/collider.ts'
 import type { Point } from '../scenario/types.ts'
 import type { WorldGeneration, WorldGeneratorLike } from '../world.ts'
-import { solidBoxes } from './colliders.ts'
+import { propBoxes, solidBoxes } from './colliders.ts'
 import { CASTLE, PLAY } from './ground.ts'
 import { planKingdom } from './plan.ts'
 
@@ -95,6 +95,7 @@ export class KingdomMap implements WorldGeneratorLike {
             maxz: z + d / 2,
           }),
       ),
+      ...propBoxes(this.#plan.props).map((box) => new Collider(box)),
       ...gates(),
       ...castleHill(),
       // The back of the throne of the king.
