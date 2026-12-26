@@ -11,6 +11,12 @@ import { WeatherRenderer } from './weather-renderer.ts'
 const DAY = { top: 0x3f86d8, horizon: 0xbcd9ee }
 const DUSK = { top: 0x3b3f78, horizon: 0xf09455 }
 const NIGHT = { top: 0x03050f, horizon: 0x101a30 }
+/** The red sky and mist of the taken kingdom. */
+export const KINGDOM_SKY = { top: 0x22060e, horizon: 0x8a1d2a }
+/** Most of a tinted sky is its own colour, the rest the hour's. */
+const TINT = 0.85
+const FILL = 0xd8a8b0
+const FILL_BOOST = 1.1
 const OVERCAST = new THREE.Color(0x6d737c)
 const FALLING: Partial<Record<string, string>> = {
   rain: 'rain',
@@ -107,7 +113,10 @@ export class SkyView {
   private lit: THREE.DirectionalLight | null = null
   private readonly cast: THREE.Mesh
 
-  constructor() {
+  private readonly tint: typeof KINGDOM_SKY | undefined
+
+  constructor(tint?: typeof KINGDOM_SKY) {
+    this.tint = tint
     this.dome = new THREE.Mesh(
       new THREE.SphereGeometry(1, 32, 16),
       new THREE.ShaderMaterial({
@@ -163,6 +172,10 @@ export class SkyView {
     const overcast = OVERCAST.clone().multiplyScalar(0.15 + day * 0.85)
     top.value.lerp(overcast, grey)
     horizon.value.lerp(overcast, grey)
+    if (this.tint) {
+      top.value.lerp(new THREE.Color(this.tint.top), TINT)
+      horizon.value.lerp(new THREE.Color(this.tint.horizon), TINT)
+    }
     cloud.value = sky.cloud
     night.value = 1 - day
     this.uniforms.time.value = time * (0.5 + sky.wind * 2)
@@ -198,6 +211,12 @@ export class SkyView {
     target.hemisphereLight.color.lerp(MOONLIGHT, (1 - day) * 0.8)
     target.hemisphereLight.groundColor.set(0x4a4438)
     target.hemisphereLight.intensity = 0.7 + day * 0.6 + flash
+    if (this.tint) {
+      // Dark, but what stands in the street must still be read.
+      target.hemisphereLight.color.set(FILL)
+      target.hemisphereLight.intensity += FILL_BOOST
+      target.webgl.toneMappingExposure = 1.35
+    }
 
     this.dome.position.copy(camera.position)
     this.dome.scale.setScalar(camera.far * 0.5)

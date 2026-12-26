@@ -161,8 +161,9 @@ import { ShotEffectsView, type Shot } from '../render/shot-effects-view.ts'
 import { DEFAULT_SHOT_EFFECTS, SHOT_EFFECTS } from '../data/shot-effects.ts'
 import { STRIKE_AT } from '../render/spawn-effects.ts'
 import { MissileView } from '../render/missile-view.ts'
-import { SkyView } from '../render/sky-view.ts'
+import { KINGDOM_SKY, SkyView } from '../render/sky-view.ts'
 import { createTextureSource } from '../render/surfaces.ts'
+import { KingdomView } from '../render/kingdom-view.ts'
 import { WorldView } from '../render/world-view.ts'
 import type { ViewAssets, ViewWorld } from '../render/world-view.ts'
 import { CELL_SIZE } from '../world/scenario/roads.ts'
@@ -433,7 +434,7 @@ export class Game {
   declare startingWeapons: readonly string[]
   declare overview: boolean
   declare world: World
-  declare worldView: WorldView | null
+  declare worldView: WorldView | KingdomView | null
   declare assets: ViewAssets | null
   declare forcedSky: NonNullable<GameOptions['sky']>
   declare skyView: SkyView | null
@@ -2236,14 +2237,17 @@ export class Game {
 
   #showWorld() {
     if (!this.sceneManager) return
-    this.worldView = new WorldView(
-      // Only generated scenario maps are ever rendered.
-      this.world as ViewWorld,
-      this.assets ?? undefined,
-    )
+    const { kingdom } = this.world
+    this.worldView = kingdom
+      ? new KingdomView(kingdom)
+      : new WorldView(
+          // Only generated maps are ever rendered.
+          this.world as ViewWorld,
+          this.assets ?? undefined,
+        )
     this.sceneManager.add(this.worldView.group)
     this.renderer?.applyTheme?.(this.world.theme!)
-    if (this.world.layout && this.cameraManager) {
+    if ((this.world.layout || kingdom) && this.cameraManager) {
       // The far side of the dome must not be clipped.
       this.cameraManager.camera.far = this.world.halfExtent * 2
       this.cameraManager.camera.updateProjectionMatrix()
@@ -2271,7 +2275,7 @@ export class Game {
     if (!this.worldView) return
     this.destructionView = new DestructionView({
       events: this.events,
-      world: this.worldView,
+      world: this.worldView as WorldView,
       lights: () => this.lightsView,
       heightAt: (x, z) => this.world.heightAt(x, z),
       texture: this.assets?.texture,
@@ -2579,16 +2583,20 @@ export class Game {
   #updateSky(dt: number) {
     // No sky over the map seen from above: it would hide it in fog.
     if (!this.renderer?.sunLight || !this.cameraManager || this.overview) return
-    if (!this.world.layout) return
+    const { layout, kingdom } = this.world
+    if (!layout && !kingdom) return
     if (!this.skyView) {
-      this.skyView = new SkyView()
+      this.skyView = new SkyView(kingdom ? KINGDOM_SKY : undefined)
       this.sceneManager!.add(this.skyView.group)
     }
     const sky = atmosphereAt(
       this.seed,
-      this.world.layout.biome.id,
+      layout?.biome.id ?? 'city',
       this.time,
-      this.forcedSky as ForcedSky,
+      // The kingdom is held at dusk under its red sky.
+      (kingdom
+        ? { hour: 18.4, weather: 'clear', ...this.forcedSky }
+        : this.forcedSky) as ForcedSky,
     )
     this.sky = sky
     this.skyView.update(
@@ -2600,8 +2608,10 @@ export class Game {
     )
     WIND.time.value = this.time
     WIND.strength.value = sky.wind
-    this.effectsView ??= this.#createEffects()
-    this.effectsView.update(this.player!.position, sky, this.time, dt)
+    if (layout) {
+      this.effectsView ??= this.#createEffects()
+      this.effectsView.update(this.player!.position, sky, this.time, dt)
+    }
     this.#updateLights(sky, dt)
   }
 
