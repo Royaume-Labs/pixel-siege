@@ -1,59 +1,43 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import { Tabs } from '@base-ui/react/tabs'
 import { Button } from '../components/button.tsx'
-import { CardButton } from '../components/card-button.tsx'
 import { PageScreen } from '../components/page-screen.tsx'
 import type { Look, SavedWardrobe } from '../hooks/use-wardrobe.ts'
 
-const PART_LABELS: Readonly<Record<string, string>> = {
-  helmet: 'Casque',
-  goggles: 'Lunettes',
-  mask: 'Cagoule',
-  face: 'Visage',
-  top: 'Haut',
-  vest: 'Gilet',
-  patches: 'Écussons',
-  gloves: 'Gants',
-  belt: 'Ceinture',
-  holster: 'Étui',
-  legs: 'Pantalon',
-  knees: 'Genouillères',
-  boots: 'Bottes',
+const SLOT_LABELS: Readonly<Record<string, string>> = {
+  casque: 'Casque',
+  visage: 'Visage',
+  haut: 'Haut',
+  pantalon: 'Pantalon',
+  gants: 'Gants',
+  bottes: 'Bottes',
+  dos: 'Dos',
+  ecusson: 'Écusson',
 }
 
-const COLLECTION_LABELS: Readonly<Record<string, string>> = {
-  origin: 'Origine',
-  'french-army': 'Armée française',
-  'us-army': 'Armée américaine',
-  special: 'Spéciaux',
-}
-
-const SKIN_LABELS: Readonly<Record<string, string>> = {
-  'kingdom-soldier': 'Soldat du royaume',
-}
-
-const OPTION_LABELS: Readonly<Record<string, string>> = {
-  base: 'De base',
-  none: 'Sans',
-}
-
-const MAX_PRESETS = 6
 /** Radians turned by each pixel dragged across the soldier. */
 const DRAG_TURN = 0.012
 
 /** The soldier drawn by the game on the canvas it is given. */
 export interface SoldierPreview {
-  show: (look: Look, partId: string | null) => void
+  show: (look: Look) => Promise<void>
   turn: (angle: number) => void
-  thumbnail: (look: Look, partId: string | null) => string
   dispose: () => void
+}
+
+export interface WardrobeCollection {
+  id: string
+  name: string
+  pieces: readonly { id: string; slot: string; name: string }[]
+  outfits: readonly { number: number; name: string; pieces: Look }[]
 }
 
 /** What the game offers to wear. */
 export interface Wardrobe {
-  parts: readonly { id: string; removable: boolean }[]
-  collections: readonly string[]
-  skins: readonly { id: string; collection: string; look: Look }[]
+  slots: readonly string[]
+  collections: readonly WardrobeCollection[]
+  /** Pieces that can be tried on but not equipped. */
+  locked: ReadonlySet<string>
+  defaults: Look
   createPreview: (canvas: HTMLCanvasElement) => Promise<SoldierPreview>
 }
 
@@ -63,38 +47,117 @@ export interface WardrobeScreenProps extends Wardrobe {
   onBack: () => void
 }
 
-function sameLook(a: Look, b: Look) {
-  const keys = new Set([...Object.keys(a), ...Object.keys(b)])
-  return [...keys].every((key) => (a[key] ?? 'base') === (b[key] ?? 'base'))
+interface PickerProps {
+  label: string
+  value: string
+  onStep: (by: number) => void
 }
 
+/** One line of the wardrobe: what is chosen, between two arrows. */
+function Picker({ label, value, onStep }: PickerProps) {
+  return (
+    <li className="wardrobe__slot">
+      <span className="wardrobe__label">{label}</span>
+      <Button
+        size="small"
+        aria-label={`${label} : précédent`}
+        onClick={() => onStep(-1)}
+      >
+        ◀
+      </Button>
+      <span className="wardrobe__value" aria-live="polite">
+        {value}
+      </span>
+      <Button
+        size="small"
+        aria-label={`${label} : suivant`}
+        onClick={() => onStep(1)}
+      >
+        ▶
+      </Button>
+    </li>
+  )
+}
+
+/** Item `by` places after `current`, going round; the first one when unknown. */
+function after<T>(items: readonly T[], current: T | undefined, by: number): T {
+  const at = current === undefined ? -1 : items.indexOf(current)
+  if (at < 0) return items[by > 0 ? 0 : items.length - 1]!
+  return items[(at + by + items.length) % items.length]!
+}
+
+/** The name of a collection without its note in brackets. */
+const shortName = (name: string) => name.replace(/ \(.*\)$/, '')
+
 /**
- * Wardrobe of the soldier: change it part by part and keep the result as
- * presets, or put on a ready-made skin of a collection.
+ * Wardrobe of the soldier: a whole outfit at once, or one piece after the
+ * other, mixed between the collections.
  */
 export function WardrobeScreen({
-  parts,
+  slots,
   collections,
-  skins,
+  locked,
+  defaults,
   createPreview,
   saved,
   onChange,
   onBack,
 }: WardrobeScreenProps) {
-  const [mode, setMode] = useState('custom')
-  const [partId, setPartId] = useState(parts[0]?.id ?? '')
-  const [collection, setCollection] = useState(collections[0] ?? '')
+  /** A look with locked pieces: seen, never saved. */
+  const [trial, setTrial] = useState<Look | null>(null)
+  const [chosen, setChosen] = useState<string | null>(null)
   const [preview, setPreview] = useState<SoldierPreview | null>(null)
   const [failed, setFailed] = useState(false)
-  const [pictures, setPictures] = useState<Record<string, string>>({})
   const canvas = useRef<HTMLCanvasElement>(null)
   const dragged = useRef<number | null>(null)
-  const { look, presets } = saved
 
-  const part = parts.find(({ id }) => id === partId)
-  const options = part?.removable ? ['base', 'none'] : ['base']
-  const shelf = skins.filter((skin) => skin.collection === collection)
-  const focus = mode === 'custom' ? partId : null
+  const look: Look = trial ?? { ...defaults, ...saved.look }
+  // Until one is picked: the collection of the upper body worn.
+  const collection =
+    collections.find((c) => c.id === chosen) ??
+    collections.find((c) => c.pieces.some((p) => p.id === look.haut)) ??
+    collections[0]
+  const outfit = collection?.outfits.find((o) =>
+    slots.every((slot) => o.pieces[slot] === look[slot]),
+  )
+
+  function wear(next: Look) {
+    if (Object.values(next).some((piece) => locked.has(piece))) {
+      return setTrial(next)
+    }
+    setTrial(null)
+    onChange({ ...saved, look: next })
+  }
+
+  function stepCollection(by: number) {
+    const next = after(collections, collection, by)
+    setChosen(next.id)
+    wear(next.outfits[0]!.pieces)
+  }
+
+  function stepOutfit(by: number) {
+    if (!collection) return
+    setChosen(collection.id)
+    wear(after(collection.outfits, outfit, by).pieces)
+  }
+
+  /** Previous or next piece of a slot, through every collection and none. */
+  function stepPiece(slot: string, by: number) {
+    const choices = [
+      '',
+      ...collections.flatMap((c) =>
+        c.pieces.filter((p) => p.slot === slot).map((p) => p.id),
+      ),
+    ]
+    setChosen(collection?.id ?? null)
+    wear({ ...look, [slot]: after(choices, look[slot], by) })
+  }
+
+  function nameOf(id: string | undefined) {
+    const piece = collections.flatMap((c) => c.pieces).find((p) => p.id === id)
+    if (!piece) return 'Aucun'
+    return locked.has(piece.id) ? `🔒 ${piece.name}` : piece.name
+  }
 
   useEffect(() => {
     let created: SoldierPreview | null = null
@@ -116,27 +179,12 @@ export function WardrobeScreen({
     }
   }, [createPreview])
 
-  // Cards are pictured first: it draws over the large view, shown again after.
+  const shownLook = JSON.stringify(look)
   useEffect(() => {
-    if (!preview) return
-    const taken: Record<string, string> = {}
-    if (mode === 'custom') {
-      for (const option of part?.removable ? ['base', 'none'] : ['base']) {
-        taken[`${partId}:${option}`] = preview.thumbnail(
-          { ...look, [partId]: option },
-          partId,
-        )
-      }
-    } else {
-      for (const skin of skins) {
-        taken[skin.id] = preview.thumbnail(skin.look, null)
-      }
-    }
-    setPictures(taken)
-    preview.show(look, focus)
-  }, [preview, mode, partId, part, look, skins, focus])
-
-  const wear = (next: Look) => onChange({ presets, look: next })
+    preview
+      ?.show(JSON.parse(shownLook) as Look)
+      .catch((error: unknown) => console.warn('Cannot dress', error))
+  }, [preview, shownLook])
 
   function drag(event: PointerEvent) {
     if (dragged.current === null) return
@@ -145,51 +193,8 @@ export function WardrobeScreen({
   }
 
   return (
-    <PageScreen
-      title="VESTIAIRE"
-      subtitle="Composez votre soldat"
-      full
-      onBack={onBack}
-    >
-      <Tabs.Root value={mode} onValueChange={(value) => setMode(String(value))}>
-        <Tabs.List className="wardrobe__modes">
-          <Tabs.Tab value="custom" className="wardrobe__mode ui-panel">
-            MON SOLDAT
-          </Tabs.Tab>
-          <Tabs.Tab value="skins" className="wardrobe__mode ui-panel">
-            SKINS
-          </Tabs.Tab>
-        </Tabs.List>
-      </Tabs.Root>
+    <PageScreen title="VESTIAIRE" subtitle="" full onBack={onBack}>
       <div className="wardrobe">
-        <div
-          className={`wardrobe__row wardrobe__row--${mode}`}
-          role="group"
-          aria-label={mode === 'custom' ? 'Partie' : 'Collection'}
-        >
-          {mode === 'custom'
-            ? parts.map(({ id }) => (
-                <Button
-                  key={id}
-                  size="small"
-                  aria-pressed={id === partId}
-                  onClick={() => setPartId(id)}
-                >
-                  {PART_LABELS[id] ?? id}
-                </Button>
-              ))
-            : collections.map((id) => (
-                <Button
-                  key={id}
-                  size="small"
-                  aria-pressed={id === collection}
-                  onClick={() => setCollection(id)}
-                >
-                  {COLLECTION_LABELS[id] ?? id}
-                </Button>
-              ))}
-        </div>
-
         <div className="wardrobe__stage">
           <canvas
             ref={canvas}
@@ -204,98 +209,36 @@ export function WardrobeScreen({
             onPointerCancel={() => (dragged.current = null)}
           />
           {failed && <p className="wardrobe__note">Aperçu indisponible.</p>}
-          <div className="wardrobe__turn">
-            <Button size="small" onClick={() => preview?.turn(-Math.PI / 4)}>
-              ◀ TOURNER
-            </Button>
-            <Button size="small" onClick={() => preview?.turn(Math.PI / 4)}>
-              TOURNER ▶
-            </Button>
-          </div>
+          {trial && (
+            <p className="wardrobe__note" role="status">
+              🔒 Essai seulement : non équipé.
+            </p>
+          )}
         </div>
 
         <div className="wardrobe__side">
-          {mode === 'custom' ? (
-            <>
-              <div className="wardrobe__items">
-                {options.map((option) => (
-                  <CardButton
-                    key={option}
-                    className="ui-card wardrobe__item"
-                    title={<img src={pictures[`${partId}:${option}`]} alt="" />}
-                    description={OPTION_LABELS[option] ?? option}
-                    aria-pressed={(look[partId] ?? 'base') === option}
-                    onClick={() => wear({ ...look, [partId]: option })}
-                  />
-                ))}
-              </div>
-              <p className="wardrobe__note">
-                D’autres modèles arrivent bientôt.
-              </p>
-              <h2 className="wardrobe__heading">Mes presets</h2>
-              <ul className="wardrobe__presets">
-                {presets.map((preset, index) => (
-                  <li key={preset.name}>
-                    <Button
-                      size="small"
-                      aria-pressed={sameLook(preset.look, look)}
-                      onClick={() => wear(preset.look)}
-                    >
-                      {preset.name}
-                    </Button>
-                    <Button
-                      size="small"
-                      aria-label={`Supprimer ${preset.name}`}
-                      onClick={() =>
-                        onChange({
-                          look,
-                          presets: presets.filter((_, at) => at !== index),
-                        })
-                      }
-                    >
-                      ✕
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-              <Button
-                size="small"
-                disabled={presets.length >= MAX_PRESETS}
-                onClick={() => {
-                  let number = 1
-                  while (presets.some((p) => p.name === `Preset ${number}`)) {
-                    number += 1
-                  }
-                  onChange({
-                    look,
-                    presets: [...presets, { name: `Preset ${number}`, look }],
-                  })
-                }}
-              >
-                ENREGISTRER
-              </Button>
-              <Button size="small" onClick={() => wear({})}>
-                SOLDAT DE BASE
-              </Button>
-            </>
-          ) : shelf.length > 0 ? (
-            <div className="wardrobe__items">
-              {shelf.map((skin) => (
-                <CardButton
-                  key={skin.id}
-                  className="ui-card wardrobe__item"
-                  title={<img src={pictures[skin.id]} alt="" />}
-                  description={SKIN_LABELS[skin.id] ?? skin.id}
-                  aria-pressed={sameLook(skin.look, look)}
-                  onClick={() => wear(skin.look)}
-                />
-              ))}
-            </div>
-          ) : (
-            <p className="wardrobe__note">
-              Aucun skin dans cette collection pour le moment.
-            </p>
-          )}
+          <ul className="wardrobe__slots wardrobe__slots--outfit">
+            <Picker
+              label="Collection"
+              value={collection ? shortName(collection.name) : ''}
+              onStep={stepCollection}
+            />
+            <Picker
+              label="Tenue"
+              value={outfit?.name ?? 'Mélange'}
+              onStep={stepOutfit}
+            />
+          </ul>
+          <ul className="wardrobe__slots">
+            {slots.map((slot) => (
+              <Picker
+                key={slot}
+                label={SLOT_LABELS[slot] ?? slot}
+                value={nameOf(look[slot])}
+                onStep={(by) => stepPiece(slot, by)}
+              />
+            ))}
+          </ul>
         </div>
       </div>
     </PageScreen>

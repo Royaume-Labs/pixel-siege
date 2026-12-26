@@ -5,14 +5,8 @@ const listeners = new Set<() => void>()
 
 export type Look = Readonly<Record<string, string>>
 
-export interface LookPreset {
-  name: string
-  look: Look
-}
-
 export interface SavedWardrobe {
   look: Look
-  presets: LookPreset[]
 }
 
 /** Stored as text so that the snapshot stays stable between renders. */
@@ -33,18 +27,12 @@ function parseLook(value: unknown): Look {
 }
 
 export function parseWardrobe(text: string): SavedWardrobe {
-  let saved = null as { look?: unknown; presets?: unknown } | null
   try {
-    saved = JSON.parse(text) as typeof saved
+    const saved = JSON.parse(text) as { look?: unknown } | null
+    return { look: parseLook(saved?.look) }
   } catch {
     // Unreadable: start over.
-  }
-  const presets = Array.isArray(saved?.presets) ? saved.presets : []
-  return {
-    look: parseLook(saved?.look),
-    presets: (presets as Partial<LookPreset>[])
-      .filter((preset) => typeof preset?.name === 'string')
-      .map(({ name, look }) => ({ name: name!, look: parseLook(look) })),
+    return { look: {} }
   }
 }
 
@@ -62,7 +50,7 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener)
 }
 
-/** The look of the soldier and the presets kept in this browser. */
+/** The look of the soldier kept in this browser. */
 export function useWardrobe(): SavedWardrobe {
   const text = useSyncExternalStore(subscribe, read)
   return useMemo(() => parseWardrobe(text), [text])

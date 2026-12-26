@@ -28,12 +28,13 @@ describe('MenuScreen', () => {
         onPlay={() => {}}
         // The wardrobe is never opened by these tests.
         wardrobe={{
-          parts: [],
+          slots: [],
           collections: [],
-          skins: [],
+          locked: new Set(),
+          defaults: {},
           createPreview: () => new Promise(() => {}),
         }}
-        savedWardrobe={{ look: {}, presets: [] }}
+        savedWardrobe={{ look: {} }}
         onWardrobeChange={() => {}}
         {...props}
       />,

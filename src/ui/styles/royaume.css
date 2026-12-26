@@ -181,8 +181,6 @@ body,
   color: #fff;
 }
 .ui-option[data-checked],
-.wardrobe__item[aria-pressed='true'],
-.wardrobe__row [aria-pressed='true'],
 .bui-toggle[data-pressed] {
   border-image-source: var(--frame-gold);
   background: none;
