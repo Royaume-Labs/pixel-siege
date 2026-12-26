@@ -10,7 +10,7 @@ import {
 import type { WorldLayout } from '../world/scenario/types.ts'
 import { World } from '../world/world.ts'
 import type { WorldGeneratorLike } from '../world/world.ts'
-import { TrainSystem } from './train-system.ts'
+import { TrainSystem, trainOf } from './train-system.ts'
 
 interface TestWorld {
   layout: WorldLayout
@@ -36,7 +36,7 @@ const createRide = (seed: string) => {
   const player = {
     position: { x: wagon, y: floor, z: train.z + platform },
   }
-  const system = new TrainSystem({ world, player })
+  const system = new TrainSystem({ ...trainOf(world)!, player })
   /** Walk toward `z` while the run clock goes from `from` to `to`. */
   const run = (from: number, to: number, z = player.position.z) => {
     for (let time = from; time < to; time += 0.05) {

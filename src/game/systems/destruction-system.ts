@@ -31,6 +31,8 @@ export const DESTRUCTION_EVENTS = Object.freeze({
   GROUND_CRATERED: 'ground-cratered',
   /** `{ x, z, radius }`: something exploded there. */
   BLAST: 'blast',
+  /** `{ hole, points }`: a blast cut into the boxes of the kingdom. */
+  KINGDOM_CARVED: 'kingdom-carved',
 })
 
 /** Smaller blasts, or blasts higher above the ground, leave it whole. */
@@ -122,6 +124,12 @@ const gap = (c: Collider, x: number, y: number, z: number) =>
     Math.max(c.miny - y, 0, y - c.maxy),
     Math.max(c.minz - z, 0, z - c.maxz),
   )
+
+/** What the rest of the game asks of the destruction of any map. */
+export type Destruction = Pick<
+  DestructionSystem,
+  'blast' | 'fire' | 'update' | 'history'
+>
 
 export class DestructionSystem {
   private readonly world: DestructibleWorld

@@ -855,13 +855,7 @@ export function station(B: Builder, x: number, z: number) {
   for (let i = -31; i <= 31; i += 6)
     if (Math.abs(i) > 6) B.box('winLit', x + i, 2, z + 8.05, 2.6, 5, 0.2)
   B.box('stone', x, 0, z + 16, 90, 1, 10)
-  for (const c of [23, 26]) B.box('metal', x, 0.1, z + c, 300, 0.2, 0.25)
+  for (const c of [21.3, 23.9]) B.box('metal', x, 0.1, z + c, 300, 0.2, 0.25)
   for (let i = -148; i < 150; i += 2.5)
-    B.box('timber', x + i, 0, z + 24.5, 0.8, 0.12, 5)
-  for (let i = 0; i < 3; i++) {
-    const cx = x - 20 + i * 17
-    B.box(i ? 'red' : 'black', cx, 1, z + 24.5, 15, 3.6, 3.4)
-    B.box('black', cx, 4.6, z + 24.5, 14, 0.5, 2.8)
-    B.box('winLit', cx, 2.6, z + 26.22, 12, 1.2, 0.1)
-  }
+    B.box('timber', x + i, 0, z + 22.6, 0.8, 0.12, 5)
 }

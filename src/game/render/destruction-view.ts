@@ -139,6 +139,7 @@ export class DestructionView {
       events.on(DESTRUCTION_EVENTS.PROP_DESTROYED, this.destroyed),
       events.on(DESTRUCTION_EVENTS.AREA_LEVELLED, this.levelled),
       events.on(DESTRUCTION_EVENTS.GROUND_CRATERED, this.cratered),
+      events.on(DESTRUCTION_EVENTS.KINGDOM_CARVED, this.carved),
     ]
   }
 
@@ -292,6 +293,12 @@ export class DestructionView {
     const { x, z, radius } = crater
     if (crater.dug) this.options.world.deform(x, z, radius)
     this.craters.add(crater)
+  }
+
+  private readonly carved = ({ points }: { points: readonly Vector[] }) => {
+    for (const { x, y, z } of points) {
+      this.burst(new THREE.Vector3(x, y, z), 40)
+    }
   }
 
   private readonly damaged = ({ structureId }: { structureId: string }) => {

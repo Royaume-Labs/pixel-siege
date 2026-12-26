@@ -1,4 +1,4 @@
-import type { KingdomScene } from './royaume/plan.ts'
+import type { KingdomWorld } from './royaume/kingdom-map.ts'
 import { PLAY } from './royaume/ground.ts'
 import type { ChestStyle } from '../data/loot-models.ts'
 import {
@@ -91,7 +91,7 @@ export interface WorldGeneration {
   occupancy?: Int8Array | null
   layout?: WorldLayout | null
   /** The fixed map, drawn and collided from its own plan. */
-  kingdom?: KingdomScene | null
+  kingdom?: KingdomWorld | null
 }
 
 export interface GenerateOptions {
@@ -455,7 +455,7 @@ export class World {
   #keyLocationsById = new Map<string, Readonly<KeyLocation>>()
   #occupancy: Int8Array | null = null
   #layout: WorldLayout | null = null
-  #kingdom: KingdomScene | null = null
+  #kingdom: KingdomWorld | null = null
   /** Built on the first query of a scenario world, dropped on any change. */
   #grid: ColliderGrid | null = null
   /** Road-grid cells under a road or a path, filled by the first crater. */
@@ -618,7 +618,7 @@ export class World {
   }
 
   /** Plan of the fixed map, or null for any other world. */
-  get kingdom(): KingdomScene | null {
+  get kingdom(): KingdomWorld | null {
     return this.#kingdom
   }
 
@@ -1021,8 +1021,12 @@ export class World {
       const moving = new Set(
         this.#layout?.train.cars.map((car): string | null => car.structureId),
       )
-      this.#grid = new ColliderGrid(this.#colliders, (collider) =>
-        moving.has(collider.structureId),
+      const cars = new Set(
+        this.#kingdom?.train.cars.flatMap((car) => car.colliders),
+      )
+      this.#grid = new ColliderGrid(
+        this.#colliders,
+        (collider) => cars.has(collider) || moving.has(collider.structureId),
       )
     }
     return this.#grid

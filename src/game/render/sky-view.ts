@@ -35,7 +35,7 @@ const SKY_VERTEX = `
 
 const SKY_FRAGMENT = `
   uniform vec3 top, horizon, sunDirection;
-  uniform float cloud, night, time;
+  uniform float cloud, night, time, kingdom;
   varying vec3 vDirection;
 
   float hash(vec2 p) {
@@ -55,8 +55,14 @@ const SKY_FRAGMENT = `
     float sun = max(dot(d, sunDirection), 0.0);
     color += vec3(1.0, 0.85, 0.55) * (pow(sun, 900.0) * 2.0 + pow(sun, 8.0) * 0.18)
              * (1.0 - cloud * 0.8);
+    // The kingdom has a second, smaller sun, and its moon is red.
+    float twin = max(dot(d, normalize(sunDirection + vec3(0.3, 0.1, -0.25))), 0.0);
+    color += vec3(1.0, 0.42, 0.28) * (pow(twin, 2500.0) * 1.6 + pow(twin, 60.0) * 0.12)
+             * (1.0 - cloud * 0.8) * kingdom;
     float moon = max(dot(d, -sunDirection), 0.0);
-    color += vec3(0.8, 0.85, 1.0) * step(0.9994, moon) * night;
+    vec3 moonColor = mix(vec3(0.8, 0.85, 1.0), vec3(1.0, 0.16, 0.1), kingdom);
+    color += moonColor * step(mix(0.9994, 0.998, kingdom), moon) * night;
+    color += moonColor * pow(moon, 200.0) * 0.25 * night * kingdom;
     color += vec3(step(0.997, hash(floor(d.xz / (d.y + 0.2) * 250.0))))
              * night * (1.0 - cloud) * up;
     // Blocky clouds drifting on a flat layer.
@@ -103,6 +109,7 @@ export class SkyView {
     cloud: { value: 0 },
     night: { value: 0 },
     time: { value: 0 },
+    kingdom: { value: 0 },
   }
   private readonly castUniforms = {
     tint: { value: new THREE.Color() },
@@ -117,6 +124,7 @@ export class SkyView {
 
   constructor(tint?: typeof KINGDOM_SKY) {
     this.tint = tint
+    this.uniforms.kingdom.value = tint ? 1 : 0
     this.dome = new THREE.Mesh(
       new THREE.SphereGeometry(1, 32, 16),
       new THREE.ShaderMaterial({

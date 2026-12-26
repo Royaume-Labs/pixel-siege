@@ -4,6 +4,7 @@
  */
 import * as THREE from 'three'
 import type { Box } from '../world/royaume/builder.ts'
+import { carve, isSpared, type Aabb } from '../world/royaume/carve.ts'
 import {
   CASTLE,
   HALF,
@@ -11,6 +12,8 @@ import {
   sceneryHeight,
   valueNoise,
 } from '../world/royaume/ground.ts'
+import type { Collider } from '../world/collision/collider.ts'
+import type { KingdomWorld } from '../world/royaume/kingdom-map.ts'
 import type { KingdomScene } from '../world/royaume/plan.ts'
 import type { Emitter } from './lights-view.ts'
 import { kingdomMaterial } from './kingdom-textures.ts'
@@ -39,12 +42,63 @@ const FLAT = new Set([
   'winDark',
 ])
 
+/** Paint of the train, by part; the rest of a car is its body. */
+const TRAIN_PAINT: Readonly<Record<string, number>> = {
+  locomotive: 0x1d1a1c,
+  'train-floor': 0x3b2f2a,
+  'train-door': 0xb8892f,
+  'train-roof': 0x241f22,
+  'train-crate': 0x6e5332,
+}
+const TRAIN_BODY = 0x8a2a22
+
 interface Chunk {
   mesh: THREE.Object3D
   x: number
   z: number
   range: number
 }
+
+/** Boxes of one surface in one square, drawn together. */
+interface Masonry extends Chunk {
+  mesh: THREE.InstancedMesh
+  list: readonly Box[]
+}
+
+/** Laid on the ground: a blast marks it, never cuts it. */
+const PAVING = new Set(['road', 'cobble', 'dirt', 'grass', 'blood'])
+
+/** The pieces of a box the hole leaves, or `null` when it misses it. */
+function cut(box: Box, hole: Aabb): Box[] | null {
+  const { key, x, y, z, w, h, d, tile } = box
+  if (PAVING.has(key) || isSpared(x, z)) return null
+  const pieces = carve(
+    {
+      minx: x - w / 2,
+      maxx: x + w / 2,
+      miny: y,
+      maxy: y + h,
+      minz: z - d / 2,
+      maxz: z + d / 2,
+    },
+    hole,
+  )
+  return (
+    pieces?.map((p) => ({
+      key,
+      x: (p.minx + p.maxx) / 2,
+      y: p.miny,
+      z: (p.minz + p.maxz) / 2,
+      w: p.maxx - p.minx,
+      h: p.maxy - p.miny,
+      d: p.maxz - p.minz,
+      tile,
+    })) ?? null
+  )
+}
+
+const within = ({ x, z }: { x: number; z: number }, hole: Aabb) =>
+  x > hole.minx && x < hole.maxx && z > hole.minz && z < hole.maxz
 
 /** A unit cube standing on the ground, darker at its foot. */
 function unitBox() {
@@ -75,8 +129,14 @@ export class KingdomView {
   readonly emitters: readonly Emitter[] = []
   readonly #chunks: Chunk[] = []
   readonly #materials = new Map<string, THREE.Material>()
+  readonly #masonry: Masonry[] = []
+  /** Trees and pools of light: instances a blast may take away. */
+  readonly #standing: THREE.InstancedMesh[] = []
+  readonly #cube = unitBox()
+  readonly #train: { mesh: THREE.Mesh; collider: Collider }[] = []
 
-  constructor(scene: KingdomScene) {
+  constructor(scene: KingdomWorld) {
+    this.#cars(scene.train.cars.flatMap((car) => car.colliders))
     this.#boxes(scene.boxes)
     this.#ground()
     this.#forest(scene)
@@ -84,9 +144,19 @@ export class KingdomView {
   }
 
   update(position?: THREE.Vector3) {
+    for (const { mesh, collider: c } of this.#train) {
+      mesh.position.set(
+        (c.minx + c.maxx) / 2,
+        (c.miny + c.maxy) / 2,
+        (c.minz + c.maxz) / 2,
+      )
+      mesh.visible = c.alive
+    }
     if (!position) return
-    for (const { mesh, x, z, range } of this.#chunks) {
-      mesh.visible = Math.hypot(position.x - x, position.z - z) < range
+    for (const chunks of [this.#chunks, this.#masonry]) {
+      for (const { mesh, x, z, range } of chunks) {
+        mesh.visible = Math.hypot(position.x - x, position.z - z) < range
+      }
     }
   }
 
@@ -118,9 +188,88 @@ export class KingdomView {
     this.#chunks.push({ mesh, x, z, range })
   }
 
-  #boxes(boxes: readonly Box[]) {
-    const geometry = unitBox()
+  #cars(colliders: readonly Collider[]) {
+    const geometry = new THREE.BoxGeometry(1, 1, 1)
+    for (const collider of colliders) {
+      const { kind, width, height, depth } = collider
+      const material = this.#material(
+        `train:${kind}`,
+        () =>
+          new THREE.MeshLambertMaterial({
+            color: TRAIN_PAINT[kind] ?? TRAIN_BODY,
+          }),
+      )
+      const mesh = new THREE.Mesh(geometry, material)
+      mesh.scale.set(width, height, depth)
+      mesh.castShadow = mesh.receiveShadow = true
+      // A lit window along every long side of a car.
+      if ((kind === 'train' || kind === 'locomotive') && width > 2) {
+        const window = new THREE.Mesh(
+          geometry,
+          this.#material('winLit', () => kingdomMaterial('winLit')),
+        )
+        window.scale.set(0.8, 0.3, kind === 'train' ? 1.2 : 1.02)
+        window.position.y = 0.12
+        mesh.add(window)
+      }
+      this.group.add(mesh)
+      this.#train.push({ mesh, collider })
+    }
+    this.update()
+  }
+
+  /** Cut what an explosion reaches, and put its lamps out. */
+  carve(hole: Aabb) {
+    for (const chunk of this.#masonry) {
+      let changed = false
+      const list = chunk.list.flatMap((box) => {
+        const pieces = cut(box, hole)
+        if (pieces) changed = true
+        return pieces ?? box
+      })
+      if (!changed) continue
+      chunk.list = list
+      chunk.mesh.removeFromParent()
+      chunk.mesh.dispose()
+      const { castShadow, material } = chunk.mesh
+      chunk.mesh = this.#instances(list, material as THREE.Material)
+      chunk.mesh.castShadow = castShadow
+    }
     const matrix = new THREE.Matrix4()
+    const at = new THREE.Vector3()
+    const gone = new THREE.Matrix4().makeScale(0, 0, 0)
+    for (const mesh of this.#standing) {
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, matrix)
+        at.setFromMatrixPosition(matrix)
+        if (!within(at, hole) || isSpared(at.x, at.z)) continue
+        mesh.setMatrixAt(i, gone)
+        mesh.instanceMatrix.needsUpdate = true
+      }
+    }
+    for (let i = this.#chunks.length - 1; i >= 0; i--) {
+      const { mesh } = this.#chunks[i]!
+      if (!(mesh instanceof THREE.Sprite)) continue
+      const { position } = mesh
+      if (position.y < hole.miny || !within(position, hole)) continue
+      mesh.removeFromParent()
+      this.#chunks.splice(i, 1)
+    }
+  }
+
+  #instances(list: readonly Box[], material: THREE.Material) {
+    const mesh = new THREE.InstancedMesh(this.#cube, material, list.length)
+    const matrix = new THREE.Matrix4()
+    list.forEach(({ x, y, z, w, h, d }, n) => {
+      mesh.setMatrixAt(n, matrix.makeScale(w, h, d).setPosition(x, y, z))
+    })
+    mesh.computeBoundingSphere()
+    mesh.receiveShadow = true
+    this.group.add(mesh)
+    return mesh
+  }
+
+  #boxes(boxes: readonly Box[]) {
     const groups = group(boxes, ({ key, x, z, w, h, d }) => {
       const small = Math.max(w, h, d) < SMALL ? 1 : 0
       return `${key}|${small}|${Math.floor(x / CHUNK)}|${Math.floor(z / CHUNK)}`
@@ -132,20 +281,22 @@ export class KingdomView {
         string,
         string,
       ]
-      const mesh = new THREE.InstancedMesh(
-        geometry,
+      const mesh = this.#instances(
+        list,
         this.#material(key, () => kingdomMaterial(key)),
-        list.length,
       )
-      list.forEach(({ x, y, z, w, h, d }, n) => {
-        mesh.setMatrixAt(n, matrix.makeScale(w, h, d).setPosition(x, y, z))
-      })
       mesh.castShadow = !FLAT.has(key) && small === '0'
       const x = (Number(i) + 0.5) * CHUNK
       const z = (Number(j) + 0.5) * CHUNK
       // The castle and the walls stand out of the mist.
       const range = small === '1' ? SMALL_DISTANCE : DRAW_DISTANCE
-      this.#add(mesh, x, z, z < CASTLE.z + CASTLE.rz ? range * 2 : range)
+      this.#masonry.push({
+        mesh,
+        list,
+        x,
+        z,
+        range: z < CASTLE.z + CASTLE.rz ? range * 2 : range,
+      })
     }
   }
 
@@ -322,6 +473,7 @@ export class KingdomView {
       })
       const x = (Math.floor(first.x / TREE_CHUNK) + 0.5) * TREE_CHUNK
       const z = (Math.floor(first.z / TREE_CHUNK) + 0.5) * TREE_CHUNK
+      this.#standing.push(mesh)
       this.#add(mesh, x, z, first.far ? HALF : DRAW_DISTANCE + TREE_CHUNK)
     }
   }
@@ -385,6 +537,7 @@ export class KingdomView {
         )
       })
       const [x, , z] = list[0]!
+      this.#standing.push(mesh)
       this.#add(mesh, x, z, SMALL_DISTANCE + CHUNK)
     }
   }

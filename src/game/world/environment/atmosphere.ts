@@ -38,8 +38,21 @@ export const SKIES: Readonly<Record<Weather, Sky>> = {
 
 /** Weathers of a biome (repeats weigh more) and its mean temperature. */
 const CLIMATES: Readonly<
-  Record<string, { weathers: readonly Weather[]; temperature: number }>
+  Record<
+    string,
+    {
+      weathers: readonly Weather[]
+      temperature: number
+      /** Hour a run starts at, drawn from the seed when absent. */
+      start?: number
+    }
+  >
 > = {
+  kingdom: {
+    weathers: ['clear', 'clear', 'cloudy', 'rain', 'storm'],
+    temperature: 14,
+    start: 18.4,
+  },
   city: {
     weathers: ['clear', 'clear', 'cloudy', 'rain', 'storm'],
     temperature: 17,
@@ -102,7 +115,8 @@ export function atmosphereAt(
   const mix = (key: keyof Sky) =>
     before[key] + (after[key] - before[key]) * blend
 
-  const start = START_HOURS[hashSeed(`${seed}:start`) % START_HOURS.length]
+  const start =
+    climate.start ?? START_HOURS[hashSeed(`${seed}:start`) % START_HOURS.length]
   const hour = forced.hour ?? (start + (time / DAY_SECONDS) * 24) % 24
   const sun = Math.sin(((hour - 6) / 24) * Math.PI * 2)
   const strike = Math.floor(time / FLASH_SECONDS)
