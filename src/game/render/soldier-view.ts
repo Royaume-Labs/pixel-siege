@@ -18,6 +18,7 @@ import {
 import { heldWeapon, type HeldModel } from './arm-weapon.ts'
 import { selectCharacterClip, slideTurn } from './character-view.ts'
 import { dressSoldier } from './soldier-look.ts'
+import type { SkinLoadout } from '../data/skins.ts'
 import type { SoldierLook } from '../data/wardrobe.ts'
 import type { Player } from '../entities/player/player.ts'
 import type { ModelSource } from './model-factory.ts'
@@ -99,6 +100,8 @@ export class SoldierView {
   /** What the upper body does with the weapon in hand. */
   readonly arms = new ArmAnimator()
   held: HeldModel | null = null
+  /** Skins of whoever this soldier stands for. */
+  skins: SkinLoadout = {}
   #weaponId: string | null = null
   #carried = new Map<string, Promise<HeldModel | null>>()
   #modelFactory: ModelSource
@@ -244,20 +247,22 @@ export class SoldierView {
 
   /** Put the weapon of this id in the right hand, loading it the first time. */
   #hold(id: string | null) {
-    if (id === this.#weaponId) return
-    this.#weaponId = id
+    const skin = id === null ? undefined : this.skins[id]
+    const key = id === null ? null : `${id}:${skin ?? ''}`
+    if (key === this.#weaponId) return
+    this.#weaponId = key
     this.held?.object.removeFromParent()
     this.held = null
     this.arms.stop()
     if (id === null) return
-    let carried = this.#carried.get(id)
+    let carried = this.#carried.get(key!)
     if (!carried) {
-      carried = heldWeapon(id, this.#modelFactory)
-      this.#carried.set(id, carried)
+      carried = heldWeapon(id, this.#modelFactory, skin)
+      this.#carried.set(key!, carried)
     }
     carried
       .then((held) => {
-        if (!held || this.disposed || this.#weaponId !== id) return
+        if (!held || this.disposed || this.#weaponId !== key) return
         this.held = held
         const root = this.thirdPerson!.root
         ;(root.getObjectByName('weapon_right') ?? root).add(held.object)

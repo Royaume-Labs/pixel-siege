@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { CORE_EVENTS, GAME_STATES } from './game/core/constants.ts'
 import { Game } from './game/core/game.ts'
 import { RoyWallet } from './game/net/roy-wallet.ts'
@@ -63,6 +63,7 @@ import { ShopScreen } from './ui/screens/shop-screen.tsx'
 import { StationScreen } from './ui/screens/station-screen.tsx'
 import { PauseScreen } from './ui/screens/pause-screen.tsx'
 import type { Wardrobe } from './ui/screens/wardrobe-screen.tsx'
+import { useSkins } from './ui/hooks/use-skins.ts'
 import { saveWardrobe, useWardrobe } from './ui/hooks/use-wardrobe.ts'
 import {
   DEFAULT_LOOK,
@@ -203,6 +204,11 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const [settings, setSettings] = useSettings()
   const keyLabel = useKeyLabels()
   const savedWardrobe = useWardrobe()
+  const skins = useSkins()
+  const createHandsPreview = useCallback(
+    (canvas: HTMLCanvasElement) => game!.createHandsPreview(canvas),
+    [game],
+  )
   const [wardrobe, setWardrobe] = useState<Wardrobe | null>(null)
   const [difficulty, setDifficulty] = useState('normal')
   const state = useGameState(game)
@@ -477,6 +483,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       // The jump track is waited for here so it is ready at the door.
       await Promise.all([maps.load(seed), loadDropTrack()])
       game!.setLook(savedWardrobe.look)
+      game!.setSkins(skins.account?.equipped ?? {})
       const flown = !onFoot.current && !resumed.current
       onFoot.current = false
       game!.startRun(seed, {
@@ -681,6 +688,18 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           savedGames={savedGames}
           onResumeGame={resumeGame}
           onDeleteGame={(id) => deleteGame(id).catch(reportSaveError)}
+          shop={{
+            account: skins.account,
+            createPreview: createHandsPreview,
+            onBuy: skins.buy,
+            onWear: (weapon, skin) => void skins.wear(weapon, skin),
+            onRefresh: skins.refresh,
+          }}
+          locker={{
+            account: skins.account,
+            createPreview: createHandsPreview,
+            onWear: (weapon, skin) => void skins.wear(weapon, skin),
+          }}
           wardrobe={wardrobe!}
           savedWardrobe={savedWardrobe}
           onWardrobeChange={saveWardrobe}

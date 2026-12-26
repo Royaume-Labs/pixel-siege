@@ -8,26 +8,28 @@ import {
 } from './games-api.ts'
 import type { GameStore } from './game-store.ts'
 import { createRoyApi, royConfig } from './roy.ts'
+import { createSkinsApi } from './skins-api.ts'
 import { createStatsApi } from './stats-api.ts'
 import { handleMapRequest } from './map-api.ts'
 import { attachSessionRelay } from './session-relay.ts'
 
 type Auth = ReturnType<typeof createDiscordAuth>
 
-function middleware(auth: Auth, games: GameStore): Connect.NextHandleFunction {
+function api(auth: Auth, games: GameStore) {
   const signIn = discordConfig(process.env) !== null
-  const handleRoyRequest = createRoyApi(
-    royConfig(process.env, signIn),
-    auth.userOf,
-  )
+  const roy = royConfig(process.env, signIn)
+  const handleRoyRequest = createRoyApi(roy, auth.userOf)
+  const skins = createSkinsApi(games, auth.userOf, signIn, roy)
   const handleStatsRequest = createStatsApi(games, auth.userOf, signIn)
-  return (request, response, next) => {
+  const middleware: Connect.NextHandleFunction = (request, response, next) => {
     if (auth.handle(request, response)) return
     if (handleRoyRequest(request, response)) return
     if (handleStatsRequest(request, response)) return
+    if (skins.handle(request, response)) return
     if (handleMapRequest(request, response)) return
     if (!handleGameRequest(games, request, response)) next()
   }
+  return { middleware, wornBy: skins.wornBy }
 }
 
 const discordAuth = () =>
@@ -39,16 +41,18 @@ export function mapApi(): Plugin {
     configureServer: (server) => {
       const auth = discordAuth()
       const games = openConfiguredStore()
-      server.middlewares.use(middleware(auth, games))
+      const { middleware, wornBy } = api(auth, games)
+      server.middlewares.use(middleware)
       if (server.httpServer) {
-        attachSessionRelay(server.httpServer, auth.allows, games)
+        attachSessionRelay(server.httpServer, auth.allows, games, wornBy)
       }
     },
     configurePreviewServer: (server) => {
       const auth = discordAuth()
       const games = openConfiguredStore()
-      server.middlewares.use(middleware(auth, games))
-      attachSessionRelay(server.httpServer, auth.allows, games)
+      const { middleware, wornBy } = api(auth, games)
+      server.middlewares.use(middleware)
+      attachSessionRelay(server.httpServer, auth.allows, games, wornBy)
     },
   }
 }

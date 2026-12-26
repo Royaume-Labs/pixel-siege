@@ -16,7 +16,28 @@ export const MAX_GAMES = 20_000
 export const MAX_PLAYERS = 200_000
 const DAY = 24 * 60 * 60 * 1000
 
+/** Sell no new skin past this, against someone filling the disk. */
+export const MAX_SKIN_ROWS = 500_000
+
+export interface SkinRow {
+  weapon: string
+  skin: string
+  price: number
+  /** The payment sent to the bank, kept to be sent again if unanswered. */
+  transaction: string
+  owned: boolean
+}
+
 export interface GameStore {
+  /** Bought and pending skins of a player, never purged. */
+  skins(player: string, currency: string): SkinRow[]
+  /** @returns False when the store is full. */
+  saveSkin(player: string, currency: string, row: SkinRow): boolean
+  /** Forget a payment the bank refused; a bought skin stays. */
+  dropSkin(player: string, currency: string, weapon: string, skin: string): void
+  wornSkins(player: string): Record<string, string>
+  /** `null` goes back to the common skin. */
+  wearSkin(player: string, weapon: string, skin: string | null): void
   /** @returns The id of the new game, or `null` when the store is full. */
   create(data: string): string | null
   /** Reading a game counts as using it. */
@@ -80,6 +101,32 @@ export function openGameStore(
   const progressWaves = database.prepare(
     'SELECT wave, COUNT(*) AS players, SUM(completed) AS completed FROM progress WHERE chapter = ? GROUP BY wave ORDER BY wave',
   )
+  // Not hashed: a new server key must not lose what was paid for.
+  database.exec(
+    'CREATE TABLE IF NOT EXISTS skins (player TEXT NOT NULL, currency TEXT NOT NULL, weapon TEXT NOT NULL, skin TEXT NOT NULL, price INTEGER NOT NULL, tx TEXT NOT NULL, owned INTEGER NOT NULL, PRIMARY KEY (player, currency, weapon, skin))',
+  )
+  database.exec(
+    'CREATE TABLE IF NOT EXISTS worn (player TEXT NOT NULL, weapon TEXT NOT NULL, skin TEXT NOT NULL, PRIMARY KEY (player, weapon))',
+  )
+  const skinCount = database.prepare('SELECT COUNT(*) AS total FROM skins')
+  const skinSelect = database.prepare(
+    'SELECT weapon, skin, price, tx, owned FROM skins WHERE player = ? AND currency = ?',
+  )
+  const skinWrite = database.prepare(
+    'INSERT INTO skins VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(player, currency, weapon, skin) DO UPDATE SET price = excluded.price, tx = excluded.tx, owned = MAX(owned, excluded.owned)',
+  )
+  const skinDrop = database.prepare(
+    'DELETE FROM skins WHERE player = ? AND currency = ? AND weapon = ? AND skin = ? AND owned = 0',
+  )
+  const wornSelect = database.prepare(
+    'SELECT weapon, skin FROM worn WHERE player = ?',
+  )
+  const wornWrite = database.prepare(
+    'INSERT INTO worn VALUES (?, ?, ?) ON CONFLICT(player, weapon) DO UPDATE SET skin = excluded.skin',
+  )
+  const wornDrop = database.prepare(
+    'DELETE FROM worn WHERE player = ? AND weapon = ?',
+  )
   const roomCount = database.prepare('SELECT COUNT(*) AS total FROM rooms')
   const roomSelect = database.prepare('SELECT data FROM rooms WHERE code = ?')
   const roomWrite = database.prepare(
@@ -98,6 +145,45 @@ export function openGameStore(
   const expire = database.prepare('DELETE FROM games WHERE used_at < ?')
 
   return {
+    skins: (player, currency) =>
+      skinSelect.all(player, currency).map((row) => ({
+        weapon: String(row.weapon),
+        skin: String(row.skin),
+        price: Number(row.price),
+        transaction: String(row.tx),
+        owned: Boolean(row.owned),
+      })),
+    saveSkin(player, currency, { weapon, skin, price, transaction, owned }) {
+      // A payment already sent can always be finished.
+      const known = skinSelect
+        .all(player, currency)
+        .some((row) => row.weapon === weapon && row.skin === skin)
+      if (!known && Number(skinCount.get()!.total) >= MAX_SKIN_ROWS) {
+        return false
+      }
+      skinWrite.run(
+        player,
+        currency,
+        weapon,
+        skin,
+        price,
+        transaction,
+        Number(owned),
+      )
+      return true
+    },
+    dropSkin: (player, currency, weapon, skin) =>
+      void skinDrop.run(player, currency, weapon, skin),
+    wornSkins: (player) =>
+      Object.fromEntries(
+        wornSelect
+          .all(player)
+          .map((row) => [String(row.weapon), String(row.skin)]),
+      ),
+    wearSkin(player, weapon, skin) {
+      if (skin === null) wornDrop.run(player, weapon)
+      else wornWrite.run(player, weapon, skin)
+    },
     create(data) {
       if (Number(count.get()!.total) >= MAX_GAMES) return null
       // Unguessable: knowing it is what gives access to the game.

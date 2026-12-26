@@ -3,6 +3,8 @@
  * sends messages to the session and applies only what the session hands back.
  */
 
+import type { SkinLoadout } from '../data/skins.ts'
+
 /** Sent by the host to every player, itself included. */
 export type StartRunMessage = {
   type: 'start-run'
@@ -47,6 +49,8 @@ export type SessionMessage =
   | { type: 'closed' }
 
 export interface Session {
+  /** Skins the server says the player of this seat wears. */
+  skinsOf(seat: number): SkinLoadout
   /** Code others join with; `null` outside a session. */
   readonly code: string | null
   /** The seat of this player within the session. */

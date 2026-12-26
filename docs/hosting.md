@@ -43,6 +43,8 @@ On the same page, add the redirect `<PUBLIC_URL>/api/auth/callback`. Keep the va
 
 Without `ROY_API_KEY`, machines take a fictive ROY, for development: each kill of the run earns 10. With `ROY_API_KEY` set (a key made by the casino admins, sign-in required), kills earn nothing and purchases take the player's real ROY: the server pays the bank with `POST /bank/payments` of the [ROY API](https://roy.leroyaume.fun/openapi.json). Prices are decided by the server (`src/game/data/pricing.ts`); the wave and the rarity of the weapon are reported by the game. In the kingdom, three stations stand near each player during the 60 s break after a wave: supplies (ammunition, medkits, grenades), the workbench (tunes and rarity of the carried weapons) and the armoury. Prices rise with the wave, and with the rarity for what goes on a weapon. On the legacy maps, weapons and upgrades are only sold during the wave before a mega boss, two of each per player, and ammunition and shields are free, once a wave. Spending is unlimited. Solo and multiplayer alike. Each cleared wave of the kingdom pays `100 + wave - 1` ROY (500 at most) with `POST /bank/payouts`, one payout a minute per player, `ROY_DAILY_REWARD` per player and per UTC day (3000), and all players together at most `ROY_BANK_SHARE` of the bank balance per day (0.02). These counts are kept in memory, and the server cannot check that a wave was really played. `ROY_API_URL` points elsewhere for tests. A player the casino does not know yet cannot pay.
 
+Weapon skins are sold for the same ROY (`docs/skins.md`); what is bought is kept in the database of the saved games, never purged: back that volume up.
+
 ## Without Docker
 
 ```bash

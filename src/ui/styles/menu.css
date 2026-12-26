@@ -740,6 +740,84 @@
   text-align: right;
 }
 
+/* BOUTIQUE: the weapons, then the four skins of one. */
+.skin-shop__balance,
+.skin-shop__note {
+  text-align: center;
+  margin: 0;
+}
+
+.skin-shop__weapons,
+.skin-shop__offers {
+  display: grid;
+  gap: calc(10 * var(--ui-unit));
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(calc(160 * var(--ui-unit)), 1fr)
+  );
+  width: 100%;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.skin-shop__card .ui-card__title {
+  border-bottom: calc(4 * var(--ui-unit)) solid var(--rarity);
+}
+
+.skin-shop__rarity {
+  color: var(--rarity);
+}
+
+.skin-shop__card[aria-pressed='true'] {
+  outline: calc(3 * var(--ui-unit)) solid var(--rarity);
+}
+
+.skin-shop__info dl {
+  margin: 0;
+}
+
+.skin-shop__info dt {
+  opacity: 0.7;
+}
+
+.skin-shop__info dd {
+  margin: 0 0 calc(12 * var(--ui-unit));
+  font-size: 1.2em;
+}
+
+.skin-shop__view {
+  align-self: flex-start;
+  margin: 0 0 0 auto;
+  padding: calc(6 * var(--ui-unit)) calc(16 * var(--ui-unit));
+  background: rgb(5 4 10 / 0.72);
+  border-bottom: calc(4 * var(--ui-unit)) solid var(--rarity);
+}
+
+/* CASIER and BOUTIQUE: the choices on the left, the game running behind. */
+.locker {
+  display: flex;
+  height: 60vh;
+  width: 100%;
+}
+
+.locker__skins {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--ui-unit));
+  width: calc(280 * var(--ui-unit));
+  overflow-y: auto;
+  padding: calc(12 * var(--ui-unit));
+  background: rgb(5 4 10 / 0.72);
+}
+
+.live-preview {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+
 /* On a computer the bottom corner holds the entry's panel: ask from the top. */
 html:not(.phone) .install-prompt {
   top: 16px;
@@ -749,4 +827,30 @@ html:not(.phone) .install-prompt {
   translate: -50% 0;
   width: max-content;
   max-width: 92vw;
+}
+
+.skin-shop__icon {
+  display: block;
+  width: 100%;
+  height: calc(56 * var(--ui-unit));
+  object-fit: contain;
+}
+
+.skin-shop__filter {
+  display: flex;
+  justify-content: center;
+  gap: calc(10 * var(--ui-unit));
+  align-items: center;
+}
+
+.skin-shop__filter select {
+  font: inherit;
+  padding: calc(6 * var(--ui-unit)) calc(12 * var(--ui-unit));
+  color: var(--color-hud-muted);
+  background: rgb(5 4 10 / 0.9);
+  border: calc(2 * var(--ui-unit)) solid var(--color-hud-border);
+}
+
+.locker__skins > * {
+  flex-shrink: 0;
 }

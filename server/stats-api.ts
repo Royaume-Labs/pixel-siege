@@ -12,8 +12,8 @@ import type { GameStore } from './game-store.ts'
 import { readBody } from './games-api.ts'
 
 const ROUTE = /^\/api\/stats\/([a-z-]+)$/
-const PLAYER_COOKIE = 'pixel_siege_player'
-const PLAYER_SECONDS = 365 * 24 * 60 * 60
+export const PLAYER_COOKIE = 'pixel_siege_player'
+export const PLAYER_SECONDS = 365 * 24 * 60 * 60
 
 /** @returns The report in `text`, if it can be true. */
 function reportIn(text: string | null): ProgressReport | null {
@@ -28,7 +28,7 @@ function reportIn(text: string | null): ProgressReport | null {
   }
 }
 
-function anonymousId(request: IncomingMessage) {
+export function anonymousId(request: IncomingMessage) {
   const match = new RegExp(`(?:^|; )${PLAYER_COOKIE}=([0-9a-f]{32})`).exec(
     request.headers.cookie ?? '',
   )

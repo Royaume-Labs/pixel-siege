@@ -18,7 +18,7 @@ export interface PricedWeapon {
 }
 
 /** Price factor of each type of weapon, 1 for a type left out. */
-const TYPE_FACTORS: Readonly<Record<string, number>> = {
+export const TYPE_FACTORS: Readonly<Record<string, number>> = {
   'CORPS À CORPS': 0.5,
   MÊLÉE: 0.6,
   PISTOLET: 0.6,

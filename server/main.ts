@@ -11,6 +11,7 @@ import {
   serverSecret,
 } from './games-api.ts'
 import { createRoyApi, royConfig } from './roy.ts'
+import { createSkinsApi } from './skins-api.ts'
 import { createStatsApi } from './stats-api.ts'
 import { handleMapRequest } from './map-api.ts'
 import { attachSessionRelay } from './session-relay.ts'
@@ -41,10 +42,9 @@ const games = openConfiguredStore()
 const signIn = discordConfig(process.env)
 if (!signIn) console.warn('Discord sign-in is not configured: open to anyone')
 const auth = createDiscordAuth(signIn, serverSecret())
-const handleRoyRequest = createRoyApi(
-  royConfig(process.env, signIn !== null),
-  auth.userOf,
-)
+const roy = royConfig(process.env, signIn !== null)
+const handleRoyRequest = createRoyApi(roy, auth.userOf)
+const skins = createSkinsApi(games, auth.userOf, signIn !== null, roy)
 
 const handleStatsRequest = createStatsApi(games, auth.userOf, signIn !== null)
 
@@ -52,6 +52,7 @@ const server = createServer((request, response) => {
   if (auth.handle(request, response)) return
   if (handleRoyRequest(request, response)) return
   if (handleStatsRequest(request, response)) return
+  if (skins.handle(request, response)) return
   if (handleMapRequest(request, response)) return
   if (handleGameRequest(games, request, response)) return
   const { pathname } = new URL(request.url ?? '/', 'http://localhost')
@@ -100,7 +101,7 @@ const server = createServer((request, response) => {
     response.writeHead(404).end()
   }
 })
-attachSessionRelay(server, auth.allows, games)
+attachSessionRelay(server, auth.allows, games, skins.wornBy)
 server.listen(PORT, () => {
   console.log(`Pixel Siege server listening on http://localhost:${PORT}`)
 })

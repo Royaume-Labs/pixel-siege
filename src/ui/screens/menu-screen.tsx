@@ -26,6 +26,11 @@ import {
   type Wardrobe,
   type WardrobeScreenProps,
 } from './wardrobe-screen.tsx'
+import {
+  SkinShopScreen,
+  type SkinShopScreenProps,
+} from './skin-shop-screen.tsx'
+import { LockerScreen, type LockerScreenProps } from './locker-screen.tsx'
 
 export interface MenuScreenProps {
   difficulties: MenuDifficulty[]
@@ -44,6 +49,8 @@ export interface MenuScreenProps {
   waves?: number
   settings: Readonly<Settings>
   onSettingsChange: (settings: Settings) => void
+  shop: Omit<SkinShopScreenProps, 'onBack'>
+  locker: Omit<LockerScreenProps, 'onBack'>
   wardrobe: Wardrobe
   savedWardrobe: WardrobeScreenProps['saved']
   onWardrobeChange: WardrobeScreenProps['onChange']
@@ -68,6 +75,8 @@ export function MenuScreen({
   bestiary = [],
   settings,
   onSettingsChange,
+  shop,
+  locker,
   wardrobe,
   savedWardrobe,
   onWardrobeChange,
@@ -110,6 +119,14 @@ export function MenuScreen({
         onBack={home}
       />,
     )
+  }
+
+  if (view === 'shop') {
+    return framed(<SkinShopScreen {...shop} onBack={home} />)
+  }
+
+  if (view === 'locker') {
+    return framed(<LockerScreen {...locker} onBack={home} />)
   }
 
   if (view === 'bestiary') {
@@ -223,6 +240,16 @@ export function MenuScreen({
             label: 'VESTIAIRE',
             brief: 'Composez votre soldat ou choisissez un skin.',
             onSelect: () => setView('wardrobe'),
+          },
+          {
+            label: 'CASIER',
+            brief: 'Équipez vos skins et voyez-les en main.',
+            onSelect: () => setView('locker'),
+          },
+          {
+            label: 'BOUTIQUE',
+            brief: 'Des skins pour vos armes.',
+            onSelect: () => setView('shop'),
           },
           {
             label: 'BESTIAIRE',

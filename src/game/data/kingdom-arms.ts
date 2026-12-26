@@ -8,15 +8,6 @@ import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
 export type ScopeKind = 'sniper' | 'svd' | 'crossbow'
 
-/** A look laid over the base texture of a weapon, same unwrapping. */
-export interface WeaponSkin {
-  id: string
-  /** Display name (French). */
-  name: string
-  /** Image under `public/`. */
-  texture: string
-}
-
 export interface KingdomArm {
   /** Name of the model and of its clips. */
   model: string
@@ -29,17 +20,14 @@ export interface KingdomArm {
   /** Loaded one shell at a time. */
   shells?: boolean
   melee?: boolean
-  /** None yet; the game works with an empty list. */
-  skins: readonly WeaponSkin[]
 }
 
-type Traits = Omit<KingdomArm, 'model' | 'name' | 'skins'>
+type Traits = Omit<KingdomArm, 'model' | 'name'>
 
 const arm = (model: string, name: string, traits: Traits = {}): KingdomArm => ({
   model,
   name,
   ...traits,
-  skins: [],
 })
 
 /** By weapon id of `data/weapons.ts`. */

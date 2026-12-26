@@ -7,6 +7,7 @@ import * as THREE from 'three'
 
 import { ASSET_IDS } from './asset-registry.ts'
 import { ArmAnimator, ArmLayer, clipsByName } from './arm-clips.ts'
+import type { SkinLoadout } from '../data/skins.ts'
 import { brighten, heldWeapon, type HeldModel } from './arm-weapon.ts'
 import { GRENADE_STEPS, GrenadeProp, grenadeClips } from './grenade-hands.ts'
 import { WeaponRecoil } from './weapon-recoil.ts'
@@ -59,9 +60,15 @@ const HELD_DEPTH = 0.05
  */
 export function drawOnTop(object: THREE.Object3D) {
   object.traverse((child) => {
-    if (!(child instanceof THREE.Mesh)) return
-    child.onBeforeRender = (renderer) =>
-      renderer.getContext().depthRange(0, HELD_DEPTH)
+    // A weapon is taken in hand again and again: once is enough.
+    if (!(child instanceof THREE.Mesh) || child.userData.onTop) return
+    child.userData.onTop = true
+    // A skin may already move with each frame.
+    const before = child.onBeforeRender
+    child.onBeforeRender = (...frame) => {
+      before.apply(child, frame)
+      frame[0].getContext().depthRange(0, HELD_DEPTH)
+    }
     child.onAfterRender = (renderer) => renderer.getContext().depthRange(0, 1)
   })
 }
@@ -84,6 +91,7 @@ export class PlayerWeaponView {
   /** Weapon in hand, by its game id; `null` empties the hands. */
   weaponId: string | null
   held: HeldModel | null = null
+  #skins: SkinLoadout = {}
   arms: ModelInstance | null = null
   #reach = SLEEVE_END
   layer: ArmLayer | null = null
@@ -156,14 +164,31 @@ export class PlayerWeaponView {
     reachOffScreen(this.arms!.object, 'arm_right_cubes', reach)
   }
 
+  /** Wear these skins from now on, the weapon in hand included. */
+  setSkins(skins: SkinLoadout) {
+    const id = this.weaponId
+    const changed = id !== null && skins[id] !== this.#skins[id]
+    this.#skins = skins
+    if (!changed || !this.arms) return
+    this.held?.object.removeFromParent()
+    this.held = null
+    this.#take(id).catch((error: unknown) =>
+      console.error('Cannot show a weapon', error),
+    )
+  }
+
   async #take(id: string) {
-    let carried = this.#carried.get(id)
+    const skin = this.#skins[id]
+    const key = `${id}:${skin ?? ''}`
+    let carried = this.#carried.get(key)
     if (!carried) {
-      carried = heldWeapon(id, this.#modelFactory)
-      this.#carried.set(id, carried)
+      carried = heldWeapon(id, this.#modelFactory, skin)
+      this.#carried.set(key, carried)
     }
     const held = await carried
     if (!held || this.disposed || this.weaponId !== id) return
+    // Another skin may have been asked for while this one loaded.
+    if (this.#skins[id] !== skin) return
     this.held = held
     drawOnTop(held.object)
     this.#hand!.add(held.object)
