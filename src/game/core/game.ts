@@ -450,7 +450,7 @@ export class Game {
   #dropLook = { yaw: 0, pitch: 0 }
   #dropLookDelta = { x: 0, y: 0 }
   #dropSkips = new Set<number>()
-  #dropSeen = { light: '', stage: '', flare: false, riff: 0 }
+  #dropSeen = { light: '', stage: '', flare: false, low: false, riff: 0 }
   #dropDone = false
   #wavesDue: { save?: SavedGame } | null = null
   declare events: EventBus
@@ -1223,13 +1223,21 @@ export class Game {
     })
     this.#dropSkips.clear()
     this.#dropLook = { yaw: 0, pitch: 0 }
-    this.#dropSeen = { light: 'red', stage: '', flare: false, riff: 0 }
+    this.#dropSeen = {
+      light: 'red',
+      stage: '',
+      flare: false,
+      low: false,
+      riff: 0,
+    }
     if (!this.modelFactory || !this.sceneManager) return
     const world = this.world
     const view = new DropView({
       modelFactory: this.modelFactory,
       system: this.drop,
       heightAt: (ax, az) => world.heightAt(ax, az),
+      freeAt: (x, z) =>
+        !world.collideCircle({ x, z }, 0.6, world.heightAt(x, z), 2).hit,
     })
     this.dropView = view
     this.sceneManager.add(view.group)
@@ -1331,6 +1339,7 @@ export class Game {
     if (flying && this.renderer?.fog) this.renderer.fog.density *= 0.3
     this.#updateAudio(dt)
     this.#soundDrop(dt)
+    this.#dropLowVision()
 
     const since = drop.sinceLanded
     if (drop.skipped) this.#endDrop()
@@ -1342,6 +1351,19 @@ export class Game {
       this.hudTimer = HUD_INTERVAL
       this.#publishHud()
     }
+  }
+
+  /** The goggles come off by themselves near the ground, once. */
+  #dropLowVision() {
+    const drop = this.drop!
+    const player = this.player!
+    if (this.#dropSeen.low) return
+    const { stage } = drop.stage(drop.localId)
+    if (stage !== 'canopy' && stage !== 'landing' && stage !== 'landed') return
+    const { x, y, z } = player.position
+    if (y - this.world.heightAt(x, z) > DROP.lowAltitude) return
+    this.#dropSeen.low = true
+    this.nightVision = false
   }
 
   /** Where the others see the local player, and where they land. */
@@ -1401,6 +1423,8 @@ export class Game {
     // Skipped: nobody walked down, everyone is put there.
     if (!this.#dropSeen.stage.startsWith('walk')) this.#putDown()
     this.#dropDone = true
+    // Skipped before the ground: the goggles stay off.
+    if (!this.#dropSeen.low) this.nightVision = false
     // Whoever joins from now on starts on the ground.
     drop.skip()
     this.dropView?.clear()
