@@ -27,6 +27,7 @@ const ITEM_NAMES: Readonly<Record<string, string>> = {
   upgrade: 'amélioration',
   forge: 'amélioration de rareté',
   armory: 'arme',
+  reroll: 'nouveau choix d’armes',
   ammo: 'munitions',
   grenade: 'grenade',
   medkit: 'kit de soin',

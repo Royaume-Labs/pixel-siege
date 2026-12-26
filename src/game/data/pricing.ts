@@ -97,6 +97,9 @@ export function tunePrice(stat: TuneStat, weapon: PricedWeapon, wave: number) {
   return round(weaponPrice(weapon, wave) * TUNE_SHARES[stat])
 }
 
+/** Price of another choice of weapons at the armoury. */
+export const rerollPrice = (wave: number) => round(100 * waveFactor(wave))
+
 export const supplyPrice = (kind: SupplyKind, wave: number) =>
   round(SUPPLIES[kind].price * waveFactor(wave))
 
@@ -109,6 +112,7 @@ export function purchasePrice(
   if (Object.hasOwn(SUPPLIES, item)) {
     return supplyPrice(item as SupplyKind, wave)
   }
+  if (item === 'reroll') return rerollPrice(wave)
   const stat = item.startsWith('tune-') ? item.slice('tune-'.length) : ''
   const tune = Object.hasOwn(TUNES, stat) ? (stat as TuneStat) : null
   // The stations sell after any wave, the orders before a mega boss only.

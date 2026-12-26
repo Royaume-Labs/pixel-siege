@@ -154,6 +154,7 @@ export type StationOrder =
   | { type: 'tune'; slot: number; stat: HudTune['stat'] }
   | { type: 'rarity'; slot: number }
   | { type: 'weapon'; index: number; drop?: boolean }
+  | { type: 'reroll' }
 
 export type HudStation =
   | {
@@ -161,6 +162,8 @@ export type HudStation =
       offers: HudOffer[]
       /** Teammates can be bought weapons, thrown on the ground. */
       canThrow?: boolean
+      /** What another choice of weapons costs, at the armoury only. */
+      reroll?: number
     }
   | {
       kind: 'workbench'

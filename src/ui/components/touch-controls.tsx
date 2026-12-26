@@ -215,7 +215,7 @@ export function TouchControls({
           {button('slide', 'GLISSE')}
           {button('reload', 'RECH.')}
           {button('shield', 'BOUCL.')}
-          {button('throw-grenade', 'GRENADE')}
+          {button('throw-grenade', 'GREN.')}
           {button('use-medkit', 'SOIN')}
           {interact && button('interact', 'ACTION')}
         </>
