@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { Game } from '../src/game/core/game.ts'
 import { SESSION_ENDPOINT } from '../src/game/net/protocol.ts'
 import { SocketSession } from '../src/game/net/socket-session.ts'
+import { KingdomMap } from '../src/game/world/royaume/kingdom-map.ts'
 import { ScenarioGenerator } from '../src/game/world/scenario/scenario-generator.ts'
 import { World } from '../src/game/world/world.ts'
 import { attachSessionRelay } from './session-relay.ts'
@@ -112,5 +113,34 @@ describe('an online run people leave', { timeout: 120_000 }, () => {
 
     last.session.leave()
     for (const game of games) game.dispose()
+  })
+
+  it('finishes the arrival when the host leaves aboard the aircraft', async () => {
+    const enterKingdom = async (key: string, code?: string) => {
+      const session = new SocketSession(url, key.repeat(32))
+      if (code) await session.join(code)
+      else await session.host()
+      const game = new Game({
+        loop: { start: vi.fn(), stop: vi.fn() },
+        world: new World({ generator: new KingdomMap() }),
+      })
+      game.startRun('kingdom', { session, drop: { skippable: true } })
+      game.startWaves()
+      return { game, session }
+    }
+    const host = await enterKingdom('c')
+    const code = host.session.code!
+    const guest = await enterKingdom('d', code)
+    await play(2, [host.game, guest.game])
+    host.session.leave()
+    host.game.dispose()
+    await play(1, [guest.game])
+    expect(guest.session.isHost).toBe(true)
+    expect(guest.game.progression!.phase).toBe('idle')
+    guest.game.skipDrop()
+    await play(1, [guest.game])
+    expect(guest.game.progression!.phase).toBe('fighting')
+    guest.session.leave()
+    guest.game.dispose()
   })
 })

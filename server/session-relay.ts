@@ -161,7 +161,8 @@ export function attachSessionRelay(
     }
     if (room.players.size === 0) {
       rooms.delete(code)
-      if (room.checkpoint === null) store.removeRoom(code)
+      // A lobby that never started has nothing to come back to.
+      if (room.run === null && room.checkpoint === null) store.removeRoom(code)
       // The week it is kept starts now.
       else save(code, room)
       return
