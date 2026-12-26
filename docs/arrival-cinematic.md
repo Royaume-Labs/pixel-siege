@@ -1,13 +1,20 @@
 # Arrival cinematic (Operation Royaume)
 
 Plan only, waiting for the owner's approval. No game code yet.
-Player-facing text is in French. The whole sequence is first person, at night.
+Player-facing text is in French. The sequence is at night, first person after an exterior opening shot.
 
 ## Flow
 
 Briefing (war, zombies took the kingdom, mission) -> flight (helicopter solo,
 cargo plane in multiplayer) -> jump -> free fall -> parachute -> lit drop zone
 -> wave 1.
+
+## Opening shot
+
+About 10 s between the briefing and the flight, for both aircraft: a drone
+camera flies over the aircraft, circles it, closes in, passes through the hull
+and ends in the player's eyes. The countdown starts once it arrives. Online,
+everyone sees the same flight, then ends in their own character.
 
 ## Online mode: cargo plane (1 to 4 players)
 
