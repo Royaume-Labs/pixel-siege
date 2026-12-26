@@ -1,5 +1,5 @@
 """
-Writes the orchestral score of the game and renders it to looping MP3s.
+Writes the rock score of the game and renders it to looping MP3s.
 
     python3 scripts/compose-score.py
 
@@ -20,6 +20,10 @@ EDGE = 0.5
 
 STRINGS, TREMOLO, TIMPANI, CHOIR = 48, 44, 47, 52
 TROMBONE, HORN, BRASS, TAIKO, CELLO, BASS = 57, 60, 61, 116, 42, 43
+TUBA = 58
+# Both guitars are the clean electric one, apart until they are amplified.
+LEAD, RHYTHM, PICKED = 27, 28, 34
+LEAD_PART, RHYTHM_PART = LEAD, RHYTHM
 DRUMS = -1
 
 # Volume, stereo position and reverb of each part.
@@ -27,7 +31,8 @@ MIX = {
     STRINGS: (96, 44, 70), TREMOLO: (70, 80, 90), CELLO: (112, 72, 60),
     BASS: (110, 64, 50), HORN: (112, 50, 90), BRASS: (100, 76, 80),
     TROMBONE: (104, 70, 70), CHOIR: (92, 64, 110), TIMPANI: (112, 58, 80),
-    TAIKO: (127, 64, 70), DRUMS: (100, 64, 70),
+    TAIKO: (127, 64, 60), DRUMS: (112, 64, 45), TUBA: (112, 60, 60),
+    LEAD: (112, 76, 30), RHYTHM: (112, 48, 10), PICKED: (120, 64, 10),
 }
 
 
@@ -81,14 +86,6 @@ class Score:
                 out.write(b'MTrk' + struct.pack('>I', len(data)) + data)
 
 
-def chord(score, part, root, intervals, beat, length, velocity):
-    for interval in intervals:
-        score.note(part, root + interval, beat, length, velocity)
-
-
-MINOR, MAJOR = (0, 3, 7), (0, 4, 7)
-
-
 def theme(score, part, line, at, velocity=104, shift=0):
     beat = at
     for pitch, length in line:
@@ -97,99 +94,135 @@ def theme(score, part, line, at, velocity=104, shift=0):
         beat += length
 
 
-def drums(score, bar, level, fill=False):
-    """The war drums: a taiko gallop, timpani on the root, a snare march."""
+def kit(score, bar, style, fill=False):
+    """A rock drum kit: kick, snare on two and four, open hats."""
     at = bar * 4
-    hits = {0: 127, 0.75: 80, 1.5: 100, 2: 118, 2.75: 80, 3: 96, 3.5: 108}
-    if level < 2:
-        hits = {0: 110, 1.5: 70, 2: 96}
-    for beat, velocity in hits.items():
-        score.note(TAIKO, 50 if beat % 2 == 0 else 55, at + beat, 0.5, velocity)
-        if level >= 2 and beat in (0, 2):
-            score.note(DRUMS, 36, at + beat, 0.5, 115)
-    if level >= 2:
-        for step in range(16):
-            if step % 4 == 2 or (fill and step >= 8):
-                score.note(DRUMS, 38, at + step / 4, 0.2, 60 + step * 3)
+    kicks = {'march': (0, 2, 2.5), 'rock': (0, 1.5, 2, 2.5), 'gallop': (0, 0.75, 1, 2, 2.75, 3),
+             'double': tuple(i / 4 for i in range(16))}[style]
+    for beat in kicks:
+        score.note(DRUMS, 36, at + beat, 0.2, 120 if beat % 1 == 0 else 100)
+    for beat in (1, 3):
+        score.note(DRUMS, 38, at + beat, 0.4, 124)
+    for step in range(8):
+        score.note(DRUMS, 46 if style != 'march' else 42, at + step / 2, 0.3, 92 if step % 2 == 0 else 64)
+    if fill:
+        for index, pitch in enumerate((38, 38, 48, 48, 45, 45, 41, 41)):
+            score.note(DRUMS, pitch, at + 2 + index / 4, 0.2, 100 + index * 3)
 
 
-def war(tempo, roots, kinds, melody, level, bars=16, ostinato=True):
-    """One epic loop: a chord per bar, its ostinato, choir, brass and drums."""
+def power(score, root, beat, length, velocity=108):
+    """A power chord on the rhythm guitar, the bass under it."""
+    for pitch in (root, root + 7, root + 12):
+        score.note(RHYTHM, pitch, beat, length, velocity)
+    score.note(PICKED, root - 12, beat, length, velocity)
+
+
+def rock(tempo, roots, bars, style, riff, lead, war=False):
+    """
+    One loop in three movements: the lead riff nearly alone with the drums
+    building, then the whole band, then the band with the tune on top.
+    """
     score = Score(tempo, bars)
+    third = bars // 3
     for bar in range(bars):
-        root, kind, at = roots[bar % len(roots)], kinds[bar % len(roots)], bar * 4
-        second = bar >= bars // 2
-        score.note(BASS, root - 12, at, 4, 100)
-        chord(score, CHOIR, root + 12, kind, at, 4, 96 if second else 72)
-        chord(score, TREMOLO, root + 24, kind[1:], at, 4, 56)
-        if level >= 2:
-            chord(score, TROMBONE, root, (0, 7), at, 1.5, 100)
-            chord(score, TROMBONE, root, (0, 7), at + 2.5, 0.5, 92)
-        if ostinato:
-            step = 0.25 if level >= 2 else 0.5
-            shape = (0, 0, 7, 0, 12, 0, 7, 0) if level >= 2 else (0, 7, 12, 7)
-            for index in range(int(4 / step)):
-                pitch = root + shape[index % len(shape)]
-                accent = 108 if index % 4 == 0 else 78
-                score.note(CELLO, pitch, at + index * step, step * 0.8, accent)
-                if second:
-                    score.note(STRINGS, pitch + 12, at + index * step, step * 0.7, accent - 8)
-        score.note(TIMPANI, root - 12, at, 1, 112)
-        if bar % 4 == 3:
-            for index in range(8):
-                score.note(TIMPANI, root - 12, at + 3 + index / 8, 0.12, 60 + index * 8)
-        drums(score, bar, level, fill=bar % 8 == 7)
-    for bar in (0, bars // 2):
-        score.note(DRUMS, 49, bar * 4, 4, 105)
-    theme(score, HORN, melody, 0, 100)
-    theme(score, HORN, melody, bars * 2, 110)
-    theme(score, BRASS, melody, bars * 2, 100, 12)
-    theme(score, STRINGS, melody, bars * 2, 92, 24)
+        root, at = roots[bar % len(roots)], bar * 4
+        movement = bar // third
+        # The picked riff: a pedal note against a moving one, in sixteenths.
+        for index, step in enumerate(riff):
+            pitch = root + 12 + step
+            score.note(LEAD, pitch, at + index * 4 / len(riff), 3.4 / len(riff), 112 if index % 4 == 0 else 92)
+        if movement == 0:
+            score.note(PICKED, root - 12, at, 4, 96)
+            score.note(TAIKO, 45, at, 0.5, 127)
+            if bar >= third // 2:
+                for beat in range(4):
+                    score.note(DRUMS, 36, at + beat, 0.3, 112)
+            if bar == third - 1:
+                kit(score, bar, style, fill=True)
+        else:
+            if style in ('gallop', 'double'):
+                for beat in range(4):
+                    power(score, root, at + beat, 0.4, 116)
+                    power(score, root, at + beat + 0.5, 0.2, 90)
+                    power(score, root, at + beat + 0.75, 0.2, 96)
+            else:
+                for beat, length in ((0, 0.75), (0.75, 0.75), (1.5, 1), (2.5, 0.5), (3, 1)):
+                    power(score, root, at + beat, length)
+            kit(score, bar, style, fill=bar % 8 == 7)
+            if bar % 4 == 0:
+                score.note(DRUMS, 49, at, 3, 112)
+                if war:
+                    braam(score, root, at, 2, 112)
+            if war:
+                for beat in (0, 1.5, 2, 3.5):
+                    score.note(TAIKO, 45, at + beat, 0.5, 112)
+        if movement == 2:
+            theme(score, LEAD, lead[bar % len(lead)], at, 120, root - E)
     return score
 
 
-# MIDI numbers: D3 = 50. Melodies are eight bars of (pitch, beats).
-D, Bb, F, C, G, A, Eb, Ab = 50, 46, 53, 48, 43, 45, 51, 44
+def braam(score, root, at, length, velocity):
+    """The blast of low brass of a war film."""
+    for part, pitches in ((TROMBONE, (root - 12, root)), (TUBA, (root - 12,))):
+        for pitch in pitches:
+            score.note(part, pitch, at, length, velocity)
 
-MENU = war(
-    84, [D, Bb, F, C], [MINOR, MAJOR, MAJOR, MAJOR],
-    [(62, 3), (65, 1), (70, 2), (69, 2), (72, 3), (69, 1), (67, 4),
-     (69, 3), (74, 1), (74, 2), (77, 2), (81, 3), (77, 1), (76, 4)],
-    level=1,
-)
-CALM = war(
-    100, [D, D, Bb, C], [MINOR, MINOR, MAJOR, MAJOR],
-    [(57, 2), (62, 2), (65, 3), (64, 1), (62, 2), (58, 2), (60, 4),
-     (62, 2), (65, 2), (69, 3), (67, 1), (65, 2), (62, 2), (64, 4)],
-    level=1,
-)
-COMBAT = war(
-    140, [D, D, Bb, C, D, D, G, A], [MINOR, MINOR, MAJOR, MAJOR, MINOR, MINOR, MINOR, MAJOR],
-    [(62, 1.5), (65, 0.5), (69, 2), (67, 1), (65, 1), (64, 1), (65, 1),
-     (70, 3), (69, 1), (67, 2), (72, 2), (74, 1.5), (72, 0.5), (69, 2),
-     (65, 1), (67, 1), (69, 2), (70, 2), (67, 2), (69, 3), (73, 1)],
-    level=2,
-)
-BOSS = war(
-    152, [C, C, Ab, G, C, Eb, Ab, G], [MINOR, MINOR, MAJOR, MAJOR, MINOR, MAJOR, MAJOR, MAJOR],
-    [(60, 1), (60, 0.5), (63, 0.5), (67, 2), (68, 1), (67, 1), (63, 2),
-     (68, 3), (72, 1), (71, 2), (67, 2), (72, 1.5), (74, 0.5), (75, 2),
-     (75, 2), (79, 2), (80, 3), (79, 1), (74, 2), (71, 2)],
-    level=2,
-)
+
+# MIDI numbers: E2 = 40, the low string of the guitar.
+E, G, A, C, D, B = 40, 43, 45, 48, 38, 47
+
+# Riffs written for the game, as semitones above the chord.
+PEDAL = (12, 0, 7, 0, 10, 0, 7, 0, 12, 0, 7, 0, 8, 0, 7, 0)
+CLIMB = (0, 7, 12, 7, 3, 7, 12, 7, 5, 7, 12, 7, 3, 7, 10, 7)
+SAW = (0, 0, 12, 0, 0, 10, 0, 0, 8, 0, 0, 7, 0, 5, 3, 1)
+SLOW = (0, 7, 12, 7, 10, 7, 8, 7)
+
+# One bar each of the tune that rides on the last movement.
+ANTHEM = [[(64, 1.5), (67, 0.5), (71, 2)], [(69, 1), (67, 1), (64, 2)],
+          [(64, 1.5), (67, 0.5), (74, 2)], [(72, 1), (71, 1), (67, 2)]]
+SCREAM = [[(76, 0.75), (74, 0.75), (71, 0.5), (74, 1), (76, 1)], [(79, 2), (76, 2)],
+          [(76, 0.5), (79, 0.5), (81, 1), (79, 1), (76, 1)], [(74, 1), (71, 1), (76, 2)]]
+
+MENU = rock(116, [E, E, C, D], 48, 'rock', PEDAL, ANTHEM, war=True)
+CALM = rock(96, [E, E, G, D], 36, 'march', SLOW, ANTHEM)
+COMBAT = rock(150, [E, E, G, A, E, E, C, D], 48, 'gallop', CLIMB, SCREAM)
+BOSS = rock(160, [E, E, G, E, E, E, C, B], 48, 'double', SAW, SCREAM, war=True)
+
+
+# How each guitar is pushed through its amplifier: drive, then the cabinet.
+AMPS = {
+    'LEAD': 'volume=9,asoftclip=type=atan,highpass=f=180,lowpass=f=5200,equalizer=f=1800:t=q:w=1:g=5,'
+            'aecho=0.8:0.6:90:0.18,volume=0.34',
+    'RHYTHM': 'volume=14,asoftclip=type=tanh,highpass=f=90,lowpass=f=4200,equalizer=f=500:t=q:w=1:g=-4,'
+              'equalizer=f=110:t=q:w=1:g=4,volume=0.34',
+}
 
 
 def render(name, score):
+    """The guitars are recorded clean, each on its own, then amplified."""
     with tempfile.TemporaryDirectory() as work:
-        midi, wave = f'{work}/{name}.mid', f'{work}/{name}.wav'
-        score.midi(midi)
-        subprocess.run(['fluidsynth', '-ni', '-g', '0.7', '-r', '44100', '-F', wave, FONT, midi],
-                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        stems, chains = [], []
+        groups = {'LEAD': [LEAD_PART], 'RHYTHM': [RHYTHM_PART],
+                  'BAND': [p for p in score.parts if p not in (LEAD_PART, RHYTHM_PART)]}
+        for group, parts in groups.items():
+            part_score = Score(score.tempo, score.bars)
+            part_score.parts = {p: score.parts[p] for p in parts if p in score.parts}
+            midi, wave = f'{work}/{group}.mid', f'{work}/{group}.wav'
+            part_score.midi(midi)
+            subprocess.run(['fluidsynth', '-ni', '-g', '0.7', '-r', '44100', '-F', wave, FONT, midi],
+                           check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            index = len(stems) // 2
+            stems += ['-i', wave]
+            chains.append(f'[{index}:a]{AMPS.get(group, "anull")}[s{index}]')
+        mix = ';'.join(chains) + ';[s0][s1][s2]amix=inputs=3:duration=longest:normalize=0,' \
+            'highpass=f=30,acompressor=threshold=0.16:ratio=3.5:attack=8:release=160,loudnorm=I=-14:TP=-1.5:LRA=9[out]'
         # The second pass carries the tail of the first: it loops without a seam.
         start, length = score.seconds - EDGE, score.seconds + 2 * EDGE
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{start:.4f}', '-t', f'{length:.4f}', '-i', wave,
-                        '-af', 'highpass=f=30,acompressor=threshold=0.18:ratio=3:attack=20:release=250,'
-                        'loudnorm=I=-15:TP=-1.5:LRA=9', '-ar', '44100', '-b:a', '128k', f'{OUT}/{name}.mp3'], check=True)
+        full = f'{work}/full.wav'
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', *stems, '-filter_complex', mix, '-map', '[out]',
+                        '-ar', '44100', full], check=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{start:.4f}', '-t', f'{length:.4f}', '-i', full,
+                        '-b:a', '128k', f'{OUT}/{name}.mp3'], check=True)
     print(name, round(score.seconds, 1), 's')
 
 

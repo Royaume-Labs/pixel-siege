@@ -1,6 +1,6 @@
 /*
- * The score of the game, written for it: every bar is a synthesis recipe on
- * the music bus, so there is no file to load nor to license. The audio system
+ * The score of the game, written for it. These bars are synthesis recipes on
+ * the music bus, heard where no recording (`SCORE`) is loaded. The audio system
  * chains the bars of one track for as long as its moment lasts.
  */
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
@@ -166,7 +166,7 @@ export const MUSIC = deepFreeze({
 export type MusicId = keyof typeof MUSIC
 
 /**
- * The orchestral recordings, written by `scripts/compose-score.py`. A moment
+ * The rock recordings, written by `scripts/compose-score.py`. A moment
  * without one, or whose file has not arrived, plays its synthesized bars.
  */
 export const SCORE: Readonly<Partial<Record<MusicId, string>>> = deepFreeze({

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { DROP } from '../data/drop.ts'
-import { SIDE_SLOT } from '../components/player/weaponry.ts'
+import { MAIN_SLOT } from '../components/player/weaponry.ts'
 import { KingdomMap } from '../world/royaume/kingdom-map.ts'
 import { World } from '../world/world.ts'
 import { Game } from './game.ts'
@@ -20,13 +20,13 @@ function advance(game: Game, seconds: number) {
 }
 
 describe('arrival in a run', () => {
-  it('starts with a pistol in hand and a knife', () => {
+  it('starts with an assault rifle in hand and a pistol', () => {
     const { weaponry } = kingdomRun(false).player!
     expect(weaponry.weapons.map((weapon) => weapon?.id)).toEqual([
-      'axe',
+      'rifle',
       'pistol',
     ])
-    expect(weaponry.curW).toBe(SIDE_SLOT)
+    expect(weaponry.curW).toBe(MAIN_SLOT)
   })
 
   it('holds the first wave until the player has landed', () => {
@@ -40,6 +40,7 @@ describe('arrival in a run', () => {
     )
     expect(game.progression!.phase).not.toBe('idle')
     expect(game.player!.position.y).toBeLessThan(5)
+    expect(game.player!.isFirstPersonView()).toBe(true)
   })
 
   it('cannot be skipped the first time', () => {

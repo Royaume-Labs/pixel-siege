@@ -22,8 +22,8 @@ export const DROP = deepFreeze({
   touchdown: 1.8,
   /** Metres above ground under which the goggles and the scenery go. */
   lowAltitude: 10,
-  /** Seconds between the last landing and the first wave. */
-  wavesAfter: 5,
+  /** Seconds between the last landing and the first wave: none to be seen. */
+  wavesAfter: 0,
   altitude: 170,
   freefallDrop: 55,
   /** Flight speed of the aircraft. */
