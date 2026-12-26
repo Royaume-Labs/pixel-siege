@@ -22,6 +22,25 @@ const AIM_SECONDS = 0.15
  * look the same and stay clear of the one of the game.
  */
 const ARMS_SCALE = 3
+/**
+ * How far up the left sleeve goes past the shoulder, in metres. The clips hold
+ * that shoulder in front of the eye: the sleeve has to leave the screen.
+ */
+const SLEEVE_REACH = 0.55
+
+/** Lengthen the sleeve under `name` from its shoulder end. Safe to repeat. */
+export function reachOffScreen(arms: THREE.Object3D, name = 'arm_left_cubes') {
+  arms.getObjectByName(name)?.traverse((child) => {
+    if (!(child instanceof THREE.Mesh)) return
+    const position = child.geometry.getAttribute('position')
+    for (let i = 0; i < position.count; i++) {
+      if (position.getY(i) > 0) position.setY(i, SLEEVE_REACH)
+    }
+    position.needsUpdate = true
+    child.geometry.computeBoundingBox()
+    child.geometry.computeBoundingSphere()
+  })
+}
 /** Flags of the game on the weapon in hand. */
 export interface ArmsState {
   aiming?: boolean
@@ -83,6 +102,7 @@ export class PlayerWeaponView {
     }
     this.arms = arms
     brighten(arms.object)
+    reachOffScreen(arms.object)
     this.#mixer = new THREE.AnimationMixer(arms.object)
     this.layer = new ArmLayer(this.#mixer, clipsByName(arms.animations))
     this.#hand = arms.object.getObjectByName('weapon_right') ?? arms.object
