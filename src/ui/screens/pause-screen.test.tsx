@@ -33,13 +33,27 @@ describe('PauseScreen', () => {
     act(() => {
       document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     })
+  const release = () =>
+    act(() => {
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape', bubbles: true }))
+    })
 
-  it('resumes on Escape', () => {
+  it('resumes once Escape is released', () => {
     const { onResume } = render()
 
     escape()
+    expect(onResume).not.toHaveBeenCalled()
+    release()
 
     expect(onResume).toHaveBeenCalledOnce()
+  })
+
+  it('ignores the release of the press that opened it', () => {
+    const { onResume } = render()
+
+    release()
+
+    expect(onResume).not.toHaveBeenCalled()
   })
 
   it('leaves a page on Escape without resuming', () => {
@@ -47,6 +61,7 @@ describe('PauseScreen', () => {
 
     act(() => (document.querySelector('[aria-label="Paramètres"]') as HTMLElement).click())
     escape()
+    release()
 
     expect(document.body.textContent).toContain('ABANDONNER')
     expect(onResume).not.toHaveBeenCalled()
@@ -57,6 +72,7 @@ describe('PauseScreen', () => {
 
     click('ABANDONNER')
     escape()
+    release()
 
     expect(document.querySelector('[role="dialog"]')).toBeNull()
     expect(onResume).not.toHaveBeenCalled()
