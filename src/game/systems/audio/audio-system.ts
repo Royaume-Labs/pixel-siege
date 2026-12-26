@@ -200,11 +200,19 @@ export class AudioSystem {
       'city',
       'surf',
       'water',
+      'rotor',
+      'airplane',
+      'freefall',
       'fire',
       'lava',
     ] as const) {
       this.output.setLoop(id, 0)
     }
+  }
+
+  /** Level of a bed the caller drives itself, 0 to 1. */
+  bed(id: LoopId, level: number) {
+    this.loop(id, level)
   }
 
   dispose() {

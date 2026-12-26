@@ -3,7 +3,7 @@ import type { PlayerMessage } from './session.ts'
 
 export const SESSION_ENDPOINT = '/api/session'
 /** Players of one session, host included. */
-export const MAX_PLAYERS = 4
+export const MAX_PLAYERS = 12
 export const MAX_MESSAGE_BYTES = 64 * 1024
 export const MAX_CHAT_LENGTH = 200
 
