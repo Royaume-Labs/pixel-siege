@@ -245,6 +245,10 @@ export class InputSystem {
     this.heldTouches.delete(action as InputAction)
   }
 
+  setTouch(touch: boolean) {
+    this.touch = touch
+  }
+
   /** Aim on a touch screen: one tap to aim, the next one to stop. */
   toggleTouch(action: BindableAction) {
     if (!this.isDown(action)) return this.pressTouch(action)

@@ -35,29 +35,23 @@ body,
   border-radius: 0 !important;
 }
 
-/* cadres inclinés (9 tranches) */
+/* Slanted frames, in nine slices */
 .ui-panel,
-.bui-toggle.ui-panel,
 .ui-dialog,
-.bui-popup,
-.bui-modal,
-.bui-drawer {
+.bui-popup {
   border: calc(14 * var(--ui-unit)) solid transparent;
   border-image: var(--frame-panel) 32 fill / 1 / 0 stretch;
   background: none;
   box-shadow: none;
 }
-.ui-dialog,
-.bui-modal,
-.bui-drawer {
+.ui-dialog {
   border-width: calc(22 * var(--ui-unit));
   padding: calc(10 * var(--ui-unit)) calc(14 * var(--ui-unit));
 }
 
-/* titres */
+/* Titles */
 .ui-title,
 .ui-heading__title,
-.bui-title,
 .menu-screen__brief-title,
 .end-stats dd {
   font-style: italic;
@@ -87,16 +81,14 @@ body,
   font-weight: 700;
   text-transform: uppercase;
 }
-.ui-section,
-.bui-legend,
-.bui-subtitle {
+.ui-section {
   color: #ffd81a;
   font-style: italic;
   font-weight: 800;
   text-transform: uppercase;
 }
 
-/* boutons */
+/* Buttons */
 .ui-button {
   border: calc(11 * var(--ui-unit)) solid transparent;
   border-image: var(--frame-panel) 32 fill / 1 / 0 stretch;
@@ -167,7 +159,7 @@ body,
   outline: calc(2 * var(--ui-unit)) solid #ffd81a;
 }
 
-/* cartes et choix */
+/* Cards and choices */
 .ui-option,
 .ui-card {
   border-width: calc(14 * var(--ui-unit));
@@ -180,8 +172,7 @@ body,
   border-image-source: var(--frame-gold);
   color: #fff;
 }
-.ui-option[data-checked],
-.bui-toggle[data-pressed] {
+.ui-option[data-checked] {
   border-image-source: var(--frame-gold);
   background: none;
   color: #ffd81a;
@@ -197,9 +188,8 @@ body,
   border-top-width: calc(16 * var(--ui-unit));
 }
 
-/* saisies */
-.ui-field,
-.bui-field {
+/* Fields */
+.ui-field {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-weight: 700;
@@ -233,7 +223,7 @@ body,
   border-image-source: var(--frame-gold);
 }
 
-/* jauges en blocs rouges inclinés */
+/* Gauges, in slanted red blocks */
 .ui-gauge,
 .ui-stat__gauge,
 .bui-slider__track,
@@ -254,7 +244,7 @@ body,
   color: #f01c30;
 }
 
-/* écrans */
+/* Screens */
 .ui-screen {
   background: linear-gradient(95deg, rgb(12 3 7 / 0.94) 22%, rgb(30 6 14 / 0.55) 52%, rgb(12 3 7 / 0.12) 75%);
 }
@@ -275,8 +265,7 @@ body,
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
-.ui-backdrop,
-.bui-backdrop {
+.ui-backdrop {
   background: rgb(12 3 7 / 0.78);
 }
 .ui-list div {
@@ -293,19 +282,16 @@ body,
   text-transform: uppercase;
 }
 
-/* éléments Base UI */
-.bui-row,
+/* Base UI parts */
 .bui-tab,
 .bui-item,
-.bui-dropzone,
 .bui-choice {
   font-family: var(--font-hud);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
-.bui-tab:hover,
-.bui-row:hover {
+.bui-tab:hover {
   background: #4a141d;
 }
 .bui-tab[data-active],
@@ -318,16 +304,6 @@ body,
 }
 .bui-bar.ui-panel {
   gap: calc(4 * var(--ui-unit));
-}
-.bui-box {
-  width: calc(26 * var(--ui-unit));
-  height: calc(26 * var(--ui-unit));
-  border: calc(3 * var(--ui-unit)) solid #f01c30;
-  border-image: none;
-  background: #1d070c;
-}
-.bui-box[data-checked] {
-  border-color: #ffd81a;
 }
 .bui-switch {
   border: calc(3 * var(--ui-unit)) solid #6e2029;
@@ -342,30 +318,8 @@ body,
   background: #fff;
   border: 3px solid #10070a;
 }
-.bui-avatar.ui-panel {
-  width: calc(64 * var(--ui-unit));
-  height: calc(64 * var(--ui-unit));
-  font-weight: 900;
-  font-style: italic;
-}
-.bui-link {
-  color: #ffd81a;
-}
-.bui-separator {
-  height: calc(3 * var(--ui-unit));
-  background: #f01c30;
-}
-.bui-scroll__thumb {
-  background: #f01c30;
-}
-.bui-toast {
-  border-image-source: var(--frame-panel);
-}
-.bui-error {
-  color: #ff5a68;
-}
 
-/* profil, fin de partie, trophées */
+/* Profile, end of run, trophies */
 .profile-badge__card,
 .profile-badge__settings {
   border-width: calc(14 * var(--ui-unit));
@@ -406,7 +360,7 @@ body,
   border-top-color: transparent;
 }
 
-/* début de vague */
+/* Start of a wave */
 .wave-announcement {
   font-family: var(--font-hud);
 }
@@ -435,7 +389,7 @@ body,
   object-fit: cover;
 }
 
-/* barres : bordure fine, le cadre incliné mangerait le remplissage */
+/* Bars: a thin border, the slanted frame would eat the filling */
 .ui-gauge.ui-panel,
 .ui-panel.bui-slider__track,
 .ui-panel.ui-meter,

@@ -107,10 +107,6 @@
   height: calc(32 * var(--m));
   fill: #f6b51e;
 }
-.minimap__coordinates {
-  text-align: center;
-  font-size: calc(16 * var(--m));
-}
 
 /* compass: top centre */
 .compass-bar {

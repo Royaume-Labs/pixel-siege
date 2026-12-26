@@ -1,0 +1,146 @@
+import { useEffect, useState, type RefObject } from 'react'
+import { CORE_EVENTS } from '../game/core/constants.ts'
+import { Game } from '../game/core/game.ts'
+import { DEFAULT_LOOK, LOCKED_PIECES, WARDROBE_COLLECTIONS, WARDROBE_SLOTS } from '../game/data/wardrobe.ts'
+import type { RoyWallet } from '../game/net/roy-wallet.ts'
+import { PROGRESSION_EVENTS } from '../game/systems/progression/progression-system.ts'
+import type { KingdomMap } from '../game/world/royaume/kingdom-map.ts'
+import { World } from '../game/world/world.ts'
+import { saveZombieKill, saveZombieSeen } from '../ui/hooks/use-bestiary.ts'
+import { currentSettings, saveSettings } from '../ui/hooks/use-settings.ts'
+import { saveWeaponKill } from '../ui/hooks/use-weapon-kills.ts'
+import type { HudUpdate } from '../ui/screens/hud-types.ts'
+import type { Wardrobe } from '../ui/screens/wardrobe-screen.tsx'
+import { MAP_SEED } from './menu-data.ts'
+import type { RunSaves } from './run-saves.ts'
+
+declare global {
+  interface Window {
+    /** Dev-only handle of the running game. */
+    __pixelSiegeGame?: Game
+  }
+}
+
+/** What the page keeps and lends to the game. */
+export interface GameParts {
+  maps: KingdomMap
+  wallet: RoyWallet
+  saves: RunSaves
+}
+
+function toggleMute() {
+  const settings = currentSettings()
+  const { audio } = settings
+  saveSettings({
+    ...settings,
+    audio: { ...audio, muted: !audio.muted },
+  })
+}
+
+/** Creates the game of the page on its canvas, and follows what it publishes. */
+export function useGame(canvasRef: RefObject<HTMLCanvasElement | null>, { maps, wallet, saves }: GameParts) {
+  const [game, setGame] = useState<Game | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [live, setLive] = useState<HudUpdate | null>(null)
+  const [wardrobe, setWardrobe] = useState<Wardrobe | null>(null)
+  /** Variants met for the first time, still to be announced, in order. */
+  const [discoveries, setDiscoveries] = useState<string[]>([])
+
+  useEffect(() => {
+    // Developer helpers: `?seed=ABC&overview&hour=22`.
+    const params = new URLSearchParams(window.location.search)
+    let created: Game
+
+    try {
+      created = new Game({
+        canvas: canvasRef.current!,
+        width: window.innerWidth,
+        height: window.innerHeight,
+        seed: params.get('seed') || MAP_SEED,
+        world: new World({ generator: maps }),
+        wallet,
+        overview: params.has('overview'),
+        hour: params.has('hour') ? Number(params.get('hour')) : undefined,
+      })
+    } catch (error) {
+      console.error('Cannot start the game', error)
+      setFailed(true)
+      return undefined
+    }
+
+    const unsubscribe = created.events.on(CORE_EVENTS.HUD_UPDATED, setLive)
+    const unsubscribeSave = created.events.on(PROGRESSION_EVENTS.WAVE_STARTED, () => {
+      void wallet.refresh()
+      const save = created.squad.save()
+
+      if (save) saves.keep(save)
+    })
+    const unsubscribeKills = created.events.on(CORE_EVENTS.WEAPON_KILL, ({ weaponId }: { weaponId: string }) => saveWeaponKill(weaponId))
+    const unsubscribeSeen = created.events.on(CORE_EVENTS.ZOMBIE_SEEN, ({ kind, wave }: {
+      kind: string
+      wave: number
+    }) => {
+      if (!saveZombieSeen(kind, wave)) return
+      // The base zombie is no variant: it is only recorded.
+      if (kind === 'zombie-standard') return
+
+      created.playInterfaceSound('discovery')
+      setDiscoveries((queue) => [...queue, kind])
+    })
+    const unsubscribeZombieKills = created.events.on(CORE_EVENTS.ZOMBIE_KILLED, ({ kind }: { kind: string }) => saveZombieKill(kind))
+    const handleResize = () => created.resize(window.innerWidth, window.innerHeight)
+    window.addEventListener('resize', handleResize)
+    const unsubscribeMute = created.events.on(CORE_EVENTS.MUTE_TOGGLED, toggleMute)
+    // Closing the tab: the last state of an online run goes first.
+    const flush = () => created.flushCheckpoint()
+    window.addEventListener('pagehide', flush)
+    created.start()
+
+    if (params.has('overview')) {
+      maps.load()
+      created.startRun()
+    }
+
+    setGame(created)
+    setWardrobe({
+      slots: WARDROBE_SLOTS,
+      collections: WARDROBE_COLLECTIONS,
+      locked: LOCKED_PIECES,
+      defaults: DEFAULT_LOOK,
+      createPreview: (canvas) => created.createWardrobePreview(canvas),
+    })
+
+    if (import.meta.env.DEV) {
+      // The production build drops the branch.
+      window.__pixelSiegeGame = created
+    }
+
+    return () => {
+      window.removeEventListener('resize', handleResize)
+      window.removeEventListener('pagehide', flush)
+      unsubscribe()
+      unsubscribeKills()
+      unsubscribeSeen()
+      unsubscribeZombieKills()
+      unsubscribeSave()
+      unsubscribeMute()
+
+      if (import.meta.env.DEV && window.__pixelSiegeGame === created) {
+        delete window.__pixelSiegeGame
+      }
+
+      created.dispose()
+    }
+  }, [canvasRef, maps, wallet, saves])
+
+  return {
+    game,
+    failed,
+    live,
+    /** Nothing of the last run is shown over the next one. */
+    clearLive: () => setLive(null),
+    wardrobe,
+    discovery: discoveries[0],
+    nextDiscovery: () => setDiscoveries((queue) => queue.slice(1)),
+  }
+}

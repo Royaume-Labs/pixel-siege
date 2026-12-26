@@ -2,12 +2,12 @@
  * The bestiary as the interface shows it, built from the game data and from
  * what this browser has met.
  */
-import { ZOMBIES, type ZombieKind } from './game/data/zombies/index.ts'
-import { ZOMBIE_FAMILIES, ZOMBIE_ROSTER } from './game/data/zombies/roster.ts'
-import { zombieSheet } from './game/data/zombies/sheet.ts'
-import { MAX_HIT_SHARE } from './game/data/zombies/spawn-rules.ts'
-import type { BestiaryEntry, LockedZombie } from './ui/screens/bestiary-types.ts'
-import type { BestiaryRecord } from './ui/hooks/use-bestiary.ts'
+import { ZOMBIES, type ZombieKind } from '../game/data/zombies/index.ts'
+import { ZOMBIE_FAMILIES, ZOMBIE_ROSTER } from '../game/data/zombies/roster.ts'
+import { zombieSheet } from '../game/data/zombies/sheet.ts'
+import { MAX_HIT_SHARE } from '../game/data/zombies/spawn-rules.ts'
+import type { BestiaryEntry, LockedZombie } from '../ui/screens/bestiary-types.ts'
+import type { BestiaryRecord } from '../ui/hooks/use-bestiary.ts'
 
 const number = (value: number) => value.toLocaleString('fr-FR', { maximumFractionDigits: 1 })
 

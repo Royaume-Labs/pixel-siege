@@ -1,0 +1,201 @@
+/* Deployment: the difficulties across the screen, like a mission select. */
+.deployment .ui-screen__body {
+  display: grid;
+  grid-template-columns: 1fr calc(400 * var(--ui-unit));
+  grid-template-rows: auto 1fr auto;
+  gap: calc(16 * var(--ui-unit)) calc(32 * var(--ui-unit));
+}
+
+.deployment form {
+  display: contents;
+}
+
+.deployment .ui-heading {
+  grid-column: 1 / -1;
+}
+
+.deployment .ui-options {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: end;
+  grid-template-columns: repeat(4, 1fr);
+  width: calc(720 * var(--ui-unit));
+}
+
+.deployment .ui-option {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: calc(230 * var(--ui-unit));
+}
+
+.deployment .menu-screen__brief {
+  grid-column: 2;
+  grid-row: 2 / 4;
+  width: auto;
+  justify-self: stretch;
+}
+
+.deployment__bar {
+  grid-column: 1;
+  grid-row: 3;
+  display: flex;
+  align-items: flex-end;
+  gap: calc(16 * var(--ui-unit));
+}
+
+.deployment__bar .ui-button--primary {
+  min-width: calc(260 * var(--ui-unit));
+  min-height: calc(70 * var(--ui-unit));
+}
+
+@media (max-width: 1000px) {
+  .deployment .ui-options {
+    width: auto;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .deployment .ui-option {
+    height: auto;
+  }
+}
+
+/* One navigation on the left, its page on the right. */
+.side-nav {
+  display: grid;
+  grid-template-columns: calc(220 * var(--ui-unit)) minmax(0, 1fr);
+  align-items: start;
+  gap: calc(24 * var(--ui-unit));
+}
+
+.side-nav > .bui-bar {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.side-nav > .bui-bar .bui-tab {
+  text-align: left;
+}
+
+/* A grid of two or three offers must not stretch their pictures. */
+.ui-card-grid--picks {
+  grid-template-columns: repeat(auto-fit, minmax(0, calc(260 * var(--ui-unit))));
+  justify-content: center;
+}
+
+/* Bonus between two waves: the title first, then the offers one by one. */
+.bonus .ui-heading__title {
+  animation: bonus-title 500ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.bonus .ui-heading__subtitle {
+  animation: bonus-rise 300ms 700ms ease-out both;
+}
+
+.bonus .ui-card {
+  animation: bonus-rise 350ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.bonus .ui-card:nth-child(1) {
+  animation-delay: 1000ms;
+}
+
+.bonus .ui-card:nth-child(2) {
+  animation-delay: 1160ms;
+}
+
+.bonus .ui-card:nth-child(3) {
+  animation-delay: 1320ms;
+}
+
+.bonus .ui-card:nth-child(n + 4) {
+  animation-delay: 1480ms;
+}
+
+@keyframes bonus-title {
+  from {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+@keyframes bonus-rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(40 * var(--ui-unit)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bonus * {
+    animation: none !important;
+  }
+}
+
+/* Inventory: the weapons on the left, the picked one in large on the right. */
+.arsenal {
+  display: grid;
+  grid-template-columns: calc(260 * var(--ui-unit)) minmax(0, 1fr);
+  gap: calc(16 * var(--ui-unit));
+}
+
+.arsenal__list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--ui-unit));
+}
+
+.arsenal__list [aria-pressed='true'],
+.arsenal__detail {
+  padding: calc(12 * var(--ui-unit)) calc(16 * var(--ui-unit));
+}
+
+.arsenal__preview {
+  display: block;
+  width: 100%;
+  height: calc(130 * var(--ui-unit));
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* Wardrobe: categories, their pieces, then the piece in large. */
+@media (max-width: 1000px) {
+  .side-nav,
+  .arsenal {
+    grid-template-columns: 140px minmax(0, 1fr);
+  }
+}
+
+.ui-page--full {
+  width: 100%;
+}
+
+/* Difficulty cards: the horde, its name over the bottom. */
+.deployment .ui-option {
+  position: relative;
+  overflow: hidden;
+}
+
+.ui-option__image {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ui-option__image ~ .ui-option__label {
+  position: relative;
+  text-shadow: 0 calc(3 * var(--ui-unit)) 0 #0c0406;
+}
+
+@media (max-width: 1000px) {
+  .deployment .ui-option {
+    height: 90px;
+  }
+
+  .lobby__difficulty img {
+    display: none;
+  }
+}

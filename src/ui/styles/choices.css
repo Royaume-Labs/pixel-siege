@@ -1,0 +1,136 @@
+/* Menu list */
+
+.ui-menu {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--ui-unit));
+  margin: calc(16 * var(--ui-unit)) 0 0;
+  padding: 0 0 calc(5 * var(--ui-unit));
+  list-style: none;
+}
+
+.ui-menu .ui-button {
+  width: 100%;
+}
+
+/* Option group and choice cards */
+
+.ui-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(150 * var(--ui-unit)), 1fr));
+  gap: calc(8 * var(--ui-unit));
+  margin: calc(12 * var(--ui-unit)) 0;
+  padding: 0;
+  border: 0;
+}
+
+.ui-options__legend {
+  grid-column: 1 / -1;
+  padding: 0;
+  margin-bottom: calc(6 * var(--ui-unit));
+  color: var(--color-hud-muted);
+}
+
+.ui-option,
+.ui-card {
+  display: block;
+  padding: calc(10 * var(--ui-unit));
+  color: var(--color-hud-muted);
+  cursor: pointer;
+}
+
+.ui-option {
+  text-align: center;
+}
+
+.ui-option:hover,
+.ui-card:hover {
+  border-color: var(--color-hud-yellow);
+  color: var(--color-text);
+}
+
+.ui-option[data-checked] {
+  border-color: var(--color-hud-yellow);
+  background: #241b47;
+  color: var(--color-hud-yellow);
+}
+
+.ui-option__label,
+.ui-card__title {
+  display: block;
+  font-size: calc(22 * var(--ui-unit));
+}
+
+.ui-option__description,
+.ui-card__description {
+  display: block;
+  margin-top: calc(4 * var(--ui-unit));
+  font-size: calc(16 * var(--ui-unit));
+  line-height: 1.2;
+}
+
+.stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--ui-unit));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: 1.2fr 2fr 1.2fr;
+  align-items: center;
+  gap: calc(16 * var(--ui-unit));
+}
+
+.stats-row__gauge {
+  color: var(--color-hud-green);
+}
+
+.stats-row__value {
+  text-align: right;
+}
+
+.ui-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(190 * var(--ui-unit)), 1fr));
+  gap: calc(10 * var(--ui-unit));
+  margin-top: calc(12 * var(--ui-unit));
+  padding-bottom: calc(4 * var(--ui-unit));
+}
+
+.ui-card {
+  font-family: var(--font-hud);
+  text-align: left;
+}
+
+.ui-card__title {
+  color: var(--color-text);
+}
+
+/* Text field */
+
+.ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--ui-unit));
+  color: var(--color-hud-muted);
+}
+
+.ui-field__input {
+  height: calc(48 * var(--ui-unit));
+  min-width: 0;
+  padding: 0 calc(12 * var(--ui-unit));
+  font-family: var(--font-hud);
+  font-size: calc(22 * var(--ui-unit));
+  letter-spacing: 0.12em;
+  color: var(--color-hud-yellow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-button:active {
+    transform: none;
+  }
+}
