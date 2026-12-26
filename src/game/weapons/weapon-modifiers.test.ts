@@ -7,7 +7,6 @@ import {
   fireRateMultiplier,
   hasMod,
   magazineSize,
-  pelletsFalloff,
   reloadMultiplier,
   spreadMultiplier,
   startingAmmo,
@@ -66,14 +65,6 @@ describe('weapon modifiers', () => {
 
     expect(weaponDamage(runtime, [])).toBeCloseTo(26 * 1.26)
     expect(weaponDamage(runtime, ['hawk'])).toBeCloseTo(26 * 1.26 * 1.15)
-  })
-
-  it('applies the pellet falloff only to multi-pellet shots', () => {
-    expect(pelletsFalloff({ pellets: 1 }, 50)).toBe(1)
-    expect(pelletsFalloff({ pellets: 9 }, 0)).toBe(1)
-    expect(pelletsFalloff({ pellets: 9 }, 13)).toBeCloseTo(0.5)
-    expect(pelletsFalloff({ pellets: 9 }, 26)).toBe(0.35)
-    expect(pelletsFalloff({ pellets: 9 }, 200)).toBe(0.35)
   })
 
   it('computes the duplicate pickup refill at 35% of the reserve', () => {

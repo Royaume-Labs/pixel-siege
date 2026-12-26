@@ -1,7 +1,5 @@
-import { WEAPON_MODES, WEAPON_SPARKS } from '../../data/weapon-modes.ts'
 import { grenadeArc } from './grenade-arc.ts'
 import { aimDirection } from '../../weapons/capabilities/deliveries.ts'
-import { PLAYER_VIEWS } from '../../core/constants.ts'
 import {
   PLAYER_DIMENSIONS,
   PLAYER_LOOK,
@@ -30,7 +28,6 @@ import type { DamageSource, DamageTarget } from '../../weapons/damage.ts'
 import type {
   BeamFx,
   CapabilityDescriptor,
-  CombatCollider,
   CombatContext,
   EnemyView,
   HitDescriptor,
@@ -45,7 +42,6 @@ import { shoulderPivot } from '../camera/third-person-framing.ts'
 import type { InputSystem } from '../input/input-system.ts'
 import type { ExplosionSystem } from './explosion-system.ts'
 import type { ProjectileSystem } from './projectile-system.ts'
-import type { StatusEffectSystem, StatusHost } from './status-effect-system.ts'
 
 const EMPTY_LIST: readonly never[] = Object.freeze([])
 
@@ -70,14 +66,6 @@ function clamp(value: number, min: number, max: number) {
   return value < min ? min : value > max ? max : value
 }
 
-/**
- * World as used by the pipeline: ray queries plus its colliders. `World`
- * takes `skipCollider` as optional, which `WorldQueries` does not allow.
- */
-export interface CombatWorld extends WorldQueries {
-  colliders?: readonly CombatCollider[]
-}
-
 /** An enemy actor, or a flat stand-in carrying its own coordinates. */
 export type CombatEnemy = HitTarget &
   Partial<Vec3> & {
@@ -89,26 +77,16 @@ export type CombatEnemy = HitTarget &
 export interface CombatSystemOptions {
   player: Player
   input: InputSystem
-  world?: CombatWorld | null
+  world?: WorldQueries | null
   registry: WeaponRegistry
   events?: EventEmitter | null
   executor?: WeaponExecutor | null
   explosions?: ExplosionSystem | null
   projectiles?: ProjectileSystem | null
-  statuses?: StatusEffectSystem | null
   /** Enemy actors of the run (legacy `ENEMIES`); empty until wired. */
   getEnemies?: () => Iterable<CombatEnemy | null | undefined>
   /** Gameplay RNG draw in `[0, 1)`. */
   random?: () => number
-  /** Extension point for damageable environment objects. */
-  damageCollider?:
-    | ((
-        collider: CombatCollider,
-        damage: number,
-        point: Vec3,
-        source: unknown,
-      ) => void)
-    | null
   /** Optional muzzle override supplied by the render layer. */
   getMuzzle?: ((player: Player, out: Vec3) => unknown) | null
 }
@@ -124,7 +102,7 @@ export interface ImpactingProjectile {
 
 /**
  * Combat pipeline of a run: weapon input, trigger capabilities, firing,
- * recoil, projectiles impact, damage and status routing.
+ * recoil, projectiles impact, damage routing.
  *
  * One frame, in legacy order (`updatePlayer` + `tryFire`):
  * 1. tick the weapon timers of `player.weaponry` (cooldown, swap, swing,
@@ -133,8 +111,7 @@ export interface ImpactingProjectile {
  * 3. ask the trigger capability of the equipped weapon how many shots are
  *    requested this frame (`tap`, `automatic`, `burst` or any custom trigger)
  *    and run `#tryFire()` for each request until one is blocked;
- * 4. publish the resulting movement multiplier (weapon `moveMul` times the
- *    status-effect `movementScale`) on `player.movement.speedMultiplier`.
+ * 4. publish the resulting movement multiplier (weapon `moveMul`) on `player.movement.speedMultiplier`.
  *
  * `#tryFire()` is the faithful port of the legacy `tryFire()`: cooldown,
  * reload and swap gates, empty magazine handling (reload, empty click and
@@ -150,15 +127,13 @@ export interface ImpactingProjectile {
 export class CombatSystem {
   declare context: CombatContext | null
   declare getMuzzle: CombatSystemOptions['getMuzzle']
-  declare damageCollider: CombatSystemOptions['damageCollider']
-  declare statuses: StatusEffectSystem | null
   declare projectiles: ProjectileSystem | null
   declare explosions: ExplosionSystem | null
   declare executor: WeaponExecutor | null
   declare events: EventEmitter | null
   declare capabilities: CapabilityRegistry | null
   declare registry: WeaponRegistry | null
-  declare world: CombatWorld | null
+  declare world: WorldQueries | null
   declare input: InputSystem | null
   declare player: Player | null
   declare dynamicModifiers: CapabilityDescriptor[]
@@ -169,7 +144,6 @@ export class CombatSystem {
   declare rayOrigin: Vec3
   declare muzzle: Vec3
   declare pivot: Vec3
-  #triggered: WeaponRuntime | null = null
   /** Vertical way of the next kick: each shot answers the one before. */
   #kickUp = 1
   declare triggerInput: Required<TriggerInput>
@@ -185,10 +159,8 @@ export class CombatSystem {
       executor = null,
       explosions = null,
       projectiles = null,
-      statuses = null,
       getEnemies = () => EMPTY_LIST,
       random = Math.random,
-      damageCollider = null,
       getMuzzle = null,
       // Required fields are checked below: the empty default only serves that.
     }: CombatSystemOptions = {} as CombatSystemOptions,
@@ -201,9 +173,6 @@ export class CombatSystem {
     }
     if (!registry) {
       throw new TypeError('CombatSystem requires a weapon registry')
-    }
-    if (damageCollider !== null && typeof damageCollider !== 'function') {
-      throw new TypeError('CombatSystem damageCollider must be a function')
     }
     if (getMuzzle !== null && typeof getMuzzle !== 'function') {
       throw new TypeError('CombatSystem getMuzzle must be a function')
@@ -218,10 +187,8 @@ export class CombatSystem {
     this.executor = executor ?? new WeaponExecutor({ registry })
     this.explosions = explosions
     this.projectiles = projectiles
-    this.statuses = statuses
     this.getEnemies = getEnemies
     this.random = random
-    this.damageCollider = damageCollider
     this.getMuzzle = getMuzzle
 
     /** Reusable enemy views passed to the ray queries and the deliveries. */
@@ -303,20 +270,7 @@ export class CombatSystem {
       triggerInput.altPressed = Boolean(
         this.input!.wasPressed?.(INPUT_ACTIONS.AIM),
       )
-      // The second button sets off the charges already placed.
-      if (triggerInput.altPressed && this.projectiles!.detonate(player)) {
-        triggerInput.altPressed = false
-      }
-      // It also changes the load of a weapon that has several.
-      const modes = WEAPON_MODES[weapon.id]
-      if (modes && triggerInput.altPressed) {
-        weapon.mode = (weapon.mode + 1) % modes.length
-        triggerInput.altPressed = false
-      }
       triggerInput.dt = dt
-      // A throw being wound up is dropped with its weapon.
-      if (weapon !== this.#triggered) weapon.triggerState.charge = undefined
-      this.#triggered = weapon
       const requested = trigger.fire(
         weapon.triggerState,
         triggerInput,
@@ -396,14 +350,13 @@ export class CombatSystem {
    * Throw something carried outside the two weapon slots, whatever is in
    * hand. Returns whether it left.
    */
-  throwOnce(weaponId: string, power = 1) {
+  throwOnce(weaponId: string) {
     const player = this.player!
     if (!player.alive) return false
     const weapon = this.registry!.createInstance(weaponId, {
       mods: player.mods,
     })
     const context = this.#prepareShot(player, weapon, player.mods)
-    context.power = power
     context.damageScale = weapon.triggerState.damageScale
     this.executor!.execute(weapon, context)
     this.events?.emit(WEAPON_EVENTS.FIRED, {
@@ -451,8 +404,7 @@ export class CombatSystem {
   }
 
   /**
-   * Recompute the movement multiplier from the equipped weapon and the active
-   * status effects (legacy `moveMul()`, extended with status restrictions).
+   * Recompute the movement multiplier from the equipped weapon.
    */
   syncSpeedScale() {
     this.#syncSpeedScale()
@@ -478,9 +430,7 @@ export class CombatSystem {
     this.executor = null
     this.explosions = null
     this.projectiles = null
-    this.statuses = null
     this.getEnemies = () => EMPTY_LIST
-    this.damageCollider = null
     this.getMuzzle = null
     this.context = null
     this.disposed = true
@@ -492,7 +442,6 @@ export class CombatSystem {
       // May be null without a world; the deliveries are only run with one.
       world: this.world!,
       enemies: this.enemyViews,
-      colliders: this.world?.colliders ?? EMPTY_LIST,
       mods: EMPTY_LIST,
       yaw: 0,
       pitch: 0,
@@ -508,16 +457,6 @@ export class CombatSystem {
         this.executor!.applyPayloads(payloads, context, hit),
       explode: (spec) => this.explosions!.explode(spec),
       spawnProjectile: (spec) => this.projectiles!.spawn(spec),
-      damageCollider: (collider, damage, point, source) => {
-        this.damageCollider?.(collider, damage, point, source)
-      },
-      applyStatus: (target, statusId, config, application) =>
-        this.statuses!.apply(
-          target as StatusHost,
-          statusId,
-          config,
-          application,
-        ),
       knockback: (target, x, z, duration) => {
         const actor = target as HitTarget & {
           knock?: { x: number; z: number; t: number }
@@ -630,7 +569,6 @@ export class CombatSystem {
     this.#applyRecoil(player, definition.stats.recoil ?? 0)
 
     const context = this.#prepareShot(player, weapon, mods)
-    context.power = triggerState.power
     context.damageScale = triggerState.damageScale
     const result = this.executor!.execute(weapon, context)
     if (definition.delivery.type === 'melee') {
@@ -643,7 +581,6 @@ export class CombatSystem {
         outOfAmmo: false,
       })
     }
-    this.#sparkle(weapon.id)
     this.events?.emit(WEAPON_EVENTS.FIRED, {
       player,
       weaponId: weapon.id,
@@ -661,22 +598,6 @@ export class CombatSystem {
       step: triggerState.step,
     })
     return 'fired'
-  }
-
-  /** Bursts of colour at the far end of each beam of a festive weapon. */
-  #sparkle(weaponId: string) {
-    const colours = WEAPON_SPARKS[weaponId]
-    if (!colours) return
-    this.fx.beams.forEach(({ to }, index) => {
-      this.fx.particles.push({
-        ...to,
-        count: 5,
-        color: colours[index % colours.length],
-        speed: 3,
-        life: 0.6,
-        gravity: 4,
-      })
-    })
   }
 
   #applyRecoil(player: Player, recoil: number) {
@@ -736,7 +657,6 @@ export class CombatSystem {
         type: 'explosive-round',
         radius: MOD_EFFECTS.EXPLOSIVE_ROUND_RADIUS,
         damageFactor: MOD_EFFECTS.EXPLOSIVE_ROUND_DAMAGE_FACTOR,
-        worldDamage: MOD_EFFECTS.EXPLOSIVE_ROUND_WORLD_DAMAGE,
         melee: Boolean(definition.stats.melee),
       })
     }
@@ -854,8 +774,6 @@ export class CombatSystem {
     const player = this.player
     if (!player?.movement) return
     const weapon = player.weaponry?.current ?? null
-    const weaponMul = weapon?.definition.stats.moveMul ?? 1
-    const statusScale = player.movementScale ?? 1
-    player.movement.speedMultiplier = weaponMul * statusScale
+    player.movement.speedMultiplier = weapon?.definition.stats.moveMul ?? 1
   }
 }

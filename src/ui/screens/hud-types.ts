@@ -3,7 +3,6 @@
 import type {
   HudAnnouncement,
   HudBoss,
-  HudLauncher,
   HudUpdate,
   HudWeapons,
   MapPosition,
@@ -48,8 +47,6 @@ export interface HudRun {
 
 export interface HudMinimap {
   walls: MapRect[]
-  /** The two crossing roads of the showcase when absent. */
-  roads?: MapRect[]
   chests: { x: number; y: number; content: 'weapon' | 'supply' }[]
   enemies: { x: number; y: number; type: string }[]
 }
@@ -63,12 +60,8 @@ export interface HudSnapshot {
   announcement?: (HudAnnouncement & { standing?: string }) | null
   vitals: HudVitals
   credits?: number | null
-  machine?: HudUpdate['machine']
-  order?: HudUpdate['order']
-  upgrade?: HudUpdate['upgrade']
   supplies?: HudUpdate['supplies']
   station?: HudUpdate['station']
-  crateInReach?: boolean
   scope?: 'sniper' | 'svd' | 'crossbow' | null
   life?: HudUpdate['life']
   /** Picking up leaves a carried weapon behind. */
@@ -84,5 +77,4 @@ export interface HudSnapshot {
   pickup?: string | null
   notice?: string | null
   chestInReach?: boolean
-  launcher?: HudLauncher | null
 }

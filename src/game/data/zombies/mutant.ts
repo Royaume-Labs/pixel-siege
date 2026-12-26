@@ -9,7 +9,6 @@ export const MUTANT_ZOMBIE: ZombieSpec = {
   height: 2.9,
   score: 420,
   col: 0xc08a76,
-  col2: 0x3a343a,
   eye: 0xff3c2c,
   heavy: true,
   lore: {

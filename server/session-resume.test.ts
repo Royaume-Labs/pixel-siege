@@ -5,7 +5,6 @@ import { Game } from '../src/game/core/game.ts'
 import { SESSION_ENDPOINT } from '../src/game/net/protocol.ts'
 import { SocketSession } from '../src/game/net/socket-session.ts'
 import { KingdomMap } from '../src/game/world/royaume/kingdom-map.ts'
-import { ScenarioGenerator } from '../src/game/world/scenario/scenario-generator.ts'
 import { World } from '../src/game/world/world.ts'
 import { attachSessionRelay } from './session-relay.ts'
 
@@ -34,7 +33,7 @@ async function enter(key: string, code?: string) {
   else await session.host()
   const game = new Game({
     loop: { start: vi.fn(), stop: vi.fn() },
-    world: new World({ generator: new ScenarioGenerator() }),
+    world: new World({ generator: new KingdomMap() }),
   })
   games.push(game)
   game.startRun('SEED', { session })

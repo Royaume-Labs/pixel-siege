@@ -14,10 +14,7 @@ export const DAMAGE_TYPES = Object.freeze({
   PROJECTILE: 'projectile',
   EXPLOSION: 'explosion',
   MELEE: 'melee',
-  FIRE: 'fire',
   CHAIN: 'chain',
-  STATUS: 'status',
-  ENVIRONMENT: 'environment',
 })
 
 export interface DamageSource {

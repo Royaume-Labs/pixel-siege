@@ -9,7 +9,6 @@ export const BLIZZARD_ZOMBIE: ZombieSpec = {
   height: 2.14,
   score: 480,
   col: 0x8a4a52,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'L’hiver marche avec lui.',

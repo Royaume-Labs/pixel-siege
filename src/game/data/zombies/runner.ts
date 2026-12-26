@@ -9,7 +9,6 @@ export const RUNNER_ZOMBIE: ZombieSpec = {
   height: 1.75,
   score: 130,
   col: 0x9a6a58,
-  col2: 0x3a3c46,
   eye: 0xff3c2c,
   lore: {
     description:

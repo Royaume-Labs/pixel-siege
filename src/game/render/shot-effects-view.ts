@@ -316,16 +316,10 @@ export class ShotEffectsView {
         if (surface) this.#impact(beam.to, surface, from)
       }
     }
-    if (effects.flame) {
-      for (let i = 0; i < 6; i++) {
-        const colour = i % 3 ? 0xff7a1e : 0xffd45a
-        this.#spray(this.#fire, from, this.#aim, 14, 0.13, 0.5, colour, -2)
-      }
-    }
     if (effects.casing !== null && ejector) {
       this.#eject(effects.casing, ejector)
     }
-    // Flames and coloured bursts; the muzzle one and the plain hits are ours.
+    // Coloured bursts; the muzzle one and the plain hits are ours.
     for (let i = 1; i < particles.length; i++) {
       const p = particles[i]!
       if (HIT_COLOURS.has(p.color)) continue

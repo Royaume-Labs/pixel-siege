@@ -5,8 +5,6 @@ import {
   CHEST_VARIANTS,
   ITEM_MODELS,
   chestModel,
-  styleOfBuilding,
-  styleOfTable,
 } from '../data/loot-models.ts'
 import { LootView } from './loot-view.ts'
 
@@ -55,13 +53,6 @@ describe('loot models', () => {
         'opening',
       ])
     }
-  })
-
-  it('pick the style of a place', () => {
-    expect(styleOfTable('arsenal')).toBe('military')
-    expect(styleOfTable('supplies')).toBe('farm')
-    expect(styleOfBuilding('police-station')).toBe('military')
-    expect(styleOfBuilding('house')).toBe('home')
   })
 })
 

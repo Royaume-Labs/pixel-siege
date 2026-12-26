@@ -1,4 +1,4 @@
-import { ENEMY_TUNING } from '../../data/enemy-behaviour-profiles.ts'
+import { ENEMY_TUNING } from '../../data/enemy-tuning.ts'
 import { INPUT_ACTIONS } from '../input/input-bindings.ts'
 import {
   PLAYER_EVENTS,
@@ -278,9 +278,9 @@ export class PlayerMovementSystem {
 
   /** The slide key, held outside a slide, crouches. */
   #crouch(player: Player) {
-    const { onGround, evade, breach } = player.movement
+    const { onGround, evade } = player.movement
     const down =
-      onGround && !evade && !breach && this.input!.isDown(INPUT_ACTIONS.SLIDE)
+      onGround && !evade && this.input!.isDown(INPUT_ACTIONS.SLIDE)
     if (down && player.posture === PLAYER_POSTURES.STANDING) {
       player.setPosture(PLAYER_POSTURES.CROUCHED)
     } else if (!down && player.posture === PLAYER_POSTURES.CROUCHED) {
@@ -294,38 +294,6 @@ export class PlayerMovementSystem {
     movement.sprintTime =
       movement.sprinting && advanced ? movement.sprintTime + dt : 0
 
-    const breach = movement.breach
-    if (!breach) return
-    const config = movement.config
-    breach.time += dt
-    if (breach.door.alive && breach.time >= config.breachImpactTime) {
-      breach.door.deactivate()
-      this.events!.emit(PLAYER_EVENTS.DOOR_BREACHED, {
-        player,
-        door: breach.door,
-        direction: { x: breach.x, z: breach.z },
-      })
-    }
-    if (breach.time >= config.breachDuration) movement.breach = null
-  }
-
-  // Start the charge early enough for the shoulder to land on the door.
-  #lookForDoor(player: Player, x: number, z: number, speed: number) {
-    const movement = player.movement
-    const config = movement.config
-    if (movement.breach || movement.sprintTime < config.sprintRunUp) return
-    const { position } = player
-    const hit = this.physics!.world!.rayWorld?.(
-      position.x,
-      position.y + 1,
-      position.z,
-      x,
-      0,
-      z,
-      player.radius + speed * config.breachImpactTime,
-    )
-    if (hit?.col?.kind !== 'door') return
-    movement.breach = { door: hit.col, time: 0, x, z }
   }
 
   #tickTimers(player: Player, dt: number) {
@@ -382,14 +350,6 @@ export class PlayerMovementSystem {
     movement.accelerate(wx * speed, wz * speed, dt)
     let vx = movement.velocity.x
     let vz = movement.velocity.z
-    if (movement.sprinting) this.#lookForDoor(player, wx, wz, speed)
-    // The charge is committed until the shoulder lands.
-    const charge = movement.breach?.door.alive ? movement.breach : null
-    if (charge) {
-      movement.sprinting = true
-      vx = charge.x * sprintSpeed
-      vz = charge.z * sprintSpeed
-    }
     // An evade replaces the walk, and the walk resumes from a standstill.
     const evade = movement.evade
     if (evade) {

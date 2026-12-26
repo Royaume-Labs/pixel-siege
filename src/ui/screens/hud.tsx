@@ -1,4 +1,4 @@
-import type { HudLauncher, HudSnapshot } from './hud-types.ts'
+import type { HudSnapshot } from './hud-types.ts'
 import type { CSSProperties } from 'react'
 import { DEFAULT_SETTINGS } from '../../shared/constants/settings.ts'
 import type { HudSettings } from '../../shared/types/settings.ts'
@@ -15,27 +15,10 @@ import { WaveAnnouncement } from '../components/wave-announcement.tsx'
 import { WaveStatus } from '../components/wave-status.tsx'
 import { WeaponPanel } from '../components/weapon-panel.tsx'
 
-const LAUNCHER_PROMPTS: Readonly<
-  Partial<Record<HudLauncher['phase'], string>>
-> = Object.freeze({
-  ready: 'lancer un missile',
-  liftoff: 'Décollage',
-  flight: 'Missile en vol',
-})
-
-function launcherPrompt({ phase, rearmSeconds }: HudLauncher) {
-  return LAUNCHER_PROMPTS[phase] ?? `Rechargement : ${rearmSeconds} s`
-}
-
 const STATION_NAMES = {
   supply: 'le ravitaillement',
   workbench: 'l’établi',
   armory: 'l’armurerie',
-}
-
-const MACHINE_GOODS = {
-  ammo: 'des munitions',
-  shield: 'un bouclier',
 }
 
 const CROSSHAIR_COLORS = {
@@ -51,7 +34,7 @@ export interface HudProps {
   /** Name on the player card. */
   playerName?: string
   settings?: Readonly<HudSettings>
-  /** Name of the key that picks up, opens and launches. */
+  /** Name of the key that picks up and opens. */
   interactKey?: string
   grenadeKey?: string
   medkitKey?: string
@@ -106,7 +89,6 @@ export function Hud({
             heading={heading}
             {...minimap}
             zone={snapshot.zone}
-            launcher={snapshot.launcher}
           />
         )}
       </div>
@@ -119,46 +101,11 @@ export function Hud({
           {...snapshot.announcement}
         />
       )}
-      {snapshot.launcher?.inRange ? (
-        <InteractPrompt
-          keyName={
-            snapshot.launcher.phase === 'ready' ? interactKey : undefined
-          }
-          label={launcherPrompt(snapshot.launcher)}
-        />
-      ) : snapshot.machine ? (
-        <InteractPrompt
-          keyName={interactKey}
-          label={`prendre ${MACHINE_GOODS[snapshot.machine.kind]}`}
-          detail={
-            snapshot.machine.used
-              ? 'à la prochaine vague'
-              : 'gratuit, une fois par vague'
-          }
-        />
-      ) : snapshot.station ? (
+      {snapshot.station ? (
         <InteractPrompt
           keyName={interactKey}
           label="ouvrir"
           detail={STATION_NAMES[snapshot.station.kind]}
-        />
-      ) : snapshot.crateInReach ? (
-        <InteractPrompt
-          keyName={interactKey}
-          label="récupérer"
-          detail="la livraison"
-        />
-      ) : snapshot.upgrade ? (
-        <InteractPrompt
-          keyName={interactKey}
-          label="ouvrir"
-          detail="amélioration d'armes"
-        />
-      ) : snapshot.order ? (
-        <InteractPrompt
-          keyName={interactKey}
-          label="ouvrir"
-          detail="commande par drone"
         />
       ) : snapshot.pickup ? (
         <InteractPrompt

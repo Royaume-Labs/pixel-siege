@@ -68,10 +68,7 @@ export function locateHit(
   const z = dx * Math.sin(yaw) + dz * Math.cos(yaw)
   const y = origin.y + direction.y * t - position.y
   const level = y / height
-  const found =
-    anatomy.posture === 'low'
-      ? lowZoneAt(x, level, z, body.radius)
-      : zoneAt(x, level, direction, yaw, crawling)
+  const found = zoneAt(x, level, direction, yaw, crawling)
   return { zone: existing(found, anatomy), x, y, z }
 }
 
@@ -81,25 +78,6 @@ function existing(zone: BodyZone, { head, arms, legs }: Anatomy): BodyZone {
   if (zone === 'legs') return legs ? zone : 'torso'
   if (zone === 'torso') return zone
   return arms ? zone : 'torso'
-}
-
-/** A body on all fours: the head sticks out in front, towards `-z`. */
-function lowZoneAt(
-  x: number,
-  level: number,
-  z: number,
-  radius: number,
-): BodyZone {
-  const side = Math.abs(x)
-  const inFront = z < -radius * 0.5 && level >= WOUND_TUNING.lowLegsBelow
-  const onTop =
-    level >= WOUND_TUNING.lowHeadFrom &&
-    side < Math.max(WOUND_TUNING.headHalfWidth, radius * 0.45) &&
-    z < 0.05
-  if (inFront || onTop) return 'head'
-  if (level < WOUND_TUNING.lowLegsBelow) return 'legs'
-  if (side > radius * 0.6) return x > 0 ? 'armRight' : 'armLeft'
-  return 'torso'
 }
 
 function zoneAt(

@@ -17,12 +17,12 @@ import type {
  * - `trigger`: capability describing when the trigger fires (`type` plus
  *   capability-specific configuration).
  * - `delivery`: capability describing how the attack reaches its target
- *   (`hitscan`, `melee`, `projectile`, `flame-cone`, `chain-lightning`, or
+ *   (`hitscan`, `melee`, `projectile`, `chain-lightning`, or
  *   any custom registered delivery).
  * - `modifiers`: ordered list of shot modifiers applied before delivery
  *   (`pellet-falloff`, `pierce`, or any custom registered modifier).
  * - `payload`: one payload capability or an ordered list of payload
- *   capabilities applied to every hit (`damage`, `explode`, `bind`,
+ *   capabilities applied to every hit (`damage`, `explode`,
  *   `knockback`, or any custom registered payload).
  * - `presentation`: external asset references and visual configuration,
  *   including optional per-rarity assets (`rarityAssets`). Gameplay never
@@ -33,7 +33,7 @@ import type {
 
 const NUMBER_FIELDS: readonly Exclude<
   keyof WeaponStats,
-  'auto' | 'sfx' | 'color' | 'rocket' | 'flamer' | 'tesla' | 'melee'
+  'auto' | 'sfx' | 'color' | 'rocket' | 'tesla' | 'melee'
 >[] = Object.freeze([
   'damage',
   'cooldown',

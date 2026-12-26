@@ -1,13 +1,9 @@
-/* Blood spray, stains and the pieces torn off the monsters. */
+/* Blood spray and its stains on the ground. */
 import * as THREE from 'three'
-
-import type { Cut } from './dismember.ts'
 
 const DROPS = 900
 const STAINS = 80
-const PIECES = 30
 const GRAVITY = 14
-const PIECE_LIFE = 6
 const STAIN_LIFE = 12
 const BLOOD = [0x8a0f0c, 0x6a0806, 0xa81410]
 
@@ -20,14 +16,6 @@ interface Drop {
   stains: boolean
 }
 
-interface Piece {
-  mesh: THREE.Mesh
-  velocity: THREE.Vector3
-  spin: THREE.Vector3
-  life: number
-  floor: number
-}
-
 interface Stain {
   position: THREE.Vector3
   life: number
@@ -36,18 +24,9 @@ interface Stain {
 
 export class GoreEffects {
   readonly group = new THREE.Group()
-  /** Shared by every loose piece. */
-  readonly material = new THREE.MeshStandardMaterial({
-    vertexColors: true,
-    side: THREE.DoubleSide,
-    roughness: 0.8,
-  })
-  /** Inside of the wounds. */
-  readonly inside = new THREE.MeshBasicMaterial({ color: 0x2a0303 })
   #box = new THREE.BoxGeometry(1, 1, 1)
   #drops: Drop[] = []
   #stains: Stain[] = []
-  #pieces: Piece[] = []
   #cubes: THREE.InstancedMesh
   #patches: THREE.InstancedMesh
   #nextDrop = 0
@@ -78,16 +57,10 @@ export class GoreEffects {
     }
   }
 
-  /** Without blood only bits of what was hit fly, and nothing stains. */
+  /** Whether hits bleed at all. */
   set bloody(bloody: boolean) {
     this.#bloody = bloody
-    this.inside.color.setHex(bloody ? 0x2a0303 : 0x14141a)
     this.#patches.visible = bloody
-  }
-
-  /** The box of the dark cores, shared with the models. */
-  get box() {
-    return this.#box
   }
 
   /** Cubes thrown from `from` along `push`. */
@@ -96,11 +69,8 @@ export class GoreEffects {
     push: THREE.Vector3,
     floor: number,
     count: number,
-    colours: readonly THREE.Color[] = [],
-    bleeds = true,
   ) {
-    const bloody = this.#bloody && bleeds
-    if (!bloody && colours.length === 0) return
+    if (!this.#bloody) return
     for (let i = 0; i < count; i++) {
       const at = this.#nextDrop
       this.#nextDrop = (at + 1) % DROPS
@@ -113,74 +83,27 @@ export class GoreEffects {
       )
       drop.life = 0.6 + Math.random() * 0.8
       drop.floor = floor
-      // Half blood, half bits of what was hit.
-      const bit = colours.length > 0 && (!bloody || i % 2 === 0)
-      drop.size = bit ? 0.07 : 0.03 + Math.random() * 0.04
-      drop.stains = !bit && i % 11 === 1
-      this.#cubes.setColorAt(
-        at,
-        bit
-          ? colours[Math.floor(Math.random() * colours.length)]
-          : this.#tint.set(BLOOD[i % BLOOD.length]),
-      )
+      drop.size = 0.03 + Math.random() * 0.04
+      drop.stains = i % 11 === 1
+      this.#cubes.setColorAt(at, this.#tint.set(BLOOD[i % BLOOD.length]!))
     }
     if (this.#cubes.instanceColor) this.#cubes.instanceColor.needsUpdate = true
   }
 
-  /** Lets the pieces of a cut fly off along `push`. */
-  throw(cut: Cut, push: THREE.Vector3, floor: number) {
-    for (const mesh of cut.pieces) {
-      mesh.castShadow = true
-      this.group.add(mesh)
-      this.#pieces.push({
-        mesh,
-        floor,
-        life: PIECE_LIFE,
-        velocity: push
-          .clone()
-          .add(new THREE.Vector3(0, 2 + Math.random() * 1.5, 0)),
-        spin: new THREE.Vector3()
-          .randomDirection()
-          .multiplyScalar(4 + Math.random() * 5),
-      })
-    }
-    while (this.#pieces.length > PIECES) this.#drop(0)
-    this.spray(cut.centre, push, floor, 40, cut.colours)
-  }
-
   update(dt: number) {
     this.#moveDrops(dt)
-    for (let i = this.#pieces.length - 1; i >= 0; i--) {
-      const piece = this.#pieces[i]
-      piece.life -= dt
-      if (piece.life <= 0) {
-        this.#drop(i)
-        continue
-      }
-      const { mesh, velocity, spin } = piece
-      velocity.y -= GRAVITY * dt
-      mesh.position.addScaledVector(velocity, dt)
-      mesh.rotation.x += spin.x * dt
-      mesh.rotation.y += spin.y * dt
-      mesh.rotation.z += spin.z * dt
-      if (mesh.position.y < piece.floor + 0.1) {
-        mesh.position.y = piece.floor + 0.1
-        velocity.set(velocity.x * 0.5, -velocity.y * 0.25, velocity.z * 0.5)
-        spin.multiplyScalar(0.5)
-      }
-      mesh.scale.setScalar(Math.min(1, piece.life))
-    }
+    let moved = false
     this.#stains.forEach((stain, at) => {
       if (stain.life <= 0) return
+      moved = true
       stain.life -= dt
       const size = stain.size * Math.min(1, Math.max(0, stain.life / 2))
       this.#place(this.#patches, at, stain.position, size, 0.02, size)
     })
-    this.#patches.instanceMatrix.needsUpdate = true
+    if (moved) this.#patches.instanceMatrix.needsUpdate = true
   }
 
   dispose() {
-    while (this.#pieces.length) this.#drop(0)
     this.group.removeFromParent()
     this.group.clear()
     for (const mesh of [this.#cubes, this.#patches]) {
@@ -188,8 +111,6 @@ export class GoreEffects {
       ;(mesh.material as THREE.Material).dispose()
     }
     this.#box.dispose()
-    this.material.dispose()
-    this.inside.dispose()
   }
 
   #instances(count: number, material: THREE.Material) {
@@ -219,8 +140,10 @@ export class GoreEffects {
   }
 
   #moveDrops(dt: number) {
+    let moved = false
     this.#drops.forEach((drop, at) => {
       if (drop.life <= 0) return
+      moved = true
       drop.life -= dt
       drop.velocity.y -= GRAVITY * dt
       drop.position.addScaledVector(drop.velocity, dt)
@@ -233,7 +156,7 @@ export class GoreEffects {
       const size = drop.life > 0 ? drop.size : 0
       this.#place(this.#cubes, at, drop.position, size, size, size)
     })
-    this.#cubes.instanceMatrix.needsUpdate = true
+    if (moved) this.#cubes.instanceMatrix.needsUpdate = true
   }
 
   #stain(drop: Drop) {
@@ -242,11 +165,5 @@ export class GoreEffects {
     stain.position.copy(drop.position).y += 0.012
     stain.size = 0.15 + Math.random() * 0.3
     stain.life = STAIN_LIFE
-  }
-
-  #drop(index: number) {
-    const [piece] = this.#pieces.splice(index, 1)
-    this.group.remove(piece.mesh)
-    piece.mesh.geometry.dispose()
   }
 }

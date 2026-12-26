@@ -1,7 +1,6 @@
 /**
  * Legacy weapon modifier formulas (legacy `hasMod`, `dmgMul`, `spreadMul`,
- * `reloadMul`, `fireRateMul`, `makeWeaponInstance`, `weaponDmg`,
- * `pelletsFalloff`).
+ * `reloadMul`, `fireRateMul`, `makeWeaponInstance`, `weaponDmg`).
  *
  * The values live outside `data/mods.ts` because the legacy mod table carries
  * no numeric configuration; each effect is computed here, in the combat
@@ -27,19 +26,9 @@ export const MOD_EFFECTS = Object.freeze({
   EXPLOSIVE_ROUND_RADIUS: 2.4,
   /** Legacy explosive mod enemy damage factor. */
   EXPLOSIVE_ROUND_DAMAGE_FACTOR: 0.45,
-  /** Legacy explosive mod world damage. */
-  EXPLOSIVE_ROUND_WORLD_DAMAGE: 3,
-  /** `pelletsFalloff()`: distance from which the shotgun loses damage. */
-  PELLET_FALLOFF_DISTANCE: 26,
-  /** `pelletsFalloff()`: minimum damage factor at long range. */
-  PELLET_FALLOFF_FLOOR: 0.35,
   /** `giveWeapon()` duplicate refill: 35% of the reserve capacity. */
   DUPLICATE_AMMO_REFILL_FACTOR: 0.35,
 })
-
-function clamp(value: number, min: number, max: number) {
-  return value < min ? min : value > max ? max : value
-}
 
 /**
  * @param {readonly string[]} mods
@@ -148,26 +137,6 @@ export function weaponDamage(
     runtime.damageMul *
     damageMultiplier(mods) *
     tuneFactor(runtime.tunes, 'damage')
-  )
-}
-
-/**
- * Legacy `pelletsFalloff(w, dist)`: only multi-pellet weapons lose damage
- * with distance.
- *
- * @param {{ pellets: number }} shot
- * @param {number} distance
- * @returns {number}
- */
-export function pelletsFalloff(
-  shot: { pellets: number },
-  distance: number,
-): number {
-  if (!shot.pellets || shot.pellets <= 1) return 1
-  return clamp(
-    1 - distance / MOD_EFFECTS.PELLET_FALLOFF_DISTANCE,
-    MOD_EFFECTS.PELLET_FALLOFF_FLOOR,
-    1,
   )
 }
 

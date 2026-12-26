@@ -1,14 +1,11 @@
 /* What a link may touch of the run it is wired into. */
-import type { SavedBlast, SavedKit } from '../../../shared/types/saved-game.ts'
 import type { EventBus } from '../../core/event-bus.ts'
 import type { Player } from '../../entities/player/player.ts'
 import type { Session } from '../../net/session.ts'
 import type { WeaponRegistry } from '../../weapons/weapon-registry.ts'
 import type { World } from '../../world/world.ts'
-import type { DestructionSystem } from '../destruction-system.ts'
 import type { EnemySystem } from '../enemies/enemy-system.ts'
 import type { GroundWeaponSystem } from '../ground-weapon-system.ts'
-import type { MissileSystem } from '../missile-system.ts'
 import type { Checkpoint, Parked, Rejoin } from './checkpoint.ts'
 import type { SceneAction } from './messages.ts'
 import type { DropSystem } from '../drop/drop-system.ts'
@@ -26,19 +23,16 @@ export interface LinkContext {
   progression: () => ProgressionSystem
   loot: () => LootSystem
   ground: () => GroundWeaponSystem | null
-  destruction: () => DestructionSystem | null
-  missile: () => MissileSystem | null
   /** Draw the shot another player fired. */
   gunfire(shot: Extract<SceneAction, { type: 'gunfire' }>): void
   /** Show a round another player sent flying, without its damage. */
   ghostRound(round: ProjectileInput): void
   /** Another player's blast went off here. */
-  clearRounds(x: number, y: number, z: number): void
   /** Show an explosion another machine set off. */
   boom(x: number, y: number, z: number, radius: number): void
   /** What is kept for the player who takes seat `id`. */
   rejoin(id: number): Rejoin | null
-  /** Take back what was kept: kit, place and the ruins. */
+  /** Take back what was kept: kit and place. */
   restore(saved: Rejoin): void
   /** Player `id` left: keep what they had. */
   park(id: number, parked: Parked): void

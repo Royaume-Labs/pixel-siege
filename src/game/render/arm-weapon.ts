@@ -4,14 +4,13 @@
  */
 import * as THREE from 'three'
 
-import { KINGDOM_ARMS, type KingdomArm } from '../data/kingdom-arms.ts'
+import { armAssetId, KINGDOM_ARMS, type KingdomArm } from '../data/kingdom-arms.ts'
 import {
   COMMON_SKIN,
   skinFile,
   skinOf,
   type SkinDefinition,
 } from '../data/skins.ts'
-import { WEAPON_MODELS } from '../data/weapon-models.ts'
 import { ArmLayer, clipsByName } from './arm-clips.ts'
 import type { ModelSource } from './model-factory.ts'
 
@@ -96,7 +95,7 @@ export async function wearSkin(
 }
 
 /**
- * `null` for a retired weapon, which has no model in the new hands. `skinId`
+ * `null` for a weapon with no model. `skinId`
  * names one of the skins of the weapon; an unknown one keeps the base look.
  */
 export async function heldWeapon(
@@ -106,7 +105,7 @@ export async function heldWeapon(
 ): Promise<HeldModel | null> {
   const arm = KINGDOM_ARMS[id]
   if (!arm) return null
-  const instance = await models.create(WEAPON_MODELS[id]!.assetId, {
+  const instance = await models.create(armAssetId(id)!, {
     castShadow: true,
   })
   const { object } = instance

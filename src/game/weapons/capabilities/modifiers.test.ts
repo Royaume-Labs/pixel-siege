@@ -45,19 +45,16 @@ describe('modifier capabilities', () => {
     explosiveRoundModifier.apply(ranged, {
       radius: 2.4,
       damageFactor: 0.45,
-      worldDamage: 3,
     })
     expect(ranged.explosiveRound).toEqual({
       radius: 2.4,
       damageFactor: 0.45,
-      worldDamage: 3,
     })
 
     const melee = shot()
     explosiveRoundModifier.apply(melee, {
       radius: 2.4,
       damageFactor: 0.45,
-      worldDamage: 3,
       melee: true,
     })
     expect(melee.explosiveRound).toBeNull()
@@ -69,7 +66,6 @@ describe('modifier capabilities', () => {
     expect(target.explosiveRound).toEqual({
       radius: 2.4,
       damageFactor: 0.45,
-      worldDamage: 3,
     })
   })
 })

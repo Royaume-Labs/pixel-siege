@@ -9,7 +9,6 @@ export const SWAMP_ZOMBIE: ZombieSpec = {
   height: 1.94,
   score: 160,
   col: 0x5a7a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Couvert de vase, il sent le marais.',

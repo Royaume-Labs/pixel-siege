@@ -45,13 +45,6 @@ describe('CapabilityRegistry', () => {
     expect(() =>
       registry.register(CAPABILITY_KINDS.PAYLOAD, 'broken', { apply: true }),
     ).toThrow(/apply\(\)/)
-    expect(() =>
-      registry.register(CAPABILITY_KINDS.STATUS, 'broken', {
-        create: () => ({}),
-        apply: () => {},
-        tick: () => {},
-      }),
-    ).toThrow(/movementScale\(\)/)
   })
 
   it('rejects duplicates, unknown kinds and empty identifiers', () => {
@@ -83,10 +76,10 @@ describe('CapabilityRegistry', () => {
   it('throws from require() for an unknown capability', () => {
     const registry = createRegistry()
 
-    expect(() => registry.require(CAPABILITY_KINDS.STATUS, 'bind')).toThrow(
+    expect(() => registry.require(CAPABILITY_KINDS.PAYLOAD, 'custom')).toThrow(
       /not registered/,
     )
-    expect(registry.unregister(CAPABILITY_KINDS.STATUS, 'bind')).toBe(false)
+    expect(registry.unregister(CAPABILITY_KINDS.PAYLOAD, 'custom')).toBe(false)
     expect(registry.list('unknown-kind')).toEqual([])
   })
 

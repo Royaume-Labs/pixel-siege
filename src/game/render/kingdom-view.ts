@@ -14,7 +14,6 @@ import {
 } from '../world/royaume/ground.ts'
 import type { KingdomScene } from '../world/royaume/plan.ts'
 import { KingdomTownView } from './kingdom-town-view.ts'
-import type { Emitter } from './lights-view.ts'
 import { kingdomMaterial } from './kingdom-textures.ts'
 import { farTreeGeometry, indexed, treeGeometry } from './kingdom-trees.ts'
 
@@ -48,7 +47,6 @@ function group<T>(items: readonly T[], key: (item: T) => string) {
 
 export class KingdomView {
   readonly group = new THREE.Group()
-  readonly emitters: readonly Emitter[] = []
   readonly #chunks: Chunk[] = []
   readonly #materials = new Map<string, THREE.Material>()
   readonly #town: KingdomTownView

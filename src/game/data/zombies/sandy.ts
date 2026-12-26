@@ -9,7 +9,6 @@ export const SANDY_ZOMBIE: ZombieSpec = {
   height: 1.89,
   score: 160,
   col: 0x5a7a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Le sable coule de ses blessures.',

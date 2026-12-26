@@ -9,7 +9,6 @@ export const BLOATED_ZOMBIE: ZombieSpec = {
   height: 2,
   score: 120,
   col: 0x6a8a5a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Gonflé de bile, chaque pas menace de le faire éclater.',

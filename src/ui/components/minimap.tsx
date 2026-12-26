@@ -1,33 +1,27 @@
-import type { HudMinimap, HudZone, MapPosition } from '../screens/hud-types.ts'
+import type { HudMinimap, HudZone } from '../screens/hud-types.ts'
 import { HudFrame } from './hud-frame.tsx'
 import { ZoneIcon } from './zone-icon.tsx'
 
 const SIZE = 128
-const ROAD_WIDTH = 12
 const FRAME_SHAPE = '34,0 666,0 700,34 700,838 660,878 0,878 0,34'
 
 export interface MinimapProps extends HudMinimap {
   heading: number
   zone?: HudZone
-  launcher?: MapPosition | null
 }
 
 /**
  * Square pixel minimap with the name of the quarter under it, in one frame:
- * roads, walls, chests, enemies and the player arrow, north up. Positions are
+ * walls, chests, enemies and the player arrow, north up. Positions are
  * in a 128 x 128 map space.
  */
 export function Minimap({
   heading,
   walls,
-  roads,
   chests,
   enemies,
   zone,
-  launcher,
 }: MinimapProps) {
-  const roadOffset = (SIZE - ROAD_WIDTH) / 2
-
   return (
     <HudFrame className="minimap" shape={FRAME_SHAPE} size={[700, 878]}>
       <div className="minimap__screen">
@@ -38,16 +32,6 @@ export function Minimap({
           role="img"
           aria-label="Carte"
         >
-          {roads ? (
-            roads.map((road, index) => (
-              <rect key={index} className="minimap__road" {...road} />
-            ))
-          ) : (
-            <path
-              className="minimap__road"
-              d={`M0 ${roadOffset}h${SIZE}v${ROAD_WIDTH}h-${SIZE}zM${roadOffset} 0h${ROAD_WIDTH}v${SIZE}h-${ROAD_WIDTH}z`}
-            />
-          )}
           {walls.map((wall, index) => (
             <rect key={index} className="minimap__wall" {...wall} />
           ))}
@@ -97,11 +81,6 @@ export function Minimap({
             <small>Zone de combat</small>
           </p>
         </div>
-      )}
-      {launcher && (
-        <p className="minimap__coordinates">
-          Missiles : X {launcher.x} · Z {launcher.z}
-        </p>
       )}
     </HudFrame>
   )

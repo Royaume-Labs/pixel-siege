@@ -1,5 +1,4 @@
-import { World } from '../world/world.ts'
-import { ScenarioGenerator } from '../world/scenario/scenario-generator.ts'
+import { createBoxWorld } from '../systems/player/player-test-world.ts'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { GAME_STATES, PLAYER_VIEWS } from './constants.ts'
 import { Game } from './game.ts'
@@ -9,12 +8,12 @@ import type { InputSystem } from '../systems/input/input-system.ts'
 import type { Renderer } from '../render/renderer.ts'
 import { SceneManager } from '../render/scene-manager.ts'
 import { CameraManager } from '../render/camera-manager.ts'
-import { createCharacterModelFactory } from '../render/character-test-helper.ts'
+import { createTestModelFactory } from '../render/model-test-helper.ts'
 
-let pipeline: Awaited<ReturnType<typeof createCharacterModelFactory>>
+let pipeline: Awaited<ReturnType<typeof createTestModelFactory>>
 
 beforeAll(async () => {
-  pipeline = await createCharacterModelFactory()
+  pipeline = await createTestModelFactory()
 })
 
 afterAll(() => {
@@ -68,18 +67,17 @@ function createRenderingGame() {
     assetManager: pipeline.assetManager,
     modelFactory: pipeline.modelFactory,
     loadout: ['rifle', 'axe'],
-    world: new World({ generator: new ScenarioGenerator() }),
+    world: createBoxWorld(),
     input: input as unknown as InputSystem,
   })
   return { game, renderer, sceneManager, cameraManager, input }
 }
 
-// Every run builds a whole map.
-describe('Game player runtime', { timeout: 60_000 }, () => {
+describe('Game player runtime', () => {
   it('stays headless without a canvas or renderer', () => {
     const game = new Game({
       loop: { start: vi.fn(), stop: vi.fn() },
-      world: new World({ generator: new ScenarioGenerator() }),
+      world: createBoxWorld(),
     })
     expect(game.renderer).toBeNull()
     expect(game.cameraManager).toBeNull()
@@ -131,19 +129,6 @@ describe('Game player runtime', { timeout: 60_000 }, () => {
     expect(names).toContain('torso')
     expect(names).toContain('head')
     expect(names).toContain('hand_right')
-  })
-
-  it('starts a run with the chosen body and refuses an unknown one', async () => {
-    const { game } = createRenderingGame()
-    expect(() => game.startRun('seed', { body: 'unknown' })).toThrow(RangeError)
-    expect(game.state).toBe(GAME_STATES.MENU)
-
-    game.startRun('seed', { body: 'female', hairDye: 'red' })
-    await game.characterReady
-    expect(game.player!.body).toBe('female')
-    expect(game.player!.hairDye).toBe('red')
-    expect(game.characterLoadError).toBeNull()
-    expect(game.characterView!.loaded).toBe(true)
   })
 
   it('puts the weapon in the hands of the arms and of the soldier', async () => {

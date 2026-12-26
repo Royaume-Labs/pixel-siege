@@ -2,13 +2,10 @@
  * The host runs the run: it simulates enemies, waves and loot for everyone,
  * publishes them, and takes what the others report about themselves.
  */
-import { KingZombie, Zombie } from '../../entities/enemy/zombies/index.ts'
 import { replicationHost } from '../../net/replication.ts'
 import { emptyState, type Row, type WorldState } from '../../net/world-delta.ts'
 import { createDamageSource, DAMAGE_TYPES } from '../../weapons/damage.ts'
-import { MegaBoss } from '../../entities/enemy/mega-boss.ts'
 import { LOOT } from '../../data/loot.ts'
-import { MISSILE_EVENTS } from '../missile-system.ts'
 import { PROGRESSION_EVENTS } from '../progression/progression-system.ts'
 import type { Player } from '../../entities/player/player.ts'
 import type { Link, LinkContext } from './context.ts'
@@ -146,12 +143,6 @@ export function createHostLink(context: LinkContext): Link {
       enemyRow,
     )
     table(
-      'orbs',
-      enemies.orbs,
-      (_, index) => index,
-      (orb) => ({ x: round(orb.x), y: round(orb.y), z: round(orb.z) }),
-    )
-    table(
       'chests',
       loot.chests,
       (chest) => chest.id,
@@ -212,14 +203,7 @@ export function createHostLink(context: LinkContext): Link {
     outbox = []
   }
 
-  const stops = [
-    events.on(
-      MISSILE_EVENTS.LAUNCHED,
-      ({ target }: { target: Player['position'] }) =>
-        outbox.push({ type: 'launch', x: target.x, z: target.z }),
-    ),
-    events.on(PROGRESSION_EVENTS.RUN_COMPLETED, () => finish(true)),
-  ]
+  const stop = events.on(PROGRESSION_EVENTS.RUN_COMPLETED, () => finish(true))
 
   return {
     role: 'host',
@@ -254,7 +238,7 @@ export function createHostLink(context: LinkContext): Link {
     },
     checkpoint,
     dispose() {
-      stops.forEach((stop) => stop())
+      stop()
       host.dispose()
     },
   }

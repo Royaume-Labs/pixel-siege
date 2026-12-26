@@ -126,7 +126,6 @@ describe('WeaponExecutor', () => {
       hitscan: 'hitscan',
       melee: 'melee',
       projectile: 'projectile',
-      'flame-cone': 'fire',
       'chain-lightning': 'chain',
     })
 
@@ -192,15 +191,12 @@ describe('WeaponExecutor', () => {
   })
 
   it('aggregates the results of every payload capability', () => {
-    const { registry, executor } = createExecutor((capabilities) => {
+    const { executor } = createExecutor((capabilities) => {
       capabilities.register(CAPABILITY_KINDS.PAYLOAD, 'p-damage', {
         apply: () => ({ applied: 12, killed: true }),
       })
       capabilities.register(CAPABILITY_KINDS.PAYLOAD, 'p-explode', {
         apply: () => ({ exploded: true }),
-      })
-      capabilities.register(CAPABILITY_KINDS.PAYLOAD, 'p-status', {
-        apply: () => ({ statusApplied: true }),
       })
       capabilities.register(CAPABILITY_KINDS.PAYLOAD, 'p-knock', {
         apply: () => ({ knocked: true }),
@@ -209,14 +205,12 @@ describe('WeaponExecutor', () => {
         apply: () => null,
       })
     })
-    const runtime = createRuntime(registry)
     const context = baseContext()
 
     const result = executor.applyPayloads(
       [
         { type: 'p-damage' },
         { type: 'p-explode' },
-        { type: 'p-status' },
         { type: 'p-knock' },
         { type: 'p-none' },
       ],
@@ -229,18 +223,16 @@ describe('WeaponExecutor', () => {
       killed: true,
       any: true,
       exploded: true,
-      statusApplied: true,
       knocked: true,
     })
   })
 
   it('reports no effect when no payload applied', () => {
-    const { registry, executor } = createExecutor((capabilities) => {
+    const { executor } = createExecutor((capabilities) => {
       capabilities.register(CAPABILITY_KINDS.PAYLOAD, 'p-none', {
         apply: () => ({ applied: 0, killed: false }),
       })
     })
-    const runtime = createRuntime(registry)
 
     const result = executor.applyPayloads(
       [{ type: 'p-none' }],
@@ -253,7 +245,6 @@ describe('WeaponExecutor', () => {
       killed: false,
       any: false,
       exploded: false,
-      statusApplied: false,
       knocked: false,
     })
   })

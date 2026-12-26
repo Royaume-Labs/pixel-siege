@@ -9,7 +9,6 @@ import {
   type ChestRewardType,
   type PickupKind,
 } from '../../data/loot.ts'
-import { LOOT_TABLES } from '../../data/loot-sites.ts'
 import { WEAPONS } from '../../data/weapons.ts'
 import { isInPlay } from '../../data/kingdom-arms.ts'
 import type { ChestStyle } from '../../data/loot-models.ts'
@@ -75,45 +74,26 @@ function rollPlace(roll: number, style: ChestStyle): ChestRewardType {
   return entries[entries.length - 1][0]
 }
 
-/** A loot table narrows the chest table and keeps its relative weights. */
-function rollType(roll: number, table?: string): ChestRewardType {
-  if (!table) return CHEST_TABLE.find(({ below }) => roll < below)!.type
-  const types = LOOT_TABLES[table]
-  if (!types) throw new RangeError(`Unknown loot table: "${table}"`)
-  const entries = CHEST_TABLE.map(({ type, below }, index) => ({
-    type,
-    weight: below - (CHEST_TABLE[index - 1]?.below ?? 0),
-  })).filter(({ type }) => types.includes(type))
-  let left = roll * entries.reduce((sum, { weight }) => sum + weight, 0)
-  for (const { type, weight } of entries) {
-    left -= weight
-    if (left < 0) return type
-  }
-  return entries[entries.length - 1].type
-}
-
 export function rollChestContent(
   draw: Draw,
   {
     loot,
     wave,
     weapon,
-    table,
     style,
   }: {
     loot: number
     wave: number
     weapon?: boolean
-    table?: string
     style?: ChestStyle
   },
 ): ChestContent {
   const roll = draw()
   const type = weapon
     ? 'weapon'
-    : table || !style
-      ? rollType(roll, table)
-      : rollPlace(roll, style)
+    : style
+      ? rollPlace(roll, style)
+      : CHEST_TABLE.find(({ below }) => roll < below)!.type
   if (type !== 'weapon') return { type }
   return {
     type,

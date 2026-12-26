@@ -14,10 +14,7 @@ export const WAVES = deepFreeze({
   countPerExtraPlayer: 0.5,
   /** Enemies alive at once; the rest of the wave waits. Not measured yet. */
   liveCap: 48,
-  /** Mega bosses leading every tenth wave. None until one is modelled. */
-  bosses: [] as string[],
-  /** Seconds between a cleared wave and the next one. */
-  /** Long enough to walk to the stations and buy. */
+  /** Seconds between a cleared wave and the next one: long enough to walk to the stations and buy. */
   breakTime: 60,
   firstSpawnDelay: 0.5,
   /**

@@ -67,7 +67,7 @@ describe('discord sign-in', () => {
   })
 
   it('refuses the API and the sessions until signed in', async () => {
-    expect((await get('/api/map?seed=A')).status).toBe(401)
+    expect((await get('/api/wallet')).status).toBe(401)
     expect((await get('/api/games')).status).toBe(401)
     expect((await get('/')).status).toBe(200)
     const socket = new WebSocket(url.replace('http', 'ws') + SESSION_ENDPOINT)

@@ -6,23 +6,16 @@ const BUCKET = 16
 const key = (i: number, j: number) => j * 4096 + i
 
 /**
- * Buckets the static colliders on the ground plane so that a query only reads
- * the ones around it: a 1 km map holds thousands. Moving colliders are listed
- * apart and returned by every query.
+ * Buckets the colliders on the ground plane so that a query only reads the ones
+ * around it: a 1.5 km map holds thousands.
  */
 export class ColliderGrid {
   private readonly buckets = new Map<number, Collider[]>()
-  private readonly moving: Collider[]
   private readonly found: Collider[] = []
   private readonly seen = new Set<Collider>()
 
-  constructor(
-    colliders: readonly Collider[],
-    isMoving: (c: Collider) => boolean,
-  ) {
-    this.moving = colliders.filter(isMoving)
+  constructor(colliders: readonly Collider[]) {
     for (const collider of colliders) {
-      if (isMoving(collider)) continue
       const { minx, maxx, minz, maxz } = collider
       for (let i = cell(minx); i <= cell(maxx); i++) {
         for (let j = cell(minz); j <= cell(maxz); j++) {
@@ -79,7 +72,6 @@ export class ColliderGrid {
   private reset(): void {
     this.found.length = 0
     this.seen.clear()
-    for (const collider of this.moving) this.found.push(collider)
   }
 
   private add(i: number, j: number): void {

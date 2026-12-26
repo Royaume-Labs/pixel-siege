@@ -16,7 +16,7 @@ import {
   type ArmPose,
 } from './arm-clips.ts'
 import { heldWeapon, type HeldModel } from './arm-weapon.ts'
-import { selectCharacterClip, slideTurn } from './character-view.ts'
+import { selectCharacterClip, slideTurn } from './soldier-clips.ts'
 import { dressSoldier } from './soldier-look.ts'
 import type { SkinLoadout } from '../data/skins.ts'
 import type { SoldierLook } from '../data/wardrobe.ts'
@@ -57,7 +57,6 @@ export const SOLDIER_CLIPS: Readonly<Record<string, string>> = Object.freeze({
   'anim-roll-forward': 'roll',
   'anim-roll-backward': 'roll',
   'anim-slide-glide': 'slide',
-  'anim-door-breach': 'kick',
   'anim-impact-reaction': 'hit_front',
   'anim-fall-backward': 'death_backward',
   'anim-gesture-fist-bump': 'salute',
@@ -279,11 +278,6 @@ export class SoldierView {
       pose ?? undefined,
     )
     if (pose) held!.layer.show(pose.action, pose)
-  }
-
-  /** The soldier wears what it was modelled with. */
-  setEquipment(_ids: readonly string[], _camo = '') {
-    return this.load().then(() => undefined)
   }
 
   /** World position of the muzzle or bolt of the weapon seen in third person. */

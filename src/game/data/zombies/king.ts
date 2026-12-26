@@ -9,7 +9,6 @@ export const KING_ZOMBIE: ZombieSpec = {
   height: 5.47,
   score: 20000,
   col: 0x6a3a44,
-  col2: 0x2a2a30,
   eye: 0xff3c2c,
   heavy: true,
   lore: {

@@ -9,7 +9,6 @@ export const BLOOMING_ZOMBIE: ZombieSpec = {
   height: 2.07,
   score: 160,
   col: 0x5a7a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Des fleurs éclosent sur sa peau morte.',

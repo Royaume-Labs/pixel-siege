@@ -68,7 +68,7 @@ describe('ROY', () => {
   })
 
   const rifle = { id: 'rifle', rarity: 0 }
-  const order = (wave = 9, weapon = rifle) => ({ item: 'weapon', wave, weapon })
+  const order = (wave = 9, weapon = rifle) => ({ item: 'armory', wave, weapon })
   const applied = () =>
     Response.json({ status: 'applied', balance: 550 }, { status: 200 })
 
@@ -121,7 +121,6 @@ describe('ROY', () => {
 
   it('refuses what is not an order', async () => {
     expect((await buy({ item: 'shield', wave: 9 })).status).toBe(400)
-    expect((await buy(order(8))).status).toBe(400)
     expect((await buy(order(9.5))).status).toBe(400)
     expect((await buy(order(), 'text/plain')).status).toBe(415)
     expect(royApi).not.toHaveBeenCalled()

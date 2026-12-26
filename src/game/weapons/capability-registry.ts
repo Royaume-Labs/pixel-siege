@@ -3,7 +3,7 @@
  *
  * A weapon is a composition of capabilities, not a member of a closed enum.
  * Every capability belongs to a kind (`trigger`, `delivery`, `modifier`,
- * `payload`, `status`) and is registered under an identifier. Built-in
+ * `payload`) and is registered under an identifier. Built-in
  * capabilities are registered at arsenal creation; a developer adds a new
  * behaviour by registering a new capability and referencing it from a weapon
  * definition, without editing the combat pipeline.
@@ -20,7 +20,6 @@ export const CAPABILITY_KINDS = Object.freeze({
   DELIVERY: 'delivery',
   MODIFIER: 'modifier',
   PAYLOAD: 'payload',
-  STATUS: 'status',
 })
 
 const CONTRACTS = Object.freeze({
@@ -28,7 +27,6 @@ const CONTRACTS = Object.freeze({
   [CAPABILITY_KINDS.DELIVERY]: ['execute'],
   [CAPABILITY_KINDS.MODIFIER]: ['apply'],
   [CAPABILITY_KINDS.PAYLOAD]: ['apply'],
-  [CAPABILITY_KINDS.STATUS]: ['create', 'apply', 'tick', 'movementScale'],
 })
 
 function assertNonEmptyString(value: unknown, label: string) {

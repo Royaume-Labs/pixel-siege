@@ -9,7 +9,6 @@ export const CRACKED_ZOMBIE: ZombieSpec = {
   height: 1.93,
   score: 160,
   col: 0x5a7a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Sa peau de roche se fend à chaque coup.',

@@ -9,7 +9,6 @@ export const CRYSTAL_ZOMBIE: ZombieSpec = {
   height: 2.04,
   score: 230,
   col: 0x6a5a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Des cristaux ont percé sa chair de part en part.',

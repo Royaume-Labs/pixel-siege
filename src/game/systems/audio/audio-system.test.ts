@@ -33,19 +33,10 @@ function scene(): Scene {
       movement: { onGround: true, sprinting: false },
     },
     enemies: [],
-    sources: [],
     material: () => 'wood',
-    biome: 'forest',
-    weather: 'clear',
-    wind: 0.2,
-    fall: 0,
-    flash: 0,
     hour: 12,
-    water: Infinity,
-    train: { distance: Infinity, moving: false },
     aiming: false,
     countdown: null,
-    launcherReady: false,
   }
 }
 
@@ -149,13 +140,12 @@ describe('AudioSystem', () => {
     expect(hear(listener, { x: 500, y: 0, z: 0 }).gain).toBe(0)
   })
 
-  it('keeps the beds of the weather and drops them on reset', () => {
+  it('blows a steady wind until the reset', () => {
     const { audio, output } = setup()
-    audio.update(0.1, { ...scene(), weather: 'rain', fall: 1 })
-    expect(output.setLoop).toHaveBeenCalledWith('rain', 1)
+    audio.update(0.1, scene())
+    expect(output.setLoop).toHaveBeenCalledWith('wind', expect.any(Number))
     audio.reset()
-    expect(output.setLoop).toHaveBeenLastCalledWith('lava', 0)
-    expect(output.setLoop).toHaveBeenCalledWith('rain', 0)
+    expect(output.setLoop).toHaveBeenCalledWith('wind', 0)
   })
 
   it('unsubscribes when disposed', () => {

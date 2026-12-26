@@ -1,11 +1,9 @@
 import * as THREE from 'three'
 import type { Atmosphere } from '../world/environment/atmosphere.ts'
-import { WeatherRenderer } from './weather-renderer.ts'
 
 /*
- * Draws an `Atmosphere`: sky with sun, stars and clouds, the two scene lights
- * and the fog, falling rain, snow or dust, lightning and a warm or cold cast
- * over the screen.
+ * Draws an `Atmosphere`: the sky with its sun, stars and clouds, the two lights
+ * of the scene and the fog.
  */
 
 const DAY = { top: 0x3f86d8, horizon: 0xbcd9ee }
@@ -22,13 +20,10 @@ const PALE_MOON = { colour: 0xccd9ff, edge: 0.9994 }
 const TINT = 0.6
 const FILL = 0xd8a8b0
 const FILL_BOOST = 1.1
-const OVERCAST = new THREE.Color(0x6d737c)
-const FALLING: Partial<Record<string, string>> = {
-  rain: 'rain',
-  storm: 'rain',
-  snow: 'snow',
-  dust: 'dust',
-}
+const CLOUD = 0.2
+const FOG = 0.0035
+/** Speed of the clouds. */
+const DRIFT = 0.9
 
 const SKY_VERTEX = `
   varying vec3 vDirection;
@@ -101,25 +96,19 @@ const MOONLIGHT = new THREE.Color(0x8296cc)
 
 export class SkyView {
   readonly group = new THREE.Group()
-  private readonly precipitation = new WeatherRenderer({ count: 1500 })
   private readonly uniforms = {
     top: { value: new THREE.Color() },
     horizon: { value: new THREE.Color() },
     sunDirection: { value: new THREE.Vector3() },
-    cloud: { value: 0 },
+    cloud: { value: CLOUD },
     night: { value: 0 },
     time: { value: 0 },
     moonColor: { value: new THREE.Color(PALE_MOON.colour) },
     moonEdge: { value: PALE_MOON.edge },
   }
-  private readonly castUniforms = {
-    tint: { value: new THREE.Color() },
-    strength: { value: 0 },
-  }
   private readonly dome: THREE.Mesh
   private readonly sunTarget = new THREE.Object3D()
   private lit: THREE.DirectionalLight | null = null
-  private readonly cast: THREE.Mesh
 
   private tint: typeof KINGDOM_SKY | undefined
 
@@ -139,27 +128,8 @@ export class SkyView {
       }),
     )
     this.dome.renderOrder = -1
-    this.cast = new THREE.Mesh(
-      new THREE.PlaneGeometry(2, 2),
-      new THREE.ShaderMaterial({
-        uniforms: this.castUniforms,
-        vertexShader:
-          'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
-        fragmentShader: `uniform vec3 tint; uniform float strength;
-          void main() { gl_FragColor = vec4(tint, strength); }`,
-        transparent: true,
-        depthWrite: false,
-        depthTest: false,
-      }),
-    )
-    this.cast.renderOrder = 1000
-    for (const mesh of [this.dome, this.cast]) mesh.frustumCulled = false
-    this.group.add(
-      this.dome,
-      this.cast,
-      this.precipitation.points,
-      this.sunTarget,
-    )
+    this.dome.frustumCulled = false
+    this.group.add(this.dome, this.sunTarget)
   }
 
   private moon({ colour, edge }: typeof PALE_MOON) {
@@ -183,10 +153,9 @@ export class SkyView {
     sky: Atmosphere,
     target: SkyTarget,
     camera: THREE.PerspectiveCamera,
-    dt: number,
     time: number,
   ): void {
-    const { top, horizon, sunDirection, cloud, night } = this.uniforms
+    const { top, horizon, sunDirection, night } = this.uniforms
     // Dusk colours around sunrise and sunset, then day or night ones.
     const height = THREE.MathUtils.clamp(sky.sun * 3, -1, 1)
     const other = height > 0 ? DAY : NIGHT
@@ -194,25 +163,19 @@ export class SkyView {
     top.value.set(DUSK.top).lerp(new THREE.Color(other.top), amount)
     horizon.value.set(DUSK.horizon).lerp(new THREE.Color(other.horizon), amount)
     const day = THREE.MathUtils.clamp(sky.sun * 2 + 0.3, 0, 1)
-    const grey = Math.max(0, sky.cloud - 0.3)
-    const overcast = OVERCAST.clone().multiplyScalar(0.15 + day * 0.85)
-    top.value.lerp(overcast, grey)
-    horizon.value.lerp(overcast, grey)
     if (this.tint) {
       top.value.lerp(new THREE.Color(this.tint.top), TINT)
       horizon.value.lerp(new THREE.Color(this.tint.horizon), TINT)
     }
-    cloud.value = sky.cloud
     night.value = 1 - day
-    this.uniforms.time.value = time * (0.5 + sky.wind * 2)
+    this.uniforms.time.value = time * DRIFT
 
     const angle = ((sky.hour - 6) / 24) * Math.PI * 2
     sunDirection.value.set(Math.cos(angle), Math.sin(angle), 0.35).normalize()
 
     target.scene.background = null
     target.fog.color.copy(horizon.value)
-    target.fog.density = sky.fog
-    const flash = sky.flash * 3
+    target.fog.density = FOG
     // Filmic response: bright sun rolls off instead of clipping.
     target.webgl.toneMapping = THREE.ACESFilmicToneMapping
     target.webgl.toneMappingExposure = 1.15
@@ -231,12 +194,12 @@ export class SkyView {
     target.sunLight.color.set(sky.sun > 0.25 ? 0xffffff : 0xffc08a)
     if (sky.sun < 0) target.sunLight.color.set(0x8fa6ff)
     target.sunLight.intensity =
-      (0.25 + day * 1.7) * (1 - sky.cloud * 0.55) + flash
+      (0.25 + day * 1.7) * (1 - CLOUD * 0.55)
     target.hemisphereLight.color.copy(horizon.value).lerp(top.value, 0.4)
     // Moonlit air: without it the walls away from any lamp are pure black.
     target.hemisphereLight.color.lerp(MOONLIGHT, (1 - day) * 0.8)
     target.hemisphereLight.groundColor.set(0x4a4438)
-    target.hemisphereLight.intensity = 0.7 + day * 0.6 + flash
+    target.hemisphereLight.intensity = 0.7 + day * 0.6
     if (this.tint) {
       // Dark, but what stands in the street must still be read.
       target.hemisphereLight.color.set(FILL)
@@ -246,28 +209,6 @@ export class SkyView {
 
     this.dome.position.copy(camera.position)
     this.dome.scale.setScalar(camera.far * 0.5)
-
-    const kind = FALLING[sky.weather]
-    this.precipitation.points.visible = Boolean(kind) && sky.fall > 0.05
-    if (kind && this.precipitation.points.visible) {
-      if (this.precipitation.kind !== kind) this.precipitation.setWeather(kind)
-      this.precipitation.material.opacity =
-        this.precipitation.config.opacity * sky.fall
-      // Larger than the legacy points, which vanish against a bright sky.
-      this.precipitation.material.size = this.precipitation.config.size * 2
-      this.precipitation.update(dt * (0.6 + sky.wind), camera)
-    }
-
-    // Hot places look warmer, cold ones bluer; lightning whitens the screen.
-    const { tint, strength } = this.castUniforms
-    const heat = THREE.MathUtils.clamp((sky.temperature - 26) / 16, 0, 1)
-    const cold = THREE.MathUtils.clamp((8 - sky.temperature) / 20, 0, 1)
-    tint.value.set(heat > cold ? 0xff8a2a : 0x4f8dff)
-    strength.value = Math.max(heat, cold) * 0.14
-    if (sky.flash > 0) {
-      tint.value.set(0xeef4ff)
-      strength.value = sky.flash * 0.45
-    }
   }
 
   private castShadows(target: SkyTarget) {
@@ -290,10 +231,7 @@ export class SkyView {
 
   dispose(): void {
     this.group.removeFromParent()
-    this.precipitation.dispose()
-    for (const mesh of [this.dome, this.cast]) {
-      mesh.geometry.dispose()
-      ;(mesh.material as THREE.Material).dispose()
-    }
+    this.dome.geometry.dispose()
+    ;(this.dome.material as THREE.Material).dispose()
   }
 }

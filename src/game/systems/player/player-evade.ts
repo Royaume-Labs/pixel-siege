@@ -27,7 +27,6 @@ export function readEvadeTaps(player: Player, input: InputSystem) {
     if (since > config.doubleTapWindow) continue
     if (
       !movement.onGround ||
-      movement.breach ||
       movement.isDashing ||
       !movement.canEvade
     )
@@ -65,7 +64,7 @@ export function readSlideKey(
 ) {
   const movement = player.movement
   if (!input.wasPressed(INPUT_ACTIONS.SLIDE)) return
-  if (!movement.onGround || movement.breach || !movement.canEvade) return
+  if (!movement.onGround || !movement.canEvade) return
   const length = Math.hypot(x, z)
   if (length === 0) return
   movement.startEvade('slide', x / length, z / length, carried(movement))

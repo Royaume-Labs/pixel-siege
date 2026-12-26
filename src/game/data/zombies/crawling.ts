@@ -9,7 +9,6 @@ export const CRAWLING_ZOMBIE: ZombieSpec = {
   height: 0.9,
   score: 120,
   col: 0x6a8a5a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Sans jambes, il rase le sol là où on ne regarde pas.',

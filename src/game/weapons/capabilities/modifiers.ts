@@ -57,7 +57,6 @@ export const explosiveRoundModifier = Object.freeze({
     shot.explosiveRound = {
       radius: config.radius ?? 2.4,
       damageFactor: config.damageFactor ?? 0.45,
-      worldDamage: config.worldDamage ?? 3,
     }
   },
 })

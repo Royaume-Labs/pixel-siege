@@ -9,7 +9,6 @@ export const STANDARD_ZOMBIE: ZombieSpec = {
   height: 1.9,
   score: 100,
   col: 0x8a6a5a,
-  col2: 0x4a4650,
   eye: 0xff3c2c,
   lore: {
     description:

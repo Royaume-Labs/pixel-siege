@@ -9,7 +9,6 @@ export const MAGNETIC_ZOMBIE: ZombieSpec = {
   height: 1.89,
   score: 230,
   col: 0x6a5a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Le métal des rues vient se coller à lui.',

@@ -110,7 +110,7 @@ describe('WeaponRegistry', () => {
       execute: () => ({ hit: true }),
     })
     capabilities.register(CAPABILITY_KINDS.PAYLOAD, 'glue', {
-      apply: () => ({ statusApplied: true }),
+      apply: () => ({ knocked: true }),
     })
 
     registry.register(

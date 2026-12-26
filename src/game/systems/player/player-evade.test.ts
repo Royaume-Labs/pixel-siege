@@ -149,11 +149,12 @@ describe('relief', () => {
     const collide = world.collideCircle.bind(world)
     world.collideCircle = (pos, ...rest) => {
       const result = collide(pos, ...rest)
-      result.support = Math.min(0, pos.z * 0.3)
+      result.support = 40 + Math.min(0, pos.z * 0.3)
       return result
     }
-    Object.defineProperty(world, 'layout', { value: { halfExtent: 200 } })
+    Object.defineProperty(world, 'halfExtent', { value: 200 })
     Object.defineProperty(world, 'hasRelief', { value: true })
+    context.player.position.y = 40
     return context
   }
 

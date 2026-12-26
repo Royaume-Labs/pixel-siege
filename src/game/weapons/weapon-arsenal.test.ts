@@ -14,24 +14,20 @@ import {
 } from './weapon-arsenal.ts'
 import { CAPABILITY_KINDS, CapabilityRegistry } from './capability-registry.ts'
 
-const LEGACY_IDS = [
+const BASE_IDS = [
   'pistol',
   'smg',
   'shotgun',
   'rifle',
   'sniper',
   'railgun',
-  'minigun',
   'rocket',
-  'flamer',
   'tesla',
   'axe',
-  'duals',
 ]
 const ALL_IDS = [
-  ...LEGACY_IDS,
+  ...BASE_IDS,
   'grenade',
-  'molotov',
   ...ARSENAL.map(({ id }) => id),
 ]
 
@@ -49,15 +45,12 @@ describe('weapon arsenal', () => {
     expect(capabilities.list(CAPABILITY_KINDS.TRIGGER)).toEqual([
       'tap',
       'automatic',
-      'burst',
-      'charge',
       'knife',
     ])
     expect(capabilities.list(CAPABILITY_KINDS.DELIVERY)).toEqual([
       'hitscan',
       'melee',
       'projectile',
-      'flame-cone',
       'chain-lightning',
     ])
     expect(capabilities.list(CAPABILITY_KINDS.MODIFIER)).toEqual([
@@ -68,19 +61,7 @@ describe('weapon arsenal', () => {
     expect(capabilities.list(CAPABILITY_KINDS.PAYLOAD)).toEqual([
       'damage',
       'explode',
-      'bind',
       'knockback',
-      'area',
-      'push',
-    ])
-    expect(capabilities.list(CAPABILITY_KINDS.STATUS)).toEqual([
-      'bind',
-      'blind',
-      'shrink',
-      'slip',
-      'dance',
-      'float',
-      'burn',
     ])
   })
 
@@ -107,7 +88,6 @@ describe('weapon arsenal', () => {
       expect(stats.sfx).toBe(row.sfx)
       expect(stats.color).toBe(row.color)
       expect(stats.rocket).toBe(row.rocket)
-      expect(stats.flamer).toBe(row.flamer)
       expect(stats.tesla).toBe(row.tesla)
       expect(stats.melee).toBe(row.melee)
     }
@@ -121,11 +101,9 @@ describe('weapon arsenal', () => {
       expect(definition.trigger.type).toBe(
         row.id === 'axe'
           ? 'knife'
-          : row.thrown
-            ? 'charge'
-            : row.auto
-              ? 'automatic'
-              : 'tap',
+          : row.auto
+            ? 'automatic'
+            : 'tap',
       )
       expect(definition.trigger.type).toBe(profile.trigger.type)
       expect(definition.delivery.type).toBe(profile.delivery.type)
@@ -152,18 +130,15 @@ describe('weapon arsenal', () => {
       'rifle',
       'sniper',
       'railgun',
-      'minigun',
-      'duals',
     ]) {
       expect(byId[id].delivery.type).toBe('hitscan')
     }
     expect(byId.rocket.delivery.type).toBe('projectile')
-    expect(byId.flamer.delivery.type).toBe('flame-cone')
     expect(byId.tesla.delivery.type).toBe('chain-lightning')
     expect(byId.axe.delivery.type).toBe('melee')
     expect(byId.axe.trigger.type).toBe('knife')
 
-    for (const id of ['smg', 'rifle', 'minigun', 'flamer', 'tesla', 'duals']) {
+    for (const id of ['smg', 'rifle', 'tesla']) {
       expect(byId[id].trigger.type).toBe('automatic')
     }
     for (const id of ['pistol', 'shotgun', 'sniper', 'railgun', 'rocket']) {
@@ -201,15 +176,9 @@ describe('weapon arsenal', () => {
         type: 'explode',
         radius: 5.5,
         damagePlayer: 0,
-        damageWorld: LEGACY_COMBAT_TUNING.rocketExplosionWorldDamage,
       },
     ])
 
-    expect(byId.flamer.delivery).toMatchObject({
-      type: 'flame-cone',
-      rays: LEGACY_COMBAT_TUNING.flamerRays,
-      spreadFactor: LEGACY_COMBAT_TUNING.flamerSpreadFactor,
-    })
     expect(byId.tesla.delivery).toMatchObject({
       type: 'chain-lightning',
       chainRange: LEGACY_COMBAT_TUNING.teslaChainRange,
@@ -231,8 +200,6 @@ describe('weapon arsenal', () => {
       'rifle',
       'sniper',
       'railgun',
-      'minigun',
-      'duals',
     ]) {
       expect(byId[id].modifiers).toEqual([])
       expect(byId[id].payload).toEqual([{ type: 'damage' }])
@@ -249,7 +216,7 @@ describe('weapon arsenal', () => {
     const registry = createWeaponRegistry()
 
     expect(registry.list()).toEqual(ALL_IDS)
-    for (const id of LEGACY_IDS) {
+    for (const id of BASE_IDS) {
       const runtime = registry.createInstance(id)
       expect(runtime.id).toBe(id)
       expect(runtime.rarity.id).toBe('common')
@@ -274,6 +241,6 @@ describe('weapon arsenal', () => {
 
     expect(registry.capabilities).toBe(capabilities)
     expect(capabilities.has(CAPABILITY_KINDS.DELIVERY, 'stream')).toBe(true)
-    expect(registry.list()).toHaveLength(63)
+    expect(registry.list()).toHaveLength(ALL_IDS.length)
   })
 })

@@ -353,23 +353,6 @@ export function rayEnemies<E extends EnemyView>(
 }
 
 /**
- * Colliders of one kind, in collection order (category-filtered query).
- *
- * @param kind Legacy collider kind (`wall`, `roof`, `border`, `prop`…).
- * @returns Fresh array of the matching colliders.
- */
-export function collidersOfKind<C extends { kind: string }>(
-  colliders: readonly C[],
-  kind: string,
-): C[] {
-  const matches: C[] = []
-  for (let k = 0; k < colliders.length; k++) {
-    if (colliders[k].kind === kind) matches.push(colliders[k])
-  }
-  return matches
-}
-
-/**
  * World boundary check: true when `(x, z)` lies inside the playable square
  * shrunk by `margin` on every side (legacy `HALF - 3` free-spot rule when
  * `margin` is 3, `HALF - 4` generation guard when `margin` is 4).

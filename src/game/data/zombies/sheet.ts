@@ -2,7 +2,7 @@
  * The fighting figures of a zombie, computed from what the game really uses.
  * Reference difficulty: normal, one player.
  */
-import { ENEMY_TUNING } from '../enemy-behaviour-profiles.ts'
+import { ENEMY_TUNING } from '../enemy-tuning.ts'
 import { WOUND_TUNING } from '../wounds.ts'
 import { ZOMBIES, type ZombieKind } from './index.ts'
 

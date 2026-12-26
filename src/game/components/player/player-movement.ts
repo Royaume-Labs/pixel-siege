@@ -5,20 +5,6 @@ export type PlayerMovementConfig = {
   [Key in keyof typeof PLAYER_MOVEMENT]: number
 }
 
-/** The part of a door collider a shoulder charge needs. */
-export interface BreachDoor {
-  alive: boolean
-  deactivate(): void
-}
-
-/** Shoulder charge in progress, `(x, z)` being its direction. */
-export interface DoorBreach {
-  door: BreachDoor
-  time: number
-  x: number
-  z: number
-}
-
 export type EvadeKind =
   'roll-forward' | 'roll-backward' | 'slide' | 'slide-left' | 'slide-right'
 
@@ -58,7 +44,6 @@ export class PlayerMovement {
   declare jumps: number
   declare onGround: boolean
   declare config: Readonly<PlayerMovementConfig>
-  declare breach: DoorBreach | null
   declare sprintTime: number
   declare sprinting: boolean
   /** The boost key was pressed while recharging: no sprint from that hold. */
@@ -103,7 +88,6 @@ export class PlayerMovement {
     /** Seconds sprinted without being stopped. */
     this.sprintTime = 0
     /** Shoulder charge in progress: `{ door, time, x, z }`, else null. */
-    this.breach = null
 
     this.velocity = { x: 0, z: 0 }
     this.evade = null

@@ -1,4 +1,3 @@
-import { WEAPON_MODES } from '../data/weapon-modes.ts'
 import { CAPABILITY_KINDS } from './capability-registry.ts'
 import { DAMAGE_TYPES } from './damage.ts'
 import type { WeaponRegistry } from './weapon-registry.ts'
@@ -24,7 +23,6 @@ export const DELIVERY_DAMAGE_TYPES: Readonly<Record<string, string>> =
     hitscan: DAMAGE_TYPES.HITSCAN,
     melee: DAMAGE_TYPES.MELEE,
     projectile: DAMAGE_TYPES.PROJECTILE,
-    'flame-cone': DAMAGE_TYPES.FIRE,
     'chain-lightning': DAMAGE_TYPES.CHAIN,
   })
 
@@ -61,7 +59,6 @@ export class WeaponExecutor {
     const stats = definition.stats
     const mods = context.mods ?? []
     const deliveryType = definition.delivery.type
-    const mode = WEAPON_MODES[definition.id]?.[runtime.mode]
     const shot: Shot = {
       weaponId: definition.id,
       definition,
@@ -77,12 +74,8 @@ export class WeaponExecutor {
       pitch: context.pitch,
       rayOrigin: context.rayOrigin,
       muzzle: context.muzzle,
-      payload: mode
-        ? [...definition.payload, ...mode.effects]
-        : definition.payload,
-      colour: mode?.colour,
+      payload: definition.payload,
       source: context.source,
-      power: context.power,
       beam: definition.presentation.beam ?? null,
       damageType:
         (definition.delivery.damageType as string | undefined) ??
@@ -134,7 +127,7 @@ export class WeaponExecutor {
   /**
    * Apply a payload list to a hit descriptor through the registered payload
    * capabilities. This is the only place gameplay effects (damage, explosion,
-   * status, knockback) are triggered.
+   * knockback) are triggered.
    */
   applyPayloads(
     payloads: readonly CapabilityDescriptor[],
@@ -145,7 +138,6 @@ export class WeaponExecutor {
     let killed = false
     let any = false
     let exploded = false
-    let statusApplied = false
     let knocked = false
     const capabilities = this.registry.capabilities
 
@@ -158,20 +150,18 @@ export class WeaponExecutor {
       if (!result) continue
       if (result.killed) killed = true
       if (result.exploded) exploded = true
-      if (result.statusApplied) statusApplied = true
       if (result.knocked) knocked = true
       if (result.applied) applied += result.applied
       if (
         result.applied ||
         result.killed ||
         result.exploded ||
-        result.statusApplied ||
         result.knocked
       ) {
         any = true
       }
     }
 
-    return { applied, killed, any, exploded, statusApplied, knocked }
+    return { applied, killed, any, exploded, knocked }
   }
 }

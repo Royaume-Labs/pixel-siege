@@ -5,7 +5,7 @@ import {
   BOSS_STAGE_CHANGED,
   type BossStageEvent,
   type StagedBoss,
-} from '../mega-boss.ts'
+} from '../staged-boss.ts'
 import { Zombie } from './zombie.ts'
 
 /** A moment of the fight which is not a blow: no damage, no interruption. */

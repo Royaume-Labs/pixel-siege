@@ -1,4 +1,4 @@
-import { LOOT, MOD_TIMERS } from '../../data/loot.ts'
+import { LOOT } from '../../data/loot.ts'
 import type { Player } from '../../entities/player/player.ts'
 import type { WeaponRegistry } from '../../weapons/weapon-registry.ts'
 import type { WeaponRuntime } from '../../weapons/weapon-runtime.ts'
@@ -18,13 +18,6 @@ export type Reward = (context: RewardContext, content: ChestContent) => void
 
 const factor = (player: Player, mod: string, value: number) =>
   player.mods.includes(mod) ? value : 1
-
-export function shieldDuration(mods: readonly string[]) {
-  return (
-    MOD_TIMERS.shieldDuration +
-    (mods.includes('shieldplus') ? MOD_TIMERS.shieldDurationBonus : 0)
-  )
-}
 
 function heal(player: Player, amount: number) {
   player.heal(Math.round(amount * factor(player, 'siphon', LOOT.siphonFactor)))

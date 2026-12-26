@@ -24,10 +24,6 @@ function reachState(game: Game, state: string) {
     game.openMods()
     return
   }
-  if (state === GAME_STATES.TARGETING) {
-    game.openTargeting()
-    return
-  }
   if (state === GAME_STATES.SHOP) {
     game.openShop()
     return
@@ -43,8 +39,6 @@ type TransitionMethod =
   | 'resume'
   | 'openMods'
   | 'closeMods'
-  | 'openTargeting'
-  | 'closeTargeting'
   | 'openShop'
   | 'closeShop'
   | 'endRun'
@@ -57,8 +51,6 @@ const TRANSITION_METHODS: TransitionMethod[] = [
   'resume',
   'openMods',
   'closeMods',
-  'openTargeting',
-  'closeTargeting',
   'openShop',
   'closeShop',
   'endRun',
@@ -71,11 +63,9 @@ const ALLOWED_TRANSITIONS: Record<string, [TransitionMethod, string][]> = {
   [GAME_STATES.PLAYING]: [
     ['pause', GAME_STATES.PAUSED],
     ['openMods', GAME_STATES.MODS],
-    ['openTargeting', GAME_STATES.TARGETING],
     ['openShop', GAME_STATES.SHOP],
     ['endRun', GAME_STATES.END],
   ],
-  [GAME_STATES.TARGETING]: [['closeTargeting', GAME_STATES.PLAYING]],
   [GAME_STATES.SHOP]: [['closeShop', GAME_STATES.PLAYING]],
   [GAME_STATES.PAUSED]: [
     ['resume', GAME_STATES.PLAYING],

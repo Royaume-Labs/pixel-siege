@@ -1,3 +1,4 @@
+import type { InputAction } from '../input/input-bindings.ts'
 import { describe, expect, it, vi } from 'vitest'
 import { EventBus } from '../../core/event-bus.ts'
 import { PlayerMovement } from '../../components/player/player-movement.ts'
@@ -10,7 +11,6 @@ import {
 } from '../../entities/player/player-state.ts'
 import {
   WORLD_HALF_EXTENT,
-  STRUCTURE_CATEGORIES,
 } from '../../world/world-constants.ts'
 import { INPUT_ACTIONS } from '../input/input-bindings.ts'
 import { PlayerMovementSystem, type Body } from './player-movement-system.ts'
@@ -27,20 +27,18 @@ import type { PlayerMovementConfig } from '../../components/player/player-moveme
 interface SetupOptions {
   bodies?: () => Body[]
   box?: Collider | null
-  category?: 'building' | 'prop'
   player?: Partial<PlayerOptions>
   movement?: Partial<PlayerMovementConfig>
 }
 
 function setup({
   box = null,
-  category,
   player = {},
   movement,
   bodies,
 }: SetupOptions = {}) {
   const events = new EventBus()
-  const world = createBoxWorld({ box, category })
+  const world = createBoxWorld({ box })
   const instance = new Player({
     id: 1,
     events,
@@ -544,7 +542,6 @@ describe('PlayerMovementSystem', () => {
     })
     const { player, input, system } = setup({
       box: crate,
-      category: STRUCTURE_CATEGORIES.PROP,
     })
     player.yaw = 0
     input.down.add(INPUT_ACTIONS.FORWARD)
@@ -595,39 +592,21 @@ describe('PlayerMovementSystem', () => {
   })
 })
 
-describe('sprinting into a door', () => {
+describe('sprinting', () => {
   const { sprintMultiplier, baseSpeed } = PLAYER_MOVEMENT
   const DT = 1 / 60
 
-  function charge(
-    keys: ('move-backward' | 'dash')[] | ('move-forward' | 'dash' | 'aim')[],
-    { seconds = 1.5 } = {},
-  ) {
-    const door = createBox({
-      kind: 'door',
-      minx: -0.7,
-      maxx: 0.7,
-      miny: 0,
-      maxy: 2.4,
-      minz: 8,
-      maxz: 8.1,
-    })
-    const context = setup({ box: door })
-    const breaches: unknown[] = []
-    context.events.on(PLAYER_EVENTS.DOOR_BREACHED, (payload) =>
-      breaches.push(payload),
-    )
-    for (const key of keys) context.input.down.add(key)
-    for (let t = 0; t < seconds; t += DT) context.system.update(DT)
-    return { ...context, door, breaches }
+  function sprint(keys: InputAction[]) {
+    const { player, input, system } = setup()
+    for (const key of keys) input.down.add(key)
+    system.update(DT / 2)
+    return player
   }
 
   it('runs faster while Shift is held going forward', () => {
-    const { player } = charge([INPUT_ACTIONS.FORWARD, INPUT_ACTIONS.DASH], {
-      seconds: DT / 2,
-    })
+    const player = sprint([INPUT_ACTIONS.FORWARD, INPUT_ACTIONS.DASH])
     expect(player.movement.sprinting).toBe(true)
-    expect(player.position.z).toBeCloseTo(baseSpeed * sprintMultiplier * DT)
+    expect(player.position.z).toBeCloseTo(baseSpeed * sprintMultiplier * (DT / 2))
   })
 
   it('does not sprint backwards or while aiming', () => {
@@ -636,44 +615,9 @@ describe('sprinting into a door', () => {
       [BACKWARD, DASH],
       [FORWARD, DASH, AIM],
     ]) {
-      const { player } = charge(keys, { seconds: DT / 2 })
+      const player = sprint(keys)
       expect(player.movement.sprinting).toBe(false)
     }
-  })
-
-  it('breaks the door open and lets the player through', () => {
-    const { player, door, breaches } = charge([
-      INPUT_ACTIONS.FORWARD,
-      INPUT_ACTIONS.DASH,
-    ])
-    expect(door.alive).toBe(false)
-    expect(breaches).toHaveLength(1)
-    expect(player.position.z).toBeGreaterThan(door.maxz)
-    expect(player.movement.breach).toBeNull()
-  })
-
-  it('lands the shoulder about when the player reaches the door', () => {
-    const context = charge([INPUT_ACTIONS.FORWARD, INPUT_ACTIONS.DASH], {
-      seconds: 0,
-    })
-    const { player, door, system } = context
-    while (door.alive) system.update(DT)
-    expect(player.movement.breach).not.toBeNull()
-    expect(door.minz - player.position.z).toBeLessThan(player.radius + 0.3)
-  })
-
-  it('stops a player who only walks', () => {
-    const { player, door, breaches } = charge([INPUT_ACTIONS.FORWARD])
-    expect(door.alive).toBe(true)
-    expect(breaches).toHaveLength(0)
-    expect(player.position.z).toBeCloseTo(door.minz - player.radius)
-  })
-
-  it('needs a run-up: pushing from against the door is not enough', () => {
-    const context = charge([INPUT_ACTIONS.FORWARD])
-    context.input.down.add(INPUT_ACTIONS.DASH)
-    for (let t = 0; t < 1; t += DT) context.system.update(DT)
-    expect(context.door.alive).toBe(true)
   })
 })
 

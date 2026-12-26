@@ -9,7 +9,6 @@ export const ARMORED_ZOMBIE: ZombieSpec = {
   height: 2.15,
   score: 220,
   col: 0x4a4a52,
-  col2: 0x2e2e36,
   eye: 0xff3c2c,
   heavy: true,
   lore: {

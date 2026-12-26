@@ -172,6 +172,3 @@ export const ZOMBIE_ROSTER: readonly RosterEntry[] = deepFreeze([
     ['abyssal', 'Zombie abyssal', 495],
   ]),
 ])
-
-export const rosterEntry = (id: string) =>
-  ZOMBIE_ROSTER.find((entry) => entry.id === id)

@@ -5,9 +5,6 @@
 import type { LinkContext } from './context.ts'
 import type { SceneAction } from './messages.ts'
 
-/** Reach of a shoulder charge, the same ray finds the door again. */
-const BREACH_REACH = 4
-
 export function createScene(
   context: LinkContext,
   act: (action: SceneAction) => void,
@@ -45,24 +42,14 @@ export function createScene(
       known = now
     },
     apply(action: SceneAction) {
-      const destruction = context.destruction()
       const ground = context.ground()
       if (action.type === 'gunfire') {
         context.gunfire(action)
       } else if (action.type === 'round') {
         context.ghostRound(action.round)
-      } else if (action.type === 'shot') {
-        destruction?.fire(action.pose, action.reach ?? undefined)
       } else if (action.type === 'blast') {
         const { x, y, z, radius } = action
-        destruction?.blast(x, y, z, radius)
         context.boom(x, y, z, radius)
-        // A charge its thrower set off is no longer there.
-        context.clearRounds(x, y, z)
-      } else if (action.type === 'breach') {
-        const { x, y, z, dx, dz } = action
-        const hit = context.world.rayWorld(x, y + 1, z, dx, 0, dz, BREACH_REACH)
-        if (hit?.col?.kind === 'door') hit.col.deactivate()
       } else if (action.type === 'weapon-added') {
         const { weapon, rarity, tunes, x, y, z } = action
         const runtime = context.weapons.createInstance(weapon, {

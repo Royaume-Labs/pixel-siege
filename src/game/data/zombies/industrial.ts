@@ -9,7 +9,6 @@ export const INDUSTRIAL_ZOMBIE: ZombieSpec = {
   height: 1.96,
   score: 340,
   col: 0x8a6a3a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Une chaudière greffée crache encore sa vapeur.',

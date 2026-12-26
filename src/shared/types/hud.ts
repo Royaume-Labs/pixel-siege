@@ -28,12 +28,6 @@ export interface MapPosition {
   z: number
 }
 
-export interface HudLauncher extends MapPosition {
-  phase: 'ready' | 'liftoff' | 'flight' | 'rearming'
-  rearmSeconds: number
-  inRange: boolean
-}
-
 export interface HudWeapons {
   activeSlot: number
   /** `null` for an empty slot. */
@@ -50,7 +44,6 @@ export interface MapRect {
 /** Surroundings of the player in a 128 x 128 map space, north up. */
 export interface HudSurroundings {
   walls: MapRect[]
-  roads: MapRect[]
 }
 
 export interface HudMod {
@@ -195,7 +188,6 @@ export interface HudUpdate {
   dead: boolean
   weapons: HudWeapons
   mapLimit: number
-  launcher: HudLauncher | null
   /** Name of the weapon that can be picked up, `null` without one. */
   pickup: string | null
   /** Remaining dash cooldown in seconds. */
@@ -215,43 +207,10 @@ export interface HudUpdate {
   }
   /** ROY: the balance of the casino, or the fictive one. `null` while unknown. */
   credits: number | null
-  /** Vending machine within reach. */
-  machine: { kind: 'ammo' | 'shield'; used: boolean } | null
   /** Grenades and medkits carried, `null` outside the kingdom. */
   supplies: { grenade: number; medkit: number } | null
   /** The station within reach, and what it sells. */
   station: HudStation | null
-  /** Orders of the weapon machine within reach. */
-  order: {
-    /** Empty outside the wave before a mega boss. */
-    offers: {
-      label: string
-      /** Picture of what is delivered. */
-      image: string
-      detail: string
-      price: number
-      taken: boolean
-    }[]
-    left: number
-    /** Wave during which orders open next. */
-    opensAt: number
-  } | null
-  /** Upgrade machine within reach. */
-  upgrade: {
-    /** Carried weapons, empty outside the wave before a mega boss. */
-    weapons: {
-      slot: number
-      label: string
-      image: string
-      detail: string
-      /** `null` at the last rarity. */
-      price: number | null
-    }[]
-    left: number
-    opensAt: number
-  } | null
-  /** A delivered crate is within reach. */
-  crateInReach: boolean
   /** Both gun slots are taken: picking up leaves a weapon behind. */
   swaps: boolean
   /** A chest is within reach. */

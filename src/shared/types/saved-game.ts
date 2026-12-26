@@ -21,46 +21,21 @@ export interface SavedKit {
   supplies?: { grenade: number; medkit: number }
 }
 
-/** What a drone delivers. */
-export interface SupplyContent {
-  type: 'weapon' | 'ammo' | 'shield'
-  weaponId?: string
-  rarity?: number
-}
-
-/** Orders of the host before the coming mega boss. */
-export interface SavedOrders {
-  block: number
-  taken: number[]
-  upgrades?: number
-  /** Paid and not yet taken out of its crate. */
-  pending: SupplyContent[]
-}
-
-/** `[x, y, z, radius, levelRadius]` of an explosion that marked the town. */
-export type SavedBlast = [number, number, number, number, number]
-
 export interface SavedGame {
   seed: string
   difficulty: string
   wave: number
   score: number
-  /** Fictive ROY already spent in vending machines. */
+  /** Fictive ROY already spent at the stations. */
   spent: number
   /** Kills of the run, which earned that ROY. */
   kills?: number
-  orders?: SavedOrders
   weapons: SavedWeapon[]
   mods: string[]
   guard: number
   /** The other players of the session, in the order they joined. */
   guests?: SavedKit[]
-  /** Replayed to find the buildings and the ground as they were. */
-  blasts?: SavedBlast[]
 }
-
-/** Explosions a save remembers; the oldest are forgotten first. */
-export const SAVED_BLASTS = 200
 
 const isText = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= 64
@@ -97,31 +72,6 @@ export function parseSavedKit(value: unknown): SavedKit | null {
   return valid ? kit : null
 }
 
-const isContent = (entry: unknown) => {
-  const content = entry as SupplyContent
-  if (content?.type === 'ammo' || content?.type === 'shield') return true
-  return (
-    content?.type === 'weapon' &&
-    isText(content.weaponId) &&
-    isCount(content.rarity)
-  )
-}
-
-const isOrders = (value: unknown) => {
-  const orders = value as SavedOrders
-  return (
-    Number.isInteger(orders?.block) &&
-    isList(orders.taken, isCount) &&
-    (orders.upgrades === undefined || isCount(orders.upgrades)) &&
-    isList(orders.pending, isContent)
-  )
-}
-
-const isBlast = (entry: unknown) =>
-  Array.isArray(entry) &&
-  entry.length === 5 &&
-  entry.every((value) => Number.isFinite(value))
-
 /** @returns The game, or `null` when `value` is not one. */
 export function parseSavedGame(value: unknown): SavedGame | null {
   const game = value as SavedGame
@@ -139,11 +89,6 @@ export function parseSavedGame(value: unknown): SavedGame | null {
     isList(game.weapons, isWeapon) &&
     isList(game.mods, isText) &&
     (game.guests === undefined ||
-      isList(game.guests, (kit) => !!parseSavedKit(kit))) &&
-    (game.orders === undefined || isOrders(game.orders)) &&
-    (game.blasts === undefined ||
-      (Array.isArray(game.blasts) &&
-        game.blasts.length <= SAVED_BLASTS &&
-        game.blasts.every(isBlast)))
+      isList(game.guests, (kit) => !!parseSavedKit(kit)))
   return valid ? game : null
 }

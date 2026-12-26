@@ -5,7 +5,14 @@
 import * as THREE from 'three'
 
 import type { ZombieSpec } from '../data/zombies/index.ts'
-import type { WoundSource } from './enemy-wounds.ts'
+
+/** What has been shot off, as the game records it. */
+export interface WoundSource {
+  head: boolean
+  armLeft: boolean
+  armRight: boolean
+  legs: boolean
+}
 
 export interface ZombieSource {
   id: number

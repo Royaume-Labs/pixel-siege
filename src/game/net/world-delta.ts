@@ -6,7 +6,6 @@
 export const TABLES = [
   'players',
   'enemies',
-  'orbs',
   'chests',
   'pickups',
   'run',
@@ -29,7 +28,6 @@ export function emptyState(): WorldState {
   return {
     players: {},
     enemies: {},
-    orbs: {},
     chests: {},
     pickups: {},
     run: {},

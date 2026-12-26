@@ -1,11 +1,8 @@
 /*
- * Weapons lying on the map: scattered from the seed, picked up and dropped by
- * the player. Loot tables and containers belong to the progression tasks.
+ * Weapons lying on the ground, dropped and picked up by the players.
  */
 import { isFacing } from '../../shared/utils/is-facing.ts'
-import { hashSeed, SeededRandom } from '../core/rng.ts'
 import type { Player } from '../entities/player/player.ts'
-import type { WeaponRegistry } from '../weapons/weapon-registry.ts'
 import type { WeaponRuntime } from '../weapons/weapon-runtime.ts'
 
 export interface GroundWeapon {
@@ -17,8 +14,6 @@ export interface GroundWeapon {
 }
 
 interface GroundWorld {
-  spawn: { x: number; z: number }
-  chestSpots: readonly { x: number; z: number }[]
   heightAt(x: number, z: number): number
   collideCircle(
     pos: { x: number; z: number },
@@ -31,10 +26,6 @@ interface GroundWorld {
 /** Horizontal and vertical reach of a pickup, in metres. */
 const REACH = 2
 const REACH_HEIGHT = 1.5
-/** Weapons in a ring around the spawn, and at most elsewhere. */
-const SPAWN_WEAPONS = 6
-const SPAWN_RING = 5
-const MAP_WEAPONS = 150
 const DROP_DISTANCE = 1.2
 
 export class GroundWeaponSystem {
@@ -44,31 +35,6 @@ export class GroundWeaponSystem {
 
   constructor(world: GroundWorld) {
     this.world = world
-  }
-
-  /** Same seed, same weapons at the same places. */
-  scatter(
-    seed: string,
-    registry: WeaponRegistry,
-    ids: readonly string[],
-  ): void {
-    const rng = new SeededRandom(hashSeed(`loot:${seed}`))
-    const place = (x: number, z: number) => {
-      const id = ids[Math.floor(rng.next() * ids.length)]
-      const y = this.world.heightAt(x, z)
-      this.add(registry.createInstance(id), x, y, z)
-    }
-    const { spawn, chestSpots } = this.world
-    for (let i = 0; i < SPAWN_WEAPONS; i++) {
-      const angle = (i / SPAWN_WEAPONS) * Math.PI * 2
-      const x = spawn.x + Math.cos(angle) * SPAWN_RING
-      const z = spawn.z + Math.sin(angle) * SPAWN_RING
-      if (this.isClear(x, this.world.heightAt(x, z), z)) place(x, z)
-    }
-    const step = Math.max(1, Math.ceil(chestSpots.length / MAP_WEAPONS))
-    for (let i = 0; i < chestSpots.length; i += step) {
-      place(chestSpots[i].x, chestSpots[i].z)
-    }
   }
 
   add(runtime: WeaponRuntime, x: number, y: number, z: number): void {

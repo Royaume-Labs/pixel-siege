@@ -5,7 +5,6 @@ import { RoyWallet } from './game/net/roy-wallet.ts'
 import { KingdomMap } from './game/world/royaume/kingdom-map.ts'
 import { zoneAt } from './game/world/royaume/zones.ts'
 import { World } from './game/world/world.ts'
-import { mapPlan } from './game/world/hud-minimap.ts'
 import { DIFFICULTIES, squadDifficulty } from './game/data/difficulties.ts'
 import { WEAPONS } from './game/data/weapons.ts'
 import type { SavedGame } from './shared/types/saved-game.ts'
@@ -57,9 +56,7 @@ import { LobbyScreen } from './ui/screens/lobby-screen.tsx'
 import type { HudSnapshot, HudUpdate } from './ui/screens/hud-types.ts'
 import { LoadingScreen } from './ui/screens/loading-screen.tsx'
 import { MenuScreen } from './ui/screens/menu-screen.tsx'
-import { MissileTargeting } from './ui/screens/missile-targeting.tsx'
 import { ModsScreen } from './ui/screens/mods-screen.tsx'
-import { ShopScreen } from './ui/screens/shop-screen.tsx'
 import { StationScreen } from './ui/screens/station-screen.tsx'
 import { PauseScreen } from './ui/screens/pause-screen.tsx'
 import type { Wardrobe } from './ui/screens/wardrobe-screen.tsx'
@@ -134,18 +131,13 @@ function hudSnapshot(live: HudUpdate): HudSnapshot {
     guard,
     hurt,
     dead,
-    launcher,
     weapons,
     pickup,
     minimap,
     run,
     chestInReach,
-    crateInReach,
     swaps,
     credits,
-    machine,
-    order,
-    upgrade,
     supplies,
     station,
     life,
@@ -157,7 +149,6 @@ function hudSnapshot(live: HudUpdate): HudSnapshot {
     position,
     zone: zoneAt(position.x, position.z),
     dead,
-    launcher,
     weapons,
     pickup,
     run: run ?? undefined,
@@ -165,12 +156,8 @@ function hudSnapshot(live: HudUpdate): HudSnapshot {
     announcement: run?.announcement,
     notice: run?.notice ?? null,
     chestInReach,
-    crateInReach,
     swaps,
     credits,
-    machine,
-    order,
-    upgrade,
     supplies,
     station,
     life,
@@ -304,7 +291,6 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
 
   /** Back to the menu from wherever the run of a session stands. */
   function quitRun() {
-    if (game!.state === GAME_STATES.TARGETING) game!.closeTargeting()
     if (game!.state === GAME_STATES.MODS) game!.closeMods()
     if (game!.state === GAME_STATES.SHOP) game!.closeShop()
     if (game!.state === GAME_STATES.PLAYING) game!.pause()
@@ -313,7 +299,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   }
 
   useEffect(() => {
-    // Developer helpers: `?seed=ABC&overview&hour=22&weather=storm&equipment=balaclava,hoodie`.
+    // Developer helpers: `?seed=ABC&overview&hour=22`.
     const params = new URLSearchParams(window.location.search)
     let created: Game
     try {
@@ -325,10 +311,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
         world: new World({ generator: maps }),
         wallet,
         overview: params.has('overview'),
-        sky: {
-          hour: params.has('hour') ? Number(params.get('hour')) : undefined,
-          weather: params.get('weather') ?? undefined,
-        },
+        hour: params.has('hour') ? Number(params.get('hour')) : undefined,
       })
     } catch (error) {
       console.error('Cannot start the game', error)
@@ -379,15 +362,9 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     const flush = () => created.flushCheckpoint()
     window.addEventListener('pagehide', flush)
     created.start()
-    let disposed = false
     if (params.has('overview')) {
-      maps
-        .load(created.seed)
-        .then(() => {
-          if (disposed) return
-          created.startRun()
-        })
-        .catch((error: unknown) => console.error('Cannot load the map', error))
+      maps.load()
+      created.startRun()
     }
     setGame(created)
     setWardrobe({
@@ -398,14 +375,11 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       createPreview: (canvas) => created.createWardrobePreview(canvas),
     })
     if (import.meta.env.DEV) {
-      // Dev-only handle read by the in-engine character verification tool
-      // (tools/character/verify-character-in-engine.ts). The production
-      // build drops the branch.
+      // The production build drops the branch.
       window.__pixelSiegeGame = created
     }
 
     return () => {
-      disposed = true
       window.removeEventListener('resize', handleResize)
       window.removeEventListener('pagehide', flush)
       unsubscribe()
@@ -481,7 +455,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     game!.input.requestPointerLock()
     try {
       // The jump track is waited for here so it is ready at the door.
-      await Promise.all([maps.load(seed), loadDropTrack()])
+      maps.load()
+      await loadDropTrack()
       game!.setLook(savedWardrobe.look)
       game!.setSkins(skins.account?.equipped ?? {})
       const flown = !onFoot.current && !resumed.current
@@ -532,7 +507,6 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     state === GAME_STATES.PLAYING ||
     state === GAME_STATES.PAUSED ||
     state === GAME_STATES.MODS ||
-    state === GAME_STATES.TARGETING ||
     state === GAME_STATES.SHOP
   const arriving = inRun && !!live?.drop
   const walking = live?.drop?.stage === 'landed'
@@ -614,38 +588,9 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           input={game!.input}
           arrival={arriving && !walking ? live.drop!.stage : undefined}
           interact={
-            !!(
-              live.launcher?.inRange ||
-              live.machine ||
-              live.crateInReach ||
-              live.upgrade ||
-              live.order ||
-              live.station ||
-              live.pickup ||
-              live.chestInReach
-            )
+            !!(live.station || live.pickup || live.chestInReach)
           }
           online={!!online}
-        />
-      )}
-      {state === GAME_STATES.TARGETING && live && (
-        <MissileTargeting
-          limit={live.mapLimit}
-          {...mapPlan(game!.world)}
-          position={live.position}
-          onFire={(target) => game!.closeTargeting(target)}
-          onCancel={() => game!.closeTargeting()}
-        />
-      )}
-      {state === GAME_STATES.SHOP && (live?.order || live?.upgrade) && (
-        <ShopScreen
-          order={live.order}
-          upgrade={live.upgrade}
-          credits={live.credits}
-          multiplayer={!!lobby}
-          onBuy={(index) => game!.orderSupply(index)}
-          onUpgrade={(slot) => game!.upgradeWeapon(slot)}
-          onClose={() => game!.closeShop()}
         />
       )}
       {state === GAME_STATES.SHOP && live?.station && (

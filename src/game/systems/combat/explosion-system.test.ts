@@ -5,9 +5,7 @@ import { DAMAGE_TYPES, createDamageSource } from '../../weapons/damage.ts'
 import { WEAPON_EVENTS } from '../../weapons/weapon-events.ts'
 import { ExplosionSystem } from './explosion-system.ts'
 import type {
-  DamageCollider,
   ExplosionTarget,
-  ExplosiveCollider,
 } from './explosion-system.ts'
 import type { ActorHitEvent } from '../../entities/actor.ts'
 import type { DamageSource } from '../../weapons/damage.ts'
@@ -24,25 +22,9 @@ function createActor({
   return { actor, events }
 }
 
-function createCollider({
-  id = 'crate',
-  minx = -0.5,
-  maxx = 0.5,
-  miny = 0,
-  maxy = 1,
-  minz = -0.5,
-  maxz = 0.5,
-  destructible = true,
-  alive = true,
-} = {}) {
-  return { id, minx, maxx, miny, maxy, minz, maxz, destructible, alive }
-}
-
 interface SetupOptions {
   enemies?: ExplosionTarget[]
   player?: ExplosionTarget | null
-  colliders?: ExplosiveCollider[]
-  damageCollider?: DamageCollider | null
 }
 
 interface ExplosionEvent {
@@ -54,8 +36,6 @@ interface ExplosionEvent {
 function setup({
   enemies = [],
   player = null,
-  colliders = [],
-  damageCollider = null,
 }: SetupOptions = {}) {
   const events = new EventBus()
   const explosions: ExplosionEvent[] = []
@@ -64,10 +44,8 @@ function setup({
   )
   const system = new ExplosionSystem({
     events,
-    world: { colliders },
     getEnemies: () => enemies,
     getPlayer: () => player,
-    damageCollider,
   })
   return { system, events, explosions }
 }
@@ -75,10 +53,7 @@ function setup({
 const CENTER = Object.freeze({ x: 0, y: 0.72, z: 0 })
 
 describe('ExplosionSystem', () => {
-  it('validates its options and the explosion radius', () => {
-    // @ts-expect-error invalid input on purpose
-    expect(() => new ExplosionSystem({ damageCollider: 1 })).toThrow(TypeError)
-
+  it('validates the explosion radius', () => {
     const { system } = setup()
     expect(() => system.explode({ x: 0, y: 0, z: 0, radius: 0 })).toThrow(
       RangeError,
@@ -261,82 +236,6 @@ describe('ExplosionSystem', () => {
     expect(dead.isAttacked).not.toHaveBeenCalled()
   })
 
-  it('notifies damageCollider for destructible colliders in radius', () => {
-    const inside = createCollider({ id: 'inside' })
-    const outside = createCollider({
-      id: 'outside',
-      minx: 2.5,
-      maxx: 3,
-      minz: -0.2,
-      maxz: 0.2,
-    })
-    const far = createCollider({
-      id: 'far',
-      minx: 5,
-      maxx: 6,
-      minz: 0,
-      maxz: 1,
-    })
-    const solid = createCollider({ id: 'solid', destructible: false })
-    const dead = createCollider({ id: 'dead', alive: false })
-    const damageCollider = vi.fn()
-    const { system } = setup({
-      colliders: [inside, outside, far, solid, dead],
-      damageCollider,
-    })
-
-    const summary = system.explode({
-      ...CENTER,
-      radius: 2,
-      damageWorld: 110,
-    })
-
-    expect(damageCollider).toHaveBeenCalledTimes(1)
-    const [collider, damage, point, source] = damageCollider.mock.calls[0]
-    expect(collider).toBe(inside)
-    expect(damage).toBeCloseTo(110)
-    expect(point).toEqual({ x: 0, y: 0.72, z: 0 })
-    expect(source.damageType).toBe(DAMAGE_TYPES.EXPLOSION)
-    expect(summary.colliders).toHaveLength(1)
-    expect(summary.colliders[0].collider).toBe(inside)
-  })
-
-  it('falls off the world damage with distance from the closest collider point', () => {
-    const collider = createCollider({
-      id: 'edge',
-      minx: 1.2,
-      maxx: 1.5,
-      miny: 0,
-      maxy: 0.72,
-      minz: -0.2,
-      maxz: 0.2,
-    })
-    const damageCollider = vi.fn()
-    const { system } = setup({ colliders: [collider], damageCollider })
-
-    system.explode({ ...CENTER, radius: 2, damageWorld: 100 })
-
-    // Closest point is (1.2, 0.72, 0): distance 1.2 < radius * 0.95 = 1.9.
-    const falloff = 1 - 1.2 / 2
-    const [hitCollider, damage, point] = damageCollider.mock.calls[0]
-    expect(hitCollider).toBe(collider)
-    expect(damage).toBeCloseTo(100 * falloff)
-    expect(point).toEqual({ x: 1.2, y: 0.72, z: 0 })
-  })
-
-  it('runs without a damage candidate handler', () => {
-    const collider = createCollider()
-    const { system } = setup({ colliders: [collider] })
-
-    const summary = system.explode({
-      ...CENTER,
-      radius: 2,
-      damageWorld: 50,
-    })
-
-    expect(summary.colliders).toEqual([])
-  })
-
   it('emits an explosion event with the resolved source and summary counts', () => {
     const attacker = { id: 9 }
     const { actor } = createActor({ position: { x: 0.5, y: 0, z: 0 } })
@@ -397,7 +296,7 @@ describe('ExplosionSystem', () => {
 
     const summary = system.explode({ ...CENTER, radius: 1 })
 
-    expect(summary).toEqual({ hits: [], playerHit: null, colliders: [] })
+    expect(summary).toEqual({ hits: [], playerHit: null })
     expect(explosions[0].hits).toBe(0)
     expect(explosions[0].playerHit).toBe(false)
     expect(() => system.reset()).not.toThrow()

@@ -1,12 +1,11 @@
 /*
  * Turns the facts of the game bus into sounds, and keeps the beds of the
- * world (wind, rain, water, fire) and the steps of the player going. Gameplay
+ * world and the steps of the player going. Gameplay
  * never asks for a sound: it only says what happened.
  */
 import { CORE_EVENTS, GAME_STATES } from '../../core/constants.ts'
 import type { EventBus } from '../../core/event-bus.ts'
 import {
-  CRACKLE,
   SOUNDS,
   type LoopId,
   type Material,
@@ -36,40 +35,19 @@ export interface Speaker {
   position: Position
   kind: string
   alive: boolean
-  definition: { flying?: boolean; heavy?: boolean; speed: number }
-}
-
-/** A burning or boiling thing of the map, or its water. */
-export interface Source {
-  x: number
-  y: number
-  z: number
-  kind: 'fire' | 'lava'
+  definition: { heavy?: boolean; speed: number }
 }
 
 /** What the audio system reads every frame. */
 export interface Scene {
   listener: Listener
   enemies: readonly Speaker[]
-  sources: readonly Source[]
   material: (position: Position, feetY: number) => Material
-  biome: string
-  weather: string
-  /** 0 to 1. */
-  wind: number
-  fall: number
-  flash: number
   /** 0 to 24. */
   hour: number
-  /** Distance to the nearest water, `Infinity` without any. */
-  water: number
-  /** Distance to the train and whether it moves. */
-  train: { distance: number; moving: boolean }
   aiming: boolean
   /** Seconds before the next wave, `null` outside a break. */
   countdown: number | null
-  /** The missile launcher can fire; false without one. */
-  launcherReady: boolean
 }
 
 /** Metres a sound carries: beyond, it is not played. */
@@ -78,6 +56,8 @@ const NEAR = 6
 const WALK_STRIDE = 2.1
 const SPRINT_STRIDE = 2.7
 const LOW_HEALTH = 0.3
+/** Level of the wind over the town. */
+const WIND = 0.32
 /** Seconds between two identical sounds: a volley is not a wall of noise. */
 const REPEAT_GAP = 0.04
 
@@ -97,7 +77,6 @@ export function hear(listener: Listener, at: Position, range = HEARING) {
 }
 
 export function voiceOf({ definition }: Speaker): Voice {
-  if (definition.flying) return 'flying'
   if (definition.heavy) return 'heavy'
   return definition.speed > 4 ? 'quick' : 'walker'
 }
@@ -116,13 +95,9 @@ export class AudioSystem {
     heart: 0,
     voice: 3,
     bird: 4,
-    crackle: 0,
-    wheel: 0,
-    thunder: 0,
     enemyStep: 0,
     war: 2,
   }
-  private trainMoved = false
   private track: MusicId | null = null
   private bar = 0
   /** Last values seen: a change is what makes a sound. */
@@ -130,7 +105,6 @@ export class AudioSystem {
     alive: boolean
     aiming: boolean
     countdown: number | null
-    launcherReady: boolean
   } | null = null
 
   constructor({
@@ -182,9 +156,7 @@ export class AudioSystem {
     this.tread(scene)
     this.breathe(scene)
     this.growl(scene)
-    this.weather(scene)
-    this.burn(scene)
-    this.ride(scene)
+    this.ambience(scene)
     this.war()
   }
 
@@ -193,23 +165,13 @@ export class AudioSystem {
     this.scene = null
     this.previous = null
     this.walked = 0
-    this.trainMoved = false
     this.was = null
     this.last.clear()
     for (const id of [
       'wind',
-      'rain',
-      'storm',
-      'dust',
-      'snow',
-      'city',
-      'surf',
-      'water',
       'rotor',
       'airplane',
       'freefall',
-      'fire',
-      'lava',
     ] as const) {
       this.output.setLoop(id, 0)
     }
@@ -250,7 +212,7 @@ export class AudioSystem {
     this.output.setLoop(id, level)
   }
 
-  private notice({ listener, aiming, countdown, launcherReady }: Scene) {
+  private notice({ listener, aiming, countdown }: Scene) {
     const { was } = this
     const { alive } = listener
     if (was) {
@@ -259,13 +221,11 @@ export class AudioSystem {
       if (countdown !== null && countdown <= 5 && was.countdown !== countdown) {
         this.play('countdown')
       }
-      if (launcherReady && !was.launcherReady) this.play('launcher-ready')
       was.alive = alive
       was.aiming = aiming
       was.countdown = countdown
-      was.launcherReady = launcherReady
     } else {
-      this.was = { alive, aiming, countdown, launcherReady }
+      this.was = { alive, aiming, countdown }
     }
   }
 
@@ -274,7 +234,7 @@ export class AudioSystem {
     if (this.timers.enemyStep > 0 || enemies.length === 0) return
     this.timers.enemyStep = Math.max(0.12, 0.5 / Math.sqrt(enemies.length))
     const enemy = enemies[Math.floor(this.random() * enemies.length)]
-    if (!enemy.alive || enemy.definition.flying) return
+    if (!enemy.alive) return
     if (hear(listener, enemy.position, 30).gain <= 0) return
     this.play(
       `step-${material(enemy.position, enemy.position.y)}`,
@@ -346,59 +306,16 @@ export class AudioSystem {
     this.play(this.random() < 0.55 ? 'artillery' : 'distant-fire')
   }
 
-  private weather(scene: Scene) {
-    const { weather, wind, fall, biome, hour, water, flash } = scene
-    const wet = weather === 'rain' || weather === 'storm'
-    this.loop('wind', 0.15 + wind * 0.85)
-    this.loop('rain', wet ? fall : 0)
-    this.loop('storm', weather === 'storm' ? wind : 0)
-    this.loop('dust', weather === 'dust' ? fall : 0)
-    this.loop('snow', weather === 'snow' ? fall : 0)
-    this.loop('city', biome === 'city' ? 0.7 : 0)
-    this.loop('water', Math.max(0, 1 - water / 18))
-
-    if (flash > 0.6 && this.timers.thunder <= 0) {
-      this.timers.thunder = 4
-      this.play('thunder')
-    }
+  private ambience({ hour }: Scene) {
+    this.loop('wind', WIND)
     if (this.timers.bird > 0) return
     this.timers.bird = 3 + this.random() * 7
-    if (wet) return
     const night = hour < 6 || hour > 20
     const pick = this.random()
     if (pick < 0.12) this.play('bell')
     else if (pick < 0.4) this.play('distant-moan')
     else if (night) this.play(pick < 0.55 ? 'owl' : 'cricket')
     else this.play(pick < 0.7 ? 'crow' : 'bird')
-  }
-
-  private burn({ sources, listener }: Scene) {
-    let fire = 0
-    let lava = 0
-    for (let i = 0; i < sources.length; i++) {
-      const source = sources[i]
-      const { gain } = hear(listener, source, 16)
-      if (source.kind === 'fire') fire = Math.max(fire, gain)
-      else lava = Math.max(lava, gain)
-    }
-    this.loop('fire', fire)
-    this.loop('lava', lava)
-    if (fire > 0.05 && this.timers.crackle <= 0) {
-      this.timers.crackle = 0.05 + this.random() * 0.3
-      this.emit(CRACKLE, fire, 0)
-    }
-  }
-
-  private ride({ train }: Scene) {
-    const { distance, moving } = train
-    if (moving && !this.trainMoved && distance < HEARING) {
-      this.play('train-horn', null, 1 - distance / HEARING)
-    }
-    this.trainMoved = moving
-    if (moving && distance < 40 && this.timers.wheel <= 0) {
-      this.timers.wheel = 0.5
-      this.play('train-wheel', null, 1 - distance / 40)
-    }
   }
 
   private listen(events: EventBus) {
@@ -439,10 +356,8 @@ export class AudioSystem {
       },
     )
     on('player-slam-impact', () => this.play('slam'))
-    on('player-door-breached', () => this.play('door-breach'))
     on('player-interacted', () => this.play('interact', null, 0.6))
     on('player-view-changed', () => this.play('view'))
-    on('player-view-error', () => this.play('denied'))
     on('enemy-hurt-player', () => this.play('hurt'))
     on('enemy-hurt-player', ({ enemy }: { enemy?: Speaker }) => {
       if (enemy) this.utter('attack', enemy)
@@ -467,28 +382,9 @@ export class AudioSystem {
     on('enemy-fell', ({ enemy }: { enemy: Speaker }) =>
       this.utter('death', enemy),
     )
-    on('enemy-orb-fired', ({ orb }: { orb: At }) => this.play('orb-fire', orb))
-    on('enemy-orb-impacted', ({ orb }: { orb: At }) =>
-      this.play('orb-impact', orb),
-    )
     on('boss-stage-changed', () => this.play('boss-stage'))
-    on('status-applied', () => this.play('status-on', null, 0.6))
-    on('status-removed', () => this.play('status-off', null, 0.6))
 
     on('explosion', (p: At) => this.play('explosion', p, 1.2))
-    on('missile-launched', () => this.play('missile-launch'))
-    on('missile-exploded', () => this.play('explosion', null, 1.2, 0.6))
-    on('area-levelled', () => this.play('area-levelled'))
-    on('glass-broken', ({ box }: { box: readonly number[] }) =>
-      this.play('glass-break', { x: box[0], y: box[1], z: box[2] }),
-    )
-    on('prop-damaged', ({ position }: { position?: Position }) =>
-      this.play('prop-hit', position),
-    )
-    on('prop-destroyed', ({ position }: { position?: Position }) =>
-      this.play('prop-break', position),
-    )
-
     on('chest-opened', () => this.play('chest-open'))
     on('pickup-spawned', ({ pickup }: { pickup: At }) =>
       this.play('pickup-spawn', pickup, 0.7),
@@ -506,11 +402,9 @@ export class AudioSystem {
     on(
       CORE_EVENTS.GAME_STATE_CHANGED,
       ({ state, previousState }: { state: string; previousState: string }) => {
-        const playing =
-          state === GAME_STATES.PLAYING || state === GAME_STATES.TARGETING
+        const playing = state === GAME_STATES.PLAYING
         this.output.setWorldPaused(!playing)
         if (state === GAME_STATES.PAUSED) this.play('pause')
-        if (state === GAME_STATES.TARGETING) this.play('targeting-open')
         if (previousState === GAME_STATES.PAUSED && playing) {
           this.play('resume')
         }

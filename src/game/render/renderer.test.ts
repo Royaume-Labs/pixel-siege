@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
-import { THEMES } from '../data/themes.ts'
+import { KINGDOM_THEME } from './theme.ts'
 import { CameraManager } from './camera-manager.ts'
 import { Renderer, clampPixelRatio, MAX_PIXEL_RATIO } from './renderer.ts'
 import { SceneManager } from './scene-manager.ts'
@@ -81,7 +81,7 @@ describe('Renderer', () => {
 
   it('applies a theme to background, fog and lights', () => {
     const { renderer } = createRenderer()
-    const theme = THEMES[2]
+    const theme = KINGDOM_THEME
 
     renderer.applyTheme(theme)
 

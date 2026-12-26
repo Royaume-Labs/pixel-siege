@@ -1,45 +1,15 @@
 import { ARSENAL } from './arsenal.ts'
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
-/** A catalogue weapon fires as its base does; some wrap what they hit. */
+/** A catalogue weapon fires as its base does. */
 function withArsenal(profiles: Record<string, WeaponProfile>) {
-  for (const { id, base, binds, effects: extra, projectile } of ARSENAL) {
-    // The knife has attacks of its own: a bat or a swatter just swings.
-    const profile =
-      base === 'axe'
-        ? { ...profiles[base], trigger: { type: 'automatic' } }
-        : profiles[base]
-    const effects = [
-      ...(binds ? [{ type: 'bind', buildup: 0.5, duration: 3 }] : []),
-      ...(extra ?? []),
-    ]
-    profiles[id] = {
-      ...profile,
-      ...(projectile
-        ? { delivery: { ...profile.delivery, ...projectile } }
-        : {}),
-      ...(effects.length > 0
-        ? {
-            payload: [...(profile.payload ?? [{ type: 'damage' }]), ...effects],
-          }
-        : {}),
-    }
+  for (const { id, base } of ARSENAL) {
+    const profile = profiles[base]!
+    // The knife has attacks of its own: another blade just swings.
+    profiles[id] =
+      base === 'axe' ? { ...profile, trigger: { type: 'automatic' } } : profile
   }
   return profiles
-}
-
-/** Hold to wind up a long throw, right button for a short lob. */
-const THROWN = {
-  trigger: { type: 'charge', seconds: 1.2, lob: 0.15 },
-  delivery: {
-    type: 'projectile',
-    minSpeed: 8,
-    speed: 24,
-    lift: 4,
-    gravity: 14,
-    life: 2.5,
-    minY: 0.05,
-  },
 }
 
 /** Choice of one SDK capability, plus its own configuration. */
@@ -52,7 +22,6 @@ export interface WeaponProfile {
   trigger: CapabilityChoice
   delivery: CapabilityChoice
   modifiers?: CapabilityChoice[]
-  payload?: CapabilityChoice[]
 }
 
 /**
@@ -97,10 +66,6 @@ export const LEGACY_WEAPON_PROFILES: Readonly<Record<string, WeaponProfile>> =
         trigger: { type: 'tap' },
         delivery: { type: 'projectile' },
       },
-      flamer: {
-        trigger: { type: 'automatic' },
-        delivery: { type: 'flame-cone' },
-      },
       tesla: {
         trigger: { type: 'automatic' },
         delivery: { type: 'chain-lightning' },
@@ -109,12 +74,17 @@ export const LEGACY_WEAPON_PROFILES: Readonly<Record<string, WeaponProfile>> =
         trigger: { type: 'knife' },
         delivery: { type: 'melee' },
       },
-      duals: {
-        trigger: { type: 'automatic' },
-        delivery: { type: 'hitscan' },
+      grenade: {
+        trigger: { type: 'tap' },
+        delivery: {
+          type: 'projectile',
+          speed: 24,
+          lift: 4,
+          gravity: 14,
+          life: 2.5,
+          minY: 0.05,
+        },
       },
-      grenade: THROWN,
-      molotov: THROWN,
     }),
   )
 
@@ -130,13 +100,7 @@ export const LEGACY_COMBAT_TUNING = deepFreeze({
   projectileGravity: 2,
   projectileLife: 4,
   projectileMinY: 0.2,
-  rocketExplosionWorldDamage: 110,
-  flamerRays: 3,
-  flamerSpreadFactor: 1.6,
-  flamerEnemyDamageFactor: 0.9,
-  flamerWorldDamageFactor: 0.6,
   meleeKnockDuration: 0.18,
-  meleeWorldRangeBonus: 1.0,
   meleeBeamLife: 0.12,
   meleeBeamThickness: 0.05,
   teslaConeDot: 0.55,

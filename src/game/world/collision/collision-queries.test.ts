@@ -10,7 +10,6 @@ import {
   VERTICAL_STEP,
   VERTICAL_TOP_MARGIN,
   collideCircle,
-  collidersOfKind,
   isInsideWorldBounds,
   rayAABB,
   rayEnemies,
@@ -289,7 +288,7 @@ describe('rayWorld', () => {
 
   it('ignores dead colliders', () => {
     const { near, far, colliders } = pair()
-    near.setAlive(false)
+    near.alive = false
     expect(rayWorld(colliders, 0, 1, 2, 1, 0, 0, 10)).toEqual({
       t: 4,
       col: far,
@@ -442,19 +441,6 @@ describe('rayEnemies', () => {
     const result = rayEnemies([enemy], 0, 1, 0, 0, 0, 1, 20, null, out)
     expect(result).toBe(out)
     expect(out).toEqual({ t: 4, e: enemy })
-  })
-})
-
-describe('collidersOfKind', () => {
-  it('returns the colliders of one kind in collection order', () => {
-    const wallA = makeCollider({ kind: 'wall' })
-    const prop = makeCollider({ kind: 'prop' })
-    const wallB = makeCollider({ kind: 'wall' })
-    expect(collidersOfKind([wallA, prop, wallB], 'wall')).toEqual([
-      wallA,
-      wallB,
-    ])
-    expect(collidersOfKind([wallA, prop, wallB], 'roof')).toEqual([])
   })
 })
 

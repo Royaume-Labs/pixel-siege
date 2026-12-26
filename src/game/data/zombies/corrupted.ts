@@ -9,7 +9,6 @@ export const CORRUPTED_ZOMBIE: ZombieSpec = {
   height: 1.92,
   score: 230,
   col: 0x6a5a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Le mal du royaume l’a entièrement dévoré.',

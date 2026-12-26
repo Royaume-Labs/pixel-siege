@@ -1,6 +1,5 @@
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
-import { ASSET_IDS } from './asset-registry.ts'
 import { AssetManager } from './asset-manager.ts'
 import { ModelFactory, ModelInstance } from './model-factory.ts'
 import { ModelLoader } from './model-loader.ts'
@@ -22,7 +21,7 @@ function createFactory(gltf = createSourceGltf()) {
   const assetManager = new AssetManager({
     loaders: { model: modelLoader },
   })
-  assetManager.register(ASSET_IDS.PLAYER_MODEL, 'models/player.glb')
+  assetManager.register('PLAYER_MODEL', 'models/player.glb')
   const factory = new ModelFactory({ assetManager, modelLoader })
   return { factory, assetManager, modelLoader, loader, gltf }
 }
@@ -44,7 +43,7 @@ describe('ModelFactory', () => {
     const { factory } = createFactory()
     const parent = new THREE.Group()
 
-    const instance = await factory.create(ASSET_IDS.PLAYER_MODEL, {
+    const instance = await factory.create('PLAYER_MODEL', {
       visible: false,
       castShadow: true,
       receiveShadow: true,
@@ -54,7 +53,7 @@ describe('ModelFactory', () => {
     parent.add(instance.object)
 
     expect(instance).toBeInstanceOf(ModelInstance)
-    expect(instance.id).toBe(ASSET_IDS.PLAYER_MODEL)
+    expect(instance.id).toBe('PLAYER_MODEL')
     expect(instance.animations.map((clip) => clip.name)).toEqual(['idle'])
     expect(instance.object.visible).toBe(false)
     expect(instance.object.position.toArray()).toEqual([1, 2, 3])
@@ -67,8 +66,8 @@ describe('ModelFactory', () => {
   it('creates isolated instances from the same cached model', async () => {
     const { factory, loader, gltf } = createFactory()
 
-    const first = await factory.create(ASSET_IDS.PLAYER_MODEL)
-    const second = await factory.create(ASSET_IDS.PLAYER_MODEL)
+    const first = await factory.create('PLAYER_MODEL')
+    const second = await factory.create('PLAYER_MODEL')
 
     expect(loader.loadAsync).toHaveBeenCalledTimes(1)
     expect(first.object).not.toBe(second.object)
@@ -88,17 +87,17 @@ describe('ModelFactory', () => {
 
   it('rejects unregistered models and propagates loading errors', async () => {
     const { factory } = createFactory()
-    expect(factory.hasModel(ASSET_IDS.ENEMY_DRONE)).toBe(false)
-    expect(factory.hasModel(ASSET_IDS.PLAYER_MODEL)).toBe(true)
+    expect(factory.hasModel('ENEMY_DRONE')).toBe(false)
+    expect(factory.hasModel('PLAYER_MODEL')).toBe(true)
 
-    await expect(factory.create(ASSET_IDS.ENEMY_DRONE)).rejects.toThrow(
+    await expect(factory.create('ENEMY_DRONE')).rejects.toThrow(
       'not registered',
     )
 
     const failing = createFactory()
     failing.loader.loadAsync.mockRejectedValueOnce(new Error('corrupt file'))
     await expect(
-      failing.factory.create(ASSET_IDS.PLAYER_MODEL),
+      failing.factory.create('PLAYER_MODEL'),
     ).rejects.toThrow('corrupt file')
   })
 
@@ -108,7 +107,7 @@ describe('ModelFactory', () => {
     factory.dispose()
     factory.dispose()
 
-    await expect(factory.create(ASSET_IDS.PLAYER_MODEL)).rejects.toThrow(
+    await expect(factory.create('PLAYER_MODEL')).rejects.toThrow(
       'disposed',
     )
   })

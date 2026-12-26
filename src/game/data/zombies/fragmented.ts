@@ -9,7 +9,6 @@ export const FRAGMENTED_ZOMBIE: ZombieSpec = {
   height: 1.89,
   score: 340,
   col: 0x8a6a3a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Ses morceaux flottent et se recollent.',

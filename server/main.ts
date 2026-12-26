@@ -1,4 +1,4 @@
-/* Production server: the map API, the sessions and the built client of `dist/`. */
+/* Production server: the API, the sessions and the built client of `dist/`. */
 import { createReadStream, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, normalize, sep } from 'node:path'
@@ -13,7 +13,6 @@ import {
 import { createRoyApi, royConfig } from './roy.ts'
 import { createSkinsApi } from './skins-api.ts'
 import { createStatsApi } from './stats-api.ts'
-import { handleMapRequest } from './map-api.ts'
 import { attachSessionRelay } from './session-relay.ts'
 
 const ROOT = fileURLToPath(new URL('../dist', import.meta.url))
@@ -53,7 +52,6 @@ const server = createServer((request, response) => {
   if (handleRoyRequest(request, response)) return
   if (handleStatsRequest(request, response)) return
   if (skins.handle(request, response)) return
-  if (handleMapRequest(request, response)) return
   if (handleGameRequest(games, request, response)) return
   const { pathname } = new URL(request.url ?? '/', 'http://localhost')
   if (pathname === '/health') {

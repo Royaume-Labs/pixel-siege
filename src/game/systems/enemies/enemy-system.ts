@@ -1,22 +1,15 @@
-import type { BurnState } from '../../weapons/capabilities/status.ts'
 import { DIFFICULTIES } from '../../data/difficulties.ts'
-import { ENEMY_TUNING } from '../../data/enemy-behaviour-profiles.ts'
+import { ENEMY_TUNING } from '../../data/enemy-tuning.ts'
 import { ACTOR_EVENTS, type ActorKilledEvent } from '../../entities/actor.ts'
 import { Enemy } from '../../entities/enemy/enemy.ts'
-import { MegaBoss } from '../../entities/enemy/mega-boss.ts'
 import {
   KingZombie,
   TigerZombie,
   Zombie,
 } from '../../entities/enemy/zombies/index.ts'
-import { MEGA_BOSS_TUNING } from '../../data/mega-bosses.ts'
+import { BOSS } from '../../data/boss.ts'
 import { WAVES } from '../../data/waves.ts'
-import {
-  DAMAGE_TYPES,
-  applyDamage,
-  createDamageSource,
-  type DamageSource,
-} from '../../weapons/damage.ts'
+import { DAMAGE_TYPES, applyDamage, createDamageSource } from '../../weapons/damage.ts'
 import {
   createEnemyBehaviourRegistry,
   type BehaviourContext,
@@ -32,20 +25,8 @@ import type { World } from '../../world/world.ts'
 export const ENEMY_EVENTS = Object.freeze({
   SPAWNED: 'enemy-spawned',
   KILLED: 'enemy-killed',
-  ORB_FIRED: 'enemy-orb-fired',
-  ORB_IMPACTED: 'enemy-orb-impacted',
   PLAYER_HURT: 'enemy-hurt-player',
 })
-
-/** Enemy projectile in flight. */
-export interface EnemyOrb extends Vector3Like {
-  vx: number
-  vy: number
-  vz: number
-  damage: number
-  life: number
-  owner: Enemy
-}
 
 export type EnemyWorld = Pick<
   World,
@@ -63,8 +44,6 @@ export interface EnemySystemOptions {
   difficulty?: DifficultyDefinition
   registry?: EnemyRegistry
   behaviours?: EnemyBehaviourRegistry
-  /** Length of the entrance of a kind, when not the default one. */
-  spawnTime?: (kind: string) => number
 }
 
 const MAX_COLLISION_RADIUS = 1
@@ -87,22 +66,8 @@ function nearest(players: readonly Player[], from: Vector3Like) {
   )
 }
 
-/** A monster on slippery ground misses half of its blows. */
-function slips(enemy: Enemy, random: () => number) {
-  return enemy.statusEffects.has('slip') && random() < 0.5
-}
-
-/** A shrunk monster hits a lot less hard. */
-const SHRUNK_DAMAGE = 0.4
-
-function damageOf(enemy: Enemy) {
-  return enemy.statusEffects.has('shrink')
-    ? enemy.damage * SHRUNK_DAMAGE
-    : enemy.damage
-}
-
 /**
- * Owns the enemies of a run and their projectiles: spawn, behaviours,
+ * Owns the enemies of a run: spawn, behaviours,
  * movement against the world, attacks and cleanup. Score, loot and waves
  * belong to the listeners of `ENEMY_EVENTS`.
  */
@@ -110,7 +75,6 @@ export class EnemySystem {
   readonly #lastSeen = new WeakMap<Vector3Like, { x: number; z: number }>()
   readonly #moving = new WeakSet<Vector3Like>()
   readonly registry: EnemyRegistry
-  readonly orbs: EnemyOrb[] = []
   /** Enemies killed during the run. */
   kills = 0
   #enemies: Enemy[] = []
@@ -118,7 +82,6 @@ export class EnemySystem {
   #options: EnemySystemOptions
   #difficulty: DifficultyDefinition
   #nextId = FIRST_ENEMY_ID
-  #time = 0
   /** Wave of the last spawn, the one summoned monsters belong to. */
   #wave = 1
   #unsubscribe: () => void
@@ -143,21 +106,14 @@ export class EnemySystem {
     this.#wave = wave
     const { world, events, random } = this.#options
     const ground = world.heightAt(x, z)
-    const lift = this.registry.get(kind).flying
-      ? ENEMY_TUNING.spawnHoverHeight
-      : 0
     const enemy = this.registry.create(kind, {
       id: this.#nextId++,
-      position: { x, y: ground + lift, z },
+      position: { x, y: ground, z },
       difficulty: this.#difficulty,
       wave,
       events,
       random,
     })
-    if (this.#options.spawnTime) {
-      enemy.spawnDuration = this.#options.spawnTime(kind)
-      enemy.spawnT = enemy.spawnDuration
-    }
     // Comes in facing its target.
     const player = this.#options.getPlayer()
     if (player) {
@@ -171,7 +127,6 @@ export class EnemySystem {
   }
 
   update(dt: number) {
-    this.#time += dt
     const players = this.#players()
     for (const player of players) this.#track(player, dt)
     this.#removeDead()
@@ -179,7 +134,6 @@ export class EnemySystem {
       for (const enemy of this.#enemies) {
         this.#updateEnemy(enemy, players, dt)
       }
-      this.#updateOrbs(players, dt)
     }
     this.#removeDead()
   }
@@ -216,9 +170,7 @@ export class EnemySystem {
 
   reset() {
     this.#enemies.length = 0
-    this.orbs.length = 0
     this.kills = 0
-    this.#time = 0
   }
 
   dispose() {
@@ -235,11 +187,6 @@ export class EnemySystem {
   #updateEnemy(enemy: Enemy, players: readonly Player[], dt: number) {
     if (!enemy.alive) return
     const player = nearest(players, enemy.position)
-    if (enemy instanceof MegaBoss) {
-      enemy.guardT = Math.max(0, enemy.guardT - dt)
-      // Too big to be pushed around.
-      enemy.knock = null
-    }
     if (enemy instanceof KingZombie || enemy instanceof TigerZombie) {
       enemy.knock = null
     }
@@ -247,13 +194,7 @@ export class EnemySystem {
       enemy.spawnT -= dt
       if (enemy.spawnT > 0) return
     }
-    const burn = enemy.statusEffects.get('burn') as BurnState | null
-    if (burn?.due) {
-      enemy.isAttacked(burn.due, burn.source as DamageSource)
-      burn.due = 0
-      if (!enemy.alive) return
-    }
-    const { world, random } = this.#options
+    const { random } = this.#options
     const { position } = enemy
     const x = position.x - player.position.x
     const z = position.z - player.position.z
@@ -281,41 +222,22 @@ export class EnemySystem {
       if (enemy.knock.t <= 0) enemy.knock = null
     }
 
-    // A dead player is not a target, and a blinded monster sees none.
-    const unable = ['blind', 'dance'].some((id) => enemy.statusEffects.has(id))
-    if (player.alive && !unable) {
-      const aim = this.#aim(enemy, player)
+    if (player.alive) {
       const context: BehaviourContext = {
         enemy,
         others: this.#enemies,
         away,
         distance,
-        aim,
-        visible: aim.visible,
+        visible: this.#sees(enemy, player),
         move,
         dt,
-        time: this.#time,
-        ground: world.heightAt(position.x, position.z),
-        difficultySpeed: this.#difficulty.speed,
         random,
-        meleeHit: (push) => {
-          if (slips(enemy, random)) return
-          enemy.touchCd = ENEMY_TUNING.touchCooldown
-          this.#hurt(player, damageOf(enemy), enemy, DAMAGE_TYPES.MELEE)
-          // Legacy quirk: the push moves the player towards the attacker.
-          player.position.x += away.x * push
-          player.position.z += away.z * push
-        },
         strike: (share, push, launch) => {
-          if (slips(enemy, random)) return
           enemy.touchCd = ENEMY_TUNING.touchCooldown
-          const damage = damageOf(enemy) * share
+          const damage = enemy.damage * share
           if (this.#hurt(player, damage, enemy, DAMAGE_TYPES.MELEE)) {
             player.shove(-away.x * push, -away.z * push, launch)
           }
-        },
-        fireOrb: () => {
-          if (!slips(enemy, random)) this.#fireOrb(enemy, aim)
         },
         summon: (kind, count) => this.#summon(enemy, kind, count),
       }
@@ -330,8 +252,8 @@ export class EnemySystem {
   }
 
   /** Line of sight from the enemy eyes to the player. */
-  #aim(enemy: Enemy, player: Player) {
-    const { position, height, definition } = enemy
+  #sees(enemy: Enemy, player: Player) {
+    const { position, height } = enemy
     const x = player.position.x - position.x
     const y =
       player.position.y +
@@ -339,20 +261,15 @@ export class EnemySystem {
       (position.y + height * ENEMY_TUNING.eyeRatio)
     const z = player.position.z - position.z
     const length = Math.hypot(x, y, z) || 1
-    const reach = definition.ranged
-      ? (definition.range ?? 0) + 2
-      : ENEMY_TUNING.sightDistance
-    const aim = { x: x / length, y: y / length, z: z / length }
-    const blocked = this.#options.world.rayWorld(
+    return !this.#options.world.rayWorld(
       position.x,
       position.y + height * ENEMY_TUNING.eyeRatio,
       position.z,
-      aim.x,
-      aim.y,
-      aim.z,
-      Math.min(length, reach),
+      x / length,
+      y / length,
+      z / length,
+      Math.min(length, ENEMY_TUNING.sightDistance),
     )
-    return { ...aim, visible: !blocked }
   }
 
   /** Note whether a player is on the move, from where it was last. */
@@ -372,10 +289,7 @@ export class EnemySystem {
    */
   #touch({ enemy, distance, dt, strike }: BehaviourContext, player: Player) {
     enemy.touchCd -= dt
-    const melee = enemy.behaviours.some(
-      (id) => id === 'zombie-attack' || id === 'melee-attack',
-    )
-    if (!melee || enemy.touchCd > 0 || !this.#moving.has(player.position))
+    if (enemy.touchCd > 0 || !this.#moving.has(player.position))
       return
     if (enemy instanceof Zombie && enemy.dormant) return
     if (Math.abs(enemy.position.y - player.position.y) >= enemy.height) return
@@ -407,7 +321,7 @@ export class EnemySystem {
     players: readonly Player[],
   ) {
     const { world, random } = this.#options
-    const { position, definition } = enemy
+    const { position } = enemy
     const fromX = position.x
     const fromZ = position.z
     position.x += move.x * dt
@@ -417,8 +331,8 @@ export class EnemySystem {
       position,
       // Capped so that the biggest still fit between the buildings.
       Math.min(enemy.radius * 0.82, MAX_COLLISION_RADIUS),
-      definition.flying ? position.y - 0.6 : position.y,
-      definition.flying ? 1.2 : enemy.height,
+      position.y,
+      enemy.height,
       true,
     )
 
@@ -438,9 +352,7 @@ export class EnemySystem {
     const limit = world.halfExtent - ENEMY_TUNING.worldMargin
     position.x = clamp(position.x, -limit, limit)
     position.z = clamp(position.z, -limit, limit)
-    if (!definition.flying) {
-      position.y = support ?? world.heightAt(position.x, position.z)
-    }
+    position.y = support ?? world.heightAt(position.x, position.z)
   }
 
   /** Ring of monsters around a boss, within its own and the live caps. */
@@ -450,7 +362,7 @@ export class EnemySystem {
     ).length
     const room = Math.min(
       count,
-      MEGA_BOSS_TUNING.maxMinions - own,
+      BOSS.maxSummoned - own,
       WAVES.liveCap - this.#enemies.length,
     )
     const { world, random } = this.#options
@@ -476,81 +388,7 @@ export class EnemySystem {
     }
   }
 
-  #fireOrb(enemy: Enemy, aim: Vector3Like) {
-    const speed = enemy.definition.projSpd ?? 0
-    const orb: EnemyOrb = {
-      x: enemy.position.x,
-      y: enemy.position.y + enemy.height * ENEMY_TUNING.eyeRatio,
-      z: enemy.position.z,
-      vx: aim.x * speed,
-      vy: aim.y * speed + ENEMY_TUNING.orbSpeedLift,
-      vz: aim.z * speed,
-      damage: damageOf(enemy) * ENEMY_TUNING.orbDamageFactor,
-      life: ENEMY_TUNING.orbLife,
-      owner: enemy,
-    }
-    this.orbs.push(orb)
-    this.#options.events.emit(ENEMY_EVENTS.ORB_FIRED, { orb })
-  }
-
-  #updateOrbs(players: readonly Player[], dt: number) {
-    const { world, events } = this.#options
-    for (let i = this.orbs.length - 1; i >= 0; i--) {
-      const orb = this.orbs[i]
-      const fromX = orb.x
-      const fromY = orb.y
-      const fromZ = orb.z
-      orb.life -= dt
-      orb.x += orb.vx * dt
-      orb.y += orb.vy * dt
-      orb.z += orb.vz * dt
-      orb.vy -= ENEMY_TUNING.orbGravity * dt
-
-      let gone =
-        orb.life <= 0 ||
-        Math.abs(orb.x) > world.halfExtent ||
-        Math.abs(orb.z) > world.halfExtent
-      const player =
-        !gone &&
-        players.find((player) => {
-          const x = orb.x - player.position.x
-          const y = orb.y - (player.position.y + 1)
-          const z = orb.z - player.position.z
-          return (
-            player.alive &&
-            x * x + z * z < ENEMY_TUNING.orbHitDistanceSq &&
-            Math.abs(y) < ENEMY_TUNING.orbHitHeight
-          )
-        })
-      if (player) {
-        this.#hurt(player, orb.damage, orb.owner, DAMAGE_TYPES.PROJECTILE)
-        gone = true
-      }
-      if (!gone) {
-        const sx = orb.x - fromX
-        const sy = orb.y - fromY
-        const sz = orb.z - fromZ
-        const step = Math.hypot(sx, sy, sz)
-        gone =
-          step > 0 &&
-          world.rayWorld(
-            fromX,
-            fromY,
-            fromZ,
-            sx / step,
-            sy / step,
-            sz / step,
-            step + 0.18,
-          ) !== null
-      }
-      if (gone) {
-        this.orbs.splice(i, 1)
-        events.emit(ENEMY_EVENTS.ORB_IMPACTED, { orb })
-      }
-    }
-  }
-
-  /** Legacy `hurtPlayer`: hardened mod, then a short invulnerability. */
+  /** Hardened mod, then a short invulnerability. */
   #hurt(player: Player, amount: number, enemy: Enemy, damageType: string) {
     const damage = player.mods.includes('hardened')
       ? amount * ENEMY_TUNING.hardenedDamageFactor

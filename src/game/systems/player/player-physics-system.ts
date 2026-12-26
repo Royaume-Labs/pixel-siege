@@ -5,7 +5,6 @@ import {
 import { WORLD_HALF_EXTENT } from '../../world/world-constants.ts'
 import type { EventEmitter } from '../../core/event-bus.ts'
 import type { Player } from '../../entities/player/player.ts'
-import type { BreachDoor } from '../../components/player/player-movement.ts'
 import type { CircleHit } from '../../world/collision/collision-queries.ts'
 
 function clamp(value: number, min: number, max: number) {
@@ -22,18 +21,8 @@ export interface PhysicsWorld {
     doResolve: boolean,
     out: CircleHit,
   ): CircleHit | null | undefined | void
-  rayWorld?(
-    ox: number,
-    oy: number,
-    oz: number,
-    dx: number,
-    dy: number,
-    dz: number,
-    maxT: number,
-  ): { col: (BreachDoor & { kind: string }) | null } | null | undefined
   readonly halfExtent?: number
-  /** Set on a map with relief. */
-  readonly layout?: unknown
+  /** The ground itself rises and falls. */
   readonly hasRelief?: boolean
 }
 
@@ -96,11 +85,6 @@ export class PlayerPhysicsSystem {
     return half - PLAYER_MOVEMENT.worldBoundMargin
   }
 
-  /** Lowest support: the legacy ground plane, none on a map with relief. */
-  get floor() {
-    return this.world?.layout ? -Infinity : 0
-  }
-
   /**
    * Resolve the player's horizontal position against world colliders and clamp
    * it to the legacy playable bounds `±(HALF - 2)`. Returns the support top
@@ -138,7 +122,7 @@ export class PlayerPhysicsSystem {
       this.collision,
     )
     const support = result?.support ?? null
-    return support === null ? 0 : Math.max(this.floor, support)
+    return support === null ? 0 : Math.max(0, support)
   }
 
   /**
@@ -199,7 +183,7 @@ export class PlayerPhysicsSystem {
     const support =
       supportTop === null || supportTop === undefined
         ? 0
-        : Math.max(this.floor, supportTop)
+        : Math.max(0, supportTop)
 
     if (!movement.onGround || player.vy > 0) {
       player.vy -= config.gravity * dt

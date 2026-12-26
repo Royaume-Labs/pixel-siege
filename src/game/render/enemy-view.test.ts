@@ -1,11 +1,11 @@
-import { describe, expect, it } from 'vitest'
-import { SPAWN_DURATIONS, type SpawnStyle } from '../data/spawn-styles.ts'
+import { expect, it } from 'vitest'
 import { EnemyView, type EnemyViewSource } from './enemy-view.ts'
 
-function enemy(kind: string, duration: number): EnemyViewSource {
-  return {
+it('stands a box in until the model is there, out of the ground', () => {
+  const view = new EnemyView({ heightAt: () => 0 })
+  const zombie: EnemyViewSource = {
     id: 1000,
-    kind,
+    kind: 'zombie-standard',
     alive: true,
     maxHp: 100,
     hp: 10,
@@ -13,47 +13,19 @@ function enemy(kind: string, duration: number): EnemyViewSource {
     yaw: 0,
     radius: 0.5,
     height: 2,
-    spawnT: duration,
-    spawnDuration: duration,
-    attackCd: 1,
-    fireCd: 1,
+    spawnT: 1.8,
+    spawnDuration: 1.8,
     definition: { col: 1, eye: 2 },
   }
-}
+  view.update(0.05, [zombie])
+  const box = view.group.children[2]!.children[0]!.children[0]!
+  expect(box.position.y).toBeLessThan(-2)
 
-const KINDS: Record<SpawnStyle, string> = {
-  ground: 'shambler',
-  portal: 'necromancer',
-  rift: 'sniper',
-  web: 'giant-spider',
-  'sky-drop': 'hulk',
-  beam: 'saw-bot',
-  swoop: 'drone',
-  smoke: 'shadow',
-  burrow: 'snake',
-  splash: 'diver',
-  leap: 'hound',
-  lightning: 'gravedigger',
-}
+  zombie.spawnT = 0
+  view.update(0.05, [zombie])
+  expect(box.position.length()).toBeCloseTo(0)
 
-describe('EnemyView', () => {
-  it.each(Object.entries(KINDS))(
-    'plays the %s entrance and lands on the ground',
-    (style, kind) => {
-      const view = new EnemyView({ heightAt: () => 0 })
-      const source = enemy(kind, SPAWN_DURATIONS[style as SpawnStyle])
-      while (source.spawnT > 0) {
-        view.update(0.05, [source])
-        source.spawnT -= 0.05
-      }
-      view.update(0.05, [source])
-      const body = view.group.children[2].children[0]
-      expect(body.visible).toBe(true)
-      expect(body.position.length()).toBeCloseTo(0)
-      expect(body.scale.toArray()).toEqual([1, 1, 1])
-      view.update(0.05, [])
-      expect(view.group.children).toHaveLength(2)
-      view.dispose()
-    },
-  )
+  view.update(0.05, [])
+  expect(view.group.children).toHaveLength(2)
+  view.dispose()
 })

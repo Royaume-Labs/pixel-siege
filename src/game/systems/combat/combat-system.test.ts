@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { PLAYER_VIEWS } from '../../core/constants.ts'
 import { EventBus } from '../../core/event-bus.ts'
 import { LEGACY_COMBAT_TUNING } from '../../data/weapon-profiles.ts'
@@ -23,7 +23,6 @@ import {
 import { CombatSystem } from './combat-system.ts'
 import { ExplosionSystem } from './explosion-system.ts'
 import { ProjectileSystem } from './projectile-system.ts'
-import { StatusEffectSystem } from './status-effect-system.ts'
 import type { WeaponRegistry } from '../../weapons/weapon-registry.ts'
 import type { World } from '../../world/world.ts'
 
@@ -65,7 +64,6 @@ interface SetupOptions {
   world?: World | null
   registry?: WeaponRegistry | null
   random?: () => number
-  damageCollider?: CombatSystemOptions['damageCollider']
   getMuzzle?: CombatSystemOptions['getMuzzle']
   playerPosition?: Vec3
 }
@@ -78,7 +76,6 @@ function setup({
   world = null,
   registry = null,
   random = () => 0.5,
-  damageCollider = null,
   getMuzzle = null,
   playerPosition = { x: 0, y: 0, z: 0 },
 }: SetupOptions = {}) {
@@ -135,14 +132,9 @@ function setup({
   const worldObj = world ?? createBoxWorld()
   const explosions = new ExplosionSystem({
     events,
-    world: worldObj,
     // The blast only meets the actors these tests give it.
     getEnemies: () => enemies as ExplosionTarget[],
     getPlayer: () => player,
-  })
-  const statuses = new StatusEffectSystem({
-    capabilities: reg.capabilities,
-    events,
   })
   const projectiles = new ProjectileSystem({
     events,
@@ -159,10 +151,8 @@ function setup({
     events,
     explosions,
     projectiles,
-    statuses,
     getEnemies: () => enemies,
     random,
-    damageCollider,
     getMuzzle,
   })
 
@@ -173,7 +163,6 @@ function setup({
     world: worldObj,
     registry: reg,
     explosions,
-    statuses,
     projectiles,
     system,
     enemies,
@@ -231,27 +220,14 @@ describe('CombatSystem', () => {
           input,
           registry: createWeaponRegistry(),
           // @ts-expect-error invalid dependencies on purpose
-          damageCollider: 'nope',
-        }),
-    ).toThrow(/damageCollider/)
-    expect(
-      () =>
-        new CombatSystem({
-          player,
-          input,
-          registry: createWeaponRegistry(),
-          // @ts-expect-error invalid dependencies on purpose
           getMuzzle: 3,
         }),
     ).toThrow(/getMuzzle/)
   })
 
   it('initialises the movement speed multiplier from the equipped weapon', () => {
-    const minigun = setup({ weapons: ['minigun'] })
-    expect(minigun.player.movement.speedMultiplier).toBe(0.72)
-
-    const flamer = setup({ weapons: ['flamer'] })
-    expect(flamer.player.movement.speedMultiplier).toBe(0.92)
+    const heavy = setup({ weapons: ['heavy-machine-gun'] })
+    expect(heavy.player.movement.speedMultiplier).toBe(0.65)
 
     const pistol = setup({ weapons: ['pistol'] })
     expect(pistol.player.movement.speedMultiplier).toBe(1)
@@ -493,13 +469,13 @@ describe('CombatSystem', () => {
     })
 
     it('recomputes the movement speed multiplier after a switch', () => {
-      const ctx = setup({ weapons: ['pistol', 'minigun'] })
+      const ctx = setup({ weapons: ['pistol', 'high-rate-machine-gun'] })
       expect(ctx.player.movement.speedMultiplier).toBe(1)
 
       ctx.setSlot(1)
       ctx.system.update(0.016)
 
-      expect(ctx.player.movement.speedMultiplier).toBe(0.72)
+      expect(ctx.player.movement.speedMultiplier).toBe(0.85)
     })
   })
 
@@ -707,7 +683,7 @@ describe('CombatSystem', () => {
       })
     })
 
-    it('damages destructible colliders and spawns impact particles on world hits', () => {
+    it('stops at a wall and throws impact particles', () => {
       const box = createBox({
         minx: -1,
         maxx: 1,
@@ -715,57 +691,21 @@ describe('CombatSystem', () => {
         maxy: 3,
         minz: 4,
         maxz: 5,
-        destructible: true,
-        hp: 100,
-        maxhp: 100,
       })
-      const damageCollider = vi.fn()
       const ctx = setup({
         weapons: ['pistol'],
         world: createBoxWorld({ box }),
-        damageCollider,
       })
 
       pressFire(ctx)
 
-      expect(damageCollider).toHaveBeenCalledTimes(1)
-      const [collider, damage, point, source] = damageCollider.mock.calls[0]
-      expect(collider).toBe(box)
-      expect(damage).toBe(26)
-      expect(point.x).toBeCloseTo(0)
+      const [beam] = ctx.fired[0].fx.beams
+      expect(beam.to.x).toBeCloseTo(0)
       // The pistol recoil pitches the ray slightly up over the 4 units.
-      expect(point.y).toBeCloseTo(1.64 + 4 * Math.tan(0.05 * 0.16 * 0.8), 2)
-      // The legacy cast offsets the ray origin by 0.01 before the world query.
-      expect(point.z).toBeCloseTo(3.99, 2)
-      expect(source.weaponId).toBe('pistol')
+      expect(beam.to.y).toBeCloseTo(1.64 + 4 * Math.tan(0.05 * 0.16 * 0.8), 2)
+      expect(beam.to.z).toBeCloseTo(3.99, 2)
       expect(ctx.fired[0].hit).toBe(false)
       expect(ctx.fired[0].fx.particles).toHaveLength(2)
-    })
-
-    it('halves the collider damage for multi-pellet weapons', () => {
-      // A box behind a narrow doorway would be hit by a single pellet; use
-      // the world hit path directly with a shotgun whose spread is zeroed.
-      const box = createBox({
-        minx: -5,
-        maxx: 5,
-        miny: 0,
-        maxy: 3,
-        minz: 4,
-        maxz: 5,
-        destructible: true,
-      })
-      const damageCollider = vi.fn()
-      const ctx = setup({
-        weapons: [['shotgun']],
-        world: createBoxWorld({ box }),
-        damageCollider,
-        random: () => 0.5,
-      })
-
-      pressFire(ctx)
-
-      expect(damageCollider).toHaveBeenCalledTimes(9)
-      expect(damageCollider.mock.calls[0][1]).toBe(14 * 0.5)
     })
 
     it('uses the render-driven muzzle and ray origin in third person', () => {
@@ -891,75 +831,6 @@ describe('CombatSystem', () => {
         thickness: 0.05,
       })
     })
-
-    it('damages destructible colliders inside the melee arc', () => {
-      const box = createBox({
-        minx: -0.5,
-        maxx: 0.5,
-        miny: 0,
-        maxy: 2,
-        minz: 1,
-        maxz: 2,
-        destructible: true,
-      })
-      const damageCollider = vi.fn()
-      const ctx = setup({
-        weapons: ['axe'],
-        world: createBoxWorld({ box }),
-        damageCollider,
-      })
-
-      pressFire(ctx)
-
-      expect(damageCollider).toHaveBeenCalledTimes(1)
-      expect(damageCollider.mock.calls[0][0]).toBe(box)
-      expect(damageCollider.mock.calls[0][1]).toBe(38)
-      expect(damageCollider.mock.calls[0][2]).toEqual({ x: 0, y: 1, z: 1.5 })
-    })
-  })
-
-  describe('flamer', () => {
-    it('fires three short-range rays and damages enemies in the cone', () => {
-      const target = createEnemy({ id: 2, position: { x: 0, y: 0, z: 5 } })
-      const far = createEnemy({ id: 3, position: { x: 0, y: 0, z: 12 } })
-      const ctx = setup({
-        weapons: ['flamer'],
-        enemies: [target, far],
-      })
-
-      pressFire(ctx)
-
-      expect(target.hp).toBeCloseTo(100 - 3 * 7 * 0.9)
-      expect(far.hp).toBe(100)
-      expect(ctx.fired).toHaveLength(1)
-      expect(ctx.fired[0].fx.beams).toHaveLength(0)
-      // Muzzle particle plus one particle per ray.
-      expect(ctx.fired[0].fx.particles).toHaveLength(4)
-    })
-
-    it('damages destructible colliders hit by the flames', () => {
-      const box = createBox({
-        minx: -1,
-        maxx: 1,
-        miny: 0,
-        maxy: 3,
-        minz: 3,
-        maxz: 4,
-        destructible: true,
-      })
-      const damageCollider = vi.fn()
-      const ctx = setup({
-        weapons: ['flamer'],
-        world: createBoxWorld({ box }),
-        damageCollider,
-      })
-
-      pressFire(ctx)
-
-      expect(damageCollider).toHaveBeenCalledTimes(3)
-      expect(damageCollider.mock.calls[0][1]).toBeCloseTo(7 * 0.6)
-      expect(damageCollider.mock.calls[0][2].z).toBeCloseTo(3)
-    })
   })
 
   describe('tesla', () => {
@@ -1048,7 +919,6 @@ describe('CombatSystem', () => {
           type: 'explode',
           radius: 5.5,
           damagePlayer: 0,
-          damageWorld: LEGACY_COMBAT_TUNING.rocketExplosionWorldDamage,
         },
       ])
       expect(ctx.fired[0]).toMatchObject({
@@ -1131,25 +1001,6 @@ describe('CombatSystem', () => {
       expect(ctx.explosionEvents).toHaveLength(1)
       expect(ctx.explosionEvents[0].playerHit).toBe(false)
       expect(ctx.player.hp).toBe(100)
-    })
-  })
-
-  describe('status and movement restrictions', () => {
-    it('combines the weapon move multiplier with the status movement scale', () => {
-      const ctx = setup({ weapons: ['minigun'] })
-      expect(ctx.player.movement.speedMultiplier).toBe(0.72)
-
-      ctx.statuses.apply(ctx.player, 'bind', { threshold: 1 }, { buildup: 0.5 })
-      ctx.system.update(0.016)
-      expect(ctx.player.movement.speedMultiplier).toBeCloseTo(0.72 * 0.625)
-
-      ctx.statuses.apply(ctx.player, 'bind', { threshold: 1 }, { buildup: 0.5 })
-      ctx.system.update(0.016)
-      expect(ctx.player.movement.speedMultiplier).toBe(0)
-
-      ctx.statuses.update(10)
-      ctx.system.update(0.016)
-      expect(ctx.player.movement.speedMultiplier).toBe(0.72)
     })
   })
 

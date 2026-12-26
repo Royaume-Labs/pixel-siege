@@ -9,7 +9,6 @@ export const SWARM_ZOMBIE: ZombieSpec = {
   height: 2.08,
   score: 230,
   col: 0x6a5a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Un essaim entier niche dans sa poitrine.',

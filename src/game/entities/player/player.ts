@@ -1,11 +1,6 @@
 import type { SoldierLook } from '../../data/wardrobe.ts'
 import { PLAYER_POSTURES } from '../../core/constants.ts'
 import type { EventEmitter } from '../../core/event-bus.ts'
-import {
-  CHARACTER_BODIES,
-  DEFAULT_CHARACTER_BODY,
-} from '../../data/character-bodies.ts'
-import { DEFAULT_HAIR_DYE, HAIR_DYES } from '../../data/hair-dyes.ts'
 import { ACTOR_EVENTS, Actor, type ActorDamageSource } from '../actor.ts'
 import { PlayerMovement } from '../../components/player/player-movement.ts'
 import { Weaponry } from '../../components/player/weaponry.ts'
@@ -42,10 +37,6 @@ export interface PlayerOptions extends PlayerSpawn {
   posture?: PlayerPosture
   /** Movement component override. */
   movement?: PlayerMovement
-  /** Id of a `CHARACTER_BODIES` entry. */
-  body?: string
-  /** Id of a `HAIR_DYES` entry. */
-  hairDye?: string
 }
 
 /** Most shield points a player carries. */
@@ -103,10 +94,6 @@ export class Player extends Actor {
   declare view: PlayerView
   /** Looking through a scope, which puts the camera at the eye. */
   declare scoped: boolean
-  declare hairDye: string
-  /** Ids of the equipment worn, and the camouflage of the pieces. */
-  outfit: readonly string[] = []
-  camo = ''
   /** What its soldier wears; replaced, never changed in place. */
   look: SoldierLook = {}
   /** Gesture being made: its clip and the seconds it has left. */
@@ -118,7 +105,6 @@ export class Player extends Actor {
   handling = { shots: 0, reloads: 0, reloadSeconds: 0, aiming: false }
   /** For a stand-in: what its machine says it carries, as sent. */
   kit: string | null = null
-  declare body: string
   declare mods: string[]
   /** Grenades and medkits carried. */
   supplies = { grenade: 0, medkit: 0 }
@@ -134,17 +120,9 @@ export class Player extends Actor {
       view = PLAYER_VIEWS.THIRD_PERSON,
       posture = PLAYER_POSTURES.STANDING,
       movement,
-      body = DEFAULT_CHARACTER_BODY,
-      hairDye = DEFAULT_HAIR_DYE,
       // `events` is required: the empty default only lets `Actor` reject it.
     }: PlayerOptions = {} as PlayerOptions,
   ) {
-    if (!Object.hasOwn(CHARACTER_BODIES, body)) {
-      throw new RangeError(`Unknown character body: "${body}"`)
-    }
-    if (!Object.hasOwn(HAIR_DYES, hairDye)) {
-      throw new RangeError(`Unknown hair dye: "${hairDye}"`)
-    }
     super({
       id,
       type: 'player',
@@ -157,9 +135,6 @@ export class Player extends Actor {
       events,
     })
 
-    /** Appearance only: every body has the same collider and stats. */
-    this.body = body
-    this.hairDye = hairDye
     this.radius = PLAYER_DIMENSIONS.radius
     this.height = PLAYER_DIMENSIONS.height
     this.vy = 0
@@ -318,7 +293,6 @@ export class Player extends Actor {
     this.winds = SECOND_WINDS
     this.landingTimer = 0
     this.mods = []
-    this.statusEffects.clear()
     this.knock = null
     this.movement.reset()
     this.weaponry.reset()
@@ -342,7 +316,6 @@ export class Player extends Actor {
     this.hp = this.maxHp
     this.invuln = REVIVE_GRACE
     this.hurtT = 0
-    this.statusEffects.clear()
     this.knock = null
     return true
   }
@@ -462,7 +435,6 @@ export class Player extends Actor {
     this.alive = false
     this.movement.reset()
     this.weaponry.reset()
-    this.statusEffects.clear()
     this.disposed = true
   }
 }

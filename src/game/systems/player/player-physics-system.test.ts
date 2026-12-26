@@ -8,7 +8,6 @@ import {
 } from '../../entities/player/player-state.ts'
 import {
   WORLD_HALF_EXTENT,
-  STRUCTURE_CATEGORIES,
 } from '../../world/world-constants.ts'
 import { PlayerPhysicsSystem } from './player-physics-system.ts'
 import { createBox, createBoxWorld } from './player-test-world.ts'
@@ -17,13 +16,12 @@ import type { Collider } from '../../world/collision/collider.ts'
 
 interface SetupOptions {
   box?: Collider | null
-  category?: 'building' | 'prop'
   player?: Partial<PlayerOptions>
 }
 
-function setup({ box = null, category, player = {} }: SetupOptions = {}) {
+function setup({ box = null, player = {} }: SetupOptions = {}) {
   const events = new EventBus()
-  const world = createBoxWorld({ box, category })
+  const world = createBoxWorld({ box })
   const instance = new Player({ id: 1, events, ...player })
   const physics = new PlayerPhysicsSystem({ world, events })
   return { events, world, player: instance, physics }
@@ -234,7 +232,6 @@ describe('PlayerPhysicsSystem', () => {
     })
     const { events, player, physics } = setup({
       box: platform,
-      category: STRUCTURE_CATEGORIES.PROP,
     })
     const landed = vi.fn()
     events.on(PLAYER_EVENTS.LANDED, landed)
@@ -359,11 +356,9 @@ describe('PlayerPhysicsSystem', () => {
       maxy: 1.2,
       minz: -0.5,
       maxz: 0.5,
-      kind: 'barrel',
     })
     const { player, physics } = setup({
       box: barrel,
-      category: STRUCTURE_CATEGORIES.PROP,
     })
     player.position.x = 0.3
     player.position.z = 0.7

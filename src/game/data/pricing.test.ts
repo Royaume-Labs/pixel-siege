@@ -17,17 +17,6 @@ describe('pricing', () => {
     expect(weaponPrice(rifle, 499)).toBe(400)
     expect(weaponPrice({ id: 'rocket', rarity: 4 }, 499)).toBe(2720)
   })
-
-  it('sells only weapons and upgrades, before a boss', () => {
-    const rifle = { id: 'rifle', rarity: 0 }
-    expect(purchasePrice('weapon', 9, rifle)).toBe(200)
-    expect(purchasePrice('weapon', 8, rifle)).toBeNull()
-    expect(purchasePrice('weapon', 9)).toBeNull()
-    expect(purchasePrice('weapon', 9, { id: 'x', rarity: 0 })).toBeNull()
-    expect(purchasePrice('upgrade', 9, { id: 'rifle', rarity: 4 })).toBeNull()
-    expect(purchasePrice('toString', 3)).toBeNull()
-    expect(purchasePrice('toString', 9)).toBeNull()
-  })
 })
 
 describe('the stations of the kingdom', () => {

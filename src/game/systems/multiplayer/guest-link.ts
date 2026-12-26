@@ -8,9 +8,9 @@ import type { DamageSource } from '../../weapons/damage.ts'
 import { replicationClient } from '../../net/replication.ts'
 import type { Row } from '../../net/world-delta.ts'
 import { createDamageSource, DAMAGE_TYPES } from '../../weapons/damage.ts'
-import { ENEMY_TUNING } from '../../data/enemy-behaviour-profiles.ts'
+import { ENEMY_TUNING } from '../../data/enemy-tuning.ts'
 import { LOOT_CONTAINERS } from '../../data/loot-containers.ts'
-import { ENEMY_EVENTS, type EnemyOrb } from '../enemies/enemy-system.ts'
+import { ENEMY_EVENTS } from '../enemies/enemy-system.ts'
 import { LootContainer } from '../progression/loot-container.ts'
 import type { Chest, Pickup } from '../progression/loot-system.ts'
 import type { MirroredRun } from '../progression/progression-system.ts'
@@ -61,8 +61,6 @@ export function createGuestLink(context: LinkContext): Link {
       const drop = context.drop?.()
       drop?.apply(event.state)
       if (event.skipped) drop?.skip()
-    } else if (event.type === 'launch') {
-      context.missile()?.launch(event.x, event.z)
     } else if (event.type === 'end') {
       over = true
       if (event.victory) context.progression().phase = 'completed'
@@ -204,9 +202,6 @@ export function createGuestLink(context: LinkContext): Link {
     const run = client.state.run[0]
     if (!run) return
     mirrorEnemies(client.state.enemies)
-    const orbs = context.enemies().orbs
-    orbs.length = 0
-    orbs.push(...(Object.values(client.state.orbs) as unknown as EnemyOrb[]))
     mirrorLoot()
     mirrorPlayers()
     context.enemies().kills = Number(run.kills)

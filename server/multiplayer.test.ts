@@ -4,10 +4,8 @@ import type { AddressInfo } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { Game } from '../src/game/core/game.ts'
 import type { GameLoop } from '../src/game/core/game-loop.ts'
-import { LOOT_CONTAINERS } from '../src/game/data/loot-containers.ts'
 import { SESSION_ENDPOINT } from '../src/game/net/protocol.ts'
 import { SocketSession } from '../src/game/net/socket-session.ts'
-import { LootContainer } from '../src/game/systems/progression/loot-container.ts'
 import { playerRow } from '../src/game/systems/multiplayer/rows.ts'
 import { World } from '../src/game/world/world.ts'
 import { attachSessionRelay } from './session-relay.ts'
@@ -93,15 +91,7 @@ describe('a run shared by two players', () => {
   })
 
   it('opens a container for everybody', async () => {
-    // An empty world has no building to put one in.
-    host.loot!.chests.push({
-      id: 1,
-      x: 3,
-      z: 3,
-      content: { type: 'points' },
-      container: new LootContainer(LOOT_CONTAINERS.chest),
-    })
-    await play(() => guest.loot!.chests.length === 1)
+    await play(() => guest.loot!.chests.length > 0)
     const chest = guest.loot!.chests[0]
     Object.assign(guest.player!.position, { x: chest.x, z: chest.z })
     const [remote] = host.link!.others

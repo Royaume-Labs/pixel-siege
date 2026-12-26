@@ -9,7 +9,7 @@ const body = {
   maxHp: 100,
   radius: 0.45,
 }
-const humanoid = anatomyOf('shambler')!
+const humanoid = anatomyOf('zombie-standard')
 const at = (x: number, y: number, crawling = false) =>
   locateHit(body, crawling, { x, y, z: -5 }, { x: 0, y: 0, z: 1 }, humanoid)
     .zone
@@ -42,28 +42,12 @@ describe('locateHit', () => {
     expect(at(0, 0.3 * 1.8, true)).toBe('torso')
     expect(at(0, 0.6 * 1.8, true)).toBe('head')
   })
-})
-
-describe('locateHit on other bodies', () => {
-  const hound = { ...body, height: 0.9, radius: 0.5 }
-  // From the right side: `z` is how far along the body the shot passes.
-  const side = (kind: string, y: number, z: number) =>
-    locateHit(
-      hound,
-      false,
-      { x: 5, y, z },
-      { x: -1, y: 0, z: 0 },
-      anatomyOf(kind)!,
-    ).zone
-
-  it('finds the head of a beast in front of it', () => {
-    expect(side('hound', 0.55, -0.5)).toBe('head')
-    expect(side('hound', 0.55, 0.3)).toBe('torso')
-    expect(side('hound', 0.15, 0.3)).toBe('legs')
-  })
 
   it('counts a part the body lacks as the torso', () => {
-    expect(side('snake', 0.15, 0.3)).toBe('torso')
+    const origin = { x: 0.1, y: 0.4, z: -5 }
+    const towards = { x: 0, y: 0, z: 1 }
+    const plated = anatomyOf('zombie-armored')
+    expect(locateHit(body, false, origin, towards, plated).zone).toBe('torso')
   })
 })
 

@@ -9,7 +9,6 @@ export const RESIN_ZOMBIE: ZombieSpec = {
   height: 1.96,
   score: 230,
   col: 0x6a5a8a,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   lore: {
     description: 'Figé à demi dans l’ambre, il force pour avancer.',

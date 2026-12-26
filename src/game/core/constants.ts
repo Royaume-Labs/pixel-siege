@@ -18,8 +18,6 @@ export const GAME_STATES = Object.freeze({
   PAUSED: 'paused',
   MODS: 'mods',
   END: 'end',
-  /** The launcher asks for coordinates; the run is frozen meanwhile. */
-  TARGETING: 'targeting',
   SHOP: 'shop',
 })
 
@@ -30,8 +28,6 @@ export type GameState = (typeof GAME_STATES)[keyof typeof GAME_STATES]
  */
 export const CORE_EVENTS = Object.freeze({
   GAME_STATE_CHANGED: 'game-state-changed',
-  /** Emitted when the player character model fails to load (`{ error }`). */
-  PLAYER_VIEW_ERROR: 'player-view-error',
   /** Read-only HUD snapshot of the run, about ten times a second. */
   HUD_UPDATED: 'hud-updated',
   /** `{ weaponId }`: the local player killed with that weapon. */
@@ -63,7 +59,6 @@ export const PLAYER_CONSTANTS = Object.freeze({
   HEIGHT: 1.78,
   EYE_HEIGHT: 1.64,
   BASE_SPEED: 6.4,
-  AIR_MOVE_FACTOR: 0.8,
   GRAVITY: 25,
   JUMP_VELOCITY: 8.6,
   SUPPORT_TOLERANCE: 0.06,

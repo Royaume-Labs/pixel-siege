@@ -8,7 +8,6 @@ import { CAPABILITY_KINDS, CapabilityRegistry } from './capability-registry.ts'
 import { BUILTIN_DELIVERIES } from './capabilities/deliveries.ts'
 import { BUILTIN_MODIFIERS } from './capabilities/modifiers.ts'
 import { BUILTIN_PAYLOADS } from './capabilities/payloads.ts'
-import { BUILTIN_STATUSES } from './capabilities/status.ts'
 import { BUILTIN_TRIGGERS } from './capabilities/triggers.ts'
 import type {
   CapabilityDescriptor,
@@ -21,7 +20,7 @@ import { WeaponRegistry } from './weapon-registry.ts'
 
 /**
  * Build a capability registry preloaded with every built-in capability
- * (triggers, deliveries, modifiers, payloads, statuses).
+ * (triggers, deliveries, modifiers, payloads).
  *
  * @returns {CapabilityRegistry}
  */
@@ -39,63 +38,26 @@ export function createDefaultCapabilityRegistry(): CapabilityRegistry {
   for (const [id, capability] of Object.entries(BUILTIN_PAYLOADS)) {
     capabilities.register(CAPABILITY_KINDS.PAYLOAD, id, capability)
   }
-  for (const [id, capability] of Object.entries(BUILTIN_STATUSES)) {
-    capabilities.register(CAPABILITY_KINDS.STATUS, id, capability)
-  }
   return capabilities
 }
 
 type LegacyProfile = (typeof LEGACY_WEAPON_PROFILES)[string]
 
-const ADDED = new Set(['bind', 'area', 'push'])
-
-/** Effects a weapon adds to the payload of its base. */
-function extraPayloads(profile: LegacyProfile) {
-  return profile.payload?.filter(({ type }) => ADDED.has(type)) ?? []
-}
-
-function buildLegacyPayload(row: LegacyWeaponRow, profile: LegacyProfile) {
+function buildLegacyPayload(row: LegacyWeaponRow): CapabilityDescriptor[] {
+  const damage = { type: 'damage' }
   if (row.melee) {
     return [
-      { type: 'damage' },
+      damage,
       {
         type: 'knockback',
         strength: row.melee.knock,
         duration: LEGACY_COMBAT_TUNING.meleeKnockDuration,
       },
-      ...extraPayloads(profile),
     ]
   }
-  if (row.rocket) {
-    return [
-      { type: 'damage' },
-      {
-        type: 'explode',
-        radius: row.rocket.radius,
-        damagePlayer: 0,
-        damageWorld: LEGACY_COMBAT_TUNING.rocketExplosionWorldDamage,
-      },
-      // A launcher that wraps keeps its blast as well.
-      ...extraPayloads(profile),
-    ]
-  }
-  if (row.thrown) {
-    return [
-      { type: 'damage' },
-      {
-        type: 'explode',
-        radius: row.thrown.radius,
-        damagePlayer: 0,
-        damageWorld: LEGACY_COMBAT_TUNING.rocketExplosionWorldDamage,
-      },
-      ...extraPayloads(profile),
-    ]
-  }
-  return (
-    (profile.payload as CapabilityDescriptor[] | undefined) ?? [
-      { type: 'damage' },
-    ]
-  )
+  const blast = row.rocket ?? row.thrown
+  if (!blast) return [damage]
+  return [damage, { type: 'explode', radius: blast.radius, damagePlayer: 0 }]
 }
 
 function buildLegacyDelivery(row: LegacyWeaponRow, profile: LegacyProfile) {
@@ -106,10 +68,6 @@ function buildLegacyDelivery(row: LegacyWeaponRow, profile: LegacyProfile) {
     delivery.life = LEGACY_COMBAT_TUNING.projectileLife
     delivery.minY = LEGACY_COMBAT_TUNING.projectileMinY
     delivery.damageMultiplier = row.rocket.dmg / row.dmg
-  }
-  if (row.flamer) {
-    delivery.rays = LEGACY_COMBAT_TUNING.flamerRays
-    delivery.spreadFactor = LEGACY_COMBAT_TUNING.flamerSpreadFactor
   }
   if (row.tesla) {
     delivery.chainRange = LEGACY_COMBAT_TUNING.teslaChainRange
@@ -167,16 +125,14 @@ export function buildLegacyWeaponDefinition(
       sfx: row.sfx,
       color: row.color,
       rocket: row.rocket,
-      flamer: row.flamer,
       tesla: row.tesla,
       melee: row.melee,
       thrown: row.thrown,
-      pack: row.pack,
     },
     trigger: profile.trigger,
     delivery: buildLegacyDelivery(row, profile),
     modifiers: buildLegacyModifiers(profile),
-    payload: buildLegacyPayload(row, profile),
+    payload: buildLegacyPayload(row),
     presentation: {
       ...presentation,
       rarityAssets: { ...(presentation.rarityAssets ?? {}) },

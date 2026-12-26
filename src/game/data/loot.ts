@@ -59,21 +59,16 @@ export const LOOT = deepFreeze({
     collectAim: 0.9,
   },
   chest: {
-    /** Fewest chests of a map without chunks. */
-    count: 5,
     /** Side of the squares of the map that are each given their chests. */
     chunk: 160,
     perChunk: 2,
     /** One chest more in each square for every so many players. */
     playersPerExtra: 4,
     easyBonus: 1,
-    /** Share of the loot spots of a building that hold a chest. */
-    buildingShare: 0.5,
     /** Chests that always hold a weapon. */
     guaranteedWeapons: 2,
     openRadius: 2.9,
     spotRadius: 0.9,
-    jitter: 2.5,
     attempts: 12,
     ammoRatio: 0.3,
     health: 35,
@@ -97,8 +92,6 @@ export const LOOT = deepFreeze({
 
 /** Shield timers (legacy `shieldDur`, `shieldCD`) and dash mod. */
 export const MOD_TIMERS = deepFreeze({
-  shieldDuration: 4.5,
-  shieldDurationBonus: 2,
   shieldCooldownBase: 12,
   shieldCooldownPerWave: 0.25,
   shieldCooldownMin: 4.5,

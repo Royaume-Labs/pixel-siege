@@ -1,8 +1,8 @@
 /*
  * The arms and weapons of the kingdom (#300): which model each weapon of the
  * game takes in `public/assets/models/arms/`, made by
- * `tools/weapons/import-arms.ts`. A weapon with no entry here is retired: it
- * keeps its numbers but never shows up in a run.
+ * `tools/weapons/import-arms.ts`. A weapon
+ * with no entry here is never found in a run.
  */
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
@@ -69,6 +69,12 @@ export const KINGDOM_ARMS: Readonly<Record<string, KingdomArm>> = deepFreeze({
   katana: arm('katana', 'KATANA', { melee: true }),
   hache: arm('hache', 'HACHE', { melee: true }),
 })
+
+/** Asset of the model of a weapon, `undefined` for one that has none. */
+export const armAssetId = (id: string): string | undefined => {
+  const arm = KINGDOM_ARMS[id]
+  return arm && `ARMS_${arm.model.toUpperCase()}`
+}
 
 /** Whether a run can give this weapon. */
 export const isInPlay = (id: string): boolean => Object.hasOwn(KINGDOM_ARMS, id)

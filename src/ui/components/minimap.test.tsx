@@ -16,7 +16,6 @@ test('leaves no dot behind when enemies overlap and then move', () => {
         <Minimap
           heading={0}
           walls={[]}
-          roads={[]}
           chests={[]}
           enemies={points.map((point) => ({ ...point, type: 'grunt' }))}
         />,

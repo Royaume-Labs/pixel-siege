@@ -4,7 +4,6 @@
  */
 export const SIDEARMS: ReadonlySet<string> = new Set([
   'pistol',
-  'duals',
   'semi-automatic-pistol',
   'magnum-revolver',
   'compact-pistol',
@@ -12,13 +11,5 @@ export const SIDEARMS: ReadonlySet<string> = new Set([
   'machette',
   'katana',
   'hache',
-  'baseball-bat',
-  'fly-swatter',
-  'toilet-paper-roller',
   'grenade',
-  'molotov',
-  'smoke-grenade',
-  'sticky-bomb',
-  'remote-explosive',
-  'shuriken',
 ])

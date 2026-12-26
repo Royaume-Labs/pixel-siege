@@ -1,10 +1,9 @@
 import { composeWave } from './zombie-spawner.ts'
 import { WAVES } from '../../data/waves.ts'
 import { BOSS } from '../../data/boss.ts'
-import { MEGA_BOSS_TUNING } from '../../data/mega-bosses.ts'
 import { MOD_TIMERS } from '../../data/loot.ts'
 import { MODS, type ModDefinition } from '../../data/mods.ts'
-import { MOD_EFFECTS, magazineSize } from '../../weapons/weapon-modifiers.ts'
+import { MOD_EFFECTS } from '../../weapons/weapon-modifiers.ts'
 import { ENEMY_EVENTS, type EnemySystem } from '../enemies/enemy-system.ts'
 import type { DifficultyDefinition } from '../../data/difficulties.ts'
 import type { EventBus } from '../../core/event-bus.ts'
@@ -73,14 +72,7 @@ function waveSize(wave: number, factor: number) {
   return Math.min(WAVES.maxCount, Math.round(size * factor))
 }
 
-/** Kind of the mega boss of a wave, `null` on a normal wave. */
-export function megaBossOf(wave: number) {
-  const kinds = WAVES.bosses
-  if (!kinds.length || wave % MEGA_BOSS_TUNING.every !== 0) return null
-  return kinds[(wave / MEGA_BOSS_TUNING.every - 1) % kinds.length]
-}
-
-/** Kinds of one wave, in spawn order. A mega boss leads its wave. */
+/** Kinds of one wave, in spawn order. */
 export function waveQueue(
   wave: number,
   countFactor: number,
@@ -90,12 +82,8 @@ export function waveQueue(
 ) {
   // The last wave is the king and his tiger alone.
   if (wave >= WAVES.total) return [BOSS.king, BOSS.tiger]
-  const boss = megaBossOf(wave)
   const size = waveSize(wave, countFactor * playerFactor(players))
-  const total = boss ? Math.round(size * MEGA_BOSS_TUNING.escortShare) : size
-  const queue = composeWave(wave, total, random, previous)
-  if (boss) queue.unshift(boss)
-  return queue
+  return composeWave(wave, size, random, previous)
 }
 
 /** Waves, score, mods and shield timers of a run. */

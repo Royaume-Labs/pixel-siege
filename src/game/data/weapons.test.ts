@@ -4,7 +4,7 @@ import { WEAPONS } from './weapons.ts'
 import { expectDeeplyFrozen } from './frozen.test-helper.ts'
 
 describe('WEAPONS', () => {
-  it('contains the twelve legacy weapons then the thrown ones', () => {
+  it('lists the base weapons, the grenade, then the catalogue', () => {
     expect(WEAPONS.map((weapon) => weapon.id)).toEqual([
       'pistol',
       'smg',
@@ -12,14 +12,10 @@ describe('WEAPONS', () => {
       'rifle',
       'sniper',
       'railgun',
-      'minigun',
       'rocket',
-      'flamer',
       'tesla',
       'axe',
-      'duals',
       'grenade',
-      'molotov',
       ...ARSENAL.map(({ id }) => id),
     ])
   })
@@ -34,7 +30,6 @@ describe('WEAPONS', () => {
     )
 
     expect(byId.rocket.rocket).toEqual({ speed: 34, radius: 5.5, dmg: 150 })
-    expect(byId.flamer.flamer).toEqual({ range: 9.5 })
     expect(byId.tesla.tesla).toEqual({ range: 11, chain: 4 })
     expect(byId.axe.melee).toEqual({ range: 3.0, arc: 1.3, knock: 9 })
   })

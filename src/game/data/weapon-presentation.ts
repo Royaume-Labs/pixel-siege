@@ -96,10 +96,6 @@ export const LEGACY_WEAPON_PRESENTATION: Readonly<
       modelAssetId: 'WEAPON_ROCKET',
       sfx: 'rocket',
     }),
-    flamer: weaponPresentation({
-      modelAssetId: 'WEAPON_FLAMER',
-      sfx: 'flamer',
-    }),
     tesla: weaponPresentation({
       modelAssetId: 'WEAPON_TESLA',
       sfx: 'tesla',
@@ -116,13 +112,8 @@ export const LEGACY_WEAPON_PRESENTATION: Readonly<
       sfx: 'melee',
       beam: { color: 0xfff2c0, life: 0.12, thickness: 0.05 },
     }),
-    duals: weaponPresentation({ modelAssetId: 'WEAPON_DUALS', sfx: 'pistol' }),
     grenade: weaponPresentation({
       modelAssetId: 'WEAPON_GRENADE',
-      sfx: 'melee',
-    }),
-    molotov: weaponPresentation({
-      modelAssetId: 'WEAPON_MOLOTOV',
       sfx: 'melee',
     }),
   }),

@@ -61,7 +61,6 @@ describe('Game combat runtime', () => {
     expect(game.combatSystem).toBeNull()
     expect(game.projectileSystem).toBeNull()
     expect(game.explosionSystem).toBeNull()
-    expect(game.statusEffectSystem).toBeNull()
     expect(game.rng).toBeNull()
 
     game.startRun('alpha')
@@ -69,7 +68,6 @@ describe('Game combat runtime', () => {
     expect(game.combatSystem).not.toBeNull()
     expect(game.projectileSystem).not.toBeNull()
     expect(game.explosionSystem).not.toBeNull()
-    expect(game.statusEffectSystem).not.toBeNull()
     expect(game.rng).toBeInstanceOf(SeededRandom)
 
     const expected = new SeededRandom(hashSeed('combat:alpha'))
@@ -237,7 +235,6 @@ describe('Game combat runtime', () => {
     expect(game.combatSystem).toBeNull()
     expect(game.projectileSystem).toBeNull()
     expect(game.explosionSystem).toBeNull()
-    expect(game.statusEffectSystem).toBeNull()
     expect(game.rng).toBeNull()
     expect(game.weaponRegistry).toBe(registry)
     expect(registry.disposed).toBe(false)
@@ -247,7 +244,6 @@ describe('Game combat runtime', () => {
     expect(game.combatSystem).toBeNull()
     expect(game.projectileSystem).toBeNull()
     expect(game.explosionSystem).toBeNull()
-    expect(game.statusEffectSystem).toBeNull()
     expect(game.rng).toBeNull()
 
     game.startRun()
@@ -260,7 +256,6 @@ describe('Game combat runtime', () => {
     expect(game.combatSystem).toBeNull()
     expect(game.projectileSystem).toBeNull()
     expect(game.explosionSystem).toBeNull()
-    expect(game.statusEffectSystem).toBeNull()
     expect(game.rng).toBeNull()
     expect(registry.disposed).toBe(true)
   })
@@ -272,7 +267,7 @@ describe('Game enemies', () => {
     game.startRun('alpha')
     const system = game.enemySystem!
     const { x, z } = game.player!.position
-    const enemy = system.spawn('brute', { x, z: z - 3 })
+    const enemy = system.spawn('zombie-armored', { x, z: z - 3 })
     // Past its entrance, during which it cannot be hit.
     while (enemy.spawnT > 0) game.update(0.05)
     game.player!.yaw = 0
@@ -365,12 +360,12 @@ describe('Game restarts', () => {
     }
     game.startRun('alpha')
     game.startWaves()
-    const brute = game.enemySystem!.spawn('brute', { x: 30, z: 0 })
-    while (brute.spawnT > 0) game.enemySystem!.update(0.05)
-    brute.isAttacked(1e6)
+    const zombie = game.enemySystem!.spawn('zombie-armored', { x: 30, z: 0 })
+    while (zombie.spawnT > 0) game.enemySystem!.update(0.05)
+    zombie.isAttacked(1e6)
     // One listener each: one kill, one score, one pair of heavy drops.
     expect(game.enemySystem!.kills).toBe(1)
-    expect(game.progression!.score).toBe(brute.definition.score)
+    expect(game.progression!.score).toBe(zombie.definition.score)
     expect(
       game.loot!.pickups.filter(({ kind }) => kind === 'health').length,
     ).toBeLessThanOrEqual(2)

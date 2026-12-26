@@ -5,28 +5,19 @@
  * `execute(context, config, shot) => { hit, killed, ... }`.
  *
  * A delivery only performs hit detection (rays, arcs, projectiles) and calls
- * the context to apply payloads, explosions, collider damage and FX requests.
+ * the context to apply payloads, explosions and FX requests.
  * It never writes actor state directly: gameplay effects always go through
  * `context.applyPayloads()`, which routes damage to `Actor.isAttacked`.
  *
  * Context provided by the combat system:
  * - `shooter`, `world` (`rayWorld`, `rayEnemies`), `enemies` (target views
- *   `{ actor, x, y, z, radius, height, dead }`), `colliders`, `random()`;
- * - `applyPayloads(payloads, hit)`, `explode(spec)`, `spawnProjectile(spec)`,
- *   `damageCollider(collider, damage, point, source)`;
+ *   `{ actor, x, y, z, radius, height, dead }`), `random()`;
+ * - `applyPayloads(payloads, hit)`, `explode(spec)`, `spawnProjectile(spec)`;
  * - `fx` accumulator (`{ beams: [], particles: [] }`).
  */
 
 import { LEGACY_COMBAT_TUNING } from '../../data/weapon-profiles.ts'
-import type {
-  BeamConfig,
-  CapabilityConfig,
-  CombatContext,
-  EnemyView,
-  Shot,
-  Vec3,
-  WorldHit,
-} from '../types.ts'
+import type { BeamConfig, CapabilityConfig, CombatContext, EnemyView, Shot, Vec3 } from '../types.ts'
 
 export interface MeleeConfig extends CapabilityConfig {
   range?: number
@@ -34,8 +25,6 @@ export interface MeleeConfig extends CapabilityConfig {
 }
 
 export interface ProjectileConfig extends CapabilityConfig {
-  /** Speed of the weakest throw; `speed` without one. */
-  minSpeed?: number
   /** Upward speed added to the aim. */
   lift?: number
   speed?: number
@@ -47,18 +36,6 @@ export interface ProjectileConfig extends CapabilityConfig {
   worldMargin?: number | null
   hitWorld?: boolean
   hitEnemies?: boolean
-  /** Seconds the projectile stays on what it touches before bursting. */
-  stick?: number
-  remote?: boolean
-  bounces?: number
-  proximity?: number
-  lodge?: number
-}
-
-export interface FlameConeConfig extends CapabilityConfig {
-  range?: number
-  rays?: number
-  spreadFactor?: number
 }
 
 export interface ChainLightningConfig extends CapabilityConfig {
@@ -136,14 +113,13 @@ function beamFor(shot: Pick<Shot, 'beam' | 'pierce'>) {
 }
 
 /**
- * Legacy `handleWorldHit`: world impact FX, collider damage and the legacy
+ * World impact FX and the
  * explosive rounds mod (world hits only, non-melee weapons).
  */
 function handleWorldHit(
   context: CombatContext,
   shot: Shot,
   point: Vec3,
-  worldHit: WorldHit,
 ) {
   context.fx.particles.push({
     x: point.x,
@@ -155,14 +131,6 @@ function handleWorldHit(
     life: 0.28,
     gravity: 10,
   })
-  const collider = worldHit.col
-  if (collider && collider.destructible) {
-    const factor = shot.pellets > 1 ? 0.5 : 1
-    context.damageCollider(collider, shot.damage * factor, point, shot.source)
-    if (collider.explosive) {
-      context.damageCollider(collider, shot.damage * 0.5, point, shot.source)
-    }
-  }
   if (shot.explosiveRound) {
     context.explode({
       x: point.x,
@@ -171,7 +139,6 @@ function handleWorldHit(
       radius: shot.explosiveRound.radius,
       damageEnemies: shot.damage * shot.explosiveRound.damageFactor,
       damagePlayer: 0,
-      damageWorld: shot.explosiveRound.worldDamage,
       source: shot.source,
     })
   }
@@ -272,7 +239,6 @@ function castRay(context: CombatContext, shot: Shot, direction: Vec3) {
           y: origin.y + direction.y * tw,
           z: origin.z + direction.z * tw,
         },
-        wr,
       )
     }
     resT = tw
@@ -359,23 +325,6 @@ export const meleeDelivery = Object.freeze({
       if (target.alive === false) view.dead = true
     }
 
-    for (const collider of context.colliders) {
-      if (!collider.alive || !collider.destructible) continue
-      const cx = (collider.minx + collider.maxx) / 2
-      const cz = (collider.minz + collider.maxz) / 2
-      const ex = cx - shooter.position.x
-      const ez = cz - shooter.position.z
-      const distance = Math.hypot(ex, ez)
-      if (distance > range + LEGACY_COMBAT_TUNING.meleeWorldRangeBonus) continue
-      if ((ex * fx + ez * fz) / (distance || 1) < cosArc) continue
-      context.damageCollider(
-        collider,
-        shot.damage,
-        { x: cx, y: 1.0, z: cz },
-        shot.source,
-      )
-    }
-
     const bx = shooter.position.x + fx * 2
     const bz = shooter.position.z + fz * 2
     const beam = beamFor(shot)
@@ -394,9 +343,7 @@ export const meleeDelivery = Object.freeze({
 /** Legacy rocket launcher (and any explosive projectile weapon). */
 export const projectileDelivery = Object.freeze({
   execute(context: CombatContext, config: ProjectileConfig, shot: Shot) {
-    const top = config.speed ?? 34
-    const least = config.minSpeed ?? top
-    const speed = least + (top - least) * (shot.power ?? 1)
+    const speed = config.speed ?? 34
     const gravity = config.gravity ?? 2
     const life = config.life ?? 4
     const damageMultiplier = config.damageMultiplier ?? 1
@@ -427,106 +374,9 @@ export const projectileDelivery = Object.freeze({
       payloads: shot.payload,
       source: shot.source,
       weaponId: shot.weaponId,
-      stick: config.stick,
-      remote: config.remote,
-      bounces: config.bounces,
-      proximity: config.proximity,
-      lodge: config.lodge,
     })
 
     return { hit: false, killed: false, spawned: true }
-  },
-})
-
-/** Legacy `doFlamer`: three jittered short-range rays with cone damage. */
-export const flameConeDelivery = Object.freeze({
-  execute(context: CombatContext, config: FlameConeConfig, shot: Shot) {
-    const flame: FlameConeConfig = shot.stats.flamer ?? {}
-    const range = config.range ?? flame.range ?? 9.5
-    const rays = config.rays ?? 3
-    const jitter = shot.spread * (config.spreadFactor ?? 1.6)
-    const origin = shot.rayOrigin
-    let hit = false
-    let killed = false
-
-    for (let i = 0; i < rays; i++) {
-      const direction = aimDirection(
-        shot.yaw,
-        shot.pitch,
-        jitter,
-        context.random,
-        { x: 0, y: 0, z: -1 },
-      )
-      const wr = context.world.rayWorld(
-        origin.x,
-        origin.y,
-        origin.z,
-        direction.x,
-        direction.y,
-        direction.z,
-        range,
-        null,
-      )
-      const tw = wr ? wr.t : range
-      const er = context.world.rayEnemies(
-        context.enemies,
-        origin.x,
-        origin.y,
-        origin.z,
-        direction.x,
-        direction.y,
-        direction.z,
-        tw,
-        null,
-      )
-      const end = er ? er.t : tw
-      if (er) {
-        const view = er.e
-        const target = view.actor ?? view
-        hit = true
-        const result = context.applyPayloads(shot.payload, {
-          target,
-          point: {
-            x: origin.x + direction.x * er.t,
-            y: origin.y + direction.y * er.t,
-            z: origin.z + direction.z * er.t,
-          },
-          direction: { x: direction.x, y: direction.y, z: direction.z },
-          amount: shot.damage * LEGACY_COMBAT_TUNING.flamerEnemyDamageFactor,
-          knockback: null,
-          source: shot.source,
-          weaponId: shot.weaponId,
-          damageType: 'fire',
-        })
-        if (result.killed) killed = true
-        if (target.alive === false) view.dead = true
-      }
-      if (wr && wr.col && wr.col.destructible) {
-        context.damageCollider(
-          wr.col,
-          shot.damage * LEGACY_COMBAT_TUNING.flamerWorldDamageFactor,
-          {
-            x: origin.x + direction.x * tw,
-            y: origin.y + direction.y * tw,
-            z: origin.z + direction.z * tw,
-          },
-          shot.source,
-        )
-      }
-      const t = end * 0.6
-      context.fx.particles.push({
-        x: origin.x + direction.x * t,
-        y: origin.y + direction.y * t,
-        z: origin.z + direction.z * t,
-        count: 3,
-        color: shot.colour ?? 0xff8a2e,
-        speed: 4,
-        life: 0.45,
-        gravity: -2.5,
-      })
-    }
-
-    return { hit, killed }
   },
 })
 
@@ -654,6 +504,5 @@ export const BUILTIN_DELIVERIES = Object.freeze({
   hitscan: hitscanDelivery,
   melee: meleeDelivery,
   projectile: projectileDelivery,
-  'flame-cone': flameConeDelivery,
   'chain-lightning': chainLightningDelivery,
 })

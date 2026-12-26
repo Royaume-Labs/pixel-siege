@@ -19,7 +19,6 @@ import { LootSystem } from './loot-system.ts'
 import {
   PROGRESSION_EVENTS,
   ProgressionSystem,
-  megaBossOf,
   waveQueue,
 } from './progression-system.ts'
 
@@ -109,7 +108,6 @@ describe('waves', () => {
     for (const factor of [0.7, 1, 1.5]) {
       let previous = 0
       for (let wave = 1; wave < WAVES.total; wave++) {
-        if (megaBossOf(wave)) continue
         const { length } = waveQueue(wave, factor, stream('m'))
         expect(length).toBeGreaterThanOrEqual(previous)
         previous = length
@@ -138,7 +136,7 @@ describe('waves', () => {
   })
 
   it('offers three mods, then chains waves once all are owned', () => {
-    const { progression, events, clearWave, finishBreak, player } = setup()
+    const { progression, clearWave, finishBreak, player } = setup()
     progression.start()
     for (let wave = 1; wave <= MODS.length; wave++) {
       expect(progression.wave).toBe(wave)
@@ -269,11 +267,12 @@ describe('LootSystem', () => {
     )
   })
 
-  it('leaves the two heavy drops of a brute', () => {
+  it('leaves the two heavy drops of a heavy zombie', () => {
     const { loot, enemies } = setup()
-    const brute = enemies.spawn('brute', { x: 20, z: 0 })
-    for (let i = 0; i < 12; i++) enemies.update(DT)
-    brute.isAttacked(1e6)
+    const heavy = enemies.spawn('zombie-armored', { x: 20, z: 0 })
+    for (let i = 0; i < 40; i++) enemies.update(DT)
+    heavy.isAttacked(1e6)
+    heavy.isAttacked(1e6)
     expect(loot.pickups.length).toBeGreaterThanOrEqual(2)
   })
 })

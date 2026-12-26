@@ -1,5 +1,6 @@
 import type { SkyTarget } from './sky-view.ts'
 import * as THREE from 'three'
+import type { RendererTheme } from './theme.ts'
 import { SceneManager } from './scene-manager.ts'
 
 /**
@@ -71,15 +72,6 @@ export interface RendererOptions {
 }
 
 /** Theme values the renderer applies (from `data/themes.ts`). */
-export interface RendererTheme {
-  sky: number
-  fog: number
-  fogD: number
-  sun: number
-  sunI: number
-  hemi: number
-}
-
 /**
  * Three.js rendering infrastructure.
  *

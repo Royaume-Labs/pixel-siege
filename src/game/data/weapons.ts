@@ -42,14 +42,10 @@ export interface WeaponDefinition {
   moveMul?: number
   /** Rocket projectile configuration. */
   rocket?: { speed: number; radius: number; dmg: number }
-  /** Flamethrower reach. */
-  flamer?: { range: number }
   /** Tesla cone reach and chain count. */
   tesla?: { range: number; chain: number }
   /** Blast of a weapon thrown by hand, charged by holding the trigger. */
   thrown?: { radius: number }
-  /** Rounds found at once, for what is picked up rather than reloaded. */
-  pack?: number
   /** Melee reach, arc and knockback. */
   melee?: { range: number; arc: number; knock: number }
 }
@@ -166,24 +162,6 @@ const BASE_WEAPONS: readonly WeaponDefinition[] = [
     tier: 3,
   },
   {
-    id: 'minigun',
-    name: 'MOISSONNEUSE',
-    type: 'MITRAILLEUSE LOURDE',
-    dmg: 9,
-    cd: 0.042,
-    auto: true,
-    mag: 120,
-    ammoMax: 480,
-    reload: 2.7,
-    spread: 0.058,
-    pellets: 1,
-    sfx: 'minigun',
-    color: '#ffb347',
-    recoil: 0.026,
-    moveMul: 0.72,
-    tier: 3,
-  },
-  {
     id: 'rocket',
     name: 'DÉTONATEUR',
     type: 'LANCE-ROQUETTES',
@@ -200,25 +178,6 @@ const BASE_WEAPONS: readonly WeaponDefinition[] = [
     recoil: 0.2,
     rocket: { speed: 34, radius: 5.5, dmg: 150 },
     tier: 4,
-  },
-  {
-    id: 'flamer',
-    name: 'BRASERO',
-    type: 'LANCE-FLAMMES',
-    dmg: 7,
-    cd: 0.045,
-    auto: true,
-    mag: 70,
-    ammoMax: 280,
-    reload: 1.6,
-    spread: 0.05,
-    pellets: 1,
-    sfx: 'flamer',
-    color: '#ff9d3c',
-    recoil: 0.01,
-    flamer: { range: 9.5 },
-    moveMul: 0.92,
-    tier: 3,
   },
   {
     id: 'tesla',
@@ -257,23 +216,6 @@ const BASE_WEAPONS: readonly WeaponDefinition[] = [
     tier: 2,
   },
   {
-    id: 'duals',
-    name: 'JUMELLES',
-    type: 'DOUBLE PISTOLETS',
-    dmg: 19,
-    cd: 0.105,
-    auto: true,
-    mag: 24,
-    ammoMax: 168,
-    reload: 1.3,
-    spread: 0.022,
-    pellets: 1,
-    sfx: 'pistol',
-    color: '#ff7ad9',
-    recoil: 0.03,
-    tier: 2,
-  },
-  {
     id: 'grenade',
     name: 'PIGNE-44',
     type: 'ARME DE JET',
@@ -291,35 +233,35 @@ const BASE_WEAPONS: readonly WeaponDefinition[] = [
     tier: 2,
     thrown: { radius: 5 },
   },
-  {
-    id: 'molotov',
-    name: 'BRAISE',
-    type: 'ARME DE JET',
-    dmg: 60,
-    cd: 0.9,
-    auto: false,
-    mag: 1,
-    ammoMax: 6,
-    reload: 0.7,
-    spread: 0,
-    pellets: 1,
-    sfx: 'melee',
-    color: '#ff7a2a',
-    recoil: 0,
-    tier: 2,
-    thrown: { radius: 4 },
-  },
 ]
+
+/** Base of the machine guns, not a weapon by itself. */
+const MACHINE_GUN: WeaponDefinition = {
+  id: 'minigun',
+  name: 'MOISSONNEUSE',
+  type: 'MITRAILLEUSE LOURDE',
+  dmg: 9,
+  cd: 0.042,
+  auto: true,
+  mag: 120,
+  ammoMax: 480,
+  reload: 2.7,
+  spread: 0.058,
+  pellets: 1,
+  sfx: 'minigun',
+  color: '#ffb347',
+  recoil: 0.026,
+  moveMul: 0.72,
+  tier: 3,
+}
 
 /** A catalogue weapon: the numbers of its base, changed by its own. */
 function fromArsenal({
   base,
-  binds: _binds,
-  effects: _effects,
-  projectile: _projectile,
   ...own
 }: ArsenalEntry): WeaponDefinition {
-  const row = BASE_WEAPONS.find(({ id }) => id === base)!
+  const row =
+    BASE_WEAPONS.find(({ id }) => id === base) ?? MACHINE_GUN
   return { ...row, ...own }
 }
 

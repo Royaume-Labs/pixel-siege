@@ -1,7 +1,7 @@
 /* The weapons lying near the player, drawn from their rigged models. */
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { WEAPON_MODELS } from '../data/weapon-models.ts'
+import { armAssetId } from '../data/kingdom-arms.ts'
 import type { ModelSource } from './model-factory.ts'
 
 /** Past this distance a weapon on the ground is not worth a draw call. */
@@ -80,7 +80,7 @@ export class GroundWeaponsView {
   }
 
   private add(item: Lying): Shown {
-    const { assetId } = WEAPON_MODELS[item.runtime.id]
+    const assetId = armAssetId(item.runtime.id)!
     const shown: Shown = { group: new THREE.Group() }
     shown.group.position.set(item.x, item.y + HOVER, item.z)
     this.shown.set(item.id, shown)

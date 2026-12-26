@@ -16,6 +16,7 @@ import { reloadSteps } from './arm-clips.ts'
 import { CAMERA_DEFAULTS } from './camera-manager.ts'
 import { KingdomView } from './kingdom-view.ts'
 import type { ModelSource } from './model-factory.ts'
+import { KINGDOM_THEME } from './theme.ts'
 import { Renderer } from './renderer.ts'
 import { ShotEffectsView } from './shot-effects-view.ts'
 import { KINGDOM_SKY, SkyView } from './sky-view.ts'
@@ -47,8 +48,8 @@ export function createHandsPreview(
 ) {
   const renderer = new Renderer({ canvas })
   const map = new KingdomMap()
-  const { kingdom, spawn, theme } = map.generate('ROYAUME')
-  renderer.applyTheme(theme!)
+  const { kingdom, spawn } = map.generate('ROYAUME')
+  renderer.applyTheme(KINGDOM_THEME)
   const town = new KingdomView(kingdom!)
   const sky = new SkyView(KINGDOM_SKY)
   const shots = new ShotEffectsView({ heightAt: sceneryHeight })
@@ -126,10 +127,9 @@ export function createHandsPreview(
     }
     town.update(camera.position)
     sky.update(
-      atmosphereAt('ROYAUME', 'city', time, { hour: 23, weather: 'clear' }),
+      atmosphereAt(time, 23),
       renderer,
       camera,
-      dt,
       time,
     )
     if (view?.loaded) {

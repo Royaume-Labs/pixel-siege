@@ -2,15 +2,13 @@
  * The state of an online run, kept by the server: the run freezes on it once
  * everybody left, and a player who takes over as host goes on from it.
  */
-import type { SavedBlast, SavedKit } from '../../../shared/types/saved-game.ts'
+import type { SavedKit } from '../../../shared/types/saved-game.ts'
 import type { Player } from '../../entities/player/player.ts'
 import type { Row } from '../../net/world-delta.ts'
 import type { WeaponRegistry } from '../../weapons/weapon-registry.ts'
 import { LOOT_CONTAINERS } from '../../data/loot-containers.ts'
-import { MegaBoss } from '../../entities/enemy/mega-boss.ts'
 import { KingZombie } from '../../entities/enemy/zombies/index.ts'
-import type { DestructionSystem } from '../destruction-system.ts'
-import type { EnemyOrb, EnemySystem } from '../enemies/enemy-system.ts'
+import type { EnemySystem } from '../enemies/enemy-system.ts'
 import type { GroundWeaponSystem } from '../ground-weapon-system.ts'
 import { LootContainer } from '../progression/loot-container.ts'
 import type { Chest, LootSystem, Pickup } from '../progression/loot-system.ts'
@@ -37,7 +35,6 @@ export interface Parked {
 export interface Rejoin {
   kit: SavedKit | null
   place: Parked | null
-  blasts: SavedBlast[]
 }
 
 export interface Checkpoint {
@@ -45,7 +42,6 @@ export interface Checkpoint {
   progression: SavedProgression
   kills: number
   enemies: Row[]
-  orbs: (Omit<EnemyOrb, 'owner'> & { owner: number })[]
   chests: (Omit<Chest, 'container' | 'claim'> & { state: string })[]
   pickups: Pickup[]
   ground: {
@@ -57,7 +53,6 @@ export interface Checkpoint {
     y: number
     z: number
   }[]
-  blasts: SavedBlast[]
   /** By seat, those who left included. */
   players: [number, Parked][]
 }
@@ -68,7 +63,6 @@ export interface CheckpointRun {
   enemies: EnemySystem
   loot: LootSystem
   ground: GroundWeaponSystem | null
-  destruction: DestructionSystem | null
   weapons: WeaponRegistry
 }
 
@@ -105,7 +99,7 @@ export function captureRun(
   difficulty: string,
   players: [number, Parked][],
 ): Checkpoint {
-  const { progression, enemies, loot, ground, destruction } = run
+  const { progression, enemies, loot, ground } = run
   return {
     difficulty,
     progression: progression.save(),
@@ -118,14 +112,10 @@ export function captureRun(
         speed: enemy.speed,
         summonedBy: enemy.summonedBy ?? 0,
         guardT:
-          enemy instanceof MegaBoss || enemy instanceof KingZombie
+          enemy instanceof KingZombie
             ? round(Math.max(0, enemy.guardT))
             : 0,
       })),
-    orbs: enemies.orbs.map(({ owner, ...orb }) => ({
-      ...orb,
-      owner: owner.id,
-    })),
     chests: loot.chests.map(({ id, x, z, content, style, container }) => ({
       id,
       x,
@@ -144,7 +134,6 @@ export function captureRun(
       y,
       z,
     })),
-    blasts: [...(destruction?.history ?? [])],
     players,
   }
 }
@@ -166,14 +155,9 @@ export function restoreRun(run: CheckpointRun, saved: Checkpoint) {
     applyEnemyRow(enemy, row)
     enemy.speed = Number(row.speed)
     enemy.summonedBy = Number(row.summonedBy) || null
-    if (enemy instanceof MegaBoss || enemy instanceof KingZombie) {
+    if (enemy instanceof KingZombie) {
       enemy.guardT = Number(row.guardT)
     }
-  }
-  enemies.orbs.length = 0
-  for (const orb of saved.orbs) {
-    const owner = enemies.enemies.find((enemy) => enemy.id === orb.owner)
-    if (owner) enemies.orbs.push({ ...orb, owner })
   }
   loot.restore(
     saved.chests.map(({ state, ...chest }) => {

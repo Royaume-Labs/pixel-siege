@@ -9,7 +9,6 @@ export const VOLATILE_ZOMBIE: ZombieSpec = {
   height: 2.23,
   score: 480,
   col: 0x8a4a52,
-  col2: 0x3a3a44,
   eye: 0xff3c2c,
   heavy: true,
   lore: {

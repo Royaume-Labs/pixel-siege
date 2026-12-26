@@ -1,4 +1,4 @@
-import type { EnemyDefinition } from '../enemies.ts'
+import type { EnemyDefinition } from '../enemy-definition.ts'
 
 /** One blow of a zombie, played by the clip of the same name. */
 export interface ZombieAttack {

@@ -43,11 +43,9 @@ export interface WeaponStats {
   sfx?: string
   color?: string
   rocket?: { speed: number; radius: number; dmg: number }
-  flamer?: { range?: number }
   tesla?: { range?: number; chain?: number }
   melee?: { range?: number; arc?: number; knock?: number }
   thrown?: { radius: number }
-  pack?: number
 }
 
 export interface BeamConfig {
@@ -125,8 +123,6 @@ export interface EnemyView {
 /** World collider as seen by the deliveries. */
 export interface CombatCollider {
   alive?: boolean
-  destructible?: boolean
-  explosive?: unknown
   minx: number
   maxx: number
   minz: number
@@ -183,7 +179,6 @@ export interface PayloadResult {
   applied?: number
   killed?: boolean
   exploded?: boolean
-  statusApplied?: boolean
   knocked?: boolean
 }
 
@@ -192,7 +187,6 @@ export interface PayloadSummary {
   killed: boolean
   any: boolean
   exploded: boolean
-  statusApplied: boolean
   knocked: boolean
 }
 
@@ -203,7 +197,6 @@ export interface ExplosionSpec {
   radius: number
   damageEnemies: number
   damagePlayer: number
-  damageWorld: number
   source?: DamageSource | object | null
 }
 
@@ -225,11 +218,6 @@ export interface ProjectileSpec {
   payloads: readonly CapabilityDescriptor[]
   source?: DamageSource | object | null
   weaponId: string
-  stick?: number
-  remote?: boolean
-  bounces?: number
-  proximity?: number
-  lodge?: number
 }
 
 export interface ParticleFx extends Vec3 {
@@ -248,12 +236,6 @@ export interface BeamFx {
   thickness: number
 }
 
-export interface StatusApplication {
-  buildup?: number
-  source?: DamageSource | object | null
-  weaponId?: string | null
-}
-
 /** Per-shot inputs the executor needs to build a shot descriptor. */
 export interface ShotContext {
   mods?: readonly string[]
@@ -263,8 +245,6 @@ export interface ShotContext {
   rayOrigin: Vec3
   muzzle: Vec3
   source?: DamageSource | object | null
-  /** Strength of a charged throw, 0 to 1. */
-  power?: number
   /** Share of the weapon damage dealt, all of it by default. */
   damageScale?: number
 }
@@ -274,7 +254,6 @@ export interface CombatContext extends ShotContext {
   shooter: { position: Vec3 }
   world: WorldQueries
   enemies: readonly EnemyView[]
-  colliders: readonly CombatCollider[]
   random(): number
   fx: { beams: BeamFx[]; particles: ParticleFx[] }
   applyDamage(
@@ -291,18 +270,6 @@ export interface CombatContext extends ShotContext {
   ): PayloadSummary
   explode(spec: ExplosionSpec): void
   spawnProjectile(spec: ProjectileSpec): void
-  damageCollider(
-    collider: CombatCollider,
-    damage: number,
-    point: Vec3,
-    source: unknown,
-  ): void
-  applyStatus(
-    target: HitTarget,
-    statusId: string,
-    config: object,
-    application: StatusApplication,
-  ): void
   knockback(target: HitTarget, x: number, z: number, duration: number): void
 }
 
@@ -314,7 +281,6 @@ export interface PelletFalloff {
 export interface ExplosiveRound {
   radius: number
   damageFactor: number
-  worldDamage: number
 }
 
 /** Shot descriptor, altered by modifiers and executed by a delivery. */
@@ -332,11 +298,8 @@ export interface Shot {
   muzzle: Vec3
   payload: readonly CapabilityDescriptor[]
   source?: DamageSource | object | null
-  power?: number
   beam: BeamConfig | null
   damageType: string
-  /** Colour of the jet, when the loaded mode has its own. */
-  colour?: number
   explosiveRound: ExplosiveRound | null
   falloff: PelletFalloff | null
 }
@@ -351,10 +314,6 @@ export interface DeliveryResult {
 export interface TriggerState {
   remaining?: number
   timer?: number
-  /** Wind-up of a throw being held, 0 to 1. */
-  charge?: number
-  /** Strength of the throw asked, 0 to 1. */
-  power?: number
   /** Knife attack under way, and the rank of the hit within it. */
   attack?: 'stab' | 'slash'
   step?: number
@@ -403,23 +362,11 @@ export interface PayloadCapability {
   ): PayloadResult | null | undefined | void
 }
 
-export interface StatusCapability<
-  State extends object = object,
-  Config extends object = object,
-> {
-  create(config: Config): State
-  apply(state: State, config: Config, application: StatusApplication): unknown
-  tick(state: State, config: Config, dt: number): unknown
-  movementScale(state: State, config: Config): number
-  active?(state: State, config: Config): boolean
-}
-
 export interface CapabilityMap {
   trigger: TriggerCapability
   delivery: DeliveryCapability
   modifier: ModifierCapability
   payload: PayloadCapability
-  status: StatusCapability
 }
 
 export type CapabilityKind = keyof CapabilityMap

@@ -1,4 +1,3 @@
-import { StatusEffects } from '../components/status-effects.ts'
 import type { EventEmitter } from '../core/event-bus.ts'
 import { Entity, type EntityOptions } from './entity.ts'
 
@@ -59,7 +58,6 @@ export class Actor extends Entity {
   declare hp: number
   /** Legacy knockback record, written by the combat layer for enemies. */
   declare knock: Knockback | null
-  declare statusEffects: StatusEffects
   declare events: EventEmitter
   declare height: number
   declare radius: number
@@ -77,15 +75,7 @@ export class Actor extends Entity {
     this.hp = maxHp
     this.events = events
     /** Status effects applied to the actor (bindings, slows, stuns…). */
-    this.statusEffects = new StatusEffects()
     this.knock = null
-  }
-
-  /**
-   * Movement multiplier imposed by active status effects (`1` when free).
-   */
-  get movementScale(): number {
-    return this.statusEffects ? this.statusEffects.movementScale : 1
   }
 
   /**

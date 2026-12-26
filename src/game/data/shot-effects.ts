@@ -48,8 +48,6 @@ export interface ShotEffects {
   tracer: TracerLook | null
   kick: KickLook
   casing: number | null
-  /** Throws a stream of fire out of the muzzle. */
-  flame?: boolean
   /**
    * Metres the weapon moves in the view down the sights, where its aim clip
    * alone would block the screen; `null` for a weapon with no sights.
@@ -81,26 +79,12 @@ const tracer = (look: Partial<TracerLook> = {}): TracerLook => ({
   ...look,
 })
 
-type Family = Pick<ShotEffects, 'flash' | 'tracer' | 'casing' | 'flame'>
+type Family = Pick<ShotEffects, 'flash' | 'tracer' | 'casing'>
 
 const BULLET: Family = { flash: flash({}), tracer: tracer(), casing: BRASS }
 
 /** The handguns whose aim clip brings the hands up to the eye. */
 const ARMS_OUT: ShotEffects['aim'] = [0, -0.02, -0.35]
-
-/** A harmless puff of the colour of what comes out. */
-const puff = (colour: number): Family => ({
-  flash: flash({
-    core: 0xffffff,
-    outer: colour,
-    length: 0.14,
-    light: 0,
-    sparks: 4,
-    smoke: 2,
-  }),
-  tracer: tracer({ colour, width: 0.07, length: 0.7, speed: 70 }),
-  casing: null,
-})
 
 const energy = (colour: number): Family => ({
   flash: flash({
@@ -139,10 +123,6 @@ const BY_TYPE: Readonly<Record<string, Family>> = {
     ...BULLET,
     flash: flash({ length: 0.22, width: 0.1, petals: 5, light: 4, smoke: 3 }),
     casing: null,
-  },
-  'DOUBLE PISTOLETS': {
-    ...BULLET,
-    flash: flash({ length: 0.14, width: 0.05 }),
   },
   MITRAILLETTE: {
     ...BULLET,
@@ -184,11 +164,6 @@ const BY_TYPE: Readonly<Record<string, Family>> = {
     flash: flash({ length: 0.34, width: 0.13, petals: 5 }),
     tracer: tracer({ colour: 0xff9a3c, width: 0.035 }),
   },
-  'MITRAILLEUSE LOURDE': {
-    ...BULLET,
-    flash: flash({ length: 0.4, width: 0.15, petals: 5, light: 4 }),
-    tracer: tracer({ colour: 0xff9a3c, width: 0.035 }),
-  },
   'CANON À RAIL': energy(0x6fd8ff),
   // A bolt: no flash, no casing, a short streak.
   ARBALÈTE: {
@@ -207,8 +182,7 @@ const BY_TYPE: Readonly<Record<string, Family>> = {
   },
   'LANCE-ROQUETTES': LAUNCHED,
   LANCEUR: LAUNCHED,
-  // The flames and the thrown objects are their own effect.
-  'LANCE-FLAMMES': { flash: null, tracer: null, casing: null, flame: true },
+  // A thrown object is its own effect.
   MÊLÉE: { flash: null, tracer: null, casing: null },
   'CORPS À CORPS': { flash: null, tracer: null, casing: null },
   'ARME DE JET': { flash: null, tracer: null, casing: null },
@@ -219,28 +193,9 @@ const OVERRIDES: Readonly<Record<string, Partial<ShotEffects>>> = {
   'suppressed-machine-gun': {
     flash: flash({ length: 0.07, width: 0.035, light: 0.6, sparks: 0 }),
   },
-  // Akimbo: one gun in each hand, no sights to look down.
-  duals: { aim: null },
   pistol: { aim: ARMS_OUT },
   'compact-pistol': { aim: ARMS_OUT },
   'magnum-revolver': { aim: ARMS_OUT },
-  'magic-wand': { ...energy(0xc58bff), aim: [-0.1, 0.05, -0.1] },
-  'shrink-ray-cannon': energy(0x7cff8a),
-  'disco-ray': energy(0xff5ad1),
-  'confetti-cannon': puff(0xff4fa0),
-  'bubble-gun': puff(0x9fe4ff),
-  'water-balloon-launcher': puff(0x3aa0ff),
-  'snowball-launcher': puff(0xf2f6fa),
-  'banana-launcher': puff(0xf5d327),
-  'duck-launcher': puff(0xf2b21e),
-  'plunger-launcher': puff(0xc96a4a),
-  'toilet-paper-launcher': { ...puff(0xf4f4f4), aim: [0, -0.13, -0.3] },
-  'sauce-launcher': puff(0xd02818),
-  'ketchup-launcher': puff(0xd02818),
-  'fart-cannon': puff(0x8fbf3f),
-  'drain-unclogger-cannon': puff(0x8a6a48),
-  'propulsion-cannon': puff(0xbfe8ff),
-  shuriken: { flash: null, tracer: null, casing: null, aim: null },
 }
 
 /** The harder the recoil of the weapon, the further it kicks. */

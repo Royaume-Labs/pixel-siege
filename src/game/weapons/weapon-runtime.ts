@@ -34,8 +34,6 @@ export class WeaponRuntime {
   declare id: string
   declare damageMul: number
   declare triggerState: TriggerState
-  /** Index of the load picked, for a weapon that has several. */
-  mode = 0
   declare initialAmmo: number
   declare ammoMax: number
   declare level: number
@@ -79,11 +77,9 @@ export class WeaponRuntime {
     this.damageMul = rarity.mul
     this.level = 0
     this.ammoMax = definition.stats.ammoMax ?? Infinity
-    const pack = definition.stats.pack
-    this.magSize =
-      pack ?? magazineSize(definition.stats.mag ?? Infinity, rarity, mods)
+    this.magSize = magazineSize(definition.stats.mag ?? Infinity, rarity, mods)
     this.mag = this.magSize
-    this.ammo = pack ? 0 : startingAmmo(this.ammoMax, ammoFactor, mods)
+    this.ammo = startingAmmo(this.ammoMax, ammoFactor, mods)
     this.initialAmmo = this.ammo
     /** Per-instance trigger state (burst counters, toggles…). */
     this.triggerState = {}
@@ -129,8 +125,7 @@ export class WeaponRuntime {
     const before = this.ammo
     this.ammo = Math.min(
       this.ammoMax,
-      this.ammo +
-        (this.definition.stats.pack ?? duplicateAmmoRefill(this.ammoMax)),
+      this.ammo + duplicateAmmoRefill(this.ammoMax),
     )
     return this.ammo - before
   }
@@ -182,7 +177,7 @@ export class WeaponRuntime {
   /** Magazine of this weapon with its rarity, the mods and its tunes. */
   magazine(mods: readonly string[], tunes: Tunes = this.tunes) {
     const base = this.definition.stats.mag
-    if (base === undefined || this.definition.stats.pack) return this.magSize
+    if (base === undefined) return this.magSize
     return Math.round(
       magazineSize(base, this.rarity, mods) * tuneFactor(tunes, 'magazine'),
     )
