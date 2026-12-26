@@ -141,7 +141,7 @@ import { PLAYER_LOOK } from '../entities/player/player-state.ts'
 import { DropSystem } from '../systems/drop/drop-system.ts'
 import { BRIEFING, DROP } from '../data/drop.ts'
 import { createWardrobePreview } from '../render/wardrobe-preview.ts'
-import type { SoldierLook } from '../data/soldier-cosmetics.ts'
+import { wearableLook, type SoldierLook } from '../data/wardrobe.ts'
 import { validateEquipmentList } from '../data/character-equipment.ts'
 import { ModelFactory } from '../render/model-factory.ts'
 import { ModelLoader, type GltfResource } from '../render/model-loader.ts'
@@ -1566,7 +1566,7 @@ export class Game {
   /** What the player's soldier wears in the next runs. */
   setLook(look: SoldierLook) {
     this.#assertNotDisposed()
-    this.look = { ...look }
+    this.look = wearableLook(look)
     if (this.player) this.player.look = this.look
   }
 
@@ -1898,7 +1898,10 @@ export class Game {
     this.deadTimer = 0
 
     if (this.modelFactory && this.sceneManager) {
-      const view = new SoldierView({ modelFactory: this.modelFactory })
+      const view = new SoldierView({
+        modelFactory: this.modelFactory,
+        look: player.look,
+      })
       this.characterView = view
       this.sceneManager.add(view.group)
       this.characterReady = view.load().catch((error) => {

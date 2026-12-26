@@ -1,5 +1,5 @@
 import { kitOf } from './kit.ts'
-import { decodeLook, encodeLook } from '../../data/soldier-cosmetics.ts'
+import { decodeLook, encodeLook } from '../../data/wardrobe.ts'
 import { validateEquipmentList } from '../../data/character-equipment.ts'
 /* Players as rows of the replicated tables, both ways. */
 import type { EvadeKind } from '../../components/player/player-movement.ts'

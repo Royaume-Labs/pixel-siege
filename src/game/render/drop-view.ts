@@ -7,8 +7,8 @@ import * as THREE from 'three'
 
 import { DROP } from '../data/drop.ts'
 import { PLAYER_DIMENSIONS } from '../entities/player/player-state.ts'
-import { applySoldierLook } from './soldier-look.ts'
-import type { SoldierLook } from '../data/soldier-cosmetics.ts'
+import { dressSoldier } from './soldier-look.ts'
+import type { SoldierLook } from '../data/wardrobe.ts'
 import { ASSET_IDS } from './asset-registry.ts'
 import { mergeStatic } from './merge-static.ts'
 import type {
@@ -241,6 +241,7 @@ export class DropView {
       this.#model(ASSET_IDS.DROP_PARACHUTE!),
     ])
     const { root } = soldier
+    await dressSoldier(root, {}, this.#factory)
     root.updateMatrixWorld(true)
     // Authored over the soldier at rest: the bone takes them as they stand.
     const wear = (part: THREE.Object3D, bone: string) => {
@@ -346,7 +347,9 @@ export class DropView {
       const rig = this.#rigs.get(actor.id)
       if (rig && actor.look && rig.worn !== actor.look) {
         rig.worn = actor.look
-        applySoldierLook(rig.root, actor.look)
+        dressSoldier(rig.root, actor.look, this.#factory).catch(
+          (error: unknown) => console.warn('Cannot dress', error),
+        )
       }
       this.#place(actor)
     }

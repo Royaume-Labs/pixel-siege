@@ -1,4 +1,4 @@
-import type { SoldierLook } from '../../data/soldier-cosmetics.ts'
+import type { SoldierLook } from '../../data/wardrobe.ts'
 import { PLAYER_POSTURES } from '../../core/constants.ts'
 import type { EventEmitter } from '../../core/event-bus.ts'
 import {

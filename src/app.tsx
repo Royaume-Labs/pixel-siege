@@ -63,10 +63,11 @@ import { PauseScreen } from './ui/screens/pause-screen.tsx'
 import type { Wardrobe } from './ui/screens/wardrobe-screen.tsx'
 import { saveWardrobe, useWardrobe } from './ui/hooks/use-wardrobe.ts'
 import {
-  SKIN_COLLECTIONS,
-  SOLDIER_PARTS,
-  SOLDIER_SKINS,
-} from './game/data/soldier-cosmetics.ts'
+  DEFAULT_LOOK,
+  LOCKED_PIECES,
+  WARDROBE_COLLECTIONS,
+  WARDROBE_SLOTS,
+} from './game/data/wardrobe.ts'
 import { WebglScreen } from './ui/screens/webgl-screen.tsx'
 
 function reportSaveError(error: unknown) {
@@ -368,9 +369,10 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     }
     setGame(created)
     setWardrobe({
-      parts: SOLDIER_PARTS.map(({ id, removable }) => ({ id, removable })),
-      collections: SKIN_COLLECTIONS,
-      skins: SOLDIER_SKINS,
+      slots: WARDROBE_SLOTS,
+      collections: WARDROBE_COLLECTIONS,
+      locked: LOCKED_PIECES,
+      defaults: DEFAULT_LOOK,
       createPreview: (canvas) => created.createWardrobePreview(canvas),
     })
     if (import.meta.env.DEV) {

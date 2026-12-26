@@ -9,8 +9,8 @@ import { PLAYER_POSTURES } from '../core/constants.ts'
 import { PLAYER_DIMENSIONS } from '../entities/player/player-state.ts'
 import { ASSET_IDS } from './asset-registry.ts'
 import { selectCharacterClip, slideTurn } from './character-view.ts'
-import { applySoldierLook } from './soldier-look.ts'
-import type { SoldierLook } from '../data/soldier-cosmetics.ts'
+import { dressSoldier } from './soldier-look.ts'
+import type { SoldierLook } from '../data/wardrobe.ts'
 import type { Player } from '../entities/player/player.ts'
 import type { ModelSource } from './model-factory.ts'
 
@@ -78,15 +78,22 @@ export class SoldierView {
   loaded = false
   /** Read by the run between two waves: the soldier has no such pose. */
   relaxed = false
-  /** The look its models currently show. */
-  #worn: SoldierLook | null = null
+  /** The look its models were last dressed with. */
+  #worn: SoldierLook
   armsVisible = true
   disposed = false
   #modelFactory: ModelSource
   #loading: Promise<this> | null = null
   #last: { x: number; z: number } | null = null
 
-  constructor({ modelFactory }: { modelFactory: ModelSource }) {
+  constructor({
+    modelFactory,
+    look = {},
+  }: {
+    modelFactory: ModelSource
+    look?: SoldierLook
+  }) {
+    this.#worn = look
     this.#modelFactory = modelFactory
     this.group.name = 'player-character'
   }
@@ -117,6 +124,9 @@ export class SoldierView {
     })
     const root = instance.object
     root.scale.setScalar(SCALE)
+    await dressSoldier(root, this.#worn, this.#modelFactory, {
+      castShadow: true,
+    })
     const mixer = new THREE.AnimationMixer(root)
     return {
       root,
@@ -141,7 +151,11 @@ export class SoldierView {
     const tps = this.thirdPerson!
     if (player.look !== this.#worn) {
       this.#worn = player.look
-      for (const body of [fps, tps]) applySoldierLook(body.root, player.look)
+      for (const body of [fps, tps]) {
+        dressSoldier(body.root, player.look, this.#modelFactory, {
+          castShadow: true,
+        }).catch((error: unknown) => console.warn('Cannot dress', error))
+      }
     }
     const firstPerson = player.isFirstPersonView()
     fps.root.visible = firstPerson && player.posture !== PLAYER_POSTURES.PRONE
