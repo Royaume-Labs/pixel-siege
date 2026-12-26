@@ -23,6 +23,9 @@ const UNIT = 1 / 16
 const STAND_STEP = 7.4 * UNIT
 /** Seconds to walk from the bench to the spot in the line. */
 const TO_LINE = 1.6
+const TO_DOOR = 0.7
+/** Share of the way to the door walked by a lone player once up. */
+const SOLO_DOOR_STEP = 0.55
 const SEATED_TURN = 1.75
 const SMOKE = 36
 
@@ -480,8 +483,9 @@ export class DropView {
         new THREE.Vector3(-Math.sin(seat.yaw), 0, -Math.cos(seat.yaw)),
         STAND_STEP,
       )
+    // Alone there is no line: a step to the door, past the jumpmaster.
     const spot = solo
-      ? stood
+      ? stood.clone().lerp(exit.position, SOLO_DOOR_STEP).setY(stood.y)
       : new THREE.Vector3(
           0,
           0,
@@ -500,17 +504,21 @@ export class DropView {
       set(seat.position, seat.yaw)
       pose(rig, 'sit_stand_up', t, false)
     } else if (stage === 'queued') {
-      const along = smooth(t / TO_LINE)
+      const along = smooth(t / (solo ? TO_DOOR : TO_LINE))
       const to = spot.clone().sub(stood)
       const moving = along < 1 && to.length() > 0.2
       set(
         stood.clone().lerp(spot, along),
-        moving ? Math.atan2(-to.x, -to.z) : Math.PI,
+        solo
+          ? this.#doorYaw(spot, exit.position)
+          : moving
+            ? Math.atan2(-to.x, -to.z)
+            : Math.PI,
       )
       pose(rig, moving ? 'walk' : 'queue_idle', t, true)
     } else if (stage === 'running') {
       const along = t / system.runSeconds(id)
-      const from = solo ? stood : spot
+      const from = spot
       const to = exit.position.clone().sub(from)
       set(from.clone().lerp(exit.position, along), Math.atan2(-to.x, -to.z))
       pose(rig, 'run', t, true)
@@ -543,6 +551,11 @@ export class DropView {
       !local && !(stage === 'seated' && system.light === 'red')
     if (rig.head) rig.head.visible = !local
     rig.mixer.update(0)
+  }
+
+  /** The heading from a spot of the cabin to the door. */
+  #doorYaw(from: THREE.Vector3, door: THREE.Vector3) {
+    return Math.atan2(from.x - door.x, from.z - door.z)
   }
 
   #groundBelow() {
@@ -610,6 +623,12 @@ export class DropView {
     let yaw = bodyYaw
     let pitch = 0
     let turn = look.yaw
+    if (stage === 'standing' && this.#system.mode === 'solo') {
+      // Away from the jumpmaster, who sits right in front of this seat.
+      const door = this.#anchors.get('jump_point')!.position
+      const towards = this.#doorYaw(rig.root.position, door) - bodyYaw
+      yaw += towards * smooth(t / DROP.standUp)
+    }
     if (stage === 'seated' || stage === 'standing' || stage === 'queued') {
       turn = Math.min(SEATED_TURN, Math.max(-SEATED_TURN, turn))
       pitch = -0.08
