@@ -27,7 +27,7 @@ at his side.
 ## What you do
 
 - **Hold out** against waves that grow with every player in the squad.
-- **Loot** the chests of the town. You land with a knife and a small pistol, and
+- **Loot** the chests of the town. You land with an assault rifle and a pistol, and
   carry one big weapon and one small one.
 - **Learn your enemy.** New zombie variants show up as the waves go by, and each
   one you meet fills your bestiary.
