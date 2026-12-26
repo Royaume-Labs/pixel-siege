@@ -58,6 +58,7 @@ export class KingdomView {
   constructor(scene: KingdomScene) {
     this.#ground()
     this.#roads(scene)
+    this.#patches(scene)
     this.#hill()
     this.#forest(scene)
     this.#lights(scene)
@@ -293,6 +294,18 @@ export class KingdomView {
           this.#flat(minx, minz, maxx, maxz, dirt ? 0.02 : 0.03),
         )
       this.#surface(dirt ? 'dirt' : 'cobble', corners, dirt ? 0.8 : 1)
+    }
+  }
+
+  /** Earth and grass under the set pieces, below the paved roads. */
+  #patches({ patches }: KingdomScene) {
+    for (const ground of ['dirt', 'grass'] as const) {
+      const corners = patches
+        .filter((patch) => patch.ground === ground)
+        .flatMap(({ minx, minz, maxx, maxz, y }) =>
+          this.#flat(minx, minz, maxx, maxz, y + 0.015),
+        )
+      if (corners.length) this.#surface(ground, corners, 0.7)
     }
   }
 

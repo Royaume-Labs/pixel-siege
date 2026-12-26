@@ -2,9 +2,15 @@
  * The decor the game adds to the owner's map: along the house fronts, over the
  * streets and in the empty parts of the quarters. The same every time.
  */
-import { MODELS, ZONES, type ModelName } from '../../data/kingdom-map.ts'
+import {
+  MODELS,
+  SPAWN_AT,
+  ZONES,
+  type ModelName,
+} from '../../data/kingdom-map.ts'
 import { draws, type Draws } from './builder.ts'
-import type { Prop } from './plan.ts'
+import type { Patch, Prop } from './plan.ts'
+import { YARDS, type SetPiece } from './set-pieces.ts'
 
 type Rect = readonly [minx: number, minz: number, maxx: number, maxz: number]
 
@@ -12,6 +18,8 @@ type Rect = readonly [minx: number, minz: number, maxx: number, maxz: number]
 const CELL = 8
 /** Around the lion every house is dressed; further out, one in two. */
 const DENSE = 320
+/** Kept free of set pieces around where a run starts. */
+const ARRIVAL = 22
 
 const AT_FOOT: readonly ModelName[] = [
   'barrel_stack',
@@ -92,6 +100,7 @@ const QUARTERS: Record<string, readonly [number, readonly ModelName[]]> = {
       'bench',
     ],
   ],
+  Cimetière: [12, ['dead_tree', 'dead_tree', 'angel_statue', 'stone_cross']],
   'Marché royal': [
     8,
     [
@@ -212,10 +221,11 @@ function index() {
 const isHouse = (name: ModelName) =>
   name.includes('_house') || /_v\d\d$/.test(name)
 
-export function dressKingdom(props: readonly Prop[]): Prop[] {
+export function dressKingdom(props: readonly Prop[]) {
   const taken = index()
   for (const prop of props) taken.add(footprint(prop))
   const added: Prop[] = []
+  const patches: Patch[] = []
 
   /** Adds a prop, unless something already stands there. */
   const put = (
@@ -317,6 +327,78 @@ export function dressKingdom(props: readonly Prop[]): Prop[] {
     facade(prop, r)
   })
 
+  /** Stands a whole set piece, turned, if its ground is free. */
+  const stand = (
+    piece: SetPiece,
+    cx: number,
+    y: number,
+    cz: number,
+    turn: number,
+  ) => {
+    const parts = piece.parts.map(([name, x, z, t = 0, scale = 1]): Prop => {
+      const [dx, dz] = turned(x, z, turn)
+      return {
+        name,
+        x: cx + dx,
+        y,
+        z: cz + dz,
+        turn: (turn + t) % 4,
+        scale,
+        back: false,
+      }
+    })
+    const rects = parts.map(footprint)
+    // A lane at least this wide stays open all around.
+    if (!rects.every((rect) => taken.free(rect, 1.2))) return
+    for (const rect of rects) taken.add(rect)
+    added.push(...parts)
+    // Two crossed rectangles, for a patch with a ragged outline.
+    const minx = Math.min(...rects.map((rect) => rect[0])) - 1
+    const minz = Math.min(...rects.map((rect) => rect[1])) - 1
+    const maxx = Math.max(...rects.map((rect) => rect[2])) + 1
+    const maxz = Math.max(...rects.map((rect) => rect[3])) + 1
+    const { ground } = piece
+    patches.push(
+      { minx, minz: minz + 1.5, maxx, maxz: maxz - 1.5, y, ground },
+      {
+        minx: minx + 2,
+        minz: minz - 1,
+        maxx: maxx - 1,
+        maxz: maxz + 1,
+        y,
+        ground,
+      },
+    )
+  }
+
+  ZONES.forEach(({ name, rect }, n) => {
+    const yards = YARDS[name]
+    if (!yards) return
+    const [step, pieces] = yards
+    const [x0, z0, x1, z1] = rect as unknown as Rect
+    const court = name === 'Château royal'
+    if (name === 'Cimetière') {
+      patches.push({
+        minx: x0,
+        minz: z0,
+        maxx: x1,
+        maxz: z1,
+        y: 0,
+        ground: 'grass',
+      })
+    }
+    const r = draws(2000 + n)
+    for (let x = x0 + step / 2; x <= x1 - step / 2; x += step)
+      for (let z = z0 + step / 2; z <= z1 - step / 2; z += step) {
+        const piece = r.pick(pieces)
+        const turn = r.int(0, 3)
+        // The way to the throne and the ground of the arrival stay open.
+        if (court && Math.abs(x) < 22) continue
+        if (Math.hypot(x - SPAWN_AT.x, z - SPAWN_AT.z) < ARRIVAL) continue
+        stand(piece, x, court ? 40 : 0, z, turn)
+      }
+  })
+
   ZONES.forEach(({ name, rect }, n) => {
     const quarter = QUARTERS[name]
     if (!quarter) return
@@ -334,8 +416,9 @@ export function dressKingdom(props: readonly Prop[]): Prop[] {
         const turn = r.int(0, 3)
         if (court ? Math.abs(px) < 14 : r() < 0.15) continue
         // Lanes between the props, and the arrival stays clear.
-        put(model, px, y, pz, turn, 1, 1.4)
+        // The graves of the owner's map stand close: the trees go between.
+        put(model, px, y, pz, turn, 1, name === 'Cimetière' ? 0 : 1.4)
       }
   })
-  return added
+  return { props: added, patches }
 }

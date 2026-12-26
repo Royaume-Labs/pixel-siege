@@ -29,12 +29,23 @@ export interface Road {
   dirt: boolean
 }
 
+/** Ground worn or grown over under a set piece. */
+export interface Patch {
+  minx: number
+  minz: number
+  maxx: number
+  maxz: number
+  y: number
+  ground: 'dirt' | 'grass'
+}
+
 /** Position and size of a halo, or of the pool of light under a lamp. */
 export type Light = readonly [x: number, y: number, z: number, size: number]
 
 export interface KingdomScene {
   props: readonly Prop[]
   roads: readonly Road[]
+  patches: readonly Patch[]
   glows: readonly Light[]
   pools: readonly Light[]
   trees: readonly Tree[]
@@ -60,7 +71,8 @@ export function planKingdom(): KingdomScene {
       back: back === 1,
     }),
   )
-  const props = [...placed, ...dressKingdom(placed)]
+  const dressing = dressKingdom(placed)
+  const props = [...placed, ...dressing.props]
   for (const prop of props) {
     if (!LAMPS.has(prop.name)) continue
     const top = MODELS[prop.name][2] * prop.scale
@@ -74,5 +86,6 @@ export function planKingdom(): KingdomScene {
     maxz: maxz!,
     dirt: dirt === 1,
   }))
-  return { props, roads, glows, pools, trees: plantForest() }
+  const { patches } = dressing
+  return { props, roads, patches, glows, pools, trees: plantForest() }
 }

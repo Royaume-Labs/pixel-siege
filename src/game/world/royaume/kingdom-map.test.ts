@@ -55,6 +55,12 @@ describe('kingdom map', () => {
     expect(planKingdom().props).toEqual(planKingdom().props)
   })
 
+  it('lays ground under the camps of the quarters', () => {
+    const { patches } = planKingdom()
+    expect(patches.some((patch) => patch.ground === 'grass')).toBe(true)
+    expect(patches.some((patch) => patch.ground === 'dirt')).toBe(true)
+  })
+
   it('lets a body walk from the spawn to every quarter', () => {
     const cut = ZONES.filter(({ rect }) => {
       const [x0, z0, x1, z1] = rect as [number, number, number, number]
