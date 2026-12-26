@@ -19,7 +19,7 @@ export function SupplyCounts({
       grenade,
       grenadeKey,
     ],
-    ['Soins', '/assets/ui/hud/medkit.svg', medkit, medkitKey],
+    ['Soins', '/assets/ui/stations/medkit.png', medkit, medkitKey],
   ] as const
   return (
     <ul className="supplies">

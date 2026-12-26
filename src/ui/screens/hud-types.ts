@@ -66,6 +66,7 @@ export interface HudSnapshot {
   order?: HudUpdate['order']
   upgrade?: HudUpdate['upgrade']
   supplies?: HudUpdate['supplies']
+  station?: HudUpdate['station']
   crateInReach?: boolean
   scope?: 'sniper' | 'svd' | 'crossbow' | null
   life?: HudUpdate['life']

@@ -25,16 +25,28 @@ describe('pricing', () => {
     expect(purchasePrice('weapon', 9)).toBeNull()
     expect(purchasePrice('weapon', 9, { id: 'x', rarity: 0 })).toBeNull()
     expect(purchasePrice('upgrade', 9, { id: 'rifle', rarity: 4 })).toBeNull()
-    expect(purchasePrice('ammo', 9)).toBeNull()
+    expect(purchasePrice('toString', 3)).toBeNull()
     expect(purchasePrice('toString', 9)).toBeNull()
   })
 })
 
-describe('grenades and medkits', () => {
-  it('are sold at any wave, dearer as the bosses go by, then capped', () => {
-    expect(purchasePrice('grenade', 3)).toBe(300)
-    expect(purchasePrice('medkit', 3)).toBe(500)
-    expect(purchasePrice('grenade', 25)).toBe(360)
-    expect(purchasePrice('grenade', 500)).toBe(600)
+describe('the stations of the kingdom', () => {
+  const common = { id: 'rifle', rarity: 0 }
+  const legendary = { id: 'rifle', rarity: 4 }
+
+  it('sell supplies dearer as the waves go', () => {
+    expect(purchasePrice('grenade', 3)).toBe(350)
+    expect(purchasePrice('medkit', 400)).toBe(1000)
+  })
+
+  it('price weapons, tunes and rarity by the weapon and the wave', () => {
+    expect(purchasePrice('armory', 3, common)).toBe(200)
+    expect(purchasePrice('tune-magazine', 3, common)).toBe(300)
+    expect(purchasePrice('tune-magazine', 3, legendary)).toBe(1200)
+    expect(purchasePrice('tune-magazine', 400, legendary)).toBe(2400)
+    expect(purchasePrice('forge', 3, common)).toBe(170)
+    expect(purchasePrice('forge', 3, legendary)).toBeNull()
+    expect(purchasePrice('tune-magazine', 3)).toBeNull()
+    expect(purchasePrice('tune-luck', 3, common)).toBeNull()
   })
 })

@@ -1,33 +1,48 @@
 /*
- * The player's ROY (https://royaume-games.camilledugas.me/api/docs).
+ * The player's ROY (https://roy.leroyaume.fun/openapi.json).
  * `GET /api/roy/wallet` reads the balance, `POST /api/roy/purchases` pays a
- * machine to the bank. The key stays here, and only the signed-in member can
- * be debited, at a price this server decides.
+ * station to the bank, `POST /api/roy/rewards` pays a cleared wave out of it.
+ * The key stays here, only the signed-in member is debited or credited, and
+ * this server decides every amount. It cannot check that a wave was played,
+ * so payouts are spaced, capped per member and capped against the bank.
  */
 import { randomUUID } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { purchasePrice } from '../src/game/data/pricing.ts'
+import { purchasePrice, waveReward } from '../src/game/data/pricing.ts'
 import { WAVES } from '../src/game/data/waves.ts'
 import type { PaymentResult } from '../src/shared/types/wallet.ts'
 import type { createDiscordAuth } from './discord-auth.ts'
 import { readBody } from './games-api.ts'
 
-const DEFAULT_URL = 'https://royaume-games.camilledugas.me'
+const DEFAULT_URL = 'https://roy.leroyaume.fun'
 const TIMEOUT_MS = 8000
-/** ROY one player can spend in the game per UTC day. */
-const DAILY_LIMIT = 5000
+/** ROY one player can win in the game per UTC day. */
+const DAILY_REWARD = 3000
+/** Share of the bank all the players together can win per UTC day. */
+const BANK_SHARE = 0.02
+/** A wave and the break after it take longer than this. */
+const REWARD_SPACING_MS = 60_000
 const ITEM_NAMES: Readonly<Record<string, string>> = {
   weapon: 'arme',
   upgrade: 'amélioration',
+  forge: 'amélioration de rareté',
+  armory: 'arme',
+  ammo: 'munitions',
   grenade: 'grenade',
   medkit: 'kit de soin',
+  'tune-damage': 'amélioration des dégâts',
+  'tune-accuracy': 'amélioration de la précision',
+  'tune-magazine': 'amélioration du chargeur',
+  'tune-rate': 'amélioration de la cadence',
+  'tune-reload': 'amélioration du rechargement',
 }
 
 export interface RoyConfig {
   apiKey: string
   /** Without a trailing slash. */
   url: string
-  dailyLimit: number
+  dailyReward: number
+  bankShare: number
 }
 
 /** @returns `null` when ROY is not set up: machines take fictive ROY. */
@@ -39,8 +54,14 @@ export function royConfig(
   // Nobody to debit without knowing who plays.
   if (!signInConfigured) throw new Error('ROY_API_KEY needs Discord sign-in')
   const url = (env.ROY_API_URL || DEFAULT_URL).replace(/\/+$/, '')
-  const dailyLimit = Number(env.ROY_DAILY_LIMIT) || DAILY_LIMIT
-  return { apiKey: env.ROY_API_KEY, url, dailyLimit }
+  const dailyReward = Number(env.ROY_DAILY_REWARD ?? DAILY_REWARD)
+  const bankShare = Number(env.ROY_BANK_SHARE ?? BANK_SHARE)
+  return {
+    apiKey: env.ROY_API_KEY,
+    url,
+    dailyReward,
+    bankShare,
+  }
 }
 
 export function createRoyApi(
@@ -49,18 +70,19 @@ export function createRoyApi(
   { fetch: send = fetch, now = Date.now } = {},
 ) {
   // ponytail: counted in memory, a restart forgets the day.
-  const spent = new Map<string, number>()
+  const won = new Map<string, number>()
+  const rewardedAt = new Map<string, number>()
+  /** What the bank can still pay out today, `null` until it is read. */
+  let budget: number | null = null
   let day = ''
 
-  /** Count `amount` against the limit of today, unless it goes past it. */
-  const reserve = (discordId: string, amount: number, limit: number) => {
+  /** Forget what was counted on another day. */
+  const turnDay = () => {
     const today = new Date(now()).toISOString().slice(0, 10)
-    if (today !== day) spent.clear()
+    if (today === day) return
     day = today
-    const total = (spent.get(discordId) ?? 0) + amount
-    if (total > limit) return false
-    spent.set(discordId, total)
-    return true
+    won.clear()
+    budget = null
   }
 
   const call = ({ apiKey, url }: RoyConfig, path: string, body?: object) =>
@@ -75,7 +97,7 @@ export function createRoyApi(
     })
 
   async function balanceOf(settings: RoyConfig, discordId: string) {
-    const response = await call(settings, `/api/players/${discordId}`)
+    const response = await call(settings, `/players/${discordId}`)
     if (!response.ok) return null
     return ((await response.json()) as { balance: number }).balance
   }
@@ -93,7 +115,7 @@ export function createRoyApi(
       amount,
       reason,
     }
-    const attempt = () => call(settings, '/api/bank/payments', payment)
+    const attempt = () => call(settings, '/bank/payments', payment)
     let response = await attempt().catch(() => null)
     if (!response || response.status >= 500) response = await attempt()
     if (response.status === 404) {
@@ -135,20 +157,56 @@ export function createRoyApi(
       weapon,
     )
     if (price === null) return null
-    if (!reserve(discordId, price, settings.dailyLimit)) {
-      return { result: 'limit', balance: null }
-    }
-    // A payment that fails without an answer stays counted: it may have passed.
-    const outcome = await pay(
+    // Spending has no limit: it all goes to the bank.
+    return pay(
       settings,
       discordId,
       price,
       `Pixel Siege : ${ITEM_NAMES[item]} (vague ${wave})`,
     )
-    if (outcome.result !== 'paid') {
-      spent.set(discordId, spent.get(discordId)! - price)
+  }
+
+  async function reward(
+    settings: RoyConfig,
+    discordId: string,
+    text: string | null,
+  ) {
+    let wave: unknown
+    try {
+      wave = (JSON.parse(text ?? '') as { wave?: unknown } | null)?.wave
+    } catch {
+      return null
     }
-    return outcome
+    if (!Number.isInteger(wave) || Number(wave) < 1) return null
+    if (Number(wave) > WAVES.total) return null
+    const amount = waveReward(Number(wave))
+    const none = { amount: 0, balance: null }
+    turnDay()
+    const last = rewardedAt.get(discordId)
+    if (last !== undefined && now() - last < REWARD_SPACING_MS) return none
+    if ((won.get(discordId) ?? 0) + amount > settings.dailyReward) return none
+    if (budget === null) {
+      const bank = await call(settings, '/bank')
+      if (!bank.ok) return none
+      const { balance } = (await bank.json()) as { balance: number }
+      // Another reward may have read the bank meanwhile.
+      budget ??= Math.floor(balance * settings.bankShare)
+    }
+    if (amount > budget) return none
+    // Counted before the payout: one that fails unanswered may have passed.
+    budget -= amount
+    won.set(discordId, (won.get(discordId) ?? 0) + amount)
+    rewardedAt.set(discordId, now())
+    const payout = {
+      transactionID: randomUUID(),
+      discordID: discordId,
+      amount,
+      reason: `Pixel Siege : vague ${wave} passée`,
+    }
+    const response = await call(settings, '/bank/payouts', payout)
+    if (!response.ok) return none
+    const { balance } = (await response.json()) as { balance?: number }
+    return { amount, balance: balance ?? null }
   }
 
   const reply = (response: ServerResponse, status: number, body?: object) => {
@@ -171,15 +229,18 @@ export function createRoyApi(
       const balance = await balanceOf(config, user.id).catch(() => null)
       return reply(response, 200, { enabled: true, balance })
     }
-    if (pathname !== '/api/roy/purchases' || request.method !== 'POST') {
-      return reply(response, 404)
+    const actions = {
+      '/api/roy/purchases': purchase,
+      '/api/roy/rewards': reward,
     }
+    const action = actions[pathname as keyof typeof actions]
+    if (!action || request.method !== 'POST') return reply(response, 404)
     if (!config || !user) return reply(response, 404)
     // A JSON type cannot be sent by another site without its consent.
     if (request.headers['content-type'] !== 'application/json') {
       return reply(response, 415)
     }
-    const outcome = await purchase(config, user.id, await readBody(request))
+    const outcome = await action(config, user.id, await readBody(request))
     return outcome ? reply(response, 200, outcome) : reply(response, 400)
   }
 

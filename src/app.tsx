@@ -58,6 +58,7 @@ import { MenuScreen } from './ui/screens/menu-screen.tsx'
 import { MissileTargeting } from './ui/screens/missile-targeting.tsx'
 import { ModsScreen } from './ui/screens/mods-screen.tsx'
 import { ShopScreen } from './ui/screens/shop-screen.tsx'
+import { StationScreen } from './ui/screens/station-screen.tsx'
 import { PauseScreen } from './ui/screens/pause-screen.tsx'
 import type { Wardrobe } from './ui/screens/wardrobe-screen.tsx'
 import { saveWardrobe, useWardrobe } from './ui/hooks/use-wardrobe.ts'
@@ -143,6 +144,7 @@ function hudSnapshot(live: HudUpdate): HudSnapshot {
     order,
     upgrade,
     supplies,
+    station,
     life,
     scope,
   } = live
@@ -167,6 +169,7 @@ function hudSnapshot(live: HudUpdate): HudSnapshot {
     order,
     upgrade,
     supplies,
+    station,
     life,
     vitals: { health, guard },
     hurt,
@@ -597,6 +600,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
               live.crateInReach ||
               live.upgrade ||
               live.order ||
+              live.station ||
               live.pickup ||
               live.chestInReach
             )
@@ -613,20 +617,27 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           onCancel={() => game!.closeTargeting()}
         />
       )}
-      {state === GAME_STATES.SHOP &&
-        (live?.order || live?.upgrade || live?.supplyOffers) && (
-          <ShopScreen
-            order={live.order}
-            upgrade={live.upgrade}
-            supplies={live.supplyOffers}
-            onSupply={(kind) => game!.buySupply(kind)}
-            credits={live.credits}
-            multiplayer={!!lobby}
-            onBuy={(index) => game!.orderSupply(index)}
-            onUpgrade={(slot) => game!.upgradeWeapon(slot)}
-            onClose={() => game!.closeShop()}
-          />
-        )}
+      {state === GAME_STATES.SHOP && (live?.order || live?.upgrade) && (
+        <ShopScreen
+          order={live.order}
+          upgrade={live.upgrade}
+          credits={live.credits}
+          multiplayer={!!lobby}
+          onBuy={(index) => game!.orderSupply(index)}
+          onUpgrade={(slot) => game!.upgradeWeapon(slot)}
+          onClose={() => game!.closeShop()}
+        />
+      )}
+      {state === GAME_STATES.SHOP && live?.station && (
+        <StationScreen
+          station={live.station}
+          credits={live.credits}
+          seconds={live.run?.breakSeconds}
+          multiplayer={!!lobby}
+          onBuy={(order) => game!.buyAtStation(order)}
+          onClose={() => game!.closeShop()}
+        />
+      )}
       {state === GAME_STATES.MENU && !lobby && <Panorama />}
       {state === GAME_STATES.MENU && game && lobby && (
         <LobbyScreen

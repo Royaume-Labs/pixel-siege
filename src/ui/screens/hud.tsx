@@ -27,6 +27,12 @@ function launcherPrompt({ phase, rearmSeconds }: HudLauncher) {
   return LAUNCHER_PROMPTS[phase] ?? `Rechargement : ${rearmSeconds} s`
 }
 
+const STATION_NAMES = {
+  supply: 'le ravitaillement',
+  workbench: 'l’établi',
+  armory: 'l’armurerie',
+}
+
 const MACHINE_GOODS = {
   ammo: 'des munitions',
   shield: 'un bouclier',
@@ -129,6 +135,12 @@ export function Hud({
               ? 'à la prochaine vague'
               : 'gratuit, une fois par vague'
           }
+        />
+      ) : snapshot.station ? (
+        <InteractPrompt
+          keyName={interactKey}
+          label="ouvrir"
+          detail={STATION_NAMES[snapshot.station.kind]}
         />
       ) : snapshot.crateInReach ? (
         <InteractPrompt

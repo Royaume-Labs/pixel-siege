@@ -8,6 +8,8 @@ export interface SavedWeapon {
   rarity: number
   mag: number
   ammo: number
+  /** Levels bought at the workbench. */
+  tunes?: Record<string, number>
 }
 
 /** What one player carries. */
@@ -74,7 +76,10 @@ const isWeapon = (entry: unknown) => {
   const weapon = entry as SavedWeapon
   return (
     isText(weapon?.id) &&
-    [weapon.rarity, weapon.mag, weapon.ammo].every(isCount)
+    [weapon.rarity, weapon.mag, weapon.ammo].every(isCount) &&
+    (weapon.tunes === undefined ||
+      (typeof weapon.tunes === 'object' &&
+        Object.values(weapon.tunes ?? {}).every(isCount)))
   )
 }
 

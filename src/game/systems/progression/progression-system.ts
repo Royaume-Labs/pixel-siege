@@ -285,11 +285,7 @@ export class ProgressionSystem {
     for (const weapon of player.weaponry.weapons) {
       if (!weapon) continue
       if (weapon.magSize !== Infinity) {
-        weapon.magSize = magazineSize(
-          weapon.definition.stats.mag!,
-          weapon.rarity,
-          player.mods,
-        )
+        weapon.magSize = weapon.magazine(player.mods)
         weapon.mag = weapon.magSize
       }
       if (weapon.ammo !== Infinity) {

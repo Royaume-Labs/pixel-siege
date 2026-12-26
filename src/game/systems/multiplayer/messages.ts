@@ -1,4 +1,5 @@
 /* What the players of a session tell each other, above the replicated tables. */
+import type { Tunes } from '../../data/stations.ts'
 import type { Rejoin } from './checkpoint.ts'
 import type { BodyZone, WoundHit } from '../../entities/enemy/wounds.ts'
 import type { ChestContent } from '../progression/loot-rolls.ts'
@@ -23,7 +24,12 @@ export type SceneAction =
   | { type: 'shot'; pose: AimPose; reach: number | null }
   | { type: 'blast'; x: number; y: number; z: number; radius: number }
   | ({ type: 'breach'; dx: number; dz: number } & Point)
-  | ({ type: 'weapon-added'; weapon: string } & Point)
+  | ({
+      type: 'weapon-added'
+      weapon: string
+      rarity: number
+      tunes: Tunes
+    } & Point)
   | ({ type: 'weapon-removed'; weapon: string } & Point)
 
 /** Player to host. */

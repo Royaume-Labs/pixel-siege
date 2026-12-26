@@ -1,7 +1,7 @@
 /* The player's ROY, the community currency, as the server keeps it. */
 
 export type PaymentResult =
-  'paid' | 'insufficient' | 'limit' | 'unknown-player' | 'unavailable'
+  'paid' | 'insufficient' | 'unknown-player' | 'unavailable'
 
 export interface Wallet {
   /** False while ROY is not set up: machines then take fictive ROY. */
@@ -17,4 +17,6 @@ export interface Wallet {
     wave: number,
     weapon?: { id: string; rarity: number },
   ): Promise<PaymentResult>
+  /** ROY actually paid for a cleared wave, 0 once a safety cap is reached. */
+  reward(wave: number): Promise<number>
 }

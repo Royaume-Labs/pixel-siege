@@ -17,7 +17,8 @@ export const WAVES = deepFreeze({
   /** Mega bosses leading every tenth wave. None until one is modelled. */
   bosses: [] as string[],
   /** Seconds between a cleared wave and the next one. */
-  breakTime: 35,
+  /** Long enough to walk to the stations and buy. */
+  breakTime: 60,
   firstSpawnDelay: 0.5,
   /**
    * Seconds over which a wave comes in, so that it lasts three to four minutes

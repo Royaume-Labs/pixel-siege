@@ -445,6 +445,12 @@ export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
   ]),
   pause: ui([sine(520, 390, 0.12, { gain: 0.2 })]),
   resume: ui([sine(390, 520, 0.12, { gain: 0.2 })]),
+  purchase: ui([
+    click(2600, 0, 0.35),
+    sine(1319, 1319, 0.09, { gain: 0.2 }),
+    sine(1976, 1976, 0.35, { delay: 0.08, gain: 0.22 }),
+    sine(2637, 2637, 0.3, { delay: 0.08, gain: 0.08 }),
+  ]),
   'ui-click': ui([click(2200, 0, 0.3), sine(700, 700, 0.05, { gain: 0.12 })]),
   'ui-hover': ui([sine(1100, 1100, 0.03, { gain: 0.06 })]),
   'ui-back': ui([sine(500, 350, 0.08, { gain: 0.16 })]),
