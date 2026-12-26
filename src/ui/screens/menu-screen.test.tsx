@@ -73,6 +73,22 @@ describe('MenuScreen', () => {
       )
     })
 
+  it('offers the shop for real ROY only', () => {
+    const shop = (currency: 'roy' | 'test') => ({
+      account: { currency, balance: null, owned: [], equipped: {} },
+      createPreview: () => ({
+        show: () => new Promise<void>(() => {}),
+        dispose: () => {},
+      }),
+      onBuy: async () => 'failed' as const,
+      onWear: () => {},
+      onRefresh: () => {},
+    })
+    expect(render({ shop: shop('test') }).textContent).not.toContain('BOUTIQUE')
+    rendered!.unmount()
+    expect(render({ shop: shop('roy') }).textContent).toContain('BOUTIQUE')
+  })
+
   it('walks the enabled home entries with the arrow keys', () => {
     render()
 

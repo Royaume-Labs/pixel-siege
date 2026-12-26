@@ -17,7 +17,7 @@ describe('SkinShopScreen', () => {
     const buy = vi.fn(async () => 'paid' as const)
     rendered = renderElement(
       <SkinShopScreen
-        account={{ currency: 'test', balance: 9000, owned: [], equipped: {} }}
+        account={{ currency: 'roy', balance: 9000, owned: [], equipped: {} }}
         createPreview={() => ({ show, dispose: () => {} })}
         onBuy={buy}
         onWear={() => {}}
