@@ -1317,8 +1317,9 @@ export class Game {
     this.#soundDrop(dt)
 
     const since = drop.sinceLanded
-    if (since !== null && drop.grounded && since >= DROP.touchdown) {
-      this.#endDrop(since)
+    if (drop.skipped) this.#endDrop()
+    else if (since !== null && drop.grounded && since >= DROP.wavesAfter) {
+      this.#endDrop()
     }
     this.hudTimer -= dt
     if (this.hudTimer <= 0 && this.player) {
@@ -1380,12 +1381,13 @@ export class Game {
     player.pitch = 0
   }
 
-  #endDrop(since: number) {
+  #endDrop() {
     const drop = this.drop!
-    if (since < DROP.wavesAfter && !drop.skipped) return
     // Skipped: nobody walked down, everyone is put there.
     if (!this.#dropSeen.stage.startsWith('walk')) this.#putDown()
     this.#dropDone = true
+    // Whoever joins from now on starts on the ground.
+    drop.skip()
     this.dropView?.clear()
     this.cameraController?.reset?.()
     const due = this.#wavesDue
@@ -1904,14 +1906,24 @@ export class Game {
         }),
       )
     }
-    if (this.world?.kingdom && !this.runWeapons.includes(KNIFE_ID)) {
-      weaponry.pushStartingWeapon(
-        this.weaponRegistry.createInstance(KNIFE_ID, {
-          rarityIdx: 0,
-          mods: player.mods,
-        }),
-        MAIN_SLOT,
-      )
+    // The kingdom is reached with a knife and a small pistol. The knife takes
+    // the big place, so that the first big weapon found replaces it.
+    if (this.world?.kingdom && this.runWeapons.join() === KNIFE_ID) {
+      weaponry.reset()
+      for (const [id, slot] of [
+        [KNIFE_ID, MAIN_SLOT],
+        ['pistol', SIDE_SLOT],
+      ] as const) {
+        weaponry.pushStartingWeapon(
+          this.weaponRegistry.createInstance(id, {
+            rarityIdx: 0,
+            ammoFactor: difficulty.startAmmo,
+            mods: player.mods,
+          }),
+          slot,
+        )
+      }
+      weaponry.select(SIDE_SLOT, { silent: true })
     }
   }
 

@@ -1,6 +1,14 @@
 # Arrival cinematic (Operation Royaume)
 
-Plan only, waiting for the owner's approval. No game code yet.
+Implemented: `systems/drop/` (clock and players, host-authoritative),
+`render/drop-view.ts` (staging and camera), `ui/components/drop-overlay.tsx`.
+Models from the owner are in `public/assets/models/cinematic/`. The briefing is
+read over the opening shot (22 s the first time, 10 s afterwards).
+
+The owner's track is optional: `public/assets/audio/drop-music.mp3`, ignored by
+git. Without it the game plays its own synthesized theme.
+
+Left to do: health bars over teammates, names once on the ground.
 Player-facing text is in French. The sequence is at night, first person after an exterior opening shot.
 
 ## Flow
@@ -70,19 +78,3 @@ Engines, wind, ramp, light alarm, canopy, flare, loudspeaker. Music builds on
 orange and peaks on the jump. No third-party track goes into this public
 repository: the server may hold an owner-provided file, with an original track as
 fallback.
-
-## Build order
-
-1. Shared timeline on the host clock, disconnections.
-2. Night by default, day/night cycle, night vision.
-3. Solo helicopter end to end.
-4. Free fall, parachute, flare, landing, loadout.
-5. Cargo plane.
-6. Briefing, sounds, music, skipping.
-
-## Open points
-
-- Voices: subtitles and radio beeps first, recorded voices later.
-- Missing soldier animations (seated, stand up, star fall, under canopy, door,
-  talk): written in code, or delivered by the owner.
-- Aircraft interiors have to be modeled.

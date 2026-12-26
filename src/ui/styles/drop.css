@@ -118,7 +118,7 @@
   position: fixed;
   inset: 0;
   pointer-events: none;
-  backdrop-filter: brightness(2.4) grayscale(1) sepia(1) hue-rotate(55deg)
+  backdrop-filter: brightness(1.8) grayscale(1) sepia(1) hue-rotate(55deg)
     saturate(2.6);
   background:
     repeating-linear-gradient(

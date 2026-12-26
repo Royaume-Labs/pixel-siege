@@ -31,7 +31,7 @@ export const DROP = deepFreeze({
   steerSpeed: 8,
   steerRadius: 60,
   /** Spots of the line along the aisle, front first, in model units. */
-  line: { front: 80, gap: 14 },
+  line: { front: 80, gap: 17 },
   /** Metres per second of a player going to the door. */
   run: 4,
 })

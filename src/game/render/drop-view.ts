@@ -49,6 +49,7 @@ interface Rig extends Model {
   pack: THREE.Object3D | null
   goggles: THREE.Object3D | null
   head: THREE.Object3D | null
+  tag: THREE.Sprite | null
   pistol: THREE.Object3D | null
 }
 
@@ -256,6 +257,7 @@ export class DropView {
       pack: pack.root,
       goggles: goggles.root,
       head: root.getObjectByName('head') ?? null,
+      tag: null,
       pistol: pistol.root,
     }
   }
@@ -266,8 +268,37 @@ export class DropView {
     const rig = await this.#rig()
     this.#loadingRigs.delete(id)
     if (this.disposed) return
+    if (id !== this.#system.localId) {
+      rig.tag = this.#nameTag(`JOUEUR ${id + 1}`)
+      if (rig.tag) rig.root.add(rig.tag)
+    }
     this.#rigs.set(id, rig)
     this.#craft.add(rig.root)
+  }
+
+  /** The name of a teammate, over their head. */
+  #nameTag(text: string): THREE.Sprite | null {
+    if (typeof document === 'undefined') return null
+    const canvas = document.createElement('canvas')
+    canvas.width = 256
+    canvas.height = 48
+    const context = canvas.getContext('2d')
+    if (!context) return null
+    context.font = 'bold 32px sans-serif'
+    context.textAlign = 'center'
+    context.textBaseline = 'middle'
+    context.lineWidth = 6
+    context.strokeStyle = '#000'
+    context.fillStyle = '#fff'
+    context.strokeText(text, 128, 24)
+    context.fillText(text, 128, 24)
+    const map = new THREE.CanvasTexture(canvas)
+    const material = new THREE.SpriteMaterial({ map, depthTest: false })
+    this.#owned.push(map, material)
+    const sprite = new THREE.Sprite(material)
+    sprite.position.set(0, 2.45, 0)
+    sprite.scale.set(1.1, 0.21, 1)
+    return sprite
   }
 
   #makeSmoke() {
