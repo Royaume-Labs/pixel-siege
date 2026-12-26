@@ -174,7 +174,7 @@ import { ASSET_TYPES, registerKnownAssets } from '../render/asset-registry.ts'
 import { CameraManager } from '../render/camera-manager.ts'
 import { createTextureLoader } from '../render/character-view.ts'
 import { SoldierView } from '../render/soldier-view.ts'
-import { DropView } from '../render/drop-view.ts'
+import { DROP_HEAD_TURN, DropView } from '../render/drop-view.ts'
 import { PLAYER_LOOK } from '../entities/player/player-state.ts'
 import { DropSystem } from '../systems/drop/drop-system.ts'
 import { BRIEFING, DROP } from '../data/drop.ts'
@@ -1452,6 +1452,11 @@ export class Game {
     }
 
     const { stage } = drop.stage(drop.localId)
+    if (stage === 'canopy' || stage === 'landing') {
+      // Kept there, or looking back would have to be undone.
+      const look = this.#dropLook
+      look.yaw = clamp(look.yaw, -DROP_HEAD_TURN, DROP_HEAD_TURN)
+    }
     if (stage === 'canopy' && input) {
       const held = (action: string) => (input.isDown?.(action) ? 1 : 0)
       const side = held(INPUT_ACTIONS.RIGHT) - held(INPUT_ACTIONS.LEFT)
