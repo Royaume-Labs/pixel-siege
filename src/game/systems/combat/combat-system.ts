@@ -1,7 +1,7 @@
 import { clamp } from '../../../shared/utils/math.ts'
 import { grenadeArc } from './grenade-arc.ts'
 import { aimDirection } from '../../weapons/capabilities/deliveries.ts'
-import { PLAYER_DIMENSIONS, PLAYER_LOOK } from '../../entities/player/player-state.ts'
+import { PLAYER_LOOK } from '../../entities/player/player-state.ts'
 import { LEGACY_COMBAT_TUNING } from '../../data/weapon-profiles.ts'
 import { MOD_EFFECTS } from '../../weapons/weapon-modifiers.ts'
 import { DAMAGE_TYPES, applyDamage, createDamageSource } from '../../weapons/damage.ts'
@@ -17,21 +17,12 @@ import type { WeaponRegistry } from '../../weapons/weapon-registry.ts'
 import type { WeaponRuntime } from '../../weapons/weapon-runtime.ts'
 import type { DamageSource, DamageTarget } from '../../weapons/damage.ts'
 import type { BeamFx, CapabilityDescriptor, CombatContext, EnemyView, HitDescriptor, HitTarget, ParticleFx, PayloadSummary, TriggerInput, Vec3, WorldQueries } from '../../weapons/types.ts'
-import { shoulderPivot } from '../camera/third-person-framing.ts'
 import type { InputSystem } from '../input/input-system.ts'
 import type { ExplosionSystem } from './explosion-system.ts'
 import type { ProjectileSystem } from './projectile-system.ts'
+import { ShotOrigin } from './shot-origin.ts'
 
 const EMPTY_LIST: readonly never[] = Object.freeze([])
-
-/** Horizontal offsets of the default muzzle relative to the eye (first person). */
-const FIRST_PERSON_MUZZLE = Object.freeze({ right: 0.34, up: -0.3, forward: 0.62 })
-/** Default muzzle relative to the feet in third person (legacy `(0.22, 1.06, -1.2)`). */
-const THIRD_PERSON_MUZZLE = Object.freeze({ right: 0.22, up: 1.06, forward: 1.2 })
-
-/** Reach of the third-person aim ray, and the closest point it converges on. */
-const AIM_RANGE = 120
-const MIN_AIM_RANGE = 3
 
 /** An enemy actor, or a flat stand-in carrying its own coordinates. */
 export type CombatEnemy = HitTarget &
@@ -54,8 +45,6 @@ export interface CombatSystemOptions {
   getEnemies?: () => Iterable<CombatEnemy | null | undefined>
   /** Gameplay RNG draw in `[0, 1)`. */
   random?: () => number
-  /** Optional muzzle override supplied by the render layer. */
-  getMuzzle?: ((player: Player, out: Vec3) => unknown) | null
 }
 
 /** Projectile fields read when resolving an impact. */
@@ -68,32 +57,15 @@ export interface ImpactingProjectile {
 }
 
 /**
- * Combat pipeline of a run: weapon input, trigger capabilities, firing,
- * recoil, projectiles impact, damage routing.
+ * Turns the input into selections, reloads and shots of the weapon in hand, and
+ * routes what the shots hit.
  *
- * One frame, in legacy order (`updatePlayer` + `tryFire`):
- * 1. tick the weapon timers of `player.weaponry` (cooldown, swap, swing,
- *    reload completion);
- * 2. apply weapon selection (digit slots, wheel) and the reload key;
- * 3. ask the trigger capability of the equipped weapon how many shots are
- *    requested this frame (`tap`, `automatic`, `burst` or any custom trigger)
- *    and run `#tryFire()` for each request until one is blocked;
- * 4. publish the resulting movement multiplier (weapon `moveMul`) on `player.movement.speedMultiplier`.
- *
- * `#tryFire()` is the faithful port of the legacy `tryFire()`: cooldown,
- * reload and swap gates, empty magazine handling (reload, empty click and
- * automatic switch), round consumption, cooldown, recoil, then one shot
- * through `WeaponExecutor`. Every hit ends in `Actor.isAttacked` through the
- * damage payload and a structured damage source.
- *
- * The system never contains weapon-specific conditionals: the firing
- * behaviour comes from the capability composition of the weapon definition
- * (`trigger`, `modifiers`, `delivery`, `payload`). A new weapon or a custom
- * capability plugs in through the registry, not through this file.
+ * Nothing here depends on one weapon: what a weapon does comes from the
+ * capabilities of its definition (`trigger`, `modifiers`, `delivery`,
+ * `payload`), looked up in the registry.
  */
 export class CombatSystem {
   declare context: CombatContext | null
-  declare getMuzzle: CombatSystemOptions['getMuzzle']
   declare projectiles: ProjectileSystem | null
   declare explosions: ExplosionSystem | null
   declare executor: WeaponExecutor | null
@@ -110,10 +82,8 @@ export class CombatSystem {
   }
   declare enemyViews: EnemyView[]
   declare disposed: boolean
+  readonly origin = new ShotOrigin()
   declare impactHit: HitDescriptor
-  declare rayOrigin: Vec3
-  declare muzzle: Vec3
-  declare pivot: Vec3
   /** Vertical way of the next kick: each shot answers the one before. */
   #kickUp = 1
   declare triggerInput: Required<TriggerInput>
@@ -131,7 +101,6 @@ export class CombatSystem {
       projectiles = null,
       getEnemies = () => EMPTY_LIST,
       random = Math.random,
-      getMuzzle = null,
       // Required fields are checked below: the empty default only serves that.
     }: CombatSystemOptions = {} as CombatSystemOptions,
   ) {
@@ -143,9 +112,6 @@ export class CombatSystem {
     }
     if (!registry) {
       throw new TypeError('CombatSystem requires a weapon registry')
-    }
-    if (getMuzzle !== null && typeof getMuzzle !== 'function') {
-      throw new TypeError('CombatSystem getMuzzle must be a function')
     }
 
     this.player = player
@@ -159,7 +125,6 @@ export class CombatSystem {
     this.projectiles = projectiles
     this.getEnemies = getEnemies
     this.random = random
-    this.getMuzzle = getMuzzle
 
     /** Reusable enemy views passed to the ray queries and the deliveries. */
     this.enemyViews = []
@@ -169,9 +134,6 @@ export class CombatSystem {
       particles: [],
     }
     this.triggerInput = { pressed: false, held: false, altPressed: false, dt: 0 }
-    this.muzzle = { x: 0, y: 0, z: 0 }
-    this.pivot = { x: 0, y: 0, z: 0 }
-    this.rayOrigin = { x: 0, y: 0, z: 0 }
     this.dynamicModifiers = []
     this.impactHit = {
       target: null,
@@ -186,7 +148,7 @@ export class CombatSystem {
     this.context = this.#createContext()
     this.disposed = false
 
-    this.#syncSpeedScale()
+    this.syncSpeedScale()
   }
 
   /** Something else is in the hands: the weapon neither fires nor reloads. */
@@ -216,7 +178,7 @@ export class CombatSystem {
     this.#handleSelection(weaponry)
 
     if (this.handsBusy) {
-      this.#syncSpeedScale()
+      this.syncSpeedScale()
       return
     }
 
@@ -240,7 +202,7 @@ export class CombatSystem {
       }
     }
 
-    this.#syncSpeedScale()
+    this.syncSpeedScale()
   }
 
   /**
@@ -342,14 +304,14 @@ export class CombatSystem {
     const player = this.player!
     const { delivery, payload } = this.registry!.require(weaponId)
     const config = delivery as unknown as Record<string, number>
-    this.#computeOrigins(player)
+    this.origin.place(player)
     this.collectEnemyViews()
-    const aim = this.#aimFromMuzzle(player)
+    const aim = this.origin.heading(player, this.world, this.enemyViews)
     const { x, y, z } = aimDirection(aim.yaw, aim.pitch, 0, Math.random)
     const speed = config.speed!
     const points = grenadeArc(
       {
-        from: { ...this.muzzle },
+        from: { ...this.origin.muzzle },
         velocity: { x: x * speed, y: y * speed + (config.lift ?? 0), z: z * speed },
         gravity: config.gravity!,
         life: config.life!,
@@ -364,19 +326,12 @@ export class CombatSystem {
     }
   }
 
-  /**
-   * Recompute the movement multiplier from the equipped weapon.
-   */
-  syncSpeedScale() {
-    this.#syncSpeedScale()
-  }
-
   reset() {
     this.enemyViews.length = 0
     this.fx.beams.length = 0
     this.fx.particles.length = 0
     this.dynamicModifiers.length = 0
-    this.#syncSpeedScale()
+    this.syncSpeedScale()
   }
 
   dispose() {
@@ -393,7 +348,6 @@ export class CombatSystem {
     this.explosions = null
     this.projectiles = null
     this.getEnemies = () => EMPTY_LIST
-    this.getMuzzle = null
     this.context = null
     this.disposed = true
   }
@@ -407,8 +361,8 @@ export class CombatSystem {
       mods: EMPTY_LIST,
       yaw: 0,
       pitch: 0,
-      rayOrigin: this.rayOrigin,
-      muzzle: this.muzzle,
+      rayOrigin: this.origin.ray,
+      muzzle: this.origin.muzzle,
       source: null,
       dynamicModifiers: this.dynamicModifiers,
       fx: this.fx,
@@ -577,11 +531,20 @@ export class CombatSystem {
     const context = this.context!
 
     this.collectEnemyViews()
-    this.#computeOrigins(player)
+    this.origin.place(player)
 
     this.fx.beams.length = 0
     this.fx.particles.length = 0
-    this.fx.particles.push({ x: this.muzzle.x, y: this.muzzle.y, z: this.muzzle.z, count: 3, color: 0xffe066, speed: 1.5, life: 0.12, gravity: 2 })
+    this.fx.particles.push({
+      x: this.origin.muzzle.x,
+      y: this.origin.muzzle.y,
+      z: this.origin.muzzle.z,
+      count: 3,
+      color: 0xffe066,
+      speed: 1.5,
+      life: 0.12,
+      gravity: 2,
+    })
 
     const dynamicModifiers = this.dynamicModifiers
     dynamicModifiers.length = 0
@@ -596,7 +559,7 @@ export class CombatSystem {
     }
 
     context.mods = mods
-    const aim = definition.stats.melee ? player : this.#aimFromMuzzle(player)
+    const aim = definition.stats.melee ? player : this.origin.heading(player, this.world, this.enemyViews)
     context.yaw = aim.yaw
     context.pitch = aim.pitch
     context.source = createDamageSource({
@@ -608,90 +571,8 @@ export class CombatSystem {
     return context
   }
 
-  /**
-   * Compute the muzzle position and the ray origin of the shot. The ray
-   * starts at the eye in first person (legacy `G.view === 0`) and at the
-   * muzzle in third person. The default muzzle mirrors the legacy anchors
-   * (`fpGun` base in first person, `(0.22, 1.06, -1.2)` mesh local in third
-   * person); the render layer can override it with `getMuzzle`.
-   */
-  #computeOrigins(player: Player) {
-    const position = player.position
-    const yaw = player.yaw
-    const pitch = player.pitch
-    const eyeX = position.x
-    const eyeY = position.y + PLAYER_DIMENSIONS.eyeHeight
-    const eyeZ = position.z
-    const sy = Math.sin(yaw)
-    const cy = Math.cos(yaw)
-    const cp = Math.cos(pitch)
-    const forwardX = -sy * cp
-    const forwardY = Math.sin(pitch)
-    const forwardZ = -cy * cp
-    const rightX = cy
-    const rightZ = -sy
-
-    const muzzle = this.muzzle
-
-    if (this.getMuzzle) {
-      this.getMuzzle(player, muzzle)
-    } else if (player.isFirstPersonView()) {
-      const anchor = FIRST_PERSON_MUZZLE
-      muzzle.x = eyeX + rightX * anchor.right + forwardX * anchor.forward
-      muzzle.y = eyeY + anchor.up + forwardY * anchor.forward
-      muzzle.z = eyeZ + rightZ * anchor.right + forwardZ * anchor.forward
-    } else {
-      const anchor = THIRD_PERSON_MUZZLE
-      const hx = -sy
-      const hz = -cy
-      muzzle.x = position.x + rightX * anchor.right + hx * anchor.forward
-      muzzle.y = position.y + anchor.up
-      muzzle.z = position.z + rightZ * anchor.right + hz * anchor.forward
-    }
-
-    const origin = this.rayOrigin
-
-    if (player.isFirstPersonView()) {
-      origin.x = eyeX
-      origin.y = eyeY
-      origin.z = eyeZ
-    } else {
-      origin.x = muzzle.x
-      origin.y = muzzle.y
-      origin.z = muzzle.z
-    }
-  }
-
-  /**
-   * Heading of the shot. Behind the shoulder, the muzzle and the camera are
-   * apart: the shot goes from the muzzle to whatever is under the crosshair.
-   */
-  #aimFromMuzzle(player: Player): {
-    yaw: number
-    pitch: number
-  } {
-    const { yaw, pitch } = player
-
-    if (player.isFirstPersonView() || !this.world) return { yaw, pitch }
-
-    const { x, y, z } = shoulderPivot(this.world, player.position, yaw, player.handling.aiming ? 1 : 0, 0, this.pivot)
-    const forward = aimDirection(yaw, pitch, 0, Math.random)
-    const { x: dx, y: dy, z: dz } = forward
-    const wall = this.world.rayWorld(x, y, z, dx, dy, dz, AIM_RANGE, null)
-    const reach = wall ? wall.t : AIM_RANGE
-    const enemy = this.world.rayEnemies(this.enemyViews, x, y, z, dx, dy, dz, reach, null)
-    // Closer than this, the muzzle would have to turn back on itself.
-    const range = Math.max(MIN_AIM_RANGE, enemy ? enemy.t : reach)
-    const toX = x + dx * range - this.muzzle.x
-    const toY = y + dy * range - this.muzzle.y
-    const toZ = z + dz * range - this.muzzle.z
-    return {
-      yaw: Math.atan2(-toX, -toZ),
-      pitch: Math.atan2(toY, Math.hypot(toX, toZ)),
-    }
-  }
-
-  #syncSpeedScale() {
+  /** The weapon in hand sets how fast the player moves. */
+  syncSpeedScale() {
     const player = this.player
 
     if (!player?.movement) return

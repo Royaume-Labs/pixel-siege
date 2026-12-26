@@ -139,3 +139,24 @@ function registerInteractions(game: Game) {
     },
   })
 }
+
+export function disposeRunSystems(game: Game) {
+  game.interaction.unregister?.('station')
+  game.interaction.unregister?.('loot-chest')
+  game.combatSystem?.dispose()
+  game.combatSystem = null
+  game.projectileSystem?.dispose()
+  game.projectileSystem = null
+  game.ghostRounds?.dispose()
+  game.ghostRounds = null
+  game.explosionSystem?.dispose()
+  game.explosionSystem = null
+  game.loot?.dispose()
+  game.loot = null
+  game.progression?.dispose()
+  game.progression = null
+  game.enemySystem?.dispose()
+  game.enemySystem = null
+  game.movementSystem?.dispose()
+  game.movementSystem = null
+}

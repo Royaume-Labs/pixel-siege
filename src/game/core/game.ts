@@ -4,11 +4,8 @@ import type { SavedGame } from '../../shared/types/saved-game.ts'
 import type { Settings } from '../../shared/types/settings.ts'
 import type { VoiceScene } from '../../shared/types/voice.ts'
 import { DIFFICULTIES, type DifficultyDefinition } from '../data/difficulties.ts'
-import { SHOT_EFFECTS } from '../data/shot-effects.ts'
 import type { SkinLoadout } from '../data/skins.ts'
 import { wearableLook, type SoldierLook } from '../data/wardrobe.ts'
-import { AIM_ZOOM } from '../data/weapon-models.ts'
-import { PLAYER_VIEWS } from '../entities/player/player-state.ts'
 import { Player } from '../entities/player/player.ts'
 import type { Session } from '../net/session.ts'
 import type { AssetManager } from '../render/asset-manager.ts'
@@ -21,10 +18,10 @@ import { createWardrobePreview } from '../render/wardrobe-preview.ts'
 import { Arrival } from '../run/arrival.ts'
 import { hudReport } from '../run/hud-report.ts'
 import { announceWeapon, giveStartingWeapons } from '../run/kit.ts'
-import { updateRespawn, watchedPlayer } from '../run/revival.ts'
 import { wireRunEvents } from '../run/run-events.ts'
+import { updateRun } from '../run/run-frame.ts'
 import { RunSound } from '../run/run-sound.ts'
-import { createRunSystems } from '../run/run-systems.ts'
+import { createRunSystems, disposeRunSystems } from '../run/run-systems.ts'
 import { RunViews } from '../run/run-views.ts'
 import { Squad } from '../run/squad.ts'
 import { StationShop } from '../run/station-shop.ts'
@@ -52,6 +49,7 @@ import type { WeaponRegistry } from '../weapons/weapon-registry.ts'
 import { DEFAULT_SEED } from '../world/world-constants.ts'
 import { World } from '../world/world.ts'
 import { CORE_EVENTS, GAME_STATES, HUD_INTERVAL, type GameState } from './constants.ts'
+import { applyRunSettings, applySettings } from './apply-settings.ts'
 import { EventBus } from './event-bus.ts'
 import { GameLoop } from './game-loop.ts'
 import type { GameOptions, Owned, RunOptions } from './game-options.ts'
@@ -59,8 +57,6 @@ import { createRenderingStack } from './rendering-stack.ts'
 import { hashSeed, SeededRandom } from './rng.ts'
 import { TRANSITIONS } from './transitions.ts'
 
-/** Highest pixel ratio of each quality. */
-const QUALITY_PIXEL_RATIO = { high: 1.5, medium: 1, low: 0.6 }
 /** Seconds a HUD message stays. */
 const NOTICE_SECONDS = 2.5
 /** States in which a session keeps the run going behind a menu. */
@@ -284,78 +280,13 @@ export class Game {
     if (playing && this.#pressed(INPUT_ACTIONS.NIGHT_VISION)) this.toggleNightVision()
 
     if (this.player && this.arrival.underway) this.arrival.update(dt)
-    else if (this.player && !this.#updateRun(dt)) return
+    else if (this.player && !updateRun(this, dt)) return
 
     this.input?.endFrame?.()
   }
 
   #pressed(action: string) {
     return this.input?.wasPressed?.(action)
-  }
-
-  /**
-   * One frame of a run: the player, what they do, the world, the camera, then
-   * what is drawn from them. `false` once the run is over.
-   */
-  #updateRun(dt: number) {
-    const player = this.player!
-    this.sound.shotReach = null
-
-    if (this.#pressed(INPUT_ACTIONS.DROP) && player.alive && this.groundWeapons?.drop(player)) {
-      this.events.emit('weapon-dropped', {})
-      announceWeapon(this)
-    }
-
-    this.movementSystem?.update(dt)
-    this.combatSystem?.update(dt)
-    this.supplies.update(player, dt)
-    this.shop.update(player)
-    this.shop.rewardWave()
-    this.interaction?.update?.(dt, player)
-    this.projectileSystem?.update(dt)
-    this.ghostRounds?.update(dt)
-    // A guest mirrors the enemies of the host instead of running them.
-    if (this.link?.role !== 'guest') this.enemySystem?.update(dt)
-    this.loot?.update(dt)
-    this.link?.update(dt)
-    // The session may have ended the run.
-    if (!this.player) return false
-
-    this.teammates.update(dt)
-    this.views.updateScene(dt)
-    this.#updateAim(player)
-    updateRespawn(this, dt)
-    // The death of the player may have ended the run.
-    if (!this.player) return false
-
-    if (!this.overview && this.cameraController) {
-      if (player.out && this.#pressed(INPUT_ACTIONS.FIRE)) this.watching++
-      this.cameraController.update?.(dt, watchedPlayer(this))
-      this.sound.strike()
-    }
-
-    this.views.updatePlayer(dt)
-    this.sound.update(dt)
-    this.updateHud(dt)
-    if (this.link?.role !== 'guest') this.progression?.update(dt)
-    else this.progression!.tickShield(player, dt)
-    if (this.notice && (this.notice.left -= dt) <= 0) this.notice = null
-    if (this.announcement && (this.announcement.left -= dt) <= 0) this.announcement = null
-    return true
-  }
-
-  /** Right button: aim down sights, with the zoom of the weapon when it has one. */
-  #updateAim(player: Player) {
-    const weapon = player.weaponry.current
-    const stats = weapon?.definition.stats
-    const canAim = weapon && stats && !stats.melee && !stats.thrown && SHOT_EFFECTS[weapon.id]?.aim !== null
-    const aiming = Boolean(canAim && !this.supplies.hand.phase && player.alive && this.input?.isDown?.(INPUT_ACTIONS.AIM))
-    const zoom = stats?.zoom ?? 1
-    const { weaponState } = this.views
-    weaponState.aiming = aiming
-    weaponState.sprinting = player.movement.sprinting
-    player.handling.aiming = aiming
-    this.cameraController?.setZoom?.(aiming ? (zoom > 1 ? zoom : AIM_ZOOM) : 1)
   }
 
   /** Publishes the HUD at its own pace, or at once when something changed. */
@@ -390,40 +321,10 @@ export class Game {
     this.audio?.play(id)
   }
 
-  /**
-   * Apply the player's settings, now and in the next runs.
-   *
-   * @param devicePixelRatio Ratio of the screen, capped by the quality.
-   */
-  applySettings({ controls, display, audio }: Readonly<Settings>, devicePixelRatio = 1) {
+  /** The player's settings, now and in the next runs. */
+  applySettings(settings: Readonly<Settings>, devicePixelRatio?: number) {
     this.#assertNotDisposed()
-    const viewChanged = display.view !== this.display.view
-    this.display = display
-    this.audio?.setMix(audio)
-    this.input.setControls?.(controls)
-    this.loop.maxFps = display.maxFps
-    this.renderer?.setQuality(Math.min(devicePixelRatio, QUALITY_PIXEL_RATIO[display.quality]), display.quality !== 'low')
-    this.#applyCameraSettings()
-    if (this.views.enemies) this.views.enemies.gore.bloody = display.blood
-    if (viewChanged) this.#applyView()
-  }
-
-  #applyCameraSettings() {
-    if (!this.cameraController) return
-
-    this.cameraController.fov = this.display.fov
-    this.cameraController.shakeScale = this.display.screenShake / 100
-    this.cameraController.headBob = this.display.headBob
-  }
-
-  #applyView() {
-    const { player } = this
-
-    if (!player) return
-
-    if ((player.view === PLAYER_VIEWS.FIRST_PERSON) !== (this.display.view === 'first')) {
-      player.toggleView()
-    }
+    applySettings(this, settings, devicePixelRatio)
   }
 
   /** What the player's soldier wears in the next runs. */
@@ -485,9 +386,7 @@ export class Game {
     this.runWeapons = weapons ?? this.startingWeapons
     this.#prepareRun(seed)
     this.arrival.arm(seed, drop)
-    if (this.views.enemies) this.views.enemies.gore.bloody = this.display.blood
-    this.#applyCameraSettings()
-    this.#applyView()
+    applyRunSettings(this)
     this.applyState(TRANSITIONS.startRun.to)
   }
 
@@ -647,27 +546,10 @@ export class Game {
     this.teammates.clear()
     this.pendingMods = false
     this.sound.reset()
-    this.interaction.unregister?.('station')
-    this.interaction.unregister?.('loot-chest')
     this.shop.reset()
     this.supplies.hand.stow()
     this.views.dispose()
-    this.combatSystem?.dispose()
-    this.combatSystem = null
-    this.projectileSystem?.dispose()
-    this.projectileSystem = null
-    this.ghostRounds?.dispose()
-    this.ghostRounds = null
-    this.explosionSystem?.dispose()
-    this.explosionSystem = null
-    this.loot?.dispose()
-    this.loot = null
-    this.progression?.dispose()
-    this.progression = null
-    this.enemySystem?.dispose()
-    this.enemySystem = null
-    this.movementSystem?.dispose()
-    this.movementSystem = null
+    disposeRunSystems(this)
     this.groundWeapons = null
     this.rng = null
     this.player?.dispose()

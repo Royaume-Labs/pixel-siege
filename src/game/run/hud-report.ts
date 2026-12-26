@@ -1,7 +1,7 @@
 /* What the interface is told of the run, a few times a second. */
 import type { HudBoss, HudProgress, HudUpdate } from '../../shared/types/hud.ts'
 import { MAIN_SLOT, SIDE_SLOT } from '../components/player/weaponry.ts'
-import { CORE_EVENTS, RESPAWN_SECONDS } from '../core/constants.ts'
+import { RESPAWN_SECONDS } from '../core/constants.ts'
 import type { Game } from '../core/game.ts'
 import { BOSS } from '../data/boss.ts'
 import { KINGDOM_ARMS } from '../data/kingdom-arms.ts'
@@ -52,12 +52,12 @@ function describeBoss(boss: KingZombie | undefined): HudBoss | null {
   }
 }
 
-export function hudReport(game: Game) {
+export function hudReport(game: Game): HudUpdate {
   const player = game.player!
   const { x, z } = player.position
   const degrees = (-player.yaw * 180) / Math.PI
   const pickup = game.groundWeapons?.nearest(player.position, player.yaw)
-  game.events.emit(CORE_EVENTS.HUD_UPDATED, {
+  return {
     scope: game.views.scope,
     drop: game.arrival.hud(),
     nightVision: game.nightVision,
@@ -103,7 +103,7 @@ export function hudReport(game: Game) {
       }),
     },
     mapLimit: Math.floor(game.world.halfExtent),
-  } satisfies HudUpdate)
+  }
 }
 
 function runHud(game: Game): HudProgress | null {
