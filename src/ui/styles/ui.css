@@ -863,3 +863,12 @@ html:not(.phone) .ui-screen:has(.ui-back) .ui-screen__body {
     font-size: calc(34 * var(--ui-unit));
   }
 }
+
+.ui-station__cards .ui-shop__preview {
+  width: 100%;
+  object-fit: contain;
+}
+
+.ui-station__cards--supply .ui-shop__preview {
+  height: calc(150 * var(--ui-unit));
+}

@@ -13,12 +13,7 @@ export function SupplyCounts({
   medkitKey,
 }: SupplyCountsProps) {
   const slots = [
-    [
-      'Grenades',
-      '/assets/models/weapons/previews/icons/flashbang.png',
-      grenade,
-      grenadeKey,
-    ],
+    ['Grenades', '/assets/ui/stations/grenade.png', grenade, grenadeKey],
     ['Soins', '/assets/ui/stations/medkit.png', medkit, medkitKey],
   ] as const
   return (
