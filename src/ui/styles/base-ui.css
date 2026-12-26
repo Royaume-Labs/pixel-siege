@@ -3,14 +3,7 @@
  * reuse `ui.css`; only what Base UI adds lives here.
  */
 .bui-floating {
-  --ui-unit: clamp(
-    0.75px,
-    min(
-      calc(var(--screen-width, 100vw) / 1280),
-      calc(var(--screen-height, 100vh) / 720)
-    ),
-    2px
-  );
+  --ui-unit: clamp(0.75px, min(calc(100vw / 1280), calc(100vh / 720)), 2px);
 
   font-family: var(--font-hud);
   font-size: calc(18 * var(--ui-unit));
@@ -197,10 +190,7 @@
   position: fixed;
   top: 50%;
   left: 50%;
-  width: min(
-    calc(520 * var(--ui-unit)),
-    calc(var(--screen-width, 100vw) * 0.92)
-  );
+  width: min(calc(520 * var(--ui-unit)), calc(100vw * 0.92));
   padding: calc(22 * var(--ui-unit)) calc(26 * var(--ui-unit));
   background: #120e22;
   transform: translate(-50%, -50%);
@@ -214,10 +204,7 @@
 }
 
 .bui-drawer {
-  width: min(
-    calc(400 * var(--ui-unit)),
-    calc(var(--screen-width, 100vw) * 0.92)
-  );
+  width: min(calc(400 * var(--ui-unit)), calc(100vw * 0.92));
   height: 100%;
   padding: calc(22 * var(--ui-unit)) calc(26 * var(--ui-unit));
   overflow: auto;

@@ -123,3 +123,41 @@ html.phone .menu-screen__column .ui-heading__subtitle {
 html.phone .hud .interact-prompt {
   top: 36%;
 }
+
+/* Deployment: the difficulties on the left, the briefing on their right. */
+html.phone .deployment .ui-screen__body {
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 8px 14px;
+}
+
+html.phone .deployment .ui-heading,
+html.phone .deployment .ui-options {
+  grid-column: 1;
+}
+
+html.phone .deployment .ui-option {
+  height: 72px;
+}
+
+html.phone .deployment .menu-screen__brief {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  width: auto;
+  /* Under the profile badge. */
+  margin-top: 56px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+html.phone .deployment .menu-screen__brief > p:not(.menu-screen__line) {
+  display: none;
+}
+
+/* The wardrobe holds in the height left under its title. */
+html.phone .wardrobe {
+  --wardrobe-height: calc(100dvh - 90px);
+}
+
+html.phone .wardrobe__collections {
+  min-height: 34px;
+}

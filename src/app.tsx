@@ -33,11 +33,8 @@ import type { DiscordProfile } from './ui/hooks/use-discord-session.ts'
 import { VoiceStatus } from './ui/components/voice-status.tsx'
 import { Panorama } from './ui/components/panorama.tsx'
 import { TouchControls } from './ui/components/touch-controls.tsx'
-import {
-  enterLandscape,
-  screenSize,
-  useTouchScreen,
-} from './ui/hooks/use-touch-screen.ts'
+import { RotateScreen } from './ui/components/rotate-screen.tsx'
+import { enterLandscape, useTouchScreen } from './ui/hooks/use-touch-screen.ts'
 import type { BindableAction } from './shared/constants/controls.ts'
 import { lastCode, useLobby } from './ui/hooks/use-lobby.ts'
 import { useGameState } from './ui/hooks/use-game-state.ts'
@@ -299,7 +296,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     try {
       created = new Game({
         canvas: canvasRef.current!,
-        ...screenSize(),
+        width: window.innerWidth,
+        height: window.innerHeight,
         seed: params.get('seed') || MAP_SEED,
         world: new World({ generator: maps }),
         wallet,
@@ -347,10 +345,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       CORE_EVENTS.ZOMBIE_KILLED,
       ({ kind }: { kind: string }) => saveZombieKill(kind),
     )
-    const handleResize = () => {
-      const { width, height } = screenSize()
-      created.resize(width, height)
-    }
+    const handleResize = () =>
+      created.resize(window.innerWidth, window.innerHeight)
     window.addEventListener('resize', handleResize)
     const unsubscribeMute = created.events.on(
       CORE_EVENTS.MUTE_TOGGLED,
@@ -409,11 +405,13 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   }, [wallet, state])
 
   useEffect(() => {
-    if (!game) return
-    game.input.touch = screen.touch
-    // Turning the screen swaps the sides of the view.
-    window.dispatchEvent(new Event('resize'))
-  }, [game, screen])
+    if (game) game.input.touch = screen.touch
+  }, [game, screen.touch])
+
+  // An upright screen is covered: the run waits under it.
+  useEffect(() => {
+    if (screen.portrait && state === GAME_STATES.PLAYING) game!.pause()
+  }, [game, state, screen.portrait])
 
   useEffect(() => {
     game?.applySettings(settings, window.devicePixelRatio)
@@ -579,7 +577,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       {screen.touch && state === GAME_STATES.PLAYING && live && (
         <TouchControls
           input={game!.input}
-          rotated={screen.rotated}
+          arrival={arriving && !walking ? live.drop!.stage : undefined}
           interact={
             !!(
               live.launcher?.inRange ||
@@ -760,6 +758,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
         </div>
       )}
       {loading && <LoadingScreen />}
+      {screen.portrait && <RotateScreen onFullscreen={enterLandscape} />}
       {error && state === GAME_STATES.MENU && (
         <p className="app-seed" role="alert">
           {error}

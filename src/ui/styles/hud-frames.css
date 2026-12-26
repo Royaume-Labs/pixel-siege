@@ -457,8 +457,9 @@ html.touch .vitals {
   translate: -50% 0;
 }
 html.touch .hud .weapons {
-  top: calc(122 * var(--m));
-  right: calc(120 * var(--m));
+  /* Beside the wave panel, under the compass. */
+  top: calc(80 * var(--m));
+  right: calc(330 * var(--m));
   bottom: auto;
   pointer-events: auto;
 }
@@ -466,4 +467,9 @@ html.touch .hud .weapons {
 /* A phone keeps the card and the compass small. */
 html.phone .hud .minimap {
   width: calc(170 * var(--m));
+}
+
+html.phone .hud .weapons {
+  scale: 0.7;
+  transform-origin: top right;
 }

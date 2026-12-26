@@ -25,7 +25,7 @@ function isTouch() {
 
 const isPortrait = () => Boolean(window.matchMedia?.(PORTRAIT).matches)
 
-const isPhone = () => isTouch() && screenSize().height < PHONE_HEIGHT
+const isPhone = () => isTouch() && window.innerHeight < PHONE_HEIGHT
 
 /** Whether there is neither keyboard nor mouse to tell the player about. */
 export function useIsTouch() {
@@ -68,38 +68,29 @@ export function blockZoom(page: Document) {
 }
 
 /**
- * Whether the game is played with fingers, and whether it has to be drawn
- * sideways because the phone is held upright. Marks `<html>` for the styles.
+ * Whether the game is played with fingers, and whether the screen is upright:
+ * the player is then asked to turn it. Marks `<html>` for the styles.
  */
 export function useTouchScreen() {
   const touch = useSyncExternalStore(subscribe, isTouch)
-  const portrait = useSyncExternalStore(subscribe, isPortrait)
-  const rotated = touch && portrait
+  const upright = useSyncExternalStore(subscribe, isPortrait)
+  const portrait = touch && upright
   const phone = useSyncExternalStore(subscribe, isPhone)
 
   useEffect(() => {
     const { classList } = document.documentElement
     classList.toggle('touch', touch)
-    classList.toggle('rotated', rotated)
     classList.toggle('phone', phone)
-  }, [touch, rotated, phone])
+  }, [touch, phone])
 
   useEffect(() => (touch ? blockZoom(document) : undefined), [touch])
 
-  return useMemo(() => ({ touch, rotated }), [touch, rotated])
-}
-
-/** Size of the game, which lies sideways on an upright phone. */
-export function screenSize() {
-  const { innerWidth, innerHeight } = window
-  return isTouch() && isPortrait()
-    ? { width: innerHeight, height: innerWidth }
-    : { width: innerWidth, height: innerHeight }
+  return useMemo(() => ({ touch, portrait }), [touch, portrait])
 }
 
 /**
  * Full screen, then landscape where the browser can lock it (not on iOS: the
- * page is rotated instead). Must follow a tap.
+ * player turns the phone). Must follow a tap.
  */
 export function enterLandscape() {
   const orientation = window.screen.orientation as ScreenOrientation & {
