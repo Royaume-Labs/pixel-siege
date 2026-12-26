@@ -129,12 +129,7 @@ interface Shape {
 const COLOURS = /flag|banner|heraldic|castle_(keep|gate)/
 
 /** Turns the red cloth of a material blue as the kingdom is freed. */
-function flying(
-  material: THREE.Material,
-  liberated: {
-    value: number
-  },
-) {
+function flying(material: THREE.Material, liberated: { value: number }) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.liberated = liberated
     shader.fragmentShader = `uniform float liberated;\n${shader.fragmentShader}`.replace(

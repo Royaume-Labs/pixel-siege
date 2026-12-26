@@ -80,9 +80,7 @@ export class Synth implements SoundOutput {
   } | null = null
   /** Between the music bus and the master: silent while the music is held. */
   private hold: GainNode | null = null
-  private held: {
-    until: number
-  } | null = null
+  private held: { until: number } | null = null
   private readonly create: () => BaseAudioContext | null
 
   constructor(create: () => BaseAudioContext | null = () => (typeof AudioContext === 'function' ? new AudioContext() : null)) {

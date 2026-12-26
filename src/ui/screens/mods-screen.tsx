@@ -5,9 +5,7 @@ import { Heading } from '../components/heading.tsx'
 import { Screen } from '../components/screen.tsx'
 
 export interface ModsScreenProps {
-  mods: readonly (PickedMod & {
-    col: string
-  })[]
+  mods: readonly (PickedMod & { col: string })[]
   multiplayer?: boolean
   onPick: (id: string) => void
 }

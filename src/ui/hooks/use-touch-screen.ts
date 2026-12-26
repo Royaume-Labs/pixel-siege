@@ -92,9 +92,7 @@ export function useTouchScreen() {
  * player turns the phone). Must follow a tap.
  */
 export function enterLandscape() {
-  const orientation = window.screen.orientation as ScreenOrientation & {
-    lock?: (orientation: 'landscape') => Promise<void>
-  }
+  const orientation = window.screen.orientation as ScreenOrientation & { lock?: (orientation: 'landscape') => Promise<void> }
   document.documentElement
     .requestFullscreen?.()
     .then(() => orientation?.lock?.('landscape'))

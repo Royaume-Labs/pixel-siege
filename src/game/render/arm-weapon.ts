@@ -66,10 +66,7 @@ function skinTexture(url: string, repeat: number) {
  */
 export async function wearSkin(object: THREE.Object3D, weapon: string, { id, glow, anim }: SkinDefinition): Promise<THREE.Material[]> {
   const [frames = 1, speed = 0, repeat = 1] = anim ?? []
-  const [map, shining] = await Promise.all([
-    skinTexture(skinFile(weapon, id), repeat),
-    glow ? skinTexture(skinFile(weapon, id, '-glow'), repeat) : null,
-  ])
+  const [map, shining] = await Promise.all([skinTexture(skinFile(weapon, id), repeat), glow ? skinTexture(skinFile(weapon, id, '-glow'), repeat) : null])
 
   const materials: THREE.Material[] = []
   object.traverse((node) => {

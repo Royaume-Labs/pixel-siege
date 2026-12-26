@@ -49,13 +49,7 @@ interface ExplosionEvent {
 type StartingWeapon = string | [string, Parameters<WeaponRegistry['createInstance']>[1]?]
 
 interface SetupOptions {
-  enemies?: (
-    | Actor
-    | {
-        position: Vec3
-      }
-    | null
-  )[]
+  enemies?: (Actor | { position: Vec3 } | null)[]
   weapons?: StartingWeapon[]
   view?: PlayerView
   mods?: string[]
@@ -81,9 +75,7 @@ function setup({
   const fired: FiredEvent[] = []
   const switched: unknown[] = []
   const emptied: unknown[] = []
-  const reloadStarted: {
-    duration: number
-  }[] = []
+  const reloadStarted: { duration: number }[] = []
   const reloadFinished: unknown[] = []
   const explosionEvents: ExplosionEvent[] = []
   events.on(WEAPON_EVENTS.FIRED, (payload: FiredEvent) => fired.push(payload))
@@ -99,12 +91,7 @@ function setup({
   const reg = registry ?? createWeaponRegistry()
 
   for (const entry of weapons) {
-    const [id, options] = Array.isArray(entry)
-      ? entry
-      : [
-          entry,
-          {},
-        ]
+    const [id, options] = Array.isArray(entry) ? entry : [entry, {}]
     player.weaponry.pushStartingWeapon(reg.createInstance(id, options))
   }
 
@@ -425,13 +412,7 @@ describe('CombatSystem', () => {
 
     it('stays on the empty weapon when no other weapon has ammunition', () => {
       const ctx = setup({
-        weapons: [
-          'pistol',
-          [
-            'smg',
-            { ammoFactor: 0 },
-          ],
-        ],
+        weapons: ['pistol', ['smg', { ammoFactor: 0 }]],
       })
       const [smg, pistol] = ctx.player.weaponry.weapons as WeaponRuntime[]
       pistol.mag = 0
@@ -631,12 +612,7 @@ describe('CombatSystem', () => {
         position: { x: 0, y: 0, z: 5 },
       })
       const ctx = setup({
-        weapons: [
-          [
-            'pistol',
-            { rarityIdx: 2 },
-          ],
-        ],
+        weapons: [['pistol', { rarityIdx: 2 }]],
         mods: ['hawk'],
         enemies: [enemy],
       })

@@ -20,11 +20,7 @@ export function createBox({ minx = 1, maxx = 3, miny = 0, maxy = 2, minz = 1, ma
 }
 
 /** A generated `World` with `box` in it, or nothing at all. */
-export function createBoxWorld({
-  box = null,
-}: {
-  box?: Collider | null
-} = {}): World {
+export function createBoxWorld({ box = null }: { box?: Collider | null } = {}): World {
   const world = new World({
     generator: {
       generate: () => ({

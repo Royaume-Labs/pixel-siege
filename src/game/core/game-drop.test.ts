@@ -39,14 +39,14 @@ describe('arrival in a run', () => {
 
   it('cannot be skipped the first time', () => {
     const game = kingdomRun(false)
-    game.skipDrop()
+    game.arrival.skip()
     advance(game, 1)
     expect(game.progression!.phase).toBe('idle')
   })
 
   it('starts the waves at once when skipped', () => {
     const game = kingdomRun(true)
-    game.skipDrop()
+    game.arrival.skip()
     advance(game, 0.2)
     expect(game.progression!.phase).not.toBe('idle')
     expect(game.player!.position.y).toBeLessThan(5)

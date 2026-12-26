@@ -55,12 +55,7 @@ export class ZombieAnimator {
     this.#scale = spec.height / spec.modelHeight
     model.scale.setScalar(this.#scale)
     this.mixer = new THREE.AnimationMixer(model)
-    this.#actions = new Map(
-      clips.map((clip) => [
-        clip.name,
-        this.mixer.clipAction(clip),
-      ]),
-    )
+    this.#actions = new Map(clips.map((clip) => [clip.name, this.mixer.clipAction(clip)]))
     if (source.spawnT > 0) this.#emerge(source)
   }
 

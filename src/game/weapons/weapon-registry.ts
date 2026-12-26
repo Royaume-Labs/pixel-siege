@@ -16,11 +16,7 @@ export class WeaponRegistry {
   declare capabilities: CapabilityRegistry
   declare disposed: boolean
   declare definitions: Map<string, WeaponDefinition>
-  constructor({
-    capabilities,
-  }: {
-    capabilities?: CapabilityRegistry
-  } = {}) {
+  constructor({ capabilities }: { capabilities?: CapabilityRegistry } = {}) {
     if (!capabilities) {
       throw new TypeError('WeaponRegistry requires a capability registry')
     }

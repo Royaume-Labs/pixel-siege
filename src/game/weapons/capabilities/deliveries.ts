@@ -16,6 +16,7 @@
  * - `fx` accumulator (`{ beams: [], particles: [] }`).
  */
 
+import { clamp } from '../../../shared/utils/math.ts'
 import { LEGACY_COMBAT_TUNING } from '../../data/weapon-profiles.ts'
 import type { BeamConfig, CapabilityConfig, CombatContext, EnemyView, Shot, Vec3 } from '../types.ts'
 
@@ -55,10 +56,6 @@ const DEFAULT_BEAM = Object.freeze({ color: 0xffe9a8, life: 0.06, thickness: 0.0
 
 const aimScratch = { x: 0, y: 0, z: -1 }
 const TAU_DIVISOR = 0.5 // `(random() - 0.5) * 2 * spread`
-
-function clamp(value: number, min: number, max: number) {
-  return value < min ? min : value > max ? max : value
-}
 
 /**
  * Legacy `aimDir(spread, out)`: random yaw and pitch offset inside the spread

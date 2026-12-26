@@ -231,19 +231,13 @@ export const createProjectStylePlugin = (plugins: Plugin[] = []): Plugin<SyntaxN
           ) {
             return [
               '{',
-              nodes(node.properties).length
-                ? [
-                    ' ',
-                    join(', ', printNodes('properties')),
-                    ' ',
-                  ]
-                : '',
+              nodes(node.properties).length ? [' ', join(', ', printNodes('properties')), ' '] : '',
               '}',
               node.optional ? '?' : '',
               node.typeAnnotation ? print('typeAnnotation') : '',
             ]
           }
-          if (node.type === 'TSTypeLiteral' && nodes(node.members).length > 0) return breakOuterGroup(result)
+          if (node.type === 'TSTypeLiteral' && nodes(node.members).length > 1) return breakOuterGroup(result)
           if (
             node.type === 'TSUnionType' &&
             parent?.type === 'TSTypeAliasDeclaration' &&
@@ -271,7 +265,7 @@ export const createProjectStylePlugin = (plugins: Plugin[] = []): Plugin<SyntaxN
             ]
           }
           if (node.type === 'ObjectExpression' && shouldExpandObject(node, parent)) return breakOuterGroup(result)
-          if (node.type === 'ArrayExpression' && nodes(node.elements).length > 1 && nodes(node.elements).some(isComplexValue)) {
+          if (node.type === 'ArrayExpression' && nodes(node.elements).filter(isComplexValue).length > 1) {
             return breakOuterGroup(result)
           }
           if (
@@ -284,13 +278,7 @@ export const createProjectStylePlugin = (plugins: Plugin[] = []): Plugin<SyntaxN
           ) {
             return group([
               'if (',
-              group([
-                indent([
-                  softline,
-                  print('test'),
-                ]),
-                softline,
-              ]),
+              group([indent([softline, print('test')]), softline]),
               ') ',
               print('consequent'),
             ])

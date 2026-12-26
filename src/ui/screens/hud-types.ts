@@ -49,11 +49,7 @@ export interface HudSnapshot {
   run?: HudRun
   boss?: HudBoss | null
   /** `standing` compares the player with the others, once known. */
-  announcement?:
-    | (HudAnnouncement & {
-        standing?: string
-      })
-    | null
+  announcement?: (HudAnnouncement & { standing?: string }) | null
   vitals: HudVitals
   credits?: number | null
   supplies?: HudUpdate['supplies']
@@ -67,9 +63,7 @@ export interface HudSnapshot {
   zone?: HudZone
   weapons: HudWeapons
   minimap: HudMinimap
-  crosshair: {
-    spread: number
-  }
+  crosshair: { spread: number }
   position?: MapPosition
   dead?: boolean
   pickup?: string | null

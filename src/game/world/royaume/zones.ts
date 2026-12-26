@@ -21,13 +21,7 @@ const KINDS: readonly (readonly [RegExp, ZoneKind])[] = [
   [/^Gare/, 'station'],
 ]
 
-const QUARTERS = ZONES.map(
-  ({ name, rect }) =>
-    [
-      zone(KINDS.find(([of]) => of.test(name))?.[1] ?? 'town', name),
-      rect,
-    ] as const,
-)
+const QUARTERS = ZONES.map(({ name, rect }) => [zone(KINDS.find(([of]) => of.test(name))?.[1] ?? 'town', name), rect] as const)
 
 const TOWN = zone('town', 'Centre-ville')
 const FOREST = zone('forest', 'Lisière')

@@ -153,9 +153,7 @@ export interface HudTune {
 }
 
 /** What is asked of the station the player stands at. */
-export type StationOrder = {
-  type: 'ammo' | 'medkit' | 'grenade'
-} | {
+export type StationOrder = { type: 'ammo' | 'medkit' | 'grenade' } | {
   type: 'tune'
   slot: number
   stat: HudTune['stat']
@@ -166,9 +164,7 @@ export type StationOrder = {
   type: 'weapon'
   index: number
   drop?: boolean
-} | {
-  type: 'reroll'
-}
+} | { type: 'reroll' }
 
 export type HudStation = {
   kind: 'supply' | 'armory'

@@ -1,3 +1,4 @@
+import { clamp } from '../../../shared/utils/math.ts'
 import { WORLD_HALF_EXTENT } from '../world-constants.ts'
 import type { ColliderBounds, ColliderData } from './collider.ts'
 
@@ -35,11 +36,6 @@ export const RAY_EPSILON = 1e-8
 
 /** Ground plane height used by the world ray query. */
 export const GROUND_Y = 0
-
-/** Legacy `clamp`. */
-function clamp(value: number, min: number, max: number) {
-  return value < min ? min : value > max ? max : value
-}
 
 /** Result of `collideCircle`. */
 export interface CircleHit {
@@ -262,11 +258,7 @@ export function rayAABB(ox: number, oy: number, oz: number, dx: number, dy: numb
  *   is true when the hit is the ground plane (`col` is then null), or null on
  *   a miss.
  */
-export function rayWorld<
-  C extends ColliderBounds & {
-    alive: boolean
-  },
->(
+export function rayWorld<C extends ColliderBounds & { alive: boolean }>(
   colliders: readonly C[],
   ox: number,
   oy: number,

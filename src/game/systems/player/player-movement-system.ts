@@ -1,3 +1,4 @@
+import { clamp } from '../../../shared/utils/math.ts'
 import { ENEMY_TUNING } from '../../data/enemy-tuning.ts'
 import { INPUT_ACTIONS } from '../input/input-bindings.ts'
 import { PLAYER_EVENTS, PLAYER_LOOK } from '../../entities/player/player-state.ts'
@@ -7,10 +8,6 @@ import type { InputSystem } from '../input/input-system.ts'
 import type { PlayerPhysicsSystem } from './player-physics-system.ts'
 import { boostSlideJump, evadeSpeed, readEvadeTaps, readSlideKey, slideOnLanding } from './player-evade.ts'
 import { PLAYER_POSTURES } from '../../core/constants.ts'
-
-function clamp(value: number, min: number, max: number) {
-  return value < min ? min : value > max ? max : value
-}
 
 function lerp(from: number, to: number, t: number) {
   return from + (to - from) * t

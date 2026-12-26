@@ -30,19 +30,10 @@ export function bestiaryEntries({ kills, bestWave }: BestiaryRecord): BestiaryEn
       description: sheet.lore.description,
       behaviour: sheet.lore.behaviour,
       stats: [
-        [
-          'Points de vie',
-          range(sheet.hpMin, sheet.hpMax),
-        ],
-        [
-          'Dégâts par coup',
-          range(sheet.damageMin, sheet.damageMax),
-        ],
+        ['Points de vie', range(sheet.hpMin, sheet.hpMax)],
+        ['Dégâts par coup', range(sheet.damageMin, sheet.damageMax)],
         ['Vitesse', `${number(sheet.speed)} m/s`],
-        [
-          'Attaques par seconde',
-          number(sheet.attackRate),
-        ],
+        ['Attaques par seconde', number(sheet.attackRate)],
         ['Détection', `${number(sheet.detection)} m`],
         ['Portée', `${number(sheet.reach)} m`],
         ['Récupération', `${number(sheet.cooldown)} s`],

@@ -14,9 +14,7 @@ export interface PickedMod {
 }
 
 export interface InventoryScreenProps {
-  weapons: (Omit<HudWeapon, 'model'> & {
-    model?: string
-  })[]
+  weapons: (Omit<HudWeapon, 'model'> & { model?: string })[]
   mods: readonly PickedMod[]
   veil?: ScreenVeil
   onTrophies?: () => void

@@ -45,11 +45,7 @@ export class World {
   #grid: ColliderGrid | null = null
   #spawnManager = new SpawnManager()
 
-  constructor({
-    generator = null,
-  }: {
-    generator?: WorldGeneratorLike | null
-  } = {}) {
+  constructor({ generator = null }: { generator?: WorldGeneratorLike | null } = {}) {
     this.generator = generator
   }
 

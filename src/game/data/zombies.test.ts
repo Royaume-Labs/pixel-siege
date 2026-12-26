@@ -6,12 +6,8 @@ import { ZOMBIES } from './zombies/index.ts'
 function model(kind: string) {
   const file = readFileSync(`public/assets/models/enemies/${kind}.glb`)
   return JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)).toString()) as {
-    nodes: {
-      name: string
-    }[]
-    animations: {
-      name: string
-    }[]
+    nodes: { name: string }[]
+    animations: { name: string }[]
   }
 }
 

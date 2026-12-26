@@ -46,9 +46,7 @@ describe('saved games', () => {
   it('keeps a game, updates it and forgets it', async () => {
     const created = await send('POST', '/api/games', game)
     expect(created.status).toBe(201)
-    const { id } = (await created.json()) as {
-      id: string
-    }
+    const { id } = (await created.json()) as { id: string }
     const path = `/api/games/${id}`
 
     await send('PUT', path, { ...game, wave: 5 })

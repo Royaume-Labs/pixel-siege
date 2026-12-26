@@ -198,14 +198,7 @@ export class Weaponry {
    *
    * @returns Whether the current weapon changed.
    */
-  select(
-    index: number,
-    {
-      silent = false,
-    }: {
-      silent?: boolean
-    } = {},
-  ): boolean {
+  select(index: number, { silent = false }: { silent?: boolean } = {}): boolean {
     if (!this.weapons[index]) return false
     if (index === this.curW && !silent) return false
 
@@ -278,9 +271,7 @@ export class Weaponry {
    * Tick weapon timers for `dt` seconds; finishes a reload when its timer
    * elapses.
    */
-  tick(dt: number): {
-    reloadFinished: boolean
-  } {
+  tick(dt: number): { reloadFinished: boolean } {
     if (this.fireCd > 0) this.fireCd = Math.max(0, this.fireCd - dt)
     if (this.swapT > 0) this.swapT = Math.max(0, this.swapT - dt)
     if (this.swingT > 0) this.swingT = Math.max(0, this.swingT - dt)

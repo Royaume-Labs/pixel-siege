@@ -1,8 +1,6 @@
 import { Field } from '@base-ui/react/field'
 
-export type TextFieldProps = Field.Control.Props & {
-  label: string
-}
+export type TextFieldProps = Field.Control.Props & { label: string }
 
 /**
  * Labelled text input on Base UI. Other props go to the native `<input>`.

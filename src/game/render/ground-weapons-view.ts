@@ -15,9 +15,7 @@ const ARMS = /^character-base-/
 
 interface Lying {
   id: number
-  runtime: {
-    id: string
-  }
+  runtime: { id: string }
   x: number
   y: number
   z: number

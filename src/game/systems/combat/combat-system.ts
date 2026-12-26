@@ -1,3 +1,4 @@
+import { clamp } from '../../../shared/utils/math.ts'
 import { grenadeArc } from './grenade-arc.ts'
 import { aimDirection } from '../../weapons/capabilities/deliveries.ts'
 import { PLAYER_DIMENSIONS, PLAYER_LOOK } from '../../entities/player/player-state.ts'
@@ -31,10 +32,6 @@ const THIRD_PERSON_MUZZLE = Object.freeze({ right: 0.22, up: 1.06, forward: 1.2 
 /** Reach of the third-person aim ray, and the closest point it converges on. */
 const AIM_RANGE = 120
 const MIN_AIM_RANGE = 3
-
-function clamp(value: number, min: number, max: number) {
-  return value < min ? min : value > max ? max : value
-}
 
 /** An enemy actor, or a flat stand-in carrying its own coordinates. */
 export type CombatEnemy = HitTarget &

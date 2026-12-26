@@ -30,18 +30,9 @@ export function EndScreen({ result, standing, onReplay, onMenu }: EndScreenProps
   const { victory } = result
   const stats = [
     ['Vague', `${result.wave} / ${result.waveCount}`],
-    [
-      'Éliminations',
-      formatNumber(result.kills),
-    ],
-    [
-      'Score',
-      formatNumber(result.score),
-    ],
-    [
-      'Temps',
-      formatTime(result.time),
-    ],
+    ['Éliminations', formatNumber(result.kills)],
+    ['Score', formatNumber(result.score)],
+    ['Temps', formatTime(result.time)],
   ]
 
   return (

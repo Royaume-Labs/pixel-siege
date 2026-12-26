@@ -63,18 +63,9 @@ const QUARTERS: Record<string, readonly [number, readonly ModelName[]]> = {
       'merchant_wagon',
     ],
   ],
-  'Château royal': [
-    11,
-    ['weapon_rack', 'spear_rack', 'war_tent', 'banner_pole', 'castle_flag', 'stuck_arrows', 'throne_brazier', 'catapult', 'palisade'],
-  ],
-  Cathédrale: [
-    7,
-    ['tombstone_a', 'tombstone_b', 'stone_cross', 'candle_cluster', 'dead_tree', 'candle_shrine', 'angel_statue', 'stone_planter', 'bench'],
-  ],
-  Cimetière: [
-    12,
-    ['dead_tree', 'dead_tree', 'angel_statue', 'stone_cross'],
-  ],
+  'Château royal': [11, ['weapon_rack', 'spear_rack', 'war_tent', 'banner_pole', 'castle_flag', 'stuck_arrows', 'throne_brazier', 'catapult', 'palisade']],
+  Cathédrale: [7, ['tombstone_a', 'tombstone_b', 'stone_cross', 'candle_cluster', 'dead_tree', 'candle_shrine', 'angel_statue', 'stone_planter', 'bench']],
+  Cimetière: [12, ['dead_tree', 'dead_tree', 'angel_statue', 'stone_cross']],
   'Marché royal': [
     8,
     ['stall_fruit', 'stall_fish', 'stall_cloth', 'stall_butcher', 'basket_stack', 'vegetable_crates', 'crate_stack', 'merchant_wagon', 'tavern_tables'],
@@ -83,26 +74,11 @@ const QUARTERS: Record<string, readonly [number, readonly ModelName[]]> = {
     9,
     ['ammo_crates', 'fuel_drums', 'body_bags', 'sandbag_wall', 'military_tent', 'jersey_barrier', 'generator', 'floodlight', 'wrecked_jeep'],
   ],
-  "Base d'extraction": [
-    9,
-    ['ammo_crates', 'sandbag_wall', 'floodlight', 'red_supply_container'],
-  ],
-  'Usine des Forges': [
-    9,
-    ['pallet_stack', 'pipe_stack', 'coal_pile', 'flammable_barrel', 'crate_stack', 'container', 'forklift'],
-  ],
-  'Gare Royale': [
-    8,
-    ['luggage_pile', 'crate_stack', 'pallet_stack', 'bench', 'handcart'],
-  ],
-  'Arène des tournois': [
-    9,
-    ['weapon_rack', 'shield_stand', 'banner_pole', 'war_tent', 'hay_bale', 'barrel_stack'],
-  ],
-  'Moulins et greniers': [
-    11,
-    ['hay_bale', 'sack_pile', 'hay_cart', 'handcart', 'barrel_stack'],
-  ],
+  "Base d'extraction": [9, ['ammo_crates', 'sandbag_wall', 'floodlight', 'red_supply_container']],
+  'Usine des Forges': [9, ['pallet_stack', 'pipe_stack', 'coal_pile', 'flammable_barrel', 'crate_stack', 'container', 'forklift']],
+  'Gare Royale': [8, ['luggage_pile', 'crate_stack', 'pallet_stack', 'bench', 'handcart']],
+  'Arène des tournois': [9, ['weapon_rack', 'shield_stand', 'banner_pole', 'war_tent', 'hay_bale', 'barrel_stack']],
+  'Moulins et greniers': [11, ['hay_bale', 'sack_pile', 'hay_cart', 'handcart', 'barrel_stack']],
 }
 
 /** A vector of the model turned by quarter turns, as three.js turns it. */

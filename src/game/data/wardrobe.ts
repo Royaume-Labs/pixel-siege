@@ -11,17 +11,7 @@ export const WARDROBE_COLLECTIONS = catalogue.collections
 /** Piece worn in each slot, `''` for none; an absent slot keeps the default. */
 export type SoldierLook = Readonly<Record<string, string>>
 
-const PIECES = new Map(
-  WARDROBE_COLLECTIONS.flatMap(({ file, pieces }) =>
-    pieces.map(
-      ({ id, slot }) =>
-        [
-          id,
-          { slot, file },
-        ] as const,
-    ),
-  ),
-)
+const PIECES = new Map(WARDROBE_COLLECTIONS.flatMap(({ file, pieces }) => pieces.map(({ id, slot }) => [id, { slot, file }] as const)))
 
 const KINGDOM = WARDROBE_COLLECTIONS[0]!
 

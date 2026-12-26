@@ -25,18 +25,14 @@ interface ResourceMaterial {
 }
 
 interface ResourceNode {
-  geometry?: {
-    dispose(): void
-  }
+  geometry?: { dispose(): void }
   material?: ResourceMaterial | ResourceMaterial[]
 }
 
 /** Shapes a cached resource may release. */
 interface ReleasableAsset {
   dispose?: () => void
-  scene?: {
-    traverse?: (visit: (node: ResourceNode) => void) => void
-  }
+  scene?: { traverse?: (visit: (node: ResourceNode) => void) => void }
 }
 
 const ABSOLUTE_PATH = /^[a-z][a-z0-9+.-]*:/i
@@ -96,15 +92,7 @@ export class AssetManager {
    * @param [options.type] One of `ASSET_TYPES`.
    * @returns The identifier.
    */
-  register(
-    id: string,
-    path: string,
-    {
-      type = ASSET_TYPES.MODEL,
-    }: {
-      type?: string
-    } = {},
-  ): string {
+  register(id: string, path: string, { type = ASSET_TYPES.MODEL }: { type?: string } = {}): string {
     this.#assertNotDisposed()
 
     if (typeof id !== 'string' || id.length === 0) {

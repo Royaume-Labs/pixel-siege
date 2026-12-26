@@ -60,9 +60,7 @@ export interface LootViewOptions {
 /** A weapon found in an open chest, for the view of the weapons lying. */
 export interface ShownWeapon {
   id: number
-  runtime: {
-    id: string
-  }
+  runtime: { id: string }
   x: number
   y: number
   z: number
@@ -208,12 +206,7 @@ export class LootView {
 
         const mixer = new THREE.AnimationMixer(object)
         target.mixer = mixer
-        target.clips = new Map(
-          gltf.animations.map((clip) => [
-            clip.name,
-            mixer.clipAction(clip),
-          ]),
-        )
+        target.clips = new Map(gltf.animations.map((clip) => [clip.name, mixer.clipAction(clip)]))
         // Posed again at the next frame.
         target.state = ''
       })

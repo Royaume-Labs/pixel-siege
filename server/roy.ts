@@ -73,11 +73,7 @@ export function createRoyBank(send: typeof fetch = fetch) {
 
     if (!response.ok) return null
 
-    return (
-      (await response.json()) as {
-        balance: number
-      }
-    ).balance
+    return ((await response.json()) as { balance: number }).balance
   }
 
   async function pay(
@@ -103,9 +99,7 @@ export function createRoyBank(send: typeof fetch = fetch) {
       throw new Error(`Payment ${payment.transactionID} refused: ${response.status}`)
     }
 
-    const { balance } = (await response.json()) as {
-      balance?: number
-    }
+    const { balance } = (await response.json()) as { balance?: number }
     return {
       result: response.ok ? 'paid' : 'insufficient',
       balance: balance ?? (await balanceOf(settings, discordId)),
@@ -168,11 +162,7 @@ export function createRoyApi(config: RoyConfig | null, userOf: ReturnType<typeof
     let wave: unknown
 
     try {
-      wave = (
-        JSON.parse(text ?? '') as {
-          wave?: unknown
-        } | null
-      )?.wave
+      wave = (JSON.parse(text ?? '') as { wave?: unknown } | null)?.wave
     } catch {
       return null
     }
@@ -193,9 +183,7 @@ export function createRoyApi(config: RoyConfig | null, userOf: ReturnType<typeof
 
       if (!bank.ok) return none
 
-      const { balance } = (await bank.json()) as {
-        balance: number
-      }
+      const { balance } = (await bank.json()) as { balance: number }
       // Another reward may have read the bank meanwhile.
       budget ??= Math.floor(balance * settings.bankShare)
     }
@@ -210,9 +198,7 @@ export function createRoyApi(config: RoyConfig | null, userOf: ReturnType<typeof
 
     if (!response.ok) return none
 
-    const { balance } = (await response.json()) as {
-      balance?: number
-    }
+    const { balance } = (await response.json()) as { balance?: number }
     return {
       amount,
       balance: balance ?? null,

@@ -33,9 +33,7 @@ export function useSkins() {
 
       if (!response.ok) throw new Error(`Status ${response.status}`)
 
-      const { result } = (await response.json()) as {
-        result: SkinPurchase
-      }
+      const { result } = (await response.json()) as { result: SkinPurchase }
       await refresh()
       return result
     } catch (error) {

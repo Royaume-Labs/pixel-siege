@@ -44,13 +44,7 @@ describe('resolveCameraCollision', () => {
   })
 
   it('queries the world ray once with the legacy max distance and pulls the camera back', () => {
-    const rayWorld = vi.fn(
-      (
-        ..._args: unknown[]
-      ): {
-        t: number
-      } | null => ({ t: 2 }),
-    )
+    const rayWorld = vi.fn((..._args: unknown[]): { t: number } | null => ({ t: 2 }))
 
     const result = resolveCameraCollision({ rayWorld }, 0.75, 1.55, 0, 0, 0, 1)
 
@@ -65,13 +59,7 @@ describe('resolveCameraCollision', () => {
   })
 
   it('never places the camera closer than the legacy minimum distance', () => {
-    const rayWorld = vi.fn(
-      (
-        ..._args: unknown[]
-      ): {
-        t: number
-      } | null => ({ t: 0.2 }),
-    )
+    const rayWorld = vi.fn((..._args: unknown[]): { t: number } | null => ({ t: 0.2 }))
 
     const result = resolveCameraCollision({ rayWorld }, 0.75, 1.55, 0, 0, 0, 1)
 
@@ -112,13 +100,7 @@ describe('resolveCameraCollision', () => {
   })
 
   it('follows an angled ray along its direction', () => {
-    const rayWorld = vi.fn(
-      (
-        ..._args: unknown[]
-      ): {
-        t: number
-      } | null => ({ t: 3 }),
-    )
+    const rayWorld = vi.fn((..._args: unknown[]): { t: number } | null => ({ t: 3 }))
 
     const result = resolveCameraCollision({ rayWorld }, 1, 2, 3, 0.6, 0, 0.8)
 
@@ -130,15 +112,7 @@ describe('resolveCameraCollision', () => {
 
   it('reuses the provided output object and resets it on a miss', () => {
     const out = { distance: 0, x: 0, y: 0, z: 0, hit: false, t: null }
-    const world = {
-      rayWorld: vi.fn(
-        (
-          ..._args: unknown[]
-        ): {
-          t: number
-        } | null => ({ t: 2 }),
-      ),
-    }
+    const world = { rayWorld: vi.fn((..._args: unknown[]): { t: number } | null => ({ t: 2 })) }
 
     const hit = resolveCameraCollision(world, 0, 1, 0, 0, 0, 1, out)
     expect(hit).toBe(out)
@@ -156,13 +130,7 @@ describe('resolveCameraCollision', () => {
 
   it('accepts custom collision options', () => {
     const options = { ...CAMERA_COLLISION, maxDistance: 10, minDistance: 1, margin: 0.5, floorY: 0.2 }
-    const rayWorld = vi.fn(
-      (
-        ..._args: unknown[]
-      ): {
-        t: number
-      } | null => ({ t: 3 }),
-    )
+    const rayWorld = vi.fn((..._args: unknown[]): { t: number } | null => ({ t: 3 }))
 
     const result = resolveCameraCollision({ rayWorld }, 0, 0.1, 0, 0, 0, 1, null, options)
 

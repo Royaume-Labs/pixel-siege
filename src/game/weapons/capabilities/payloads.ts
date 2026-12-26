@@ -30,9 +30,7 @@ export const damagePayload = Object.freeze({
   apply(
     context: Pick<CombatContext, 'applyDamage'>,
     config: DamagePayloadConfig = {},
-    hit: Pick<HitDescriptor, 'target' | 'source' | 'damageType'> & {
-      amount: number
-    },
+    hit: Pick<HitDescriptor, 'target' | 'source' | 'damageType'> & { amount: number },
   ) {
     if (!hit.target || !(hit.amount > 0)) return { applied: 0, killed: false }
     if (typeof hit.target.isImmune === 'function' && hit.target.isImmune()) {
@@ -55,13 +53,7 @@ export const damagePayload = Object.freeze({
  * point.
  */
 export const explodePayload = Object.freeze({
-  apply(
-    context: Pick<CombatContext, 'explode'>,
-    config: ExplodePayloadConfig = {},
-    hit: Pick<HitDescriptor, 'point' | 'source'> & {
-      amount: number
-    },
-  ) {
+  apply(context: Pick<CombatContext, 'explode'>, config: ExplodePayloadConfig = {}, hit: Pick<HitDescriptor, 'point' | 'source'> & { amount: number }) {
     const point = hit.point
 
     if (!point) return { exploded: false }

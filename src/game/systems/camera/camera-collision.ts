@@ -25,18 +25,7 @@ export const CAMERA_COLLISION = Object.freeze({
 
 /** The ray query of `World` the camera needs. */
 export interface CameraWorld {
-  rayWorld?(
-    ox: number,
-    oy: number,
-    oz: number,
-    dx: number,
-    dy: number,
-    dz: number,
-    maxT: number,
-    skipCollider: null,
-  ): {
-    t: number
-  } | null
+  rayWorld?(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, maxT: number, skipCollider: null): { t: number } | null
 }
 
 export interface CameraCollisionResult {

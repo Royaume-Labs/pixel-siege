@@ -375,15 +375,7 @@ export class InputSystem {
   #onKeyDown(event: KeyboardEvent) {
     if (this.disposed || !event) return
     // A key the interface already used (Escape on a dialog) is not ours.
-    if (
-      event.defaultPrevented ||
-      (
-        event.target as {
-          tagName?: string
-        } | null
-      )?.tagName === 'INPUT'
-    )
-      return
+    if (event.defaultPrevented || (event.target as { tagName?: string } | null)?.tagName === 'INPUT') return
 
     const code = event.code
     const action = this.actions.get(code) ?? null

@@ -16,9 +16,7 @@ export interface Station {
 
 export interface StationWorld {
   heightAt(x: number, z: number): number
-  spawnManager: {
-    isFreeSpot(x: number, z: number, radius: number): boolean
-  }
+  spawnManager: { isFreeSpot(x: number, z: number, radius: number): boolean }
 }
 
 /** Angles from where the player looks, one side then the other. */

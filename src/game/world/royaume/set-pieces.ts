@@ -207,48 +207,15 @@ const lists: SetPiece = {
 
 /** Step of the grid each quarter is laid on, and what stands on it. */
 export const YARDS: Record<string, readonly [number, readonly SetPiece[]]> = {
-  'Place du Lion': [
-    22,
-    [camp, grove, barricade, statue, well],
-  ],
-  'Château royal': [
-    30,
-    [camp, siege, statue, barricade, grove],
-  ],
-  Cathédrale: [
-    18,
-    [graves, grove, statue, ruin, crypt],
-  ],
-  Cimetière: [
-    15,
-    [graves, graves, graves, crypt, grove],
-  ],
-  'Marché royal': [
-    18,
-    [stalls, stalls, well, grove],
-  ],
-  'Zone militaire A-3': [
-    19,
-    [fieldPost, containers, convoy, camp],
-  ],
-  "Base d'extraction": [
-    19,
-    [fieldPost, containers],
-  ],
-  'Usine des Forges': [
-    19,
-    [workYard, tanks, containers, ruin],
-  ],
-  'Gare Royale': [
-    18,
-    [platform, platform, containers, grove],
-  ],
-  'Arène des tournois': [
-    20,
-    [lists, siege, camp, barricade],
-  ],
-  'Moulins et greniers': [
-    20,
-    [farmyard, farmyard, well, grove],
-  ],
+  'Place du Lion': [22, [camp, grove, barricade, statue, well]],
+  'Château royal': [30, [camp, siege, statue, barricade, grove]],
+  Cathédrale: [18, [graves, grove, statue, ruin, crypt]],
+  Cimetière: [15, [graves, graves, graves, crypt, grove]],
+  'Marché royal': [18, [stalls, stalls, well, grove]],
+  'Zone militaire A-3': [19, [fieldPost, containers, convoy, camp]],
+  "Base d'extraction": [19, [fieldPost, containers]],
+  'Usine des Forges': [19, [workYard, tanks, containers, ruin]],
+  'Gare Royale': [18, [platform, platform, containers, grove]],
+  'Arène des tournois': [20, [lists, siege, camp, barricade]],
+  'Moulins et greniers': [20, [farmyard, farmyard, well, grove]],
 }

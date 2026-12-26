@@ -161,12 +161,7 @@ export class SoldierView {
     return {
       root,
       mixer,
-      actions: new Map(
-        [...clips, ...legs].map((clip) => [
-          clip.name,
-          mixer.clipAction(clip),
-        ]),
-      ),
+      actions: new Map([...clips, ...legs].map((clip) => [clip.name, mixer.clipAction(clip)])),
       current: null,
       upper: new ArmLayer(mixer, upper),
       bend: 0,

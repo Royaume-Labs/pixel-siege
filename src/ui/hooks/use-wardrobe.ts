@@ -27,9 +27,7 @@ function parseLook(value: unknown): Look {
 
 export function parseWardrobe(text: string): SavedWardrobe {
   try {
-    const saved = JSON.parse(text) as {
-      look?: unknown
-    } | null
+    const saved = JSON.parse(text) as { look?: unknown } | null
     return {
       look: parseLook(saved?.look),
     }

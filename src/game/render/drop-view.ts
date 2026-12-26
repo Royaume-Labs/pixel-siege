@@ -121,11 +121,7 @@ export class DropView {
   /** Flies with the aircraft; model units, soldier sized. */
   #craft = new THREE.Group()
   #sky = new THREE.Group()
-  #interior:
-    | (Model & {
-        playing: Map<string, THREE.AnimationAction>
-      })
-    | null = null
+  #interior: (Model & { playing: Map<string, THREE.AnimationAction> }) | null = null
   #exterior: Model | null = null
   #crew: Rig[] = []
   #rigs = new Map<number, Rig>()
@@ -139,9 +135,7 @@ export class DropView {
   #lamp = new THREE.PointLight(0xff3020, 6, 14, 1.2)
   #fill = new THREE.PointLight(0x9fb4d8, 2.2, 16, 1.1)
   #glow = new THREE.PointLight(0xff5a2a, 18, 60, 1.4)
-  #owned: {
-    dispose(): void
-  }[] = []
+  #owned: { dispose(): void }[] = []
   #clock = 0
 
   constructor({
@@ -708,9 +702,7 @@ export class DropView {
 
     if (!chute.root.visible) return
 
-    const holder = chute as Model & {
-      current?: THREE.AnimationAction | null
-    }
+    const holder = chute as Model & { current?: THREE.AnimationAction | null }
     if (stage === 'landing') pose(holder, 'collapse', t - 0.45, false)
     else if (t < 1.4) pose(holder, 'deploy', t, false)
     else pose(holder, 'sway', t, true)

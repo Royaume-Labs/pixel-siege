@@ -333,17 +333,13 @@ export class AudioSystem {
 
   private listen(events: EventBus) {
     const on = <P>(name: Parameters<EventBus['on']>[0], run: (p: P) => void) => this.unsubscribe.push(events.on<P>(name, run))
-    type Weapon = {
-      weaponId: string | null
-    }
+    type Weapon = { weaponId: string | null }
     type At = {
       x: number
       y: number
       z: number
     }
-    type Body = {
-      position: Position
-    }
+    type Body = { position: Position }
 
     on('weapon-fired', ({ weaponId }: Weapon) => {
       this.last.delete(`shot-${weaponId}`)
@@ -359,14 +355,7 @@ export class AudioSystem {
     })
     on('weapon-dropped', () => this.play('weapon-drop'))
     on('weapon-projectile-impacted', ({ point }: { point: At }) => this.play('impact-metal', point))
-    on(
-      'surface-hit',
-      (
-        p: At & {
-          material: Material
-        },
-      ) => this.play(`impact-${p.material}`, p, 0.9),
-    )
+    on('surface-hit', (p: At & { material: Material }) => this.play(`impact-${p.material}`, p, 0.9))
 
     on('player-jumped', () => this.play('jump'))
     on('player-super-jumped', () => this.play('super-jump'))
@@ -389,16 +378,11 @@ export class AudioSystem {
       if (enemy) this.utter('attack', enemy)
     })
 
-    on(
-      'actor-hit',
-      ({ actor }: {
-        actor: Body & {
-          type: string
-        }
-      }) => {
-        if (actor.type === 'enemy') this.play('flesh', actor.position)
-      },
-    )
+    on('actor-hit', ({ actor }: {
+      actor: Body & { type: string }
+    }) => {
+      if (actor.type === 'enemy') this.play('flesh', actor.position)
+    })
     on('enemy-dismembered', ({ position }: Body) => this.play('dismember', position))
     on('enemy-spawned', ({ enemy }: { enemy: Speaker }) => this.play('stage' in enemy ? 'boss-spawn' : 'enemy-spawn', enemy.position))
     on('enemy-killed', ({ enemy }: { enemy: Speaker }) => this.utter('death', enemy))

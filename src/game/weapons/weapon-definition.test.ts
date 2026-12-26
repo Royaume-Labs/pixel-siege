@@ -73,12 +73,7 @@ describe('defineWeapon', () => {
       { type: 'explode' },
     ])
     expect(() => normalizePayloads([])).toThrow(RangeError)
-    expect(() =>
-      normalizePayloads([
-        { type: 'damage' },
-        null!,
-      ]),
-    ).toThrow(/payload\[1\]/)
+    expect(() => normalizePayloads([{ type: 'damage' }, null!])).toThrow(/payload\[1\]/)
 
     const definition = defineWeapon(minimalConfig())
     expect(definition.payload).toEqual([{ type: 'damage' }])
@@ -108,10 +103,7 @@ describe('defineWeapon', () => {
     expect(() =>
       defineWeapon(
         minimalConfig({
-          modifiers: [
-            { type: 'pierce' },
-            null,
-          ],
+          modifiers: [{ type: 'pierce' }, null],
         }),
       ),
     ).toThrow(/modifiers\[1\]/)

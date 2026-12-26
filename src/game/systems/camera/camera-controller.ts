@@ -58,9 +58,7 @@ function lerp(from: number, to: number, t: number) {
 
 /** The part of a camera the controller drives. */
 export interface ControllableCamera {
-  position: {
-    set(x: number, y: number, z: number): unknown
-  }
+  position: { set(x: number, y: number, z: number): unknown }
   rotation: {
     z: number
     set(x: number, y: number, z: number, order?: 'YXZ'): unknown

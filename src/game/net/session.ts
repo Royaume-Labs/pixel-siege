@@ -48,12 +48,8 @@ export type PlayerMessage = StartRunMessage | SnapshotMessage | InputMessage | C
 export type SessionMessage =
   | StartRunMessage
   | SnapshotMessage
-  | (InputMessage & {
-      from: number
-    })
-  | (ChatMessage & {
-      from: number
-    })
+  | (InputMessage & { from: number })
+  | (ChatMessage & { from: number })
   | {
       type: 'signal'
       from: number
@@ -73,9 +69,7 @@ export type SessionMessage =
       present: number[]
     }
   /** The connection is gone; the session is over. */
-  | {
-      type: 'closed'
-    }
+  | { type: 'closed' }
 
 export interface Session {
   /** Skins the server says the player of this seat wears. */

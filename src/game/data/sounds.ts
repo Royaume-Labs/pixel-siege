@@ -329,10 +329,7 @@ export const SOUNDS: Readonly<Record<string, SoundDefinition>> = deepFreeze({
     saw(40, 55, 2.4, { gain: 0.4, attack: 0.3 }),
     saw(60, 82, 2.4, { gain: 0.3, attack: 0.6 }),
   ]),
-  'boss-stage': sound([
-    ...voice(130, 45, 1.5, 0.45).layers,
-    sine(50, 30, 1.2, { gain: 0.7 }),
-  ]),
+  'boss-stage': sound([...voice(130, 45, 1.5, 0.45).layers, sine(50, 30, 1.2, { gain: 0.7 })]),
 
   'wave-start': ui([
     saw(196, 196, 0.5, { gain: 0.2, attack: 0.04 }),

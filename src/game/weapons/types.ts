@@ -56,9 +56,7 @@ export interface WeaponStats {
     arc?: number
     knock?: number
   }
-  thrown?: {
-    radius: number
-  }
+  thrown?: { radius: number }
 }
 
 export interface BeamConfig {
@@ -102,11 +100,7 @@ export interface WeaponDefinition {
   readonly delivery: Readonly<CapabilityDescriptor>
   readonly modifiers: readonly Readonly<CapabilityDescriptor>[]
   readonly payload: readonly Readonly<CapabilityDescriptor>[]
-  readonly presentation: Readonly<
-    WeaponPresentation & {
-      rarityAssets: Record<string, RarityAsset>
-    }
-  >
+  readonly presentation: Readonly<WeaponPresentation & { rarityAssets: Record<string, RarityAsset> }>
   readonly legacy: LegacyWeaponRow | null
   readonly tags: readonly string[]
 }
@@ -116,14 +110,7 @@ export interface HitTarget {
   alive?: boolean
   isImmune?(): boolean
   /** Body zone crossed by a shot, `null` or absent when it has none. */
-  locateHit?(
-    origin: Vec3,
-    direction: Vec3,
-  ):
-    | (object & {
-        factor: number
-      })
-    | null
+  locateHit?(origin: Vec3, direction: Vec3): (object & { factor: number }) | null
   wound?(hit: object, damage: number, shot: unknown): void
 }
 
@@ -264,9 +251,7 @@ export interface ShotContext {
 
 /** Context handed to capabilities by the combat system. */
 export interface CombatContext extends ShotContext {
-  shooter: {
-    position: Vec3
-  }
+  shooter: { position: Vec3 }
   world: WorldQueries
   enemies: readonly EnemyView[]
   random(): number

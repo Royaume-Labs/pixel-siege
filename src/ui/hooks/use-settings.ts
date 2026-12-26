@@ -77,16 +77,10 @@ function parseBindings(stored: unknown): Bindings {
       const list = saved[action]
 
       if (action !== 'pause' && Array.isArray(list)) {
-        return [
-          action,
-          list.filter((code) => typeof code === 'string'),
-        ]
+        return [action, list.filter((code) => typeof code === 'string')]
       }
       // An action added since the save does not steal a key already given.
-      return [
-        action,
-        codes.filter((code) => !taken.has(code)),
-      ]
+      return [action, codes.filter((code) => !taken.has(code))]
     }),
   ) as Record<BindableAction, string[]>
 }
@@ -148,8 +142,5 @@ function subscribe(listener: () => void) {
 
 /** Settings of the player, kept in this browser. */
 export function useSettings() {
-  return [
-    useSyncExternalStore(subscribe, snapshot),
-    saveSettings,
-  ] as const
+  return [useSyncExternalStore(subscribe, snapshot), saveSettings] as const
 }

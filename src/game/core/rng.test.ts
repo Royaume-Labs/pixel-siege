@@ -161,14 +161,7 @@ describe('SeededRandom', () => {
       rng.int(-5, 5),
     ]
 
-    expect(draws).toEqual([
-      1,
-      'x',
-      false,
-      0.6990287057124078,
-      [5, 1, 4, 2, 3],
-      1,
-    ])
+    expect(draws).toEqual([1, 'x', false, 0.6990287057124078, [5, 1, 4, 2, 3], 1])
   })
 
   it('returns a shuffled copy without mutating the input', () => {

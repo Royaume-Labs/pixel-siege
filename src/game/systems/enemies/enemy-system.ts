@@ -1,3 +1,4 @@
+import { clamp } from '../../../shared/utils/math.ts'
 import { DIFFICULTIES } from '../../data/difficulties.ts'
 import { ENEMY_TUNING } from '../../data/enemy-tuning.ts'
 import { ACTOR_EVENTS, type ActorKilledEvent } from '../../entities/actor.ts'
@@ -37,10 +38,6 @@ const SUMMON_DISTANCE = 2
 
 /** Ids below are kept for the players. */
 const FIRST_ENEMY_ID = 1000
-
-function clamp(value: number, min: number, max: number) {
-  return value < min ? min : value > max ? max : value
-}
 
 /** The closest living player, any of them when all are down. */
 function nearest(players: readonly Player[], from: Vector3Like) {

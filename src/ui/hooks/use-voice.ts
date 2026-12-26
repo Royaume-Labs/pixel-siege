@@ -13,9 +13,7 @@ const UPDATE_MS = 50
 
 /** The part of the game the voice chat reads. */
 export interface VoiceSource {
-  input: {
-    isDown(action: string): boolean
-  }
+  input: { isDown(action: string): boolean }
   voiceScene(): VoiceScene
 }
 

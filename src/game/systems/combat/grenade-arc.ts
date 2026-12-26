@@ -17,17 +17,7 @@ export interface ArcThrow {
 }
 
 interface ArcWorld {
-  rayWorld(
-    ox: number,
-    oy: number,
-    oz: number,
-    dx: number,
-    dy: number,
-    dz: number,
-    maxT: number,
-  ): {
-    t: number
-  } | null
+  rayWorld(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, maxT: number): { t: number } | null
 }
 
 const STEP = 1 / 30

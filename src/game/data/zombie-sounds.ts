@@ -109,18 +109,9 @@ function soundsOf(kind: string, { pitch, length }: Throat): [string, SoundDefini
     ...colour({ pitch: from, length: time }),
   ]
   return [
-    [
-      `voice-${kind}`,
-      sound(throat(pitch, pitch * 0.68, length, 0.2)),
-    ],
-    [
-      `attack-${kind}`,
-      sound(throat(pitch * 1.6, pitch * 0.8, length * 0.4, 0.28), { jitter: 0.14 }),
-    ],
-    [
-      `death-${kind}`,
-      sound(throat(pitch * 1.3, pitch * 0.35, length * 1.2, 0.26), { jitter: 0.1 }),
-    ],
+    [`voice-${kind}`, sound(throat(pitch, pitch * 0.68, length, 0.2))],
+    [`attack-${kind}`, sound(throat(pitch * 1.6, pitch * 0.8, length * 0.4, 0.28), { jitter: 0.14 })],
+    [`death-${kind}`, sound(throat(pitch * 1.3, pitch * 0.35, length * 1.2, 0.26), { jitter: 0.1 })],
   ]
 }
 

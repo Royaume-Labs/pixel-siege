@@ -124,20 +124,9 @@ export class Renderer {
    *
    * @param camera Camera or `CameraManager` exposing one.
    */
-  render(
-    camera:
-      | THREE.Camera
-      | {
-          camera: THREE.Camera
-        },
-  ) {
+  render(camera: THREE.Camera | { camera: THREE.Camera }) {
     this.#assertNotDisposed()
-    const target =
-      (
-        camera as {
-          camera?: THREE.Camera
-        }
-      )?.camera ?? (camera as THREE.Camera)
+    const target = (camera as { camera?: THREE.Camera })?.camera ?? (camera as THREE.Camera)
 
     if (!target) {
       throw new TypeError('Renderer.render requires a camera')

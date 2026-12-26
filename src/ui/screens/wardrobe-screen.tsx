@@ -117,14 +117,10 @@ const shortName = (name: string) => name.replace(/ \(.*\)$/, '')
 
 /** Where the player is: around the soldier, or in one of the grids. */
 type View =
-  {
-    name: 'home'
-  } | {
+  { name: 'home' } | {
     name: 'slot'
     slot: string
-  } | {
-    name: 'collections'
-  } | {
+  } | { name: 'collections' } | {
     name: 'outfits'
     collection: string
   }

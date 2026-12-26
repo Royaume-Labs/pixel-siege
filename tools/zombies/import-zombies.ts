@@ -179,10 +179,7 @@ function toGlb(gltf: Gltf, keep: ReadonlySet<string>, emissive?: Buffer) {
       buffers: [{ byteLength: length }],
     }),
   )
-  const text = Buffer.concat([
-    json,
-    Buffer.alloc((4 - (json.length % 4)) % 4, ' '),
-  ])
+  const text = Buffer.concat([json, Buffer.alloc((4 - (json.length % 4)) % 4, ' ')])
   const header = Buffer.alloc(20)
   header.write('glTF', 0)
   header.writeUInt32LE(2, 4)

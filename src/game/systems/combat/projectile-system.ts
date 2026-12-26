@@ -5,10 +5,7 @@ import type { EventEmitter } from '../../core/event-bus.ts'
 
 const EMPTY_LIST = Object.freeze([])
 /** What `spawn` accepts: a position, the rest has a default. */
-export type ProjectileInput = Vec3 &
-  Partial<ProjectileSpec> & {
-    radius?: number
-  }
+export type ProjectileInput = Vec3 & Partial<ProjectileSpec> & { radius?: number }
 
 /** Runtime record of a projectile in flight. */
 export interface ProjectileRecord extends Omit<ProjectileSpec, 'definitionId' | 'weaponId'> {

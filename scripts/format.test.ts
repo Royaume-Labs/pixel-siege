@@ -53,15 +53,7 @@ describe('scripts', () => {
   const folder = mkdtempSync(join(tmpdir(), 'format-'))
   afterAll(() => rmSync(folder, { recursive: true }))
 
-  const script = (name: string, ...args: string[]) =>
-    spawnSync(
-      process.execPath,
-      [
-        join(import.meta.dirname, name),
-        ...args,
-      ],
-      { cwd: folder, encoding: 'utf8' },
-    )
+  const script = (name: string, ...args: string[]) => spawnSync(process.execPath, [join(import.meta.dirname, name), ...args], { cwd: folder, encoding: 'utf8' })
 
   it('checks without writing, then writes', () => {
     const file = join(folder, 'source.ts')

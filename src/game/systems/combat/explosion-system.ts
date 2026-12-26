@@ -1,13 +1,10 @@
+import { clamp } from '../../../shared/utils/math.ts'
 import { DAMAGE_TYPES, applyDamage, createDamageSource, resolveDamageAttacker } from '../../weapons/damage.ts'
 import { WEAPON_EVENTS } from '../../weapons/weapon-events.ts'
 import type { DamageSource, DamageTarget } from '../../weapons/damage.ts'
 import type { ExplosionSpec, Vec3 } from '../../weapons/types.ts'
 import type { EventEmitter } from '../../core/event-bus.ts'
 import type { Knockback } from '../../entities/actor.ts'
-
-function clamp(value: number, min: number, max: number) {
-  return value < min ? min : value > max ? max : value
-}
 
 /** A call, so that no earlier narrowing hides a death by this very blast. */
 const isDead = (target: ExplosionTarget) => target.alive === false

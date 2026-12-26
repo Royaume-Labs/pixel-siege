@@ -149,10 +149,7 @@ export function encodePng(width: number, height: number, rgba: Uint8Array) {
   const chunk = (type: string, data: Buffer) => {
     const length = Buffer.alloc(4)
     length.writeUInt32BE(data.length)
-    const body = Buffer.concat([
-      Buffer.from(type, 'ascii'),
-      data,
-    ])
+    const body = Buffer.concat([Buffer.from(type, 'ascii'), data])
     const crc = Buffer.alloc(4)
     crc.writeUInt32BE(crc32(body))
     return Buffer.concat([length, body, crc])

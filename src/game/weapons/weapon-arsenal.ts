@@ -44,20 +44,14 @@ function buildLegacyPayload(row: LegacyWeaponRow): CapabilityDescriptor[] {
   const damage = { type: 'damage' }
 
   if (row.melee) {
-    return [
-      damage,
-      { type: 'knockback', strength: row.melee.knock, duration: LEGACY_COMBAT_TUNING.meleeKnockDuration },
-    ]
+    return [damage, { type: 'knockback', strength: row.melee.knock, duration: LEGACY_COMBAT_TUNING.meleeKnockDuration }]
   }
 
   const blast = row.rocket ?? row.thrown
 
   if (!blast) return [damage]
 
-  return [
-    damage,
-    { type: 'explode', radius: blast.radius, damagePlayer: 0 },
-  ]
+  return [damage, { type: 'explode', radius: blast.radius, damagePlayer: 0 }]
 }
 
 function buildLegacyDelivery(row: LegacyWeaponRow, profile: LegacyProfile) {
@@ -155,11 +149,7 @@ export function buildLegacyWeaponDefinitions(): WeaponDefinition[] {
  *   add custom capabilities before building the arsenal.
  * @returns {WeaponRegistry}
  */
-export function createWeaponRegistry({
-  capabilities,
-}: {
-  capabilities?: CapabilityRegistry
-} = {}): WeaponRegistry {
+export function createWeaponRegistry({ capabilities }: { capabilities?: CapabilityRegistry } = {}): WeaponRegistry {
   const registry = new WeaponRegistry({ capabilities: capabilities ?? createDefaultCapabilityRegistry() })
 
   for (const definition of buildLegacyWeaponDefinitions()) {

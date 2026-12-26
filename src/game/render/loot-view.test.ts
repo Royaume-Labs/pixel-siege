@@ -37,11 +37,7 @@ describe('loot models', () => {
     for (const model of chestModels) {
       const glb = readFileSync(`${FOLDER}${model}.glb`)
       const json = glb.toString('utf8', 20, 20 + glb.readUInt32LE(12))
-      const { animations } = JSON.parse(json) as {
-        animations: {
-          name: string
-        }[]
-      }
+      const { animations } = JSON.parse(json) as { animations: { name: string }[] }
       expect(animations.map(({ name }) => name).sort()).toEqual(['closed', 'open', 'opening'])
     }
   })

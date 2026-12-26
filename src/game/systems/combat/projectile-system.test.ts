@@ -7,15 +7,7 @@ import type { EnemyHit, WorldHit } from '../../weapons/types.ts'
 
 function createWorld() {
   return {
-    rayWorld: vi.fn(
-      (
-        ..._args: unknown[]
-      ):
-        | (WorldHit & {
-            ground?: boolean
-          })
-        | null => null,
-    ),
+    rayWorld: vi.fn((..._args: unknown[]): (WorldHit & { ground?: boolean }) | null => null),
     rayEnemies: vi.fn((..._args: unknown[]): EnemyHit | null => null),
   }
 }
@@ -39,9 +31,7 @@ function baseSpec(overrides = {}) {
   }
 }
 
-type SetupOptions = Omit<ProjectileSystemOptions, 'world'> & {
-  world?: ReturnType<typeof createWorld>
-}
+type SetupOptions = Omit<ProjectileSystemOptions, 'world'> & { world?: ReturnType<typeof createWorld> }
 
 function setup({ world = createWorld(), getEnemyViews = () => [], ...rest }: SetupOptions = {}) {
   const events = new EventBus()

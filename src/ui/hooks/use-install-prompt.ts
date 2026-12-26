@@ -39,14 +39,7 @@ export function isAppleMobile(agent: string, touchPoints: number) {
 }
 
 function installed() {
-  return (
-    Boolean(window.matchMedia?.(STANDALONE).matches) ||
-    (
-      navigator as Navigator & {
-        standalone?: boolean
-      }
-    ).standalone === true
-  )
+  return Boolean(window.matchMedia?.(STANDALONE).matches) || (navigator as Navigator & { standalone?: boolean }).standalone === true
 }
 
 /**

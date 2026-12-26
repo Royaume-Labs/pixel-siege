@@ -36,10 +36,7 @@ export const ASSET_PATHS: Readonly<Record<string, string>> = Object.freeze(
     [
       ...Object.entries(MODELS),
       ...Object.entries(KINGDOM_ARMS).map(([id, { model }]) => [armAssetId(id)!, `arms/${model}`]),
-      ...WARDROBE_COLLECTIONS.map(({ file }) => [
-        wardrobeAssetId(file),
-        `wardrobe/${file}`,
-      ]),
+      ...WARDROBE_COLLECTIONS.map(({ file }) => [wardrobeAssetId(file), `wardrobe/${file}`]),
     ].map(([id, path]) => [id, `models/${path}.glb`]),
   ),
 )
@@ -47,13 +44,7 @@ export const ASSET_PATHS: Readonly<Record<string, string>> = Object.freeze(
 /** The part of `AssetManager` the registration needs. */
 export interface AssetRegistry {
   has(id: string): boolean
-  register(
-    id: string,
-    path: string,
-    options?: {
-      type?: string
-    },
-  ): string
+  register(id: string, path: string, options?: { type?: string }): string
 }
 
 /**

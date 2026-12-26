@@ -39,7 +39,12 @@ for (const file of files) {
 
   const source = await readFile(file, 'utf8')
 
-  const formatted = await prettier.format(source, { ...projectFormattingOptions, filepath: file, plugins: inferredParser === 'typescript' ? [plugin] : [] })
+  const plugins = inferredParser === 'typescript' ? [plugin] : []
+  const formatted = await prettier.format(source, { ...projectFormattingOptions, filepath: file, plugins }).catch((error: Error) => {
+    // The stack would print the whole parser.
+    process.stderr.write(`${file}: ${error.message}\n`)
+    process.exit(1)
+  })
 
   if (source === formatted) continue
 

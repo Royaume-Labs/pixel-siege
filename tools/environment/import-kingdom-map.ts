@@ -36,9 +36,7 @@ interface Gltf {
     rotation?: [number, number, number, number]
     scale?: [number, number, number]
   }[]
-  scenes: {
-    nodes: number[]
-  }[]
+  scenes: { nodes: number[] }[]
   meshes: {
     primitives: {
       attributes: {
@@ -50,9 +48,7 @@ interface Gltf {
       material: number
     }[]
   }[]
-  materials: {
-    name?: string
-  }[]
+  materials: { name?: string }[]
   accessors: {
     bufferView: number
     byteOffset?: number
@@ -64,9 +60,7 @@ interface Gltf {
     byteOffset?: number
     byteStride?: number
   }[]
-  buffers: {
-    uri: string
-  }[]
+  buffers: { uri: string }[]
 }
 
 interface Part {
@@ -183,10 +177,7 @@ const map = JSON.parse(readFileSync(join(mapFolder, 'map.json'), 'utf8')) as {
 /** Where each model is exported, by its name. */
 const folders = new Map<string, string>()
 
-for (const root of [
-  decorFolder,
-  join(mapFolder, 'kit'),
-]) {
+for (const root of [decorFolder, join(mapFolder, 'kit')]) {
   for (const group of readdirSync(root, { withFileTypes: true })) {
     if (!group.isDirectory()) continue
 
@@ -354,10 +345,7 @@ const index = models.map(({ name, parts, image, x, y, page }) => {
     push(p.length / 3 > 65536 ? Uint32Array.from(i) : Uint16Array.from(i))
   }
 
-  return [
-    name,
-    { ...entry, page, roof: colour(parts, image, true), wall: colour(parts, image, false) },
-  ] as const
+  return [name, { ...entry, page, roof: colour(parts, image, true), wall: colour(parts, image, false) }] as const
 })
 
 const round = (v: number) => Math.round(v * 100) / 100

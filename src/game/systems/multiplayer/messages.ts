@@ -47,9 +47,7 @@ export type SceneAction =
 
 /** Player to host. */
 export type GuestMessage =
-  | {
-      type: 'ready'
-    }
+  | { type: 'ready' }
   | {
       type: 'pose'
       row: Row
@@ -62,9 +60,7 @@ export type GuestMessage =
   | {
       type: 'wound'
       enemy: number
-      hit: WoundHit & {
-        zone: BodyZone
-      }
+      hit: WoundHit & { zone: BodyZone }
       damage: number
       shot: number
     }
@@ -116,6 +112,4 @@ export type HostEvent =
       state: DropMirror
       skipped: boolean
     }
-  | (SceneAction & {
-      from: number
-    })
+  | (SceneAction & { from: number })

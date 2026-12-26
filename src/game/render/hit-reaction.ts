@@ -12,9 +12,7 @@ const SQUASH = 0.09
 const SWELL = 0.06
 const TINT = new THREE.Color(0xff3a2a)
 
-type Lit = THREE.Material & {
-  emissive?: THREE.Color
-}
+type Lit = THREE.Material & { emissive?: THREE.Color }
 
 /** Flashing copies of the materials, shared by every monster. */
 export class FlashPaints {

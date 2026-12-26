@@ -7,11 +7,7 @@ import { ArmAnimator, reloadSteps } from './arm-clips.ts'
 
 function clipsOf(file: string): Set<string> {
   const data = readFileSync(`public/assets/models/arms/${file}.glb`)
-  const { animations = [] } = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12))) as {
-    animations?: {
-      name: string
-    }[]
-  }
+  const { animations = [] } = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12))) as { animations?: { name: string }[] }
   return new Set(animations.map(({ name }) => name))
 }
 

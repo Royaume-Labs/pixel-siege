@@ -99,9 +99,7 @@ export class SocketSession implements Session {
         } else {
           if (message.type === 'promoted') {
             this.isHost = true
-            const { checkpoint, ...promoted } = message as typeof message & {
-              checkpoint?: unknown
-            }
+            const { checkpoint, ...promoted } = message as typeof message & { checkpoint?: unknown }
             this.#checkpoint = checkpoint ?? undefined
 
             for (const listener of this.#listeners) listener(promoted)

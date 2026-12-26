@@ -39,9 +39,7 @@ export interface Checkpoint {
   progression: SavedProgression
   kills: number
   enemies: Row[]
-  chests: (Omit<Chest, 'container' | 'claim'> & {
-    state: string
-  })[]
+  chests: (Omit<Chest, 'container' | 'claim'> & { state: string })[]
   pickups: Pickup[]
   ground: {
     weapon: string

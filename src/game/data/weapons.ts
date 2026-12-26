@@ -52,9 +52,7 @@ export interface WeaponDefinition {
     chain: number
   }
   /** Blast of a weapon thrown by hand, charged by holding the trigger. */
-  thrown?: {
-    radius: number
-  }
+  thrown?: { radius: number }
   /** Melee reach, arc and knockback. */
   melee?: {
     range: number

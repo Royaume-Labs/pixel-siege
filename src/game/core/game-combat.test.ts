@@ -186,13 +186,7 @@ describe('Game combat runtime', () => {
     expect(explosions).toHaveLength(1)
     expect(explosions[0]).toMatchObject({ radius: 5.5, hits: 0, playerHit: false })
     expect(explosions[0].source).toMatchObject({ weaponId: 'rocket', rarity: 'common', damageType: 'explosion' })
-    expect(
-      (
-        explosions[0].source as {
-          attacker: unknown
-        }
-      ).attacker,
-    ).toBe(game.player)
+    expect((explosions[0].source as { attacker: unknown }).attacker).toBe(game.player)
     expect(game.projectileSystem!.projectiles).toHaveLength(0)
     expect(cameraController.addShake).toHaveBeenCalledWith(5.5 / 7)
   })

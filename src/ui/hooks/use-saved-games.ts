@@ -65,11 +65,7 @@ export async function saveGame(id: string | null, game: SavedGame) {
 
     if (!response.ok) throw new Error(`Save failed: ${response.status}`)
 
-    saved = (
-      (await response.json()) as {
-        id: string
-      }
-    ).id
+    saved = ((await response.json()) as { id: string }).id
   }
 
   const { difficulty, wave, score } = game

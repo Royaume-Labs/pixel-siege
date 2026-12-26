@@ -6,11 +6,7 @@ const CONTROLS = 'button, [role="button"], [role="tab"], [role="switch"], [role=
  * Sounds of every menu, listened for on the whole document so that no screen
  * has to ask for them.
  */
-export function useInterfaceSounds(
-  player: {
-    playInterfaceSound(id: string): void
-  } | null,
-) {
+export function useInterfaceSounds(player: { playInterfaceSound(id: string): void } | null) {
   useEffect(() => {
     if (!player) return undefined
 

@@ -4,14 +4,7 @@ import type { HudAnnouncement } from '../screens/hud-types.ts'
  * Title card of a new wave, in the middle of the screen. The animation runs
  * once per wave: the caller keys the component by the wave number.
  */
-export function WaveAnnouncement({
-  wave,
-  total,
-  headline,
-  standing,
-}: HudAnnouncement & {
-  standing?: string
-}) {
+export function WaveAnnouncement({ wave, total, headline, standing }: HudAnnouncement & { standing?: string }) {
   const digits = String(wave)
   return (
     <div className="wave-announcement" role="status">

@@ -166,12 +166,7 @@ export function createHostLink(context: LinkContext): Link {
   }
 
   function checkpoint() {
-    const data = context.checkpoint(
-      others.map((other) => [
-        other.id - 1,
-        parkedPlayer(other),
-      ]),
-    )
+    const data = context.checkpoint(others.map((other) => [other.id - 1, parkedPlayer(other)]))
     if (data) session.send({ type: 'checkpoint', data })
   }
 

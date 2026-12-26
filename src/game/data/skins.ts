@@ -55,13 +55,7 @@ const BY_WEAPON: ReadonlyMap<string, readonly SkinDefinition[]> = new Map(
   Object.entries(KINGDOM_ARMS).map(([weapon, { model }]) => {
     const made = (catalogue as Record<string, unknown>)[model]
     const skins = [...((made ?? []) as SkinDefinition[])].sort((a, b) => RANK.indexOf(a.rarity) - RANK.indexOf(b.rarity))
-    return [
-      weapon,
-      [
-        { id: COMMON_SKIN, name: 'Standard', rarity: 'common' },
-        ...skins,
-      ],
-    ]
+    return [weapon, [{ id: COMMON_SKIN, name: 'Standard', rarity: 'common' }, ...skins]]
   }),
 )
 

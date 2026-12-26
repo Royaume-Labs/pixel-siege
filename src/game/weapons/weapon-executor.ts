@@ -35,11 +35,7 @@ export const DELIVERY_DAMAGE_TYPES: Readonly<Record<string, string>> = Object.fr
  */
 export class WeaponExecutor {
   declare registry: WeaponRegistry
-  constructor({
-    registry,
-  }: {
-    registry?: WeaponRegistry
-  } = {}) {
+  constructor({ registry }: { registry?: WeaponRegistry } = {}) {
     if (!registry) {
       throw new TypeError('WeaponExecutor requires a weapon registry')
     }

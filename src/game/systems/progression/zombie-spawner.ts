@@ -11,14 +11,7 @@ export function unlockedVariants(wave: number): RosterEntry[] {
 }
 
 function weightOf({ id, family, unlockWave }: RosterEntry, wave: number, previous: ReadonlySet<string>) {
-  const heavy = (
-    ZOMBIES as Record<
-      string,
-      {
-        heavy?: boolean
-      }
-    >
-  )[id]?.heavy
+  const heavy = (ZOMBIES as Record<string, { heavy?: boolean }>)[id]?.heavy
   const ramp = heavy ? Math.min(1, 0.5 + (wave - unlockWave) / SPAWN_RULES.heavyRampWaves / 2) : 1
   const repeat = previous.has(id) ? SPAWN_RULES.repeatWeight : 1
   return ZOMBIE_FAMILIES[family].weight * ramp * repeat

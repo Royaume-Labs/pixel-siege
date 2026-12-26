@@ -34,9 +34,7 @@ interface Source {
 }
 
 const from = resolve(process.argv[2] ?? '')
-const { skins } = JSON.parse(readFileSync(join(from, 'skins.json'), 'utf8')) as {
-  skins: Source[]
-}
+const { skins } = JSON.parse(readFileSync(join(from, 'skins.json'), 'utf8')) as { skins: Source[] }
 
 /** Copy one PNG of the pack, refusing anything else. */
 function copy(source: string, to: string) {

@@ -5,11 +5,7 @@ import { decodeLook, DEFAULT_LOOK, encodeLook, fullLook, LOCKED_PIECES, WARDROBE
 
 function nodesOf(path: string) {
   const glb = readFileSync(`public/assets/models/${path}`)
-  const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()) as {
-    nodes: {
-      name: string
-    }[]
-  }
+  const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()) as { nodes: { name: string }[] }
   return json.nodes.map(({ name }) => name)
 }
 

@@ -276,7 +276,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     const unsubscribe = created.events.on(CORE_EVENTS.HUD_UPDATED, setLive)
     const unsubscribeSave = created.events.on(PROGRESSION_EVENTS.WAVE_STARTED, () => {
       void wallet.refresh()
-      const save = created.snapshotSave()
+      const save = created.squad.save()
 
       if (!save) return
       // One after the other: two first saves would make two games.
@@ -416,7 +416,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       resumed.current = null
       saveId.current = save?.id ?? null
       game!.startWaves(save?.game)
-      await Promise.all([game!.characterReady, game!.weaponReady])
+      await Promise.all([game!.views.characterReady, game!.views.weaponReady])
     } catch (error) {
       console.error('Cannot start the run', error)
       game!.input.exitPointerLock()
@@ -481,8 +481,8 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           jumpKey={firstKey(bindings.jump)}
           skipKey={firstKey(bindings.interact)}
           visionKey={firstKey(bindings['toggle-night-vision'])}
-          onAct={() => game!.dropAction()}
-          onSkip={() => game!.skipDrop()}
+          onAct={() => game!.arrival.act()}
+          onSkip={() => game!.arrival.skip()}
         />
       )}
       {inRun && snapshot && (!arriving || walking) && (
@@ -526,7 +526,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           credits={live.credits}
           seconds={live.run?.breakSeconds}
           multiplayer={!!lobby}
-          onBuy={(order) => game!.buyAtStation(order)}
+          onBuy={(order) => void game!.shop.buy(order)}
           onClose={() => game!.closeShop()}
         />
       )}

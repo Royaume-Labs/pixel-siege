@@ -45,17 +45,9 @@ describe('session relay', () => {
     guest.session.send({ type: 'input', data: 'jump' })
     host.session.send({ type: 'snapshot', data: 1 })
     await eventually(() => {
-      expect(host.inbox.slice(1)).toEqual(
-        expect.arrayContaining([
-          start,
-          { type: 'input', data: 'jump', from: 1 },
-        ]),
-      )
+      expect(host.inbox.slice(1)).toEqual(expect.arrayContaining([start, { type: 'input', data: 'jump', from: 1 }]))
       expect(host.inbox).toHaveLength(3)
-      expect(guest.inbox.slice(1)).toEqual([
-        start,
-        { type: 'snapshot', data: 1 },
-      ])
+      expect(guest.inbox.slice(1)).toEqual([start, { type: 'snapshot', data: 1 }])
     })
 
     guest.session.leave()

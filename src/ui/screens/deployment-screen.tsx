@@ -66,14 +66,7 @@ export function DeploymentScreen({ difficulties, difficulty, onDifficultyChange,
 
   // A radio tile is not a native field: Enter has to submit by hand.
   function handleKeyDown(event: KeyboardEvent<HTMLFormElement>) {
-    if (
-      event.key !== 'Enter' ||
-      (
-        event.target as HTMLElement & {
-          role: string
-        }
-      ).role !== 'radio'
-    ) return
+    if (event.key !== 'Enter' || (event.target as HTMLElement & { role: string }).role !== 'radio') return
 
     event.preventDefault()
     formRef.current!.requestSubmit()

@@ -85,9 +85,7 @@ export function createDiscordAuth(config: DiscordConfig | null, secret: string, 
     if (given.length !== expected.length) return null
     if (!timingSafeEqual(given, expected)) return null
     // Signed by this server: the content can be trusted.
-    const { expires, ...user } = JSON.parse(Buffer.from(payload, 'base64url').toString()) as DiscordUser & {
-      expires: number
-    }
+    const { expires, ...user } = JSON.parse(Buffer.from(payload, 'base64url').toString()) as DiscordUser & { expires: number }
     return expires > now() ? user : null
   }
 
@@ -107,9 +105,7 @@ export function createDiscordAuth(config: DiscordConfig | null, secret: string, 
 
     if (!token.ok) throw new Error(`Discord token refused: ${token.status}`)
 
-    const { access_token } = (await token.json()) as {
-      access_token: string
-    }
+    const { access_token } = (await token.json()) as { access_token: string }
     const me = await send(`${API_URL}/users/@me`, {
       headers: { Authorization: `Bearer ${access_token}` },
     })
@@ -146,10 +142,7 @@ export function createDiscordAuth(config: DiscordConfig | null, secret: string, 
 
       const expires = now() + SESSION_SECONDS * 1000
       const payload = Buffer.from(JSON.stringify({ ...user, expires })).toString('base64url')
-      redirect(response, `${settings.publicUrl}/`, [
-        forgetState,
-        setCookie(SESSION_COOKIE, `${payload}.${sign(payload)}`, SESSION_SECONDS),
-      ])
+      redirect(response, `${settings.publicUrl}/`, [forgetState, setCookie(SESSION_COOKIE, `${payload}.${sign(payload)}`, SESSION_SECONDS)])
     } catch (error) {
       console.error('Discord sign-in failed', error)
       fail()

@@ -235,12 +235,7 @@ export class DropSystem {
   mirror(): DropMirror {
     return {
       time: this.time,
-      players: Object.fromEntries(
-        [...this.jumpers.values()].map((j) => [
-          j.id,
-          [j.stoodAt, j.jumpedAt],
-        ]),
-      ),
+      players: Object.fromEntries([...this.jumpers.values()].map((j) => [j.id, [j.stoodAt, j.jumpedAt]])),
     }
   }
 
@@ -289,10 +284,7 @@ export class DropSystem {
     }
 
     const steps: [DropStage, number][] = [
-      [
-        'running',
-        this.runSeconds(id),
-      ],
+      ['running', this.runSeconds(id)],
       ['exiting', DROP.jumpExit],
       ['freefall', DROP.freefall],
       ['canopy', DROP.canopy],

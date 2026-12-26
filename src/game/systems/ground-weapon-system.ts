@@ -23,9 +23,7 @@ interface GroundWorld {
     radius: number,
     feetY: number,
     bodyHeight: number,
-  ): {
-    hit: boolean
-  }
+  ): { hit: boolean }
 }
 
 /** Horizontal and vertical reach of a pickup, in metres. */

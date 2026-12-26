@@ -25,10 +25,7 @@ export async function dressSoldier(root: THREE.Object3D, look: SoldierLook, mode
       files.map(async (file) => {
         const id = wardrobeAssetId(file)
         const { object } = await models.create(id, { castShadow })
-        return [
-          file,
-          [...object.children],
-        ] as const
+        return [file, [...object.children]] as const
       }),
     ),
   )

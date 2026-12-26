@@ -136,10 +136,7 @@ function kickOf(recoil: number): KickLook {
 
 export const SHOT_EFFECTS: Readonly<Record<string, ShotEffects>> = deepFreeze(
   Object.fromEntries(
-    WEAPONS.map(({ id, type, recoil, melee }) => [
-      id,
-      { ...(melee ? BY_TYPE['MÊLÉE']! : (BY_TYPE[type] ?? BULLET)), kick: kickOf(recoil), ...OVERRIDES[id] },
-    ]),
+    WEAPONS.map(({ id, type, recoil, melee }) => [id, { ...(melee ? BY_TYPE['MÊLÉE']! : (BY_TYPE[type] ?? BULLET)), kick: kickOf(recoil), ...OVERRIDES[id] }]),
   ),
 )
 

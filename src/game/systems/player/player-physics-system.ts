@@ -1,12 +1,9 @@
+import { clamp } from '../../../shared/utils/math.ts'
 import { PLAYER_EVENTS, PLAYER_MOVEMENT } from '../../entities/player/player-state.ts'
 import { WORLD_HALF_EXTENT } from '../../world/world-constants.ts'
 import type { EventEmitter } from '../../core/event-bus.ts'
 import type { Player } from '../../entities/player/player.ts'
 import type { CircleHit } from '../../world/collision/collision-queries.ts'
-
-function clamp(value: number, min: number, max: number) {
-  return value < min ? min : value > max ? max : value
-}
 
 /** The queries of `World` the player systems use. */
 export interface PhysicsWorld {

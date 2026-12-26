@@ -10,9 +10,7 @@ type Signal =
       kind: 'hello'
       reply: boolean
     }
-  | {
-      kind: 'bye'
-    }
+  | { kind: 'bye' }
   | {
       kind: 'description'
       description: RTCSessionDescriptionInit

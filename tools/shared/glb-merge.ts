@@ -15,9 +15,7 @@ export interface Node {
 
 export interface Gltf {
   nodes: Node[]
-  scenes: {
-    nodes: number[]
-  }[]
+  scenes: { nodes: number[] }[]
   meshes: {
     primitives: {
       attributes: Record<string, number>
@@ -31,15 +29,9 @@ export interface Gltf {
     count: number
     type: string
   }[]
-  bufferViews: {
-    byteOffset?: number
-  }[]
-  buffers: {
-    uri: string
-  }[]
-  images: {
-    uri: string
-  }[]
+  bufferViews: { byteOffset?: number }[]
+  buffers: { uri: string }[]
+  images: { uri: string }[]
   samplers: object[]
   animations: {
     name: string
@@ -238,10 +230,7 @@ export class Glb {
         buffers: [{ byteLength: this.length }],
       }),
     )
-    const text = Buffer.concat([
-      json,
-      Buffer.alloc((4 - (json.length % 4)) % 4, ' '),
-    ])
+    const text = Buffer.concat([json, Buffer.alloc((4 - (json.length % 4)) % 4, ' ')])
     const header = Buffer.alloc(20)
     header.write('glTF', 0)
     header.writeUInt32LE(2, 4)
