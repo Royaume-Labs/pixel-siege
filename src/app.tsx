@@ -19,6 +19,8 @@ import { DiscoveryPopup } from './ui/components/discovery-popup.tsx'
 import { DropOverlay, NightVision } from './ui/components/drop-overlay.tsx'
 import { Panorama } from './ui/components/panorama.tsx'
 import { RotateScreen } from './ui/components/rotate-screen.tsx'
+import { MousePrompt } from './ui/components/mouse-prompt.tsx'
+import { usePointerLocked } from './ui/hooks/use-pointer-locked.ts'
 import { TouchControls } from './ui/components/touch-controls.tsx'
 import { saveBestScore, useBestScores } from './ui/hooks/use-best-scores.ts'
 import { useBestiary } from './ui/hooks/use-bestiary.ts'
@@ -111,6 +113,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
 
   // Chat and voice only exist between players.
   const online = lobby ? session : null
+  const mouseHeld = usePointerLocked()
   const talk = useTalk({ game, online, state, settings, setSettings })
 
   /** Back to the menu from wherever the run of a session stands. */
@@ -273,6 +276,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           }}
         />
       )}
+      {!screen.touch && state === GAME_STATES.PLAYING && !mouseHeld && !talk.chatOpen && <MousePrompt />}
       {screen.touch && state === GAME_STATES.PLAYING && live && (
         <TouchControls
           input={game!.input}

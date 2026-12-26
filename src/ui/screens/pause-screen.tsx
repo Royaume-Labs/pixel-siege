@@ -3,7 +3,7 @@ import type { HudRun } from './hud-types.ts'
 import { useState } from 'react'
 import { ConfirmDialog } from '../components/confirm-dialog.tsx'
 import { ProfileBadge, type Profile } from '../components/profile-badge.tsx'
-import { useEscape } from '../hooks/use-escape.ts'
+import { useEscapeRelease } from '../hooks/use-escape.ts'
 import { useIsTouch } from '../hooks/use-touch-screen.ts'
 import { BestiaryScreen } from './bestiary-screen.tsx'
 import type { BestiaryEntry } from './bestiary-types.ts'
@@ -63,7 +63,7 @@ export function PauseScreen({
   const veil = multiplayer ? 'dim' : 'blur'
   const close = () => setOpen(null)
 
-  useEscape(open ? undefined : onResume)
+  useEscapeRelease(open ? undefined : onResume)
 
   if (open === 'inventory') {
     return <InventoryScreen weapons={weapons} mods={mods} veil={veil} onTrophies={() => setOpen('trophies')} onBack={close} />
