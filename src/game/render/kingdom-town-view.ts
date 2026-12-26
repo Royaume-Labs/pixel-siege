@@ -130,8 +130,28 @@ interface Shape {
   batch: string
 }
 
+/** Models carrying the colours of whoever holds the kingdom. */
+const COLOURS = /flag|banner|heraldic|castle_(keep|gate)/
+
+/** Turns the red cloth of a material blue as the kingdom is freed. */
+function flying(material: THREE.Material, liberated: { value: number }) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.liberated = liberated
+    shader.fragmentShader =
+      `uniform float liberated;\n${shader.fragmentShader}`.replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        if (diffuseColor.r > diffuseColor.g * 2.0 && diffuseColor.r > diffuseColor.b * 1.6) {
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.bgr, liberated);
+        }`,
+      )
+  }
+  material.customProgramCacheKey = () => 'kingdom-colours'
+}
+
 export class KingdomTownView {
   readonly group = new THREE.Group()
+  readonly #liberated = { value: 0 }
   readonly ready: Promise<void>
   readonly #cells = new Map<string, Cell>()
   readonly #meshes: THREE.BatchedMesh[] = []
@@ -149,6 +169,10 @@ export class KingdomTownView {
         : this.#load(props).catch((error: unknown) =>
             console.error('Cannot load the town of the kingdom', error),
           )
+  }
+
+  liberate(share: number) {
+    this.#liberated.value = share
   }
 
   update(position: THREE.Vector3) {
@@ -260,7 +284,16 @@ export class KingdomTownView {
           ? BACK_RANGE
           : RANGES[3]![1]
         : RANGES.find(([under]) => size < under)![1]
-      for (const shape of shapesOf(prop.name)) add(shape, prop, 0, range)
+      for (const shape of shapesOf(prop.name)) {
+        // A batch of their own, for the shader that changes their colours.
+        const flag = COLOURS.test(prop.name)
+        add(
+          flag ? { ...shape, batch: `${shape.batch}:colours` } : shape,
+          prop,
+          0,
+          range,
+        )
+      }
       if (house) add(bareOf(prop.name), prop, range, FAR)
     }
 
@@ -277,7 +310,7 @@ export class KingdomTownView {
         vertices += geometry.getAttribute('position').count
         indices += geometry.index?.count ?? 0
       }
-      const [kind, page] = name.split(':')
+      const [kind, page, colours] = name.split(':')
       const map = textures[Number(page)]
       const material =
         kind === 'bare'
@@ -288,6 +321,7 @@ export class KingdomTownView {
           : kind === 'glow'
             ? new THREE.MeshBasicMaterial({ map: map!, alphaTest: 0.05 })
             : new THREE.MeshLambertMaterial({ map: map!, alphaTest: 0.05 })
+      if (colours) flying(material, this.#liberated)
       this.#materials.push(material)
       const mesh = new THREE.BatchedMesh(
         items.length,

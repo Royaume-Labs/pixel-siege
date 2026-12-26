@@ -45,7 +45,7 @@ export function EndScreen({ result, onReplay, onMenu }: EndScreenProps) {
         <Heading
           level={1}
           title={victory ? 'VICTOIRE' : 'DÉFAITE'}
-          subtitle={victory ? 'Le siège est brisé' : 'La position est tombée'}
+          subtitle={victory ? 'Le royaume est libre' : 'La position est tombée'}
         />
       </div>
       <dl className="end-stats">

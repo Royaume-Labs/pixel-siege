@@ -181,6 +181,7 @@ import { MissileView } from '../render/missile-view.ts'
 import { KINGDOM_SKY, SkyView } from '../render/sky-view.ts'
 import { createTextureSource } from '../render/surfaces.ts'
 import { KingdomView } from '../render/kingdom-view.ts'
+import { Liberation } from '../render/liberation.ts'
 import { WorldView } from '../render/world-view.ts'
 import type { ViewAssets, ViewWorld } from '../render/world-view.ts'
 import { CELL_SIZE } from '../world/scenario/roads.ts'
@@ -533,6 +534,7 @@ export class Game {
   declare bossAuraView: BossAuraView | null
   declare enemyView: EnemyView | null
   zombieShots: ZombieShotsView | null = null
+  #liberation = new Liberation()
   declare difficulty: DifficultyDefinition
   declare announcement: (HudAnnouncement & { left: number }) | null
   declare notice: { text: string; left: number } | null
@@ -1145,6 +1147,7 @@ export class Game {
       this.rubbleView?.update(dt)
       this.missileView?.update(dt)
       this.deliveryView?.update(this.orders?.deliveries ?? [])
+      const liberating = this.#liberate(dt)
       const rounds = [
         ...(this.projectileSystem?.projectiles ?? []),
         ...(this.ghostRounds?.projectiles ?? []),
@@ -1161,7 +1164,9 @@ export class Game {
       this.worldView?.update(this.cameraManager?.camera.position)
       this.#updateSky(dt)
       this.#updateAudio(dt)
-      if (this.weaponView) this.weaponView.group.visible = !filming
+      if (this.weaponView) {
+        this.weaponView.group.visible = !filming && !liberating
+      }
       this.weaponView?.update(
         dt,
         this.player,
@@ -2343,6 +2348,23 @@ export class Game {
     this.#announceWeapon()
   }
 
+  /** Films the freed kingdom once the king is down; `true` while it does. */
+  #liberate(dt: number) {
+    const camera = this.cameraManager?.camera
+    if (!camera || !this.world.kingdom) return false
+    const enemies = this.enemySystem?.enemies ?? []
+    this.#liberation.update(
+      dt,
+      enemies.some((enemy) => enemy instanceof KingZombie && enemy.alive),
+      camera,
+      [
+        this.worldView instanceof KingdomView ? this.worldView : null,
+        this.skyView,
+      ],
+    )
+    return this.#liberation.filming
+  }
+
   /** Characters of the players on the other machines. */
   #updateOthers(dt: number) {
     const others = this.link?.others ?? []
@@ -2494,6 +2516,7 @@ export class Game {
         heightAt: (x, z) => this.world.heightAt(x, z),
       })
       this.sceneManager.add(this.enemyView.group)
+      this.#liberation = new Liberation()
       this.zombieShots = new ZombieShotsView()
       this.sceneManager.add(this.zombieShots.group)
       if (typeof document !== 'undefined') {

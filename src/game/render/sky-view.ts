@@ -13,6 +13,11 @@ const DUSK = { top: 0x3b3f78, horizon: 0xf09455 }
 const NIGHT = { top: 0x03050f, horizon: 0x101a30 }
 /** The red sky and mist of the taken kingdom. */
 export const KINGDOM_SKY = { top: 0x120812, horizon: 0x522030 }
+/** The same sky once the kingdom is free. */
+const FREE_SKY = { top: 0x274a86, horizon: 0xe8b07a }
+/** The moon of the taken kingdom is red and close, the usual one pale. */
+const RED_MOON = { colour: 0xff3a22, edge: 0.9975 }
+const PALE_MOON = { colour: 0xccd9ff, edge: 0.9994 }
 /** Most of a tinted sky is its own colour, the rest the hour's. */
 const TINT = 0.6
 const FILL = 0xd8a8b0
@@ -35,7 +40,8 @@ const SKY_VERTEX = `
 
 const SKY_FRAGMENT = `
   uniform vec3 top, horizon, sunDirection;
-  uniform float cloud, night, time;
+  uniform float cloud, night, time, moonEdge;
+  uniform vec3 moonColor;
   varying vec3 vDirection;
 
   float hash(vec2 p) {
@@ -56,7 +62,7 @@ const SKY_FRAGMENT = `
     color += vec3(1.0, 0.85, 0.55) * (pow(sun, 900.0) * 2.0 + pow(sun, 8.0) * 0.18)
              * (1.0 - cloud * 0.8);
     float moon = max(dot(d, -sunDirection), 0.0);
-    color += vec3(0.8, 0.85, 1.0) * step(0.9994, moon) * night;
+    color += moonColor * (step(moonEdge, moon) + pow(moon, 60.0) * 0.12) * night;
     color += vec3(step(0.997, hash(floor(d.xz / (d.y + 0.2) * 250.0))))
              * night * (1.0 - cloud) * up;
     // Blocky clouds drifting on a flat layer.
@@ -103,6 +109,8 @@ export class SkyView {
     cloud: { value: 0 },
     night: { value: 0 },
     time: { value: 0 },
+    moonColor: { value: new THREE.Color(PALE_MOON.colour) },
+    moonEdge: { value: PALE_MOON.edge },
   }
   private readonly castUniforms = {
     tint: { value: new THREE.Color() },
@@ -113,10 +121,11 @@ export class SkyView {
   private lit: THREE.DirectionalLight | null = null
   private readonly cast: THREE.Mesh
 
-  private readonly tint: typeof KINGDOM_SKY | undefined
+  private tint: typeof KINGDOM_SKY | undefined
 
   constructor(tint?: typeof KINGDOM_SKY) {
     this.tint = tint
+    this.moon(tint ? RED_MOON : PALE_MOON)
     this.dome = new THREE.Mesh(
       new THREE.SphereGeometry(1, 32, 16),
       new THREE.ShaderMaterial({
@@ -151,6 +160,23 @@ export class SkyView {
       this.precipitation.points,
       this.sunTarget,
     )
+  }
+
+  private moon({ colour, edge }: typeof PALE_MOON) {
+    this.uniforms.moonColor.value.set(colour)
+    this.uniforms.moonEdge.value = edge
+  }
+
+  /** Turns the sky of the taken kingdom into a dawn, `share` going 0 to 1. */
+  liberate(share: number) {
+    if (!this.tint) return
+    const mix = (from: number, to: number) =>
+      new THREE.Color(from).lerp(new THREE.Color(to), share).getHex()
+    this.tint = {
+      top: mix(KINGDOM_SKY.top, FREE_SKY.top),
+      horizon: mix(KINGDOM_SKY.horizon, FREE_SKY.horizon),
+    }
+    this.moon(share > 0.5 ? PALE_MOON : RED_MOON)
   }
 
   update(

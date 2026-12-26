@@ -75,6 +75,11 @@ export class KingdomView {
     }
   }
 
+  /** Red flags turn blue, `share` going 0 to 1. */
+  liberate(share: number) {
+    this.#town.liberate(share)
+  }
+
   // The kingdom has no doors to burst, panes to switch or field lights.
   burstDoor() {}
   switchPanes() {}
