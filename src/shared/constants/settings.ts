@@ -32,6 +32,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = deepFreeze({
     maxFps: 0,
     showFps: false,
     screenShake: 100,
+    headBob: true,
     blood: true,
   },
   hud: { scale: 100, compass: true, minimap: true, crosshair: 'white' },

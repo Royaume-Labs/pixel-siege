@@ -198,6 +198,11 @@ export function SettingsScreen({
         display.set('screenShake'),
       )}
       <BaseSwitch
+        label="Mouvements de tête"
+        checked={display.values.headBob}
+        onCheckedChange={display.set('headBob')}
+      />
+      <BaseSwitch
         label="Plein écran"
         checked={display.values.fullscreen}
         onCheckedChange={display.set('fullscreen')}

@@ -100,12 +100,20 @@ export const PLAYER_POSTURES = Object.freeze({
  * `updateCamera` function.
  */
 export const THIRD_PERSON_CAMERA = Object.freeze({
-  SHOULDER_OFFSET: 0.75,
+  // Framing of an over-the-shoulder shooter: the camera looks straight along
+  // the aim, so the character stands left of the crosshair and below it.
+  SHOULDER_OFFSET: 1,
+  PIVOT_HEIGHT: 1.85,
   HEAD_HEIGHT: 1.55,
-  DISTANCE: 4.9,
+  DISTANCE: 3.3,
+  /** Same three values with the sights up: closer in, over the shoulder. */
+  AIM_SHOULDER_OFFSET: 0.75,
+  AIM_PIVOT_HEIGHT: 1.85,
+  AIM_DISTANCE: 2.2,
+  /** Strongest zoom behind the shoulder; scopes go through the eye. */
+  AIM_MAX_ZOOM: 2,
   MIN_DISTANCE: 0.6,
   OCCLUSION_MARGIN: 0.35,
   MIN_HEIGHT: 0.35,
   LOOK_AHEAD: 12,
-  LOOK_SHOULDER_FACTOR: 0.4,
 })
