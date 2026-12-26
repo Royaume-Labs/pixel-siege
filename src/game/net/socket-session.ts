@@ -1,4 +1,5 @@
 /* Online play through the relay of `server/session-relay.ts`. */
+import type { SkinLoadout } from '../data/skins.ts'
 import type { Hello, Welcome } from './protocol.ts'
 import type { PlayerMessage, Session, SessionMessage } from './session.ts'
 
@@ -8,6 +9,7 @@ export class SocketSession implements Session {
   isHost = false
   #checkpoint: unknown
   #underway = false
+  #skins = new Map<number, SkinLoadout>()
   #player: string | undefined
   #socket: WebSocket | null = null
   #listeners = new Set<(message: SessionMessage) => void>()
@@ -17,6 +19,10 @@ export class SocketSession implements Session {
   constructor(url: string, player?: string) {
     this.url = url
     this.#player = player
+  }
+
+  skinsOf(seat: number) {
+    return this.#skins.get(seat) ?? {}
   }
 
   takeUnderway() {
@@ -55,6 +61,7 @@ export class SocketSession implements Session {
     const socket = this.#socket
     this.#socket = null
     this.code = null
+    this.#skins.clear()
     socket?.close()
   }
 
@@ -68,8 +75,12 @@ export class SocketSession implements Session {
         if (socket !== this.#socket) return
         // The relay only forwards messages it has validated.
         const message = JSON.parse(String(event.data)) as
-          SessionMessage | Welcome
-        if (message.type === 'welcome') {
+          | SessionMessage
+          | Welcome
+          | { type: 'peer-skins'; id: number; skins: SkinLoadout }
+        if (message.type === 'peer-skins') {
+          this.#skins.set(message.id, message.skins)
+        } else if (message.type === 'welcome') {
           this.code = message.code
           this.id = message.id
           this.isHost = message.host

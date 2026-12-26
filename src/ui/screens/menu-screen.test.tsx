@@ -34,6 +34,24 @@ describe('MenuScreen', () => {
           defaults: {},
           createPreview: () => new Promise(() => {}),
         }}
+        shop={{
+          account: null,
+          createPreview: () => ({
+            show: () => new Promise(() => {}),
+            dispose: () => {},
+          }),
+          onBuy: async () => 'failed',
+          onWear: () => {},
+          onRefresh: () => {},
+        }}
+        locker={{
+          account: null,
+          createPreview: () => ({
+            show: () => new Promise(() => {}),
+            dispose: () => {},
+          }),
+          onWear: () => {},
+        }}
         savedWardrobe={{ look: {} }}
         onWardrobeChange={() => {}}
         {...props}

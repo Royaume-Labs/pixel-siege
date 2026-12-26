@@ -36,6 +36,10 @@ export class LocalSession implements Session {
     }
   }
 
+  skinsOf() {
+    return {}
+  }
+
   takeUnderway() {
     return false
   }

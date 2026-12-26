@@ -33,6 +33,8 @@ interface SavedRoom {
 
 interface Room extends SavedRoom {
   players: Map<number, WebSocket>
+  /** What each seated player wears, read from the store as they came in. */
+  skins: Map<number, Record<string, string>>
   host: number
 }
 
@@ -64,6 +66,8 @@ export function attachSessionRelay(
   server: UpgradeServer,
   allows: (request: IncomingMessage) => boolean = () => true,
   store: RoomStore = memoryRooms(),
+  /** The skins of the player behind a connection, as this server knows them. */
+  skinsOf: (request: IncomingMessage) => Record<string, string> = () => ({}),
 ) {
   const rooms = new Map<string, Room>()
   const sockets = new WebSocketServer({
@@ -98,7 +102,12 @@ export function attachSessionRelay(
     const data = store.loadRoom(code)
     if (data === null) return undefined
     const saved = JSON.parse(data) as SavedRoom
-    const room: Room = { ...saved, players: new Map(), host: 0 }
+    const room: Room = {
+      ...saved,
+      players: new Map(),
+      skins: new Map(),
+      host: 0,
+    }
     rooms.set(code, room)
     return room
   }
@@ -113,13 +122,18 @@ export function attachSessionRelay(
     return id
   }
 
-  const enter = (socket: WebSocket, text: string) => {
+  const enter = (
+    socket: WebSocket,
+    text: string,
+    skins: Record<string, string>,
+  ) => {
     const hello = parseHello(text)
     if (!hello) return void refuse(socket, 'Malformed message')
     const code = hello.type === 'host' ? newCode() : hello.code.toUpperCase()
     if (hello.type === 'host') {
       rooms.set(code, {
         players: new Map(),
+        skins: new Map(),
         host: 0,
         nextId: 0,
         seats: {},
@@ -146,8 +160,17 @@ export function attachSessionRelay(
     for (const [other, peer] of room.players) {
       send(socket, { type: 'peer-joined', id: other })
       send(peer, { type: 'peer-joined', id })
+      send(socket, {
+        type: 'peer-skins',
+        id: other,
+        skins: room.skins.get(other),
+      })
     }
     room.players.set(id, socket)
+    room.skins.set(id, skins)
+    for (const peer of room.players.values()) {
+      send(peer, { type: 'peer-skins', id, skins })
+    }
     // A run already under way: the newcomer goes straight into it.
     if (room.run) send(socket, { type: 'start-run', ...room.run })
     return { code, room, id }
@@ -156,6 +179,7 @@ export function attachSessionRelay(
   /** The last one out freezes the run; a host who leaves is replaced. */
   const leave = (code: string, room: Room, id: number) => {
     if (!room.players.delete(id)) return
+    room.skins.delete(id)
     for (const peer of room.players.values()) {
       send(peer, { type: 'peer-left', id })
     }
@@ -237,14 +261,15 @@ export function attachSessionRelay(
     }
   }
 
-  sockets.on('connection', (socket: WebSocket) => {
+  sockets.on('connection', (socket: WebSocket, request: IncomingMessage) => {
+    const skins = skinsOf(request)
     let seat: { code: string; room: Room; id: number } | undefined
     const chatTimes: number[] = []
     // An oversized or broken frame closes the socket; `close` cleans up.
     socket.on('error', (error) => console.error('Session socket', error))
     socket.on('message', (data) => {
       if (seat) forward(seat.code, seat.room, seat.id, String(data), chatTimes)
-      else seat = enter(socket, String(data))
+      else seat = enter(socket, String(data), skins)
     })
     socket.on('close', () => {
       if (seat) leave(seat.code, seat.room, seat.id)

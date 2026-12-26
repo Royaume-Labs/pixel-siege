@@ -739,3 +739,85 @@
   margin: 0;
   text-align: right;
 }
+
+/* BOUTIQUE: the weapons, then the four skins of one. */
+.skin-shop__balance,
+.skin-shop__note {
+  text-align: center;
+  margin: 0;
+}
+
+.skin-shop__weapons,
+.skin-shop__offers {
+  display: grid;
+  gap: calc(10 * var(--ui-unit));
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(calc(160 * var(--ui-unit)), 1fr)
+  );
+  width: 100%;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.skin-shop__card .ui-card__title {
+  border-bottom: calc(4 * var(--ui-unit)) solid var(--rarity);
+}
+
+.skin-shop__rarity {
+  color: var(--rarity);
+}
+
+.skin-shop__card[aria-pressed='true'] {
+  outline: calc(3 * var(--ui-unit)) solid var(--rarity);
+}
+
+.skin-shop__info dl {
+  margin: 0;
+}
+
+.skin-shop__info dt {
+  opacity: 0.7;
+}
+
+.skin-shop__info dd {
+  margin: 0 0 calc(12 * var(--ui-unit));
+  font-size: 1.2em;
+}
+
+.skin-shop__view {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0;
+  text-align: center;
+  border-bottom: calc(4 * var(--ui-unit)) solid var(--rarity);
+}
+
+.skin-shop__view canvas {
+  flex: 1;
+}
+
+/* CASIER: the skins owned on the left, the hands of the player on the right. */
+.locker {
+  display: grid;
+  grid-template-columns: minmax(calc(220 * var(--ui-unit)), 1fr) 3fr;
+  gap: calc(16 * var(--ui-unit));
+  height: 60vh;
+  width: 100%;
+}
+
+.locker__skins {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--ui-unit));
+  overflow-y: auto;
+  padding: calc(4 * var(--ui-unit));
+}
+
+.locker__preview {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: linear-gradient(#5a1626, #1a070c);
+}

@@ -175,6 +175,8 @@ import { DropView } from '../render/drop-view.ts'
 import { PLAYER_LOOK } from '../entities/player/player-state.ts'
 import { DropSystem } from '../systems/drop/drop-system.ts'
 import { BRIEFING, DROP } from '../data/drop.ts'
+import type { SkinLoadout } from '../data/skins.ts'
+import { createHandsPreview } from '../render/hands-preview.ts'
 import { createWardrobePreview } from '../render/wardrobe-preview.ts'
 import { wearableLook, type SoldierLook } from '../data/wardrobe.ts'
 import { validateEquipmentList } from '../data/character-equipment.ts'
@@ -662,6 +664,7 @@ export class Game {
   declare characterLoadError: unknown
   declare equipment: readonly string[]
   declare look: SoldierLook
+  skins: SkinLoadout = {}
   declare camo: string
   /** Kits of a resumed game that nobody has taken back yet. */
   #waitingKits: SavedKit[] = []
@@ -1757,6 +1760,20 @@ export class Game {
     if (this.player) this.player.look = this.look
   }
 
+  /** Skins of the player, as the server gave them. */
+  setSkins(skins: SkinLoadout) {
+    this.#assertNotDisposed()
+    this.skins = skins
+    this.weaponView?.setSkins(skins)
+    if (this.characterView) this.characterView.skins = skins
+  }
+
+  /** A weapon in the hands of the player, drawn for the locker and the shop. */
+  createHandsPreview(canvas: HTMLCanvasElement) {
+    if (!this.modelFactory) throw new Error('No models to show')
+    return createHandsPreview(canvas, this.modelFactory)
+  }
+
   /** The soldier of the wardrobe, drawn on a canvas of its own. */
   createWardrobePreview(canvas: HTMLCanvasElement) {
     if (!this.modelFactory) {
@@ -2141,6 +2158,7 @@ export class Game {
         modelFactory: this.modelFactory,
         look: player.look,
       })
+      view.skins = this.skins
       this.characterView = view
       this.sceneManager.add(view.group)
       this.characterReady = view.load().catch((error) => {
@@ -2152,6 +2170,7 @@ export class Game {
         weaponId: weaponry.current!.id,
       })
       this.weaponView = weaponView
+      weaponView.setSkins(this.skins)
       this.sceneManager.add(weaponView.group)
       this.weaponReady = weaponView.load().catch((error) => {
         this.weaponLoadError = error
@@ -2504,6 +2523,8 @@ export class Game {
         })
         this.otherViews.set(other, view)
       }
+      // A player's number is their seat plus one.
+      view.skins = this.session?.skinsOf(other.id - 1) ?? {}
       this.#showHandling(view, other)
       view.update(dt, other)
       // A fallen player stays on the ground until they spectate.

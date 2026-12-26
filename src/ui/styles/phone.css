@@ -200,3 +200,7 @@ html.phone .ui-station .ui-shop__price {
   font-size: 14px;
   white-space: nowrap;
 }
+
+html.phone .locker {
+  height: calc(100dvh - 130px);
+}

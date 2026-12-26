@@ -65,27 +65,8 @@ export function royConfig(
   }
 }
 
-export function createRoyApi(
-  config: RoyConfig | null,
-  userOf: ReturnType<typeof createDiscordAuth>['userOf'],
-  { fetch: send = fetch, now = Date.now } = {},
-) {
-  // ponytail: counted in memory, a restart forgets the day.
-  const won = new Map<string, number>()
-  const rewardedAt = new Map<string, number>()
-  /** What the bank can still pay out today, `null` until it is read. */
-  let budget: number | null = null
-  let day = ''
-
-  /** Forget what was counted on another day. */
-  const turnDay = () => {
-    const today = new Date(now()).toISOString().slice(0, 10)
-    if (today === day) return
-    day = today
-    won.clear()
-    budget = null
-  }
-
+/** The calls to the ROY API, the key with them. */
+export function createRoyBank(send: typeof fetch = fetch) {
   const call = ({ apiKey, url }: RoyConfig, path: string, body?: object) =>
     send(url + path, {
       method: body ? 'POST' : 'GET',
@@ -108,10 +89,12 @@ export function createRoyApi(
     discordId: string,
     amount: number,
     reason: string,
+    // Sent again after a lost answer, it is applied once.
+    transactionID: string = randomUUID(),
   ): Promise<{ result: PaymentResult; balance: number | null }> {
     // The same id is sent again: the API applies it once.
     const payment = {
-      transactionID: randomUUID(),
+      transactionID,
       discordID: discordId,
       amount,
       reason,
@@ -133,6 +116,32 @@ export function createRoyApi(
       balance: balance ?? (await balanceOf(settings, discordId)),
     }
   }
+
+  return { call, balanceOf, pay }
+}
+
+export function createRoyApi(
+  config: RoyConfig | null,
+  userOf: ReturnType<typeof createDiscordAuth>['userOf'],
+  { fetch: send = fetch, now = Date.now } = {},
+) {
+  // ponytail: counted in memory, a restart forgets the day.
+  const won = new Map<string, number>()
+  const rewardedAt = new Map<string, number>()
+  /** What the bank can still pay out today, `null` until it is read. */
+  let budget: number | null = null
+  let day = ''
+
+  /** Forget what was counted on another day. */
+  const turnDay = () => {
+    const today = new Date(now()).toISOString().slice(0, 10)
+    if (today === day) return
+    day = today
+    won.clear()
+    budget = null
+  }
+
+  const { call, balanceOf, pay } = createRoyBank(send)
 
   async function purchase(
     settings: RoyConfig,

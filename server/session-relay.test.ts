@@ -177,3 +177,32 @@ describe('session relay', () => {
     expect(await reply).toContain('Malformed message')
   })
 })
+
+describe('skins of a session', () => {
+  it('shows what the server read, never what a player claims', async () => {
+    const guarded = createServer()
+    let joined = 0
+    attachSessionRelay(guarded, undefined, undefined, () => ({
+      rifle: joined++ ? 'camo' : 'royal',
+    }))
+    await new Promise<void>((resolve) => guarded.listen(0, resolve))
+    const { port } = guarded.address() as AddressInfo
+    const address = `ws://localhost:${port}${SESSION_ENDPOINT}`
+    const host = new SocketSession(address)
+    const guest = new SocketSession(address)
+    await guest.join(await host.host())
+    await eventually(() => {
+      expect(host.skinsOf(1)).toEqual({ rifle: 'camo' })
+      expect(guest.skinsOf(0)).toEqual({ rifle: 'royal' })
+    })
+    guest.send({ type: 'peer-skins', id: 0, skins: {} } as never)
+    host.send({ type: 'chat', text: 'after' })
+    await new Promise<void>((resolve) => {
+      guest.receive((message) => message.type === 'chat' && resolve())
+    })
+    expect(host.skinsOf(0)).toEqual({ rifle: 'royal' })
+    host.leave()
+    guest.leave()
+    guarded.close()
+  })
+})

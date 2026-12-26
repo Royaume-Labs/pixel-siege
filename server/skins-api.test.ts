@@ -1,0 +1,160 @@
+import { createServer, type Server } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { afterEach, describe, expect, it } from 'vitest'
+import { skinPrice } from '../src/game/data/skins.ts'
+import { openGameStore } from './game-store.ts'
+import { createSkinsApi } from './skins-api.ts'
+
+const servers: Server[] = []
+afterEach(() => servers.splice(0).forEach((server) => server.close()))
+
+/** A bank that applies each transaction once, like the ROY API. */
+function bank(balance: number) {
+  const applied = new Set<string>()
+  const state = { balance, lost: false, payments: 0 }
+  const send = (async (url: string, init: RequestInit) => {
+    if (!init.body) return Response.json({ balance: state.balance })
+    const { transactionID, amount } = JSON.parse(String(init.body))
+    state.payments++
+    if (!applied.has(transactionID)) {
+      if (amount > state.balance) return Response.json({}, { status: 422 })
+      applied.add(transactionID)
+      state.balance -= amount
+    }
+    if (state.lost) throw new Error('Answer lost')
+    return Response.json({ balance: state.balance })
+  }) as unknown as typeof fetch
+  return { state, send }
+}
+
+async function start({ roy = false, send = fetch, signIn = false } = {}) {
+  const store = openGameStore(':memory:')
+  const api = createSkinsApi(
+    store,
+    (request) =>
+      request.headers.cookie === 'member'
+        ? { id: '1', name: 'A', avatarUrl: '' }
+        : null,
+    signIn,
+    roy ? { apiKey: 'k', url: '', dailyReward: 0, bankShare: 0 } : null,
+    { fetch: send },
+  )
+  const server = createServer((request, response) => {
+    api.handle(request, response)
+  })
+  servers.push(server)
+  await new Promise<void>((done) => server.listen(0, done))
+  const url = `http://localhost:${(server.address() as AddressInfo).port}`
+  let cookie = signIn ? 'member' : ''
+  const call = async (path: string, method = 'GET', body?: object) => {
+    const response = await fetch(url + path, {
+      method,
+      headers: {
+        Cookie: cookie,
+        ...(body && { 'Content-Type': 'application/json' }),
+      },
+      body: body && JSON.stringify(body),
+    })
+    cookie ||= response.headers.get('set-cookie')?.split(';')[0] ?? ''
+    return response
+  }
+  const account = async () => (await call('/api/skins')).json()
+  const buy = (skin: string, extra = {}) =>
+    call('/api/skins/purchases', 'POST', { weapon: 'rifle', skin, ...extra })
+  const wear = (skin: string) =>
+    call('/api/skins/worn', 'PUT', { weapon: 'rifle', skin })
+  const worn = () => api.wornBy({ headers: { cookie } } as never)
+  return { call, account, buy, wear, worn }
+}
+
+describe('skin shop', () => {
+  it('sells at the price of the server and only then lets it be worn', async () => {
+    const shop = await start()
+    await shop.account()
+    expect((await shop.wear('camo')).status).toBe(403)
+    const bought = await shop.buy('camo', { price: 0 })
+    expect(await bought.json()).toEqual({ result: 'paid' })
+    expect((await shop.wear('camo')).status).toBe(204)
+    expect(shop.worn()).toEqual({ rifle: 'camo' })
+    expect(await shop.account()).toEqual({
+      currency: 'test',
+      balance: 20_000 - skinPrice('rifle', 'camo')!,
+      owned: ['*:camo'],
+      equipped: { rifle: 'camo' },
+    })
+  })
+
+  it('never sells twice, nor past the balance, nor what does not exist', async () => {
+    const shop = await start()
+    await shop.account()
+    await shop.buy('royal')
+    expect(await (await shop.buy('royal')).json()).toEqual({ result: 'owned' })
+    expect((await shop.buy('base')).status).toBe(400)
+    expect((await shop.buy('nope')).status).toBe(400)
+    await shop.buy('neon')
+    expect((await shop.account()).balance).toBe(
+      20_000 - skinPrice('rifle', 'royal')! - skinPrice('rifle', 'neon')!,
+    )
+    const poor = await shop.call('/api/skins/purchases', 'POST', {
+      weapon: 'sniper',
+      skin: 'royal',
+    })
+    expect(await poor.json()).toEqual({ result: 'insufficient' })
+  })
+
+  it('puts a universal skin on every weapon, a special one on its own', async () => {
+    const shop = await start()
+    await shop.account()
+    const everywhere = (skin: string) =>
+      shop.call('/api/skins/worn', 'PUT', { weapon: '*', skin })
+    expect((await everywhere('camo')).status).toBe(403)
+    await shop.buy('camo')
+    await shop.buy('royal')
+    expect((await everywhere('camo')).status).toBe(204)
+    expect(shop.worn()).toMatchObject({ rifle: 'camo', pistol: 'camo' })
+    expect((await everywhere('royal')).status).toBe(403)
+    const other = { weapon: 'pistol', skin: 'royal' }
+    expect((await shop.call('/api/skins/worn', 'PUT', other)).status).toBe(403)
+  })
+
+  it('refuses a stranger and a form sent by another site', async () => {
+    const closed = await start({ signIn: true })
+    expect((await closed.call('/api/skins')).status).toBe(200)
+    const stranger = await start()
+    // No account yet: the shop was never opened.
+    expect((await stranger.buy('camo')).status).toBe(401)
+    await stranger.account()
+    const form = await stranger.call('/api/skins/purchases', 'POST')
+    expect(form.status).toBe(415)
+  })
+
+  it('charges ROY once when the answer of the bank is lost', async () => {
+    const roy = bank(5000)
+    const shop = await start({ roy: true, send: roy.send, signIn: true })
+    roy.state.lost = true
+    expect((await shop.buy('camo')).status).toBe(502)
+    expect((await shop.account()).owned).toEqual([])
+    expect((await shop.wear('camo')).status).toBe(403)
+    roy.state.lost = false
+    expect(await (await shop.buy('camo')).json()).toEqual({ result: 'paid' })
+    expect(roy.state.balance).toBe(5000 - skinPrice('rifle', 'camo')!)
+    expect((await shop.account()).owned).toEqual(['*:camo'])
+  })
+
+  it('gives nothing when the bank refuses', async () => {
+    const roy = bank(10)
+    const shop = await start({ roy: true, send: roy.send, signIn: true })
+    expect(await (await shop.buy('camo')).json()).toEqual({
+      result: 'insufficient',
+    })
+    expect((await shop.account()).owned).toEqual([])
+  })
+
+  it('makes one purchase at a time', async () => {
+    const roy = bank(50_000)
+    const shop = await start({ roy: true, send: roy.send, signIn: true })
+    const answers = await Promise.all([shop.buy('camo'), shop.buy('camo')])
+    expect(answers.map(({ status }) => status)).toContain(200)
+    expect(roy.state.balance).toBe(50_000 - skinPrice('rifle', 'camo')!)
+  })
+})
