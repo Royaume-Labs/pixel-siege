@@ -1,6 +1,9 @@
-# Pixel Siege 3D
+# Pixel Siege 3D — Opération Royaume
 
-3D pixel-art arena shooter, rewritten in React + Vite + Three.js.
+<img src="public/assets/ui/royaume-logo.png" alt="Pixel Siege 3D — Opération Royaume" width="600">
+
+3D pixel-art co-op survival shooter in a kingdom overrun by zombies, built with
+React, Vite and Three.js.
 
 The static data layer
 (`src/game/data/`) is described in [`docs/data-layer.md`](docs/data-layer.md),
