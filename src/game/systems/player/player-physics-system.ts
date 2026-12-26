@@ -34,6 +34,7 @@ export interface PhysicsWorld {
   readonly halfExtent?: number
   /** Set on a map with relief. */
   readonly layout?: unknown
+  readonly hasRelief?: boolean
 }
 
 export interface PlayerPhysicsSystemOptions {
@@ -220,13 +221,15 @@ export class PlayerPhysicsSystem {
       movement.onGround &&
       player.feetY >
         support +
-          (this.world!.layout ? config.slopeSnap : config.groundLossTolerance)
+          (this.world!.hasRelief
+            ? config.slopeSnap
+            : config.groundLossTolerance)
     ) {
       movement.onGround = false
     }
 
     // Walking down a slope keeps the feet on it.
-    if (this.world!.layout && movement.onGround && player.feetY > support) {
+    if (this.world!.hasRelief && movement.onGround && player.feetY > support) {
       player.feetY = support
     }
 

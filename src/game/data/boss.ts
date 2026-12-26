@@ -1,6 +1,6 @@
 /*
  * The last fight of Operation Royaume: the zombified king sleeps on his throne
- * before the castle, his tiger beside him.
+ * in the court of the castle, his tiger beside him.
  */
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
@@ -8,7 +8,7 @@ export const BOSS = deepFreeze({
   king: 'zombie-king',
   tiger: 'zombie-tiger',
   /** Where the throne stands, facing south. */
-  throne: { x: 0, z: -120 },
+  throne: { x: 0, z: -524.5 },
   /** Offset of the tiger from the throne, as the models were posed. */
   tigerOffset: { x: -2.625, z: 0.625 },
   /** A player this close wakes them. */

@@ -2432,26 +2432,6 @@ export class Game {
     }
   }
 
-  #placeThrone(view: KingdomView) {
-    const { assets, assetManager } = this
-    if (!assets || !assetManager) return
-    const id = 'prop:boss-throne'
-    if (!assetManager.has(id)) {
-      assetManager.register(id, 'models/environment/boss-throne.glb')
-    }
-    void assetManager
-      .load(id)
-      .then((model) => {
-        if (this.worldView !== view) return
-        const throne = (model as GltfResource).scene.clone()
-        throne.position.set(BOSS.throne.x, 0, BOSS.throne.z)
-        // Models face -Z; the throne looks south.
-        throne.rotation.y = Math.PI
-        view.group.add(throne)
-      })
-      .catch((error: unknown) => console.warn(error))
-  }
-
   #enemyModels() {
     const { assets, assetManager } = this
     if (!assets || !assetManager) return undefined
@@ -2676,7 +2656,6 @@ export class Game {
           this.world as ViewWorld,
           this.assets ?? undefined,
         )
-    if (this.worldView instanceof KingdomView) this.#placeThrone(this.worldView)
     this.sceneManager.add(this.worldView.group)
     this.renderer?.applyTheme?.(this.world.theme!)
     if ((this.world.layout || kingdom) && this.cameraManager) {

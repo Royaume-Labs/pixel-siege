@@ -153,6 +153,7 @@ describe('relief', () => {
       return result
     }
     Object.defineProperty(world, 'layout', { value: { halfExtent: 200 } })
+    Object.defineProperty(world, 'hasRelief', { value: true })
     return context
   }
 
