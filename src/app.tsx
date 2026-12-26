@@ -544,7 +544,12 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     }
     wasArriving.current = !!live?.drop
   }, [live])
-  useDropMusic(game, live?.drop ?? null, settings.audio)
+  useDropMusic(
+    game,
+    live?.drop ?? null,
+    settings.audio,
+    state === GAME_STATES.PAUSED,
+  )
 
   const { bindings } = settings.controls
   const badge = profile ? { ...profile, roy } : undefined

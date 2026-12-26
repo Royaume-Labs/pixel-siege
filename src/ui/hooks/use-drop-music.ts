@@ -10,6 +10,9 @@ const TRACK = 'https://cdn.gaetanhus.fr/thunderstruck.mp3'
 const JUMP_AT = 29.7
 /** A slow or silent CDN never holds the run longer than this. */
 const PATIENCE = 8000
+/** The pause menu lets the track die down in this many steps before it stops. */
+const FADE_STEPS = 12
+const FADE_STEP = 100
 
 type Tracks = { riff: HTMLAudioElement; drums: HTMLAudioElement }
 
@@ -65,8 +68,10 @@ export function useDropMusic(
   game: Game | null,
   drop: DropHud | null,
   audio: Settings['audio'],
+  held = false,
 ) {
   const jumped = useRef(false)
+  const paused = useRef(held)
   const playing =
     !!drop && !drop.opening && drop.light !== 'red' && drop.stage !== 'landed'
   const volume = audio.muted ? 0 : (audio.master * audio.music) / 10000
@@ -85,7 +90,8 @@ export function useDropMusic(
       jumped.current = true
       drums.volume = riff.volume
       riff.pause()
-      void drums.play().catch(() => {})
+      // Pushed out while the menu is open: the drums wait for the return.
+      if (!paused.current) void drums.play().catch(() => {})
     })
     return () => {
       off()
@@ -98,15 +104,28 @@ export function useDropMusic(
   useEffect(() => {
     if (!game?.ownMusic) return
     const { riff, drums } = dropTracks()
-    riff.volume = drums.volume = volume
+    paused.current = held
     if (playing) {
-      void (jumped.current ? drums : riff).play().catch(() => {})
-      return
+      const track = jumped.current ? drums : riff
+      if (!held) {
+        riff.volume = drums.volume = volume
+        void track.play().catch(() => {})
+        return
+      }
+      let step = FADE_STEPS
+      const timer = setInterval(() => {
+        step--
+        track.volume = (volume * step) / FADE_STEPS
+        if (step > 0) return
+        clearInterval(timer)
+        track.pause()
+      }, FADE_STEP)
+      return () => clearInterval(timer)
     }
     jumped.current = false
     riff.pause()
     drums.pause()
     riff.currentTime = 0
     drums.currentTime = JUMP_AT
-  }, [game, playing, volume])
+  }, [game, playing, held, volume])
 }

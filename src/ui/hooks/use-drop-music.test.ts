@@ -47,12 +47,12 @@ test('plays the riff in the cabin and the drums the moment of the jump', () => {
   const drop = { light: 'green', stage: 'seated', opening: false } as DropHud
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   const root = createRoot(document.createElement('div'))
-  const Hud = ({ hud }: { hud: DropHud }) => {
-    useDropMusic(game, hud, audio)
+  const Hud = ({ hud, held }: { hud: DropHud; held: boolean }) => {
+    useDropMusic(game, hud, audio, held)
     return null
   }
-  const show = (hud: DropHud) =>
-    act(() => root.render(createElement(Hud, { hud })))
+  const show = (hud: DropHud, held = false) =>
+    act(() => root.render(createElement(Hud, { hud, held })))
   show(drop)
   const [riff, drums] = Track.all
   expect(riff!.paused).toBe(false)
@@ -62,6 +62,20 @@ test('plays the riff in the cabin and the drums the moment of the jump', () => {
   expect(riff!.paused).toBe(true)
   expect(drums!.paused).toBe(false)
   expect(drums!.currentTime).toBe(29.7)
+
+  // Paused: it dies down, stops, then resumes from the same place.
+  vi.useFakeTimers()
+  show(drop, true)
+  vi.advanceTimersByTime(600)
+  expect(drums!.volume).toBeCloseTo(0.5)
+  expect(drums!.paused).toBe(false)
+  vi.advanceTimersByTime(600)
+  expect(drums!.paused).toBe(true)
+  show(drop)
+  expect(drums!.paused).toBe(false)
+  expect(drums!.volume).toBe(1)
+  expect(drums!.currentTime).toBe(29.7)
+  vi.useRealTimers()
 
   show({ ...drop, stage: 'landed' })
   expect(drums!.paused).toBe(true)

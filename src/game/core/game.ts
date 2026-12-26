@@ -1154,7 +1154,8 @@ export class Game {
    */
   update(dt: number) {
     if (this.disposed) return
-    this.audio?.music(this.#track())
+    // The pause menu lets the music die down, and keeps its place.
+    this.audio?.music(this.#track(), this.state === GAME_STATES.PAUSED)
     const playing = this.state === GAME_STATES.PLAYING
     // In a session the others play on while this player is in a menu.
     if (!playing && !(this.link && SESSION_STATES.has(this.state))) return
