@@ -5,7 +5,6 @@ import type { ChestContent } from '../progression/loot-rolls.ts'
 import type { ProjectileInput } from '../combat/projectile-system.ts'
 import type { BeamFx, ParticleFx } from '../../weapons/types.ts'
 import type { AimPose } from '../destruction-system.ts'
-import type { StrikeOrder } from '../strike-system.ts'
 import type { Row } from '../../net/world-delta.ts'
 import type { DropMirror } from '../drop/drop-system.ts'
 
@@ -24,7 +23,6 @@ export type SceneAction =
   | { type: 'shot'; pose: AimPose; reach: number | null }
   | { type: 'blast'; x: number; y: number; z: number; radius: number }
   | ({ type: 'breach'; dx: number; dz: number } & Point)
-  | ({ type: 'strike' } & StrikeOrder)
   | ({ type: 'weapon-added'; weapon: string } & Point)
   | ({ type: 'weapon-removed'; weapon: string } & Point)
 

@@ -30,7 +30,6 @@ describe('the kit of another player', () => {
       weapons: [],
       mods: [],
       guard: 0,
-      streak: { count: 0, charges: [] },
       guests: [{ weapons: [], mods: [], guard: 5 }],
       blasts: [[1, 0, 2, 8, 0]],
     }

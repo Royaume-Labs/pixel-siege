@@ -240,67 +240,6 @@
   color: #ffd81a;
 }
 
-/* streak: vertical gauge and its slot */
-.hud .streak {
-  position: absolute;
-  right: calc(50 * var(--m));
-  top: calc(498 * var(--m));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(8 * var(--m));
-}
-.streak__slot {
-  width: calc(86 * var(--m));
-  height: calc(76 * var(--m));
-}
-.streak__slot p {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  font-size: calc(22 * var(--m));
-}
-.streak__slot .streak__key {
-  position: absolute;
-  top: calc(-2 * var(--m));
-  right: calc(-12 * var(--m));
-}
-.streak__ready {
-  color: #ffd81a;
-}
-.streak__vision {
-  color: #ff7a4a;
-}
-.streak__key {
-  display: grid;
-  place-items: center;
-  min-width: calc(25 * var(--m));
-  height: calc(28 * var(--m));
-  padding: 0 calc(2 * var(--m));
-  background: #f4f0ea;
-  border: calc(3 * var(--m)) solid #10070a;
-  color: #14070a;
-  font: 800 calc(21 * var(--m)) var(--font-hud);
-  text-shadow: none;
-}
-.streak__gauge {
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: center;
-  gap: calc(3 * var(--m));
-  width: calc(54 * var(--m));
-  padding: calc(10 * var(--m)) 0;
-}
-.streak__cell {
-  width: calc(34 * var(--m));
-  height: calc(10 * var(--m));
-  background: #4a2a20;
-}
-.streak__cell--lit {
-  background: #ffc22a;
-  box-shadow: 0 0 calc(6 * var(--m)) #ff9a00;
-}
-
 /* player card: bottom left */
 .vitals {
   position: absolute;
@@ -522,12 +461,6 @@ html.touch .hud .weapons {
   right: calc(120 * var(--m));
   bottom: auto;
   pointer-events: auto;
-}
-html.touch .hud .streak {
-  top: calc(330 * var(--m));
-}
-html.touch .hud .streak .streak__key {
-  display: none;
 }
 
 /* A phone keeps the card and the compass small. */

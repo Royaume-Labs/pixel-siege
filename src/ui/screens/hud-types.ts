@@ -67,7 +67,6 @@ export interface HudSnapshot {
   upgrade?: HudUpdate['upgrade']
   crateInReach?: boolean
   life?: HudUpdate['life']
-  streak?: HudUpdate['streak']
   /** Picking up leaves a carried weapon behind. */
   swaps?: boolean
   /** Hits taken in the run. */

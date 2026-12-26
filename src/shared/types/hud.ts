@@ -153,14 +153,6 @@ export interface HudUpdate {
     /** Following another player. */
     watching: boolean
   }
-  /** Kill streak and the single-use weapon in hand. */
-  streak: {
-    count: number
-    /** Kills the next weapon asks for. */
-    next: number | null
-    ready: 'vision' | 'drone' | 'nuke' | null
-    visionLeft: number
-  } | null
   /** ROY: the balance of the casino, or the fictive one. `null` while unknown. */
   credits: number | null
   /** Vending machine within reach. */
