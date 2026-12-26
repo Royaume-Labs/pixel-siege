@@ -68,6 +68,11 @@ export interface EnemySystemOptions {
 }
 
 const MAX_COLLISION_RADIUS = 1
+/**
+ * Closest a body comes to a player, beyond its own radius: nearer, it fills the
+ * view. Under `meleeReach`, so its blows still land.
+ */
+const PLAYER_GAP = 0.8
 /** Gap between a boss and the monsters it calls. */
 const SUMMON_DISTANCE = 2
 
@@ -174,7 +179,7 @@ export class EnemySystem {
     this.#removeDead()
     if (players.length) {
       for (const enemy of this.#enemies) {
-        this.#updateEnemy(enemy, nearest(players, enemy.position), dt)
+        this.#updateEnemy(enemy, players, dt)
       }
       this.#updateOrbs(players, dt)
     }
@@ -229,8 +234,9 @@ export class EnemySystem {
     }
   }
 
-  #updateEnemy(enemy: Enemy, player: Player, dt: number) {
+  #updateEnemy(enemy: Enemy, players: readonly Player[], dt: number) {
     if (!enemy.alive) return
+    const player = nearest(players, enemy.position)
     if (enemy instanceof MegaBoss) {
       enemy.guardT = Math.max(0, enemy.guardT - dt)
       // Too big to be pushed around.
@@ -319,7 +325,7 @@ export class EnemySystem {
       }
     }
 
-    this.#move(enemy, move, dt)
+    this.#move(enemy, move, dt, players)
   }
 
   /** Line of sight from the enemy eyes to the player. */
@@ -348,13 +354,35 @@ export class EnemySystem {
     return { ...aim, visible: !blocked }
   }
 
-  #move(enemy: Enemy, move: { x: number; z: number }, dt: number) {
+  /** Push a body out of the players it walked, or was shoved, into. */
+  #keepOff(enemy: Enemy, players: readonly Player[]) {
+    const { position, radius, height } = enemy
+    const min = radius + PLAYER_GAP
+    for (const player of players) {
+      if (!player.alive) continue
+      if (Math.abs(position.y - player.position.y) >= height) continue
+      const x = position.x - player.position.x
+      const z = position.z - player.position.z
+      const distance = Math.hypot(x, z)
+      if (distance >= min || distance <= 0.0001) continue
+      position.x = player.position.x + (x / distance) * min
+      position.z = player.position.z + (z / distance) * min
+    }
+  }
+
+  #move(
+    enemy: Enemy,
+    move: { x: number; z: number },
+    dt: number,
+    players: readonly Player[],
+  ) {
     const { world, random } = this.#options
     const { position, definition } = enemy
     const fromX = position.x
     const fromZ = position.z
     position.x += move.x * dt
     position.z += move.z * dt
+    this.#keepOff(enemy, players)
     const { support } = world.collideCircle(
       position,
       // Capped so that the biggest still fit between the buildings.
