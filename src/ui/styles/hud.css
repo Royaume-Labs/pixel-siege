@@ -794,11 +794,9 @@
   color: var(--color-hud-yellow);
 }
 
-/* Crosshair: arms move apart with --crosshair-spread (0 to 1). */
+/* Crosshair: a single dot. */
 
 .crosshair {
-  --crosshair-gap: calc((5 + var(--crosshair-spread, 0) * 8) * var(--hud-unit));
-
   position: absolute;
   top: 50%;
   left: 50%;
@@ -806,49 +804,14 @@
   height: 0;
 }
 
-.crosshair__arm,
 .crosshair__dot {
   position: absolute;
-  background: var(--crosshair-color, #eaffff);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.65);
-}
-
-.crosshair__arm--top,
-.crosshair__arm--bottom {
-  left: calc(-1 * var(--hud-unit));
-  width: calc(2 * var(--hud-unit));
-  height: calc(7 * var(--hud-unit));
-}
-
-.crosshair__arm--top {
-  top: calc(-1 * (var(--crosshair-gap) + 7 * var(--hud-unit)));
-}
-
-.crosshair__arm--bottom {
-  top: var(--crosshair-gap);
-}
-
-.crosshair__arm--left,
-.crosshair__arm--right {
-  top: calc(-1 * var(--hud-unit));
-  width: calc(7 * var(--hud-unit));
-  height: calc(2 * var(--hud-unit));
-}
-
-.crosshair__arm--left {
-  left: calc(-1 * (var(--crosshair-gap) + 7 * var(--hud-unit)));
-}
-
-.crosshair__arm--right {
-  left: var(--crosshair-gap);
-}
-
-.crosshair__dot {
   left: calc(-2 * var(--hud-unit));
   top: calc(-2 * var(--hud-unit));
   width: calc(4 * var(--hud-unit));
   height: calc(4 * var(--hud-unit));
-  background: var(--color-hud-yellow);
+  background: var(--crosshair-color, #eaffff);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.65);
 }
 
 @keyframes hud-blink {
@@ -881,6 +844,24 @@
   gap: calc(12 * var(--ui-unit));
 }
 
+/* The whole map, as large as the screen allows. */
+.missile-targeting__map {
+  width: min(72vw, 52vh);
+  aspect-ratio: 1;
+  background: #12060a;
+  cursor: crosshair;
+}
+
+.missile-targeting__player {
+  fill: #38b6ff;
+}
+
+.missile-targeting__target {
+  fill: none;
+  stroke: #ff1426;
+  stroke-width: 3;
+}
+
 .hud__notice {
   position: absolute;
   top: 22%;
@@ -901,16 +882,7 @@
   color: var(--color-hud-muted);
 }
 
-.health-bar {
-  display: flex;
-}
-
-/* Shield and health sit side by side instead of both starting at the left. */
-.health-bar .ui-gauge__fill {
-  position: static;
-  flex: none;
-}
-
+/* The shield lies over the start of the health. */
 .health-bar .health-bar__guard {
   background: #38b6ff;
 }

@@ -2,9 +2,9 @@ import type { Settings } from '../../shared/types/settings.ts'
 import type { HudRun } from './hud-types.ts'
 import { useState } from 'react'
 import { ConfirmDialog } from '../components/confirm-dialog.tsx'
+import { ProfileBadge, type Profile } from '../components/profile-badge.tsx'
 import { useEscape } from '../hooks/use-escape.ts'
 import { useIsTouch } from '../hooks/use-touch-screen.ts'
-import { ControlsSheet } from './controls-sheet.tsx'
 import { EntryMenu } from './entry-menu.tsx'
 import { formatNumber } from './hud-format.ts'
 import {
@@ -18,6 +18,7 @@ export interface PauseScreenProps {
   /** Absent while the game has no waves. */
   run?: Pick<HudRun, 'wave' | 'waveCount' | 'difficulty' | 'score' | 'kills'>
   multiplayer?: boolean
+  profile?: Profile
   weapons: InventoryScreenProps['weapons']
   mods: InventoryScreenProps['mods']
   /** Kills of each weapon, for the trophies. */
@@ -40,6 +41,7 @@ export interface PauseScreenProps {
 export function PauseScreen({
   run,
   multiplayer = false,
+  profile,
   weapons,
   mods,
   trophies = [],
@@ -56,7 +58,6 @@ export function PauseScreen({
   const [open, setOpen] = useState<
     | 'inventory'
     | 'trophies'
-    | 'controls'
     | 'settings'
     | 'quit'
     | 'abandon'
@@ -74,6 +75,7 @@ export function PauseScreen({
         weapons={weapons}
         mods={mods}
         veil={veil}
+        onTrophies={() => setOpen('trophies')}
         onBack={close}
       />
     )
@@ -97,99 +99,87 @@ export function PauseScreen({
     : 'Revenir à la partie.'
 
   return (
-    <EntryMenu
-      label="Pause"
-      title="PAUSE"
-      subtitle={multiplayer ? 'La partie continue' : 'Partie en pause'}
-      veil={veil}
-      hints={[{ keys: 'Échap', label: 'Reprendre' }]}
-      entries={[
-        { label: 'REPRENDRE', brief: progress, onSelect: onResume },
-        {
-          label: 'CHANGER DE VUE',
-          brief: 'Première ou troisième personne.',
-          onSelect: onChangeView,
-        },
-        {
-          label: 'INVENTAIRE',
-          brief: 'Vos armes et vos mods.',
-          onSelect: () => setOpen('inventory'),
-        },
-        {
-          label: 'TROPHÉES',
-          brief: 'Une coupe à gagner par arme.',
-          onSelect: () => setOpen('trophies'),
-        },
-        ...(touch
-          ? []
-          : [
-              {
-                label: 'COMMANDES',
-                brief: 'Clavier et souris.',
-                onSelect: () => setOpen('controls'),
-              },
-            ]),
-        {
-          label: 'PARAMÈTRES',
-          brief: 'Audio, contrôles et affichage.',
-          onSelect: () => setOpen('settings'),
-        },
-        // The run of a session belongs to all its players: it can only be left.
-        ...(multiplayer
-          ? []
-          : [
-              {
-                label: 'RECOMMENCER',
-                brief: 'Relancer la même carte depuis la première vague.',
-                onSelect: () => setOpen('restart'),
-              },
-              {
-                label: 'ABANDONNER',
-                brief: 'Effacer la partie et revenir au menu.',
-                onSelect: () => setOpen('abandon'),
-              },
-            ]),
-        {
-          label: 'QUITTER',
-          brief: multiplayer
-            ? 'Sortir de la session et revenir au menu.'
-            : 'Revenir au menu, pour reprendre plus tard.',
-          onSelect: () => setOpen('quit'),
-        },
-      ]}
-    >
-      {open === 'controls' && <ControlsSheet onClose={close} />}
-      {open === 'restart' && (
-        <ConfirmDialog
-          title="RECOMMENCER ?"
-          message="La progression de la partie sera perdue."
-          confirmLabel="RECOMMENCER"
-          onConfirm={onRestart}
-          onCancel={close}
-        />
-      )}
-      {open === 'abandon' && (
-        <ConfirmDialog
-          title="ABANDONNER ?"
-          message="La partie sera effacée, impossible de la reprendre."
-          confirmLabel="ABANDONNER"
-          onConfirm={onAbandon}
-          onCancel={close}
-        />
-      )}
-      {open === 'quit' && (
-        <ConfirmDialog
-          title="QUITTER ?"
-          message={
-            multiplayer
-              ? 'Vous allez sortir de la session.'
-              : 'La partie reste enregistrée au début de la vague en cours.'
-          }
-          confirmLabel="QUITTER"
-          onConfirm={onQuit}
-          onCancel={close}
-        />
-      )}
-    </EntryMenu>
+    <>
+      <EntryMenu
+        label="Pause"
+        title="PAUSE"
+        subtitle={multiplayer ? 'La partie continue' : 'Partie en pause'}
+        veil={veil}
+        hints={[{ keys: 'Échap', label: 'Reprendre' }]}
+        entries={[
+          { label: 'REPRENDRE', brief: progress, onSelect: onResume },
+          {
+            label: 'INVENTAIRE',
+            brief: 'Vos armes, vos mods et vos trophées.',
+            onSelect: () => setOpen('inventory'),
+          },
+          // Elsewhere the camera has its key.
+          ...(touch
+            ? [
+                {
+                  label: 'CHANGER DE VUE',
+                  brief: 'Première ou troisième personne.',
+                  onSelect: onChangeView,
+                },
+              ]
+            : []),
+          // The run of a session belongs to all its players: it can only be left.
+          ...(multiplayer
+            ? []
+            : [
+                {
+                  label: 'RECOMMENCER',
+                  brief: 'Relancer la même carte depuis la première vague.',
+                  onSelect: () => setOpen('restart'),
+                },
+                {
+                  label: 'ABANDONNER',
+                  brief: 'Effacer la partie et revenir au menu.',
+                  onSelect: () => setOpen('abandon'),
+                },
+              ]),
+          {
+            label: 'QUITTER',
+            brief: multiplayer
+              ? 'Sortir de la session et revenir au menu.'
+              : 'Revenir au menu, pour reprendre plus tard.',
+            onSelect: () => setOpen('quit'),
+          },
+        ]}
+      >
+        {open === 'restart' && (
+          <ConfirmDialog
+            title="RECOMMENCER ?"
+            message="La progression de la partie sera perdue."
+            confirmLabel="RECOMMENCER"
+            onConfirm={onRestart}
+            onCancel={close}
+          />
+        )}
+        {open === 'abandon' && (
+          <ConfirmDialog
+            title="ABANDONNER ?"
+            message="La partie sera effacée, impossible de la reprendre."
+            confirmLabel="ABANDONNER"
+            onConfirm={onAbandon}
+            onCancel={close}
+          />
+        )}
+        {open === 'quit' && (
+          <ConfirmDialog
+            title="QUITTER ?"
+            message={
+              multiplayer
+                ? 'Vous allez sortir de la session.'
+                : 'La partie reste enregistrée au début de la vague en cours.'
+            }
+            confirmLabel="QUITTER"
+            onConfirm={onQuit}
+            onCancel={close}
+          />
+        )}
+      </EntryMenu>
+      <ProfileBadge profile={profile} onSettings={() => setOpen('settings')} />
+    </>
   )
 }

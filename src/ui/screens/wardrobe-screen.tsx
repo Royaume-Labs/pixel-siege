@@ -3,6 +3,7 @@ import { Button } from '../components/button.tsx'
 import { CardButton } from '../components/card-button.tsx'
 import { OptionGroup } from '../components/option-group.tsx'
 import { PageScreen } from '../components/page-screen.tsx'
+import { Panel } from '../components/panel.tsx'
 
 const SLOT_LABELS: Readonly<Record<string, string>> = {
   head: 'Tête',
@@ -154,68 +155,90 @@ export function WardrobeScreen({
   const slots = Object.keys(SLOT_LABELS).filter((slot) =>
     items.some((item) => item.slot === slot),
   )
-  const [slot, setSlot] = useState(slots[0])
+  const [slot, setSlot] = useState('style')
+  const [shown, setShown] = useState('')
   const { body, hairDye, equipment, camo } = appearance
   const set = (changes: Partial<Appearance>) =>
     onChange({ ...appearance, ...changes })
+
+  const worn = items.filter((item) => item.slot === slot)
+  const preview =
+    worn.find((item) => item.id === shown) ??
+    worn.find((item) => equipment.includes(item.id)) ??
+    worn[0]
 
   return (
     <PageScreen
       title="VESTIAIRE"
       subtitle={`${equipment.length} pièce(s) portée(s)`}
-      wide
+      full
       onBack={onBack}
     >
-      <OptionGroup
-        legend="Silhouette"
-        options={bodies.map(({ id, label }) => ({ value: id, label }))}
-        value={body}
-        onChange={(value) => set({ body: value })}
-      />
-      <OptionGroup
-        legend="Cheveux"
-        options={hairDyes.map(({ id, label }) => ({ value: id, label }))}
-        value={hairDye}
-        onChange={(value) => set({ hairDye: value })}
-      />
-      <OptionGroup
-        legend="Camouflage"
-        options={CAMOS}
-        value={camo}
-        onChange={(value) => set({ camo: value })}
-      />
-      <div className="wardrobe__row" role="group" aria-label="Emplacement">
-        {slots.map((id) => (
-          <Button
-            key={id}
-            size="small"
-            aria-pressed={id === slot}
-            onClick={() => setSlot(id)}
-          >
-            {SLOT_LABELS[id]}
-          </Button>
-        ))}
-        <Button
-          size="small"
-          disabled={equipment.length === 0}
-          onClick={() => set({ equipment: [] })}
-        >
-          TOUT RETIRER
-        </Button>
-      </div>
-      <div className="wardrobe__items">
-        {items
-          .filter((item) => item.slot === slot)
-          .map(({ id }) => (
-            <CardButton
+      <div className="wardrobe">
+        <div className="wardrobe__row" role="group" aria-label="Catégorie">
+          {['style', ...slots].map((id) => (
+            <Button
               key={id}
-              className="ui-card wardrobe__item"
-              title={<img src={`${PREVIEWS}${id}-${body}.png`} alt="" />}
-              description={ITEM_LABELS[id] ?? id}
-              aria-pressed={equipment.includes(id)}
-              onClick={() => set({ equipment: toggle(equipment, id) })}
-            />
+              size="small"
+              aria-pressed={id === slot}
+              onClick={() => setSlot(id)}
+            >
+              {id === 'style' ? 'Silhouette' : SLOT_LABELS[id]}
+            </Button>
           ))}
+          <Button
+            size="small"
+            disabled={equipment.length === 0}
+            onClick={() => set({ equipment: [] })}
+          >
+            TOUT RETIRER
+          </Button>
+        </div>
+        {slot === 'style' ? (
+          <div className="ui-form">
+            <OptionGroup
+              legend="Silhouette"
+              options={bodies.map(({ id, label }) => ({ value: id, label }))}
+              value={body}
+              onChange={(value) => set({ body: value })}
+            />
+            <OptionGroup
+              legend="Cheveux"
+              options={hairDyes.map(({ id, label }) => ({ value: id, label }))}
+              value={hairDye}
+              onChange={(value) => set({ hairDye: value })}
+            />
+            <OptionGroup
+              legend="Camouflage"
+              options={CAMOS}
+              value={camo}
+              onChange={(value) => set({ camo: value })}
+            />
+          </div>
+        ) : (
+          <div className="wardrobe__items">
+            {worn.map(({ id }) => (
+              <CardButton
+                key={id}
+                className="ui-card wardrobe__item"
+                title={<img src={`${PREVIEWS}${id}-${body}.png`} alt="" />}
+                description={ITEM_LABELS[id] ?? id}
+                aria-pressed={equipment.includes(id)}
+                onFocus={() => setShown(id)}
+                onMouseEnter={() => setShown(id)}
+                onClick={() => set({ equipment: toggle(equipment, id) })}
+              />
+            ))}
+          </div>
+        )}
+        {preview && (
+          <Panel className="wardrobe__preview">
+            <img src={`${PREVIEWS}${preview.id}-${body}.png`} alt="" />
+            <span className="ui-card__title">
+              {ITEM_LABELS[preview.id] ?? preview.id}
+            </span>
+          </Panel>
+        )}
       </div>
     </PageScreen>
   )

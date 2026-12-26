@@ -4,6 +4,7 @@ import { Game } from './game/core/game.ts'
 import { RoyWallet } from './game/net/roy-wallet.ts'
 import { ServerMap } from './game/world/server-map.ts'
 import { World } from './game/world/world.ts'
+import { mapPlan } from './game/world/hud-minimap.ts'
 import {
   CHARACTER_BODIES,
   DEFAULT_CHARACTER_BODY,
@@ -12,10 +13,9 @@ import {
   CHARACTER_EQUIPMENT,
   toggleEquipment,
 } from './game/data/character-equipment.ts'
-import { DIFFICULTIES } from './game/data/difficulties.ts'
+import { DIFFICULTIES, squadDifficulty } from './game/data/difficulties.ts'
 import { DEFAULT_HAIR_DYE, HAIR_DYES } from './game/data/hair-dyes.ts'
 import { WEAPONS } from './game/data/weapons.ts'
-import { randomSeed } from './shared/utils/random-seed.ts'
 import type { SavedGame } from './shared/types/saved-game.ts'
 import { PROGRESSION_EVENTS } from './game/systems/progression/progression-system.ts'
 import { saveBestScore, useBestScores } from './ui/hooks/use-best-scores.ts'
@@ -30,9 +30,9 @@ import { useChat } from './ui/hooks/use-chat.ts'
 import { useKey } from './ui/hooks/use-key.ts'
 import { useVoice } from './ui/hooks/use-voice.ts'
 import { ChatBox } from './ui/components/chat-box.tsx'
-import { ProfileBadge } from './ui/components/profile-badge.tsx'
 import type { DiscordProfile } from './ui/hooks/use-discord-session.ts'
 import { VoiceStatus } from './ui/components/voice-status.tsx'
+import { Panorama } from './ui/components/panorama.tsx'
 import { TouchControls } from './ui/components/touch-controls.tsx'
 import {
   enterLandscape,
@@ -65,6 +65,9 @@ import { WebglScreen } from './ui/screens/webgl-screen.tsx'
 function reportSaveError(error: unknown) {
   console.error('Cannot reach the saved games', error)
 }
+
+// The map of the kingdom is always the same one.
+const MAP_SEED = 'ROYAUME-001'
 
 // Plain values for the menu: the UI never imports game data itself.
 const MENU_DIFFICULTIES = Object.values(DIFFICULTIES).map((difficulty) => ({
@@ -209,7 +212,6 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
   const [mapError, setMapError] = useState(false)
   const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [map, setMap] = useState('')
   const saveId = useRef<string | null>(null)
   const saving = useRef<Promise<void>>(Promise.resolve())
   /** Save the next run starts from. */
@@ -312,7 +314,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       created = new Game({
         canvas: canvasRef.current!,
         ...screenSize(),
-        seed: params.get('seed') || randomSeed(),
+        seed: params.get('seed') || MAP_SEED,
         world: new World({ generator: maps }),
         wallet,
         overview: params.has('overview'),
@@ -456,8 +458,6 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       resumed.current = null
       saveId.current = save?.id ?? null
       game!.startWaves(save?.game)
-      const biome = game!.world.layout?.biome.name ?? ''
-      setMap(`${biome} · seed ${seed}`)
       await Promise.all([game!.characterReady, game!.weaponReady])
     } catch (error) {
       console.error('Cannot start the run', error)
@@ -498,6 +498,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
     state === GAME_STATES.TARGETING ||
     state === GAME_STATES.SHOP
   const { bindings } = settings.controls
+  const badge = profile ? { ...profile, roy } : undefined
   const firstKey = (codes: readonly string[]) =>
     codes[0] ? keyLabel(codes[0]).toUpperCase() : '—'
   const snapshot =
@@ -512,7 +513,6 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       <canvas className="app-canvas" ref={canvasRef} />
       {inRun && snapshot && (
         <>
-          <div className="app-seed">{map}</div>
           <Hud
             snapshot={snapshot}
             settings={settings.hud}
@@ -550,6 +550,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
       {state === GAME_STATES.TARGETING && live && (
         <MissileTargeting
           limit={live.mapLimit}
+          {...mapPlan(game!.world)}
           position={live.position}
           onFire={(target) => game!.closeTargeting(target)}
           onCancel={() => game!.closeTargeting()}
@@ -566,43 +567,36 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           onClose={() => game!.closeShop()}
         />
       )}
-      {state === GAME_STATES.MENU && game && profile && (
-        <ProfileBadge {...profile} roy={roy} />
-      )}
+      {state === GAME_STATES.MENU && !lobby && <Panorama />}
       {state === GAME_STATES.MENU && game && lobby && (
         <LobbyScreen
           lobby={lobby}
-          difficulties={MENU_DIFFICULTIES}
-          difficulty={difficulty}
-          onDifficultyChange={setDifficulty}
+          profile={badge}
+          difficulty={DIFFICULTIES[squadDifficulty(lobby.players)]}
           onStart={() =>
             session.send({
               type: 'start-run',
-              seed: randomSeed(),
-              difficulty,
+              seed: MAP_SEED,
+              difficulty: squadDifficulty(lobby.players),
             })
           }
-          voiceEnabled={settings.voice.enabled}
           settings={settings}
           onSettingsChange={setSettings}
-          onToggleVoice={toggleVoice}
           chatKey={firstKey(settings.controls.bindings['open-chat'])}
           onLeave={leave}
-          onResumeLast={
-            lobby.host && savedGames.length > 0
-              ? () => resumeGame(savedGames[0].id)
-              : undefined
-          }
         />
       )}
       {state === GAME_STATES.MENU && game && !lobby && (
         <MenuScreen
           multiplayer={{ onHost: host, onJoin: join }}
+          profile={badge}
           difficulties={MENU_DIFFICULTIES}
           bestScores={bestScores}
           settings={settings}
           onSettingsChange={setSettings}
-          onPlay={(choice) => session.send({ type: 'start-run', ...choice })}
+          onPlay={({ difficulty }) =>
+            session.send({ type: 'start-run', seed: MAP_SEED, difficulty })
+          }
           savedGames={savedGames}
           onResumeGame={resumeGame}
           onDeleteGame={(id) => deleteGame(id).catch(reportSaveError)}
@@ -624,6 +618,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
           }))}
           settings={settings}
           onSettingsChange={setSettings}
+          profile={badge}
           onResume={resume}
           multiplayer={!!lobby}
           onQuit={() => {
@@ -673,7 +668,7 @@ export function App({ profile }: { profile: DiscordProfile | null }) {
             if (!lobby) {
               session.send({
                 type: 'start-run',
-                seed: randomSeed(),
+                seed: MAP_SEED,
                 difficulty,
               })
             }

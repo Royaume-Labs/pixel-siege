@@ -6,10 +6,18 @@ export interface WeaponRarity {
 }
 
 /** A carried weapon. Melee weapons have no `magazine` nor `reserve`. */
+export interface HudWeaponStat {
+  label: string
+  /** From 0 to 1. */
+  value: number
+}
+
 export interface HudWeapon {
   name: string
   type: string
   model: string
+  /** Characteristics, each against the best of the arsenal. */
+  stats?: readonly HudWeaponStat[]
   rarity: WeaponRarity
   magazine?: number
   reserve?: number

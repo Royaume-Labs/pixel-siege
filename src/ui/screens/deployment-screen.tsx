@@ -1,13 +1,12 @@
 import type { BestScore } from './records-screen.tsx'
 import { useEffect, useRef, type FormEvent, type KeyboardEvent } from 'react'
-import { randomSeed } from '../../shared/utils/random-seed.ts'
 import { Button } from '../components/button.tsx'
 import { Heading } from '../components/heading.tsx'
 import { OptionGroup } from '../components/option-group.tsx'
 import { Panel } from '../components/panel.tsx'
 import { Screen } from '../components/screen.tsx'
 import { StatBar } from '../components/stat-bar.tsx'
-import { TextField } from '../components/text-field.tsx'
+import { difficultyImage } from '../difficulty-image.ts'
 import { useEscape } from '../hooks/use-escape.ts'
 import { formatNumber } from './hud-format.ts'
 
@@ -49,15 +48,13 @@ export interface DeploymentScreenProps {
   difficulties: MenuDifficulty[]
   difficulty: string
   onDifficultyChange: (id: string) => void
-  seed: string
-  onSeedChange: (seed: string) => void
   bestScores: BestScore[]
   onBack: () => void
   onDeploy: () => void
 }
 
 /**
- * Setup of a solo run: difficulty, map seed and their briefing.
+ * Setup of a solo run: the difficulty and its briefing.
  *
  * `difficulties`: see `menu-screen.tsx`.
  */
@@ -65,8 +62,6 @@ export function DeploymentScreen({
   difficulties,
   difficulty,
   onDifficultyChange,
-  seed,
-  onSeedChange,
   bestScores,
   onBack,
   onDeploy,
@@ -101,43 +96,33 @@ export function DeploymentScreen({
   return (
     <Screen
       label="Déploiement"
-      className="menu-screen"
+      className="menu-screen deployment"
       hints={[
         { keys: '↑ ↓', label: 'Difficulté' },
         { keys: 'Entrée', label: 'Déployer' },
         { keys: 'Échap', label: 'Retour' },
       ]}
     >
-      <form
-        ref={formRef}
-        className="menu-screen__column"
-        onSubmit={handleSubmit}
-        onKeyDown={handleKeyDown}
-      >
+      <form ref={formRef} onSubmit={handleSubmit} onKeyDown={handleKeyDown}>
         <Heading title="DÉPLOIEMENT" subtitle="Préparez la mission" />
         <OptionGroup
           legend="Difficulté"
           options={difficulties.map((entry) => ({
             value: entry.id,
             label: entry.label,
+            image: difficultyImage(entry.id),
           }))}
           value={difficulty}
           onChange={onDifficultyChange}
         />
-        <div className="menu-screen__seed">
-          <TextField
-            label="Seed de la carte"
-            placeholder="vide = aléatoire"
-            maxLength={16}
-            value={seed}
-            onChange={(event) => onSeedChange(event.target.value)}
-          />
-          <Button onClick={() => onSeedChange(randomSeed())}>ALÉATOIRE</Button>
+        <div className="deployment__bar">
+          <Button className="ui-back" onClick={onBack}>
+            RETOUR
+          </Button>
+          <Button type="submit" variant="primary">
+            DÉPLOYER
+          </Button>
         </div>
-        <Button type="submit" variant="primary">
-          DÉPLOYER
-        </Button>
-        <Button onClick={onBack}>RETOUR</Button>
       </form>
       <Panel className="menu-screen__brief">
         <h2 className="menu-screen__brief-title">{picked.label}</h2>

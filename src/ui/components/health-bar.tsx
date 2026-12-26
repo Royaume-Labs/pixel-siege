@@ -9,13 +9,12 @@ export interface HealthBarProps {
 }
 
 /**
- * Health and shield in one bar: the shield is a blue segment joined to the
- * start of the health.
+ * Health and shield in one bar: the shield turns the start of the bar blue and
+ * gives it back to the health colour as it wears off.
  */
 export function HealthBar({ health, guard }: HealthBarProps) {
-  const scale = Math.max(health.max, health.current + guard)
+  const scale = Math.max(health.max, health.current, guard)
   const share = (value: number) => `${(value / scale) * 100}%`
-  const total = health.current + guard
   return (
     <div
       className={`vital-row vital-row--${getHealthTone(health.current, health.max)}`}
@@ -27,18 +26,18 @@ export function HealthBar({ health, guard }: HealthBarProps) {
         aria-label={guard > 0 ? 'Santé et bouclier' : 'Santé'}
         aria-valuemin={0}
         aria-valuemax={scale}
-        aria-valuenow={total}
+        aria-valuenow={Math.max(health.current, guard)}
       >
+        <span
+          className="ui-gauge__fill"
+          style={{ width: share(health.current) }}
+        />
         {guard > 0 && (
           <span
             className="ui-gauge__fill health-bar__guard"
             style={{ width: share(guard) }}
           />
         )}
-        <span
-          className="ui-gauge__fill"
-          style={{ width: share(health.current) }}
-        />
       </Panel>
       <span className="vital-row__text">
         {guard > 0 && (

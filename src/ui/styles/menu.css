@@ -211,8 +211,488 @@
   image-rendering: pixelated;
 }
 
-.wardrobe__item[aria-pressed='true'],
-.wardrobe__row [aria-pressed='true'] {
+/* Turning view of the kingdom, over the canvas and under the menus. */
+.panorama {
+  --panorama-half: 62vmax;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  perspective: var(--panorama-half);
+  background: #12060a;
+  pointer-events: none;
+}
+
+.panorama__cube {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-style: preserve-3d;
+  animation: panorama-turn 160s linear infinite;
+}
+
+.panorama__face {
+  position: absolute;
+  /* A hair larger than the cube, so no seam shows between two sides. */
+  width: calc(var(--panorama-half) * 2 + 2px);
+  height: calc(var(--panorama-half) * 2);
+  margin: calc(var(--panorama-half) * -1) 0 0
+    calc(var(--panorama-half) * -1 - 1px);
+  backface-visibility: hidden;
+}
+
+@keyframes panorama-turn {
+  from {
+    transform: translateZ(var(--panorama-half)) rotateY(0deg);
+  }
+
+  to {
+    transform: translateZ(var(--panorama-half)) rotateY(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panorama__cube {
+    animation: none;
+    transform: translateZ(var(--panorama-half));
+  }
+}
+
+/* Lobby: the run on the left, the squad walking in the street behind. */
+.lobby.ui-screen {
+  background: linear-gradient(90deg, rgb(12 3 7 / 0.92) 20%, transparent 42%);
+}
+
+.lobby.ui-screen .ui-screen__body {
+  display: flex;
+}
+
+.lobby__column {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(14 * var(--ui-unit));
+  width: calc(330 * var(--ui-unit));
+}
+
+.lobby__column .ui-back {
+  margin-top: auto;
+}
+
+.lobby__difficulty {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--ui-unit));
+}
+
+.lobby__difficulty img {
+  width: calc(90 * var(--ui-unit));
+}
+
+.lobby__difficulty strong,
+.lobby__code strong {
+  display: block;
+  font-size: calc(36 * var(--ui-unit));
+  color: var(--color-hud-yellow);
+}
+
+.lobby__code strong {
+  letter-spacing: 0.12em;
+}
+
+.lobby__column .ui-button--primary {
+  min-height: calc(76 * var(--ui-unit));
+}
+
+/* Over the canvas and under the screen, like the panorama. */
+.squad {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.squad__street {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.squad__members {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.squad__member,
+.squad__more {
+  position: absolute;
+  bottom: 11vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-transform: uppercase;
+  text-shadow: 0 2px 0 #0c0406;
+}
+
+.squad__member {
+  height: 66vh;
+  translate: -50% 0;
+}
+
+.squad__member--0 {
+  left: 61%;
+  z-index: 3;
+}
+
+.squad__member--1 {
+  left: 80%;
+  z-index: 2;
+  bottom: 19vh;
+  height: 54vh;
+}
+
+.squad__member--2 {
+  left: 45%;
+  z-index: 2;
+  bottom: 19vh;
+  height: 54vh;
+}
+
+.squad__member--3 {
+  left: 92%;
+  z-index: 1;
+  bottom: 25vh;
+  height: 44vh;
+}
+
+.squad__more {
+  right: 2vw;
+  font-size: 4vh;
+}
+
+.squad__walk {
+  flex: 1;
+  aspect-ratio: 300 / 520;
+  background-size: 1200% 100%;
+  animation: squad-walk 1s steps(12, jump-none) infinite;
+}
+
+.squad__member--1 .squad__walk {
+  animation-delay: -0.35s;
+}
+
+.squad__member--2 .squad__walk {
+  animation-delay: -0.6s;
+}
+
+.squad__member--3 .squad__walk {
+  animation-delay: -0.15s;
+}
+
+.squad__name {
+  padding: 0 10px;
+  font-size: calc(10px + 1.4vh);
+  color: #fff;
+  background: rgb(12 3 7 / 0.8);
+  border-bottom: 3px solid #f01c30;
+}
+
+@keyframes squad-walk {
+  from {
+    background-position-x: 0%;
+  }
+
+  to {
+    background-position-x: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .squad__walk {
+    animation: none;
+  }
+}
+
+/* Deployment: the difficulties across the screen, like a mission select. */
+.deployment .ui-screen__body {
+  display: grid;
+  grid-template-columns: 1fr calc(400 * var(--ui-unit));
+  grid-template-rows: auto 1fr auto;
+  gap: calc(16 * var(--ui-unit)) calc(32 * var(--ui-unit));
+}
+
+.deployment form {
+  display: contents;
+}
+
+.deployment .ui-heading {
+  grid-column: 1 / -1;
+}
+
+.deployment .ui-options {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: end;
+  grid-template-columns: repeat(4, 1fr);
+  width: calc(720 * var(--ui-unit));
+}
+
+.deployment .ui-option {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: calc(230 * var(--ui-unit));
+}
+
+.deployment .menu-screen__brief {
+  grid-column: 2;
+  grid-row: 2 / 4;
+  width: auto;
+  justify-self: stretch;
+}
+
+.deployment__bar {
+  grid-column: 1;
+  grid-row: 3;
+  display: flex;
+  align-items: flex-end;
+  gap: calc(16 * var(--ui-unit));
+}
+
+.deployment__bar .menu-screen__seed {
+  flex: 1;
+}
+
+.deployment__bar .ui-button--primary {
+  min-width: calc(260 * var(--ui-unit));
+  min-height: calc(70 * var(--ui-unit));
+}
+
+@media (max-width: 1000px) {
+  .lobby__slot {
+    width: 110px;
+    height: 150px;
+  }
+
+  .deployment .ui-options {
+    width: auto;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .deployment .ui-option {
+    height: auto;
+  }
+}
+
+/* One navigation on the left, its page on the right. */
+.side-nav {
+  display: grid;
+  grid-template-columns: calc(220 * var(--ui-unit)) minmax(0, 1fr);
+  align-items: start;
+  gap: calc(24 * var(--ui-unit));
+}
+
+.side-nav > .bui-bar {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.side-nav > .bui-bar .bui-tab {
+  text-align: left;
+}
+
+/* A grid of two or three offers must not stretch their pictures. */
+.ui-card-grid--picks {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(0, calc(260 * var(--ui-unit)))
+  );
+  justify-content: center;
+}
+
+/* Bonus between two waves: the title first, then the offers one by one. */
+.bonus .ui-heading__title {
+  animation: bonus-title 500ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.bonus .ui-heading__subtitle {
+  animation: bonus-rise 300ms 700ms ease-out both;
+}
+
+.bonus .ui-card {
+  animation: bonus-rise 350ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.bonus .ui-card:nth-child(1) {
+  animation-delay: 1000ms;
+}
+
+.bonus .ui-card:nth-child(2) {
+  animation-delay: 1160ms;
+}
+
+.bonus .ui-card:nth-child(3) {
+  animation-delay: 1320ms;
+}
+
+.bonus .ui-card:nth-child(n + 4) {
+  animation-delay: 1480ms;
+}
+
+@keyframes bonus-title {
+  from {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+@keyframes bonus-rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(40 * var(--ui-unit)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bonus * {
+    animation: none !important;
+  }
+}
+
+/* Inventory: the weapons on the left, the picked one in large on the right. */
+.arsenal {
+  display: grid;
+  grid-template-columns: calc(260 * var(--ui-unit)) minmax(0, 1fr);
+  gap: calc(16 * var(--ui-unit));
+}
+
+.arsenal__list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--ui-unit));
+}
+
+.arsenal__list [aria-pressed='true'],
+.wardrobe [aria-pressed='true'] {
   border-color: var(--color-hud-yellow);
   color: var(--color-hud-yellow);
+}
+
+.arsenal__detail {
+  padding: calc(12 * var(--ui-unit)) calc(16 * var(--ui-unit));
+}
+
+.arsenal__preview {
+  display: block;
+  width: 100%;
+  height: calc(130 * var(--ui-unit));
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* Wardrobe: categories, their pieces, then the piece in large. */
+.wardrobe {
+  display: grid;
+  grid-template-columns:
+    calc(200 * var(--ui-unit)) minmax(0, 1fr)
+    calc(340 * var(--ui-unit));
+  align-items: start;
+  gap: calc(20 * var(--ui-unit));
+}
+
+.wardrobe__row {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  max-height: calc(410 * var(--ui-unit));
+  margin-top: 0;
+  overflow-y: auto;
+}
+
+.wardrobe__items {
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(calc(170 * var(--ui-unit)), 1fr)
+  );
+  max-height: calc(410 * var(--ui-unit));
+  margin-top: 0;
+}
+
+.wardrobe > .ui-form {
+  max-height: calc(410 * var(--ui-unit));
+  overflow-y: auto;
+}
+
+.wardrobe .ui-options {
+  margin: 0;
+}
+
+.wardrobe .ui-option {
+  min-height: 0;
+}
+
+.wardrobe__preview {
+  padding: calc(12 * var(--ui-unit));
+  text-align: center;
+}
+
+.wardrobe__preview img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+@media (max-width: 1000px) {
+  .wardrobe {
+    grid-template-columns: 130px minmax(0, 1fr);
+  }
+
+  .wardrobe__preview {
+    display: none;
+  }
+
+  .side-nav,
+  .arsenal {
+    grid-template-columns: 140px minmax(0, 1fr);
+  }
+}
+
+.ui-page--full {
+  width: 100%;
+}
+
+.ui-dialog:has(.missile-targeting__map) > * {
+  width: auto;
+  max-width: 96vw;
+}
+
+/* Difficulty cards: the horde, its name over the bottom. */
+.deployment .ui-option {
+  position: relative;
+  overflow: hidden;
+}
+
+.ui-option__image {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ui-option__image ~ .ui-option__label {
+  position: relative;
+  text-shadow: 0 calc(3 * var(--ui-unit)) 0 #0c0406;
+}
+
+@media (max-width: 1000px) {
+  .deployment .ui-option {
+    height: 90px;
+  }
+
+  .lobby__difficulty img {
+    display: none;
+  }
 }

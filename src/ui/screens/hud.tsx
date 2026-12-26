@@ -190,9 +190,7 @@ export function Hud({
         onSelect={onSelectWeapon}
       />
       {equipped && <WeaponPanel {...equipped} />}
-      {settings.crosshair !== 'none' && (
-        <Crosshair spread={snapshot.crosshair.spread} />
-      )}
+      {settings.crosshair !== 'none' && <Crosshair />}
     </div>
   )
 }

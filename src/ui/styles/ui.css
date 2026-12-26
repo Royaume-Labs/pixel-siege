@@ -485,6 +485,25 @@
   align-self: flex-start;
 }
 
+.game-logo {
+  display: block;
+  width: min(calc(440 * var(--ui-unit)), 80vw);
+  height: auto;
+}
+
+/* The way back sits at the bottom left of every page. Phones keep their own
+   layout (phone.css). */
+html:not(.phone) .ui-back {
+  position: fixed;
+  left: calc(48 * var(--ui-unit));
+  bottom: calc(56 * var(--ui-unit));
+  z-index: 2;
+}
+
+html:not(.phone) .ui-screen:has(.ui-back) .ui-screen__body {
+  padding-bottom: calc(120 * var(--ui-unit));
+}
+
 /* The victory banner zooms in from wider than the window. */
 .ui-screen--centered {
   overflow-x: hidden;
@@ -704,10 +723,35 @@
   top: calc(24 * var(--ui-unit));
   right: calc(32 * var(--ui-unit));
   display: flex;
+  align-items: stretch;
+  gap: calc(8 * var(--ui-unit));
+}
+
+.profile-badge__card {
+  display: flex;
   align-items: center;
   gap: calc(12 * var(--ui-unit));
   padding: calc(8 * var(--ui-unit)) calc(18 * var(--ui-unit))
     calc(8 * var(--ui-unit)) calc(8 * var(--ui-unit));
+}
+
+.profile-badge__settings {
+  display: grid;
+  place-items: center;
+  width: calc(76 * var(--ui-unit));
+  min-height: calc(76 * var(--ui-unit));
+  padding: 0;
+  color: #fff;
+  cursor: pointer;
+}
+
+.profile-badge__settings svg {
+  width: calc(34 * var(--ui-unit));
+}
+
+.profile-badge__settings:hover,
+.profile-badge__settings:focus-visible {
+  color: var(--color-hud-yellow);
 }
 
 .profile-badge p {
