@@ -2,7 +2,7 @@ import { ARSENAL, type ArsenalEntry } from './arsenal.ts'
 import { KINGDOM_ARMS } from './kingdom-arms.ts'
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
-/** One row of the legacy weapon table. */
+/** One row of the weapon table. */
 export interface WeaponDefinition {
   /** Stable identifier. */
   id: string
@@ -61,11 +61,7 @@ export interface WeaponDefinition {
   }
 }
 
-/**
- * Weapon definitions, in the legacy order. Properties are present only on the
- * weapons that declare them in the legacy table (for example `pierce` on the
- * sniper and railgun, `zoom` on the sniper alone).
- */
+/** The base weapons. A property a weapon does not declare does not apply to it. */
 const BASE_WEAPONS: readonly WeaponDefinition[] = [
   {
     id: 'pistol',

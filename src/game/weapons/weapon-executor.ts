@@ -18,7 +18,7 @@ export const DELIVERY_DAMAGE_TYPES: Readonly<Record<string, string>> = Object.fr
 })
 
 /**
- * Executes one weapon shot through the capability pipeline of the SDK.
+ * Executes one weapon shot through the capability pipeline.
  *
  * Pipeline:
  * 1. build the shot descriptor from the runtime (damage with rarity and mods,

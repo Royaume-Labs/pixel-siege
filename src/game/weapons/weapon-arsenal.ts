@@ -1,20 +1,18 @@
 import { WEAPONS } from '../data/weapons.ts'
-import { LEGACY_COMBAT_TUNING, LEGACY_WEAPON_PROFILES } from '../data/weapon-profiles.ts'
-import { LEGACY_WEAPON_PRESENTATION } from '../data/weapon-presentation.ts'
+import { COMBAT_TUNING, WEAPON_PROFILES } from '../data/weapon-profiles.ts'
+import { WEAPON_PRESENTATION } from '../data/weapon-presentation.ts'
 import { CAPABILITY_KINDS, CapabilityRegistry } from './capability-registry.ts'
 import { BUILTIN_DELIVERIES } from './capabilities/deliveries.ts'
 import { BUILTIN_MODIFIERS } from './capabilities/modifiers.ts'
 import { BUILTIN_PAYLOADS } from './capabilities/payloads.ts'
 import { BUILTIN_TRIGGERS } from './capabilities/triggers.ts'
-import type { CapabilityDescriptor, LegacyWeaponRow, WeaponDefinition, WeaponPresentation } from './types.ts'
+import type { CapabilityDescriptor, WeaponRow, WeaponDefinition } from './types.ts'
 import { defineWeapon } from './weapon-definition.ts'
 import { WeaponRegistry } from './weapon-registry.ts'
 
 /**
  * Build a capability registry preloaded with every built-in capability
  * (triggers, deliveries, modifiers, payloads).
- *
- * @returns {CapabilityRegistry}
  */
 export function createDefaultCapabilityRegistry(): CapabilityRegistry {
   const capabilities = new CapabilityRegistry()
@@ -38,13 +36,13 @@ export function createDefaultCapabilityRegistry(): CapabilityRegistry {
   return capabilities
 }
 
-type LegacyProfile = (typeof LEGACY_WEAPON_PROFILES)[string]
+type Profile = (typeof WEAPON_PROFILES)[string]
 
-function buildLegacyPayload(row: LegacyWeaponRow): CapabilityDescriptor[] {
+function buildPayload(row: WeaponRow): CapabilityDescriptor[] {
   const damage = { type: 'damage' }
 
   if (row.melee) {
-    return [damage, { type: 'knockback', strength: row.melee.knock, duration: LEGACY_COMBAT_TUNING.meleeKnockDuration }]
+    return [damage, { type: 'knockback', strength: row.melee.knock, duration: COMBAT_TUNING.meleeKnockDuration }]
   }
 
   const blast = row.rocket ?? row.thrown
@@ -54,53 +52,46 @@ function buildLegacyPayload(row: LegacyWeaponRow): CapabilityDescriptor[] {
   return [damage, { type: 'explode', radius: blast.radius, damagePlayer: 0 }]
 }
 
-function buildLegacyDelivery(row: LegacyWeaponRow, profile: LegacyProfile) {
+function buildDelivery(row: WeaponRow, profile: Profile) {
   const delivery: CapabilityDescriptor = { ...profile.delivery }
 
   if (row.rocket) {
     delivery.speed = row.rocket.speed
-    delivery.gravity = LEGACY_COMBAT_TUNING.projectileGravity
-    delivery.life = LEGACY_COMBAT_TUNING.projectileLife
-    delivery.minY = LEGACY_COMBAT_TUNING.projectileMinY
+    delivery.gravity = COMBAT_TUNING.projectileGravity
+    delivery.life = COMBAT_TUNING.projectileLife
+    delivery.minY = COMBAT_TUNING.projectileMinY
     delivery.damageMultiplier = row.rocket.dmg / row.dmg
   }
 
   if (row.tesla) {
-    delivery.chainRange = LEGACY_COMBAT_TUNING.teslaChainRange
-    delivery.chainFalloff = LEGACY_COMBAT_TUNING.teslaChainFalloff
+    delivery.chainRange = COMBAT_TUNING.teslaChainRange
+    delivery.chainFalloff = COMBAT_TUNING.teslaChainFalloff
   }
 
   return delivery
 }
 
-function buildLegacyModifiers(profile: LegacyProfile) {
+function buildModifiers(profile: Profile) {
   const modifiers = (profile.modifiers ?? []) as CapabilityDescriptor[]
   return modifiers.map((modifier) => {
     if (modifier.type === 'pellet-falloff') {
-      return { ...modifier, maxDistance: LEGACY_COMBAT_TUNING.shotgunFalloffDistance, minFactor: LEGACY_COMBAT_TUNING.shotgunFalloffFloor }
+      return { ...modifier, maxDistance: COMBAT_TUNING.shotgunFalloffDistance, minFactor: COMBAT_TUNING.shotgunFalloffFloor }
     }
 
     return { ...modifier }
   })
 }
 
-/**
- * Build the SDK definition of one legacy weapon row from `data/weapons.ts`.
- *
- * @param row A frozen row of `WEAPONS`.
- */
-export function buildLegacyWeaponDefinition(row: LegacyWeaponRow): WeaponDefinition {
-  const profile = LEGACY_WEAPON_PROFILES[row.id]
+/** Definition of one weapon, from its row in `data/weapons.ts`. */
+export function buildWeaponDefinition(row: WeaponRow): WeaponDefinition {
+  const profile = WEAPON_PROFILES[row.id]
 
   if (!profile) {
-    throw new RangeError(`No SDK profile for legacy weapon "${row.id}"`)
+    throw new RangeError(`No profile for weapon "${row.id}"`)
   }
-
-  const presentation = (LEGACY_WEAPON_PRESENTATION[row.id] ?? {}) as WeaponPresentation
 
   return defineWeapon({
     id: row.id,
-    legacy: row,
     stats: {
       damage: row.dmg,
       cooldown: row.cd,
@@ -123,36 +114,28 @@ export function buildLegacyWeaponDefinition(row: LegacyWeaponRow): WeaponDefinit
       thrown: row.thrown,
     },
     trigger: profile.trigger,
-    delivery: buildLegacyDelivery(row, profile),
-    modifiers: buildLegacyModifiers(profile),
-    payload: buildLegacyPayload(row),
-    presentation: {
-      ...presentation,
-      rarityAssets: { ...(presentation.rarityAssets ?? {}) },
-    },
+    delivery: buildDelivery(row, profile),
+    modifiers: buildModifiers(profile),
+    payload: buildPayload(row),
+    presentation: WEAPON_PRESENTATION[row.id],
   })
 }
 
-/**
- * SDK definitions of the 12 legacy weapons, in legacy order.
- */
-export function buildLegacyWeaponDefinitions(): WeaponDefinition[] {
-  return WEAPONS.map((row) => buildLegacyWeaponDefinition(row))
+/** Definitions of every weapon, in the order of the table. */
+export function buildWeaponDefinitions(): WeaponDefinition[] {
+  return WEAPONS.map((row) => buildWeaponDefinition(row))
 }
 
 /**
- * Create a weapon registry containing the 12 legacy weapons.
+ * Registry of every weapon.
  *
- * @param {object} [options]
- * @param {CapabilityRegistry} [options.capabilities] Custom capability
- *   registry; defaults to the built-in capabilities. Pass an existing one to
- *   add custom capabilities before building the arsenal.
- * @returns {WeaponRegistry}
+ * @param options.capabilities Capabilities to build them on; the built-in ones by
+ *   default.
  */
 export function createWeaponRegistry({ capabilities }: { capabilities?: CapabilityRegistry } = {}): WeaponRegistry {
   const registry = new WeaponRegistry({ capabilities: capabilities ?? createDefaultCapabilityRegistry() })
 
-  for (const definition of buildLegacyWeaponDefinitions()) {
+  for (const definition of buildWeaponDefinitions()) {
     registry.register(definition)
   }
 

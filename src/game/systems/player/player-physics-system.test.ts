@@ -36,7 +36,7 @@ describe('PlayerPhysicsSystem', () => {
     expect(() => new PlayerPhysicsSystem({ world })).toThrow(/event bus/)
   })
 
-  it('exposes the legacy playable bounds and reusable collision result', () => {
+  it('exposes the playable bounds and reusable collision result', () => {
     const { physics } = setup()
 
     expect(physics.bounds).toBe(WORLD_HALF_EXTENT - PLAYER_MOVEMENT.worldBoundMargin)
@@ -69,7 +69,7 @@ describe('PlayerPhysicsSystem', () => {
     expect(player.movement.airTime).toBe(0)
   })
 
-  it('jumps with the legacy impulse and emits player-jumped', () => {
+  it('jumps and emits player-jumped', () => {
     const { events, player, physics } = setup()
     const jumped = vi.fn()
     events.on(PLAYER_EVENTS.JUMPED, jumped)
@@ -266,7 +266,7 @@ describe('PlayerPhysicsSystem', () => {
     expect(player.vy).toBeLessThan(0)
   })
 
-  it('keeps a grounded player within the legacy support tolerance and drops it beyond', () => {
+  it('keeps a grounded player within the support tolerance and drops it beyond', () => {
     const platform = createBox({ minx: -2, maxx: 2, miny: 0, maxy: 2, minz: -2, maxz: 2 })
     const { player, physics } = setup({ box: platform })
     player.position.y = 2.04

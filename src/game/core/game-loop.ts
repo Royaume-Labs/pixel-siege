@@ -140,8 +140,7 @@ export class GameLoop {
       this.lastTime = timestamp
     }
 
-    // Legacy `frame()` behaviour: non-positive or invalid deltas fall back to
-    // a default frame, then every delta is clamped to MAX_DELTA_TIME.
+    // A delta that is not positive falls back to the default one.
     if (!(dt > 0)) dt = DEFAULT_DELTA_TIME
     return Math.min(dt, MAX_DELTA_TIME)
   }

@@ -43,7 +43,7 @@ describe('resolveCameraCollision', () => {
     }
   })
 
-  it('queries the world ray once with the legacy max distance and pulls the camera back', () => {
+  it('queries the world ray once with the max distance and pulls the camera back', () => {
     const rayWorld = vi.fn((..._args: unknown[]): { t: number } | null => ({ t: 2 }))
 
     const result = resolveCameraCollision({ rayWorld }, 0.75, 1.55, 0, 0, 0, 1)
@@ -58,7 +58,7 @@ describe('resolveCameraCollision', () => {
     expect(result.z).toBeCloseTo(1.65)
   })
 
-  it('never places the camera closer than the legacy minimum distance', () => {
+  it('never places the camera closer than the minimum distance', () => {
     const rayWorld = vi.fn((..._args: unknown[]): { t: number } | null => ({ t: 0.2 }))
 
     const result = resolveCameraCollision({ rayWorld }, 0.75, 1.55, 0, 0, 0, 1)
@@ -79,7 +79,7 @@ describe('resolveCameraCollision', () => {
     expect(result.t).toBe(1)
   })
 
-  it('clamps the camera height to the legacy floor', () => {
+  it('clamps the camera height to the floor', () => {
     const result = resolveCameraCollision(
       {
         rayWorld: () => null,

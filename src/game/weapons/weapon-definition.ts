@@ -2,28 +2,17 @@ import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 import type { CapabilityDescriptor, WeaponConfig, WeaponDefinition, WeaponStats } from './types.ts'
 
 /**
- * Weapon definition contract of the SDK.
+ * What a weapon is, apart from its state in a hand (`WeaponRuntime`):
  *
- * A definition separates immutable configuration from runtime state:
+ * - `stats`: its numbers;
+ * - `trigger`: when it fires;
+ * - `delivery`: how the attack reaches its target;
+ * - `modifiers`: what changes the shot before it leaves;
+ * - `payload`: what it does to what it hits;
+ * - `presentation`: its sound and the look of its shots.
  *
- * - `stats`: numeric tuning shared by the pipeline and the HUD (damage,
- *   cooldown, magazine, spread, pellets, pierce, range, movement multiplier,
- *   zoom, tier, recoil).
- * - `trigger`: capability describing when the trigger fires (`type` plus
- *   capability-specific configuration).
- * - `delivery`: capability describing how the attack reaches its target
- *   (`hitscan`, `melee`, `projectile`, `chain-lightning`, or
- *   any custom registered delivery).
- * - `modifiers`: ordered list of shot modifiers applied before delivery
- *   (`pellet-falloff`, `pierce`, or any custom registered modifier).
- * - `payload`: one payload capability or an ordered list of payload
- *   capabilities applied to every hit (`damage`, `explode`,
- *   `knockback`, or any custom registered payload).
- * - `presentation`: external asset references and visual configuration,
- *   including optional per-rarity assets (`rarityAssets`). Gameplay never
- *   reads this block; the render layer resolves it.
- * - `legacy`: optional reference to the frozen legacy data row this weapon
- *   was built from (`data/weapons.ts`).
+ * Triggers, deliveries, modifiers and payloads are names in the capability
+ * registry.
  */
 
 const NUMBER_FIELDS: readonly Exclude<keyof WeaponStats, 'auto' | 'sfx' | 'color' | 'rocket' | 'tesla' | 'melee'>[] = Object.freeze([
@@ -120,10 +109,6 @@ export function defineWeapon(config: WeaponConfig): WeaponDefinition {
   }
 
   const payload = normalizePayloads(config.payload)
-  const presentation = {
-    ...(config.presentation ?? {}),
-    rarityAssets: { ...(config.presentation?.rarityAssets ?? {}) },
-  }
 
   const definition = {
     id: config.id,
@@ -132,8 +117,7 @@ export function defineWeapon(config: WeaponConfig): WeaponDefinition {
     delivery: { ...config.delivery },
     modifiers,
     payload,
-    presentation,
-    legacy: config.legacy ?? null,
+    presentation: { ...config.presentation },
     tags: config.tags ? [...config.tags] : [],
   }
 

@@ -4,7 +4,7 @@ import { ACTOR_EVENTS } from '../actor.ts'
 import { EventBus } from '../../core/event-bus.ts'
 import { Player } from './player.ts'
 import { PlayerMovement } from '../../components/player/player-movement.ts'
-import { PLAYER_ANIMATION_STATES, PLAYER_DIMENSIONS, PLAYER_EVENTS, PLAYER_VIEWS } from './player-state.ts'
+import { PLAYER_DIMENSIONS, PLAYER_EVENTS, PLAYER_VIEWS } from './player-state.ts'
 
 function createPlayer(options = {}) {
   const events = new EventBus()
@@ -15,7 +15,7 @@ function createPlayer(options = {}) {
 }
 
 describe('Player', () => {
-  it('initializes as an Actor with the legacy dimensions and state', () => {
+  it('initializes as an Actor at the start of a run', () => {
     const { player } = createPlayer({
       position: { x: 2, y: 0, z: -3 },
     })
@@ -41,7 +41,6 @@ describe('Player', () => {
     expect(player.isFirstPersonView()).toBe(false)
     expect(player.grounded).toBe(true)
     expect(player.isImmune()).toBe(false)
-    expect(player.animationState).toBe(PLAYER_ANIMATION_STATES.IDLE)
   })
 
   it('defaults to the world origin with a run-unique default id', () => {
@@ -243,43 +242,6 @@ describe('Player', () => {
     expect(player.movement.slamming).toBe(false)
     expect(player.movement.dashT).toBe(0)
     expect(player.movement.forwardBoost).toBe(0)
-  })
-
-  it('derives the animation state from movement state', () => {
-    const { player } = createPlayer()
-    const movement = player.movement
-
-    expect(player.animationState).toBe(PLAYER_ANIMATION_STATES.IDLE)
-
-    movement.moving = true
-    expect(player.animationState).toBe(PLAYER_ANIMATION_STATES.WALKING)
-    movement.speedMultiplier = 1.5
-    expect(player.animationState).toBe(PLAYER_ANIMATION_STATES.RUNNING)
-    movement.speedMultiplier = 1
-    movement.moving = false
-
-    movement.onGround = false
-    player.vy = 2
-    expect(player.animationState).toBe(PLAYER_ANIMATION_STATES.JUMPING)
-    player.vy = -2
-    expect(player.animationState).toBe(PLAYER_ANIMATION_STATES.FALLING)
-    movement.onGround = true
-    player.vy = 0
-
-    player.markLanded()
-    expect(player.animationState).toBe(PLAYER_ANIMATION_STATES.LANDING)
-    player.landingTimer = 0
-
-    movement.startDash(0, -1)
-    expect(player.animationState).toBe(PLAYER_ANIMATION_STATES.DASHING)
-    movement.dashT = 0
-
-    movement.beginSuperJump(0, -1)
-    movement.onGround = false
-    expect(player.animationState).toBe(PLAYER_ANIMATION_STATES.SLAMMING)
-
-    player.die()
-    expect(player.animationState).toBe(null)
   })
 
   it('dispose() releases references, is idempotent and keeps the player dead', () => {

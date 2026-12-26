@@ -11,7 +11,7 @@ afterEach(() => {
 })
 
 describe('hashSeed', () => {
-  // Expected values produced by the legacy hashSeed() of pixel-siege-3d.html.
+  // Recorded values: the map and the loot depend on them.
   it.each([
     ['', 2166136261],
     ['abc', 440920331],
@@ -20,7 +20,7 @@ describe('hashSeed', () => {
     ['arena', 1706796520],
     ['Le Royaume', 3299218080],
     ['é', 1812687940],
-  ])('hashes %j to the legacy value %i', (value, expected) => {
+  ])('hashes %j to %i', (value, expected) => {
     expect(hashSeed(value)).toBe(expected)
   })
 
@@ -34,13 +34,13 @@ describe('hashSeed', () => {
 })
 
 describe('mulberry32', () => {
-  it('matches the legacy sequence for seed 12345', () => {
+  it('keeps its sequence for seed 12345', () => {
     const next = mulberry32(12345)
 
     expect(Array.from({ length: 5 }, () => next())).toEqual([0.9797282677609473, 0.3067522644996643, 0.484205421525985, 0.817934412509203, 0.5094283693470061])
   })
 
-  it('matches the legacy sequence for seed 0', () => {
+  it('keeps its sequence for seed 0', () => {
     const next = mulberry32(0)
 
     expect(Array.from({ length: 5 }, () => next())).toEqual([
@@ -50,7 +50,7 @@ describe('mulberry32', () => {
 })
 
 describe('SeededRandom', () => {
-  it('reproduces the legacy next() sequence for known seeds', () => {
+  it('keeps the next() sequence of known seeds', () => {
     expect(drawNext(new SeededRandom(12345), 8)).toEqual([
       0.9797282677609473, 0.3067522644996643, 0.484205421525985, 0.817934412509203, 0.5094283693470061, 0.34747186047025025, 0.07375754183158278,
       0.7663964673411101,
@@ -67,14 +67,14 @@ describe('SeededRandom', () => {
     ])
   })
 
-  it('matches the legacy next() sequence for seed 4294967295', () => {
+  it('keeps the next() sequence for seed 4294967295', () => {
     const expected = [
       0.8964226141106337, 0.189478256739676, 0.7156526781618595, 0.9440599093213677, 0.8452364315744489, 0.5391399988438934, 0.6804977387655526,
       0.4755720964167267,
     ]
 
     expect(drawNext(new SeededRandom(4294967295), 8)).toEqual(expected)
-    // Legacy makeRng normalizes the seed with `>>> 0`.
+    // The seed is normalized with `>>> 0`.
     expect(drawNext(new SeededRandom(-1), 8)).toEqual(expected)
   })
 
@@ -93,32 +93,32 @@ describe('SeededRandom', () => {
     expect(first).not.toEqual(second)
   })
 
-  it('matches the legacy int() sequence for seed 12345', () => {
+  it('keeps the int() sequence for seed 12345', () => {
     const rng = new SeededRandom(12345)
 
     expect(Array.from({ length: 8 }, () => rng.int(0, 3))).toEqual([3, 1, 1, 3, 2, 1, 0, 3])
   })
 
-  it('matches the legacy pick() sequence for seed 12345', () => {
+  it('keeps the pick() sequence for seed 12345', () => {
     const rng = new SeededRandom(12345)
     const array = ['a', 'b', 'c', 'd']
 
     expect(Array.from({ length: 6 }, () => rng.pick(array))).toEqual(['d', 'b', 'b', 'd', 'c', 'b'])
   })
 
-  it('matches the legacy chance() sequence for seed 12345', () => {
+  it('keeps the chance() sequence for seed 12345', () => {
     const rng = new SeededRandom(12345)
 
     expect(Array.from({ length: 8 }, () => rng.chance(0.3))).toEqual([false, false, false, false, false, false, true, false])
   })
 
-  it('matches the legacy range() sequence for seed 12345', () => {
+  it('keeps the range() sequence for seed 12345', () => {
     const rng = new SeededRandom(12345)
 
     expect(Array.from({ length: 4 }, () => rng.range(-1.5, 2.5))).toEqual([2.4189130710437894, -0.2729909420013428, 0.43682168610394, 1.7717376500368118])
   })
 
-  it('matches the legacy shuffle() sequence for seed 12345', () => {
+  it('keeps the shuffle() sequence for seed 12345', () => {
     const rng = new SeededRandom(12345)
 
     expect(rng.shuffle(['a', 'b', 'c', 'd', 'e', 'f', 'g'])).toEqual(['e', 'a', 'f', 'd', 'c', 'b', 'g'])
@@ -127,7 +127,7 @@ describe('SeededRandom', () => {
     expect(rng.shuffle(['only'])).toEqual(['only'])
   })
 
-  it('matches the legacy method sequences for seed 42', () => {
+  it('keeps the sequence of every method for seed 42', () => {
     const ints = new SeededRandom(42)
     expect(Array.from({ length: 8 }, () => ints.int(0, 3))).toEqual([2, 1, 3, 2, 0, 2, 1, 2])
 
@@ -149,7 +149,7 @@ describe('SeededRandom', () => {
     expect(copy).toEqual([1, 4, 2, 3])
   })
 
-  it('preserves the legacy draw order when methods are interleaved', () => {
+  it('preserves the draw order when methods are interleaved', () => {
     const rng = new SeededRandom(7)
 
     const draws = [

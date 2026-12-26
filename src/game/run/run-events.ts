@@ -36,7 +36,7 @@ const HURT_SHAKE = 0.35
 
 /** Subscribes for the life of the game: the bus is cleared with it. */
 export function wireRunEvents(game: Game) {
-  // Legacy: losing the pointer lock during a run opens the pause screen.
+  // Losing the pointer lock during a run opens the pause screen.
   game.events.on(INPUT_EVENTS.POINTER_LOCK_LOST, () => {
     if (game.state === GAME_STATES.PLAYING) game.pause()
   })
@@ -103,8 +103,6 @@ export function wireRunEvents(game: Game) {
   }) => {
     game.notify(CHEST_NOTICES[chest.content.type] ?? 'COFFRE OUVERT')
   })
-  // Legacy `explode`: a large blast shakes the camera
-  // (`G.shake = max(G.shake, clamp(radius / 7, 0.25, 1.1))`).
   game.events.on(WEAPON_EVENTS.SWITCHED, ({ weaponId }: {
     weaponId: string | null
   }) => {

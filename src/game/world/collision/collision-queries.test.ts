@@ -13,7 +13,7 @@ function makeEnemy(overrides = {}) {
 }
 
 describe('collision tolerances', () => {
-  it('keeps the legacy thresholds as named constants', () => {
+  it('keeps the thresholds as named constants', () => {
     expect(SUPPORT_BAND_BELOW).toBe(0.45)
     expect(SUPPORT_BAND_ABOVE).toBe(0.35)
     expect(VERTICAL_STEP).toBe(0.32)
@@ -361,7 +361,7 @@ describe('isInsideWorldBounds', () => {
     expect(isInsideWorldBounds(0, -WORLD_HALF_EXTENT - 0.01)).toBe(false)
   })
 
-  it('applies the legacy margin rules', () => {
+  it('applies the margin rules', () => {
     expect(isInsideWorldBounds(WORLD_HALF_EXTENT - 3, 0, 3)).toBe(true)
     expect(isInsideWorldBounds(WORLD_HALF_EXTENT - 2.99, 0, 3)).toBe(false)
     expect(isInsideWorldBounds(WORLD_HALF_EXTENT - 4, -WORLD_HALF_EXTENT + 4, 4)).toBe(true)

@@ -1,6 +1,6 @@
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
-/** Legacy `WAVES_TOTAL`, `startWave` and `updateWaves`. */
+/** Waves of a run. */
 export const WAVES = deepFreeze({
   total: 500,
   /** Zombies of a solo wave: the first one, then what each wave adds. */

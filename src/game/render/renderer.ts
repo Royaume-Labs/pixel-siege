@@ -3,9 +3,7 @@ import * as THREE from 'three'
 import type { RendererTheme } from './theme.ts'
 import { SceneManager } from './scene-manager.ts'
 
-/**
- * Legacy maximum device pixel ratio applied to the WebGL renderer.
- */
+/** Highest device pixel ratio drawn. */
 export const MAX_PIXEL_RATIO = 1.5
 
 const WEBGL_OPTIONS = Object.freeze({ antialias: false, powerPreference: 'high-performance' as const })
@@ -28,9 +26,7 @@ const SUN_COLOR = 0xffffff
 const SUN_INTENSITY = 1.8
 const SUN_POSITION = Object.freeze({ x: 40, y: 80, z: 25 })
 
-/**
- * Clamp a device pixel ratio to the legacy maximum of 1.5.
- */
+/** Clamp a device pixel ratio to `MAX_PIXEL_RATIO`. */
 export function clampPixelRatio(pixelRatio: number): number {
   const value = Number.isFinite(pixelRatio) && pixelRatio > 0 ? pixelRatio : 1
   return Math.min(value, MAX_PIXEL_RATIO)
@@ -166,10 +162,7 @@ export class Renderer {
     this.webgl.setSize(width, height, false)
   }
 
-  /**
-   * Apply a theme definition (from `data/themes.ts`) to the background, the
-   * fog and the lights, preserving the legacy `applyTheme` values.
-   */
+  /** Apply a theme to the background, the fog and the lights. */
   applyTheme(theme: RendererTheme) {
     this.#assertNotDisposed()
 

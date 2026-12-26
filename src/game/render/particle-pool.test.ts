@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { PARTICLE_POOL_CAPACITY, ParticlePool } from './particle-pool.ts'
 
 describe('ParticlePool', () => {
-  it('preallocates the legacy pool capacity and buffers', () => {
+  it('preallocates the pool capacity and buffers', () => {
     const pool = new ParticlePool()
 
     expect(PARTICLE_POOL_CAPACITY).toBe(1400)

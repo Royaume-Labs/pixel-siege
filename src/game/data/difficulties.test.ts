@@ -11,13 +11,6 @@ describe('DIFFICULTIES', () => {
     expect(DIFFICULTIES).toMatchSnapshot()
   })
 
-  it('keeps the unused extraHeal flag untouched', () => {
-    expect(DIFFICULTIES.easy.extraHeal).toBe(true)
-    expect(DIFFICULTIES.normal.extraHeal).toBe(false)
-    expect(DIFFICULTIES.hard.extraHeal).toBe(false)
-    expect(DIFFICULTIES.nightmare.extraHeal).toBe(false)
-  })
-
   it('is deeply immutable', () => {
     expectDeeplyFrozen(DIFFICULTIES)
 

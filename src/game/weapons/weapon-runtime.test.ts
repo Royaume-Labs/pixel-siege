@@ -93,7 +93,7 @@ describe('WeaponRuntime', () => {
     expect(runtime.upgradeRarity(4)).toBe(true)
     expect(runtime.rarity.id).toBe('legendary')
     expect(runtime.damageMul).toBe(RARITIES[4].mul)
-    // Legacy giveWeapon only raises the multiplier, not the magazine.
+    // Only the multiplier, not the magazine.
     expect(runtime.magSize).toBe(14)
     expect(runtime.mag).toBe(14)
     expect(() => runtime.upgradeRarity(9)).toThrow(RangeError)

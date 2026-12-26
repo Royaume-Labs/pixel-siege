@@ -11,7 +11,7 @@ import { World } from '../../world/world.ts'
  */
 
 /**
- * Create a collider box with legacy bounds.
+ * Create a collider box.
  *
  * @param [config] Collider bounds and options.
  */
@@ -44,7 +44,6 @@ export type StubInput = InputSystem & {
 /**
  * Minimal input double exposing the `InputSystem` read interface used by the
  * movement and interaction systems.
- *
  */
 export function createStubInput(): StubInput {
   const down = new Set<string>()

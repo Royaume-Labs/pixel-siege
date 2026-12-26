@@ -1,14 +1,9 @@
 import * as THREE from 'three'
 
-/**
- * Camera perspective defaults, preserved from the legacy camera.
- */
+/** Perspective of the game camera. */
 export const CAMERA_DEFAULTS = Object.freeze({ fov: 78, aspect: 1, near: 0.06, far: 500 })
 
-/**
- * View modes the camera layer is prepared for. The gameplay behavior of each
- * mode belongs to the future camera controller, not to this manager.
- */
+/** View modes of the camera. `CameraController` gives each one its pose. */
 export const CAMERA_VIEWS = Object.freeze({ FIRST_PERSON: 'first-person', THIRD_PERSON: 'third-person' })
 
 const VALID_VIEWS: ReadonlySet<string> = new Set(Object.values(CAMERA_VIEWS))

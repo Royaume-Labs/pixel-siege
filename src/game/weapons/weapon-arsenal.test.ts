@@ -1,17 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { ARSENAL } from '../data/arsenal.ts'
 import { WEAPONS } from '../data/weapons.ts'
-import { LEGACY_COMBAT_TUNING, LEGACY_WEAPON_PROFILES } from '../data/weapon-profiles.ts'
-import { LEGACY_WEAPON_PRESENTATION } from '../data/weapon-presentation.ts'
-import { buildLegacyWeaponDefinition, buildLegacyWeaponDefinitions, createDefaultCapabilityRegistry, createWeaponRegistry } from './weapon-arsenal.ts'
+import { COMBAT_TUNING, WEAPON_PROFILES } from '../data/weapon-profiles.ts'
+import { buildWeaponDefinition, buildWeaponDefinitions, createDefaultCapabilityRegistry, createWeaponRegistry } from './weapon-arsenal.ts'
 import { CAPABILITY_KINDS, CapabilityRegistry } from './capability-registry.ts'
 
 const BASE_IDS = ['pistol', 'smg', 'shotgun', 'rifle', 'sniper', 'railgun', 'rocket', 'tesla', 'axe']
 const ALL_IDS = [...BASE_IDS, 'grenade', ...ARSENAL.map(({ id }) => id)]
 
 describe('weapon arsenal', () => {
-  it('exposes the legacy weapons in order, then the thrown ones', () => {
-    const definitions = buildLegacyWeaponDefinitions()
+  it('exposes the weapons in order, then the thrown ones', () => {
+    const definitions = buildWeaponDefinitions()
 
     expect(definitions.map((definition) => definition.id)).toEqual(ALL_IDS)
     expect(WEAPONS.map((row) => row.id)).toEqual(ALL_IDS)
@@ -26,13 +25,12 @@ describe('weapon arsenal', () => {
     expect(capabilities.list(CAPABILITY_KINDS.PAYLOAD)).toEqual(['damage', 'explode', 'knockback'])
   })
 
-  it('mirrors every numeric legacy stat in the SDK definitions', () => {
+  it('mirrors every number of the table in the definitions', () => {
     for (const row of WEAPONS) {
-      const definition = buildLegacyWeaponDefinition(row)
+      const definition = buildWeaponDefinition(row)
       const stats = definition.stats
 
       expect(definition.id).toBe(row.id)
-      expect(definition.legacy).toBe(row)
       expect(stats.damage).toBe(row.dmg)
       expect(stats.cooldown).toBe(row.cd)
       expect(stats.auto).toBe(row.auto)
@@ -54,22 +52,20 @@ describe('weapon arsenal', () => {
     }
   })
 
-  it('composes the legacy triggers, deliveries, modifiers and payloads', () => {
+  it('composes the triggers, deliveries, modifiers and payloads', () => {
     for (const row of WEAPONS) {
-      const definition = buildLegacyWeaponDefinition(row)
-      const profile = LEGACY_WEAPON_PROFILES[row.id]
+      const definition = buildWeaponDefinition(row)
+      const profile = WEAPON_PROFILES[row.id]
 
       expect(definition.trigger.type).toBe(row.id === 'axe' ? 'knife' : row.auto ? 'automatic' : 'tap')
       expect(definition.trigger.type).toBe(profile.trigger.type)
       expect(definition.delivery.type).toBe(profile.delivery.type)
-      expect(definition.presentation.modelAssetId).toBe(LEGACY_WEAPON_PRESENTATION[row.id].modelAssetId)
       expect(definition.presentation.sfx).toBe(row.sfx)
-      expect(definition.presentation.rarityAssets).toEqual({})
     }
   })
 
-  it('maps every legacy weapon to its expected capability family', () => {
-    const byId = Object.fromEntries(buildLegacyWeaponDefinitions().map((definition) => [definition.id, definition]))
+  it('maps every weapon to its expected capability family', () => {
+    const byId = Object.fromEntries(buildWeaponDefinitions().map((definition) => [definition.id, definition]))
 
     for (const id of ['pistol', 'smg', 'shotgun', 'rifle', 'sniper', 'railgun']) {
       expect(byId[id].delivery.type).toBe('hitscan')
@@ -89,19 +85,19 @@ describe('weapon arsenal', () => {
     }
   })
 
-  it('carries the legacy per-weapon tuning', () => {
-    const byId = Object.fromEntries(buildLegacyWeaponDefinitions().map((definition) => [definition.id, definition]))
+  it('carries the per-weapon tuning', () => {
+    const byId = Object.fromEntries(buildWeaponDefinitions().map((definition) => [definition.id, definition]))
 
     expect(byId.shotgun.modifiers).toEqual([
-      { type: 'pellet-falloff', maxDistance: LEGACY_COMBAT_TUNING.shotgunFalloffDistance, minFactor: LEGACY_COMBAT_TUNING.shotgunFalloffFloor },
+      { type: 'pellet-falloff', maxDistance: COMBAT_TUNING.shotgunFalloffDistance, minFactor: COMBAT_TUNING.shotgunFalloffFloor },
     ])
 
     expect(byId.rocket.delivery).toMatchObject({
       type: 'projectile',
       speed: 34,
-      gravity: LEGACY_COMBAT_TUNING.projectileGravity,
-      life: LEGACY_COMBAT_TUNING.projectileLife,
-      minY: LEGACY_COMBAT_TUNING.projectileMinY,
+      gravity: COMBAT_TUNING.projectileGravity,
+      life: COMBAT_TUNING.projectileLife,
+      minY: COMBAT_TUNING.projectileMinY,
       damageMultiplier: 150 / 70,
     })
     expect(byId.rocket.payload).toEqual([
@@ -111,13 +107,13 @@ describe('weapon arsenal', () => {
 
     expect(byId.tesla.delivery).toMatchObject({
       type: 'chain-lightning',
-      chainRange: LEGACY_COMBAT_TUNING.teslaChainRange,
-      chainFalloff: LEGACY_COMBAT_TUNING.teslaChainFalloff,
+      chainRange: COMBAT_TUNING.teslaChainRange,
+      chainFalloff: COMBAT_TUNING.teslaChainFalloff,
     })
 
     expect(byId.axe.payload).toEqual([
       { type: 'damage' },
-      { type: 'knockback', strength: 9, duration: LEGACY_COMBAT_TUNING.meleeKnockDuration },
+      { type: 'knockback', strength: 9, duration: COMBAT_TUNING.meleeKnockDuration },
     ])
 
     for (const id of ['pistol', 'smg', 'rifle', 'sniper', 'railgun']) {
@@ -126,11 +122,11 @@ describe('weapon arsenal', () => {
     }
   })
 
-  it('fails explicitly when a legacy row has no SDK profile', () => {
-    expect(() => buildLegacyWeaponDefinition({ ...WEAPONS[0], id: 'unknown' })).toThrow(RangeError)
+  it('fails explicitly when a weapon has no profile', () => {
+    expect(() => buildWeaponDefinition({ ...WEAPONS[0], id: 'unknown' })).toThrow(RangeError)
   })
 
-  it('creates a registry with the 12 legacy weapons and usable runtimes', () => {
+  it('creates a registry with every weapon and usable runtimes', () => {
     const registry = createWeaponRegistry()
 
     expect(registry.list()).toEqual(ALL_IDS)

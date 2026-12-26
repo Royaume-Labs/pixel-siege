@@ -1,9 +1,7 @@
 import * as THREE from 'three'
 import { SeededRandom } from '../core/rng.ts'
 
-/**
- * Legacy particle pool capacity.
- */
+/** Most particles alive at once. */
 export const PARTICLE_POOL_CAPACITY = 1400
 
 const PARTICLE_SIZE = 0.28
@@ -41,13 +39,10 @@ export interface Particle {
 }
 
 /**
- * Preallocated pool of point particles rendered as one `THREE.Points`.
+ * Pool of point particles drawn as one `THREE.Points`.
  *
- * All buffers and particle records are allocated once in the constructor.
- * Spawning never allocates: particles are reused in a ring buffer exactly
- * like the legacy pool, and `update(dt)` updates the position and colour
- * attributes in place. Visual randomness uses its own seeded generator so the
- * gameplay RNG is never consumed.
+ * Everything is allocated by the constructor and reused in a ring. Its randomness
+ * is its own, so the gameplay RNG is never consumed.
  */
 export class ParticlePool {
   declare disposed: boolean
@@ -184,18 +179,7 @@ export class ParticlePool {
     this.colorAttribute.needsUpdate = true
   }
 
-  /**
-   * Spawn a burst of particles around a point, matching the legacy `burst`.
-   *
-   * @param x
-   * @param y
-   * @param z
-   * @param count
-   * @param color
-   * @param speed
-   * @param life
-   * @param [gravity]
-   */
+  /** Spawn a burst of particles around a point. */
   burst(x: number, y: number, z: number, count: number, color: number, speed: number, life: number, gravity: number = DEFAULT_GRAVITY) {
     this.#assertNotDisposed()
 

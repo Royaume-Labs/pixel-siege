@@ -12,7 +12,7 @@ function withArsenal(profiles: Record<string, WeaponProfile>) {
   return profiles
 }
 
-/** Choice of one SDK capability, plus its own configuration. */
+/** Choice of one capability, plus its own configuration. */
 export interface CapabilityChoice {
   type: string
   [key: string]: unknown
@@ -24,13 +24,8 @@ export interface WeaponProfile {
   modifiers?: CapabilityChoice[]
 }
 
-/**
- * Behaviour profiles of the 12 legacy weapons, expressed as compositions of
- * SDK capabilities. Only the structural choice of capabilities lives here;
- * every numeric value is read from the legacy `WEAPONS` rows in
- * `data/weapons.ts` when the arsenal definitions are built.
- */
-export const LEGACY_WEAPON_PROFILES: Readonly<Record<string, WeaponProfile>> = deepFreeze(
+/** Capabilities each weapon is made of. Its numbers are in `data/weapons.ts`. */
+export const WEAPON_PROFILES: Readonly<Record<string, WeaponProfile>> = deepFreeze(
   withArsenal({
     pistol: {
       trigger: { type: 'tap' },
@@ -80,12 +75,8 @@ export const LEGACY_WEAPON_PROFILES: Readonly<Record<string, WeaponProfile>> = d
   }),
 )
 
-/**
- * Legacy combat tuning values that are not part of the weapon table: traced
- * from `legacy/pixel-siege-3d.html` (`spawnRocket`, `updateRockets`,
- * `doFlamer`, `doMelee`, `explode`, `tryFire`, `switchWeapon`, `beginReload`).
- */
-export const LEGACY_COMBAT_TUNING = deepFreeze({
+/** Combat values shared by every weapon. */
+export const COMBAT_TUNING = deepFreeze({
   maxRange: 160,
   pierceStep: 0.15,
   pierceMaxIterations: 6,

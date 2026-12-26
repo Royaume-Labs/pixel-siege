@@ -1,5 +1,5 @@
 /**
- * Capability registry of the weapon SDK.
+ * Capability registry of the weapons.
  *
  * A weapon is a composition of capabilities, not a member of a closed enum.
  * Every capability belongs to a kind (`trigger`, `delivery`, `modifier`,
@@ -49,10 +49,10 @@ export class CapabilityRegistry {
   /**
    * Register a capability of one kind.
    *
-   * @param {string} kind One of `CAPABILITY_KINDS`.
-   * @param {string} id Capability identifier referenced by weapon definitions.
-   * @param {object} capability Object implementing the contract of `kind`.
-   * @returns {() => boolean} Unregister function.
+   * @param kind One of `CAPABILITY_KINDS`.
+   * @param id Capability identifier referenced by weapon definitions.
+   * @param capability Object implementing the contract of `kind`.
+   * @returns Unregister function.
    */
   register(kind: string, id: string, capability: object): () => boolean {
     this.#assertNotDisposed()
@@ -85,10 +85,6 @@ export class CapabilityRegistry {
 
   /**
    * Remove a capability.
-   *
-   * @param {string} kind
-   * @param {string} id
-   * @returns {boolean}
    */
   unregister(kind: string, id: string): boolean {
     const bucket = this.kinds.get(kind)
@@ -100,10 +96,6 @@ export class CapabilityRegistry {
 
   /**
    * Whether a capability is registered.
-   *
-   * @param {string} kind
-   * @param {string} id
-   * @returns {boolean}
    */
   has(kind: string, id: string): boolean {
     return Boolean(this.kinds.get(kind)?.has(id))
@@ -111,10 +103,6 @@ export class CapabilityRegistry {
 
   /**
    * Read a registered capability, or `undefined`.
-   *
-   * @param {string} kind
-   * @param {string} id
-   * @returns {object|undefined}
    */
   get<K extends CapabilityKind>(kind: K, id: string): CapabilityMap[K] | undefined {
     // register() checked the contract of the kind.
@@ -123,10 +111,6 @@ export class CapabilityRegistry {
 
   /**
    * Read a registered capability, throwing when it does not exist.
-   *
-   * @param {string} kind
-   * @param {string} id
-   * @returns {object}
    */
   require<K extends CapabilityKind>(kind: K, id: string): CapabilityMap[K] {
     const capability = this.get(kind, id)
@@ -140,9 +124,6 @@ export class CapabilityRegistry {
 
   /**
    * Identifiers registered for a kind, in registration order.
-   *
-   * @param {string} kind
-   * @returns {string[]}
    */
   list(kind: string): string[] {
     const bucket = this.kinds.get(kind)

@@ -6,11 +6,8 @@ import type { TriggerState, WeaponDefinition } from './types.ts'
 const RARITY_INDEX = new Map(RARITIES.map((rarity, index) => [rarity.id, index]))
 
 /**
- * Runtime state of one weapon instance owned by an actor.
- *
- * The definition stays immutable and shared; ammunition, rarity, magazine and
- * trigger state live here, mirroring the legacy `makeWeaponInstance` object
- * (`def`, `rar`, `magSize`, `mag`, `ammo`, `dmgMulV`, `level`).
+ * One weapon in a hand: ammunition, rarity, magazine and trigger. The definition
+ * stays shared.
  */
 export class WeaponRuntime {
   declare ammo: number
@@ -28,11 +25,10 @@ export class WeaponRuntime {
   /** Levels bought at the workbench. */
   tunes: Tunes = {}
   /**
-   * @param {object} options
-   * @param {object} options.definition Frozen weapon definition.
-   * @param {number} [options.rarityIdx] Index in `data/rarities.ts`.
-   * @param {number} [options.ammoFactor] Difficulty starting ammo multiplier.
-   * @param {readonly string[]} [options.mods] Mods applied at creation.
+   * @param options.definition Frozen weapon definition.
+   * @param options.rarityIdx Index in `data/rarities.ts`.
+   * @param options.ammoFactor Difficulty starting ammo multiplier.
+   * @param options.mods Mods applied at creation.
    */
   constructor({
     definition,
@@ -62,7 +58,7 @@ export class WeaponRuntime {
     this.id = definition.id
     this.rarityIdx = rarityIdx
     this.rarity = rarity
-    /** Legacy `dmgMulV`: damage multiplier of the current rarity. */
+    /** Damage factor of the rarity. */
     this.damageMul = rarity.mul
     this.level = 0
     this.ammoMax = definition.stats.ammoMax ?? Infinity
@@ -85,11 +81,9 @@ export class WeaponRuntime {
   }
 
   /**
-   * Upgrade to a higher rarity. Legacy `giveWeapon` only raises the damage
-   * multiplier and the rarity reference; the magazine size is not recomputed.
+   * Upgrade to a higher rarity. The magazine keeps its size.
    *
-   * @param {number} rarityIdx
-   * @returns {boolean} Whether the rarity was upgraded.
+   * @returns Whether the rarity was upgraded.
    */
   upgradeRarity(rarityIdx: number): boolean {
     const rarity = RARITIES[rarityIdx]
@@ -106,10 +100,9 @@ export class WeaponRuntime {
   }
 
   /**
-   * Refill reserve ammunition for a duplicate pickup. Legacy `giveWeapon`:
-   * `ammo = Math.min(def.ammoMax, ammo + Math.round(ammoMax * 0.35))`.
+   * Refill the reserve with a duplicate of the weapon.
    *
-   * @returns {number} Ammunition actually added.
+   * @returns Ammunition actually added.
    */
   refillDuplicateAmmo(): number {
     if (this.ammoMax === Infinity) return 0
@@ -120,10 +113,9 @@ export class WeaponRuntime {
   }
 
   /**
-   * Refill reserve ammunition (supply pickups, future progression systems).
+   * Refill the reserve.
    *
-   * @param {number} amount
-   * @returns {number} Ammunition actually added.
+   * @returns Ammunition actually added.
    */
   addAmmo(amount: number): number {
     if (this.ammoMax === Infinity) return 0
@@ -137,20 +129,14 @@ export class WeaponRuntime {
   }
 
   /**
-   * Cooldown between two shots after the legacy fire rate modifier.
-   *
-   * @param {readonly string[]} mods
-   * @returns {number}
+   * Cooldown between two shots after the fire rate modifier.
    */
   shotCooldown(mods: readonly string[]): number {
     return this.definition.stats.cooldown * fireRateMultiplier(mods) * tuneFactor(this.tunes, 'rate')
   }
 
   /**
-   * Reload duration after the legacy fast reload modifier.
-   *
-   * @param {readonly string[]} mods
-   * @returns {number}
+   * Reload duration after the fast reload modifier.
    */
   reloadDuration(mods: readonly string[]): number {
     return (this.definition.stats.reload || 1) * reloadMultiplier(mods) * tuneFactor(this.tunes, 'reload')
@@ -187,8 +173,6 @@ export class WeaponRuntime {
 
   /**
    * Consume one round of the magazine. Returns the remaining magazine.
-   *
-   * @returns {number}
    */
   consumeRound(): number {
     if (this.mag !== Infinity) this.mag -= 1
@@ -197,9 +181,6 @@ export class WeaponRuntime {
 
   /**
    * Whether the instance belongs to a known rarity identifier.
-   *
-   * @param {string} rarityId
-   * @returns {boolean}
    */
   static rarityIndex(rarityId: string): number {
     const index = RARITY_INDEX.get(rarityId)

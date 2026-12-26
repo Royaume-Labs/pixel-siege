@@ -23,13 +23,9 @@ export interface DifficultyDefinition {
   start: readonly string[]
   /** Starting ammunition multiplier. */
   startAmmo: number
-  /** Present in the legacy table but never read. */
-  extraHeal: boolean
 }
 
-/**
- * Difficulty definitions, keyed by id in the legacy order.
- */
+/** Difficulties by id, from the easiest to the hardest. */
 export const DIFFICULTIES: Readonly<Record<DifficultyId, DifficultyDefinition>> = deepFreeze({
   easy: {
     id: 'easy',
@@ -42,7 +38,6 @@ export const DIFFICULTIES: Readonly<Record<DifficultyId, DifficultyDefinition>> 
     loot: 1.5,
     start: ['axe'],
     startAmmo: 1.2,
-    extraHeal: true,
   },
   normal: {
     id: 'normal',
@@ -55,7 +50,6 @@ export const DIFFICULTIES: Readonly<Record<DifficultyId, DifficultyDefinition>> 
     loot: 1.0,
     start: ['axe'],
     startAmmo: 1.0,
-    extraHeal: false,
   },
   hard: {
     id: 'hard',
@@ -68,7 +62,6 @@ export const DIFFICULTIES: Readonly<Record<DifficultyId, DifficultyDefinition>> 
     loot: 0.75,
     start: ['axe'],
     startAmmo: 0.85,
-    extraHeal: false,
   },
   nightmare: {
     id: 'nightmare',
@@ -81,7 +74,6 @@ export const DIFFICULTIES: Readonly<Record<DifficultyId, DifficultyDefinition>> 
     loot: 0.55,
     start: ['axe'],
     startAmmo: 0.7,
-    extraHeal: false,
   },
 })
 

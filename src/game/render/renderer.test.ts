@@ -43,7 +43,7 @@ describe('Renderer', () => {
     expect(options).not.toHaveProperty('canvas')
   })
 
-  it('clamps pixel ratios to the legacy maximum of 1.5', () => {
+  it('clamps pixel ratios to the maximum of 1.5', () => {
     expect(clampPixelRatio(2)).toBe(1.5)
     expect(clampPixelRatio(1.25)).toBe(1.25)
     expect(clampPixelRatio(0)).toBe(1)
@@ -51,7 +51,7 @@ describe('Renderer', () => {
     expect(MAX_PIXEL_RATIO).toBe(1.5)
   })
 
-  it('configures the legacy fog and lights', () => {
+  it('configures the fog and lights', () => {
     const { renderer } = createRenderer()
 
     expect(renderer.scene.fog).toBeInstanceOf(THREE.FogExp2)

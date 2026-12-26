@@ -29,8 +29,8 @@ export class WeaponRegistry {
   /**
    * Register a weapon definition.
    *
-   * @param {object} definition Result of `defineWeapon()`.
-   * @returns {object} The registered definition.
+   * @param definition Result of `defineWeapon()`.
+   * @returns The registered definition.
    */
   register(definition: WeaponDefinition): WeaponDefinition {
     this.#assertNotDisposed()
@@ -59,33 +59,24 @@ export class WeaponRegistry {
 
   /**
    * Remove a weapon definition.
-   *
-   * @param {string} id
-   * @returns {boolean}
    */
   unregister(id: string): boolean {
     return this.definitions.delete(id)
   }
 
   /**
-   * @param {string} id
-   * @returns {boolean}
    */
   has(id: string): boolean {
     return this.definitions.has(id)
   }
 
   /**
-   * @param {string} id
-   * @returns {object|undefined}
    */
   get(id: string): WeaponDefinition | undefined {
     return this.definitions.get(id)
   }
 
   /**
-   * @param {string} id
-   * @returns {object}
    */
   require(id: string): WeaponDefinition {
     const definition = this.get(id)
@@ -99,8 +90,6 @@ export class WeaponRegistry {
 
   /**
    * Registered weapon identifiers, in registration order.
-   *
-   * @returns {string[]}
    */
   list(): string[] {
     return [...this.definitions.keys()]
@@ -108,13 +97,6 @@ export class WeaponRegistry {
 
   /**
    * Create a runtime weapon instance from a registered definition.
-   *
-   * @param {string} id
-   * @param {object} [options]
-   * @param {number} [options.rarityIdx]
-   * @param {number} [options.ammoFactor]
-   * @param {readonly string[]} [options.mods]
-   * @returns {WeaponRuntime}
    */
   createInstance(
     id: string,
@@ -134,10 +116,6 @@ export class WeaponRegistry {
 
   /**
    * Damage of one shot for a runtime instance and the active mods.
-   *
-   * @param {WeaponRuntime} runtime
-   * @param {readonly string[]} [mods]
-   * @returns {number}
    */
   damageOf(runtime: WeaponRuntime, mods: readonly string[] = []): number {
     return weaponDamage(runtime, mods)

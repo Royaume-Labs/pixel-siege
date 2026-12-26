@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EventBus } from '../../core/event-bus.ts'
-import { LEGACY_COMBAT_TUNING } from '../../data/weapon-profiles.ts'
+import { COMBAT_TUNING } from '../../data/weapon-profiles.ts'
 import type { WeaponRuntime } from '../../weapons/weapon-runtime.ts'
 import { Player } from '../../entities/player/player.ts'
 import { PLAYER_LOOK } from '../../entities/player/player-state.ts'
@@ -222,7 +222,7 @@ describe('CombatSystem', () => {
       pressFire(ctx)
 
       expect(ctx.emptied).toEqual([{ player: ctx.player, weaponId: 'pistol', outOfAmmo: true }])
-      expect(ctx.player.weaponry.fireCd).toBe(LEGACY_COMBAT_TUNING.emptyClickCooldown)
+      expect(ctx.player.weaponry.fireCd).toBe(COMBAT_TUNING.emptyClickCooldown)
       expect(ctx.player.weaponry.curW).toBe(0)
       expect(ctx.player.weaponry.current!.id).toBe('smg')
       expect(ctx.switched).toHaveLength(1)
@@ -301,16 +301,16 @@ describe('CombatSystem', () => {
   })
 
   describe('recoil', () => {
-    it('accumulates the visual recoil and pushes the pitch up the legacy way', () => {
+    it('accumulates the visual recoil and pushes the pitch up', () => {
       const ctx = setup({
         weapons: ['pistol'],
       })
 
       pressFire(ctx)
 
-      expect(ctx.player.recoil).toBeCloseTo(0.05 * LEGACY_COMBAT_TUNING.recoilVisualFactor)
-      const factor = LEGACY_COMBAT_TUNING.recoilPitchMin + 0.5 * LEGACY_COMBAT_TUNING.recoilPitchRange
-      expect(ctx.player.pitch).toBeCloseTo(0.05 * LEGACY_COMBAT_TUNING.recoilPitchFactor * factor)
+      expect(ctx.player.recoil).toBeCloseTo(0.05 * COMBAT_TUNING.recoilVisualFactor)
+      const factor = COMBAT_TUNING.recoilPitchMin + 0.5 * COMBAT_TUNING.recoilPitchRange
+      expect(ctx.player.pitch).toBeCloseTo(0.05 * COMBAT_TUNING.recoilPitchFactor * factor)
     })
 
     it('answers each kick with one the other way', () => {
@@ -333,17 +333,17 @@ describe('CombatSystem', () => {
       })
       const player = ctx.player
       player.pitch = PLAYER_LOOK.pitchLimit - 0.001
-      player.recoil = LEGACY_COMBAT_TUNING.recoilCap
+      player.recoil = COMBAT_TUNING.recoilCap
 
       pressFire(ctx)
 
-      expect(player.recoil).toBe(LEGACY_COMBAT_TUNING.recoilCap)
+      expect(player.recoil).toBe(COMBAT_TUNING.recoilCap)
       expect(player.pitch).toBeCloseTo(PLAYER_LOOK.pitchLimit)
     })
   })
 
   describe('lifecycle', () => {
-    it('exposes reusable enemy views with legacy defaults', () => {
+    it('exposes reusable enemy views with defaults', () => {
       const enemy = createEnemy({
         position: { x: 1, y: 2, z: 3 },
         radius: 0.6,

@@ -1,5 +1,5 @@
 /*
- * HUD overlay, in the style of the legacy game: night purple panels, chunky
+ * HUD overlay, in the style of the game: night purple panels, chunky
  * borders with a hard drop shadow, pixel font. Every length is
  * `calc(N * var(--hud-unit))`: one unit is one pixel at 1280 x 720.
  */

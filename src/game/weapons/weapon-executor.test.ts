@@ -6,7 +6,7 @@ import { DELIVERY_DAMAGE_TYPES, WeaponExecutor } from './weapon-executor.ts'
 import { WeaponRegistry } from './weapon-registry.ts'
 import { createDefaultCapabilityRegistry } from './weapon-arsenal.ts'
 import type { CapabilityDescriptor, CombatContext, Shot } from './types.ts'
-import { LEGACY_COMBAT_TUNING } from '../data/weapon-profiles.ts'
+import { COMBAT_TUNING } from '../data/weapon-profiles.ts'
 
 function createExecutor(extra: ((capabilities: CapabilityRegistry) => void) | null = null) {
   const capabilities = createDefaultCapabilityRegistry()
@@ -234,7 +234,7 @@ describe('WeaponExecutor', () => {
     expect(() => executor.applyPayloads([{ type: 'missing' }], baseContext(), {})).toThrow(/not registered/)
   })
 
-  it('exposes the legacy tuning used by the built-in capabilities', () => {
-    expect(LEGACY_COMBAT_TUNING.maxRange).toBe(160)
+  it('exposes the tuning used by the built-in capabilities', () => {
+    expect(COMBAT_TUNING.maxRange).toBe(160)
   })
 })

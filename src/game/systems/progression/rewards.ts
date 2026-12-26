@@ -30,7 +30,7 @@ function addAmmo(player: Player, ratio: number, min = 0) {
   }
 }
 
-/** Ground pickups (legacy `collectPickup`). */
+/** Ground pickups. */
 export const PICKUP_REWARDS: Readonly<Record<string, Reward>> = {
   health: ({ player }) => heal(player, LOOT.pickup.health),
   apple: ({ player }) => heal(player, LOOT.pickup.apple),
@@ -38,7 +38,7 @@ export const PICKUP_REWARDS: Readonly<Record<string, Reward>> = {
   shield: ({ player }) => player.addGuard(LOOT.pickup.shield),
 }
 
-/** Chest contents (legacy `grantChest`). */
+/** Chest contents. */
 export const CHEST_REWARDS: Readonly<Record<string, Reward>> = {
   weapon: ({ player, weapons, ammoFactor, drop }, { weaponId, rarity }) => {
     const { dropped } = player.weaponry.giveWeapon(weapons, weaponId!, { rarityIdx: rarity, ammoFactor, mods: player.mods })

@@ -35,14 +35,9 @@ export interface Landing {
 }
 
 /**
- * Player physics: gravity, ground support, jumping, landing and collision
- * resolution against the world.
- *
- * Mirrors the legacy `updatePlayer` physics part and uses only the collision
- * API of `World` (Task 06) — no collision formula is duplicated here. The
- * system never computes horizontal velocity: `PlayerMovementSystem` calls
- * `resolveHorizontal()` once the horizontal displacement is applied, then
- * `updateVertical()` with the resulting support height.
+ * Gravity, support, jumps and landings of the player, through the collision
+ * queries of `World`. `resolveHorizontal()` runs once the player has moved, then
+ * `updateVertical()` with the support height it returned.
  */
 export class PlayerPhysicsSystem {
   declare world: PhysicsWorld | null
@@ -81,10 +76,9 @@ export class PlayerPhysicsSystem {
   }
 
   /**
-   * Resolve the player's horizontal position against world colliders and clamp
-   * it to the legacy playable bounds `±(HALF - 2)`. Returns the support top
-   * height detected at the current feet height, or `null`.
+   * Push the player out of the walls and keep them inside the map.
    *
+   * @returns Height that supports the feet, or `null`.
    */
   resolveHorizontal(player: Player): number | null {
     const result = this.world!.collideCircle(player.position, player.radius, player.feetY, player.height, true, this.collision)
@@ -95,8 +89,7 @@ export class PlayerPhysicsSystem {
   }
 
   /**
-   * Ground support height under the player, without moving it (legacy
-   * `collideCircle(..., false)`).
+   * Ground support height under the player, without moving it.
    *
    * @returns Support top, `0` for the ground plane.
    */
@@ -107,15 +100,8 @@ export class PlayerPhysicsSystem {
   }
 
   /**
-   * Normal jump or super-jump, preserving the legacy state machine:
-   *
-   * - grounded: vertical impulse `8.6`, consumes the ground jump;
-   * - airborne with the first jump used and no super-jump yet: vertical
-   *   impulse `9.8`, arms the slam (`slamming`) and applies the forward boost
-   *   `7.2` along the player's facing direction.
-   *
-   * Emits `player-jumped` or `player-super-jumped` with `{ player }`.
-   *
+   * First press on the ground: a jump. Second one in the air: a super-jump, with a
+   * boost forward and a slam on landing.
    */
   jump(player: Player): 'jump' | 'super-jump' | null {
     if (!player.alive) return null
@@ -143,17 +129,11 @@ export class PlayerPhysicsSystem {
   }
 
   /**
-   * Apply gravity, vertical movement, landing and ground snap for one frame.
+   * Gravity, landing and ground snap for one frame. Gravity only runs in the air or
+   * on the way up; walking off a support drops the player to the height below.
    *
-   * Legacy sequence: gravity only runs when airborne or moving up; landing
-   * happens when the feet reach the support with a non-positive vertical
-   * speed; walking off a support drops the player to the supported height.
-   *
-   * @param dt Seconds.
-   * @param supportTop Support height returned by
-   *   `resolveHorizontal()`, `null` when nothing supports the feet.
-   * @returns
-   *   Landing summary, or `null` when no landing happened.
+   * @param supportTop Height returned by `resolveHorizontal()`, or `null`.
+   * @returns What the landing was, or `null` without one.
    */
   updateVertical(player: Player, dt: number, supportTop: number | null): Landing | null {
     const movement = player.movement
@@ -210,7 +190,7 @@ export class PlayerPhysicsSystem {
     if (slamming) movement.slamming = false
     player.markLanded()
 
-    // Facts for future systems (FX, audio, combat blast, camera shake).
+    // Facts for the sound, the camera and the blast of the slam.
     this.events!.emit(PLAYER_EVENTS.LANDED, { player, velocity: impactVelocity, hard, slamming })
 
     if (slamming) {

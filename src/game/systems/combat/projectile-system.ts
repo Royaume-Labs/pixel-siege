@@ -35,17 +35,11 @@ export interface ProjectileSystemOptions {
 }
 
 /**
- * Player-fired projectiles: legacy rockets and any SDK projectile delivery.
+ * Projectiles fired or thrown by the player: a straight course bent by gravity.
  *
- * Preserves the legacy `updateRockets` motion and collision:
- * - straight motion with gravity `2`, ray from the previous position along
- *   the travel direction against the world (`step + 0.2`) and against enemy
- *   cylinders (`step + 0.3`);
- * - explosion on lifetime expiry, below `minY`, outside the world bounds or on
- *   the first world / enemy hit;
- * - the owner is notified through `onImpact(projectile, record)` and the
- *   entity is removed from the collection at the end of the update, never
- *   while the collection is being iterated.
+ * One ends on the first wall or enemy it meets, at the end of its life, under
+ * the ground or out of the map. `onImpact` then tells its owner, and it leaves the
+ * collection once the update is over.
  */
 export class ProjectileSystem {
   declare projectiles: ProjectileRecord[]
@@ -131,7 +125,6 @@ export class ProjectileSystem {
 
   /**
    * Advance every projectile by `dt` seconds and resolve impacts.
-   *
    */
   update(dt: number) {
     if (this.disposed) return

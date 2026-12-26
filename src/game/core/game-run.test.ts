@@ -203,7 +203,7 @@ describe('Game player runtime', () => {
     game.startRun()
     await game.views.characterReady
 
-    // Legacy start yaw is Math.PI: forward = (-sin yaw, -cos yaw) = world +Z.
+    // The start yaw is Math.PI: forward = (-sin yaw, -cos yaw) = world +Z.
     const startZ = game.player!.position.z
     input.state.forward = true
     game.update(0.05)

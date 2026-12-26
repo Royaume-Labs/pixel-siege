@@ -7,12 +7,7 @@ import { WEAPON_EVENTS } from '../weapons/weapon-events.ts'
 /** The knife of the arrival, carried where the big weapon will go. */
 export const KNIFE_ID = 'axe'
 
-/**
- * Give the starting weapons of the run. Difficulty selection does not exist
- * yet (progression task): `startingWeapons` defaults to the legacy normal
- * loadout (`pistol` only), with its `startAmmo` of 1.0. Mods are owned by the player and applied to the weapon
- * instances and formulas by the combat layer.
- */
+/** Give the starting weapons of the run, or the ones of a saved game. */
 export function giveStartingWeapons(game: Game) {
   const { difficulty } = game
   const player = game.player!

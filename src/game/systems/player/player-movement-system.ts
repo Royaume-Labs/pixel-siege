@@ -29,17 +29,11 @@ export interface PlayerMovementSystemOptions {
 }
 
 /**
- * Player movement: mouse look, view toggle, jump/dash triggers and
- * horizontal displacement.
+ * Look, view, jumps, dashes and horizontal movement of the player.
  *
- * One frame, in legacy order: apply the accumulated mouse look, handle the
- * view toggle, process the dash and jump edges (before timers, like the legacy
- * keydown handlers that ran before `updatePlayer`), tick the player timers,
- * integrate horizontal velocity, resolve horizontal collisions through
- * `PlayerPhysicsSystem` and finally let it apply gravity and landings.
- *
- * The system never duplicates collision formulas: it always goes through
- * `World.collideCircle` via the physics system.
+ * One frame: the look, the view toggle, the dash and jump presses, the timers,
+ * then the displacement. `PlayerPhysicsSystem` resolves the collisions and applies
+ * gravity.
  */
 /** What stands in the way of the player. */
 export interface Body {
@@ -180,11 +174,7 @@ export class PlayerMovementSystem {
     this.#updateSprint(player, dt, Math.hypot(player.position.x - x, player.position.z - z) > step / 2)
   }
 
-  /**
-   * Movement axes from held keys, legacy order:
-   * `mx = right - left`, `mz = forward - backward`.
-   *
-   */
+  /** Movement axes from held keys: right minus left, forward minus backward. */
   readAxes(): {
     mx: number
     mz: number
@@ -328,8 +318,7 @@ export class PlayerMovementSystem {
       !movement.sprintLocked &&
       !this.input!.isDown(INPUT_ACTIONS.AIM)
 
-    // Legacy quirk: while dashing the speed multiplier is bypassed
-    // (`6.4 * (P.dashT > 0 ? 1 : moveMul())`).
+    // A dash ignores the speed multiplier.
     const baseSpeed =
       config.baseSpeed * (movement.dashT > 0 ? 1 : movement.speedMultiplier) * (player.posture === PLAYER_POSTURES.CROUCHED ? config.crouchSpeedMultiplier : 1)
     const sprintSpeed = baseSpeed * config.sprintMultiplier

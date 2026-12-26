@@ -2,7 +2,7 @@ import type { WEAPONS } from '../data/weapons.ts'
 import type { DamageSource } from './damage.ts'
 
 /**
- * Shared contracts of the weapon SDK: definitions, capability handlers and the
+ * Shared contracts of the weapons: definitions, capability handlers and the
  * descriptors exchanged between them. Capability handlers use method syntax so
  * a capability may declare a narrower configuration than the generic contract.
  */
@@ -13,7 +13,7 @@ export interface Vec3 {
   z: number
 }
 
-export type LegacyWeaponRow = (typeof WEAPONS)[number]
+export type WeaponRow = (typeof WEAPONS)[number]
 
 /** Capability reference of a weapon definition: a type and its options. */
 export interface CapabilityDescriptor {
@@ -69,16 +69,9 @@ export interface BeamConfig {
   chainThickness?: number
 }
 
-export interface RarityAsset {
-  modelAssetId?: string
-  textureAssetId?: string
-}
-
 export interface WeaponPresentation {
-  modelAssetId?: string | null
   sfx?: string
   beam?: BeamConfig
-  rarityAssets?: Record<string, RarityAsset>
 }
 
 export interface WeaponConfig {
@@ -89,7 +82,6 @@ export interface WeaponConfig {
   modifiers?: readonly CapabilityDescriptor[]
   payload?: CapabilityDescriptor | readonly CapabilityDescriptor[]
   presentation?: WeaponPresentation
-  legacy?: LegacyWeaponRow | null
   tags?: readonly string[]
 }
 
@@ -100,8 +92,7 @@ export interface WeaponDefinition {
   readonly delivery: Readonly<CapabilityDescriptor>
   readonly modifiers: readonly Readonly<CapabilityDescriptor>[]
   readonly payload: readonly Readonly<CapabilityDescriptor>[]
-  readonly presentation: Readonly<WeaponPresentation & { rarityAssets: Record<string, RarityAsset> }>
-  readonly legacy: LegacyWeaponRow | null
+  readonly presentation: Readonly<WeaponPresentation>
   readonly tags: readonly string[]
 }
 

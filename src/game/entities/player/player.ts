@@ -4,11 +4,10 @@ import type { EventEmitter } from '../../core/event-bus.ts'
 import { ACTOR_EVENTS, Actor, type ActorDamageSource } from '../actor.ts'
 import { PlayerMovement } from '../../components/player/player-movement.ts'
 import { Weaponry } from '../../components/player/weaponry.ts'
-import { PLAYER_ANIMATION_STATES, PLAYER_DIMENSIONS, PLAYER_EVENTS, PLAYER_LANDING_ANIMATION_TIME, PLAYER_MOVEMENT, PLAYER_VIEWS } from './player-state.ts'
+import { PLAYER_DIMENSIONS, PLAYER_EVENTS, PLAYER_LANDING_ANIMATION_TIME, PLAYER_MOVEMENT, PLAYER_VIEWS } from './player-state.ts'
 
 export type PlayerView = (typeof PLAYER_VIEWS)[keyof typeof PLAYER_VIEWS]
 export type PlayerPosture = (typeof PLAYER_POSTURES)[keyof typeof PLAYER_POSTURES]
-export type PlayerAnimationState = (typeof PLAYER_ANIMATION_STATES)[keyof typeof PLAYER_ANIMATION_STATES]
 
 export interface PlayerSpawn {
   /** Feet position; omitted coordinates default to the world origin. */
@@ -17,7 +16,7 @@ export interface PlayerSpawn {
     y?: number
     z: number
   }
-  /** Initial yaw in radians (legacy `Math.PI`). */
+  /** Initial yaw in radians. */
   yaw?: number
   /** Initial pitch in radians. */
   pitch?: number
@@ -53,17 +52,14 @@ function validateView(view: PlayerView) {
 }
 
 /**
- * Logical player: health, body, orientation, movement state, view state and
- * posture.
+ * The player: health, body, orientation, movement, view and posture.
  *
- * `Player` is state and rules only. It never reads input, never moves itself,
- * never resolves collisions and never owns the camera: `InputSystem` produces
- * intentions, `PlayerMovementSystem` / `PlayerPhysicsSystem` apply them and
- * `CameraController` follows the resulting transform.
+ * It is state and rules only: `InputSystem` produces intentions, the movement and
+ * physics systems apply them and `CameraController` follows the result.
  *
- * `position.y` is the height of the feet (legacy `feetY`); `yaw` and `pitch`
- * are radians in the legacy convention (forward = `(-sin yaw, -cos yaw)`).
- * Health changes only go through `Actor.isAttacked()` and `Actor.heal()`.
+ * `position.y` is the height of the feet; `yaw` and `pitch` are radians, forward
+ * being `(-sin yaw, -cos yaw)`. Health only changes through `isAttacked()` and
+ * `heal()`.
  */
 export class Player extends Actor {
   declare disposed: boolean
@@ -150,14 +146,14 @@ export class Player extends Actor {
     this.landingTimer = 0
 
     this.movement = movement ?? new PlayerMovement()
-    /** Weapon inventory and firing state (legacy `P.weapons`, `P.curW`…). */
+    /** Weapon inventory and firing state. */
     this.weaponry = new Weaponry()
-    /** Active mod identifiers (legacy `G.mods`), owned by the run. */
+    /** Active mod identifiers, owned by the run. */
     this.mods = []
     this.disposed = false
   }
 
-  /** Height of the feet, alias of `position.y` (legacy `P.feetY`). */
+  /** Height of the feet, alias of `position.y`. */
   get feetY() {
     return this.position.y
   }
@@ -221,10 +217,6 @@ export class Player extends Actor {
     return this.movement.slamming
   }
 
-  /**
-   * Animation state label for the future animation layer. Returns `null` for
-   * a dead player. Derived from movement state, never stored.
-   */
   /** Thrown by a blow: back by `(x, z)` metres, up at `launch` m/s. */
   shove(x: number, z: number, launch: number) {
     this.position.x += x
@@ -234,24 +226,6 @@ export class Player extends Actor {
 
     this.vy = launch
     this.movement.onGround = false
-  }
-
-  get animationState(): PlayerAnimationState | null {
-    if (!this.alive) return null
-
-    const movement = this.movement
-
-    if (movement.isDashing) return PLAYER_ANIMATION_STATES.DASHING
-    if (movement.slamming) return PLAYER_ANIMATION_STATES.SLAMMING
-    if (!movement.onGround) {
-      return this.vy > 0 ? PLAYER_ANIMATION_STATES.JUMPING : PLAYER_ANIMATION_STATES.FALLING
-    }
-    if (this.landingTimer > 0) return PLAYER_ANIMATION_STATES.LANDING
-    if (movement.moving) {
-      return movement.speedMultiplier > 1 ? PLAYER_ANIMATION_STATES.RUNNING : PLAYER_ANIMATION_STATES.WALKING
-    }
-
-    return PLAYER_ANIMATION_STATES.IDLE
   }
 
   /**
@@ -320,10 +294,8 @@ export class Player extends Actor {
   }
 
   /**
-   * Whether the camera and the character representation are in first-person
-   * mode. A dead player always uses the first-person view, as in the legacy
-   * `updateCamera` (`G.view === 0 || P.dead`). A scope is looked through from
-   * the eye, whatever view was chosen.
+   * Whether the camera is in first person. A dead player always is, and a scope
+   * is looked through from the eye, whatever view was chosen.
    */
   isFirstPersonView(): boolean {
     return this.view === PLAYER_VIEWS.FIRST_PERSON || this.scoped || !this.alive
@@ -385,7 +357,7 @@ export class Player extends Actor {
 
   /**
    * The player ignores damage while dead, during dash invulnerability or
-   * while the shield is active (legacy `hurtPlayer` early returns).
+   * while the shield is active.
    */
   isImmune(): boolean {
     return !this.alive || this.invuln > 0 || this.shieldT > 0

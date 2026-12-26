@@ -37,7 +37,7 @@ describe('payload capabilities', () => {
       expect(context.applyDamage).toHaveBeenCalledWith(target, 26, { source, damageType: 'hitscan' })
     })
 
-    it('applies the legacy minimum damage of one', () => {
+    it('applies the minimum damage of one', () => {
       const context = createContext()
 
       damagePayload.apply(context, {}, { target: createTarget(), amount: 0.1 })

@@ -28,7 +28,7 @@ export function updateRespawn(game: Game, dt: number) {
     game.notify('SECOND SOUFFLE')
     return
   }
-  // A death ends a run with waves (legacy `endGame(false)`).
+  // A death ends a run with waves.
   if (waves) {
     game.publishHud()
     game.endRun()

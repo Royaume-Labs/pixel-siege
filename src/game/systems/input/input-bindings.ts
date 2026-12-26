@@ -16,7 +16,6 @@ export const INPUT_ACTIONS = Object.freeze({
   JUMP: 'jump',
   DASH: 'dash',
   SLIDE: 'slide',
-  /** Legacy slam is the second-jump path, not a separate key. */
   SLAM: 'slam',
   FIRE: 'fire',
   /** Held: aim down sights (right button; Shift still dashes). */
@@ -44,10 +43,7 @@ export const INPUT_ACTIONS = Object.freeze({
 
 export type InputAction = (typeof INPUT_ACTIONS)[keyof typeof INPUT_ACTIONS]
 
-/**
- * Actions held continuously while their key or button is down. Legacy tracks
- * the movement keys (including Shift) even outside the playing state.
- */
+/** Actions held down. The movement keys are tracked in every state. */
 export const HELD_ACTIONS: ReadonlySet<string> = Object.freeze(
   new Set<string>([
     INPUT_ACTIONS.FORWARD,
@@ -62,13 +58,13 @@ export const HELD_ACTIONS: ReadonlySet<string> = Object.freeze(
   ]),
 )
 
-/** Actions read before the playing-state filter (legacy Escape / KeyP). */
+/** Actions read before the playing-state filter. */
 export const GLOBAL_EDGE_ACTIONS: ReadonlySet<string> = Object.freeze(new Set<string>([INPUT_ACTIONS.PAUSE, INPUT_ACTIONS.TOGGLE_PAUSE]))
 
 /** Actions bound to the mouse wheel (`deltaY` sign gives the direction). */
 export const WHEEL_ACTION = INPUT_ACTIONS.SWITCH_WEAPON
 
-/** Keyboard codes whose default browser action is prevented (legacy). */
+/** Keyboard codes whose default browser action is prevented. */
 export const PREVENT_DEFAULT_CODES = Object.freeze(new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab', 'Escape']))
 
 /** Actions `weapon-1`..`weapon-9` select a weapon slot. */
@@ -78,7 +74,6 @@ export const MAX_WEAPON_SLOT = 9
 
 /**
  * Parse an action into a weapon slot index, or `null`.
- *
  */
 export function parseWeaponSlot(action: string): number | null {
   if (typeof action !== 'string' || !action.startsWith(WEAPON_SLOT_PREFIX)) {

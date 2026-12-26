@@ -54,9 +54,9 @@ describe('PlayerMovementSystem', () => {
     expect(() => new PlayerMovementSystem({ player, input, physics })).toThrow(/event bus/)
   })
 
-  it('moves forward along the yaw direction at the legacy speed', () => {
+  it('moves forward along the yaw direction at the running speed', () => {
     const { player, input, system } = setup()
-    // Legacy default yaw is Math.PI: forward = (-sin yaw, -cos yaw) = +Z.
+    // The default yaw is Math.PI: forward = (-sin yaw, -cos yaw) = +Z.
     input.down.add(INPUT_ACTIONS.FORWARD)
 
     system.update(0.1)
@@ -185,7 +185,7 @@ describe('PlayerMovementSystem', () => {
     expect(input.look.x).toBe(100)
   })
 
-  it('applies the accumulated mouse look with the legacy sensitivity and pitch clamp', () => {
+  it('applies the accumulated mouse look and clamps the pitch', () => {
     const { player, input, system } = setup()
     player.yaw = 1
 
@@ -268,7 +268,7 @@ describe('PlayerMovementSystem', () => {
     expect(dashDir.z).toBeCloseTo(Math.SQRT1_2)
   })
 
-  it('bypasses the speed multiplier while dashing, like the legacy formula', () => {
+  it('bypasses the speed multiplier while dashing', () => {
     const { player, input, system } = setup()
     player.movement.speedMultiplier = 1.5
     input.down.add(INPUT_ACTIONS.FORWARD)
@@ -276,7 +276,7 @@ describe('PlayerMovementSystem', () => {
 
     system.update(0.05)
 
-    // Legacy: baseSpeed = 6.4 * (dashT > 0 ? 1 : moveMul()), plus 13 along dashDir.
+    // The base speed without its multiplier, plus 13 along dashDir.
     expect(player.position.z).toBeCloseTo((PLAYER_MOVEMENT.baseSpeed + PLAYER_MOVEMENT.dashSpeed) * 0.05, 6)
   })
 
@@ -468,7 +468,7 @@ describe('PlayerMovementSystem', () => {
     expect(player.position.x).toBeCloseTo(0, 6)
   })
 
-  it('clamps the player inside the legacy world bounds on both axes', () => {
+  it('clamps the player inside the world bounds on both axes', () => {
     const limit = WORLD_HALF_EXTENT - PLAYER_MOVEMENT.worldBoundMargin
     const { player, input, system } = setup()
 

@@ -7,19 +7,19 @@
  * `{ pressed, held, dt }` and `config` is the trigger descriptor of the
  * weapon definition (minus its `type`). Returning 0 fires nothing; returning
  * `n` asks the combat system to try firing `n` times, gated by the weapon
- * cooldown exactly like the legacy `tryFire()`.
+ * cooldown exactly like the `tryFire()`.
  */
 
 import type { TriggerInput, TriggerState } from '../types.ts'
 
-/** Legacy `auto: false`: one shot per mouse press. */
+/** One shot per press. */
 export const tapTrigger = Object.freeze({
   fire(_state: TriggerState, input: TriggerInput) {
     return input.pressed ? 1 : 0
   },
 })
 
-/** Legacy `auto: true` (and legacy melee): one shot while the trigger is held. */
+/** One shot after the other while the trigger is held. */
 export const automaticTrigger = Object.freeze({
   fire(_state: TriggerState, input: TriggerInput) {
     return input.held ? 1 : 0

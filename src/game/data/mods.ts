@@ -12,12 +12,8 @@ export interface ModDefinition {
 }
 
 /**
- * Mod definitions, in the legacy order. The legacy table carries no numeric
- * configuration: each effect is computed by dedicated helpers (`reloadMul`,
- * `fireRateMul`, `dmgMul`, `spreadMul`, `shieldDur`, `shieldCD`, `dashCD`,
- * `lootMul`) and inline `hasMod()` checks in the gameplay code. Those effect
- * values are not part of the data table and stay in the systems that will own
- * them.
+ * Mods offered between two waves. Their effects are in `weapons/weapon-modifiers.ts`
+ * and in the systems that apply them.
  */
 export const MODS: readonly ModDefinition[] = deepFreeze([
   { id: 'fastreload', name: 'RECHARGE ÉCLAIR', desc: 'Rechargement 35% plus rapide sur toutes les armes', col: '#8fe4ff' },

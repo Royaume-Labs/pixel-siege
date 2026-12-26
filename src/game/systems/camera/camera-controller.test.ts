@@ -28,7 +28,7 @@ function createCameraStub() {
 }
 
 describe('CameraController', () => {
-  it('exposes the legacy camera constants', () => {
+  it('exposes the camera constants', () => {
     expect(CAMERA.fov).toBe(CAMERA_DEFAULTS.fov)
     expect(CAMERA.fov).toBe(78)
     expect(CAMERA.zoomInSpeed).toBe(5)
@@ -50,7 +50,7 @@ describe('CameraController', () => {
     expect(controller.disposed).toBe(false)
   })
 
-  it('puts the camera at the eye in first person with the legacy rotation', () => {
+  it('puts the camera at the eye in first person', () => {
     const { player, cameraManager, controller } = createController()
     player.position.x = 1
     player.position.y = 2

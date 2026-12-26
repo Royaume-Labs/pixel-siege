@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LEGACY_COMBAT_TUNING } from '../../data/weapon-profiles.ts'
+import { COMBAT_TUNING } from '../../data/weapon-profiles.ts'
 import { createWeaponRegistry } from '../../weapons/weapon-arsenal.ts'
 import { MAIN_SLOT, SIDE_SLOT, Weaponry } from './weaponry.ts'
 
@@ -21,7 +21,7 @@ describe('Weaponry', () => {
     expect(weaponry.swapT).toBe(0)
     expect(weaponry.swingT).toBe(0)
     expect(weaponry.swingDur).toBe(0.3)
-    expect(weaponry.switchDelay).toBe(LEGACY_COMBAT_TUNING.switchDelay)
+    expect(weaponry.switchDelay).toBe(COMBAT_TUNING.switchDelay)
   })
 
   it('puts big weapons and small ones in their own slot', () => {
@@ -36,7 +36,7 @@ describe('Weaponry', () => {
     expect(second.equipped).toBe(true)
     expect(second.dropped).toBeNull()
     expect(weaponry.curW).toBe(MAIN_SLOT)
-    expect(weaponry.swapT).toBe(LEGACY_COMBAT_TUNING.switchDelay)
+    expect(weaponry.swapT).toBe(COMBAT_TUNING.switchDelay)
     expect(weaponry.length).toBe(2)
   })
 
@@ -116,8 +116,8 @@ describe('Weaponry', () => {
     expect(weaponry.select(MAIN_SLOT)).toBe(true)
     expect(weaponry.curW).toBe(MAIN_SLOT)
     expect(weaponry.reloadT).toBe(0)
-    expect(weaponry.swapT).toBe(LEGACY_COMBAT_TUNING.switchDelay)
-    expect(weaponry.fireCd).toBe(LEGACY_COMBAT_TUNING.switchFireCooldown)
+    expect(weaponry.swapT).toBe(COMBAT_TUNING.switchDelay)
+    expect(weaponry.fireCd).toBe(COMBAT_TUNING.switchFireCooldown)
   })
 
   it('cycles only when the player owns several weapons and wraps around', () => {

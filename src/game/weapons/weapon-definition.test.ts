@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { RarityAsset, WeaponConfig } from './types.ts'
+import type { WeaponConfig } from './types.ts'
 import { defineWeapon, normalizePayloads } from './weapon-definition.ts'
 
 function minimalConfig(overrides = {}) {
@@ -113,7 +113,7 @@ describe('defineWeapon', () => {
     const definition = defineWeapon(
       minimalConfig({
         modifiers: [{ type: 'pierce', count: 2 }],
-        presentation: { modelAssetId: 'WEAPON_TEST' },
+        presentation: { sfx: 'pistol' },
         tags: ['custom'],
       }),
     )
@@ -125,33 +125,9 @@ describe('defineWeapon', () => {
     expect(Object.isFrozen(definition.modifiers[0])).toBe(true)
     expect(Object.isFrozen(definition.payload)).toBe(true)
     expect(Object.isFrozen(definition.presentation)).toBe(true)
-    expect(Object.isFrozen(definition.presentation.rarityAssets)).toBe(true)
 
-    expect(definition.legacy).toBeNull()
     expect(definition.tags).toEqual(['custom'])
-    expect(definition.presentation.modelAssetId).toBe('WEAPON_TEST')
-    expect(definition.presentation.rarityAssets).toEqual({})
+    expect(definition.presentation.sfx).toBe('pistol')
     expect(definition.stats).toEqual({ damage: 10, cooldown: 0.25 })
-  })
-
-  it('keeps per-rarity presentation assets without sharing references', () => {
-    const rarityAssets: Record<string, RarityAsset> = {
-      rare: { textureAssetId: 'TEX_RARE' },
-      epic: { modelAssetId: 'MODEL_EPIC' },
-    }
-    const definition = defineWeapon(
-      minimalConfig({
-        presentation: { rarityAssets },
-      }),
-    )
-
-    rarityAssets.rare = { textureAssetId: 'MUTATED' }
-    rarityAssets.common = { textureAssetId: 'TEX_COMMON' }
-    delete rarityAssets.epic
-
-    expect(definition.presentation.rarityAssets).toEqual({
-      rare: { textureAssetId: 'TEX_RARE' },
-      epic: { modelAssetId: 'MODEL_EPIC' },
-    })
   })
 })

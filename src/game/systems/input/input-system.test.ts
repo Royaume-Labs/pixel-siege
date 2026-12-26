@@ -66,7 +66,7 @@ function setup({
 }
 
 describe('input bindings', () => {
-  it('parses legacy weapon slots Digit1..Digit9 only', () => {
+  it('only reads weapon slots from Digit1 to Digit9', () => {
     expect(parseWeaponSlot('weapon-1')).toBe(1)
     expect(parseWeaponSlot('weapon-9')).toBe(9)
     expect(parseWeaponSlot('weapon-0')).toBe(null)
@@ -140,7 +140,7 @@ describe('InputSystem', () => {
     expect(input.wasPressed(INPUT_ACTIONS.JUMP)).toBe(false)
   })
 
-  it('ignores repeated keydown events for edges, preserving legacy e.repeat guard', () => {
+  it('ignores repeated keydown events for edges', () => {
     const { input, documentTarget } = setup()
 
     documentTarget.dispatch('keydown', createKeyEvent('Space'))
@@ -199,7 +199,7 @@ describe('InputSystem', () => {
     expect(input.wasPressed(INPUT_ACTIONS.DASH)).toBe(false)
     expect(input.wasPressed(INPUT_ACTIONS.TOGGLE_VIEW)).toBe(false)
 
-    // Legacy tracks MOVE_KEYS outside the playing state as held keys.
+    // Movement keys count as held outside the playing state too.
     documentTarget.dispatch('keydown', createKeyEvent('KeyW'))
     expect(input.isDown(INPUT_ACTIONS.FORWARD)).toBe(true)
 
@@ -261,7 +261,7 @@ describe('InputSystem', () => {
     expect(input.isDown(INPUT_ACTIONS.FIRE)).toBe(false)
     windowTarget.dispatch('mouseup', { button: 2 })
     expect(input.isDown(INPUT_ACTIONS.AIM)).toBe(false)
-    // Legacy requests the lock on every click while no element holds it.
+    // Every click asks for the lock while no element holds it.
     expect(canvas.requestPointerLock).toHaveBeenCalledTimes(2)
 
     input.endFrame()

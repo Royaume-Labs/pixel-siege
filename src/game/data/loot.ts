@@ -4,7 +4,7 @@ import type { ChestStyle } from './loot-models.ts'
 export type PickupKind = 'health' | 'apple' | 'ammo' | 'shield'
 export type ChestRewardType = 'weapon' | 'ammo' | 'health' | 'shield' | 'points' | 'maxhp'
 
-/** Enemy drops (legacy `killEnemy`): cumulative chances, scaled by loot. */
+/** Enemy drops: cumulative chances, scaled by loot. */
 export const ENEMY_DROPS: readonly {
   kind: PickupKind
   chance: number
@@ -23,7 +23,7 @@ export const HEAVY_DROPS: readonly {
   { kind: 'health', offset: -0.8 },
 ])
 
-/** Cumulative upper bound of each chest content (legacy `rollChestContent`). */
+/** Cumulative upper bound of each chest content. */
 export const CHEST_TABLE: readonly {
   type: ChestRewardType
   below: number
@@ -36,7 +36,7 @@ export const CHEST_TABLE: readonly {
   { type: 'maxhp', below: 1 },
 ])
 
-/** Rarity index reached below each bound (legacy `rarityFromRng`). */
+/** Rarity index reached below each bound. */
 export const CHEST_RARITY_BOUNDS: readonly number[] = deepFreeze([0.66, 0.36, 0.16, 0.05])
 
 export const LOOT = deepFreeze({
@@ -93,7 +93,7 @@ export const LOOT = deepFreeze({
   siphonFactor: 1.5,
 })
 
-/** Shield timers (legacy `shieldDur`, `shieldCD`) and dash mod. */
+/** Shield timers and dash mod. */
 export const MOD_TIMERS = deepFreeze({
   shieldCooldownBase: 12,
   shieldCooldownPerWave: 0.25,

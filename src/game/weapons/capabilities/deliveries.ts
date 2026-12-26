@@ -17,7 +17,7 @@
  */
 
 import { clamp } from '../../../shared/utils/math.ts'
-import { LEGACY_COMBAT_TUNING } from '../../data/weapon-profiles.ts'
+import { COMBAT_TUNING } from '../../data/weapon-profiles.ts'
 import type { BeamConfig, CapabilityConfig, CombatContext, EnemyView, Shot, Vec3 } from '../types.ts'
 
 export interface MeleeConfig extends CapabilityConfig {
@@ -48,9 +48,9 @@ export interface ChainLightningConfig extends CapabilityConfig {
   chainThickness?: number
 }
 
-const MAX_RANGE = LEGACY_COMBAT_TUNING.maxRange
-const PIERCE_STEP = LEGACY_COMBAT_TUNING.pierceStep
-const PIERCE_MAX_ITERATIONS = LEGACY_COMBAT_TUNING.pierceMaxIterations
+const MAX_RANGE = COMBAT_TUNING.maxRange
+const PIERCE_STEP = COMBAT_TUNING.pierceStep
+const PIERCE_MAX_ITERATIONS = COMBAT_TUNING.pierceMaxIterations
 
 const DEFAULT_BEAM = Object.freeze({ color: 0xffe9a8, life: 0.06, thickness: 0.035, pierceLife: 0.18, pierceThickness: 0.07 })
 
@@ -58,8 +58,7 @@ const aimScratch = { x: 0, y: 0, z: -1 }
 const TAU_DIVISOR = 0.5 // `(random() - 0.5) * 2 * spread`
 
 /**
- * Legacy `aimDir(spread, out)`: random yaw and pitch offset inside the spread
- * cone, then normalized forward direction.
+ * Forward direction with a random offset inside the spread cone.
  *
  * @param spread Radians; `0` gives the exact forward direction.
  * @param random Gameplay RNG draw in `[0, 1)`.
@@ -119,10 +118,7 @@ function handleWorldHit(context: CombatContext, shot: Shot, point: Vec3) {
   }
 }
 
-/**
- * Legacy `castShot`: hitscan ray with pierce, multi-target hits, pellet
- * falloff and world impact handling.
- */
+/** One ray: pierce, falloff and impact on the world. */
 function castRay(context: CombatContext, shot: Shot, direction: Vec3) {
   const origin = shot.rayOrigin
   let travelled = 0
@@ -186,7 +182,7 @@ function castRay(context: CombatContext, shot: Shot, direction: Vec3) {
   return { hitEnemy, killed, t: resT }
 }
 
-/** Legacy pistol / smg / shotgun / rifle / sniper / railgun / minigun / duals. */
+/** Bullets: every firearm. */
 export const hitscanDelivery = Object.freeze({
   execute(context: CombatContext, _config: CapabilityConfig, shot: Shot) {
     const pellets = Math.max(1, shot.pellets ?? 1)
@@ -219,7 +215,7 @@ export const hitscanDelivery = Object.freeze({
   },
 })
 
-/** Legacy `doMelee`: horizontal arc hit test with knockback and world damage. */
+/** Blow in an arc in front of the player, with knockback. */
 export const meleeDelivery = Object.freeze({
   execute(context: CombatContext, config: MeleeConfig, shot: Shot) {
     const shooter = context.shooter
@@ -268,15 +264,15 @@ export const meleeDelivery = Object.freeze({
       from: { x: shot.muzzle.x, y: shot.muzzle.y, z: shot.muzzle.z },
       to: { x: bx, y: 1.2, z: bz },
       color: beam.color,
-      life: LEGACY_COMBAT_TUNING.meleeBeamLife,
-      thickness: LEGACY_COMBAT_TUNING.meleeBeamThickness,
+      life: COMBAT_TUNING.meleeBeamLife,
+      thickness: COMBAT_TUNING.meleeBeamThickness,
     })
 
     return { hit, killed }
   },
 })
 
-/** Legacy rocket launcher (and any explosive projectile weapon). */
+/** Projectile: rocket or grenade. */
 export const projectileDelivery = Object.freeze({
   execute(context: CombatContext, config: ProjectileConfig, shot: Shot) {
     const speed = config.speed ?? 34
@@ -310,14 +306,14 @@ export const projectileDelivery = Object.freeze({
   },
 })
 
-/** Legacy `doTesla`: primary cone target, then chained jumps. */
+/** Arc that hits a target in a cone, then jumps from one to the next. */
 export const chainLightningDelivery = Object.freeze({
   execute(context: CombatContext, config: ChainLightningConfig, shot: Shot) {
     const tesla: ChainLightningConfig = shot.stats.tesla ?? {}
     const range = config.range ?? tesla.range ?? 11
     const chain = config.chain ?? tesla.chain ?? 4
-    const chainRange = config.chainRange ?? LEGACY_COMBAT_TUNING.teslaChainRange
-    const chainFalloff = config.chainFalloff ?? LEGACY_COMBAT_TUNING.teslaChainFalloff
+    const chainRange = config.chainRange ?? COMBAT_TUNING.teslaChainRange
+    const chainFalloff = config.chainFalloff ?? COMBAT_TUNING.teslaChainFalloff
     const origin = shot.rayOrigin
     const direction = aimDirection(shot.yaw, shot.pitch, 0, context.random, { x: 0, y: 0, z: -1 })
 
@@ -336,7 +332,7 @@ export const chainLightningDelivery = Object.freeze({
 
       const dot = (ex * direction.x + ey * direction.y + ez * direction.z) / (distance || 1)
 
-      if (dot < LEGACY_COMBAT_TUNING.teslaConeDot) continue
+      if (dot < COMBAT_TUNING.teslaConeDot) continue
 
       const score = dot * 2 - distance * 0.05
 

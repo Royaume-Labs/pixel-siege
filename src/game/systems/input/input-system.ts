@@ -41,7 +41,7 @@ interface ListenerEntry {
  * edges, mouse look deltas and wheel steps, and exposes them as abstract
  * actions. It never moves the player, never mutates game state and never
  * touches React: losing the pointer lock emits `pointer-lock-lost` so the
- * `Game` orchestrator applies the legacy automatic pause.
+ * `Game` orchestrator applies the automatic pause.
  *
  * All browser targets are injectable so the system runs in Node (Vitest)
  * without a DOM. When no target is available, `attach()` is a no-op.
@@ -185,10 +185,8 @@ export class InputSystem {
   }
 
   /**
-   * Enable or disable gameplay input. Outside the playing state edge actions,
-   * mouse look and wheel are ignored; held movement keys are still tracked
-   * like the legacy `MOVE_KEYS` handler.
-   *
+   * Enable or disable gameplay input. While disabled, presses, look and wheel are
+   * ignored; held movement keys are still tracked.
    */
   setActive(active: boolean) {
     this.active = Boolean(active)
@@ -277,7 +275,6 @@ export class InputSystem {
   /**
    * Read and clear the accumulated mouse look delta, in raw pixels
    * (`movementX` / `movementY`).
-   *
    */
   consumeLook(
     out: {
@@ -299,8 +296,7 @@ export class InputSystem {
 
   /**
    * Read and clear the accumulated wheel steps: `+1` per notch down, `-1` per
-   * notch up (legacy `cycleWeapon(e.deltaY > 0 ? 1 : -1)`).
-   *
+   * notch up.
    */
   consumeWheelSteps(): number {
     const steps = this.wheelSteps
@@ -310,7 +306,6 @@ export class InputSystem {
 
   /**
    * Read and clear the last digit key slot (`1..9`), or `null`.
-   *
    */
   consumeWeaponSlot(): number | null {
     const slot = this.selectedWeaponSlot
@@ -328,9 +323,7 @@ export class InputSystem {
     this.lookY = 0
   }
 
-  /**
-   * Request pointer lock on the canvas. Legacy `requestLock()`.
-   */
+  /** Request pointer lock on the canvas. */
   requestPointerLock() {
     if (this.touch) return
 
@@ -341,9 +334,7 @@ export class InputSystem {
     target?.requestPointerLock?.({ unadjustedMovement: true })?.catch?.(() => target.requestPointerLock!()?.catch?.(() => {}))
   }
 
-  /**
-   * Release the pointer lock, if any. Legacy `exitPointerLock()`.
-   */
+  /** Release the pointer lock, if any. */
   exitPointerLock() {
     this.documentTarget?.exitPointerLock?.()
   }
@@ -384,13 +375,13 @@ export class InputSystem {
     const code = event.code
     const action = this.actions.get(code) ?? null
 
-    // Legacy: movement keys are tracked in every state.
+    // Movement keys are tracked in every state.
     if (action && HELD_ACTIONS.has(action)) {
       this.heldCodes.add(code)
       if (PREVENT_DEFAULT_CODES.has(code)) event.preventDefault?.()
     }
 
-    // Legacy: Escape and KeyP are read before the playing-state filter.
+    // Escape and the pause key also work outside the playing state.
     if (action && GLOBAL_EDGE_ACTIONS.has(action)) {
       if (PREVENT_DEFAULT_CODES.has(code)) event.preventDefault?.()
       this.pressed.add(action)
@@ -448,7 +439,7 @@ export class InputSystem {
   #onMouseDown(event: MouseEvent) {
     // A tap also sends emulated mouse events.
     if (this.disposed || !event || !this.active || this.touch) return
-    // Legacy: `if (!document.pointerLockElement) requestLock()`.
+    // A click takes the pointer back.
     if (!this.documentTarget?.pointerLockElement) this.requestPointerLock()
 
     const action = this.actions.get(`Mouse${event.button}`) ?? null
@@ -501,7 +492,7 @@ export class InputSystem {
     if (locked) {
       this.hadLock = true
     } else if (this.hadLock && this.active) {
-      // Legacy: losing the lock during a run opens the pause screen.
+      // Losing the lock during a run opens the pause screen.
       this.hadLock = false
       this.#emit(INPUT_EVENTS.POINTER_LOCK_LOST, {})
     }

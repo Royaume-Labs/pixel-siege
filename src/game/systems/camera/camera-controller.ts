@@ -10,18 +10,17 @@ import type { CameraManager } from '../../render/camera-manager.ts'
 import type { Player, PlayerView } from '../../entities/player/player.ts'
 
 /**
- * Legacy camera constants (`updateCamera`). The view-dependent distances come
- * from `THIRD_PERSON_CAMERA` via `CAMERA_COLLISION`; the values here are the
- * first-person, zoom and shake constants with no other owner.
+ * First-person view, zoom and shake. The distances behind the shoulder are in
+ * `THIRD_PERSON_CAMERA`.
  */
 export const CAMERA = Object.freeze({
-  /** Legacy base field of view, in degrees (`CAMERA_DEFAULTS.fov`). */
+  /** Field of view, in degrees. */
   fov: CAMERA_DEFAULTS.fov,
   zoomInSpeed: 5,
   zoomOutSpeed: 6,
-  /** Legacy recoil pitch contribution (`P.recoil * 0.05`). */
+  /** Pitch added by the recoil. */
   recoilPitchFactor: 0.05,
-  /** Legacy shake amplitude (`(Math.random() - 0.5) * shake * 0.35`). */
+  /** Reach of a full shake, in metres. */
   shakeAmplitude: 0.35,
   shakeDecay: 2.4,
   shakeThreshold: 0.001,
@@ -100,20 +99,13 @@ export interface CameraControllerOptions {
 }
 
 /**
- * Camera controller: first-person and third-person camera poses.
+ * Poses the camera in first and third person.
  *
- * It never reads input and never mutates the player: it follows the player
- * transform, view state (`player.viewMode`), pitch/yaw and recoil value, and
- * applies the resulting pose to the camera it drives. The camera is either a
- * `CameraManager` camera (the manager then tracks the active view mode and
- * field of view) or any object exposing `position.set`, `rotation.set`,
- * `rotation.z`, `lookAt` and `fov`. When no camera is attached the pose is
- * still computed and exposed on `pose`.
+ * It follows the transform, the view and the recoil of the player, and never
+ * changes them. Without a camera the pose is still computed, on `pose`.
  *
- * `zoom` is the weapon zoom integration point (1 = none, sniper zoom is
- * `78 / zoom`): the future weapon system sets it, this controller only applies
- * the legacy smoothing, and in third person also brings the camera in over the
- * shoulder.
+ * `zoom` is the zoom of the weapon in hand (1 for none): this controller smooths
+ * it, and in third person also brings the camera in over the shoulder.
  */
 export class CameraController {
   declare cameraManager: CameraManager | null
@@ -194,7 +186,6 @@ export class CameraController {
 
   /**
    * Attach or replace the camera object driven by this controller.
-   *
    */
   setCamera(camera: ControllableCamera | null) {
     this.#assertNotDisposed()
@@ -204,7 +195,6 @@ export class CameraController {
 
   /**
    * Set the camera manager owning the camera and view mode.
-   *
    */
   setCameraManager(cameraManager: CameraManager | null) {
     this.#assertNotDisposed()
@@ -214,7 +204,6 @@ export class CameraController {
 
   /**
    * Set the world used by the third-person collision ray.
-   *
    */
   setWorld(world: CameraWorld | null) {
     this.#assertNotDisposed()
@@ -223,7 +212,6 @@ export class CameraController {
 
   /**
    * Set the default player followed by `update(dt)`.
-   *
    */
   setPlayer(player: Player | null) {
     this.#assertNotDisposed()
@@ -246,8 +234,7 @@ export class CameraController {
   }
 
   /**
-   * Add camera shake (landing, explosion, hit…). Keeps the strongest active
-   * shake, like the legacy `G.shake = Math.max(G.shake, amount)`.
+   * Shake the camera. The strongest shake wins.
    *
    * @param amount Non-negative shake intensity.
    */
@@ -287,7 +274,6 @@ export class CameraController {
   update(dt = 0, player: Player | null = this.player): CameraPose | null {
     if (this.disposed || !player) return null
 
-    // Legacy: `G.view === 0 || P.dead` renders in first person.
     const view = player.isFirstPersonView() ? PLAYER_VIEWS.FIRST_PERSON : PLAYER_VIEWS.THIRD_PERSON
     this.view = view
     this.#syncManagerView(view)

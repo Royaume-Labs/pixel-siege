@@ -63,8 +63,7 @@ export class PlayerMovement {
   declare clock: number
   declare lastTaps: Map<EvadeKind, number>
   /**
-   * @param config Constant overrides
-   *   (tests, future movement modifiers such as the reduced dash cooldown).
+   * @param config Values to use instead of the ones of `PLAYER_MOVEMENT`.
    */
   constructor(config: Partial<PlayerMovementConfig> = {}) {
     this.config = Object.freeze({ ...PLAYER_MOVEMENT, ...config })
@@ -197,7 +196,7 @@ export class PlayerMovement {
 
   /**
    * Super-jump state: marks the second jump as used, arms the slam and stores
-   * the forward boost direction (legacy `velF`, `velFx`, `velFz`).
+   * the forward boost direction.
    */
   beginSuperJump(dx: number, dz: number) {
     this.superUsed = true

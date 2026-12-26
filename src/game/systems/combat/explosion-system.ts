@@ -39,17 +39,10 @@ export interface ExplosionSummary {
 }
 
 /**
- * Explosions and their effect on the actors.
+ * Explosions and their effect on the actors, each hit once at most.
  *
- * Preserves the legacy `explode(x, y, z, radius, dmgE, dmgP, dmgW)`:
- * - enemies inside `radius + radius` take `dmgE * falloff` with
- *   `falloff = clamp(1 - d / (radius + radius), 0.25, 1)` and a knockback of
- *   `7 * falloff`;
- * - the player inside `radius` takes `dmgP * clamp(1 - d / radius, 0.2, 1)`
- *   (2D distance).
- *
- * Every actor is hit at most once per explosion (a `Set` guards the loop) and
- * all damage goes through `Actor.isAttacked`.
+ * Damage falls with the distance, down to a quarter for an enemy and a fifth for
+ * the player, and enemies are pushed away.
  */
 export class ExplosionSystem {
   declare disposed: boolean
@@ -58,9 +51,8 @@ export class ExplosionSystem {
   declare hitScratch: Set<ExplosionTarget>
   declare getEnemies: () => Iterable<ExplosionTarget>
   /**
-   * @param [options.getEnemies] Actors hit by enemy
-   *   damage (legacy `ENEMIES`).
-   * @param [options.getPlayer] Player actor, if any.
+   * @param options.getEnemies Enemies the blast can hit.
+   * @param options.getPlayer Player, if any.
    */
   constructor({ events = null, getEnemies = () => EMPTY_LIST, getPlayer = () => null }: ExplosionSystemOptions = {}) {
     this.events = events

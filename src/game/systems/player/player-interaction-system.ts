@@ -29,15 +29,9 @@ export interface PlayerInteractionSystemOptions {
 }
 
 /**
- * Player interaction entry point.
+ * Offers the interact key to the handlers registered on it (chest, station,
+ * teammate to revive), in order: the first one that handles the press keeps it.
  *
- * Future systems (chests, pickups, world objects) register a handler here
- * instead of modifying `PlayerMovementSystem`. On the `interact` input edge
- * (legacy `F`) the handlers are tried in registration order; the first one
- * that reports the interaction as handled consumes the press. No chest
- * opening, pickup collection or inventory logic lives in this system.
- *
- * Handler shape:
  * ```js
  * interaction.register('chest', {
  *   enabled: ({ player, world }) => true,
@@ -100,7 +94,6 @@ export class PlayerInteractionSystem {
 
   /**
    * Remove a registered handler.
-   *
    */
   unregister(id: string): boolean {
     return this.handlers.delete(id)
@@ -122,7 +115,6 @@ export class PlayerInteractionSystem {
   /**
    * Try every registered handler once for `player`. Emits `player-interacted`
    * with `{ player, interaction }` when a handler handles the press.
-   *
    */
   interact(player: Player): Interaction | null {
     if (this.disposed || !player) return null

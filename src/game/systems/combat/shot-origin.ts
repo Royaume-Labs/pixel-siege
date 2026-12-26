@@ -6,7 +6,7 @@ import { shoulderPivot } from '../camera/third-person-framing.ts'
 
 /** Horizontal offsets of the default muzzle relative to the eye (first person). */
 const FIRST_PERSON_MUZZLE = Object.freeze({ right: 0.34, up: -0.3, forward: 0.62 })
-/** Default muzzle relative to the feet in third person (legacy `(0.22, 1.06, -1.2)`). */
+/** Default muzzle relative to the feet in third person. */
 const THIRD_PERSON_MUZZLE = Object.freeze({ right: 0.22, up: 1.06, forward: 1.2 })
 
 /** Reach of the third-person aim ray, and the closest point it converges on. */

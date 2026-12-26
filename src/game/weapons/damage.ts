@@ -5,8 +5,7 @@
  * passed by the combat layer is a structured, frozen damage source carrying
  * the attacker actor, the weapon identifier, the damage type and the rarity.
  * Systems that listen to `actor-hit` / `actor-killed` read the attribution
- * with `resolveDamageAttacker(source)`, which also accepts a bare actor source
- * (environmental or legacy callers).
+ * with `resolveDamageAttacker(source)`, which also accepts a bare actor source.
  */
 
 export const DAMAGE_TYPES = Object.freeze({ HITSCAN: 'hitscan', PROJECTILE: 'projectile', EXPLOSION: 'explosion', MELEE: 'melee', CHAIN: 'chain' })

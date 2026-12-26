@@ -2,7 +2,7 @@ import { clamp } from '../../../shared/utils/math.ts'
 import { grenadeArc } from './grenade-arc.ts'
 import { aimDirection } from '../../weapons/capabilities/deliveries.ts'
 import { PLAYER_LOOK } from '../../entities/player/player-state.ts'
-import { LEGACY_COMBAT_TUNING } from '../../data/weapon-profiles.ts'
+import { COMBAT_TUNING } from '../../data/weapon-profiles.ts'
 import { MOD_EFFECTS } from '../../weapons/weapon-modifiers.ts'
 import { DAMAGE_TYPES, applyDamage, createDamageSource } from '../../weapons/damage.ts'
 import { CAPABILITY_KINDS } from '../../weapons/capability-registry.ts'
@@ -41,7 +41,7 @@ export interface CombatSystemOptions {
   executor?: WeaponExecutor | null
   explosions?: ExplosionSystem | null
   projectiles?: ProjectileSystem | null
-  /** Enemy actors of the run (legacy `ENEMIES`); empty until wired. */
+  /** Enemies of the run. */
   getEnemies?: () => Iterable<CombatEnemy | null | undefined>
   /** Gameplay RNG draw in `[0, 1)`. */
   random?: () => number
@@ -242,8 +242,7 @@ export class CombatSystem {
 
   /**
    * Resolve the impact of a projectile spawned by a weapon delivery: the
-   * projectile payloads are applied at the impact point (rocket direct damage
-   * then explosion, exactly like the legacy `updateRockets`).
+   * projectile payloads are applied at the impact point.
    *
    * @param projectile Runtime record of the projectile system.
    */
@@ -460,9 +459,9 @@ export class CombatSystem {
         return 'handled'
       }
 
-      weaponry.fireCd = LEGACY_COMBAT_TUNING.emptyClickCooldown
+      weaponry.fireCd = COMBAT_TUNING.emptyClickCooldown
       this.events?.emit(WEAPON_EVENTS.EMPTY, { player, weaponId: weapon.id, outOfAmmo: true })
-      // Legacy: automatically switch to a weapon that still has ammunition.
+      // Switch to a weapon that still has ammunition.
       for (let i = 0; i < weaponry.weapons.length; i++) {
         const other = weaponry.weapons[i]
 
@@ -509,10 +508,11 @@ export class CombatSystem {
   }
 
   #applyRecoil(player: Player, recoil: number) {
-    player.recoil = Math.min(LEGACY_COMBAT_TUNING.recoilCap, player.recoil + recoil * LEGACY_COMBAT_TUNING.recoilVisualFactor)
-    // Legacy always draws the random factor, even for a zero-recoil shot.
+    player.recoil = Math.min(COMBAT_TUNING.recoilCap, player.recoil + recoil * COMBAT_TUNING.recoilVisualFactor)
+    // Always draw the random factor, even for a shot without recoil, so that the
+    // sequence stays the same.
     const draw = this.random()
-    const factor = LEGACY_COMBAT_TUNING.recoilPitchMin + draw * LEGACY_COMBAT_TUNING.recoilPitchRange
+    const factor = COMBAT_TUNING.recoilPitchMin + draw * COMBAT_TUNING.recoilPitchRange
 
     if (!recoil) return
     // Up then down, on a random diagonal: the aim shakes without drifting.
@@ -521,7 +521,7 @@ export class CombatSystem {
     this.#kickUp = -up
     player.recoilUp = up
     player.recoilSide = side
-    const push = recoil * LEGACY_COMBAT_TUNING.recoilPitchFactor * factor
+    const push = recoil * COMBAT_TUNING.recoilPitchFactor * factor
     player.pitch = clamp(player.pitch + push * up, -PLAYER_LOOK.pitchLimit, PLAYER_LOOK.pitchLimit)
     player.yaw += push * side
   }

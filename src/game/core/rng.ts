@@ -3,10 +3,7 @@ const FNV_PRIME = 16777619
 const MULBERRY_INCREMENT = 0x6d2b79f5
 const UINT32_RANGE = 4294967296
 
-/**
- * Hash a string to an unsigned 32-bit seed with FNV-1a.
- * Mirrors the legacy `hashSeed(str)` implementation.
- */
+/** Hash a string to an unsigned 32-bit seed with FNV-1a. */
 export function hashSeed(value: string): number {
   let hash = FNV_OFFSET_BASIS >>> 0
 
@@ -18,10 +15,7 @@ export function hashSeed(value: string): number {
   return hash >>> 0
 }
 
-/**
- * Create a mulberry32 generator returning floats in [0, 1).
- * Mirrors the legacy `mulberry32(a)` implementation bit for bit.
- */
+/** Create a mulberry32 generator returning floats in [0, 1). */
 export function mulberry32(seed: number): () => number {
   let state = seed
   return function next() {
@@ -33,11 +27,8 @@ export function mulberry32(seed: number): () => number {
 }
 
 /**
- * Deterministic random generator with the legacy `makeRng` API.
- *
- * The seed is normalized with `>>> 0` exactly like the legacy factory, so a
- * run must pass numeric seeds (use `hashSeed` for strings). The draw order of
- * every method is part of the world-generation contract: do not change it.
+ * Deterministic random generator, fed with a number (use `hashSeed` for a
+ * string). Two runs of the same seed draw the same values in the same order.
  */
 export class SeededRandom {
   #generator

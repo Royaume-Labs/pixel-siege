@@ -25,7 +25,7 @@ export interface KnockbackPayloadConfig extends CapabilityConfig {
   duration?: number
 }
 
-/** Legacy damage payload: routes `hit.amount` through `Actor.isAttacked`. */
+/** Damage, through `Actor.isAttacked`. */
 export const damagePayload = Object.freeze({
   apply(
     context: Pick<CombatContext, 'applyDamage'>,
@@ -36,7 +36,7 @@ export const damagePayload = Object.freeze({
     if (typeof hit.target.isImmune === 'function' && hit.target.isImmune()) {
       return { applied: 0, killed: false }
     }
-    // Legacy `damageEnemy`: `dmg = Math.max(1, dmg)`.
+    // A hit always costs at least one point.
     const amount = Math.max(config.minDamage ?? 1, hit.amount)
     const wasAlive = hit.target.alive !== false
     const applied = context.applyDamage(hit.target, amount, { source: hit.source, damageType: hit.damageType })
@@ -47,11 +47,7 @@ export const damagePayload = Object.freeze({
   },
 })
 
-/**
- * Area damage payload. Used by rockets (and by the legacy explosive rounds
- * mod through the hitscan delivery) to trigger an explosion at the impact
- * point.
- */
+/** Explosion at the impact point. */
 export const explodePayload = Object.freeze({
   apply(context: Pick<CombatContext, 'explode'>, config: ExplodePayloadConfig = {}, hit: Pick<HitDescriptor, 'point' | 'source'> & { amount: number }) {
     const point = hit.point
@@ -71,10 +67,7 @@ export const explodePayload = Object.freeze({
   },
 })
 
-/**
- * Knockback payload: pushes the target away along the hit direction. Used by
- * the legacy melee arc (`melee.knock = 9`, `t = 0.18`).
- */
+/** Pushes the target away along the hit direction. */
 export const knockbackPayload = Object.freeze({
   apply(context: Pick<CombatContext, 'knockback'>, config: KnockbackPayloadConfig = {}, hit: Pick<HitDescriptor, 'target' | 'knockback'>) {
     if (!hit.target || !hit.knockback) return { knocked: false }

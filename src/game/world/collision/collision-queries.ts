@@ -3,35 +3,27 @@ import { WORLD_HALF_EXTENT } from '../world-constants.ts'
 import type { ColliderBounds, ColliderData } from './collider.ts'
 
 /**
- * Pure collision queries over a collider collection, transcribing the legacy
- * `collideCircle`, `rayAABB`, `rayWorld` and `rayEnemies` helpers exactly:
- * same tolerances, same filters, same push rules, same return shapes.
- *
- * The queries are pure with respect to the world: they never mutate a collider
- * and only `collideCircle` with `doResolve` moves the queried position. They
- * accept any collider exposing the legacy AABB fields (`Collider` instances in
- * a real world, plain descriptors in tests), keep no module-level mutable
- * state and are re-entrant across worlds. Every query returns its result in a
- * fresh object unless the caller passes a reusable `out` object, which is
- * filled and returned instead (allocation-free hot path).
+ * Collision queries over boxes. They keep no state and change no collider; only
+ * `collideCircle` with `doResolve` moves the position it is given. The result goes
+ * into `out` when there is one, which spares an allocation per call.
  */
 
-/** Support band below the top of a collider (legacy `feetY >= maxy - 0.45`). */
+/** Support band below the top of a collider. */
 export const SUPPORT_BAND_BELOW = 0.45
 
-/** Support band above the top of a collider (legacy `feetY <= maxy + 0.35`). */
+/** Support band above the top of a collider. */
 export const SUPPORT_BAND_ABOVE = 0.35
 
-/** Vertical step a collider may have before blocking (legacy `feetY + 0.32`). */
+/** Vertical step a collider may have before blocking. */
 export const VERTICAL_STEP = 0.32
 
-/** Top overlap window of the body (legacy `miny >= top - 0.05`). */
+/** Top overlap window of the body. */
 export const VERTICAL_TOP_MARGIN = 0.05
 
 /** Below this squared distance the circle centre is considered inside the box. */
 export const INSIDE_EPSILON = 1e-8
 
-/** Slab test axis epsilon and minimum horizontal ray length (legacy `1e-8`). */
+/** Slab test axis epsilon and minimum horizontal ray length. */
 export const RAY_EPSILON = 1e-8
 
 /** Ground plane height used by the world ray query. */
@@ -87,22 +79,12 @@ function fillEnemy<E>(out: EnemyHit<E> | null | undefined, t: number, enemy: E):
 }
 
 /**
- * Circle versus world colliders, with ground support detection and optional
- * movement resolution. Mirrors the legacy `collideCircle(pos, rad, feetY,
- * bodyH, doResolve)`.
+ * Circle versus colliders: what blocks it and what carries it.
  *
- * @param colliders Collider collection, in emission order.
- * @param pos Circle centre; pushed out of the boxes
- *   when `doResolve` is true.
- * @param radius Circle radius.
  * @param feetY Y of the bottom of the body.
- * @param bodyHeight Height of the body.
  * @param doResolve Push `pos` out of every overlapping box.
- * @param out Optional reusable
- *   result object.
- * @returns `hit` is true when a box
- *   overlaps the circle, `support` is the highest top the feet rest on (null
- *   when nothing supports them).
+ * @returns `hit` when a box overlaps the circle; `support` is the highest top the
+ *   feet rest on, or `null`.
  */
 export function collideCircle(
   colliders: readonly QueryCollider[],
@@ -177,10 +159,9 @@ export function collideCircle(
 }
 
 /**
- * Slab ray / AABB test (legacy `rayAABB`). Returns the entry parameter `t` of
- * the first intersection, or `-1` when the ray misses or starts past the box.
+ * Ray versus box.
  *
- * @returns Entry `t` (>= 0), or `-1` on a miss.
+ * @returns Distance to the first intersection, or `-1` on a miss.
  */
 export function rayAABB(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, collider: ColliderBounds): number {
   const c = collider
@@ -248,7 +229,7 @@ export function rayAABB(ox: number, oy: number, oz: number, dx: number, dy: numb
 }
 
 /**
- * Ray versus the world colliders (legacy `rayWorld`): nearest alive collider
+ * Ray versus the world colliders: nearest alive collider
  * hit strictly closer than `maxT`, or the ground plane `y = 0` when the ray
  * goes down and hits it first.
  *
@@ -297,7 +278,7 @@ export function rayWorld<C extends ColliderBounds & { alive: boolean }>(
 }
 
 /**
- * Ray versus enemy cylinders (legacy `rayEnemies`). The world never owns
+ * Ray versus enemy cylinders. The world never owns
  * enemies: the caller passes plain enemy views (`{ x, y, z, radius, height }`,
  * optional `dead` flag) and the optional ignore list. The cylinder is vertical
  * and the hit is rejected when the ray crosses the cylinder outside its
@@ -361,8 +342,7 @@ export function rayEnemies<E extends EnemyView>(
 
 /**
  * World boundary check: true when `(x, z)` lies inside the playable square
- * shrunk by `margin` on every side (legacy `HALF - 3` free-spot rule when
- * `margin` is 3, `HALF - 4` generation guard when `margin` is 4).
+ * shrunk by `margin` on every side.
  *
  * @param margin Distance kept from the border, in world units.
  */

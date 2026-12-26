@@ -37,7 +37,7 @@ export interface HudProps {
  * In-game HUD overlay. Renders a read-only HUD snapshot; it never mutates the
  * snapshot or calls the game. The overlay does not block pointer input.
  *
- * Shape: see `hud-placeholder-snapshot.ts`.
+ * Shape: see `hud-types.ts`.
  */
 export function Hud({
   snapshot,

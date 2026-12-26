@@ -41,7 +41,7 @@ describe('modifier capabilities', () => {
     expect(melee.explosiveRound).toBeNull()
   })
 
-  it('uses the legacy defaults for explosive rounds', () => {
+  it('uses the defaults for explosive rounds', () => {
     const target = shot()
     explosiveRoundModifier.apply(target)
     expect(target.explosiveRound).toEqual({ radius: 2.4, damageFactor: 0.45 })

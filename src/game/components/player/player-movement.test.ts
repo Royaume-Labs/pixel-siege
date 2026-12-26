@@ -3,7 +3,7 @@ import { PlayerMovement } from './player-movement.ts'
 import { PLAYER_MOVEMENT } from '../../entities/player/player-state.ts'
 
 describe('PlayerMovement', () => {
-  it('starts grounded with the legacy movement configuration', () => {
+  it('starts grounded with the movement configuration', () => {
     const movement = new PlayerMovement()
 
     expect(Object.isFrozen(movement.config)).toBe(true)

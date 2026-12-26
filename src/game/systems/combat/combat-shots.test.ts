@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PLAYER_VIEWS } from '../../core/constants.ts'
 import { EventBus } from '../../core/event-bus.ts'
-import { LEGACY_COMBAT_TUNING } from '../../data/weapon-profiles.ts'
+import { COMBAT_TUNING } from '../../data/weapon-profiles.ts'
 import { ACTOR_EVENTS } from '../../entities/actor.ts'
 import type { ActorHitEvent, ActorKilledEvent } from '../../entities/actor.ts'
 import type { DamageSource } from '../../weapons/damage.ts'
@@ -365,7 +365,7 @@ describe('CombatSystem shots', () => {
   })
 
   describe('rocket', () => {
-    it('spawns a projectile with the legacy rocket tuning', () => {
+    it('spawns a projectile with the rocket tuning', () => {
       const ctx = setup({
         weapons: ['rocket'],
       })
@@ -377,9 +377,9 @@ describe('CombatSystem shots', () => {
       expect(projectile).toMatchObject({
         weaponId: 'rocket',
         definitionId: 'rocket',
-        gravity: LEGACY_COMBAT_TUNING.projectileGravity,
-        life: LEGACY_COMBAT_TUNING.projectileLife,
-        minY: LEGACY_COMBAT_TUNING.projectileMinY,
+        gravity: COMBAT_TUNING.projectileGravity,
+        life: COMBAT_TUNING.projectileLife,
+        minY: COMBAT_TUNING.projectileMinY,
         damage: 150,
       })
       // Recoil pitches the shot up before the projectile direction is built.

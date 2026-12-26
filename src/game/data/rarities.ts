@@ -13,11 +13,7 @@ export interface RarityDefinition {
   css: string
 }
 
-/**
- * Rarity definitions, in the legacy order (ascending quality). The legacy
- * runtime writes an `idx` property onto these objects; that index is runtime
- * state and is deliberately absent here.
- */
+/** Rarities, from the lowest to the highest. */
 export const RARITIES: readonly RarityDefinition[] = deepFreeze([
   { id: 'common', name: 'COMMUN', mul: 1.0, col: 0xcfc7e6, css: '#cfc7e6' },
   { id: 'uncommon', name: 'PEU COMMUN', mul: 1.12, col: 0x5bf08a, css: '#5bf08a' },

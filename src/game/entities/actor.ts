@@ -41,7 +41,7 @@ export interface ActorOptions extends EntityOptions {
 
 /**
  * Anything that lives in the world, can be hit and can die: the player,
- * enemies and any future actor.
+ * enemies and any other actor.
  *
  * `isAttacked()` is the single damage pipeline of the game. Hitscan rays,
  * melee arcs, flamethrower rays, Tesla chains, rockets, explosions, enemy orbs,
@@ -53,7 +53,7 @@ export interface ActorOptions extends EntityOptions {
 export class Actor extends Entity {
   declare maxHp: number
   declare hp: number
-  /** Legacy knockback record, written by the combat layer for enemies. */
+  /** Knockback in progress, written by the combat layer for enemies. */
   declare knock: Knockback | null
   declare events: EventEmitter
   declare height: number

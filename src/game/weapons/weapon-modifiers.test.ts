@@ -11,7 +11,7 @@ describe('weapon modifiers', () => {
     expect(hasMod('hawk' as unknown as string[], 'hawk')).toBe(false)
   })
 
-  it('computes the legacy reload, fire rate, damage and spread multipliers', () => {
+  it('computes the reload, fire rate, damage and spread multipliers', () => {
     expect(reloadMultiplier([])).toBe(1)
     expect(reloadMultiplier(['fastreload'])).toBe(0.65)
     expect(fireRateMultiplier([])).toBe(1)
