@@ -10,6 +10,11 @@ this repository. It is loaded with the run; its intro plays in the cabin and it
 cuts to the drums on the frame the player jumps. If it does not load, the game plays its own
 synthesized theme.
 
+The crowd of zombies seen from the air uses the real model. When the squad is
+down, wave 1 starts at once and those standing 12 to 45 m away become its
+first enemies (`ProgressionSystem.surge`). The player lands in first person
+with an assault rifle and a pistol.
+
 Left to do: health bars over teammates, names once on the ground.
 Player-facing text is in French. The sequence is at night, first person after an exterior opening shot.
 
