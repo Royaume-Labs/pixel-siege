@@ -14,7 +14,9 @@
 // models share the same presentation.
 //
 // Usage: node tools/weapons/render-weapon-preview.ts <slug> [--glb <path>]
-//          [--out <path>] [--texture <png path>] [--upright]
+//          [--out <path>] [--texture <png path>] [--upright] [--side]
+//
+// `--side` looks at the profile, the view of the HUD icons.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -104,7 +106,9 @@ const PREVIEWS_DIR = join(MODELS_DIR, 'previews')
 const PREVIEW_SIZE = 256
 const PREVIEW_FILL = 0.84
 const SUPERSAMPLE = 2
-const VIEW_DIRECTION = normalize([0.86, 0.46, -1])
+const VIEW_DIRECTION = normalize(
+  process.argv.includes('--side') ? [1, 0.14, -0.18] : [0.86, 0.46, -1],
+)
 const LIGHT_DIRECTION = normalize([-0.35, 0.85, -0.4])
 
 function normalize(vector: number[]): Vec3 {

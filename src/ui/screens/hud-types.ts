@@ -66,6 +66,7 @@ export interface HudSnapshot {
   order?: HudUpdate['order']
   upgrade?: HudUpdate['upgrade']
   crateInReach?: boolean
+  scope?: 'sniper' | 'svd' | 'crossbow' | null
   life?: HudUpdate['life']
   /** Picking up leaves a carried weapon behind. */
   swaps?: boolean

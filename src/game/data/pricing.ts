@@ -31,6 +31,7 @@ const TYPE_FACTORS: Readonly<Record<string, number>> = {
   'MITRAILLEUSE LOURDE': 1.4,
   LANCEUR: 1.4,
   'CANON À RAIL': 1.5,
+  ARBALÈTE: 1.5,
   'CANON TESLA': 1.6,
   'LANCE-ROQUETTES': 1.7,
 }

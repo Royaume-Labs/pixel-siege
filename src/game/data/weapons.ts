@@ -1,4 +1,5 @@
 import { ARSENAL, type ArsenalEntry } from './arsenal.ts'
+import { KINGDOM_ARMS } from './kingdom-arms.ts'
 import { deepFreeze } from '../../shared/utils/deep-freeze.ts'
 
 /** One row of the legacy weapon table. */
@@ -322,7 +323,14 @@ function fromArsenal({
   return { ...row, ...own }
 }
 
-export const WEAPONS: readonly WeaponDefinition[] = deepFreeze([
-  ...BASE_WEAPONS,
-  ...ARSENAL.map(fromArsenal),
-])
+/** A weapon of the kingdom is shown under the name of its model. */
+function inKingdomColours(row: WeaponDefinition): WeaponDefinition {
+  const arm = KINGDOM_ARMS[row.id]
+  if (!arm) return row
+  const { name, type = row.type, zoom } = arm
+  return { ...row, name, type, ...(zoom ? { zoom } : {}) }
+}
+
+export const WEAPONS: readonly WeaponDefinition[] = deepFreeze(
+  [...BASE_WEAPONS, ...ARSENAL.map(fromArsenal)].map(inKingdomColours),
+)

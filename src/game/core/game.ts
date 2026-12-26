@@ -1,4 +1,5 @@
 import type { GameEventName } from '../../shared/types/events.ts'
+import type * as THREE from 'three'
 import type { Enemy } from '../entities/enemy/enemy.ts'
 import { ZOMBIES } from '../data/zombies/index.ts'
 import { kitOf, sentKit } from '../systems/multiplayer/kit.ts'
@@ -35,6 +36,8 @@ import {
   type DifficultyId,
 } from '../data/difficulties.ts'
 import { AIM_ZOOM, WEAPON_MODELS } from '../data/weapon-models.ts'
+import { isInPlay, KINGDOM_ARMS, type ScopeKind } from '../data/kingdom-arms.ts'
+import { reloadSteps, type ArmAnimator } from '../render/arm-clips.ts'
 import { WEAPONS } from '../data/weapons.ts'
 import { resolveDamageAttacker, type DamageSource } from '../weapons/damage.ts'
 import { Player, SECOND_WINDS } from '../entities/player/player.ts'
@@ -182,7 +185,6 @@ import { PlayerWeaponView } from '../render/weapon-view.ts'
 import { World } from '../world/world.ts'
 import type { Collider } from '../world/collision/collider.ts'
 import type { WeaponRegistry } from '../weapons/weapon-registry.ts'
-import type { WeaponRuntime } from '../weapons/weapon-runtime.ts'
 import { glassPanes } from '../world/glass-panes.ts'
 import { DEFAULT_SEED } from '../world/world-constants.ts'
 
@@ -448,7 +450,7 @@ export class Game {
   #dropLook = { yaw: 0, pitch: 0 }
   #dropLookDelta = { x: 0, y: 0 }
   #dropSkips = new Set<number>()
-  #dropSeen = { light: '', stage: '', flare: false, riff: 0 }
+  #dropSeen = { light: '', stage: '', flare: false, low: false, riff: 0 }
   #dropDone = false
   #wavesDue: { save?: SavedGame } | null = null
   declare events: EventBus
@@ -884,11 +886,7 @@ export class Game {
     this.events.on(
       WEAPON_EVENTS.SWITCHED,
       ({ weaponId }: { weaponId: string | null }) => {
-        this.weaponView?.equip(
-          weaponId ? WEAPON_MODELS[weaponId].assetId : null,
-        )
-        // The weapon models carry their own arms.
-        this.characterView?.setArmsVisible?.(!weaponId || !this.weaponView)
+        this.weaponView?.equip(weaponId)
         this.hudTimer = 0
       },
     )
@@ -897,16 +895,17 @@ export class Game {
       ({
         weaponId,
         attack,
-        step,
         fx,
       }: {
         weaponId: string
         attack?: 'stab' | 'slash'
-        step?: number
         fx?: Pick<Shot, 'beams' | 'particles'>
       }) => {
-        if (attack) this.weaponView?.swing(attack, step ?? 0)
-        else this.playWeaponAction('fire')
+        const pump = !!KINGDOM_ARMS[weaponId]?.shells
+        for (const arms of this.#arms()) {
+          if (attack) arms.swing(attack)
+          else arms.shoot(pump)
+        }
         const row = WEAPONS.find(({ id }) => id === weaponId)
         // A thrown weapon neither flashes nor breaks what is aimed at.
         if (row?.thrown) return
@@ -931,8 +930,18 @@ export class Game {
         this.link?.act({ type: 'gunfire', weapon: weaponId, aim, ...fx })
       },
     )
-    this.events.on(WEAPON_EVENTS.RELOAD_STARTED, () =>
-      this.playWeaponAction('reload'),
+    this.events.on(
+      WEAPON_EVENTS.RELOAD_STARTED,
+      ({ weaponId, duration }: { weaponId: string; duration: number }) => {
+        const weapon = this.player?.weaponry.current
+        if (!weapon) return
+        const rounds = KINGDOM_ARMS[weaponId]?.shells
+          ? weapon.magSize - weapon.mag
+          : null
+        for (const arms of this.#arms()) {
+          arms.act(reloadSteps(duration, rounds))
+        }
+      },
     )
     this.events.on(
       WEAPON_EVENTS.EXPLOSION,
@@ -1130,7 +1139,7 @@ export class Game {
       this.projectileView?.update(
         dt,
         rounds,
-        this.weaponView?.locate('muzzle', this.projectileView.muzzle) ?? null,
+        this.#shownWeapon.locate('muzzle', this.projectileView.muzzle),
       )
       if (this.characterView) {
         this.characterView.relaxed = this.progression?.phase === 'break'
@@ -1145,9 +1154,14 @@ export class Game {
         this.player,
         this.weaponState,
         this.cameraManager?.camera,
-        this.characterView?.thirdPerson?.root,
       )
-      this.shotView?.update(dt, this.weaponView, rounds)
+      // The scope goes up and down with the sights, not at the HUD's pace.
+      const scope = this.weaponView?.scope ?? null
+      if (scope !== this.#scope) {
+        this.#scope = scope
+        this.hudTimer = 0
+      }
+      this.shotView?.update(dt, this.#shownWeapon, rounds)
       // No held weapon: each shot leaves from where it was fired.
       this.remoteShotView?.update(dt, null)
       this.hudTimer -= dt
@@ -1209,13 +1223,21 @@ export class Game {
     })
     this.#dropSkips.clear()
     this.#dropLook = { yaw: 0, pitch: 0 }
-    this.#dropSeen = { light: 'red', stage: '', flare: false, riff: 0 }
+    this.#dropSeen = {
+      light: 'red',
+      stage: '',
+      flare: false,
+      low: false,
+      riff: 0,
+    }
     if (!this.modelFactory || !this.sceneManager) return
     const world = this.world
     const view = new DropView({
       modelFactory: this.modelFactory,
       system: this.drop,
       heightAt: (ax, az) => world.heightAt(ax, az),
+      freeAt: (x, z) =>
+        !world.collideCircle({ x, z }, 0.6, world.heightAt(x, z), 2).hit,
     })
     this.dropView = view
     this.sceneManager.add(view.group)
@@ -1317,6 +1339,7 @@ export class Game {
     if (flying && this.renderer?.fog) this.renderer.fog.density *= 0.3
     this.#updateAudio(dt)
     this.#soundDrop(dt)
+    this.#dropLowVision()
 
     const since = drop.sinceLanded
     if (drop.skipped) this.#endDrop()
@@ -1328,6 +1351,19 @@ export class Game {
       this.hudTimer = HUD_INTERVAL
       this.#publishHud()
     }
+  }
+
+  /** The goggles come off by themselves near the ground, once. */
+  #dropLowVision() {
+    const drop = this.drop!
+    const player = this.player!
+    if (this.#dropSeen.low) return
+    const { stage } = drop.stage(drop.localId)
+    if (stage !== 'canopy' && stage !== 'landing' && stage !== 'landed') return
+    const { x, y, z } = player.position
+    if (y - this.world.heightAt(x, z) > DROP.lowAltitude) return
+    this.#dropSeen.low = true
+    this.nightVision = false
   }
 
   /** Where the others see the local player, and where they land. */
@@ -1358,7 +1394,6 @@ export class Game {
       player,
       this.weaponState,
       this.cameraManager?.camera,
-      this.characterView?.thirdPerson?.root,
     )
   }
 
@@ -1388,6 +1423,8 @@ export class Game {
     // Skipped: nobody walked down, everyone is put there.
     if (!this.#dropSeen.stage.startsWith('walk')) this.#putDown()
     this.#dropDone = true
+    // Skipped before the ground: the goggles stay off.
+    if (!this.#dropSeen.low) this.nightVision = false
     // Whoever joins from now on starts on the ground.
     drop.skip()
     this.dropView?.clear()
@@ -1473,17 +1510,22 @@ export class Game {
     this.audio?.play(id)
   }
 
-  /**
-   * Trigger a one-shot weapon animation action (`fire`, `reload`, `inspect`,
-   * `equip`, `unequip`) on the equipped weapon representations. No-op until
-   * the weapon view is loaded.
-   *
-   * @param action One of `WEAPON_ANIMATION_ACTIONS`.
-   */
-  playWeaponAction(action: string) {
-    this.#assertNotDisposed()
-    if (!this.weaponView || !this.weaponView.loaded) return
-    this.weaponView.playAction(action)
+  /** Scope over the screen, as last published. */
+  #scope: ScopeKind | null = null
+
+  /** What animates the arms: in first person, then on the soldier. */
+  #arms(): ArmAnimator[] {
+    return [this.weaponView?.animator, this.characterView?.arms].filter(
+      (arms) => !!arms,
+    )
+  }
+
+  /** The weapon on screen, whose barrel the shot effects start from. */
+  readonly #shownWeapon = {
+    locate: (part: string, out: THREE.Vector3) =>
+      this.weaponView?.locate(part, out) ??
+      this.characterView?.locate(part, out) ??
+      null,
   }
 
   /**
@@ -1938,22 +1980,13 @@ export class Game {
       const { weaponry } = player
       const weaponView = new PlayerWeaponView({
         modelFactory: this.modelFactory,
-        modelId: WEAPON_MODELS[weaponry.current!.id].assetId,
-        modelIds: (weaponry.weapons.filter(Boolean) as WeaponRuntime[]).map(
-          ({ id }) => WEAPON_MODELS[id].assetId,
-        ),
+        weaponId: weaponry.current!.id,
       })
       this.weaponView = weaponView
       this.sceneManager.add(weaponView.group)
-      this.weaponReady = weaponView
-        .load()
-        .then(() => {
-          if (this.weaponView !== weaponView || !weaponView.loaded) return
-          view.setArmsVisible(false)
-        })
-        .catch((error) => {
-          this.weaponLoadError = error
-        })
+      this.weaponReady = weaponView.load().catch((error) => {
+        this.weaponLoadError = error
+      })
     }
   }
 
@@ -2006,7 +2039,8 @@ export class Game {
       this.weaponRegistry,
       // Lying around: only the modest ones, the rest comes out of chests.
       WEAPONS.filter(
-        ({ id, tier = 0 }) => tier <= 1 && !this.runWeapons.includes(id),
+        ({ id, tier = 0 }) =>
+          isInPlay(id) && tier <= 1 && !this.runWeapons.includes(id),
       ).map(({ id }) => id),
     )
     if (!this.modelFactory || !this.sceneManager) return
@@ -2781,10 +2815,6 @@ export class Game {
       this.input?.isDown?.(INPUT_ACTIONS.AIM),
     )
     this.weaponState.aiming = aiming
-    if (this.weaponView) {
-      const id = player.weaponry.current?.id
-      this.weaponView.aimOffset = id ? SHOT_EFFECTS[id]?.aim : undefined
-    }
     this.weaponState.sprinting = player.movement.sprinting
     const aimZoom = aiming ? AIM_ZOOM : 1
     this.cameraController?.setZoom?.(
@@ -2799,6 +2829,7 @@ export class Game {
     const degrees = (-player.yaw * 180) / Math.PI
     const pickup = this.groundWeapons?.nearest(player.position, player.yaw)
     this.events.emit(CORE_EVENTS.HUD_UPDATED, {
+      scope: this.#scope,
       drop: this.#dropHud(),
       nightVision: this.nightVision,
       pickup: pickup
